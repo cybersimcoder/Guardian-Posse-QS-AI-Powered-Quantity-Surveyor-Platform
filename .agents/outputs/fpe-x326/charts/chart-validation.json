@@ -1,0 +1,61 @@
+{
+  "runtime": {
+    "global": "AttaChartPreview",
+    "integrity": "sha256-1bQrE3qBO7WrAKTFz11d6f6bOK+Ex2MVNClEqtvcN7A=",
+    "sha256": "d5b42b137a813bb5ab00a4c5cf5d5de9fe9b38af84c76315342944aadbdc37b0",
+    "url": "https://replit-cdn.com/atta-chart-preview/atta-chart-preview.d5b42b137a81.js"
+  },
+  "charts": [
+    {
+      "name": "accounts",
+      "headline": "Control accounts carry the cost outcome",
+      "previewHeightPx": 724,
+      "previewWidthPx": 544,
+      "runtime": {
+        "global": "AttaChartPreview",
+        "integrity": "sha256-1bQrE3qBO7WrAKTFz11d6f6bOK+Ex2MVNClEqtvcN7A=",
+        "sha256": "d5b42b137a813bb5ab00a4c5cf5d5de9fe9b38af84c76315342944aadbdc37b0",
+        "url": "https://replit-cdn.com/atta-chart-preview/atta-chart-preview.d5b42b137a81.js"
+      },
+      "sourceHashes": {
+        "builderSha256": "b9d65b78aec6a9eebb1c1665e3482596504014768d2e9223cc9798cfe378813e",
+        "dataSha256": "9e94913ded39d3d071131ea539844155df03e4cb8510de9414b6c3b85d443067"
+      },
+      "vizType": "groupedBar"
+    },
+    {
+      "name": "history",
+      "headline": "Historical earned value converged to plan",
+      "previewHeightPx": 544,
+      "previewWidthPx": 544,
+      "runtime": {
+        "global": "AttaChartPreview",
+        "integrity": "sha256-1bQrE3qBO7WrAKTFz11d6f6bOK+Ex2MVNClEqtvcN7A=",
+        "sha256": "d5b42b137a813bb5ab00a4c5cf5d5de9fe9b38af84c76315342944aadbdc37b0",
+        "url": "https://replit-cdn.com/atta-chart-preview/atta-chart-preview.d5b42b137a81.js"
+      },
+      "sourceHashes": {
+        "builderSha256": "b7826c2634a5ecf89b1da808dd5a9e4faf6eb883307b3864bff71217a29bba25",
+        "dataSha256": "5a79c4226383d8630eead4a6540da4ca21a6dfb023852797d498158e5ba91a79"
+      },
+      "vizType": "multiLine"
+    },
+    {
+      "name": "finishes",
+      "headline": "Most stored work-package finishes fall after plan",
+      "previewHeightPx": 544,
+      "previewWidthPx": 544,
+      "runtime": {
+        "global": "AttaChartPreview",
+        "integrity": "sha256-1bQrE3qBO7WrAKTFz11d6f6bOK+Ex2MVNClEqtvcN7A=",
+        "sha256": "d5b42b137a813bb5ab00a4c5cf5d5de9fe9b38af84c76315342944aadbdc37b0",
+        "url": "https://replit-cdn.com/atta-chart-preview/atta-chart-preview.d5b42b137a81.js"
+      },
+      "sourceHashes": {
+        "builderSha256": "2de689d506cac66586d97abb6d2e5e694c1a0f2fc9e48df52eea7bb3e255d839",
+        "dataSha256": "9ccefbd8d746cf4d256147ad7fff7cced1829c5dd1ca70f4100a55e65f708f29"
+      },
+      "vizType": "singleColumn"
+    }
+  ]
+}

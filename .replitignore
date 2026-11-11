@@ -34,3 +34,6 @@ desktop/*/dist
 **/*.log
 .pi-bundle-cache.tar.gz
 .pi-bundle-cache.tar.gz.tmp
+
+# Isolated source/release candidates and qualification output.
+/generated-artifacts/

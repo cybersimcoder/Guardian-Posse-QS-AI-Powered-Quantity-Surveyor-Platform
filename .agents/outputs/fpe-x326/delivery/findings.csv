@@ -1,0 +1,10 @@
+severity,topic,fact
+high,Do not double-count hierarchy,"Adding all CAWP rows doubles BAC, PV and EV. Financial headlines use program totals reconciled to 20 control accounts."
+high,Do not allocate actuals to activities without evidence,Work-package ACWP and EAC are all zero while control accounts own actuals. Activity CPI and cost savings cannot be inferred from these leaf values.
+high,Resolve recorded completion-date conflict,1 work packages finish after the program actual-finish field; latest leaf finish is 2025-03-17.
+high,No defensible CPM or finish-date probability,PROGRAM_1/LINK and MILESTN contain zero records. No predecessor/successor network or approved duration distributions are supplied. P50/P80 dates and critical-path attribution are unavailable.
+medium,Historical performance is not current site readiness,"All 685 leaf rows report 100% completion, but this is a historical September 2025 cost snapshot, not current safety, disposal, permit or regulatory-release evidence."
+medium,Retain estimated-actual adjustment,Actual timephase alone is short by 0.003560 monetary units; including Est_Act reconciles to program ACWP exactly.
+medium,Do not treat historical forecasts as remaining scope,"ACT_ETC_Prev_Mth retains 1,553,957.12 while current ACT_ETC is zero; it is a historical forecast class, not additional incurred cost or approved new work."
+medium,Historical coverage varies,Earlier monthly history includes fewer currently known control accounts. Coverage counts are retained and no missing historical account is silently fabricated.
+medium,Source authenticity is unverified,"SHA-256 proves the bytes used for this analysis, not authorship, a digital signature, approval or database provenance beyond the supplied metadata."

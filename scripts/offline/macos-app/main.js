@@ -29,6 +29,7 @@ const {
 const path = require("path");
 const fs = require("fs");
 const { spawn, execFile } = require("child_process");
+const { createOwnerWindowLoader } = require("./owner-window.cjs");
 
 // ---------------------------------------------------------------------------
 // Platform helpers
@@ -278,7 +279,8 @@ function openAppWindow() {
     },
   });
 
-  mainWindow.loadURL(APP_URL);
+  const loadOwnerWindow = createOwnerWindowLoader({ repoRoot: REPO_ROOT, appURL: APP_URL });
+  loadOwnerWindow(mainWindow);
 
   // ------------------------------------------------------------------
   // Reconnect on server unavailability
@@ -313,7 +315,7 @@ function openAppWindow() {
     reconnectTimer = setTimeout(() => {
       reconnectTimer = null;
       if (win && !win.isDestroyed()) {
-        win.loadURL(APP_URL).catch(() => {
+        loadOwnerWindow(win).catch(() => {
           // did-fail-load will fire and call scheduleReconnect again.
         });
       }
@@ -352,7 +354,7 @@ function openAppWindow() {
         );
         if (mainWindow && !mainWindow.isDestroyed()) {
           transientReloadPending = true;
-          mainWindow.loadURL(APP_URL).catch(() => {
+          loadOwnerWindow(mainWindow).catch(() => {
             // If this also fails, the next did-fail-load will classify it.
             transientReloadPending = false;
           });

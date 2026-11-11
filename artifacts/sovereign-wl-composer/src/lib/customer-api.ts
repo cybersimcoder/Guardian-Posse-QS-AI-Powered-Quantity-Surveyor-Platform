@@ -1,5 +1,7 @@
 import { createContext, createElement, useContext, useRef, useCallback, type ReactNode } from 'react';
+import type { WorkspaceTelemetry } from './white-label-telemetry';
 import { useAuth, useClerk, useUser } from '@clerk/react';
+import type { WorkspacePackageManifest, SpiderclawWorkspaceSettings } from '@workspace/api-client-react';
 
 export type Membership = { slug: string; name?: string; role: string; status: string };
 export type CustomerMe = { memberships: Membership[]; canProvision: boolean };
@@ -7,6 +9,12 @@ export type Profile = { email: string; role: string; status: string; lastSeen: s
 export type Member = { id: number; email: string; role: string; status: string; last_seen: string | null; created_at: string };
 export type ApiKey = { id: number; key_prefix: string; scope: string; created_by: string; created_at: string; last_used_at: string | null; revoked_at: string | null };
 export type AuditEvent = { id: number; actor: string; action: string; target: string | null; details: Record<string, unknown>; createdAt: string };
+export type Workspace = { slug: string; name: string; tagline: string; primaryColor: string; secondaryColor: string; backgroundColor: string; status: 'active' | 'onboarding'; role: string; licensedModules: string[] };
+export type WorkspaceBranding = { name: string; tagline: string; primaryColor: string; secondaryColor: string; backgroundColor: string };
+export type GovernanceRecord = { id: string | number; action: string; target?: string | null; details?: unknown; createdAt: string };
+export type WorkspaceDetail = { workspace: Workspace; governance: GovernanceRecord[]; limitations: string[]; currentConfigurationDigest?: string; launchApprovalMatchesCurrentConfiguration?: boolean };
+export type LaunchResult = { workspace: Workspace; launchUrl: string; receipt: { id: string | number; action: string; createdAt: string; details?: unknown } };
+
 export type InstallationReceiptFeed = {
   format: 'gp.white-label-installation-receipt-feed/v1';
   workspace: { slug: string; name: string };
@@ -486,11 +494,14 @@ export type CustomerSession = {
   openSignIn: () => void;
   openUserProfile: () => void;
   signOut: () => Promise<void>;
+  /** True when no hosted identity is configured; sign-in cannot be offered. */
+  identityUnavailable?: boolean;
 };
 const noSession: CustomerSession = {
   isLoaded: true, isSignedIn: false, needsVerification: false, userId: null,
   getToken: async () => null, currentUserId: () => null,
   openSignIn: () => {}, openUserProfile: () => {}, signOut: async () => {},
+  identityUnavailable: true,
 };
 const Context = createContext<CustomerSession>(noSession);
 export function useCustomerSession() { return useContext(Context); }
@@ -519,7 +530,9 @@ export function CustomerClerkBridge({ children }: { children: ReactNode }) {
   } }, children);
 }
 
-const root = () => import.meta.env?.DEV ? '/api-server/api' : '/api';
+// The managed API artifact and installed Hub both serve /api. The artifact
+// directory name is not a URL prefix; /api-server/api is not a routed service.
+const root = () => '/api';
 const endpoint = (slug: string, suffix = '') => `/white-label-customers/${encodeURIComponent(slug)}${suffix}`;
 
 export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'getToken' | 'currentUserId'>) {
@@ -536,6 +549,10 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
     if (owner !== session.currentUserId()) throw new CustomerApiError(401, 'Clerk account changed. Refresh this workspace.');
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
+      if (response.status >= 500) {
+        throw new CustomerApiError(response.status,
+          'The customer service is temporarily unavailable. Your account has not been rejected. Wait a few seconds, then retry; do not reset your password.');
+      }
       throw new CustomerApiError(response.status, body.error || `HTTP ${response.status}`);
     }
     const value = blob ? await response.blob() : await response.json();
@@ -547,6 +564,9 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
     provision: (data: { slug: string; name: string; superUserEmail: string }): Promise<{ customer: { slug: string; name: string; status: string }; initialSuperuser: { email: string; role: string; status: string } }> =>
       request('/white-label-customers', { method: 'POST', body: JSON.stringify(data) }),
     profile: (slug: string): Promise<Profile> => request(endpoint(slug, '/me')),
+    packageManifest: (slug: string): Promise<WorkspacePackageManifest> => request(endpoint(slug, '/package-manifest')),
+    configureSpiderclaw: (slug: string, settings: SpiderclawWorkspaceSettings): Promise<WorkspacePackageManifest> =>
+      request(endpoint(slug, '/spiderclaw-settings'), { method: 'POST', body: JSON.stringify(settings) }),
     users: (slug: string): Promise<{ users: Member[] }> => request(endpoint(slug, '/users')),
     invite: (slug: string, email: string, role: string): Promise<{ user: Member; passwordGuidance: string }> =>
       request(endpoint(slug, '/users'), { method: 'POST', body: JSON.stringify({ email, role }) }),
@@ -596,6 +616,17 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
         method: 'POST',
         body: JSON.stringify(receipt),
       }),
+    createWorkspace: (data: { slug: string } & WorkspaceBranding): Promise<{ workspace: Workspace }> =>
+      request('/white-label-customers/self-service', { method: 'POST', body: JSON.stringify(data) }),
+    workspace: (slug: string): Promise<WorkspaceDetail> => request(endpoint(slug, '/workspace')),
+    updateWorkspace: (slug: string, data: Partial<WorkspaceBranding>): Promise<{ workspace: Workspace }> =>
+      request(endpoint(slug, '/workspace'), { method: 'PATCH', body: JSON.stringify(data) }),
+    launchWorkspace: (slug: string, data: { confirmLaunch: true }): Promise<LaunchResult> =>
+      request(endpoint(slug, '/launch'), { method: 'POST', body: JSON.stringify(data) }),
+    telemetry: (slug: string): Promise<WorkspaceTelemetry> =>
+      request(`/white-label-workspaces/${encodeURIComponent(slug)}/telemetry`),
+    telemetryProof: (slug: string, eventId: string): Promise<unknown> =>
+      request(`/white-label-workspaces/${encodeURIComponent(slug)}/telemetry/events/${encodeURIComponent(eventId)}/proof`),
     logo: (slug: string): Promise<Blob> => request(endpoint(slug, '/logo'), {}, true),
     uploadLogo: (slug: string, file: File): Promise<{ uploaded: boolean }> => {
       const form = new FormData();

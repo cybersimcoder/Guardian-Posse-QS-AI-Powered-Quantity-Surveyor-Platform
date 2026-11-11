@@ -23,9 +23,17 @@
  */
 import { vi, describe, it, expect, beforeAll, afterAll } from "vitest";
 
-// ── Clerk stub — must be hoisted before loot.ts is imported ──────────────────
-vi.mock("@clerk/express", () => ({
-  getAuth: () => ({ userId: "test-user-integration" }),
+// Persistence fixture only: authenticated admin behavior has its own guard tests.
+// This explicit sentinel does not treat every caller as a global operator.
+vi.hoisted(() => vi.stubEnv("KOJIE_API_KEY", "synthetic-loot-ingest-fixture"));
+vi.mock("../middleware/piOperatorAdmin.js", () => ({
+  requirePiGlobalOperatorAdmin: (req: any, res: any, next: () => void) => {
+    if (req.headers.authorization !== "Bearer synthetic-loot-admin-fixture") {
+      res.status(401).json({ error: "fixture_admin_required" });
+      return;
+    }
+    next();
+  },
 }));
 
 import http from "node:http";
@@ -80,8 +88,9 @@ describeIfDb("loot persistence — ingest → list → get", () => {
 
   async function apiGet(path: string): Promise<{ status: number; body: any }> {
     await serverReady;
-    // GET routes use Clerk session (stubbed above) — no x-api-key needed.
-    const r = await fetch(`${baseUrl}${path}`);
+    const r = await fetch(`${baseUrl}${path}`, {
+      headers: { Authorization: "Bearer synthetic-loot-admin-fixture" },
+    });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return { status: r.status, body: (await r.json()) as any };
   }

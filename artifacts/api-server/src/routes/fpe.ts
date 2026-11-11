@@ -8,6 +8,7 @@
 
 import { Router, Request, Response, NextFunction } from "express";
 import multer from "multer";
+import { isCobraFilename, parseCobraBackup } from "../services/cobraBackup.js";
 import { db } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { emitGovernedTrainingEvent } from "../services/governedTrainingBridge.js";
@@ -1284,7 +1285,8 @@ fpeRouter.post("/fpe/projects/:id/import", requireAuth, requireFpeProjectMutatio
   const startMs = Date.now();
   const rawProjectId = req.params["id"];
   const projectId = parseInt(Array.isArray(rawProjectId) ? rawProjectId[0] : rawProjectId, 10);
-  const fileType = (req.body?.fileType ?? req.query?.fileType ?? "csv_schedule") as string;
+  const fileType = isCobraFilename(req.file?.originalname ?? "") ? "cobra_backup"
+    : (req.body?.fileType ?? req.query?.fileType ?? "csv_schedule") as string;
 
   if (!req.file) return res.status(400).json({ error: "No file uploaded" });
 
@@ -1299,6 +1301,12 @@ fpeRouter.post("/fpe/projects/:id/import", requireAuth, requireFpeProjectMutatio
     const warnings: string[] = [];
 
     switch (fileType) {
+      case "cobra_backup": {
+        const backup = parseCobraBackup(req.file.buffer);
+        parsed = backup.activities;
+        warnings.push(...backup.warnings);
+        break;
+      }
       case "xer":
         parsed = parseXer(content);
         break;
@@ -1361,9 +1369,9 @@ fpeRouter.post("/fpe/projects/:id/import", requireAuth, requireFpeProjectMutatio
     // Infer PERT defaults from duration if not provided
     const rows = parsed.map((a) => {
       const dur = a.originalDuration ?? 1;
-      const opt = a.optimisticDuration ?? dur * 0.8;
-      const ml = a.mostLikelyDuration ?? dur;
-      const pess = a.pessimisticDuration ?? dur * 1.3;
+      const opt = a.optimisticDuration ?? (fileType === "cobra_backup" ? null : dur * 0.8);
+      const ml = a.mostLikelyDuration ?? (fileType === "cobra_backup" ? null : dur);
+      const pess = a.pessimisticDuration ?? (fileType === "cobra_backup" ? null : dur * 1.3);
       return {
         projectId,
         activityId: a.activityId,
@@ -1393,19 +1401,16 @@ fpeRouter.post("/fpe/projects/:id/import", requireAuth, requireFpeProjectMutatio
 
     // Batch insert (chunk to 500 per query)
     const CHUNK = 500;
-    for (let i = 0; i < rows.length; i += CHUNK) {
-      await db.insert(fpeActivities).values(rows.slice(i, i + CHUNK));
-    }
-
-    // Update file record
     const subprojects = [...new Set(parsed.map((a) => a.subproject).filter(Boolean) as string[])];
-    await db
-      .update(fpeUploadedFiles)
-      .set({ parseStatus: "success", activitiesImported: parsed.length, parsedAt: new Date() })
-      .where(eq(fpeUploadedFiles.id, fileRecord.id));
-
-    // Touch project updatedAt
-    await db.update(fpeProjects).set({ updatedAt: new Date() }).where(eq(fpeProjects.id, projectId));
+    await db.transaction(async (tx) => {
+      for (let i = 0; i < rows.length; i += CHUNK) {
+        await tx.insert(fpeActivities).values(rows.slice(i, i + CHUNK));
+      }
+      await tx.update(fpeUploadedFiles)
+        .set({ parseStatus: "success", activitiesImported: parsed.length, parsedAt: new Date() })
+        .where(eq(fpeUploadedFiles.id, fileRecord.id));
+      await tx.update(fpeProjects).set({ updatedAt: new Date() }).where(eq(fpeProjects.id, projectId));
+    });
 
     return res.json({
       fileId: fileRecord.id,

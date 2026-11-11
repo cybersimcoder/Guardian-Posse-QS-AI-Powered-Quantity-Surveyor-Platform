@@ -1,5 +1,18 @@
 import { getRecruitingSessionId } from "./recruitingApi";
 import { authHeaders } from "./auth";
+import { withResumeUploadDeadline } from "./resumeUploadDeadline";
+import type { CandidateBridgeInput, CrmCandidate, CrmCandidateDetail, VaultResumeMetadata, VaultResumeMetadataUpdate, VaultResumeDeletion } from "@workspace/api-client-react";
+
+export function bridgeCandidateToCrm(input: CandidateBridgeInput): Promise<CrmCandidate> {
+  return jsonFetch("recruiter/crm-candidates", { method: "POST", body: JSON.stringify(input) });
+}
+export function getCandidateCrmHistory(id: number, beforeEventId?: number): Promise<CrmCandidateDetail> {
+  return jsonFetch(`crm/candidates/${id}${beforeEventId ? `?beforeEventId=${beforeEventId}` : ""}`);
+}
+export async function getCandidateCrmLink(contactId: number): Promise<CrmCandidate | null> {
+  const result = await jsonFetch(`recruiter/crm-candidates/${contactId}`);
+  return result.candidate;
+}
 
 // In dev the workspace proxy strips `/api-server/*` before forwarding to the
 // api-server artifact on its own port — so the frontend hits
@@ -23,7 +36,7 @@ async function jsonFetch(path: string, init: RequestInit = {}) {
   // credentials are still sent (for any future cookie-based flows).
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
-    credentials: "include",
+    credentials: init.credentials ?? "include",
     headers: {
       "Content-Type": "application/json",
       "X-Recruiting-Session": getRecruitingSessionId(),
@@ -39,8 +52,10 @@ async function jsonFetch(path: string, init: RequestInit = {}) {
     // message(s); cannot delete." instead of bare codes like
     // "has_live_correspondence". Falls back to the code, then to a
     // generic status string.
-    const msg = body?.message ?? body?.error ?? `Request failed (${res.status})`;
-    throw new Error(msg);
+    const msg = body?.message ?? (typeof body?.detail === "string"
+      ? `${body?.error ?? "Request failed"}: ${body.detail}`
+      : body?.error ?? `Request failed (${res.status})`);
+    throw Object.assign(new Error(msg), { code: body?.error, status: res.status });
   }
   return body;
 }
@@ -111,7 +126,7 @@ export interface ParsedResume {
 
 export interface ResumeRecord {
   id: number;
-  scoutId: number;
+  scoutId: number | null;
   contactId: number | null;
   filename: string;
   fitScore: number | null;
@@ -126,11 +141,25 @@ export interface ResumeRecord {
 }
 
 export async function uploadScoutResume(
-  scoutId: number,
+  scoutId: number | null,
   file: File,
   contactId?: number,
+  options: { signal?: AbortSignal } = {},
 ): Promise<{ resume: ResumeRecord; contactId: number | null }> {
+  // Pin authorization before asynchronous file reading. A sign-in change
+  // during encoding must never send this candidate's bytes as the new owner.
+  const headers = {
+    "X-Recruiting-Session": getRecruitingSessionId(),
+    Authorization: "",
+    ...authHeaders(),
+  };
+  return withResumeUploadDeadline(async signal => {
+  const checkCancelled = () => {
+    if (signal.aborted) throw new DOMException("Upload canceled", "AbortError");
+  };
+  checkCancelled();
   const buf = await file.arrayBuffer();
+  checkCancelled();
   // Base64-encode in chunks to avoid call-stack overflow on big PDFs.
   let binary = "";
   const bytes = new Uint8Array(buf);
@@ -139,10 +168,19 @@ export async function uploadScoutResume(
     binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
   }
   const content = btoa(binary);
-  return jsonFetch(`recruiting/scouts/${scoutId}/resume`, {
+  checkCancelled();
+  const result = await jsonFetch(scoutId === null ? "recruiting/resumes" : `recruiting/scouts/${scoutId}/resume`, {
     method: "POST",
+    headers,
+    credentials: "omit",
+    signal,
     body: JSON.stringify({ filename: file.name, mimeType: file.type, content, contactId }),
   });
+  if (!Number.isSafeInteger(result?.resume?.id) || result.resume.id < 1 || result.resume.scoutId !== scoutId) {
+    throw new Error("Server did not confirm a saved resume for this scout. Check the saved list before retrying.");
+  }
+  return result;
+  }, options.signal);
 }
 
 export async function listScoutResumes(scoutId: number): Promise<{ resumes: ResumeRecord[] }> {
@@ -444,6 +482,9 @@ export interface VaultResult {
   fitScore: number | null;
   createdAt: string;
   snippet: string | null;
+  isSelfApply?: boolean;
+  contactId?: number | null;
+  pipeline?: import("./scout-workspace-api").PipelineFact[];
 }
 export async function searchVault(q: string, skillsOnly = false): Promise<{ query: string; total: number; results: VaultResult[] }> {
   const params = new URLSearchParams();
@@ -472,6 +513,7 @@ export interface VaultRecord {
   jobTitle?: string | null;
   companyName?: string | null;
   notes?: string | null;
+  vaultNotes?: string | null;
   status?: string | null;
   // For application records, reflects snapshot presence even if integrity
   // validation fails; it is used to keep owner-authorized removal available.
@@ -480,6 +522,19 @@ export interface VaultRecord {
 }
 export async function getVaultResume(source: VaultSource, id: number | string): Promise<{ record: VaultRecord }> {
   return jsonFetch(`recruiting/vault/resume/${source}/${encodeURIComponent(String(id))}`);
+}
+
+export type { VaultResumeMetadata, VaultResumeMetadataUpdate, VaultResumeDeletion };
+const vaultPath = (source: VaultSource, id: number | string) =>
+  `recruiting/vault/resume/${source}/${encodeURIComponent(String(id))}`;
+export async function getVaultResumeMetadata(source: VaultSource, id: number | string): Promise<{ metadata: VaultResumeMetadata }> {
+  return jsonFetch(`${vaultPath(source, id)}/metadata`);
+}
+export async function updateVaultResumeMetadata(source: VaultSource, id: number | string, input: VaultResumeMetadataUpdate): Promise<{ metadata: VaultResumeMetadata }> {
+  return jsonFetch(`${vaultPath(source, id)}/metadata`, { method: "PATCH", body: JSON.stringify(input) });
+}
+export async function deleteVaultResume(source: VaultSource, id: number | string): Promise<VaultResumeDeletion> {
+  return jsonFetch(vaultPath(source, id), { method: "DELETE" });
 }
 
 export async function retainVaultApplicationResume(id: number | string, source: "scout" | "primary", resumeId: number | string) {
@@ -1857,4 +1912,36 @@ export async function spiderclawAnalyze(opts: SpiderclawAnalyzeOptions): Promise
     method: "POST",
     body: JSON.stringify(opts),
   });
+}
+
+// ── Production readiness (admin) ─────────────────────────────────────────────
+export type ReadinessScope = "preview" | "published" | "native";
+export type ReadinessCheckStatus = "passed" | "blocked" | "pending" | "not_applicable";
+export interface RecruiterReadiness {
+  scope: ReadinessScope;
+  observedAt: string;
+  summaryState: "blocked" | "pending" | "observations_current";
+  checks: Array<{
+    id: string; title: string; status: ReadinessCheckStatus; detail: string;
+    nextStep: string; evidenceSource: string; checkedAt: string | null;
+  }>;
+  cleanup: {
+    approvedScouts: number; archivedScouts: number; missingScouts: number; remainingScouts: number;
+    approvedJobs: number; closedJobs: number; missingJobs: number; remainingJobs: number;
+    activeOperatorScouts: number;
+  };
+  mailbox: {
+    configured: boolean;
+    authenticationStatus: "not_configured" | "not_verified" | "verified" | "failed" | "stale";
+    lastCheckedAt: string | null;
+  };
+  limitations: string[];
+}
+
+export async function getRecruiterReadiness(): Promise<RecruiterReadiness> {
+  return jsonFetch("recruiter/readiness");
+}
+
+export async function verifyRecruiterMailboxAccess(): Promise<RecruiterReadiness> {
+  return jsonFetch("recruiter/readiness/mailbox-check", { method: "POST", body: JSON.stringify({}) });
 }

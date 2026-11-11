@@ -149,6 +149,15 @@ beforeAll(() => {
           ? input.href
           : (input as Request).url;
 
+    if (new URL(urlStr).pathname.startsWith("/api/crm/")) {
+      const { generateToken } = await import("../middleware/security.js");
+      const headers = new Headers(init?.headers);
+      if (!headers.has("Authorization")) {
+        headers.set("Authorization", `Bearer ${generateToken("transcript-fixture@example.test", false)}`);
+      }
+      init = { ...init, headers };
+    }
+
     // Intercept sidecar signed-URL requests
     if (urlStr.startsWith(SIDECAR_BASE)) {
       const body = JSON.parse((init?.body as string) ?? "{}") as {

@@ -1,6 +1,115 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+require_native_pi_runtime() {
+  node - <<'NODE'
+if (process.platform !== "linux" || process.arch !== "arm64" ||
+    Number(process.versions.node.split(".")[0]) < 20) {
+  process.stderr.write("Pi installation requires Linux ARM64 and an existing Node 20+ runtime; no changes made.\n");
+  process.exit(1);
+}
+NODE
+}
+
+validate_api_url() {
+  node - "$1" <<'NODE'
+try {
+  const value = process.argv[2];
+  if (value !== value.trim() || /[\\\x00-\x20]/.test(value)) throw new Error();
+  const url = new URL(value);
+  const decodedPath = decodeURIComponent(url.pathname);
+  if (url.username || url.password || url.search || url.hash ||
+      /(?:^|\/)api\/?$/i.test(decodedPath) ||
+      decodedPath.includes("//") || /%2f|%5c/i.test(url.pathname) ||
+      process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") throw new Error();
+  const octets = url.hostname.split(".").map(Number);
+  const ipv4 = octets.length === 4 && octets.every(n => Number.isInteger(n) && n >= 0 && n <= 255);
+  const local = url.hostname === "localhost" || (ipv4 &&
+    (octets[0] === 127 || octets[0] === 10 ||
+      (octets[0] === 192 && octets[1] === 168) ||
+      (octets[0] === 169 && octets[1] === 254) ||
+      (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31)));
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) throw new Error();
+  if (url.protocol === "http:") {
+    process.stderr.write("WARNING: explicit LAN/loopback HTTP does not authenticate the Hub and exposes enrollment material in transit; prefer HTTPS.\n");
+  }
+} catch {
+  process.stderr.write("Invalid API upstream base: use HTTPS (or explicit private/loopback HTTP), without credentials, query, fragment or a terminal /api; TLS verification must remain enabled.\n");
+  process.exit(1);
+}
+NODE
+}
+
+prepare_install_directories() {
+  local config_dir="$1" data_dir="$2" agent_dir="$3" unit_dir="$4" parent
+  node - "$config_dir" "$data_dir" "$agent_dir" "$unit_dir" <<'NODE' || return 1
+const fs = require("fs"), path = require("path");
+const shared = new Set(["/", "/etc", "/var", "/var/lib", "/usr", "/usr/local",
+  "/usr/local/sbin", "/etc/systemd", "/etc/systemd/system", "/tmp", "/run"]);
+try {
+  const dirs = process.argv.slice(2);
+  for (let index = 0; index < dirs.length; index++) {
+    const dir = dirs[index];
+    if (!path.isAbsolute(dir) || /[\r\n]/.test(dir) ||
+        (index < 2 && shared.has(path.resolve(dir)))) throw new Error();
+    let current = path.resolve(dir);
+    for (;;) {
+      try {
+        const stat = fs.lstatSync(current);
+        if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error();
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+      const parent = path.dirname(current);
+      if (parent === current) break;
+      current = parent;
+    }
+  }
+} catch {
+  process.stderr.write("Unsafe Pi fleet directory layout; refusing shared private roots or symlinked ancestors.\n");
+  process.exit(1);
+}
+NODE
+  # Never chmod shared /usr/local/sbin or /etc/systemd/system to private mode.
+  for parent in "$agent_dir" "$unit_dir"; do
+    if [[ -L "$parent" || ( -e "$parent" && ! -d "$parent" ) ]]; then
+      echo "unsafe Pi fleet installation parent; no file replacement performed" >&2
+      return 1
+    fi
+    if [[ ! -d "$parent" ]]; then
+      install -d -o root -g root -m 755 "$parent" || return 1
+    fi
+  done
+  install -d -o root -g root -m 700 "$config_dir" "$data_dir" "$data_dir/spool" || return 1
+}
+
+acquire_install_lock() {
+  local lock_dir="${1:-/run/pi-fleet-installer}"
+  command -v flock >/dev/null 2>&1 || { echo "flock is required; no installation performed" >&2; return 1; }
+  node - "$lock_dir" <<'NODE' || return 1
+const fs = require("fs"), path = require("path");
+try {
+  const dir = process.argv[2];
+  if (!path.isAbsolute(dir)) throw new Error();
+  try { fs.mkdirSync(dir, { mode: 0o700 }); } catch (e) { if (e.code !== "EEXIST") throw e; }
+  const stat = fs.lstatSync(dir);
+  if (!stat.isDirectory() || stat.isSymbolicLink() ||
+      stat.uid !== process.getuid() || (stat.mode & 0o777) !== 0o700) throw new Error();
+  const lock = path.join(dir, "install.lock");
+  try {
+    const s = fs.lstatSync(lock);
+    if (!s.isFile() || s.isSymbolicLink() || s.uid !== process.getuid() ||
+        (s.mode & 0o077) !== 0) throw new Error();
+  } catch (e) { if (e.code !== "ENOENT") throw e; }
+} catch {
+  process.stderr.write("Unsafe Pi fleet installer lock directory or file; no installation performed.\n");
+  process.exit(1);
+}
+NODE
+  exec 9>"$lock_dir/install.lock" || return 1
+  flock -n 9 || { echo "another Pi fleet installation is in progress; no installation performed" >&2; return 1; }
+}
+
 # Resolve existing identity before the installer creates or changes anything.
 # This function is also intentionally sourceable for the non-root focused test.
 resolve_identity() {
@@ -33,11 +142,15 @@ try {
   }
 } catch (error) {
   if (error.code !== "ENOENT") {
-    process.stderr.write(`invalid existing agent configuration: ${error.message}\n`);
+    process.stderr.write("invalid existing agent configuration; refusing changes\n");
     process.exit(1);
   }
 }
 
+if (!current && roleWasSet !== "true") {
+  process.stderr.write("a new Pi installation requires --role sovereign or --role pentest; no role is inferred\n");
+  process.exit(2);
+}
 if (current && roleWasSet === "true" && requestedRole !== current.role) {
   process.stderr.write("requested role conflicts with configured identity\n");
   process.exit(1);
@@ -165,13 +278,14 @@ try {
   process.stdout.write(`Enrollment/key: ${s.localEnrollmentConfigured === true ? "enrolled" : "pending"}; SHA-256 fingerprint ${value(s.publicKeyFingerprintSha256)}\n`);
   const ack = s.lastAcceptedHeartbeat;
   if (ack && s.freshSignedHeartbeatAccepted === true) {
-    process.stdout.write(`Locally cached API heartbeat: accepted and verified; fresh as of ${value(ack.verifiedAt)}\n`);
+    process.stdout.write(`Locally cached Hub acknowledgement reported; fresh as of ${value(ack.verifiedAt)}\n`);
   } else if (ack) {
-    process.stdout.write(`API heartbeat: accepted and verified, but stale (${value(ack.verifiedAt)}); waiting for a fresh signed heartbeat\n`);
+    process.stdout.write(`Locally cached Hub acknowledgement reported, but stale (${value(ack.verifiedAt)}); waiting for a fresh signed heartbeat\n`);
   } else {
     process.stdout.write("API heartbeat: no locally cached accepted heartbeat; check Hub for authoritative status\n");
   }
   process.stdout.write("This status does not detect the peer Pi or prove physical location.\n");
+  process.stdout.write("Cached acknowledgement is not Hub-authoritative evidence; HTTP does not authenticate the Hub.\n");
   process.stdout.write("Read-only local evidence browser: http://127.0.0.1:8765/ (when the installed agent service is running, including pending/offline enrollment).\n");
   process.stdout.write("For remote access, use an SSH tunnel: ssh -L 8765:127.0.0.1:8765 <pi-user>@<pi-address>, then open that link locally.\n");
   process.stdout.write("The browser binds to loopback only; it is not the separate SpiderClaw Pi1 UI on port 80.\n");
@@ -456,7 +570,7 @@ while (($#)); do
       NODE_ID="$2"; NODE_ID_SET=true; shift 2 ;;
     --enable-passive-host-diagnostics)
       ENABLE_PASSIVE_HOST_DIAGNOSTICS=true; shift ;;
-    *) echo "unknown option: $1" >&2; return 2 ;;
+    *) echo "unknown installer option; no changes made" >&2; return 2 ;;
   esac
 done
 [[ -n "$API" ]] || { echo "--api-url is required" >&2; return 2; }
@@ -471,22 +585,7 @@ done
   agent_dir="$(dirname "$agent_file")"
   unit_dir="$(dirname "$unit_file")"
   recovery_config="${config_file}.recovery"
-  node - "$API" <<'NODE' || return 2
-try {
-  const url = new URL(process.argv[2]);
-  const octets = url.hostname.split(".").map(Number);
-  const ipv4 = octets.length === 4 && octets.every(n => Number.isInteger(n) && n >= 0 && n <= 255);
-  const local = url.hostname === "localhost" || (ipv4 &&
-    (octets[0] === 127 || octets[0] === 10 ||
-      (octets[0] === 192 && octets[1] === 168) ||
-      (octets[0] === 169 && octets[1] === 254) ||
-      (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31)));
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) throw new Error();
-} catch {
-  process.stderr.write("invalid API URL: HTTPS is required except for explicit private/loopback Hub URLs\n");
-  process.exit(1);
-}
-NODE
+  validate_api_url "$API" || return 2
   config_source="$config_file"
   if [[ -f "$recovery_config" && ! -L "$recovery_config" ]] &&
      node - "$config_file" "$recovery_config" <<'NODE'
@@ -515,7 +614,7 @@ NODE_ID="${resolved#*$'\n'}"
     require_existing_sovereign_enrollment "$config_file" "$agent_file" "$data_root" || return 1
   fi
 
-  install -d -o root -g root -m 700 "$config_dir" "$data_dir" "$data_dir/spool" "$agent_dir" "$unit_dir" || return 1
+  prepare_install_directories "$config_dir" "$data_dir" "$agent_dir" "$unit_dir" || return 1
   staged_config="$(mktemp "${config_file}.stage.XXXXXX")" || return 1
   staged_agent="${agent_file}.stage.$$"
   staged_unit="${unit_file}.stage.$$"
@@ -526,14 +625,15 @@ NODE_ID="${resolved#*$'\n'}"
   else
     rm -f "$staged_config"
   fi
-  if [[ ! -f "$(dirname "${BASH_SOURCE[0]}")/$(basename "$agent_file").mjs" ]]; then
-install -o root -g root -m 755 "$(dirname "$0")/pi-fleet-agent.mjs" /usr/local/sbin/pi-fleet-agent
-  else
-    if ! install -o root -g root -m 755 "$(dirname "${BASH_SOURCE[0]}")/pi-fleet-agent.mjs" "$staged_agent"; then
-      rm -f "$staged_config" "$staged_agent"
-      return 1
-    fi
+  # PI_FLEET_AGENT_STAGE_BEGIN
+  local agent_source="$(dirname "${BASH_SOURCE[0]}")/pi-fleet-agent.mjs"
+  if [[ ! -f "$agent_source" || -L "$agent_source" ]] ||
+     ! install -o root -g root -m 755 "$agent_source" "$staged_agent"; then
+    rm -f "$staged_config" "$staged_agent"
+    echo "Pi fleet payload unavailable or staging failed; existing executable was not replaced" >&2
+    return 1
   fi
+  # PI_FLEET_AGENT_STAGE_END
 
   if ! enroll_transaction "$staged_config" "$staged_agent" "$data_root" "$API" "$ROLE" "$NODE_ID"; then
     rm -f "$staged_config" "$staged_agent"
@@ -543,8 +643,7 @@ install -o root -g root -m 755 "$(dirname "$0")/pi-fleet-agent.mjs" /usr/local/s
   cat >"$staged_unit" <<UNIT
 [Unit]
 Description=Guardian Posse signed Pi fleet telemetry
-After=network-online.target
-Wants=network-online.target
+After=local-fs.target
 [Service]
 Type=simple
 ExecStart=$agent_file run
@@ -608,8 +707,20 @@ NODE
 }
 
 install_main() {
+  if [[ "${1:-}" == --help && $# -eq 1 ]]; then
+    echo "Native Linux ARM64 Pi fleet installer (Node 20+)."
+    echo "Usage: install-pi-fleet-agent.sh --api-url UPSTREAM_BASE --role sovereign|pentest [--node-id ID] [--enable-passive-host-diagnostics]"
+    echo "Host-mutating: requires separately approved media, independent trust, recovery and maintenance scope."
+    echo "Installation completion is not production readiness. Never put enrollment tickets in arguments."
+    return 0
+  fi
   [[ $EUID -eq 0 ]] || { echo "run as root" >&2; return 1; }
-  install_main_impl "$@"
+  require_native_pi_runtime || return 1
+  (
+    umask 077
+    acquire_install_lock || exit 1
+    install_main_impl "$@"
+  )
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

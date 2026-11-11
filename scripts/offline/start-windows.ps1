@@ -90,6 +90,13 @@ Get-Content $EnvFile | Where-Object { $_ -match "^[A-Z_]+=" -and $_ -notmatch "^
     [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
 }
 
+# Offline services use local identity regardless of inherited cloud settings.
+# Preserve existing keys/accounts; do not enable login-free access on Windows.
+$env:GP_AUTH_MODE = "local"
+$env:VITE_GP_AUTH_MODE = "local"
+$env:GP_LOCAL_OPERATOR_ACCESS = "disabled"
+$env:VITE_GP_LOCAL_OPERATOR_ACCESS = "disabled"
+
 # ── Validate DATABASE_URL ──────────────────────────────────────────────────────
 # Fail fast with a clear message when DATABASE_URL is absent or empty — the
 # server will otherwise crash immediately with a cryptic Postgres error.

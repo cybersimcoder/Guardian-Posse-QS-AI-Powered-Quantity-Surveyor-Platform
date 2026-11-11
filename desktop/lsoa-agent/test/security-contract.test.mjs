@@ -35,8 +35,9 @@ test("renderer receives a narrow, invoke-only LSOA IPC surface", () => {
   assert.doesNotMatch(preload, /exposeInMainWorld\([^)]*ipcRenderer/);
   for (const handler of expectedHandlers) {
     assert.match(preload, new RegExp(`ipcRenderer\\.invoke\\("${handler.replaceAll(":", "\\:")}"`));
-    assert.match(main, new RegExp(`ipcMain\\.handle\\("${handler.replaceAll(":", "\\:")}"`));
+    assert.match(main, new RegExp(`ipc\\.handle\\("${handler.replaceAll(":", "\\:")}"`));
   }
+  assert.match(main, /ipcMain\.handle\(channel, skills\.govern\(channel, handler\)\)/);
 });
 
 test("public configuration never returns Hub credentials", () => {
@@ -52,7 +53,7 @@ test("Ollama-unavailable state is explicit and preserves local-only behavior", (
   assert.match(ollamaStatus, /isAllowedOllamaUrl\(endpoint\)/);
   assert.match(ollamaStatus, /only connects to Ollama on localhost or loopback HTTP/);
 
-  const ollamaUrlGuard = section(main, "function isAllowedOllamaUrl", "function normalizeHubApiUrl");
+  const ollamaUrlGuard = section(main, "function isAllowedOllamaUrl", "function isAllowedHubUrl");
   assert.match(ollamaUrlGuard, /127\.0\.0\.1/);
   assert.match(ollamaUrlGuard, /::1/);
   assert.match(ollamaUrlGuard, /localhost/);

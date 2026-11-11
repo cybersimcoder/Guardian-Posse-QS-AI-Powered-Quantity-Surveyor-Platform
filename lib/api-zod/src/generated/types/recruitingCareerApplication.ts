@@ -10,7 +10,8 @@ import type { RecruitingCareerApplicationStatus } from './recruitingCareerApplic
 
 export interface RecruitingCareerApplication {
   id: number;
-  jobId: number;
+  /** @nullable */
+  jobId: number | null;
   jobTitle: string;
   /** @nullable */
   companyName: string | null;

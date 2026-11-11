@@ -11,7 +11,8 @@
  */
 
 import { Router } from "express";
-import { getAuth, clerkClient } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { z } from "zod/v4";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";

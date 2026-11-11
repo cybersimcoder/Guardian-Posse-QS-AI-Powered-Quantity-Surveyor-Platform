@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { getApiBase } from '@/lib/api';
 import { getToken } from '@/lib/auth';
+import { downloadEvidencePack, evidencePackFailureMessage } from '@/lib/evidencePackDownload';
 import EvidenceChainStatus from '@/components/EvidenceChainStatus';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -234,6 +235,9 @@ export default function Collect() {
   // ── Snapshot / pack ──
   const [snapshotting, setSnapshotting] = useState(false);
   const [snapshotMsg,  setSnapshotMsg]  = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [packFeedback, setPackFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const packInFlight = useRef(false);
 
   // ── All controls for autocomplete ──
   const [allControls, setAllControls] = useState<{id:string;title:string;family:string}[]>([]);
@@ -352,15 +356,19 @@ export default function Collect() {
 
   // ── Pack download ──
   async function handlePack() {
-    const r = await fetch(`${base}/api/otcomply/intelligence/evidence/pack`, { headers: authHeaders() });
-    if (!r.ok) return;
-    const blob = await r.blob();
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href     = url;
-    a.download = `evidence-pack-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (packInFlight.current) return;
+    packInFlight.current = true;
+    setExporting(true);
+    setPackFeedback(null);
+    try {
+      await downloadEvidencePack(`${base}/api/otcomply/intelligence/evidence/pack`, authHeaders());
+      setPackFeedback({ ok: true, text: "Download requested. Check your browser's downloads." });
+    } catch (error) {
+      setPackFeedback({ ok: false, text: evidencePackFailureMessage(error) });
+    } finally {
+      packInFlight.current = false;
+      setExporting(false);
+    }
   }
 
   // ── Filtered feed ──
@@ -432,10 +440,10 @@ export default function Collect() {
               <Camera className={`w-3.5 h-3.5 ${snapshotting ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Snapshot</span>
             </button>
-            <button onClick={handlePack}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-all">
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Export Pack</span>
+            <button onClick={handlePack} disabled={exporting} aria-busy={exporting} aria-label="Export Pack"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-all disabled:opacity-50">
+              {exporting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">{exporting ? 'Exporting…' : 'Export Pack'}</span>
             </button>
             <button onClick={loadAll}
               title="Refresh"
@@ -447,6 +455,12 @@ export default function Collect() {
       </div>
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-6">
+        {packFeedback && (
+          <div role={packFeedback.ok ? 'status' : 'alert'}
+            className={`mb-4 rounded border px-4 py-3 text-sm ${packFeedback.ok ? 'border-primary/40 text-primary' : 'border-red-500/40 text-red-400'}`}>
+            {packFeedback.text}
+          </div>
+        )}
         <EvidenceChainStatus />
       </div>
 

@@ -10,6 +10,7 @@
 import { Router } from "express";
 import { pool } from "@workspace/db";
 import { requireAdmin } from "../middleware/security.js";
+import { recoverableReadiness } from "../lib/recoverableReadiness.js";
 
 // Public router — GET list + GET single (mounted BEFORE protectedRouter wall)
 export const wlrPublicRouter = Router();
@@ -18,7 +19,8 @@ export const wlrProtectedRouter = Router();
 wlrProtectedRouter.use(requireAdmin);
 
 // ── Bootstrap table ──────────────────────────────────────────────────────────
-export const whiteLabelRegistryReady = pool.query(`
+export const whiteLabelRegistryReady = recoverableReadiness(async () => {
+  await pool.query(`
   CREATE TABLE IF NOT EXISTS white_label_partners (
     id                  SERIAL PRIMARY KEY,
     slug                TEXT UNIQUE NOT NULL,
@@ -54,8 +56,29 @@ export const whiteLabelRegistryReady = pool.query(`
     target TEXT,
     details JSONB NOT NULL DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  )
-`).then(async () => {
+  );
+  -- Both customer management and telemetry await this shared promise. Create
+  -- their common membership store before either starts its own schema work:
+  -- concurrent CREATE TABLE IF NOT EXISTS can still race in PostgreSQL's
+  -- type catalogue when the table does not exist yet.
+  CREATE TABLE IF NOT EXISTS white_label_workspace_members (
+    id SERIAL PRIMARY KEY,
+    partner_slug TEXT NOT NULL,
+    clerk_user_id TEXT,
+    email TEXT,
+    role TEXT NOT NULL DEFAULT 'viewer',
+    status TEXT NOT NULL DEFAULT 'active',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (clerk_user_id IS NOT NULL OR email IS NOT NULL)
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS uq_wl_workspace_member_user
+    ON white_label_workspace_members (partner_slug, clerk_user_id)
+    WHERE clerk_user_id IS NOT NULL;
+  CREATE UNIQUE INDEX IF NOT EXISTS uq_wl_workspace_member_email
+    ON white_label_workspace_members (partner_slug, LOWER(email))
+    WHERE email IS NOT NULL;
+`);
   // Retain the BFS partner record without claiming a standalone deployed artifact.
   await pool.query(`
     INSERT INTO white_label_partners
@@ -84,7 +107,7 @@ export const whiteLabelRegistryReady = pool.query(`
     WHERE slug = 'brown-federal-services'
   `);
   console.log("[white-label-registry] table ready");
-}).catch((e: unknown) => console.error("[white-label-registry] table error:", e));
+});
 
 // ── GET /api/white-label-registry  (public) ──────────────────────────────────
 wlrPublicRouter.get("/white-label-registry", async (req, res) => {

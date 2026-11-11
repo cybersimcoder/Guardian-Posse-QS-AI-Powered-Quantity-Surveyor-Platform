@@ -4,8 +4,14 @@
  * PCM^RTOS + Nucleus + GP_RTOS + SpiderClaw + Automations + Secure Comms
  */
 
+import { NativeBridgeResults } from "@/components/NativeBridgeResults";
+import { FullHubInstallFlow } from "@/components/FullHubInstallFlow";
+import { InstallationStart } from "@/components/InstallationStart";
+import { GridPiBridge } from "@/components/GridPiBridge";
+import { resolveHubUrl } from "@/lib/hubUrl";
 import { useState, useEffect, useCallback } from "react";
 import { useLocation, Link } from "wouter";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 // NOTE: Do NOT import useClerk/useUser from @clerk/react directly in page
 // components — those hooks throw on the Pi (no ClerkProvider). Use useAuth()
 // from @/lib/authContext instead, which is always safe.
@@ -20,12 +26,16 @@ import {
   Heart, Plane, BrainCircuit, Search, X as XIcon, ScanLine,
   Target, Usb, Play, Settings, Hash, Clock,
 } from "lucide-react";
-import { useAuth } from "@/lib/authContext";
+import { useAuth, isOfflineMode } from "@/lib/authContext";
+import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { NucleusOperatorTelemetry } from "@/components/NucleusOperatorTelemetry";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import FleetDeployTab from "@/components/FleetDeployTab";
+import { VerigateOperationalEvidencePanel } from "@/components/VerigateOperationalEvidencePanel";
+import { HubDemoProfileNote } from "@/components/HubDemoProfileNote";
 import { EdgePresencePanel } from "@/components/EdgePresencePanel";
+import { GlobalFleetPanel } from "@/components/GlobalFleetPanel";
 import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
 
 const KOJIE_EMAILS = new Set([
@@ -267,7 +277,7 @@ function SectionHeader({ icon: Icon, label, color = "amber" }: { icon: React.Com
 // ── System status card ─────────────────────────────────────────────────────────
 
 type SystemStatus = {
-  label: string; ok: boolean; latencyMs: number; data?: unknown; error?: string;
+  label: string; ok: boolean; latencyMs: number; data?: unknown; error?: string; detail?: string;
 };
 
 type StatusResult = {
@@ -391,7 +401,7 @@ function SystemCard({ s }: { s: SystemStatus }) {
         <StatusDot ok={s.ok} />
       </div>
       <div className="text-xs text-slate-500">
-        {s.ok ? `${s.latencyMs} ms` : s.error ?? "offline"}
+        {s.ok ? s.detail ?? `${s.latencyMs} ms` : s.error ?? "offline"}
       </div>
     </div>
   );
@@ -501,40 +511,12 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 // ──────────────────────────────────────────────────────────────────────────────
 
 function HubMacFlow() {
-  return (
-    <div className="space-y-4 pt-1">
-      <p className="text-slate-500 text-xs leading-relaxed">
-        Turns your Mac into the <strong className="text-slate-300">GP command hub</strong> — PostgreSQL, Ollama (local AI, no cloud),
-        nginx, and launchd auto-start. Optimised for Apple Silicon; runs on Intel too.
-        Safe to re-run — every step is idempotent.
-      </p>
-      <div className="space-y-4">
-        <Step n={1} title="Generate a 30-minute signed install URL, then run it">
-          <GenerateInstallLinkButton
-            target="mac-hub"
-            filename="gp-mac-hub-install.sh"
-            curlPrefix=""
-          />
-          <p className="text-slate-600 text-[10px] mt-2">Options: <code className="font-mono">--port 8080</code> · <code className="font-mono">--hub-ip 192.168.x.x</code> · <code className="font-mono">--skip-model</code></p>
-        </Step>
-        <Step n={2} title="Add your Clerk key (first install only)">
-          <CmdBlock cmd="VITE_CLERK_PUBLISHABLE_KEY=pk_test_…" label="open .env.offline and set:" />
-          <p className="text-slate-600 text-[10px] mt-1.5">Get it at dashboard.clerk.com → API Keys. <code className="font-mono">pk_test_…</code> works on localhost.</p>
-        </Step>
-        <Step n={3} title="Start the hub">
-          <CmdBlock cmd="bash scripts/offline/start.sh" />
-          <p className="text-slate-600 text-[10px] mt-1.5">Or double-click <code className="font-mono">start.command</code>. Opens at <code className="font-mono">http://&lt;MAC-IP&gt;:8080</code></p>
-        </Step>
-      </div>
-      <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-[10px] text-slate-500 space-y-0.5">
-        <p className="font-semibold text-slate-400 mb-1">What the script installs automatically</p>
-        <p>① Homebrew · Node.js 20 · pnpm&nbsp;&nbsp; ② PostgreSQL 16 (brew service)</p>
-        <p>③ Ollama + model sized for your RAM&nbsp;&nbsp; ④ GP repo + full build</p>
-        <p>⑤ nginx on :8080 · hub-info.env with Pi connect commands</p>
-        <p>⑥ launchd plist (com.guardianposse.hub) — survives reboots</p>
-      </div>
-    </div>
-  );
+  return <div className="space-y-3">
+    <a className="text-xs text-emerald-300 underline" href="/full-hub-install">
+      Open the public installation guide without command-center access
+    </a>
+    <FullHubInstallFlow apiBase={API} />
+  </div>;
 }
 
 function HubWindowsFlow() {
@@ -790,7 +772,7 @@ function InstallationTab({
               curlPrefix="sudo "
             />
             <a
-              href="/kojie-tools/pentest-pi"
+              href={resolveHubUrl("/kojie-tools/pentest-pi")}
               className="mt-2 flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-red-800/60 bg-red-950/30 text-red-200 hover:bg-red-900/40 text-xs font-semibold transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1215,11 +1197,12 @@ function ComplianceCard({
     orange:  "border-orange-800/50 bg-orange-950/20 hover:border-orange-600/60",
   };
   const cls = colors[color] ?? colors.emerald;
+  const resolvedHref = resolveHubUrl(href);
   const isExternal = href.startsWith("http");
   const isCrossArtifact = href.startsWith("/guardianposse-grid/");
   const handleClick = () => {
     if (isExternal) window.open(href, "_blank");
-    else if (isCrossArtifact) window.location.href = href;
+    else if (isCrossArtifact || resolvedHref !== href) window.location.href = resolvedHref;
     else setLoc(href);
   };
   return (
@@ -1255,7 +1238,7 @@ function QuickLink({ label, path, href, icon: Icon, color = "violet" }: {
   };
   const cls = colors[color] ?? colors.violet;
   const handleClick = () => {
-    if (href) { window.location.href = href; }
+    if (href) { window.location.href = resolveHubUrl(href); }
     else if (path) { setLoc(path); }
   };
   return (
@@ -1310,7 +1293,8 @@ type FleetNode = {
   ageMs?: number;
 };
 export default function KojieHub() {
-  const { userEmail } = useAuth();
+  useEffect(() => { document.title = "Guardian Posse Hub — AI Governance & AI Cybersecurity"; }, []);
+  const { userEmail, getApiToken } = useAuth();
   const { isLoaded, isSignedIn } = useAuth();
   const [, setLoc] = useLocation();
 
@@ -1319,9 +1303,11 @@ export default function KojieHub() {
 
   const [status, setStatus] = useState<StatusResult | null>(null);
   const [statusLoading, setStatusLoading] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
 
   const [mesh, setMesh] = useState<MeshTopology | null>(null);
   const [meshLoading, setMeshLoading] = useState(false);
+  const [meshError, setMeshError] = useState<string | null>(null);
 
   const [arcsCert, setArcsCert] = useState<ArcsCertData | null>(null);
   const [arcsScore, setArcsScore] = useState<ArcsScoreData | null>(null);
@@ -1422,7 +1408,17 @@ export default function KojieHub() {
 
   const [notifyState, setNotifyState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [notifyMsg, setNotifyMsg] = useState("");
-  const [activeTab, setActiveTab] = useState<"installation" | "pi-scripts" | "fleet-deploy">("installation");
+  const [activeTab, setActiveTabState] = useState<"installation" | "pi-scripts" | "fleet-deploy">(() => {
+    const requested = new URLSearchParams(window.location.search).get("workspace");
+    return requested === "pi-scripts" || requested === "fleet-deploy" ? requested : "installation";
+  });
+  const [legacyInstallOpen, setLegacyInstallOpen] = useState(false);
+  const setActiveTab = (tab: typeof activeTab) => {
+    setActiveTabState(tab);
+    const url = new URL(window.location.href);
+    url.searchParams.set("workspace", tab);
+    window.history.replaceState(window.history.state, "", url);
+  };
   const [installMode, setInstallMode] = useState<InstallMode>("hub");
   const [preferredEdgePlatform, setPreferredEdgePlatform] = useState<EdgePlatform>("pi");
   const [showGovModal, setShowGovModal] = useState(false);
@@ -1440,20 +1436,35 @@ export default function KojieHub() {
 
   const loadStatus = useCallback(async () => {
     setStatusLoading(true);
+    setStatusError(null);
     try {
       const r = await fetch(`${API}/api/kojie/status`);
+      if (!r.ok) throw new Error(`Service observations unavailable (HTTP ${r.status}).`);
       const d = await r.json();
-      if (d && Array.isArray(d.systems)) setStatus(d);
-    } catch { /* silent */ } finally { setStatusLoading(false); }
+      if (!d || !Array.isArray(d.systems)) throw new Error("Service observations returned an invalid response.");
+      setStatus(d);
+    } catch (error) {
+      setStatusError(error instanceof Error ? error.message : "Service observations unavailable.");
+    } finally { setStatusLoading(false); }
   }, []);
 
   const loadMesh = useCallback(async () => {
     setMeshLoading(true);
+    setMeshError(null);
     try {
       const r = await fetch(`${API}/api/pi-mesh/topology`);
+      if (!r.ok) throw new Error(`Mesh observations unavailable (HTTP ${r.status}).`);
       const d = await r.json();
-      if (d && Array.isArray(d.peers)) setMesh(d);
-    } catch { /* silent */ } finally { setMeshLoading(false); }
+      if (!d || !Array.isArray(d.peers) || !Array.isArray(d.links) ||
+          !Array.isArray(d.partitions) || !Array.isArray(d.offlineQueue) ||
+          !d.summary || !["totalPeers", "activePeers", "activeLinks", "pendingOfflineReceipts", "openPartitions"]
+            .every(key => typeof d.summary[key] === "number")) {
+        throw new Error("Mesh observations returned an incomplete response.");
+      }
+      setMesh(d);
+    } catch (error) {
+      setMeshError(error instanceof Error ? error.message : "Mesh observations unavailable.");
+    } finally { setMeshLoading(false); }
   }, []);
 
   const loadArcsCert = useCallback(async () => {
@@ -1540,6 +1551,7 @@ export default function KojieHub() {
       <div className="min-h-screen flex items-center justify-center bg-[#070711]">
         <div className="text-center">
           <Lock className="w-10 h-10 text-amber-400 mx-auto mb-4" />
+          <h1 className="text-xl font-bold text-cyan-300 mb-2">Guardian Posse Hub</h1>
           <p className="text-slate-300 font-semibold mb-2">Sign in required</p>
           <button onClick={() => setLoc("/sign-in?redirect_url=/kojie")} className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">Sign In</button>
         </div>
@@ -1552,7 +1564,7 @@ export default function KojieHub() {
       <div className="min-h-screen flex items-center justify-center bg-[#070711]">
         <div className="text-center max-w-sm">
           <ShieldCheck className="w-10 h-10 text-rose-400 mx-auto mb-4" />
-          <p className="text-slate-200 font-bold mb-2">KOJIE-Tier Access Only</p>
+          <h1 className="text-slate-200 font-bold mb-2">Guardian Posse Hub — Restricted Access</h1>
           <p className="text-slate-500 text-sm">This area is restricted to authorized Guardian Posse identities.</p>
         </div>
       </div>
@@ -1562,45 +1574,65 @@ export default function KojieHub() {
   // ── Authenticated KOJIE view ─────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-[#070711] text-slate-100">
+      <details className="mx-auto max-w-6xl px-6 pt-4">
+        <summary className="cursor-pointer text-xs text-slate-400">Advanced navigation and native diagnostics</summary>
       <NucleusOperatorTelemetry compact />
+      <div className="mx-auto max-w-6xl px-6 pt-4"><NativeBridgeResults /></div>
+      <nav aria-label="Guardian Posse Hub tools" className="mx-auto max-w-6xl px-6 pt-4 flex flex-wrap gap-4 text-sm text-cyan-300">
+        <Link href="/">Guardian Posse home</Link>
+        <Link href="/pi-crossover-provision">Add a Pi</Link>
+        <Link href="/full-hub-install">Full Hub installation</Link>
+        <Link href="/pi-telemetry">Pi telemetry</Link>
+        <Link href="/sovereign-hub">Edge Control Center</Link>
+        <Link href="/kojie-tools/audit-trail">PCM Chain</Link>
+        <Link href="/trust">Trust</Link>
+        <Link href="/nucleus-codec-attestation">Nucleus</Link>
+        <Link href="/about">About</Link>
+      </nav>
       <div className="mx-auto max-w-6xl px-6 pt-4">
         <Link href="/hub-governance" data-testid="link-hub-governance" className="text-sm text-amber-300 underline">
           Open Mac Hub Operator View
         </Link>
+        <span className="mx-3 text-slate-600">|</span>
+        <Link href="/governance-chains" data-testid="link-governance-chains" className="text-sm text-amber-300 underline">Governance Chains</Link>
+        <span className="mx-3 text-slate-600">|</span>
+        <Link href="/verigate-admission" data-testid="link-verigate-admission" className="text-sm text-amber-300 underline">VeriGate Admission Prep</Link>
       </div>
+      </details>
       {/* ── Identity Banner ────────────────────────────────────────────────── */}
-      <div className="border-b border-amber-900/40 bg-gradient-to-r from-amber-950/30 via-[#070711] to-[#070711] px-6 py-8">
+      <div className="border-b border-cyan-900/40 bg-gradient-to-r from-cyan-950/30 via-[#070711] to-[#070711] px-6 py-8">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="flex items-center gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-amber-950/70 border border-amber-700/60 flex items-center justify-center shadow-lg shadow-amber-900/30">
-              <Star className="w-8 h-8 text-amber-400" />
+            <div className="w-16 h-16 shrink-0 rounded-2xl bg-cyan-950/70 border border-cyan-700/60 flex items-center justify-center p-2">
+              <img src="/guardian-posse-logo.png" alt="Guardian Posse" className="w-full h-full object-contain" />
             </div>
             <div>
               <div className="flex items-center gap-3 mb-1">
-                <h1 className="text-3xl font-black tracking-tight text-amber-300">⌘ KOJIE</h1>
-                <span className="font-mono text-xs px-2 py-1 rounded border text-amber-400 bg-amber-950/60 border-amber-700/60 uppercase tracking-widest">Super-Admin</span>
+                <h1 className="text-3xl font-black tracking-tight text-cyan-300">Guardian Posse Hub</h1>
               </div>
-              <p className="text-slate-400 text-sm">James "Kojie" Collins · Guardian Posse LLC</p>
-              <p className="text-slate-600 text-xs mt-1">PCM^RTOS + Nucleus + GP_RTOS + SpiderClaw · All watching each other's backs</p>
+              <p className="text-cyan-200 text-sm">AI Governance · AI Cybersecurity</p>
+              <p className="text-slate-400 text-xs mt-1">MacBook Pro decoder Hub · Mac mini / Mac Studio alternative · Pi 1 and Pi 2 · product installation guides.</p>
             </div>
           </div>
-          <div className="flex flex-col gap-1.5">
-            {["cpweaeo@gmail.com", "kojie@kojie.works", "kojie@guardianposse.com", "travis@guardianposse.com"].map((e) => (
-              <div key={e} className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-mono ${e === userEmail?.toLowerCase() ? "border-amber-600/60 bg-amber-950/40 text-amber-300" : "border-slate-700/50 bg-slate-900/40 text-slate-500"}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${e === userEmail?.toLowerCase() ? "bg-amber-400" : "bg-slate-600"}`} />
-                {e}
-                {e === userEmail?.toLowerCase() && <span className="ml-1 text-amber-500">(active)</span>}
-              </div>
-            ))}
+          <div className="text-xs text-slate-400">
+            <p>Authorized operator workspace</p>
+            <p className="mt-1">Commercially licensed Guardian Posse tools</p>
           </div>
         </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-8 space-y-10">
 
+        <details className="rounded-xl border border-slate-800 p-4">
+          <summary className="cursor-pointer text-sm text-slate-300">Operational status, Edge and legacy setup navigation</summary>
+          <div className="mt-4 space-y-6">
+        <GridPiBridge />
+
         {/* ── Family Status ───────────────────────────────────────────────── */}
         <section>
-          <SectionHeader icon={Activity} label="Family Status — Live Health" color="emerald" />
+          <SectionHeader icon={Activity} label="Service observations" color="cyan" />
+          <p className="mt-2 mb-3 text-xs text-slate-400">API observations do not prove native installation, device authority or production acceptance.</p>
+          {statusError && <p role="alert" className="mb-3 text-xs text-rose-300">{statusError}{status ? " Showing the last successful snapshot; current state is unknown." : " Current state is unknown."}</p>}
           <div className="flex items-center justify-between mb-4">
             {status && !statusLoading && Array.isArray(status.systems) && (
               <div className="flex items-center gap-2">
@@ -1634,16 +1666,16 @@ export default function KojieHub() {
               <div className="rounded-xl border border-amber-800/50 bg-amber-950/20 p-4 flex flex-col gap-2">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-200 text-sm font-semibold">GP_RTOS Harness</span>
-                  <span className="text-xs text-amber-400 font-mono">BUILT</span>
+                  <span className="text-xs text-slate-400 font-mono">REFERENCE</span>
                 </div>
-                <div className="text-xs text-slate-500">FreeRTOS POSIX · 5/5 PASS</div>
+                <div className="text-xs text-slate-500">Hosted harness reference; no current target result in this card.</div>
               </div>
               <div className="rounded-xl border border-cyan-800/50 bg-cyan-950/20 p-4 flex flex-col gap-2">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-200 text-sm font-semibold">PCM^RTOS Testbed</span>
-                  <span className="text-xs text-cyan-400 font-mono">READY</span>
+                  <span className="text-xs text-slate-400 font-mono">REFERENCE</span>
                 </div>
-                <div className="text-xs text-slate-500">110 runners · Nucleus + rtosPCM</div>
+                <div className="text-xs text-slate-500">Nucleus + PCM testbed; live qualification is separate.</div>
               </div>
             </div>
           )}
@@ -1659,6 +1691,7 @@ export default function KojieHub() {
         </section>
 
         <EdgePresencePanel onOpenEdgeInstall={() => {
+          setLegacyInstallOpen(true);
           setActiveTab("installation");
           setInstallMode("edge");
           setPreferredEdgePlatform("macmini");
@@ -1673,33 +1706,45 @@ export default function KojieHub() {
               setActiveTab("pi-scripts");
               window.setTimeout(() => document.getElementById("hub-section-pi-deploy")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
             } else {
+              setLegacyInstallOpen(true);
               setInstallMode(process);
               setActiveTab("installation");
             }
           }}
         />
+          </div>
+        </details>
 
         {/* ── Hub Tab Switcher ─────────────────────────────────────────────── */}
-        <div className="flex gap-1 p-1 rounded-xl bg-slate-900/60 border border-slate-800">
+        <Tabs value={activeTab} onValueChange={value => setActiveTab(value as typeof activeTab)}>
+        <TabsList aria-label="Hub workspaces" className="flex h-auto w-full gap-1 p-1 rounded-xl bg-slate-900/60 border border-slate-800">
           {([
-             { id: "installation" as const, label: "⬇  Installation",  sub: "Hub · Edge Server · SDK · scripts" },
-             { id: "pi-scripts"   as const, label: "⌘  Pi Installer & Scripts",    sub: "SovereignPi deploy cards · training packs" },
-            { id: "fleet-deploy" as const, label: "🚀  Fleet Deploy",  sub: "bulk deploy · placement cards · checklists" },
+             { id: "installation" as const, label: "Installation",  sub: "Hub · Edge · installers" },
+             { id: "pi-scripts"   as const, label: "Pi Installer & Scripts",    sub: "Deploy cards · training packs" },
+            { id: "fleet-deploy" as const, label: "Fleet Deploy",  sub: "Nodes · configuration" },
           ] as const).map(tab => (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-bold transition-all flex flex-col items-center gap-0.5 ${
+            <TabsTrigger key={tab.id} value={tab.id}
+              className={`flex-1 min-w-0 whitespace-normal py-2.5 px-2 rounded-lg text-xs font-bold transition-all flex flex-col items-center gap-0.5 data-[state=active]:bg-cyan-700 data-[state=active]:text-white ${
                 activeTab === tab.id
-                  ? "bg-amber-700 text-white shadow"
+                  ? "bg-cyan-700 text-white shadow"
                   : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
               }`}>
               <span>{tab.label}</span>
-              <span className={`text-[10px] font-normal ${activeTab === tab.id ? "text-amber-200/70" : "text-slate-600"}`}>{tab.sub}</span>
-            </button>
+              <span className={`hidden sm:block text-[10px] font-normal ${activeTab === tab.id ? "text-cyan-200/70" : "text-slate-500"}`}>{tab.sub}</span>
+            </TabsTrigger>
           ))}
-        </div>
+        </TabsList>
 
         {/* ── Installation Tab ─────────────────────────────────────────────── */}
         {activeTab === "installation" && (
+          <TabsContent value="installation">
+          <InstallationStart
+            onOpenAdvanced={() => setActiveTab("pi-scripts")}
+            macFlow={<FullHubInstallFlow apiBase={API} />}
+          />
+          <details open={legacyInstallOpen} onToggle={event => setLegacyInstallOpen(event.currentTarget.open)}
+            className="mt-6 rounded-xl border border-slate-800 p-3">
+            <summary className="cursor-pointer text-xs font-semibold text-slate-300">Edge, Pi and legacy installation options</summary>
           <InstallationTab
             mode={installMode}
             onModeChange={setInstallMode}
@@ -1709,14 +1754,18 @@ export default function KojieHub() {
               window.setTimeout(() => document.getElementById("hub-section-pi-deploy")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
             }}
           />
+          </details>
+          </TabsContent>
         )}
 
         {/* ── Fleet Deploy Tab ─────────────────────────────────────────────── */}
         {activeTab === "fleet-deploy" && (
+          <TabsContent value="fleet-deploy">
           <FleetDeployTab userEmail={userEmail ?? ""} API={API} />
+          </TabsContent>
         )}
 
-        {activeTab === "pi-scripts" && (<>
+        {activeTab === "pi-scripts" && (<TabsContent value="pi-scripts">
 
         {/* ── Hub Search + Category Filter ─────────────────────────────────── */}
         <div className="space-y-3">
@@ -1916,6 +1965,7 @@ export default function KojieHub() {
                   />
                 </div>
                 {/* ── Live fleet attestation panel ─────────────────────────── */}
+                <GlobalFleetPanel />
                 <SovereignPiFleetPanel />
               </div>
             )}
@@ -1933,7 +1983,6 @@ export default function KojieHub() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <PiCard target="pi1" label="KOJIE Pi1 — Full Hub" />
               <PiCard target="pi2" label="KOJIE Pi2 — Field Agent" />
-              <HomeNetworkPiCard />
             </div>
           </div>
           )}
@@ -2380,7 +2429,7 @@ export default function KojieHub() {
                       curl -fsSL "{scriptUrl}" | bash
                     </p>
                   </div>
-                  <a href={scriptUrl} download="install-mac-hub.sh"
+                  <a href={scriptUrl} download="install-macos-monitor.sh"
                     className="flex items-center justify-center gap-2 py-2 rounded-lg bg-blue-950/40 border border-blue-800/50 hover:bg-blue-900/40 transition-colors text-blue-300 text-sm font-semibold">
                     <Download className="w-4 h-4" />
                     Download macOS Script
@@ -2645,7 +2694,7 @@ export default function KojieHub() {
           {/* CTA row */}
           <div className="flex flex-wrap gap-3">
             <a
-              href="/kojie-tools/pentest-pi"
+              href={resolveHubUrl("/kojie-tools/pentest-pi")}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-sm font-semibold transition-colors"
@@ -2842,7 +2891,7 @@ export default function KojieHub() {
 
               {/* Launch to full GUI */}
               <a
-                href="/kojie-tools/pentest-pi"
+                href={resolveHubUrl("/kojie-tools/pentest-pi")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-auto flex items-center justify-center gap-2 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold transition-colors"
@@ -3137,7 +3186,7 @@ export default function KojieHub() {
                 filename="gp-mac-wifi-defense-install.sh"
               />
               <a
-                href="/kojie-tools/pentest-pi"
+                href={resolveHubUrl("/kojie-tools/pentest-pi")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-700/50 bg-slate-900/40 hover:border-blue-700/40 text-slate-400 hover:text-blue-300 text-xs font-semibold transition-colors"
@@ -3192,7 +3241,7 @@ export default function KojieHub() {
                 ))}
               </div>
               <a
-                href="/kojie-tools/pentest-pi"
+                href={resolveHubUrl("/kojie-tools/pentest-pi")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-auto flex items-center justify-center gap-2 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold transition-colors"
@@ -3208,6 +3257,7 @@ export default function KojieHub() {
         {/* ── Pi Sovereign Mesh Network — FAM-PMN ─────────────────────────── */}
         <section id="hub-section-pi-mesh">
           <SectionHeader icon={GitMerge} label="Pi Sovereign Mesh — FAM-PMN · GP-#1398–#1407" color="cyan" />
+          {meshError && <p role="alert" className="mt-2 text-xs text-rose-300">{meshError}{mesh ? " Showing the previous snapshot; current state is unknown." : ""}</p>}
 
           {/* Mesh status bar */}
           <div className="flex items-center justify-between mb-4">
@@ -3494,7 +3544,7 @@ export default function KojieHub() {
           <SectionHeader icon={FlaskConical} label="PCM^RTOS + Nucleus Testbed" color="cyan" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a
-              href="/guardianposse-grid/pcm-testbed"
+              href={resolveHubUrl("/guardianposse-grid/pcm-testbed")}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-xl border border-cyan-800/50 bg-cyan-950/20 hover:border-cyan-600/60 p-5 flex flex-col gap-3 transition-all cursor-pointer"
@@ -3689,6 +3739,8 @@ export default function KojieHub() {
         {/* ── VeriGate + AuthentiAAD ───────────────────────────────────────── */}
         <section id="hub-section-verigate">
           <SectionHeader icon={Key} label="VeriGate + AuthentiAAD" color="rose" />
+          <HubDemoProfileNote />
+          <VerigateOperationalEvidencePanel />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <button onClick={() => setLoc("/vcg-trade-governance")}
               className="rounded-xl border border-rose-800/50 bg-rose-950/10 hover:border-rose-600/60 p-5 flex flex-col gap-2 text-left transition-all">
@@ -3696,7 +3748,7 @@ export default function KojieHub() {
               <p className="text-slate-500 text-xs">VeriGate + PCM^RTOS · VTGWR win rate as cryptographic claim</p>
               <span className="text-xs font-mono text-rose-400">FAM-VTG · GP-#1368</span>
             </button>
-            <a href="/kojie-tools/authentiaad-speed" target="_blank" rel="noopener noreferrer"
+            <a href={resolveHubUrl("/kojie-tools/authentiaad-speed")} target="_blank" rel="noopener noreferrer"
               className="rounded-xl border border-amber-800/50 bg-amber-950/10 hover:border-amber-600/60 p-5 flex flex-col gap-2 text-left transition-all cursor-pointer">
               <div className="flex items-center justify-between">
                 <span className="text-amber-300 font-bold text-sm">AuthentiAAD Speed</span>
@@ -3732,7 +3784,8 @@ export default function KojieHub() {
             </button>
           </div>
         </section>
-        </>)}
+        </TabsContent>)}
+        </Tabs>
 
       {showGovModal && (
         <GovernanceFlowModal
@@ -3761,6 +3814,12 @@ function formatAgeShort(ms: number): string {
 }
 
 function SovereignPiFleetPanel() {
+  return isOfflineMode
+    ? <LocalHubFleetView title="Live Pi Fleet Attestation" embedded />
+    : <LegacySovereignPiFleetPanel />;
+}
+
+function LegacySovereignPiFleetPanel() {
   const [fleet, setFleet] = useState<FleetResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
@@ -3770,6 +3829,7 @@ function SovereignPiFleetPanel() {
     setErr(null);
     try {
       const res = await fetch(`${API}/api/pi-telemetry/sovereignpi-fleet`, {
+        headers: apiHeaders(), credentials: "include", cache: "no-store",
         signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);

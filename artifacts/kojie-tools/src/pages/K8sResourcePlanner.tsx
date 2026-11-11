@@ -100,7 +100,7 @@ resources:
     <>
       <SiteMeta
         title="Kubernetes Pod Resource Planner — CPU & Memory Sizing | Kojie.works"
-        description="Size Kubernetes pod CPU and memory requests/limits. Estimate node count, detect OOMKill risk, and get ready-to-paste YAML. Free, no login."
+        description="Size Kubernetes pod CPU and memory requests/limits. Estimate node count, detect OOMKill risk, and get ready-to-paste YAML. Part of the commercially licensed calculator bundle."
         canonical="/k8s-resource-planner"
       />
       <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">

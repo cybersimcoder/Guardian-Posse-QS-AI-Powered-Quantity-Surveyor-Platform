@@ -5,12 +5,65 @@ description: Durable trust and crash-recovery rules for signed Nucleus field rec
 
 Production Nucleus field evidence requires administrator-enrolled Ed25519 public keys, retained historical credential records, and separate monotonic heartbeat and receipt streams. A sequence retry is safe only when it exactly matches the previously accepted signed event; altered sequence reuse must fail.
 
+Use the existing Mac Hub as the first hosted Nucleus publisher, not a cloud process presented as Mac/Pi telemetry.
+
+**Why:** The operator explicitly selected the existing Mac Hub for the real signed feed. Its local owner and hosted account are distinct; the Pi-specific owner-binding proof does not establish a Mac binding.
+
+**How to apply:** Preserve the existing native keys and local primary, obtain explicit hosted-account public-key enrollment, and activate a separate mirror only after inspecting the installed runtime and supervision. Enrollment is not hardware identity proof or live delivery; require fresh signed native events and hosted owner-scoped retained readback.
+
 Node-signature verification and Hub-chain verification are distinct claims. The former proves that the enrolled field credential signed the canonical event. The latter proves that the Hub placed that event into its own domain-separated HMAC chain. Neither claim proves confidentiality, encryption, CUI flow control, or CMMC certification.
 
 Only a stored receipt re-verified against its historical credential, fingerprint, predecessor, and Hub tag may be labeled Hub-verified. Administrator-uploaded JSON remains explicitly unverified and must never be silently promoted.
 
 For a Mac Hub, encoder and decoder identities must be distinct and non-rotating. Private PEM belongs in the logged-in user's Keychain; public PEM/enrollment requests and owner-only sequence state can be provisioned automatically, but enrollment still requires a separate operator decision. Incomplete identity bundles must fail closed rather than silently creating replacements.
 
-**Why:** Credential rotation must not invalidate historical evidence, and a crash after Hub acceptance but before local state persistence must not permanently strand a node. Exact idempotent replay closes that gap without allowing altered reuse. Automatic replacement of a partially provisioned key would also break the node's identity continuity.
+A local Keychain-to-public-record correspondence match does not establish which signer a running server uses, receiver enrollment, or authenticated dashboard ownership. Keep these claims separate; do not promote a local match into receiver acceptance.
 
-**How to apply:** Preserve credential history, serialize and persist each stream independently, retain an accepted-but-uncommitted signed payload for exact retry, reject future-dated events, and keep every CMMC mapping suggested, non-certifying, and independently reviewed. Verify existing Mac key bundles on reinstall without rotating or treating local key creation as Hub acceptance.
+Minimized read-only publisher checks must leave protected status unknown when
+they lack authorization. Never collect a field API token, weaken authentication
+or make mirror counters public merely to complete such a check.
+
+**Why:** The SDK intentionally separates public health from protected publisher
+status. Reachable health and unavailable mirror status can coexist; neither
+establishes a running signing key or hosted enrollment.
+
+**How to apply:** Inspect public records without copying live credential state,
+label node-ID matches as reported correspondence only, and obtain enrollment
+and retained-receipt evidence through separately authorized readback.
+
+Delivery counters must advance only after a bounded, stream-appropriate receiver
+acknowledgement, never on HTTP success alone. Redirects are not receiver admission.
+
+**Why:** A misrouted API request can receive HTTP 200 from an HTML/login fallback
+without storing any signed event. Committing the sender's sequence on that response
+would discard replayable evidence while reporting successful delivery.
+
+**How to apply:** Reject malformed, oversized, negative, or unrelated acknowledgements;
+retain the exact signed pending event for retry. An acknowledgement remains a
+transport claim, distinct from independently re-verifying the retained receipt.
+
+Verified periodic observations use independent genesis-bound codec sessions;
+they do not claim a continuous cross-observation CRTA chain.
+
+**Why:** The field decoder verifies complete genesis-bound payloads. Reusing an
+encoder chain across partial payloads would fail subsequent observations; trusting
+an arbitrary incoming predecessor instead would weaken the genesis boundary.
+
+**How to apply:** Preserve the operator's existing manual session and durable
+signed-event counters. Use the node receipt streams and retained Hub chain for
+cross-observation evidence, not an invented continuous payload-chain claim.
+
+Compression economics must use measured transport bytes, not codeword reduction.
+Permit negative net savings rather than replacing expansion with zero.
+
+**Why:** A field representation may retain original bytes and governance metadata
+alongside its codewords. Symbol reduction can therefore coexist with a larger
+transport payload, which cannot support a bandwidth-savings or value-pricing claim.
+
+**How to apply:** Name the measured envelope precisely, separate codeword metrics
+from net transport metrics, and keep codec integrity distinct from compression
+efficiency. A matching digest is also not receiver-verified VeriGate acceptance.
+
+**Why:** Credential rotation must not invalidate historical evidence, and a crash after Hub acceptance but before local state persistence must not permanently strand a node. Exact idempotent replay closes that gap without allowing altered reuse. Automatic replacement of a partially provisioned key would also break the node's identity continuity. Available local signing material can exist without a receiver credential record or an authorized owner binding.
+
+**How to apply:** Preserve credential history, serialize and persist each stream independently, retain an accepted-but-uncommitted signed payload for exact retry, reject future-dated events, and keep every CMMC mapping suggested, non-certifying, and independently reviewed. Verify existing Mac key bundles on reinstall without rotating or treating local key creation as Hub acceptance. Establish running-signer use through fresh verified signed evidence, and verify each receiver's enrollment and immutable owner independently.

@@ -3,9 +3,9 @@ import { db, leadsTable, userSessionsTable, otpCodesTable } from '@workspace/db'
 import { eq, desc, sql } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
-import { generateClerkExchangeToken, generateToken } from '../middleware/security.js';
-import { clerkClient, getAuth } from '@clerk/express';
-import { resolveClerkEmailIdentity } from '../services/clerkEmailIdentity.js';
+import { generateToken } from '../middleware/security.js';
+import { clerkExchange } from './clerk-exchange.js';
+import { adminDashboardAccess } from '../middleware/adminDashboardAccess.js';
 
 import { isAdminEmail } from '@workspace/admin-emails';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -380,25 +380,19 @@ router.post('/auth/verify-otp', async (req, res) => {
 });
 
 // ── GET /admin/sessions ───────────────────────────────────────────────────
-router.get('/admin/sessions', async (req, res) => {
-  const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
+router.get('/admin/sessions', adminDashboardAccess(ADMIN_KEY), async (req, res) => {
   const sessions = await db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(500);
   return res.json(sessions);
 });
 
 // ── GET /admin/leads ──────────────────────────────────────────────────────
-router.get('/admin/leads', async (req, res) => {
-  const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
+router.get('/admin/leads', adminDashboardAccess(ADMIN_KEY), async (req, res) => {
   const leads = await db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(500);
   return res.json(leads);
 });
 
 // ── GET /admin/stats ──────────────────────────────────────────────────────
-router.get('/admin/stats', async (req, res) => {
-  const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
+router.get('/admin/stats', adminDashboardAccess(ADMIN_KEY), async (req, res) => {
   const [sessions, leads] = await Promise.all([
     db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(1000),
     db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(1000),
@@ -439,19 +433,6 @@ router.get('/admin/stats', async (req, res) => {
 // For non-browser clients that already present a Clerk-verifiable session,
 // issue a short-lived API JWT. The authenticated Clerk subject is read from
 // the verified request; client-supplied user IDs are never trusted.
-router.post('/auth/clerk-exchange', async (req, res) => {
-  const clerkUserId = getAuth(req).userId;
-  if (!clerkUserId) return res.status(401).json({ error: 'clerk_session_required' });
-  try {
-    const user = await clerkClient.users.getUser(clerkUserId);
-    const { email, isAdmin } = resolveClerkEmailIdentity(user);
-    if (!email) return res.status(403).json({ error: 'verified_email_required' });
-    const token = generateClerkExchangeToken(email, isAdmin, clerkUserId);
-    return res.json({ token, email, isAdmin });
-  } catch (err: any) {
-    console.error('[auth] clerk-exchange failed:', err?.message ?? err);
-    return res.status(401).json({ error: 'clerk_verification_failed' });
-  }
-});
+router.post('/auth/clerk-exchange', clerkExchange);
 
 export default router;

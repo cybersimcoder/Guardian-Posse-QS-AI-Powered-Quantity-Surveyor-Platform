@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 
 const API = getApiBase();
 
@@ -63,7 +63,7 @@ interface AuditEntry {
 
 interface ConvReport {
   generated_at: string;
-  convergence_score: number;
+  convergence_score: number | null;
   convergence_posture: string;
   inside: { latest_snapshot: InsideSnapshot | null; total_snapshots: number };
   outside: { latest_broadcast: OutsideBroadcast | null; total_broadcasts: number };
@@ -162,15 +162,20 @@ export default function InsideOutsidePosture() {
 
   const loadAll = useCallback(async () => {
     setLoading(true);
+    const read = async (path: string) => {
+      const response = await fetch(`${API}${path}`, { credentials: "include", headers: apiHeaders() });
+      if (!response.ok) throw new Error(`Posture request failed (${response.status}). Please check your sign-in and retry.`);
+      return response.json();
+    };
     try {
       const [r, s, b, d, rl, g, a] = await Promise.all([
-        fetch(`${API}/api/iop/convergence-report`, { credentials: "include" }).then(r => r.json()),
-        fetch(`${API}/api/iop/inside/snapshots`, { credentials: "include" }).then(r => r.json()),
-        fetch(`${API}/api/iop/outside/broadcasts`, { credentials: "include" }).then(r => r.json()),
-        fetch(`${API}/api/iop/divergence`, { credentials: "include" }).then(r => r.json()),
-        fetch(`${API}/api/iop/evidence-relay`, { credentials: "include" }).then(r => r.json()),
-        fetch(`${API}/api/iop/visibility-gates`, { credentials: "include" }).then(r => r.json()),
-        fetch(`${API}/api/iop/audit`, { credentials: "include" }).then(r => r.json()),
+        read("/api/iop/convergence-report"),
+        read("/api/iop/inside/snapshots"),
+        read("/api/iop/outside/broadcasts"),
+        read("/api/iop/divergence"),
+        read("/api/iop/evidence-relay"),
+        read("/api/iop/visibility-gates"),
+        read("/api/iop/audit"),
       ]);
       if (!r.error) setReport(r);
       if (Array.isArray(s)) setSnapshots(s);
@@ -179,20 +184,29 @@ export default function InsideOutsidePosture() {
       if (Array.isArray(rl)) setRelays(rl);
       if (Array.isArray(g)) setGates(g);
       if (Array.isArray(a)) setAudit(a);
-    } catch { /* ignore */ }
+    } catch (error) {
+      setReport(null); setSnapshots([]); setBroadcasts([]); setDivergences([]);
+      setRelays([]); setGates([]); setAudit([]);
+      setStatus(error instanceof Error ? error.message : "Posture data could not be loaded.");
+    }
     setLoading(false);
   }, []);
 
   useEffect(() => { loadAll(); }, [loadAll]);
 
   async function post(path: string, body: object) {
-    const r = await fetch(`${API}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(body),
-    });
-    return r.json();
+    try {
+      const r = await fetch(`${API}${path}`, {
+        method: "POST",
+        headers: apiHeaders(),
+        credentials: "include",
+        body: JSON.stringify(body),
+      });
+      const data = await r.json();
+      return r.ok ? data : { ok: false, error: data.error ?? `Posture request failed (${r.status}).` };
+    } catch {
+      return { ok: false, error: "Posture request could not be completed." };
+    }
   }
 
   async function handleIngest() {
@@ -258,7 +272,7 @@ export default function InsideOutsidePosture() {
                   ? "bg-yellow-500/10 border-yellow-500/30 text-yellow-400"
                   : "bg-red-500/10 border-red-500/30 text-red-400"
             }`}>
-              {report.convergence_posture} · {report.convergence_score}/100
+              {report.convergence_posture} · {report.convergence_score === null ? "Score unavailable" : `${report.convergence_score}/100`}
             </div>
           )}
         </div>
@@ -751,7 +765,7 @@ export default function InsideOutsidePosture() {
             <>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label:"Convergence Score",    value:`${report.convergence_score}/100`, badge:report.convergence_posture },
+                  { label:"Convergence Score",    value:report.convergence_score === null ? "Unavailable" : `${report.convergence_score}/100`, badge:report.convergence_posture },
                   { label:"Inside Snapshots",      value:String(report.inside.total_snapshots) },
                   { label:"Outside Broadcasts",    value:String(report.outside.total_broadcasts) },
                   { label:"Open Divergences",      value:String(report.divergences.open), red: report.divergences.open > 0 },

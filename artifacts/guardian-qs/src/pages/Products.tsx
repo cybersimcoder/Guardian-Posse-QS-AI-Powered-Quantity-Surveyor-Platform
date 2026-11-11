@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import LiveRuntimeEvidence from "@/components/LiveRuntimeEvidence";
 import {
   Shield, Cpu, Lock, Radio, Zap, Package,
   ChevronRight, ExternalLink, CheckCircle2, ArrowRight,
@@ -27,7 +28,7 @@ const FUCHSIA = "#d946ef";
    • Nucleus is the Guardian Posse compression engine
    • Nucleus Codec = Guardian Posse Nucleus Encoder / Decoder
 ──────────────────────────────────────────────────────────── */
-type CategoryGroup = "commercial" | "enterprise" | "free" | "proposed";
+type CategoryGroup = "commercial" | "enterprise" | "proposed";
 
 interface Spec { label: string; value: string }
 
@@ -47,6 +48,11 @@ export interface Product {
   ctaLabel: string;
   ctaHref: string;
   patents?: string;
+  readiness?: {
+    state: "Production baseline" | "Operational evaluation";
+    operational: string;
+    productionGate: string;
+  };
 }
 
 export const PRODUCTS: Product[] = [
@@ -90,6 +96,11 @@ export const PRODUCTS: Product[] = [
     accent: BLUE,
     icon: Lock,
     name: "VeriGate",
+    readiness: {
+      state: "Operational evaluation",
+      operational: "Core checksum and CRTA checks, device-authenticated receipt ingestion, PostgreSQL persistence, duplicate rejection, and acknowledgement binding are exercised by the runtime qualification suite. External relay acceptance is mocked in that suite, not a live delivery claim.",
+      productionGate: "The standalone Linux kit remains synthetic R&D and does not provide production API/auth. Customer operation separately requires enrolled devices, configured authority, and retained live receiver acceptance. A local PASS is not production acceptance.",
+    },
     version: "Edge Evaluation Runtime 0.1.0",
     tagline: "Deterministic Synthetic Payload Evaluation",
     oneLiner:
@@ -285,6 +296,11 @@ export const PRODUCTS: Product[] = [
     accent: VIOLET,
     icon: Cpu,
     name: "PCM4 Nucleus Edge",
+    readiness: {
+      state: "Production baseline",
+      operational: "NC2 is the production lossless baseline. Codebook v2 construction, exact-artifact encode/decode, signed admission, acceptance, and revocation paths are available for controlled evaluation.",
+      productionGate: "Codebook Full is not production-qualified by this catalogue. The lifecycle authority now uses serialized PostgreSQL transactions, but installed target acceptance and independent reviews remain separate gates. Independent workload attestation, explicit promotion, and target acceptance remain required.",
+    },
     version: "Enterprise Core v1",
     tagline: "Production Lossless Core with Controlled Codebook Promotion",
     oneLiner:
@@ -333,34 +349,34 @@ export const PRODUCTS: Product[] = [
       "Composer configuration does not itself grant product licenses or full access from possession of a key",
     ],
     badge: "White Label · Scoped Licensing",
-    ctaLabel: "View Composer",
-    ctaHref: "/sovereign-wl-composer",
+    ctaLabel: "Customer workspaces",
+    ctaHref: "/sovereign-wl-composer/launch",
   },
 
-  /* ── FREE TOOLS & EVALUATIONS ─────────────────────────── */
+  /* ── LICENSED CALCULATOR BUNDLE ──────────────────────── */
   {
     id: "kojie-free",
-    group: "free",
+    group: "commercial",
     category: "ENGINEERING · TOOLS",
     accent: GOLD,
     icon: BookOpen,
-    name: "Kojie Calculator Library",
-    version: "Free Tier",
-    tagline: "Current Public Engineering Calculator Library",
-    oneLiner: "Open access to fundamental nuclear, electrical, and structural calculators for everyday engineering tasks.",
+    name: "Kojie Calculator Bundle",
+    version: "Commercial License",
+    tagline: "Licensed Engineering Calculator Bundle",
+    oneLiner: "A paid bundle of nuclear, electrical, structural and other engineering calculators. Contact us for current licensing and pricing.",
     specs: [
-      { label: "Access", value: "No account required" },
+      { label: "Access", value: "Paid commercial license" },
       { label: "Scope", value: "Live inventory and totals maintained by Kojie Tools" },
       { label: "Standards", value: "178 indexed standards" },
     ],
     bullets: [
       "Nuclear D&D (DCGL, MARSSIM WRS, ALARA)",
       "Electrical (arc flash IEEE 1584, NEC), piping (ASME B31.3)",
-      "No sign-up required for basic calculations",
+      "Commercial licensing for calculator access",
       "Instant results with clear formula transparency",
     ],
-    badge: "Free",
-    ctaLabel: "Use Library",
+    badge: "Paid License",
+    ctaLabel: "Explore Calculator Bundle",
     ctaHref: "/kojie-tools/",
   },
 
@@ -499,25 +515,33 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "nucleus-codebook",
-    group: "proposed",
+    group: "enterprise",
     category: "SDK · CODEBOOK · GOVERNANCE",
     accent: INDIGO,
     icon: BookOpen,
     name: "Nucleus Codebook SDK",
-    version: "Codebook Build v1",
-    tagline: "Governed Compression Dictionary — Sealed & Portable",
+    version: "Verified Codebook v2",
+    tagline: "Governed Compression Dictionary — Exact Artifact Binding",
     oneLiner:
-      "Produces the compression dictionary shared between the Encoder and Decoder — sealed by NCLA-CR, and portable across any air-gapped deployment.",
+      "Builds a deterministic v2 compression dictionary from a synthetic baseline or an explicitly approved local corpus, with verified provenance and exact-artifact-bound encode/decode.",
+    readiness: {
+      state: "Operational evaluation",
+      operational: "The implemented SDK builds and validates v2 artifacts and exercises byte-exact Full codec roundtrips. Artifact integrity digests are checksums, not publisher signatures or NCLA-CR receipts.",
+      productionGate: "Use NC2 for the production baseline. Codebook Full requires independently signed workload acceptance and explicit promotion; the serialized PostgreSQL lifecycle authority, installed-target acceptance and independent reviews remain separate gates. No automatic activation or promotion.",
+    },
     specs: [
-      { label: "Build script", value: "build-codebook.sh → .nucleus/codebook.json" },
-      { label: "Seal", value: "NCLA-CR receipt" },
+      { label: "Builder", value: "pnpm --filter @guardian-posse/nucleus-sdk run build:codebook" },
+      { label: "Artifact", value: "Strict v2 JSON · deterministic provenance · SHA-256 integrity digest" },
+      { label: "Admission", value: "Detached Ed25519 signature · pinned trust root · named operator" },
+      { label: "Acceptance", value: "Exact-byte workloads · independent reviewer attestation" },
     ],
     bullets: [
-      "Produces a domain-optimized codebook from your specific data corpus",
-      "NCLA-CR seals the codebook at build time",
-      "Portable JSON format: deploy into any air-gapped site without network",
+      "Uses a synthetic baseline or approved-local-corpus provenance; no unapproved customer training",
+      "Requires the exact Codebook artifact digest used by encode when decoding",
+      "Detects malformed or altered artifacts and rejects invalid Full codec packets",
+      "Keeps construction, signature, evaluation activation, acceptance, and production promotion separate",
     ],
-    badge: "Proposed",
+    badge: "OPERATIONAL · CONTROLLED EVALUATION",
     ctaLabel: "View Nucleus Platform",
     ctaHref: "/guardianposse-grid/nucleus-pq-evidence",
     patents: "FAM-NCCS · GP-#1135–#1140",
@@ -580,17 +604,18 @@ export const PRODUCTS: Product[] = [
     icon: Network,
     name: "MINT Networking",
     version: "FAM-MNT · GP-#1219–#1226",
-    tagline: "Layer 3 Governance for Manufacturing Networks",
+    tagline: "Layer 3 Governance — Source Capability and Pilot Evaluation",
     oneLiner:
-      "MINT sits adjacent to your L3 distribution switch, issues a receipt for every sovereign network event, and reports through the relay with no VPN.",
+      "Source-available Layer 3 policy, telemetry and receipt workflows. Packet enforcement requires an explicitly installed gateway or supported network-device integration and live qualification.",
     specs: [
-      { label: "Standards",    value: "ISA/IEC 62443 · NIST SP 800-82" },
-      { label: "Deployment",   value: "Raspberry Pi 4 or industrial PC" },
+      { label: "Standards",    value: "ISA/IEC 62443 · NIST SP 800-82 alignment targets, not certification" },
+      { label: "Deployment",   value: "Mac Hub review/control plane; separately reviewed Linux gateway or network-device integration" },
+      { label: "Delivery status", value: "Proposed / pilot — not production-qualified" },
     ],
     bullets: [
-      "Seals full L3 switch config state per epoch via SNMP v3/SSH/RESTCONF",
-      "OT/IT boundary governance — every IDMZ crossing receipted",
-      "Machine-readable by auditors without system access",
+      "Linux forwarding and firewall installer source; gateway placement and exact-target approval required",
+      "Mac mini Hub can support retained observations and review; local model operation requires separate verification",
+      "Router attachment alone proves neither VLAN isolation, IDMZ enforcement nor all-traffic visibility",
     ],
     badge: "Pilot",
     ctaLabel: "View MINT Networking",
@@ -628,13 +653,19 @@ export const PRODUCTS: Product[] = [
 const CATEGORIES = [
   { key: "commercial", label: "Commercial Products" },
   { key: "enterprise", label: "Enterprise Platforms" },
-  { key: "free",       label: "Free Tools & Evaluations" },
   { key: "proposed",   label: "Proposed or Pilot Offers" },
+];
+
+/* Default discoverable focus: AI Governance and AI Cybersecurity workflows with working paths.
+   The full licensed inventory remains available in the explicit "Full inventory" view. */
+export const FOCUS_PRODUCT_IDS = [
+  "ai-governance", "guardian-qs", "spiderclaw", "verigate", "pen-testing-pi", "sovereign-wl", "kojie-free",
 ];
 
 /* ── ProductCard ─────────────────────────────────────────── */
 export default function Products() {
   const [selected, setSelected] = useState<Product | null>(null);
+  const [view, setView] = useState<"focus" | "all">("focus");
   const shouldReduceMotion = useReducedMotion();
   const animationDuration = shouldReduceMotion ? 0 : 0.25;
 
@@ -661,11 +692,40 @@ export default function Products() {
           </div>
           <h1 className="text-3xl font-display font-bold text-foreground mb-2 drop-shadow-sm">Products & Capabilities</h1>
           <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
-            Select an offering to review its delivery posture, technical boundaries, and working product path. Commercial, enterprise, free, and proposed offers are separated explicitly.
+            All products are commercially licensed, including the calculator bundle. Select an offering to review its delivery posture, technical boundaries and working product path. Contact us for current pricing; proposed offers remain separately identified.
+          </p>
+          <p className="text-muted-foreground text-xs max-w-2xl leading-relaxed mt-3">
+            Production readiness is profile- and deployment-specific, not a blanket portfolio badge.
+            Nucleus NC2 is the production baseline; Codebook Full and the standalone VeriGate kit retain
+            their explicit evaluation gates. Software qualification does not establish live customer acceptance.
           </p>
         </header>
 
         {/* Status/Scope Summary Band */}
+        <div className="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="Catalogue view" data-testid="catalogue-view-toggle">
+          <button
+            type="button"
+            onClick={() => setView("focus")}
+            aria-pressed={view === "focus"}
+            data-testid="button-view-focus"
+            className={cn("rounded border px-3 py-1.5 text-xs font-mono font-bold", view === "focus" ? "border-primary/60 bg-primary/10 text-primary" : "border-border text-muted-foreground")}
+          >
+            AI Governance & AI Cybersecurity
+          </button>
+          <button
+            type="button"
+            onClick={() => setView("all")}
+            aria-pressed={view === "all"}
+            data-testid="button-view-all"
+            className={cn("rounded border px-3 py-1.5 text-xs font-mono font-bold", view === "all" ? "border-primary/60 bg-primary/10 text-primary" : "border-border text-muted-foreground")}
+          >
+            Full inventory (secondary)
+          </button>
+          <span className="text-[11px] text-muted-foreground">
+            {view === "focus" ? "Working governance and security workflows. Not every product is production-qualified; see each readiness note." : "Complete licensed inventory including pilot and proposed offers."}
+          </span>
+        </div>
+
         <section className="mb-8 rounded-xl border border-cyan-500/30 bg-cyan-500/[0.035] p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-cyan-500/20 pb-4">
             <div>
@@ -676,8 +736,8 @@ export default function Products() {
               </p>
             </div>
             <div className="flex gap-2">
-              <a href="/sovereign-wl-composer" className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-emerald-300 transition-colors motion-reduce:transition-none hover:bg-emerald-500/20 hover:border-emerald-500/60">
-                Explore Sovereign WL Composer <ArrowRight className="h-3 w-3" />
+              <a href="/sovereign-wl-composer/launch" className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-emerald-300 transition-colors motion-reduce:transition-none hover:bg-emerald-500/20 hover:border-emerald-500/60">
+                Customer workspaces <ArrowRight className="h-3 w-3" />
               </a>
               <a href="/services" className="inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-cyan-300 transition-colors motion-reduce:transition-none hover:bg-cyan-500/20 hover:border-cyan-500/60">
                 Services & Pricing <ExternalLink className="h-3 w-3" />
@@ -690,7 +750,7 @@ export default function Products() {
           {/* Left Column - Products List */}
           <div className="lg:col-span-2 space-y-12">
             {CATEGORIES.map(cat => {
-              const groupProducts = PRODUCTS.filter(p => p.group === cat.key);
+              const groupProducts = PRODUCTS.filter(p => p.group === cat.key && (view === "all" || FOCUS_PRODUCT_IDS.includes(p.id)));
               if (groupProducts.length === 0) return null;
 
               return (
@@ -800,6 +860,17 @@ export default function Products() {
                       <p className="text-[13px] leading-relaxed mb-6 text-muted-foreground">{selected.oneLiner}</p>
 
                       <div className="space-y-6">
+                        {selected.readiness && (
+                          <section aria-label="Deployment readiness" className="rounded-lg border border-border bg-background p-4 text-xs space-y-3">
+                            <h3 className="font-semibold text-foreground">Deployment readiness: {selected.readiness.state}</h3>
+                            <p className="text-muted-foreground leading-relaxed"><strong className="text-foreground">Operational scope: </strong>{selected.readiness.operational}</p>
+                            <p className="text-muted-foreground leading-relaxed"><strong className="text-foreground">Production gate: </strong>{selected.readiness.productionGate}</p>
+                            <p className="font-mono break-all text-muted-foreground">Reproduce software qualification: bash scripts/qualification/catalog-runtime-checks.sh</p>
+                          </section>
+                        )}
+                        {(selected.id === "pcm4-nucleus-edge" || selected.id === "nucleus-codebook" || selected.id === "verigate") && (
+                          <LiveRuntimeEvidence productId={selected.id} />
+                        )}
                         {/* Specs */}
                         <div>
                           <div className="text-[10px] font-mono font-bold uppercase tracking-widest mb-2" style={{ color: selected.accent }}>

@@ -22,6 +22,12 @@
 import { createHash } from "node:crypto";
 import { CodebookEntry, CODEBOOK_SIZE, BLOCK_BYTES } from "./codec.js";
 
+const lutBindings = new WeakMap<Uint8Array, { codebook: string; table: string }>();
+const tableDigest = (table: Uint8Array) => createHash("sha256").update(table).digest("hex");
+const lutCodebookDigest = (entries: CodebookEntry[]) => createHash("sha256").update(
+  JSON.stringify(entries.map(e => e.centroid.map(value => Math.round(value)))),
+).digest("hex");
+
 // ── Phase 1: O(1) Precomputed Lookup Table ────────────────────────────────────
 
 /**
@@ -62,6 +68,7 @@ export function buildLut(codebook: CodebookEntry[]): Uint8Array {
     }
     lut[block] = bestIdx;
   }
+  lutBindings.set(lut, { codebook: lutCodebookDigest(codebook), table: tableDigest(lut) });
   return lut;
 }
 
@@ -424,6 +431,32 @@ const TOK_RAW = 0x02;   // raw literal (incompressible chunk, Phase 4)
 const TOK_GCQ_LOSSLESS = 0x03; // GCQ segment + sparse exact-byte corrections
 const TOK_END = 0xff;   // end-of-stream sentinel
 const FULL_V2_MAGIC = [0x4e, 0x43, 0x46, 0x32] as const; // "NCF2"
+// Keep every token within its u16 fields and avoid unbounded spread arguments.
+const FULL_GCQ_SEGMENT_BYTES = 16_384;
+export const FULL_DEFAULT_MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
+function validateFullCodebook(codebook: CodebookEntry[]): void {
+  if (codebook.length !== CODEBOOK_SIZE || codebook.some((entry, index) =>
+    !entry || entry.idx !== index || entry.centroid.length !== BLOCK_BYTES
+    || entry.centroid.some(value => !Number.isFinite(value) || value < 0 || value > 255))) {
+    throw new Error("Nucleus Full requires 16 ordered finite byte-range centroids");
+  }
+}
+
+function decodeFullHuffman(lengths: number[], bytes: Uint8Array, count: number): Uint8Array {
+  // A full binary tree over 16 symbols has depths 1..15 and Kraft sum exactly 1.
+  if (lengths.length !== CODEBOOK_SIZE || lengths.some(n => n < 1 || n > 15)
+    || lengths.reduce((sum, n) => sum + 2 ** (15 - n), 0) !== 2 ** 15) {
+    throw new Error("Nucleus Full Huffman lengths are invalid");
+  }
+  const tree = reconstructHuffman(lengths);
+  const decoded = huffmanDecode(bytes, tree, count);
+  // Also rejects truncated symbols, excess bits, non-zero padding and fake counts.
+  if (!Buffer.from(huffmanEncode(decoded, tree)).equals(Buffer.from(bytes))) {
+    throw new Error("Nucleus Full Huffman payload is noncanonical or truncated");
+  }
+  return decoded;
+}
 
 // ── encodeFull result ─────────────────────────────────────────────────────────
 
@@ -500,9 +533,30 @@ export function encodeFull(
   data:     Buffer,
   options?: { entropyThreshold?: number; lutCache?: Uint8Array },
 ): FullEncodeResult {
+  validateFullCodebook(codebook);
   const t0        = Date.now();
   const threshold = options?.entropyThreshold ?? ENTROPY_THRESHOLD;
+  if (!Number.isFinite(threshold) || threshold < 0 || threshold > 8) {
+    throw new Error("Nucleus Full entropy threshold must be finite and between 0 and 8");
+  }
   const lut       = options?.lutCache ?? buildLut(codebook);
+  if (lut.length !== 65_536 || lut.some(value => value >= CODEBOOK_SIZE)) {
+    throw new Error("Nucleus Full lookup table is invalid");
+  }
+  const binding = lutBindings.get(lut);
+  if (binding) {
+    if (binding.codebook !== lutCodebookDigest(codebook) || binding.table !== tableDigest(lut)) {
+      throw new Error("Nucleus Full lookup table does not match its Codebook or was mutated");
+    }
+  } else {
+    // Restored/copied caches have no in-process provenance. Compare against the
+    // actual nearest-centroid calculation before trusting them.
+    const expected = buildLut(codebook);
+    if (!Buffer.from(lut).equals(Buffer.from(expected))) {
+      throw new Error("Nucleus Full lookup table does not match its Codebook");
+    }
+    lutBindings.set(lut, { codebook: lutCodebookDigest(codebook), table: tableDigest(lut) });
+  }
   const n         = data.length;
   const out: number[] = [];
   const stats: FullStats = {
@@ -648,6 +702,7 @@ export function encodeFull(
       pendingBytes += 1;
       i++;
     }
+    if (pendingBytes >= FULL_GCQ_SEGMENT_BYTES) flushGcq();
   }
 
   flushGcq();
@@ -687,7 +742,11 @@ export function encodeFull(
  * The decoded output is self-consistent: the same encoded stream always
  * produces the same decoded bytes.
  */
-export function decodeFull(codebook: CodebookEntry[], encoded: Uint8Array): Buffer {
+export function decodeFull(
+  codebook: CodebookEntry[], encoded: Uint8Array,
+  options?: { maxOutputBytes?: number },
+): Buffer {
+  validateFullCodebook(codebook);
   const isV2 =
     encoded[0] === FULL_V2_MAGIC[0]
     && encoded[1] === FULL_V2_MAGIC[1]
@@ -696,30 +755,49 @@ export function decodeFull(codebook: CodebookEntry[], encoded: Uint8Array): Buff
   const headerOffset = isV2 ? 4 : 0;
   const minimumHeader = isV2 ? 40 : 4;
   if (encoded.length < minimumHeader) throw new Error("Nucleus Full stream header is truncated");
-  const originalBytes =
+  const originalBytes = (
     encoded[headerOffset]! |
     (encoded[headerOffset + 1]! << 8) |
     (encoded[headerOffset + 2]! << 16) |
-    (encoded[headerOffset + 3]! << 24);
+    (encoded[headerOffset + 3]! << 24)) >>> 0;
+  const maxOutputBytes = options?.maxOutputBytes ?? FULL_DEFAULT_MAX_OUTPUT_BYTES;
+  if (!Number.isSafeInteger(maxOutputBytes) || maxOutputBytes < 0 || maxOutputBytes > 0xffff_ffff
+    || originalBytes > maxOutputBytes) {
+    throw new Error("Nucleus Full output limit exceeded or invalid");
+  }
 
   const out: number[] = [];
   const expectedDigest = isV2 ? encoded.subarray(8, 40) : null;
   let i = isV2 ? 40 : 4;
+  let ended = false;
+  function need(count: number): void {
+    if (i + count > encoded.length) throw new Error("Nucleus Full token is truncated");
+  }
+  function room(count: number): void {
+    // Legacy odd-byte centroid alignment can carry a single padding byte.
+    if (out.length + count > originalBytes + (isV2 ? 0 : originalBytes % 2)) {
+      throw new Error("Nucleus Full token exceeds the declared byte count");
+    }
+  }
 
   while (i < encoded.length) {
     const type = encoded[i++]!;
 
-    if (type === TOK_END || type === undefined) break;
+    if (type === TOK_END) { ended = true; break; }
 
     // ── TOK_GCQ ──────────────────────────────────────────────────────────────
     if (type === TOK_GCQ) {
+      if (isV2) throw new Error("Nucleus Full v2 requires lossless GCQ tokens");
+      need(20);
       const count   = encoded[i]! | (encoded[i + 1]! << 8);  i += 2;
       const huffLen = encoded[i]! | (encoded[i + 1]! << 8);  i += 2;
+      if (!count || !huffLen) throw new Error("Nucleus Full GCQ dimensions are invalid");
+      room(count * 2);
+      need(16 + huffLen);
       const lengths = Array.from(encoded.subarray(i, i + 16));  i += 16;
       const huffBuf = encoded.subarray(i, i + huffLen);          i += huffLen;
 
-      const tree      = reconstructHuffman(lengths);
-      const codewords = huffmanDecode(huffBuf, tree, count);
+      const codewords = decodeFullHuffman(lengths, huffBuf, count);
 
       // Map each codeword index → nearest centroid byte values
       for (let k = 0; k < count; k++) {
@@ -732,9 +810,15 @@ export function decodeFull(codebook: CodebookEntry[], encoded: Uint8Array): Buff
     // ── Version 2 byte-exact GCQ token ───────────────────────────────────────
     if (type === TOK_GCQ_LOSSLESS) {
       if (!isV2) throw new Error("Lossless GCQ token requires a version 2 stream header");
+      need(22);
       const count = encoded[i]! | (encoded[i + 1]! << 8); i += 2;
       const byteCount = encoded[i]! | (encoded[i + 1]! << 8); i += 2;
       const huffLen = encoded[i]! | (encoded[i + 1]! << 8); i += 2;
+      if (!count || !huffLen || (byteCount !== count * 2 && byteCount !== count * 2 - 1)) {
+        throw new Error("Lossless GCQ dimensions are invalid");
+      }
+      room(byteCount);
+      need(16 + huffLen + Math.ceil(byteCount / 8));
       const lengths = Array.from(encoded.subarray(i, i + 16)); i += 16;
       const huffBuf = encoded.subarray(i, i + huffLen); i += huffLen;
       const maskLen = Math.ceil(byteCount / 8);
@@ -742,8 +826,10 @@ export function decodeFull(codebook: CodebookEntry[], encoded: Uint8Array): Buff
       if (lengths.length !== 16 || huffBuf.length !== huffLen || mask.length !== maskLen) {
         throw new Error("Lossless GCQ token is truncated");
       }
-      const tree = reconstructHuffman(lengths);
-      const codewords = huffmanDecode(huffBuf, tree, count);
+      if (byteCount % 8 && (mask[mask.length - 1]! >> (byteCount % 8)) !== 0) {
+        throw new Error("Lossless GCQ correction mask has nonzero padding");
+      }
+      const codewords = decodeFullHuffman(lengths, huffBuf, count);
       const segment: number[] = [];
       for (let k = 0; k < count; k++) {
         const entry = codebook[codewords[k]!]!;
@@ -763,10 +849,15 @@ export function decodeFull(codebook: CodebookEntry[], encoded: Uint8Array): Buff
 
     // ── TOK_LZ ───────────────────────────────────────────────────────────────
     if (type === TOK_LZ) {
+      need(3);
       const offHi = encoded[i++]!;
       const offLo = encoded[i++]!;
       const len   = encoded[i++]!;
       const off   = (offHi << 8) | offLo;
+      if (off < 1 || off > FULL_WINDOW || off > out.length || len < FULL_MINMATCH) {
+        throw new Error("Nucleus Full back-reference is invalid");
+      }
+      room(len);
       const start = out.length - off;
       // Copy byte-by-byte to handle overlapping (run-length) references
       for (let k = 0; k < len; k++) out.push(out[start + k]!);
@@ -775,10 +866,18 @@ export function decodeFull(codebook: CodebookEntry[], encoded: Uint8Array): Buff
 
     // ── TOK_RAW ──────────────────────────────────────────────────────────────
     if (type === TOK_RAW) {
+      need(1);
       const len = encoded[i++]!;
+      if (!len) throw new Error("Nucleus Full raw token is empty");
+      need(len);
+      room(len);
       for (let k = 0; k < len; k++) out.push(encoded[i++]!);
       continue;
     }
+    throw new Error("Nucleus Full token type is unknown");
+  }
+  if (!ended || i !== encoded.length) {
+    throw new Error("Nucleus Full end marker is missing or followed by trailing bytes");
   }
 
   // Trim to original byte count — GCQ block alignment can add one extra centroid

@@ -1,3 +1,5 @@
+import { LSOA_SESSION_UPGRADE_SQL, LSOA_CONNECTION_CHECK_SQL, isLsoaStorageFailure } from "../services/lsoaSessionSchema.js";
+
 /**
  * FAM-LSOA — Local Sovereign Operator Agent
  * GP-#2250–#2259 · GP-NP-134
@@ -49,6 +51,7 @@ import {
 } from "../lib/governedNucleusRuntime.js";
 import type { GovernedCompressionStage } from "../lib/governedNucleusRuntime.js";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
+import { parseNativeIngress } from "../lib/lsoaNativeIngress.js";
 import { buildPreSeal, verifyLink, sha256 } from "./lsoa-seal.js";
 import {
   CMMC_CONTROLS,
@@ -172,6 +175,8 @@ const lsoaTableReady: Promise<void> = (async () => {
         created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         last_active           TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+
+      ${LSOA_SESSION_UPGRADE_SQL}
 
       CREATE TABLE IF NOT EXISTS lsoa_session_relay_credentials (
         session_id      TEXT PRIMARY KEY REFERENCES lsoa_sessions(session_id) ON DELETE CASCADE,
@@ -439,6 +444,26 @@ router.get(
 );
 
 // ── POST /api/lsoa/session ───────────────────────────────────────────────────
+// Read-only discovery: no registration, credentials, records or authority issued.
+router.get("/lsoa/connection-check", async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    await lsoaTableReady;
+    await pool.query(LSOA_CONNECTION_CHECK_SQL);
+    res.json({
+      service: "guardian-posse-lsoa", apiBaseSuffix: "/api",
+      sessionStorageAvailable: true, registrationAuthorized: false,
+      deviceIdentityAttested: false, governanceAcceptance: "NOT_VERIFIED",
+    });
+  } catch {
+    res.status(503).json({
+      service: "guardian-posse-lsoa", sessionStorageAvailable: false,
+      code: "LSOA_STORAGE_UNAVAILABLE",
+      error: "LSOA storage is unavailable or outdated. Check Hub startup/schema logs; do not change a working port or recreate accounts.",
+    });
+  }
+});
+
 // Create or refresh an agent session. Returns the session_id.
 // The desktop agent should call this at startup and persist the session_id.
 
@@ -514,7 +539,13 @@ router.post(
       });
     } catch (err) {
       console.error("[LSOA] session error:", err);
-      res.status(500).json({ error: "session creation failed" });
+      const storage = isLsoaStorageFailure(err);
+      res.status(storage ? 503 : 500).json({
+        code: storage ? "LSOA_STORAGE_UNAVAILABLE" : "LSOA_SESSION_FAILED",
+        error: storage
+          ? "Hub LSOA storage is unavailable or outdated. Apply the supported Hub schema upgrade; do not change ports, recreate accounts or add Clerk keys."
+          : "LSOA session creation failed on the Hub. Check its server log.",
+      });
     }
   },
 );
@@ -800,6 +831,31 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
     return;
   }
 
+  let nativeIngress;
+  try {
+    nativeIngress = parseNativeIngress(req.body.nativeIngress, data);
+  } catch {
+    res.status(400).json({ error: "Native ingress must bind a fresh source approval and exact source bytes." });
+    return;
+  }
+  if (nativeIngress) {
+    const credential = bearerCredential(req);
+    if (!credential) {
+      res.status(401).json({ error: "Native ingress requires the dedicated opaque local session credential." });
+      return;
+    }
+    const authenticated = await pool.query(
+      `SELECT c.session_id FROM lsoa_session_relay_credentials c
+       JOIN lsoa_sessions s ON s.session_id=c.session_id
+       WHERE c.session_id=$1 AND c.credential_hash=$2`,
+      [sessionId, sha256(credential)],
+    );
+    if (authenticated.rowCount !== 1) {
+      res.status(401).json({ error: "Native ingress session is unknown or its credential does not match." });
+      return;
+    }
+  }
+
   const policy = localNucleusPolicy();
   if (!policy.runtime.ready) {
     res.status(503).json({
@@ -840,14 +896,19 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
 
     const source = Buffer.from(data, "utf8");
     const sourceHash = sha256(data);
-    const actionId = uuid();
+    // Native approval IDs are unique durable action claims: a repeated request
+    // conflicts on action_id BEFORE compression executes, never auto-replays.
+    const actionId = nativeIngress?.sourceId ?? uuid();
     const sealedAt = new Date().toISOString();
     const { hash: priorHash, seq } = await getLastChainHash(sessionId);
+    const instruction = nativeIngress
+      ? `Compress approved ${nativeIngress.sourceKind} ${nativeIngress.sourceId} sha256:${sourceHash} (${source.byteLength} bytes) with codec ${policy.codec.fingerprint}`
+      : `Losslessly compress ${sourceLabel.slice(0, 120)} with the approved local Nucleus codec`;
     const { preSealHash, chainHash } = buildPreSeal({
       actionId,
       sessionId,
       actionType: "other",
-      instruction: `Losslessly compress ${sourceLabel.slice(0, 120)} with the approved local Nucleus codec`,
+      instruction,
       timestamp: sealedAt,
       priorHash,
     });
@@ -860,6 +921,7 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
       codebookGovernance: policy.codebookGovernance.status,
       mode: policy.approvedMode,
       gpRtosTask: policy.gpRtos.taskId,
+      ...(nativeIngress ? { nativeIngress, sessionAuthority: "opaque-session-token" } : {}),
     };
     await pool.query(
       `INSERT INTO lsoa_audit_chain
@@ -871,7 +933,7 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
         seq + 1,
         sessionId,
         actionId,
-        `Losslessly compress ${sourceLabel.slice(0, 120)} with the approved local Nucleus codec`,
+        instruction,
         JSON.stringify(sealedParams),
         sealedAt,
         preSealHash,
@@ -929,6 +991,8 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
       compressionFactor,
       roundTripVerified: true,
       policy,
+      ...(nativeIngress ? { nativeIngress: { ...nativeIngress, sessionAuthority: "opaque-session-token",
+        receiverAccepted: false, productionReady: false } } : {}),
       audit: {
         actionId,
         chainHash,
@@ -940,6 +1004,10 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
       },
     });
   } catch (err) {
+    if (nativeIngress && (err as { code?: string }).code === "23505") {
+      res.status(409).json({ error: "This native approval ID was already claimed. Inspect its Hub receipt; do not replay it." });
+      return;
+    }
     if (err instanceof GovernedRuntimeError) {
       console.error("[LSOA] governed compression runtime failed:", err.message);
       res.status(500).json({

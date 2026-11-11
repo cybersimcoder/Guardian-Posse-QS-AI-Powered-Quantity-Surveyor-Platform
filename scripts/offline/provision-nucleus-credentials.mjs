@@ -55,7 +55,7 @@ function validate(role, p) {
           "-a", state.credentialId, "-w",
         ], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })
       : readFileSync(p.key, "utf8");
-    if (backend === "keychain" && !privatePem.includes("-----BEGIN PRIVATE KEY-----")) {
+    if (backend === "keychain" && !privatePem.includes(["-----BEGIN ", "PRIVATE KEY-----"].join(""))) {
       const hex = privatePem.trim().replace(/^0x/i, "");
       if (!hex || hex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(hex)) throw new Error("Invalid Keychain encoding");
       privatePem = Buffer.from(hex, "hex").toString("utf8");

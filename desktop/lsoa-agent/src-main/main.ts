@@ -14,16 +14,23 @@ import {
   BrowserWindow,
   ipcMain,
   session,
+  dialog,
+  shell,
 } from "electron";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
+import { SpreadsheetWorkspace } from "./spreadsheet";
 import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
-import { v4ChainHash } from "./receipt-chain";
+import { v4ChainHash, v5PreSealFields } from "./receipt-chain";
 import { makeReceiptRelayEnvelope, queueLocalReceipts, relayQueuedReceipts, SerialReceiptQueue, type ReceiptRelayEnvelope } from "./receipt-sync";
-import { cancelTraining, getTrainingStatus, selectTraining, startTraining, stopTrainingOnExit, type TrainingKind } from "./training";
+import { cancelTraining, getTrainingStatus, getTrainingGovernanceInput, recoverTrainingWorkingInputs, selectTraining, startTraining, stopTrainingOnExit, type TrainingKind } from "./training";
 import { createGenerationCounter, createOverwatchService, fetchPeerCatalog } from "./overwatch";
+import { createNativeSkillGovernance, confirmControl } from "./skill-native";
+import { RecruitingClient, runRecruitingTask } from "./recruiting";
+import { NucleusIngress } from "./nucleus-ingress";
+import { normalizeHubApiUrl, hubRegistrationError } from "./hub-connection";
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
@@ -62,7 +69,9 @@ type OllamaStatus = {
 };
 
 type Receipt = {
-  version: "LSOA-LOCAL-RECEIPT-v1" | "LSOA-LOCAL-RECEIPT-v2" | "LSOA-LOCAL-RECEIPT-v3" | "LSOA-LOCAL-RECEIPT-v4";
+  version: "LSOA-LOCAL-RECEIPT-v1" | "LSOA-LOCAL-RECEIPT-v2" | "LSOA-LOCAL-RECEIPT-v3" | "LSOA-LOCAL-RECEIPT-v4" | "LSOA-LOCAL-RECEIPT-v5";
+  instructionHash?: string;
+  governanceActionHash?: string;
   actionId: string;
   sessionId: string;
   seq: number;
@@ -130,8 +139,21 @@ type ReceiptVerification = {
 let mainWindow: BrowserWindow | null = null;
 let receiptWriteQueue: Promise<void> = Promise.resolve();
 const receiptChainQueue = new SerialReceiptQueue();
-const overwatch = createOverwatchService({ platform: process.platform });
+const skills = createNativeSkillGovernance(() => paths().root);
+const overwatch = createOverwatchService({ platform: process.platform,
+  governObservation: async (id, effect) => (await skills.runtime.run(id, { platform: process.platform },
+    async () => effect(), { observe: true })).value,
+});
 const hubConfigGeneration = createGenerationCounter();
+const spreadsheet = new SpreadsheetWorkspace({
+  govern: async (id, input, effect, observe = false) => (await skills.runtime.run(
+    id, input, ({ signal }) => effect(signal), { observe, forbidRetention: true },
+  )).value,
+  infer: async (prompt, signal) => {
+    if (getTrainingStatus().phase === "running") throw new Error("Spreadsheet model questions are paused during local training.");
+    return (await runLocalChat(prompt, await readConfig(), signal)).response;
+  },
+});
 
 function paths() {
   const home = app.getPath("home");
@@ -244,19 +266,10 @@ function isAllowedOllamaUrl(value: string): boolean {
   }
 }
 
-function normalizeHubApiUrl(value: string): string {
-  const trimmed = value.trim().replace(/\/+$/, "");
-  if (!trimmed) return "";
-  const parsed = new URL(trimmed);
-  const pathName = parsed.pathname.replace(/\/+$/, "");
-  if (!pathName || pathName === "/") parsed.pathname = "/api";
-  return parsed.toString().replace(/\/+$/, "");
-}
-
 function isAllowedHubUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
-    const local = parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost";
+    const local = ["127.0.0.1", "localhost", "[::1]"].includes(parsed.hostname);
     return parsed.protocol === "https:" || (parsed.protocol === "http:" && local);
   } catch {
     return false;
@@ -323,7 +336,7 @@ async function fetchJson(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(url, { ...init, signal: controller.signal });
+    const response = await fetch(url, { ...init, signal: init.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal });
     const text = await response.text();
     let data: unknown = {};
     try {
@@ -485,7 +498,7 @@ function groundedPrompt(instruction: string, pack: RegulationPack, sources: Retr
   ].join("\n");
 }
 
-async function runLocalChat(instruction: string, config: Config): Promise<{ response: string; pack: RegulationPack; sources: RetrievedSource[] }> {
+async function runLocalChat(instruction: string, config: Config, signal?: AbortSignal, json = false): Promise<{ response: string; pack: RegulationPack; sources: RetrievedSource[] }> {
   const cleanInstruction = instruction.trim();
   if (!cleanInstruction) throw new Error("Enter an instruction before sending.");
   const pack = await loadRegulationPack();
@@ -504,11 +517,13 @@ async function runLocalChat(instruction: string, config: Config): Promise<{ resp
       method: "POST",
       // Never follow a loopback redirect to a non-local destination.
       redirect: "error",
+      ...(signal ? { signal } : {}),
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         model: config.model,
         messages: [{ role: "user", content: groundedPrompt(cleanInstruction, pack, sources) }],
         stream: false,
+        ...(json ? { format: "json" } : {}),
       }),
     },
     CHAT_TIMEOUT_MS,
@@ -542,8 +557,9 @@ async function getSealKey(): Promise<Buffer> {
   try {
     const key = await fsp.readFile(p);
     if (key.length >= 32) return key;
-  } catch {
-    // Generate below.
+    throw new Error("Existing legacy seal key is invalid; preserve it and recover custody before proceeding.");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
   const key = crypto.randomBytes(32);
   await fsp.writeFile(p, key, { mode: 0o600 });
@@ -592,13 +608,14 @@ async function createReceipt(
   state: AgentState,
   pack: RegulationPack,
   sources: RetrievedSource[],
+  governed?: { actionId: string; chainHash: string },
 ): Promise<Receipt> {
   return receiptChainQueue.run(async () => {
   const key = await getSealKey();
   const existing = await readReceipts();
   const prior = existing.at(-1);
   const timestamp = new Date().toISOString();
-  const actionId = crypto.randomUUID();
+  const actionId = governed?.actionId ?? crypto.randomUUID();
   const seq = (prior?.seq ?? 0) + 1;
   const retrievedSources = sources.map((source) => ({
     sourceId: source.sourceId,
@@ -614,7 +631,12 @@ async function createReceipt(
     evaluationMetadataSha256: config.approvedModel.evaluationMetadataSha256,
     postTrainingEvaluationSha256: config.approvedModel.postTrainingEvaluationSha256,
   };
-  const preSealHash = hmac(key, [
+  const safeInstruction = governed ? `Consent-bound input; sha256:${digest(instruction)}` : instruction;
+  const safeResponse = governed ? `Recorded AI output; sha256:${digest(response)}. Use governed replay verification for retained bytes.` : response;
+  const v5Fields = { actionId, sessionId: state.sessionId, actionType: "chat", instruction: safeInstruction,
+    response: safeResponse, timestamp, instructionHash: digest(instruction), governanceActionHash: governed?.chainHash,
+    regulationPackVersion: pack.packVersion, regulationPackHash: pack.packHash, retrievedSources, approvedModel };
+  const preSealHash = governed ? hmac(key, v5PreSealFields(v5Fields)) : hmac(key, [
     actionId, state.sessionId, "chat", instruction, timestamp,
     pack.packVersion, pack.packHash, retrievedSources.map((source) => [source.sourceId, source.sourceHash]),
     approvedModel ?? null,
@@ -622,16 +644,16 @@ async function createReceipt(
   const resultHash = digest(response);
   const chainHash = v4ChainHash(key, preSealHash, resultHash, config.model, prior?.chainHash ?? GENESIS);
   const receipt: Receipt = {
-    version: "LSOA-LOCAL-RECEIPT-v4",
+    version: governed ? "LSOA-LOCAL-RECEIPT-v5" : "LSOA-LOCAL-RECEIPT-v4",
     actionId,
     sessionId: state.sessionId,
     seq,
     actionType: "chat",
     timestamp,
-    instruction,
+    instruction: safeInstruction,
     modelProvider: "ollama",
     modelName: config.model,
-    response,
+    response: safeResponse,
     resultHash,
     priorHash: prior?.chainHash ?? null,
     preSealHash,
@@ -642,6 +664,7 @@ async function createReceipt(
     regulationPackHash: pack.packHash,
     retrievedSources,
     approvedModel,
+    ...(governed ? { instructionHash: digest(instruction), governanceActionHash: governed.chainHash } : {}),
   };
   if (config.hubEnabled) receipt.relayEnvelope = makeReceiptRelayEnvelope(receipt);
   await appendReceipt(receipt);
@@ -665,7 +688,8 @@ async function verifyReceipts(): Promise<ReceiptVerification> {
       record.instruction,
       record.timestamp,
     ];
-    const expectedPre = record.version === "LSOA-LOCAL-RECEIPT-v4" || record.version === "LSOA-LOCAL-RECEIPT-v3"
+    const expectedPre = record.version === "LSOA-LOCAL-RECEIPT-v5" ? hmac(key, v5PreSealFields(record))
+      : record.version === "LSOA-LOCAL-RECEIPT-v4" || record.version === "LSOA-LOCAL-RECEIPT-v3"
       ? hmac(key, [
         ...legacyFields,
         record.regulationPackVersion,
@@ -681,10 +705,14 @@ async function verifyReceipts(): Promise<ReceiptVerification> {
         (record.retrievedSources ?? []).map((source) => [source.sourceId, source.sourceHash]),
       ])
       : hmac(key, legacyFields);
-    const expectedChain = record.version === "LSOA-LOCAL-RECEIPT-v4"
+    const expectedChain = record.version === "LSOA-LOCAL-RECEIPT-v4" || record.version === "LSOA-LOCAL-RECEIPT-v5"
       ? v4ChainHash(key, expectedPre, record.resultHash, record.modelName, priorHash ?? GENESIS)
       : hmac(key, [expectedPre, priorHash ?? GENESIS]);
-    const reason = record.keyFingerprint !== fingerprint
+    const governedBinding = record.version !== "LSOA-LOCAL-RECEIPT-v5" || (
+      typeof record.instructionHash === "string" && typeof record.governanceActionHash === "string" &&
+      await skills.runtime.verifyActionBinding(record.actionId, record.governanceActionHash, record.instructionHash, record.resultHash));
+    const reason = !governedBinding ? "governed action binding mismatch"
+      : record.keyFingerprint !== fingerprint
       ? "seal key fingerprint mismatch"
       : record.seq !== expectedSeq
         ? "sequence gap"
@@ -694,7 +722,7 @@ async function verifyReceipts(): Promise<ReceiptVerification> {
             ? "pre-seal hash mismatch"
             : record.chainHash !== expectedChain
               ? "chain hash mismatch"
-              : record.resultHash !== digest(record.response)
+              : record.version !== "LSOA-LOCAL-RECEIPT-v5" && record.resultHash !== digest(record.response)
                 ? "result hash mismatch"
                 : null;
     if (reason) broken.push({ seq: record.seq, actionId: record.actionId, reason });
@@ -746,7 +774,8 @@ async function retryQueuedReceipts(): Promise<void> {
     if (!verification.valid) throw new Error("Local receipt chain verification failed; relay stopped.");
     const records = await readReceipts();
     if (queueLocalReceipts(records)) await persistReceipts(records);
-    await relayQueuedReceipts(records, async (envelope) => {
+    await relayQueuedReceipts(records, async (envelope) => (await skills.runtime.run("receipt.relay",
+      { hubUrlHash: digest(state.hubUrl!), envelope }, async ({ signal }) => {
       const { response, data } = await fetchJson(
         `${state.hubUrl}/lsoa/receipt-intake`,
         {
@@ -757,6 +786,7 @@ async function retryQueuedReceipts(): Promise<void> {
             Authorization: `Bearer ${state.relayCredential}`,
           },
           body: JSON.stringify(envelope),
+          signal,
         },
         REQUEST_TIMEOUT_MS,
       );
@@ -768,18 +798,22 @@ async function retryQueuedReceipts(): Promise<void> {
         sessionId: typeof ack.sessionId === "string" ? ack.sessionId : "",
         chainHash: typeof ack.chainHash === "string" ? ack.chainHash : "",
       };
-    }, persistReceipts);
+    }, { configuredMetadata: true, forbidRetention: true })).value, persistReceipts);
   } finally {
     receiptRelayRunning = false;
   }
 }
 
-async function localChat(instruction: string) {
+async function localChat(instruction: string, replayOf?: string) {
   if (getTrainingStatus().phase === "running") throw new Error("Local chat is paused while the model-training job runs.");
   const config = await readConfig();
   const state = await readState();
-  const chat = await runLocalChat(instruction, config);
-  const receipt = await createReceipt(instruction.trim(), chat.response, config, state, chat.pack, chat.sources);
+  if (!(await verifyReceipts()).valid) throw new Error("Legacy receipt chain is invalid; recover evidence before new inference.");
+  const action = await skills.runtime.run("local.chat", { instruction: instruction.trim(), model: config.model,
+    approvedModel: config.approvedModel?.approvalId ?? null, ...(replayOf ? { replayOf } : {}) },
+    async ({ signal }) => runLocalChat(instruction, config, signal));
+  const chat = action.value;
+  const receipt = await createReceipt(instruction.trim(), chat.response, config, state, chat.pack, chat.sources, action.event);
   if (config.hubEnabled && getTrainingStatus().phase !== "running") void retryQueuedReceipts().catch(() => {});
   return {
     response: chat.response,
@@ -858,10 +892,7 @@ async function connectHub() {
     }),
   });
   if (!response.ok) {
-    const detail = typeof (data as { error?: unknown }).error === "string"
-      ? (data as { error: string }).error
-      : `HTTP ${response.status}`;
-    throw new Error(`Guardian Hub registration failed: ${detail}`);
+    throw new Error(hubRegistrationError(response.status, data, hubUrl));
   }
   const sessionReply = data as {
     ok?: unknown;
@@ -943,7 +974,9 @@ async function refreshHubConnection(): Promise<void> {
   try {
     const config = await readConfig();
     if (!config.hubEnabled) return;
-    await connectHub();
+    await skills.runtime.run("agent.heartbeat", { hubUrlHash: digest(config.hubUrl ?? "") },
+      async () => { const state = await connectHub(); return state; },
+      { configuredMetadata: true, forbidRetention: true });
   } catch (error) {
     const state = await readState();
     await writeState({
@@ -1032,12 +1065,79 @@ async function enrollSpiderClaw(payload: unknown) {
 }
 
 function installIpcHandlers(): void {
-  ipcMain.handle("training:select", (_event, kind: unknown) => {
+  const ipc = { handle: (channel: string, handler: Parameters<typeof ipcMain.handle>[1]) =>
+    ipcMain.handle(channel, skills.govern(channel, handler)) };
+  ipcMain.handle("agent:skills:status", () => skills.runtime.status());
+  ipcMain.handle("agent:skills:verify", () => skills.runtime.verify());
+  ipcMain.handle("agent:skills:paused", async (_event, paused: unknown) => {
+    if (typeof paused !== "boolean") throw new Error("Pause must be boolean.");
+    await confirmControl(paused ? "Pause all governed actions and request active jobs to stop?" : "Resume governed action admission?");
+    if (paused) { skills.runtime.stopActive(); cancelTraining(); overwatch.stopWatch(); spreadsheet.stopWatch(); }
+    const result = await skills.runtime.setPaused(paused);
+    return result;
+  });
+  ipcMain.handle("agent:skills:enabled", async (_event, id: unknown, enabled: unknown) => {
+    if (typeof id !== "string" || typeof enabled !== "boolean") throw new Error("Exact skill ID and boolean required.");
+    await confirmControl(`${enabled ? "Enable" : "Revoke"} skill ${id}?`);
+    const result = await skills.runtime.setSkillEnabled(id, enabled);
+    if (!enabled && id === "model.training") cancelTraining();
+    if (!enabled && id.startsWith("spreadsheet.")) spreadsheet.stopWatch();
+    return result;
+  });
+  ipcMain.handle("agent:skills:replay", (_event, id: unknown) => {
+    if (typeof id !== "string") throw new Error("Action ID required.");
+    return skills.runtime.verifyReplay(id);
+  });
+  ipcMain.handle("agent:skills:repeat-chat", async (_event, id: unknown) => {
+    if (typeof id !== "string") throw new Error("Action ID required.");
+    const original = await skills.runtime.replayChatRequest(id);
+    const config = await readConfig();
+    if (config.model !== original.model || (config.approvedModel?.approvalId ?? null) !== original.approvedModel) {
+      throw new Error("Original model selection changed; no implicit model substitution is permitted.");
+    }
+    return localChat(original.instruction, original.sourceActionId);
+  });
+  ipcMain.handle("agent:skills:delete", async (_event, id: unknown) => {
+    if (typeof id !== "string") throw new Error("Action ID required.");
+    await confirmControl("Delete retained inputs/results and revoke their replay eligibility? Ledger hashes remain; secure physical erasure is not claimed.");
+    return skills.runtime.deleteReplay(id);
+  });
+  ipcMain.handle("agent:skills:training-draft", (_event, ids: unknown) => {
+    if (!Array.isArray(ids) || !ids.every(id => typeof id === "string")) throw new Error("Explicit action selection required.");
+    return skills.exportDraft(ids);
+  });
+  const ingress = new NucleusIngress(path.join(paths().root, "nucleus-ingress"));
+  ipc.handle("agent:nucleus:status", (_event, payload: unknown) => {
+    if (payload !== undefined) throw new Error("Ingress status accepts no request data.");
+    return ingress.status();
+  });
+  ipc.handle("agent:nucleus:configure", (_event, payload: unknown) => ingress.configure(payload));
+  ipc.handle("agent:nucleus:connect", (_event, payload: unknown) => {
+    if (payload !== undefined) throw new Error("Local registration accepts no request data.");
+    return ingress.connect();
+  });
+  ipc.handle("agent:nucleus:point-text", (_event, text: unknown) => ingress.pointText(text));
+  ipc.handle("agent:nucleus:point-file", async (_event, payload: unknown) => {
+    if (payload !== undefined) throw new Error("File ingress uses the native picker, not a caller-supplied path.");
+    const picked = await dialog.showOpenDialog({
+      title: "Approve one local UTF-8 source for Nucleus (no automatic upload)",
+      properties: ["openFile"],
+    });
+    if (picked.canceled || picked.filePaths.length !== 1) return { cancelled: true };
+    return ingress.pointFile(picked.filePaths[0]!, async (text, stage) =>
+      (await skills.runtime.run("nucleus.stage", { text, sourceKind: "file" }, async () => stage())).value);
+  });
+  ipc.handle("agent:nucleus:run", (_event, sourceId: unknown) => ingress.run(sourceId));
+  ipc.handle("agent:nucleus:view", async (_event, view: unknown) => {
+    await shell.openExternal(await ingress.viewUrl(view));
+    return { opened: true, receiverAccepted: false };
+  });
+  ipc.handle("training:select", (_event, kind: unknown) => {
     if (typeof kind !== "string") throw new Error("Training input kind is required");
     return selectTraining(kind as TrainingKind);
   });
-  ipcMain.handle("training:status", () => getTrainingStatus());
-  ipcMain.handle("training:start", () => startTraining(async (preparationId, planTicket) => {
+  ipc.handle("training:status", () => getTrainingStatus());
+  ipc.handle("training:start", () => startTraining(async (preparationId, planTicket) => {
     if (hubRefreshRunning) throw new Error("Hub status refresh is in progress. Retry training in a moment.");
     const config = await readConfig();
     const hubUrl = normalizeHubApiUrl(config.hubUrl);
@@ -1059,24 +1159,74 @@ function installIpcHandlers(): void {
     if (!latest.hubEnabled || normalizeHubApiUrl(latest.hubUrl) !== hubUrl) {
       throw new Error("Guardian Hub settings changed during plan verification.");
     }
-  }));
-  ipcMain.handle("training:cancel", () => cancelTraining());
-  ipcMain.handle("app:info", () => ({
+  }, async (effect) => {
+    const request = getTrainingGovernanceInput();
+    await skills.runtime.run("model.training", request, async ({ signal }) => {
+      if (getTrainingGovernanceInput().planSha256 !== request.planSha256) throw new Error("Approved training request changed before execution.");
+      const stop = () => cancelTraining();
+      signal.addEventListener("abort", stop, { once: true });
+      try {
+        await effect();
+        const result = getTrainingStatus();
+        if (result.phase !== "completed") throw new Error("Training did not complete.");
+        if (!result.receiptPath) throw new Error("Completed training has no target receipt.");
+        return { ...result, targetReceiptSha256: digest(await fsp.readFile(result.receiptPath)) };
+      } finally { signal.removeEventListener("abort", stop); }
+    }, { forbidRetention: true });
+  }, { validate: raw => skills.runtime.validateTrainingDraft(raw), workRoot: path.join(paths().root, "training-corpus-work") }));
+  ipc.handle("training:cancel", async () => {
+    const result = cancelTraining();
+    await skills.runtime.stopSkill("model.training");
+    return result;
+  });
+  ipc.handle("app:info", () => ({
     name: "Guardian Posse LSOA",
     version: APP_VERSION,
     platform: process.platform,
     arch: process.arch,
     nativeBinary: true,
   }));
-  ipcMain.handle("agent:status", () => publicStatus());
-  ipcMain.handle("agent:config", () => publicConfig());
-  ipcMain.handle("agent:chat", (_event, instruction: unknown) => {
+  ipc.handle("agent:status", () => publicStatus());
+  ipc.handle("agent:config", () => publicConfig());
+  ipc.handle("agent:chat", (_event, instruction: unknown) => {
     if (typeof instruction !== "string") throw new Error("Instruction must be text.");
     return localChat(instruction);
   });
-  ipcMain.handle("agent:evidence", () => readReceipts());
-  ipcMain.handle("agent:evidence:verify", () => verifyReceipts());
-  ipcMain.handle("agent:evidence:export", async () => {
+  ipc.handle("agent:spreadsheet:status", () => spreadsheet.status());
+  ipc.handle("agent:spreadsheet:clear", () => spreadsheet.clear());
+  ipc.handle("agent:spreadsheet:select", async () => {
+    const result = await dialog.showOpenDialog({
+      title: "Choose a local, read-only company spreadsheet",
+      properties: ["openFile"],
+      filters: [{ name: "Excel workbook or CSV (no macros)", extensions: ["xlsx", "csv"] }],
+    });
+    if (result.canceled || !result.filePaths[0]) return spreadsheet.status();
+    return spreadsheet.select(result.filePaths[0]);
+  });
+  ipc.handle("agent:spreadsheet:watch", (_event, enabled: unknown) => spreadsheet.setWatch(enabled));
+  ipc.handle("agent:spreadsheet:ask", (_event, input: unknown) => spreadsheet.ask(input));
+  ipc.handle("agent:recruiting:list", async (_event, apiBase: unknown) => {
+    if (process.platform !== "darwin") throw new Error("Offline recruiting is supported on the Mac Hub.");
+    const client = new RecruitingClient(apiBase);
+    await client.connect();
+    return (await skills.runtime.run("recruiting.read", { apiBase: client.base },
+      async () => client.list(), { forbidRetention: true })).value;
+  });
+  ipc.handle("agent:recruiting:run", async (_event, apiBase: unknown, id: unknown) => {
+    if (process.platform !== "darwin") throw new Error("Offline recruiting is supported on the Mac Hub.");
+    if (getTrainingStatus().phase === "running") throw new Error("Recruiting is paused during model training.");
+    const client = new RecruitingClient(apiBase);
+    await client.connect();
+    const config = await readConfig();
+    return runRecruitingTask(client, id, async (prompt, signal) => {
+      const output = await runLocalChat(prompt, config, signal, true);
+      return { response: output.response, model: config.model };
+    }, async (task, effect) => (await skills.runtime.run("recruiting.execute", task,
+      async ({ signal }) => effect(signal), { forbidRetention: true })).value);
+  });
+  ipc.handle("agent:evidence", () => readReceipts());
+  ipc.handle("agent:evidence:verify", () => verifyReceipts());
+  ipc.handle("agent:evidence:export", async () => {
     const config = await publicConfig();
     const records = await readReceipts();
     const verification = await verifyReceipts();
@@ -1097,7 +1247,7 @@ function installIpcHandlers(): void {
       evidence: records,
     };
   });
-  ipcMain.handle("agent:hub:config", async (_event, payload: unknown) => {
+  ipc.handle("agent:hub:config", async (_event, payload: unknown) => {
     const value = payload as { hubUrl?: unknown; enabled?: unknown };
     const hubUrl = typeof value?.hubUrl === "string" ? value.hubUrl.trim() : "";
     const enabled = value?.enabled === true;
@@ -1112,32 +1262,32 @@ function installIpcHandlers(): void {
     overwatch.clearBaseline("Guardian Hub settings changed; local watch will establish a new baseline on a later complete sample.");
     return publicConfig();
   });
-  ipcMain.handle("agent:hub:connect", () => connectHub());
-  ipcMain.handle("agent:hub:disconnect", () => disconnectHub());
-  ipcMain.handle("agent:spiderclaw:enroll", (_event, payload: unknown) => enrollSpiderClaw(payload));
-  ipcMain.handle("agent:overwatch:catalog", (_event, payload: unknown) => {
+  ipc.handle("agent:hub:connect", () => connectHub());
+  ipc.handle("agent:hub:disconnect", () => disconnectHub());
+  ipc.handle("agent:spiderclaw:enroll", (_event, payload: unknown) => enrollSpiderClaw(payload));
+  ipc.handle("agent:overwatch:catalog", (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Overwatch catalog does not accept request data.");
     return overwatch.getCatalog();
   });
-  ipcMain.handle("agent:overwatch:skill", (_event, skillId: unknown) => {
+  ipc.handle("agent:overwatch:skill", (_event, skillId: unknown) => {
     if (skillId !== "host.processes" && skillId !== "host.listeners" && skillId !== "host.security-posture") {
       throw new Error("Only an exact, shared host read-only skill ID is accepted.");
     }
     return overwatch.executeReadOnlySkill(skillId);
   });
-  ipcMain.handle("agent:overwatch:scan", (_event, payload: unknown) => {
+  ipc.handle("agent:overwatch:scan", (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("A local read-only scan does not accept request data.");
     return overwatch.scanLocal();
   });
-  ipcMain.handle("agent:overwatch:watch:status", (_event, payload: unknown) => {
+  ipc.handle("agent:overwatch:watch:status", (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Overwatch watch status does not accept request data.");
     return overwatch.getWatchStatus();
   });
-  ipcMain.handle("agent:overwatch:watch:set", (_event, enabled: unknown) => {
+  ipc.handle("agent:overwatch:watch:set", (_event, enabled: unknown) => {
     if (enabled !== true && enabled !== false) throw new Error("Passive watch requires an explicit boolean enable or disable action.");
     return enabled ? overwatch.startWatch() : overwatch.stopWatch();
   });
-  ipcMain.handle("agent:overwatch:peer-refresh", async (_event, payload: unknown) => {
+  ipc.handle("agent:overwatch:peer-refresh", async (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Peer catalog refresh does not accept URL or request data.");
     const capturedHubConfigGeneration = hubConfigGeneration.snapshot();
     const config = await readConfig();
@@ -1208,6 +1358,7 @@ if (!gotLock) {
   let quittingAfterTraining = false;
   app.on("before-quit", (event) => {
     overwatch.stopWatch();
+    spreadsheet.clear();
     if (quittingAfterTraining || getTrainingStatus().phase !== "running") return;
     event.preventDefault();
     quittingAfterTraining = true;
@@ -1221,6 +1372,7 @@ if (!gotLock) {
   });
   app.whenReady().then(async () => {
     await ensureLocalHome();
+    await recoverTrainingWorkingInputs(path.join(paths().root, "training-corpus-work"));
     // A persisted flag is historical; it is not evidence of a live connection.
     const state = await readState();
     await writeState({ ...state, hubConnected: false, hubLastConfirmedAt: undefined });

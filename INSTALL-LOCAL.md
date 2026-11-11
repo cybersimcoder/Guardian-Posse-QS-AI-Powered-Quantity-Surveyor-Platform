@@ -1,6 +1,20 @@
 # Installing on Your Own Computer
 
-This guide walks you through installing the Guardian Posse platform on your Mac, Linux, or Windows computer. The platform runs entirely on your machine — no data is sent to the cloud.
+**Single Mac Hub operator starting point:**
+[Installation, Operations & Work Instructions](docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+Use its installation part once, daily SOPs after commissioning, and targeted
+work instructions only under the required authority.
+
+For detailed **Mac Hub installation engineering reference**, see
+[Full native Mac Hub — live master through startup](docs/offline-edition/FULL_HUB_INSTALL.md).
+It covers private source access, reviewed commit pinning, separate download,
+fresh installation or approved state migration, startup and target acceptance.
+Never use an unpinned clone, generic setup or manual second supervisor to update
+a working Hub. Preserve its data, nginx, keys and existing Pi identities.
+
+The remaining generic Linux/Windows setup is separate from the qualified Mac
+Hub path. Local execution alone does not establish zero network egress; review
+the selected integrations, configuration and actual enforcement evidence.
 
 > **No technical experience needed.** Every command is spelled out exactly as you need to type it.
 
@@ -282,7 +296,7 @@ Expected: a JSON object with `"codewords"` (array of 4-bit indices) and `"blocks
 
 > **What is the Nucleus Codec?** The encoder compresses data using GCQ (Geometric Centroid Quantization — Guardian Posse Invention GP-#34) with APWR wear-levelling (GP-#36) and attaches a CRTA (Keyed Round-Trip Attestation) cryptographic tag per block. The decoder verifies the entire CRTA chain before decompressing. 100% Guardian Posse IP — no third-party codec SDK required.
 
-> **Access the Nucleus Grid testbed:** Start it separately with `PORT=5174 pnpm --filter @workspace/atombeam-grid run dev` then open `http://localhost:5174/nucleus-testbed` to run all 110 PCM formal-property test runners in your browser.
+> **Access the Nucleus Grid testbed:** Start it separately with `PORT=5174 pnpm --filter @workspace/guardianposse-grid run dev` then open `http://localhost:5174/nucleus-testbed` to run all 110 PCM formal-property test runners in your browser.
 
 ---
 

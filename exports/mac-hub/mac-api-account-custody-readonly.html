@@ -1,0 +1,249 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac API account custody — read-only CPWEAEO</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;color:#172331;background:#f6f8fb}section{background:white;padding:22px;border:1px solid #ced8e2;border-radius:10px;margin:20px 0}code{overflow-wrap:anywhere}.warning{padding:16px;background:#fff3da;border-left:5px solid #aa6400}button{font:inherit;border:0;border-radius:6px;background:#14548c;color:white;padding:12px 18px;cursor:pointer}textarea{width:100%;height:430px;box-sizing:border-box;font:12px/1.5 monospace;padding:14px;margin-top:14px}</style>
+<h1>Mac API account custody</h1><p>CPWEAEO: metadata and aggregate account counts only.</p>
+<div class="warning"><strong>Preserve the existing accounts.</strong> An empty setup response does not prove deletion. Do not initialize accounts, add Clerk keys, retry Encode, rebuild, restart, migrate or restore.</div>
+<section><h2>1. Prerequisites and scope</h2>
+<p>Run only on your Mac, as the existing service owner, without sudo. Requires an already installed <code>psql</code>. No tools are installed.</p>
+<p>The command identifies the owned API listener on 18080 and owned PostgreSQL listener on 5432, verifies its Unix socket, and matches the API's existing TCP sessions to PostgreSQL session metadata. It uses the existing OS-user identity, not app secrets, passwords or cloud Clerk.</p>
+<p>A maintenance connection to <code>postgres</code> reads only cluster/session binding metadata. Account-table metadata and the aggregate count are queried only in the uniquely API-bound database. No other databases are searched for accounts.</p>
+<p>All SQL transactions are read-only and rolled back. Existing PostgreSQL may log these connections/queries; reads acquire normal database locks. No credential/configuration files, account contents or signing keys are inspected. If local access is denied, the command stops without prompting or changing permissions.</p></section>
+<section><h2>2. Copy, then paste into Mac Terminal</h2>
+<button id="copy" type="button">Copy read-only command</button><span id="copy-status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Read-only Mac command">node --input-type=commonjs &lt;&lt;&#39;GP_API_ACCOUNT_CUSTODY_READONLY&#39;
+const observer={exports:{}};
+(function(require,module,exports){
+&quot;use strict&quot;;
+const { spawnSync } = require(&quot;node:child_process&quot;);
+const fs = require(&quot;node:fs&quot;);
+const path = require(&quot;node:path&quot;);
+const os = require(&quot;node:os&quot;);
+const { createHash } = require(&quot;node:crypto&quot;);
+
+function stop(code) { throw Object.assign(new Error(code), { code }); }
+function fingerprint(kind, value) {
+  return value === null || value === undefined ? null :
+    createHash(&quot;sha256&quot;).update(`${kind}:${value}`).digest(&quot;hex&quot;);
+}
+function processes(text) {
+  const rows = []; let row;
+  for (const line of text.split(&quot;\n&quot;)) {
+    if (/^p\d+$/.test(line)) { row = { pid: line.slice(1), command: &quot;&quot; }; rows.push(row); }
+    else if (row &amp;&amp; line.startsWith(&quot;c&quot;)) row.command = line.slice(1);
+  }
+  return rows;
+}
+function endpoint(text) {
+  const m = /^(?:\[([^\]]+)\]|(.+)):(\d+)$/.exec(text);
+  if (!m) return null;
+  const address = m[1] || m[2], port = Number(m[3]);
+  if (![&quot;127.0.0.1&quot;, &quot;::1&quot;, &quot;::ffff:127.0.0.1&quot;].includes(address) ||
+      !Number.isInteger(port) || port &lt; 1 || port &gt; 65535) return null;
+  return { address, port };
+}
+function apiPeers(text) {
+  const unique = new Map();
+  for (const line of text.split(&quot;\n&quot;)) {
+    if (!line.startsWith(&quot;n&quot;)) continue;
+    const parts = line.slice(1).split(&quot;-&gt;&quot;);
+    if (parts.length !== 2) continue;
+    const local = endpoint(parts[0]), remote = endpoint(parts[1]);
+    if (local &amp;&amp; remote &amp;&amp; remote.port === 5432 &amp;&amp; local.port !== 18080)
+      unique.set(`${local.address}:${local.port}`, local);
+  }
+  const rows = [...unique.values()];
+  if (!rows.length || rows.length &gt; 32) stop(&quot;API_POSTGRES_CONNECTION_NOT_UNIQUELY_BOUNDED&quot;);
+  return rows;
+}
+function bindingSql(peers) {
+  // Addresses and ports must remain literal, strictly validated observations.
+  if (!Array.isArray(peers) || !peers.length || peers.length &gt; 32) stop(&quot;INVALID_PEER_SET&quot;);
+  const clauses = peers.map(p =&gt; {
+    if (!endpoint(`${p.address}:${p.port}`) || !Number.isInteger(p.port)) stop(&quot;INVALID_PEER_SET&quot;);
+    return `(client_addr = &#39;${p.address}&#39;::pg_catalog.inet AND client_port = ${p.port})`;
+  }).join(&quot; OR &quot;);
+  return `SELECT pg_catalog.json_build_object(
+    &#39;serverPort&#39;, pg_catalog.current_setting(&#39;port&#39;)::integer,
+    &#39;serverVersion&#39;, pg_catalog.current_setting(&#39;server_version_num&#39;),
+    &#39;cluster&#39;, CASE WHEN pg_catalog.has_function_privilege(
+      &#39;pg_catalog.pg_control_system()&#39;, &#39;EXECUTE&#39;)
+      THEN (SELECT system_identifier::text FROM pg_catalog.pg_control_system()) ELSE NULL END,
+    &#39;bindings&#39;, COALESCE((SELECT pg_catalog.json_agg(x) FROM (
+      SELECT datname AS database, pid FROM pg_catalog.pg_stat_activity
+      WHERE backend_type = &#39;client backend&#39; AND datname IS NOT NULL AND (${clauses})
+    ) x), &#39;[]&#39;::pg_catalog.json));`;
+}
+const TABLE_SQL = `SELECT pg_catalog.json_build_object(
+  &#39;database&#39;, pg_catalog.current_database(),
+  &#39;databaseOid&#39;, (SELECT oid::text FROM pg_catalog.pg_database WHERE datname = pg_catalog.current_database()),
+  &#39;tables&#39;, COALESCE((SELECT pg_catalog.json_agg(x) FROM (
+    SELECT c.oid::text AS oid, n.nspname AS schema, c.relkind AS kind,
+      c.relrowsecurity AS rls, c.relforcerowsecurity AS forced,
+      EXISTS(SELECT 1 FROM pg_catalog.pg_inherits WHERE inhparent = c.oid) AS children
+    FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relname = &#39;platform_users&#39; AND n.nspname NOT LIKE &#39;pg_%&#39;
+      AND n.nspname &lt;&gt; &#39;information_schema&#39;
+  ) x), &#39;[]&#39;::pg_catalog.json));`;
+function countSql(table) {
+  if (!table || !/^\d+$/.test(table.oid) || table.kind !== &quot;r&quot; ||
+      table.rls !== false || table.forced !== false || table.children !== false ||
+      typeof table.schema !== &quot;string&quot; || !/^[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(table.schema))
+    stop(&quot;ACCOUNT_TABLE_REQUIRES_PRIVATE_REVIEW&quot;);
+  const safe = `EXISTS(SELECT 1 FROM pg_catalog.pg_class c
+    JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.oid = ${table.oid}::pg_catalog.oid AND c.relname = &#39;platform_users&#39;
+      AND n.nspname = &#39;${table.schema}&#39; AND c.relkind = &#39;r&#39;
+      AND NOT c.relrowsecurity AND NOT c.relforcerowsecurity
+      AND NOT EXISTS(SELECT 1 FROM pg_catalog.pg_inherits WHERE inhparent = c.oid))`;
+  return `SELECT pg_catalog.json_build_object(&#39;safe&#39;, ${safe},
+    &#39;accountCount&#39;, CASE WHEN ${safe} THEN
+      (SELECT pg_catalog.count(*)::text FROM ONLY &quot;${table.schema}&quot;.&quot;platform_users&quot;)
+    ELSE NULL END);`;
+}
+function clientEnv(socketDirectory, database, username, envPath) {
+  if (!/^[A-Za-z0-9_.-]{1,63}$/.test(database)) stop(&quot;DATABASE_NAME_REQUIRES_PRIVATE_REVIEW&quot;);
+  return {
+    PATH: envPath, HOME: &quot;/nonexistent&quot;, LC_ALL: &quot;C&quot;, PGHOST: socketDirectory, PGPORT: &quot;5432&quot;,
+    PGDATABASE: database, PGUSER: username, PGCONNECT_TIMEOUT: &quot;3&quot;,
+    PGPASSFILE: &quot;/dev/null&quot;, PGSERVICEFILE: &quot;/dev/null&quot;, PGSYSCONFDIR: &quot;/nonexistent&quot;,
+    PGSSLMODE: &quot;disable&quot;, PGGSSENCMODE: &quot;disable&quot;, KRB5_CONFIG: &quot;/dev/null&quot;,
+    KRB5CCNAME: &quot;FILE:/dev/null&quot;, PGAPPNAME: &quot;gp_account_custody_readonly&quot;,
+    PGOPTIONS: &quot;-c default_transaction_read_only=on -c statement_timeout=3500 -c lock_timeout=1000 -c search_path=pg_catalog&quot;
+  };
+}
+function readSql(client, env, sql, execute = spawnSync) {
+  const result = execute(client, [&quot;-X&quot;, &quot;-w&quot;, &quot;-qAt&quot;, &quot;-v&quot;, &quot;ON_ERROR_STOP=1&quot;], {
+    env, input: `BEGIN READ ONLY;\n${sql}\nROLLBACK;\n`, encoding: &quot;utf8&quot;,
+    timeout: 7000, killSignal: &quot;SIGKILL&quot;, maxBuffer: 65536
+  });
+  // Never echo client errors: stderr may contain private role/database names.
+  if (result.error || result.status !== 0) stop(&quot;LOCAL_SQL_ACCESS_OR_QUERY_UNAVAILABLE&quot;);
+  try {
+    const value = JSON.parse(result.stdout.trim());
+    if (!value || typeof value !== &quot;object&quot; || Array.isArray(value)) throw Error();
+    return value;
+  } catch { stop(&quot;SQL_METADATA_FORMAT_UNSUPPORTED&quot;); }
+}
+function boundDatabase(value) {
+  if (value.serverPort !== 5432 || !Array.isArray(value.bindings) ||
+      !/^\d{1,10}$/.test(value.serverVersion) ||
+      !(value.cluster === null || (typeof value.cluster === &quot;string&quot; &amp;&amp; /^-?\d{1,21}$/.test(value.cluster))) ||
+      !value.bindings.length || value.bindings.some(v =&gt;
+        !v || typeof v.database !== &quot;string&quot; || !Number.isInteger(v.pid) || v.pid &lt;= 0))
+    stop(&quot;API_DATABASE_BINDING_UNRESOLVED&quot;);
+  const names = [...new Set(value.bindings.map(v =&gt; v.database))];
+  if (names.length !== 1) stop(&quot;API_DATABASE_BINDING_AMBIGUOUS&quot;);
+  if (!/^[A-Za-z0-9_.-]{1,63}$/.test(names[0])) stop(&quot;DATABASE_NAME_REQUIRES_PRIVATE_REVIEW&quot;);
+  return names[0];
+}
+async function collect(deps = {}) {
+  const platform = deps.platform ?? process.platform, uid = deps.uid ?? process.getuid?.();
+  if (platform !== &quot;darwin&quot; || !Number.isInteger(uid) || uid &lt;= 0)
+    stop(&quot;NATIVE_MAC_NONROOT_REQUIRED&quot;);
+  const io = deps.fs || fs, execute = deps.execute || spawnSync;
+  const envPath = deps.envPath ?? process.env.PATH;
+  const username = deps.username ?? os.userInfo().username;
+  const diagnosticEnv = { PATH: envPath, HOME: &quot;/nonexistent&quot;, LC_ALL: &quot;C&quot; };
+  const run = (exe, args) =&gt; {
+    const result = execute(exe, args, { env: diagnosticEnv, encoding: &quot;utf8&quot;,
+      timeout: 3500, maxBuffer: 262144, killSignal: &quot;SIGKILL&quot; });
+    if (result.error || result.status !== 0) stop(&quot;LOCAL_TOOL_OR_METADATA_UNAVAILABLE&quot;);
+    return result.stdout;
+  };
+  const api = processes(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-u&quot;, String(uid),
+    &quot;-iTCP:18080&quot;, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;]));
+  if (api.length !== 1 || !/^node/i.test(api[0].command)) stop(&quot;API_LISTENER_NOT_UNIQUE&quot;);
+  const pg = processes(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-u&quot;, String(uid),
+    &quot;-iTCP:5432&quot;, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;]));
+  if (!pg.length || pg.some(v =&gt; !/^postgres$/i.test(v.command)))
+    stop(&quot;OWNED_POSTGRES_LISTENER_NOT_VERIFIED&quot;);
+  const socketNames = run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-p&quot;, pg.map(v =&gt; v.pid).join(&quot;,&quot;),
+    &quot;-U&quot;, &quot;-Fn&quot;]).split(&quot;\n&quot;).filter(s =&gt; /^n\/.*\/\.s\.PGSQL\.5432$/.test(s)).map(s =&gt; s.slice(1));
+  const sockets = [...new Set(socketNames.map(s =&gt; path.join(io.realpathSync(path.dirname(s)), path.basename(s))))];
+  if (sockets.length !== 1) stop(&quot;POSTGRES_SOCKET_NOT_UNIQUE&quot;);
+  const socket = sockets[0], before = io.lstatSync(socket);
+  if (!before.isSocket() || before.uid !== uid) stop(&quot;POSTGRES_SOCKET_OWNER_UNVERIFIED&quot;);
+  const found = run(&quot;/usr/bin/which&quot;, [&quot;psql&quot;]).trim();
+  if (!found.startsWith(&quot;/&quot;) || found.includes(&quot;\n&quot;)) stop(&quot;EXISTING_PSQL_NOT_IDENTIFIED&quot;);
+  const client = io.realpathSync(found), stat = io.lstatSync(client);
+  if (!stat.isFile() || ![0, uid].includes(stat.uid) || (stat.mode &amp; 0o022) || !(stat.mode &amp; 0o111))
+    stop(&quot;EXISTING_PSQL_METADATA_UNACCEPTABLE&quot;);
+  // Snapshot the API connections immediately before asking this exact cluster.
+  const peers = apiPeers(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-p&quot;, api[0].pid,
+    &quot;-iTCP&quot;, &quot;-sTCP:ESTABLISHED&quot;, &quot;-Fn&quot;]));
+  const env = database =&gt; clientEnv(path.dirname(socket), database, username, envPath);
+  // postgres is used only for administrative cluster/session binding metadata.
+  const first = readSql(client, env(&quot;postgres&quot;), bindingSql(peers), execute);
+  const database = boundDatabase(first);
+  const tables = readSql(client, env(database), TABLE_SQL, execute);
+  if (tables.database !== database || !Array.isArray(tables.tables) || !/^\d+$/.test(tables.databaseOid))
+    stop(&quot;BOUND_DATABASE_METADATA_UNVERIFIED&quot;);
+  let accountCount = null, countStatus = &quot;ACCOUNT_TABLE_NOT_PRESENT&quot;;
+  if (tables.tables.length &gt; 1) stop(&quot;ACCOUNT_TABLE_AMBIGUOUS&quot;);
+  if (tables.tables.length === 1) {
+    const counted = readSql(client, env(database), countSql(tables.tables[0]), execute);
+    if (counted.safe !== true || typeof counted.accountCount !== &quot;string&quot; ||
+        !/^\d+$/.test(counted.accountCount) || !Number.isSafeInteger(Number(counted.accountCount)))
+      stop(&quot;ACCOUNT_COUNT_UNVERIFIED&quot;);
+    accountCount = Number(counted.accountCount); countStatus = &quot;AGGREGATE_ACCOUNT_COUNT_OBSERVED&quot;;
+  }
+  const again = readSql(client, env(&quot;postgres&quot;), bindingSql(peers), execute);
+  const currentPeers = apiPeers(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-p&quot;, api[0].pid,
+    &quot;-iTCP&quot;, &quot;-sTCP:ESTABLISHED&quot;, &quot;-Fn&quot;]));
+  const peerKey = rows =&gt; rows.map(p =&gt; `${p.address}:${p.port}`).sort().join(&quot;|&quot;);
+  const after = io.lstatSync(socket);
+  const currentApi = processes(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-u&quot;, String(uid),
+    &quot;-iTCP:18080&quot;, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;]));
+  if (boundDatabase(again) !== database || first.cluster !== again.cluster ||
+      peerKey(peers) !== peerKey(currentPeers) ||
+      before.dev !== after.dev || before.ino !== after.ino || !after.isSocket() || after.uid !== uid ||
+      currentApi.length !== 1 || currentApi[0].pid !== api[0].pid ||
+      !/^node/i.test(currentApi[0].command))
+    stop(&quot;BINDING_CHANGED_DURING_OBSERVATION&quot;);
+  return {
+    schema: &quot;gp.mac-api.account-custody-observation.v1&quot;,
+    status: &quot;BOUND_DATABASE_ACCOUNT_METADATA_OBSERVED&quot;,
+    serverPort: 5432, serverVersion: /^\d+$/.test(first.serverVersion) ? first.serverVersion : null,
+    clusterFingerprint: fingerprint(&quot;pg-system-identifier&quot;, first.cluster),
+    databaseFingerprint: fingerprint(&quot;pg-database&quot;, `${first.cluster ?? &quot;unattested&quot;}:${tables.databaseOid}:${database}`),
+    accountTablePresent: tables.tables.length === 1, accountCount, countStatus,
+    apiConnectionBinding: &quot;OBSERVED_AND_RECHECKED_METADATA_ONLY&quot;,
+    intendedAccountStore: &quot;NOT_VERIFIED&quot;, loadedRuntimeBinding: &quot;NOT_VERIFIED&quot;,
+    credentialFilesRead: false, accountContentsReturned: false, databaseWrites: false,
+    servicesRestarted: false, telemetryCaptured: false, pcmAcceptance: &quot;NOT_VERIFIED&quot;
+  };
+}
+function failure(error) {
+  const reasons = new Set([
+    &quot;API_POSTGRES_CONNECTION_NOT_UNIQUELY_BOUNDED&quot;, &quot;INVALID_PEER_SET&quot;,
+    &quot;ACCOUNT_TABLE_REQUIRES_PRIVATE_REVIEW&quot;, &quot;DATABASE_NAME_REQUIRES_PRIVATE_REVIEW&quot;,
+    &quot;LOCAL_SQL_ACCESS_OR_QUERY_UNAVAILABLE&quot;, &quot;SQL_METADATA_FORMAT_UNSUPPORTED&quot;,
+    &quot;API_DATABASE_BINDING_UNRESOLVED&quot;, &quot;API_DATABASE_BINDING_AMBIGUOUS&quot;,
+    &quot;NATIVE_MAC_NONROOT_REQUIRED&quot;, &quot;LOCAL_TOOL_OR_METADATA_UNAVAILABLE&quot;,
+    &quot;API_LISTENER_NOT_UNIQUE&quot;, &quot;OWNED_POSTGRES_LISTENER_NOT_VERIFIED&quot;,
+    &quot;POSTGRES_SOCKET_NOT_UNIQUE&quot;, &quot;POSTGRES_SOCKET_OWNER_UNVERIFIED&quot;,
+    &quot;EXISTING_PSQL_NOT_IDENTIFIED&quot;, &quot;EXISTING_PSQL_METADATA_UNACCEPTABLE&quot;,
+    &quot;BOUND_DATABASE_METADATA_UNVERIFIED&quot;, &quot;ACCOUNT_TABLE_AMBIGUOUS&quot;,
+    &quot;ACCOUNT_COUNT_UNVERIFIED&quot;, &quot;BINDING_CHANGED_DURING_OBSERVATION&quot;
+  ]);
+  return { schema: &quot;gp.mac-api.account-custody-observation.v1&quot;, status: &quot;STOPPED&quot;,
+    reason: reasons.has(error?.code) ? error.code : &quot;CUSTODY_OBSERVATION_UNAVAILABLE&quot;,
+    credentialFilesRead: false, accountContentsReturned: false, databaseWrites: false,
+    servicesRestarted: false, telemetryCaptured: false, pcmAcceptance: &quot;NOT_VERIFIED&quot; };
+}
+module.exports = { collect, failure, endpoint, apiPeers, processes, bindingSql, countSql,
+  TABLE_SQL, clientEnv, readSql, boundDatabase, fingerprint };
+if (require.main === module) collect().then(v =&gt; console.log(JSON.stringify(v)))
+  .catch(e =&gt; { console.log(JSON.stringify(failure(e))); process.exitCode = 1; });
+
+})(require,observer,observer.exports);
+observer.exports.collect().then(v=&gt;console.log(JSON.stringify(v))).catch(e=&gt;{
+console.log(JSON.stringify(observer.exports.failure(e)));process.exitCode=1;});
+GP_API_ACCOUNT_CUSTODY_READONLY
+</textarea>
+<p>Transport checksum: <code>b746a0a805d8d532be2917506f68be093f15f7c8b3f89460422926799e07bbaf</code>. This checksum is not a release signature or production qualification.</p></section>
+<section><h2>3. Expected output</h2>
+<p>One sanitized JSON line: <code>BOUND_DATABASE_ACCOUNT_METADATA_OBSERVED</code> with cluster/database fingerprints, account-table presence and an aggregate count. An unavailable cluster fingerprint remains null.</p>
+<p>Alternatively <code>STOPPED</code> with a fixed reason. Examples: local SQL access unavailable, no visible API database session, ambiguous binding or account table, or an unsupported table shape. Do not install tools, supply credentials, change access rules or rerun Encode to bypass a stop.</p>
+<p>Return only that JSON line. Zero accounts, a missing table and a denied read are different outcomes. Even a successful observation does not prove this is the intended historical account store, which build is loaded, or PCM acceptance.</p></section>
+<script>document.getElementById('copy').addEventListener('click',async()=>{const box=document.getElementById('command');try{await navigator.clipboard.writeText(box.value);document.getElementById('copy-status').textContent=' Copied. Paste into Mac Terminal.';}catch{box.focus();box.select();document.getElementById('copy-status').textContent=' Command selected. Press Command+C.';}});</script></html>

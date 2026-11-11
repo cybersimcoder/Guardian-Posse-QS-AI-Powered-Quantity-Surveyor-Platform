@@ -15,6 +15,9 @@ description: Index of native Mac Hub launch, routing, local operator evidence, a
 - [Nucleus Keychain recovery](mac-nucleus-keychain-recovery.md) — preserve matching existing field keys; do not rotate gratuitously.
 - [LAN scan boundary](mac-hub-lan-scan-boundary.md) — cloud UI delegates discovery; native neighbor evidence alone produces device records.
 - [UI build freshness](mac-hub-ui-build-freshness.md) — cached bundles must track source content and the post-generation fingerprint.
+- [Repair web probes](mac-hub-repair-probe-boundary.md) — use fresh post-build connections, retain page-hash gates, and distinguish network failures from compiler success.
 - [Mini Edge heartbeat contract](mac-mini-edge-heartbeat-contract.md) — fresh authenticated beacons establish presence, not cable status or API self-tests.
 - [Source and state migration](mac-hub-source-state-migration.md) — destination source pins and preserved historical custody are separate; database recovery remains operator evidence.
 - [Electron startup policy](mac-hub-electron-startup-policy.md) — automatic Hub after sign-in; manual Electron never owns an installed supervisor.
+- [Critical networking scope](macbook-hub-critical-networking.md) — live MacBook Pro Hub; home LAN and Layer 3 MINT require governed changes without disrupting running tools.
+- [Stop and uninstall boundary](hub-stop-uninstall-boundary.md) — explicit scoped stop; uninstall preserves custody and is not program/data erasure.

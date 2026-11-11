@@ -8,3 +8,34 @@ An installation may report READY only after bounded live checks pass for every c
 **Why:** Different installers previously used “ready,” “installed,” and “verified” for different states. In particular, a simulator can finish successfully without proving that any target runtime is operational.
 
 **How to apply:** Emit NOT_READY during setup and simulation. Upgrade to READY only from live target checks, preserve the receipt predecessor chain, and use deterministic exits for valid NOT_READY versus malformed receipt evidence. Optional components that are absent must remain `ready: false`; bypass their gate through `required: false`, never by inventing readiness. Treat a self-computed SHA-256 receipt hash as an unauthenticated checksum, never as a signature or issuer proof.
+
+An occupied-listener refusal at startup is not a rollback of earlier installer
+phases. Perform the selected-port preflight before installation mutations on an
+already occupied Mac, not merely before launching its new processes.
+
+**Why:** A second-checkout installation updated configuration and applied the
+local database schema before refusing nginx and existing application listeners.
+The startup message correctly described no startup mutations, but did not mean
+the complete installation was read-only or transactional.
+
+**How to apply:** Preserve nginx and the owning Hub. Reuse the actual startup
+port/profile resolver, honor explicit port selection, and fail closed on unknown
+listeners before setup changes. Do not recommend rerunning setup, broadly killing
+processes, or treating a new checkout as an approved runtime/state cutover.
+
+## Operator completion contract
+
+Consolidate installation, activation and verification into one supported,
+profile-scoped operator workflow instead of requiring repeated manual diagnostic
+commands after installation.
+
+**Why:** The user explicitly wants the lessons from field installations turned
+into scripted checks and balances, avoiding days of local command-by-command
+qualification after setup.
+
+**How to apply:** Convert each confirmed field failure into a regression test
+and an applicable installation or activation check. Reuse the maintained
+installers, share resolved runtime configuration, preserve working state, and
+produce one sanitized report with explicit blockers and bounded recovery steps.
+Automation must retain any missing physical, approval or signed-release evidence
+as incomplete rather than substituting a green setup-complete indicator.

@@ -14,6 +14,7 @@ import ollamaHealthRouter from "./ollama-health";
 import hubHealthRouter from "./hubHealth";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
+import fpeSampleDownloadsRouter from "./fpeSampleDownloads";
 import marssimRouter from "./marssim";
 import marsameRouter from "./marsame";
 import photosRouter from "./photos";
@@ -108,6 +109,8 @@ import legalVerifyRouter from "./legal-verify";
 import legalCorpusRouter from "./legal-corpus";
 import rtosSdkCheckRouter from "./rtos-sdk-check";
 import verigateRouter from "./verigate";
+import governanceObserverRouter from "./governance-observer.js";
+import zoConnectionsRouter from "./zo-connections.js";
 import verigateKeysRouter from "./verigate-keys";
 import nucleusKeysRouter from "./nucleus-keys";
 import verigateNuclearRouter from "./verigate-nuclear";
@@ -209,6 +212,7 @@ import automationsRouter from "./automations.js";
 import chainEngineRouter from "./chain-engine.js";
 import conventionRouter from "./convention.js";
 import { crmRouter } from "./crm.js";
+import { recruitingCrmBridgeRouter } from "./recruiting-crm-bridge.js";
 // FAM-SACL — Sovereign Agentic Command Loop (GP-#2240–#2249)
 import { fpeRouter } from "./fpe.js";
 import { fpeHarvestDemoRouter } from "./fpe-harvest-demo.js";
@@ -296,6 +300,10 @@ router.use(platformAuthRouter);
 // Exact handlers authenticate local accounts themselves, before the Clerk wall.
 import localGovernorRouter from "./local-governor.js";
 router.use(localGovernorRouter);
+import macHubNetworkRouter from "./mac-hub-network.js";
+router.use(macHubNetworkRouter);
+import networkNucleusRouter from "./network-nucleus.js";
+router.use(networkNucleusRouter);
 router.use(platformHubEvidenceRouter);
 router.use(worldsocialRouter);
 router.use(intakeRouter);
@@ -324,6 +332,8 @@ router.use(legalVerifyRouter);
 router.use(legalCorpusRouter);
 router.use(rtosSdkCheckRouter);
 router.use(verigateRouter);
+router.use(governanceObserverRouter);
+router.use(zoConnectionsRouter);
 router.use(verigateKeysRouter);
 router.use(nucleusKeysRouter);
 router.use(verigateNuclearRouter);
@@ -595,6 +605,8 @@ router.use(whiteLabelCustomersRouter);
 
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
+// Owner-approved historical case downloads only; generic storage stays protected.
+router.use(fpeSampleDownloadsRouter);
 protectedRouter.use(requireAuth);
 protectedRouter.use(agentActivityRouter);
 // Immutable, owner-scoped governance report workspaces.
@@ -644,6 +656,8 @@ protectedRouter.use(thrRouter);
 
 // FAM-AIR — AI Risk Governance (GP-#2875–#2884) · GP-NP-194
 import { airRouter } from "./air.js";
+import { sovereignAirRoutingRouter } from "./sovereign-air-routing.js";
+protectedRouter.use("/air", sovereignAirRoutingRouter);
 protectedRouter.use(airRouter);
 
 // FAM-NSM — Network Security Monitoring (GP-#2885–#2894) · GP-NP-195
@@ -939,7 +953,7 @@ cacTableReady().catch(e => console.error("[DB] CAC bootstrap error:", e.message)
 
 // FAM-IOP — Inside/Outside Posture Convergence Suite (GP-#2345–#2354)
 import iopRouter, { iopTableReady } from "./iop.js";
-router.use(iopRouter);   // public: /api/iop/inside/ingest, /api/iop/outside/:id, /api/iop/spec
+router.use(iopRouter);   // public spec/published broadcast; posture reads and writes authenticate in-router
 
 import sveRouter from "./sve.js";
 router.use("/api/sve", sveRouter);   // public: /api/sve/encode, /api/sve/modes, /api/sve/spec
@@ -1105,6 +1119,7 @@ router.use(aiRiskRouter);
 // Guardian Posse CRM — Provable Business Development (FAM-CRM GP-#1236+)
 // Every action emits a SHA256-chained CRTA receipt co-signed by GOV^RND.
 // Auth handled internally; dashboard + pipeline are public-read; writes require auth.
+router.use(recruitingCrmBridgeRouter);
 router.use("/crm", crmRouter);
 router.use("/convention", conventionRouter);
 router.use(arcRouter);

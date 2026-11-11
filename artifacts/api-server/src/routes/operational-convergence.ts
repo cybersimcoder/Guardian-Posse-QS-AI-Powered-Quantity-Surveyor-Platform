@@ -3,7 +3,10 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pool } from "@workspace/db";
-import { requireAuth } from "../middleware/security.js";
+import { requireAuth, requirePlatformAuth } from "../middleware/security.js";
+import { z } from "zod";
+import { rateLimit } from "express-rate-limit";
+import { collectHubAgentEvidence, hubAgentRows, isNativeMacHub, readHubAgentEvents, verifyHubAgentEvent } from "../services/hubAgentEvidence.js";
 import { sovereignPackageManifest } from "../lib/sovereignPackage.js";
 import { TRACKED_FRAMEWORKS } from "../services/regUpdateTracker.js";
 import { relayState } from "../lib/guardianPosseRelay.js";
@@ -178,8 +181,13 @@ async function regulations(): Promise<Signal> {
 async function tenantAudit(email: string): Promise<{ events: any[]; signal: Signal }> {
   try {
     const result = await pool.query(
-      `SELECT id, event_type, user_email, path, status_code, metadata, created_at
-      FROM qs_audit_logs WHERE user_email = $1 ORDER BY created_at DESC LIMIT 100`,
+      `SELECT id, event_type, user_email, path, status_code, metadata,
+         to_char(created_at,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_at
+       FROM qs_audit_logs WHERE user_email = $1
+       AND COALESCE(NULLIF(metadata->>'receiptId',''),NULLIF(metadata->>'receipt_id',''),
+         NULLIF(metadata->>'crtaHash',''),NULLIF(metadata->>'crta_hash',''),
+         NULLIF(metadata->>'bodyDigest',''),NULLIF(metadata->>'body_digest','')) IS NOT NULL
+       ORDER BY created_at DESC, id DESC LIMIT 100`,
       [email],
     );
     const events = result.rows;
@@ -189,6 +197,7 @@ async function tenantAudit(email: string): Promise<{ events: any[]; signal: Sign
       signal: {
         provenance: observedAt ? (stale(observedAt) ? "stale" : "local-evidence") : "unavailable",
         source: "tenant-scoped audit logs (SIEM receipt bridge input)",
+         storageAvailable: true,
         observedAt,
         eventCount: events.length,
         receiptLinkedEventCount: events.filter(event => receiptReference(event.metadata)).length,
@@ -199,7 +208,7 @@ async function tenantAudit(email: string): Promise<{ events: any[]; signal: Sign
       },
     };
   } catch (error) {
-    return { events: [], signal: unavailable("tenant-scoped audit logs", error instanceof Error ? error.message : "Audit log storage unavailable") };
+    return { events: [], signal: { ...unavailable("tenant-scoped audit logs", "Audit log storage unavailable"), storageAvailable: false } };
   }
 }
 
@@ -321,6 +330,9 @@ export function renderableEvents(events: Array<any>): Array<Record<string, unkno
     hash: receiptHash(event.metadata),
     source: "tenant-scoped audit logs",
     time: iso(event.created_at),
+    receiptKind: event.metadata?.workflowRecord?.receiptKind ??
+      (event.metadata?.hubAgentCheck ? "local-keyed-diagnostic" : "stored-reference-only"),
+    details: event.metadata?.workflowRecord ?? event.metadata?.hubAgentCheck ?? null,
   }));
 }
 
@@ -331,6 +343,8 @@ const RECOGNIZED_AGENT_IDS = new Set([
 
 /** Agent rows require both explicit stored identity and a receipt; never derive either from event type. */
 export function receiptBackedAgents(events: Array<any>): Array<Record<string, unknown>> {
+  const checks = hubAgentRows(events);
+  const checkedIds = new Set(checks.map(check => check.agentId));
   return events.flatMap(event => {
     const metadata = event.metadata && typeof event.metadata === "object" ? event.metadata as Record<string, unknown> : {};
     const agentId = metadata.agentId ?? metadata.agent_id;
@@ -338,6 +352,11 @@ export function receiptBackedAgents(events: Array<any>): Array<Record<string, un
     if (!/watchdog|watchback|hivemind/i.test(String(event.event_type ?? ""))
       || typeof event.user_email !== "string" || !event.user_email
       || typeof agentId !== "string" || !RECOGNIZED_AGENT_IDS.has(agentId) || !receipt) return [];
+    if (metadata.hubAgentCheck) {
+      const check = verifyHubAgentEvent(event);
+      if (!check || check.status !== "passed"
+          || checks.find(row => row.agentId === agentId)?.eventId !== event.id) return [];
+    } else if (checkedIds.has(agentId)) return [];
     return [{ agentId, eventId: event.id, eventType: event.event_type, receipt, source: "tenant-scoped audit receipt", observedAt: iso(event.created_at) }];
   });
 }
@@ -350,11 +369,17 @@ function signalRows(values: Array<[string, string, Signal]>): Array<Record<strin
 }
 
 export const operationalConvergenceRouter = Router();
-operationalConvergenceRouter.get("/operational-convergence/summary", requireAuth, async (req: Request, res) => {
-  const email = String((req as any).verifiedEmail ?? "").trim().toLowerCase();
+async function sendSummary(req: Request, res: import("express").Response) {
+  const platformId = (req as any).platformUserId;
+  const email = typeof platformId === "string" && platformId
+    ? `platform:${platformId}` : String((req as any).verifiedEmail ?? "").trim().toLowerCase();
   const isAdmin = (req as any).verifiedIsAdmin === true;
   if (!email) return res.status(401).json({ error: "authenticated_tenant_required" });
-  const [regulationPacks, audit, packageRuns] = await Promise.all([regulations(), tenantAudit(email), tenantPackageRuns(email)]);
+  const [regulationPacks, audit, packageRuns, checkStorage] = await Promise.all([
+    regulations(), tenantAudit(email), tenantPackageRuns(email),
+    readHubAgentEvents(email).then(events => ({ events, available: true }))
+      .catch(() => ({ events: [] as any[], available: false })),
+  ]);
   let packageSignal: Signal;
   try {
     packageSignal = packageEvidence();
@@ -387,8 +412,51 @@ operationalConvergenceRouter.get("/operational-convergence/summary", requireAuth
     packages: packageRows(packageSignal, packageRuns),
     regulations: regulationRows(regulationPacks),
     events: renderableEvents(audit.events),
-    agents: receiptBackedAgents(audit.events),
+    agents: receiptBackedAgents([
+      ...checkStorage.events,
+      ...audit.events.filter(event => event.event_type !== "hivemind_bounded_check"),
+    ]),
+    agentChecks: hubAgentRows(checkStorage.events),
+    agentEvidenceRuntime: {
+      nativeMacHub: isNativeMacHub(),
+      storageAvailable: checkStorage.available,
+      scope: "local-read-only-diagnostic",
+      detail: "Local keyed diagnostic receipts, not independent signatures, full agent-control qualification, or certification.",
+    },
   });
-});
+}
+operationalConvergenceRouter.get("/operational-convergence/summary", requireAuth, sendSummary);
+
+function isolatedPlatformSession(req: Request, res: import("express").Response, next: import("express").NextFunction) {
+  if (req.headers.cookie) return res.status(401).json({ error: "platform_cookie_isolation_required" });
+  requirePlatformAuth(req, res, () => {
+    const subject = (req as any).platformUserId;
+    if (typeof subject !== "string" || !/^[a-zA-Z0-9_-]{1,256}$/.test(subject)) {
+      return res.status(401).json({ error: "platform_token_invalid" });
+    }
+    next();
+  });
+}
+operationalConvergenceRouter.get("/platform/hub-governor/agent-evidence", isolatedPlatformSession, sendSummary);
+operationalConvergenceRouter.post(
+  "/platform/hub-governor/agent-evidence",
+  isolatedPlatformSession,
+  rateLimit({ windowMs: 60_000, limit: 6, standardHeaders: "draft-7", legacyHeaders: false }),
+  async (req, res) => {
+    if (!["operator", "admin", "superAdmin"].includes((req as any).platformRole)) {
+      return res.status(403).json({ error: "local_hub_operator_required" });
+    }
+    if (!z.object({ confirmed: z.literal(true) }).strict().safeParse(req.body).success) {
+      return res.status(400).json({ error: "confirm_read_only_evidence_collection" });
+    }
+    if (!isNativeMacHub()) return res.status(409).json({ error: "native_mac_hub_required" });
+    try {
+      await collectHubAgentEvidence(`platform:${(req as any).platformUserId}`);
+      return await sendSummary(req, res);
+    } catch {
+      return res.status(503).json({ error: "hub_evidence_collection_unavailable" });
+    }
+  },
+);
 
 export default operationalConvergenceRouter;

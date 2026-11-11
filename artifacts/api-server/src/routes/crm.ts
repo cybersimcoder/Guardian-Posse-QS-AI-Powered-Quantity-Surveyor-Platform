@@ -7,6 +7,8 @@ import { db } from "@workspace/db";
 import { crmContacts, crmDeals, crmActivities, crmAuditLog, crmWorkOrders, crmChangeOrders, crmCommunications, crmMeetings } from "@workspace/db";
 import { eq, and, ilike, or, desc, sql } from "drizzle-orm";
 import { crmClientsRouter } from "./crm-clients.js";
+import { offlineRecruitingRouter } from "./crm-offline-recruiting.js";
+import { crmCalendlyRouter } from "./crm-calendly.js";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
 import { ensureCanCharge, chargeCredits, QuotaExceededError } from "../lib/hunterQuota.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
@@ -31,6 +33,8 @@ export const crmRouter = Router();
 // CRM resources use the existing shared-workspace model. Authenticate the
 // entire CRM surface without assigning or backfilling ownership on legacy rows.
 crmRouter.use(requireAuth);
+crmRouter.use("/calendly", crmCalendlyRouter);
+crmRouter.use("/offline-recruiting", offlineRecruitingRouter);
 crmRouter.use(crmClientsRouter);
 
 // ── Runtime column bootstrap for deal-close sealing ──────────────────────────
@@ -196,6 +200,11 @@ crmRouter.delete("/contacts/:id", async (req, res) => {
     });
     res.status(204).send();
   } catch (err) {
+    const pgError = err as { code?: string; cause?: { code?: string } } | null;
+    if ((pgError?.code ?? pgError?.cause?.code) === "23503") {
+      res.status(409).json({ error: "Contact has retained CRM relationships or history. Archive the candidate relationship instead of deleting its identity." });
+      return;
+    }
     res.status(500).json({ error: "Internal server error" });
   }
 });

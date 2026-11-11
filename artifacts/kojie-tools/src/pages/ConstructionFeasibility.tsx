@@ -142,7 +142,7 @@ export default function ConstructionFeasibility() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
         <div className="mb-8">
           <p className="text-xs font-bold font-mono tracking-widest text-primary mb-3 flex items-center gap-2">
-            <Building2 className="w-4 h-4" /> FREE TOOL · NO LOGIN REQUIRED
+            <Building2 className="w-4 h-4" /> LICENSED CALCULATOR BUNDLE
           </p>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-foreground mb-3">
             Construction Project<br />

@@ -2,6 +2,7 @@ import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { ShieldCheck, Lock, LogIn, UserPlus } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 import { ClerkProvider, useUser, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { initPostHog, identifyUser } from "@/lib/analytics";
@@ -22,6 +23,7 @@ import WasteClassCalculator from "@/pages/WasteClassCalculator";
 import DecayStorageCalculator from "@/pages/DecayStorageCalculator";
 import SmearConverter from "@/pages/SmearConverter";
 import NuclearSuite from "@/pages/NuclearSuite";
+import { HostedAccountContext } from "@/lib/hostedAccountContext";
 import { NUCLEAR_SUITE_TOOLS } from "@/lib/nuclearSuiteCatalog";
 import VolumeEstimator from "@/pages/VolumeEstimator";
 import ShieldingCalculator from "@/pages/ShieldingCalculator";
@@ -409,7 +411,9 @@ function Router() {
       <main>
         <Switch>
           <Route path="/" component={Home} />
-          <Route path="/nuclear-suite" component={NuclearSuite} />
+          <Route path="/nuclear-suite">
+            <NuclearSuite hostedAccountAvailable={Boolean(clerkPubKey) && !isLocalOperatorAccessEnabled()} />
+          </Route>
           <Route path="/rp" component={RpKnowledge} />
           <Route path="/timecard-ai" component={TimecardAI} />
           <Route path="/expense-ai" component={ExpenseAI} />
@@ -822,7 +826,7 @@ function Router() {
               <span className="text-primary font-bold font-display tracking-wider">KOJIE</span><span className="font-bold font-display tracking-wider">.WORKS</span>
               <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="gold-text font-bold ml-2 text-xs tracking-widest hover:underline">· POWERED BY GUARDIAN POSSE ↗</a>
             </div>
-            <p className="text-xs">Free engineering calculators · Nuclear (MARSSIM · NRC 10 CFR 20.1402) · Electrical · Mechanical · Computer · Civil · Data Center · O&amp;G · Project Controls</p>
+            <p className="text-xs">Commercially licensed calculator bundle · Nuclear (MARSSIM · NRC 10 CFR 20.1402) · Electrical · Mechanical · Computer · Civil · Data Center · O&amp;G · Project Controls</p>
             <div className="flex items-center gap-3 text-xs">
               <a href={PLATFORM_URL} className="text-primary hover:underline">Access Kojie Platform →</a>
               <span className="opacity-30">·</span>
@@ -1013,6 +1017,10 @@ function AppInner() {
 }
 
 function App() {
+  // Login-free Hub computer: no Clerk provider and no site sign-in wall.
+  if (isLocalOperatorAccessEnabled()) {
+    return <LocalOperatorGate apiUrl={`${window.location.origin}/api`} appName="Kojie Tools"><AppInner /></LocalOperatorGate>;
+  }
   if (!clerkPubKey) return <AppInner />;
   return (
     <ClerkProvider
@@ -1021,7 +1029,9 @@ function App() {
     >
       <PostHogIdentifier />
       <SiteAuthGate>
-        <AppInner />
+        <HostedAccountContext.Provider value={true}>
+          <AppInner />
+        </HostedAccountContext.Provider>
       </SiteAuthGate>
     </ClerkProvider>
   );

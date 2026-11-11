@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac Hub — approved four-file source snapshot</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;color:#17212b;background:#f5f7fa;margin:0}
+main{max-width:900px;margin:30px auto;background:white;padding:32px;border:1px solid #d7dfe7;border-radius:10px}
+h1{font-size:28px;line-height:1.2}h2{font-size:21px;margin-top:28px}
+.notice{padding:16px;border-left:4px solid #9a5b00;background:#fff7e6}
+button{font:inherit;padding:12px 20px;background:#174b73;color:white;border:0;border-radius:6px;cursor:pointer}
+button:focus-visible{outline:3px solid #d77b00;outline-offset:3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;background:#f0f3f6;padding:16px;max-height:550px;overflow:auto}
+code{overflow-wrap:anywhere}.small{font-size:14px;color:#435364}
+@media(max-width:650px){main{margin:0;padding:20px;border:0;border-radius:0}}
+</style></head><body><main>
+<h1>Mac Hub: approved four-file source snapshot</h1>
+<p><strong>Target:</strong> the existing ARM64 MacBook Pro Hub. This is an operator runbook, not an installer.</p>
+<div class="notice"><strong>Partial source preservation only — NOT_READY.</strong>
+The command does not install, enroll, activate or sign anything, and does not establish a full recovery backup.</div>
+<h2>Approved scope</h2>
+<p>The operator approved a new private local snapshot of these four files only:</p>
+<ul><li><code>artifacts/api-server/src/app.ts</code></li>
+<li><code>artifacts/api-server/src/lib/offlineReadinessProbe.ts</code></li>
+<li><code>pnpm-lock.yaml</code></li><li><code>scripts/offline/start.sh</code></li></ul>
+<p>Seven withheld tracked paths, six untracked entries, ignored state, databases, Keychain,
+queues, identities and services are excluded and remain untouched. Do not post source files or manifests.</p>
+<h2>What the command does</h2>
+<ol><li>Refuses non-Darwin/ARM64 execution; rechecks the previously observed Node listener
+(PID 2701, port 18080), its working directory, and the observed source HEAD.</li>
+<li>Reads only four allowlisted source files. Rejects redirected, hard-linked, oversized or unstable source files.
+No Git status/diff, repository clean filters, application code or installers are executed.</li>
+<li>Creates private snapshot infrastructure, if absent, only under
+<code>~/Library/Application Support/GuardianPosse/SourceBaselines/</code>.
+Refuses unsafe existing parents instead of changing their permissions.</li>
+<li>Creates a new <code>four-source-files-*</code> directory, mode 0700, with copies and manifest mode 0600.
+Records original modes and hashes privately. Verifies copies and source stability before completing.</li></ol>
+<p>The source HEAD below is an <em>operator-reported baseline identity</em>,
+not an independently authenticated publisher pin or proof of loaded runtime bytes:
+<code>66c163fe0898bf34fc20f5e7a13d394c2d1ff248</code>.</p>
+<h2>Run once on the Mac</h2>
+<p>Copy the complete command, paste it into the existing Mac Terminal, and run it.
+No source checkout update or new diagnostic installation is needed.
+Do not use sudo. Do not change permissions to make a refusal pass.</p>
+<button type="button" id="copy">Copy complete Mac command</button>
+<p id="copy-status" role="status" aria-live="polite"></p>
+<details><summary>Review the exact command before running</summary>
+<pre id="command">node --input-type=module - 2701 18080 66c163fe0898bf34fc20f5e7a13d394c2d1ff248 &lt;&lt;'GP_SNAPSHOT_NODE'
+import fs from &quot;node:fs&quot;;
+import os from &quot;node:os&quot;;
+import path from &quot;node:path&quot;;
+import { createHash } from &quot;node:crypto&quot;;
+import { spawnSync } from &quot;node:child_process&quot;;
+import { fileURLToPath } from &quot;node:url&quot;;
+
+export const SNAPSHOT_FILES = Object.freeze([
+  &quot;artifacts/api-server/src/app.ts&quot;,
+  &quot;artifacts/api-server/src/lib/offlineReadinessProbe.ts&quot;,
+  &quot;pnpm-lock.yaml&quot;,
+  &quot;scripts/offline/start.sh&quot;,
+]);
+const MAX_BYTES = 16 * 1024 * 1024;
+const hash = bytes =&gt; createHash(&quot;sha256&quot;).update(bytes).digest(&quot;hex&quot;);
+const uid = () =&gt; process.getuid();
+const sameStat = (a, b) =&gt; [&quot;dev&quot;, &quot;ino&quot;, &quot;size&quot;, &quot;mtimeMs&quot;, &quot;ctimeMs&quot;, &quot;mode&quot;, &quot;uid&quot;, &quot;nlink&quot;]
+  .every(key =&gt; a[key] === b[key]);
+
+function directoryChain(directory, privateLeaf = false) {
+  if (!path.isAbsolute(directory) || path.resolve(directory) !== directory) throw Error(&quot;unsafe-directory&quot;);
+  let current = path.parse(directory).root;
+  for (const part of directory.slice(current.length).split(path.sep).filter(Boolean)) {
+    current = path.join(current, part);
+    const stat = fs.lstatSync(current);
+    if (!stat.isDirectory() || stat.isSymbolicLink() || ![0, uid()].includes(stat.uid)) throw Error(&quot;unsafe-directory&quot;);
+    if (privateLeaf &amp;&amp; (stat.mode &amp; 0o022) &amp;&amp; !(stat.mode &amp; 0o1000)) throw Error(&quot;unsafe-directory&quot;);
+  }
+  const leaf = fs.lstatSync(directory);
+  if (leaf.uid !== uid() || (privateLeaf &amp;&amp; (leaf.mode &amp; 0o777) !== 0o700)) throw Error(&quot;unsafe-directory&quot;);
+}
+
+function readSource(root, file) {
+  const location = path.join(root, file);
+  directoryChain(path.dirname(location));
+  const before = fs.lstatSync(location);
+  if (!before.isFile() || before.isSymbolicLink() || before.nlink !== 1 ||
+      before.uid !== uid() || before.size &gt; MAX_BYTES) throw Error(&quot;unsafe-source-file&quot;);
+  const fd = fs.openSync(location, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+  try {
+    if (!sameStat(before, fs.fstatSync(fd))) throw Error(&quot;source-changed&quot;);
+    const buffer = Buffer.alloc(before.size + 1);
+    let length = 0;
+    while (length &lt; buffer.length) {
+      const count = fs.readSync(fd, buffer, length, buffer.length - length, null);
+      if (!count) break;
+      length += count;
+    }
+    if (length !== before.size || !sameStat(before, fs.fstatSync(fd)) ||
+        !sameStat(before, fs.lstatSync(location))) throw Error(&quot;source-changed&quot;);
+    return { bytes: buffer.subarray(0, length), stat: before };
+  } finally { fs.closeSync(fd); }
+}
+
+function privateWrite(file, bytes) {
+  const fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT |
+    fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
+  try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd); }
+  finally { fs.closeSync(fd); }
+}
+
+/** Four allowlisted files only. Parent must already be private and outside source. */
+export function captureFourFileSnapshot({ root, parent, sourceHead, checkIdentity }) {
+  if (!/^[a-f0-9]{40}$/.test(sourceHead) || typeof checkIdentity !== &quot;function&quot;) throw Error(&quot;identity-required&quot;);
+  directoryChain(root);
+  directoryChain(parent, true);
+  if (parent === root || parent.startsWith(root + path.sep)) throw Error(&quot;destination-inside-source&quot;);
+  checkIdentity();
+  const inputs = SNAPSHOT_FILES.map(file =&gt; ({ file, ...readSource(root, file) }));
+  const destination = fs.mkdtempSync(path.join(parent, &quot;four-source-files-&quot;));
+  directoryChain(destination, true);
+  // An interrupted/failed capture remains private and visibly unsealed; never remove it automatically.
+  privateWrite(path.join(destination, &quot;INCOMPLETE&quot;), &quot;Partial source capture; not a recovery backup.\n&quot;);
+  const files = [];
+  for (const input of inputs) {
+    const output = path.join(destination, input.file);
+    const relativeParent = path.relative(destination, path.dirname(output));
+    let current = destination;
+    for (const part of relativeParent.split(path.sep).filter(Boolean)) {
+      current = path.join(current, part);
+      if (!fs.existsSync(current)) fs.mkdirSync(current, { mode: 0o700 });
+      directoryChain(current, true);
+    }
+    privateWrite(output, input.bytes);
+    const copied = readSource(destination, input.file);
+    if (hash(copied.bytes) !== hash(input.bytes) || (copied.stat.mode &amp; 0o777) !== 0o600)
+      throw Error(&quot;copy-verification-failed&quot;);
+    files.push({ file: input.file, bytes: input.bytes.length, sha256: hash(input.bytes),
+      originalMode: (input.stat.mode &amp; 0o7777).toString(8), snapshotMode: &quot;600&quot; });
+  }
+  for (const input of inputs) {
+    const after = readSource(root, input.file);
+    if (!sameStat(input.stat, after.stat) || hash(input.bytes) !== hash(after.bytes)) throw Error(&quot;source-changed&quot;);
+  }
+  checkIdentity();
+  const manifest = {
+    schema: &quot;gp.mac-hub.four-source-file-snapshot.v1&quot;,
+    status: &quot;PARTIAL_SOURCE_SNAPSHOT_VERIFIED&quot;, capturedAt: new Date().toISOString(),
+    sourceHead, files, scope: &quot;four-explicitly-approved-source-files-only&quot;,
+    excluded: [&quot;withheld-paths&quot;, &quot;untracked-entries&quot;, &quot;ignored-state&quot;, &quot;database&quot;, &quot;Keychain&quot;, &quot;queues&quot;],
+    signature: &quot;NOT_PROVIDED&quot;, recoveryAcceptance: &quot;NOT_VERIFIED&quot;, readiness: &quot;NOT_READY&quot;,
+  };
+  const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + &quot;\n&quot;);
+  privateWrite(path.join(destination, &quot;manifest.json&quot;), manifestBytes);
+  if (!fs.readFileSync(path.join(destination, &quot;manifest.json&quot;)).equals(manifestBytes))
+    throw Error(&quot;manifest-verification-failed&quot;);
+  // Remove only our new marker, never any pre-existing source or state.
+  fs.unlinkSync(path.join(destination, &quot;INCOMPLETE&quot;));
+  return { status: manifest.status, snapshotName: path.basename(destination), filesCopied: files.length,
+    copiedBytes: files.reduce((sum, file) =&gt; sum + file.bytes, 0),
+    contentsPosted: false, signing: &quot;NOT_PROVIDED&quot;, recoveryAcceptance: &quot;NOT_VERIFIED&quot;, readiness: &quot;NOT_READY&quot; };
+}
+
+export function captureOnMac(args) {
+  if (process.platform !== &quot;darwin&quot; || process.arch !== &quot;arm64&quot;) throw Error(&quot;Mac-only&quot;);
+  if (args.length !== 3 || !/^[1-9][0-9]{0,9}$/.test(args[0]) ||
+      !/^[0-9]{1,5}$/.test(args[1]) || Number(args[1]) &lt; 1 || Number(args[1]) &gt; 65535 ||
+      !/^[a-f0-9]{40}$/.test(args[2])) throw Error(&quot;invalid-arguments&quot;);
+  const [pid, port, expectedHead] = args;
+  const env = { PATH: &quot;/usr/bin:/bin:/usr/sbin:/sbin&quot;, HOME: os.homedir(), LANG: &quot;C&quot;,
+    GIT_OPTIONAL_LOCKS: &quot;0&quot;, GIT_NO_REPLACE_OBJECTS: &quot;1&quot;, GIT_CONFIG_NOSYSTEM: &quot;1&quot;,
+    GIT_CONFIG_GLOBAL: &quot;/dev/null&quot;, GIT_TERMINAL_PROMPT: &quot;0&quot; };
+  const run = (command, argv) =&gt; {
+    const result = spawnSync(command, argv, { env, encoding: &quot;utf8&quot;, timeout: 5000,
+      maxBuffer: 65536, stdio: [&quot;ignore&quot;, &quot;pipe&quot;, &quot;pipe&quot;] });
+    if (result.error || result.status !== 0 || result.signal) throw Error(&quot;metadata-unavailable&quot;);
+    return result.stdout;
+  };
+  const observeCwd = () =&gt; {
+    const listener = run(&quot;/usr/sbin/lsof&quot;, [&quot;-a&quot;, &quot;-p&quot;, pid, &quot;-nP&quot;,
+      `-iTCP:${port}`, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;]);
+    if (!new RegExp(`^p${pid}$`, &quot;m&quot;).test(listener) || !/^c(node|nodejs)$/im.test(listener))
+      throw Error(&quot;listener-changed&quot;);
+    const locations = run(&quot;/usr/sbin/lsof&quot;, [&quot;-a&quot;, &quot;-p&quot;, pid, &quot;-d&quot;, &quot;cwd&quot;, &quot;-Fn&quot;])
+      .split(&quot;\n&quot;).filter(line =&gt; line.startsWith(&quot;n/&quot;)).map(line =&gt; line.slice(1));
+    if (locations.length !== 1) throw Error(&quot;cwd-unavailable&quot;);
+    directoryChain(locations[0]);
+    return locations[0];
+  };
+  const cwd = observeCwd();
+  // Refuse Apple's Git-wrapper install prompt, even on an otherwise valid target.
+  run(&quot;/usr/bin/xcode-select&quot;, [&quot;-p&quot;]);
+  const git = argv =&gt; run(&quot;/usr/bin/git&quot;, [&quot;--no-optional-locks&quot;, &quot;-c&quot;, &quot;core.fsmonitor=false&quot;,
+    &quot;-c&quot;, &quot;core.hooksPath=/dev/null&quot;, &quot;-C&quot;, cwd, ...argv]).trim();
+  const root = git([&quot;rev-parse&quot;, &quot;--show-toplevel&quot;]);
+  directoryChain(root);
+  const checkIdentity = () =&gt; {
+    if (observeCwd() !== cwd || git([&quot;rev-parse&quot;, &quot;--show-toplevel&quot;]) !== root ||
+        git([&quot;rev-parse&quot;, &quot;--verify&quot;, &quot;HEAD&quot;]) !== expectedHead) throw Error(&quot;identity-changed&quot;);
+  };
+  checkIdentity();
+  // Prevalidate all four sources before creating even snapshot infrastructure.
+  for (const file of SNAPSHOT_FILES) readSource(root, file);
+  const support = path.join(os.homedir(), &quot;Library&quot;, &quot;Application Support&quot;);
+  directoryChain(support);
+  let parent = support;
+  for (const part of [&quot;GuardianPosse&quot;, &quot;SourceBaselines&quot;]) {
+    parent = path.join(parent, part);
+    if (parent === root || parent.startsWith(root + path.sep)) throw Error(&quot;destination-inside-source&quot;);
+    if (!fs.existsSync(parent)) fs.mkdirSync(parent, { mode: 0o700 });
+    if (part === &quot;SourceBaselines&quot;) directoryChain(parent, true);
+    else {
+      directoryChain(parent);
+      if (fs.lstatSync(parent).mode &amp; 0o022) throw Error(&quot;unsafe-parent&quot;);
+    }
+  }
+  return captureFourFileSnapshot({ root, parent, sourceHead: expectedHead, checkIdentity });
+}
+
+if (process.argv[1] === &quot;-&quot; || (process.argv[1] &amp;&amp; path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))) {
+  try { console.log(JSON.stringify(captureOnMac(process.argv.slice(2)), null, 2)); }
+  catch (error) {
+    const safeReasons = new Set([&quot;Mac-only&quot;, &quot;invalid-arguments&quot;, &quot;metadata-unavailable&quot;,
+      &quot;listener-changed&quot;, &quot;cwd-unavailable&quot;, &quot;identity-changed&quot;, &quot;unsafe-directory&quot;,
+      &quot;unsafe-source-file&quot;, &quot;source-changed&quot;, &quot;identity-required&quot;, &quot;destination-inside-source&quot;,
+      &quot;unsafe-parent&quot;, &quot;copy-verification-failed&quot;, &quot;manifest-verification-failed&quot;]);
+    console.log(JSON.stringify({ status: &quot;BLOCKED_OR_INCOMPLETE&quot;, readiness: &quot;NOT_READY&quot;,
+      reason: safeReasons.has(error.message) ? error.message : &quot;filesystem-or-io-failure&quot;,
+      instruction: &quot;Do not retry, delete a partial snapshot, alter permissions or change services. Return this status for review.&quot;,
+      contentsPosted: false }));
+    process.exitCode = 2;
+  }
+}
+
+GP_SNAPSHOT_NODE
+</pre></details>
+<h2>Return only the JSON result</h2>
+<p>Success reports <code>PARTIAL_SOURCE_SNAPSHOT_VERIFIED</code>, four files copied, a snapshot name,
+and <code>NOT_READY</code>. The copies are not signed and restoration has not been verified.</p>
+<p>If it reports <code>BLOCKED_OR_INCOMPLETE</code>, stop and return that JSON.
+A partial directory may remain with an <code>INCOMPLETE</code> marker. Do not delete it,
+retry automatically, change Git safety settings, normalize permissions, or restart services.</p>
+<p>This document contains no network requests. The snapshot command contains no cloud upload.
+No encryption, external-backup exclusion, power-loss recovery or native acceptance is asserted.</p>
+<p class="small">Workspace verification: 13 focused tests passed on Linux, including exact-byte copies,
+private modes, redirect/hard-link/size rejection, source mutation, stale identity and non-Mac refusal.
+Physical Mac execution remains unverified until the operator returns its result.</p>
+</main><script>
+document.getElementById("copy").addEventListener("click",async()=>{
+ const code=document.getElementById("command"),status=document.getElementById("copy-status");
+ try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(code.textContent);
+ status.textContent="Copied. Paste into Terminal on the MacBook Pro."}
+ catch{document.querySelector("details").open=true;
+ const range=document.createRange();range.selectNodeContents(code);
+ const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+ status.textContent="Command selected. Press Command-C, then paste into the Mac Terminal."}
+});
+</script></body></html>

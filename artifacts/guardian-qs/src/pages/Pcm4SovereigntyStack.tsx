@@ -1,3 +1,4 @@
+import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
@@ -124,6 +125,7 @@ export default function NucleusEdgeSurface() {
 
   return (
     <div className="min-h-screen bg-[#020611] text-slate-300 font-sans selection:bg-cyan-900/50 selection:text-cyan-100 pb-20">
+      <div className="mx-auto max-w-5xl px-6 pt-4"><NativeBridgeResults /></div>
 
       {/* Top Banner */}
       <div className="bg-[#030a17] border-b border-cyan-900/30 px-6 py-4 flex items-center justify-between sticky top-0 z-20">

@@ -194,7 +194,7 @@ function TrialBanner({ remaining, plans, onCheckout, checkoutLoading }: {
         >
           Contact BFS →
         </a>
-        <button onClick={() => setDismissed(true)} className="text-amber-500 hover:text-amber-300 text-xs">Dismiss</button>
+        <button onClick={() => setDismissed(true)} className="text-amber-300 hover:text-amber-300 text-xs">Dismiss</button>
       </div>
     </div>
   );

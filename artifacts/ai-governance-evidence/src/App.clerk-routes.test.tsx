@@ -7,7 +7,7 @@ const clerkState = vi.hoisted(() => ({
   user: null as { id: string } | null,
   isLoaded: true,
   listener: null as ((state: { user: { id: string } | null }) => void) | null,
-  getToken: vi.fn<() => Promise<string | null>>(),
+  getToken: vi.fn<(options?: { skipCache?: boolean }) => Promise<string | null>>(),
 }));
 
 vi.mock('@clerk/react', async () => {
@@ -114,6 +114,70 @@ function expiredOfflineToken(): string {
 }
 
 describe('configured Clerk routes', () => {
+  it('recovers when Clerk clears and restores the same account during an in-flight exchange', async () => {
+    const userId = 'batched_identity_actor';
+    clerkState.user = { id: userId };
+    let finishFirst!: (response: unknown) => void;
+    const fetchMock = vi.fn().mockImplementationOnce(() => new Promise(resolve => { finishFirst = resolve; }))
+      .mockResolvedValue({ ok: true, json: async () => ({ token: tokenForUser(userId) }) });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    act(() => {
+      clerkState.listener?.({ user: null });
+      clerkState.listener?.({ user: { id: userId } });
+    });
+    await act(async () => finishFirst({ ok: true, json: async () => ({ token: tokenForUser(userId) }) }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2), { timeout: 1000 });
+    await screen.findByTestId('dashboard-content');
+  }, 15_000);
+
+  it('does not restart a signed-out exchange when SDK notifications restore the previous account', async () => {
+    const userId = 'signout_batched_identity_actor';
+    clerkState.user = { id: userId };
+    let finishFirst!: (response: unknown) => void;
+    const fetchMock = vi.fn().mockImplementationOnce(() => new Promise(resolve => { finishFirst = resolve; }))
+      .mockResolvedValue({ ok: true, json: async () => ({ token: tokenForUser(userId) }) });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    act(() => {
+      window.dispatchEvent(new CustomEvent('gp-auth-signout-request'));
+      clerkState.listener?.({ user: null });
+      clerkState.listener?.({ user: { id: userId } });
+    });
+    await act(async () => finishFirst({ ok: true, json: async () => ({ token: tokenForUser(userId) }) }));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('gp_session_token')).toBeNull();
+    expect(screen.queryByTestId('dashboard-content')).toBeNull();
+  }, 15_000);
+
+  it('requests a fresh SDK credential on initial handoff and explicit retry', async () => {
+    clerkState.user = { id: 'fresh_credential_actor' };
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: false, status: 401, json: async () => ({ error: 'clerk_session_required' }),
+    }).mockResolvedValueOnce({
+      ok: true, json: async () => ({ token: tokenForUser('fresh_credential_actor') }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Could not finish sign-in' });
+    expect(clerkState.getToken).toHaveBeenLastCalledWith({ skipCache: true });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retry session' })[0]);
+    await screen.findByTestId('auth-protected-ready');
+    expect(clerkState.getToken).toHaveBeenCalledTimes(2);
+    expect(clerkState.getToken).toHaveBeenLastCalledWith({ skipCache: true });
+    expect(window.location.pathname).toBe('/ai-governance-evidence/dashboard');
+  }, 20_000);
   it.each(clerkRoutes)('renders the Clerk UI at canonical path %s', async (path, testId, expectedComponentPath) => {
     window.history.replaceState({}, '', path);
     vi.resetModules();
@@ -475,7 +539,7 @@ describe('configured Clerk routes', () => {
     render(<App />);
 
     expect(await screen.findByRole('heading', { name: 'Could not finish sign-in' })).toBeTruthy();
-    expect(screen.getAllByRole('alert').some(alert => /not accepted by the api/i.test(alert.textContent ?? ''))).toBe(true);
+    expect(screen.getAllByRole('alert').some(alert => /api rejected.*401/i.test(alert.textContent ?? ''))).toBe(true);
     expect(window.location.pathname).toBe('/ai-governance-evidence/auth/complete');
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
     expect(screen.queryByText(/otcomply intelligence layer/i)).toBeNull();
@@ -541,7 +605,7 @@ describe('configured Clerk routes', () => {
 
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'AI Governance / Evidence' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
   });
@@ -607,7 +671,7 @@ describe('configured Clerk routes', () => {
 
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'AI Governance / Evidence' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
   });
@@ -653,7 +717,7 @@ describe('configured Clerk routes', () => {
     render(<App />);
 
     expect(await screen.findByRole('heading', { name: 'Could not finish sign-in' })).toBeTruthy();
-    expect(screen.getAllByRole('alert').some(alert => /not accepted by the api/i.test(alert.textContent ?? ''))).toBe(true);
+    expect(screen.getAllByRole('alert').some(alert => /api rejected.*401/i.test(alert.textContent ?? ''))).toBe(true);
     expect(window.location.pathname).toBe('/ai-governance-evidence/auth/complete');
   });
 
@@ -701,7 +765,7 @@ describe('configured Clerk routes', () => {
     render(<App />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Public home' }));
-    expect(await screen.findByRole('heading', { name: 'AI Governance / Evidence' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
   });
 });

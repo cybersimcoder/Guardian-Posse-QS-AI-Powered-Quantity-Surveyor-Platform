@@ -253,7 +253,7 @@ export default function DecayStorageCalculator() {
     <>
       <SiteMeta
         title="Decay-in-Storage Calculator — 10 CFR 61.56 Radioactive Waste | Kojie"
-        description="Free Decay-in-Storage (DIS) calculator for nuclear decommissioning. Compute when radioactive waste decays to LLW Class A or near-background using A(t) = A₀·2^(-t/t½). Supports H-3, P-32, S-35, Fe-55, Ni-63, and 10 other nuclides."
+        description="Licensed Decay-in-Storage (DIS) calculator for nuclear decommissioning. Compute when radioactive waste decays to LLW Class A or near-background using A(t) = A₀·2^(-t/t½). Supports H-3, P-32, S-35, Fe-55, Ni-63, and 10 other nuclides."
         keywords="decay in storage calculator, radioactive decay calculator, DIS nuclear waste, 10 CFR 61.56 decay storage, H-3 decay time, radioactive half-life calculator, LLW class decay, nuclear waste disposal timing"
         canonical="https://kojie.works/kojie-tools/decay-storage"
         jsonLd={[

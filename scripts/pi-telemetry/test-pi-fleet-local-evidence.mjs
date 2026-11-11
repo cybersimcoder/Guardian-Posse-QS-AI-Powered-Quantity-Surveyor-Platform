@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -37,6 +38,14 @@ try {
   assert.equal(empty.chainTip, null);
   assert.equal(empty.reportedAcceptance, null);
   assert.equal(empty.spool.receipts, 0);
+  assert.equal(typeof empty.capturedAt, "string");
+  assert.equal(empty.network.status, "not_observed");
+  assert.equal(empty.governance.activeActionsAuthorized, false);
+  assert.equal(empty.governance.hubAdmission, "not_established_by_this_view");
+  fs.symlinkSync(temp, path.join(root, "network-governance"));
+  assert.equal(agent.localEvidenceStatus().network.status, "unavailable");
+  assert.equal(agent.localEvidenceStatus().spool.receipts, 0);
+  fs.unlinkSync(path.join(root, "network-governance"));
 
   const acceptedHash = "a".repeat(64);
   const issuedAt = new Date().toISOString();
@@ -117,6 +126,28 @@ try {
     assert.equal(secureBody.transportSecurity, "authenticated_tls");
     assert.match(secureBody.acceptanceInterpretation, /TLS-authenticated Hub response plus locally signed receipt/);
     assert.match(JSON.stringify(secureBody), /"sequence":4/);
+    const reboundStatus = await new Promise((resolve, reject) => {
+      const request = http.get(`http://127.0.0.1:${port}/api/status`,
+        { headers: { host: `untrusted.example:${port}` } }, response => {
+          response.resume(); resolve(response.statusCode);
+        });
+      request.on("error", reject);
+    });
+    assert.equal(reboundStatus, 403);
+    const forwardedStatus = await new Promise((resolve, reject) => {
+      const request = http.get(`http://127.0.0.1:${port}/api/status`,
+        { headers: { host: "127.0.0.1:18765" } }, response => {
+          response.resume(); resolve(response.statusCode);
+        });
+      request.on("error", reject);
+    });
+    assert.equal(forwardedStatus, 200, "a different local SSH-forward port remains usable");
+    const crossOrigin = await fetch(`http://127.0.0.1:${port}/api/status`,
+      { headers: { origin: "https://untrusted.example" } });
+    assert.equal(crossOrigin.status, 403);
+    const crossSite = await fetch(`http://127.0.0.1:${port}/api/status`,
+      { headers: { "sec-fetch-site": "cross-site" } });
+    assert.equal(crossSite.status, 403);
     const httpConfig = JSON.parse(fs.readFileSync(configFile, "utf8"));
     httpConfig.apiBaseUrl = "http://192.168.1.20:8080";
     fs.writeFileSync(configFile, JSON.stringify(httpConfig) + "\n", { mode: 0o600 });

@@ -5,6 +5,7 @@ import { useWorkspaceStore } from '@/lib/use-workspace';
 import { useCustomerSession } from '@/lib/customer-api';
 import InstallationReceipts from '@/components/customer-setup/installation-receipts';
 import PiComplianceIntelligence from '@/components/customer-setup/pi-compliance-intelligence';
+import ReceiptDestinations from '@/components/customer-setup/receipt-destinations';
 import {
   buildSetupChecklist, DEFAULT_SUPPORTED_INSTALLATION_PROFILE, deriveSetupStatus, parseSetupProgress,
   serializeSetupProgress, SPIDERCLAW_REQUIRED_CONNECTIONS, validateCustomerSetupConfig,
@@ -12,6 +13,7 @@ import {
 } from '@/lib/customer-setup';
 import { EMPTY, GUIDES, formKey as makeFormKey, nativeInstallCommand, parseForm, progressKey, type Form, type Guide } from '@/components/customer-setup/setup-logic';
 import { useCanonicalCatalog, useManifest } from '@/components/customer-setup/use-setup-data';
+import WorkspacePackage from '@/components/customer-setup/workspace-package';
 
 const guideFor = (s: SetupStep): Guide | undefined => GUIDES[s.id] ?? (s.offeringId ? {
   target: `Activation boundary for ${s.offeringId}.`, expected: 'Written confirmation of license and delivery channel.',
@@ -48,7 +50,7 @@ export default function SetupPage() {
   const defaultProfile = DEFAULT_SUPPORTED_INSTALLATION_PROFILE;
   const spiderclaw = defaultProfile.requiredComponents[0];
   const catalogQ = useCanonicalCatalog();
-  const manifest = useManifest();
+  const manifest = useManifest(config.workspaceSlug);
   const storageKey = progressKey(session.userId, config.workspaceSlug);
   const formKey = makeFormKey(session.userId, config.workspaceSlug);
   const [form, setForm] = useState<Form>(EMPTY);
@@ -125,13 +127,15 @@ export default function SetupPage() {
         </div>
         <div className="rounded-xl bg-[#172a39] text-[#f5f3e9] border-l-4 border-[#d7a95f] p-5" data-testid="status-manifest">
           <p className="font-mono text-[10px] uppercase tracking-widest text-[#e1ba7f]">Package manifest</p>
-          <p className="text-sm mt-2 flex items-start gap-2"><AlertTriangle className="size-4 mt-0.5 shrink-0" /><span>UNAVAILABLE. {manifest.reason}</span></p>
-          <p className="text-xs mt-2 text-[#e1ba7f]">Ask your operator for a manifest check you can read.</p>
+          <p className="text-sm mt-2 flex items-start gap-2">{manifest.data ? <Check className="size-4 mt-0.5 shrink-0" /> : <AlertTriangle className="size-4 mt-0.5 shrink-0" />}<span>{manifest.data ? `AVAILABLE · ${manifest.data.workspace.slug}. Full source package and saved SpiderClaw settings.` : manifest.reason}</span></p>
+          <a href="#workspace-package" className="inline-block text-xs mt-2 text-[#e1ba7f] underline">Inspect workspace package and activation handoff</a>
         </div>
       </section>
 
+      <WorkspacePackage model={manifest} />
       <InstallationReceipts />
       <PiComplianceIntelligence />
+      <ReceiptDestinations showModel />
 
       <section aria-labelledby="scope-title" className="rounded-2xl border border-border bg-card p-5 md:p-6 space-y-6">
         <h2 id="scope-title" className="text-xl font-semibold">Scope and values</h2>

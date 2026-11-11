@@ -79,7 +79,7 @@ export default function TCPICalculator() {
     <>
       <SiteMeta
         title="TCPI Calculator — To-Complete Performance Index | Kojie.works"
-        description="Calculate TCPI (To-Complete Performance Index) for EVM projects. TCPI-BAC and TCPI-EAC with SPI, VAC, CPI companion metrics. RAG status and plain-English interpretation. Free project controls tool."
+        description="Calculate TCPI (To-Complete Performance Index) for EVM projects. TCPI-BAC and TCPI-EAC with SPI, VAC, CPI companion metrics. RAG status and plain-English interpretation. Licensed project controls tool."
         canonical={`${BASE_URL}/tcpi-calculator`}
       />
 

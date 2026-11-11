@@ -1,7 +1,9 @@
-import { clerkClient, getAuth } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { isAdminEmail } from "@workspace/admin-emails";
 import type { NextFunction, Request, Response } from "express";
 import { requireAuth } from "./security.js";
+import { isOfflineIdentityMode } from "../lib/offlineIdentityMode.js";
 
 function getClerkUserId(req: Request): string | null {
   try {
@@ -25,6 +27,10 @@ export async function requireClerkAdminOrLegacyAuth(
   res: Response,
   next: NextFunction,
 ): Promise<void> {
+  if (isOfflineIdentityMode()) {
+    requireAuth(req, res, next);
+    return;
+  }
   const clerkUserId = getClerkUserId(req);
   if (!clerkUserId) {
     requireAuth(req, res, next);

@@ -1,6 +1,7 @@
 {
   "name": "@workspace/sovereign-wl-composer",
   "version": "0.0.0",
+  "engines": { "node": "22.x" },
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +9,8 @@
     "build": "vite build --config vite.config.ts",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "test:pi-fleet": "node scripts/pi-fleet-route-check.mjs",
-    "test:setup": "tsx --test src/components/customer-setup/setup-logic.test.ts src/components/customer-setup/installation-receipts.render.test.ts src/components/customer-setup/pi-compliance-intelligence.render.test.ts src/lib/customer-setup/index.test.ts src/lib/workspace-scope.test.ts",
+    "test:launch": "tsx --test src/pages/__tests__/launch.render.test.ts",
+    "test:setup": "tsx --test src/components/customer-setup/setup-logic.test.ts src/components/customer-setup/installation-receipts.render.test.ts src/components/customer-setup/pi-compliance-intelligence.render.test.ts src/components/customer-setup/workspace-package.render.test.ts src/lib/customer-setup/index.test.ts src/lib/workspace-scope.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

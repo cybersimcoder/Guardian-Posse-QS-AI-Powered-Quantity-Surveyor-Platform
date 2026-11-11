@@ -118,7 +118,7 @@ export default function HazenWilliams() {
     <>
       <SiteMeta
         title="Hazen-Williams Pipe Sizing Calculator | Kojie.works"
-        description="Calculate head loss, flow rate, or required pipe diameter for water supply systems using the Hazen-Williams equation. Includes velocity and pressure drop. Free civil engineering tool."
+        description="Calculate head loss, flow rate, or required pipe diameter for water supply systems using the Hazen-Williams equation. Includes velocity and pressure drop. Licensed civil engineering tool."
         canonical={`${BASE_URL}/hazen-williams`}
       />
       <div className="min-h-screen bg-background text-foreground">

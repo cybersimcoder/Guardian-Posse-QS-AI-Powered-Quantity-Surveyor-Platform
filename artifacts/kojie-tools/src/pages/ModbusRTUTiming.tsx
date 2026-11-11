@@ -81,7 +81,7 @@ export default function ModbusRTUTiming() {
     <>
       <SiteMeta
         title="Modbus RTU Timing Calculator — Scan Cycle, Polling Rate, Message Time"
-        description="Calculate Modbus RTU message time, polling cycle, and max scan rate from baud rate, register count, and station count. Free SCADA engineering tool."
+        description="Calculate Modbus RTU message time, polling cycle, and max scan rate from baud rate, register count, and station count. Licensed SCADA engineering tool."
         keywords="Modbus RTU timing calculator, Modbus polling rate, scan cycle time, SCADA, baud rate, register count"
         canonical={canonical}
         jsonLd={{ "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Modbus RTU Timing Calculator", "applicationCategory": "Engineering", "url": canonical, "isAccessibleForFree": true }}
@@ -94,7 +94,7 @@ export default function ModbusRTUTiming() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">Modbus RTU Timing Calculator</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm">Calculates per-message time, total scan cycle, and maximum polling rate for a Modbus RTU serial network. Required for SCADA tag budget planning and serial link sizing.</p>
           </div>

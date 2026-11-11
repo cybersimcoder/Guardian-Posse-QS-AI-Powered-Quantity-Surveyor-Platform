@@ -27,7 +27,12 @@ import type {
   AskQuestionRequest,
   BadRequestResponse,
   BoqItem,
+  CalendlyMeetingPage,
+  CandidateBridgeInput,
+  CatalogRuntimeReadiness,
   CheckOTComplyReadObservationBody,
+  CmmcDocumentationInput,
+  CmmcInventorySnapshotRequest,
   CnAppealInput,
   CnAuditEntry,
   CnCase,
@@ -43,8 +48,10 @@ import type {
   CnRefineInput,
   CnSummaryInput,
   CnUsage,
+  ConfirmCandidatePocketImport200,
   CreateBoqItemRequest,
   CreateClaimRequest,
+  CreateMacHubNetworkDraftBody,
   CreateMarssimSurveyRequest,
   CreatePhotoSetRequest,
   CreateProjectRequest,
@@ -54,6 +61,10 @@ import type {
   CrmActivityInput,
   CrmAuditEntry,
   CrmAuditVerification,
+  CrmCandidate,
+  CrmCandidateDetail,
+  CrmCandidateList,
+  CrmCandidateUpdate,
   CrmContact,
   CrmContactInput,
   CrmContactUpdate,
@@ -68,8 +79,12 @@ import type {
   DcglRegulatoryRunInput,
   DcglRegulatoryRunList,
   DcglRegulatoryRunResponse,
+  DeleteCandidatePocketImport200,
   EmptyObjectInput,
+  EngineeringReceiverQualificationEnvelope,
+  EngineeringReceiverQualificationInput,
   ErrorEnvelope,
+  FindRecruitingCandidateCrmLink200,
   ForbiddenResponse,
   FpeActivity,
   FpeActivityUpdate,
@@ -101,10 +116,24 @@ import type {
   GeospatialGovernanceEventRecord,
   GeospatialGovernanceReceipt,
   GetCrmAuditTrailParams,
+  GetCrmCandidateRelationshipParams,
   GetLocalGovernorEvidenceParams,
+  GetLocalHubLearningCensus200,
+  GetLocalHubLearningPacks200,
+  GetLocalHubLearningTargets200,
+  GetLocalHubLearningTrials200,
+  GetNativeBridgeResults200,
   GetOTComplyReadObservationParams,
+  GetObserverReceiptFeedParams,
+  GetObserverRevisionFeedParams,
   GetRecruitingCareerOverviewParams,
+  GetRecruitingKpisParams,
+  GetRecruitingResumeBaseline200,
+  GetScoutCandidateTracking200,
+  GetScoutVaultCandidates200,
+  GetScoutVaultCandidatesParams,
   GetWhiteLabelWorkspaceTelemetryParams,
+  GovernanceReportDocumentInput,
   GovernanceReportPostureImport,
   GovernanceReportPostureImportInput,
   GovernanceReportReview,
@@ -125,9 +154,25 @@ import type {
   GuardianGovernorProposalInput,
   GuardianGovernorProposalList,
   HealthStatus,
+  HubAgentEvidenceCollectionRequest,
+  HubAgentEvidenceSummary,
+  HubLearningCandidatesReply,
+  HubLearningPackReply,
+  HubLearningReviewRequest,
+  HubLearningStageRequest,
   ImportFpeFileBody,
+  IntakeRecruitingReceivedApplication200,
+  IntakeRecruitingReceivedApplicationBody,
+  LandingTelemetry,
+  LinkRecruitingHistoricalPipelineResume200,
+  LinkRecruitingHistoricalPipelineResumeBody,
+  LinkRecruitingResumeCandidate200,
+  LinkRecruitingResumeCandidateBody,
+  ListCalendlyMeetingsParams,
+  ListCandidatePocketImports200,
   ListCnAuditParams,
   ListCrmActivitiesParams,
+  ListCrmCandidatesParams,
   ListCrmContactsParams,
   ListCrmDealsParams,
   ListFpeActivitiesParams,
@@ -135,18 +180,50 @@ import type {
   ListGuardianGovernorProposalsParams,
   ListMeasurementsParams,
   ListMyDcglRegulatoryCalculationRunsParams,
+  ListObserverDelegations200,
+  ListObserverRevisionSources200,
   ListPhotosParams,
   ListPi2CampaignOwnerBindings200,
   ListPi2EvidenceOwnerCandidates200,
+  ListStaffedEmployees200,
   LocalGovernorEvidence,
   LocalGovernorProjectInput,
   LocalGovernorProjectList,
   LocalGovernorRegistration,
+  MacHubNetworkBaseline,
+  MacHubNetworkDraft,
+  MacHubNetworkStatus,
   MarssimSurvey,
   MarssimSurveyUnit,
   Measurement,
+  NetworkNucleusCollectionInput,
+  NetworkNucleusEvidence,
+  NetworkNucleusPath,
+  NetworkNucleusRecord,
   NotFoundResponse,
+  NuclearCollectionInput,
+  NuclearCollectionQualification,
+  NucleusFailureObservationInput,
+  NucleusFailureReport,
+  NucleusFailureReportList,
   OTComplyReadObservationEnvelope,
+  ObserveMacHubNetworkBody,
+  ObserverBindingOwnerApprovalInput,
+  ObserverBindingPreflight,
+  ObserverBindingPreflightInput,
+  ObserverBindingRequest,
+  ObserverBindingRequestInput,
+  ObserverBindingRequestList,
+  ObserverBindingReviewInput,
+  ObserverBindingWithdrawalInput,
+  ObserverDelegationInput,
+  ObserverDelegationIssued,
+  ObserverFeedPage,
+  ObserverPossessionChallengeInput,
+  ObserverPossessionProofInput,
+  ObserverPossessionState,
+  ObserverRevisionPage,
+  ObserverRevisionSource,
   PentestPiAiReviewInput,
   Photo,
   PhotoSet,
@@ -154,11 +231,17 @@ import type {
   Pi2EvidenceAccepted,
   Pi2EvidenceList,
   Pi2EvidenceReceipt,
+  PocketConfirmation,
+  PocketLinkInput,
+  PocketPreviewResult,
   ProgressClaim,
   Project,
   ProjectStats,
   Question,
   RadiationMeasurement,
+  ReadCandidatePocketImport200,
+  ReadStaffedEmployee200,
+  RecruiterReadiness,
   RecruitingCareerApplicationEnvelope,
   RecruitingCareerApplicationInput,
   RecruitingCareerApplicationUpdate,
@@ -166,19 +249,44 @@ import type {
   RecruitingCareerOverview,
   RecruitingCareerPrimarySelection,
   RecruitingCareerResumeDetail,
+  RecruitingKpiSnapshot,
+  RecruitingMoodBoardDetail,
   RegisterPhotoRequest,
   RegulationsReference,
+  ReviewLocalHubLearningCandidate200,
+  RunLocalHubLearningTrial201,
+  ScoutCsvBatch,
+  ScoutCsvBatchResult,
+  SecureCommsEnrollmentList,
   SpiderClawOverwatchCatalog,
   SpiderClawOverwatchObservationEnvelope,
   SpiderClawOverwatchObserveInput,
   SpiderClawOverwatchPublicCatalog,
+  SpiderclawWorkspaceSettings,
+  StaffedEmployeeArchive,
+  StaffedEmployeeInput,
+  StaffedEmployeeResult,
+  StaffedEmployeeUpdate,
   StatisticalTestResult,
   StitchJob,
   StitchRequest,
   UnauthorizedResponse,
+  UploadRecruitingCandidateResume200,
+  UploadRecruitingCandidateResumeBody,
   UploadUrlRequest,
   UploadUrlResponse,
-  WhiteLabelWorkspaceTelemetry
+  VaultResumeDeletion,
+  VaultResumeMetadataEnvelope,
+  VaultResumeMetadataUpdate,
+  VerigateOperationalEvidence,
+  WhiteLabelWorkspaceTelemetry,
+  WorkspacePackageManifest,
+  ZoConnection,
+  ZoConnectionApprovalInput,
+  ZoConnectionCheck,
+  ZoConnectionList,
+  ZoConnectionStart,
+  ZoConnectionStartInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -207,6 +315,6167 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetLandingTelemetryUrl = () => {
+
+
+
+
+  return `/api/public/landing-telemetry`
+}
+
+/**
+ * Read-only approved metadata, not private tenant ledgers, device identity, incident closure or timing qualification. No query parameters accepted.
+ * @summary Read the bounded public metadata publication window
+ */
+export const getLandingTelemetry = async ( options?: Parameters<typeof customFetch>[1]): Promise<LandingTelemetry> => {
+
+  return customFetch<LandingTelemetry>(getGetLandingTelemetryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLandingTelemetryQueryKey = () => {
+    return [
+    `/api/public/landing-telemetry`
+    ] as const;
+    }
+
+
+export const getGetLandingTelemetryQueryOptions = <TData = Awaited<ReturnType<typeof getLandingTelemetry>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLandingTelemetryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLandingTelemetry>>> = ({ signal }) => getLandingTelemetry({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLandingTelemetryQueryResult = NonNullable<Awaited<ReturnType<typeof getLandingTelemetry>>>
+export type GetLandingTelemetryQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the bounded public metadata publication window
+ */
+
+export function useGetLandingTelemetry<TData = Awaited<ReturnType<typeof getLandingTelemetry>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLandingTelemetryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListCalendlyMeetingsUrl = (params?: ListCalendlyMeetingsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/calendly/meetings?${stringifiedParams}` : `/api/crm/calendly/meetings`
+}
+
+/**
+ * Authenticated CRM access. Reads only the connected Calendly user's calendar. Active bookings do not establish attendance. Cancellation and rescheduling remain managed in Calendly.
+ * @summary Read the workspace Calendly schedule without modifying CRM logs
+ */
+export const listCalendlyMeetings = async (params?: ListCalendlyMeetingsParams, options?: Parameters<typeof customFetch>[1]): Promise<CalendlyMeetingPage> => {
+
+  return customFetch<CalendlyMeetingPage>(getListCalendlyMeetingsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCalendlyMeetingsQueryKey = (params?: ListCalendlyMeetingsParams,) => {
+    return [
+    `/api/crm/calendly/meetings`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCalendlyMeetingsQueryOptions = <TData = Awaited<ReturnType<typeof listCalendlyMeetings>>, TError = ErrorType<void>>(params?: ListCalendlyMeetingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCalendlyMeetings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCalendlyMeetingsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCalendlyMeetings>>> = ({ signal }) => listCalendlyMeetings(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCalendlyMeetings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCalendlyMeetingsQueryResult = NonNullable<Awaited<ReturnType<typeof listCalendlyMeetings>>>
+export type ListCalendlyMeetingsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the workspace Calendly schedule without modifying CRM logs
+ */
+
+export function useListCalendlyMeetings<TData = Awaited<ReturnType<typeof listCalendlyMeetings>>, TError = ErrorType<void>>(
+ params?: ListCalendlyMeetingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCalendlyMeetings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCalendlyMeetingsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPlatformSecureCommsEnrollmentsUrl = () => {
+
+
+
+
+  return `/api/secure-comms/platform/enrollments`
+}
+
+export const getPlatformSecureCommsEnrollments = async ( options?: Parameters<typeof customFetch>[1]): Promise<SecureCommsEnrollmentList> => {
+
+  return customFetch<SecureCommsEnrollmentList>(getGetPlatformSecureCommsEnrollmentsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPlatformSecureCommsEnrollmentsQueryKey = () => {
+    return [
+    `/api/secure-comms/platform/enrollments`
+    ] as const;
+    }
+
+
+export const getGetPlatformSecureCommsEnrollmentsQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformSecureCommsEnrollmentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>> = ({ signal }) => getPlatformSecureCommsEnrollments({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPlatformSecureCommsEnrollmentsQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>>
+export type GetPlatformSecureCommsEnrollmentsQueryError = ErrorType<void>
+
+
+
+export function useGetPlatformSecureCommsEnrollments<TData = Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPlatformSecureCommsEnrollmentsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPreparePlatformSecureCommsAdminsUrl = () => {
+
+
+
+
+  return `/api/secure-comms/platform/enrollments`
+}
+
+export const preparePlatformSecureCommsAdmins = async ( options?: Parameters<typeof customFetch>[1]): Promise<SecureCommsEnrollmentList> => {
+
+  return customFetch<SecureCommsEnrollmentList>(getPreparePlatformSecureCommsAdminsUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPreparePlatformSecureCommsAdminsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>, TError,void, TContext> => {
+
+const mutationKey = ['preparePlatformSecureCommsAdmins'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>, void> = () => {
+
+
+          return  preparePlatformSecureCommsAdmins(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreparePlatformSecureCommsAdminsMutationResult = NonNullable<Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>>
+
+    export type PreparePlatformSecureCommsAdminsMutationError = ErrorType<void>
+
+
+    export const usePreparePlatformSecureCommsAdmins = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getPreparePlatformSecureCommsAdminsMutationOptions(options));
+    }
+
+export const getGetWorkspaceSecureCommsEnrollmentsUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/secure-comms/enrollments`
+}
+
+export const getWorkspaceSecureCommsEnrollments = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<SecureCommsEnrollmentList> => {
+
+  return customFetch<SecureCommsEnrollmentList>(getGetWorkspaceSecureCommsEnrollmentsUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkspaceSecureCommsEnrollmentsQueryKey = (slug: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/secure-comms/enrollments`
+    ] as const;
+    }
+
+
+export const getGetWorkspaceSecureCommsEnrollmentsQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkspaceSecureCommsEnrollmentsQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>> = ({ signal }) => getWorkspaceSecureCommsEnrollments(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWorkspaceSecureCommsEnrollmentsQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>>
+export type GetWorkspaceSecureCommsEnrollmentsQueryError = ErrorType<void>
+
+
+
+export function useGetWorkspaceSecureCommsEnrollments<TData = Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWorkspaceSecureCommsEnrollmentsQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPrepareWorkspaceSecureCommsAdminsUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/secure-comms/enrollments`
+}
+
+export const prepareWorkspaceSecureCommsAdmins = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<SecureCommsEnrollmentList> => {
+
+  return customFetch<SecureCommsEnrollmentList>(getPrepareWorkspaceSecureCommsAdminsUrl(slug),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPrepareWorkspaceSecureCommsAdminsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>, TError,PrepareWorkspaceSecureCommsAdminsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>, TError,PrepareWorkspaceSecureCommsAdminsMutationVariables, TContext> => {
+
+const mutationKey = ['prepareWorkspaceSecureCommsAdmins'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>, PrepareWorkspaceSecureCommsAdminsMutationVariables> = (props) => {
+          const {slug} = props ?? {};
+
+          return  prepareWorkspaceSecureCommsAdmins(slug,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PrepareWorkspaceSecureCommsAdminsMutationResult = NonNullable<Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>>
+
+    export type PrepareWorkspaceSecureCommsAdminsMutationError = ErrorType<void>
+    export type PrepareWorkspaceSecureCommsAdminsMutationVariables = {slug: string}
+
+    export const usePrepareWorkspaceSecureCommsAdmins = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>, TError,PrepareWorkspaceSecureCommsAdminsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>,
+        TError,
+        PrepareWorkspaceSecureCommsAdminsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPrepareWorkspaceSecureCommsAdminsMutationOptions(options));
+    }
+
+export const getStartZoConnectionUrl = () => {
+
+
+
+
+  return `/api/governance-observer/zo-connections/start`
+}
+
+export const startZoConnection = async (zoConnectionStartInput: ZoConnectionStartInput, options?: Parameters<typeof customFetch>[1]): Promise<ZoConnectionStart> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ZoConnectionStart>(getStartZoConnectionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(zoConnectionStartInput)
+  }
+);}
+
+
+
+
+
+export const getStartZoConnectionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startZoConnection>>, TError,StartZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startZoConnection>>, TError,StartZoConnectionMutationVariables, TContext> => {
+
+const mutationKey = ['startZoConnection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startZoConnection>>, StartZoConnectionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  startZoConnection(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartZoConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof startZoConnection>>>
+    export type StartZoConnectionMutationBody = BodyType<ZoConnectionStartInput>
+    export type StartZoConnectionMutationError = ErrorType<unknown>
+    export type StartZoConnectionMutationVariables = {data: BodyType<ZoConnectionStartInput>}
+
+    export const useStartZoConnection = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startZoConnection>>, TError,StartZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startZoConnection>>,
+        TError,
+        StartZoConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartZoConnectionMutationOptions(options));
+    }
+
+export const getListZoConnectionsUrl = () => {
+
+
+
+
+  return `/api/governance-observer/zo-connections`
+}
+
+export const listZoConnections = async ( options?: Parameters<typeof customFetch>[1]): Promise<ZoConnectionList> => {
+
+  return customFetch<ZoConnectionList>(getListZoConnectionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListZoConnectionsQueryKey = () => {
+    return [
+    `/api/governance-observer/zo-connections`
+    ] as const;
+    }
+
+
+export const getListZoConnectionsQueryOptions = <TData = Awaited<ReturnType<typeof listZoConnections>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listZoConnections>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListZoConnectionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listZoConnections>>> = ({ signal }) => listZoConnections({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listZoConnections>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListZoConnectionsQueryResult = NonNullable<Awaited<ReturnType<typeof listZoConnections>>>
+export type ListZoConnectionsQueryError = ErrorType<unknown>
+
+
+
+export function useListZoConnections<TData = Awaited<ReturnType<typeof listZoConnections>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listZoConnections>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListZoConnectionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetZoConnectionUrl = (connectionId: string,) => {
+
+
+
+
+  return `/api/governance-observer/zo-connections/${connectionId}`
+}
+
+export const getZoConnection = async (connectionId: string, options?: Parameters<typeof customFetch>[1]): Promise<ZoConnection> => {
+
+  return customFetch<ZoConnection>(getGetZoConnectionUrl(connectionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetZoConnectionQueryKey = (connectionId: string,) => {
+    return [
+    `/api/governance-observer/zo-connections/${connectionId}`
+    ] as const;
+    }
+
+
+export const getGetZoConnectionQueryOptions = <TData = Awaited<ReturnType<typeof getZoConnection>>, TError = ErrorType<unknown>>(connectionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getZoConnection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetZoConnectionQueryKey(connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getZoConnection>>> = ({ signal }) => getZoConnection(connectionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: connectionId !== null && connectionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getZoConnection>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetZoConnectionQueryResult = NonNullable<Awaited<ReturnType<typeof getZoConnection>>>
+export type GetZoConnectionQueryError = ErrorType<unknown>
+
+
+
+export function useGetZoConnection<TData = Awaited<ReturnType<typeof getZoConnection>>, TError = ErrorType<unknown>>(
+ connectionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getZoConnection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetZoConnectionQueryOptions(connectionId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRevokeZoConnectionUrl = (connectionId: string,) => {
+
+
+
+
+  return `/api/governance-observer/zo-connections/${connectionId}`
+}
+
+export const revokeZoConnection = async (connectionId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeZoConnectionUrl(connectionId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeZoConnectionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeZoConnection>>, TError,RevokeZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeZoConnection>>, TError,RevokeZoConnectionMutationVariables, TContext> => {
+
+const mutationKey = ['revokeZoConnection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeZoConnection>>, RevokeZoConnectionMutationVariables> = (props) => {
+          const {connectionId} = props ?? {};
+
+          return  revokeZoConnection(connectionId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeZoConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof revokeZoConnection>>>
+
+    export type RevokeZoConnectionMutationError = ErrorType<unknown>
+    export type RevokeZoConnectionMutationVariables = {connectionId: string}
+
+    export const useRevokeZoConnection = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeZoConnection>>, TError,RevokeZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeZoConnection>>,
+        TError,
+        RevokeZoConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeZoConnectionMutationOptions(options));
+    }
+
+export const getApproveZoConnectionUrl = (connectionId: string,) => {
+
+
+
+
+  return `/api/governance-observer/zo-connections/${connectionId}/approve`
+}
+
+export const approveZoConnection = async (connectionId: string,
+    zoConnectionApprovalInput: ZoConnectionApprovalInput, options?: Parameters<typeof customFetch>[1]): Promise<ZoConnection> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ZoConnection>(getApproveZoConnectionUrl(connectionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(zoConnectionApprovalInput)
+  }
+);}
+
+
+
+
+
+export const getApproveZoConnectionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveZoConnection>>, TError,ApproveZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveZoConnection>>, TError,ApproveZoConnectionMutationVariables, TContext> => {
+
+const mutationKey = ['approveZoConnection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveZoConnection>>, ApproveZoConnectionMutationVariables> = (props) => {
+          const {connectionId,data} = props ?? {};
+
+          return  approveZoConnection(connectionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveZoConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof approveZoConnection>>>
+    export type ApproveZoConnectionMutationBody = BodyType<ZoConnectionApprovalInput>
+    export type ApproveZoConnectionMutationError = ErrorType<unknown>
+    export type ApproveZoConnectionMutationVariables = {connectionId: string;data: BodyType<ZoConnectionApprovalInput>}
+
+    export const useApproveZoConnection = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveZoConnection>>, TError,ApproveZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof approveZoConnection>>,
+        TError,
+        ApproveZoConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveZoConnectionMutationOptions(options));
+    }
+
+export const getCheckZoConnectionUrl = () => {
+
+
+
+
+  return `/api/governance-observer/zo-connection-check`
+}
+
+export const checkZoConnection = async ( options?: Parameters<typeof customFetch>[1]): Promise<ZoConnectionCheck> => {
+
+  return customFetch<ZoConnectionCheck>(getCheckZoConnectionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckZoConnectionQueryKey = () => {
+    return [
+    `/api/governance-observer/zo-connection-check`
+    ] as const;
+    }
+
+
+export const getCheckZoConnectionQueryOptions = <TData = Awaited<ReturnType<typeof checkZoConnection>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkZoConnection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCheckZoConnectionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkZoConnection>>> = ({ signal }) => checkZoConnection({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkZoConnection>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type CheckZoConnectionQueryResult = NonNullable<Awaited<ReturnType<typeof checkZoConnection>>>
+export type CheckZoConnectionQueryError = ErrorType<unknown>
+
+
+
+export function useCheckZoConnection<TData = Awaited<ReturnType<typeof checkZoConnection>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkZoConnection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getCheckZoConnectionQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetObserverPossessionUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/possession`
+}
+
+/**
+ * @summary Owner or designated reviewer reads bounded key-possession history, never admission
+ */
+export const getObserverPossession = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ObserverPossessionState> => {
+
+  return customFetch<ObserverPossessionState>(getGetObserverPossessionUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetObserverPossessionQueryKey = (id: string,) => {
+    return [
+    `/api/governance-observer/binding-requests/${id}/possession`
+    ] as const;
+    }
+
+
+export const getGetObserverPossessionQueryOptions = <TData = Awaited<ReturnType<typeof getObserverPossession>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverPossession>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetObserverPossessionQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getObserverPossession>>> = ({ signal }) => getObserverPossession(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getObserverPossession>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetObserverPossessionQueryResult = NonNullable<Awaited<ReturnType<typeof getObserverPossession>>>
+export type GetObserverPossessionQueryError = ErrorType<void>
+
+
+/**
+ * @summary Owner or designated reviewer reads bounded key-possession history, never admission
+ */
+
+export function useGetObserverPossession<TData = Awaited<ReturnType<typeof getObserverPossession>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverPossession>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetObserverPossessionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getIssueObserverPossessionChallengeUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/possession/challenge`
+}
+
+/**
+ * @summary Owner requests a purpose-separated nonce only after both humans approve a possession-consented scope
+ */
+export const issueObserverPossessionChallenge = async (id: string,
+    observerPossessionChallengeInput: ObserverPossessionChallengeInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverPossessionState> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverPossessionState>(getIssueObserverPossessionChallengeUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerPossessionChallengeInput)
+  }
+);}
+
+
+
+
+
+export const getIssueObserverPossessionChallengeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof issueObserverPossessionChallenge>>, TError,IssueObserverPossessionChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof issueObserverPossessionChallenge>>, TError,IssueObserverPossessionChallengeMutationVariables, TContext> => {
+
+const mutationKey = ['issueObserverPossessionChallenge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof issueObserverPossessionChallenge>>, IssueObserverPossessionChallengeMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  issueObserverPossessionChallenge(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IssueObserverPossessionChallengeMutationResult = NonNullable<Awaited<ReturnType<typeof issueObserverPossessionChallenge>>>
+    export type IssueObserverPossessionChallengeMutationBody = BodyType<ObserverPossessionChallengeInput>
+    export type IssueObserverPossessionChallengeMutationError = ErrorType<void>
+    export type IssueObserverPossessionChallengeMutationVariables = {id: string;data: BodyType<ObserverPossessionChallengeInput>}
+
+    /**
+ * @summary Owner requests a purpose-separated nonce only after both humans approve a possession-consented scope
+ */
+export const useIssueObserverPossessionChallenge = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof issueObserverPossessionChallenge>>, TError,IssueObserverPossessionChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof issueObserverPossessionChallenge>>,
+        TError,
+        IssueObserverPossessionChallengeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIssueObserverPossessionChallengeMutationOptions(options));
+    }
+
+export const getSubmitObserverPossessionProofUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/possession/proof`
+}
+
+/**
+ * @summary Owner submits only a public Ed25519 key and domain-separated challenge signature
+ */
+export const submitObserverPossessionProof = async (id: string,
+    observerPossessionProofInput: ObserverPossessionProofInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverPossessionState> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverPossessionState>(getSubmitObserverPossessionProofUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerPossessionProofInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitObserverPossessionProofMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitObserverPossessionProof>>, TError,SubmitObserverPossessionProofMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitObserverPossessionProof>>, TError,SubmitObserverPossessionProofMutationVariables, TContext> => {
+
+const mutationKey = ['submitObserverPossessionProof'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitObserverPossessionProof>>, SubmitObserverPossessionProofMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  submitObserverPossessionProof(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitObserverPossessionProofMutationResult = NonNullable<Awaited<ReturnType<typeof submitObserverPossessionProof>>>
+    export type SubmitObserverPossessionProofMutationBody = BodyType<ObserverPossessionProofInput>
+    export type SubmitObserverPossessionProofMutationError = ErrorType<void>
+    export type SubmitObserverPossessionProofMutationVariables = {id: string;data: BodyType<ObserverPossessionProofInput>}
+
+    /**
+ * @summary Owner submits only a public Ed25519 key and domain-separated challenge signature
+ */
+export const useSubmitObserverPossessionProof = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitObserverPossessionProof>>, TError,SubmitObserverPossessionProofMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitObserverPossessionProof>>,
+        TError,
+        SubmitObserverPossessionProofMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitObserverPossessionProofMutationOptions(options));
+    }
+
+export const getListObserverBindingRequestsUrl = () => {
+
+
+
+
+  return `/api/governance-observer/binding-requests`
+}
+
+/**
+ * @summary List only the authenticated owner's or designated reviewer's human-review requests
+ */
+export const listObserverBindingRequests = async ( options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingRequestList> => {
+
+  return customFetch<ObserverBindingRequestList>(getListObserverBindingRequestsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListObserverBindingRequestsQueryKey = () => {
+    return [
+    `/api/governance-observer/binding-requests`
+    ] as const;
+    }
+
+
+export const getListObserverBindingRequestsQueryOptions = <TData = Awaited<ReturnType<typeof listObserverBindingRequests>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverBindingRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListObserverBindingRequestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listObserverBindingRequests>>> = ({ signal }) => listObserverBindingRequests({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listObserverBindingRequests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListObserverBindingRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof listObserverBindingRequests>>>
+export type ListObserverBindingRequestsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List only the authenticated owner's or designated reviewer's human-review requests
+ */
+
+export function useListObserverBindingRequests<TData = Awaited<ReturnType<typeof listObserverBindingRequests>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverBindingRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListObserverBindingRequestsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateObserverBindingRequestUrl = () => {
+
+
+
+
+  return `/api/governance-observer/binding-requests`
+}
+
+/**
+ * @summary Attest an immutable prospective scope and designate a distinct authenticated reviewer
+ */
+export const createObserverBindingRequest = async (observerBindingRequestInput: ObserverBindingRequestInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingRequest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverBindingRequest>(getCreateObserverBindingRequestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerBindingRequestInput)
+  }
+);}
+
+
+
+
+
+export const getCreateObserverBindingRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverBindingRequest>>, TError,CreateObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createObserverBindingRequest>>, TError,CreateObserverBindingRequestMutationVariables, TContext> => {
+
+const mutationKey = ['createObserverBindingRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createObserverBindingRequest>>, CreateObserverBindingRequestMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createObserverBindingRequest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateObserverBindingRequestMutationResult = NonNullable<Awaited<ReturnType<typeof createObserverBindingRequest>>>
+    export type CreateObserverBindingRequestMutationBody = BodyType<ObserverBindingRequestInput>
+    export type CreateObserverBindingRequestMutationError = ErrorType<void>
+    export type CreateObserverBindingRequestMutationVariables = {data: BodyType<ObserverBindingRequestInput>}
+
+    /**
+ * @summary Attest an immutable prospective scope and designate a distinct authenticated reviewer
+ */
+export const useCreateObserverBindingRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverBindingRequest>>, TError,CreateObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createObserverBindingRequest>>,
+        TError,
+        CreateObserverBindingRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateObserverBindingRequestMutationOptions(options));
+    }
+
+export const getAttestObserverBindingRequestUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/attest`
+}
+
+/**
+ * @summary Owner explicitly approves the exact server-created scope digest before independent review
+ */
+export const attestObserverBindingRequest = async (id: string,
+    observerBindingOwnerApprovalInput: ObserverBindingOwnerApprovalInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingRequest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverBindingRequest>(getAttestObserverBindingRequestUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerBindingOwnerApprovalInput)
+  }
+);}
+
+
+
+
+
+export const getAttestObserverBindingRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof attestObserverBindingRequest>>, TError,AttestObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof attestObserverBindingRequest>>, TError,AttestObserverBindingRequestMutationVariables, TContext> => {
+
+const mutationKey = ['attestObserverBindingRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof attestObserverBindingRequest>>, AttestObserverBindingRequestMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  attestObserverBindingRequest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AttestObserverBindingRequestMutationResult = NonNullable<Awaited<ReturnType<typeof attestObserverBindingRequest>>>
+    export type AttestObserverBindingRequestMutationBody = BodyType<ObserverBindingOwnerApprovalInput>
+    export type AttestObserverBindingRequestMutationError = ErrorType<void>
+    export type AttestObserverBindingRequestMutationVariables = {id: string;data: BodyType<ObserverBindingOwnerApprovalInput>}
+
+    /**
+ * @summary Owner explicitly approves the exact server-created scope digest before independent review
+ */
+export const useAttestObserverBindingRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof attestObserverBindingRequest>>, TError,AttestObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof attestObserverBindingRequest>>,
+        TError,
+        AttestObserverBindingRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAttestObserverBindingRequestMutationOptions(options));
+    }
+
+export const getReviewObserverBindingRequestUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/review`
+}
+
+/**
+ * @summary Designated reviewer attests independence and approves or rejects the exact scope digest
+ */
+export const reviewObserverBindingRequest = async (id: string,
+    observerBindingReviewInput: ObserverBindingReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingRequest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverBindingRequest>(getReviewObserverBindingRequestUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerBindingReviewInput)
+  }
+);}
+
+
+
+
+
+export const getReviewObserverBindingRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewObserverBindingRequest>>, TError,ReviewObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewObserverBindingRequest>>, TError,ReviewObserverBindingRequestMutationVariables, TContext> => {
+
+const mutationKey = ['reviewObserverBindingRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewObserverBindingRequest>>, ReviewObserverBindingRequestMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewObserverBindingRequest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewObserverBindingRequestMutationResult = NonNullable<Awaited<ReturnType<typeof reviewObserverBindingRequest>>>
+    export type ReviewObserverBindingRequestMutationBody = BodyType<ObserverBindingReviewInput>
+    export type ReviewObserverBindingRequestMutationError = ErrorType<void>
+    export type ReviewObserverBindingRequestMutationVariables = {id: string;data: BodyType<ObserverBindingReviewInput>}
+
+    /**
+ * @summary Designated reviewer attests independence and approves or rejects the exact scope digest
+ */
+export const useReviewObserverBindingRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewObserverBindingRequest>>, TError,ReviewObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewObserverBindingRequest>>,
+        TError,
+        ReviewObserverBindingRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewObserverBindingRequestMutationOptions(options));
+    }
+
+export const getWithdrawObserverBindingRequestUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/withdraw`
+}
+
+/**
+ * @summary Owner withdraws an exact review scope without deleting its history
+ */
+export const withdrawObserverBindingRequest = async (id: string,
+    observerBindingWithdrawalInput: ObserverBindingWithdrawalInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingRequest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverBindingRequest>(getWithdrawObserverBindingRequestUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerBindingWithdrawalInput)
+  }
+);}
+
+
+
+
+
+export const getWithdrawObserverBindingRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawObserverBindingRequest>>, TError,WithdrawObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof withdrawObserverBindingRequest>>, TError,WithdrawObserverBindingRequestMutationVariables, TContext> => {
+
+const mutationKey = ['withdrawObserverBindingRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof withdrawObserverBindingRequest>>, WithdrawObserverBindingRequestMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  withdrawObserverBindingRequest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WithdrawObserverBindingRequestMutationResult = NonNullable<Awaited<ReturnType<typeof withdrawObserverBindingRequest>>>
+    export type WithdrawObserverBindingRequestMutationBody = BodyType<ObserverBindingWithdrawalInput>
+    export type WithdrawObserverBindingRequestMutationError = ErrorType<void>
+    export type WithdrawObserverBindingRequestMutationVariables = {id: string;data: BodyType<ObserverBindingWithdrawalInput>}
+
+    /**
+ * @summary Owner withdraws an exact review scope without deleting its history
+ */
+export const useWithdrawObserverBindingRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawObserverBindingRequest>>, TError,WithdrawObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof withdrawObserverBindingRequest>>,
+        TError,
+        WithdrawObserverBindingRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWithdrawObserverBindingRequestMutationOptions(options));
+    }
+
+export const getCheckObserverBindingPreflightUrl = () => {
+
+
+
+
+  return `/api/governance-observer/binding-preflight`
+}
+
+/**
+ * Requires a verified cloud owner session. Queries only that owner's active source keys in a read-only transaction. Ownerless, foreign and missing sources are indistinguishable. Does not enroll, acquire receipts, activate capture or grant authority.
+ * @summary Read-only live metadata preflight, never binding admission
+ */
+export const checkObserverBindingPreflight = async (observerBindingPreflightInput: ObserverBindingPreflightInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingPreflight> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverBindingPreflight>(getCheckObserverBindingPreflightUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerBindingPreflightInput)
+  }
+);}
+
+
+
+
+
+export const getCheckObserverBindingPreflightMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkObserverBindingPreflight>>, TError,CheckObserverBindingPreflightMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkObserverBindingPreflight>>, TError,CheckObserverBindingPreflightMutationVariables, TContext> => {
+
+const mutationKey = ['checkObserverBindingPreflight'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkObserverBindingPreflight>>, CheckObserverBindingPreflightMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  checkObserverBindingPreflight(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckObserverBindingPreflightMutationResult = NonNullable<Awaited<ReturnType<typeof checkObserverBindingPreflight>>>
+    export type CheckObserverBindingPreflightMutationBody = BodyType<ObserverBindingPreflightInput>
+    export type CheckObserverBindingPreflightMutationError = ErrorType<void>
+    export type CheckObserverBindingPreflightMutationVariables = {data: BodyType<ObserverBindingPreflightInput>}
+
+    /**
+ * @summary Read-only live metadata preflight, never binding admission
+ */
+export const useCheckObserverBindingPreflight = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkObserverBindingPreflight>>, TError,CheckObserverBindingPreflightMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkObserverBindingPreflight>>,
+        TError,
+        CheckObserverBindingPreflightMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCheckObserverBindingPreflightMutationOptions(options));
+    }
+
+export const getCreateObserverDelegationUrl = () => {
+
+
+
+
+  return `/api/governance-observer/delegations`
+}
+
+/**
+ * Requires the existing verified cloud Pi owner session. Never assigns legacy VeriGate ownership. Token is returned once; no target actions are permitted.
+ * @summary Delegate one cloud owner's Pi metadata stream to a read-only observer
+ */
+export const createObserverDelegation = async (observerDelegationInput: ObserverDelegationInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverDelegationIssued> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverDelegationIssued>(getCreateObserverDelegationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerDelegationInput)
+  }
+);}
+
+
+
+
+
+export const getCreateObserverDelegationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverDelegation>>, TError,CreateObserverDelegationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createObserverDelegation>>, TError,CreateObserverDelegationMutationVariables, TContext> => {
+
+const mutationKey = ['createObserverDelegation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createObserverDelegation>>, CreateObserverDelegationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createObserverDelegation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateObserverDelegationMutationResult = NonNullable<Awaited<ReturnType<typeof createObserverDelegation>>>
+    export type CreateObserverDelegationMutationBody = BodyType<ObserverDelegationInput>
+    export type CreateObserverDelegationMutationError = ErrorType<void>
+    export type CreateObserverDelegationMutationVariables = {data: BodyType<ObserverDelegationInput>}
+
+    /**
+ * @summary Delegate one cloud owner's Pi metadata stream to a read-only observer
+ */
+export const useCreateObserverDelegation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverDelegation>>, TError,CreateObserverDelegationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createObserverDelegation>>,
+        TError,
+        CreateObserverDelegationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateObserverDelegationMutationOptions(options));
+    }
+
+export const getListObserverDelegationsUrl = () => {
+
+
+
+
+  return `/api/governance-observer/delegations`
+}
+
+/**
+ * @summary List the signed-in owner's observer delegations without secrets
+ */
+export const listObserverDelegations = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListObserverDelegations200> => {
+
+  return customFetch<ListObserverDelegations200>(getListObserverDelegationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListObserverDelegationsQueryKey = () => {
+    return [
+    `/api/governance-observer/delegations`
+    ] as const;
+    }
+
+
+export const getListObserverDelegationsQueryOptions = <TData = Awaited<ReturnType<typeof listObserverDelegations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverDelegations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListObserverDelegationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listObserverDelegations>>> = ({ signal }) => listObserverDelegations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listObserverDelegations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListObserverDelegationsQueryResult = NonNullable<Awaited<ReturnType<typeof listObserverDelegations>>>
+export type ListObserverDelegationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List the signed-in owner's observer delegations without secrets
+ */
+
+export function useListObserverDelegations<TData = Awaited<ReturnType<typeof listObserverDelegations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverDelegations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListObserverDelegationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRevokeObserverDelegationUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/delegations/${id}`
+}
+
+/**
+ * @summary Revoke only the signed-in owner's delegation
+ */
+export const revokeObserverDelegation = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeObserverDelegationUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeObserverDelegationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeObserverDelegation>>, TError,RevokeObserverDelegationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeObserverDelegation>>, TError,RevokeObserverDelegationMutationVariables, TContext> => {
+
+const mutationKey = ['revokeObserverDelegation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeObserverDelegation>>, RevokeObserverDelegationMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  revokeObserverDelegation(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeObserverDelegationMutationResult = NonNullable<Awaited<ReturnType<typeof revokeObserverDelegation>>>
+
+    export type RevokeObserverDelegationMutationError = ErrorType<void>
+    export type RevokeObserverDelegationMutationVariables = {id: string}
+
+    /**
+ * @summary Revoke only the signed-in owner's delegation
+ */
+export const useRevokeObserverDelegation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeObserverDelegation>>, TError,RevokeObserverDelegationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeObserverDelegation>>,
+        TError,
+        RevokeObserverDelegationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeObserverDelegationMutationOptions(options));
+    }
+
+export const getGetObserverReceiptFeedUrl = (params?: GetObserverReceiptFeedParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/governance-observer/receipts?${stringifiedParams}` : `/api/governance-observer/receipts`
+}
+
+/**
+ * Accepts only the dedicated opaque observer Bearer token, without browser cookies. New export sequence numbers are committed under a stream lock; raw source IDs are not used as checkpoints. Export checksums are unsigned and do not independently verify the source receipt. No raw payloads or keys are exported.
+ * @summary Read a resumable, source-bound Pi receipt metadata export
+ */
+export const getObserverReceiptFeed = async (params?: GetObserverReceiptFeedParams, options?: Parameters<typeof customFetch>[1]): Promise<ObserverFeedPage> => {
+
+  return customFetch<ObserverFeedPage>(getGetObserverReceiptFeedUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetObserverReceiptFeedQueryKey = (params?: GetObserverReceiptFeedParams,) => {
+    return [
+    `/api/governance-observer/receipts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetObserverReceiptFeedQueryOptions = <TData = Awaited<ReturnType<typeof getObserverReceiptFeed>>, TError = ErrorType<void>>(params?: GetObserverReceiptFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverReceiptFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetObserverReceiptFeedQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getObserverReceiptFeed>>> = ({ signal }) => getObserverReceiptFeed(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getObserverReceiptFeed>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetObserverReceiptFeedQueryResult = NonNullable<Awaited<ReturnType<typeof getObserverReceiptFeed>>>
+export type GetObserverReceiptFeedQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read a resumable, source-bound Pi receipt metadata export
+ */
+
+export function useGetObserverReceiptFeed<TData = Awaited<ReturnType<typeof getObserverReceiptFeed>>, TError = ErrorType<void>>(
+ params?: GetObserverReceiptFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverReceiptFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetObserverReceiptFeedQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateObserverRevisionSourceUrl = () => {
+
+
+
+
+  return `/api/governance-observer/revision-sources`
+}
+
+/**
+ * Verified cloud owner only. Maximum 24 hours and 10000 journal entries plus a terminal marker. Capture failure can abort a subscribed source write. Does not grant receipt commands or disclose payloads.
+ * @summary Explicitly enable bounded transactional Pi metadata change capture
+ */
+export const createObserverRevisionSource = async (observerDelegationInput: ObserverDelegationInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverRevisionSource> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverRevisionSource>(getCreateObserverRevisionSourceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerDelegationInput)
+  }
+);}
+
+
+
+
+
+export const getCreateObserverRevisionSourceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverRevisionSource>>, TError,CreateObserverRevisionSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createObserverRevisionSource>>, TError,CreateObserverRevisionSourceMutationVariables, TContext> => {
+
+const mutationKey = ['createObserverRevisionSource'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createObserverRevisionSource>>, CreateObserverRevisionSourceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createObserverRevisionSource(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateObserverRevisionSourceMutationResult = NonNullable<Awaited<ReturnType<typeof createObserverRevisionSource>>>
+    export type CreateObserverRevisionSourceMutationBody = BodyType<ObserverDelegationInput>
+    export type CreateObserverRevisionSourceMutationError = ErrorType<void>
+    export type CreateObserverRevisionSourceMutationVariables = {data: BodyType<ObserverDelegationInput>}
+
+    /**
+ * @summary Explicitly enable bounded transactional Pi metadata change capture
+ */
+export const useCreateObserverRevisionSource = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverRevisionSource>>, TError,CreateObserverRevisionSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createObserverRevisionSource>>,
+        TError,
+        CreateObserverRevisionSourceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateObserverRevisionSourceMutationOptions(options));
+    }
+
+export const getListObserverRevisionSourcesUrl = () => {
+
+
+
+
+  return `/api/governance-observer/revision-sources`
+}
+
+/**
+ * @summary List the signed-in owner's revision capture epochs
+ */
+export const listObserverRevisionSources = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListObserverRevisionSources200> => {
+
+  return customFetch<ListObserverRevisionSources200>(getListObserverRevisionSourcesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListObserverRevisionSourcesQueryKey = () => {
+    return [
+    `/api/governance-observer/revision-sources`
+    ] as const;
+    }
+
+
+export const getListObserverRevisionSourcesQueryOptions = <TData = Awaited<ReturnType<typeof listObserverRevisionSources>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverRevisionSources>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListObserverRevisionSourcesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listObserverRevisionSources>>> = ({ signal }) => listObserverRevisionSources({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listObserverRevisionSources>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListObserverRevisionSourcesQueryResult = NonNullable<Awaited<ReturnType<typeof listObserverRevisionSources>>>
+export type ListObserverRevisionSourcesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List the signed-in owner's revision capture epochs
+ */
+
+export function useListObserverRevisionSources<TData = Awaited<ReturnType<typeof listObserverRevisionSources>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverRevisionSources>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListObserverRevisionSourcesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCloseObserverRevisionSourceUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/revision-sources/${id}`
+}
+
+/**
+ * @summary Stop owned metadata capture without deleting its history
+ */
+export const closeObserverRevisionSource = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getCloseObserverRevisionSourceUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getCloseObserverRevisionSourceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof closeObserverRevisionSource>>, TError,CloseObserverRevisionSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof closeObserverRevisionSource>>, TError,CloseObserverRevisionSourceMutationVariables, TContext> => {
+
+const mutationKey = ['closeObserverRevisionSource'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof closeObserverRevisionSource>>, CloseObserverRevisionSourceMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  closeObserverRevisionSource(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CloseObserverRevisionSourceMutationResult = NonNullable<Awaited<ReturnType<typeof closeObserverRevisionSource>>>
+
+    export type CloseObserverRevisionSourceMutationError = ErrorType<void>
+    export type CloseObserverRevisionSourceMutationVariables = {id: string}
+
+    /**
+ * @summary Stop owned metadata capture without deleting its history
+ */
+export const useCloseObserverRevisionSource = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof closeObserverRevisionSource>>, TError,CloseObserverRevisionSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof closeObserverRevisionSource>>,
+        TError,
+        CloseObserverRevisionSourceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCloseObserverRevisionSourceMutationOptions(options));
+    }
+
+export const getGetObserverRevisionFeedUrl = (params: GetObserverRevisionFeedParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/governance-observer/revisions?${stringifiedParams}` : `/api/governance-observer/revisions`
+}
+
+/**
+ * Dedicated owner/node read token only, without cookies. Exact PostgreSQL JSONB text preimages and unsigned SHA-256 links are retained. No receipt signature verification or receiver acknowledgement is inferred.
+ * @summary Read immutable metadata revisions for an explicitly enabled capture epoch
+ */
+export const getObserverRevisionFeed = async (params: GetObserverRevisionFeedParams, options?: Parameters<typeof customFetch>[1]): Promise<ObserverRevisionPage> => {
+
+  return customFetch<ObserverRevisionPage>(getGetObserverRevisionFeedUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetObserverRevisionFeedQueryKey = (params?: GetObserverRevisionFeedParams,) => {
+    return [
+    `/api/governance-observer/revisions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetObserverRevisionFeedQueryOptions = <TData = Awaited<ReturnType<typeof getObserverRevisionFeed>>, TError = ErrorType<void>>(params: GetObserverRevisionFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverRevisionFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetObserverRevisionFeedQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getObserverRevisionFeed>>> = ({ signal }) => getObserverRevisionFeed(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getObserverRevisionFeed>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetObserverRevisionFeedQueryResult = NonNullable<Awaited<ReturnType<typeof getObserverRevisionFeed>>>
+export type GetObserverRevisionFeedQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read immutable metadata revisions for an explicitly enabled capture epoch
+ */
+
+export function useGetObserverRevisionFeed<TData = Awaited<ReturnType<typeof getObserverRevisionFeed>>, TError = ErrorType<void>>(
+ params: GetObserverRevisionFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverRevisionFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetObserverRevisionFeedQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListStaffedEmployeesUrl = () => {
+
+
+
+
+  return `/api/recruiting/employees`
+}
+
+export const listStaffedEmployees = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListStaffedEmployees200> => {
+
+  return customFetch<ListStaffedEmployees200>(getListStaffedEmployeesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListStaffedEmployeesQueryKey = () => {
+    return [
+    `/api/recruiting/employees`
+    ] as const;
+    }
+
+
+export const getListStaffedEmployeesQueryOptions = <TData = Awaited<ReturnType<typeof listStaffedEmployees>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStaffedEmployees>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListStaffedEmployeesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listStaffedEmployees>>> = ({ signal }) => listStaffedEmployees({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listStaffedEmployees>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListStaffedEmployeesQueryResult = NonNullable<Awaited<ReturnType<typeof listStaffedEmployees>>>
+export type ListStaffedEmployeesQueryError = ErrorType<void>
+
+
+
+export function useListStaffedEmployees<TData = Awaited<ReturnType<typeof listStaffedEmployees>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStaffedEmployees>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListStaffedEmployeesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateStaffedEmployeeUrl = () => {
+
+
+
+
+  return `/api/recruiting/employees`
+}
+
+export const createStaffedEmployee = async (staffedEmployeeInput: StaffedEmployeeInput, options?: Parameters<typeof customFetch>[1]): Promise<StaffedEmployeeResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<StaffedEmployeeResult>(getCreateStaffedEmployeeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(staffedEmployeeInput)
+  }
+);}
+
+
+
+
+
+export const getCreateStaffedEmployeeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStaffedEmployee>>, TError,CreateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createStaffedEmployee>>, TError,CreateStaffedEmployeeMutationVariables, TContext> => {
+
+const mutationKey = ['createStaffedEmployee'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createStaffedEmployee>>, CreateStaffedEmployeeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createStaffedEmployee(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateStaffedEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof createStaffedEmployee>>>
+    export type CreateStaffedEmployeeMutationBody = BodyType<StaffedEmployeeInput>
+    export type CreateStaffedEmployeeMutationError = ErrorType<void>
+    export type CreateStaffedEmployeeMutationVariables = {data: BodyType<StaffedEmployeeInput>}
+
+    export const useCreateStaffedEmployee = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStaffedEmployee>>, TError,CreateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createStaffedEmployee>>,
+        TError,
+        CreateStaffedEmployeeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateStaffedEmployeeMutationOptions(options));
+    }
+
+export const getReadStaffedEmployeeUrl = (employeeId: number,) => {
+
+
+
+
+  return `/api/recruiting/employees/${employeeId}`
+}
+
+export const readStaffedEmployee = async (employeeId: number, options?: Parameters<typeof customFetch>[1]): Promise<ReadStaffedEmployee200> => {
+
+  return customFetch<ReadStaffedEmployee200>(getReadStaffedEmployeeUrl(employeeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadStaffedEmployeeQueryKey = (employeeId: number,) => {
+    return [
+    `/api/recruiting/employees/${employeeId}`
+    ] as const;
+    }
+
+
+export const getReadStaffedEmployeeQueryOptions = <TData = Awaited<ReturnType<typeof readStaffedEmployee>>, TError = ErrorType<void>>(employeeId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readStaffedEmployee>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadStaffedEmployeeQueryKey(employeeId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readStaffedEmployee>>> = ({ signal }) => readStaffedEmployee(employeeId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: employeeId !== null && employeeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readStaffedEmployee>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadStaffedEmployeeQueryResult = NonNullable<Awaited<ReturnType<typeof readStaffedEmployee>>>
+export type ReadStaffedEmployeeQueryError = ErrorType<void>
+
+
+
+export function useReadStaffedEmployee<TData = Awaited<ReturnType<typeof readStaffedEmployee>>, TError = ErrorType<void>>(
+ employeeId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readStaffedEmployee>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadStaffedEmployeeQueryOptions(employeeId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateStaffedEmployeeUrl = (employeeId: number,) => {
+
+
+
+
+  return `/api/recruiting/employees/${employeeId}`
+}
+
+export const updateStaffedEmployee = async (employeeId: number,
+    staffedEmployeeUpdate: StaffedEmployeeUpdate, options?: Parameters<typeof customFetch>[1]): Promise<StaffedEmployeeResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<StaffedEmployeeResult>(getUpdateStaffedEmployeeUrl(employeeId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(staffedEmployeeUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateStaffedEmployeeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStaffedEmployee>>, TError,UpdateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateStaffedEmployee>>, TError,UpdateStaffedEmployeeMutationVariables, TContext> => {
+
+const mutationKey = ['updateStaffedEmployee'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateStaffedEmployee>>, UpdateStaffedEmployeeMutationVariables> = (props) => {
+          const {employeeId,data} = props ?? {};
+
+          return  updateStaffedEmployee(employeeId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateStaffedEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof updateStaffedEmployee>>>
+    export type UpdateStaffedEmployeeMutationBody = BodyType<StaffedEmployeeUpdate>
+    export type UpdateStaffedEmployeeMutationError = ErrorType<void>
+    export type UpdateStaffedEmployeeMutationVariables = {employeeId: number;data: BodyType<StaffedEmployeeUpdate>}
+
+    export const useUpdateStaffedEmployee = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStaffedEmployee>>, TError,UpdateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateStaffedEmployee>>,
+        TError,
+        UpdateStaffedEmployeeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateStaffedEmployeeMutationOptions(options));
+    }
+
+export const getArchiveStaffedEmployeeUrl = (employeeId: number,) => {
+
+
+
+
+  return `/api/recruiting/employees/${employeeId}/archive`
+}
+
+export const archiveStaffedEmployee = async (employeeId: number,
+    staffedEmployeeArchive: StaffedEmployeeArchive, options?: Parameters<typeof customFetch>[1]): Promise<StaffedEmployeeResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<StaffedEmployeeResult>(getArchiveStaffedEmployeeUrl(employeeId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(staffedEmployeeArchive)
+  }
+);}
+
+
+
+
+
+export const getArchiveStaffedEmployeeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveStaffedEmployee>>, TError,ArchiveStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof archiveStaffedEmployee>>, TError,ArchiveStaffedEmployeeMutationVariables, TContext> => {
+
+const mutationKey = ['archiveStaffedEmployee'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof archiveStaffedEmployee>>, ArchiveStaffedEmployeeMutationVariables> = (props) => {
+          const {employeeId,data} = props ?? {};
+
+          return  archiveStaffedEmployee(employeeId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ArchiveStaffedEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof archiveStaffedEmployee>>>
+    export type ArchiveStaffedEmployeeMutationBody = BodyType<StaffedEmployeeArchive>
+    export type ArchiveStaffedEmployeeMutationError = ErrorType<void>
+    export type ArchiveStaffedEmployeeMutationVariables = {employeeId: number;data: BodyType<StaffedEmployeeArchive>}
+
+    export const useArchiveStaffedEmployee = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveStaffedEmployee>>, TError,ArchiveStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof archiveStaffedEmployee>>,
+        TError,
+        ArchiveStaffedEmployeeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getArchiveStaffedEmployeeMutationOptions(options));
+    }
+
+export const getPreviewCandidatePocketImportUrl = (contactId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports/preview`
+}
+
+export const previewCandidatePocketImport = async (contactId: number,
+    pocketLinkInput: PocketLinkInput, options?: Parameters<typeof customFetch>[1]): Promise<PocketPreviewResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<PocketPreviewResult>(getPreviewCandidatePocketImportUrl(contactId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pocketLinkInput)
+  }
+);}
+
+
+
+
+
+export const getPreviewCandidatePocketImportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCandidatePocketImport>>, TError,PreviewCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewCandidatePocketImport>>, TError,PreviewCandidatePocketImportMutationVariables, TContext> => {
+
+const mutationKey = ['previewCandidatePocketImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewCandidatePocketImport>>, PreviewCandidatePocketImportMutationVariables> = (props) => {
+          const {contactId,data} = props ?? {};
+
+          return  previewCandidatePocketImport(contactId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewCandidatePocketImportMutationResult = NonNullable<Awaited<ReturnType<typeof previewCandidatePocketImport>>>
+    export type PreviewCandidatePocketImportMutationBody = BodyType<PocketLinkInput>
+    export type PreviewCandidatePocketImportMutationError = ErrorType<void>
+    export type PreviewCandidatePocketImportMutationVariables = {contactId: number;data: BodyType<PocketLinkInput>}
+
+    export const usePreviewCandidatePocketImport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCandidatePocketImport>>, TError,PreviewCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof previewCandidatePocketImport>>,
+        TError,
+        PreviewCandidatePocketImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewCandidatePocketImportMutationOptions(options));
+    }
+
+export const getListCandidatePocketImportsUrl = (contactId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports`
+}
+
+export const listCandidatePocketImports = async (contactId: number, options?: Parameters<typeof customFetch>[1]): Promise<ListCandidatePocketImports200> => {
+
+  return customFetch<ListCandidatePocketImports200>(getListCandidatePocketImportsUrl(contactId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCandidatePocketImportsQueryKey = (contactId: number,) => {
+    return [
+    `/api/recruiting/contacts/${contactId}/pocket-imports`
+    ] as const;
+    }
+
+
+export const getListCandidatePocketImportsQueryOptions = <TData = Awaited<ReturnType<typeof listCandidatePocketImports>>, TError = ErrorType<void>>(contactId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCandidatePocketImports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCandidatePocketImportsQueryKey(contactId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCandidatePocketImports>>> = ({ signal }) => listCandidatePocketImports(contactId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: contactId !== null && contactId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCandidatePocketImports>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCandidatePocketImportsQueryResult = NonNullable<Awaited<ReturnType<typeof listCandidatePocketImports>>>
+export type ListCandidatePocketImportsQueryError = ErrorType<void>
+
+
+
+export function useListCandidatePocketImports<TData = Awaited<ReturnType<typeof listCandidatePocketImports>>, TError = ErrorType<void>>(
+ contactId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCandidatePocketImports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCandidatePocketImportsQueryOptions(contactId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConfirmCandidatePocketImportUrl = (contactId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports`
+}
+
+export const confirmCandidatePocketImport = async (contactId: number,
+    pocketConfirmation: PocketConfirmation, options?: Parameters<typeof customFetch>[1]): Promise<ConfirmCandidatePocketImport200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ConfirmCandidatePocketImport200>(getConfirmCandidatePocketImportUrl(contactId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pocketConfirmation)
+  }
+);}
+
+
+
+
+
+export const getConfirmCandidatePocketImportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, TError,ConfirmCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, TError,ConfirmCandidatePocketImportMutationVariables, TContext> => {
+
+const mutationKey = ['confirmCandidatePocketImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, ConfirmCandidatePocketImportMutationVariables> = (props) => {
+          const {contactId,data} = props ?? {};
+
+          return  confirmCandidatePocketImport(contactId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmCandidatePocketImportMutationResult = NonNullable<Awaited<ReturnType<typeof confirmCandidatePocketImport>>>
+    export type ConfirmCandidatePocketImportMutationBody = BodyType<PocketConfirmation>
+    export type ConfirmCandidatePocketImportMutationError = ErrorType<void>
+    export type ConfirmCandidatePocketImportMutationVariables = {contactId: number;data: BodyType<PocketConfirmation>}
+
+    export const useConfirmCandidatePocketImport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, TError,ConfirmCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmCandidatePocketImport>>,
+        TError,
+        ConfirmCandidatePocketImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmCandidatePocketImportMutationOptions(options));
+    }
+
+export const getReadCandidatePocketImportUrl = (contactId: number,
+    importId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports/${importId}`
+}
+
+export const readCandidatePocketImport = async (contactId: number,
+    importId: number, options?: Parameters<typeof customFetch>[1]): Promise<ReadCandidatePocketImport200> => {
+
+  return customFetch<ReadCandidatePocketImport200>(getReadCandidatePocketImportUrl(contactId,importId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadCandidatePocketImportQueryKey = (contactId: number,
+    importId: number,) => {
+    return [
+    `/api/recruiting/contacts/${contactId}/pocket-imports/${importId}`
+    ] as const;
+    }
+
+
+export const getReadCandidatePocketImportQueryOptions = <TData = Awaited<ReturnType<typeof readCandidatePocketImport>>, TError = ErrorType<void>>(contactId: number,
+    importId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCandidatePocketImport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadCandidatePocketImportQueryKey(contactId,importId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readCandidatePocketImport>>> = ({ signal }) => readCandidatePocketImport(contactId,importId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: contactId !== null && contactId !== undefined && importId !== null && importId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readCandidatePocketImport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadCandidatePocketImportQueryResult = NonNullable<Awaited<ReturnType<typeof readCandidatePocketImport>>>
+export type ReadCandidatePocketImportQueryError = ErrorType<void>
+
+
+
+export function useReadCandidatePocketImport<TData = Awaited<ReturnType<typeof readCandidatePocketImport>>, TError = ErrorType<void>>(
+ contactId: number,
+    importId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCandidatePocketImport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadCandidatePocketImportQueryOptions(contactId,importId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteCandidatePocketImportUrl = (contactId: number,
+    importId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports/${importId}`
+}
+
+export const deleteCandidatePocketImport = async (contactId: number,
+    importId: number, options?: Parameters<typeof customFetch>[1]): Promise<DeleteCandidatePocketImport200> => {
+
+  return customFetch<DeleteCandidatePocketImport200>(getDeleteCandidatePocketImportUrl(contactId,importId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteCandidatePocketImportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, TError,DeleteCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, TError,DeleteCandidatePocketImportMutationVariables, TContext> => {
+
+const mutationKey = ['deleteCandidatePocketImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, DeleteCandidatePocketImportMutationVariables> = (props) => {
+          const {contactId,importId} = props ?? {};
+
+          return  deleteCandidatePocketImport(contactId,importId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCandidatePocketImportMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCandidatePocketImport>>>
+
+    export type DeleteCandidatePocketImportMutationError = ErrorType<void>
+    export type DeleteCandidatePocketImportMutationVariables = {contactId: number;importId: number}
+
+    export const useDeleteCandidatePocketImport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, TError,DeleteCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCandidatePocketImport>>,
+        TError,
+        DeleteCandidatePocketImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteCandidatePocketImportMutationOptions(options));
+    }
+
+export const getGetNetworkNucleusPathUrl = () => {
+
+
+
+
+  return `/api/platform/network-nucleus`
+}
+
+/**
+ * @summary Read the local-account-owned network observation compression path
+ */
+export const getNetworkNucleusPath = async ( options?: Parameters<typeof customFetch>[1]): Promise<NetworkNucleusPath> => {
+
+  return customFetch<NetworkNucleusPath>(getGetNetworkNucleusPathUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNetworkNucleusPathQueryKey = () => {
+    return [
+    `/api/platform/network-nucleus`
+    ] as const;
+    }
+
+
+export const getGetNetworkNucleusPathQueryOptions = <TData = Awaited<ReturnType<typeof getNetworkNucleusPath>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusPath>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNetworkNucleusPathQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNetworkNucleusPath>>> = ({ signal }) => getNetworkNucleusPath({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusPath>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNetworkNucleusPathQueryResult = NonNullable<Awaited<ReturnType<typeof getNetworkNucleusPath>>>
+export type GetNetworkNucleusPathQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the local-account-owned network observation compression path
+ */
+
+export function useGetNetworkNucleusPath<TData = Awaited<ReturnType<typeof getNetworkNucleusPath>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusPath>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNetworkNucleusPathQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCollectNetworkNucleusEvidenceUrl = () => {
+
+
+
+
+  return `/api/platform/network-nucleus`
+}
+
+/**
+ * No router writes, scanning, Pi commands, codebook activation or packet interception. Native Hub only. Source reports remain unsigned; local keyed custody is not PCM acceptance.
+ * @summary Collect read-only Hub observations, compress with NC2, verify and retain
+ */
+export const collectNetworkNucleusEvidence = async (networkNucleusCollectionInput: NetworkNucleusCollectionInput, options?: Parameters<typeof customFetch>[1]): Promise<NetworkNucleusRecord> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<NetworkNucleusRecord>(getCollectNetworkNucleusEvidenceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(networkNucleusCollectionInput)
+  }
+);}
+
+
+
+
+
+export const getCollectNetworkNucleusEvidenceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>, TError,CollectNetworkNucleusEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>, TError,CollectNetworkNucleusEvidenceMutationVariables, TContext> => {
+
+const mutationKey = ['collectNetworkNucleusEvidence'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>, CollectNetworkNucleusEvidenceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  collectNetworkNucleusEvidence(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CollectNetworkNucleusEvidenceMutationResult = NonNullable<Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>>
+    export type CollectNetworkNucleusEvidenceMutationBody = BodyType<NetworkNucleusCollectionInput>
+    export type CollectNetworkNucleusEvidenceMutationError = ErrorType<void>
+    export type CollectNetworkNucleusEvidenceMutationVariables = {data: BodyType<NetworkNucleusCollectionInput>}
+
+    /**
+ * @summary Collect read-only Hub observations, compress with NC2, verify and retain
+ */
+export const useCollectNetworkNucleusEvidence = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>, TError,CollectNetworkNucleusEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>,
+        TError,
+        CollectNetworkNucleusEvidenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCollectNetworkNucleusEvidenceMutationOptions(options));
+    }
+
+export const getGetNetworkNucleusEvidenceUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/network-nucleus/${id}`
+}
+
+/**
+ * @summary Read and verify retained owner-scoped network evidence
+ */
+export const getNetworkNucleusEvidence = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<NetworkNucleusEvidence> => {
+
+  return customFetch<NetworkNucleusEvidence>(getGetNetworkNucleusEvidenceUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNetworkNucleusEvidenceQueryKey = (id: string,) => {
+    return [
+    `/api/platform/network-nucleus/${id}`
+    ] as const;
+    }
+
+
+export const getGetNetworkNucleusEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof getNetworkNucleusEvidence>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNetworkNucleusEvidenceQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNetworkNucleusEvidence>>> = ({ signal }) => getNetworkNucleusEvidence(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusEvidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNetworkNucleusEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof getNetworkNucleusEvidence>>>
+export type GetNetworkNucleusEvidenceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read and verify retained owner-scoped network evidence
+ */
+
+export function useGetNetworkNucleusEvidence<TData = Awaited<ReturnType<typeof getNetworkNucleusEvidence>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNetworkNucleusEvidenceQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDownloadNetworkNucleusPayloadUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/network-nucleus/${id}/payload`
+}
+
+/**
+ * @summary Download the verified NC2 payload for an owner-scoped observation
+ */
+export const downloadNetworkNucleusPayload = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadNetworkNucleusPayloadUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadNetworkNucleusPayloadQueryKey = (id: string,) => {
+    return [
+    `/api/platform/network-nucleus/${id}/payload`
+    ] as const;
+    }
+
+
+export const getDownloadNetworkNucleusPayloadQueryOptions = <TData = Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadNetworkNucleusPayloadQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>> = ({ signal }) => downloadNetworkNucleusPayload(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadNetworkNucleusPayloadQueryResult = NonNullable<Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>>
+export type DownloadNetworkNucleusPayloadQueryError = ErrorType<void>
+
+
+/**
+ * @summary Download the verified NC2 payload for an owner-scoped observation
+ */
+
+export function useDownloadNetworkNucleusPayload<TData = Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadNetworkNucleusPayloadQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetVaultResumeMetadataUrl = (source: 'scout' | 'primary' | 'application',
+    id: string,) => {
+
+
+
+
+  return `/api/recruiting/vault/resume/${source}/${id}/metadata`
+}
+
+/**
+ * @summary Read owner-private resume display name and notes
+ */
+export const getVaultResumeMetadata = async (source: 'scout' | 'primary' | 'application',
+    id: string, options?: Parameters<typeof customFetch>[1]): Promise<VaultResumeMetadataEnvelope> => {
+
+  return customFetch<VaultResumeMetadataEnvelope>(getGetVaultResumeMetadataUrl(source,id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetVaultResumeMetadataQueryKey = (source: 'scout' | 'primary' | 'application',
+    id: string,) => {
+    return [
+    `/api/recruiting/vault/resume/${source}/${id}/metadata`
+    ] as const;
+    }
+
+
+export const getGetVaultResumeMetadataQueryOptions = <TData = Awaited<ReturnType<typeof getVaultResumeMetadata>>, TError = ErrorType<unknown>>(source: 'scout' | 'primary' | 'application',
+    id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVaultResumeMetadata>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetVaultResumeMetadataQueryKey(source,id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getVaultResumeMetadata>>> = ({ signal }) => getVaultResumeMetadata(source,id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: source !== null && source !== undefined && id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVaultResumeMetadata>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetVaultResumeMetadataQueryResult = NonNullable<Awaited<ReturnType<typeof getVaultResumeMetadata>>>
+export type GetVaultResumeMetadataQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Read owner-private resume display name and notes
+ */
+
+export function useGetVaultResumeMetadata<TData = Awaited<ReturnType<typeof getVaultResumeMetadata>>, TError = ErrorType<unknown>>(
+ source: 'scout' | 'primary' | 'application',
+    id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVaultResumeMetadata>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetVaultResumeMetadataQueryOptions(source,id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateVaultResumeMetadataUrl = (source: 'scout' | 'primary' | 'application',
+    id: string,) => {
+
+
+
+
+  return `/api/recruiting/vault/resume/${source}/${id}/metadata`
+}
+
+/**
+ * @summary Update owner-private Vault annotations without rewriting submissions
+ */
+export const updateVaultResumeMetadata = async (source: 'scout' | 'primary' | 'application',
+    id: string,
+    vaultResumeMetadataUpdate: VaultResumeMetadataUpdate, options?: Parameters<typeof customFetch>[1]): Promise<VaultResumeMetadataEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<VaultResumeMetadataEnvelope>(getUpdateVaultResumeMetadataUrl(source,id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(vaultResumeMetadataUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateVaultResumeMetadataMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateVaultResumeMetadata>>, TError,UpdateVaultResumeMetadataMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateVaultResumeMetadata>>, TError,UpdateVaultResumeMetadataMutationVariables, TContext> => {
+
+const mutationKey = ['updateVaultResumeMetadata'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateVaultResumeMetadata>>, UpdateVaultResumeMetadataMutationVariables> = (props) => {
+          const {source,id,data} = props ?? {};
+
+          return  updateVaultResumeMetadata(source,id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateVaultResumeMetadataMutationResult = NonNullable<Awaited<ReturnType<typeof updateVaultResumeMetadata>>>
+    export type UpdateVaultResumeMetadataMutationBody = BodyType<VaultResumeMetadataUpdate>
+    export type UpdateVaultResumeMetadataMutationError = ErrorType<unknown>
+    export type UpdateVaultResumeMetadataMutationVariables = {source: 'scout' | 'primary' | 'application';id: string;data: BodyType<VaultResumeMetadataUpdate>}
+
+    /**
+ * @summary Update owner-private Vault annotations without rewriting submissions
+ */
+export const useUpdateVaultResumeMetadata = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateVaultResumeMetadata>>, TError,UpdateVaultResumeMetadataMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateVaultResumeMetadata>>,
+        TError,
+        UpdateVaultResumeMetadataMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateVaultResumeMetadataMutationOptions(options));
+    }
+
+export const getDeleteVaultResumeUrl = (source: 'scout' | 'primary' | 'application',
+    id: string,) => {
+
+
+
+
+  return `/api/recruiting/vault/resume/${source}/${id}`
+}
+
+/**
+ * @summary Remove an owned Vault document, preserving candidate and application history
+ */
+export const deleteVaultResume = async (source: 'scout' | 'primary' | 'application',
+    id: string, options?: Parameters<typeof customFetch>[1]): Promise<VaultResumeDeletion> => {
+
+  return customFetch<VaultResumeDeletion>(getDeleteVaultResumeUrl(source,id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteVaultResumeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteVaultResume>>, TError,DeleteVaultResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteVaultResume>>, TError,DeleteVaultResumeMutationVariables, TContext> => {
+
+const mutationKey = ['deleteVaultResume'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteVaultResume>>, DeleteVaultResumeMutationVariables> = (props) => {
+          const {source,id} = props ?? {};
+
+          return  deleteVaultResume(source,id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteVaultResumeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteVaultResume>>>
+
+    export type DeleteVaultResumeMutationError = ErrorType<unknown>
+    export type DeleteVaultResumeMutationVariables = {source: 'scout' | 'primary' | 'application';id: string}
+
+    /**
+ * @summary Remove an owned Vault document, preserving candidate and application history
+ */
+export const useDeleteVaultResume = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteVaultResume>>, TError,DeleteVaultResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteVaultResume>>,
+        TError,
+        DeleteVaultResumeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteVaultResumeMutationOptions(options));
+    }
+
+export const getBridgeRecruitingCandidateToCrmUrl = () => {
+
+
+
+
+  return `/api/recruiter/crm-candidates`
+}
+
+/**
+ * @summary Explicitly share an owned real candidate and bounded history with CRM
+ */
+export const bridgeRecruitingCandidateToCrm = async (candidateBridgeInput: CandidateBridgeInput, options?: Parameters<typeof customFetch>[1]): Promise<CrmCandidate> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmCandidate>(getBridgeRecruitingCandidateToCrmUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(candidateBridgeInput)
+  }
+);}
+
+
+
+
+
+export const getBridgeRecruitingCandidateToCrmMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>, TError,BridgeRecruitingCandidateToCrmMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>, TError,BridgeRecruitingCandidateToCrmMutationVariables, TContext> => {
+
+const mutationKey = ['bridgeRecruitingCandidateToCrm'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>, BridgeRecruitingCandidateToCrmMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  bridgeRecruitingCandidateToCrm(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BridgeRecruitingCandidateToCrmMutationResult = NonNullable<Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>>
+    export type BridgeRecruitingCandidateToCrmMutationBody = BodyType<CandidateBridgeInput>
+    export type BridgeRecruitingCandidateToCrmMutationError = ErrorType<void>
+    export type BridgeRecruitingCandidateToCrmMutationVariables = {data: BodyType<CandidateBridgeInput>}
+
+    /**
+ * @summary Explicitly share an owned real candidate and bounded history with CRM
+ */
+export const useBridgeRecruitingCandidateToCrm = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>, TError,BridgeRecruitingCandidateToCrmMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>,
+        TError,
+        BridgeRecruitingCandidateToCrmMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBridgeRecruitingCandidateToCrmMutationOptions(options));
+    }
+
+export const getListCrmCandidatesUrl = (params?: ListCrmCandidatesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/candidates?${stringifiedParams}` : `/api/crm/candidates`
+}
+
+/**
+ * @summary Shared candidate relationships with live CRM details
+ */
+export const listCrmCandidates = async (params?: ListCrmCandidatesParams, options?: Parameters<typeof customFetch>[1]): Promise<CrmCandidateList> => {
+
+  return customFetch<CrmCandidateList>(getListCrmCandidatesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCrmCandidatesQueryKey = (params?: ListCrmCandidatesParams,) => {
+    return [
+    `/api/crm/candidates`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCrmCandidatesQueryOptions = <TData = Awaited<ReturnType<typeof listCrmCandidates>>, TError = ErrorType<void>>(params?: ListCrmCandidatesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCrmCandidatesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCrmCandidates>>> = ({ signal }) => listCrmCandidates(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCrmCandidates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCrmCandidatesQueryResult = NonNullable<Awaited<ReturnType<typeof listCrmCandidates>>>
+export type ListCrmCandidatesQueryError = ErrorType<void>
+
+
+/**
+ * @summary Shared candidate relationships with live CRM details
+ */
+
+export function useListCrmCandidates<TData = Awaited<ReturnType<typeof listCrmCandidates>>, TError = ErrorType<void>>(
+ params?: ListCrmCandidatesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCrmCandidatesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCrmCandidateRelationshipUrl = (id: number,
+    params?: GetCrmCandidateRelationshipParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/candidates/${id}?${stringifiedParams}` : `/api/crm/candidates/${id}`
+}
+
+/**
+ * @summary Retained candidate history without resume bytes or private mail bodies
+ */
+export const getCrmCandidateRelationship = async (id: number,
+    params?: GetCrmCandidateRelationshipParams, options?: Parameters<typeof customFetch>[1]): Promise<CrmCandidateDetail> => {
+
+  return customFetch<CrmCandidateDetail>(getGetCrmCandidateRelationshipUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCrmCandidateRelationshipQueryKey = (id: number,
+    params?: GetCrmCandidateRelationshipParams,) => {
+    return [
+    `/api/crm/candidates/${id}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCrmCandidateRelationshipQueryOptions = <TData = Awaited<ReturnType<typeof getCrmCandidateRelationship>>, TError = ErrorType<void>>(id: number,
+    params?: GetCrmCandidateRelationshipParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCrmCandidateRelationship>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCrmCandidateRelationshipQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCrmCandidateRelationship>>> = ({ signal }) => getCrmCandidateRelationship(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCrmCandidateRelationship>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCrmCandidateRelationshipQueryResult = NonNullable<Awaited<ReturnType<typeof getCrmCandidateRelationship>>>
+export type GetCrmCandidateRelationshipQueryError = ErrorType<void>
+
+
+/**
+ * @summary Retained candidate history without resume bytes or private mail bodies
+ */
+
+export function useGetCrmCandidateRelationship<TData = Awaited<ReturnType<typeof getCrmCandidateRelationship>>, TError = ErrorType<void>>(
+ id: number,
+    params?: GetCrmCandidateRelationshipParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCrmCandidateRelationship>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCrmCandidateRelationshipQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateCrmCandidateRelationshipUrl = (id: number,) => {
+
+
+
+
+  return `/api/crm/candidates/${id}`
+}
+
+/**
+ * @summary Record an explicit relationship update and follow-up without changing job stages
+ */
+export const updateCrmCandidateRelationship = async (id: number,
+    crmCandidateUpdate: CrmCandidateUpdate, options?: Parameters<typeof customFetch>[1]): Promise<CrmCandidate> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmCandidate>(getUpdateCrmCandidateRelationshipUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(crmCandidateUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateCrmCandidateRelationshipMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCrmCandidateRelationship>>, TError,UpdateCrmCandidateRelationshipMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCrmCandidateRelationship>>, TError,UpdateCrmCandidateRelationshipMutationVariables, TContext> => {
+
+const mutationKey = ['updateCrmCandidateRelationship'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCrmCandidateRelationship>>, UpdateCrmCandidateRelationshipMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateCrmCandidateRelationship(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCrmCandidateRelationshipMutationResult = NonNullable<Awaited<ReturnType<typeof updateCrmCandidateRelationship>>>
+    export type UpdateCrmCandidateRelationshipMutationBody = BodyType<CrmCandidateUpdate>
+    export type UpdateCrmCandidateRelationshipMutationError = ErrorType<void>
+    export type UpdateCrmCandidateRelationshipMutationVariables = {id: number;data: BodyType<CrmCandidateUpdate>}
+
+    /**
+ * @summary Record an explicit relationship update and follow-up without changing job stages
+ */
+export const useUpdateCrmCandidateRelationship = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCrmCandidateRelationship>>, TError,UpdateCrmCandidateRelationshipMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateCrmCandidateRelationship>>,
+        TError,
+        UpdateCrmCandidateRelationshipMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateCrmCandidateRelationshipMutationOptions(options));
+    }
+
+export const getFindRecruitingCandidateCrmLinkUrl = (contactId: number,) => {
+
+
+
+
+  return `/api/recruiter/crm-candidates/${contactId}`
+}
+
+/**
+ * @summary Find the current operator's stable candidate CRM link
+ */
+export const findRecruitingCandidateCrmLink = async (contactId: number, options?: Parameters<typeof customFetch>[1]): Promise<FindRecruitingCandidateCrmLink200> => {
+
+  return customFetch<FindRecruitingCandidateCrmLink200>(getFindRecruitingCandidateCrmLinkUrl(contactId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getFindRecruitingCandidateCrmLinkQueryKey = (contactId: number,) => {
+    return [
+    `/api/recruiter/crm-candidates/${contactId}`
+    ] as const;
+    }
+
+
+export const getFindRecruitingCandidateCrmLinkQueryOptions = <TData = Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>, TError = ErrorType<void>>(contactId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFindRecruitingCandidateCrmLinkQueryKey(contactId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>> = ({ signal }) => findRecruitingCandidateCrmLink(contactId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: contactId !== null && contactId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type FindRecruitingCandidateCrmLinkQueryResult = NonNullable<Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>>
+export type FindRecruitingCandidateCrmLinkQueryError = ErrorType<void>
+
+
+/**
+ * @summary Find the current operator's stable candidate CRM link
+ */
+
+export function useFindRecruitingCandidateCrmLink<TData = Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>, TError = ErrorType<void>>(
+ contactId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getFindRecruitingCandidateCrmLinkQueryOptions(contactId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetRecruiterReadinessUrl = () => {
+
+
+
+
+  return `/api/recruiter/readiness`
+}
+
+/**
+ * @summary Read scoped Talent Scout production-readiness observations
+ */
+export const getRecruiterReadiness = async ( options?: Parameters<typeof customFetch>[1]): Promise<RecruiterReadiness> => {
+
+  return customFetch<RecruiterReadiness>(getGetRecruiterReadinessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecruiterReadinessQueryKey = () => {
+    return [
+    `/api/recruiter/readiness`
+    ] as const;
+    }
+
+
+export const getGetRecruiterReadinessQueryOptions = <TData = Awaited<ReturnType<typeof getRecruiterReadiness>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruiterReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecruiterReadinessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecruiterReadiness>>> = ({ signal }) => getRecruiterReadiness({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecruiterReadiness>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecruiterReadinessQueryResult = NonNullable<Awaited<ReturnType<typeof getRecruiterReadiness>>>
+export type GetRecruiterReadinessQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read scoped Talent Scout production-readiness observations
+ */
+
+export function useGetRecruiterReadiness<TData = Awaited<ReturnType<typeof getRecruiterReadiness>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruiterReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecruiterReadinessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCheckRecruiterMailboxAccessUrl = () => {
+
+
+
+
+  return `/api/recruiter/readiness/mailbox-check`
+}
+
+/**
+ * Administrator-only. Sends no email, downloads no messages, changes no inbox flags. Writes an operational audit observation, not a signed receipt. Requires existing dedicated secrets; never accepts credentials in this request.
+ * @summary Authenticate dedicated SMTP and read-only IMAP and retain a masked observation
+ */
+export const checkRecruiterMailboxAccess = async ( options?: Parameters<typeof customFetch>[1]): Promise<RecruiterReadiness> => {
+
+  return customFetch<RecruiterReadiness>(getCheckRecruiterMailboxAccessUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckRecruiterMailboxAccessMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>, TError,void, TContext> => {
+
+const mutationKey = ['checkRecruiterMailboxAccess'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>, void> = () => {
+
+
+          return  checkRecruiterMailboxAccess(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckRecruiterMailboxAccessMutationResult = NonNullable<Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>>
+
+    export type CheckRecruiterMailboxAccessMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Authenticate dedicated SMTP and read-only IMAP and retain a masked observation
+ */
+export const useCheckRecruiterMailboxAccess = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCheckRecruiterMailboxAccessMutationOptions(options));
+    }
+
+export const getGetVerigateOperationalEvidenceUrl = () => {
+
+
+
+
+  return `/api/verigate/operational-evidence`
+}
+
+/**
+ * @summary Installation-admin VeriGate retention evidence; never physical issuer acceptance
+ */
+export const getVerigateOperationalEvidence = async ( options?: Parameters<typeof customFetch>[1]): Promise<VerigateOperationalEvidence> => {
+
+  return customFetch<VerigateOperationalEvidence>(getGetVerigateOperationalEvidenceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetVerigateOperationalEvidenceQueryKey = () => {
+    return [
+    `/api/verigate/operational-evidence`
+    ] as const;
+    }
+
+
+export const getGetVerigateOperationalEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof getVerigateOperationalEvidence>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVerigateOperationalEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetVerigateOperationalEvidenceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getVerigateOperationalEvidence>>> = ({ signal }) => getVerigateOperationalEvidence({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVerigateOperationalEvidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetVerigateOperationalEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof getVerigateOperationalEvidence>>>
+export type GetVerigateOperationalEvidenceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Installation-admin VeriGate retention evidence; never physical issuer acceptance
+ */
+
+export function useGetVerigateOperationalEvidence<TData = Awaited<ReturnType<typeof getVerigateOperationalEvidence>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVerigateOperationalEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetVerigateOperationalEvidenceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCatalogRuntimeReadinessUrl = () => {
+
+
+
+
+  return `/api/nucleus/catalog-readiness`
+}
+
+/**
+ * Named installation administrators only. Historical installation records and relay acknowledgements never establish current hardware or production acceptance.
+ * @summary Read authorized installation evidence and separate runtime readiness signals
+ */
+export const getCatalogRuntimeReadiness = async ( options?: Parameters<typeof customFetch>[1]): Promise<CatalogRuntimeReadiness> => {
+
+  return customFetch<CatalogRuntimeReadiness>(getGetCatalogRuntimeReadinessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCatalogRuntimeReadinessQueryKey = () => {
+    return [
+    `/api/nucleus/catalog-readiness`
+    ] as const;
+    }
+
+
+export const getGetCatalogRuntimeReadinessQueryOptions = <TData = Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>, TError = ErrorType<UnauthorizedResponse | void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCatalogRuntimeReadinessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>> = ({ signal }) => getCatalogRuntimeReadiness({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCatalogRuntimeReadinessQueryResult = NonNullable<Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>>
+export type GetCatalogRuntimeReadinessQueryError = ErrorType<UnauthorizedResponse | void>
+
+
+/**
+ * @summary Read authorized installation evidence and separate runtime readiness signals
+ */
+
+export function useGetCatalogRuntimeReadiness<TData = Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>, TError = ErrorType<UnauthorizedResponse | void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCatalogRuntimeReadinessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getImportScoutCsvBatchUrl = () => {
+
+
+
+
+  return `/api/recruiter/scout-import`
+}
+
+/**
+ * Admin-only. Maximum 1 MiB and 200 rows. Invalid rows block the entire commit. Duplicate name/role pairs are skipped within this owner. New Scouts default to paused; never runs sourcing or outreach.
+ * @summary Preview or atomically import owner-scoped Scout role briefs
+ */
+export const importScoutCsvBatch = async (scoutCsvBatch: ScoutCsvBatch, options?: Parameters<typeof customFetch>[1]): Promise<ScoutCsvBatchResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ScoutCsvBatchResult>(getImportScoutCsvBatchUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(scoutCsvBatch)
+  }
+);}
+
+
+
+
+
+export const getImportScoutCsvBatchMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importScoutCsvBatch>>, TError,ImportScoutCsvBatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importScoutCsvBatch>>, TError,ImportScoutCsvBatchMutationVariables, TContext> => {
+
+const mutationKey = ['importScoutCsvBatch'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importScoutCsvBatch>>, ImportScoutCsvBatchMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  importScoutCsvBatch(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportScoutCsvBatchMutationResult = NonNullable<Awaited<ReturnType<typeof importScoutCsvBatch>>>
+    export type ImportScoutCsvBatchMutationBody = BodyType<ScoutCsvBatch>
+    export type ImportScoutCsvBatchMutationError = ErrorType<void>
+    export type ImportScoutCsvBatchMutationVariables = {data: BodyType<ScoutCsvBatch>}
+
+    /**
+ * @summary Preview or atomically import owner-scoped Scout role briefs
+ */
+export const useImportScoutCsvBatch = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importScoutCsvBatch>>, TError,ImportScoutCsvBatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof importScoutCsvBatch>>,
+        TError,
+        ImportScoutCsvBatchMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportScoutCsvBatchMutationOptions(options));
+    }
+
+export const getGetScoutCandidateTrackingUrl = () => {
+
+
+
+
+  return `/api/recruiter/scout-tracking`
+}
+
+/**
+ * @summary Current candidate and pipeline-stage tags for each owned Scout
+ */
+export const getScoutCandidateTracking = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetScoutCandidateTracking200> => {
+
+  return customFetch<GetScoutCandidateTracking200>(getGetScoutCandidateTrackingUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetScoutCandidateTrackingQueryKey = () => {
+    return [
+    `/api/recruiter/scout-tracking`
+    ] as const;
+    }
+
+
+export const getGetScoutCandidateTrackingQueryOptions = <TData = Awaited<ReturnType<typeof getScoutCandidateTracking>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScoutCandidateTracking>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetScoutCandidateTrackingQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScoutCandidateTracking>>> = ({ signal }) => getScoutCandidateTracking({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getScoutCandidateTracking>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetScoutCandidateTrackingQueryResult = NonNullable<Awaited<ReturnType<typeof getScoutCandidateTracking>>>
+export type GetScoutCandidateTrackingQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Current candidate and pipeline-stage tags for each owned Scout
+ */
+
+export function useGetScoutCandidateTracking<TData = Awaited<ReturnType<typeof getScoutCandidateTracking>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScoutCandidateTracking>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetScoutCandidateTrackingQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetScoutVaultCandidatesUrl = (scoutId: number,
+    params?: GetScoutVaultCandidatesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/recruiter/scouts/${scoutId}/vault-matches?${stringifiedParams}` : `/api/recruiter/scouts/${scoutId}/vault-matches`
+}
+
+/**
+ * Read-only deterministic matching. Personal and self-application resumes are excluded. Stage facts may belong to different jobs; they never imply a hire attributed to this Scout. No model training or automatic outreach.
+ * @summary Re-score the owned candidate resume vault for a selected Scout
+ */
+export const getScoutVaultCandidates = async (scoutId: number,
+    params?: GetScoutVaultCandidatesParams, options?: Parameters<typeof customFetch>[1]): Promise<GetScoutVaultCandidates200> => {
+
+  return customFetch<GetScoutVaultCandidates200>(getGetScoutVaultCandidatesUrl(scoutId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetScoutVaultCandidatesQueryKey = (scoutId: number,
+    params?: GetScoutVaultCandidatesParams,) => {
+    return [
+    `/api/recruiter/scouts/${scoutId}/vault-matches`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetScoutVaultCandidatesQueryOptions = <TData = Awaited<ReturnType<typeof getScoutVaultCandidates>>, TError = ErrorType<void>>(scoutId: number,
+    params?: GetScoutVaultCandidatesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScoutVaultCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetScoutVaultCandidatesQueryKey(scoutId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScoutVaultCandidates>>> = ({ signal }) => getScoutVaultCandidates(scoutId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: scoutId !== null && scoutId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getScoutVaultCandidates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetScoutVaultCandidatesQueryResult = NonNullable<Awaited<ReturnType<typeof getScoutVaultCandidates>>>
+export type GetScoutVaultCandidatesQueryError = ErrorType<void>
+
+
+/**
+ * @summary Re-score the owned candidate resume vault for a selected Scout
+ */
+
+export function useGetScoutVaultCandidates<TData = Awaited<ReturnType<typeof getScoutVaultCandidates>>, TError = ErrorType<void>>(
+ scoutId: number,
+    params?: GetScoutVaultCandidatesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScoutVaultCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetScoutVaultCandidatesQueryOptions(scoutId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetNativeBridgeResultsUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/native-results`
+}
+
+/**
+ * Local platform bearer only; rejects cookies and mixed identity. Read-only signed journal projection, never execution, approval, hardware attestation or certification.
+ * @summary Read currently owned local GP_RTOS bridge journals
+ */
+export const getNativeBridgeResults = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetNativeBridgeResults200> => {
+
+  return customFetch<GetNativeBridgeResults200>(getGetNativeBridgeResultsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNativeBridgeResultsQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/native-results`
+    ] as const;
+    }
+
+
+export const getGetNativeBridgeResultsQueryOptions = <TData = Awaited<ReturnType<typeof getNativeBridgeResults>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeBridgeResults>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNativeBridgeResultsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNativeBridgeResults>>> = ({ signal }) => getNativeBridgeResults({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNativeBridgeResults>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNativeBridgeResultsQueryResult = NonNullable<Awaited<ReturnType<typeof getNativeBridgeResults>>>
+export type GetNativeBridgeResultsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read currently owned local GP_RTOS bridge journals
+ */
+
+export function useGetNativeBridgeResults<TData = Awaited<ReturnType<typeof getNativeBridgeResults>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeBridgeResults>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNativeBridgeResultsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetNucleusFailureReportsUrl = () => {
+
+
+
+
+  return `/api/nucleus/failure-reports`
+}
+
+/**
+ * @summary Latest 25 failure metadata reports for the verified current identity
+ */
+export const getNucleusFailureReports = async ( options?: Parameters<typeof customFetch>[1]): Promise<NucleusFailureReportList> => {
+
+  return customFetch<NucleusFailureReportList>(getGetNucleusFailureReportsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNucleusFailureReportsQueryKey = () => {
+    return [
+    `/api/nucleus/failure-reports`
+    ] as const;
+    }
+
+
+export const getGetNucleusFailureReportsQueryOptions = <TData = Awaited<ReturnType<typeof getNucleusFailureReports>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNucleusFailureReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNucleusFailureReportsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNucleusFailureReports>>> = ({ signal }) => getNucleusFailureReports({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNucleusFailureReports>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNucleusFailureReportsQueryResult = NonNullable<Awaited<ReturnType<typeof getNucleusFailureReports>>>
+export type GetNucleusFailureReportsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Latest 25 failure metadata reports for the verified current identity
+ */
+
+export function useGetNucleusFailureReports<TData = Awaited<ReturnType<typeof getNucleusFailureReports>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNucleusFailureReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNucleusFailureReportsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRecordNucleusFailureReportUrl = () => {
+
+
+
+
+  return `/api/nucleus/failure-reports`
+}
+
+/**
+ * @summary Retain a browser-observed failure, never raw telemetry or governance approval
+ */
+export const recordNucleusFailureReport = async (nucleusFailureObservationInput: NucleusFailureObservationInput, options?: Parameters<typeof customFetch>[1]): Promise<NucleusFailureReport> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<NucleusFailureReport>(getRecordNucleusFailureReportUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(nucleusFailureObservationInput)
+  }
+);}
+
+
+
+
+
+export const getRecordNucleusFailureReportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordNucleusFailureReport>>, TError,RecordNucleusFailureReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordNucleusFailureReport>>, TError,RecordNucleusFailureReportMutationVariables, TContext> => {
+
+const mutationKey = ['recordNucleusFailureReport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordNucleusFailureReport>>, RecordNucleusFailureReportMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordNucleusFailureReport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordNucleusFailureReportMutationResult = NonNullable<Awaited<ReturnType<typeof recordNucleusFailureReport>>>
+    export type RecordNucleusFailureReportMutationBody = BodyType<NucleusFailureObservationInput>
+    export type RecordNucleusFailureReportMutationError = ErrorType<void>
+    export type RecordNucleusFailureReportMutationVariables = {data: BodyType<NucleusFailureObservationInput>}
+
+    /**
+ * @summary Retain a browser-observed failure, never raw telemetry or governance approval
+ */
+export const useRecordNucleusFailureReport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordNucleusFailureReport>>, TError,RecordNucleusFailureReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recordNucleusFailureReport>>,
+        TError,
+        RecordNucleusFailureReportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordNucleusFailureReportMutationOptions(options));
+    }
+
+export const getGetLocalHubLearningCandidatesUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/candidates`
+}
+
+/**
+ * @summary Read owner-scoped candidates with explicit optional-source availability
+ */
+export const getLocalHubLearningCandidates = async ( options?: Parameters<typeof customFetch>[1]): Promise<HubLearningCandidatesReply> => {
+
+  return customFetch<HubLearningCandidatesReply>(getGetLocalHubLearningCandidatesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalHubLearningCandidatesQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/learning/candidates`
+    ] as const;
+    }
+
+
+export const getGetLocalHubLearningCandidatesQueryOptions = <TData = Awaited<ReturnType<typeof getLocalHubLearningCandidates>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalHubLearningCandidatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalHubLearningCandidates>>> = ({ signal }) => getLocalHubLearningCandidates({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCandidates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalHubLearningCandidatesQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalHubLearningCandidates>>>
+export type GetLocalHubLearningCandidatesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Read owner-scoped candidates with explicit optional-source availability
+ */
+
+export function useGetLocalHubLearningCandidates<TData = Awaited<ReturnType<typeof getLocalHubLearningCandidates>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalHubLearningCandidatesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewLocalHubLearningCandidateUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/candidates/${id}/review`
+}
+
+/**
+ * @summary Explicit administrator review, atomically retained with a checksum-bound workflow record
+ */
+export const reviewLocalHubLearningCandidate = async (id: string,
+    hubLearningReviewRequest: HubLearningReviewRequest, options?: Parameters<typeof customFetch>[1]): Promise<ReviewLocalHubLearningCandidate200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ReviewLocalHubLearningCandidate200>(getReviewLocalHubLearningCandidateUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(hubLearningReviewRequest)
+  }
+);}
+
+
+
+
+
+export const getReviewLocalHubLearningCandidateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>, TError,ReviewLocalHubLearningCandidateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>, TError,ReviewLocalHubLearningCandidateMutationVariables, TContext> => {
+
+const mutationKey = ['reviewLocalHubLearningCandidate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>, ReviewLocalHubLearningCandidateMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewLocalHubLearningCandidate(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewLocalHubLearningCandidateMutationResult = NonNullable<Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>>
+    export type ReviewLocalHubLearningCandidateMutationBody = BodyType<HubLearningReviewRequest>
+    export type ReviewLocalHubLearningCandidateMutationError = ErrorType<unknown>
+    export type ReviewLocalHubLearningCandidateMutationVariables = {id: string;data: BodyType<HubLearningReviewRequest>}
+
+    /**
+ * @summary Explicit administrator review, atomically retained with a checksum-bound workflow record
+ */
+export const useReviewLocalHubLearningCandidate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>, TError,ReviewLocalHubLearningCandidateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>,
+        TError,
+        ReviewLocalHubLearningCandidateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewLocalHubLearningCandidateMutationOptions(options));
+    }
+
+export const getGetLocalHubLearningPacksUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/posture-packs`
+}
+
+export const getLocalHubLearningPacks = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetLocalHubLearningPacks200> => {
+
+  return customFetch<GetLocalHubLearningPacks200>(getGetLocalHubLearningPacksUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalHubLearningPacksQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/learning/posture-packs`
+    ] as const;
+    }
+
+
+export const getGetLocalHubLearningPacksQueryOptions = <TData = Awaited<ReturnType<typeof getLocalHubLearningPacks>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningPacks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalHubLearningPacksQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalHubLearningPacks>>> = ({ signal }) => getLocalHubLearningPacks({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningPacks>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalHubLearningPacksQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalHubLearningPacks>>>
+export type GetLocalHubLearningPacksQueryError = ErrorType<unknown>
+
+
+
+export function useGetLocalHubLearningPacks<TData = Awaited<ReturnType<typeof getLocalHubLearningPacks>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningPacks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalHubLearningPacksQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getStageLocalHubLearningPackUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/posture-packs`
+}
+
+/**
+ * @summary Stage an approved candidate for an explicitly selected active owner-bound target
+ */
+export const stageLocalHubLearningPack = async (hubLearningStageRequest: HubLearningStageRequest, options?: Parameters<typeof customFetch>[1]): Promise<HubLearningPackReply> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<HubLearningPackReply>(getStageLocalHubLearningPackUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(hubLearningStageRequest)
+  }
+);}
+
+
+
+
+
+export const getStageLocalHubLearningPackMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stageLocalHubLearningPack>>, TError,StageLocalHubLearningPackMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof stageLocalHubLearningPack>>, TError,StageLocalHubLearningPackMutationVariables, TContext> => {
+
+const mutationKey = ['stageLocalHubLearningPack'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof stageLocalHubLearningPack>>, StageLocalHubLearningPackMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  stageLocalHubLearningPack(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StageLocalHubLearningPackMutationResult = NonNullable<Awaited<ReturnType<typeof stageLocalHubLearningPack>>>
+    export type StageLocalHubLearningPackMutationBody = BodyType<HubLearningStageRequest>
+    export type StageLocalHubLearningPackMutationError = ErrorType<unknown>
+    export type StageLocalHubLearningPackMutationVariables = {data: BodyType<HubLearningStageRequest>}
+
+    /**
+ * @summary Stage an approved candidate for an explicitly selected active owner-bound target
+ */
+export const useStageLocalHubLearningPack = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stageLocalHubLearningPack>>, TError,StageLocalHubLearningPackMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof stageLocalHubLearningPack>>,
+        TError,
+        StageLocalHubLearningPackMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStageLocalHubLearningPackMutationOptions(options));
+    }
+
+export const getGetLocalHubLearningTargetsUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/targets`
+}
+
+/**
+ * @summary Read active owner-bound target metadata and server-verified review permissions
+ */
+export const getLocalHubLearningTargets = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetLocalHubLearningTargets200> => {
+
+  return customFetch<GetLocalHubLearningTargets200>(getGetLocalHubLearningTargetsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalHubLearningTargetsQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/learning/targets`
+    ] as const;
+    }
+
+
+export const getGetLocalHubLearningTargetsQueryOptions = <TData = Awaited<ReturnType<typeof getLocalHubLearningTargets>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTargets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalHubLearningTargetsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalHubLearningTargets>>> = ({ signal }) => getLocalHubLearningTargets({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTargets>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalHubLearningTargetsQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalHubLearningTargets>>>
+export type GetLocalHubLearningTargetsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Read active owner-bound target metadata and server-verified review permissions
+ */
+
+export function useGetLocalHubLearningTargets<TData = Awaited<ReturnType<typeof getLocalHubLearningTargets>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTargets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalHubLearningTargetsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetLocalHubLearningTrialsUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/compression-trials`
+}
+
+export const getLocalHubLearningTrials = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetLocalHubLearningTrials200> => {
+
+  return customFetch<GetLocalHubLearningTrials200>(getGetLocalHubLearningTrialsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalHubLearningTrialsQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/learning/compression-trials`
+    ] as const;
+    }
+
+
+export const getGetLocalHubLearningTrialsQueryOptions = <TData = Awaited<ReturnType<typeof getLocalHubLearningTrials>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTrials>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalHubLearningTrialsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalHubLearningTrials>>> = ({ signal }) => getLocalHubLearningTrials({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTrials>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalHubLearningTrialsQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalHubLearningTrials>>>
+export type GetLocalHubLearningTrialsQueryError = ErrorType<unknown>
+
+
+
+export function useGetLocalHubLearningTrials<TData = Awaited<ReturnType<typeof getLocalHubLearningTrials>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTrials>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalHubLearningTrialsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRunLocalHubLearningTrialUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/posture-packs/${id}/compression-trials`
+}
+
+/**
+ * @summary Execute and record a bounded staged-metadata round trip without delivery or activation
+ */
+export const runLocalHubLearningTrial = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<RunLocalHubLearningTrial201> => {
+
+  return customFetch<RunLocalHubLearningTrial201>(getRunLocalHubLearningTrialUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunLocalHubLearningTrialMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runLocalHubLearningTrial>>, TError,RunLocalHubLearningTrialMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runLocalHubLearningTrial>>, TError,RunLocalHubLearningTrialMutationVariables, TContext> => {
+
+const mutationKey = ['runLocalHubLearningTrial'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runLocalHubLearningTrial>>, RunLocalHubLearningTrialMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  runLocalHubLearningTrial(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunLocalHubLearningTrialMutationResult = NonNullable<Awaited<ReturnType<typeof runLocalHubLearningTrial>>>
+
+    export type RunLocalHubLearningTrialMutationError = ErrorType<unknown>
+    export type RunLocalHubLearningTrialMutationVariables = {id: string}
+
+    /**
+ * @summary Execute and record a bounded staged-metadata round trip without delivery or activation
+ */
+export const useRunLocalHubLearningTrial = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runLocalHubLearningTrial>>, TError,RunLocalHubLearningTrialMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof runLocalHubLearningTrial>>,
+        TError,
+        RunLocalHubLearningTrialMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRunLocalHubLearningTrialMutationOptions(options));
+    }
+
+export const getGetLocalHubLearningCensusUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/bundle-census`
+}
+
+export const getLocalHubLearningCensus = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetLocalHubLearningCensus200> => {
+
+  return customFetch<GetLocalHubLearningCensus200>(getGetLocalHubLearningCensusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalHubLearningCensusQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/learning/bundle-census`
+    ] as const;
+    }
+
+
+export const getGetLocalHubLearningCensusQueryOptions = <TData = Awaited<ReturnType<typeof getLocalHubLearningCensus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCensus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalHubLearningCensusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalHubLearningCensus>>> = ({ signal }) => getLocalHubLearningCensus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCensus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalHubLearningCensusQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalHubLearningCensus>>>
+export type GetLocalHubLearningCensusQueryError = ErrorType<unknown>
+
+
+
+export function useGetLocalHubLearningCensus<TData = Awaited<ReturnType<typeof getLocalHubLearningCensus>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCensus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalHubLearningCensusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetHubAgentEvidenceUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/agent-evidence`
+}
+
+/**
+ * @summary Read local-account-scoped bounded agent evidence
+ */
+export const getHubAgentEvidence = async ( options?: Parameters<typeof customFetch>[1]): Promise<HubAgentEvidenceSummary> => {
+
+  return customFetch<HubAgentEvidenceSummary>(getGetHubAgentEvidenceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetHubAgentEvidenceQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/agent-evidence`
+    ] as const;
+    }
+
+
+export const getGetHubAgentEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof getHubAgentEvidence>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getHubAgentEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHubAgentEvidenceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHubAgentEvidence>>> = ({ signal }) => getHubAgentEvidence({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHubAgentEvidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetHubAgentEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof getHubAgentEvidence>>>
+export type GetHubAgentEvidenceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read local-account-scoped bounded agent evidence
+ */
+
+export function useGetHubAgentEvidence<TData = Awaited<ReturnType<typeof getHubAgentEvidence>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getHubAgentEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetHubAgentEvidenceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCollectHubAgentEvidenceUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/agent-evidence`
+}
+
+/**
+ * Operator only. Two fixed loopback health reads and local audit writes. Does not scan, remediate, restart, activate codebooks, or contact a Pi.
+ * @summary Run bounded read-only Mac Hub diagnostics and atomically retain receipts
+ */
+export const collectHubAgentEvidence = async (hubAgentEvidenceCollectionRequest: HubAgentEvidenceCollectionRequest, options?: Parameters<typeof customFetch>[1]): Promise<HubAgentEvidenceSummary> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<HubAgentEvidenceSummary>(getCollectHubAgentEvidenceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(hubAgentEvidenceCollectionRequest)
+  }
+);}
+
+
+
+
+
+export const getCollectHubAgentEvidenceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectHubAgentEvidence>>, TError,CollectHubAgentEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof collectHubAgentEvidence>>, TError,CollectHubAgentEvidenceMutationVariables, TContext> => {
+
+const mutationKey = ['collectHubAgentEvidence'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof collectHubAgentEvidence>>, CollectHubAgentEvidenceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  collectHubAgentEvidence(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CollectHubAgentEvidenceMutationResult = NonNullable<Awaited<ReturnType<typeof collectHubAgentEvidence>>>
+    export type CollectHubAgentEvidenceMutationBody = BodyType<HubAgentEvidenceCollectionRequest>
+    export type CollectHubAgentEvidenceMutationError = ErrorType<void>
+    export type CollectHubAgentEvidenceMutationVariables = {data: BodyType<HubAgentEvidenceCollectionRequest>}
+
+    /**
+ * @summary Run bounded read-only Mac Hub diagnostics and atomically retain receipts
+ */
+export const useCollectHubAgentEvidence = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectHubAgentEvidence>>, TError,CollectHubAgentEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof collectHubAgentEvidence>>,
+        TError,
+        CollectHubAgentEvidenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCollectHubAgentEvidenceMutationOptions(options));
+    }
+
+export const getGetMacHubNetworkStatusUrl = () => {
+
+
+
+
+  return `/api/platform/hub-network/status`
+}
+
+/**
+ * @summary Active local-admin networking capabilities; never grants execution authority
+ */
+export const getMacHubNetworkStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<MacHubNetworkStatus> => {
+
+  return customFetch<MacHubNetworkStatus>(getGetMacHubNetworkStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMacHubNetworkStatusQueryKey = () => {
+    return [
+    `/api/platform/hub-network/status`
+    ] as const;
+    }
+
+
+export const getGetMacHubNetworkStatusQueryOptions = <TData = Awaited<ReturnType<typeof getMacHubNetworkStatus>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMacHubNetworkStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMacHubNetworkStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMacHubNetworkStatus>>> = ({ signal }) => getMacHubNetworkStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMacHubNetworkStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMacHubNetworkStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getMacHubNetworkStatus>>>
+export type GetMacHubNetworkStatusQueryError = ErrorType<void>
+
+
+/**
+ * @summary Active local-admin networking capabilities; never grants execution authority
+ */
+
+export function useGetMacHubNetworkStatus<TData = Awaited<ReturnType<typeof getMacHubNetworkStatus>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMacHubNetworkStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMacHubNetworkStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getObserveMacHubNetworkUrl = () => {
+
+
+
+
+  return `/api/platform/hub-network/observe`
+}
+
+/**
+ * @summary Explicit read-only Tahoe Apple Silicon network observation on the native Hub
+ */
+export const observeMacHubNetwork = async (observeMacHubNetworkBody: ObserveMacHubNetworkBody, options?: Parameters<typeof customFetch>[1]): Promise<MacHubNetworkBaseline> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<MacHubNetworkBaseline>(getObserveMacHubNetworkUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observeMacHubNetworkBody)
+  }
+);}
+
+
+
+
+
+export const getObserveMacHubNetworkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof observeMacHubNetwork>>, TError,ObserveMacHubNetworkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof observeMacHubNetwork>>, TError,ObserveMacHubNetworkMutationVariables, TContext> => {
+
+const mutationKey = ['observeMacHubNetwork'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof observeMacHubNetwork>>, ObserveMacHubNetworkMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  observeMacHubNetwork(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ObserveMacHubNetworkMutationResult = NonNullable<Awaited<ReturnType<typeof observeMacHubNetwork>>>
+    export type ObserveMacHubNetworkMutationBody = BodyType<ObserveMacHubNetworkBody>
+    export type ObserveMacHubNetworkMutationError = ErrorType<void>
+    export type ObserveMacHubNetworkMutationVariables = {data: BodyType<ObserveMacHubNetworkBody>}
+
+    /**
+ * @summary Explicit read-only Tahoe Apple Silicon network observation on the native Hub
+ */
+export const useObserveMacHubNetwork = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof observeMacHubNetwork>>, TError,ObserveMacHubNetworkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof observeMacHubNetwork>>,
+        TError,
+        ObserveMacHubNetworkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getObserveMacHubNetworkMutationOptions(options));
+    }
+
+export const getCreateMacHubNetworkDraftUrl = () => {
+
+
+
+
+  return `/api/platform/hub-network/draft`
+}
+
+/**
+ * @summary Reobserve and export an unsigned nonexecuting DNS change draft
+ */
+export const createMacHubNetworkDraft = async (createMacHubNetworkDraftBody: CreateMacHubNetworkDraftBody, options?: Parameters<typeof customFetch>[1]): Promise<MacHubNetworkDraft> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<MacHubNetworkDraft>(getCreateMacHubNetworkDraftUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createMacHubNetworkDraftBody)
+  }
+);}
+
+
+
+
+
+export const getCreateMacHubNetworkDraftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMacHubNetworkDraft>>, TError,CreateMacHubNetworkDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMacHubNetworkDraft>>, TError,CreateMacHubNetworkDraftMutationVariables, TContext> => {
+
+const mutationKey = ['createMacHubNetworkDraft'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMacHubNetworkDraft>>, CreateMacHubNetworkDraftMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMacHubNetworkDraft(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMacHubNetworkDraftMutationResult = NonNullable<Awaited<ReturnType<typeof createMacHubNetworkDraft>>>
+    export type CreateMacHubNetworkDraftMutationBody = BodyType<CreateMacHubNetworkDraftBody>
+    export type CreateMacHubNetworkDraftMutationError = ErrorType<void>
+    export type CreateMacHubNetworkDraftMutationVariables = {data: BodyType<CreateMacHubNetworkDraftBody>}
+
+    /**
+ * @summary Reobserve and export an unsigned nonexecuting DNS change draft
+ */
+export const useCreateMacHubNetworkDraft = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMacHubNetworkDraft>>, TError,CreateMacHubNetworkDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createMacHubNetworkDraft>>,
+        TError,
+        CreateMacHubNetworkDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateMacHubNetworkDraftMutationOptions(options));
+    }
+
+export const getGetRecruitingMoodBoardDetailUrl = (id: number,) => {
+
+
+
+
+  return `/api/recruiting/mood-boards/${id}`
+}
+
+/**
+ * @summary Owner-scoped company mood board with website-backed six-question brief
+ */
+export const getRecruitingMoodBoardDetail = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<RecruitingMoodBoardDetail> => {
+
+  return customFetch<RecruitingMoodBoardDetail>(getGetRecruitingMoodBoardDetailUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecruitingMoodBoardDetailQueryKey = (id: number,) => {
+    return [
+    `/api/recruiting/mood-boards/${id}`
+    ] as const;
+    }
+
+
+export const getGetRecruitingMoodBoardDetailQueryOptions = <TData = Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecruitingMoodBoardDetailQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>> = ({ signal }) => getRecruitingMoodBoardDetail(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecruitingMoodBoardDetailQueryResult = NonNullable<Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>>
+export type GetRecruitingMoodBoardDetailQueryError = ErrorType<void>
+
+
+/**
+ * @summary Owner-scoped company mood board with website-backed six-question brief
+ */
+
+export function useGetRecruitingMoodBoardDetail<TData = Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecruitingMoodBoardDetailQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetRecruitingKpisUrl = (params?: GetRecruitingKpisParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/recruiting/kpis?${stringifiedParams}` : `/api/recruiting/kpis`
+}
+
+/**
+ * Complete owner aggregates. Missing sources are null. Win rates describe current terminal pipeline cards, not financial ROI.
+ * @summary Owner-scoped recruiting KPI snapshot
+ */
+export const getRecruitingKpis = async (params?: GetRecruitingKpisParams, options?: Parameters<typeof customFetch>[1]): Promise<RecruitingKpiSnapshot> => {
+
+  return customFetch<RecruitingKpiSnapshot>(getGetRecruitingKpisUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecruitingKpisQueryKey = (params?: GetRecruitingKpisParams,) => {
+    return [
+    `/api/recruiting/kpis`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetRecruitingKpisQueryOptions = <TData = Awaited<ReturnType<typeof getRecruitingKpis>>, TError = ErrorType<void>>(params?: GetRecruitingKpisParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingKpis>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecruitingKpisQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecruitingKpis>>> = ({ signal }) => getRecruitingKpis(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecruitingKpis>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecruitingKpisQueryResult = NonNullable<Awaited<ReturnType<typeof getRecruitingKpis>>>
+export type GetRecruitingKpisQueryError = ErrorType<void>
+
+
+/**
+ * @summary Owner-scoped recruiting KPI snapshot
+ */
+
+export function useGetRecruitingKpis<TData = Awaited<ReturnType<typeof getRecruitingKpis>>, TError = ErrorType<void>>(
+ params?: GetRecruitingKpisParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingKpis>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecruitingKpisQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUploadRecruitingCandidateResumeUrl = () => {
+
+
+
+
+  return `/api/recruiting/resumes`
+}
+
+export const uploadRecruitingCandidateResume = async (uploadRecruitingCandidateResumeBody: UploadRecruitingCandidateResumeBody, options?: Parameters<typeof customFetch>[1]): Promise<UploadRecruitingCandidateResume200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<UploadRecruitingCandidateResume200>(getUploadRecruitingCandidateResumeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(uploadRecruitingCandidateResumeBody)
+  }
+);}
+
+
+
+
+
+export const getUploadRecruitingCandidateResumeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>, TError,UploadRecruitingCandidateResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>, TError,UploadRecruitingCandidateResumeMutationVariables, TContext> => {
+
+const mutationKey = ['uploadRecruitingCandidateResume'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>, UploadRecruitingCandidateResumeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  uploadRecruitingCandidateResume(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadRecruitingCandidateResumeMutationResult = NonNullable<Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>>
+    export type UploadRecruitingCandidateResumeMutationBody = BodyType<UploadRecruitingCandidateResumeBody>
+    export type UploadRecruitingCandidateResumeMutationError = ErrorType<unknown>
+    export type UploadRecruitingCandidateResumeMutationVariables = {data: BodyType<UploadRecruitingCandidateResumeBody>}
+
+    export const useUploadRecruitingCandidateResume = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>, TError,UploadRecruitingCandidateResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>,
+        TError,
+        UploadRecruitingCandidateResumeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadRecruitingCandidateResumeMutationOptions(options));
+    }
+
+export const getIntakeRecruitingReceivedApplicationUrl = (id: number,) => {
+
+
+
+
+  return `/api/recruiting/career/received-applications/${id}/intake`
+}
+
+export const intakeRecruitingReceivedApplication = async (id: number,
+    intakeRecruitingReceivedApplicationBody: IntakeRecruitingReceivedApplicationBody, options?: Parameters<typeof customFetch>[1]): Promise<IntakeRecruitingReceivedApplication200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<IntakeRecruitingReceivedApplication200>(getIntakeRecruitingReceivedApplicationUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(intakeRecruitingReceivedApplicationBody)
+  }
+);}
+
+
+
+
+
+export const getIntakeRecruitingReceivedApplicationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>, TError,IntakeRecruitingReceivedApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>, TError,IntakeRecruitingReceivedApplicationMutationVariables, TContext> => {
+
+const mutationKey = ['intakeRecruitingReceivedApplication'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>, IntakeRecruitingReceivedApplicationMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  intakeRecruitingReceivedApplication(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IntakeRecruitingReceivedApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>>
+    export type IntakeRecruitingReceivedApplicationMutationBody = BodyType<IntakeRecruitingReceivedApplicationBody>
+    export type IntakeRecruitingReceivedApplicationMutationError = ErrorType<unknown>
+    export type IntakeRecruitingReceivedApplicationMutationVariables = {id: number;data: BodyType<IntakeRecruitingReceivedApplicationBody>}
+
+    export const useIntakeRecruitingReceivedApplication = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>, TError,IntakeRecruitingReceivedApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>,
+        TError,
+        IntakeRecruitingReceivedApplicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIntakeRecruitingReceivedApplicationMutationOptions(options));
+    }
+
+export const getGetRecruitingResumeBaselineUrl = () => {
+
+
+
+
+  return `/api/recruiting/career/baseline`
+}
+
+export const getRecruitingResumeBaseline = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetRecruitingResumeBaseline200> => {
+
+  return customFetch<GetRecruitingResumeBaseline200>(getGetRecruitingResumeBaselineUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecruitingResumeBaselineQueryKey = () => {
+    return [
+    `/api/recruiting/career/baseline`
+    ] as const;
+    }
+
+
+export const getGetRecruitingResumeBaselineQueryOptions = <TData = Awaited<ReturnType<typeof getRecruitingResumeBaseline>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingResumeBaseline>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecruitingResumeBaselineQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecruitingResumeBaseline>>> = ({ signal }) => getRecruitingResumeBaseline({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecruitingResumeBaseline>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecruitingResumeBaselineQueryResult = NonNullable<Awaited<ReturnType<typeof getRecruitingResumeBaseline>>>
+export type GetRecruitingResumeBaselineQueryError = ErrorType<unknown>
+
+
+
+export function useGetRecruitingResumeBaseline<TData = Awaited<ReturnType<typeof getRecruitingResumeBaseline>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingResumeBaseline>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecruitingResumeBaselineQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getLinkRecruitingResumeCandidateUrl = (key: string,) => {
+
+
+
+
+  return `/api/recruiting/career/resumes/${key}/candidate`
+}
+
+export const linkRecruitingResumeCandidate = async (key: string,
+    linkRecruitingResumeCandidateBody: LinkRecruitingResumeCandidateBody, options?: Parameters<typeof customFetch>[1]): Promise<LinkRecruitingResumeCandidate200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<LinkRecruitingResumeCandidate200>(getLinkRecruitingResumeCandidateUrl(key),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(linkRecruitingResumeCandidateBody)
+  }
+);}
+
+
+
+
+
+export const getLinkRecruitingResumeCandidateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>, TError,LinkRecruitingResumeCandidateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>, TError,LinkRecruitingResumeCandidateMutationVariables, TContext> => {
+
+const mutationKey = ['linkRecruitingResumeCandidate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>, LinkRecruitingResumeCandidateMutationVariables> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  linkRecruitingResumeCandidate(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LinkRecruitingResumeCandidateMutationResult = NonNullable<Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>>
+    export type LinkRecruitingResumeCandidateMutationBody = BodyType<LinkRecruitingResumeCandidateBody>
+    export type LinkRecruitingResumeCandidateMutationError = ErrorType<unknown>
+    export type LinkRecruitingResumeCandidateMutationVariables = {key: string;data: BodyType<LinkRecruitingResumeCandidateBody>}
+
+    export const useLinkRecruitingResumeCandidate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>, TError,LinkRecruitingResumeCandidateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>,
+        TError,
+        LinkRecruitingResumeCandidateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLinkRecruitingResumeCandidateMutationOptions(options));
+    }
+
+export const getLinkRecruitingHistoricalPipelineResumeUrl = (id: number,) => {
+
+
+
+
+  return `/api/recruiting/career/baseline/pipeline/${id}/resume`
+}
+
+export const linkRecruitingHistoricalPipelineResume = async (id: number,
+    linkRecruitingHistoricalPipelineResumeBody: LinkRecruitingHistoricalPipelineResumeBody, options?: Parameters<typeof customFetch>[1]): Promise<LinkRecruitingHistoricalPipelineResume200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<LinkRecruitingHistoricalPipelineResume200>(getLinkRecruitingHistoricalPipelineResumeUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(linkRecruitingHistoricalPipelineResumeBody)
+  }
+);}
+
+
+
+
+
+export const getLinkRecruitingHistoricalPipelineResumeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>, TError,LinkRecruitingHistoricalPipelineResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>, TError,LinkRecruitingHistoricalPipelineResumeMutationVariables, TContext> => {
+
+const mutationKey = ['linkRecruitingHistoricalPipelineResume'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>, LinkRecruitingHistoricalPipelineResumeMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  linkRecruitingHistoricalPipelineResume(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LinkRecruitingHistoricalPipelineResumeMutationResult = NonNullable<Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>>
+    export type LinkRecruitingHistoricalPipelineResumeMutationBody = BodyType<LinkRecruitingHistoricalPipelineResumeBody>
+    export type LinkRecruitingHistoricalPipelineResumeMutationError = ErrorType<unknown>
+    export type LinkRecruitingHistoricalPipelineResumeMutationVariables = {id: number;data: BodyType<LinkRecruitingHistoricalPipelineResumeBody>}
+
+    export const useLinkRecruitingHistoricalPipelineResume = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>, TError,LinkRecruitingHistoricalPipelineResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>,
+        TError,
+        LinkRecruitingHistoricalPipelineResumeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLinkRecruitingHistoricalPipelineResumeMutationOptions(options));
+    }
 
 export const getGetRecruitingCareerOverviewUrl = (params?: GetRecruitingCareerOverviewParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -1838,6 +8107,162 @@ export function useListPi2EvidenceOwnerCandidates<TData = Awaited<ReturnType<typ
 
 
 
+
+export const getGetWorkspacePackageManifestUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/package-manifest`
+}
+
+/**
+ * @summary Read the full source manifest with a verified workspace binding and SpiderClaw settings
+ */
+export const getWorkspacePackageManifest = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<WorkspacePackageManifest> => {
+
+  return customFetch<WorkspacePackageManifest>(getGetWorkspacePackageManifestUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkspacePackageManifestQueryKey = (slug: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/package-manifest`
+    ] as const;
+    }
+
+
+export const getGetWorkspacePackageManifestQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspacePackageManifest>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspacePackageManifest>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkspacePackageManifestQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspacePackageManifest>>> = ({ signal }) => getWorkspacePackageManifest(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspacePackageManifest>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWorkspacePackageManifestQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkspacePackageManifest>>>
+export type GetWorkspacePackageManifestQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the full source manifest with a verified workspace binding and SpiderClaw settings
+ */
+
+export function useGetWorkspacePackageManifest<TData = Awaited<ReturnType<typeof getWorkspacePackageManifest>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspacePackageManifest>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWorkspacePackageManifestQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConfigureWorkspaceSpiderclawUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/spiderclaw-settings`
+}
+
+/**
+ * @summary Save SpiderClaw desired state and roles with a workspace audit record, without remote execution
+ */
+export const configureWorkspaceSpiderclaw = async (slug: string,
+    spiderclawWorkspaceSettings: SpiderclawWorkspaceSettings, options?: Parameters<typeof customFetch>[1]): Promise<WorkspacePackageManifest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<WorkspacePackageManifest>(getConfigureWorkspaceSpiderclawUrl(slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(spiderclawWorkspaceSettings)
+  }
+);}
+
+
+
+
+
+export const getConfigureWorkspaceSpiderclawMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>, TError,ConfigureWorkspaceSpiderclawMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>, TError,ConfigureWorkspaceSpiderclawMutationVariables, TContext> => {
+
+const mutationKey = ['configureWorkspaceSpiderclaw'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>, ConfigureWorkspaceSpiderclawMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  configureWorkspaceSpiderclaw(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfigureWorkspaceSpiderclawMutationResult = NonNullable<Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>>
+    export type ConfigureWorkspaceSpiderclawMutationBody = BodyType<SpiderclawWorkspaceSettings>
+    export type ConfigureWorkspaceSpiderclawMutationError = ErrorType<void>
+    export type ConfigureWorkspaceSpiderclawMutationVariables = {slug: string;data: BodyType<SpiderclawWorkspaceSettings>}
+
+    /**
+ * @summary Save SpiderClaw desired state and roles with a workspace audit record, without remote execution
+ */
+export const useConfigureWorkspaceSpiderclaw = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>, TError,ConfigureWorkspaceSpiderclawMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>,
+        TError,
+        ConfigureWorkspaceSpiderclawMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfigureWorkspaceSpiderclawMutationOptions(options));
+    }
 
 export const getGetWhiteLabelWorkspaceTelemetryUrl = (slug: string,
     params?: GetWhiteLabelWorkspaceTelemetryParams,) => {
@@ -7400,6 +13825,83 @@ export function useGetFpeDashboard<TData = Awaited<ReturnType<typeof getFpeDashb
 
 
 
+export const getDownloadFpeX326SampleDocumentUrl = (document: 'report' | 'plan' | 'evidence',) => {
+
+
+
+
+  return `/api/fpe/samples/x326/downloads/${document}`
+}
+
+/**
+ * @summary Download an explicitly published historical X-326 case document
+ */
+export const downloadFpeX326SampleDocument = async (document: 'report' | 'plan' | 'evidence', options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadFpeX326SampleDocumentUrl(document),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadFpeX326SampleDocumentQueryKey = (document: 'report' | 'plan' | 'evidence',) => {
+    return [
+    `/api/fpe/samples/x326/downloads/${document}`
+    ] as const;
+    }
+
+
+export const getDownloadFpeX326SampleDocumentQueryOptions = <TData = Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>, TError = ErrorType<void>>(document: 'report' | 'plan' | 'evidence', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadFpeX326SampleDocumentQueryKey(document);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>> = ({ signal }) => downloadFpeX326SampleDocument(document, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: document !== null && document !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadFpeX326SampleDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>>
+export type DownloadFpeX326SampleDocumentQueryError = ErrorType<void>
+
+
+/**
+ * @summary Download an explicitly published historical X-326 case document
+ */
+
+export function useDownloadFpeX326SampleDocument<TData = Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>, TError = ErrorType<void>>(
+ document: 'report' | 'plan' | 'evidence', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadFpeX326SampleDocumentQueryOptions(document,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListFpeProjectsUrl = () => {
 
 
@@ -8569,6 +15071,311 @@ export const useExportFpeProject = <TError = ErrorType<ErrorEnvelope>,
       > => {
       return useMutation(getExportFpeProjectMutationOptions(options));
     }
+
+export const getCreateRetainedCmmcInventoryUrl = () => {
+
+
+
+
+  return `/api/governance-report-workspaces/cmmc-inventory`
+}
+
+/**
+ * @summary Retain a local owner-project evidence inventory and immutable revision
+ */
+export const createRetainedCmmcInventory = async (cmmcInventorySnapshotRequest: CmmcInventorySnapshotRequest, options?: Parameters<typeof customFetch>[1]): Promise<GovernanceReportDocumentInput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GovernanceReportDocumentInput>(getCreateRetainedCmmcInventoryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(cmmcInventorySnapshotRequest)
+  }
+);}
+
+
+
+
+
+export const getCreateRetainedCmmcInventoryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, TError,CreateRetainedCmmcInventoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, TError,CreateRetainedCmmcInventoryMutationVariables, TContext> => {
+
+const mutationKey = ['createRetainedCmmcInventory'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, CreateRetainedCmmcInventoryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRetainedCmmcInventory(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRetainedCmmcInventoryMutationResult = NonNullable<Awaited<ReturnType<typeof createRetainedCmmcInventory>>>
+    export type CreateRetainedCmmcInventoryMutationBody = BodyType<CmmcInventorySnapshotRequest>
+    export type CreateRetainedCmmcInventoryMutationError = ErrorType<void>
+    export type CreateRetainedCmmcInventoryMutationVariables = {data: BodyType<CmmcInventorySnapshotRequest>}
+
+    /**
+ * @summary Retain a local owner-project evidence inventory and immutable revision
+ */
+export const useCreateRetainedCmmcInventory = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, TError,CreateRetainedCmmcInventoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRetainedCmmcInventory>>,
+        TError,
+        CreateRetainedCmmcInventoryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateRetainedCmmcInventoryMutationOptions(options));
+    }
+
+export const getPrepareCmmcDocumentationPacketUrl = () => {
+
+
+
+
+  return `/api/governance-report-workspaces/cmmc-collaboration/packet`
+}
+
+/**
+ * @summary Prepare a local, metadata-only Zo review packet without sending it
+ */
+export const prepareCmmcDocumentationPacket = async (cmmcDocumentationInput: CmmcDocumentationInput, options?: Parameters<typeof customFetch>[1]): Promise<GovernanceReportDocumentInput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GovernanceReportDocumentInput>(getPrepareCmmcDocumentationPacketUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(cmmcDocumentationInput)
+  }
+);}
+
+
+
+
+
+export const getPrepareCmmcDocumentationPacketMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>, TError,PrepareCmmcDocumentationPacketMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>, TError,PrepareCmmcDocumentationPacketMutationVariables, TContext> => {
+
+const mutationKey = ['prepareCmmcDocumentationPacket'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>, PrepareCmmcDocumentationPacketMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  prepareCmmcDocumentationPacket(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PrepareCmmcDocumentationPacketMutationResult = NonNullable<Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>>
+    export type PrepareCmmcDocumentationPacketMutationBody = BodyType<CmmcDocumentationInput>
+    export type PrepareCmmcDocumentationPacketMutationError = ErrorType<unknown>
+    export type PrepareCmmcDocumentationPacketMutationVariables = {data: BodyType<CmmcDocumentationInput>}
+
+    /**
+ * @summary Prepare a local, metadata-only Zo review packet without sending it
+ */
+export const usePrepareCmmcDocumentationPacket = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>, TError,PrepareCmmcDocumentationPacketMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>,
+        TError,
+        PrepareCmmcDocumentationPacketMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPrepareCmmcDocumentationPacketMutationOptions(options));
+    }
+
+export const getCreateCmmcDocumentationUrl = () => {
+
+
+
+
+  return `/api/governance-report-workspaces/cmmc-collaboration`
+}
+
+/**
+ * @summary Compile and retain local CMMC SSP and POAM drafts with an immutable evidence index
+ */
+export const createCmmcDocumentation = async (cmmcDocumentationInput: CmmcDocumentationInput, options?: Parameters<typeof customFetch>[1]): Promise<GovernanceReportDocumentInput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GovernanceReportDocumentInput>(getCreateCmmcDocumentationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(cmmcDocumentationInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCmmcDocumentationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCmmcDocumentation>>, TError,CreateCmmcDocumentationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCmmcDocumentation>>, TError,CreateCmmcDocumentationMutationVariables, TContext> => {
+
+const mutationKey = ['createCmmcDocumentation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCmmcDocumentation>>, CreateCmmcDocumentationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCmmcDocumentation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCmmcDocumentationMutationResult = NonNullable<Awaited<ReturnType<typeof createCmmcDocumentation>>>
+    export type CreateCmmcDocumentationMutationBody = BodyType<CmmcDocumentationInput>
+    export type CreateCmmcDocumentationMutationError = ErrorType<unknown>
+    export type CreateCmmcDocumentationMutationVariables = {data: BodyType<CmmcDocumentationInput>}
+
+    /**
+ * @summary Compile and retain local CMMC SSP and POAM drafts with an immutable evidence index
+ */
+export const useCreateCmmcDocumentation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCmmcDocumentation>>, TError,CreateCmmcDocumentationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCmmcDocumentation>>,
+        TError,
+        CreateCmmcDocumentationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCmmcDocumentationMutationOptions(options));
+    }
+
+export const getExportCmmcEvidenceIndexUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/api/governance-report-workspaces/${workspaceId}/cmmc-evidence-index`
+}
+
+export const exportCmmcEvidenceIndex = async (workspaceId: string, options?: Parameters<typeof customFetch>[1]): Promise<GovernanceReportDocumentInput> => {
+
+  return customFetch<GovernanceReportDocumentInput>(getExportCmmcEvidenceIndexUrl(workspaceId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportCmmcEvidenceIndexQueryKey = (workspaceId: string,) => {
+    return [
+    `/api/governance-report-workspaces/${workspaceId}/cmmc-evidence-index`
+    ] as const;
+    }
+
+
+export const getExportCmmcEvidenceIndexQueryOptions = <TData = Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>, TError = ErrorType<unknown>>(workspaceId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportCmmcEvidenceIndexQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>> = ({ signal }) => exportCmmcEvidenceIndex(workspaceId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ExportCmmcEvidenceIndexQueryResult = NonNullable<Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>>
+export type ExportCmmcEvidenceIndexQueryError = ErrorType<unknown>
+
+
+
+export function useExportCmmcEvidenceIndex<TData = Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>, TError = ErrorType<unknown>>(
+ workspaceId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getExportCmmcEvidenceIndexQueryOptions(workspaceId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListGovernanceReportWorkspacesUrl = () => {
 
@@ -11398,4 +18205,239 @@ export const useExecuteGuardianGovernorValidation = <TError = ErrorType<void | G
         TContext
       > => {
       return useMutation(getExecuteGuardianGovernorValidationMutationOptions(options));
+    }
+
+export const getQualifyNuclearEvidenceCollectionUrl = () => {
+
+
+
+
+  return `/api/nuclear-evidence-broker/qualify`
+}
+
+/**
+ * @summary Check a retained source reference without accepting evidence
+ */
+export const qualifyNuclearEvidenceCollection = async (nuclearCollectionInput: NuclearCollectionInput, options?: Parameters<typeof customFetch>[1]): Promise<NuclearCollectionQualification> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<NuclearCollectionQualification>(getQualifyNuclearEvidenceCollectionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(nuclearCollectionInput)
+  }
+);}
+
+
+
+
+
+export const getQualifyNuclearEvidenceCollectionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>, TError,QualifyNuclearEvidenceCollectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>, TError,QualifyNuclearEvidenceCollectionMutationVariables, TContext> => {
+
+const mutationKey = ['qualifyNuclearEvidenceCollection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>, QualifyNuclearEvidenceCollectionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  qualifyNuclearEvidenceCollection(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QualifyNuclearEvidenceCollectionMutationResult = NonNullable<Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>>
+    export type QualifyNuclearEvidenceCollectionMutationBody = BodyType<NuclearCollectionInput>
+    export type QualifyNuclearEvidenceCollectionMutationError = ErrorType<void>
+    export type QualifyNuclearEvidenceCollectionMutationVariables = {data: BodyType<NuclearCollectionInput>}
+
+    /**
+ * @summary Check a retained source reference without accepting evidence
+ */
+export const useQualifyNuclearEvidenceCollection = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>, TError,QualifyNuclearEvidenceCollectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>,
+        TError,
+        QualifyNuclearEvidenceCollectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQualifyNuclearEvidenceCollectionMutationOptions(options));
+    }
+
+export const getGetEngineeringReceiverQualificationUrl = (projectId: number,) => {
+
+
+
+
+  return `/api/nuclear-evidence-broker/projects/${projectId}/receiver/qualification`
+}
+
+/**
+ * @summary Read the latest retained project-scoped receiver check
+ */
+export const getEngineeringReceiverQualification = async (projectId: number, options?: Parameters<typeof customFetch>[1]): Promise<EngineeringReceiverQualificationEnvelope> => {
+
+  return customFetch<EngineeringReceiverQualificationEnvelope>(getGetEngineeringReceiverQualificationUrl(projectId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEngineeringReceiverQualificationQueryKey = (projectId: number,) => {
+    return [
+    `/api/nuclear-evidence-broker/projects/${projectId}/receiver/qualification`
+    ] as const;
+    }
+
+
+export const getGetEngineeringReceiverQualificationQueryOptions = <TData = Awaited<ReturnType<typeof getEngineeringReceiverQualification>>, TError = ErrorType<void>>(projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEngineeringReceiverQualification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEngineeringReceiverQualificationQueryKey(projectId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEngineeringReceiverQualification>>> = ({ signal }) => getEngineeringReceiverQualification(projectId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: projectId !== null && projectId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEngineeringReceiverQualification>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetEngineeringReceiverQualificationQueryResult = NonNullable<Awaited<ReturnType<typeof getEngineeringReceiverQualification>>>
+export type GetEngineeringReceiverQualificationQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the latest retained project-scoped receiver check
+ */
+
+export function useGetEngineeringReceiverQualification<TData = Awaited<ReturnType<typeof getEngineeringReceiverQualification>>, TError = ErrorType<void>>(
+ projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEngineeringReceiverQualification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetEngineeringReceiverQualificationQueryOptions(projectId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getQualifyEngineeringEvidenceReceiverUrl = (projectId: number,) => {
+
+
+
+
+  return `/api/nuclear-evidence-broker/projects/${projectId}/receiver/qualification`
+}
+
+/**
+ * Does not activate a channel or qualify custody. Requires current project ownership or verified administrator access.
+ * @summary Check signed GP receiver capabilities without sending evidence
+ */
+export const qualifyEngineeringEvidenceReceiver = async (projectId: number,
+    engineeringReceiverQualificationInput: EngineeringReceiverQualificationInput, options?: Parameters<typeof customFetch>[1]): Promise<EngineeringReceiverQualificationEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<EngineeringReceiverQualificationEnvelope>(getQualifyEngineeringEvidenceReceiverUrl(projectId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(engineeringReceiverQualificationInput)
+  }
+);}
+
+
+
+
+
+export const getQualifyEngineeringEvidenceReceiverMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>, TError,QualifyEngineeringEvidenceReceiverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>, TError,QualifyEngineeringEvidenceReceiverMutationVariables, TContext> => {
+
+const mutationKey = ['qualifyEngineeringEvidenceReceiver'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>, QualifyEngineeringEvidenceReceiverMutationVariables> = (props) => {
+          const {projectId,data} = props ?? {};
+
+          return  qualifyEngineeringEvidenceReceiver(projectId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QualifyEngineeringEvidenceReceiverMutationResult = NonNullable<Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>>
+    export type QualifyEngineeringEvidenceReceiverMutationBody = BodyType<EngineeringReceiverQualificationInput>
+    export type QualifyEngineeringEvidenceReceiverMutationError = ErrorType<void>
+    export type QualifyEngineeringEvidenceReceiverMutationVariables = {projectId: number;data: BodyType<EngineeringReceiverQualificationInput>}
+
+    /**
+ * @summary Check signed GP receiver capabilities without sending evidence
+ */
+export const useQualifyEngineeringEvidenceReceiver = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>, TError,QualifyEngineeringEvidenceReceiverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>,
+        TError,
+        QualifyEngineeringEvidenceReceiverMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQualifyEngineeringEvidenceReceiverMutationOptions(options));
     }

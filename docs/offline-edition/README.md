@@ -1,5 +1,19 @@
 # Offline Local-Model Export Edition
 
+> **Start here:** [Guardian Posse — Installation, Operations & Work Instructions](GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+> One manual orders all delivered Hub capabilities, including the RTOS harness,
+> followed by daily SOPs and targeted tool work instructions. Other files in this
+> directory are maintained component sources or engineering references.
+
+> **Detailed installation reference:** [FULL_HUB_INSTALL.md](FULL_HUB_INSTALL.md),
+> beginning with “Live master: download → installation → startup.”
+> Review and pin the original QS repository's protected `master`, stage a new
+> unoccupied source folder, choose fresh installation or approved migration,
+> then install, start and verify. An existing Hub needs tested database recovery
+> and a scoped stop; preserve nginx, keys and existing Pi roles.
+> Daily operation follows [DAILY_OPERATOR_SOP.md](DAILY_OPERATOR_SOP.md).
+> Do not use the older generic Linux setup below as a Mac update procedure.
+
 ## Why this exists
 
 The hosted product sits behind an access whitelist. Nuclear-industry
@@ -35,40 +49,23 @@ own database and your own model.
   "Developer ID Application" certificate in Keychain. See
   [`docs/offline-edition/MACOS_APP.md`](./MACOS_APP.md) for the complete
   step-by-step packaging guide.
-  Until then: a single installer script (`scripts/offline/install.sh`) and a
-  double-clickable launcher (`scripts/offline/start.command`) give you the
-  same result via Terminal. See [One-click install](#one-click-install) below.
+  Source installation is a different delivery path, not an equivalent signed
+  app. For the Mac Hub, use [FULL_HUB_INSTALL.md](FULL_HUB_INSTALL.md) and its
+  approved service/manual startup distinction.
 
-## One-click install
+## Generic Linux setup — not the Mac Hub update procedure
 
-**Requirements before you run this:** macOS or Linux, [Homebrew](https://brew.sh)
-installed if you're on macOS, and Node.js 20+ already on your machine. The
-installer handles Postgres, Ollama, the database, and the env file for you.
-
-> **macOS: make sure Homebrew is on your PATH in login shells.**
-> When you double-click `start.command` in Finder, Terminal.app opens a fresh
-> _login_ shell — it sources `~/.zprofile` (zsh) or `~/.bash_profile` (bash)
-> but does **not** inherit the `PATH` you may have set in an interactive
-> terminal. If `eval "$(brew shellenv)"` is not in your `~/.zprofile`, the
-> `brew services start` calls will silently do nothing, leaving Postgres and
-> Ollama stopped and the app unable to connect.
->
-> **One-time fix:** open a terminal and run:
-> ```bash
-> echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile   # Apple Silicon
-> # or, on Intel Macs:
-> echo 'eval "$(/usr/local/bin/brew shellenv)"' >> ~/.zprofile
-> ```
-> Then open a new terminal window. The installer and start script will warn
-> you if this is not yet set up when they run.
+For the separate generic Linux path, obtain a complete reviewed source checkout
+and satisfy its Node/pnpm/PostgreSQL prerequisites. Mac installation uses scoped
+toolchain provisioning through the maintained full-Hub installer; do not append
+shell-profile settings or relink global Node installations as a routine setup step.
 
 ```bash
-git clone <this repo>
-cd <this repo>
 bash scripts/offline/install.sh
 ```
 
-This is one script, safe to re-run, that:
+This mutating generic setup script performs the following operations.
+It is not a backup, a read-only check or a safe retry against occupied listeners:
 
 1. Checks Node/pnpm (installs pnpm via corepack if missing).
 2. Installs PostgreSQL if it isn't already (Homebrew on macOS, `apt` on
@@ -91,10 +88,14 @@ This is one script, safe to re-run, that:
    represents on-target RTOS validation, certification, or a “Full/codebook”
    lossless mode.
 
-**Every time after that**, just launch the app:
+**After commissioning:** use the approved startup profile. Mac automatic
+startup uses its registered service and assigned user session; do not launch
+a second supervisor. For a separately approved manual profile only, from the
+installed root with the automatic service not loaded:
 
-- **macOS:** double-click `scripts/offline/start.command` in Finder.
-- **Any platform:** `bash scripts/offline/start.sh`
+```sh
+bash scripts/offline/start.sh
+```
 
 The start script loads `.env.offline`, makes sure Postgres and Ollama are
 running (starting them if not), launches the API server and Guardian QS,

@@ -154,7 +154,7 @@ export default function PipefitterDrainRoughIn() {
     <>
       <SiteMeta
         title="Drain Rough-In Dimensions Calculator — IPC Fixture Guide | Kojie Tools"
-        description="Plumbing rough-in dimensions for toilet, lavatory, kitchen sink, bathtub, shower, washer, and utility sink. IPC 2021 standard rough-ins, trap arm lengths, supply stub heights. Free pipefitter tool."
+        description="Plumbing rough-in dimensions for toilet, lavatory, kitchen sink, bathtub, shower, washer, and utility sink. IPC 2021 standard rough-ins, trap arm lengths, supply stub heights. Licensed pipefitter tool."
         slug="pipefitter-drain-roughin"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

@@ -9,6 +9,7 @@ import { getBriefSchedule, saveBriefSchedule } from "@/lib/dailyBriefSchedule";
 import { useSession } from "@/lib/auth";
 import { ownerKey } from "@/lib/recruiting-forward-plan";
 import { ScoutPriorityBoard } from "@/components/ScoutPriorityBoard";
+import { RecruitingKpiPanel } from "@/components/RecruitingKpiPanel";
 import { bg, border, btnPrimary, btnSecondary, card, gold, inpStyle, muted, selStyle, teal, text } from "@/lib/jobsShared";
 
 type PipelineRow = {
@@ -247,6 +248,7 @@ function MorningBrief() {
 
   return (
     <div style={{ background: bg, color: text, minHeight: "100%" }}>
+      <RecruitingKpiPanel />
       <header style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", marginBottom: 18, flexWrap: "wrap" }}>
         <div>
           <div style={{ display: "flex", gap: 8, alignItems: "center", color: teal, fontSize: 11, letterSpacing: "0.18em" }}><Sunrise size={15} /> MORNING BRIEF</div>

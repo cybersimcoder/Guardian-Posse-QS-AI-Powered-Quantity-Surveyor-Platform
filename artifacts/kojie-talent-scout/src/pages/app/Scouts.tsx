@@ -24,6 +24,9 @@ import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users, Upload, File
 import { Link, useLocation } from "wouter";
 import { API_BASE } from "@/lib/recruitingApi";
 import { CandidateCareerWorkspace } from "@/components/CandidateCareerWorkspace";
+import { ScoutBulkImport } from "@/components/ScoutBulkImport";
+import { ScoutPipelineTags, useScoutTracking } from "@/components/ScoutPipelineTags";
+import { ScoutVaultMatches } from "@/components/ScoutVaultMatches";
 import { verticalLabel, compareVerticalGroups } from "@/lib/verticals";
 
 // Cell colour mapping. Individual cells take the brand teal family;
@@ -606,6 +609,7 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
 
 function ScoutDetail({ scoutId }: { scoutId: number }) {
   const { toast } = useToast();
+  const detailTracking = useScoutTracking();
   const qc = useQueryClient();
 
   const scoutQ = useQuery({
@@ -729,6 +733,12 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
             <StatusPill status={scout.status} />
           </div>
           <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider">{scout.roleTitle}</p>
+          <ScoutPipelineTags detail loading={detailTracking.isLoading}
+            tracking={detailTracking.data?.tracking.find((t) => t.scoutId === scout.id)} />
+          <div className="mt-1 flex gap-3 text-[11px] font-mono">
+            <Link href="/app/vault" className="text-primary hover:underline">Resumes in vault</Link>
+            <Link href="/app/pipeline" className="text-primary hover:underline">Pipeline</Link>
+          </div>
           <Link href={`/app/scouts/${scout.id}`} className="text-[11px] font-mono text-primary hover:underline">
             Open selection workbench →
           </Link>
@@ -896,7 +906,7 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                       {candidates.slice(0, 12).map((m) => (
                         <li key={m.id} className="py-1.5">
                           <Link
-                            to={`/app/inbox?scoutId=${scoutId}&tab=found&messageId=${m.id}`}
+                            to={`/app/reviews?section=email&scoutId=${scoutId}&tab=found&messageId=${m.id}`}
                             className="block group"
                           >
                             <div className="flex items-baseline justify-between gap-2">
@@ -916,10 +926,10 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                     </ul>
                     {candidates.length > 0 && (
                       <Link
-                        to={`/app/inbox?scoutId=${scoutId}&tab=found`}
+                        to={`/app/reviews?section=email&scoutId=${scoutId}&tab=found`}
                         className="text-[11px] font-mono uppercase tracking-wider text-primary hover:underline inline-flex items-center gap-1 mt-2"
                       >
-                        Open all {candidates.length} candidates in Inbox →
+                        Open all {candidates.length} candidates in Draft Reviews →
                       </Link>
                     )}
                   </>
@@ -1037,7 +1047,7 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
           <p className="text-xs text-muted-foreground"><Loader2 className="w-3 h-3 animate-spin inline mr-1.5" />Loading…</p>
         ) : drafts.length === 0 ? (
           <p className="text-xs text-muted-foreground italic">
-            No drafts pending. Approve and send drafts from the Inbox once you've run a scout.
+            No drafts pending. Approve and send drafts from Draft Reviews once you've run a scout.
           </p>
         ) : (
           <ul className="text-sm divide-y divide-border">
@@ -1054,7 +1064,7 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                   </div>
                 </div>
                 <Link
-                  to={`/app/inbox?scoutId=${scoutId}&messageId=${m.id}`}
+                  to={`/app/reviews?section=email&scoutId=${scoutId}&messageId=${m.id}`}
                   className="text-xs font-mono uppercase tracking-wider text-primary hover:underline shrink-0"
                 >
                   Review →
@@ -1066,10 +1076,10 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
         {drafts.length > 0 && (
           <div className="mt-3 pt-3 border-t border-border/60">
             <Link
-              to={`/app/inbox?scoutId=${scoutId}`}
+              to={`/app/reviews?section=email&scoutId=${scoutId}`}
               className="text-xs font-mono uppercase tracking-wider text-primary hover:underline inline-flex items-center gap-1"
             >
-              Open {drafts.length} draft{drafts.length === 1 ? "" : "s"} in Inbox →
+              Open {drafts.length} draft{drafts.length === 1 ? "" : "s"} in Draft Reviews →
             </Link>
           </div>
         )}
@@ -1559,12 +1569,16 @@ export default function Scouts() {
   // crossfade with no translate so users with vestibular sensitivities
   // don't get the slide-in. Matches the pattern used on Home + Guardian QS.
   const reduceMotion = useReducedMotion();
+  const trackingQ = useScoutTracking();
+  const trackingById = new Map((trackingQ.data?.tracking ?? []).map((t) => [t.scoutId, t]));
   const scoutsQ = useQuery({
     queryKey: ["scouts"],
     queryFn: () => listScouts().then((r) => r.sequences),
   });
 
-  const allScouts = scoutsQ.data ?? [];
+  // Archival preserves the underlying scout and its history, but removes it
+  // from the working list and its vertical counts.
+  const allScouts = (scoutsQ.data ?? []).filter(scout => scout.status !== "archived");
   // Group by vertical for the pill filter. Legacy rows surface as "nuclear"
   // via the DB default + migration. "all" is a synthetic value that bypasses
   // the filter so a multi-vertical recruiter can see everything at once.
@@ -1619,6 +1633,7 @@ export default function Scouts() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <ScoutBulkImport onImported={(id) => { if (id != null) { setActiveVertical("all"); setSelectedId(id); } }} />
           <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
         </div>
       </div>
@@ -1754,6 +1769,7 @@ export default function Scouts() {
                         <StatusPill status={s.status} />
                       </div>
                       <div className="text-xs text-muted-foreground font-mono uppercase tracking-wider truncate">{s.roleTitle}</div>
+                      <ScoutPipelineTags tracking={trackingById.get(s.id)} loading={trackingQ.isLoading} />
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-[11px] text-muted-foreground/70">{formatRelative(s.updatedAt)}</span>
                       </div>
@@ -1779,6 +1795,7 @@ export default function Scouts() {
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <ScoutDetail scoutId={selectedId} />
+                  <div className="mt-6"><ScoutVaultMatches scoutId={selectedId} /></div>
                 </motion.div>
               ) : (
                 <motion.div

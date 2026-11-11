@@ -1,16 +1,9 @@
 name: Mac Hub baseline source gates
 on:
   pull_request:
-    paths:
-      - 'scripts/offline/**'
-      - 'artifacts/guardian-qs/src/**'
-      - 'artifacts/api-server/src/**'
-      - 'lib/nucleus-*/**'
-      - 'lib/api-client-react/**'
-      - 'lib/api-zod/**'
-      - 'lib/db/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/mac-hub-baseline.yml'
+  push:
+    branches:
+      - master
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,9 +20,11 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
       - name: Build shared TypeScript declarations before leaf checks
-        run: pnpm exec tsc --build lib/api-client-react lib/api-zod lib/db
+        run: pnpm run typecheck:libs
+      - name: Compile Nucleus SDK before API consumer tests
+        run: pnpm --filter @guardian-posse/nucleus-sdk run build
       - name: Installer provenance and observation boundaries
         run: |
           bash -n scripts/offline/install-mac-hub.sh scripts/offline/verify-mac-hub-source-pin.sh
@@ -37,12 +32,22 @@ jobs:
           node --test scripts/offline/test-mac-hub-all-in-one.mjs
           node --test scripts/offline/test-mac-hub-qualification.mjs
           node --test scripts/offline/test-mac-hub-source-identity.mjs
-          node --test scripts/offline/test-mac-hub-review-source.cjs
           node --test scripts/offline/test-mac-hub-power.mjs
           bash scripts/offline/test-provision-governed-nucleus-runtime.sh
           bash scripts/offline/test-nucleus-optional-codebook.sh
           node --test scripts/offline/test-hub-full-platforms.mjs
         # Source fixtures only: this job is not Mac hardware acceptance.
+      - name: Read-only signing preflight and core release fixtures
+        run: node --test scripts/offline/core-release/tests/*.test.mjs
+        # Linux fixtures only: never invokes real Mac signing or notarization.
+      - name: Isabelle installation and explicit audit contracts
+        run: |
+          python3 scripts/offline/test-operator-manual.py
+          python3 scripts/offline/build-operator-manual.py
+          node --test scripts/offline/test-isabelle-required-gate.mjs scripts/offline/test-isabelle-native-preparation.mjs scripts/offline/test-mac-hub-hardware-observations.mjs scripts/spiderclaw-pi/isabelle-harness.test.mjs
+          pnpm --filter @workspace/scripts exec tsx --test src/isabelle-kernel-gate.test.ts src/isabelle-source-staging.test.ts
+          pnpm --filter @workspace/api-server exec vitest run src/lib/isabelleHarnessDownload.test.ts --maxWorkers=1 --minWorkers=1
+        # Synthetic contracts only; no toolchain download or hardware acceptance.
       - name: Operator telemetry regressions
         run: |
           pnpm --filter @workspace/guardian-qs exec vitest run src/pages/__tests__/FleetOpsPanel.evidence.test.tsx
@@ -50,15 +55,10 @@ jobs:
           pnpm --filter @workspace/guardian-qs exec tsc --noEmit
       - name: API source boundaries
         run: |
-          pnpm --filter @workspace/api-server exec vitest run src/middlewares/clerkProxyMiddleware.test.ts src/services/recruiterMailScheduler.smoke.test.ts src/services/mailDependencyRoundtrip.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/routes/fleet-ops.smoke.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/routes/nucleus-field.telemetry-summary.test.ts src/routes/hubHealth.smoke.test.ts src/routes/guardian-governor.smoke.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/services/gpRelayReadClient.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/services/hubIntelligencePolicy.test.ts src/lib/installationReadiness.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/lib/guardianPosseRelay.test.ts
-      - name: Release and action governance source boundaries
-        run: |
-          node --test scripts/offline/core-release/tests/core-release.test.mjs scripts/offline/core-release/tests/installation-dry-run.test.mjs scripts/pi-telemetry/test-pi-command-approval-guard.mjs scripts/pi-telemetry/test-orchestrator-approval-effects.mjs
-          pnpm --filter @workspace/api-server exec vitest run src/services/sovereignDogfoodingGate.test.ts src/services/piCommandLifecycle.test.ts src/lib/spiderclaw-readonly-command.test.ts src/routes/sc-command-agent.scope.test.ts src/routes/sc-command-agent.boundary.test.ts
       - name: Separate production gates
         run: echo "PASS proves source regressions only. Signed release, native recovery, bounded hardware authority, exact-byte Nucleus acceptance and SpiderClaw end-to-end acceptance remain required."

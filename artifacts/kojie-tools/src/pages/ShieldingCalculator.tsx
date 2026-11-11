@@ -228,7 +228,7 @@ export default function ShieldingCalculator() {
     <>
       <SiteMeta
         title="Gamma Shielding Calculator — HVL Method, Lead, Concrete | Nuclear D&D | Kojie"
-        description="Free gamma shielding calculator using the HVL method for lead, concrete, iron, and HDPE. Covers Cs-137, Co-60, and 8 other D&D emitters. Includes Bremsstrahlung reference — explains why HDPE must precede lead when shielding high-energy pure beta emitters (P-32, Sr-90/Y-90). NCRP Report 49."
+        description="Licensed gamma shielding calculator using the HVL method for lead, concrete, iron, and HDPE. Covers Cs-137, Co-60, and 8 other D&D emitters. Includes Bremsstrahlung reference — explains why HDPE must precede lead when shielding high-energy pure beta emitters (P-32, Sr-90/Y-90). NCRP Report 49."
         keywords="gamma shielding calculator, HVL calculator, lead shielding thickness, radiation shielding calculator, nuclear shielding HVL, Cs-137 shielding, Co-60 shielding, concrete shielding nuclear, NCRP Report 49 HVL, decommissioning shielding, Bremsstrahlung beta shielding, P-32 shielding lead, Sr-90 beta shielding HDPE"
         canonical="https://kojie.works/kojie-tools/shielding-calculator"
         jsonLd={[

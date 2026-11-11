@@ -138,7 +138,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "fc16cf85a43769152b841f33b62fe22ce2dba8fd1657980b384379407c354f94",
+  "sharedRuntimeDeliveryIntegritySha256": "09679c4e92e8bb56e87a56d6777c0909287781aadb83f59b4936307539dd5af1",
   "platforms": [
     {
       "id": "linux",
@@ -1377,7 +1377,7 @@
             "platform": "macos",
             "architecture": "aarch64",
             "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.zip",
-            "sha256": "31b756fe440ebc98c795c14b30f8ffe48d116d51e6a87ccd4d4f36aa5e63510c",
+            "sha256": "61e772fa82eab289b766f1b2fabf6aa5d1d26b77afc5013846175c290c445a30",
             "signature": {
               "status": "unsigned"
             }

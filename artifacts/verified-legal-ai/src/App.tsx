@@ -1,3 +1,5 @@
+import { deviceOperator } from "@/lib/device-mode";
+import { DeviceAccountNotice } from "@/components/DeviceAccountNotice";
 import { ClerkProvider, SignIn, SignUp, Show } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Redirect, useLocation, Router as WouterRouter } from "wouter";
@@ -232,7 +234,50 @@ function ClerkProviderWithRoutes() {
   );
 }
 
+function DeviceRouter() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/legal" component={Legal} />
+      <Route path="/process" component={Process} />
+      <Route path="/certification" component={Certification} />
+      <Route path="/verify" component={Verify} />
+      <Route path="/demo">{() => <DeviceAccountNotice feature="The live demo" />}</Route>
+      <Route path="/corpus">{() => <DeviceAccountNotice feature="The evidence corpus" />}</Route>
+      <Route path="/replay">{() => <DeviceAccountNotice feature="Session replay" />}</Route>
+      <Route path="/tax-intelligence">{() => <DeviceAccountNotice feature="Tax intelligence" />}</Route>
+      <Route path="/sign-in/*?">{() => <DeviceAccountNotice feature="Account access" />}</Route>
+      <Route path="/sign-up/*?">{() => <DeviceAccountNotice feature="Account access" />}</Route>
+      <Route path="/ai-governance" component={AiGovernance} />
+      <Route path="/governer-bridge" component={GovernerBridge} />
+      <Route path="/secure-law-infrastructure" component={SecureLawInfrastructure} />
+      <Route path="/contract-review" component={ContractReview} />
+      <Route path="/mutation-analysis" component={MutationAnalysis} />
+      <Route path="/hipaa-contracts" component={HipaaContracts} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+/** Hub computer: public surfaces render outside Clerk; account-bound routes are restricted notices. */
+export function DeviceApp() {
+  return (
+    <>
+      <div className="pcm-grid-bg" aria-hidden="true" />
+      <WouterRouter base={basePath}>
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <DeviceRouter />
+            <Toaster />
+          </TooltipProvider>
+        </QueryClientProvider>
+      </WouterRouter>
+    </>
+  );
+}
+
 function App() {
+  if (deviceOperator) return <DeviceApp />;
   if (!clerkPubKey) return <main className="mx-auto max-w-xl space-y-4 p-8" role="status">
     <h1 className="text-2xl font-semibold">Verified Legal AI needs cloud login</h1>
     <p>This application's protected legal evidence requires a configured Clerk identity.

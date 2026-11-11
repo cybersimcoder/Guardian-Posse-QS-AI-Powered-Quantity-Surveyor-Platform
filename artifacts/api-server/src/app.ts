@@ -1,5 +1,6 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import { PromptInjectionError } from "./lib/promptSanitizer.js";
+import { apiErrorResponse } from "./lib/apiErrorResponse.js";
 import cors from "cors";
 import compression from "compression";
 import helmet from "helmet";
@@ -8,7 +9,10 @@ import { createInteractiveAuthLimiter, isInteractiveAuthPath } from "./middlewar
 import { calcGuardMiddleware } from "./services/calcPromptGuard.js";
 import { clerkMiddleware } from "@clerk/express";
 import { isOfflineReadinessProbe } from "./lib/offlineReadinessProbe.js";
+import { isPentestPiKeyReadPath } from "./lib/pentestPiKeyReadPath.js";
 import { isOfflineFleetBrowserReadPath } from "./lib/offlineFleetBrowserAccess.js";
+import { skipOfflineClerkDecoration } from "./lib/offlineIdentityMode.js";
+import { handleOfflineNucleusAuth } from "./middleware/offlineNucleusAuth.js";
 import { isPublicOverwatchCatalogPath } from "./lib/publicOverwatchCatalogPath.js";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import {
@@ -19,15 +23,18 @@ import {
 import router from "./routes";
 import { VG2_RUN_JSON_BODY_LIMIT } from "./routes/verigate-squared.js";
 import { WebhookHandlers } from "./webhookHandlers";
-import { requireApiKey, verifyPlatformToken, verifyToken } from "./middleware/security.js";
+import { requireApiKey, verifyPlatformToken, verifyToken, guardLocalOperatorToken, isVerifiedLocalOperatorRequest } from "./middleware/security.js";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { getPiBundle, resetPiBundleCache } from "./routes/kojie-hub.js";
 import { guardianFabricManifest } from "./lib/guardianFabric.js";
 import { isAllowedCorsOrigin } from "./lib/corsOrigin.js";
+import { mountFullHubDelivery } from "./routes/full-hub-delivery.js";
+import { mountPublicLandingTelemetry, observeLandingHttpResponses } from "./routes/landing-telemetry.js";
 
 const app: Express = express();
+observeLandingHttpResponses(app);
 
 // Public discovery is informational only. Trust is explicitly out-of-band;
 // this unsigned manifest must never be treated as a key bootstrap.
@@ -60,8 +67,11 @@ app.use(cors({
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "x-user-email", "x-admin-key", "x-admin-action-token"],
+  allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "x-user-email", "x-admin-key", "x-admin-action-token", "x-gp-local-operator"],
 }));
+
+// Read-only installer source downloads. No application/session/device authority.
+mountFullHubDelivery(app);
 
 // ── Response compression (gzip) ─────────────────────────────────────────────
 app.use(compression({
@@ -305,6 +315,8 @@ app.use("/api-server/api/recruiter/jd-writer/parse-file", largeJson);
 // Resume upload for the Scout workbench — base64-in-JSON, 50 MB internal cap.
 app.use(/^\/api\/recruiting\/scouts\/\d+\/resume$/,            largeJson);
 app.use(/^\/api-server\/api\/recruiting\/scouts\/\d+\/resume$/, largeJson);
+app.use("/api/recruiting/resumes", largeJson);
+app.use("/api-server/api/recruiting/resumes", largeJson);
 // Candidate-side primary resume upload — same 50 MB internal cap. Exact
 // path match so the apply/match-scouts sub-routes keep the default 2 MB.
 app.use("/api/recruiting/me/resume",            largeJson);
@@ -344,6 +356,10 @@ app.use("/api-server/api/relay/zapier/activate", relayCallbackJson);
 app.use("/api/relay/bartrbarn/receipt", relayCallbackJson);
 app.use("/api-server/api/relay/bartrbarn/receipt", relayCallbackJson);
 app.use(express.json({ limit: "2mb" }));
+// Restrict installation-operator credentials at every route, including public
+// handlers that perform optional identity resolution. Never restrict Pi agents
+// or replace ordinary hosted/platform authentication.
+app.use(guardLocalOperatorToken);
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 // Only allow large payloads for document/photo upload paths
 app.use("/api/upload",        express.raw({ type: "*/*", limit: "50mb" }));
@@ -361,6 +377,10 @@ app.use("/api-server/api/telemetry/pi2/evidence/upload", express.raw({ type: "ap
 // Schedule/XER uploads (Primavera P6 exports for large nuclear D&D programs
 // regularly run 20–40 MB). Keep this aligned with /api/upload (50 MB).
 app.use(express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "50mb" }));
+
+// Read-only public metadata GET before browser-auth decoration and broad child
+// router guards. Body limits, CORS and general rate limiting remain in force.
+mountPublicLandingTelemetry(app);
 
 // ── AI rate limiter on expensive endpoints ──────────────────────────────────
 app.use([
@@ -417,6 +437,8 @@ app.use([
   "/api-server/api/recruiting/me/resume",
   "/api/recruiting/scouts/:id/resume",
   "/api-server/api/recruiting/scouts/:id/resume",
+  "/api/recruiting/resumes",
+  "/api-server/api/recruiting/resumes",
   // SDK→RTOS validator — guest upload that invokes Gemini for advisory
   // guidance. Bind to the 20/min AI cap so the deterministic scan stays
   // open but the LLM path can't be replayed to drain token credit.
@@ -641,10 +663,10 @@ const LOOT_PUBLIC_RE = /^\/(api|api-server\/api)\/loot\/(list|pcap\/list)(\/|$)?
 // These endpoints do NOT use Clerk; they issue platform JWTs signed with SESSION_SECRET.
 // The public subset (setup-status, setup, login, accept-invite) must bypass BOTH
 // Clerk middleware passes so unauthenticated first-boot requests reach the handlers.
-const PLATFORM_PUBLIC_RE = /^\/(api|api-server\/api)\/platform\/(setup-status|setup|login|accept-invite)(\/|$)?(\?.*)?$/;
+const PLATFORM_PUBLIC_RE = /^\/(api|api-server\/api)\/platform\/(setup-status|setup|login|accept-invite|local-operator|mac-owner\/(?:challenge|prove|claim|transfer|renew))(\/|$)?(\?.*)?$/;
 // Authenticated platform routes (me, users, invite, change-password) also bypass Clerk
 // because platform users are not Clerk users — they auth via requirePlatformAuth instead.
-const PLATFORM_AUTH_RE = /^\/(api|api-server\/api)\/platform\/(me|users|invite|invites|change-password|hub-evidence)(\/|$)?(\?.*)?$/;
+const PLATFORM_AUTH_RE = /^\/(api|api-server\/api)\/platform\/(me|users|invite|invites|change-password|hub-evidence|network-nucleus)(\/|$)?(\?.*)?$/;
 import { isLocalGovernorAuthPath } from "./lib/local-governor-path.js";
 // POST /loot/ingest uses KOJIE_API_KEY bearer — Pi2 loot-sync.sh carries no Clerk session.
 const LOOT_INGEST_RE = /^\/(api|api-server\/api)\/loot\/ingest(\/|$)?(\?.*)?$/;
@@ -677,6 +699,10 @@ function isVerifiedExchangePiOwnerRequest(req: Request): boolean {
 }
 
 app.use((req: Request, res: Response, next: NextFunction) => {
+  if (handleOfflineNucleusAuth(req, res, next)) return;
+  if (skipOfflineClerkDecoration(req, res, next)) return;
+  if (isPentestPiKeyReadPath(req.method, req.originalUrl)) return next();
+  if (isVerifiedLocalOperatorRequest(req)) return next();
   if (isPlatformPiOperatorRequest(req) || isVerifiedExchangePiOwnerRequest(req)) return next();
   if (!process.env.CLERK_SECRET_KEY && PI_EXCHANGE_OWNER_BROWSER_RE.test(req.originalUrl.split("?")[0])) {
     return res.status(401).json({ error: "local_hub_sign_in_required" });
@@ -817,6 +843,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // other artifacts that don't use Clerk are unaffected.
 // CRM public-read routes skip both Clerk passes — they are fully anonymous.
 app.use((req: Request, res: Response, next: NextFunction) => {
+  if (handleOfflineNucleusAuth(req, res, next)) return;
+  if (skipOfflineClerkDecoration(req, res, next)) return;
+  if (isPentestPiKeyReadPath(req.method, req.originalUrl)) return next();
+  if (isVerifiedLocalOperatorRequest(req)) return next();
   if (isPlatformPiOperatorRequest(req) || isVerifiedExchangePiOwnerRequest(req)) return next();
   if (!process.env.CLERK_SECRET_KEY && PI_EXCHANGE_OWNER_BROWSER_RE.test(req.originalUrl.split("?")[0])) {
     return res.status(401).json({ error: "local_hub_sign_in_required" });
@@ -945,9 +975,9 @@ app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
       message: "Your input contains content that cannot be processed. Please rephrase your question.",
     });
   }
-  const status = err.status ?? err.statusCode ?? 500;
+  const { status, body } = apiErrorResponse(err);
   console.error(`[API Error] ${status}`, err?.message ?? err);
-  res.status(status).json({ error: err?.message ?? "internal_server_error" });
+  res.status(status).json(body);
 });
 
 export default app;

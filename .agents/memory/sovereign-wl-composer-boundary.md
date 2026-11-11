@@ -5,8 +5,36 @@ description: Defines how the standalone white-label Composer integrates existing
 
 The GP Sovereign WL Composer is a thin customer control plane for branding, module selection, readiness, and governed automation visibility. It should integrate existing products through stable links and adapters rather than copying their application, evidence, or transport implementations.
 
+The operator now wants a production-focused customer-workspace console, not a
+local-preview product composer. Preserve real customer creation/launch,
+membership, saved logos, governed Pi operations and installation evidence;
+retire descriptive and browser-only configuration pages with compatible
+operational redirects. Do not remove the whole app merely because its legacy
+name says Composer.
+
+**Why:** The user explicitly requested a tighter AI Governance / AI
+Cybersecurity ecosystem, removing theory-only pages while preserving data,
+live links, modals and critical paths.
+
+**How to apply:** New public pages must lead to actual operations in those two
+pillars. Do not restore local switches or static readiness descriptions as
+production capability. Customer launch is still administrative approval, not
+automatic product installation or hardware acceptance.
+
 It is also the deployment front door for Raspberry Pi operations and SOC 2 readiness. The Composer may provide live Pi operations only through the existing governed Hub contracts: admin-authenticated reads and mutations, per-node credentials, durable command lifecycle receipts, and server-enforced white-label workspace membership. It must not infer live node state from local configuration or represent SOC 2 self-assessment as an issued report.
 
 **Why:** Duplicating CRM, calculator, evidence, or enclave logic would increase repository size, create inconsistent authorization paths, and risk presenting weaker look-alike workflows as equivalent to the governed source products.
 
 **How to apply:** Keep AI Governance Evidence as the evidence system of record; keep CUI operations inside the separately configured dedicated enclave; bind Pi inventory, alerts, command dispatch, command receipts, and enrollment to the configured partner workspace on the server; never rely on client-side filtering for fleet isolation; label unavailable, dry-run, planned, and self-assessed states honestly.
+
+Persisted customer launch and installed-system observation are separate authorities. Customer workspace creation binds the server-verified caller; explicit launch approves the saved configuration, not product licensing, device installation, or native hardware acceptance. Branding/entitlement drift requires renewed approval.
+
+**Why:** The product must offer real new-white-label launch and both cloud and installed-system visibility without converting a preview, local computer access, or an API-host proof into customer authority or release qualification.
+
+**How to apply:** Keep approval checksums restart-verifiable and label administrative audit separately from signatures. Local operations may expose bounded API-host observations and governance computation, but local identities must not inherit Clerk-owned customer membership through matching email or browser configuration. Pi reports received in the cloud remain Pi reports, not evidence that the observing API host is the Pi.
+
+SpiderClaw workspace role settings are required-baseline desired state, not native activation or a switch that removes the required component. Shared skill definitions may be referenced, but existing global jobs and corpus records must not become customer-owned merely because a workspace selects a role.
+
+**Why:** The full package integration must preserve both the user's required SpiderClaw installation baseline and the custody of existing operator data. A cloud configuration record cannot start, stop or prove a service on a Mac/Pi.
+
+**How to apply:** Bind manifest access to verified membership, recheck superuser authority when saving, and require a separate target-bound installation/enrollment/runtime handoff. Do not expose legacy shared execution data as tenant data without explicit isolation.

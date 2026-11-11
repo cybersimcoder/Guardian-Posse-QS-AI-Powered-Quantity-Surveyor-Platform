@@ -1,0 +1,173 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac codec review — source staging only</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;background:#f6f8fb;color:#172331}section{background:white;border:1px solid #d0d9e2;padding:22px;border-radius:10px;margin:20px 0}.warning{border-left:5px solid #aa6400;background:#fff3da;padding:16px}code{overflow-wrap:anywhere}button{font:inherit;background:#14548c;color:white;border:0;border-radius:6px;padding:12px 18px;cursor:pointer}textarea{width:100%;box-sizing:border-box;height:430px;margin-top:14px;font:12px/1.5 monospace;padding:14px}#status{margin-left:12px}</style>
+<h1>Mac codec review: stage source, do not activate</h1>
+<p class="warning"><strong>Run on the physical Apple Silicon Mac, without sudo.</strong> This command creates a source checkout. It does not update the running encoder, decoder or Hub.</p>
+<section><h2>Approved scope</h2><ul>
+<li>Requires existing native ARM64 Node 22+, Git, private GitHub access and 10 GiB free. It installs no tools.</li>
+<li>Creates only the new <code>$HOME/GuardianPosseHub-codec-finalfix-review</code> source folder. Stops on any existing folder, file or dangling link at that path.</li>
+<li>Uses existing GitHub authentication locally. Git may use its existing credential helper; no Nucleus Keychain identities are read, created or rotated. Missing authentication stops the command.</li>
+<li>Fetches exact commit <code>2d25185f0f00c7d3b32f348004696187e06c6571</code> from <code>https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git</code>, not a moving branch.</li>
+<li>Checks the pinned Git tree, 54 selected source SHA-256 values, file modes and clean checkout before executing the verified source-only plan.</li>
+<li>Leaves the working Hub, fresh checkout, nginx, models, Pi roles, keys, counters, journals, codebooks and database untouched. It installs no dependencies, runs no build or service, and sends no receipts or mirror events.</li>
+<li>Retains an unsigned staging record inside the new repository's <code>.git</code> directory. Its flags describe this script's actions, not a machine-wide observation. It is not a release signature or runtime acceptance.</li></ul></section>
+<section><h2>Corrections and recurring-failure prevention</h2>
+<p>This candidate contains the optional API-token method correction, the exact-path timestamp-only integrity guard, retained before/after hashes, automated build regression gates and shared installation instructions.</p>
+<p>Workspace validation: 37 script checks and 9 Nucleus panel tests passed. Those checks do not establish native build or runtime acceptance for this candidate.</p>
+<p>The maintained normal build and Sovereign release build run <code>pnpm run test:mac-nucleus-build</code>. Older generic installers use a different path and are not certified by this correction.</p>
+<p><strong>Not yet released:</strong> the default Git branch was not advanced. Existing customer archives and installed agents have not been updated. Native qualification, separately approved release promotion, affected-package rebuilds, integrity generation and signing still remain. Shared instructions are not model training.</p>
+</section>
+<section><h2>Run the complete command</h2><p>Copy this entire command into Terminal on the Mac. Return only its final sanitized JSON line. Never send credentials, Git logs, configuration contents or private data.</p>
+<button type="button" id="copy">Copy complete staging command</button><span role="status" id="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Complete Mac source staging command">node &lt;&lt;&#39;GP_NUCLEUS_SOURCE_ONLY&#39;
+&quot;use strict&quot;;
+// Source staging only. Never installs dependencies, builds or starts applications.
+const fs = require(&quot;node:fs&quot;), path = require(&quot;node:path&quot;), crypto = require(&quot;node:crypto&quot;);
+const { spawnSync } = require(&quot;node:child_process&quot;);
+const REPOSITORY = &quot;https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git&quot;;
+const BUILDER = &quot;scripts/offline/build-isolated-mac-hub.cjs&quot;;
+const INSPECTOR = &quot;scripts/offline/mac-isolated-build-source.cjs&quot;;
+const sha = b =&gt; crypto.createHash(&quot;sha256&quot;).update(b).digest(&quot;hex&quot;);
+const stop = code =&gt; { throw Object.assign(new Error(code), { code }); };
+function reviewFolder(manifest) {
+  const name = manifest?.reviewFolder ?? &quot;GuardianPosseHub-codec-review&quot;;
+  if (![&quot;GuardianPosseHub-codec-review&quot;, &quot;GuardianPosseHub-codec-buildfix-review&quot;,
+    &quot;GuardianPosseHub-codec-finalfix-review&quot;].includes(name))
+    stop(&quot;UNAPPROVED_REVIEW_FOLDER&quot;);
+  return name;
+}
+function validate(manifest) {
+  reviewFolder(manifest);
+  if (manifest?.schema !== &quot;gp.mac-nucleus.update-review.v1&quot; ||
+      manifest.cloneUrl !== REPOSITORY ||
+      !/^[a-f0-9]{40}$/.test(manifest.reviewCommit ?? &quot;&quot;) ||
+      !/^[a-f0-9]{40}$/.test(manifest.reviewTree ?? &quot;&quot;) ||
+      !Array.isArray(manifest.files) || manifest.files.length &lt; 2) stop(&quot;INVALID_SOURCE_MANIFEST&quot;);
+  const names = new Set();
+  for (const f of manifest.files) {
+    if (typeof f.path !== &quot;string&quot; || path.isAbsolute(f.path) ||
+        /[\x00-\x1f\x7f\\]/.test(f.path) ||
+        f.path.split(&quot;/&quot;).some(p =&gt; !p || p === &quot;.&quot; || p === &quot;..&quot; || p === &quot;.git&quot; || p.startsWith(&quot;.env&quot;)) ||
+        !/^[a-f0-9]{64}$/.test(f.sha256 ?? &quot;&quot;) ||
+        ![&quot;100644&quot;, &quot;100755&quot;].includes(f.mode) || names.has(f.path)) stop(&quot;INVALID_SOURCE_MANIFEST&quot;);
+    names.add(f.path);
+  }
+  if (!names.has(BUILDER) || !names.has(INSPECTOR)) stop(&quot;UNPINNED_PLAN_CODE&quot;);
+  if (reviewFolder(manifest) === &quot;GuardianPosseHub-codec-finalfix-review&quot; &amp;&amp;
+      !names.has(&quot;scripts/offline/mac-generated-timestamp-guard.cjs&quot;)) stop(&quot;UNPINNED_TIMESTAMP_GUARD&quot;);
+}
+function processGroupGone(pid) {
+  try { process.kill(-pid, 0); return false; }
+  catch (e) { if (e.code === &quot;ESRCH&quot;) return true; throw e; }
+}
+function run(command, args, options) {
+  const r = spawnSync(command, args, {
+    cwd: options.cwd, env: options.env, detached: true,
+    timeout: options.timeout ?? 300000, killSignal: &quot;SIGKILL&quot;,
+    stdio: [&quot;ignore&quot;, &quot;pipe&quot;, &quot;pipe&quot;], maxBuffer: 16 * 1024 * 1024,
+  });
+  if (r.error || r.signal || r.status !== 0) {
+    if (r.pid &gt; 0 &amp;&amp; !processGroupGone(r.pid)) {
+      try { process.kill(-r.pid, &quot;SIGKILL&quot;); } catch (e) { if (e.code !== &quot;ESRCH&quot;) stop(&quot;TERMINATION_UNVERIFIED&quot;); }
+      for (let i = 0; i &lt; 50 &amp;&amp; !processGroupGone(r.pid); i++)
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+      if (!processGroupGone(r.pid)) stop(&quot;TERMINATION_UNVERIFIED&quot;);
+    }
+    // Never print Git stderr: it can include local/private authentication details.
+    stop(options.failure);
+  }
+  if (r.pid &gt; 0 &amp;&amp; !processGroupGone(r.pid)) stop(&quot;CHILD_GROUP_STILL_RUNNING&quot;);
+  return r.stdout.toString(&quot;utf8&quot;);
+}
+function stageSource({ manifest, home = process.env.HOME, host = {
+  platform: process.platform, architecture: process.arch,
+  nodeMajor: Number(process.versions.node.split(&quot;.&quot;)[0]), uid: process.getuid?.(),
+}, execute = run, parentEnvironment = process.env }) {
+  validate(manifest);
+  if (host.platform !== &quot;darwin&quot; || host.architecture !== &quot;arm64&quot; ||
+      host.nodeMajor &lt; 22 || !Number.isInteger(host.uid) || host.uid === 0) stop(&quot;NATIVE_MAC_NODE22_USER_REQUIRED&quot;);
+  if (!path.isAbsolute(home || &quot;&quot;)) stop(&quot;INVALID_HOME&quot;);
+  const hs = fs.lstatSync(home);
+  if (!hs.isDirectory() || hs.isSymbolicLink() || hs.uid !== host.uid) stop(&quot;UNSAFE_HOME&quot;);
+  home = fs.realpathSync(home);
+  const destination = path.join(home, reviewFolder(manifest));
+  try { fs.lstatSync(destination); stop(&quot;REVIEW_FOLDER_OCCUPIED&quot;); }
+  catch (e) { if (e.code !== &quot;ENOENT&quot;) throw e; }
+  const space = fs.statfsSync(home);
+  if (Number(space.bavail) * Number(space.bsize) &lt; 10 * 1024 ** 3) stop(&quot;INSUFFICIENT_SOURCE_STAGING_SPACE&quot;);
+  const env = { HOME: home, PATH: parentEnvironment.PATH || &quot;/usr/bin:/bin:/usr/sbin:/sbin&quot;,
+    LANG: &quot;C&quot;, LC_ALL: &quot;C&quot;, GIT_TERMINAL_PROMPT: &quot;0&quot;, GIT_NO_REPLACE_OBJECTS: &quot;1&quot;,
+    GIT_OPTIONAL_LOCKS: &quot;0&quot; };
+  // Existing local GitHub authentication only; no application secrets/preloads.
+  for (const key of [&quot;TMPDIR&quot;, &quot;XDG_CONFIG_HOME&quot;, &quot;SSH_AUTH_SOCK&quot;, &quot;GH_TOKEN&quot;, &quot;GITHUB_TOKEN&quot;])
+    if (parentEnvironment[key]) env[key] = parentEnvironment[key];
+  const fixed = [&quot;-c&quot;, &quot;core.hooksPath=/dev/null&quot;, &quot;-c&quot;, &quot;core.fsmonitor=false&quot;,
+    &quot;-c&quot;, &quot;core.autocrlf=false&quot;, &quot;-c&quot;, &quot;core.eol=lf&quot;, &quot;-c&quot;, &quot;submodule.recurse=false&quot;,
+    &quot;-c&quot;, &quot;maintenance.auto=false&quot;, &quot;-c&quot;, &quot;gc.auto=0&quot;, &quot;-c&quot;, &quot;http.followRedirects=false&quot;,
+    &quot;-c&quot;, &quot;protocol.file.allow=never&quot;, &quot;-c&quot;, &quot;protocol.ext.allow=never&quot;];
+  const git = (args, failure, cwd = home) =&gt; execute(&quot;git&quot;, [...fixed, ...args],
+    { cwd, env, failure });
+  // Disable configured checkout filters while preserving existing credential helpers.
+  const filterOutput = git([&quot;config&quot;, &quot;--name-only&quot;, &quot;--list&quot;], &quot;GIT_CONFIGURATION_UNAVAILABLE&quot;);
+  for (const key of new Set(filterOutput.split(&quot;\n&quot;).filter(k =&gt; /^filter\./i.test(k)))) {
+    if (!/^filter\.[A-Za-z0-9_-]+\.(smudge|clean|process|required)$/i.test(key)) stop(&quot;UNSUPPORTED_GIT_FILTER_CONFIGURATION&quot;);
+    fixed.push(&quot;-c&quot;, `${key}=${/\.required$/i.test(key) ? &quot;false&quot; : &quot;&quot;}`);
+  }
+  fs.mkdirSync(destination, { mode: 0o700 }); // Exclusive; never replaces an occupied path.
+  git([&quot;init&quot;, &quot;--quiet&quot;, &quot;--template=&quot;, destination], &quot;SOURCE_INIT_FAILED&quot;);
+  git([&quot;-C&quot;, destination, &quot;remote&quot;, &quot;add&quot;, &quot;origin&quot;, REPOSITORY], &quot;SOURCE_REMOTE_FAILED&quot;);
+  git([&quot;-C&quot;, destination, &quot;fetch&quot;, &quot;--quiet&quot;, &quot;--no-tags&quot;, &quot;--depth=1&quot;,
+    &quot;--no-recurse-submodules&quot;, &quot;origin&quot;, manifest.reviewCommit], &quot;EXACT_SOURCE_FETCH_FAILED&quot;);
+  git([&quot;-C&quot;, destination, &quot;checkout&quot;, &quot;--quiet&quot;, &quot;--detach&quot;, manifest.reviewCommit], &quot;SOURCE_CHECKOUT_FAILED&quot;);
+  if (git([&quot;-C&quot;, destination, &quot;rev-parse&quot;, &quot;HEAD&quot;], &quot;SOURCE_IDENTITY_FAILED&quot;).trim() !== manifest.reviewCommit ||
+      git([&quot;-C&quot;, destination, &quot;rev-parse&quot;, &quot;HEAD^{tree}&quot;], &quot;SOURCE_IDENTITY_FAILED&quot;).trim() !== manifest.reviewTree)
+    stop(&quot;SOURCE_PIN_OR_TREE_MISMATCH&quot;);
+  for (const f of manifest.files) {
+    const parts = f.path.split(&quot;/&quot;);
+    for (let i = 1; i &lt; parts.length; i++) {
+      const s = fs.lstatSync(path.join(destination, ...parts.slice(0, i)));
+      if (!s.isDirectory() || s.isSymbolicLink()) stop(&quot;UNSAFE_SELECTED_SOURCE_PATH&quot;);
+    }
+    const p = path.join(destination, f.path), s = fs.lstatSync(p);
+    if (!s.isFile() || s.isSymbolicLink() || s.uid !== host.uid ||
+        Boolean(s.mode &amp; 0o111) !== (f.mode === &quot;100755&quot;) ||
+        sha(fs.readFileSync(p)) !== f.sha256) stop(&quot;SELECTED_SOURCE_BYTES_MISMATCH&quot;);
+  }
+  if (git([&quot;-C&quot;, destination, &quot;status&quot;, &quot;--porcelain&quot;, &quot;--untracked-files=all&quot;,
+    &quot;--ignore-submodules=none&quot;], &quot;SOURCE_STATUS_FAILED&quot;).trim()) stop(&quot;SOURCE_CHECKOUT_NOT_CLEAN&quot;);
+  const planEnv = { HOME: home, PATH: env.PATH, LANG: &quot;C&quot;, LC_ALL: &quot;C&quot; };
+  const output = execute(process.execPath, [path.join(destination, BUILDER), &quot;--plan&quot;,
+    &quot;--source&quot;, destination, &quot;--expected-commit&quot;, manifest.reviewCommit],
+    { cwd: destination, env: planEnv, failure: &quot;SOURCE_PLAN_FAILED&quot; });
+  let plan; try { plan = JSON.parse(output); } catch { stop(&quot;INVALID_PLAN_RESULT&quot;); }
+  if (plan.status !== &quot;PLAN_ONLY&quot; || plan.sourceCommit !== manifest.reviewCommit ||
+      plan.writes !== false || plan.packageManagerInvoked !== false ||
+      plan.productionReady !== false) stop(&quot;INVALID_PLAN_RESULT&quot;);
+  const receipt = { schema: &quot;gp.mac-nucleus.source-stage.v1&quot;, status: &quot;SOURCE_STAGED_PLAN_ONLY&quot;,
+    sourceCommit: manifest.reviewCommit, sourceTree: manifest.reviewTree,
+    selectedSourceHashesVerified: manifest.files.length, stagingFolder: &quot;$HOME/&quot; + reviewFolder(manifest),
+    sourcePlan: &quot;PASS&quot;, sourceStagingWrites: true, dependenciesInstalled: false,
+    buildPerformed: false, servicesRestarted: false, workingHubChanged: false,
+    nucleusKeysAccessed: false, stateCopied: false, databaseAccessed: false,
+    releaseSignaturesVerified: false, nativeRuntimeAccepted: false, productionReady: false };
+  fs.writeFileSync(path.join(destination, &quot;.git&quot;, &quot;gp-source-staging.json&quot;),
+    JSON.stringify(receipt, null, 2) + &quot;\n&quot;, { flag: &quot;wx&quot;, mode: 0o600 });
+  return receipt;
+}
+module.exports = { stageSource, validate, reviewFolder, REPOSITORY, BUILDER, INSPECTOR };
+
+try {
+  process.umask(0o077);
+  const result = stageSource({ manifest: {&quot;schema&quot;:&quot;gp.mac-nucleus.update-review.v1&quot;,&quot;cloneUrl&quot;:&quot;https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git&quot;,&quot;reviewFolder&quot;:&quot;GuardianPosseHub-codec-finalfix-review&quot;,&quot;reviewCommit&quot;:&quot;2d25185f0f00c7d3b32f348004696187e06c6571&quot;,&quot;reviewTree&quot;:&quot;47036bb05b616fa686a191c5f6fb1d2f6124f1c4&quot;,&quot;files&quot;:[{&quot;path&quot;:&quot;.agents/skills/sovereign-installation/references/native-build-regression-propagation.md&quot;,&quot;sha256&quot;:&quot;4378fbd0ea29f1f8962695ca1905aa3a13dc969f08fc6763323c6fe284642218&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;.agents/skills/sovereign-installation/SKILL.md&quot;,&quot;sha256&quot;:&quot;e9097a7449886c0a0c5f181bf2d25c5c38c22cf734598b439d60d5383b99ae10&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;artifacts/api-server/src/app.ts&quot;,&quot;sha256&quot;:&quot;12d34e28ef77a00589d5eb7fe40b44868910cece5b804b08ea5a0834b1609a86&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;artifacts/api-server/src/lib/embeddedCodec.smoke.test.ts&quot;,&quot;sha256&quot;:&quot;e08b44a2365da7507af7b3b7a3895fdfacb101fdb34335f817ce35b0e06b0352&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;artifacts/api-server/src/lib/embeddedCodec.ts&quot;,&quot;sha256&quot;:&quot;c2c249b747a40a3fe8627f0d04a88938b89d9b8329e62c34354f5bc90992ba3c&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;artifacts/api-server/src/middleware/offlineNucleusAuth.ts&quot;,&quot;sha256&quot;:&quot;e68029d408a9ffbe0a3dc5f354af37709253f864801e9831dc56430a5dc364c9&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;artifacts/api-server/src/routes/nucleus-proxy.auth.integration.test.ts&quot;,&quot;sha256&quot;:&quot;d6336138db49571e008c4a440899948db0e14d95ab20a9a9841e34eee28d4e94&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;artifacts/api-server/src/routes/nucleus-proxy.smoke.test.ts&quot;,&quot;sha256&quot;:&quot;fa748bb173ca83fec6fc23a924bd190ef0828d205203fcecd09ad19fc922cb6a&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;artifacts/api-server/src/routes/nucleus-proxy.ts&quot;,&quot;sha256&quot;:&quot;626a44dee1f9ba5656ecf1efde85c5c2f54f27512d65609c34af510d5bc4b998&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;artifacts/guardian-qs/src/components/NucleusCodecPanel.test.tsx&quot;,&quot;sha256&quot;:&quot;2d0014b08f349ab0b0589a3aa37e447a768d8c8765580cb3f49e1228e64c3bf2&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;artifacts/guardian-qs/src/components/NucleusCodecPanel.tsx&quot;,&quot;sha256&quot;:&quot;e1a415584d017ec72568a51bb136f04e7fa27f20a76a1439f883f5d98e66e653&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;artifacts/guardian-qs/src/hooks/use-nucleus-codebooks.test.tsx&quot;,&quot;sha256&quot;:&quot;ad1ed99b83ec7e560351af68b233155d11bc1fbea8ff82e1d2299762cd173348&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;artifacts/guardian-qs/src/hooks/use-nucleus-codebooks.ts&quot;,&quot;sha256&quot;:&quot;f4188cdd291db00a7971481008d691fd2a40d5a13f86c6d791fc153b0529981e&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/package.json&quot;,&quot;sha256&quot;:&quot;f6f43ef8861db991983f6637ed3c72accbe55533c5ec9f9b05ff36c53946ec58&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/bin/build-codebook.ts&quot;,&quot;sha256&quot;:&quot;c99eb88a7bc429ffa8a58ce8275f6d0a4b49a7de6756f570b9473c6971fb6ed4&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/bin/nucleus-field.ts&quot;,&quot;sha256&quot;:&quot;67c6aec7f14249f354b1e1fc49efd4d454b2426c22b4bbe80dff9c3d72fb3aba&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/codebookBuilder.test.ts&quot;,&quot;sha256&quot;:&quot;4b4f8485de007ba14a8279a11e21fae881103c46d90f31604dc87cd0012245d5&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/codebookBuilder.ts&quot;,&quot;sha256&quot;:&quot;0ffa61a0dea6350467e6dd0860377600940a0813c2dbffebf378e4c56c04df79&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/codec.ts&quot;,&quot;sha256&quot;:&quot;bee8e5c213b9616637e38f146239a2faa884b345bd2bed4f889087835039ae0d&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/credentials.test.ts&quot;,&quot;sha256&quot;:&quot;2e9ea649ff4e69a67919e18fc7a0b598252a4822d6b44e123b5b23ec98ef59ec&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/credentials.ts&quot;,&quot;sha256&quot;:&quot;ba7883625508a4d676d9806f6892edbd65348ef57435b8fb004644598f679ace&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/fastCodec.ts&quot;,&quot;sha256&quot;:&quot;1a70d3220087fdb74e573e4e310e4bb32cd07bbd19325355f9cbbc7478792fbd&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/fieldEventWire.ts&quot;,&quot;sha256&quot;:&quot;c4d6aa588138da81aa547fe7ba7097e63d7f57e11324c327953844e616e6be45&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/index.ts&quot;,&quot;sha256&quot;:&quot;b4d5d8c855447bb367e646aea65a44a168c834f0a5d21e057d147e5621feaa13&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/nucleusClient.test.ts&quot;,&quot;sha256&quot;:&quot;e5721c4a995f0b0db4d9a7fd89d739190116c9ba390f48eab11f254a249557a2&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/nucleusClient.ts&quot;,&quot;sha256&quot;:&quot;d0ad4ba31ea48fb3c0fc907fdb136b6f15fe54a3cac53ad653b6b57017522cc1&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/offlineEventQueue.test.ts&quot;,&quot;sha256&quot;:&quot;44177d717ec3b6677100cc0e106d10761baf6d9f232919d5bf47ea7c6881929e&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/offlineEventQueue.ts&quot;,&quot;sha256&quot;:&quot;8d9a8be6002037d7d2cbafe5c251b16963069412474396fdb61438d898bc8a7a&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/privateKeyStorage.test.ts&quot;,&quot;sha256&quot;:&quot;29848426a749878d393f412a2ebe5c3a5772d4c725febbe5d21de590e54a4f48&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/privateKeyStorage.ts&quot;,&quot;sha256&quot;:&quot;6b35c444ea8802574d25082b56046e7ba20d764d28afa938c1ff02f1d186c57e&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/roundtripEvidence.test.ts&quot;,&quot;sha256&quot;:&quot;4a73ac77e832220790476d2262f64b42a073f3a00fb9cd1b778538ebdcee3844&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/roundtripEvidence.ts&quot;,&quot;sha256&quot;:&quot;19e47dc1679bac5fa22a9a17c0e7f7363c1dcdd3c47884d7c46e9a49995ebed2&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/server.dualTelemetry.test.ts&quot;,&quot;sha256&quot;:&quot;cb0b36c016f1698f9b00c625a4b1a96fffbb8fae48ae8deeecc332a0f2c3a0dd&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/server.roundtrip.test.ts&quot;,&quot;sha256&quot;:&quot;4f3b6c592bb627185ad729f1249bfc9717f790b4720d85a41ffd8ae5735b9108&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/server.test.ts&quot;,&quot;sha256&quot;:&quot;23ba49a353a5ab7f894191d91d266005f960d7173fda0df594d5b8648410e4ce&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/server.ts&quot;,&quot;sha256&quot;:&quot;dac851838a1e6fdb13406eec65a9f93539450f8f995aee7027b75263fffbd332&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/telemetryMirror.test.ts&quot;,&quot;sha256&quot;:&quot;84400f761eab9b9b185a4ab5568785cfa8f4f0ad441cb60e5282f7ded6626c51&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/telemetryMirror.ts&quot;,&quot;sha256&quot;:&quot;c78b431f040c30269db04f63aa1338092b85801f586203a0836fb751d0898eb9&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/telemetryMirrorFiles.test.ts&quot;,&quot;sha256&quot;:&quot;cc3b0f3e063866946d042d04782b09e037f7ecff955552e7d6e635c5ad2c74b0&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/src/telemetryMirrorFiles.ts&quot;,&quot;sha256&quot;:&quot;f992d856572bd7817fab513df5fcb11aa545f5d49ca921c154de0bd9286b4e5d&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;lib/nucleus-sdk/tsconfig.json&quot;,&quot;sha256&quot;:&quot;1e99c9abbde1ec193c6e951cbc6f7f04be112cb03dc471873235b3c5b91021d8&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;package.json&quot;,&quot;sha256&quot;:&quot;f058e2364f4f79e677d1fac89b5f4c8a1fd0b0a225333962de9ce5b30a170156&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/build-isolated-mac-hub.cjs&quot;,&quot;sha256&quot;:&quot;21f319d0ba7a397606b70ce5a018b9751abcd447fe4a1eac961cd36342552f98&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/mac-generated-timestamp-guard.cjs&quot;,&quot;sha256&quot;:&quot;85a14633327d178dafdc84026b84572132dd487b12edc4354dc389bf7c0a8313&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/mac-isolated-build-source.cjs&quot;,&quot;sha256&quot;:&quot;ebd295601cc448f69e12ccbf74f155b306fcc73404b60e02af0f3cc2dbce3141&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/mac-nucleus-controlled-update.md&quot;,&quot;sha256&quot;:&quot;a64980573825778c5b12ec86ff086c5f60158eb43c8c64999f8c2d1c5aa62637&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/mac-nucleus-source-stage.cjs&quot;,&quot;sha256&quot;:&quot;379dcf147020d0a8db62547765e880d17ea2d9fc438e500d84445b0fe773f974&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/render-mac-nucleus-update-report.mjs&quot;,&quot;sha256&quot;:&quot;91a4a2a597ab63de590e078c33211b05d56e20513f370e331769e18e826481ff&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/test-build-isolated-mac-hub.cjs&quot;,&quot;sha256&quot;:&quot;596bafe94b7468d0e9837fa3ab8271cc5b213fdfd399df6e107dc09607a4b5ca&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/test-isolated-builder-pnpm-options.cjs&quot;,&quot;sha256&quot;:&quot;e11003ca741816cd3932e4705086b4108abce0d79384104fb5d77e5f73a19c62&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/test-mac-generated-timestamp-guard.cjs&quot;,&quot;sha256&quot;:&quot;e2bbe8826d94c6ceb3451cfedb0f3b59a074119a6919c17301165863577746fa&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/test-mac-nucleus-release-gate.cjs&quot;,&quot;sha256&quot;:&quot;5cdb1575fddb30e3566c2744e12c45d3779477058f15d8e5988329265a8b6710&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/test-mac-nucleus-source-stage.cjs&quot;,&quot;sha256&quot;:&quot;024a0ec4945e422a3222d264a91cbafd7c97c1f15b1455285b11b540687a9a3f&quot;,&quot;mode&quot;:&quot;100644&quot;},{&quot;path&quot;:&quot;scripts/offline/test-render-mac-nucleus-update-report.mjs&quot;,&quot;sha256&quot;:&quot;b88248f27b35b47df896c29ef2f4d124d88a186ef33f1fe16abd9bb81c823326&quot;,&quot;mode&quot;:&quot;100644&quot;}]} });
+  console.log(JSON.stringify(result));
+} catch (e) {
+  const safe = typeof e.code === &quot;string&quot; &amp;&amp; /^[A-Z][A-Z0-9_]{0,99}$/.test(e.code) ? e.code : &quot;STAGING_PREREQUISITE_OR_IO_FAILED&quot;;
+  console.log(JSON.stringify({ status: &quot;STOPPED&quot;, reason: safe, partialSourceMayRemain: true, productionReady: false }));
+  process.exitCode = 1;
+}
+GP_NUCLEUS_SOURCE_ONLY
+</textarea>
+<p>If copying is blocked, select the entire command field and copy it manually.</p></section>
+<section><h2>Expected result and stop handling</h2><p><code>SOURCE_STAGED_PLAN_ONLY</code> means the exact source was staged and its source-only plan passed. <strong>Production remains NOT_READY.</strong> Recovery, compiled-output qualification, isolated runtime acceptance, controlled service cutover, receipt acceptance, bandwidth measurement and VeriGate acceptance remain separate gates.</p>
+<p>On <code>STOPPED</code>, keep any partial source folder for review. Do not delete it, reset either existing checkout, retry over it, or bypass the gate. The command has no automatic cleanup or rollback of the working installation.</p>
+<p>Command SHA-256: <code>b429f4ccd8a248dcdbbca5bca135c9fe40e150a1332d677d39cbca0f18b66b13</code>. This checksum detects changes; it is not a signature or an independent trust anchor.</p></section>
+<script>document.getElementById("copy").addEventListener("click",async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("status").textContent="Complete command copied."}catch{e.focus();e.select();document.getElementById("status").textContent="Command selected; use your system Copy shortcut."}});</script></html>

@@ -17,15 +17,19 @@
  *   NUCLEUS_CREDENTIAL_STATE_FILE owner-only durable sequence-state JSON
  *   NUCLEUS_MIN_HEARTBEAT_SEQUENCE / NUCLEUS_MIN_RECEIPT_SEQUENCE rollback floors
  *   NUCLEUS_ED25519_PRIVATE_KEY legacy/development-only inline PEM; rejected in production
+ *   NUCLEUS_TELEMETRY_MIRROR_CONFIG optional private metadata file; Mac Keychain only
  *
  * Run `nucleus-field init-credential` to generate a private key, state file,
  * and public-only enrollment request. Optional file paths are supplied through
  * the variables above plus NUCLEUS_ENROLLMENT_REQUEST_FILE.
+ * `init-telemetry-mirror` prepares a separate encrypted journal using the
+ * existing signing identity. It performs no network access or service activation.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { createHash, createPrivateKey, createPublicKey, randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { createFieldServer } from "../server.js";
+import { loadPathCConfig } from "../pathCRuntime.js";
 import {
   type CodebookTrainingProvenance,
   verifyCodebookArtifactV2,
@@ -39,6 +43,7 @@ import {
 } from "../credentials.js";
 import { createPrivateKeyStorage, type PrivateKeyStorageKind } from "../privateKeyStorage.js";
 import { FileOfflineEventQueueStore } from "../offlineEventQueue.js";
+import { openTelemetryMirror, prepareTelemetryMirror } from "../telemetryMirrorFiles.js";
 
 const credentialStorage = (): PrivateKeyStorageKind => {
   const value = process.env.NUCLEUS_CREDENTIAL_BACKEND?.trim() || "auto";
@@ -126,18 +131,21 @@ const queuePath = process.env.NUCLEUS_OFFLINE_QUEUE_FILE?.trim();
 const queueKeyPath = process.env.NUCLEUS_OFFLINE_QUEUE_KEY_FILE?.trim();
 const inlinePrivateKey = process.env.NUCLEUS_ED25519_PRIVATE_KEY;
 let privateKey = "";
+let resolvedCredentialBackend: string | undefined;
 let initialHeartbeatSequence: number | undefined;
 let initialReceiptSequence: number | undefined;
 let sequenceStateStore: ReturnType<typeof createFileSequenceStateStore> | undefined;
 if (privateKeyPath) {
   if (!statePath) throw new Error("NUCLEUS_CREDENTIAL_STATE_FILE is required with NUCLEUS_ED25519_PRIVATE_KEY_FILE");
   if (!credentialId) throw new Error("NUCLEUS_CREDENTIAL_ID is required with a credential key file");
-  privateKey = createPrivateKeyStorage({
+  const storage = createPrivateKeyStorage({
     credentialId,
     storage: credentialStorage(),
     fallbackPath: resolve(privateKeyPath),
     allowFileFallback: process.env.NUCLEUS_ALLOW_FILE_KEY_FALLBACK === "true",
-  }).load();
+  });
+  privateKey = storage.load();
+  resolvedCredentialBackend = storage.kind;
   const minimum = (name: string): number | undefined => {
     const value = process.env[name];
     if (value === undefined || value === "") return undefined;
@@ -169,6 +177,26 @@ if (!nucleusApiUrl) {
   console.warn("[nucleus-field] NUCLEUS_API_URL not set — heartbeats will be skipped");
 }
 
+// Explicit opt-in only. The file contains receiver/identity metadata, not tokens or PEM.
+const mirrorFile = process.env.NUCLEUS_TELEMETRY_MIRROR_CONFIG?.trim();
+if (mirrorFile && (!nucleusApiUrl || !privateKeyPath || !sequenceStateStore || !queuePath || !queueKeyPath ||
+    process.platform !== "darwin" || resolvedCredentialBackend !== "keychain"))
+  throw Error("Mac dual delivery requires the existing loopback primary, Keychain identity and durable primary queue/state");
+if (mirrorFile) {
+  const primary = new URL(nucleusApiUrl);
+  if (!["http:", "https:"].includes(primary.protocol) || !["127.0.0.1", "localhost", "[::1]"].includes(primary.hostname) ||
+      primary.username || primary.password || primary.search || primary.hash)
+    throw Error("Mac dual delivery must preserve a loopback primary");
+}
+if (process.argv[2] === "init-telemetry-mirror") {
+  if (!mirrorFile) throw Error("NUCLEUS_TELEMETRY_MIRROR_CONFIG is required");
+  await prepareTelemetryMirror(resolve(mirrorFile), { nodeId, credentialId, privateKey });
+  console.log(JSON.stringify({ status: "STAGED_NOT_READY", signingIdentity: "existing-preserved",
+    receiverEnrollment: "NOT_VERIFIED", networkAccess: "NOT_RUN", serviceActivation: "NOT_RUN" }));
+  process.exit(0);
+}
+if (process.argv.length > 2) throw Error("Unknown nucleus-field operation");
+
 // ── Load pre-built GCQ codebook if available ──────────────────────────────────
 let initialCodebook: import("../codec.js").CodebookEntry[] | undefined;
 let codebookMetadata: CodebookTrainingProvenance & {
@@ -196,7 +224,24 @@ if (codebookPath) {
   }
 }
 
-const { app, client } = createFieldServer({
+const heartbeatInterval = Number(process.env.NUCLEUS_HEARTBEAT_INTERVAL_MS ?? "30000");
+if (mirrorFile && (!Number.isSafeInteger(heartbeatInterval) || heartbeatInterval < 5000 || heartbeatInterval > 60000))
+  throw Error("Dual delivery heartbeat interval must be between 5000 and 60000 ms");
+const primaryQueue = queuePath && queueKeyPath ? {
+  key: loadQueueKey(queueKeyPath),
+  keyVersion: process.env.NUCLEUS_OFFLINE_QUEUE_KEY_VERSION?.trim() || "v1",
+  store: new FileOfflineEventQueueStore(resolve(queuePath)),
+  maxEvents: Number(process.env.NUCLEUS_OFFLINE_QUEUE_MAX_EVENTS ?? "1000"),
+} : undefined;
+const mirrorHandle = mirrorFile
+  ? await openTelemetryMirror(resolve(mirrorFile), { nodeId, credentialId, privateKey })
+  : undefined;
+// Public trust/policy file only. Existing native credential storage remains authoritative.
+const pathCIndex = process.argv.indexOf("--path-c-config");
+if (pathCIndex >= 0 && (!process.argv[pathCIndex+1] || process.argv[pathCIndex+1].startsWith("--") ||
+    process.argv.lastIndexOf("--path-c-config") !== pathCIndex)) throw Error("PATH_C_CONFIG_ARGUMENT");
+const pathCFile = pathCIndex >= 0 ? resolve(process.argv[pathCIndex+1]) : undefined;
+const setup = () => createFieldServer({
   mode,
   port,
   nodeId,
@@ -207,6 +252,7 @@ const { app, client } = createFieldServer({
   approvedCodebookArtifactDigest,
   apiToken,
   decoderEndpointUrl: process.env.DECODER_ENDPOINT_URL    || undefined,
+  pathC:pathCFile ? () => loadPathCConfig(pathCFile) : undefined,
   nucleus: {
     nucleusApiUrl,
     nodeId,
@@ -214,18 +260,18 @@ const { app, client } = createFieldServer({
     mode,
     privateKey,
     credentialId,
-    heartbeatIntervalMs: parseInt(process.env.NUCLEUS_HEARTBEAT_INTERVAL_MS ?? "30000", 10),
+    heartbeatIntervalMs: heartbeatInterval,
     initialHeartbeatSequence,
     initialReceiptSequence,
     sequenceStateStore,
-    offlineEventQueue: queuePath && queueKeyPath ? {
-      key: loadQueueKey(queueKeyPath),
-      keyVersion: process.env.NUCLEUS_OFFLINE_QUEUE_KEY_VERSION?.trim() || "v1",
-      store: new FileOfflineEventQueueStore(resolve(queuePath)),
-      maxEvents: Number(process.env.NUCLEUS_OFFLINE_QUEUE_MAX_EVENTS ?? "1000"),
-    } : undefined,
+    telemetryMirror: mirrorHandle?.config,
+    onDeliveryError: () => console.error("[nucleus-field] telemetry delivery degraded; inspect private local status"),
+    offlineEventQueue: primaryQueue,
   },
 });
+let field: ReturnType<typeof createFieldServer>;
+try { field = setup(); } catch (error) { mirrorHandle?.release(); throw error; }
+const { app, client } = field;
 
 app.listen(port, bindHost, () => {
   console.log(`[nucleus-field] ${nodeLabel} (${mode}) listening on ${bindHost}:${port}`);
@@ -235,7 +281,17 @@ app.listen(port, bindHost, () => {
     console.log(`[nucleus-field] decoder-forward=${process.env.DECODER_ENDPOINT_URL}`);
   }
   if (nucleusApiUrl) client.start();
+}).on("error", () => {
+  console.error("[nucleus-field] listener failed; existing service was not replaced");
+  void shutdown(1);
 });
 
-process.on("SIGTERM", () => { client.stop(); process.exit(0); });
-process.on("SIGINT",  () => { client.stop(); process.exit(0); });
+let stopping = false;
+async function shutdown(exitCode = 0) {
+  if (stopping) return;
+  stopping = true;
+  try { await client.close(); mirrorHandle?.release(); process.exit(exitCode); }
+  catch { console.error("[nucleus-field] shutdown incomplete; mirror lock retained for operator review"); process.exit(1); }
+}
+process.on("SIGTERM", () => { void shutdown(); });
+process.on("SIGINT", () => { void shutdown(); });

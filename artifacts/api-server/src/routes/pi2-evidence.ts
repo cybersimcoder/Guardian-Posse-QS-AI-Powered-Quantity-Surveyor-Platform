@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { Router, type NextFunction, type Request, type Response } from "express";
-import { getAuth } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { pool } from "@workspace/db";
 import { requirePiGlobalOperatorAdmin } from "../middleware/piOperatorAdmin.js";
 import {

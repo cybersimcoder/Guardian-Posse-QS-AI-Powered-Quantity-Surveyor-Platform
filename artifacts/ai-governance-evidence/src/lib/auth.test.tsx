@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiHeaders, getStoredToken } from './api';
-import { authRetryDelayMs, CLERK_EXCHANGE_TIMEOUT_MS, ClerkExchangeError, clerkProxyUrlForEnvironment, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken } from './auth';
+import { authRetryDelayMs, CLERK_EXCHANGE_TIMEOUT_MS, ClerkExchangeError, clerkExchangeFailureMessage, clerkProxyUrlForEnvironment, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken } from './auth';
 
 afterEach(() => {
   localStorage.clear();
@@ -9,6 +9,25 @@ afterEach(() => {
 });
 
 describe('API auth session', () => {
+  it.each([
+    [503, 'clerk_token_unavailable', /active session credential/],
+    [403, 'verified_email_required', /verify an email/i],
+    [401, 'clerk_session_required', /HTTP 401/],
+    [503, 'clerk_identity_unavailable', /temporarily unavailable/],
+    [503, 'backend_temporarily_unavailable', /not a password rejection/],
+    [500, 'internal_server_error', /not a password rejection/],
+    [502, 'clerk_exchange_invalid_response', /unexpected response/],
+  ])('explains handoff failure %s/%s without exposing provider details', (status, code, expected) => {
+    expect(clerkExchangeFailureMessage(new ClerkExchangeError(status as number, code as string))).toMatch(expected as RegExp);
+  });
+
+  it('rejects an HTML or malformed session response explicitly', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true, status: 200, json: async () => { throw new SyntaxError('HTML response'); },
+    }));
+    await expect(exchangeClerkSession('', undefined, async () => 'sdk-credential'))
+      .rejects.toMatchObject({ status: 502, message: 'clerk_exchange_invalid_response' });
+  });
   it('selects the local auth path when no Clerk provider key is configured', () => {
     expect(hasClerkProviderConfig(undefined)).toBe(false);
     expect(hasClerkProviderConfig('')).toBe(false);

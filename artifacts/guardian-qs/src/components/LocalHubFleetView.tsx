@@ -6,7 +6,7 @@ import { LocalHubAccountPanel } from "./LocalHubAccountPanel";
 import { LocalLanDiscoveryPanel } from "./LocalLanDiscoveryPanel";
 
 /** Same fleet pages, local owner-scoped receipt source; no HCC command authority. */
-export function LocalHubFleetView({ title = "Fleet Live" }: { title?: string }) {
+export function LocalHubFleetView({ title = "Fleet Live", embedded = false }: { title?: string; embedded?: boolean }) {
   const { userId, isSignedIn, apiSessionStatus } = useAuth();
   const [snapshot, setSnapshot] = useState<LocalSignedFleet | null>(null);
   const [snapshotOwner, setSnapshotOwner] = useState<string | undefined>(undefined);
@@ -16,7 +16,7 @@ export function LocalHubFleetView({ title = "Fleet Live" }: { title?: string }) 
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     setSnapshot(null); setError(null);
-    if (!isSignedIn || apiSessionStatus !== "ready") { setLoading(false); return; }
+    if (!userId || !isSignedIn || apiSessionStatus !== "ready") { setLoading(false); return; }
     let active = true;
     let current: AbortController | null = null;
     async function read() {
@@ -49,13 +49,15 @@ export function LocalHubFleetView({ title = "Fleet Live" }: { title?: string }) 
   }, [userId, isSignedIn, apiSessionStatus, revision]);
   const snapshotFresh = snapshot && now >= Date.parse(snapshot.capturedAt) &&
     now - Date.parse(snapshot.capturedAt) <= snapshot.freshnessSeconds * 1000;
-  return <main className="min-h-screen bg-[#0A0F1E] p-4 text-white sm:p-6">
+  const Container = embedded ? "section" : "main";
+  const Heading = embedded ? "h2" : "h1";
+  return <Container className={`${embedded ? "rounded-xl border border-white/15" : "min-h-screen"} bg-[#0A0F1E] p-4 text-white sm:p-6`}>
     <div className="mx-auto max-w-7xl space-y-5">
-      <header><h1 className="text-2xl font-bold">{title}</h1>
+      <header><Heading className="text-2xl font-bold">{title}</Heading>
         <p className="mt-2 text-sm text-slate-300">Local Mac Hub · owner-scoped, Hub-accepted Ed25519 receipt evidence · refreshes every 30 seconds</p>
       </header>
-      <LocalHubAccountPanel />
-      <LocalLanDiscoveryPanel />
+      {!embedded && <LocalHubAccountPanel />}
+      {!embedded && <LocalLanDiscoveryPanel />}
       <p className="text-sm text-amber-200">Fleet evidence is separate from discovery. Network reachability, cached acknowledgments and an active key alone do not prove current reporting. No subnet sweeps, containment, missions or automatic registration are authorized by this view.</p>
       {isSignedIn && <button className="rounded border border-white/30 px-3 py-2 disabled:opacity-50" type="button" disabled={loading} onClick={() => setRevision(n => n + 1)}>Refresh local fleet</button>}
       {!isSignedIn && <p role="status">Local Hub sign-in is required to read fleet evidence.</p>}
@@ -66,16 +68,20 @@ export function LocalHubFleetView({ title = "Fleet Live" }: { title?: string }) 
         {!snapshotFresh && <p role="alert" className="text-amber-200">Snapshot stale or future-dated. Current reporting is unknown.</p>}
         {snapshot.nodes.length === 0 ? <p>No signed Pi records are visible to this local owner. This does not prove the Pis are off or unenrolled elsewhere. Do not reinstall or re-enroll to populate this view.</p>
           : <div className="overflow-x-auto"><table className="w-full text-left text-sm">
-            <thead><tr>{["Node record / signed role", "Receipt status", "Issued / received", "Signed node-reported facts"].map(text => <th key={text} className="p-3">{text}</th>)}</tr></thead>
+            <thead><tr>{["Node record / signed role", "Receipt status", "Issued / received", "Signed node-reported facts", "Pi 1 source compression"].map(text => <th key={text} className="p-3">{text}</th>)}</tr></thead>
             <tbody>{snapshot.nodes.map(node => <tr key={`${node.nodeId}:${node.keyId}`} className="border-t border-white/15">
               <td className="p-3 break-all">{node.nodeId}<br />{node.role ?? "role unconfirmed"}<br /><span className="text-xs text-slate-400">Active signing key: {node.keyId}</span></td>
               <td className="p-3">{localReceiptStatus(node, snapshot, now)}</td>
               <td className="p-3">{node.lastIssuedAt ?? "no issue time"}<br />{node.lastReceivedAt ?? "no receipt time"}</td>
               <td className="p-3"><pre className="max-w-sm whitespace-pre-wrap break-all">{Object.keys(node.payload).length ? JSON.stringify(node.payload.health ?? node.payload, null, 2) : "No signed health measurements"}</pre></td>
+               <td className="p-3"><pre className="max-w-sm whitespace-pre-wrap break-all">{node.payload.nucleusCompression
+                 ? JSON.stringify(node.payload.nucleusCompression, null, 2)
+                 : "No retained Pi 1 NC2 compression observation"}</pre></td>
             </tr>)}</tbody>
           </table></div>}
       </section>}
+      <p className="text-xs text-slate-400">Pi 1 NC2 restoration is recomputed from retained signed telemetry. Check receipt freshness separately. Compression overhead can exceed savings; this is not hardware attestation or VeriGate approval. Old receipts without NC2 remain readable.</p>
       <p className="text-xs text-slate-400">Source: this Mac Hub’s local verified-receipt database, scoped to the verified operator identity. Role comes from signed receipt data. No claim of LAN adjacency, physical location, calibrated health measurements or effective enforcement.</p>
     </div>
-  </main>;
+  </Container>;
 }

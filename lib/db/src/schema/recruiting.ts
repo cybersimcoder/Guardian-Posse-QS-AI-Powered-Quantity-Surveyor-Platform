@@ -247,13 +247,14 @@ export const recruitingMoodBoardsTable = pgTable("recruiting_mood_boards", {
 export const recruitingResumesTable = pgTable("recruiting_resumes", {
   id: serial("id").primaryKey(),
   ownerKey: text("owner_key").notNull(),
-  scoutId: integer("scout_id").notNull()
+  scoutId: integer("scout_id")
     .references(() => recruiterSequencesTable.id, { onDelete: "cascade" }),
   contactId: integer("contact_id")
     .references(() => recruitingContactsTable.id, { onDelete: "set null" }),
   filename: text("filename").notNull(),
   objectPath: text("object_path"),
   objectSha256: text("object_sha256"),
+  receivedApplicationId: integer("received_application_id"),
   mimeType: text("mime_type"),
   extractedText: text("extracted_text"),                 // raw text post-extraction (capped)
   parsed: jsonb("parsed"),                               // structured JSON from Gemini
@@ -275,6 +276,7 @@ export const recruitingResumesTable = pgTable("recruiting_resumes", {
 }, (t) => ({
   ownerScoutIdx: index("recruiting_resumes_owner_scout_idx").on(t.ownerKey, t.scoutId),
   scoutIdx: index("recruiting_resumes_scout_idx").on(t.scoutId),
+  receivedApplicationUnique: uniqueIndex("recruiting_resumes_received_application_unique").on(t.ownerKey, t.receivedApplicationId),
 }));
 
 // ── User Resume (persistent, per-account "primary resume") ─────────────────

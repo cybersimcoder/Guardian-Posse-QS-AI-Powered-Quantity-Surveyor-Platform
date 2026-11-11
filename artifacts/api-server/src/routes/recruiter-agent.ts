@@ -28,7 +28,7 @@ import {
   chargeCredits as chargeRevealCredits,
   QuotaExceededError as RevealQuotaExceededError,
 } from "../lib/hunterQuota.js";
-import { sendGmail, isCandidateGmailConfigured, CANDIDATE_MAILBOX_EMAIL } from "../services/gmailSend.js";
+import { sendCandidateGmail, isCandidateGmailConfigured, CANDIDATE_MAILBOX_EMAIL } from "../services/gmailSend.js";
 import { triggerPollOnce } from "../services/recruiterMailScheduler.js";
 import { triggerFollowupRun } from "../services/followupSequencer.js";
 import { upsertPipelineStageWithEvent } from "../services/scoutPriorities.js";
@@ -58,10 +58,15 @@ import {
   type BemCell,
 } from "../services/bem.js";
 import { chatWithFallback } from "../lib/aiClient.js";
+import { isRecruitingDraftModelConfigured } from "../lib/recruitingAiConfiguration.js";
 import { composeDraftPrompt, parseDraftResponse, SYSTEM_PROMPT, RULES_SUMMARY } from "../services/scoutDraftPrompt.js";
 import { pickRelevantJdSnippets } from "../services/jdKnowledge.js";
 import { computeDepthBoost } from "../services/depthBoost.js";
+import scoutWorkspaceRouter from "./scout-workspace.js";
+import { candidateClosed, getCandidatePipeline, getStoredCandidateResumeFit } from "../services/scoutVaultIntelligence.js";
 import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
+import { getRecruiterReadiness, checkRecruiterMailboxAccess, ReadinessCheckError } from "../services/recruiterReadiness.js";
+import { GetRecruiterReadinessResponse as ReadinessResponse } from "@workspace/api-zod";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Enrichment haystack builder
@@ -182,6 +187,24 @@ const router: IRouter = Router();
 // All routes require a verified admin. Chained globally so we can never
 // accidentally forget the gate on a single handler.
 router.use("/recruiter", requireAuth, requireAdmin);
+router.use(scoutWorkspaceRouter);
+
+router.get("/recruiter/readiness", async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try { res.json(ReadinessResponse.parse(await getRecruiterReadiness())); }
+  catch { res.status(503).json({ error: "readiness_unavailable", message: "Readiness sources are unavailable. No passing snapshot was substituted." }); }
+});
+
+router.post("/recruiter/readiness/mailbox-check", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try { res.json(ReadinessResponse.parse(await checkRecruiterMailboxAccess(actor(req)))); }
+  catch (error) {
+    res.status(error instanceof ReadinessCheckError ? error.statusCode : 503).json({
+      error: "mailbox_check_unavailable",
+      message: error instanceof ReadinessCheckError ? error.message : "Mailbox observation could not be persisted or read back. Verification is not accepted.",
+    });
+  }
+});
 
 // Wrap every handler so an uncaught DB or runtime error becomes an explicit
 // 500 with a structured JSON body and an audit entry — never a silent stack
@@ -365,10 +388,11 @@ router.get("/recruiter/active-prompt", handle(async (_req: Request, res: Respons
   });
 }));
 
-router.get("/recruiter/sequences", handle(async (_req: Request, res: Response) => {
+router.get("/recruiter/sequences", handle(async (req: Request, res: Response) => {
   const rows = await db
     .select()
     .from(recruiterSequencesTable)
+    .where(eq(recruiterSequencesTable.createdBy, actor(req)))
     .orderBy(desc(recruiterSequencesTable.updatedAt))
     .limit(200);
   res.json({ sequences: rows });
@@ -1043,6 +1067,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   if (!runPeek) { res.status(404).json({ error: "Run not found" }); return; }
   const [seq] = await db.select().from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, runPeek.sequenceId)).limit(1);
   if (!seq) { res.status(404).json({ error: "Sequence not found" }); return; }
+  if (seq.createdBy !== actor(req)) { res.status(404).json({ error: "Sequence not found in your workspace" }); return; }
 
   // ATOMIC SEQUENCE-LEVEL CLAIM
   // ───────────────────────────────────────────────────────────────────────
@@ -1378,6 +1403,8 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   // recruiter can see WHO was dropped and why in the Candidates Found panel.
   let droppedInvalidEmail = 0;
   let droppedSuppressed = 0;
+  let droppedClosedPipeline = 0;
+  let droppedForeignOwner = 0;
   // Track every candidate that actually produces a message row (rejected OR
   // draft). This is what the "Candidates Found" badge should reflect — the
   // raw Apollo count (people.length) is misleading when email-gate drops
@@ -1439,6 +1466,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
           // "no unique or exclusion constraint matching the ON CONFLICT
           // specification". Mirror recruiting_contacts_source_extid_unique.
           targetWhere: sql`external_id IS NOT NULL`,
+          setWhere: eq(recruitingContactsTable.ownerEmail, actor(req)),
           set: {
             fullName: contactValues.fullName,
             firstName: contactValues.firstName,
@@ -1456,7 +1484,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
           },
         })
         .returning({ id: recruitingContactsTable.id });
-      contactId = upserted!.id;
+      contactId = upserted?.id ?? null;
     } else {
       const [inserted] = await db.insert(recruitingContactsTable)
         .values(contactValues)
@@ -1467,7 +1495,20 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     // Materialize every discovered person, including email-gated candidates.
     // The pipeline is an owner-scoped durable discovery ledger; it is not an
     // outbound action and does not depend on draft approval.
-    if (contactId === null) continue;
+    if (contactId === null) { droppedForeignOwner++; continue; }
+    const recordedPipeline = (await getCandidatePipeline(actor(req), [contactId])).get(contactId) ?? [];
+    if (candidateClosed(recordedPipeline)) {
+      droppedClosedPipeline++;
+      await db.insert(recruiterMessagesTable).values({
+        sequenceId: seq.id, contactId, runId, channel: "email",
+        subject: `[Recorded pipeline closed] ${seq.roleTitle}`,
+        bodyMd: `No outreach drafted. Current recorded pipeline: ${recordedPipeline.map((fact) =>
+          `${fact.stage}${fact.jobTitle ? ` (${fact.jobTitle})` : ""}`).join(", ")}.`,
+        status: "rejected", candidateScore: 0, failureReason: "recorded_pipeline_closed",
+      });
+      candidatesInserted++;
+      continue;
+    }
     await materializeRunCandidate(contactId, actor(req));
 
     // ── Gate 1: must have a syntactically/DNS-valid email ────────────────
@@ -1502,7 +1543,8 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       candidatesInserted += 1;
       continue;
     }
-    const cTags = profileToTags({
+    const storedCandidate = await getStoredCandidateResumeFit(actor(req), contactId, seqTags);
+    const profileTags = profileToTags({
       title: p.title ?? null,
       headline: p.headline ?? null,
       skills: Array.isArray(p.skills) ? p.skills : null,
@@ -1510,6 +1552,8 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       companyName: p.organization?.name ?? null,
       extraText: buildEnrichmentHaystack(p),
     });
+    // Retained resumes enrich candidate signals; learned Scout weights and Must gates still govern.
+    const cTags = [...new Set([...profileTags, ...(storedCandidate?.matched ?? [])])];
 
     // ExPerT must-gate. If this scout defines any Must qualifications with
     // signalPatterns and the candidate's tags don't satisfy them all, we
@@ -1568,7 +1612,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       matchedCount: matchedTags.length,
       profile: p,
     });
-    const score = fit.fitPct;
+    const score = Math.min(100, fit.baseScorePct + Math.max(fit.boost, storedCandidate?.boost ?? 0));
     // BEM hard floor: pass the reachability context so unreachable
     // candidates short-circuit to total=0 (defense-in-depth — the gate
     // above already dropped them, but BEM is reused on other paths).
@@ -1576,7 +1620,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       email: p.email ?? null,
       emailStatus: "valid",
     });
-    scored.push({ p, fullName, firstName: p.first_name ?? null, contactId, cTags, matchedTags, score, bem, flatScore, signalBoost: signals.boost, signalMatches: signals.matches, baseScorePct: fit.baseScorePct, depthBoost: fit.boost, depthSignals: fit.signals });
+    scored.push({ p, fullName, firstName: p.first_name ?? null, contactId, cTags, matchedTags, score, bem, flatScore, signalBoost: signals.boost, signalMatches: signals.matches, baseScorePct: fit.baseScorePct, depthBoost: Math.max(fit.boost, storedCandidate?.boost ?? 0), depthSignals: [...fit.signals, ...(storedCandidate?.signals ?? []), ...(storedCandidate ? [`Candidate resume vault version ${storedCandidate.resumeId}`] : [])] });
   }
 
   // Structured funnel-loss audit. The recruiter's "always find qualified
@@ -1590,6 +1634,8 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     qualified: scored.length,
     droppedInvalidEmail,
     droppedSuppressed,
+    droppedClosedPipeline,
+    droppedForeignOwner,
   }));
 
   // ── PHASE 2: pick the top-N for LLM drafting, compose prompts in parallel.
@@ -1615,9 +1661,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     .map(([t]) => t);
 
   const recruiterName = actor(req);
-  const localDefault = (process.env.AI_PROVIDER_DEFAULT ?? "").trim().toLowerCase() === "local";
-  const hasLlmKey = localDefault || !!(process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY ||
-                       process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY);
+  const hasLlmKey = isRecruitingDraftModelConfigured();
 
   // RAG-lite: pull up to 3 DOE-decommissioning JD entries whose tokens
   // overlap this scout's brief tags. Shared across all candidates in the
@@ -2449,7 +2493,7 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
   if (!isCandidateGmailConfigured()) {
     res.status(503).json({
       error: "Candidate sender mailbox not configured",
-      detail: `Candidate email requires GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working GMAIL_APP_PASSWORD for that mailbox. No fallback sender is permitted.`,
+      detail: `Candidate email requires TALENT_SCOUT_GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working TALENT_SCOUT_GMAIL_APP_PASSWORD for that mailbox. Shared Gmail is not a fallback.`,
     });
     return;
   }
@@ -2530,7 +2574,7 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
   let providerMessageId: string | null = null;
   const provider = "gmail";
   try {
-    const r = await sendGmail({
+    const r = await sendCandidateGmail({
       to: contact.email,
       subject,
       html: wrappedHtml,
@@ -2623,7 +2667,7 @@ router.post("/recruiter/messages/:id/send-reply", handle(async (req: Request, re
   if (!isCandidateGmailConfigured()) {
     res.status(503).json({
       error: "Candidate sender mailbox not configured",
-      detail: `Replies require GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working GMAIL_APP_PASSWORD for that mailbox.`,
+      detail: `Replies require TALENT_SCOUT_GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working TALENT_SCOUT_GMAIL_APP_PASSWORD for that mailbox.`,
     });
     return;
   }
@@ -2711,7 +2755,7 @@ router.post("/recruiter/messages/:id/send-reply", handle(async (req: Request, re
 
   let providerMessageId: string | null = null;
   try {
-    const r = await sendGmail({
+    const r = await sendCandidateGmail({
       to: contact.email,
       subject,
       html: wrappedHtml,

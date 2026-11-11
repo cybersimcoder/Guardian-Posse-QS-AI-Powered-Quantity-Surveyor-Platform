@@ -1,0 +1,1013 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac recovery qualification — pinned backup and archive review preparation</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;color:#172331;background:#f6f8fb}section{background:white;padding:22px;border:1px solid #ced8e2;border-radius:10px;margin:20px 0}code{overflow-wrap:anywhere}.warning{padding:16px;background:#fff3da;border-left:5px solid #aa6400}button{font:inherit;border:0;border-radius:6px;background:#14548c;color:white;padding:12px 18px;cursor:pointer}textarea{width:100%;height:430px;box-sizing:border-box;font:12px/1.5 monospace;padding:14px;margin-top:14px}</style>
+<h1>Mac recovery qualification: backup first</h1><p>CPWEAEO — writes new private recovery files, not the working database.</p>
+<div class="warning"><strong>Approved scope:</strong> local backup and isolated restore qualification, with archive review before restoration. This first command creates the archive and local review material. It does <strong>not</strong> restore, create a test database, initialize an account, restart, cut over or call Encode.</div>
+<section><h2>1. Prerequisites and effects</h2>
+<p>Run only on the Apple Silicon Mac as the existing service owner, without sudo, using the qualified existing Node and tools. The observed API/PostgreSQL profile is 18080/5432, PostgreSQL 16.14. Both supplied cluster and API-database fingerprints must match before backup.</p>
+<p>Uses OS-user PostgreSQL authentication only, with password/service files disabled. Does not read <code>.env.offline</code>, copy signing keys or use configured database passwords. Selects already installed, owned, non-writable Homebrew PostgreSQL 16 dump/restore clients. No installation or global link changes.</p>
+<p>Requires FileVault startup protection, a protected target volume, adequate free space and safe directory ownership/permissions/ACLs. The command asks for the non-secret confirmation <code>MAC_LOCAL_BACKUP_ONLY</code>. Type it only after confirming <code>$HOME/GuardianPosseHub-recovery</code> is excluded from cloud sync and external backup/export. This is your attestation, not independent proof of sync exclusion. Do not type a password.</p>
+<p>Creates a new owner-only random directory under <code>$HOME/GuardianPosseHub-recovery</code>, never overwriting existing files. Writes <code>database.dump</code>, <code>archive-list.txt</code>, <code>schema-review.sql</code> and private intent/result receipts. These files contain sensitive database data or schema: <strong>keep all of them on the Mac; do not upload or paste them</strong>.</p>
+<p>The database dump uses its own consistent snapshot and normal read locks; existing services may log metadata/backup queries. The working database receives no DML/schema writes. Guarded source metadata and socket identity are rechecked around the dump; this is not cryptographic attestation of the dump connection or an application/signing-key backup.</p>
+<p>Each dump/extraction tool is bounded to five minutes. On failure, retain private partial files and return the sanitized result. Do not delete artifacts, change permissions, install clients, retry automatically or restore to bypass a stop.</p></section>
+<section><h2>2. Copy and paste once into Mac Terminal</h2>
+<button id="copy" type="button">Copy approved backup command</button><span id="copy-status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Pinned Mac database backup command">node --input-type=commonjs &lt;&lt;&#39;GP_PINNED_MAC_DATABASE_BACKUP&#39;
+process.argv=[process.argv[0],&quot;gp-pinned-mac-backup&quot;];
+const custody={exports:{}};
+(function(require,module,exports){
+&quot;use strict&quot;;
+const { spawnSync } = require(&quot;node:child_process&quot;);
+const fs = require(&quot;node:fs&quot;);
+const path = require(&quot;node:path&quot;);
+const os = require(&quot;node:os&quot;);
+const { createHash } = require(&quot;node:crypto&quot;);
+
+function stop(code) { throw Object.assign(new Error(code), { code }); }
+function fingerprint(kind, value) {
+  return value === null || value === undefined ? null :
+    createHash(&quot;sha256&quot;).update(`${kind}:${value}`).digest(&quot;hex&quot;);
+}
+function processes(text) {
+  const rows = []; let row;
+  for (const line of text.split(&quot;\n&quot;)) {
+    if (/^p\d+$/.test(line)) { row = { pid: line.slice(1), command: &quot;&quot; }; rows.push(row); }
+    else if (row &amp;&amp; line.startsWith(&quot;c&quot;)) row.command = line.slice(1);
+  }
+  return rows;
+}
+function endpoint(text) {
+  const m = /^(?:\[([^\]]+)\]|(.+)):(\d+)$/.exec(text);
+  if (!m) return null;
+  const address = m[1] || m[2], port = Number(m[3]);
+  if (![&quot;127.0.0.1&quot;, &quot;::1&quot;, &quot;::ffff:127.0.0.1&quot;].includes(address) ||
+      !Number.isInteger(port) || port &lt; 1 || port &gt; 65535) return null;
+  return { address, port };
+}
+function apiPeers(text) {
+  const unique = new Map();
+  for (const line of text.split(&quot;\n&quot;)) {
+    if (!line.startsWith(&quot;n&quot;)) continue;
+    const parts = line.slice(1).split(&quot;-&gt;&quot;);
+    if (parts.length !== 2) continue;
+    const local = endpoint(parts[0]), remote = endpoint(parts[1]);
+    if (local &amp;&amp; remote &amp;&amp; remote.port === 5432 &amp;&amp; local.port !== 18080)
+      unique.set(`${local.address}:${local.port}`, local);
+  }
+  const rows = [...unique.values()];
+  if (!rows.length || rows.length &gt; 32) stop(&quot;API_POSTGRES_CONNECTION_NOT_UNIQUELY_BOUNDED&quot;);
+  return rows;
+}
+function bindingSql(peers) {
+  // Addresses and ports must remain literal, strictly validated observations.
+  if (!Array.isArray(peers) || !peers.length || peers.length &gt; 32) stop(&quot;INVALID_PEER_SET&quot;);
+  const clauses = peers.map(p =&gt; {
+    if (!endpoint(`${p.address}:${p.port}`) || !Number.isInteger(p.port)) stop(&quot;INVALID_PEER_SET&quot;);
+    return `(client_addr = &#39;${p.address}&#39;::pg_catalog.inet AND client_port = ${p.port})`;
+  }).join(&quot; OR &quot;);
+  return `SELECT pg_catalog.json_build_object(
+    &#39;serverPort&#39;, pg_catalog.current_setting(&#39;port&#39;)::integer,
+    &#39;serverVersion&#39;, pg_catalog.current_setting(&#39;server_version_num&#39;),
+    &#39;cluster&#39;, CASE WHEN pg_catalog.has_function_privilege(
+      &#39;pg_catalog.pg_control_system()&#39;, &#39;EXECUTE&#39;)
+      THEN (SELECT system_identifier::text FROM pg_catalog.pg_control_system()) ELSE NULL END,
+    &#39;bindings&#39;, COALESCE((SELECT pg_catalog.json_agg(x) FROM (
+      SELECT datname AS database, pid FROM pg_catalog.pg_stat_activity
+      WHERE backend_type = &#39;client backend&#39; AND datname IS NOT NULL AND (${clauses})
+    ) x), &#39;[]&#39;::pg_catalog.json));`;
+}
+const TABLE_SQL = `SELECT pg_catalog.json_build_object(
+  &#39;database&#39;, pg_catalog.current_database(),
+  &#39;databaseOid&#39;, (SELECT oid::text FROM pg_catalog.pg_database WHERE datname = pg_catalog.current_database()),
+  &#39;tables&#39;, COALESCE((SELECT pg_catalog.json_agg(x) FROM (
+    SELECT c.oid::text AS oid, n.nspname AS schema, c.relkind AS kind,
+      c.relrowsecurity AS rls, c.relforcerowsecurity AS forced,
+      EXISTS(SELECT 1 FROM pg_catalog.pg_inherits WHERE inhparent = c.oid) AS children
+    FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relname = &#39;platform_users&#39; AND n.nspname NOT LIKE &#39;pg_%&#39;
+      AND n.nspname &lt;&gt; &#39;information_schema&#39;
+  ) x), &#39;[]&#39;::pg_catalog.json));`;
+function countSql(table) {
+  if (!table || !/^\d+$/.test(table.oid) || table.kind !== &quot;r&quot; ||
+      table.rls !== false || table.forced !== false || table.children !== false ||
+      typeof table.schema !== &quot;string&quot; || !/^[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(table.schema))
+    stop(&quot;ACCOUNT_TABLE_REQUIRES_PRIVATE_REVIEW&quot;);
+  const safe = `EXISTS(SELECT 1 FROM pg_catalog.pg_class c
+    JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.oid = ${table.oid}::pg_catalog.oid AND c.relname = &#39;platform_users&#39;
+      AND n.nspname = &#39;${table.schema}&#39; AND c.relkind = &#39;r&#39;
+      AND NOT c.relrowsecurity AND NOT c.relforcerowsecurity
+      AND NOT EXISTS(SELECT 1 FROM pg_catalog.pg_inherits WHERE inhparent = c.oid))`;
+  return `SELECT pg_catalog.json_build_object(&#39;safe&#39;, ${safe},
+    &#39;accountCount&#39;, CASE WHEN ${safe} THEN
+      (SELECT pg_catalog.count(*)::text FROM ONLY &quot;${table.schema}&quot;.&quot;platform_users&quot;)
+    ELSE NULL END);`;
+}
+function clientEnv(socketDirectory, database, username, envPath) {
+  if (!/^[A-Za-z0-9_.-]{1,63}$/.test(database)) stop(&quot;DATABASE_NAME_REQUIRES_PRIVATE_REVIEW&quot;);
+  return {
+    PATH: envPath, HOME: &quot;/nonexistent&quot;, LC_ALL: &quot;C&quot;, PGHOST: socketDirectory, PGPORT: &quot;5432&quot;,
+    PGDATABASE: database, PGUSER: username, PGCONNECT_TIMEOUT: &quot;3&quot;,
+    PGPASSFILE: &quot;/dev/null&quot;, PGSERVICEFILE: &quot;/dev/null&quot;, PGSYSCONFDIR: &quot;/nonexistent&quot;,
+    PGSSLMODE: &quot;disable&quot;, PGGSSENCMODE: &quot;disable&quot;, KRB5_CONFIG: &quot;/dev/null&quot;,
+    KRB5CCNAME: &quot;FILE:/dev/null&quot;, PGAPPNAME: &quot;gp_account_custody_readonly&quot;,
+    PGOPTIONS: &quot;-c default_transaction_read_only=on -c statement_timeout=3500 -c lock_timeout=1000 -c search_path=pg_catalog&quot;
+  };
+}
+function readSql(client, env, sql, execute = spawnSync) {
+  const result = execute(client, [&quot;-X&quot;, &quot;-w&quot;, &quot;-qAt&quot;, &quot;-v&quot;, &quot;ON_ERROR_STOP=1&quot;], {
+    env, input: `BEGIN READ ONLY;\n${sql}\nROLLBACK;\n`, encoding: &quot;utf8&quot;,
+    timeout: 7000, killSignal: &quot;SIGKILL&quot;, maxBuffer: 65536
+  });
+  // Never echo client errors: stderr may contain private role/database names.
+  if (result.error || result.status !== 0) stop(&quot;LOCAL_SQL_ACCESS_OR_QUERY_UNAVAILABLE&quot;);
+  try {
+    const value = JSON.parse(result.stdout.trim());
+    if (!value || typeof value !== &quot;object&quot; || Array.isArray(value)) throw Error();
+    return value;
+  } catch { stop(&quot;SQL_METADATA_FORMAT_UNSUPPORTED&quot;); }
+}
+function boundDatabase(value) {
+  if (value.serverPort !== 5432 || !Array.isArray(value.bindings) ||
+      !/^\d{1,10}$/.test(value.serverVersion) ||
+      !(value.cluster === null || (typeof value.cluster === &quot;string&quot; &amp;&amp; /^-?\d{1,21}$/.test(value.cluster))) ||
+      !value.bindings.length || value.bindings.some(v =&gt;
+        !v || typeof v.database !== &quot;string&quot; || !Number.isInteger(v.pid) || v.pid &lt;= 0))
+    stop(&quot;API_DATABASE_BINDING_UNRESOLVED&quot;);
+  const names = [...new Set(value.bindings.map(v =&gt; v.database))];
+  if (names.length !== 1) stop(&quot;API_DATABASE_BINDING_AMBIGUOUS&quot;);
+  if (!/^[A-Za-z0-9_.-]{1,63}$/.test(names[0])) stop(&quot;DATABASE_NAME_REQUIRES_PRIVATE_REVIEW&quot;);
+  return names[0];
+}
+async function collect(deps = {}) {
+  const platform = deps.platform ?? process.platform, uid = deps.uid ?? process.getuid?.();
+  if (platform !== &quot;darwin&quot; || !Number.isInteger(uid) || uid &lt;= 0)
+    stop(&quot;NATIVE_MAC_NONROOT_REQUIRED&quot;);
+  const io = deps.fs || fs, execute = deps.execute || spawnSync;
+  const envPath = deps.envPath ?? process.env.PATH;
+  const username = deps.username ?? os.userInfo().username;
+  const diagnosticEnv = { PATH: envPath, HOME: &quot;/nonexistent&quot;, LC_ALL: &quot;C&quot; };
+  const run = (exe, args) =&gt; {
+    const result = execute(exe, args, { env: diagnosticEnv, encoding: &quot;utf8&quot;,
+      timeout: 3500, maxBuffer: 262144, killSignal: &quot;SIGKILL&quot; });
+    if (result.error || result.status !== 0) stop(&quot;LOCAL_TOOL_OR_METADATA_UNAVAILABLE&quot;);
+    return result.stdout;
+  };
+  const api = processes(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-u&quot;, String(uid),
+    &quot;-iTCP:18080&quot;, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;]));
+  if (api.length !== 1 || !/^node/i.test(api[0].command)) stop(&quot;API_LISTENER_NOT_UNIQUE&quot;);
+  const pg = processes(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-u&quot;, String(uid),
+    &quot;-iTCP:5432&quot;, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;]));
+  if (!pg.length || pg.some(v =&gt; !/^postgres$/i.test(v.command)))
+    stop(&quot;OWNED_POSTGRES_LISTENER_NOT_VERIFIED&quot;);
+  const socketNames = run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-p&quot;, pg.map(v =&gt; v.pid).join(&quot;,&quot;),
+    &quot;-U&quot;, &quot;-Fn&quot;]).split(&quot;\n&quot;).filter(s =&gt; /^n\/.*\/\.s\.PGSQL\.5432$/.test(s)).map(s =&gt; s.slice(1));
+  const sockets = [...new Set(socketNames.map(s =&gt; path.join(io.realpathSync(path.dirname(s)), path.basename(s))))];
+  if (sockets.length !== 1) stop(&quot;POSTGRES_SOCKET_NOT_UNIQUE&quot;);
+  const socket = sockets[0], before = io.lstatSync(socket);
+  if (!before.isSocket() || before.uid !== uid) stop(&quot;POSTGRES_SOCKET_OWNER_UNVERIFIED&quot;);
+  const found = run(&quot;/usr/bin/which&quot;, [&quot;psql&quot;]).trim();
+  if (!found.startsWith(&quot;/&quot;) || found.includes(&quot;\n&quot;)) stop(&quot;EXISTING_PSQL_NOT_IDENTIFIED&quot;);
+  const client = io.realpathSync(found), stat = io.lstatSync(client);
+  if (!stat.isFile() || ![0, uid].includes(stat.uid) || (stat.mode &amp; 0o022) || !(stat.mode &amp; 0o111))
+    stop(&quot;EXISTING_PSQL_METADATA_UNACCEPTABLE&quot;);
+  // Snapshot the API connections immediately before asking this exact cluster.
+  const peers = apiPeers(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-p&quot;, api[0].pid,
+    &quot;-iTCP&quot;, &quot;-sTCP:ESTABLISHED&quot;, &quot;-Fn&quot;]));
+  const env = database =&gt; clientEnv(path.dirname(socket), database, username, envPath);
+  // postgres is used only for administrative cluster/session binding metadata.
+  const first = readSql(client, env(&quot;postgres&quot;), bindingSql(peers), execute);
+  const database = boundDatabase(first);
+  const tables = readSql(client, env(database), TABLE_SQL, execute);
+  if (tables.database !== database || !Array.isArray(tables.tables) || !/^\d+$/.test(tables.databaseOid))
+    stop(&quot;BOUND_DATABASE_METADATA_UNVERIFIED&quot;);
+  let accountCount = null, countStatus = &quot;ACCOUNT_TABLE_NOT_PRESENT&quot;;
+  if (tables.tables.length &gt; 1) stop(&quot;ACCOUNT_TABLE_AMBIGUOUS&quot;);
+  if (tables.tables.length === 1) {
+    const counted = readSql(client, env(database), countSql(tables.tables[0]), execute);
+    if (counted.safe !== true || typeof counted.accountCount !== &quot;string&quot; ||
+        !/^\d+$/.test(counted.accountCount) || !Number.isSafeInteger(Number(counted.accountCount)))
+      stop(&quot;ACCOUNT_COUNT_UNVERIFIED&quot;);
+    accountCount = Number(counted.accountCount); countStatus = &quot;AGGREGATE_ACCOUNT_COUNT_OBSERVED&quot;;
+  }
+  const again = readSql(client, env(&quot;postgres&quot;), bindingSql(peers), execute);
+  const currentPeers = apiPeers(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-p&quot;, api[0].pid,
+    &quot;-iTCP&quot;, &quot;-sTCP:ESTABLISHED&quot;, &quot;-Fn&quot;]));
+  const peerKey = rows =&gt; rows.map(p =&gt; `${p.address}:${p.port}`).sort().join(&quot;|&quot;);
+  const after = io.lstatSync(socket);
+  const currentApi = processes(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-u&quot;, String(uid),
+    &quot;-iTCP:18080&quot;, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;]));
+  if (boundDatabase(again) !== database || first.cluster !== again.cluster ||
+      peerKey(peers) !== peerKey(currentPeers) ||
+      before.dev !== after.dev || before.ino !== after.ino || !after.isSocket() || after.uid !== uid ||
+      currentApi.length !== 1 || currentApi[0].pid !== api[0].pid ||
+      !/^node/i.test(currentApi[0].command))
+    stop(&quot;BINDING_CHANGED_DURING_OBSERVATION&quot;);
+  // Finish/recheck the API binding BEFORE the wider scan: idle API pool sessions
+  // may close normally during a scan. Each wider session has its own cluster
+  // identity guard. Never describe that wider scan as an atomic snapshot.
+  const additional = deps.afterBoundObservation
+    ? await deps.afterBoundObservation({
+      cluster: first.cluster, database, databaseOid: tables.databaseOid,
+      localClient: { path: client, socketDirectory: path.dirname(socket), username, envPath,
+        socket, socketIdentity: { dev: after.dev, ino: after.ino, uid: after.uid } },
+      read: (targetDatabase, sql) =&gt; readSql(client, env(targetDatabase), sql, execute)
+    }) : null;
+  return {
+    schema: &quot;gp.mac-api.account-custody-observation.v1&quot;,
+    status: &quot;BOUND_DATABASE_ACCOUNT_METADATA_OBSERVED&quot;,
+    serverPort: 5432, serverVersion: /^\d+$/.test(first.serverVersion) ? first.serverVersion : null,
+    clusterFingerprint: fingerprint(&quot;pg-system-identifier&quot;, first.cluster),
+    databaseFingerprint: fingerprint(&quot;pg-database&quot;, `${first.cluster ?? &quot;unattested&quot;}:${tables.databaseOid}:${database}`),
+    accountTablePresent: tables.tables.length === 1, accountCount, countStatus,
+    ...(additional ? { additionalDatabases: additional } : {}),
+    apiConnectionBinding: &quot;OBSERVED_AND_RECHECKED_METADATA_ONLY&quot;,
+    intendedAccountStore: &quot;NOT_VERIFIED&quot;, loadedRuntimeBinding: &quot;NOT_VERIFIED&quot;,
+    credentialFilesRead: false, accountContentsReturned: false, databaseWrites: false,
+    servicesRestarted: false, telemetryCaptured: false, pcmAcceptance: &quot;NOT_VERIFIED&quot;
+  };
+}
+function failure(error) {
+  const reasons = new Set([
+    &quot;API_POSTGRES_CONNECTION_NOT_UNIQUELY_BOUNDED&quot;, &quot;INVALID_PEER_SET&quot;,
+    &quot;ACCOUNT_TABLE_REQUIRES_PRIVATE_REVIEW&quot;, &quot;DATABASE_NAME_REQUIRES_PRIVATE_REVIEW&quot;,
+    &quot;LOCAL_SQL_ACCESS_OR_QUERY_UNAVAILABLE&quot;, &quot;SQL_METADATA_FORMAT_UNSUPPORTED&quot;,
+    &quot;API_DATABASE_BINDING_UNRESOLVED&quot;, &quot;API_DATABASE_BINDING_AMBIGUOUS&quot;,
+    &quot;NATIVE_MAC_NONROOT_REQUIRED&quot;, &quot;LOCAL_TOOL_OR_METADATA_UNAVAILABLE&quot;,
+    &quot;API_LISTENER_NOT_UNIQUE&quot;, &quot;OWNED_POSTGRES_LISTENER_NOT_VERIFIED&quot;,
+    &quot;POSTGRES_SOCKET_NOT_UNIQUE&quot;, &quot;POSTGRES_SOCKET_OWNER_UNVERIFIED&quot;,
+    &quot;EXISTING_PSQL_NOT_IDENTIFIED&quot;, &quot;EXISTING_PSQL_METADATA_UNACCEPTABLE&quot;,
+    &quot;BOUND_DATABASE_METADATA_UNVERIFIED&quot;, &quot;ACCOUNT_TABLE_AMBIGUOUS&quot;,
+    &quot;ACCOUNT_COUNT_UNVERIFIED&quot;, &quot;BINDING_CHANGED_DURING_OBSERVATION&quot;,
+    &quot;DISCOVERY_APPROVAL_BINDING_REQUIRED&quot;, &quot;APPROVED_CLUSTER_FINGERPRINT_MISMATCH&quot;,
+    &quot;APPROVED_API_DATABASE_FINGERPRINT_MISMATCH&quot;, &quot;CLUSTER_DATABASE_COUNT_EXCEEDS_BOUND&quot;,
+    &quot;CLUSTER_DATABASE_CATALOG_UNVERIFIED&quot;, &quot;DISCOVERY_DATABASE_IDENTITY_CHANGED&quot;,
+    &quot;DISCOVERY_COUNT_UNVERIFIED&quot;, &quot;DISCOVERY_CLUSTER_SESSION_MISMATCH&quot;
+  ]);
+  return { schema: &quot;gp.mac-api.account-custody-observation.v1&quot;, status: &quot;STOPPED&quot;,
+    reason: reasons.has(error?.code) ? error.code : &quot;CUSTODY_OBSERVATION_UNAVAILABLE&quot;,
+    credentialFilesRead: false, accountContentsReturned: false, databaseWrites: false,
+    servicesRestarted: false, telemetryCaptured: false, pcmAcceptance: &quot;NOT_VERIFIED&quot; };
+}
+module.exports = { collect, failure, endpoint, apiPeers, processes, bindingSql, countSql,
+  TABLE_SQL, clientEnv, readSql, boundDatabase, fingerprint };
+if (require.main === module) collect().then(v =&gt; console.log(JSON.stringify(v)))
+  .catch(e =&gt; { console.log(JSON.stringify(failure(e))); process.exitCode = 1; });
+
+})(name=&gt;require(name),custody,custody.exports);
+const shared={exports:{}};
+(function(require,module,exports){
+&quot;use strict&quot;;
+const custody = require(&quot;./mac-api-account-custody-readonly.cjs&quot;);
+const MAX_DATABASES = 12;
+function stop(code) { throw Object.assign(new Error(code), { code }); }
+function validateApprovalBinding(binding) {
+  if (!binding || !/^[a-f0-9]{64}$/.test(binding.expectedClusterFingerprint) ||
+      !/^[a-f0-9]{64}$/.test(binding.expectedBoundDatabaseFingerprint))
+    stop(&quot;DISCOVERY_APPROVAL_BINDING_REQUIRED&quot;);
+  return {
+    expectedClusterFingerprint: binding.expectedClusterFingerprint,
+    expectedBoundDatabaseFingerprint: binding.expectedBoundDatabaseFingerprint
+  };
+}
+function databaseFingerprint(cluster, oid, database) {
+  return custody.fingerprint(&quot;pg-database&quot;, `${cluster}:${oid}:${database}`);
+}
+function catalogSql(boundOid) {
+  if (!/^\d+$/.test(boundOid)) stop(&quot;CLUSTER_DATABASE_CATALOG_UNVERIFIED&quot;);
+  return `SELECT pg_catalog.json_build_object(&#39;otherDatabases&#39;,
+    COALESCE((SELECT pg_catalog.json_agg(x) FROM (
+      SELECT oid::text AS oid, datname AS database, datallowconn AS connectable
+      FROM pg_catalog.pg_database WHERE NOT datistemplate
+        AND oid &lt;&gt; ${boundOid}::pg_catalog.oid
+      ORDER BY oid LIMIT ${MAX_DATABASES + 1}
+    ) x), &#39;[]&#39;::pg_catalog.json));`;
+}
+function guardedSql(cluster, sql) {
+  if (typeof cluster !== &quot;string&quot; || !/^-?\d{1,21}$/.test(cluster))
+    stop(&quot;APPROVED_CLUSTER_FINGERPRINT_MISMATCH&quot;);
+  // Check the cluster identity inside EACH new psql session, before its table
+  // metadata/count query. A replaced socket cannot widen inspection silently.
+  return `SELECT (SELECT system_identifier::text = &#39;${cluster}&#39;
+    FROM pg_catalog.pg_control_system()) AS same_cluster
+\\gset
+\\if :same_cluster
+${sql}
+\\else
+SELECT pg_catalog.json_build_object(&#39;guard&#39;, &#39;CLUSTER_SESSION_MISMATCH&#39;);
+\\endif`;
+}
+async function discover(context, approval) {
+  if (custody.fingerprint(&quot;pg-system-identifier&quot;, context.cluster) !== approval.expectedClusterFingerprint)
+    stop(&quot;APPROVED_CLUSTER_FINGERPRINT_MISMATCH&quot;);
+  if (databaseFingerprint(context.cluster, context.databaseOid, context.database) !==
+      approval.expectedBoundDatabaseFingerprint)
+    stop(&quot;APPROVED_API_DATABASE_FINGERPRINT_MISMATCH&quot;);
+  const read = (database, sql) =&gt; {
+    const result = context.read(database, guardedSql(context.cluster, sql));
+    if (result.guard) stop(&quot;DISCOVERY_CLUSTER_SESSION_MISMATCH&quot;);
+    return result;
+  };
+  const catalog = read(&quot;postgres&quot;, catalogSql(context.databaseOid));
+  const rows = catalog.otherDatabases;
+  if (!Array.isArray(rows) || rows.some(r =&gt; !r || typeof r.database !== &quot;string&quot; ||
+      !/^\d+$/.test(r.oid) || typeof r.connectable !== &quot;boolean&quot;) ||
+      new Set(rows.map(r =&gt; r.oid)).size !== rows.length ||
+      rows.some(r =&gt; r.oid === context.databaseOid || r.database === context.database))
+    stop(&quot;CLUSTER_DATABASE_CATALOG_UNVERIFIED&quot;);
+  if (rows.length &gt; MAX_DATABASES) stop(&quot;CLUSTER_DATABASE_COUNT_EXCEEDS_BOUND&quot;);
+  const results = [];
+  for (const row of rows) {
+    const item = { databaseFingerprint: databaseFingerprint(context.cluster, row.oid, row.database),
+      accountTablePresent: null, accountCount: null, countStatus: &quot;DATABASE_NOT_CONNECTABLE&quot; };
+    if (!row.connectable) { results.push(item); continue; }
+    // Never interpret a catalog name as a libpq connection string.
+    if (!/^[A-Za-z0-9_.-]{1,63}$/.test(row.database)) {
+      item.countStatus = &quot;DATABASE_NAME_REQUIRES_PRIVATE_REVIEW&quot;; results.push(item); continue;
+    }
+    const metadata = read(row.database, custody.TABLE_SQL);
+    if (metadata.database !== row.database || metadata.databaseOid !== row.oid ||
+        !Array.isArray(metadata.tables))
+      stop(&quot;DISCOVERY_DATABASE_IDENTITY_CHANGED&quot;);
+    item.accountTablePresent = metadata.tables.length &gt; 0;
+    if (!metadata.tables.length) {
+      item.countStatus = &quot;ACCOUNT_TABLE_NOT_PRESENT&quot;; results.push(item); continue;
+    }
+    if (metadata.tables.length &gt; 1) {
+      item.countStatus = &quot;ACCOUNT_TABLE_AMBIGUOUS&quot;; results.push(item); continue;
+    }
+    let sql;
+    try { sql = custody.countSql(metadata.tables[0]); }
+    catch (error) {
+      if (error.code !== &quot;ACCOUNT_TABLE_REQUIRES_PRIVATE_REVIEW&quot;) throw error;
+      item.countStatus = &quot;ACCOUNT_TABLE_REQUIRES_PRIVATE_REVIEW&quot;; results.push(item); continue;
+    }
+    const counted = read(row.database, sql);
+    if (counted.safe !== true || typeof counted.accountCount !== &quot;string&quot; ||
+        !/^\d+$/.test(counted.accountCount) || !Number.isSafeInteger(Number(counted.accountCount)))
+      stop(&quot;DISCOVERY_COUNT_UNVERIFIED&quot;);
+    item.accountCount = Number(counted.accountCount);
+    item.countStatus = &quot;AGGREGATE_ACCOUNT_COUNT_OBSERVED&quot;; results.push(item);
+  }
+  return results;
+}
+async function collect({ approvalBinding, ...deps } = {}) {
+  const approval = validateApprovalBinding(approvalBinding);
+  const result = await custody.collect({ ...deps,
+    afterBoundObservation: context =&gt; discover(context, approval) });
+  const additional = result.additionalDatabases || [];
+  const incomplete = additional.some(r =&gt; ![&quot;ACCOUNT_TABLE_NOT_PRESENT&quot;,
+    &quot;AGGREGATE_ACCOUNT_COUNT_OBSERVED&quot;].includes(r.countStatus));
+  return { ...result, schema: &quot;gp.mac-api.same-cluster-account-discovery.v1&quot;,
+    status: incomplete ? &quot;SAME_CLUSTER_ACCOUNT_METADATA_PARTIAL&quot; : &quot;SAME_CLUSTER_ACCOUNT_METADATA_OBSERVED&quot;,
+    scope: &quot;SAME_APPROVED_CLUSTER_NON_TEMPLATE_DATABASES_ONLY&quot;,
+    apiConnectionBinding: &quot;OBSERVED_AND_RECHECKED_AT_PREFLIGHT_METADATA_ONLY&quot;,
+    coverage: incomplete ? &quot;SOME_DATABASES_REQUIRE_PRIVATE_REVIEW&quot; : &quot;ALL_OTHER_NON_TEMPLATE_DATABASES_OBSERVED&quot;,
+    otherDatabaseLimit: MAX_DATABASES,
+    otherDatabasesWithNonzeroCounts: additional.filter(r =&gt; r.accountCount &gt; 0).length,
+    historicalAccountStore: &quot;NOT_VERIFIED&quot; };
+}
+function failure(error) {
+  return { ...custody.failure(error), schema: &quot;gp.mac-api.same-cluster-account-discovery.v1&quot;,
+    scope: &quot;SAME_APPROVED_CLUSTER_NON_TEMPLATE_DATABASES_ONLY&quot;,
+    coverage: &quot;NOT_VERIFIED&quot;, historicalAccountStore: &quot;NOT_VERIFIED&quot; };
+}
+module.exports = { collect, failure, discover, validateApprovalBinding, databaseFingerprint, guardedSql, catalogSql, MAX_DATABASES };
+
+})(name=&gt;name===&quot;./mac-api-account-custody-readonly.cjs&quot;?custody.exports:require(name),shared,shared.exports);
+const core={exports:{}};
+(function(require,module,exports){
+&quot;use strict&quot;;
+const fs = require(&quot;node:fs&quot;), os = require(&quot;node:os&quot;), path = require(&quot;node:path&quot;);
+const dns = require(&quot;node:dns/promises&quot;), { spawnSync } = require(&quot;node:child_process&quot;);
+const SQL = `BEGIN READ ONLY;
+SELECT pg_catalog.json_build_object(
+ &#39;version&#39;, pg_catalog.current_setting(&#39;server_version_num&#39;),
+ &#39;database&#39;, pg_catalog.current_database(), &#39;user&#39;, SESSION_USER::text,
+ &#39;readOnly&#39;, pg_catalog.current_setting(&#39;transaction_read_only&#39;),
+ &#39;address&#39;, pg_catalog.host(pg_catalog.inet_server_addr()),
+ &#39;port&#39;, pg_catalog.inet_server_port());
+ROLLBACK;`;
+class PreflightStop extends Error {
+  constructor(code) { super(&quot;Preflight stopped&quot;); this.code = code; }
+}
+const stop = code =&gt; { throw new PreflightStop(code); };
+function targetFrom(text, macUser) {
+  if (/^\s*(?:export\s+)?PG[A-Z_]*\s*=/m.test(text)) stop(&quot;PG_OVERRIDES_REQUIRE_REVIEW&quot;);
+  const rows = text.split(/\r?\n/).filter(s =&gt; /^\s*(?:export\s+)?DATABASE_URL\s*=/.test(s));
+  if (rows.length !== 1) stop(&quot;DATABASE_URL_MISSING_OR_DUPLICATED&quot;);
+  let value = rows[0].replace(/^\s*(?:export\s+)?DATABASE_URL\s*=\s*/, &quot;&quot;).trim();
+  if (/^([&#39;&quot;])[\s\S]*\1$/.test(value)) value = value.slice(1, -1);
+  if (/[\s$`\\&#39;&quot;]/.test(value)) stop(&quot;DATABASE_URL_NEEDS_LITERAL_REVIEW&quot;);
+  let url;
+  try { url = new URL(value); } catch { stop(&quot;DATABASE_URL_INVALID&quot;); }
+  if (![&quot;postgres:&quot;, &quot;postgresql:&quot;].includes(url.protocol)) stop(&quot;ENGINE_NOT_POSTGRESQL&quot;);
+  if (url.hash || [...url.searchParams.keys()].some(k =&gt; k !== &quot;sslmode&quot;) ||
+      url.searchParams.getAll(&quot;sslmode&quot;).length &gt; 1) stop(&quot;CONNECTION_OPTIONS_REQUIRE_REVIEW&quot;);
+  const host = url.hostname.replace(/^\[|\]$/g, &quot;&quot;);
+  if (![&quot;localhost&quot;, &quot;127.0.0.1&quot;, &quot;::1&quot;].includes(host)) stop(&quot;TARGET_NOT_EXPLICIT_LOOPBACK&quot;);
+  const port = Number(url.port);
+  if (!Number.isInteger(port) || port &lt; 1 || port &gt; 65535) stop(&quot;EXPLICIT_PORT_REQUIRED&quot;);
+  let database, user, password;
+  try {
+    database = decodeURIComponent(url.pathname.slice(1));
+    user = url.username ? decodeURIComponent(url.username) : macUser;
+    password = decodeURIComponent(url.password);
+  } catch { stop(&quot;CONNECTION_ENCODING_INVALID&quot;); }
+  if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,62}$/.test(database) ||
+      !user || /[\0\r\n]/.test(user + password)) stop(&quot;CONNECTION_IDENTITY_REQUIRES_REVIEW&quot;);
+  const sslmode = url.searchParams.get(&quot;sslmode&quot;) || &quot;prefer&quot;;
+  if (![&quot;disable&quot;, &quot;allow&quot;, &quot;prefer&quot;, &quot;require&quot;, &quot;verify-ca&quot;, &quot;verify-full&quot;].includes(sslmode))
+    stop(&quot;SSL_MODE_REQUIRES_REVIEW&quot;);
+  return { host, port, database, user, password, sslmode,
+    userSource: url.username ? &quot;CONFIGURED_URL&quot; : &quot;MAC_USER_DEFAULT&quot; };
+}
+function ownedFile(file, uid, privateFile = false) {
+  const st = fs.lstatSync(file);
+  if (!st.isFile() || st.isSymbolicLink() || ![0, uid].includes(st.uid) ||
+      (st.mode &amp; (privateFile ? 0o077 : 0o022))) stop(&quot;UNSAFE_FILE_METADATA&quot;);
+  if (privateFile &amp;&amp; (st.uid !== uid || st.size &gt; 131072)) stop(&quot;UNSAFE_CONFIG_METADATA&quot;);
+  return st;
+}
+function pgTool(candidate, uid) {
+  const real = fs.realpathSync(candidate);
+  if (!/^\/(?:opt\/homebrew|usr\/local)\/Cellar\/(?:postgresql|libpq)(?:@\d+)?\/[^/]+\/bin\/(?:psql|pg_dump)$/.test(real))
+    stop(&quot;CLIENT_LOCATION_REQUIRES_REVIEW&quot;);
+  if (!(ownedFile(real, uid).mode &amp; 0o111)) stop(&quot;CLIENT_NOT_EXECUTABLE&quot;);
+  return real;
+}
+function findPsql(uid) {
+  for (const base of [&quot;/opt/homebrew&quot;, &quot;/usr/local&quot;]) {
+    const linked = `${base}/bin/psql`;
+    if (fs.existsSync(linked)) return pgTool(linked, uid);
+    const opt = `${base}/opt`;
+    if (!fs.existsSync(opt)) continue;
+    const packages = fs.readdirSync(opt).filter(n =&gt; /^(postgresql|libpq)(@\d+)?$/.test(n))
+      .sort((a, b) =&gt; Number(b.split(&quot;@&quot;)[1] || 999) - Number(a.split(&quot;@&quot;)[1] || 999));
+    for (const name of packages) {
+      const file = `${opt}/${name}/bin/psql`;
+      if (fs.existsSync(file)) return pgTool(file, uid);
+    }
+  }
+  stop(&quot;NO_EXISTING_HOMEBREW_PSQL_FOUND&quot;);
+}
+function execRead(tool, args, env, input, execute = spawnSync) {
+  let r;
+  try {
+    r = execute(tool, args, { env, input, encoding: &quot;utf8&quot;, timeout: 10000,
+      killSignal: &quot;SIGKILL&quot;, maxBuffer: 65536, stdio: [&quot;pipe&quot;, &quot;pipe&quot;, &quot;pipe&quot;] });
+  } catch { stop(&quot;NATIVE_CLIENT_QUERY_FAILED_NO_RAW_OUTPUT&quot;); }
+  if (r.error || r.status !== 0) stop(&quot;NATIVE_CLIENT_QUERY_FAILED_NO_RAW_OUTPUT&quot;);
+  return r.stdout.trim();
+}
+function toolVersion(tool, env, execute) {
+  const output = execRead(tool, [&quot;--version&quot;], env, undefined, execute);
+  const match = /^(?:psql|pg_dump) \(PostgreSQL\) (\d+(?:\.\d+)+)(?:\s|$)/.exec(output);
+  if (!match) stop(&quot;CLIENT_VERSION_UNRECOGNIZED&quot;);
+  return match[1];
+}
+function connectionEnv(target, address, base) {
+  return { ...base, PGHOST: target.host, PGHOSTADDR: address, PGPORT: String(target.port),
+    PGDATABASE: target.database, PGUSER: target.user,
+    ...(target.password ? { PGPASSWORD: target.password } : {}),
+    PGSSLMODE: target.sslmode, PGCONNECT_TIMEOUT: &quot;5&quot;, PGAPPNAME: &quot;gp-readonly-preflight&quot;,
+    PGGSSENCMODE: &quot;disable&quot;,
+    PGOPTIONS: &quot;-c default_transaction_read_only=on -c statement_timeout=5000 -c lock_timeout=1000&quot; };
+}
+function verifyResult(text, target, address) {
+  let v;
+  try { v = JSON.parse(text); } catch { stop(&quot;SERVER_METADATA_UNRECOGNIZED&quot;); }
+  const checks = {
+    readOnlyTransaction: v?.readOnly === &quot;on&quot;,
+    configuredDatabaseMatches: v?.database === target.database,
+    authenticationIdentityMatches: v?.user === target.user,
+    pinnedAddressMatches: v?.address === address,
+    configuredPortMatches: v?.port === target.port,
+    serverVersionRecognized: /^\d{5,6}$/.test(String(v?.version))
+  };
+  if (Object.values(checks).some(value =&gt; !value)) {
+    const error = new PreflightStop(&quot;SERVER_IDENTITY_OR_READ_ONLY_MISMATCH&quot;);
+    error.checks = checks;
+    throw error;
+  }
+  return Number(v.version);
+}
+async function run() {
+  if (process.platform !== &quot;darwin&quot; || process.getuid() === 0) stop(&quot;NATIVE_MAC_USER_REQUIRED&quot;);
+  const uid = process.getuid(), home = fs.realpathSync(os.homedir());
+  const root = path.join(home, &quot;GuardianPosseHub&quot;);
+  const rootStat = fs.lstatSync(root);
+  if (!rootStat.isDirectory() || rootStat.isSymbolicLink() ||
+      rootStat.uid !== uid || (rootStat.mode &amp; 0o022)) stop(&quot;WORKING_ROOT_REQUIRES_REVIEW&quot;);
+  const config = path.join(root, &quot;.env.offline&quot;);
+  ownedFile(config, uid, true);
+  const before = fs.readFileSync(config);
+  if (before.length &gt; 131072) stop(&quot;CONFIG_TOO_LARGE&quot;);
+  const target = targetFrom(before.toString(&quot;utf8&quot;), os.userInfo().username);
+  const address = target.host === &quot;localhost&quot; ? (await dns.lookup(&quot;localhost&quot;)).address : target.host;
+  if (![&quot;127.0.0.1&quot;, &quot;::1&quot;].includes(address)) stop(&quot;RESOLUTION_NOT_LOOPBACK&quot;);
+  const base = { HOME: home, PATH: &quot;/usr/bin:/bin:/usr/sbin:/sbin&quot;, LANG: &quot;C&quot;, LC_ALL: &quot;C&quot; };
+  const psql = findPsql(uid), psqlVersion = toolVersion(psql, base);
+  const dumpCandidate = path.join(path.dirname(psql), &quot;pg_dump&quot;);
+  const pgDumpVersion = fs.existsSync(dumpCandidate)
+    ? toolVersion(pgTool(dumpCandidate, uid), base) : null;
+  const serverVersionNumber = verifyResult(execRead(psql,
+    [&quot;-X&quot;, &quot;-w&quot;, &quot;-qAt&quot;, &quot;-v&quot;, &quot;ON_ERROR_STOP=1&quot;],
+    connectionEnv(target, address, base), SQL), target, address);
+  ownedFile(config, uid, true);
+  if (!before.equals(fs.readFileSync(config))) stop(&quot;CONFIG_CHANGED_DURING_CHECK&quot;);
+  const serverMajor = Math.floor(serverVersionNumber / 10000);
+  return { status: &quot;LOCAL_DATABASE_READ_ONLY_METADATA_OBSERVED&quot;,
+    configuredHost: target.host, connectedAddress: address, port: target.port,
+    configuredDatabaseMatches: true, configuredAuthenticationIdentityMatches: true,
+    authenticationIdentitySource: target.userSource, transactionReadOnly: true,
+    psqlPath: psql, psqlVersion, pgDumpVersion, serverVersionNumber, serverMajor,
+    pgDumpMajorAtLeastServerMajor: pgDumpVersion ? Number(pgDumpVersion.split(&quot;.&quot;)[0]) &gt;= serverMajor : null,
+    binding: &quot;CONFIGURED_ENDPOINT_ONLY_NOT_LIVE_HUB_SESSION_OR_CLUSTER_ATTESTATION&quot;,
+    configBytesUnchanged: true, tableData: &quot;NOT_READ&quot;,
+    backupsRestoresSchemaStateServiceChanges: &quot;NOT_RUN&quot;, productionReady: false };
+}
+function reportFailure(error) {
+  // Never print caught messages: filesystem/libpq errors can contain sensitive data.
+  console.error(JSON.stringify({ status: &quot;STOP&quot;,
+    reason: error instanceof PreflightStop ? error.code : &quot;LOCAL_METADATA_UNAVAILABLE&quot;,
+    ...(error instanceof PreflightStop &amp;&amp; error.checks ? { checks: error.checks } : {}),
+    rawErrorsAndCredentials: &quot;NOT_EMITTED&quot;, productionReady: false }, null, 2));
+  process.exitCode = 1;
+}
+if (require.main === module || process.argv.length === 1)
+  run().then(v =&gt; console.log(JSON.stringify(v, null, 2))).catch(reportFailure);
+module.exports = { SQL, targetFrom, connectionEnv, verifyResult, execRead, toolVersion, pgTool, reportFailure };
+})(name=&gt;name===&quot;./mac-api-account-custody-readonly.cjs&quot;?custody.exports:name===&quot;./mac-same-cluster-account-discovery-readonly.cjs&quot;?shared.exports:require(name),core,core.exports);
+const storage={exports:{}};
+(function(require,module,exports){
+&quot;use strict&quot;;
+const fs = require(&quot;node:fs&quot;), os = require(&quot;node:os&quot;), path = require(&quot;node:path&quot;);
+const dns = require(&quot;node:dns/promises&quot;), crypto = require(&quot;node:crypto&quot;);
+const core = require(&quot;./mac-hub-local-db-preflight.cjs&quot;);
+const CLIENT_DIR = &quot;/opt/homebrew/Cellar/postgresql@16/16.14_1/bin&quot;;
+class RecoveryStop extends Error {
+  constructor(code, checks) { super(&quot;Recovery preflight stopped&quot;); this.code = code; this.checks = checks; }
+}
+const stop = (code, checks) =&gt; { throw new RecoveryStop(code, checks); };
+function metadataSQL(restoreName) {
+  if (!/^gp_hub_recovery_\d{8}_\d{6}$/.test(restoreName)) stop(&quot;INVALID_RESTORE_NAME&quot;);
+  return `BEGIN READ ONLY;
+SELECT pg_catalog.json_build_object(
+ &#39;version&#39;, pg_catalog.current_setting(&#39;server_version_num&#39;),
+ &#39;database&#39;, pg_catalog.current_database(), &#39;user&#39;, SESSION_USER::text,
+ &#39;readOnly&#39;, pg_catalog.current_setting(&#39;transaction_read_only&#39;),
+ &#39;address&#39;, pg_catalog.host(pg_catalog.inet_server_addr()),
+ &#39;port&#39;, pg_catalog.inet_server_port(),
+ &#39;dataDirectory&#39;, pg_catalog.current_setting(&#39;data_directory&#39;),
+ &#39;systemIdentifier&#39;, (SELECT system_identifier::text FROM pg_catalog.pg_control_system()),
+ &#39;databaseBytes&#39;, pg_catalog.pg_database_size(pg_catalog.current_database()),
+ &#39;canCreateDatabase&#39;, (SELECT rolcreatedb OR rolsuper FROM pg_catalog.pg_roles WHERE rolname = SESSION_USER),
+ &#39;restoreNameExists&#39;, EXISTS(SELECT 1 FROM pg_catalog.pg_database WHERE datname = &#39;${restoreName}&#39;),
+ &#39;extensions&#39;, (SELECT pg_catalog.json_agg(extname) FROM pg_catalog.pg_extension),
+ &#39;customFunctions&#39;, (SELECT count(*) FROM pg_catalog.pg_proc p
+   JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+   WHERE n.nspname NOT IN (&#39;pg_catalog&#39;, &#39;information_schema&#39;) AND n.nspname NOT LIKE &#39;pg_toast%&#39;
+   AND NOT EXISTS(SELECT 1 FROM pg_catalog.pg_depend d
+     WHERE d.classid = &#39;pg_catalog.pg_proc&#39;::regclass AND d.objid = p.oid AND d.deptype = &#39;e&#39;)),
+ &#39;eventTriggers&#39;, (SELECT count(*) FROM pg_catalog.pg_event_trigger),
+ &#39;foreignServers&#39;, (SELECT count(*) FROM pg_catalog.pg_foreign_server),
+ &#39;foreignTables&#39;, (SELECT count(*) FROM pg_catalog.pg_foreign_table),
+ &#39;subscriptions&#39;, (SELECT count(*) FROM pg_catalog.pg_subscription
+   WHERE subdbid = (SELECT oid FROM pg_catalog.pg_database WHERE datname = pg_catalog.current_database())),
+ &#39;publications&#39;, (SELECT count(*) FROM pg_catalog.pg_publication));
+ROLLBACK;`;
+}
+function requireDirectory(io, directory, uid, privateDirectory = false) {
+  const st = io.lstatSync(directory);
+  if (!st.isDirectory() || st.isSymbolicLink() || st.uid !== uid ||
+      (st.mode &amp; (privateDirectory ? 0o077 : 0o022)))
+    stop(&quot;DIRECTORY_ACCESS_METADATA_REQUIRES_REVIEW&quot;);
+}
+function restoreChecks(v) {
+  return {
+    databaseCreationPrivilege: v.canCreateDatabase === true,
+    restoreNameUnused: v.restoreNameExists === false,
+    databaseSizeRecognized: Number.isSafeInteger(v.databaseBytes) &amp;&amp; v.databaseBytes &gt; 0,
+    controlIdentifierRecognized: typeof v.systemIdentifier === &quot;string&quot; &amp;&amp; /^\d{1,20}$/.test(v.systemIdentifier),
+    supportedExtensionsOnly: Array.isArray(v.extensions) &amp;&amp; v.extensions.length &gt; 0 &amp;&amp;
+      v.extensions.every(e =&gt; [&quot;plpgsql&quot;, &quot;pgcrypto&quot;, &quot;uuid-ossp&quot;].includes(e)),
+    noCustomFunctions: v.customFunctions === 0,
+    noEventTriggers: v.eventTriggers === 0,
+    noForeignServers: v.foreignServers === 0,
+    noForeignTables: v.foreignTables === 0,
+    noSubscriptions: v.subscriptions === 0,
+    noPublications: v.publications === 0
+  };
+}
+function availableBytes(io, directory) {
+  const s = io.statfsSync(directory);
+  const bytes = s.bavail * s.bsize;
+  if (!Number.isSafeInteger(bytes) || bytes &lt; 0) stop(&quot;FREE_SPACE_UNRECOGNIZED&quot;);
+  return bytes;
+}
+function volumeInfo(directory, base, execute) {
+  const df = core.execRead(&quot;/bin/df&quot;, [&quot;-P&quot;, directory], base, undefined, execute);
+  const lines = df.split(/\r?\n/);
+  if (lines.length !== 2) stop(&quot;VOLUME_MAPPING_UNRECOGNIZED&quot;);
+  const device = lines[1].trim().split(/\s+/)[0];
+  if (!/^\/dev\/disk\d+(?:s\d+)+$/.test(device)) stop(&quot;VOLUME_MAPPING_UNRECOGNIZED&quot;);
+  const plist = core.execRead(&quot;/usr/sbin/diskutil&quot;, [&quot;info&quot;, &quot;-plist&quot;, device], base, undefined, execute);
+  const json = core.execRead(&quot;/usr/bin/plutil&quot;, [&quot;-convert&quot;, &quot;json&quot;, &quot;-o&quot;, &quot;-&quot;, &quot;-&quot;], base, plist, execute);
+  let v;
+  try { v = JSON.parse(json); } catch { stop(&quot;VOLUME_METADATA_UNRECOGNIZED&quot;); }
+  if (!v || typeof v.VolumeUUID !== &quot;string&quot; ||
+      !/^[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12}$/i.test(v.VolumeUUID))
+    stop(&quot;VOLUME_IDENTITY_UNRECOGNIZED&quot;);
+  return v;
+}
+function encryptedVolume(v, startup) {
+  // Hardware encryption alone is not equivalent to FileVault user protection.
+  return v.FileVault === true ||
+    (v.VolumeUUID.toUpperCase() === startup.VolumeUUID.toUpperCase());
+}
+function noGrantingACL(directory, base, execute, inheritedOnly = false) {
+  const text = core.execRead(&quot;/bin/ls&quot;, [&quot;-lde&quot;, directory], base, undefined, execute);
+  const lines = text.split(/\r?\n/);
+  if (!/^d[rwxStTs-]{9}(?:[+@])?\s/.test(lines[0]) ||
+      lines.slice(1).some(line =&gt; line.trim() &amp;&amp; !/^\s*\d+:\s/.test(line)))
+    stop(&quot;ACL_METADATA_UNRECOGNIZED&quot;);
+  return !lines.slice(1).some(line =&gt; /^\s*\d+:\s/.test(line) &amp;&amp;
+    /\ballow\b/.test(line) &amp;&amp; (!inheritedOnly || /\b(?:file_inherit|directory_inherit)\b/.test(line)));
+}
+function reportFailure(error) {
+  if (!(error instanceof RecoveryStop)) return core.reportFailure(error);
+  console.error(JSON.stringify({ status: &quot;STOP&quot;, reason: error.code,
+    ...(error.checks ? { checks: error.checks } : {}),
+    rawErrorsAndCredentials: &quot;NOT_EMITTED&quot;, backupsRestoresWrites: &quot;NOT_RUN&quot;,
+    productionReady: false }, null, 2));
+  process.exitCode = 1;
+}
+async function run(deps = {}) {
+  const io = deps.fs || fs, platform = deps.platform || process.platform;
+  const uid = deps.uid ?? process.getuid(), execute = deps.execute;
+  if (platform !== &quot;darwin&quot; || uid === 0) stop(&quot;NATIVE_MAC_USER_REQUIRED&quot;);
+  const home = io.realpathSync(deps.home || os.homedir());
+  requireDirectory(io, home, uid);
+  const root = path.join(home, &quot;GuardianPosseHub&quot;);
+  requireDirectory(io, root, uid);
+  const config = path.join(root, &quot;.env.offline&quot;), cs = io.lstatSync(config);
+  if (!cs.isFile() || cs.isSymbolicLink() || cs.uid !== uid || (cs.mode &amp; 0o077) || cs.size &gt; 131072)
+    stop(&quot;UNSAFE_CONFIG_METADATA&quot;);
+  const before = io.readFileSync(config);
+  if (before.length &gt; 131072) stop(&quot;CONFIG_TOO_LARGE&quot;);
+  const target = core.targetFrom(before.toString(&quot;utf8&quot;), deps.macUser || os.userInfo().username);
+  const address = target.host === &quot;localhost&quot;
+    ? (await (deps.lookup || dns.lookup)(&quot;localhost&quot;)).address : target.host;
+  if (![&quot;127.0.0.1&quot;, &quot;::1&quot;].includes(address)) stop(&quot;RESOLUTION_NOT_LOOPBACK&quot;);
+  const base = { HOME: home, PATH: &quot;/usr/bin:/bin:/usr/sbin:/sbin&quot;, LANG: &quot;C&quot;, LC_ALL: &quot;C&quot; };
+  const clients = {};
+  for (const name of [&quot;psql&quot;, &quot;pg_dump&quot;, &quot;pg_restore&quot;]) {
+    const file = path.join(CLIENT_DIR, name), real = io.realpathSync(file), st = io.lstatSync(real);
+    if (real !== file || !st.isFile() || st.isSymbolicLink() ||
+        ![0, uid].includes(st.uid) || (st.mode &amp; 0o022) || !(st.mode &amp; 0o111))
+      stop(&quot;PINNED_CLIENT_METADATA_REQUIRES_REVIEW&quot;);
+    const text = core.execRead(real, [&quot;--version&quot;], base, undefined, execute);
+    if (!new RegExp(`^${name} \\(PostgreSQL\\) 16\\.14(?:\\s|$)`).test(text))
+      stop(&quot;PINNED_CLIENT_VERSION_CHANGED&quot;);
+    clients[name] = real;
+  }
+  const stamp = (deps.now || new Date()).toISOString().replace(/[-:]/g, &quot;&quot;).replace(&quot;T&quot;, &quot;_&quot;).slice(0, 15);
+  const restoreName = `gp_hub_recovery_${stamp}`;
+  const text = core.execRead(clients.psql, [&quot;-X&quot;, &quot;-w&quot;, &quot;-qAt&quot;, &quot;-v&quot;, &quot;ON_ERROR_STOP=1&quot;],
+    core.connectionEnv(target, address, base), metadataSQL(restoreName), execute);
+  const serverVersion = core.verifyResult(text, target, address);
+  if (serverVersion !== 160014) stop(&quot;SERVER_VERSION_CHANGED&quot;);
+  const v = JSON.parse(text), checks = restoreChecks(v);
+  if (Object.values(checks).some(ok =&gt; !ok)) stop(&quot;RESTORE_PREREQUISITES_REQUIRE_REVIEW&quot;, checks);
+  if (typeof v.dataDirectory !== &quot;string&quot; || !path.isAbsolute(v.dataDirectory) ||
+      v.dataDirectory.length &gt; 4096 || /[\0\r\n]/.test(v.dataDirectory))
+    stop(&quot;DATA_DIRECTORY_UNRECOGNIZED&quot;);
+  const dataDirectory = io.realpathSync(v.dataDirectory);
+  requireDirectory(io, dataDirectory, uid, true);
+  const recoveryBase = path.join(home, &quot;GuardianPosseHub-recovery&quot;);
+  const baseExists = io.existsSync(recoveryBase);
+  if (baseExists) requireDirectory(io, recoveryBase, uid, true);
+  const parent = baseExists ? recoveryBase : home;
+  const runDirectory = path.join(recoveryBase, stamp);
+  if (io.existsSync(runDirectory)) stop(&quot;RECOVERY_DIRECTORY_COLLISION&quot;);
+  if (core.execRead(&quot;/usr/bin/fdesetup&quot;, [&quot;status&quot;], base, undefined, execute) !== &quot;FileVault is On.&quot;)
+    stop(&quot;STARTUP_FILEVAULT_NOT_CONFIRMED&quot;);
+  const startup = volumeInfo(&quot;/System/Volumes/Data&quot;, base, execute);
+  const backupVolume = volumeInfo(parent, base, execute), databaseVolume = volumeInfo(dataDirectory, base, execute);
+  const required = v.databaseBytes * 3 + 2 * 1024 ** 3;
+  if (!Number.isSafeInteger(required)) stop(&quot;SPACE_ESTIMATE_UNRECOGNIZED&quot;);
+  const storageChecks = {
+    backupVolumeProtected: encryptedVolume(backupVolume, startup),
+    databaseVolumeProtected: encryptedVolume(databaseVolume, startup),
+    backupParentACLAcceptable: noGrantingACL(parent, base, execute, !baseExists),
+    databaseDirectoryACLAcceptable: noGrantingACL(dataDirectory, base, execute),
+    backupSpaceAvailable: availableBytes(io, parent) &gt;= required,
+    databaseSpaceAvailable: availableBytes(io, dataDirectory) &gt;= required
+  };
+  if (Object.values(storageChecks).some(ok =&gt; !ok)) stop(&quot;STORAGE_PREREQUISITES_REQUIRE_REVIEW&quot;, storageChecks);
+  const after = io.lstatSync(config);
+  if (!after.isFile() || after.isSymbolicLink() || after.uid !== uid || (after.mode &amp; 0o077) ||
+      !before.equals(io.readFileSync(config))) stop(&quot;CONFIG_CHANGED_DURING_CHECK&quot;);
+  return {
+    status: &quot;RECOVERY_PREFLIGHT_METADATA_OBSERVED&quot;,
+    checks: { ...checks, ...storageChecks }, serverVersion: &quot;16.14&quot;, clientVersion: &quot;16.14&quot;,
+    plannedRestoreDatabase: restoreName, plannedBackupLocation: &quot;$HOME/GuardianPosseHub-recovery/&quot; + stamp,
+    estimatedRequiredGiB: Math.ceil(required / 1024 ** 3),
+    sourceBinding: &quot;CONFIGURED_ENDPOINT_PLUS_OBSERVED_CONTROL_IDENTIFIER_NOT_LIVE_HUB_SESSION&quot;,
+    controlIdentifierDigest: crypto.createHash(&quot;sha256&quot;).update(v.systemIdentifier).digest(&quot;hex&quot;),
+    tableData: &quot;NOT_READ_CATALOG_METADATA_ONLY&quot;, configBytesUnchanged: true,
+    archiveReview: &quot;NOT_RUN_REQUIRED_BEFORE_RESTORE&quot;,
+    syncOrExternalBackupExclusion: &quot;NOT_ESTABLISHED_REQUIRES_OPERATOR_CONFIRMATION&quot;,
+    backupsRestoresWrites: &quot;NOT_RUN&quot;, productionReady: false
+  };
+}
+if (require.main === module || process.argv.length === 1)
+  run().then(v =&gt; console.log(JSON.stringify(v, null, 2))).catch(reportFailure);
+module.exports = { run, reportFailure, metadataSQL, restoreChecks, volumeInfo, encryptedVolume,
+  requireDirectory, availableBytes, noGrantingACL, CLIENT_DIR };
+})(name=&gt;name===&quot;./mac-api-account-custody-readonly.cjs&quot;?custody.exports:name===&quot;./mac-same-cluster-account-discovery-readonly.cjs&quot;?shared.exports:name===&quot;./mac-hub-local-db-preflight.cjs&quot;?core.exports:require(name),storage,storage.exports);
+const backup={exports:{}};
+(function(require,module,exports){
+&quot;use strict&quot;;
+const fs = require(&quot;node:fs&quot;), os = require(&quot;node:os&quot;), path = require(&quot;node:path&quot;);
+const crypto = require(&quot;node:crypto&quot;), { spawnSync } = require(&quot;node:child_process&quot;);
+const custody = require(&quot;./mac-api-account-custody-readonly.cjs&quot;);
+const shared = require(&quot;./mac-same-cluster-account-discovery-readonly.cjs&quot;);
+const storage = require(&quot;./mac-hub-recovery-preflight.cjs&quot;);
+function stop(code) { throw Object.assign(new Error(code), { code }); }
+const META_SQL = `SELECT pg_catalog.json_build_object(
+ &#39;database&#39;, pg_catalog.current_database(),
+ &#39;databaseOid&#39;, (SELECT oid::text FROM pg_catalog.pg_database WHERE datname=pg_catalog.current_database()),
+ &#39;version&#39;, pg_catalog.current_setting(&#39;server_version_num&#39;),
+ &#39;dataDirectory&#39;, pg_catalog.current_setting(&#39;data_directory&#39;),
+ &#39;bytes&#39;, pg_catalog.pg_database_size(pg_catalog.current_database()));`;
+function runTool(tool, args, env, execute, fd) {
+  const result = execute(tool, args, { env, encoding: &quot;utf8&quot;, timeout: 300000,
+    killSignal: &quot;SIGKILL&quot;, maxBuffer: 65536,
+    stdio: [&quot;ignore&quot;, fd === undefined ? &quot;pipe&quot; : fd, &quot;pipe&quot;] });
+  if (result.error || result.status !== 0) stop(&quot;BACKUP_TOOL_FAILED_NO_RAW_OUTPUT&quot;);
+  return result.stdout?.trim() || &quot;&quot;;
+}
+function selectClients(context, io, execute, uid = process.getuid()) {
+  const env = { PATH: context.localClient.envPath, HOME: &quot;/nonexistent&quot;, LC_ALL: &quot;C&quot; };
+  for (const directory of [...new Set([path.dirname(context.localClient.path),
+    &quot;/opt/homebrew/opt/postgresql@16/bin&quot;, &quot;/opt/homebrew/opt/libpq/bin&quot;])]) {
+    const pair = {};
+    let compatible = true;
+    for (const name of [&quot;pg_dump&quot;, &quot;pg_restore&quot;]) {
+      const candidate = path.join(directory, name);
+      if (!io.existsSync(candidate)) { compatible = false; break; }
+      const real = io.realpathSync(candidate), st = io.lstatSync(real);
+      if (!/^\/opt\/homebrew\/Cellar\/(?:postgresql(?:@\d+)?|libpq)\/[A-Za-z0-9_.-]+\/bin\/(?:pg_dump|pg_restore)$/.test(real) ||
+          !st.isFile() || st.isSymbolicLink() || ![0, uid].includes(st.uid) ||
+          (st.mode &amp; 0o022) || !(st.mode &amp; 0o111)) stop(&quot;BACKUP_CLIENT_METADATA_UNSAFE&quot;);
+      const version = runTool(real, [&quot;--version&quot;], env, execute);
+      if (!new RegExp(`^${name} \\(PostgreSQL\\) 16\\.\\d+(?:\\s|$)`).test(version)) {
+        compatible = false; break;
+      }
+      pair[name] = real;
+    }
+    if (compatible) return pair;
+  }
+  stop(&quot;EXISTING_POSTGRES16_BACKUP_CLIENTS_REQUIRED&quot;);
+}
+function readStorageConfirmation(io, fd, onBlank = () =&gt; {}) {
+  const byte = Buffer.alloc(1);
+  // Pasted heredocs can leave newline(s) queued on the controlling terminal.
+  // Empty lines are never approval; wait for an explicit nonempty answer.
+  for (let skipped = 0; skipped &lt;= 8; skipped++) {
+    let answer = &quot;&quot;;
+    for (;;) {
+      if (!io.readSync(fd, byte, 0, 1, null)) return false;
+      if (byte[0] === 10 || byte[0] === 13) break;
+      answer += String.fromCharCode(byte[0]);
+      if (answer.length &gt; 64) return false;
+    }
+    if (answer === &quot;MAC_LOCAL_BACKUP_ONLY&quot;) return true;
+    if (answer.trim() !== &quot;&quot;) return false;
+    if (skipped === 0) onBlank();
+  }
+  return false;
+}
+function confirmLocalStorage() {
+  // This is a non-secret custody attestation, never a password prompt.
+  const fd = fs.openSync(&quot;/dev/tty&quot;, fs.constants.O_RDWR | fs.constants.O_NOFOLLOW);
+  try {
+    if (!fs.fstatSync(fd).isCharacterDevice()) stop(&quot;LOCAL_STORAGE_CONFIRMATION_REQUIRED&quot;);
+    fs.writeSync(fd, &quot;\nConfirm $HOME/GuardianPosseHub-recovery is excluded from cloud sync and external backup/export. &quot; +
+      &quot;No secrets requested. Type MAC_LOCAL_BACKUP_ONLY (or Ctrl+C to stop): &quot;);
+    return readStorageConfirmation(fs, fd, () =&gt; fs.writeSync(fd,
+      &quot;\nNo confirmation yet. Type MAC_LOCAL_BACKUP_ONLY only if the storage exclusion is confirmed, &quot; +
+      &quot;or Ctrl+C to stop: &quot;));
+  } finally { fs.closeSync(fd); }
+}
+function privateFile(io, file, uid) {
+  const st = io.lstatSync(file);
+  if (!st.isFile() || st.isSymbolicLink() || st.uid !== uid ||
+      (st.mode &amp; 0o077) || st.nlink !== 1 || st.size &lt; 1) stop(&quot;BACKUP_FILE_METADATA_UNSAFE&quot;);
+  return st;
+}
+function sameFile(a, b) {
+  return [&quot;dev&quot;, &quot;ino&quot;, &quot;uid&quot;, &quot;mode&quot;, &quot;size&quot;, &quot;nlink&quot;, &quot;mtimeMs&quot;, &quot;ctimeMs&quot;].every(k =&gt; a[k] === b[k]);
+}
+function digestFile(io, file, uid) {
+  const before = privateFile(io, file, uid);
+  const fd = io.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+  try {
+    if (!sameFile(before, io.fstatSync(fd))) stop(&quot;BACKUP_FILE_CHANGED&quot;);
+    const hash = crypto.createHash(&quot;sha256&quot;), buffer = Buffer.alloc(65536);
+    let position = 0;
+    for (;;) {
+      const n = io.readSync(fd, buffer, 0, buffer.length, position);
+      if (!n) break;
+      position += n; if (position &gt; before.size) stop(&quot;BACKUP_FILE_CHANGED&quot;);
+      hash.update(buffer.subarray(0, n));
+    }
+    buffer.fill(0);
+    if (position !== before.size || !sameFile(before, io.fstatSync(fd)) ||
+        !sameFile(before, privateFile(io, file, uid))) stop(&quot;BACKUP_FILE_CHANGED&quot;);
+    return { bytes: position, sha256: hash.digest(&quot;hex&quot;) };
+  } finally { io.closeSync(fd); }
+}
+function newOutput(io, file, write) {
+  const fd = io.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT |
+    fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
+  try { write(fd); io.fsyncSync(fd); } finally { io.closeSync(fd); }
+}
+function writeReceipt(io, file, receipt) {
+  newOutput(io, file, fd =&gt; io.writeSync(fd, JSON.stringify(receipt, null, 2) + &quot;\n&quot;));
+}
+function assertSocket(context, io, uid) {
+  const st = io.lstatSync(context.localClient.socket), old = context.localClient.socketIdentity;
+  if (!st.isSocket() || st.uid !== uid || st.dev !== old.dev || st.ino !== old.ino)
+    stop(&quot;SOURCE_SOCKET_CHANGED&quot;);
+}
+function sourceMetadata(context) {
+  const meta = context.read(context.database, shared.guardedSql(context.cluster, META_SQL));
+  if (meta.guard || meta.database !== context.database || meta.databaseOid !== context.databaseOid ||
+      meta.version !== &quot;160014&quot; || !Number.isSafeInteger(meta.bytes) || meta.bytes &lt; 1)
+    stop(&quot;PINNED_BACKUP_SOURCE_METADATA_UNVERIFIED&quot;);
+  return meta;
+}
+async function backup(context, approval, deps, state) {
+  if (custody.fingerprint(&quot;pg-system-identifier&quot;, context.cluster) !== approval.expectedClusterFingerprint)
+    stop(&quot;APPROVED_CLUSTER_FINGERPRINT_MISMATCH&quot;);
+  if (shared.databaseFingerprint(context.cluster, context.databaseOid, context.database) !== approval.expectedBoundDatabaseFingerprint)
+    stop(&quot;APPROVED_API_DATABASE_FINGERPRINT_MISMATCH&quot;);
+  if (!context.localClient) stop(&quot;BOUND_LOCAL_CLIENT_REQUIRED&quot;);
+  const io = deps.fs || fs, execute = deps.execute || spawnSync;
+  const uid = deps.uid ?? process.getuid();
+  const home = io.realpathSync(deps.home || os.userInfo().homedir);
+  storage.requireDirectory(io, home, uid);
+  const source = sourceMetadata(context);
+  if (typeof source.dataDirectory !== &quot;string&quot; || !path.isAbsolute(source.dataDirectory) ||
+      source.dataDirectory.length &gt; 4096 || /[\0\r\n]/.test(source.dataDirectory))
+    stop(&quot;SOURCE_DATA_DIRECTORY_UNVERIFIED&quot;);
+  const dataDirectory = io.realpathSync(source.dataDirectory);
+  storage.requireDirectory(io, dataDirectory, uid, true);
+  assertSocket(context, io, uid);
+  const clients = deps.selectClients ? deps.selectClients(context, io, execute) : selectClients(context, io, execute, uid);
+  const baseEnv = { PATH: context.localClient.envPath, HOME: &quot;/nonexistent&quot;, LC_ALL: &quot;C&quot; };
+  const base = path.join(home, &quot;GuardianPosseHub-recovery&quot;), exists = io.existsSync(base);
+  if (exists) storage.requireDirectory(io, base, uid, true);
+  const parent = exists ? base : home;
+  if (storage.noGrantingACL(parent, baseEnv, execute, !exists) !== true)
+    stop(&quot;BACKUP_PARENT_ACL_UNSAFE&quot;);
+  if (runTool(&quot;/usr/bin/fdesetup&quot;, [&quot;status&quot;], baseEnv, execute) !== &quot;FileVault is On.&quot;)
+    stop(&quot;BACKUP_FILEVAULT_NOT_CONFIRMED&quot;);
+  const startup = storage.volumeInfo(&quot;/System/Volumes/Data&quot;, baseEnv, execute);
+  if (!storage.encryptedVolume(storage.volumeInfo(parent, baseEnv, execute), startup))
+    stop(&quot;BACKUP_VOLUME_NOT_PROTECTED&quot;);
+  if (!storage.encryptedVolume(storage.volumeInfo(dataDirectory, baseEnv, execute), startup) ||
+      !storage.noGrantingACL(dataDirectory, baseEnv, execute))
+    stop(&quot;SOURCE_DATA_STORAGE_NOT_PROTECTED&quot;);
+  const required = source.bytes * 3 + 2 * 1024 ** 3;
+  if (!Number.isSafeInteger(required) || storage.availableBytes(io, parent) &lt; required)
+    stop(&quot;BACKUP_SPACE_INSUFFICIENT&quot;);
+  if (!(deps.confirmLocalStorage || confirmLocalStorage)()) stop(&quot;LOCAL_STORAGE_CONFIRMATION_REQUIRED&quot;);
+  // New paths only; never normalize permissions or overwrite existing media.
+  if (!exists) {
+    io.mkdirSync(base, { mode: 0o700 });
+    state.filesWritten = true; state.location = &quot;$HOME/GuardianPosseHub-recovery&quot;;
+  }
+  storage.requireDirectory(io, base, uid, true);
+  if (!storage.noGrantingACL(base, baseEnv, execute)) stop(&quot;BACKUP_DIRECTORY_ACL_UNSAFE&quot;);
+  const runId = `backup_${crypto.randomBytes(12).toString(&quot;hex&quot;)}`;
+  const directory = path.join(base, runId);
+  io.mkdirSync(directory, { mode: 0o700 });
+  state.location = `$HOME/GuardianPosseHub-recovery/${runId}`;
+  state.filesWritten = true;
+  storage.requireDirectory(io, directory, uid, true);
+  if (!storage.noGrantingACL(directory, baseEnv, execute)) stop(&quot;BACKUP_DIRECTORY_ACL_UNSAFE&quot;);
+  const directoryBefore = io.lstatSync(directory);
+  const rootBefore = io.lstatSync(base);
+  const sourceBinding = { clusterFingerprint: approval.expectedClusterFingerprint,
+    databaseFingerprint: approval.expectedBoundDatabaseFingerprint };
+  const bindings = () =&gt; {
+    storage.requireDirectory(io, base, uid, true); storage.requireDirectory(io, directory, uid, true);
+    const r = io.lstatSync(base), d = io.lstatSync(directory);
+    if (r.dev !== rootBefore.dev || r.ino !== rootBefore.ino ||
+        d.dev !== directoryBefore.dev || d.ino !== directoryBefore.ino)
+      stop(&quot;BACKUP_DIRECTORY_CHANGED&quot;);
+    assertSocket(context, io, uid); sourceMetadata(context);
+  };
+  writeReceipt(io, path.join(directory, &quot;intent.json&quot;), {
+    schema: &quot;gp.mac-hub.pinned-backup-intent.v1&quot;, ...sourceBinding,
+    status: &quot;BACKUP_REQUESTED&quot;, scope: &quot;DATABASE_SNAPSHOT_AND_PRIVATE_ARCHIVE_REVIEW_MATERIAL_ONLY&quot;,
+    signature: &quot;NONE&quot;, restoreAuthorizedOnlyAfterArchiveReview: true
+  });
+  try {
+    const archive = path.join(directory, &quot;database.dump&quot;);
+    const env = custody.clientEnv(context.localClient.socketDirectory, context.database,
+      context.localClient.username, context.localClient.envPath);
+    // Metadata&#39;s 3.5-second query cap is unsuitable for a data COPY. Keep the
+    // dump read-only, with an explicit four-minute statement/five-second lock
+    // budget inside the five-minute process cap. No persistent settings change.
+    env.PGOPTIONS = &quot;-c default_transaction_read_only=on -c statement_timeout=240000 &quot; +
+      &quot;-c lock_timeout=5000 -c search_path=pg_catalog&quot;;
+    bindings();
+    newOutput(io, archive, fd =&gt; runTool(clients.pg_dump,
+      [&quot;--format=custom&quot;, &quot;--no-password&quot;, &quot;--no-owner&quot;, &quot;--no-privileges&quot;, &quot;--lock-wait-timeout=5000&quot;],
+      env, execute, fd));
+    bindings();
+    const dump = digestFile(io, archive, uid);
+    const toc = path.join(directory, &quot;archive-list.txt&quot;), schema = path.join(directory, &quot;schema-review.sql&quot;);
+    newOutput(io, toc, fd =&gt; runTool(clients.pg_restore, [&quot;--list&quot;, archive], baseEnv, execute, fd));
+    newOutput(io, schema, fd =&gt; runTool(clients.pg_restore,
+      [&quot;--schema-only&quot;, &quot;--no-owner&quot;, &quot;--no-privileges&quot;, &quot;--file=-&quot;, archive], baseEnv, execute, fd));
+    const files = [
+      { name: &quot;database.dump&quot;, ...dump },
+      { name: &quot;archive-list.txt&quot;, ...digestFile(io, toc, uid) },
+      { name: &quot;schema-review.sql&quot;, ...digestFile(io, schema, uid) }
+    ];
+    bindings();
+    if (digestFile(io, archive, uid).sha256 !== dump.sha256) stop(&quot;BACKUP_FILE_CHANGED&quot;);
+    const receipt = { schema: &quot;gp.mac-hub.pinned-backup.v1&quot;,
+      status: &quot;BACKUP_RETAINED_ARCHIVE_REVIEW_PENDING&quot;, ...sourceBinding, location: state.location, files,
+      archiveReadableByPgRestore: true, schemaExtractedNotExecuted: true,
+      archiveReview: &quot;NOT_PERFORMED&quot;, restoreGate: &quot;BLOCKED_PENDING_ARCHIVE_REVIEW&quot;,
+      operatorDeclaredLocalStorageExclusion: true, syncExclusionIndependentlyVerified: false,
+      backupScope: &quot;PG_DUMP_DATABASE_SNAPSHOT_NOT_APPLICATION_OR_KEY_RECOVERY&quot;,
+      sourceBinding: &quot;PINNED_PREFLIGHT_AND_GUARDED_METADATA_SOCKET_RECHECKED_NOT_PER_DUMP_SESSION_ATTESTATION&quot;,
+      configuredPasswordsUsed: false, appSecretsUsed: false, protectedConfigRead: false,
+      sourceDatabaseWrites: false, testDatabaseCreated: false, restoreExecuted: false,
+      originalHubFilesChanged: false, servicesRestarted: false, accountsCreated: false,
+      encodeRequested: false, signature: &quot;NONE&quot;, acceptedRecovery: &quot;NOT_VERIFIED&quot; };
+    writeReceipt(io, path.join(directory, &quot;backup-receipt.json&quot;), receipt);
+    state.backupComplete = true;
+    return receipt;
+  } catch (error) {
+    // Partial archives and their local failure receipt stay private and retained.
+    try { writeReceipt(io, path.join(directory, &quot;failure-receipt.json&quot;), failure(error, state)); } catch {}
+    throw error;
+  }
+}
+async function collect({ approvalBinding, ...deps } = {}) {
+  const state = { filesWritten: false, backupComplete: false, location: null };
+  try {
+    const approval = shared.validateApprovalBinding(approvalBinding);
+    const platform = deps.platform || process.platform, arch = deps.arch || process.arch;
+    const node = deps.node ?? Number(process.versions.node.split(&quot;.&quot;)[0]);
+    const uid = deps.uid ?? process.getuid?.();
+    if (platform !== &quot;darwin&quot; || arch !== &quot;arm64&quot; || !Number.isInteger(node) || node &lt; 22 ||
+        !Number.isInteger(uid) || uid &lt;= 0) stop(&quot;NATIVE_MAC_NODE22_USER_REQUIRED&quot;);
+    const observation = await custody.collect({ ...deps,
+      afterBoundObservation: context =&gt; backup(context, approval, deps, state) });
+    return observation.additionalDatabases;
+  } catch (error) {
+    error.backupState = state;
+    throw error;
+  }
+}
+function failure(error, state = error?.backupState || {}) {
+  const own = new Set([&quot;BACKUP_TOOL_FAILED_NO_RAW_OUTPUT&quot;, &quot;BACKUP_CLIENT_METADATA_UNSAFE&quot;,
+    &quot;EXISTING_POSTGRES16_BACKUP_CLIENTS_REQUIRED&quot;, &quot;BACKUP_FILE_METADATA_UNSAFE&quot;, &quot;BACKUP_FILE_CHANGED&quot;,
+    &quot;SOURCE_SOCKET_CHANGED&quot;, &quot;PINNED_BACKUP_SOURCE_METADATA_UNVERIFIED&quot;, &quot;BOUND_LOCAL_CLIENT_REQUIRED&quot;,
+    &quot;BACKUP_PARENT_ACL_UNSAFE&quot;, &quot;BACKUP_FILEVAULT_NOT_CONFIRMED&quot;, &quot;BACKUP_VOLUME_NOT_PROTECTED&quot;,
+    &quot;BACKUP_SPACE_INSUFFICIENT&quot;, &quot;BACKUP_DIRECTORY_ACL_UNSAFE&quot;, &quot;BACKUP_DIRECTORY_CHANGED&quot;,
+    &quot;LOCAL_STORAGE_CONFIRMATION_REQUIRED&quot;, &quot;SOURCE_DATA_DIRECTORY_UNVERIFIED&quot;,
+    &quot;SOURCE_DATA_STORAGE_NOT_PROTECTED&quot;, &quot;NATIVE_MAC_NODE22_USER_REQUIRED&quot;]);
+  return { schema: &quot;gp.mac-hub.pinned-backup.v1&quot;, status: &quot;STOPPED&quot;,
+    reason: own.has(error?.code) ? error.code : custody.failure(error).reason,
+    localFilesWritten: state.filesWritten === true, retainedLocation: state.location || null,
+    partialFilesMayExist: state.filesWritten === true, configuredPasswordsUsed: false,
+    rawErrorsAndDataReturned: false, sourceDatabaseWrites: false, testDatabaseCreated: false,
+    restoreExecuted: false, servicesRestarted: false, accountsCreated: false,
+    acceptedRecovery: &quot;NOT_VERIFIED&quot; };
+}
+module.exports = { collect, backup, failure, sourceMetadata, digestFile, selectClients, runTool, newOutput, confirmLocalStorage, readStorageConfirmation };
+
+})(name=&gt;name===&quot;./mac-api-account-custody-readonly.cjs&quot;?custody.exports:name===&quot;./mac-same-cluster-account-discovery-readonly.cjs&quot;?shared.exports:name===&quot;./mac-hub-local-db-preflight.cjs&quot;?core.exports:name===&quot;./mac-hub-recovery-preflight.cjs&quot;?storage.exports:require(name),backup,backup.exports);
+backup.exports.collect({approvalBinding:{&quot;expectedClusterFingerprint&quot;:&quot;15aba44fedcdad07ead05772eaa13cdd40b8434d4e79dd394c497ab92f8f765e&quot;,&quot;expectedBoundDatabaseFingerprint&quot;:&quot;45514c71de130c7d2e07127f0f26f0cd80c59b57e62ecbce720a47655b9f149c&quot;}}).then(v=&gt;console.log(JSON.stringify(v))).catch(e=&gt;{
+console.log(JSON.stringify(backup.exports.failure(e)));process.exitCode=1;});
+GP_PINNED_MAC_DATABASE_BACKUP
+</textarea>
+<p>After pasting, wait for the confirmation prompt, type <code>MAC_LOCAL_BACKUP_ONLY</code> yourself and press Return. Leading blank lines from paste are ignored, never accepted as approval. An incorrect nonempty answer or Ctrl+C stops the operation. If you cannot confirm the exclusion, stop.</p>
+<p>Transport checksum: <code>4f3e663989c107c2018ced01047a0ce8b6c0c131ec88a73eabdd8a2dfc5165b0</code>. Not a release signature or evidence of recoverability.</p></section>
+<section><h2>3. Expected output and restore gate</h2>
+<p><code>BACKUP_RETAINED_ARCHIVE_REVIEW_PENDING</code> with the two source fingerprints, a generated private location and SHA-256/size for the archive and review files. <code>pg_restore --list</code> and SQL extraction establish readability only; the extracted schema is <strong>not executed</strong>.</p>
+<p>Alternatively <code>STOPPED</code> with a fixed reason and whether private partial files may exist. Return only the JSON line, not terminal prompts, records, schema SQL, archives or raw errors.</p>
+<p><strong>Restore remains blocked:</strong> review the actual retained archive's executable schema before using the already-approved isolated restore scope. A later restore must bind these exact bytes and target only a new recovery-test database. Backup existence or readability is not accepted recovery. Never point restore at the original database.</p>
+<p>No local account creation, source activation, service restart, Encode retry or PCM acceptance follows from this backup receipt.</p></section>
+<script>document.getElementById('copy').addEventListener('click',async()=>{const box=document.getElementById('command');try{await navigator.clipboard.writeText(box.value);document.getElementById('copy-status').textContent=' Copied. Paste into Mac Terminal.';}catch{box.focus();box.select();document.getElementById('copy-status').textContent=' Command selected. Press Command+C.';}});</script></html>

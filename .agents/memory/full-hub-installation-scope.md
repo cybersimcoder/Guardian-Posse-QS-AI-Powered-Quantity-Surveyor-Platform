@@ -1,0 +1,124 @@
+---
+name: Full Hub installation scope
+description: Operator-approved scope for the full Hub installation, distinct from an entire-catalogue rollout.
+---
+
+The operator selected “KojieHub-linked apps and existing Pis,” not the entire
+product catalogue, for the full Hub installation on 2026-10-09.
+
+**Why:** The request expands the Hub's installation coverage beyond an auth-only
+repair but does not authorize installing every catalogue product, adding Pi roles,
+joining cloud record owners or replacing the operator's working Mac stack.
+
+**How to apply:** Cover the supported local workflows of Hub-linked applications,
+preserve existing Pi identities and the working runtime, and expose unsupported
+cloud workflows and native signing/hardware acceptance as blockers. Do not equate
+working download links or page availability with full installation acceptance.
+
+The operator explicitly includes a signed native package, protected-workflow
+qualification and physical Mac/Pi acceptance in this delivery.
+
+**Why:** The operator reiterated that these unfinished gates are needed alongside
+repository installation directions; source tools alone are not the requested result.
+
+**How to apply:** Keep all three gates in the release scope. Reuse the existing
+signing process after checking its actual coverage and trust pins, qualify both
+authorized workflows and denial cases, and retain target-bound acceptance before
+calling the full Hub ready.
+
+The full Hub installation page must also explain post-installation operation:
+opening local SpiderClaw/governance, LSOA startup, actual Nucleus data admission,
+independently approved codebook use, retained VeriGate receipts and deterministic
+PCM/RTOS action recall.
+
+**Why:** The operator requested these operating and acceptance instructions in
+addition to the installation button; transport checks and download links alone
+do not explain whether the integrated workflow works.
+
+**How to apply:** Keep fresh-install commands separate from existing-runtime
+cutover. Require actual retained evidence and explicit adapter coverage rather
+than implying every action is governed or that computing a digest approves a
+codebook. Preserve the chosen relay and separate its authentication from local
+Nucleus/receipt acceptance.
+
+Use the private guardian-posse-hub-nucleus-production repository's main branch
+as the intended Hub/Nucleus production source after reviewed source admission.
+Retain guardian-posse-sovereign-production as the unchanged predecessor and
+record its verified source provenance; the fresh repository has separate ancestry.
+
+**Why:** The operator originally selected the predecessor for an end-to-end CI/CD package
+covering authenticated GitHub download and both offline and online operations.
+They require the current Hub fixes and actual Nucleus data-routing changes, not
+only dependency/security PRs or an earlier source snapshot. On 2026-10-10 they
+requested a fresh production repository in the same scope and explicitly
+confirmed the new repository name.
+
+**How to apply:** Seed the fresh source through a private candidate and normal PR;
+do not confuse a metadata-only default-branch bootstrap with runnable source.
+Require clean-download builds, exact-byte inventory, software
+workflow qualification, and the existing signed/native/hardware acceptance.
+Repository selection does not authorize a merge, release publication, physical
+installation or changes to existing Pi roles.
+
+Installation instructions must name the absolute repository URL and absolute
+local clone destination. The operator requires all Hub-linked platforms locally,
+without cloud membership or cloud login blocking ordinary local availability.
+This does not authorize weakening privileged-action, custody or device gates.
+
+**Why:** The operator explicitly repeated full-platform installation and local
+access requirements when requesting the software operating SOP.
+
+**How to apply:** Document and verify every local application and its access
+adapter, rather than substituting hosted links or assuming a clone provides
+working local access. Preserve the working Mac; mark unavailable local adapters
+as incomplete instead of adding unrestricted authentication bypasses.
+
+## Consolidate field lessons into recurring installation checks
+
+## Primary Hub choices and installation discovery
+
+## Daily production operation is separate from installation
+
+The daily operator SOP assumes an installed, commissioned customer white-label
+system starting from approved power-off. Cover ordered startup, daily evidence
+checks, bounded safe recovery and handover; installation is not daily repair.
+
+**Why:** The user requested precise daily instructions for an operator, including
+how to start an already-installed production system and what to do when checks fail.
+
+**How to apply:** Require a completed site card with actual runtime, supervisor,
+URLs and delegated permissions. Preserve separate Pi roles and privileged approvals;
+never instruct operators to reinstall, reset identities or guess service names.
+
+## Hub installation discovery
+
+MacBook Pro with the retained decoder is the primary Hub design. Mac mini /
+Mac Studio-style customer hardware uses the same Mac installation family.
+Windows and Linux are expected platform-specific installation paths. Kojie Hub
+must make primary Hub scripts, existing Pi 1/Pi 2, product downloads and numbered
+online/offline instructions easy to find together, separate from advanced tools.
+
+**Why:** The user clarified this product scope after the command center became
+too crowded to find the installation path quickly.
+
+**How to apply:** Preserve existing working systems and authorization boundaries.
+Pair automated missing-dependency installation with versioned SOP/checklist and
+configuration-management evidence; do not equate listed hardware or installer
+completion with actual target acceptance.
+
+## Recurring field-installation checks
+
+Confirmed installation defects should become shared scripted checks and
+regressions, with one agent-readable workflow covering the Mac Hub and the
+existing two Pi roles. A sequence of new one-off Terminal repairs is not the
+requested end state. Keep fresh installation, approved migration, normal startup,
+read-only verification and recovery distinct.
+
+**Why:** After weeks of field-installation problems, the user explicitly asked
+for all three: Mac consolidation, Hub plus existing Pi-role coverage, and a full
+operator/agent runbook.
+
+**How to apply:** Preserve the established runtime and retained state. Turn each
+confirmed field lesson into a repeatable check; leave unknown serving-root,
+unwitnessed activation and physical-acceptance gaps explicit rather than making
+installation completion or service health stand in for production readiness.

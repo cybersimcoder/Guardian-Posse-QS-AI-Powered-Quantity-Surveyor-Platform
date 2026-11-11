@@ -25,6 +25,7 @@ import {
 } from "@workspace/db";
 import { desc, eq, and, notInArray, sql, inArray, or, ilike, lt } from "drizzle-orm";
 import { serp, synthesize, geminiText, webSearchCapabilities } from "../lib/webSearch.js";
+import { isRecruitingDraftModelConfigured } from "../lib/recruitingAiConfiguration.js";
 import { chat } from "../lib/aiClient.js";
 import {
   ensureCanCharge, chargeCredits, getQuota, respondIfQuotaExceeded,
@@ -33,6 +34,7 @@ import {
 import { extractTags } from "../services/scoutScoring.js";
 import { deriveSkillsFromText } from "../services/skillExtraction.js";
 import { assessResumeSafety } from "../services/promptInjectionGuard.js";
+import { buildWebsiteBrief, extractBriefSignals, selectBriefCrawlTargets, storedWebsiteBrief } from "../services/moodBoardWebsiteBrief.js";
 import { findTopJobMatches, scoreResumeAgainstJob, verifyJobKey } from "../services/resumeJobMatcher.js";
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -41,8 +43,16 @@ import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
 import { retainApplicationResume, readApplicationResume } from "../services/applicationResumeSnapshot.js";
 import { computeScoutResumeFit } from "../services/scoutResumeMatching.js";
 import { ensureScoutPriorityTables } from "../services/scoutPriorities.js";
-import { ensureCareerTables, savePersonalResume, storeResumeOriginal, clearPersonalPrimary } from "../services/recruitingCareer.js";
+import { ensureCareerTables, savePersonalResume, storeResumeOriginal, clearPersonalPrimary, assertNoDuplicateResume } from "../services/recruitingCareer.js";
+import { resumeStorageReady } from "../services/resumeStorageReadiness.js";
+import { createPocketImportRouter } from "./recruitingPocket.js";
+import { createStaffedEmployeesRouter } from "./recruitingStaffedEmployees.js";
 import { createCareerRouter } from "./recruiting-career.js";
+import { createVaultManagementRouter } from "./recruiting-vault-management.js";
+import { applyVaultAnnotation, vaultAnnotations, vaultAnnotationMatch, vaultDocumentVisible, cleanVaultOriginals } from "../services/recruitingVaultManagement.js";
+import { extractPdfResumeText } from "../services/resumeTextExtraction.js";
+import { readRecruitingKpis } from "../services/recruitingKpis.js";
+import { getCandidatePipeline } from "../services/scoutVaultIntelligence.js";
 
 const router = Router();
 
@@ -82,7 +92,7 @@ router.get("/recruiting/operational-readiness", async (req, res) => {
     email: Boolean(process.env.RESEND_API_KEY || process.env.GMAIL_CLIENT_ID),
     enrichment: Boolean(process.env.APOLLO_API_KEY || process.env.HUNTER_API_KEY),
     jobBoards: Boolean(process.env.SERPAPI_API_KEY || process.env.JOOBLE_API_KEY || process.env.ADZUNA_APP_ID),
-    model: Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY),
+    model: Boolean(process.env.GEMINI_API_KEY) || isRecruitingDraftModelConfigured(),
   };
   const ready = database && Boolean(process.env.CLERK_SECRET_KEY) && Object.values(providers).every(Boolean);
   return res.status(ready ? 200 : 503).json({ ready, database, authConfigured: Boolean(process.env.CLERK_SECRET_KEY), providers });
@@ -120,6 +130,19 @@ function ownerOf(req: Request): string {
   if (guest && /^[A-Za-z0-9_-]{8,64}$/.test(guest)) return `guest:${guest}`;
   return "";
 }
+
+router.get("/recruiting/kpis", async (req, res) => {
+  const owner = ownerOf(req);
+  if (!owner) return res.status(401).json({ error: "auth_required" });
+  const days = req.query.days === undefined ? 30 : Number(req.query.days);
+  if (![7, 30, 90].includes(days)) return res.status(400).json({ error: "days_must_be_7_30_or_90" });
+  res.setHeader("Cache-Control", "private, no-store");
+  try {
+    return res.json(await readRecruitingKpis(owner, days));
+  } catch {
+    return res.status(503).json({ error: "recruiting_kpis_unavailable" });
+  }
+});
 
 // Sanitize error messages so we never echo internal URLs (which contain api_key) to clients.
 function safeErrorMessage(err: any, fallback: string): string {
@@ -2633,7 +2656,7 @@ async function fetchHomepage(domain: string): Promise<{ url: string; html: strin
 // to attacker-controlled infrastructure to fish for SSRF or amplify our
 // outbound bandwidth.
 
-const MAX_EXTRA_PAGES = 5;
+const MAX_EXTRA_PAGES = 12;
 
 // Hard-coded probes for well-known GovCon / VOSB / small-shop paths. We
 // try these even when the homepage doesn't link them — many SBA-style sites
@@ -2647,6 +2670,9 @@ const PROBE_PATHS = [
   "/contracts", "/naics", "/differentiators",
   "/team", "/leadership", "/our-team",
   "/communityengagement",
+  "/careers", "/jobs", "/news", "/press", "/events",
+  "/contact", "/contact-us", "/locations", "/offices",
+  "/mission", "/approach", "/how-we-work",
 ];
 
 // Scoring weights for anchor-text + path matching. Higher = pulled in
@@ -2662,7 +2688,11 @@ const SIGNAL_KEYWORDS: Array<[RegExp, number]> = [
   [/experience|projects?|portfolio/i, 5],
   [/team|leadership/i,      5],
   [/community\s*engagement|partnership/i, 4],
-  [/faq|contact/i,          1],   // low — bottom-of-page nav, rarely useful
+  [/careers|jobs|hiring|vacanc/i, 7],
+  [/news|press|events|announc/i, 7],
+  [/contact|locations?|offices?/i, 6],
+  [/mission|purpose|approach|process|how[\s-]+we[\s-]+work/i, 6],
+  [/faq/i,                 1],
 ];
 
 // Anchors we never follow regardless of text — wastes a slot and rarely
@@ -2689,7 +2719,7 @@ function extractAnchors(html: string, baseUrl: string): Array<{ url: string; tex
     if (abs.protocol !== "https:" && abs.protocol !== "http:") continue;
     // Same-origin only — refuse off-site links (no cross-domain crawl,
     // no SSRF-through-redirect-target).
-    if (abs.hostname !== base.hostname) continue;
+    if (abs.origin !== base.origin) continue;
     const path = abs.pathname + abs.search;
     if (SKIP_PATHS.some((re) => re.test(path))) continue;
     // Normalize: strip trailing slash, drop fragment, lowercase host.
@@ -2723,6 +2753,7 @@ function extractPageSignal(html: string): {
   ogImage: string | null;
   headings: string[];
   paragraphs: string[];
+  briefSignals: ReturnType<typeof extractBriefSignals>;
 } {
   const base = extractWebsiteIntel(html);
   const paragraphs: string[] = [];
@@ -2733,13 +2764,13 @@ function extractPageSignal(html: string): {
     .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ");
   const pRe = /<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi;
   let m: RegExpExecArray | null;
-  while ((m = pRe.exec(stripped)) !== null && paragraphs.length < 12) {
+  while ((m = pRe.exec(stripped)) !== null && paragraphs.length < 36) {
     const txt = m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-    if (txt.length >= 40 && txt.length <= 600 && !paragraphs.includes(txt)) {
-      paragraphs.push(txt);
+    if (txt.length >= 20 && !paragraphs.includes(txt.slice(0, 600))) {
+      paragraphs.push(txt.slice(0, 600));
     }
   }
-  return { ...base, paragraphs };
+  return { ...base, paragraphs, briefSignals: extractBriefSignals(html) };
 }
 
 export interface CrawledPage {
@@ -2750,6 +2781,7 @@ export interface CrawledPage {
   ogImage: string | null;
   headings: string[];
   paragraphs: string[];
+  briefSignals?: ReturnType<typeof extractBriefSignals>;
 }
 
 export type MoodBoardNaicsCode = {
@@ -2864,7 +2896,7 @@ async function crawlSite(domain: string): Promise<{
     queue.push(c);
   }
   queue.sort((a, b) => b.score - a.score);
-  const targets = queue.slice(0, MAX_EXTRA_PAGES);
+  const targets = selectBriefCrawlTargets(queue, MAX_EXTRA_PAGES);
 
   // 4) Fetch in parallel; tolerate per-page failures. Origin-pin every
   // subpage fetch to the homepage's host so a 30x cannot bounce us
@@ -3010,7 +3042,7 @@ router.get("/recruiting/mood-boards/:id", async (req, res) => {
       ))
       .limit(1);
     if (!row) return res.status(404).json({ error: "not_found" });
-    return res.json({ ...row, naicsCodes: storedMoodBoardNaics(row.raw) });
+    return res.json({ ...row, naicsCodes: storedMoodBoardNaics(row.raw), websiteBrief: storedWebsiteBrief(row.raw) });
   } catch (err: any) {
     console.error("[recruiting] mood-board get failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "get_failed") });
@@ -3130,7 +3162,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
         .limit(1);
       if (existing && existing.status === "ready") {
         return res.json({
-          board: { ...existing, naicsCodes: storedMoodBoardNaics(existing.raw) },
+          board: { ...existing, naicsCodes: storedMoodBoardNaics(existing.raw), websiteBrief: storedWebsiteBrief(existing.raw) },
           cached: true,
         });
       }
@@ -3238,6 +3270,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
 
     const [crawl, decisionMakers] = await Promise.all([crawlP, decisionMakersP]);
     const naicsCodes = extractMoodBoardNaicsCodes(crawl?.pages || []);
+    const websiteBrief = buildWebsiteBrief(crawl?.pages ?? [], new Date().toISOString(), crawl?.homepageUrl ?? null);
 
     // Homepage signal (back-compat fields the UI already renders) is the
     // first page of the crawl; `pages` carries the full multi-page payload
@@ -3264,6 +3297,11 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
     // the model can't fabricate facts — it has to lean on the website text
     // and (when available) the Hunter people list.
     const intelLines: string[] = [];
+    for (const section of websiteBrief.sections) {
+      for (const finding of section.findings.slice(0, 2)) {
+        intelLines.push(`Website-stated ${section.title} excerpt (${finding.sourceUrl}): ${finding.excerpt}`);
+      }
+    }
     if (websiteIntel?.title) intelLines.push(`Homepage <title>: ${websiteIntel.title}`);
     if (websiteIntel?.description) intelLines.push(`Meta description: ${websiteIntel.description}`);
     if (websiteIntel?.headings?.length) {
@@ -3450,6 +3488,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
           homepageFetched: !!websiteIntel,
           pagesCrawled: crawl?.pages.map((p) => p.path) ?? [],
           naicsCodes,
+          websiteBrief,
           sources,
         },
         generatedAt: new Date(),
@@ -3464,7 +3503,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
       .limit(1);
 
     return res.json({
-      board: board ? { ...board, naicsCodes: storedMoodBoardNaics(board.raw) } : board,
+      board: board ? { ...board, naicsCodes: storedMoodBoardNaics(board.raw), websiteBrief: storedWebsiteBrief(board.raw) } : board,
       cached: false,
     });
   } catch (err: any) {
@@ -3508,12 +3547,6 @@ export interface ParsedResume {
   education: Array<{ school: string | null; degree: string | null; year: string | null }>;
   certifications: string[];
 }
-
-const EMPTY_PARSED: ParsedResume = {
-  fullName: null, firstName: null, lastName: null, email: null, phone: null,
-  linkedinUrl: null, location: null, currentTitle: null, currentCompany: null,
-  totalYears: null, summary: null, skills: [], experience: [], education: [], certifications: [],
-};
 
 function stripCodeFences(s: string): string {
   let t = s.trim();
@@ -3726,11 +3759,7 @@ async function extractResumeText(filename: string, mimeType: string, buffer: Buf
   const ext = filename.split(".").pop()?.toLowerCase() ?? "";
   const lowerMime = (mimeType ?? "").toLowerCase();
   if (ext === "pdf" || lowerMime.includes("pdf")) {
-    const { createRequire } = await import("module");
-    const _req = createRequire(import.meta.url);
-    const pdfParse: (b: Buffer) => Promise<{ text: string }> = _req("pdf-parse");
-    const pdf = await pdfParse(buffer);
-    return (pdf.text ?? "").trim();
+    return extractPdfResumeText(buffer);
   }
   if (ext === "docx" || lowerMime.includes("wordprocessingml") || lowerMime.includes("msword")) {
     const mammoth = (await import("mammoth")).default;
@@ -3763,10 +3792,11 @@ async function loadScoutForOwner(scoutId: number, owner: string) {
   return membership ? scout : null;
 }
 
-router.post("/recruiting/scouts/:id/resume", async (req, res) => {
+router.post(["/recruiting/scouts/:id/resume", "/recruiting/resumes"], async (req, res) => {
   try {
-    const scoutId = Number.parseInt(req.params.id, 10);
-    if (!Number.isFinite(scoutId)) return res.status(400).json({ error: "bad_scout_id" });
+    const scoutId = req.params.id === undefined ? null : Number(req.params.id);
+    if (scoutId !== null && (!Number.isSafeInteger(scoutId) || scoutId < 1))
+      return res.status(400).json({ error: "bad_scout_id" });
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
     await ensureCareerTables();
@@ -3787,8 +3817,17 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     const buffer = Buffer.from(content, "base64");
     if (buffer.length > 20 * 1024 * 1024) return res.status(400).json({ error: "file_too_large", detail: "Max 20 MB" });
 
-    const scout = await loadScoutForOwner(scoutId, owner);
-    if (!scout) return res.status(404).json({ error: "scout_not_found" });
+    const scout = scoutId === null ? null : await loadScoutForOwner(scoutId, owner);
+    if (scoutId !== null && !scout) return res.status(404).json({ error: "scout_not_found" });
+    const resumeDigest = crypto.createHash("sha256").update(buffer).digest("hex");
+    await assertNoDuplicateResume(db, owner, resumeDigest);
+
+    if (!await resumeStorageReady()) {
+      return res.status(503).json({
+        error: "candidate_history_unavailable",
+        detail: "Candidate history storage is unavailable. No file was parsed or saved. An administrator must publish the pending database schema before uploads can continue.",
+      });
+    }
 
     // 1. Extract text
     let extracted = "";
@@ -3800,12 +3839,12 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
       return res.status(code).json({ error: "extraction_failed", detail: msg });
     }
     if (extracted.length < 80) {
-      return res.status(422).json({ error: "no_text", detail: `Only ${extracted.length} chars extracted — likely a scanned PDF with no text layer.` });
+      return res.status(422).json({ error: "no_text", detail: `Only ${extracted.length} characters were readable. Upload a complete resume or a clearer document.` });
     }
     const capped = extracted.length > 12000 ? extracted.slice(0, 12000) : extracted;
 
     // 2. LLM structured extract
-    let parsed: ParsedResume = EMPTY_PARSED;
+    let parsed: ParsedResume = normParsed({});
     const caps = webSearchCapabilities();
     if (caps.geminiGrounded) {
       const prompt = [
@@ -3842,7 +3881,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     }
 
     // 3. Fit vs scout
-    const tags = effectiveScoutTags(scout);
+    const tags = scout ? effectiveScoutTags(scout) : [];
     const fit = computeFit(parsed, tags, extracted);
 
     // 4. Upsert contact (owner + email). recruiting_contacts.fullName is NOT NULL,
@@ -3860,10 +3899,16 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     // we synthesize a placeholder contact (email = NULL, source =
     // "resume_upload_no_email") so the recruiter still gets a pipeline row
     // they can later attach an email to.
+    const saved = await db.transaction(async tx => {
+    // Serialize identity resolution per owner so simultaneous first uploads
+    // cannot create two candidate records for the same parsed email.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`recruiting-resume:${owner}`},0))`);
+    await assertNoDuplicateResume(tx, owner, resumeDigest);
     let contactId: number | null = null;
     if (selectedContact) {
       if (selectedContact.email && parsed.email && selectedContact.email.toLowerCase() !== parsed.email.toLowerCase())
-        return res.status(409).json({ error: "resume_candidate_email_mismatch" });
+        throw Object.assign(new Error("Resume email does not match the selected candidate."),
+          { resumeConflict: "resume_candidate_email_mismatch" });
       contactId = selectedContact.id;
     } else if (parsed.email) {
       const emailLc = parsed.email.toLowerCase();
@@ -3874,15 +3919,18 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
         || parsed.email.split("@")[0]
         || filename.replace(/\.[^.]+$/, "")
         || "Unnamed candidate";
-      const existing = await db.select().from(recruitingContactsTable)
+      const existing = await tx.select().from(recruitingContactsTable)
         .where(and(
           eq(recruitingContactsTable.ownerEmail, owner),
           sql`lower(${recruitingContactsTable.email}) = ${emailLc}`,
         ))
         .limit(1);
       if (existing.length > 0) {
+        if (scoutId === null) throw Object.assign(new Error(
+          "This email already belongs to a saved candidate. Select that candidate to retain a new resume version, then upload again."),
+          { resumeConflict: "candidate_confirmation_required" });
         contactId = existing[0].id;
-        await db.update(recruitingContactsTable).set({
+        await tx.update(recruitingContactsTable).set({
           fullName: parsed.fullName ?? existing[0].fullName,
           firstName: parsed.firstName ?? existing[0].firstName,
           lastName: parsed.lastName ?? existing[0].lastName,
@@ -3898,7 +3946,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
           updatedAt: new Date(),
         }).where(eq(recruitingContactsTable.id, contactId));
       } else {
-        const [ins] = await db.insert(recruitingContactsTable).values({
+        const [ins] = await tx.insert(recruitingContactsTable).values({
           ownerEmail: owner,
           email: parsed.email,
           fullName: fullNameForInsert,
@@ -3926,7 +3974,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
         || composed
         || filename.replace(/\.[^.]+$/, "")
         || "Unnamed candidate";
-      const [ins] = await db.insert(recruitingContactsTable).values({
+      const [ins] = await tx.insert(recruitingContactsTable).values({
         ownerEmail: owner,
         email: null,
         fullName: fullNameForInsert,
@@ -3944,11 +3992,11 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     }
 
     // 5. Outbound draft
-    const outboundDraft = await buildOutboundDraft(scout, tags, parsed, fit);
+    const outboundDraft = scout ? await buildOutboundDraft(scout, tags, parsed, fit) : null;
 
     // 6. Persist (per-scout record).
     const original = await storeResumeOriginal(buffer, mimeType);
-    const [row] = await db.insert(recruitingResumesTable).values({
+    const [row] = await tx.insert(recruitingResumesTable).values({
       ownerKey: owner,
       scoutId,
       contactId,
@@ -3957,12 +4005,12 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
       mimeType: mimeType || null,
       extractedText: capped,
       parsed: parsed as any,
-      fitScore: fit.score,
-      fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra, baseScore: fit.baseScore, boost: fit.boost, signals: fit.signals } as any,
+      fitScore: scout ? fit.score : null,
+      fitBreakdown: scout ? { matched: fit.matched, missing: fit.missing, extra: fit.extra, baseScore: fit.baseScore, boost: fit.boost, signals: fit.signals } as any : null,
       outboundDraft: outboundDraft as any,
     }).returning();
 
-    return res.json({
+    return {
       resume: {
         id: row.id,
         scoutId: row.scoutId,
@@ -3975,8 +4023,11 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
         createdAt: row.createdAt,
       },
       contactId,
+    };
     });
+    return res.json(saved);
   } catch (err: any) {
+    if (err?.resumeConflict) return res.status(409).json({ error: err.resumeConflict, detail: err.message });
     console.error("[recruiting] resume upload failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "resume_upload_failed") });
   }
@@ -4223,6 +4274,7 @@ router.get("/recruiting/vault/search", async (req, res) => {
   try {
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
+    await cleanVaultOriginals(owner);
     const q = String(req.query.q ?? "").trim().slice(0, 120);
     const has = q.length > 0;
     const skillsOnly = has && String(req.query.skillsOnly ?? "").toLowerCase() === "true";
@@ -4247,6 +4299,7 @@ router.get("/recruiting/vault/search", async (req, res) => {
             ilike(recruitingResumesTable.filename, pat),
             ilike(recruitingResumesTable.extractedText, pat),
             sql`${recruitingResumesTable.parsed}::text ILIKE ${pat}`,
+            vaultAnnotationMatch(owner,"scout",recruitingResumesTable.id,pat),
           ))
       : eq(recruitingResumesTable.ownerKey, owner);
     const scoutRowsP = db.select({
@@ -4276,10 +4329,11 @@ router.get("/recruiting/vault/search", async (req, res) => {
             ilike(recruitingJobApplicationsTable.resumeFilename, pat),
             ilike(recruitingJobApplicationsTable.jobTitle, pat),
             ilike(recruitingJobApplicationsTable.companyName, pat),
+            vaultAnnotationMatch(owner,"application",recruitingJobApplicationsTable.id,pat),
           ))
         : eq(recruitingJobApplicationsTable.ownerKey, owner);
     const appRowsP = db.select().from(recruitingJobApplicationsTable)
-      .where(appWhere)
+      .where(and(appWhere,vaultDocumentVisible(owner,"application",recruitingJobApplicationsTable.id)))
       .orderBy(desc(recruitingJobApplicationsTable.createdAt))
       .limit(50);
 
@@ -4291,12 +4345,15 @@ router.get("/recruiting/vault/search", async (req, res) => {
             ilike(recruitingUserResumesTable.filename, pat),
             ilike(recruitingUserResumesTable.extractedText, pat),
             sql`${recruitingUserResumesTable.parsed}::text ILIKE ${pat}`,
+            vaultAnnotationMatch(owner,"primary",sql`'me'`,pat),
           ))
       : eq(recruitingUserResumesTable.ownerKey, owner);
     const primRowsP = db.select().from(recruitingUserResumesTable).where(primWhere).limit(1);
 
     // Run all three source queries concurrently — they're independent.
     const [scoutRows, appRows, primRows] = await Promise.all([scoutRowsP, appRowsP, primRowsP]);
+    const pipelineByContact = await getCandidatePipeline(owner, scoutRows.flatMap((row) =>
+      !row.isSelfApply && row.contactId != null ? [row.contactId] : []));
 
     const results: any[] = [];
     for (const r of scoutRows) {
@@ -4314,6 +4371,9 @@ router.get("/recruiting/vault/search", async (req, res) => {
           ? `${r.isSelfApply ? "Applied to" : "Candidate for"} ${r.scoutName}`
           : "Candidate upload",
         scoutId: r.scoutId,
+        isSelfApply: r.isSelfApply,
+        contactId: r.isSelfApply ? null : r.contactId,
+        pipeline: r.isSelfApply || r.contactId == null ? [] : pipelineByContact.get(r.contactId) ?? [],
         fitScore: r.fitScore,
         createdAt: r.createdAt,
         snippet: vaultSnippet(r.extractedText, q),
@@ -4355,8 +4415,10 @@ router.get("/recruiting/vault/search", async (req, res) => {
       });
     }
     // Most-recent first across all sources, then cap the merged set.
-    results.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    return res.json({ query: q, total: results.length, results: results.slice(0, 80) });
+    const annotations=await vaultAnnotations(owner,results.map(r=>`${r.source}:${r.id}`));
+    const visible=results.map(r=>applyVaultAnnotation(r,annotations)).filter(Boolean);
+    visible.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return res.json({ query: q, total: visible.length, results: visible.slice(0, 80) });
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "vault_search_failed") });
   }
@@ -4369,6 +4431,9 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
     const source = req.params.source;
+    const annotations=await vaultAnnotations(owner,[`${source}:${req.params.id}`]);
+    const annotation=annotations.find(a=>a.source === source && a.source_id === req.params.id);
+    if (annotation?.deleted_at) return res.status(404).json({error:"not_found"});
 
     if (source === "scout") {
       if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ error: "bad_id" });
@@ -4392,7 +4457,7 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
         .limit(1);
       if (!row) return res.status(404).json({ error: "not_found" });
       return res.json({ record: {
-        source, id: row.id, filename: row.filename, mimeType: row.mimeType,
+        source, id: row.id, filename: annotation?.filename ?? row.filename, vaultNotes:annotation?.notes ?? "", mimeType: row.mimeType,
         parsed: row.parsed, extractedText: row.extractedText,
         fitScore: row.fitScore, fitBreakdown: row.fitBreakdown,
         scoutId: row.scoutId, scoutName: row.scoutName, scoutRole: row.scoutRole,
@@ -4411,7 +4476,7 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
         .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
       if (!row) return res.status(404).json({ error: "not_found" });
       return res.json({ record: {
-        source, id: "me", filename: row.filename, mimeType: row.mimeType,
+        source, id: "me", filename: annotation?.filename ?? row.filename, vaultNotes:annotation?.notes ?? "", mimeType: row.mimeType,
         parsed: row.parsed, extractedText: row.extractedText,
         fitScore: null, fitBreakdown: null, scoutId: null,
         context: "Your primary resume", createdAt: row.createdAt,
@@ -4427,7 +4492,8 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
       if (!row) return res.status(404).json({ error: "not_found" });
       const retainedResume = readApplicationResume(row.resumeSnapshot);
       return res.json({ record: {
-        source, id: row.id, filename: retainedResume?.filename ?? row.resumeFilename, mimeType: null,
+        source, id: row.id, filename: annotation?.filename ?? retainedResume?.filename ?? row.resumeFilename,
+        vaultNotes:annotation?.notes ?? "", mimeType: null,
         parsed: retainedResume?.parsed ?? null, extractedText: retainedResume?.extractedText ?? null,
         resumeRetainedAt: retainedResume?.retainedAt ?? null,
         hasRetainedResume: row.resumeSnapshot != null,
@@ -4456,6 +4522,8 @@ router.get("/recruiting/vault/resume/:source/:id/job-matches", async (req, res) 
     if (!owner) return res.status(401).json({ error: "auth_required" });
 
     const { source, id: rawId } = req.params;
+    const annotation=(await vaultAnnotations(owner,[`${source}:${rawId}`])).find(a=>a.source === source && a.source_id === rawId);
+    if (annotation?.deleted_at) return res.status(404).json({error:"not_found"});
     if (!["scout", "primary", "application"].includes(source)) {
       return res.status(400).json({ error: "bad_source" });
     }
@@ -4547,6 +4615,9 @@ router.post("/recruiting/vault/resume/application/:id/document", async (req, res
       eq(recruitingJobApplicationsTable.id, id), eq(recruitingJobApplicationsTable.ownerKey, owner),
     )).returning({ id: recruitingJobApplicationsTable.id });
     if (!retained.length) return res.status(404).json({ error: "not_found" });
+    await ensureCareerTables();
+    await db.execute(sql`DELETE FROM recruiting_vault_metadata WHERE owner_key=${owner}
+      AND source='application' AND source_id=${String(id)} AND deleted_at IS NOT NULL`);
     return res.json({ retainedAt: snapshot.retainedAt, filename: snapshot.filename });
   } catch (err: any) {
     if (err?.message === "candidate_identity_mismatch" || err?.message === "resume_not_parsed") {
@@ -4591,13 +4662,13 @@ async function extractAndParseResume(
 ): Promise<{ extracted: string; parsed: ParsedResume }> {
   const extracted = await extractResumeText(filename, mimeType, buffer);
   if (extracted.length < 80) {
-    const e: any = new Error(`no_text: only ${extracted.length} chars extracted — likely a scanned PDF with no text layer.`);
+    const e: any = new Error(`no_text: only ${extracted.length} characters were readable. Upload a complete resume or a clearer document.`);
     e.code = "no_text";
     throw e;
   }
   const capped = extracted.length > 12000 ? extracted.slice(0, 12000) : extracted;
 
-  let parsed: ParsedResume = EMPTY_PARSED;
+  let parsed: ParsedResume = normParsed({});
   const caps = webSearchCapabilities();
   if (caps.geminiGrounded) {
     const prompt = [
@@ -4680,6 +4751,9 @@ router.post("/recruiting/me/resume", async (req, res) => {
     // straight to the parser — the LLM resume parse is the costly step,
     // so tightening here protects spend without breaking real visitors.
     if (buffer.length > 20 * 1024 * 1024) return res.status(400).json({ error: "file_too_large", detail: "Max 20 MB" });
+    await ensureCareerTables();
+    const resumeDigest = crypto.createHash("sha256").update(buffer).digest("hex");
+    await assertNoDuplicateResume(db, owner, resumeDigest);
 
     let extracted: string;
     let parsed: ParsedResume;
@@ -4692,10 +4766,9 @@ router.post("/recruiting/me/resume", async (req, res) => {
       return res.status(code).json({ error: "extraction_failed", detail: msg });
     }
 
-    const original = await storeResumeOriginal(buffer, mimeType);
     const versionId = await savePersonalResume(owner, {
       filename, mimeType, sizeBytes: buffer.length, extractedText: extracted, parsed,
-    }, original);
+    }, () => storeResumeOriginal(buffer, mimeType), resumeDigest);
 
     const [row] = await db.select().from(recruitingUserResumesTable)
       .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
@@ -4711,6 +4784,7 @@ router.post("/recruiting/me/resume", async (req, res) => {
       } : null,
     });
   } catch (err: any) {
+    if (err?.resumeConflict) return res.status(409).json({ error: err.resumeConflict, detail: err.message });
     console.error("[recruiting] /me/resume upload failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "resume_upload_failed") });
   }
@@ -5679,6 +5753,9 @@ router.get("/recruiting/scouts/:id/match-resumes", async (req, res) => {
   }
 });
 
+router.use(createVaultManagementRouter(ownerOf));
+router.use(createPocketImportRouter(ownerOf));
+router.use(createStaffedEmployeesRouter(ownerOf));
 router.use(createCareerRouter({
   ownerOf,
   loadScoutForOwner,

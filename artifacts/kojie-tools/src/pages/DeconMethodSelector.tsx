@@ -166,7 +166,7 @@ export default function DeconMethodSelector() {
     <>
       <SiteMeta
         title="Decontamination Method Selector — Required DF by Substrate | Kojie"
-        description="Free nuclear decontamination method selector. Enter your substrate and required decontamination factor (DF) from the Hot Spot Evaluator to get the recommended technique with achievable DF range, cost per sqft, waste type, and ALARA controls."
+        description="Licensed nuclear decontamination method selector. Enter your substrate and required decontamination factor (DF) from the Hot Spot Evaluator to get the recommended technique with achievable DF range, cost per sqft, waste type, and ALARA controls."
         keywords="nuclear decontamination method, decontamination factor DF, concrete scabbling nuclear, HEPA decontamination nuclear, nuclear decon method selector, DF calculator nuclear, MARSSIM remediation"
         canonical="https://kojie.works/kojie-tools/decon-method-selector"
         jsonLd={[
@@ -216,7 +216,7 @@ export default function DeconMethodSelector() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-10">
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
-            <CheckCircle className="w-3.5 h-3.5" /> Free Tool · No Login Required
+            <CheckCircle className="w-3.5 h-3.5" /> Licensed Calculator Bundle
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
             Decontamination<br />

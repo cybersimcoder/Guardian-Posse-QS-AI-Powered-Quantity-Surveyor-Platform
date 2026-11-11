@@ -1,0 +1,75 @@
+name: Sovereign production source candidate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: source-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PNPM_IGNORE_SCRIPTS: "true"
+      NPM_CONFIG_IGNORE_PNPMFILE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Frozen installation without dependency or workspace hooks
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+      - name: Repository export policy
+        run: |
+          node --test scripts/offline/production-repository/export-source.test.mjs scripts/offline/production-repository/verify-source.test.mjs scripts/offline/production-repository/build-inventory.test.mjs
+          node scripts/offline/production-repository/verify-source.mjs .
+      - name: Shared declarations
+        run: pnpm run typecheck:libs
+      - name: Compile the Nucleus SDK before API imports
+        run: pnpm --filter @guardian-posse/nucleus-sdk run build
+      - name: Make disposable PostgreSQL tools available
+        run: |
+          test -x "$(pg_config --bindir)/initdb"
+          echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+      - name: Offline, hosted-auth and Nucleus software workflow qualification
+        run: bash scripts/offline/production-repository/test-core.sh
+      - name: Full workspace typecheck
+        run: pnpm run typecheck
+      - name: Maintained Sovereign source build (not release acceptance)
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        run: pnpm run build:sovereign-source
+      - name: Dependency vulnerabilities
+        run: pnpm run security:audit
+      - name: Package downloadable source and Linux build candidate
+        run: |
+          mkdir -p generated-artifacts
+          node scripts/offline/production-repository/build-inventory.mjs . generated-artifacts/build-inventory.json
+          git archive --format=tar.gz HEAD -o generated-artifacts/sovereign-source-${GITHUB_SHA}.tar.gz
+          tar -czf generated-artifacts/linux-build-candidate-${GITHUB_SHA}.tar.gz \
+            artifacts/api-server/dist artifacts/guardian-qs/dist \
+            artifacts/ai-governance-evidence/dist lib/nucleus-sdk/dist
+          printf '%s\n' \
+            'SOURCE_AND_LINUX_BUILD_CANDIDATE_ONLY' \
+            'Not a signed Mac/Pi installer. No physical acceptance or release promotion.' \
+            > generated-artifacts/QUALIFICATION-SCOPE.txt
+          (cd generated-artifacts && sha256sum *.tar.gz > SHA256SUMS)
+      - name: Retain candidate download (not a published release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sovereign-candidate-${{ github.sha }}
+          path: generated-artifacts/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remaining production acceptance
+        run: |
+          echo "Source/build checks only."
+          echo "Release signing, independent security review, native Mac/Pi qualification,"
+          echo "accepted recovery and retained PCM acceptance remain separate mandatory gates."

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
-import { readPcm4State, writePcm4State } from "./pcm4CodebookStorage.js";
+import { authorityDocument, setAuthorityDocument, withPcm4Authority } from "./pcm4CodebookAuthority.js";
+import { qualifyingAcceptances } from "./pcm4CodebookEligibility.js";
 import {
   verifyCodebookArtifactV2,
   type CodebookEntry,
@@ -89,26 +89,9 @@ export type Pcm4CodebookStatus = {
   };
 };
 
-const EMPTY_STATE: RegistryState = {
-  schema: "pcm4-codebook-registry-v1",
-  updatedAt: new Date(0).toISOString(),
-  records: [],
-};
-
-function workspaceRoot(): string {
-  return path.resolve(process.cwd(), "../..");
-}
-
-function statePath(): string {
-  return path.resolve(
-    process.env.PCM4_CODEBOOK_REGISTRY_PATH
-      ?? path.join(workspaceRoot(), ".nucleus", "pcm4-codebook-registry.json"),
-  );
-}
-
 function trustedPublicKeyPath(): string | null {
   const configured = process.env.NUCLEUS_CODEBOOK_TRUSTED_PUBLIC_KEY_PATH?.trim();
-  return configured ? path.resolve(configured) : null;
+  return configured || null;
 }
 
 function sha256(value: string | Buffer): string {
@@ -127,15 +110,12 @@ function publicKey(): { key: crypto.KeyObject; fingerprint: string } | null {
 }
 
 function readState(): RegistryState {
-  return readPcm4State(
-    statePath(),
-    EMPTY_STATE,
-    "pcm4-codebook-registry-v1",
-  );
+  return authorityDocument<RegistryState>("registry");
 }
 
 function writeState(state: RegistryState): void {
-  writePcm4State(statePath(), state);
+  state.updatedAt = new Date().toISOString();
+  setAuthorityDocument("registry", state);
 }
 
 function publicRecord(record: Pcm4CodebookRecord): Omit<Pcm4CodebookRecord, "artifact" | "signature"> {
@@ -164,8 +144,25 @@ function findRecord(state: RegistryState, digest: string): Pcm4CodebookRecord {
   return record;
 }
 
-export class Pcm4CodebookRegistry {
+class Pcm4CodebookRegistryLogic {
+  revalidateProduction(): void {
+    const state = readState();
+    const trust = publicKey();
+    let changed = false;
+    for (const record of state.records) {
+      if (record.state !== "production") continue;
+      const artifact = verifyCodebookArtifactV2(record.artifact, record.artifactDigest);
+      const trusted = trust?.fingerprint === record.signerFingerprint && crypto.verify(null,
+        Buffer.from(`nucleus-codebook-v2:${artifact.artifactDigest}`), trust.key, signatureBytes(record.signature));
+      if (!trusted || !record.productionBy || !qualifyingAcceptances(record, record.productionBy).length) {
+        record.state = "active_evaluation";
+        changed = true;
+      }
+    }
+    if (changed) writeState(state);
+  }
   status(): Pcm4CodebookStatus {
+    this.revalidateProduction();
     const state = readState();
     const trust = publicKey();
     const active = state.records.find(record =>
@@ -216,7 +213,7 @@ export class Pcm4CodebookRegistry {
         codebooksAreEncryptionKeys: false,
         aiCanAuthorizeLifecycleChanges: false,
         activationRequiresNamedSuperAdmin: true,
-        codebookModeIsProductionCertified: isProduction,
+        codebookModeIsProductionCertified: false,
       },
     };
   }
@@ -336,6 +333,9 @@ export class Pcm4CodebookRegistry {
     if (lifecycleActors.has(actor)) {
       throw new Error("Production promotion requires a named operator distinct from prior lifecycle actors");
     }
+    if (!qualifyingAcceptances(record, actor).length) {
+      throw new Error("Production promotion requires current independently attested byte-exact acceptance");
+    }
     const trust = publicKey();
     if (!trust || trust.fingerprint !== record.signerFingerprint) {
       throw new Error("The registered Codebook signer no longer matches the configured trust root");
@@ -362,10 +362,6 @@ export class Pcm4CodebookRegistry {
     const record = findRecord(state, digest);
     if (record.state !== "production") return record;
     record.state = "active_evaluation";
-    record.productionAt = null;
-    record.productionBy = null;
-    record.activatedAt = new Date().toISOString();
-    record.activatedBy = actor;
     writeState(state);
     return record;
   }
@@ -392,11 +388,17 @@ export class Pcm4CodebookRegistry {
     artifactDigest: string;
     state: "active_evaluation" | "production";
   } | null {
+    this.revalidateProduction();
     const state = readState();
     const active = state.records.find(record =>
       record.state === "active_evaluation" || record.state === "production",
     );
     if (!active) return null;
+    const trust = publicKey();
+    if (!trust || trust.fingerprint !== active.signerFingerprint || !crypto.verify(null,
+      Buffer.from(`nucleus-codebook-v2:${active.artifactDigest}`), trust.key, signatureBytes(active.signature))) {
+      throw new Error("Active Codebook no longer has a valid pinned signer");
+    }
     const verified = verifyCodebookArtifactV2(active.artifact, active.artifactDigest);
     return {
       entries: verified.entries,
@@ -417,4 +419,20 @@ export class Pcm4CodebookRegistry {
   }
 }
 
+// Logic access still requires the shared transaction; used for cross-registry checks.
+export const pcm4CodebookLogic = new Pcm4CodebookRegistryLogic();
+export class Pcm4CodebookRegistry {
+  status = () => withPcm4Authority("status-revalidation", () => pcm4CodebookLogic.status());
+  registerCandidate = (input: Parameters<Pcm4CodebookRegistryLogic["registerCandidate"]>[0]) =>
+    withPcm4Authority("register-candidate", () => pcm4CodebookLogic.registerCandidate(input));
+  approve = (digest: string, actor: string) => withPcm4Authority("approve", () => pcm4CodebookLogic.approve(digest, actor));
+  activate = (digest: string, actor: string) => withPcm4Authority("activate-evaluation", () => pcm4CodebookLogic.activate(digest, actor));
+  promote = (digest: string, actor: string) => withPcm4Authority("promote", () => pcm4CodebookLogic.promote(digest, actor));
+  suspendProduction = (digest: string, actor: string) =>
+    withPcm4Authority("suspend-production", () => pcm4CodebookLogic.suspendProduction(digest, actor));
+  revoke = (digest: string, actor: string, reason: string) =>
+    withPcm4Authority("revoke-codebook", () => pcm4CodebookLogic.revoke(digest, actor, reason));
+  activeEntries = () => withPcm4Authority("codec-admission", () => pcm4CodebookLogic.activeEntries());
+  verifiedEntries = (digest: string) => withPcm4Authority("verify-artifact", () => pcm4CodebookLogic.verifiedEntries(digest));
+}
 export const pcm4CodebookRegistry = new Pcm4CodebookRegistry();

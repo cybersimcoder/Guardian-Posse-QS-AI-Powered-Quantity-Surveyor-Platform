@@ -1,6 +1,7 @@
 {
   "name": "@workspace/kojie-talent-scout",
   "version": "0.0.0",
+  "engines": { "node": "22.x" },
   "private": true,
   "type": "module",
   "scripts": {
@@ -52,7 +53,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "@vitest/coverage-v8": "^4.1.10",
+    "@vitest/coverage-v8": "^4.1.11",
     "@workspace/admin-emails": "workspace:*",
     "@workspace/api-client-react": "workspace:*",
     "@workspace/brand-tokens": "workspace:*",

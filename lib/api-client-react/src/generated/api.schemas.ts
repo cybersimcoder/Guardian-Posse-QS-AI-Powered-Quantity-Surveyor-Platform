@@ -5,6 +5,2125 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface LandingTelemetryRuntime {
+  uptimeSeconds: number;
+  memoryMiB: number;
+  observedEvents: number;
+}
+
+export type LandingTelemetrySourceId = typeof LandingTelemetrySourceId[keyof typeof LandingTelemetrySourceId];
+
+
+export const LandingTelemetrySourceId = {
+  cybersecurity: 'cybersecurity',
+  governance: 'governance',
+  rtos: 'rtos',
+} as const;
+
+export type LandingTelemetrySourceState = typeof LandingTelemetrySourceState[keyof typeof LandingTelemetrySourceState];
+
+
+export const LandingTelemetrySourceState = {
+  awaiting_events: 'awaiting_events',
+  active: 'active',
+  stale: 'stale',
+} as const;
+
+export interface LandingTelemetrySource {
+  id: LandingTelemetrySourceId;
+  label: string;
+  state: LandingTelemetrySourceState;
+  count: number;
+  /** @nullable */
+  lastObservedAt: string | null;
+  scope: string;
+}
+
+export type LandingTelemetryEventKind = typeof LandingTelemetryEventKind[keyof typeof LandingTelemetryEventKind];
+
+
+export const LandingTelemetryEventKind = {
+  cybersecurity: 'cybersecurity',
+  governance: 'governance',
+  rtos: 'rtos',
+} as const;
+
+export interface LandingTelemetryEvent {
+  id: string;
+  kind: LandingTelemetryEventKind;
+  occurredAt: string;
+  label: string;
+  policy: string;
+  decision: string;
+  receipt: string;
+  assurance: string;
+}
+
+export interface LandingTelemetryProjection {
+  policyId: string;
+  policy: string;
+  decision: string;
+  receiptKind: string;
+  digest: string;
+  assurance: string;
+}
+
+export interface LandingTelemetry {
+  schemaVersion: string;
+  generatedAt: string;
+  startedAt: string;
+  refreshAfterMs: number;
+  windowSeconds: number;
+  environment: string;
+  scope: string;
+  runtime: LandingTelemetryRuntime;
+  sources: LandingTelemetrySource[];
+  events: LandingTelemetryEvent[];
+  projection: LandingTelemetryProjection;
+}
+
+export type CalendlyMeetingPageStatus = typeof CalendlyMeetingPageStatus[keyof typeof CalendlyMeetingPageStatus];
+
+
+export const CalendlyMeetingPageStatus = {
+  active: 'active',
+  canceled: 'canceled',
+} as const;
+
+export type CalendlyMeetingStatus = typeof CalendlyMeetingStatus[keyof typeof CalendlyMeetingStatus];
+
+
+export const CalendlyMeetingStatus = {
+  active: 'active',
+  canceled: 'canceled',
+} as const;
+
+export type CalendlyInviteeStatus = typeof CalendlyInviteeStatus[keyof typeof CalendlyInviteeStatus];
+
+
+export const CalendlyInviteeStatus = {
+  active: 'active',
+  canceled: 'canceled',
+} as const;
+
+export interface CalendlyInvitee {
+  name: string;
+  email: string;
+  status: CalendlyInviteeStatus;
+  rescheduled: boolean;
+}
+
+export interface CalendlyMeeting {
+  uri: string;
+  title: string;
+  startTime: string;
+  endTime: string;
+  status: CalendlyMeetingStatus;
+  /** @nullable */
+  location: string | null;
+  /** @nullable */
+  joinUrl: string | null;
+  /** @nullable */
+  cancellationReason: string | null;
+  inviteesTruncated: boolean;
+  invitees: CalendlyInvitee[];
+}
+
+export interface CalendlyMeetingPage {
+  meetings: CalendlyMeeting[];
+  /** @nullable */
+  nextPageToken: string | null;
+  fetchedAt: string;
+  from: string;
+  to: string;
+  status: CalendlyMeetingPageStatus;
+  /** @nullable */
+  schedulingUrl: string | null;
+  timezone: string;
+}
+
+export interface SpiderclawWorkspaceSettings {
+  enabled: true;
+  /** @maxItems 3 */
+  roleIds: string[];
+  /** @maxItems 30 */
+  skillPackIds: string[];
+  /** @pattern ^[a-f0-9]{64}$ */
+  manifestDigest: string;
+  confirm: true;
+}
+
+export interface SpiderclawCatalogEntry {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export type WorkspacePackageManifestWorkspace = {
+  slug: string;
+  name: string;
+  role: string;
+};
+
+export type WorkspacePackageManifestManifest = { [key: string]: unknown };
+
+export type WorkspacePackageManifestSpiderclawDesiredState = typeof WorkspacePackageManifestSpiderclawDesiredState[keyof typeof WorkspacePackageManifestSpiderclawDesiredState];
+
+
+export const WorkspacePackageManifestSpiderclawDesiredState = {
+  enabled: 'enabled',
+  not_configured: 'not_configured',
+} as const;
+
+export type WorkspacePackageManifestSpiderclawRuntimeState = typeof WorkspacePackageManifestSpiderclawRuntimeState[keyof typeof WorkspacePackageManifestSpiderclawRuntimeState];
+
+
+export const WorkspacePackageManifestSpiderclawRuntimeState = {
+  not_observed: 'not_observed',
+} as const;
+
+export type WorkspacePackageManifestSpiderclaw = {
+  required: boolean;
+  desiredState: WorkspacePackageManifestSpiderclawDesiredState;
+  roleIds: string[];
+  skillPackIds: string[];
+  /** @nullable */
+  configuredAt: string | null;
+  runtimeState: WorkspacePackageManifestSpiderclawRuntimeState;
+};
+
+export interface WorkspacePackageManifest {
+  workspace: WorkspacePackageManifestWorkspace;
+  manifest: WorkspacePackageManifestManifest;
+  manifestDigest: string;
+  generatedAt: string;
+  spiderclaw: WorkspacePackageManifestSpiderclaw;
+  roleCatalog: SpiderclawCatalogEntry[];
+  skillCatalog: SpiderclawCatalogEntry[];
+  limitations: string[];
+}
+
+export type SecureCommsEnrollmentStatus = typeof SecureCommsEnrollmentStatus[keyof typeof SecureCommsEnrollmentStatus];
+
+
+export const SecureCommsEnrollmentStatus = {
+  pending_identity_and_credentials: 'pending_identity_and_credentials',
+} as const;
+
+export interface SecureCommsEnrollment {
+  id: string;
+  email: string;
+  sourceRole: string;
+  status: SecureCommsEnrollmentStatus;
+  sourceEligible: boolean;
+  createdAt: string;
+}
+
+export type SecureCommsEnrollmentListScope = typeof SecureCommsEnrollmentListScope[keyof typeof SecureCommsEnrollmentListScope];
+
+
+export const SecureCommsEnrollmentListScope = {
+  platform: 'platform',
+  workspace: 'workspace',
+} as const;
+
+export type SecureCommsEnrollmentListActivation = typeof SecureCommsEnrollmentListActivation[keyof typeof SecureCommsEnrollmentListActivation];
+
+
+export const SecureCommsEnrollmentListActivation = {
+  requires_verified_enclave_enrollment: 'requires_verified_enclave_enrollment',
+} as const;
+
+export interface SecureCommsEnrollmentList {
+  scope: SecureCommsEnrollmentListScope;
+  /** @nullable */
+  workspaceSlug: string | null;
+  enrollments: SecureCommsEnrollment[];
+  activation: SecureCommsEnrollmentListActivation;
+  /** @minimum 0 */
+  preparedCount: number;
+}
+
+export interface EngineeringReceiverQualificationInput { [key: string]: unknown }
+
+export type EngineeringReceiverQualificationCheckStatus = typeof EngineeringReceiverQualificationCheckStatus[keyof typeof EngineeringReceiverQualificationCheckStatus];
+
+
+export const EngineeringReceiverQualificationCheckStatus = {
+  PASS: 'PASS',
+  FAIL: 'FAIL',
+  NOT_RUN: 'NOT_RUN',
+} as const;
+
+export interface EngineeringReceiverQualificationCheck {
+  id: string;
+  label: string;
+  status: EngineeringReceiverQualificationCheckStatus;
+  detail: string;
+}
+
+export type EngineeringReceiverQualificationSchema = typeof EngineeringReceiverQualificationSchema[keyof typeof EngineeringReceiverQualificationSchema];
+
+
+export const EngineeringReceiverQualificationSchema = {
+  'gp-engineering-receiver-qualification/v1': 'gp-engineering-receiver-qualification/v1',
+} as const;
+
+export type EngineeringReceiverQualificationContractVersion = typeof EngineeringReceiverQualificationContractVersion[keyof typeof EngineeringReceiverQualificationContractVersion];
+
+
+export const EngineeringReceiverQualificationContractVersion = {
+  'gp-engineering-evidence/v1': 'gp-engineering-evidence/v1',
+} as const;
+
+export type EngineeringReceiverQualificationState = typeof EngineeringReceiverQualificationState[keyof typeof EngineeringReceiverQualificationState];
+
+
+export const EngineeringReceiverQualificationState = {
+  BLOCKED: 'BLOCKED',
+  CONTRACT_CONFIRMED_AWAITING_CUSTODY: 'CONTRACT_CONFIRMED_AWAITING_CUSTODY',
+} as const;
+
+export type EngineeringReceiverQualificationProbe = typeof EngineeringReceiverQualificationProbe[keyof typeof EngineeringReceiverQualificationProbe];
+
+
+export const EngineeringReceiverQualificationProbe = {
+  SIGNED_READ_ONLY_CAPABILITIES: 'SIGNED_READ_ONLY_CAPABILITIES',
+} as const;
+
+export type EngineeringReceiverQualificationDecisionAdmission = typeof EngineeringReceiverQualificationDecisionAdmission[keyof typeof EngineeringReceiverQualificationDecisionAdmission];
+
+
+export const EngineeringReceiverQualificationDecisionAdmission = {
+  NOT_AUTHORIZED: 'NOT_AUTHORIZED',
+} as const;
+
+export interface EngineeringReceiverQualification {
+  schema: EngineeringReceiverQualificationSchema;
+  projectId: number;
+  checkedAt: string;
+  contractVersion: EngineeringReceiverQualificationContractVersion;
+  state: EngineeringReceiverQualificationState;
+  qualified: false;
+  checks: EngineeringReceiverQualificationCheck[];
+  probe: EngineeringReceiverQualificationProbe;
+  evidenceShared: false;
+  decisionAdmission: EngineeringReceiverQualificationDecisionAdmission;
+  nextStep: string;
+}
+
+export interface EngineeringReceiverQualificationEnvelope {
+  qualification: EngineeringReceiverQualification | null;
+  /** @nullable */
+  receiptId: number | null;
+}
+
+export type NuclearCollectionInputSourceClass = typeof NuclearCollectionInputSourceClass[keyof typeof NuclearCollectionInputSourceClass];
+
+
+export const NuclearCollectionInputSourceClass = {
+  'cmmc-collector': 'cmmc-collector',
+  'site-command-center-cm': 'site-command-center-cm',
+  'nucleus-field': 'nucleus-field',
+  'pi-telemetry-v1': 'pi-telemetry-v1',
+  'governance-approval': 'governance-approval',
+  'verified-legal-audit-pack': 'verified-legal-audit-pack',
+  calculator: 'calculator',
+  fpe: 'fpe',
+  'advisory-ai': 'advisory-ai',
+} as const;
+
+export interface NuclearCollectionInput {
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  projectId: number;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  system: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  asset: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  controlCandidate: string;
+  sourceClass: NuclearCollectionInputSourceClass;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  sourceRecord: string;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  pilotSystemId?: number;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  requirementId?: number;
+}
+
+export type NuclearCollectionQualificationState = typeof NuclearCollectionQualificationState[keyof typeof NuclearCollectionQualificationState];
+
+
+export const NuclearCollectionQualificationState = {
+  READY_TO_SUBMIT: 'READY_TO_SUBMIT',
+  BLOCKED: 'BLOCKED',
+} as const;
+
+export interface NuclearCollectionQualification {
+  schema: 'nuclear-evidence-collection-qualification/v1';
+  projectId: number;
+  pilotSystemId: number;
+  requirementId: number;
+  checkedAt: string;
+  state: NuclearCollectionQualificationState;
+  sourceClass: string;
+  sourceRecord: string;
+  /** @nullable */
+  sourceSha256: string | null;
+  /** @nullable */
+  diagnostic: string | null;
+  qualificationScope: 'BROKER_SOURCE_REFERENCE_CHECKS';
+  byteLevelVerification: 'NOT_ESTABLISHED_BY_THIS_CHECK';
+  nativeExecutionAttestation: 'NOT_ESTABLISHED_BY_THIS_CHECK';
+  independentAcceptance: 'NOT_ACCEPTED';
+  mathematicalQualification: 'NOT_EVALUATED';
+  decisionAdmission: 'NOT_AUTHORIZED';
+  certification: false;
+}
+
+export interface ZoConnectionStartInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  secretSha256: string;
+}
+
+export interface ZoConnectionApprovalInput {
+  syntheticOnlyAcknowledged: true;
+}
+
+export interface ZoConnectionStart {
+  id: string;
+  expiresAt: string;
+  verificationPath: string;
+}
+
+export type ZoConnectionScope = typeof ZoConnectionScope[keyof typeof ZoConnectionScope];
+
+
+export const ZoConnectionScope = {
+  'zo:synthetic-connection-check:read': 'zo:synthetic-connection-check:read',
+} as const;
+
+export type ZoConnectionStatus = typeof ZoConnectionStatus[keyof typeof ZoConnectionStatus];
+
+
+export const ZoConnectionStatus = {
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  APPROVED_AWAITING_CHECK: 'APPROVED_AWAITING_CHECK',
+  AUTHENTICATED_SYNTHETIC_READ: 'AUTHENTICATED_SYNTHETIC_READ',
+  EXPIRED: 'EXPIRED',
+  REVOKED: 'REVOKED',
+} as const;
+
+export interface ZoConnection {
+  id: string;
+  scope: ZoConnectionScope;
+  status: ZoConnectionStatus;
+  createdAt: string;
+  expiresAt: string;
+  /** @nullable */
+  approvedAt: string | null;
+  /** @nullable */
+  revokedAt: string | null;
+  /** @nullable */
+  lastCheckedAt: string | null;
+  checkCount: number;
+  liveEvidenceAccess: false;
+  providerIdentityVerified: false;
+  productionReady: false;
+}
+
+export interface ZoConnectionList {
+  viewerSubject: string;
+  connections: ZoConnection[];
+  hasMore: boolean;
+}
+
+export type ZoConnectionCheckSchema = typeof ZoConnectionCheckSchema[keyof typeof ZoConnectionCheckSchema];
+
+
+export const ZoConnectionCheckSchema = {
+  'gpzosynthetic-connection-checkv1': 'gp.zo.synthetic-connection-check.v1',
+} as const;
+
+export type ZoConnectionCheckStatus = typeof ZoConnectionCheckStatus[keyof typeof ZoConnectionCheckStatus];
+
+
+export const ZoConnectionCheckStatus = {
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  AUTHENTICATED_SYNTHETIC_READ: 'AUTHENTICATED_SYNTHETIC_READ',
+} as const;
+
+export type ZoConnectionCheckScope = typeof ZoConnectionCheckScope[keyof typeof ZoConnectionCheckScope];
+
+
+export const ZoConnectionCheckScope = {
+  'zo:synthetic-connection-check:read': 'zo:synthetic-connection-check:read',
+} as const;
+
+export type ZoConnectionCheckSample = typeof ZoConnectionCheckSample[keyof typeof ZoConnectionCheckSample];
+
+
+export const ZoConnectionCheckSample = {
+  'SYNTHETIC_ONLY_—_no_evidence_or_device_access': 'SYNTHETIC ONLY — no evidence or device access.',
+} as const;
+
+export interface ZoConnectionCheck {
+  schema: ZoConnectionCheckSchema;
+  connectionId: string;
+  status: ZoConnectionCheckStatus;
+  scope: ZoConnectionCheckScope;
+  /** @nullable */
+  checkedAt: string | null;
+  sample: ZoConnectionCheckSample;
+  liveEvidenceAccess: false;
+  providerIdentityVerified: false;
+  airGapConnected: false;
+  productionReady: false;
+}
+
+export interface ObserverPossessionChallengeInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedDigest: string;
+  localKeyUseAttestation: true;
+}
+
+export interface ObserverPossessionProofInput {
+  challengeId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedChallengeSha256: string;
+  /**
+     * @minLength 60
+     * @maxLength 60
+     */
+  publicKeySpkiDerBase64: string;
+  /** @pattern ^[A-Za-z0-9_-]{86}$ */
+  signatureBase64url: string;
+}
+
+export type ObserverPossessionChallengeSchema = typeof ObserverPossessionChallengeSchema[keyof typeof ObserverPossessionChallengeSchema];
+
+
+export const ObserverPossessionChallengeSchema = {
+  'gp-observer-possession-challenge-v1': 'gp-observer-possession-challenge-v1',
+} as const;
+
+export type ObserverPossessionChallengePurpose = typeof ObserverPossessionChallengePurpose[keyof typeof ObserverPossessionChallengePurpose];
+
+
+export const ObserverPossessionChallengePurpose = {
+  'local-key-possession-only': 'local-key-possession-only',
+} as const;
+
+export interface ObserverPossessionChallenge {
+  schema: ObserverPossessionChallengeSchema;
+  purpose: ObserverPossessionChallengePurpose;
+  id: string;
+  bindingRequestId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  bindingScopeDigest: string;
+  /** @pattern ^[A-Za-z0-9._:-]{2,128}$ */
+  sourceNodeId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedSpkiSha256: string;
+  /** @pattern ^[A-Za-z0-9._:-]{2,80}$ */
+  localHostRef: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  custodyPolicySha256: string;
+  /** @pattern ^[A-Za-z0-9_-]{43}$ */
+  nonce: string;
+  issuedAt: string;
+  expiresAt: string;
+}
+
+export interface ObserverPossessionAttempt {
+  challenge: ObserverPossessionChallenge;
+  challengeSha256: string;
+  /** @nullable */
+  keyPossessionVerifiedAt: string | null;
+  /** @nullable */
+  proofDigest: string | null;
+}
+
+export type ObserverPossessionStateState = typeof ObserverPossessionStateState[keyof typeof ObserverPossessionStateState];
+
+
+export const ObserverPossessionStateState = {
+  NO_CHALLENGE: 'NO_CHALLENGE',
+  AWAITING_PROOF: 'AWAITING_PROOF',
+  KEY_POSSESSION_VERIFIED: 'KEY_POSSESSION_VERIFIED',
+  EXPIRED: 'EXPIRED',
+  BLOCKED_BY_REVIEW: 'BLOCKED_BY_REVIEW',
+} as const;
+
+export type ObserverPossessionStateAdmission = typeof ObserverPossessionStateAdmission[keyof typeof ObserverPossessionStateAdmission];
+
+
+export const ObserverPossessionStateAdmission = {
+  BLOCKED: 'BLOCKED',
+} as const;
+
+export type ObserverPossessionStatePhysicalHostWitness = typeof ObserverPossessionStatePhysicalHostWitness[keyof typeof ObserverPossessionStatePhysicalHostWitness];
+
+
+export const ObserverPossessionStatePhysicalHostWitness = {
+  NOT_PERFORMED: 'NOT_PERFORMED',
+} as const;
+
+export type ObserverPossessionStateUnderlyingReceiptVerification = typeof ObserverPossessionStateUnderlyingReceiptVerification[keyof typeof ObserverPossessionStateUnderlyingReceiptVerification];
+
+
+export const ObserverPossessionStateUnderlyingReceiptVerification = {
+  NOT_PERFORMED: 'NOT_PERFORMED',
+} as const;
+
+export type ObserverPossessionStateClockBasis = typeof ObserverPossessionStateClockBasis[keyof typeof ObserverPossessionStateClockBasis];
+
+
+export const ObserverPossessionStateClockBasis = {
+  DATABASE_WALL_CLOCK_NOT_QUALIFIED: 'DATABASE_WALL_CLOCK_NOT_QUALIFIED',
+} as const;
+
+export interface ObserverPossessionState {
+  requestId: string;
+  state: ObserverPossessionStateState;
+  attempts: ObserverPossessionAttempt[];
+  admission: ObserverPossessionStateAdmission;
+  physicalHostWitness: ObserverPossessionStatePhysicalHostWitness;
+  underlyingReceiptVerification: ObserverPossessionStateUnderlyingReceiptVerification;
+  clockBasis: ObserverPossessionStateClockBasis;
+}
+
+export interface ObserverBindingRequestInput {
+  /** @pattern ^[A-Za-z0-9._:-]{2,128}$ */
+  sourceNodeId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedSpkiSha256: string;
+  /** @pattern ^clerk:[A-Za-z0-9_-]{1,128}$ */
+  reviewerSubject: string;
+  /** @pattern ^[A-Za-z0-9._:-]{2,80}$ */
+  localHostRef: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  custodyPolicySha256: string;
+  /**
+     * @minimum 900
+     * @maximum 86400
+     */
+  expiresInSeconds: number;
+  ownerAttestation: true;
+  /** Explicitly request review of purpose-separated existing-key possession testing only; old review-only scopes never acquire this consent */
+  localPossessionConsent?: true;
+}
+
+export type ObserverBindingReviewInputDecision = typeof ObserverBindingReviewInputDecision[keyof typeof ObserverBindingReviewInputDecision];
+
+
+export const ObserverBindingReviewInputDecision = {
+  APPROVE: 'APPROVE',
+  REJECT: 'REJECT',
+} as const;
+
+export interface ObserverBindingReviewInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedDigest: string;
+  decision: ObserverBindingReviewInputDecision;
+  independenceAttestation: true;
+}
+
+export interface ObserverBindingOwnerApprovalInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedDigest: string;
+  ownerAttestation: true;
+}
+
+export interface ObserverBindingWithdrawalInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedDigest: string;
+}
+
+export type ObserverBindingRequestPolicyVersion = typeof ObserverBindingRequestPolicyVersion[keyof typeof ObserverBindingRequestPolicyVersion];
+
+
+export const ObserverBindingRequestPolicyVersion = {
+  'gp-observer-human-review-v1': 'gp-observer-human-review-v1',
+  'gp-observer-local-possession-v1': 'gp-observer-local-possession-v1',
+} as const;
+
+export type ObserverBindingRequestStatus = typeof ObserverBindingRequestStatus[keyof typeof ObserverBindingRequestStatus];
+
+
+export const ObserverBindingRequestStatus = {
+  PENDING_OWNER_ATTESTATION: 'PENDING_OWNER_ATTESTATION',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  APPROVED_PENDING_QUALIFICATION: 'APPROVED_PENDING_QUALIFICATION',
+  REJECTED: 'REJECTED',
+  WITHDRAWN: 'WITHDRAWN',
+  EXPIRED: 'EXPIRED',
+} as const;
+
+export type ObserverBindingRequestAdmission = typeof ObserverBindingRequestAdmission[keyof typeof ObserverBindingRequestAdmission];
+
+
+export const ObserverBindingRequestAdmission = {
+  BLOCKED: 'BLOCKED',
+} as const;
+
+export type ObserverBindingRequestUnderlyingReceiptVerification = typeof ObserverBindingRequestUnderlyingReceiptVerification[keyof typeof ObserverBindingRequestUnderlyingReceiptVerification];
+
+
+export const ObserverBindingRequestUnderlyingReceiptVerification = {
+  NOT_PERFORMED: 'NOT_PERFORMED',
+} as const;
+
+export interface ObserverBindingRequest {
+  id: string;
+  ownerSubject: string;
+  reviewerSubject: string;
+  sourceNodeId: string;
+  expectedSpkiSha256: string;
+  localHostRef: string;
+  custodyPolicySha256: string;
+  policyVersion: ObserverBindingRequestPolicyVersion;
+  canonicalScope: string;
+  scopeDigest: string;
+  status: ObserverBindingRequestStatus;
+  createdAt: string;
+  expiresAt: string;
+  /** @nullable */
+  ownerAttestedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  withdrawnAt: string | null;
+  admission: ObserverBindingRequestAdmission;
+  underlyingReceiptVerification: ObserverBindingRequestUnderlyingReceiptVerification;
+  qualificationGates: string[];
+}
+
+export interface ObserverBindingRequestList {
+  viewerSubject: string;
+  requests: ObserverBindingRequest[];
+  hasMore: boolean;
+}
+
+export interface ObserverBindingPreflightInput {
+  /**
+     * @minLength 2
+     * @maxLength 128
+     * @pattern ^[A-Za-z0-9._:-]{2,128}$
+     */
+  sourceNodeId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedSpkiSha256: string;
+}
+
+export type ObserverBindingGateStatus = typeof ObserverBindingGateStatus[keyof typeof ObserverBindingGateStatus];
+
+
+export const ObserverBindingGateStatus = {
+  CONFIRMED: 'CONFIRMED',
+  NOT_CONFIRMED: 'NOT_CONFIRMED',
+  NOT_IMPLEMENTED: 'NOT_IMPLEMENTED',
+  NOT_EVALUATED: 'NOT_EVALUATED',
+} as const;
+
+export interface ObserverBindingGate {
+  id: string;
+  status: ObserverBindingGateStatus;
+  detail: string;
+}
+
+export type ObserverBindingPreflightSchema = typeof ObserverBindingPreflightSchema[keyof typeof ObserverBindingPreflightSchema];
+
+
+export const ObserverBindingPreflightSchema = {
+  'gp-observer-live-preflight-v1': 'gp-observer-live-preflight-v1',
+} as const;
+
+export type ObserverBindingPreflightStage = typeof ObserverBindingPreflightStage[keyof typeof ObserverBindingPreflightStage];
+
+
+export const ObserverBindingPreflightStage = {
+  LIVE_METADATA_PREFLIGHT: 'LIVE_METADATA_PREFLIGHT',
+} as const;
+
+export type ObserverBindingPreflightSourceState = typeof ObserverBindingPreflightSourceState[keyof typeof ObserverBindingPreflightSourceState];
+
+
+export const ObserverBindingPreflightSourceState = {
+  OWNER_SCOPED_METADATA_MATCH: 'OWNER_SCOPED_METADATA_MATCH',
+  NOT_OWNED_OR_UNAVAILABLE: 'NOT_OWNED_OR_UNAVAILABLE',
+  AMBIGUOUS_ACTIVE_KEYS: 'AMBIGUOUS_ACTIVE_KEYS',
+  PIN_MISMATCH: 'PIN_MISMATCH',
+  INVALID_KEY_METADATA: 'INVALID_KEY_METADATA',
+} as const;
+
+export type ObserverBindingPreflightOperationalStatus = typeof ObserverBindingPreflightOperationalStatus[keyof typeof ObserverBindingPreflightOperationalStatus];
+
+
+export const ObserverBindingPreflightOperationalStatus = {
+  NOT_QUALIFIED: 'NOT_QUALIFIED',
+} as const;
+
+export type ObserverBindingPreflightAdmission = typeof ObserverBindingPreflightAdmission[keyof typeof ObserverBindingPreflightAdmission];
+
+
+export const ObserverBindingPreflightAdmission = {
+  BLOCKED: 'BLOCKED',
+} as const;
+
+export type ObserverBindingPreflightUnderlyingReceiptVerification = typeof ObserverBindingPreflightUnderlyingReceiptVerification[keyof typeof ObserverBindingPreflightUnderlyingReceiptVerification];
+
+
+export const ObserverBindingPreflightUnderlyingReceiptVerification = {
+  NOT_PERFORMED: 'NOT_PERFORMED',
+} as const;
+
+export interface ObserverBindingPreflight {
+  schema: ObserverBindingPreflightSchema;
+  stage: ObserverBindingPreflightStage;
+  checkedAt: string;
+  sourceNodeId: string;
+  sourceState: ObserverBindingPreflightSourceState;
+  operationalStatus: ObserverBindingPreflightOperationalStatus;
+  admission: ObserverBindingPreflightAdmission;
+  mutationsPerformed: false;
+  underlyingReceiptVerification: ObserverBindingPreflightUnderlyingReceiptVerification;
+  checks: ObserverBindingGate[];
+}
+
+export type ObserverRevisionSourceCaptureStatus = typeof ObserverRevisionSourceCaptureStatus[keyof typeof ObserverRevisionSourceCaptureStatus];
+
+
+export const ObserverRevisionSourceCaptureStatus = {
+  ACTIVE: 'ACTIVE',
+  EXPIRED: 'EXPIRED',
+  CLOSED: 'CLOSED',
+  CAPACITY_LIMIT: 'CAPACITY_LIMIT',
+} as const;
+
+export interface ObserverRevisionSource {
+  id: string;
+  sourceNodeId: string;
+  streamId: string;
+  createdAt: string;
+  expiresAt: string;
+  /** @nullable */
+  closedAt: string | null;
+  /** @nullable */
+  closeReason: string | null;
+  sequence: string;
+  captureStatus: ObserverRevisionSourceCaptureStatus;
+}
+
+export type ObserverRevisionPageSchema = typeof ObserverRevisionPageSchema[keyof typeof ObserverRevisionPageSchema];
+
+
+export const ObserverRevisionPageSchema = {
+  'gp-observer-pi-revision-feed-v1': 'gp-observer-pi-revision-feed-v1',
+} as const;
+
+export interface ObserverRevisionEntry {
+  canonicalEntry: string;
+  hash: string;
+}
+
+export interface ObserverRevisionPage {
+  schema: ObserverRevisionPageSchema;
+  streamId: string;
+  after: string;
+  nextCursor: string;
+  through: string;
+  availableThrough: string;
+  hasMore: boolean;
+  pendingBeyondCut: boolean;
+  source: ObserverRevisionSource;
+  entries: ObserverRevisionEntry[];
+  limitations: string[];
+}
+
+export interface ObserverDelegationInput {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  sourceNodeId: string;
+  /**
+     * @minimum 60
+     * @maximum 86400
+     */
+  expiresInSeconds: number;
+}
+
+export type ObserverDelegationScope = typeof ObserverDelegationScope[keyof typeof ObserverDelegationScope];
+
+
+export const ObserverDelegationScope = {
+  'pi:receipt-metadata:read': 'pi:receipt-metadata:read',
+} as const;
+
+export interface ObserverDelegation {
+  id: string;
+  sourceNodeId: string;
+  scope: ObserverDelegationScope;
+  expiresAt: string;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export type ObserverDelegationIssued = ObserverDelegation & {
+  /** Secret returned once; stored only as a SHA-256 hash. */
+  token: string;
+};
+
+export type ObserverFeedPageSchema = typeof ObserverFeedPageSchema[keyof typeof ObserverFeedPageSchema];
+
+
+export const ObserverFeedPageSchema = {
+  'gp-observer-pi-metadata-feed-v1': 'gp-observer-pi-metadata-feed-v1',
+} as const;
+
+export type ObserverFeedPageEntriesItem = {
+  /** Exact sorted-key JSON preimage of this metadata export entry, not the source receipt signing preimage. */
+  canonicalEntry: string;
+  hash: string;
+};
+
+export interface ObserverFeedPage {
+  schema: ObserverFeedPageSchema;
+  streamId: string;
+  after: string;
+  nextCursor: string;
+  through: string;
+  hasMore: boolean;
+  captureBacklog: boolean;
+  entries: ObserverFeedPageEntriesItem[];
+  limitations: string[];
+}
+
+export type StaffedAssignmentFieldsStatus = typeof StaffedAssignmentFieldsStatus[keyof typeof StaffedAssignmentFieldsStatus];
+
+
+export const StaffedAssignmentFieldsStatus = {
+  active: 'active',
+  available: 'available',
+  ended: 'ended',
+  needs_review: 'needs_review',
+} as const;
+
+export interface StaffedAssignmentFields {
+  /** @maxLength 300 */
+  clientName: string;
+  /** @maxLength 300 */
+  roleTitle: string;
+  /** @maxLength 300 */
+  location: string;
+  /** @nullable */
+  startDate: string | null;
+  /** @nullable */
+  endDate: string | null;
+  status: StaffedAssignmentFieldsStatus;
+  /** @maxLength 10000 */
+  notes: string;
+  confirmed: true;
+}
+
+export type StaffedEmployeeInput = StaffedAssignmentFields & ({
+  /** @minimum 1 */
+  contactId?: number;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  fullName?: string;
+  /**
+     * @maxLength 320
+     * @nullable
+     */
+  email?: string | null;
+});
+
+export type StaffedEmployeeUpdate = StaffedAssignmentFields & ({
+  /** @minimum 1 */
+  version: number;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  preferredResumeId: number | null;
+});
+
+export interface StaffedEmployeeArchive {
+  /** @minimum 1 */
+  version: number;
+  archived: boolean;
+}
+
+export type StaffedEmployeeStatus = typeof StaffedEmployeeStatus[keyof typeof StaffedEmployeeStatus];
+
+
+export const StaffedEmployeeStatus = {
+  active: 'active',
+  available: 'available',
+  ended: 'ended',
+  needs_review: 'needs_review',
+} as const;
+
+export interface StaffedEmployee {
+  id: number;
+  contactId: number;
+  fullName: string;
+  /** @nullable */
+  email: string | null;
+  clientName: string;
+  roleTitle: string;
+  location: string;
+  /** @nullable */
+  startDate: string | null;
+  /** @nullable */
+  endDate: string | null;
+  status: StaffedEmployeeStatus;
+  notes: string;
+  /** @nullable */
+  preferredResumeId: number | null;
+  version: number;
+  /** @nullable */
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StaffedEmployeeResult {
+  employee: StaffedEmployee;
+}
+
+/**
+ * @nullable
+ */
+export type StaffedResumeParsed = {
+  /** @nullable */
+  fullName?: string | null;
+} | null;
+
+export interface StaffedResume {
+  id: number;
+  filename: string;
+  createdAt: string;
+  originalAvailable: boolean;
+  /** @nullable */
+  parsed: StaffedResumeParsed;
+}
+
+export type StaffedHistoryEventKind = typeof StaffedHistoryEventKind[keyof typeof StaffedHistoryEventKind];
+
+
+export const StaffedHistoryEventKind = {
+  created: 'created',
+  updated: 'updated',
+  archived: 'archived',
+  restored: 'restored',
+} as const;
+
+/**
+ * @nullable
+ */
+export type StaffedHistoryEventBefore = { [key: string]: unknown } | null;
+
+export type StaffedHistoryEventAfter = { [key: string]: unknown };
+
+export interface StaffedHistoryEvent {
+  id: number;
+  kind: StaffedHistoryEventKind;
+  recordedAt: string;
+  /** @nullable */
+  before: StaffedHistoryEventBefore;
+  after: StaffedHistoryEventAfter;
+}
+
+export interface PocketLinkInput {
+  /** @maxLength 300 */
+  url: string;
+}
+
+export interface PocketConfirmation {
+  /** @maxLength 1800000 */
+  previewToken: string;
+  confirmCandidate: true;
+}
+
+export interface PocketSections {
+  interviewSummary: string;
+  experienceSkills: string[];
+  availabilityPreferences: string[];
+  followUpTasks: string[];
+}
+
+export interface PocketPreview {
+  sourceUrl: string;
+  sourceSha256: string;
+  title: string;
+  /** @nullable */
+  recordedDate: string | null;
+  /** @nullable */
+  duration: string | null;
+  summary: string;
+  actionItems: string[];
+  transcript: string;
+  sections: PocketSections;
+  warnings: string[];
+  fetchedAt: string;
+  expiresAt: string;
+}
+
+export interface PocketPreviewResult {
+  previewToken: string;
+  preview: PocketPreview;
+}
+
+export interface PocketImportRecord {
+  id: number;
+  contactId: number;
+  sourceUrl: string;
+  sourceSha256: string;
+  title: string;
+  /** @nullable */
+  recordedDate: string | null;
+  /** @nullable */
+  duration: string | null;
+  sections: PocketSections;
+  warnings: string[];
+  importedAt: string;
+}
+
+export interface NetworkNucleusCollectionInput {
+  confirmReadOnly: true;
+}
+
+export interface NetworkNucleusRecord {
+  id: string;
+  observedAt: string;
+  source: string;
+  codecProfile: string;
+  inputBytes: number;
+  codecBytes: number;
+  retainedBytes: number;
+  savedBytes: number;
+  savingsPercent: number;
+  inputSha256: string;
+  compressedSha256: string;
+  artifactSha256: string;
+  exactBytesVerified: boolean;
+  custody: string;
+  sourceSignature: string;
+  pcmAcceptance: string;
+  measurementScope: string;
+}
+
+export interface NetworkNucleusPath {
+  available: boolean;
+  reason: string;
+  records: NetworkNucleusRecord[];
+}
+
+export type NetworkNucleusEvidenceReport = { [key: string]: unknown };
+
+export interface NetworkNucleusEvidence {
+  record: NetworkNucleusRecord;
+  report: NetworkNucleusEvidenceReport;
+}
+
+export interface CandidateBridgeInput {
+  /** @minimum 1 */
+  contactId: number;
+  /** @minimum 1 */
+  crmContactId?: number;
+  confirmedLive: true;
+  shareHistory: true;
+}
+
+export interface VaultResumeMetadata {
+  filename: string;
+  notes: string;
+}
+
+export interface VaultResumeMetadataEnvelope {
+  metadata: VaultResumeMetadata;
+}
+
+export interface VaultResumeMetadataUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  filename?: string;
+  /** @maxLength 8000 */
+  notes?: string;
+}
+
+export interface VaultResumeDeletion {
+  removed: boolean;
+  historyPreserved: boolean;
+  fileCleanupPending: boolean;
+}
+
+export type CrmCandidateStage = typeof CrmCandidateStage[keyof typeof CrmCandidateStage];
+
+
+export const CrmCandidateStage = {
+  active: 'active',
+  placed: 'placed',
+  on_assignment: 'on_assignment',
+  available: 'available',
+  alumni: 'alumni',
+  archived: 'archived',
+} as const;
+
+export interface CrmCandidateUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  notes: string;
+  lifecycleStage?: CrmCandidateStage;
+  nextFollowUpAt?: string | null;
+}
+
+export interface CrmCandidate {
+  id: number;
+  sourceContactId: number;
+  crmContactId: number;
+  candidateName: string;
+  email: string | null;
+  phone: string | null;
+  company: string | null;
+  title: string | null;
+  lifecycleStage: CrmCandidateStage;
+  nextFollowUpAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  sourceAvailable: boolean;
+}
+
+export type CrmCandidateEventDetails = { [key: string]: unknown };
+
+export interface CrmCandidateEvent {
+  id: number;
+  kind: string;
+  title: string;
+  notes: string | null;
+  occurredAt: string | null;
+  recordedAt: string;
+  sourceType: string;
+  sourceId: string | null;
+  actorEmail: string | null;
+  details: CrmCandidateEventDetails;
+}
+
+export interface CrmCandidateList {
+  candidates: CrmCandidate[];
+  hasMore: boolean;
+  asOf: string;
+}
+
+export interface CrmCandidateDetail {
+  candidate: CrmCandidate;
+  events: CrmCandidateEvent[];
+  hasMore: boolean;
+  limitations: string[];
+}
+
+export type RecruiterReadinessScope = typeof RecruiterReadinessScope[keyof typeof RecruiterReadinessScope];
+
+
+export const RecruiterReadinessScope = {
+  preview: 'preview',
+  published: 'published',
+  native: 'native',
+} as const;
+
+export type RecruiterReadinessSummaryState = typeof RecruiterReadinessSummaryState[keyof typeof RecruiterReadinessSummaryState];
+
+
+export const RecruiterReadinessSummaryState = {
+  blocked: 'blocked',
+  pending: 'pending',
+  observations_current: 'observations_current',
+} as const;
+
+export type RecruiterReadinessCheckStatus = typeof RecruiterReadinessCheckStatus[keyof typeof RecruiterReadinessCheckStatus];
+
+
+export const RecruiterReadinessCheckStatus = {
+  passed: 'passed',
+  blocked: 'blocked',
+  pending: 'pending',
+  not_applicable: 'not_applicable',
+} as const;
+
+export interface RecruiterReadinessCheck {
+  id: string;
+  title: string;
+  status: RecruiterReadinessCheckStatus;
+  detail: string;
+  nextStep: string;
+  evidenceSource: string;
+  /** @nullable */
+  checkedAt: string | null;
+}
+
+export interface RecruiterReadinessCleanup {
+  /** @minimum 0 */
+  approvedScouts: number;
+  /** @minimum 0 */
+  archivedScouts: number;
+  /** @minimum 0 */
+  missingScouts: number;
+  /** @minimum 0 */
+  remainingScouts: number;
+  /** @minimum 0 */
+  approvedJobs: number;
+  /** @minimum 0 */
+  closedJobs: number;
+  /** @minimum 0 */
+  missingJobs: number;
+  /** @minimum 0 */
+  remainingJobs: number;
+  /** @minimum 0 */
+  activeOperatorScouts: number;
+}
+
+export type RecruiterReadinessMailboxAuthenticationStatus = typeof RecruiterReadinessMailboxAuthenticationStatus[keyof typeof RecruiterReadinessMailboxAuthenticationStatus];
+
+
+export const RecruiterReadinessMailboxAuthenticationStatus = {
+  not_configured: 'not_configured',
+  not_verified: 'not_verified',
+  verified: 'verified',
+  failed: 'failed',
+  stale: 'stale',
+} as const;
+
+export interface RecruiterReadinessMailbox {
+  configured: boolean;
+  authenticationStatus: RecruiterReadinessMailboxAuthenticationStatus;
+  /** @nullable */
+  lastCheckedAt: string | null;
+}
+
+export interface RecruiterReadiness {
+  scope: RecruiterReadinessScope;
+  /** ISO 8601 time of the database readback */
+  observedAt: string;
+  summaryState: RecruiterReadinessSummaryState;
+  checks: RecruiterReadinessCheck[];
+  cleanup: RecruiterReadinessCleanup;
+  mailbox: RecruiterReadinessMailbox;
+  limitations: string[];
+}
+
+export type VerigateOperationalEvidenceScope = typeof VerigateOperationalEvidenceScope[keyof typeof VerigateOperationalEvidenceScope];
+
+
+export const VerigateOperationalEvidenceScope = {
+  installation_admin_legacy_unbound: 'installation_admin_legacy_unbound',
+} as const;
+
+export type VerigateOperationalEvidenceRetentionState = typeof VerigateOperationalEvidenceRetentionState[keyof typeof VerigateOperationalEvidenceRetentionState];
+
+
+export const VerigateOperationalEvidenceRetentionState = {
+  recent: 'recent',
+  stale: 'stale',
+  empty: 'empty',
+  invalid: 'invalid',
+} as const;
+
+export type VerigateOperationalEvidenceDigestIntegrity = typeof VerigateOperationalEvidenceDigestIntegrity[keyof typeof VerigateOperationalEvidenceDigestIntegrity];
+
+
+export const VerigateOperationalEvidenceDigestIntegrity = {
+  matches: 'matches',
+  mismatch: 'mismatch',
+  unavailable: 'unavailable',
+} as const;
+
+export interface VerigateOperationalEvidence {
+  capturedAt: string;
+  expiresAt: string;
+  scope: VerigateOperationalEvidenceScope;
+  retentionState: VerigateOperationalEvidenceRetentionState;
+  /**
+     * @minimum 0
+     * @maximum 25
+     */
+  sampledReceiptCount: number;
+  /**
+     * @minimum 0
+     * @maximum 25
+     */
+  recentRetainedCount: number;
+  latestReceiptId: string | null;
+  latestIssuedAt: string | null;
+  latestRetainedAt: string | null;
+  digestIntegrity: VerigateOperationalEvidenceDigestIntegrity;
+  transportConnected: boolean;
+  /**
+     * @minimum 0
+     * @maximum 25
+     */
+  sampledReceiptBoundAcknowledgements: number;
+  sourceHostVerified: false;
+  productionReady: false;
+  blockers: string[];
+}
+
+export type CatalogRuntimeReadinessSchema = typeof CatalogRuntimeReadinessSchema[keyof typeof CatalogRuntimeReadinessSchema];
+
+
+export const CatalogRuntimeReadinessSchema = {
+  'gpcatalog-runtime-readinessv1': 'gp.catalog-runtime-readiness.v1',
+} as const;
+
+export type CatalogRuntimeReadinessOwnerSource = typeof CatalogRuntimeReadinessOwnerSource[keyof typeof CatalogRuntimeReadinessOwnerSource];
+
+
+export const CatalogRuntimeReadinessOwnerSource = {
+  clerk: 'clerk',
+  platform: 'platform',
+} as const;
+
+export type CatalogRuntimeReadinessAcceptanceState = typeof CatalogRuntimeReadinessAcceptanceState[keyof typeof CatalogRuntimeReadinessAcceptanceState];
+
+
+export const CatalogRuntimeReadinessAcceptanceState = {
+  eligible: 'eligible',
+  missing: 'missing',
+  revoked: 'revoked',
+  unavailable: 'unavailable',
+} as const;
+
+export type CatalogRuntimeReadinessInstalledRuntimeState = typeof CatalogRuntimeReadinessInstalledRuntimeState[keyof typeof CatalogRuntimeReadinessInstalledRuntimeState];
+
+
+export const CatalogRuntimeReadinessInstalledRuntimeState = {
+  historical_receipt: 'historical_receipt',
+  stale: 'stale',
+  not_reported: 'not_reported',
+  unavailable: 'unavailable',
+} as const;
+
+export type CatalogRuntimeReadinessVerigateEvidenceState = typeof CatalogRuntimeReadinessVerigateEvidenceState[keyof typeof CatalogRuntimeReadinessVerigateEvidenceState];
+
+
+export const CatalogRuntimeReadinessVerigateEvidenceState = {
+  historical_acknowledgements: 'historical_acknowledgements',
+  missing: 'missing',
+  unavailable: 'unavailable',
+} as const;
+
+export interface CatalogRuntimeReadiness {
+  schema: CatalogRuntimeReadinessSchema;
+  ownerEmail: string;
+  ownerSource: CatalogRuntimeReadinessOwnerSource;
+  observedAt: string;
+  expiresAt: string;
+  authorityAvailable: boolean;
+  codebookMode: string;
+  acceptanceState: CatalogRuntimeReadinessAcceptanceState;
+  installedRuntimeState: CatalogRuntimeReadinessInstalledRuntimeState;
+  /** @nullable */
+  installedObservedAt: string | null;
+  transportConnected: boolean;
+  /** @nullable */
+  lastSuccessfulCheckin: string | null;
+  /** @nullable */
+  receiptBoundAcknowledgements: number | null;
+  verigateEvidenceState: CatalogRuntimeReadinessVerigateEvidenceState;
+  sourceGaps: string[];
+  productionAccepted: false;
+}
+
+export interface ScoutCsvBatch {
+  /** @maxLength 1048576 */
+  csv: string;
+  commit: boolean;
+}
+
+export type ScoutCsvBatchResultSequencesItem = {
+  id: number;
+  name: string;
+};
+
+export type ScoutCsvBatchResultRowsItemStatus = typeof ScoutCsvBatchResultRowsItemStatus[keyof typeof ScoutCsvBatchResultRowsItemStatus];
+
+
+export const ScoutCsvBatchResultRowsItemStatus = {
+  active: 'active',
+  paused: 'paused',
+  archived: 'archived',
+} as const;
+
+export type ScoutCsvBatchResultRowsItem = {
+  row: number;
+  name: string;
+  roleTitle: string;
+  brief: string;
+  requirements: string;
+  vertical: string;
+  status: ScoutCsvBatchResultRowsItemStatus;
+  duplicate: boolean;
+  errors: string[];
+};
+
+export interface ScoutCsvBatchResult {
+  valid: number;
+  duplicates: number;
+  invalid: number;
+  imported: number;
+  committed: boolean;
+  sequences: ScoutCsvBatchResultSequencesItem[];
+  rows: ScoutCsvBatchResultRowsItem[];
+}
+
+export interface ScoutPipelineFact {
+  id: number;
+  stage: string;
+  /** @nullable */
+  jobTitle: string | null;
+  lastActivityAt: string;
+}
+
+/**
+ * @nullable
+ */
+export type ScoutVaultCandidateFit = {
+  score: number;
+  matched: string[];
+  missing: string[];
+  signals: string[];
+} | null;
+
+export interface ScoutVaultCandidate {
+  resumeId: number;
+  scoutId: number;
+  /** @nullable */
+  contactId: number | null;
+  candidateName: string;
+  filename: string;
+  sourceScoutName: string;
+  skills: string[];
+  pipeline: ScoutPipelineFact[];
+  /** @nullable */
+  fit: ScoutVaultCandidateFit;
+}
+
+export type NucleusFailureObservationInputSource = typeof NucleusFailureObservationInputSource[keyof typeof NucleusFailureObservationInputSource];
+
+
+export const NucleusFailureObservationInputSource = {
+  manual: 'manual',
+  'native-host-telemetry': 'native-host-telemetry',
+} as const;
+
+export type NucleusFailureObservationInputCodec = typeof NucleusFailureObservationInputCodec[keyof typeof NucleusFailureObservationInputCodec];
+
+
+export const NucleusFailureObservationInputCodec = {
+  nc2: 'nc2',
+  field: 'field',
+} as const;
+
+export type NucleusFailureObservationInputOperation = typeof NucleusFailureObservationInputOperation[keyof typeof NucleusFailureObservationInputOperation];
+
+
+export const NucleusFailureObservationInputOperation = {
+  encode: 'encode',
+  decode: 'decode',
+} as const;
+
+export type NucleusFailureObservationInputStage = typeof NucleusFailureObservationInputStage[keyof typeof NucleusFailureObservationInputStage];
+
+
+export const NucleusFailureObservationInputStage = {
+  session: 'session',
+  transport: 'transport',
+  response: 'response',
+  integrity: 'integrity',
+  api: 'api',
+} as const;
+
+export type NucleusFailureObservationInputErrorCode = typeof NucleusFailureObservationInputErrorCode[keyof typeof NucleusFailureObservationInputErrorCode];
+
+
+export const NucleusFailureObservationInputErrorCode = {
+  AUTH_REQUIRED: 'AUTH_REQUIRED',
+  NATIVE_LOCAL_SESSION_REQUIRED: 'NATIVE_LOCAL_SESSION_REQUIRED',
+  API_RESPONSE_FAILED: 'API_RESPONSE_FAILED',
+  CONTRACT_INVALID: 'CONTRACT_INVALID',
+  ROUNDTRIP_MISMATCH: 'ROUNDTRIP_MISMATCH',
+  REQUEST_TIMED_OUT: 'REQUEST_TIMED_OUT',
+  TRANSPORT_UNAVAILABLE: 'TRANSPORT_UNAVAILABLE',
+} as const;
+
+export interface NucleusFailureObservationInput {
+  attemptId: string;
+  source: NucleusFailureObservationInputSource;
+  codec: NucleusFailureObservationInputCodec;
+  operation: NucleusFailureObservationInputOperation;
+  stage: NucleusFailureObservationInputStage;
+  errorCode: NucleusFailureObservationInputErrorCode;
+  /**
+     * @minimum 100
+     * @maximum 599
+     * @nullable
+     */
+  httpStatus: number | null;
+  /**
+     * @minimum 0
+     * @maximum 86400000
+     * @nullable
+     */
+  durationMs: number | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     * @nullable
+     */
+  inputBytes: number | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     * @nullable
+     */
+  payloadBytes: number | null;
+  /**
+     * @nullable
+     * @pattern ^[a-f0-9]{64}$
+     */
+  inputSha256: string | null;
+  /**
+     * @nullable
+     * @pattern ^[a-f0-9]{64}$
+     */
+  payloadSha256: string | null;
+}
+
+/**
+ * Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval
+ */
+export type NucleusFailureReportDocument = { [key: string]: unknown };
+
+export type NucleusFailureReportRetention = typeof NucleusFailureReportRetention[keyof typeof NucleusFailureReportRetention];
+
+
+export const NucleusFailureReportRetention = {
+  RETAINED: 'RETAINED',
+  LOCAL_ONLY: 'LOCAL_ONLY',
+  PENDING: 'PENDING',
+  UNCONFIRMED: 'UNCONFIRMED',
+} as const;
+
+export interface NucleusFailureReport {
+  /** Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval */
+  document: NucleusFailureReportDocument;
+  /** @nullable */
+  recordedAt: string | null;
+  retention: NucleusFailureReportRetention;
+}
+
+export interface NucleusFailureReportList {
+  reports: NucleusFailureReport[];
+}
+
+export type HubLearningReviewRequestDisposition = typeof HubLearningReviewRequestDisposition[keyof typeof HubLearningReviewRequestDisposition];
+
+
+export const HubLearningReviewRequestDisposition = {
+  'approved-for-preparation': 'approved-for-preparation',
+  rejected: 'rejected',
+} as const;
+
+export type HubLearningReviewRequestExpectedDisposition = typeof HubLearningReviewRequestExpectedDisposition[keyof typeof HubLearningReviewRequestExpectedDisposition];
+
+
+export const HubLearningReviewRequestExpectedDisposition = {
+  'awaiting-review': 'awaiting-review',
+  'approved-for-preparation': 'approved-for-preparation',
+  rejected: 'rejected',
+  'not-evidence-of-correctness': 'not-evidence-of-correctness',
+} as const;
+
+export interface HubLearningReviewRequest {
+  disposition: HubLearningReviewRequestDisposition;
+  /** @maxLength 1000 */
+  reason?: string;
+  expectedDisposition?: HubLearningReviewRequestExpectedDisposition;
+}
+
+export interface HubLearningStageRequest {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  candidateId: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  targetId: string;
+}
+
+export type HubLearningCandidateEvidenceStatus = typeof HubLearningCandidateEvidenceStatus[keyof typeof HubLearningCandidateEvidenceStatus];
+
+
+export const HubLearningCandidateEvidenceStatus = {
+  'hash-recorded': 'hash-recorded',
+  'receipt-recorded': 'receipt-recorded',
+  'cryptographically-verified': 'cryptographically-verified',
+  'curated-reference': 'curated-reference',
+  unavailable: 'unavailable',
+} as const;
+
+export type HubLearningCandidateDisposition = typeof HubLearningCandidateDisposition[keyof typeof HubLearningCandidateDisposition];
+
+
+export const HubLearningCandidateDisposition = {
+  'awaiting-review': 'awaiting-review',
+  'approved-for-preparation': 'approved-for-preparation',
+  rejected: 'rejected',
+  'not-evidence-of-correctness': 'not-evidence-of-correctness',
+} as const;
+
+export type HubLearningCandidateReviewRecord = { [key: string]: unknown } | null;
+
+export interface HubLearningCandidate {
+  candidateId: string;
+  ownerScope: string;
+  sourceClass: string;
+  sourceType: string;
+  sourceId: string;
+  evidenceStatus: HubLearningCandidateEvidenceStatus;
+  evidenceRefs: string[];
+  sourceDigest: string;
+  dataHash?: string | null;
+  configHash?: string | null;
+  modelHash?: string | null;
+  disposition: HubLearningCandidateDisposition;
+  reviewRecord?: HubLearningCandidateReviewRecord;
+}
+
+export type HubLearningCandidatesReplySourcesItemState = typeof HubLearningCandidatesReplySourcesItemState[keyof typeof HubLearningCandidatesReplySourcesItemState];
+
+
+export const HubLearningCandidatesReplySourcesItemState = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export type HubLearningCandidatesReplySourcesItem = {
+  source: string;
+  state: HubLearningCandidatesReplySourcesItemState;
+};
+
+export interface HubLearningCandidatesReply {
+  candidates: HubLearningCandidate[];
+  sources: HubLearningCandidatesReplySourcesItem[];
+}
+
+export type HubLearningPackReceiptState = typeof HubLearningPackReceiptState[keyof typeof HubLearningPackReceiptState];
+
+
+export const HubLearningPackReceiptState = {
+  STAGED: 'STAGED',
+} as const;
+
+export type HubLearningPackReadiness = typeof HubLearningPackReadiness[keyof typeof HubLearningPackReadiness];
+
+
+export const HubLearningPackReadiness = {
+  NOT_OBSERVED: 'NOT_OBSERVED',
+  OBSERVED_READY: 'OBSERVED_READY',
+} as const;
+
+export type HubLearningPackIntegrity = typeof HubLearningPackIntegrity[keyof typeof HubLearningPackIntegrity];
+
+
+export const HubLearningPackIntegrity = {
+  'checksum-verified': 'checksum-verified',
+  unverifiable: 'unverifiable',
+} as const;
+
+export interface HubLearningPack {
+  packId: string;
+  candidateId: string;
+  targetId: string;
+  targetFingerprint?: string;
+  receiptState: HubLearningPackReceiptState;
+  readiness?: HubLearningPackReadiness;
+  canonicalStagedBytesHash: string;
+  currentCandidateDisposition?: string;
+  integrity?: HubLearningPackIntegrity;
+  [key: string]: unknown;
+ }
+
+export interface HubLearningPackReply {
+  pack: HubLearningPack;
+  created: boolean;
+}
+
+export interface HubAgentEvidenceCollectionRequest {
+  confirmed: true;
+}
+
+export type HubAgentEvidenceSummaryAgentsItem = {
+  agentId: string;
+  receipt: string;
+  [key: string]: unknown;
+ };
+
+export type HubAgentEvidenceSummaryAgentChecksItemStatus = typeof HubAgentEvidenceSummaryAgentChecksItemStatus[keyof typeof HubAgentEvidenceSummaryAgentChecksItemStatus];
+
+
+export const HubAgentEvidenceSummaryAgentChecksItemStatus = {
+  passed: 'passed',
+  blocked: 'blocked',
+  unverifiable: 'unverifiable',
+} as const;
+
+export type HubAgentEvidenceSummaryAgentChecksItem = {
+  agentId: string;
+  status: HubAgentEvidenceSummaryAgentChecksItemStatus;
+  detail: string;
+  scope: string;
+  /** @nullable */
+  observedAt?: string | null;
+  /** @nullable */
+  receipt?: string | null;
+  [key: string]: unknown;
+ };
+
+export type HubAgentEvidenceSummaryAgentEvidenceRuntime = {
+  nativeMacHub: boolean;
+  storageAvailable: boolean;
+  scope: string;
+  detail: string;
+};
+
+export interface HubAgentEvidenceSummary {
+  generatedAt: string;
+  agents: HubAgentEvidenceSummaryAgentsItem[];
+  agentChecks: HubAgentEvidenceSummaryAgentChecksItem[];
+  agentEvidenceRuntime: HubAgentEvidenceSummaryAgentEvidenceRuntime;
+  [key: string]: unknown;
+ }
+
+export type MacHubNetworkStatusState = typeof MacHubNetworkStatusState[keyof typeof MacHubNetworkStatusState];
+
+
+export const MacHubNetworkStatusState = {
+  NOT_READY: 'NOT_READY',
+} as const;
+
+export type MacHubNetworkStatusCloudAuthority = typeof MacHubNetworkStatusCloudAuthority[keyof typeof MacHubNetworkStatusCloudAuthority];
+
+
+export const MacHubNetworkStatusCloudAuthority = {
+  NOT_PAIRED: 'NOT_PAIRED',
+} as const;
+
+export type MacHubNetworkStatusRegulatoryApplicability = typeof MacHubNetworkStatusRegulatoryApplicability[keyof typeof MacHubNetworkStatusRegulatoryApplicability];
+
+
+export const MacHubNetworkStatusRegulatoryApplicability = {
+  UNCONFIGURED: 'UNCONFIGURED',
+} as const;
+
+export type MacHubNetworkStatusAgentsItem = {
+  id: string;
+  role: string;
+};
+
+export type MacHubNetworkStatusCapabilitiesItem = {
+  id: string;
+  domain: string;
+  available: boolean;
+  reason: string;
+};
+
+export interface MacHubNetworkStatus {
+  state: MacHubNetworkStatusState;
+  nativeHost: boolean;
+  adminOnly: boolean;
+  expectedPlatform: string;
+  executionEnabled: boolean;
+  cloudAuthority: MacHubNetworkStatusCloudAuthority;
+  regulatoryApplicability: MacHubNetworkStatusRegulatoryApplicability;
+  agents: MacHubNetworkStatusAgentsItem[];
+  capabilities: MacHubNetworkStatusCapabilitiesItem[];
+  blockers: string[];
+}
+
+export type MacHubNetworkBaselineServicesItemDnsState = typeof MacHubNetworkBaselineServicesItemDnsState[keyof typeof MacHubNetworkBaselineServicesItemDnsState];
+
+
+export const MacHubNetworkBaselineServicesItemDnsState = {
+  explicit: 'explicit',
+  automatic: 'automatic',
+  unknown: 'unknown',
+} as const;
+
+export type MacHubNetworkBaselineServicesItem = {
+  name: string;
+  interface: string;
+  disabled: boolean;
+  management: boolean;
+  dnsServers: string[];
+  dnsState: MacHubNetworkBaselineServicesItemDnsState;
+};
+
+export interface MacHubNetworkBaseline {
+  observedAt: string;
+  digest: string;
+  macOSVersion: string;
+  managementInterfaces: string[];
+  services: MacHubNetworkBaselineServicesItem[];
+  gaps: string[];
+}
+
+export type MacHubNetworkDraftState = typeof MacHubNetworkDraftState[keyof typeof MacHubNetworkDraftState];
+
+
+export const MacHubNetworkDraftState = {
+  DRAFT_UNAPPROVED: 'DRAFT_UNAPPROVED',
+} as const;
+
+export type MacHubNetworkDraftOperation = typeof MacHubNetworkDraftOperation[keyof typeof MacHubNetworkDraftOperation];
+
+
+export const MacHubNetworkDraftOperation = {
+  macdnsset: 'mac.dns.set',
+} as const;
+
+export type MacHubNetworkDraftDomain = typeof MacHubNetworkDraftDomain[keyof typeof MacHubNetworkDraftDomain];
+
+
+export const MacHubNetworkDraftDomain = {
+  home: 'home',
+  mint: 'mint',
+} as const;
+
+export type MacHubNetworkDraftTarget = {
+  service: string;
+  interface: string;
+};
+
+export type MacHubNetworkDraftApplicabilityState = typeof MacHubNetworkDraftApplicabilityState[keyof typeof MacHubNetworkDraftApplicabilityState];
+
+
+export const MacHubNetworkDraftApplicabilityState = {
+  UNCONFIGURED: 'UNCONFIGURED',
+} as const;
+
+export type MacHubNetworkDraftApplicability = {
+  state: MacHubNetworkDraftApplicabilityState;
+  references: string[];
+};
+
+export type MacHubNetworkDraftApproval = { [key: string]: unknown } | null;
+
+export type MacHubDnsStateDnsState = typeof MacHubDnsStateDnsState[keyof typeof MacHubDnsStateDnsState];
+
+
+export const MacHubDnsStateDnsState = {
+  explicit: 'explicit',
+  automatic: 'automatic',
+  unknown: 'unknown',
+} as const;
+
+export interface MacHubDnsState {
+  dnsState: MacHubDnsStateDnsState;
+  dnsServers: string[];
+}
+
+export type MacHubNetworkDraftRollback = MacHubDnsState & {
+  qualified: boolean;
+};
+
+export interface MacHubNetworkDraft {
+  schema: string;
+  state: MacHubNetworkDraftState;
+  operation: MacHubNetworkDraftOperation;
+  domain: MacHubNetworkDraftDomain;
+  target: MacHubNetworkDraftTarget;
+  observedAt: string;
+  observedDigest: string;
+  before: MacHubDnsState;
+  after: MacHubDnsState;
+  reason: string;
+  applicability: MacHubNetworkDraftApplicability;
+  approval: MacHubNetworkDraftApproval;
+  signed: boolean;
+  executionEnabled: boolean;
+  rollback: MacHubNetworkDraftRollback;
+  blockers: string[];
+}
+
+export type CompanyWebsiteBriefVersion = typeof CompanyWebsiteBriefVersion[keyof typeof CompanyWebsiteBriefVersion];
+
+
+export const CompanyWebsiteBriefVersion = {
+  NUMBER_1: 1,
+} as const;
+
+export type CompanyWebsiteBriefSectionKey = typeof CompanyWebsiteBriefSectionKey[keyof typeof CompanyWebsiteBriefSectionKey];
+
+
+export const CompanyWebsiteBriefSectionKey = {
+  who: 'who',
+  what: 'what',
+  when: 'when',
+  where: 'where',
+  why: 'why',
+  how: 'how',
+} as const;
+
+export type CompanyWebsiteBriefSectionStatus = typeof CompanyWebsiteBriefSectionStatus[keyof typeof CompanyWebsiteBriefSectionStatus];
+
+
+export const CompanyWebsiteBriefSectionStatus = {
+  website_stated: 'website_stated',
+  not_stated: 'not_stated',
+} as const;
+
+export interface CompanyWebsiteBriefFinding {
+  /** @maxLength 600 */
+  excerpt: string;
+  sourceUrl: string;
+  sourcePath: string;
+  retrievedAt: string;
+  /** @nullable */
+  publishedAt: string | null;
+}
+
+export interface CompanyWebsiteBriefSection {
+  key: CompanyWebsiteBriefSectionKey;
+  title: string;
+  status: CompanyWebsiteBriefSectionStatus;
+  /** @maxItems 4 */
+  findings: CompanyWebsiteBriefFinding[];
+}
+
+export interface CompanyWebsiteBrief {
+  version: CompanyWebsiteBriefVersion;
+  retrievedAt: string;
+  /** @nullable */
+  homepageUrl: string | null;
+  /** @minimum 0 */
+  pagesReviewed: number;
+  /**
+     * @minItems 6
+     * @maxItems 6
+     */
+  sections: CompanyWebsiteBriefSection[];
+}
+
+export interface RecruitingMoodBoardDetail {
+  id: number;
+  companyName: string;
+  websiteBrief: CompanyWebsiteBrief | null;
+  [key: string]: unknown;
+ }
+
+export type RecruitingKpiSnapshotSourceState = typeof RecruitingKpiSnapshotSourceState[keyof typeof RecruitingKpiSnapshotSourceState];
+
+
+export const RecruitingKpiSnapshotSourceState = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export interface RecruitingSourceKpi {
+  source: string;
+  /** @minimum 0 */
+  people: number;
+  /** @minimum 0 */
+  wins: number;
+  /** @minimum 0 */
+  closed: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     * @nullable
+     */
+  score: number | null;
+}
+
+export interface RecruitingKpiSnapshot {
+  capturedAt: string;
+  since: string;
+  days: number;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  personnelTotal: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  personnelAdditions: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  positionsIdentified: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  positionsPosted: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  wins: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  losses: number | null;
+  /**
+     * @minimum 0
+     * @maximum 100
+     * @nullable
+     */
+  winPercent: number | null;
+  sourceState: RecruitingKpiSnapshotSourceState;
+  sourcesTruncated: boolean;
+  /** @maxItems 50 */
+  sources: RecruitingSourceKpi[];
+}
+
 export type RecruitingCareerResumeSource = typeof RecruitingCareerResumeSource[keyof typeof RecruitingCareerResumeSource];
 
 
@@ -71,11 +2190,13 @@ export type RecruitingCareerApplicationSource = typeof RecruitingCareerApplicati
 
 export const RecruitingCareerApplicationSource = {
   operator_recorded: 'operator_recorded',
+  portal_submission: 'portal_submission',
 } as const;
 
 export interface RecruitingCareerApplication {
   id: number;
-  jobId: number;
+  /** @nullable */
+  jobId: number | null;
   jobTitle: string;
   /** @nullable */
   companyName: string | null;
@@ -148,7 +2269,19 @@ export interface RecruitingCareerApplicationUpdate {
 
 export type RecruitingCareerApplicationInput = RecruitingCareerApplicationUpdate & {
   /** @minimum 1 */
-  jobId: number;
+  jobId?: number;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  jobTitle?: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  companyName?: string;
+  /** @maxLength 1000 */
+  jobReference?: string;
 };
 
 export interface RecruitingCareerApplicationEnvelope {
@@ -1401,6 +3534,99 @@ export interface GrokDraftResult {
   computerPacket: GrokDraftResultComputerPacket;
 }
 
+export type CmmcDocumentationInputImplementationsItem = {
+  controlId: string;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  narrative: string;
+};
+
+export type CmmcDocumentationInputFindingsItem = {
+  controlId: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  weakness: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  correctiveAction: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  responsibleOwner: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  targetDate: string;
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  evidenceArtifactIds: string[];
+};
+
+export type CmmcDocumentationInputZoContributionRecommendationsItem = {
+  controlId: string;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  text: string;
+};
+
+export type CmmcDocumentationInputZoContribution = {
+  /** @pattern ^[a-f0-9]{64}$ */
+  packetSha256: string;
+  /** @maxItems 110 */
+  recommendations: CmmcDocumentationInputZoContributionRecommendationsItem[];
+};
+
+export interface CmmcDocumentationInput {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  organization: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  system: string;
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  boundary: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  classification: string;
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  evidenceArtifactIds: string[];
+  /** @maxItems 110 */
+  implementations?: CmmcDocumentationInputImplementationsItem[];
+  /** @maxItems 110 */
+  findings?: CmmcDocumentationInputFindingsItem[];
+  attestFindingsReviewed?: boolean;
+  zoContribution?: CmmcDocumentationInputZoContribution;
+}
+
+export interface CmmcInventorySnapshotRequest {
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  projectId: number;
+}
+
 export interface GovernanceReportDocumentInput { [key: string]: unknown }
 
 export interface GovernanceReportFinding { [key: string]: unknown }
@@ -1419,6 +3645,7 @@ export const GovernanceReportWorkspaceReportType = {
   'POA&M': 'POA&M',
   cATO_Package: 'cATO Package',
   Insurance_Package: 'Insurance Package',
+  Evidence_Inventory: 'Evidence Inventory',
 } as const;
 
 export type GovernanceReportWorkspaceApprovalState = typeof GovernanceReportWorkspaceApprovalState[keyof typeof GovernanceReportWorkspaceApprovalState];
@@ -3202,6 +5429,7 @@ export const FpeUploadedFileFileType = {
   excel: 'excel',
   json: 'json',
   wbs: 'wbs',
+  cobra_backup: 'cobra_backup',
 } as const;
 
 export type FpeUploadedFileParseStatus = typeof FpeUploadedFileParseStatus[keyof typeof FpeUploadedFileParseStatus];
@@ -3838,6 +6066,414 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  */
 export type GeospatialGovernanceSignatureParameter = string;
 
+export type ListCalendlyMeetingsParams = {
+from?: string;
+to?: string;
+status?: ListCalendlyMeetingsStatus;
+/**
+ * @maxLength 4096
+ */
+pageToken?: string;
+};
+
+export type ListCalendlyMeetingsStatus = typeof ListCalendlyMeetingsStatus[keyof typeof ListCalendlyMeetingsStatus];
+
+
+export const ListCalendlyMeetingsStatus = {
+  active: 'active',
+  canceled: 'canceled',
+} as const;
+
+export type ListObserverDelegations200 = {
+  delegations: ObserverDelegation[];
+  hasMore: boolean;
+};
+
+export type GetObserverReceiptFeedParams = {
+/**
+ * @pattern ^(0|[1-9][0-9]{0,18})$
+ */
+after?: string;
+/**
+ * @pattern ^(0|[1-9][0-9]{0,18})$
+ */
+through?: string;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+};
+
+export type ListObserverRevisionSources200 = {
+  sources: ObserverRevisionSource[];
+  hasMore: boolean;
+};
+
+export type GetObserverRevisionFeedParams = {
+captureId: string;
+/**
+ * @pattern ^(0|[1-9][0-9]{0,18})$
+ */
+after?: string;
+/**
+ * @pattern ^(0|[1-9][0-9]{0,18})$
+ */
+through?: string;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+};
+
+export type ListStaffedEmployees200 = {
+  employees: StaffedEmployee[];
+};
+
+export type ReadStaffedEmployee200 = {
+  employee: StaffedEmployee;
+  resumes: StaffedResume[];
+  history: StaffedHistoryEvent[];
+};
+
+export type ListCandidatePocketImports200 = {
+  imports: PocketImportRecord[];
+};
+
+export type ConfirmCandidatePocketImport200 = {
+  import: PocketImportRecord;
+  duplicate: boolean;
+};
+
+export type ReadCandidatePocketImport200 = {
+  import: PocketImportRecord;
+  content: PocketPreview;
+};
+
+export type DeleteCandidatePocketImport200 = {
+  deleted: boolean;
+};
+
+export type ListCrmCandidatesParams = {
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+/**
+ * @minimum 1
+ */
+beforeId?: number;
+};
+
+export type GetCrmCandidateRelationshipParams = {
+/**
+ * @minimum 1
+ */
+beforeEventId?: number;
+};
+
+export type FindRecruitingCandidateCrmLink200 = {
+  candidate: CrmCandidate | null;
+};
+
+export type GetScoutCandidateTracking200TrackingItemStages = {[key: string]: number};
+
+export type GetScoutCandidateTracking200TrackingItem = {
+  scoutId: number;
+  candidateCount: number;
+  resumeCount: number;
+  untracked: number;
+  stages: GetScoutCandidateTracking200TrackingItemStages;
+};
+
+export type GetScoutCandidateTracking200 = {
+  asOf: string;
+  tracking: GetScoutCandidateTracking200TrackingItem[];
+};
+
+export type GetScoutVaultCandidatesParams = {
+includeClosed?: boolean;
+};
+
+export type GetScoutVaultCandidates200 = {
+  scanned: number;
+  eligible: number;
+  returned: number;
+  excludedClosed: number;
+  truncated: boolean;
+  asOf: string;
+  scoutName: string;
+  matches: ScoutVaultCandidate[];
+};
+
+export type GetNativeBridgeResults200Schema = typeof GetNativeBridgeResults200Schema[keyof typeof GetNativeBridgeResults200Schema];
+
+
+export const GetNativeBridgeResults200Schema = {
+  'gprtoshublive-resultsv1': 'gp.rtos.hub.live-results.v1',
+} as const;
+
+export type GetNativeBridgeResults200IdentityDomain = typeof GetNativeBridgeResults200IdentityDomain[keyof typeof GetNativeBridgeResults200IdentityDomain];
+
+
+export const GetNativeBridgeResults200IdentityDomain = {
+  platform: 'platform',
+} as const;
+
+export type GetNativeBridgeResults200Status = typeof GetNativeBridgeResults200Status[keyof typeof GetNativeBridgeResults200Status];
+
+
+export const GetNativeBridgeResults200Status = {
+  available: 'available',
+  unconfigured: 'unconfigured',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemState = typeof GetNativeBridgeResults200BridgesItemState[keyof typeof GetNativeBridgeResults200BridgesItemState];
+
+
+export const GetNativeBridgeResults200BridgesItemState = {
+  available: 'available',
+  unavailable: 'unavailable',
+  integrity_error: 'integrity_error',
+  quarantined: 'quarantined',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemJobsItemAction = typeof GetNativeBridgeResults200BridgesItemJobsItemAction[keyof typeof GetNativeBridgeResults200BridgesItemJobsItemAction];
+
+
+export const GetNativeBridgeResults200BridgesItemJobsItemAction = {
+  nc2roundtrip: 'nc2.roundtrip',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemJobsItemPhase = typeof GetNativeBridgeResults200BridgesItemJobsItemPhase[keyof typeof GetNativeBridgeResults200BridgesItemJobsItemPhase];
+
+
+export const GetNativeBridgeResults200BridgesItemJobsItemPhase = {
+  queued: 'queued',
+  accepted: 'accepted',
+  completed: 'completed',
+  failed: 'failed',
+  interrupted: 'interrupted',
+  expired: 'expired',
+  denied: 'denied',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemJobsItem = {
+  jobId: string;
+  action: GetNativeBridgeResults200BridgesItemJobsItemAction;
+  phase: GetNativeBridgeResults200BridgesItemJobsItemPhase;
+  timestamp: string;
+  /** @nullable */
+  inputSha256: string | null;
+  /** @nullable */
+  inputBytes: number | null;
+  /** @nullable */
+  encodedBytes: number | null;
+  /** @nullable */
+  encodedSha256: string | null;
+  ticketHash: string;
+  /** @nullable */
+  receiptHash: string | null;
+  signatureVerified: boolean;
+  /** @nullable */
+  processTerminationVerified: boolean | null;
+  /** @nullable */
+  reason: string | null;
+};
+
+export type GetNativeBridgeResults200BridgesItem = {
+  projectId: number;
+  nodeId: string;
+  state: GetNativeBridgeResults200BridgesItemState;
+  /** @nullable */
+  reason: string | null;
+  capturedAt: string;
+  totalJobs: number;
+  truncated: boolean;
+  jobs: GetNativeBridgeResults200BridgesItemJobsItem[];
+};
+
+export type GetNativeBridgeResults200 = {
+  schema: GetNativeBridgeResults200Schema;
+  identityDomain: GetNativeBridgeResults200IdentityDomain;
+  capturedAt: string;
+  status: GetNativeBridgeResults200Status;
+  productionReady: false;
+  /** @nullable */
+  reason: string | null;
+  bridges: GetNativeBridgeResults200BridgesItem[];
+};
+
+export type ReviewLocalHubLearningCandidate200 = {
+  candidate: HubLearningCandidate;
+};
+
+export type GetLocalHubLearningPacks200 = {
+  packs: HubLearningPack[];
+};
+
+export type GetLocalHubLearningTargets200TargetsItem = {
+  id: string;
+  name: string;
+  fingerprint: string;
+  status: string;
+};
+
+export type GetLocalHubLearningTargets200Permissions = {
+  canReview: boolean;
+  canStage: boolean;
+};
+
+export type GetLocalHubLearningTargets200State = typeof GetLocalHubLearningTargets200State[keyof typeof GetLocalHubLearningTargets200State];
+
+
+export const GetLocalHubLearningTargets200State = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export type GetLocalHubLearningTargets200 = {
+  targets: GetLocalHubLearningTargets200TargetsItem[];
+  permissions: GetLocalHubLearningTargets200Permissions;
+  state: GetLocalHubLearningTargets200State;
+  reason?: string;
+};
+
+export type GetLocalHubLearningTrials200TrialsItem = { [key: string]: unknown };
+
+export type GetLocalHubLearningTrials200 = {
+  trials: GetLocalHubLearningTrials200TrialsItem[];
+};
+
+export type RunLocalHubLearningTrial201Trial = { [key: string]: unknown };
+
+export type RunLocalHubLearningTrial201 = {
+  trial: RunLocalHubLearningTrial201Trial;
+};
+
+export type GetLocalHubLearningCensus200 = { [key: string]: unknown };
+
+export type ObserveMacHubNetworkBody = { [key: string]: unknown };
+
+export type CreateMacHubNetworkDraftBodyDomain = typeof CreateMacHubNetworkDraftBodyDomain[keyof typeof CreateMacHubNetworkDraftBodyDomain];
+
+
+export const CreateMacHubNetworkDraftBodyDomain = {
+  home: 'home',
+  mint: 'mint',
+} as const;
+
+export type CreateMacHubNetworkDraftBody = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  service: string;
+  domain: CreateMacHubNetworkDraftBodyDomain;
+  /**
+     * @minItems 1
+     * @maxItems 4
+     */
+  dnsServers: string[];
+  /** @pattern ^[a-f0-9]{64}$ */
+  observedDigest: string;
+  /**
+     * @minLength 10
+     * @maxLength 1000
+     */
+  reason: string;
+};
+
+export type GetRecruitingKpisParams = {
+days?: GetRecruitingKpisDays;
+};
+
+export type GetRecruitingKpisDays = typeof GetRecruitingKpisDays[keyof typeof GetRecruitingKpisDays];
+
+
+export const GetRecruitingKpisDays = {
+  NUMBER_7: 7,
+  NUMBER_30: 30,
+  NUMBER_90: 90,
+} as const;
+
+export type UploadRecruitingCandidateResumeBody = {
+  filename: string;
+  mimeType?: string;
+  /** Base64 encoded resume; maximum decoded size 20 MB. */
+  content: string;
+  /** @minimum 1 */
+  contactId?: number;
+};
+
+export type UploadRecruitingCandidateResume200Resume = {
+  id: number;
+  /** @nullable */
+  scoutId: number | null;
+  contactId: number;
+  filename: string;
+  [key: string]: unknown;
+ };
+
+export type UploadRecruitingCandidateResume200 = {
+  contactId: number;
+  resume: UploadRecruitingCandidateResume200Resume;
+};
+
+export type IntakeRecruitingReceivedApplicationBody = {
+  /** @minimum 1 */
+  contactId?: number;
+};
+
+export type IntakeRecruitingReceivedApplication200 = {
+  resumeKey: string;
+  contactId: number;
+  /** @nullable */
+  applicationId: number | null;
+};
+
+export type GetRecruitingResumeBaseline200UnlinkedResumesItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200ContactsWithoutResumeItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200LegacyHistoryItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200PortalApplicationsItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200ReceivedApplicationsItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200 = {
+  resumeCount: number;
+  candidateCount: number;
+  unlinkedResumes: GetRecruitingResumeBaseline200UnlinkedResumesItem[];
+  contactsWithoutResume: GetRecruitingResumeBaseline200ContactsWithoutResumeItem[];
+  legacyHistory: GetRecruitingResumeBaseline200LegacyHistoryItem[];
+  portalApplications: GetRecruitingResumeBaseline200PortalApplicationsItem[];
+  receivedApplications?: GetRecruitingResumeBaseline200ReceivedApplicationsItem[];
+  note: string;
+};
+
+export type LinkRecruitingResumeCandidateBody = {
+  /** @minimum 1 */
+  contactId: number;
+};
+
+export type LinkRecruitingResumeCandidate200 = {
+  resumeKey: string;
+  contactId: number;
+};
+
+export type LinkRecruitingHistoricalPipelineResumeBody = {
+  resumeKey: string;
+};
+
+export type LinkRecruitingHistoricalPipelineResume200 = {
+  linked: boolean;
+  resumeKey: string;
+};
+
 export type GetRecruitingCareerOverviewParams = {
 /**
  * @minimum 1
@@ -3924,6 +6560,7 @@ export const ImportFpeFileBodyFileType = {
   excel: 'excel',
   json: 'json',
   wbs: 'wbs',
+  cobra_backup: 'cobra_backup',
 } as const;
 
 export type ImportFpeFileBody = {

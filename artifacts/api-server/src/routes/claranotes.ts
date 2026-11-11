@@ -8,7 +8,7 @@
  */
 
 import { Router, type Request, type Response, type NextFunction } from "express";
-import { getAuth } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { pool } from "@workspace/db";
 import OpenAI from "openai";
 

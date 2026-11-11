@@ -18,7 +18,7 @@ test("Overwatch IPC exposes only fixed local read-only actions and preserves Ele
     "agent:overwatch:watch:set",
     "agent:overwatch:peer-refresh",
   ]) {
-    assert.match(main, new RegExp(`ipcMain\\.handle\\("${handler.replaceAll(":", "\\:")}"`));
+    assert.match(main, new RegExp(`ipc\\.handle\\("${handler.replaceAll(":", "\\:")}"`));
   }
   assert.match(main, /skillId !== "host\.processes" && skillId !== "host\.listeners" && skillId !== "host\.security-posture"/);
   assert.match(preload, /"host\.processes" \| "host\.listeners" \| "host\.security-posture"/);
@@ -29,7 +29,9 @@ test("Overwatch IPC exposes only fixed local read-only actions and preserves Ele
 });
 
 test("peer catalog refresh is explicit, config-bound, bounded, and never a startup probe", () => {
-  const peerHandler = main.slice(main.indexOf('ipcMain.handle("agent:overwatch:peer-refresh"'));
+  const peerStart = main.indexOf('ipc.handle("agent:overwatch:peer-refresh"');
+  assert.ok(peerStart >= 0, "Governed peer handler must exist.");
+  const peerHandler = main.slice(peerStart);
   assert.match(peerHandler, /payload !== undefined/);
   assert.match(peerHandler, /if \(!config\.hubEnabled\)/);
   assert.match(peerHandler, /isAllowedHubUrl\(hubApiBase\)/);

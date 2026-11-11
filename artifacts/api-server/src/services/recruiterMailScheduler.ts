@@ -2,16 +2,14 @@
 //  recruiterMailScheduler.ts — polls Gmail INBOX every N minutes and turns
 //  replies into pipeline-stage transitions.
 //
-//  Reuses the IMAP/App-Password pattern from routes/gmail.ts (we do NOT
-//  share the transport — different concern, different label scope, and we
-//  don't want the Intel-Notebook sync to interfere with reply detection).
+//  Dedicated TALENT_SCOUT_GMAIL_* credentials, independent of shared Gmail.
+//  Never substitutes the shared account or adopts its numeric IMAP positions.
 //
 //  Flow per poll:
 //   1. Connect IMAP, open INBOX.
-//   2. Pull messages with UID > durable watermark (recovered from DB on
-//      startup as MAX(gmail_uid) across recruiter_messages — see
-//      restoreWatermark()). The DB unique index on gmail_uid is the
-//      durable dedup.
+//   2. Pull messages with UID > durable watermark for this authenticated
+//      inbox and UIDVALIDITY. The DB unique index on the namespaced
+//      gmail_uid is the durable dedup.
 //   3. Process oldest-first up to a per-poll cap so a burst > cap doesn't
 //      cause permanent message loss (architect fix #2 — slice(-N) silently
 //      skipped older messages forever).
@@ -51,6 +49,7 @@ import {
 import { eq, sql, and, inArray, desc } from "drizzle-orm";
 import { ensureScoutPriorityTables } from "./scoutPriorities.js";
 import { emitPersistedOutcome } from "./governedOutcomeEmitter.js";
+import { candidateMailboxCredentials, candidateMailboxUidPrefix, candidateMailboxUidKey } from "./candidateMailbox.js";
 
 const POLL_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 const IMAP_HOST = "imap.gmail.com";
@@ -60,12 +59,13 @@ const IMAP_PORT = 993;
 const MAX_MESSAGES_PER_POLL = 100;
 
 let pollTimer: NodeJS.Timeout | null = null;
+let initialPollTimer: NodeJS.Timeout | null = null;
 let pollInflight = false;
 let lastSeenUid = 0;
-let watermarkRestored = false;
+let restoredMailboxPrefix: string | null = null;
 
 function isConfigured(): boolean {
-  return !!(process.env.GMAIL_EMAIL && process.env.GMAIL_APP_PASSWORD);
+  return candidateMailboxCredentials() !== null;
 }
 
 function stripBrackets(id: string | null | undefined): string | null {
@@ -81,33 +81,33 @@ function extractBodyText(parsed: any): string {
 }
 
 /**
- * Restore the watermark from the database on first poll. We store gmail_uid
- * as TEXT but the values are numeric IMAP UIDs, so a CAST-to-bigint MAX is
- * safe. Falls back to 0 on any error — the DB unique index still prevents
- * duplicate inserts even if we reprocess.
+ * Restore only the authenticated mailbox's UIDVALIDITY namespace. Legacy
+ * numeric UIDs remain untouched and cannot establish this mailbox's position.
+ * A failed read aborts the poll and is retried, never treated as restoration.
  */
-async function restoreWatermark(): Promise<void> {
-  if (watermarkRestored) return;
-  watermarkRestored = true;
-  try {
-    const result = await db.execute<{ max_uid: string | null }>(sql`
-      SELECT MAX(gmail_uid::bigint)::text AS max_uid
-      FROM recruiter_messages
-      WHERE gmail_uid IS NOT NULL AND gmail_uid ~ '^[0-9]+$'
-    `);
-    const row = (result as any).rows?.[0] ?? (result as any)[0] ?? null;
-    const max = row?.max_uid ? Number(row.max_uid) : 0;
-    if (Number.isFinite(max) && max > 0) {
-      lastSeenUid = max;
-      console.info(`[recruiter-mail-scheduler] watermark restored: lastSeenUid=${max}`);
-    }
-  } catch (err) {
-    console.warn("[recruiter-mail-scheduler] watermark restore failed (starting from 0):", err instanceof Error ? err.message : err);
+async function restoreWatermark(prefix: string): Promise<void> {
+  if (restoredMailboxPrefix === prefix) return;
+  lastSeenUid = 0;
+  restoredMailboxPrefix = null;
+  const result = await db.execute<{ max_uid: string | null }>(sql`
+    SELECT MAX(substring(gmail_uid FROM ${prefix.length + 1})::bigint)::text AS max_uid
+    FROM recruiter_messages
+    WHERE gmail_uid LIKE ${prefix + "%"}
+      AND substring(gmail_uid FROM ${prefix.length + 1}) ~ '^[0-9]+$'
+  `);
+  const row = (result as any).rows?.[0] ?? (result as any)[0] ?? null;
+  const max = row?.max_uid ? Number(row.max_uid) : 0;
+  if (!Number.isSafeInteger(max) || max < 0) throw new Error("candidate_mailbox_watermark_invalid");
+  if (max > 0) {
+    lastSeenUid = max;
+    console.info(`[recruiter-mail-scheduler] watermark restored: lastSeenUid=${max}`);
   }
+  restoredMailboxPrefix = prefix;
 }
 
 async function processMessage(
   uid: number,
+  uidKey: string,
   headers: Map<string, string>,
   bodyText: string,
   fromAddr: string | null,
@@ -131,7 +131,7 @@ async function processMessage(
   if (!outbound && fromAddr) {
     const fromLower = fromAddr.trim().toLowerCase();
     // Never treat our own outbound (e.g. a self-CC that lands in INBOX) as a reply.
-    if (fromLower && fromLower !== (process.env.GMAIL_EMAIL ?? "").trim().toLowerCase()) {
+    if (fromLower && fromLower !== candidateMailboxCredentials()?.email) {
       const [contact] = await db
         .select({ id: recruitingContactsTable.id })
         .from(recruitingContactsTable)
@@ -176,7 +176,7 @@ async function processMessage(
         bodyMd: bodyText.slice(0, 20000),
         status: "inbound",
         inReplyToId: inReplyTo,
-        gmailUid: String(uid),
+        gmailUid: uidKey,
         sentAt: new Date(),
       }).returning({ id: recruiterMessagesTable.id });
       if (outbound.status === "sent") {
@@ -276,6 +276,7 @@ async function processMessage(
   void triageInboundBestEffort({
     outboundId: outbound.id,
     inboundUid: uid,
+    inboundUidKey: uidKey,
     sequenceId: outbound.sequenceId,
     contactId: outbound.contactId,
     inboundBody: bodyText.slice(0, 20000),
@@ -294,6 +295,7 @@ async function processMessage(
 async function triageInboundBestEffort(args: {
   outboundId: number;
   inboundUid: number;
+  inboundUidKey: string;
   sequenceId: number;
   contactId: number;
   inboundBody: string;
@@ -354,7 +356,7 @@ async function triageInboundBestEffort(args: {
       suggestedReplyMd: triaged.suggestedReplyMd,
       triagedAt: new Date(),
     }).where(and(
-      eq(recruiterMessagesTable.gmailUid, String(args.inboundUid)),
+      eq(recruiterMessagesTable.gmailUid, args.inboundUidKey),
       isNull(recruiterMessagesTable.triagedAt),
     ));
 
@@ -379,11 +381,11 @@ type PollResult =
 
 async function pollOnce(): Promise<PollResult> {
   if (pollInflight) return { ran: false, reason: "inflight" };
-  if (!isConfigured()) return { ran: false, reason: "not_configured" };
+  const creds = candidateMailboxCredentials();
+  if (!creds) return { ran: false, reason: "not_configured" };
   pollInflight = true;
   let scanned = 0, matched = 0;
   try {
-    await restoreWatermark();
     const { ImapFlow } = await import("imapflow");
     const { simpleParser } = await import("mailparser");
     const client = new ImapFlow({
@@ -391,10 +393,13 @@ async function pollOnce(): Promise<PollResult> {
       port: IMAP_PORT,
       secure: true,
       auth: {
-        user: process.env.GMAIL_EMAIL!,
-        pass: process.env.GMAIL_APP_PASSWORD!,
+        user: creds.email,
+        pass: creds.password,
       },
       logger: false,
+      connectionTimeout: 15_000,
+      greetingTimeout: 15_000,
+      socketTimeout: 30_000,
     });
     // ImapFlow emits asynchronous 'error' events from its underlying TLSSocket
     // (e.g. socket timeouts after auth-failed disconnects). Without a listener
@@ -409,16 +414,19 @@ async function pollOnce(): Promise<PollResult> {
         code: anyErr?.code ?? null,
       }));
     });
-    await client.connect();
     try {
-      const lock = await client.getMailboxLock("INBOX");
+      await client.connect();
+      const lock = await client.getMailboxLock("INBOX", { readOnly: true });
       try {
+        const mailbox = client.mailbox;
+        const prefix = candidateMailboxUidPrefix(creds.email, mailbox ? String(mailbox.uidValidity ?? "") : "");
+        await restoreWatermark(prefix);
         const all = await client.search({ uid: `${lastSeenUid + 1}:*` }, { uid: true }) || [];
         // Architect fix #2: process OLDEST-first and cap at the front, not
         // the back. Anything beyond MAX_MESSAGES_PER_POLL gets picked up
         // next tick because we only advance lastSeenUid for messages we
         // actually processed.
-        const sorted = [...all].map(Number).filter((n) => Number.isFinite(n) && n > lastSeenUid).sort((a, b) => a - b);
+        const sorted = [...all].map(Number).filter((n) => Number.isSafeInteger(n) && n > lastSeenUid).sort((a, b) => a - b);
         const slice = sorted.slice(0, MAX_MESSAGES_PER_POLL);
         scanned = slice.length;
         let skipped = 0, dup = 0;
@@ -460,7 +468,7 @@ async function pollOnce(): Promise<PollResult> {
             : null;
           let result: "matched" | "skipped" | "duplicate" | "errored" = "skipped";
           try {
-            result = await processMessage(uid, headers, extractBodyText(parsed), fromAddr);
+            result = await processMessage(uid, candidateMailboxUidKey(prefix, uid), headers, extractBodyText(parsed), fromAddr);
           } catch (err) {
             console.warn(`[mail-poll] processMessage uid=${uid} failed (will retry next poll):`, err instanceof Error ? err.message : err);
             result = "errored";
@@ -489,7 +497,8 @@ async function pollOnce(): Promise<PollResult> {
         lock.release();
       }
     } finally {
-      await client.logout().catch(() => {});
+      // close() also destroys sockets after a failed authentication attempt.
+      client.close();
     }
     return { ran: true, lastSeenUid, scanned, matched };
   } catch (err) {
@@ -506,10 +515,9 @@ async function pollOnce(): Promise<PollResult> {
     console.warn("[mail-poll] poll failed:", JSON.stringify(detail));
     if (detail.authFailed || /AUTH|LOGIN|password/i.test(detail.responseText ?? "") || /AUTH|LOGIN/i.test(detail.message)) {
       console.warn(
-        "[mail-poll] auth check: verify (1) GMAIL_EMAIL matches the account that owns the App Password, " +
-        "(2) IMAP is enabled at https://mail.google.com/mail/u/0/#settings/fwdandpop , " +
-        "(3) for Google Workspace, the admin allows 'Less secure apps / App passwords' for this user, " +
-        "(4) App password was generated for THIS account (App passwords are per-account, not per-domain)."
+        "[mail-poll] candidate mailbox authentication failed: verify TALENT_SCOUT_GMAIL_EMAIL and " +
+        "TALENT_SCOUT_GMAIL_APP_PASSWORD belong to the approved recruiting account, and its " +
+        "Workspace administrator permits IMAP and App Password access. Shared Gmail is not a fallback."
       );
     }
     return { ran: false, reason: "failed", error: detail.message };
@@ -529,15 +537,19 @@ export async function triggerPollOnce(): Promise<PollResult> {
 
 export function startRecruiterMailScheduler(): void {
   if (!isConfigured()) {
-    console.info("[recruiter-mail-scheduler] not started — GMAIL_EMAIL/GMAIL_APP_PASSWORD not set");
+    console.info("[recruiter-mail-scheduler] not started — dedicated TALENT_SCOUT_GMAIL_* credentials missing or mailbox identity mismatched");
     return;
   }
   if (pollTimer) return;
   console.info(`[recruiter-mail-scheduler] started — polling INBOX every ${POLL_INTERVAL_MS / 60000}m`);
-  setTimeout(() => { void pollOnce(); }, 30_000);
+  initialPollTimer = setTimeout(() => {
+    initialPollTimer = null;
+    void pollOnce();
+  }, 30_000);
   pollTimer = setInterval(() => { void pollOnce(); }, POLL_INTERVAL_MS);
 }
 
 export function stopRecruiterMailScheduler(): void {
+  if (initialPollTimer) { clearTimeout(initialPollTimer); initialPollTimer = null; }
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
 }

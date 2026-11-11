@@ -1,6 +1,6 @@
 // ─── Drift guard: the web telemetry fixture matches its canonical harness run ─
 //
-// /atombeam-grid/testbed/pcm-telemetry.jsonl is a DOWNLOADABLE evidence
+// /guardianposse-grid/testbed/pcm-telemetry.jsonl is a DOWNLOADABLE evidence
 // artifact (linked from the VeriGate page). It must stay byte-identical to the
 // frozen canonical harness run it was copied from. The harness output is NOT
 // reproducible (wall-clock timestamps + timestamped run_id), so we pin one run
@@ -22,7 +22,7 @@ const CANONICAL = resolve(
 );
 const PUBLIC_COPY = resolve(
   ROOT,
-  "artifacts/atombeam-grid/public/testbed/pcm-telemetry.jsonl",
+  "artifacts/guardianposse-grid/public/testbed/pcm-telemetry.jsonl",
 );
 const REGEN =
   "Run `pnpm --filter @workspace/api-server run gen:telemetry-fixture` to re-sync the web copy.";

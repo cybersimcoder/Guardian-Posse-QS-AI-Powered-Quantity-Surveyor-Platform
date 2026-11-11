@@ -1,5 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getApiBase, apiHeaders } from "@/lib/api";
+import { createContext, useContext } from "react";
+import { evidenceSession } from "@/lib/hubAgentEvidenceClient";
+import { learningRequest, evidenceArray, type LearningSession } from "@/lib/governedLearningClient";
+export const GovernedLearningSessionContext = createContext<LearningSession | null>(null);
+function useSession() { return useContext(GovernedLearningSessionContext) ?? evidenceSession(false); }
 export type LearningCandidate = {
   candidateId: string;
   ownerScope: string;
@@ -36,6 +40,8 @@ export type PosturePack = {
   readiness: "NOT_OBSERVED" | "OBSERVED_READY";
   linkedPreparationId: string | null;
   canonicalStagedBytesHash: string;
+  currentCandidateDisposition?: LearningCandidate["disposition"] | "unavailable";
+  integrity?: "checksum-verified" | "unverifiable";
   createdAt?: string;
 };
 
@@ -72,130 +78,122 @@ export type BundleCensus = {
   };
 };
 
-const API = getApiBase();
-
 export function useCandidates() {
+  const session = useSession();
   return useQuery({
-    queryKey: ["governed-learning", "candidates"],
-    queryFn: async () => {
-      const res = await fetch(`${API}/api/governed-learning/candidates`, {
-        headers: apiHeaders(),
-      });
-      if (!res.ok) throw new Error("Failed to load candidates");
-      const data = await res.json();
-      return (data.candidates || []) as LearningCandidate[];
+    queryKey: ["governed-learning", session.key, "candidates"],
+    retry: false, staleTime: 5000, refetchInterval: 30000,
+    queryFn: async ({ signal }) => {
+      const data = await learningRequest(session, "/candidates", undefined, signal);
+      return {
+        candidates: evidenceArray<LearningCandidate>(data, "candidates"),
+        sources: (data.sources ?? []) as Array<{ source: string; state: "available" | "unavailable" }>,
+      };
     },
   });
 }
 
 export function useReviewCandidate() {
   const qc = useQueryClient();
+  const session = useSession();
   return useMutation({
     mutationFn: async ({
       id,
       disposition,
+      reason,
+      expectedDisposition,
     }: {
       id: string;
       disposition: "approved-for-preparation" | "rejected";
+      reason?: string;
+      expectedDisposition?: LearningCandidate["disposition"];
     }) => {
-      const res = await fetch(
-        `${API}/api/governed-learning/candidates/${id}/review`,
-        {
-          method: "POST",
-          headers: apiHeaders(),
-          body: JSON.stringify({ disposition }),
-        }
-      );
-      if (!res.ok) throw new Error("Failed to review candidate");
-      return res.json();
+      return learningRequest(session, `/candidates/${encodeURIComponent(id)}/review`, { disposition, reason, expectedDisposition });
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["governed-learning", "candidates"] });
+      qc.invalidateQueries({ queryKey: ["governed-learning", session.key] });
+      qc.invalidateQueries({ queryKey: ["operational-convergence-summary", session.key] });
     },
   });
 }
 
 export function usePosturePacks() {
+  const session = useSession();
   return useQuery({
-    queryKey: ["governed-learning", "posture-packs"],
-    queryFn: async () => {
-      const res = await fetch(`${API}/api/governed-learning/posture-packs`, {
-        headers: apiHeaders(),
-      });
-      if (!res.ok) throw new Error("Failed to load posture packs");
-      const data = await res.json();
-      return (data.packs || []) as PosturePack[];
+    queryKey: ["governed-learning", session.key, "posture-packs"],
+    retry: false, staleTime: 5000, refetchInterval: 30000,
+    queryFn: async ({ signal }) => {
+      const data = await learningRequest(session, "/posture-packs", undefined, signal);
+      return evidenceArray<PosturePack>(data, "packs");
     },
   });
 }
 
 export function useCreatePosturePack() {
   const qc = useQueryClient();
+  const session = useSession();
   return useMutation({
     mutationFn: async (payload: { candidateId: string; targetId: string }) => {
-      const res = await fetch(`${API}/api/governed-learning/posture-packs`, {
-        method: "POST",
-        headers: apiHeaders(),
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error("Failed to create posture pack");
-      return res.json();
+      return learningRequest(session, "/posture-packs", payload);
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["governed-learning", "posture-packs"] });
+      qc.invalidateQueries({ queryKey: ["governed-learning", session.key] });
+      qc.invalidateQueries({ queryKey: ["operational-convergence-summary", session.key] });
     },
   });
 }
 
 export function useCompressionTrials() {
+  const session = useSession();
   return useQuery({
-    queryKey: ["governed-learning", "compression-trials"],
-    queryFn: async () => {
-      const res = await fetch(
-        `${API}/api/governed-learning/compression-trials`,
-        { headers: apiHeaders() }
-      );
-      if (!res.ok) throw new Error("Failed to load compression trials");
-      const data = await res.json();
-      return (data.trials || []) as CompressionTrial[];
+    queryKey: ["governed-learning", session.key, "compression-trials"],
+    retry: false, staleTime: 5000, refetchInterval: 30000,
+    queryFn: async ({ signal }) => {
+      const data = await learningRequest(session, "/compression-trials", undefined, signal);
+      return evidenceArray<CompressionTrial>(data, "trials");
     },
   });
 }
 
 export function useCreateCompressionTrial() {
   const qc = useQueryClient();
+  const session = useSession();
   return useMutation({
     mutationFn: async (packId: string) => {
-      const res = await fetch(
-        `${API}/api/governed-learning/posture-packs/${packId}/compression-trials`,
-        {
-          method: "POST",
-          headers: apiHeaders(),
-        }
-      );
-      if (!res.ok) throw new Error("Failed to start compression trial");
-      return res.json();
+      return learningRequest(session, `/posture-packs/${encodeURIComponent(packId)}/compression-trials`, {});
     },
     onSuccess: () => {
       qc.invalidateQueries({
-        queryKey: ["governed-learning", "compression-trials"],
+        queryKey: ["governed-learning", session.key, "compression-trials"],
       });
+      qc.invalidateQueries({ queryKey: ["operational-convergence-summary", session.key] });
     },
   });
 }
 
 export function useBundleCensus() {
+  const session = useSession();
   return useQuery({
-    queryKey: ["governed-learning", "bundle-census"],
-    queryFn: async () => {
-      const res = await fetch(`${API}/api/governed-learning/bundle-census`, {
-        headers: apiHeaders(),
-      });
-      if (!res.ok) {
-        if (res.status === 404) return { state: "unavailable" } as BundleCensus;
-        throw new Error("Failed to load bundle census");
-      }
-      return (await res.json()) as BundleCensus;
+    queryKey: ["governed-learning", session.key, "bundle-census"],
+    retry: false,
+    queryFn: async ({ signal }) => {
+      return (await learningRequest(session, "/bundle-census", undefined, signal)) as BundleCensus;
+    },
+  });
+}
+
+export function useLearningTargets() {
+  const session = useSession();
+  return useQuery({
+    queryKey: ["governed-learning", session.key, "targets"],
+    retry: false, staleTime: 5000, refetchInterval: 30000,
+    queryFn: async ({ signal }) => {
+      const result = await learningRequest(session, "/targets", undefined, signal);
+      return {
+        targets: evidenceArray<{ id: string; name: string; fingerprint: string; status: string }>(result, "targets"),
+        permissions: result.permissions as { canReview: boolean; canStage: boolean },
+        state: result.state as "available" | "unavailable", reason: result.reason as string | undefined,
+      };
     },
   });
 }

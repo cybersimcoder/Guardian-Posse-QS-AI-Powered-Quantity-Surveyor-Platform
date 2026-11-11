@@ -97,7 +97,7 @@ export default function PipefitterPipeSlope() {
     <>
       <SiteMeta
         title="Pipe Slope Calculator — DWV Drain Line Grade | Kojie Tools"
-        description="Pipe slope and grade calculator for drain and DWV systems. Total drop, slope in/ft, percent grade, IPC minimum slope check, Manning's velocity. Free plumbing tool."
+        description="Pipe slope and grade calculator for drain and DWV systems. Total drop, slope in/ft, percent grade, IPC minimum slope check, Manning's velocity. Licensed plumbing tool."
         slug="pipefitter-pipe-slope"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

@@ -89,7 +89,7 @@ export default function TaktTimeCalculator() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">Takt Time Calculator</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Takt time = Available production time ÷ Customer demand. The heartbeat of lean production — pace every workstation to customer pull rate.

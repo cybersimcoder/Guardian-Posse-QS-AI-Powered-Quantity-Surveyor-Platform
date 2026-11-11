@@ -168,6 +168,11 @@ export class ObjectStorageService {
     return bytes;
   }
 
+  async deleteCandidateResumeObject(objectPath: string): Promise<void> {
+    if (!/^\/objects\/candidate-resumes\/[0-9a-f-]{36}$/i.test(objectPath)) throw new Error("Invalid resume object");
+    await this.getObjectEntityFileHandle(objectPath).delete({ ignoreNotFound:true });
+  }
+
   /**
    * Store already-encrypted corpus bytes at a create-only final location. Source
    * bytes are never stored in the generic uploads path or served by the generic

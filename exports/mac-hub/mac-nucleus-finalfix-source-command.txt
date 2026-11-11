@@ -1,0 +1,147 @@
+node <<'GP_NUCLEUS_SOURCE_ONLY'
+"use strict";
+// Source staging only. Never installs dependencies, builds or starts applications.
+const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
+const { spawnSync } = require("node:child_process");
+const REPOSITORY = "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git";
+const BUILDER = "scripts/offline/build-isolated-mac-hub.cjs";
+const INSPECTOR = "scripts/offline/mac-isolated-build-source.cjs";
+const sha = b => crypto.createHash("sha256").update(b).digest("hex");
+const stop = code => { throw Object.assign(new Error(code), { code }); };
+function reviewFolder(manifest) {
+  const name = manifest?.reviewFolder ?? "GuardianPosseHub-codec-review";
+  if (!["GuardianPosseHub-codec-review", "GuardianPosseHub-codec-buildfix-review",
+    "GuardianPosseHub-codec-finalfix-review"].includes(name))
+    stop("UNAPPROVED_REVIEW_FOLDER");
+  return name;
+}
+function validate(manifest) {
+  reviewFolder(manifest);
+  if (manifest?.schema !== "gp.mac-nucleus.update-review.v1" ||
+      manifest.cloneUrl !== REPOSITORY ||
+      !/^[a-f0-9]{40}$/.test(manifest.reviewCommit ?? "") ||
+      !/^[a-f0-9]{40}$/.test(manifest.reviewTree ?? "") ||
+      !Array.isArray(manifest.files) || manifest.files.length < 2) stop("INVALID_SOURCE_MANIFEST");
+  const names = new Set();
+  for (const f of manifest.files) {
+    if (typeof f.path !== "string" || path.isAbsolute(f.path) ||
+        /[\x00-\x1f\x7f\\]/.test(f.path) ||
+        f.path.split("/").some(p => !p || p === "." || p === ".." || p === ".git" || p.startsWith(".env")) ||
+        !/^[a-f0-9]{64}$/.test(f.sha256 ?? "") ||
+        !["100644", "100755"].includes(f.mode) || names.has(f.path)) stop("INVALID_SOURCE_MANIFEST");
+    names.add(f.path);
+  }
+  if (!names.has(BUILDER) || !names.has(INSPECTOR)) stop("UNPINNED_PLAN_CODE");
+  if (reviewFolder(manifest) === "GuardianPosseHub-codec-finalfix-review" &&
+      !names.has("scripts/offline/mac-generated-timestamp-guard.cjs")) stop("UNPINNED_TIMESTAMP_GUARD");
+}
+function processGroupGone(pid) {
+  try { process.kill(-pid, 0); return false; }
+  catch (e) { if (e.code === "ESRCH") return true; throw e; }
+}
+function run(command, args, options) {
+  const r = spawnSync(command, args, {
+    cwd: options.cwd, env: options.env, detached: true,
+    timeout: options.timeout ?? 300000, killSignal: "SIGKILL",
+    stdio: ["ignore", "pipe", "pipe"], maxBuffer: 16 * 1024 * 1024,
+  });
+  if (r.error || r.signal || r.status !== 0) {
+    if (r.pid > 0 && !processGroupGone(r.pid)) {
+      try { process.kill(-r.pid, "SIGKILL"); } catch (e) { if (e.code !== "ESRCH") stop("TERMINATION_UNVERIFIED"); }
+      for (let i = 0; i < 50 && !processGroupGone(r.pid); i++)
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+      if (!processGroupGone(r.pid)) stop("TERMINATION_UNVERIFIED");
+    }
+    // Never print Git stderr: it can include local/private authentication details.
+    stop(options.failure);
+  }
+  if (r.pid > 0 && !processGroupGone(r.pid)) stop("CHILD_GROUP_STILL_RUNNING");
+  return r.stdout.toString("utf8");
+}
+function stageSource({ manifest, home = process.env.HOME, host = {
+  platform: process.platform, architecture: process.arch,
+  nodeMajor: Number(process.versions.node.split(".")[0]), uid: process.getuid?.(),
+}, execute = run, parentEnvironment = process.env }) {
+  validate(manifest);
+  if (host.platform !== "darwin" || host.architecture !== "arm64" ||
+      host.nodeMajor < 22 || !Number.isInteger(host.uid) || host.uid === 0) stop("NATIVE_MAC_NODE22_USER_REQUIRED");
+  if (!path.isAbsolute(home || "")) stop("INVALID_HOME");
+  const hs = fs.lstatSync(home);
+  if (!hs.isDirectory() || hs.isSymbolicLink() || hs.uid !== host.uid) stop("UNSAFE_HOME");
+  home = fs.realpathSync(home);
+  const destination = path.join(home, reviewFolder(manifest));
+  try { fs.lstatSync(destination); stop("REVIEW_FOLDER_OCCUPIED"); }
+  catch (e) { if (e.code !== "ENOENT") throw e; }
+  const space = fs.statfsSync(home);
+  if (Number(space.bavail) * Number(space.bsize) < 10 * 1024 ** 3) stop("INSUFFICIENT_SOURCE_STAGING_SPACE");
+  const env = { HOME: home, PATH: parentEnvironment.PATH || "/usr/bin:/bin:/usr/sbin:/sbin",
+    LANG: "C", LC_ALL: "C", GIT_TERMINAL_PROMPT: "0", GIT_NO_REPLACE_OBJECTS: "1",
+    GIT_OPTIONAL_LOCKS: "0" };
+  // Existing local GitHub authentication only; no application secrets/preloads.
+  for (const key of ["TMPDIR", "XDG_CONFIG_HOME", "SSH_AUTH_SOCK", "GH_TOKEN", "GITHUB_TOKEN"])
+    if (parentEnvironment[key]) env[key] = parentEnvironment[key];
+  const fixed = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
+    "-c", "core.autocrlf=false", "-c", "core.eol=lf", "-c", "submodule.recurse=false",
+    "-c", "maintenance.auto=false", "-c", "gc.auto=0", "-c", "http.followRedirects=false",
+    "-c", "protocol.file.allow=never", "-c", "protocol.ext.allow=never"];
+  const git = (args, failure, cwd = home) => execute("git", [...fixed, ...args],
+    { cwd, env, failure });
+  // Disable configured checkout filters while preserving existing credential helpers.
+  const filterOutput = git(["config", "--name-only", "--list"], "GIT_CONFIGURATION_UNAVAILABLE");
+  for (const key of new Set(filterOutput.split("\n").filter(k => /^filter\./i.test(k)))) {
+    if (!/^filter\.[A-Za-z0-9_-]+\.(smudge|clean|process|required)$/i.test(key)) stop("UNSUPPORTED_GIT_FILTER_CONFIGURATION");
+    fixed.push("-c", `${key}=${/\.required$/i.test(key) ? "false" : ""}`);
+  }
+  fs.mkdirSync(destination, { mode: 0o700 }); // Exclusive; never replaces an occupied path.
+  git(["init", "--quiet", "--template=", destination], "SOURCE_INIT_FAILED");
+  git(["-C", destination, "remote", "add", "origin", REPOSITORY], "SOURCE_REMOTE_FAILED");
+  git(["-C", destination, "fetch", "--quiet", "--no-tags", "--depth=1",
+    "--no-recurse-submodules", "origin", manifest.reviewCommit], "EXACT_SOURCE_FETCH_FAILED");
+  git(["-C", destination, "checkout", "--quiet", "--detach", manifest.reviewCommit], "SOURCE_CHECKOUT_FAILED");
+  if (git(["-C", destination, "rev-parse", "HEAD"], "SOURCE_IDENTITY_FAILED").trim() !== manifest.reviewCommit ||
+      git(["-C", destination, "rev-parse", "HEAD^{tree}"], "SOURCE_IDENTITY_FAILED").trim() !== manifest.reviewTree)
+    stop("SOURCE_PIN_OR_TREE_MISMATCH");
+  for (const f of manifest.files) {
+    const parts = f.path.split("/");
+    for (let i = 1; i < parts.length; i++) {
+      const s = fs.lstatSync(path.join(destination, ...parts.slice(0, i)));
+      if (!s.isDirectory() || s.isSymbolicLink()) stop("UNSAFE_SELECTED_SOURCE_PATH");
+    }
+    const p = path.join(destination, f.path), s = fs.lstatSync(p);
+    if (!s.isFile() || s.isSymbolicLink() || s.uid !== host.uid ||
+        Boolean(s.mode & 0o111) !== (f.mode === "100755") ||
+        sha(fs.readFileSync(p)) !== f.sha256) stop("SELECTED_SOURCE_BYTES_MISMATCH");
+  }
+  if (git(["-C", destination, "status", "--porcelain", "--untracked-files=all",
+    "--ignore-submodules=none"], "SOURCE_STATUS_FAILED").trim()) stop("SOURCE_CHECKOUT_NOT_CLEAN");
+  const planEnv = { HOME: home, PATH: env.PATH, LANG: "C", LC_ALL: "C" };
+  const output = execute(process.execPath, [path.join(destination, BUILDER), "--plan",
+    "--source", destination, "--expected-commit", manifest.reviewCommit],
+    { cwd: destination, env: planEnv, failure: "SOURCE_PLAN_FAILED" });
+  let plan; try { plan = JSON.parse(output); } catch { stop("INVALID_PLAN_RESULT"); }
+  if (plan.status !== "PLAN_ONLY" || plan.sourceCommit !== manifest.reviewCommit ||
+      plan.writes !== false || plan.packageManagerInvoked !== false ||
+      plan.productionReady !== false) stop("INVALID_PLAN_RESULT");
+  const receipt = { schema: "gp.mac-nucleus.source-stage.v1", status: "SOURCE_STAGED_PLAN_ONLY",
+    sourceCommit: manifest.reviewCommit, sourceTree: manifest.reviewTree,
+    selectedSourceHashesVerified: manifest.files.length, stagingFolder: "$HOME/" + reviewFolder(manifest),
+    sourcePlan: "PASS", sourceStagingWrites: true, dependenciesInstalled: false,
+    buildPerformed: false, servicesRestarted: false, workingHubChanged: false,
+    nucleusKeysAccessed: false, stateCopied: false, databaseAccessed: false,
+    releaseSignaturesVerified: false, nativeRuntimeAccepted: false, productionReady: false };
+  fs.writeFileSync(path.join(destination, ".git", "gp-source-staging.json"),
+    JSON.stringify(receipt, null, 2) + "\n", { flag: "wx", mode: 0o600 });
+  return receipt;
+}
+module.exports = { stageSource, validate, reviewFolder, REPOSITORY, BUILDER, INSPECTOR };
+
+try {
+  process.umask(0o077);
+  const result = stageSource({ manifest: {"schema":"gp.mac-nucleus.update-review.v1","cloneUrl":"https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git","reviewFolder":"GuardianPosseHub-codec-finalfix-review","reviewCommit":"2d25185f0f00c7d3b32f348004696187e06c6571","reviewTree":"47036bb05b616fa686a191c5f6fb1d2f6124f1c4","files":[{"path":".agents/skills/sovereign-installation/references/native-build-regression-propagation.md","sha256":"4378fbd0ea29f1f8962695ca1905aa3a13dc969f08fc6763323c6fe284642218","mode":"100644"},{"path":".agents/skills/sovereign-installation/SKILL.md","sha256":"e9097a7449886c0a0c5f181bf2d25c5c38c22cf734598b439d60d5383b99ae10","mode":"100644"},{"path":"artifacts/api-server/src/app.ts","sha256":"12d34e28ef77a00589d5eb7fe40b44868910cece5b804b08ea5a0834b1609a86","mode":"100644"},{"path":"artifacts/api-server/src/lib/embeddedCodec.smoke.test.ts","sha256":"e08b44a2365da7507af7b3b7a3895fdfacb101fdb34335f817ce35b0e06b0352","mode":"100644"},{"path":"artifacts/api-server/src/lib/embeddedCodec.ts","sha256":"c2c249b747a40a3fe8627f0d04a88938b89d9b8329e62c34354f5bc90992ba3c","mode":"100644"},{"path":"artifacts/api-server/src/middleware/offlineNucleusAuth.ts","sha256":"e68029d408a9ffbe0a3dc5f354af37709253f864801e9831dc56430a5dc364c9","mode":"100644"},{"path":"artifacts/api-server/src/routes/nucleus-proxy.auth.integration.test.ts","sha256":"d6336138db49571e008c4a440899948db0e14d95ab20a9a9841e34eee28d4e94","mode":"100644"},{"path":"artifacts/api-server/src/routes/nucleus-proxy.smoke.test.ts","sha256":"fa748bb173ca83fec6fc23a924bd190ef0828d205203fcecd09ad19fc922cb6a","mode":"100644"},{"path":"artifacts/api-server/src/routes/nucleus-proxy.ts","sha256":"626a44dee1f9ba5656ecf1efde85c5c2f54f27512d65609c34af510d5bc4b998","mode":"100644"},{"path":"artifacts/guardian-qs/src/components/NucleusCodecPanel.test.tsx","sha256":"2d0014b08f349ab0b0589a3aa37e447a768d8c8765580cb3f49e1228e64c3bf2","mode":"100644"},{"path":"artifacts/guardian-qs/src/components/NucleusCodecPanel.tsx","sha256":"e1a415584d017ec72568a51bb136f04e7fa27f20a76a1439f883f5d98e66e653","mode":"100644"},{"path":"artifacts/guardian-qs/src/hooks/use-nucleus-codebooks.test.tsx","sha256":"ad1ed99b83ec7e560351af68b233155d11bc1fbea8ff82e1d2299762cd173348","mode":"100644"},{"path":"artifacts/guardian-qs/src/hooks/use-nucleus-codebooks.ts","sha256":"f4188cdd291db00a7971481008d691fd2a40d5a13f86c6d791fc153b0529981e","mode":"100644"},{"path":"lib/nucleus-sdk/package.json","sha256":"f6f43ef8861db991983f6637ed3c72accbe55533c5ec9f9b05ff36c53946ec58","mode":"100644"},{"path":"lib/nucleus-sdk/src/bin/build-codebook.ts","sha256":"c99eb88a7bc429ffa8a58ce8275f6d0a4b49a7de6756f570b9473c6971fb6ed4","mode":"100644"},{"path":"lib/nucleus-sdk/src/bin/nucleus-field.ts","sha256":"67c6aec7f14249f354b1e1fc49efd4d454b2426c22b4bbe80dff9c3d72fb3aba","mode":"100644"},{"path":"lib/nucleus-sdk/src/codebookBuilder.test.ts","sha256":"4b4f8485de007ba14a8279a11e21fae881103c46d90f31604dc87cd0012245d5","mode":"100644"},{"path":"lib/nucleus-sdk/src/codebookBuilder.ts","sha256":"0ffa61a0dea6350467e6dd0860377600940a0813c2dbffebf378e4c56c04df79","mode":"100644"},{"path":"lib/nucleus-sdk/src/codec.ts","sha256":"bee8e5c213b9616637e38f146239a2faa884b345bd2bed4f889087835039ae0d","mode":"100644"},{"path":"lib/nucleus-sdk/src/credentials.test.ts","sha256":"2e9ea649ff4e69a67919e18fc7a0b598252a4822d6b44e123b5b23ec98ef59ec","mode":"100644"},{"path":"lib/nucleus-sdk/src/credentials.ts","sha256":"ba7883625508a4d676d9806f6892edbd65348ef57435b8fb004644598f679ace","mode":"100644"},{"path":"lib/nucleus-sdk/src/fastCodec.ts","sha256":"1a70d3220087fdb74e573e4e310e4bb32cd07bbd19325355f9cbbc7478792fbd","mode":"100644"},{"path":"lib/nucleus-sdk/src/fieldEventWire.ts","sha256":"c4d6aa588138da81aa547fe7ba7097e63d7f57e11324c327953844e616e6be45","mode":"100644"},{"path":"lib/nucleus-sdk/src/index.ts","sha256":"b4d5d8c855447bb367e646aea65a44a168c834f0a5d21e057d147e5621feaa13","mode":"100644"},{"path":"lib/nucleus-sdk/src/nucleusClient.test.ts","sha256":"e5721c4a995f0b0db4d9a7fd89d739190116c9ba390f48eab11f254a249557a2","mode":"100644"},{"path":"lib/nucleus-sdk/src/nucleusClient.ts","sha256":"d0ad4ba31ea48fb3c0fc907fdb136b6f15fe54a3cac53ad653b6b57017522cc1","mode":"100644"},{"path":"lib/nucleus-sdk/src/offlineEventQueue.test.ts","sha256":"44177d717ec3b6677100cc0e106d10761baf6d9f232919d5bf47ea7c6881929e","mode":"100644"},{"path":"lib/nucleus-sdk/src/offlineEventQueue.ts","sha256":"8d9a8be6002037d7d2cbafe5c251b16963069412474396fdb61438d898bc8a7a","mode":"100644"},{"path":"lib/nucleus-sdk/src/privateKeyStorage.test.ts","sha256":"29848426a749878d393f412a2ebe5c3a5772d4c725febbe5d21de590e54a4f48","mode":"100644"},{"path":"lib/nucleus-sdk/src/privateKeyStorage.ts","sha256":"6b35c444ea8802574d25082b56046e7ba20d764d28afa938c1ff02f1d186c57e","mode":"100644"},{"path":"lib/nucleus-sdk/src/roundtripEvidence.test.ts","sha256":"4a73ac77e832220790476d2262f64b42a073f3a00fb9cd1b778538ebdcee3844","mode":"100644"},{"path":"lib/nucleus-sdk/src/roundtripEvidence.ts","sha256":"19e47dc1679bac5fa22a9a17c0e7f7363c1dcdd3c47884d7c46e9a49995ebed2","mode":"100644"},{"path":"lib/nucleus-sdk/src/server.dualTelemetry.test.ts","sha256":"cb0b36c016f1698f9b00c625a4b1a96fffbb8fae48ae8deeecc332a0f2c3a0dd","mode":"100644"},{"path":"lib/nucleus-sdk/src/server.roundtrip.test.ts","sha256":"4f3b6c592bb627185ad729f1249bfc9717f790b4720d85a41ffd8ae5735b9108","mode":"100644"},{"path":"lib/nucleus-sdk/src/server.test.ts","sha256":"23ba49a353a5ab7f894191d91d266005f960d7173fda0df594d5b8648410e4ce","mode":"100644"},{"path":"lib/nucleus-sdk/src/server.ts","sha256":"dac851838a1e6fdb13406eec65a9f93539450f8f995aee7027b75263fffbd332","mode":"100644"},{"path":"lib/nucleus-sdk/src/telemetryMirror.test.ts","sha256":"84400f761eab9b9b185a4ab5568785cfa8f4f0ad441cb60e5282f7ded6626c51","mode":"100644"},{"path":"lib/nucleus-sdk/src/telemetryMirror.ts","sha256":"c78b431f040c30269db04f63aa1338092b85801f586203a0836fb751d0898eb9","mode":"100644"},{"path":"lib/nucleus-sdk/src/telemetryMirrorFiles.test.ts","sha256":"cc3b0f3e063866946d042d04782b09e037f7ecff955552e7d6e635c5ad2c74b0","mode":"100644"},{"path":"lib/nucleus-sdk/src/telemetryMirrorFiles.ts","sha256":"f992d856572bd7817fab513df5fcb11aa545f5d49ca921c154de0bd9286b4e5d","mode":"100644"},{"path":"lib/nucleus-sdk/tsconfig.json","sha256":"1e99c9abbde1ec193c6e951cbc6f7f04be112cb03dc471873235b3c5b91021d8","mode":"100644"},{"path":"package.json","sha256":"f058e2364f4f79e677d1fac89b5f4c8a1fd0b0a225333962de9ce5b30a170156","mode":"100644"},{"path":"scripts/offline/build-isolated-mac-hub.cjs","sha256":"21f319d0ba7a397606b70ce5a018b9751abcd447fe4a1eac961cd36342552f98","mode":"100644"},{"path":"scripts/offline/mac-generated-timestamp-guard.cjs","sha256":"85a14633327d178dafdc84026b84572132dd487b12edc4354dc389bf7c0a8313","mode":"100644"},{"path":"scripts/offline/mac-isolated-build-source.cjs","sha256":"ebd295601cc448f69e12ccbf74f155b306fcc73404b60e02af0f3cc2dbce3141","mode":"100644"},{"path":"scripts/offline/mac-nucleus-controlled-update.md","sha256":"a64980573825778c5b12ec86ff086c5f60158eb43c8c64999f8c2d1c5aa62637","mode":"100644"},{"path":"scripts/offline/mac-nucleus-source-stage.cjs","sha256":"379dcf147020d0a8db62547765e880d17ea2d9fc438e500d84445b0fe773f974","mode":"100644"},{"path":"scripts/offline/render-mac-nucleus-update-report.mjs","sha256":"91a4a2a597ab63de590e078c33211b05d56e20513f370e331769e18e826481ff","mode":"100644"},{"path":"scripts/offline/test-build-isolated-mac-hub.cjs","sha256":"596bafe94b7468d0e9837fa3ab8271cc5b213fdfd399df6e107dc09607a4b5ca","mode":"100644"},{"path":"scripts/offline/test-isolated-builder-pnpm-options.cjs","sha256":"e11003ca741816cd3932e4705086b4108abce0d79384104fb5d77e5f73a19c62","mode":"100644"},{"path":"scripts/offline/test-mac-generated-timestamp-guard.cjs","sha256":"e2bbe8826d94c6ceb3451cfedb0f3b59a074119a6919c17301165863577746fa","mode":"100644"},{"path":"scripts/offline/test-mac-nucleus-release-gate.cjs","sha256":"5cdb1575fddb30e3566c2744e12c45d3779477058f15d8e5988329265a8b6710","mode":"100644"},{"path":"scripts/offline/test-mac-nucleus-source-stage.cjs","sha256":"024a0ec4945e422a3222d264a91cbafd7c97c1f15b1455285b11b540687a9a3f","mode":"100644"},{"path":"scripts/offline/test-render-mac-nucleus-update-report.mjs","sha256":"b88248f27b35b47df896c29ef2f4d124d88a186ef33f1fe16abd9bb81c823326","mode":"100644"}]} });
+  console.log(JSON.stringify(result));
+} catch (e) {
+  const safe = typeof e.code === "string" && /^[A-Z][A-Z0-9_]{0,99}$/.test(e.code) ? e.code : "STAGING_PREREQUISITE_OR_IO_FAILED";
+  console.log(JSON.stringify({ status: "STOPPED", reason: safe, partialSourceMayRemain: true, productionReady: false }));
+  process.exitCode = 1;
+}
+GP_NUCLEUS_SOURCE_ONLY

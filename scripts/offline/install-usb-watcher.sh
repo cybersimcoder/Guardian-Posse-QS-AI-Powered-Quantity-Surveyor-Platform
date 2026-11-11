@@ -37,6 +37,12 @@ for arg in "$@"; do
   esac
 done
 
+if [[ "$(uname -s)" == "Darwin" && "$(id -u)" != "0" ]]; then
+  echo "ERROR: The system USB watcher requires administrator permission." >&2
+  echo "No watcher changes made. With explicit approval, run: sudo bash scripts/offline/install-usb-watcher.sh" >&2
+  exit 1
+fi
+
 chmod +x "$WATCHER"    2>/dev/null || true
 chmod +x "$SYNC_SCRIPT" 2>/dev/null || true
 

@@ -17,4 +17,5 @@ export const FpeUploadedFileFileType = {
   excel: 'excel',
   json: 'json',
   wbs: 'wbs',
+  cobra_backup: 'cobra_backup',
 } as const;

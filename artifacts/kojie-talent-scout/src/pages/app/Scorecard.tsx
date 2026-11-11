@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { RecruitingKpiPanel } from "@/components/RecruitingKpiPanel";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -357,6 +358,7 @@ export default function Scorecard() {
         </header>
 
         {/* ── 1. Hero counts ─────────────────────────────────────────────── */}
+        <RecruitingKpiPanel />
         <div className="grid sm:grid-cols-3 gap-3">
           <HeroTile icon={Briefcase} label="Active reqs" value={activeReqs} sub="scouts with status=active" />
           <HeroTile icon={Users} label="In pipeline" value={inPipeline} sub="excl. hired & rejected" />
@@ -710,7 +712,7 @@ export default function Scorecard() {
             <li>Reply-rate target <strong>10%</strong>: LinkedIn Talent Solutions, <em>Global Talent Trends 2024</em> cold-InMail median.</li>
             <li>Verified-email target <strong>85%</strong>: operational deliverability floor used by Hunter/Apollo. Below it, bounce rates rise and CAN-SPAM <span className="font-mono">15 USC §7704</span> unsubscribe handling gets harder — not a statutory threshold, a practical one.</li>
             <li>Compliance-clock flag at <strong>{STUCK_THRESHOLD_DAYS}d</strong> idle and escalation at <strong>{SHRM_MEDIAN_TIME_TO_FILL_DAYS}d</strong> (SHRM median) are operational thresholds; OFCCP <span className="font-mono">41 CFR 60-2.17(d)</span> requires good-faith effort but does not codify a specific per-stage day count.</li>
-            <li>EEOC 4/5ths-rule adverse-impact analysis is computed from candidate Self-ID (voluntary, set in the Inbox prospect drawer). Groups with fewer than 30 cohort members are flagged "small sample" and excluded from the worst-ratio impact flag. Fisher's exact p-value reported when both classes are present in a 2×2 collapse vs the majority group.</li>
+            <li>EEOC 4/5ths-rule adverse-impact analysis is computed from candidate Self-ID (voluntary, set in the Draft Reviews email prospect drawer). Groups with fewer than 30 cohort members are flagged "small sample" and excluded from the worst-ratio impact flag. Fisher's exact p-value reported when both classes are present in a 2×2 collapse vs the majority group.</li>
             <li>Per-scout Platt calibration (Platt 1999 §2.2 smoothed MLE) fits P(reply | raw score) from historical sent/replied pairs. Requires n ≥ 20 sent AND ≥ 3 replies; otherwise the panel reports "not enough data" and the predictor falls back to the empirical positive rate.</li>
           </ul>
         </Card>
@@ -792,7 +794,7 @@ function BiasAuditCard({ scope, onScope, sequences, query }: {
       <p className="text-xs text-muted-foreground mb-4">
         90-day window. Selection rate = (advanced to next stage) ÷ (eligible in this stage). Impact ratio compares each group to the
         highest-rate group; ratios below 0.80 trigger the EEOC 4/5ths flag (29 CFR §1607.4(D)). Self-ID is voluntary — recorded in
-        the Inbox prospect drawer.
+        the Draft Reviews email prospect drawer.
       </p>
       {query.isLoading && (
         <div className="text-sm text-muted-foreground italic flex items-center gap-2">

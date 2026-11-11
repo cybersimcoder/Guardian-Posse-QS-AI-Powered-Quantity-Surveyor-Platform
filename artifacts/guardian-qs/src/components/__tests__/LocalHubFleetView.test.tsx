@@ -19,6 +19,18 @@ function snapshot() {
 beforeEach(() => { auth.userId = "owner-a"; auth.isSignedIn = true; auth.apiSessionStatus = "ready"; });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe("existing local fleet-page data", () => {
+  it("shows retained NC2 observations separately from source health and current reporting", async () => {
+    const data = snapshot();
+    (data.nodes[0].payload as Record<string, unknown>).nucleusCompression = {
+      status: "verified-lossless", profile: "nc2-lz77-v2-binary",
+      netEnvelopeSavingsPercent: -34, observationBasis: "recomputed-from-retained-signed-payload",
+    };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => data }));
+    render(<LocalHubFleetView />);
+    expect(await screen.findByText(/"verified-lossless"/)).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Pi 1 source compression" })).toBeTruthy();
+    expect(screen.getByText(/Compression overhead can exceed savings/)).toBeTruthy();
+  });
   it("reads only the local owner-scoped API with authenticated headers", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot() });
     vi.stubGlobal("fetch", fetchMock);
@@ -48,6 +60,15 @@ describe("existing local fleet-page data", () => {
     render(<LocalHubFleetView />);
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.getByText(/sign-in is required/)).toBeTruthy();
+  });
+  it("embedded Hub panels request signed receipts without discovery or account controls", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot() });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<LocalHubFleetView title="Hub-received Pi fleet" embedded />);
+    expect(await screen.findByText("reporting")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Hub-received Pi fleet", level: 2 })).toBeTruthy();
+    expect(screen.queryByText("Local discovery")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
   it("drops the prior account's nodes on account switch or logout", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => snapshot() })

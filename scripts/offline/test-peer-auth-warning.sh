@@ -62,6 +62,8 @@ mkdir -p "$MOCK_BIN" "$FAKE_ROOT/scripts/offline"
 
 # Copy install.sh into the fake repo so REPO_ROOT resolves to $FAKE_ROOT.
 cp "$(dirname "${BASH_SOURCE[0]}")/install.sh" "$FAKE_ROOT/scripts/offline/install.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/test-port-preflight-fixture.sh"
+gp_test_install_port_probe_fixture "$FAKE_ROOT" "$MOCK_BIN"
 cp "$(dirname "${BASH_SOURCE[0]}")/installation-receipt.mjs" \
    "$FAKE_ROOT/scripts/offline/installation-receipt.mjs"
 printf 'lockfileVersion: fixture\n' > "$FAKE_ROOT/pnpm-lock.yaml"

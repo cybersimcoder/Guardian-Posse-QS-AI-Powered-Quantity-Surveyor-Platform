@@ -1,13 +1,15 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import type { Response } from "express";
 
 const { query, verifyToken } = vi.hoisted(() => ({
   query: vi.fn(),
   verifyToken: vi.fn(),
 }));
 vi.mock("@workspace/db", () => ({ pool: { query } }));
-vi.mock("../middleware/security.js", async (importOriginal) => ({
-  ...await importOriginal<typeof import("../middleware/security.js")>(),
+vi.mock("../middleware/security.js", () => ({
   verifyToken,
+  requireAdmin: (_req: unknown, res: Response) =>
+    res.status(403).json({ error: "Admin fixture unavailable" }),
   requireAuth: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 vi.mock("../lib/inferenceAudit.js", () => ({ logInference: vi.fn() }));

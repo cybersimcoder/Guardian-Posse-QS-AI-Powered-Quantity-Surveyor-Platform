@@ -66,7 +66,7 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
   const assurance = governance.data?.assurance;
   const receipts = ev ? [...ev.receipts].slice(-20).reverse() : [];
   const dataStale = governance.isError || governance.fetchStatus === "paused" ||
-    (governance.dataUpdatedAt > 0 && now - governance.dataUpdatedAt > 60000);
+    !governance.dataUpdatedAt || now < governance.dataUpdatedAt || now - governance.dataUpdatedAt > 60000;
 
   return (
     <section data-testid="hub-governance-telemetry" className="space-y-5 text-slate-200">
@@ -167,6 +167,18 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
 
       <div data-testid="panel-governance" className="rounded-xl border border-slate-700 p-4">
         <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-slate-300">Governor receipts</h3>
+        {ev && !dataStale && <a className="mb-3 inline-block text-xs text-cyan-300 underline"
+          download={`crta-receipt-snapshot-${selected}.json`}
+          href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify({
+            schema: "gp.governance.receipt-snapshot.v1",
+            exportKind: "evidence-snapshot-not-issued-certificate",
+            sourceScope: t.local ? "configured-local-hub-api" : "configured-hosted-api",
+            projectId: selected,
+            readAt: new Date(governance.dataUpdatedAt).toISOString(),
+            evidence: ev, chain, assurance,
+          }, null, 2))}`}>
+          Download CRTA receipt snapshot (not a signed certificate)
+        </a>}
         <div className="mb-4 rounded border border-cyan-900/60 bg-cyan-950/20 p-3 text-xs" data-testid="automatic-assurance">
           <strong>Automatic verification · system changes require human approval</strong>
           <p className="mt-1">While this view is open, the selected project is read and rechecked every 10 seconds.

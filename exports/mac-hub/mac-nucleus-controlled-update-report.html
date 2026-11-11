@@ -1,0 +1,194 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac Nucleus controlled update — source review</title><style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:1100px;margin:36px auto;padding:0 24px;background:#f5f7fa;color:#152535}
+section{background:white;padding:22px;border:1px solid #cbd5df;border-radius:10px;margin:20px 0}
+h1{line-height:1.2}.warning{border-left:5px solid #aa6100;background:#fff4de;padding:16px}
+code,pre{overflow-wrap:anywhere}pre{white-space:pre-wrap;font:13px/1.6 ui-monospace,monospace}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e1e8;overflow-wrap:anywhere}
+@media print{body{margin:0;background:white}.warning{border:1px solid #aa6100}}
+</style><h1>Mac Nucleus controlled update</h1>
+<p class="warning"><strong>NOT_READY — SOURCE REVIEW ONLY.</strong> The Mac was not updated or restarted.
+The candidate is not a signed release. Recovery, isolated native acceptance, receiver evidence and controlled cutover remain required.</p>
+<section><h2>Verified review source</h2><p>Private repository: <a href="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform">https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform</a></p>
+<p>Review commit: <code>3babec0c8e062dffa38164b99454644c7d265a15</code><br>Verified base: <code>1134fe36eeefcc93b308e7c89deb845f34ca58ad</code></p>
+<p>Production platform destination: <code>https://kojieai.com</code>. This does not change the primary local Hub destination or enable mirroring.</p>
+<p>Source-transfer state: INDEPENDENT_GIT_REF_ANCESTRY_AND_ALL_SELECTED_BLOBS_VERIFIED. A Git pin and checksums identify source bytes; they are not release signatures.</p>
+<p>Verified clone URL: <code>https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git</code>. Do not clone over an occupied fresh checkout.</p>
+<p>After the fresh checkout is independently confirmed clean and at this exact commit, this command performs source inspection only:</p>
+<pre>node "$HOME/GuardianPosseHub-fresh/scripts/offline/build-isolated-mac-hub.cjs" --plan --source "$HOME/GuardianPosseHub-fresh" --expected-commit 3babec0c8e062dffa38164b99454644c7d265a15</pre>
+<p>The plan does not fetch source, install dependencies, compile, start services or update the Mac. A different source pin is a stop.</p>
+<table><thead><tr><th>Reviewed source path</th><th>SHA-256</th></tr></thead><tbody><tr><td>artifacts/api-server/src/app.ts</td><td><code>12d34e28ef77a00589d5eb7fe40b44868910cece5b804b08ea5a0834b1609a86</code></td></tr><tr><td>artifacts/api-server/src/lib/embeddedCodec.smoke.test.ts</td><td><code>e08b44a2365da7507af7b3b7a3895fdfacb101fdb34335f817ce35b0e06b0352</code></td></tr><tr><td>artifacts/api-server/src/lib/embeddedCodec.ts</td><td><code>c2c249b747a40a3fe8627f0d04a88938b89d9b8329e62c34354f5bc90992ba3c</code></td></tr><tr><td>artifacts/api-server/src/middleware/offlineNucleusAuth.ts</td><td><code>e68029d408a9ffbe0a3dc5f354af37709253f864801e9831dc56430a5dc364c9</code></td></tr><tr><td>artifacts/api-server/src/routes/nucleus-proxy.auth.integration.test.ts</td><td><code>d6336138db49571e008c4a440899948db0e14d95ab20a9a9841e34eee28d4e94</code></td></tr><tr><td>artifacts/api-server/src/routes/nucleus-proxy.smoke.test.ts</td><td><code>fa748bb173ca83fec6fc23a924bd190ef0828d205203fcecd09ad19fc922cb6a</code></td></tr><tr><td>artifacts/api-server/src/routes/nucleus-proxy.ts</td><td><code>626a44dee1f9ba5656ecf1efde85c5c2f54f27512d65609c34af510d5bc4b998</code></td></tr><tr><td>artifacts/guardian-qs/src/components/NucleusCodecPanel.test.tsx</td><td><code>2d0014b08f349ab0b0589a3aa37e447a768d8c8765580cb3f49e1228e64c3bf2</code></td></tr><tr><td>artifacts/guardian-qs/src/components/NucleusCodecPanel.tsx</td><td><code>7c4a679d61925a44e21e6e1dcda3e6e40a8c4c8f4ba1839bcc394d5984d33c53</code></td></tr><tr><td>artifacts/guardian-qs/src/hooks/use-nucleus-codebooks.test.tsx</td><td><code>ad1ed99b83ec7e560351af68b233155d11bc1fbea8ff82e1d2299762cd173348</code></td></tr><tr><td>artifacts/guardian-qs/src/hooks/use-nucleus-codebooks.ts</td><td><code>f4188cdd291db00a7971481008d691fd2a40d5a13f86c6d791fc153b0529981e</code></td></tr><tr><td>lib/nucleus-sdk/package.json</td><td><code>f6f43ef8861db991983f6637ed3c72accbe55533c5ec9f9b05ff36c53946ec58</code></td></tr><tr><td>lib/nucleus-sdk/src/bin/build-codebook.ts</td><td><code>c99eb88a7bc429ffa8a58ce8275f6d0a4b49a7de6756f570b9473c6971fb6ed4</code></td></tr><tr><td>lib/nucleus-sdk/src/bin/nucleus-field.ts</td><td><code>67c6aec7f14249f354b1e1fc49efd4d454b2426c22b4bbe80dff9c3d72fb3aba</code></td></tr><tr><td>lib/nucleus-sdk/src/codebookBuilder.test.ts</td><td><code>4b4f8485de007ba14a8279a11e21fae881103c46d90f31604dc87cd0012245d5</code></td></tr><tr><td>lib/nucleus-sdk/src/codebookBuilder.ts</td><td><code>0ffa61a0dea6350467e6dd0860377600940a0813c2dbffebf378e4c56c04df79</code></td></tr><tr><td>lib/nucleus-sdk/src/codec.ts</td><td><code>bee8e5c213b9616637e38f146239a2faa884b345bd2bed4f889087835039ae0d</code></td></tr><tr><td>lib/nucleus-sdk/src/credentials.test.ts</td><td><code>2e9ea649ff4e69a67919e18fc7a0b598252a4822d6b44e123b5b23ec98ef59ec</code></td></tr><tr><td>lib/nucleus-sdk/src/credentials.ts</td><td><code>ba7883625508a4d676d9806f6892edbd65348ef57435b8fb004644598f679ace</code></td></tr><tr><td>lib/nucleus-sdk/src/fastCodec.ts</td><td><code>1a70d3220087fdb74e573e4e310e4bb32cd07bbd19325355f9cbbc7478792fbd</code></td></tr><tr><td>lib/nucleus-sdk/src/fieldEventWire.ts</td><td><code>c4d6aa588138da81aa547fe7ba7097e63d7f57e11324c327953844e616e6be45</code></td></tr><tr><td>lib/nucleus-sdk/src/index.ts</td><td><code>b4d5d8c855447bb367e646aea65a44a168c834f0a5d21e057d147e5621feaa13</code></td></tr><tr><td>lib/nucleus-sdk/src/nucleusClient.test.ts</td><td><code>e5721c4a995f0b0db4d9a7fd89d739190116c9ba390f48eab11f254a249557a2</code></td></tr><tr><td>lib/nucleus-sdk/src/nucleusClient.ts</td><td><code>d0ad4ba31ea48fb3c0fc907fdb136b6f15fe54a3cac53ad653b6b57017522cc1</code></td></tr><tr><td>lib/nucleus-sdk/src/offlineEventQueue.test.ts</td><td><code>44177d717ec3b6677100cc0e106d10761baf6d9f232919d5bf47ea7c6881929e</code></td></tr><tr><td>lib/nucleus-sdk/src/offlineEventQueue.ts</td><td><code>8d9a8be6002037d7d2cbafe5c251b16963069412474396fdb61438d898bc8a7a</code></td></tr><tr><td>lib/nucleus-sdk/src/privateKeyStorage.test.ts</td><td><code>29848426a749878d393f412a2ebe5c3a5772d4c725febbe5d21de590e54a4f48</code></td></tr><tr><td>lib/nucleus-sdk/src/privateKeyStorage.ts</td><td><code>6b35c444ea8802574d25082b56046e7ba20d764d28afa938c1ff02f1d186c57e</code></td></tr><tr><td>lib/nucleus-sdk/src/roundtripEvidence.test.ts</td><td><code>4a73ac77e832220790476d2262f64b42a073f3a00fb9cd1b778538ebdcee3844</code></td></tr><tr><td>lib/nucleus-sdk/src/roundtripEvidence.ts</td><td><code>19e47dc1679bac5fa22a9a17c0e7f7363c1dcdd3c47884d7c46e9a49995ebed2</code></td></tr><tr><td>lib/nucleus-sdk/src/server.dualTelemetry.test.ts</td><td><code>cb0b36c016f1698f9b00c625a4b1a96fffbb8fae48ae8deeecc332a0f2c3a0dd</code></td></tr><tr><td>lib/nucleus-sdk/src/server.roundtrip.test.ts</td><td><code>4f3b6c592bb627185ad729f1249bfc9717f790b4720d85a41ffd8ae5735b9108</code></td></tr><tr><td>lib/nucleus-sdk/src/server.test.ts</td><td><code>23ba49a353a5ab7f894191d91d266005f960d7173fda0df594d5b8648410e4ce</code></td></tr><tr><td>lib/nucleus-sdk/src/server.ts</td><td><code>dac851838a1e6fdb13406eec65a9f93539450f8f995aee7027b75263fffbd332</code></td></tr><tr><td>lib/nucleus-sdk/src/telemetryMirror.test.ts</td><td><code>84400f761eab9b9b185a4ab5568785cfa8f4f0ad441cb60e5282f7ded6626c51</code></td></tr><tr><td>lib/nucleus-sdk/src/telemetryMirror.ts</td><td><code>c78b431f040c30269db04f63aa1338092b85801f586203a0836fb751d0898eb9</code></td></tr><tr><td>lib/nucleus-sdk/src/telemetryMirrorFiles.test.ts</td><td><code>cc3b0f3e063866946d042d04782b09e037f7ecff955552e7d6e635c5ad2c74b0</code></td></tr><tr><td>lib/nucleus-sdk/src/telemetryMirrorFiles.ts</td><td><code>f992d856572bd7817fab513df5fcb11aa545f5d49ca921c154de0bd9286b4e5d</code></td></tr><tr><td>lib/nucleus-sdk/tsconfig.json</td><td><code>1e99c9abbde1ec193c6e951cbc6f7f04be112cb03dc471873235b3c5b91021d8</code></td></tr><tr><td>scripts/offline/build-isolated-mac-hub.cjs</td><td><code>bf525246c27f02bad2273f7196e91fbb0d48a4b7d2828c998705c28d07343878</code></td></tr><tr><td>scripts/offline/mac-isolated-build-source.cjs</td><td><code>ebd295601cc448f69e12ccbf74f155b306fcc73404b60e02af0f3cc2dbce3141</code></td></tr><tr><td>scripts/offline/mac-nucleus-controlled-update.md</td><td><code>a64980573825778c5b12ec86ff086c5f60158eb43c8c64999f8c2d1c5aa62637</code></td></tr><tr><td>scripts/offline/render-mac-nucleus-update-report.mjs</td><td><code>91a4a2a597ab63de590e078c33211b05d56e20513f370e331769e18e826481ff</code></td></tr><tr><td>scripts/offline/test-build-isolated-mac-hub.cjs</td><td><code>92acd44d7eeed119d340908d1e171aeb35348ba4921006e74061be9bdcd497b8</code></td></tr><tr><td>scripts/offline/test-render-mac-nucleus-update-report.mjs</td><td><code>b88248f27b35b47df896c29ef2f4d124d88a186ef33f1fe16abd9bb81c823326</code></td></tr></tbody></table></section>
+<section><h2>Evidence dimensions</h2><table><tr><th>Dimension</th><th>Native production status</th></tr>
+<tr><td>Primary local receiver and optional mirror acceptance</td><td>NOT_VERIFIED</td></tr>
+<tr><td>Fresh repeated exact-byte restoration</td><td>NOT_VERIFIED_ON_MAC</td></tr>
+<tr><td>Codeword reduction</td><td>NOT_A_NET_BANDWIDTH_MEASUREMENT</td></tr>
+<tr><td>Net application-payload savings</td><td>Measure full serialized payload; expansion remains negative</td></tr>
+<tr><td>Net attributable bandwidth savings</td><td>UNMEASURED</td></tr>
+<tr><td>Independent VeriGate acceptance</td><td>NOT_ESTABLISHED</td></tr></table>
+<p>Software validation: Isolated SDK snapshot: build and 50 tests passed; existing isolated-builder 18 tests and report 2 tests passed. Curated review-tree API/UI compatibility: FULL_CURATED_API_UI_TREE_NOT_YET_QUALIFIED.</p>
+<p>No caller-supplied READY flags can change the native production statuses in this source report.</p></section>
+<section><h2>Controlled procedure and stop conditions</h2><pre># Mac Nucleus controlled update and production-readiness reporting
+
+## Scope and current boundary
+
+This is a source-review and native-qualification procedure, not an installer or
+permission to bypass recovery, signing, identity or service-ownership gates.
+Keep the working `$HOME/GuardianPosseHub` installation intact. Preserve the
+primary local Hub destination, distinct encoder/decoder Keychain identities,
+credential history, independent delivery counters, pending signed events,
+codebooks, application records, nginx ownership and the independently running
+local-model service. Do not run a broad pull, reset, session reset, credential
+initialization, automatic enrollment, key rotation or database migration.
+
+The operator&#39;s checks found both codec status endpoints reachable with local
+primary destinations. A request for server-captured native telemetry returned
+HTTP 400, `data field required`, before encoding. This establishes an unsupported
+request contract, not failed byte restoration or cryptography. Unknown mirror
+classifications do not establish whether the installed status field is absent,
+null or differently shaped.
+
+The repaired source:
+
+- Captures fresh OS uptime/load/memory only on a Darwin ARM64 encoder.
+- Keeps the session key between the encoder and decoder; never returns it to
+  the browser or a qualification report.
+- Verifies exact restored bytes, their SHA-256, session and chain-head agreement,
+  successful block checks and absence of failed blocks.
+- Uses independent genesis-bound sessions for verified observations. It does
+  not reset the operator&#39;s manual session or claim a continuous payload chain.
+- Requires bounded, stream-appropriate primary receiver acknowledgements before
+  committing delivery sequences; rejects redirects and HTML success pages.
+- Retains exact signed pending events for retry. Primary and optional mirror
+  destinations have independent continuity and acceptance requirements.
+- Preserves historical signed-receipt canonicalization. The new operational
+  input/payload/restored digests are not silently added to the signed schema.
+
+## 1. Exact-source review and transfer
+
+Use only the independently verified private review commit supplied with this
+report. Source SHA-256 and Git object identities are integrity references, not
+release signatures or independent trust anchors.
+
+Review the changed paths against the verified base. In particular, review the
+two exact offline-auth middleware passes, codec route auth, decoder-forwarding
+contract, strict NC2 handling and the native operator read guards.
+
+The approved fresh checkout is `$HOME/GuardianPosseHub-fresh`. If occupied, dirty,
+at a different pin or owned by another user, stop: do not overwrite, reset or
+switch it automatically. Agree a separate source staging destination first.
+Authenticate to the private repository locally using existing secure GitHub
+authentication; never put credentials in a clone URL or paste them into chat.
+
+Confirm the review commit and selected file hashes against the delivered
+manifest before compiling. Compile in a new isolated source/build directory,
+not the working Hub. Keep project-package dependencies inside that source
+tree; live-workspace outputs must not satisfy missing declarations.
+
+Use the existing isolated build procedure where its source/port/state
+preconditions are satisfied. It accepts `--plan` or explicitly `--build`,
+`--source`, `--expected-commit`, and, for building, `--pnpm`.
+Start with the non-mutating plan using the supplied full review commit and
+the approved fresh checkout. Do not substitute a branch name for the commit.
+The build creates its own unused, timestamped staging destination and requires
+the existing absolute pnpm entry.
+Do not install a different toolchain automatically. The builder requires pnpm
+10.26.1 and disables package install hooks. It compiles only; it is not a network
+sandbox and does not establish native runtime acceptance.
+
+Required candidate checks: SDK tests/build; matching API typecheck/build and
+codec/native-auth regressions; Hub UI build and codec interaction tests.
+Inventory the actual compiled outputs. Any missing dependency, compile failure,
+source mismatch or unqualified release asset is a stop, not a skipped pass.
+
+## 2. Recovery and custody gate — before runtime or cutover
+
+Existing recovery evidence is incomplete. The earlier preflight stopped at
+unreviewed custom database routines and storage prerequisites. No verified
+backup/restore rehearsal was established by that stop.
+
+Complete the separately scoped recovery procedure before changing the live
+runtime. Keep sensitive routine definitions, database bytes, configuration and
+keys local. Use the verified PostgreSQL-major-compatible tools; never change
+the working server merely to match a backup client.
+
+Bind recovery evidence to the actual configured local database and all relevant
+filesystem writers. A database-only backup while those writers run is not a
+consistent combined recovery point. State copying, credential reuse/path
+rebinding and any pause require their own bounded, approved scope.
+
+## 3. Isolated native acceptance
+
+Before starting candidate code, verify delivered bytes and applicable release
+signatures with independently pinned authorities. An unsigned evaluation
+candidate stays evaluation-only and cannot pass the production signing gate.
+
+Use an explicitly approved isolated restored database and separate state.
+Establish controls against real mail, billing, relay dispatch, Pi commands,
+queued-work replay and other external effects. A different directory or port
+alone does not prove isolation. Do not copy live keys into a test service as
+an incidental setup step.
+
+Qualify fresh Darwin ARM64 observations with distinct approved encoder and
+decoder identities. Prove at least two successive roundtrips, exact bytes,
+session isolation, CRTA tamper rejection and preserved manual-session behavior.
+Re-verify retained receiver receipts against historical keys and Hub predecessors.
+Keep the primary local, and do not enable cloud mirroring implicitly.
+
+## 4. Bounded cutover — separate authorization
+
+Only after recovery, applicable signature verification, isolated acceptance
+and an all-product preservation check pass:
+
+1. Identify the actual owners of the API and codec listeners and their supervisor
+   tree. A child process may be supervised by the shared Hub job. Do not invent
+   launchd labels, kill an arbitrary port owner or start duplicate jobs.
+2. Define the exact compiled outputs to replace, expected old/new hashes,
+   bounded pause/resume procedure, protected rollback copies and deadline.
+3. Obtain explicit approval for that exact service interruption and custody plan.
+4. Update the selected outputs without replacing runtime configuration, state,
+   keys, journals or codebooks. Do not run schema bootstrap/migrations as an
+   incidental installer step.
+5. Resume only the selected approved owners. Verify all preserved products,
+   authentication, records and integrations—not just codec liveness.
+6. Record completed, failed, interrupted or rolled-back execution evidence.
+   Do not remove rollback custody until native acceptance finishes.
+
+No generic stop/start or copy-over-live command is provided here because
+supervisor ownership and recovery readiness are not yet established.
+
+## 5. Four independent reporting dimensions
+
+| Dimension | Required measurement/evidence | What it does not prove |
+|---|---|---|
+| Receipt delivery and mirroring | Local and hosted receivers separately; actual signed event references, pending/acknowledged/error states, exact retries, destination/owner enrollment, retained record re-verification | HTTP 200 or a reference alone is not retained acceptance; primary success is not mirror success |
+| Exact-byte restoration | Fresh source bytes, exact restored bytes, matching hashes, session/head binding, all blocks verified, tamper rejection | Matching unsigned observations are not a release signature, hardware attestation or VeriGate verdict |
+| Compression economics | Report original bytes, codeword bits, serialized application-payload bytes and measured attributable wire bytes separately | Codeword reduction is not net bandwidth savings; application payload excludes HTTP/TLS and other traffic |
+| VeriGate acceptance | Retained, scope/freshness-bound evidence and independently verified signatures/verdicts under the actual acceptance procedure | Codec integrity, receipt transport, a dashboard flag or a hash alone is not VeriGate acceptance |
+
+Codeword reduction (%) = 100 × (1 − codeword bits / original bits).
+Net application-payload savings (%) = 100 × (1 − serialized payload bytes /
+original bytes). Permit negative values: the legacy field representation retains
+original blocks and metadata and can expand.
+
+Net bandwidth savings requires measured attributable transport bytes for a
+declared baseline and equivalent observation interval, including relevant
+request/response, receipt/mirror, retry and transport overhead. Until that
+measurement exists, report **UNMEASURED**, not zero and not the codeword ratio.
+
+The existing signed receipt schema does not bind the new operational SHA-256
+fields. Do not call those fields signed evidence. Any future signed binding
+needs a reviewed, versioned contract that preserves historical verification.
+
+## Production-ready verdict
+
+READY requires every applicable gate: independently verified release delivery,
+native runtime/source identity, accepted recovery, preserved custody and product
+behavior, fresh repeated restoration evidence, verified retained local receipts,
+verified retained mirror receipts if mirroring is in scope, qualified codebook
+state, measured transport economics for any bandwidth-savings claim, and actual
+VeriGate acceptance for any acceptance claim.
+
+Missing evidence is NOT_READY or UNMEASURED, never implied success. A source
+review branch, a compiled candidate or passing software tests alone cannot make
+this verdict READY.
+</pre></section></html>

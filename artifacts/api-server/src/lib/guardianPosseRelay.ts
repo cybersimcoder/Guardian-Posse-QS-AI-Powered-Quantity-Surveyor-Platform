@@ -216,8 +216,10 @@ export function selectFleetSyncRelay(
     relay.jwt_secret.length > 0 &&
     relay.status !== "revoked",
   );
-  const preferred = usable.find(relay => relay.relay_id === preferredRelayId);
-  if (preferred) return preferred;
+  const preferred = usable.filter(relay => relay.relay_id === preferredRelayId);
+  // Refresh credentials for the selected identity; never adopt a different
+  // relay just because its record is newer or the selected relay was revoked.
+  if (preferredRelayId) return preferred.length === 1 ? preferred[0] : null;
   return usable.sort((a, b) =>
     Date.parse(b.created_at ?? "") - Date.parse(a.created_at ?? ""),
   )[0] ?? null;
@@ -226,6 +228,7 @@ export function selectFleetSyncRelay(
 async function fleetSync(): Promise<boolean> {
   const ssoSecret = fleetApiKey();
   if (!ssoSecret) return false;
+  const preferredRelayId = relayState.relayId;
   const path = "/local-agent/api/relay/fleet-sync";
   try {
     const res = await relayFetch(`${GP_BASE}${path}`, {
@@ -237,7 +240,11 @@ async function fleetSync(): Promise<boolean> {
         Authorization: hmacAuth("POST", path, ssoSecret),
       },
       body: JSON.stringify({
-        instance_id: RELAY_NAME,
+        // The receiver filters instance_id against provisioning metadata, not
+        // the display name. A pre-existing pinned relay may belong to an older
+        // instance label. Fleet authority permits this owner-scoped lookup;
+        // admit exactly the pinned ID below, never another returned credential.
+        ...(preferredRelayId ? {} : { instance_id: RELAY_NAME }),
         platform: "quantity_surveyor",
         home_domain: "kojie.works",
       }),
@@ -248,7 +255,8 @@ async function fleetSync(): Promise<boolean> {
       return false;
     }
     const data = await res.json() as { relays?: FleetSyncRelay[] };
-    const selected = selectFleetSyncRelay(data.relays ?? [], relayState.relayId);
+    if (!Array.isArray(data.relays) || relayState.relayId !== preferredRelayId) return false;
+    const selected = selectFleetSyncRelay(data.relays, preferredRelayId);
     if (!selected?.relay_id || !selected.jwt_secret) {
       console.warn("[Relay] Fleet sync returned no usable relay credential.");
       return false;
@@ -273,6 +281,11 @@ async function fleetSync(): Promise<boolean> {
 // ZeroClaw brief: "Store returned relay_id + jwt_secret → set as GP_RELAY_ID +
 // GP_RELAY_JWT_SECRET, Retry checkin — should now succeed."
 async function fleetProvision(): Promise<void> {
+  if (STATIC_RELAY_ID || relayState.relayId) {
+    console.warn("[Relay] Configured relay identity is pinned; recovery may refresh it but cannot provision a replacement.");
+    await fleetSync();
+    return;
+  }
   const ssoSecret = fleetApiKey();
   if (!ssoSecret) return;
   const path = "/local-agent/api/relay/fleet-provision";
@@ -320,13 +333,6 @@ async function fleetProvision(): Promise<void> {
 
 // ── Relay registration ────────────────────────────────────────────────────────
 async function register(): Promise<void> {
-  const ssoSecret = fleetApiKey();
-  if (!ssoSecret) {
-    console.log("[Relay] CROSS_PLATFORM_SSO_SECRET not set — relay operates in local-only mode");
-    relayState.online = false; // registration is not a check-in
-    return;
-  }
-
   // If GP_RELAY_ID + GP_RELAY_JWT_SECRET are already set (static env config from
   // a previous fleet-provision or operator setup), skip registration and go straight
   // to heartbeat. ZeroClaw's Step 2 does a checkin against the platform directly —
@@ -346,6 +352,25 @@ async function register(): Promise<void> {
     relayState.registered = true;
     relayState.online     = false; // credentials alone do not establish transport
     console.log(`[Relay] Using static credentials. relay_id=${STATIC_RELAY_ID}`);
+    return;
+  }
+
+  // Fleet authority is needed to provision/synchronize credentials, not to
+  // use an already provisioned relay identity. Do not strand a valid static
+  // relay just because the separate fleet-registration authority is absent.
+  const ssoSecret = fleetApiKey();
+  if (!ssoSecret) {
+    console.log("[Relay] No fleet authority or complete static credential — local-only mode");
+    relayState.registered = false;
+    relayState.online = false;
+    return;
+  }
+
+  if (STATIC_RELAY_ID) {
+    if (await fleetSync()) return;
+    relayState.registered = false;
+    relayState.online = false;
+    console.warn("[Relay] Configured relay has no usable credential; registration of a replacement is blocked.");
     return;
   }
 
@@ -419,6 +444,7 @@ export function shouldRecoverRelayCredential(
 
 export async function checkin(allowCredentialRecovery = true): Promise<void> {
   if (!relayPermitted()) { stopRelay(); return; }
+  const previouslyConnected = isRelayTransportConnected();
   relayState.lastCheckinAttempt = new Date();
   relayState.online = false;
 
@@ -490,8 +516,9 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
           : "HTTP 401 without a recognized diagnostic";
         console.warn(`[Relay] Checkin ${diagnostic} — synchronizing a fresh fleet credential…`);
         const synchronized = await fleetSync();
-        if (!synchronized) await fleetProvision();
-        if (relayState.registered) {
+        // A rejected existing identity is never permission to provision another.
+        // Do not immediately repeat the same failed synchronization either.
+        if (synchronized && relayState.registered) {
           console.log("[Relay] Fleet credential rotated — retrying checkin.");
           await checkin(false);
         }
@@ -542,6 +569,9 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
     consecutiveHtmlResponses = 0;
     relayState.lastCheckin = new Date();
     relayState.online = true;
+    if (!previouslyConnected) {
+      console.info("[Relay] Authenticated transport check-in accepted. Read feeds and governance acknowledgements remain separate.");
+    }
 
     if (data.commands?.length && hubIntelligenceMode() !== "existing-policy") {
       // Receiving a remote command is not an exact-target human approval.
@@ -1032,10 +1062,12 @@ export async function submitEvidence(
   receipt: RelayReceipt,
 ): Promise<{ relayed: boolean; status: EvidenceStatus; ack?: EvidenceAck }> {
   if (!relayPermitted()) return { relayed: false, status: "local-only" };
-  // Dormant until a live GP session exists — the documented graceful fallback.
-  // JWT-only sessions (GP_RELAY_ID + GP_RELAY_JWT_SECRET) are valid; no relayApiKey needed.
-  const hasCredentials = relayState.jwtSecret || relayState.relayApiKey;
-  if (!relayState.registered || !relayState.relayId || !hasCredentials) {
+  // Receiver evidence intake uses an owner-approved per-binding secret, never
+  // a Fleet/session/read credential. Pin its relay identity across re-registration.
+  const evidenceSecret = process.env.GP_RELAY_EVIDENCE_SECRET ?? "";
+  const evidenceRelayId = process.env.GP_RELAY_EVIDENCE_RELAY_ID ?? "";
+  if (!relayState.registered || !relayState.relayId || !evidenceSecret.trim() ||
+      !evidenceRelayId || evidenceRelayId !== relayState.relayId) {
     return { relayed: false, status: "local-only" };
   }
 
@@ -1052,20 +1084,13 @@ export async function submitEvidence(
     return { relayed: false, status: "failed" };
   }
 
-  const jwtSecret = relayState.jwtSecret;
   const evidenceHeaders: Record<string, string> = {
     "Content-Type": "application/json",
     "Accept": "application/json",
     "X-Idempotency-Key": receipt.receiptId,
+    "X-Relay-ID": relayState.relayId,
+    Authorization: hmacAuth("POST", EVIDENCE_PATH, evidenceSecret),
   };
-  if (jwtSecret) {
-    // HMAC-SHA256 for sister-platform cross-platform requests (ZeroClaw brief)
-    evidenceHeaders["Authorization"] = hmacAuth("POST", EVIDENCE_PATH, jwtSecret);
-    evidenceHeaders["X-Relay-ID"]    = relayState.relayId;
-  } else if (relayState.relayApiKey) {
-    evidenceHeaders["X-Relay-ID"]  = relayState.relayId;
-    evidenceHeaders["X-Relay-Key"] = relayState.relayApiKey;
-  }
 
   try {
     const res = await relayFetch(url, {

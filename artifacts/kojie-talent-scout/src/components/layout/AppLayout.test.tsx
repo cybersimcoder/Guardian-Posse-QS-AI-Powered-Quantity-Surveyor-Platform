@@ -20,20 +20,23 @@ describe("Talent Scout workspace navigation", () => {
     const nav = screen.getByRole("navigation");
     const labels = within(nav).getAllByRole("link").map(link => link.textContent?.trim());
     expect(labels).toEqual([
-      "Morning Brief", "Scorecard",
-      "Job Board", "Sources", "Scouts", "Resume Vault",
-      "Mood Boards", "Pres. Packs", "Inbox", "Draft Reviews", "Calls", "Pipeline", "Learning",
+      "Morning Brief",
+      "Job Board", "Scouts", "Resume Vault", "Staffed",
+      "Mood Boards", "Pres. Packs", "Draft Reviews", "Calls", "Pipeline", "Learning",
     ]);
     for (const t of ["Job Moderation", "Compliance", "SpiderClaw AI", "How it works", "Products catalogue", "SpiderClaw Standalone"])
       expect(screen.queryByText(t)).toBeNull();
     expect(screen.getByText("signed-in@example.com")).toBeTruthy();
   });
 
-  it("keeps removed links absent for admins", () => {
+  it("restores registered administrative workflows for administrators", () => {
     role.isAdmin = true;
     render(<Router><AppLayout>Workspace</AppLayout></Router>);
-    for (const t of ["Job Moderation", "Governance", "SpiderClaw Operations", "How it works", "Products catalogue", "SpiderClaw Standalone"])
+    for (const t of ["Job Moderation", "Governance", "How it works", "Products catalogue", "SpiderClaw Standalone"])
       expect(screen.queryByText(t)).toBeNull();
+    for (const t of ["Readiness", "Compliance", "SpiderClaw AI", "SpiderClaw Operations",
+      "SpiderClaw Posture", "SpiderClaw Pipeline", "SpiderClaw Deployment", "AI Risk Register"])
+      expect(screen.getByRole("link", { name: t })).toBeTruthy();
     expect(screen.getByText("Draft Reviews")).toBeTruthy();
     expect(screen.getByText("Signed in · admin")).toBeTruthy();
   });

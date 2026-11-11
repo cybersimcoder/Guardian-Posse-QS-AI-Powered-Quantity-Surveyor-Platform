@@ -90,7 +90,7 @@ export default function ProcessCapability() {
     <>
       <SiteMeta
         title="Process Capability Calculator — Cp, Cpk, Ppk, Sigma Level, DPMO"
-        description="Calculate Cp, Cpk, Ppk, Cpm, sigma level, and DPMO from process mean, standard deviation, and spec limits. Free Six Sigma SPC tool."
+        description="Calculate Cp, Cpk, Ppk, Cpm, sigma level, and DPMO from process mean, standard deviation, and spec limits. Licensed Six Sigma SPC tool."
         keywords="process capability calculator, Cpk calculator, Cp Ppk DPMO sigma level, Six Sigma, SPC"
         canonical={canonical}
         jsonLd={{
@@ -108,7 +108,7 @@ export default function ProcessCapability() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">Process Capability</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Cp, Cpk, Ppk, Cpm, sigma level, and DPMO from summary statistics or raw data. The core Six Sigma / SPC metric set — no subscription required.

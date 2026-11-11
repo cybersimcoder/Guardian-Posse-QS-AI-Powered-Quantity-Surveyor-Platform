@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
+import { deviceOperator } from "@/lib/device-mode";
+import { DeviceAccountNotice } from "@/components/DeviceAccountNotice";
 import { PaywallGate } from "./components/PaywallGate";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
@@ -9,10 +11,12 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { setSession, clearSession } from "@/lib/auth";
+import { exchangeWorkspaceSession } from "@/lib/session-exchange";
 import { API_BASE } from "@/lib/api";
 import NotFound from "@/pages/not-found";
 
 import Home from "@/pages/Home";
+import OfflineRecruitingEntry from "@/pages/OfflineRecruitingEntry";
 import Jobs from "@/pages/Jobs";
 import Legal from "@/pages/legal";
 import Match from "@/pages/Match";
@@ -21,12 +25,13 @@ import Bundle from "@/pages/Bundle";
 import HowItWorks from "@/pages/HowItWorks";
 import Scouts from "@/pages/app/Scouts";
 import ScoutDetail from "@/pages/app/ScoutDetail";
-import Inbox from "@/pages/app/Inbox";
+import { LegacyInboxRedirect } from "@/pages/app/DraftReviews";
 import Sources from "@/pages/app/Sources";
 import Feedback from "@/pages/app/Feedback";
 import Finder from "@/pages/app/Finder";
 import Pipeline from "@/pages/app/Pipeline";
 import ResumeVault from "@/pages/app/ResumeVault";
+import StaffedEmployees from "@/pages/app/StaffedEmployees";
 import Scorecard from "@/pages/app/Scorecard";
 import Calls from "@/pages/app/Calls";
 import MoodBoards from "@/pages/app/MoodBoards";
@@ -42,7 +47,8 @@ import SpiderClawPipeline from "@/pages/app/SpiderClawPipeline";
 import BrownAi from "@/pages/BrownAi";
 import AiRiskRegister from "@/pages/app/AiRiskRegister";
 import MorningBrief from "@/pages/app/MorningBrief";
-import OutreachReviews from "@/pages/app/OutreachReviews";
+import DraftReviews from "@/pages/app/DraftReviews";
+import Readiness from "@/pages/app/Readiness";
 
 const queryClient = new QueryClient();
 
@@ -51,10 +57,8 @@ const clerkPubKey = publishableKeyFromHost(
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
 );
 
-// The managed proxy is a production path. In path-routed workspace preview it
-// resolves through the shared API and returns a protected JSON response instead
-// of Clerk JS, so development must load Clerk directly.
-const clerkProxyUrl = import.meta.env.PROD ? import.meta.env.VITE_CLERK_PROXY_URL : undefined;
+// Managed configuration supplies the proxy only where it is supported.
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL || undefined;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -77,7 +81,7 @@ const clerkAppearance = {
   variables: {
     colorPrimary: "hsl(186 100% 50%)",
     colorForeground: "hsl(0 0% 100%)",
-    colorMutedForeground: "hsl(210 30% 88%)",
+    colorMutedForeground: "hsl(210 30% 97%)",
     colorDanger: "hsl(0 84% 60%)",
     colorBackground: "hsl(211 60% 14%)",
     colorInput: "hsl(205 45% 16%)",
@@ -92,12 +96,12 @@ const clerkAppearance = {
     card: "!shadow-none !border-0 !bg-transparent !rounded-none",
     footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
     headerTitle: "text-[hsl(0_0%_100%)] font-serif",
-    headerSubtitle: "text-[hsl(210_30%_88%)]",
+    headerSubtitle: "text-[hsl(210_30%_97%)]",
     socialButtonsBlockButtonText: "text-[hsl(0_0%_100%)]",
     formFieldLabel: "text-[hsl(0_0%_100%)]",
     footerActionLink: "text-[hsl(186_100%_50%)] font-medium",
-    footerActionText: "text-[hsl(210_30%_88%)]",
-    dividerText: "text-[hsl(210_30%_88%)]",
+    footerActionText: "text-[hsl(210_30%_97%)]",
+    dividerText: "text-[hsl(210_30%_97%)]",
     identityPreviewEditButton: "text-[hsl(186_100%_50%)]",
     formFieldSuccessText: "text-[hsl(0_0%_100%)]",
     alertText: "text-[hsl(0_0%_100%)]",
@@ -224,7 +228,7 @@ function SignUpPage() {
   );
 }
 
-type ApiSessionState = { userId: string | null; status: "idle" | "pending" | "ready" | "error" };
+type ApiSessionState = { userId: string | null; status: "idle" | "pending" | "ready" | "error"; error?: string };
 const ApiSessionContext = createContext<{
   state: ApiSessionState;
   retry: () => void;
@@ -243,19 +247,10 @@ function ClerkSessionBridge({ children }: { children: React.ReactNode }) {
       return;
     }
     let active = true;
+    const controller = new AbortController();
     const userId = user.id;
     setState({ userId, status: "pending" });
-    const apiBase = API_BASE.replace(/\/api\/?$/, "");
-    fetch(`${apiBase}/api/auth/clerk-exchange`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: "{}",
-    })
-      .then((r) => {
-        if (!r.ok) throw new Error(`Session exchange failed (${r.status})`);
-        return r.json();
-      })
+    exchangeWorkspaceSession(API_BASE.replace(/\/$/, ""), controller.signal)
       .then((data) => {
         if (!active) return;
         if (typeof data?.token !== "string" || typeof data?.email !== "string" || typeof data?.isAdmin !== "boolean") {
@@ -264,10 +259,11 @@ function ClerkSessionBridge({ children }: { children: React.ReactNode }) {
         setSession({ token: data.token, email: data.email, isAdmin: data.isAdmin });
         setState({ userId, status: "ready" });
       })
-      .catch(() => {
-        if (active) setState({ userId, status: "error" });
+      .catch((error: unknown) => {
+        if (active) setState({ userId, status: "error",
+          error: error instanceof Error ? error.message : "Workspace session unavailable." });
       });
-    return () => { active = false; };
+    return () => { active = false; controller.abort(); };
   }, [isLoaded, user?.id, attempt]);
 
   return (
@@ -277,11 +273,20 @@ function ClerkSessionBridge({ children }: { children: React.ReactNode }) {
   );
 }
 
+function WaitingForClerk() {
+  const [delayed, setDelayed] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDelayed(true), 8_000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return <AuthShell><ClerkLoadingCard delayed={delayed} /></AuthShell>;
+}
+
 function Protected({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
   const { state, retry } = useContext(ApiSessionContext);
 
-  if (!isLoaded) return null;
+  if (!isLoaded) return <WaitingForClerk />;
 
   if (!user) {
     const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
@@ -297,7 +302,7 @@ function Protected({ children }: { children: React.ReactNode }) {
     return (
       <div role="alert" className="mx-auto max-w-lg p-8 text-center">
         <h1 className="text-xl font-semibold">Your sign-in could not be verified by the workspace</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Your account is signed in, but the API session is unavailable. Please retry.</p>
+        <p className="mt-2 text-sm text-muted-foreground">{state.error || "Your account is signed in, but the API session is unavailable. Please retry."}</p>
         <button type="button" className="mt-5 rounded-md bg-primary px-4 py-2 text-primary-foreground" onClick={retry}>
           Retry verification
         </button>
@@ -335,6 +340,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/offline-recruiting" component={OfflineRecruitingEntry} />
       <Route path="/jobs" component={Jobs} />
       <Route path="/match" component={Match} />
       <Route path="/legal" component={Legal} />
@@ -348,12 +354,14 @@ function Router() {
       <Route path="/app">{() => <Redirect to="/app/morning-brief" />}</Route>
       <Route path="/app/scouts">{() => <Protected><Scouts /></Protected>}</Route>
       <Route path="/app/scouts/:id">{(params) => <Protected><ScoutDetail id={Number(params.id)} /></Protected>}</Route>
-      <Route path="/app/inbox">{() => <Protected><Inbox /></Protected>}</Route>
-      <Route path="/app/reviews">{() => <Protected><OutreachReviews /></Protected>}</Route>
+      <Route path="/app/inbox">{() => <Protected><LegacyInboxRedirect /></Protected>}</Route>
+      <Route path="/app/reviews">{() => <Protected><DraftReviews /></Protected>}</Route>
+      <Route path="/app/readiness">{() => <Protected><Readiness /></Protected>}</Route>
       <Route path="/app/sources">{() => <Protected><Sources /></Protected>}</Route>
       <Route path="/app/feedback">{() => <Protected><Feedback /></Protected>}</Route>
       <Route path="/app/finder">{() => <Protected><Finder /></Protected>}</Route>
       <Route path="/app/pipeline">{() => <Protected><Pipeline /></Protected>}</Route>
+      <Route path="/app/employees">{() => <Protected><StaffedEmployees /></Protected>}</Route>
       <Route path="/app/vault">{() => <Protected><ResumeVault /></Protected>}</Route>
       <Route path="/app/scorecard">{() => <Protected><Scorecard /></Protected>}</Route>
       <Route path="/app/morning-brief">{() => <Protected><MorningBrief /></Protected>}</Route>
@@ -412,7 +420,47 @@ function ClerkProviderWithRoutes() {
   );
 }
 
+function DeviceRouter() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/offline-recruiting" component={OfflineRecruitingEntry} />
+      <Route path="/jobs" component={Jobs} />
+      <Route path="/match" component={Match} />
+      <Route path="/legal" component={Legal} />
+      <Route path="/vertical/:slug">{(params) => <Vertical slug={params.slug} />}</Route>
+      <Route path="/compliance-and-cleared-hiring" component={Bundle} />
+      <Route path="/bundle" component={Bundle} />
+      <Route path="/how-it-works" component={HowItWorks} />
+      <Route path="/brown-ai" component={BrownAi} />
+      <Route path="/sign-in/*?" component={DeviceAccountNotice} />
+      <Route path="/sign-up/*?" component={DeviceAccountNotice} />
+      <Route path="/app/readiness" component={DeviceAccountNotice} />
+      <Route path="/app/*?" component={DeviceAccountNotice} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+/** Hub computer: public surfaces render outside Clerk; /app/* is a restricted notice. */
+export function DeviceApp() {
+  return (
+    <WouterRouter base={basePath}>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <a href={`${basePath}/offline-recruiting`} className="block border-b px-6 py-3 text-sm font-semibold">
+            Offline recruiting: résumé profiles, role matching, and unsent drafts with LSOA + CRM
+          </a>
+          <DeviceRouter />
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </WouterRouter>
+  );
+}
+
 function App() {
+  if (deviceOperator) return <DeviceApp />;
   if (!clerkPubKey) return <main className="mx-auto max-w-xl space-y-4 p-8" role="status">
     <h1 className="text-2xl font-semibold">Talent Scout needs cloud login</h1>
     <p>Recruiting accounts and protected records require a configured Clerk identity.

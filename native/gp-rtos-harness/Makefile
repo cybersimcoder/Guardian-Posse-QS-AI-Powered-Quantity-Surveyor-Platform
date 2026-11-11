@@ -19,10 +19,12 @@
 
 CC    ?= gcc
 BUILD := build
+GP_HEADERS := FreeRTOSConfig.h $(wildcard include/*.h)
 
 # ── FreeRTOS kernel (brand-neutral vendored third-party source — MIT) ─────────
 KERNEL := ../vendor/freertos-kernel
 PORT   := $(KERNEL)/portable/ThirdParty/GCC/Posix
+GP_HEADERS += $(wildcard $(KERNEL)/include/*.h $(PORT)/*.h $(PORT)/utils/*.h)
 
 # ── Include paths ──────────────────────────────────────────────────────────────
 INCLUDES := \
@@ -49,18 +51,27 @@ KERNEL_SRC := \
 # ── Guardian Posse governance source ──────────────────────────────────────────
 GP_SRC   := src/gp_sha256.c src/gp_nc2.c src/gp_crta.c src/gp_rtos_wrap.c
 DEMO_SRC := demo/gp_rtos_demo.c
+SERVICE_SRC := service/gp_rtos_service.c
 
 BIN := $(BUILD)/gp_rtos_demo
+SERVICE_BIN := $(BUILD)/gp_rtos_service
 
 # ── Phony targets ──────────────────────────────────────────────────────────────
-.PHONY: all run wrap-check arm-check clean
+.PHONY: all run service wrap-check arm-check clean
 
 all: $(BIN)
 
 # Link the demo binary
-$(BIN): $(KERNEL_SRC) $(GP_SRC) $(DEMO_SRC)
+$(BIN): $(KERNEL_SRC) $(GP_SRC) $(DEMO_SRC) $(GP_HEADERS)
 	@mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) $(GP_SRC) $(DEMO_SRC) $(KERNEL_SRC) -o $@ $(LDFLAGS)
+
+# Long-lived, non-admitting host candidate. Not a production governance adapter.
+service: $(SERVICE_BIN)
+
+$(SERVICE_BIN): $(KERNEL_SRC) src/gp_nc2.c src/gp_sha256.c $(SERVICE_SRC) $(GP_HEADERS)
+	@mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) src/gp_nc2.c src/gp_sha256.c $(SERVICE_SRC) $(KERNEL_SRC) -o $@ $(LDFLAGS)
 
 # Build and run — JSON receipts to stdout, human log to stderr
 run: $(BIN)
@@ -71,9 +82,10 @@ run: $(BIN)
 # FAM-AW wrapper stub compile — no FreeRTOS headers required
 wrap-check:
 	@echo "[wrap-check] Compiling FAM-AW wrapper against stub backend..."
+	@mkdir -p $(BUILD)
 	$(CC) -std=gnu11 -O2 -g -Wall -Wextra $(INCLUDES) \
 		-DGP_RTOS_BACKEND_STUB \
-		-c src/gp_rtos_wrap.c -o /tmp/gp_rtos_wrap_stub.o
+	-c src/gp_rtos_wrap.c -o $(BUILD)/gp_rtos_wrap_stub.o
 	@echo "[wrap-check] PASS — gp_rtos_wrap.c compiles clean (stub backend, no FreeRTOS required)"
 
 # ARM cross-compile check (compile-only — catches aarch64 portability issues)
@@ -94,6 +106,7 @@ arm-check:
 		echo "[arm-check] aarch64-linux-gnu-gcc not found."; \
 		echo "  Install:   sudo apt-get install -y gcc-aarch64-linux-gnu"; \
 		echo "  On Pi natively: make run  (native aarch64, no cross-compiler needed)"; \
+	exit 2; \
 	fi
 
 clean:

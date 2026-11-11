@@ -166,7 +166,7 @@ export default function CfrPart11Assessor() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteMeta
         title="21 CFR Part 11 Self-Assessment — Electronic Records & Signatures"
-        description="Free 21 CFR Part 11 compliance self-assessment for FDA-regulated electronic records and signatures. 16-control checklist with weighted scoring and inspection readiness verdict."
+        description="Licensed 21 CFR Part 11 compliance self-assessment for FDA-regulated electronic records and signatures. 16-control checklist with weighted scoring and inspection readiness verdict."
         path="/cfr-part-11-assessor"
       />
 

@@ -107,7 +107,7 @@ export default function RadiationShieldingCalculator() {
     <>
       <SiteMeta
         title="Radiation Shielding Calculator (HVL/TVL) | Kojie"
-        description="Calculate gamma shielding thickness (lead, concrete, steel, water) using HVL/TVL method for Co-60, Cs-137, I-131, Ir-192, Am-241 and more. Free, no login."
+        description="Calculate gamma shielding thickness (lead, concrete, steel, water) using HVL/TVL method for Co-60, Cs-137, I-131, Ir-192, Am-241 and more. Part of the commercially licensed calculator bundle."
         keywords="radiation shielding calculator, HVL calculator, TVL shielding, gamma shielding calculator, lead shielding thickness, nuclear shielding calculation"
         canonical={canonical}
         jsonLd={jsonLd}
@@ -116,7 +116,7 @@ export default function RadiationShieldingCalculator() {
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="mb-6">
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
-            <ShieldCheck className="w-3 h-3" /> FREE TOOL · NO LOGIN REQUIRED
+            <ShieldCheck className="w-3 h-3" /> LICENSED CALCULATOR BUNDLE
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground leading-tight">
             Radiation Shielding<br />

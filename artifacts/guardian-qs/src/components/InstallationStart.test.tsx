@@ -1,0 +1,58 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { InstallationStart } from "./InstallationStart";
+import contract from "../../../../config/hub-installation-contract.json";
+import { hubInstallCommands } from "@/lib/hubInstallationCopy";
+
+afterEach(cleanup);
+const setup = (adv = vi.fn()) => {
+  render(<InstallationStart onOpenAdvanced={adv} />);
+  return { adv };
+};
+
+describe("InstallationStart", () => {
+  it("shows online and offline Mac commands by default", () => {
+    setup();
+    expect(screen.getByText(hubInstallCommands.freshOnline)).toBeTruthy();
+    expect(screen.getByText(hubInstallCommands.prepareOffline)).toBeTruthy();
+    expect(screen.getByText(hubInstallCommands.freshOffline)).toBeTruthy();
+    expect(screen.getByText(hubInstallCommands.migrateOnline)).toBeTruthy();
+    expect(screen.getByTestId("install-live-source").textContent).toContain("protected master");
+    expect(screen.getByText(/A new folder on a working Mac/)).toBeTruthy();
+    expect(screen.getByText(/this page does not install anything/)).toBeTruthy();
+  });
+  it("switches platforms with honest limits and no remote pipe", () => {
+    const { container } = render(<InstallationStart onOpenAdvanced={() => {}} />);
+    fireEvent.click(screen.getByRole("radio", { name: /Windows/ }));
+    expect(screen.getByText(/install-windows-hub\.ps1/, { selector: "code" })).toBeTruthy();
+    expect(screen.getByText(/not an equivalent qualified Mac/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: /Linux/ }));
+    expect(screen.getByTestId("install-linux-guide")).toBeTruthy();
+    expect(container.textContent).not.toMatch(/\|\s*(ba)?sh/);
+  });
+  it("uses maintained role-specific Pi sources, not the legacy full-Pi-Hub download", () => {
+    const { adv } = setup();
+    for (const role of ["pi1", "pi2"] as const) {
+      const link = screen.getByRole("link", { name: `Review maintained Pi ${role === "pi1" ? 1 : 2} source (online)` });
+      expect(link.getAttribute("href")).toContain(contract.profiles[role].installer);
+    }
+    expect(screen.getByText(contract.profiles.pi1.installer)).toBeTruthy();
+    expect(screen.getByText("sudo bash standalone/scripts/sovereignpi-standalone.sh --role pi1")).toBeTruthy();
+    expect(screen.getByText(/MANIFEST.sha256/)).toBeTruthy();
+    expect(screen.getByText(`sudo bash ${contract.profiles.pi2.installer}`)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Download signed script/ })).toBeNull();
+    fireEvent.click(screen.getByText("Advanced / Operations"));
+    expect(adv).toHaveBeenCalled();
+  });
+  it("makes no readiness claims", () => {
+    const { container } = render(<InstallationStart onOpenAdvanced={() => {}} />);
+    expect(container.textContent).not.toMatch(/\bready\b|production[- ]ready|certified/i);
+  });
+  it("reports a blocked clipboard without an unhandled rejection", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("Not permitted"));
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: `Copy command: ${hubInstallCommands.freshOnline}` }));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("copy it manually"));
+  });
+});

@@ -12,6 +12,7 @@
 
 import { useState, useCallback } from "react";
 import { useUser } from "@clerk/react";
+import { deviceOperator } from "@/lib/device-mode";
 import { Link } from "wouter";
 import {
   ArrowLeft,
@@ -289,7 +290,9 @@ function MutationCard({ m, index }: { m: MutationResult; index: number }) {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function MutationAnalysis() {
-  const { isSignedIn } = useUser();
+  // Constant per page load: the Clerk hook is only used when hosted.
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const isSignedIn = deviceOperator ? false : useUser().isSignedIn;
 
   const [question, setQuestion] = useState("");
   const [jurisdiction, setJurisdiction] = useState("");
@@ -395,7 +398,17 @@ export default function MutationAnalysis() {
       <div className="container mx-auto px-4 md:px-8 py-10 max-w-4xl">
 
         {/* Auth gate */}
-        {!isSignedIn && (
+        {!isSignedIn && deviceOperator && (
+          <div className="rounded-xl border border-primary/30 bg-primary/5 p-8 text-center mb-10" data-testid="device-account-notice">
+            <Lock className="w-8 h-8 text-primary mx-auto mb-3" />
+            <h2 className="text-lg font-semibold mb-1">Running analyses is account-bound</h2>
+            <p className="text-sm text-muted-foreground">
+              The Hub computer's installation operator is not a customer account, so live analyses
+              and saved records are unavailable here. This page remains available for reference.
+            </p>
+          </div>
+        )}
+        {!isSignedIn && !deviceOperator && (
           <div className="rounded-xl border border-primary/30 bg-primary/5 p-8 text-center mb-10">
             <Lock className="w-8 h-8 text-primary mx-auto mb-3" />
             <h2 className="text-lg font-semibold mb-1">Sign in to run mutation analysis</h2>

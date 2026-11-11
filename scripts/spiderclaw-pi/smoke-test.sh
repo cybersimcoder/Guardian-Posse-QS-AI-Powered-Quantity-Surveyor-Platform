@@ -488,8 +488,8 @@ section "PHASE 11 · Source audit"
 
 HARNESS=$(find /opt/spiderclaw -name "install-isabelle-harness.sh" 2>/dev/null | head -1 || echo "")
 if [ -n "$HARNESS" ]; then
-  SOURCE_AUDIT_OUT=$(bash "$HARNESS" --skip-proofs 2>&1 || echo "FAILED")
-  if echo "$SOURCE_AUDIT_OUT" | grep -q "PASSED"; then
+  if SOURCE_AUDIT_OUT=$(bash "$HARNESS" --skip-proofs 2>&1) &&
+     echo "$SOURCE_AUDIT_OUT" | grep -q "PASSED"; then
     check_pass "Isabelle source audit passed" "--skip-proofs mode"
   else
     check_fail "Isabelle source audit failed" "re-run: bash $HARNESS --skip-proofs"

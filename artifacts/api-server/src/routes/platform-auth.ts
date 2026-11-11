@@ -18,11 +18,15 @@
  *   DELETE /platform/invites/:id     — revoke a pending invite
  */
 import { Router } from "express";
+import { sql } from "drizzle-orm";
+import { localOperatorRuntimeEnabled, isLocalOperatorRequest, loadLocalOperatorIdentity, localOperatorUser } from "../lib/localOperatorAccess.js";
+import { generateLocalOperatorToken } from "../middleware/security.js";
 import { scrypt, randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { db } from "@workspace/db";
 import { platformUsersTable, platformInvitesTable } from "@workspace/db";
 import { eq, count, and, gt } from "drizzle-orm";
+import { createMacOwnerRouter } from "./mac-owner-auth.js";
 import {
   generatePlatformToken,
   requirePlatformAuth,
@@ -31,6 +35,7 @@ import {
 } from "../middleware/security.js";
 
 const router = Router();
+router.use(createMacOwnerRouter());
 const scryptAsync = promisify(scrypt);
 
 const ROLE_ORDER = ["viewer", "operator", "admin", "superAdmin"] as const;
@@ -118,16 +123,25 @@ router.post("/platform/setup", async (req, res) => {
     }
 
     const passwordHash = await hashPassword(password);
-    const [user] = await db.insert(platformUsersTable).values({
-      email: email.toLowerCase().trim(),
-      name: name.trim(),
-      passwordHash,
-      role: "superAdmin",
-      active: true,
-      createdBy: null,
-    }).returning();
+    const user = await db.transaction(async tx => {
+      // Serialize public first-account creation; two empty-count requests must
+      // never establish two independent first super-administrators.
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(170237, 1)`);
+      const current = await tx.select({ n: count() }).from(platformUsersTable);
+      if (Number(current[0]?.n ?? 0) > 0) return null;
+      const [created] = await tx.insert(platformUsersTable).values({
+        email: email.toLowerCase().trim(),
+        name: name.trim(),
+        passwordHash,
+        role: "superAdmin",
+        active: true,
+        createdBy: null,
+      }).returning();
+      if (!created) throw new Error("user_creation_failed");
+      return created;
+    });
 
-    if (!user) return res.status(500).json({ error: "user_creation_failed" });
+    if (!user) return res.status(409).json({ error: "setup_already_complete" });
 
     const token = generatePlatformToken(user.id, user.email, user.name, user.role as Role);
     console.log(`[platform-auth] First superAdmin created: ${user.email}`);
@@ -240,8 +254,25 @@ router.post("/platform/accept-invite", async (req, res) => {
 });
 
 // ── GET /platform/me ──────────────────────────────────────────────────────────
+router.post("/platform/local-operator", async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if (!localOperatorRuntimeEnabled()) return res.status(404).json({ error: "local_operator_unavailable" });
+  if (!isLocalOperatorRequest(req, true)) return res.status(403).json({ error: "local_operator_loopback_required" });
+  if (req.body && Object.keys(req.body).length) return res.status(400).json({ error: "local_operator_accepts_no_identity_claims" });
+  try {
+    const user = await loadLocalOperatorIdentity();
+    return res.json({ token: generateLocalOperatorToken(user), user, loginFree: true, scope: "hub-computer-only" });
+  } catch {
+    return res.status(503).json({ error: "local_operator_state_unavailable", message: "Local operator state could not be verified. No session was issued." });
+  }
+});
+
 router.get("/platform/me", requirePlatformAuth, async (req, res) => {
   const userId = (req as any).platformUserId as string;
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.json({ user: localOperatorUser(userId), loginFree: true, scope: "hub-computer-only" });
+  }
   const [user] = await db.select({
     id: platformUsersTable.id,
     email: platformUsersTable.email,
@@ -253,20 +284,28 @@ router.get("/platform/me", requirePlatformAuth, async (req, res) => {
   }).from(platformUsersTable).where(eq(platformUsersTable.id, userId)).limit(1);
 
   if (!user || !user.active) return res.status(401).json({ error: "user_inactive" });
+  if ((req as any).macOwner === true) {
+    return res.json({ user: { ...user, identityKind: "authenticated-local-owner" },
+      scope: "installation-owner", loginFree: true });
+  }
   return res.json({ user });
 });
 
 // ── POST /platform/change-password ───────────────────────────────────────────
 router.post("/platform/change-password", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true)
+    return res.status(403).json({ error: "human_account_required" });
   const userId = (req as any).platformUserId as string;
   const { currentPassword, newPassword } = req.body as { currentPassword?: string; newPassword?: string };
-  if (!currentPassword || !newPassword) return res.status(400).json({ error: "missing_fields" });
+  if (typeof currentPassword !== "string" || typeof newPassword !== "string" ||
+      !currentPassword || !newPassword) return res.status(400).json({ error: "missing_fields" });
 
   const pwErr = validatePassword(newPassword);
   if (pwErr) return res.status(400).json({ error: "weak_password", message: pwErr });
 
   const [user] = await db.select().from(platformUsersTable).where(eq(platformUsersTable.id, userId)).limit(1);
-  if (!user) return res.status(404).json({ error: "not_found" });
+  if (!user || !user.active) return res.status(401).json({ error: "user_inactive" });
 
   const ok = await verifyPassword(currentPassword, user.passwordHash);
   if (!ok) return res.status(401).json({ error: "current_password_incorrect" });

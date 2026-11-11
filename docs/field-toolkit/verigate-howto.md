@@ -129,7 +129,7 @@ Run AtomBeam's offline test suite first and confirm it passes before connecting 
 
 ### 3.2 Implement the NucleusSdk interface
 
-The full interface contract is in `artifacts/atombeam-grid/src/data/atombeamAdapter.ts`. You need to implement (or wrap AtomBeam's client into) this shape:
+The full interface contract is in `artifacts/guardianposse-grid/src/data/atombeamAdapter.ts`. You need to implement (or wrap AtomBeam's client into) this shape:
 
 ```typescript
 const sdk: NucleusSdk = {
@@ -364,7 +364,7 @@ The `formalAssertions` array on the receipt lists Outvoting-Prevention Monitor r
 
 | File | Purpose |
 |---|---|
-| `artifacts/atombeam-grid/src/data/atombeamAdapter.ts` | TypeScript interface contract (NeurPacSdk, buildPayloadEnvelope) |
+| `artifacts/guardianposse-grid/src/data/atombeamAdapter.ts` | TypeScript interface contract (NeurPacSdk, buildPayloadEnvelope) |
 | `lib/verigate-edge/src/synthetic.ts` | Surrogate codec (makeTrack) — reference for what the production adapter must produce |
 | `lib/verigate-edge/src/verifier.ts` | EdgeVerifier — the gate; verifyPayload() |
 | `lib/verigate-edge/src/registry.ts` | VerifierConfig, DEFAULT_CONFIG, schema/codebook spec |

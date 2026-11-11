@@ -23,7 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface SiemEvent {
-  timestamp: string;
+  timestamp: string | null;
   event_type: string;
   severity: string;
   severity_code: number;
@@ -89,7 +89,8 @@ const SEVERITY_COLORS: Record<string, string> = {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function tsRelative(iso: string) {
+function tsRelative(iso: string | null) {
+  if (!iso || !Number.isFinite(Date.parse(iso))) return "Unknown time";
   const ms = Date.now() - new Date(iso).getTime();
   const s = Math.floor(ms / 1000);
   if (s < 60) return `${s}s ago`;
@@ -102,6 +103,11 @@ function copyText(text: string, label: string, toast: ReturnType<typeof useToast
   navigator.clipboard.writeText(text).then(() =>
     toast({ title: `Copied ${label}`, description: "Paste into your SIEM configuration." })
   );
+}
+
+function authHeaders(): Record<string, string> {
+  const token = localStorage.getItem("gp_token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 // ── Event row ─────────────────────────────────────────────────────────────────
@@ -279,9 +285,10 @@ function PushPanel({ targets }: { targets: Target[] }) {
     mutationFn: async () => {
       const r = await fetch(`${getApiBase()}/api/siem/push`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         credentials: "include",
-        body: JSON.stringify({ endpoint, auth_header: authHeader || undefined, format, limit }),
+        body: JSON.stringify({ endpoint, auth_header: authHeader || undefined, format,
+          limit: format === "json_single" ? 1 : limit }),
       });
       const json = await r.json();
       if (!r.ok) throw new Error(json.error ?? "Push failed");
@@ -289,7 +296,7 @@ function PushPanel({ targets }: { targets: Target[] }) {
     },
     onSuccess: (data) => {
       toast({
-        title: data.success ? "Events delivered" : "Delivery failed",
+         title: data.success ? "HTTP request accepted — storage unverified" : "Delivery not confirmed",
         description: data.note,
         variant: data.success ? "default" : "destructive",
       });
@@ -297,6 +304,7 @@ function PushPanel({ targets }: { targets: Target[] }) {
     onError: (err: Error) => {
       toast({ title: "Push error", description: err.message, variant: "destructive" });
     },
+    onSettled: () => setAuthHeader(""),
   });
 
   const selected = targets.find(t => t.id === targetId);
@@ -349,7 +357,11 @@ function PushPanel({ targets }: { targets: Target[] }) {
           placeholder={selected?.endpoint_template ?? "https://your-siem.example.com/intake"}
           className="w-full bg-background border border-white/10 rounded px-3 py-2 text-sm font-mono text-foreground placeholder:text-zinc-600"
         />
-        <p className="text-[10px] text-zinc-500 mt-1">Must be HTTPS. Not stored — used only for this request.</p>
+        <p className="text-[10px] text-zinc-500 mt-1">
+          HTTPS only. An administrator must approve the exact receiver origin in
+          {" "}<code>GP_SIEM_ALLOWED_ORIGINS</code>. A blocked export does not stop other services.
+          Requests time out after 5 seconds, do not follow redirects and are not retried automatically.
+        </p>
       </div>
 
       {/* Auth header */}
@@ -358,7 +370,8 @@ function PushPanel({ targets }: { targets: Target[] }) {
           Auth Header (optional)
         </label>
         <input
-          type="text"
+          type="password"
+          autoComplete="off"
           value={authHeader}
           onChange={e => setAuthHeader(e.target.value)}
           placeholder={selected?.auth_header ?? "Authorization: Bearer <token>"}
@@ -370,10 +383,10 @@ function PushPanel({ targets }: { targets: Target[] }) {
       {/* Event count */}
       <div>
         <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground block mb-1.5">
-          Events to send: {limit}
+          Events to send: {format === "json_single" ? 1 : limit}
         </label>
         <input
-          type="range" min={1} max={100} value={limit}
+          type="range" min={1} max={100} value={limit} disabled={format === "json_single"}
           onChange={e => setLimit(Number(e.target.value))}
           className="w-full accent-primary"
         />
@@ -386,7 +399,7 @@ function PushPanel({ targets }: { targets: Target[] }) {
       >
         {pushMutation.isPending
           ? <><RefreshCw className="h-4 w-4 animate-spin mr-2" />Pushing…</>
-          : <><Send className="h-4 w-4 mr-2" />Push {limit} event{limit > 1 ? "s" : ""}</>
+          : <><Send className="h-4 w-4 mr-2" />Push {format === "json_single" ? 1 : limit} event{format !== "json_single" && limit > 1 ? "s" : ""}</>
         }
       </Button>
 
@@ -412,13 +425,6 @@ function PushPanel({ targets }: { targets: Target[] }) {
 
 export default function SiemBridge() {
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
-
-  // Build Authorization header from the GP session token stored at sign-in.
-  // The SIEM routes require requireAuth (Bearer token), not a session cookie.
-  function authHeaders(): Record<string, string> {
-    const t = localStorage.getItem("gp_token");
-    return t ? { Authorization: `Bearer ${t}` } : {};
-  }
 
   const eventsQ = useQuery<EventsResponse>({
     queryKey: ["siem-events"],
@@ -550,7 +556,8 @@ export default function SiemBridge() {
             {eventsQ.isError && (
               <div className="p-6 text-red-400 text-sm flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4" />
-                Could not load events — try refreshing the page. If the problem persists, sign out and back in.
+                Audit stream unavailable. Global audit export requires administrator access.
+                This is not an empty stream or proof of no threats; other services remain independent.
               </div>
             )}
 
@@ -565,13 +572,15 @@ export default function SiemBridge() {
 
             {eventsQ.data?.events.length === 0 && (
               <div className="p-6 text-muted-foreground text-sm text-center">
-                No audit events yet. Navigate the app to generate receipts.
+                No audit observations returned. This does not establish that no threats exist.
               </div>
             )}
           </div>
 
           <p className="mt-2 text-[10px] text-zinc-500">
-            Auto-refreshes every 30 s. Each row is a governance receipt from the HMAC-keyed audit chain.
+            Auto-refreshes every 30 s. Severity describes the observed HTTP outcome, not attack seriousness.
+            Threat severity and confidence remain UNKNOWN without additional evidence.
+            This adapter does not verify mathematical results, signatures or the source audit chain.
             CEF string format: <code className="font-mono">CEF:0|Guardian Posse LLC|PCM^RTOS Governance Kernel|…</code>
           </p>
         </section>

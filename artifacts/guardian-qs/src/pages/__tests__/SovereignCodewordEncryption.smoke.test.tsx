@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { render, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+vi.mock("@/lib/hub-auth-mode", () => ({ hubAuth: { local: false, error: null } }));
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),

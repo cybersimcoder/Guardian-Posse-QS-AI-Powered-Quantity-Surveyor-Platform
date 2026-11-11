@@ -37,6 +37,7 @@ vi.mock("@/lib/authContext", () => ({
     openBillingPortal: undefined,
     isLoaded: true,
     isSignedIn: true,
+    apiSessionStatus: "ready",
   }),
   isOfflineMode: false,
   AuthContext: { Provider: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children) },
@@ -164,19 +165,25 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     expect(navEl!.contains(commandBtn)).toBe(true);
   });
 
-  it("groups robot deployment under Cluster Control Center, without Review & Govern", () => {
+  it("keeps Edge Control Center focused on current telemetry and governed installation", () => {
     render(<GlobalNav />);
 
     act(() => {
       fireEvent.click(screen.getByRole("button", { name: /Edge Control Center/i }));
     });
 
-    expect(screen.getByText(/1 · Download Governance SDK/i)).toBeTruthy();
-    expect(screen.getByText(/2 · Install Encoder \/ Decoder/i)).toBeTruthy();
-    expect(screen.getByText(/3 · Configure Codebook/i)).toBeTruthy();
+    for (const name of ["Hub & Edge Overview", "Mac Hub Readiness & Telemetry",
+      "Pi Fleet Telemetry", "Governance & Compression", "Package Installer", "Customer Installation & Receipts"]) {
+      expect(screen.getByRole("link", { name: new RegExp(name) })).toBeTruthy();
+    }
+    expect(screen.getByRole("link", { name: /Customer Installation & Receipts/ }).getAttribute("href"))
+      .toContain("/sovereign-wl-composer/setup");
+    expect(screen.queryByText(/1 · Download Governance SDK/i)).toBeNull();
+    expect(screen.queryByText(/2 · Install Encoder \/ Decoder/i)).toBeNull();
+    expect(screen.queryByText(/3 · Configure Codebook/i)).toBeNull();
     expect(screen.queryByText(/VeriGate Pi Testbed/i)).toBeNull();
-    expect(screen.getByText(/Gather Installation Logs/i)).toBeTruthy();
-    expect(screen.getByText(/Post-Install Monitoring/i)).toBeTruthy();
+    expect(screen.queryByText(/Gather Installation Logs/i)).toBeNull();
+    expect(screen.queryByText(/Post-Install Monitoring/i)).toBeNull();
     expect(screen.queryByText(/Review & Govern/i)).toBeNull();
     for (const removed of [
       /Security Setup — complete in order/i,
@@ -184,11 +191,13 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
       /Control Pi Network/i, /Rotate Encryption Keys/i, /Vulnerability Tracking/i,
       /Dogfooding Gate/i, /Threat Monitoring/i, /^Compliance Posture$/i,
       /^Security Operations$/i,
+      /Scripts Directory/i, /Initial Hub Setup/i, /Mission Ops Center/i,
+      /BFS Automations/i, /Add a New Pi/i, /Offline \/ Air-Gap Ops/i,
     ]) {
       expect(screen.queryByText(removed)).toBeNull();
     }
-    expect(screen.getByText(/Hub Overview/i)).toBeTruthy();
-    expect(screen.getByText(/Live Pi Health/i)).toBeTruthy();
+    expect(screen.getByText(/Hub & Edge Overview/i)).toBeTruthy();
+    expect(screen.getByText(/Pi Fleet Telemetry/i)).toBeTruthy();
   });
 
   it("provides a direct secure video-call link", () => {

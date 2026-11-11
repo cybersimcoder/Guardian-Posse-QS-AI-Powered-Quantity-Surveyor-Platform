@@ -4,8 +4,16 @@ import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { detectTopics, buildKnowledgeContext } from "../lib/nuclear-dd-knowledge.js";
 import { getCatalog } from "../services/cyberOverwatchCatalog.js";
 import OpenAI from "openai";
+import { requireAuth } from "../middleware/security.js";
+import { requireSpiderclawLocalRuntime } from "../middleware/spiderclawLocalRuntime.js";
 
 const router = Router();
+router.use("/skill-packs", requireAuth, requireSpiderclawLocalRuntime);
+
+/** Catalogue definitions only, never a global corpus or another customer's data. */
+export function spiderclawSkillCatalog() {
+  return SKILL_PACKS.map(({ id, name, description }) => ({ id, name, description }));
+}
 
 // ── Skill Pack definitions ────────────────────────────────────────────────────
 interface SkillPackDoc { title: string; content: string; }

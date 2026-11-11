@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useGpAuthState } from "@/lib/gp-auth";
 import { crmFetch } from "@/lib/crm-api";
+import CalendlySchedule from "@/components/CalendlySchedule";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -213,6 +214,7 @@ export default function MeetingLog() {
   const [filterType, setFilterType] = useState("all");
   const [filterFollowUp, setFilterFollowUp] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [view, setView] = useState<"logs" | "calendly">("logs");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -350,6 +352,16 @@ export default function MeetingLog() {
         </button>
       </div>
 
+      <div className="flex border-b border-border/40 flex-shrink-0" role="tablist">
+        {([["logs", "SAVED CRM LOGS"], ["calendly", "CALENDLY SCHEDULE"]] as const).map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} data-testid={`tab-meetings-${k}`}
+            className={`px-4 py-2 text-xs font-mono -mb-px border-b-2 transition-colors ${view === k ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+            {l}
+          </button>
+        ))}
+      </div>
+
+      {view === "calendly" ? <div className="flex-1 overflow-y-auto pb-2"><CalendlySchedule /></div> : <>
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-shrink-0">
         {[
@@ -493,6 +505,7 @@ export default function MeetingLog() {
           </div>
         )}
       </div>
+      </>}
     </div>
   );
 }

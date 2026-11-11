@@ -86,7 +86,7 @@ export default function PoEBudget() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">PoE Switch Power Budget</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm">IEEE 802.3af/at/bt (PoE/PoE+/PoE++) power budget — mix device classes, enter switch PSU rating, get port power draw, PSU headroom, and over-budget warning. IP cameras, wireless APs, VoIP, I/O modules.</p>
           </div>

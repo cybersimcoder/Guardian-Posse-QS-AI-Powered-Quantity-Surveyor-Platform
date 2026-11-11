@@ -349,7 +349,7 @@ export default function AlaraCalculator() {
     <>
       <SiteMeta
         title="ALARA Dose Estimator — Annual Occupational Dose, 10 CFR 20 | Nuclear D&D | Kojie"
-        description="Free annual dose and ALARA estimator for nuclear decommissioning workers. Projects occupational dose from measured dose rates and occupancy patterns. Compares to 10 CFR 20 limits (5,000 mrem/yr TWA) and NRC ALARA action levels."
+        description="Licensed annual dose and ALARA estimator for nuclear decommissioning workers. Projects occupational dose from measured dose rates and occupancy patterns. Compares to 10 CFR 20 limits (5,000 mrem/yr TWA) and NRC ALARA action levels."
         keywords="ALARA calculator nuclear, annual occupational dose estimator, 10 CFR 20 dose limit calculator, radiation worker dose calculator, nuclear decommissioning dose, ALARA principle nuclear, mrem/yr dose calculator, occupational radiation exposure"
         canonical="https://kojie.works/kojie-tools/alara-estimator"
         jsonLd={[

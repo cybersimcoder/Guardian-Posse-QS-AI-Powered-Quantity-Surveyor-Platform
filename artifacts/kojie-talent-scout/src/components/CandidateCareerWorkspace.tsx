@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import { PocketCandidateImports } from "@/components/PocketCandidateImports";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Download, Loader2, Star, Trash2, Upload, ExternalLink } from "lucide-react";
-import { uploadMyResume, uploadScoutResume } from "@/lib/api";
+import { uploadMyResume } from "@/lib/api";
+import { CandidateCrmBridge } from "@/components/CandidateCrmBridge";
+import { ResumeBatchUpload } from "@/components/ResumeBatchUpload";
 import {
-  APPLICATION_STATUSES, careerKeys, createCareerApplication, deleteCareerApplication, downloadCareerOriginal,
+  APPLICATION_STATUSES, applicationSourceLabel, careerKeys, type ManualApplicationInput, createCareerApplication, deleteCareerApplication, downloadCareerOriginal,
   getCareerOverview, getCareerResume, setPrimaryCareerResume, updateCareerApplication,
   type ApplicationStatus, type CareerApplication, type CareerKpis, type CareerMatch, type CareerResumeDetail,
 } from "@/lib/careerApi";
@@ -100,6 +103,43 @@ function TrackerForm({ resumeKey, match, onDone }: { resumeKey: string; match: C
   );
 }
 
+export function ManualJobForm({ resumeKey, onDone }: { resumeKey: string; onDone: () => void }) {
+  const qc = useQueryClient();
+  const [f, setF] = useState({ jobTitle: "", companyName: "", jobReference: "", status: "applied" as ApplicationStatus, notes: "", appliedAt: "" });
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
+  const save = useMutation({
+    mutationFn: () => {
+      const body: ManualApplicationInput = {
+        jobTitle: f.jobTitle.trim(), companyName: f.companyName.trim(), status: f.status, notes: f.notes,
+        appliedAt: f.appliedAt ? new Date(`${f.appliedAt}T00:00:00Z`).toISOString() : null,
+        ...(f.jobReference.trim() ? { jobReference: f.jobReference.trim() } : {}),
+      };
+      return createCareerApplication(resumeKey, body);
+    },
+    onSuccess: () => { refreshWorkspace(qc); onDone(); },
+  });
+  const cls = "mt-1 w-full rounded-md border border-border bg-input px-2 py-1.5 text-sm";
+  return (
+    <form data-testid="form-manual-job" aria-label="Add job manually" className="grid gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-2"
+      onSubmit={(e) => { e.preventDefault(); if (f.jobTitle.trim() && f.companyName.trim()) save.mutate(); }}>
+      <p className="sm:col-span-2 text-[11px] text-muted-foreground">For jobs outside matched postings. The reference only tells you which job this is; it is not proof anything was submitted.</p>
+      <label className="text-xs">Job title<input required value={f.jobTitle} onChange={set("jobTitle")} className={cls} data-testid="input-manual-title" /></label>
+      <label className="text-xs">Company<input required value={f.companyName} onChange={set("companyName")} className={cls} data-testid="input-manual-company" /></label>
+      <label className="text-xs">Job reference (optional)<input value={f.jobReference} onChange={set("jobReference")} className={cls} /></label>
+      <label className="text-xs">Status
+        <select value={f.status} onChange={set("status")} className={cls}>{APPLICATION_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}</select>
+      </label>
+      <label className="text-xs">Applied on<input type="date" value={f.appliedAt} onChange={set("appliedAt")} className={cls} /></label>
+      <label className="text-xs">Notes<textarea rows={2} value={f.notes} onChange={set("notes")} className={cls} /></label>
+      {save.error && <div className="sm:col-span-2"><ErrorBox message={msg(save.error)} /></div>}
+      <div className="sm:col-span-2 flex gap-2">
+        <button type="submit" data-testid="button-save-manual-job" disabled={save.isPending} className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-60">{save.isPending ? "Saving…" : "Save job"}</button>
+        <button type="button" onClick={onDone} className="rounded-md border border-border px-3 py-1.5 text-xs">Cancel</button>
+      </div>
+    </form>
+  );
+}
+
 function MatchRow({ m, resumeKey, best }: { m: CareerMatch; resumeKey: string; best?: string }) {
   const [open, setOpen] = useState(false);
   return (
@@ -134,6 +174,7 @@ function ResumePanel({ resumeKey, onSwitch }: { resumeKey: string; onSwitch: (k:
   const [comparing, setComparing] = useState(false);
   const [cmpErr, setCmpErr] = useState<string | null>(null);
   const [dlErr, setDlErr] = useState<string | null>(null);
+  const [manual, setManual] = useState(false);
   const primary = useMutation({ mutationFn: () => setPrimaryCareerResume(resumeKey), onSuccess: () => refreshWorkspace(qc) });
 
   const d = q.data;
@@ -194,20 +235,68 @@ function ResumePanel({ resumeKey, onSwitch }: { resumeKey: string; onSwitch: (k:
         <ul className="divide-y divide-border">{matches.map((m) => <MatchRow key={m.jobId} m={m} resumeKey={r.key} best={best?.[m.jobId]} />)}</ul>
       )}
       {d.versions.length > 1 && (
-        <div className="text-xs text-muted-foreground">Other versions: {d.versions.filter((v) => v.key !== r.key).map((v) => (
+        <div className="text-xs text-muted-foreground">Versions ({d.versions.length}, each kept as its own file): {d.versions.filter((v) => v.key !== r.key).map((v) => (
           <button key={v.key} type="button" onClick={() => onSwitch(v.key)} className="mr-2 underline">{v.filename}</button>))}</div>
       )}
+      <div>
+        <button type="button" data-testid="button-add-manual-job" onClick={() => setManual((o) => !o)} aria-expanded={manual} className="rounded-md border border-border px-2 py-1 text-xs">Add job manually</button>
+        {manual && <div className="mt-2"><ManualJobForm resumeKey={r.key} onDone={() => setManual(false)} /></div>}
+      </div>
       {d.applications.length > 0 && <TrackerList apps={d.applications} />}
     </div>
   );
 }
 
+export function ApplicationEditor({ app, onDone }: { app: CareerApplication; onDone: () => void }) {
+  const qc = useQueryClient();
+  const [status, setStatus] = useState<ApplicationStatus>(app.status);
+  const [notes, setNotes] = useState(app.notes ?? "");
+  const [appliedAt, setAppliedAt] = useState(app.appliedAt ? app.appliedAt.slice(0, 10) : "");
+  const [confirmDel, setConfirmDel] = useState(false);
+  const done = () => { refreshWorkspace(qc); onDone(); };
+  const save = useMutation({
+    mutationFn: () => updateCareerApplication(app.id, { status, notes, appliedAt: appliedAt ? new Date(`${appliedAt}T00:00:00Z`).toISOString() : null }),
+    onSuccess: done,
+  });
+  const del = useMutation({ mutationFn: () => deleteCareerApplication(app.id), onSuccess: done });
+  const cls = "mt-1 w-full rounded-md border border-border bg-input px-2 py-1.5 text-sm";
+  return (
+    <form data-testid={`form-edit-app-${app.id}`} aria-label={`Edit ${app.jobTitle}`} className="mt-1 grid gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-2"
+      onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+      <p className="sm:col-span-2 text-[11px] text-muted-foreground">Resume version stays {app.resumeFilename}; it cannot be reassigned here.</p>
+      <label className="text-xs">Status
+        <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as ApplicationStatus)} className={cls}>{APPLICATION_STATUSES.map((x) => <option key={x} value={x}>{x}</option>)}</select>
+      </label>
+      <label className="text-xs">Applied on<input type="date" aria-label="Applied on" value={appliedAt} onChange={(e) => setAppliedAt(e.target.value)} className={cls} /></label>
+      <label className="text-xs sm:col-span-2">Notes<textarea aria-label="Notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className={cls} /></label>
+      {(save.error || del.error) && <div className="sm:col-span-2"><ErrorBox message={msg(save.error ?? del.error)} /></div>}
+      <div className="sm:col-span-2 flex flex-wrap items-center gap-2 text-xs">
+        <button type="submit" data-testid={`button-save-app-${app.id}`} disabled={save.isPending} className="rounded-md bg-primary px-3 py-1.5 font-semibold text-primary-foreground disabled:opacity-60">{save.isPending ? "Saving…" : "Save changes"}</button>
+        <button type="button" onClick={onDone} className="rounded-md border border-border px-3 py-1.5">Cancel</button>
+        {!confirmDel
+          ? <button type="button" data-testid={`button-remove-app-${app.id}`} onClick={() => setConfirmDel(true)} className="ml-auto inline-flex items-center gap-1 text-destructive"><Trash2 className="w-3 h-3" />Remove</button>
+          : <span role="alertdialog" aria-label="Confirm remove application" className="ml-auto flex items-center gap-2">Remove this application record? The resume is untouched.
+              <button type="button" data-testid={`button-confirm-remove-app-${app.id}`} disabled={del.isPending} onClick={() => del.mutate()} className="rounded-md bg-destructive px-2 py-1 text-destructive-foreground">Confirm remove</button>
+              <button type="button" onClick={() => setConfirmDel(false)} className="underline">Keep</button></span>}
+      </div>
+    </form>
+  );
+}
+
 function TrackerList({ apps }: { apps: CareerApplication[] }) {
+  const [editing, setEditing] = useState<number | null>(null);
   return (
     <div>
       <h4 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">Recorded applications</h4>
       <ul className="text-xs space-y-1">{apps.map((a) => (
-        <li key={a.id} className="flex justify-between gap-2"><span className="truncate">{a.jobTitle}{a.companyName ? ` · ${a.companyName}` : ""}</span><span className="font-mono uppercase">{a.status}</span></li>))}</ul>
+        <li key={a.id} data-testid={`app-${a.id}`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate">{a.jobTitle}{a.companyName ? ` · ${a.companyName}` : ""}{a.jobId === null ? " (manual)" : ""} · {a.resumeFilename} · <em data-testid={`source-${a.id}`}>{applicationSourceLabel(a.source)}</em></span>
+            <span className="flex items-center gap-2 shrink-0"><span className="font-mono uppercase" data-testid={`status-${a.id}`}>{a.status}</span>
+              <button type="button" data-testid={`button-edit-app-${a.id}`} aria-expanded={editing === a.id} onClick={() => setEditing(editing === a.id ? null : a.id)} className="rounded-md border border-border px-2 py-0.5">Edit</button></span>
+          </div>
+          {editing === a.id && <ApplicationEditor key={`${a.id}:${a.updatedAt}`} app={a} onDone={() => setEditing(null)} />}
+        </li>))}</ul>
     </div>
   );
 }
@@ -236,10 +325,10 @@ export function CandidateCareerWorkspace({ scoutId, initialResumeKey, personal }
   const activeKey = resumes.some((r) => r.key === resumeKey) ? resumeKey : resumes[0]?.key ?? null;
 
   const upload = useMutation({
-    mutationFn: async (file: File): Promise<unknown> => mode === "personal" ? uploadMyResume(file) : uploadScoutResume(scoutId as number, file, cand!.contactId),
+    mutationFn: async (file: File): Promise<unknown> => uploadMyResume(file),
     onSuccess: () => refreshWorkspace(qc),
   });
-  const canUpload = mode === "personal" || (!!scoutId && !!cand);
+  const canUpload = mode === "personal";
 
   return (
     <section className="mb-6 rounded-xl border border-border bg-card/60 p-4" aria-label="Candidate career workspace" data-testid="career-workspace">
@@ -281,10 +370,18 @@ export function CandidateCareerWorkspace({ scoutId, initialResumeKey, personal }
             {canUpload && (
               <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs">
                 {upload.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
-                {mode === "personal" ? "Upload personal resume" : `Upload another resume for ${cand?.name}`}
+                Upload personal resume
                 <input type="file" className="sr-only" accept=".pdf,.doc,.docx,.txt" disabled={upload.isPending}
                   onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); e.target.value = ""; }} />
               </label>
+            )}
+            {mode === "candidates" && cand && <CandidateCrmBridge key={`${cand.contactId}`} contactId={cand.contactId} candidateName={cand.name} />}
+            {mode === "candidates" && cand && <PocketCandidateImports key={`pocket:${cand.contactId}`} contactId={cand.contactId} candidateName={cand.name} />}
+            {mode === "candidates" && cand && (
+              <div data-testid="career-add-version">
+                <p className="mb-1 text-xs text-muted-foreground">Add a new version for {cand.name}. The file is stored as a separate version.</p>
+                <ResumeBatchUpload key={`${cand.contactId}:${scoutId ?? "none"}`} scoutId={scoutId ?? null} contactId={cand.contactId} />
+              </div>
             )}
             {upload.error && <ErrorBox message={msg(upload.error)} />}
             {activeKey && <ResumePanel key={activeKey} resumeKey={activeKey} onSwitch={setResumeKey} />}

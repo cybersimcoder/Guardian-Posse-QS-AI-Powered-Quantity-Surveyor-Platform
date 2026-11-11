@@ -140,7 +140,11 @@ systemctl() {
   [[ "${AVAHI_SYSTEMCTL_FAIL:-false}" != "true" ]]
 }
 
-result="$(resolve_identity "$config" false "" false "" https://hub.example)"
+if resolve_identity "$config" false "" false "" https://hub.example >/dev/null 2>&1; then
+  echo "new installation inferred a Pi1 role" >&2
+  exit 1
+fi
+result="$(resolve_identity "$config" true sovereign false "" https://hub.example)"
 assert_eq "$result" $'sovereign\npi1-sovereign'
 result="$(resolve_identity "$config" true pentest false "" https://hub.example)"
 assert_eq "$result" $'pentest\npi2-pentesting'
@@ -225,7 +229,7 @@ NODE
 
 # Operator-facing status distinguishes local identity from an accepted fresh heartbeat.
 summary="$(print_install_identity '{"nodeId":"pi2-custom","role":"pentest","label":"Pentesting Pi","localEnrollmentConfigured":true,"publicKeyFingerprintSha256":"sha256-fingerprint","lastAcceptedHeartbeat":{"verifiedAt":"2026-04-20T10:00:00.000Z"},"freshSignedHeartbeatAccepted":true}')"
-[[ "$summary" == *"pi2-custom"* && "$summary" == *"sha256-fingerprint"* && "$summary" == *"accepted and verified; fresh"* ]] || {
+[[ "$summary" == *"pi2-custom"* && "$summary" == *"sha256-fingerprint"* && "$summary" == *"acknowledgement reported; fresh"* ]] || {
   echo "install status did not show actual identity and fresh API heartbeat" >&2
   exit 1
 }
@@ -237,7 +241,8 @@ summary="$(print_install_identity '{"nodeId":"pi2-custom","role":"pentest","labe
   exit 1
 }
 grep -Fq 'ExecStart=$agent_file run' "$script_dir/install-pi-fleet-agent.sh" &&
-  grep -Fq 'startLocalEvidenceServer()' "$script_dir/pi-fleet-agent.mjs" || {
+  grep -Fq 'await runAgent();' "$script_dir/pi-fleet-agent.mjs" &&
+  grep -Fq 'startLocalEvidenceServer({ host, port })' "$script_dir/pi-fleet-agent.mjs" || {
   echo "local evidence browser is not started solely by the installed agent service" >&2
   exit 1
 }

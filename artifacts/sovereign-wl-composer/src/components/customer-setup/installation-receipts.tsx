@@ -21,6 +21,11 @@ const age = (seconds: number) => {
 };
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : 'Receipt data could not be loaded.';
 
+// A validated ?workspace= link only preselects an already-authorized membership.
+function requestedWorkspaceSlug(): string | null {
+  try { return new URLSearchParams(window.location.search).get('workspace'); } catch { return null; }
+}
+
 export default function InstallationReceipts() {
   const session = useCustomerSession();
   const queryClient = useQueryClient();
@@ -100,7 +105,7 @@ function InstallationReceiptsForAccount() {
     if (directoryError) return;
     const nextWorkspaceSlug = authorizedWorkspaces.some((workspace) => workspace.slug === workspaceSlug)
       ? workspaceSlug
-      : authorizedWorkspaces[0]?.slug ?? '';
+      : (authorizedWorkspaces.find((workspace) => workspace.slug === requestedWorkspaceSlug())?.slug ?? authorizedWorkspaces[0]?.slug ?? '');
     if (nextWorkspaceSlug !== workspaceSlug) {
       setFeedFailure(null);
       setFeedBlockedKey('');

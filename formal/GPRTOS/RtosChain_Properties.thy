@@ -190,9 +190,9 @@ theorem crta_nth_eq_head_plus:
   assumes "i < length xs"
   shows "xs ! i = xs ! 0 + i"
 proof -
-  have "0 \<le> i" by simp
+  have zero: "0 \<le> i" by simp
   have "xs ! i = xs ! 0 + (i - 0)"
-    using crta_step_induct[OF assms(1) _ assms(3)] by simp
+    using crta_step_induct[OF assms(1) zero assms(3)] by simp
   then show ?thesis by simp
 qed
 
@@ -237,10 +237,12 @@ proof -
     show "?ext ! (i + 1) = ?ext ! i + 1"
     proof (cases "i < ?n - 1")
       case True
+      have ilt: "i < ?n" using True by arith
+      have isuc: "i + 1 < ?n" using True by arith
       have h1: "?ext ! i = xs ! i"
-        using True assms(2) by (simp add: nth_append)
+        using ilt by (simp add: nth_append)
       have h2: "?ext ! (i + 1) = xs ! (i + 1)"
-        using True by (simp add: nth_append)
+        using isuc by (simp add: nth_append)
       show ?thesis
         using h1 h2 assms(1) True
         unfolding crta_gap_free_def by auto
@@ -272,14 +274,18 @@ theorem crta_extension_unique:
   shows "v = w"
 proof -
   let ?n = "length xs"
+  have npos: "0 < ?n" using ne by auto
+  have bound: "?n - 1 < length (xs @ [v]) - 1" using npos by simp
+  have bound': "?n - 1 < length (xs @ [w]) - 1" using npos by simp
+  have successor: "?n - 1 + 1 = ?n" using npos by arith
+  have stepv: "(xs @ [v]) ! (?n - 1 + 1) = (xs @ [v]) ! (?n - 1) + 1"
+    using gfv bound unfolding crta_gap_free_def by blast
+  have stepw: "(xs @ [w]) ! (?n - 1 + 1) = (xs @ [w]) ! (?n - 1) + 1"
+    using gfw bound' unfolding crta_gap_free_def by blast
   have hv: "(xs @ [v]) ! ?n = (xs @ [v]) ! (?n - 1) + 1"
-    using gfv ne
-    unfolding crta_gap_free_def
-    by (auto simp: nth_append)
+    using stepv successor by simp
   have hw: "(xs @ [w]) ! ?n = (xs @ [w]) ! (?n - 1) + 1"
-    using gfw ne
-    unfolding crta_gap_free_def
-    by (auto simp: nth_append)
+    using stepw successor by simp
   have ev: "(xs @ [v]) ! ?n = v" by (simp add: nth_append)
   have ew: "(xs @ [w]) ! ?n = w" by (simp add: nth_append)
   have ep: "(xs @ [v]) ! (?n - 1) = xs ! (?n - 1)"

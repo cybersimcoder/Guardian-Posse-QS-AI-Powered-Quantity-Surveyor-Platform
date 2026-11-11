@@ -11,6 +11,8 @@
   "files": [
     "main.js",
     "managed-hub.cjs",
+    "owner-window.cjs",
+    "owner-access-error.html",
     "preload.js",
     "setup.html",
     "model-switcher.html",

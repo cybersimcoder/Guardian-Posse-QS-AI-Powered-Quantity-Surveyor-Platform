@@ -29,6 +29,12 @@ if (!basePath) {
 
 export default defineConfig({
   base: basePath,
+  define: {
+    'import.meta.env.VITE_GP_GUARDIAN_PORT': JSON.stringify(process.env.VITE_GP_GUARDIAN_PORT ?? '5173'),
+    'import.meta.env.VITE_GP_GUARDIAN_BASE_PATH': JSON.stringify(process.env.VITE_GP_GUARDIAN_BASE_PATH ?? '/'),
+    'import.meta.env.VITE_GP_LOCAL_OPERATOR_ACCESS': JSON.stringify(process.env.VITE_GP_LOCAL_OPERATOR_ACCESS ?? ''),
+    'import.meta.env.VITE_GP_AUTH_MODE': JSON.stringify(process.env.VITE_GP_AUTH_MODE ?? 'auto'),
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -63,6 +69,7 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
+    rollupOptions: { input: { main: path.resolve(import.meta.dirname, 'index.html'), workspace: path.resolve(import.meta.dirname, 'workspace.html') } },
   },
   server: {
     port,

@@ -25,6 +25,8 @@ import type { AddressInfo } from "node:net";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import crypto from "node:crypto";
+import { createRequire } from "node:module";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 
 // ─── Mock declarations — factories use vi.fn() only (no variable references) ──
@@ -49,11 +51,14 @@ vi.mock("@clerk/express", () => ({
 
 vi.mock("../lib/mailer.js", () => ({ sendMail: vi.fn() }));
 
-vi.mock("./lsoa-seal.js", () => ({
-  buildPreSeal: () => ({ preSealHash: "pre-abc123", chainHash: "chain-def456" }),
-  verifyLink:   () => true,
-  sha256:       (s: string) => Buffer.from(s).toString("hex").slice(0, 16),
-}));
+vi.mock("./lsoa-seal.js", async () => {
+  const crypto = await import("node:crypto");
+  return {
+    buildPreSeal: () => ({ preSealHash: "a".repeat(64), chainHash: "b".repeat(64) }),
+    verifyLink: () => true,
+    sha256: (s: string) => crypto.createHash("sha256").update(s).digest("hex"),
+  };
+});
 
 // ─── Import router AFTER mock declarations ────────────────────────────────────
 
@@ -171,7 +176,7 @@ describe("LSOA /lsoa/chat — local agent protocol (localResponse provided)", ()
       // Sealed evidence fields
       expect(typeof json.audit?.chainHash).toBe("string");
       expect(json.audit?.chainHash.length).toBeGreaterThan(0);
-      expect(json.audit?.preSealHash).toBe("pre-abc123");
+      expect(json.audit?.preSealHash).toBe("a".repeat(64));
     });
   });
 
@@ -229,6 +234,69 @@ describe("LSOA /lsoa/chat — cloud fallback gate (offline safety boundary)", ()
 // codebook fingerprint, with cloud fallback disabled for the LSOA session.
 
 describe("LSOA /lsoa/compression — governed local-only codec workflow", () => {
+  it("binds the actual native controller to authenticated Hub compression and rejects approval replay", async () => {
+    let sessionId = "", credentialHash = "";
+    const claims = new Set<string>();
+    vi.mocked(pool.query).mockImplementation((sql: unknown, values?: unknown[]) => {
+      const q = String(sql).trim().toUpperCase();
+      if (q.startsWith("INSERT INTO LSOA_SESSIONS")) sessionId = String(values?.[0]);
+      if (q.startsWith("INSERT INTO LSOA_SESSION_RELAY_CREDENTIALS")) {
+        credentialHash = String(values?.[1]);
+        return Promise.resolve({ rows: [{ session_id: sessionId }], rowCount: 1 }) as never;
+      }
+      if (q.includes("C.CREDENTIAL_HASH")) {
+        const match = values?.[0] === sessionId && values?.[1] === credentialHash;
+        return Promise.resolve({ rows: match ? [{ session_id: sessionId }] : [], rowCount: match ? 1 : 0 }) as never;
+      }
+      if (q.startsWith("SELECT") && q.includes("LSOA_SESSIONS"))
+        return Promise.resolve({ rows: [makeSession({ session_id: sessionId, cloud_fallback_enabled: false })], rowCount: 1 }) as never;
+      if (q.includes("LSOA_AUDIT_CHAIN") && q.includes("ORDER BY"))
+        return Promise.resolve({ rows: [], rowCount: 0 }) as never;
+      if (q.startsWith("INSERT INTO LSOA_AUDIT_CHAIN")) {
+        const id = String(values?.[2]);
+        if (claims.has(id)) return Promise.reject(Object.assign(new Error("duplicate"), { code: "23505" })) as never;
+        claims.add(id);
+      }
+      return Promise.resolve({ rows: [], rowCount: 1 }) as never;
+    });
+    await withApp(async base => {
+      const require = createRequire(import.meta.url);
+      const { NucleusIngress } = require("../../../../desktop/lsoa-agent/dist/nucleus-ingress.js");
+      const requests: Array<{ url: string; init?: RequestInit }> = [];
+      const ingress = new NucleusIngress(path.join(governedRuntimeTempDir, "native"), async (url: string, init: RequestInit) => {
+        requests.push({ url, init }); return fetch(url, init);
+      });
+      await ingress.configure({ localHubUrl: `${base}/api`, guiUrl: `${base}/` });
+      await ingress.connect();
+      const data = "Inside-governance explicit source. ".repeat(100);
+      const source = await ingress.pointText(data);
+      const completed = await ingress.run(source.sourceId);
+      expect(completed.phase).toBe("completed");
+      expect(completed.hubReceipt).toMatchObject({ actionId: source.sourceId, roundTripVerified: true, receiverAccepted: false, productionReady: false });
+      expect(source.sourceHash).toBe(crypto.createHash("sha256").update(data).digest("hex"));
+      const submitted = requests.find(request => request.url.endsWith("/encode"))!;
+      const replay = await fetch(submitted.url, submitted.init);
+      expect(replay.status).toBe(409);
+      const invalidHeaders = new Headers(submitted.init?.headers);
+      invalidHeaders.set("Authorization", `Bearer ${"z".repeat(43)}`);
+      const invalidCredential = await fetch(submitted.url, { ...submitted.init, headers: invalidHeaders });
+      expect(invalidCredential.status).toBe(401);
+      const absentCredential = await fetch(submitted.url, { ...submitted.init,
+        headers: { "Content-Type": "application/json", "x-lsoa-session-id": sessionId } });
+      expect(absentCredential.status).toBe(401);
+      const altered = JSON.parse(String(submitted.init?.body));
+      altered.data += " altered";
+      const substitution = await fetch(submitted.url, { ...submitted.init, body: JSON.stringify(altered) });
+      expect(substitution.status).toBe(400);
+      const stored = await ingress.status();
+      expect(stored.journal.records).toHaveLength(2);
+      expect(JSON.stringify(stored.journal)).not.toContain(data);
+      const sealInsert = vi.mocked(pool.query).mock.calls.find(call => String(call[0]).trim().startsWith("INSERT INTO lsoa_audit_chain"))!;
+      expect((sealInsert[1] as unknown[])[3]).toContain(source.sourceHash);
+      expect(JSON.stringify(sealInsert[1])).not.toContain(data);
+    });
+  });
+
   it("issues a policy and seals a verified lossless compression run", async () => {
     setupPoolMock(makeSession({ cloud_fallback_enabled: false }));
 
@@ -270,7 +338,7 @@ describe("LSOA /lsoa/compression — governed local-only codec workflow", () => 
       expect(encoded.compressed?.length).toBeGreaterThan(0);
       expect(encoded.roundTripVerified).toBe(true);
       expect(encoded.policy?.codec.fingerprint).toBe(policyJson.policy.codec.fingerprint);
-      expect(encoded.audit?.chainHash).toBe("chain-def456");
+      expect(encoded.audit?.chainHash).toBe("b".repeat(64));
       expect(encoded.audit?.sourceHash).toBeTruthy();
       expect(encoded.audit?.compressedHash).toBeTruthy();
 

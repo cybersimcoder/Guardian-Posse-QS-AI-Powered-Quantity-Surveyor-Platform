@@ -92,7 +92,7 @@ export default function RS485BusDesign() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">RS-485 Bus Design Calculator</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm">TIA/EIA-485 compliant bus design — termination resistor, maximum cable length vs. baud rate, capacitive loading, propagation delay, and node count limits for Modbus RTU, PROFIBUS, and other RS-485 protocols.</p>
           </div>

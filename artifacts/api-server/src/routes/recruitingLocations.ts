@@ -80,7 +80,7 @@ export const RECRUITING_LOCATIONS = [
     state: "AR",
     site: "Arkansas (statewide)",
     vertical: "logistics",
-    blurb: "Day-shift commercial driving roles across Arkansas — Dardanelle, Russellville, Conway, Little Rock, Fort Smith, and the I-40 corridor. Sourced with VirtuoCFO, the Trucking Accounting Experts, for their clients.",
+    blurb: "Day-shift commercial driving roles across Arkansas — Dardanelle, Russellville, Conway, Little Rock, Fort Smith, and the I-40 corridor.",
     // Only AR-unambiguous tokens. ", ar" is boundary-safe (won't hit
     // ", arizona"/", arapahoe county") and catches every "City, AR" string,
     // including the seeded VirtuoCFO roles. We omit bare city names that

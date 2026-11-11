@@ -42,3 +42,4 @@ cp -L --remove-destination "$LOADER" "$OUT/lib/$LOADER_NAME"
   --version >/dev/null
 
 echo "Prepared portable Node runtime at deploy/node-runtime."
+node "$ROOT/scripts/prepare-deploy-pdf-tools.mjs"

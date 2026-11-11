@@ -1,7 +1,7 @@
 /**
  * One-off runner: executes the REAL Verified Legal AI engine (runGemini) on the
  * AtomBeam × Energration legal-posture questions and writes a snapshot of the
- * actual engine output + audit trail to the atombeam-grid data file.
+ * actual engine output + audit trail to the guardianposse-grid data file.
  *
  * This is the live engine (source "ai"), NOT the curated fallback. If Gemini is
  * unavailable runGemini throws and we abort — we never write a curated result
@@ -11,6 +11,7 @@
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { isGeminiConfigured } from "../lib/geminiClient.js";
 import { runGemini } from "../services/legalVerifyEngine.js";
 
@@ -134,7 +135,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  process.stderr.write(`\nFAILED: ${err?.message ?? err}\n`);
-  process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    process.stderr.write(`\nFAILED: ${err?.message ?? err}\n`);
+    process.exit(1);
+  });
+}

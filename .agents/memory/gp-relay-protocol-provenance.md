@@ -3,8 +3,66 @@ name: GP relay protocol provenance
 description: Distinguish deployed GP behavior, repository source, browser identity, and qualified read-only expansions.
 ---
 
+Fleet provisioning authority and a complete, already provisioned relay credential are separate capabilities. Missing fleet authority must not prevent use of the existing pinned relay; missing relay credentials must never authorize a replacement identity.
+
+**Why:** Bootstrap originally returned before admitting complete static credentials. Independently, live receivers rejected configured credentials even while local ingestion tests passed, so configuration and local tests cannot establish live acceptance.
+
+**How to apply:** Preserve offline policy, pin existing identity during recovery, distinguish registered from online, and require an exact retained receiver-bound acknowledgement before claiming custody. Refresh receiver-issued credentials through the secure flow rather than inventing or replacing identities.
+
+Receiver provisioning-instance labels are not relay display names. The GP Fleet
+sync contract filters `instance_id` against stored provisioning descriptions.
+
+**Why:** An authorized owner-scoped lookup found the existing pinned record and
+its current credential while a friendly-name-filtered lookup omitted that same
+record. Authentication recovery must not mistake a filtering failure for
+permission to provision a replacement.
+
+**How to apply:** Recover only one unambiguous usable record matching the pinned
+identity; preserve it on missing/revoked/ambiguous results. Keep read-signing,
+Fleet authority and relay check-in credentials separate.
+
 Preserve the receiver-observed legacy GP read protocol until its replacement is accepted on the deployed receiver. An expansion must coexist with original channels rather than silently move them to new endpoints without qualified producers.
 
 **Why:** Live gpcybersecurity.com required timestamp/signature headers even though the connected repository snapshot lacked that deployed contract. Correctly formatted requests were rejected for signature validation; that establishes a remote authentication failure, not proof of a particular credential mismatch.
 
 **How to apply:** Diagnose local sign-in and remote signature rejection separately. Do not try unrelated credentials or infer a deployed contract from proposal text. Qualify source, owner scope, routing, replay protection, and actual receiver responses before enabling new channels. Receiver code and fixture tests do not establish production deployment, fleet identity, or operational security activation.
+
+Preserve an explicitly selected relay identity during automatic recovery. Fleet,
+read-signing, and evidence-binding credentials are distinct; receiver evidence
+authority must be owner-approved and pinned to the same relay.
+
+**Why:** Cold-start Fleet synchronization selected a different available record
+when the configured relay was absent. An authenticated replacement session does
+not preserve the operator's existing evidence identity. The reviewed receiver
+also requires a separate per-binding evidence secret, not the Fleet session key.
+
+**How to apply:** Refresh only the selected identity; fail closed rather than
+choosing a newer record or provisioning a replacement automatically. Verify
+retained receiver acknowledgement and exact retry before claiming custody.
+Credential naming or token prefixes alone do not establish their intended role;
+use the operator's stated purpose and the verified receiver contract.
+
+Engineering-evidence qualification must distinguish a signed capability
+advertisement from demonstrated receipt custody. A successful legacy manifest
+read does not qualify a v2 engineering-evidence channel.
+
+**Why:** A receiver can advertise capabilities without having persisted a
+receipt or safely handled an exact retry. The user wants correct protection,
+not menu-level or self-reported qualification.
+
+**How to apply:** Preserve working legacy channels while checking current,
+tenant/relay/project-bound signed capabilities. Keep engineering sharing
+disabled until separately approved delivery, retained readback and an exact
+idempotent retry establish custody; do not change protocols to manufacture PASS.
+
+The authorized partner setup now specifies `sig=<hex>` for the legacy read
+signature header and requires the dedicated read secret exclusively.
+
+**Why:** The production setup prompt explicitly separates the existing receiver
+read secret, owner-approved evidence secret, Fleet credentials and signing
+identities. Previous bare-header and application-key fallback behavior must not
+override that instruction.
+
+**How to apply:** Sign the exact method/path/current Unix-seconds tuple. Preserve
+independent credential channels and report a live authenticated 200 separately
+from fixture success, configured names, GitHub publication or deployment identity.

@@ -117,7 +117,7 @@ export default function Iso10993Biocompat() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteMeta
         title="ISO 10993-1 Biocompatibility Test Matrix"
-        description="Free ISO 10993-1:2018 biocompatibility evaluation matrix. Determine required biological tests by device contact category and duration per Annex A Table A.1."
+        description="Licensed ISO 10993-1:2018 biocompatibility evaluation matrix. Determine required biological tests by device contact category and duration per Annex A Table A.1."
         path="/iso-10993-biocompat"
       />
 

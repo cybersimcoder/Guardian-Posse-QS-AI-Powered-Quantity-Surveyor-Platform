@@ -1,0 +1,41 @@
+{
+  "schema": "gp.mac-hub.isolated-build-source-delivery.v1",
+  "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
+  "branch": "mac-hub/isolated-build-2026-10-05-4538240",
+  "commit": "c3146730744d10bb8676ebc5813c65b341979aab",
+  "tree": "dbe89df8850092deebe0e617ca12b19b19c8ea10",
+  "parent": "6ecc2f9a7e4953b127659c2f34f8430685f79fbf",
+  "fullFileModeAndBlobVerification": true,
+  "fileCount": 9396,
+  "newFiles": [
+    {
+      "path": "scripts/offline/build-isolated-mac-hub.cjs",
+      "sha": "83b599827345cbfac79cf37893b6ee63d476761c"
+    },
+    {
+      "path": "scripts/offline/mac-isolated-build-source.cjs",
+      "sha": "4ac5adec4065ad52c3b0a45ca424d31ed34a2a23"
+    },
+    {
+      "path": "scripts/offline/test-build-isolated-mac-hub.cjs",
+      "sha": "ad483b17adf6b0c202bd4ce20a95df6c5452e5aa"
+    },
+    {
+      "path": "docs/offline-edition/MAC_ISOLATED_BUILD.md",
+      "sha": "5b4f9865181a86c9c8e1a1edc2dc52e89cbc39f6"
+    }
+  ],
+  "defaultBefore": "1134fe36eeefcc93b308e7c89deb845f34ca58ad",
+  "defaultAfter": "1134fe36eeefcc93b308e7c89deb845f34ca58ad",
+  "defaultUnchanged": true,
+  "focusedTestsPassed": 26,
+  "fullPinnedSourcePlan": {
+    "frontends": 12,
+    "status": "PLAN_ONLY",
+    "writes": false
+  },
+  "macCompilation": "NOT_RUN",
+  "productionReady": false,
+  "branchUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/tree/mac-hub/isolated-build-2026-10-05-4538240",
+  "guideUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/blob/c3146730744d10bb8676ebc5813c65b341979aab/docs/offline-edition/MAC_ISOLATED_BUILD.md"
+}

@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { LocalOperatorGate } from '@workspace/api-client-react';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
@@ -27,6 +28,7 @@ import PiConnect from '@/pages/pi-connect';
 import BaselineStudio from '@/pages/baseline-studio';
 import PiFleet from '@/pages/pi-fleet';
 import PiFleetDefense from '@/pages/pi-fleet-defense';
+import X326Sample from '@/pages/x326-sample';
 
 const queryClient = new QueryClient();
 
@@ -35,6 +37,7 @@ function Router() {
     <FpeShell>
       <Switch>
         <Route path="/" component={Dashboard} />
+        <Route path="/samples/x326" component={X326Sample} />
         <Route path="/projects" component={ProjectsList} />
         <Route path="/projects/:id" component={ProjectOverview} />
         <Route path="/projects/:id/activities" component={ActivityRegister} />
@@ -64,14 +67,16 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <LocalOperatorGate apiUrl={`${window.location.origin}/api`} appName="Guardian Posse — Forward Plan Engine">
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </LocalOperatorGate>
   );
 }
 

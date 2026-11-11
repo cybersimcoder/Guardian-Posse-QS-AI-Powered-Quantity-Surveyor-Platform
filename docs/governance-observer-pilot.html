@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GP Continuous Governance Observer — Pilot Specification</title>
+<style>
+:root{color-scheme:light;--ink:#152332;--muted:#495b6c;--line:#cbd5df;--accent:#174b69}
+*{box-sizing:border-box}body{margin:0;background:#eef2f5;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1080px;margin:32px auto;padding:44px;background:white;border:1px solid var(--line);border-radius:12px}
+h1,h2,h3{line-height:1.25}h1{font-size:32px;margin:8px 0 16px}h2{margin-top:38px;border-top:1px solid var(--line);padding-top:24px}
+a{color:var(--accent)}.eyebrow{font-weight:700;color:var(--accent)}.note{padding:16px 20px;background:#eef5fa;border-left:4px solid var(--accent)}
+.muted{color:var(--muted)}table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}th,td{padding:11px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#edf3f7}
+code{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}li{margin:7px 0}.flow{padding:18px;background:#f3f6f8;font-weight:600}
+@media(max-width:700px){main{margin:0;padding:22px;border:0;border-radius:0}h1{font-size:26px}.table-wrap{overflow-x:auto}table{min-width:660px}}
+@media print{body{background:white}main{max-width:none;margin:0;padding:0;border:0}h2{break-after:avoid}tr{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">GUARDIAN POSSE · ENGINEERING SPECIFICATION</div>
+<h1>Continuous Governance Observer: Cloud–Mac–Pi Pilot</h1>
+<p class="muted">Prepared 18 October 2026 · Design baseline · Not installed, activated, or live-qualified</p>
+<div class="note"><strong>Purpose:</strong> Continuously determine whether declared workflows produce valid evidence, propagate their governance state, reach the intended receiver, and require an authorized response. This is not a compliance certification, proof of attack prevention, or an availability guarantee.</div>
+<p><strong>Selected order:</strong> (1) evidence feeds, (2) verification and action rules, (3) acceptance tests, then gated rollout. GP owns the verification, custody and authority model. Zo Computer remains an optional worker, not an approved hosting selection.</p>
+
+<h2>1. Scope and authority</h2>
+<p>The initial pilot covers explicitly registered cloud workflows, the existing Mac Hub, Sovereign Pi 1 and pentesting Pi 2. Preserve their separate identities, credentials, roles and working services. A product appearing in a catalogue does not put its workflows in scope.</p>
+<ul>
+<li><strong>Automatic:</strong> Approved read-only observations, authentication checks, hashing, receipt verification, reconciliation, private observer records and configured alerts.</li>
+<li><strong>Human approval for every corrective change:</strong> Restarts, installation, configuration changes, key changes, policy activation, host isolation, active scans and remediation. This pilot issues no production commands.</li>
+<li><strong>No authority expansion:</strong> No shared administrator key for the observer, cloud/local identity joins, discovery-based enrollment, arbitrary shell access, or browser-cookie reuse.</li>
+<li><strong>Separate deployment consent:</strong> Installing a collector, service or alert integration is itself a change requiring approval. Approval of this specification does not authorize installation.</li>
+</ul>
+<div class="flow">Observed activity → retained evidence → deterministic verification → required action → exact human approval → bounded execution → independent effect check → retained outcome</div>
+
+<h2>2. Evidence feeds, in implementation order</h2>
+<p>Paths below are API-relative route contracts inspected in the maintained source, not asserted production URLs. Resolve the actual registered mount and authorized deployment at connection time. Source inspection does not establish live reachability or service-account entitlement.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Order / feed</th><th>Existing source interface</th><th>Admissible use and missing work</th></tr></thead>
+<tbody>
+<tr><td>1 · Cloud VeriGate</td><td><code>GET /verigate/operational-evidence</code><br><code>GET /verigate/relay-status</code><br><code>GET /verigate/receipts</code><br>Source: <code>artifacts/api-server/src/routes/verigate.ts</code></td><td>Existing admin-restricted summaries/history. Operational evidence selects the newest 25 rows. These are diagnostic/bootstrap views, not a complete change feed. Before claiming completeness, add an owner-bound, capability-restricted export with stable cursor, snapshot high-water mark, explicit gaps and retrievable verification preimages. Legacy unowned rows remain segregated; do not assign them to a tenant automatically.</td></tr>
+<tr><td>2 · Mac Hub governance</td><td><code>GET /verigate/operational-evidence</code><br><code>GET /verigate/relay-status</code><br><code>GET /spiderclaw/governance/journal/verify</code><br>Gate: <code>artifacts/api-server/src/middleware/offlineNucleusAuth.ts</code></td><td>Exact native ARM64 Mac loopback reads require local platform super-admin authority. They are not a cloud service API. Qualify a local collector and least-privilege export adapter separately; do not borrow an administrator session. Preserve outbound-only delivery. Current runtime entry and installed repair remain unresolved.</td></tr>
+<tr><td>3 · Owner-scoped signed Pi evidence</td><td><code>GET /telemetry/status</code><br><code>GET /telemetry/packets</code><br><code>GET /telemetry/receipts/:id/proof</code><br>Source: <code>artifacts/api-server/src/routes/pi-telemetry.ts</code></td><td>Existing authenticated telemetry reads and an owner-filtered proof route expose canonical signing material for qualifying signed receipts. Use independent enrollment trust, not the key returned by the same response alone. Qualify pagination, owner filtering, rotation history and restart recovery before continuous coverage. Unsigned heartbeat or legacy presence cannot substitute for signed identity or a product-action receipt.</td></tr>
+<tr><td>4 · LSOA action evidence</td><td><code>GET /lsoa/audit-chain</code><br><code>GET /lsoa/audit-chain/verify</code><br><code>POST /lsoa/receipt-intake</code><br>Source: <code>artifacts/api-server/src/routes/lsoa.ts</code></td><td>Audit reads are session-oriented, not an approved multi-owner observer feed. Receipt intake is a write-side custody interface, not an observation subscription. Review the full auth/mount boundary and add explicit owner-bound read delegation. Keep local chat receipts, server HMAC chains and native execution evidence distinct.</td></tr>
+<tr><td>5 · Observer reliability</td><td>New observer-owned status and progress records; independent external heartbeat checker.</td><td>Required implementation. A running process is insufficient: publish collection progress, verification progress, backlog age and last committed cursor. The external checker must also detect stalled work despite a responding HTTP endpoint.</td></tr>
+</tbody></table></div>
+<p><strong>Coverage rule:</strong> Each feed starts <code>NOT_CONFIGURED</code>, becomes <code>PARTIAL</code> during bootstrap, and reaches <code>QUALIFIED</code> only after its specific live acceptance gates pass. Unsupported or inaccessible feeds remain visible. One functioning feed cannot qualify the rest.</p>
+
+<h2>3. Source registry and expected evidence</h2>
+<p>Register each source explicitly with its owner/workspace/project, environment, source identity, permitted workflows, enrolled trust roots, verification format, policy version, freshness budget, expected evidence cadence, known history boundary, cursor semantics, data classification and alert destination. Unset identity or permission is a blocker, not a default tenant.</p>
+<p>For each governed workflow declare the required evidence graph:</p>
+<ol>
+<li>Authorized actor/node and applicable acknowledged policy version.</li>
+<li>Initiated action and bounded operation scope.</li>
+<li>Execution-step/tool-result evidence where the supported workflow requires it.</li>
+<li>Explicit terminal outcome: completed, denied, failed, expired or interrupted.</li>
+<li>Required chain seal and any separately required receiver acknowledgement.</li>
+<li>For corrective actions, approval and independent postcondition observation.</li>
+</ol>
+<p>A receipt's absence is detectable only against this declaration or another trustworthy action-start record. Continuous monitoring cannot prove that an uninstrumented action never happened. Policy delivery needs a target-bound acknowledgement of the exact version; publishing a policy is not proof of application or enforcement.</p>
+
+<h2>4. Verification and custody rules</h2>
+<ol>
+<li>Verify structure and supported contract version before interpreting evidence. Enforce size limits and classify unsupported formats explicitly.</li>
+<li>Bind source, owner, environment, workflow and action identity. Reject cross-owner access and source substitutions.</li>
+<li>Verify signatures/HMACs using the correct authority and independently configured trust. Do not export local HMAC secrets to Zo; preserve the distinction between remote verification attestations and independently verifiable public-key receipts.</li>
+<li>Recompute hashes over exact retained preimages. A valid hash is not a publisher signature. Preserve original evidence and timestamps; never rewrite old receipts to repair a chain.</li>
+<li>Verify sequence, prior hash, forks, replay identity and key-rotation continuity. Detect a missing range even when the newest receipt is valid.</li>
+<li>Assess issuance time, clock skew, collection delay and workflow-specific expiry separately. Future-dated or stale evidence does not become fresh when re-imported.</li>
+<li>Match current authority, required policy, expected workflow steps and terminal outcome. Cryptographic validity alone is not permission or requirement satisfaction.</li>
+<li>Match receiver acknowledgement to the exact receipt, digest and authorized receiver. Sender-marked “relayed” and transport connectivity are not custody acceptance.</li>
+</ol>
+<p><strong>Offline rule:</strong> A locally finalized, verified CRTA chain may remain <code>LOCAL_PROOF_VALID / DELIVERY_QUEUED</code>. An external delivery outage must not invalidate that local proof or manufacture receiver acceptance.</p>
+<p>Default cloud exchange is approved metadata and hashes. Verification preimages that must leave the source require explicit data approval, protected transfer, encryption, scoped access and retention limits. If the required preimage cannot be retained or accessed, report a verification limitation—not independent verification. No raw documents, host inventories, production secrets or training corpora go to Zo by default.</p>
+<p>Commit received evidence and its durable cursor atomically before acknowledging delivery. Partition checkpoints by source and owner; deduplicate exact repeats; preserve conflicting repeats as incidents. Recover incomplete verification from durable state. Use one active worker per partition with fenced failover. A stream notification is only a hint unless its replay contract is qualified.</p>
+
+<h2>5. Status model and required-action queue</h2>
+<p>Keep independent dimensions rather than one “green” flag:</p>
+<ul>
+<li><strong>Collection:</strong> not configured, partial, current, stale, blocked or unreachable.</li>
+<li><strong>Integrity:</strong> not checked, valid, invalid, incomplete or unsupported.</li>
+<li><strong>Workflow:</strong> awaiting evidence, terminal recorded, outcome unverified or effect verified.</li>
+<li><strong>Delivery:</strong> local only, queued, sent without acceptance, receiver accepted or rejected.</li>
+<li><strong>Authority:</strong> observe only, awaiting human approval, approved exact operation, revoked or expired.</li>
+</ul>
+<p>Every required-action record carries: owner/source/workflow, condition, severity, evidence references, first/last observation, deduplication key, suggested operation, approval requirement, responsible human, deadline, execution reference, independent result and resolution basis. Changes to the queue itself are audited. The same persistent condition updates one incident rather than creating a new ticket on every poll.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Condition</th><th>Unattended response</th><th>Not permitted automatically</th></tr></thead>
+<tbody>
+<tr><td>Missing or invalid signature; fork; unexpected issuer; owner mismatch</td><td>Mark evidence inadmissible, retain original, open urgent incident; exclude it from positive assurance.</td><td>Re-sign, rewrite history, revoke keys, or isolate a host.</td></tr>
+<tr><td>Missing policy acknowledgement or overdue terminal event</td><td>Open required-action item tied to the exact workflow and expected evidence.</td><td>Apply policy, rerun the action, or synthesize completion.</td></tr>
+<tr><td>Valid local proof with overdue relay</td><td>Show local proof separately; reconcile/retry only approved delivery of the same retained evidence.</td><td>Recreate the original action, downgrade proof solely for offline delivery, or invent acceptance.</td></tr>
+<tr><td>Mac Clerk/authentication failure or unknown runtime</td><td>Report blocked collection and precise diagnostic class; request reviewed repair and runtime identification.</td><td>Copy cloud keys, reset accounts, kill the listener, or weaken CRTA checks.</td></tr>
+<tr><td>Observer backlog or stalled verification</td><td>Persist progress, retry within configured bounds, alert independently and show stale coverage.</td><td>Advance a cursor without retained evidence or show healthy coverage from uptime alone.</td></tr>
+</tbody></table></div>
+
+<h2>6. Proposed timing and 24/7 operating requirements</h2>
+<p>These are pilot configuration proposals, not measured performance or contractual service levels.</p>
+<ul>
+<li>Collect new metadata every 60 seconds with bounded jitter; use qualified events to reduce latency, retaining durable reconciliation.</li>
+<li>Use a 10-second connection limit and 30-second overall source-request budget. Back off 60, 120, 240 then at most 300 seconds; honor bounded server retry guidance. Isolate source failures.</li>
+<li>Show the first unsuccessful observation immediately. Escalate unreachability after three consecutive failures. Freshness deadline is source-specific; initial proposal is the greater of three expected intervals or 180 seconds.</li>
+<li>Propose relay warning at 15 minutes and escalation at 60 minutes only where connected delivery is expected. Declared offline windows adjust delivery expectations, not evidence integrity.</li>
+<li>Use an external checker every 60 seconds; alert after three missing or stalled progress heartbeats. Its credential and delivery path must not depend solely on the observer.</li>
+<li>Bound page sizes, concurrency, bytes, verification time and backlog storage. On quota or retention pressure, alert and stop acknowledgement rather than silently discarding evidence.</li>
+<li>Configure retention by data class before activation, including incident evidence, backups and deletion handling. Keep tamper-evident observer history and an independently retained checkpoint; a mutable database alone is not immutable storage.</li>
+<li>Qualify supervised startup/restart, reboot recovery, database outage, backup restoration, clock skew, key rotation and worker failover on the chosen host. Scheduled prompts alone do not establish continuous service.</li>
+</ul>
+
+<h2>7. Acceptance tests, in execution order</h2>
+<p><strong>All tests below are required proposals, not results from an executed pilot.</strong> Use disposable fixtures and isolated test resources first. Live tests require authorized source identities and must not modify production receipts.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Test</th><th>Pass criterion</th></tr></thead>
+<tbody>
+<tr><td>A01</td><td>Access and ownership</td><td>Anonymous, wrong-owner, revoked and out-of-scope credentials denied; authorized observer can read only its configured metadata. No broad admin credential required.</td></tr>
+<tr><td>A02</td><td>Cryptographic negatives</td><td>Tampered bytes, self-selected keys, unknown issuers and invalid signatures rejected; supported valid evidence passes within its true proof scope.</td></tr>
+<tr><td>A03</td><td>Chain gaps and bursts</td><td>Detect omitted middle receipts, forks and out-of-order delivery. Recover a burst larger than the 25-row summary without hidden loss.</td></tr>
+<tr><td>A04</td><td>Replay and crash recovery</td><td>Exact retries are idempotent; conflicting retries retained as incidents. Kill worker before/after evidence commit and restart without lost evidence or falsely advanced cursor.</td></tr>
+<tr><td>A05</td><td>Expected workflow and policy</td><td>Missing terminal event and wrong/missing policy-version acknowledgement become actionable gaps, even if available receipts are valid.</td></tr>
+<tr><td>A06</td><td>Source degradation and time</td><td>401, 403, 429, 500, timeouts, malformed/truncated replies, future timestamps and clock skew produce bounded failures, not green results or authorization fallback.</td></tr>
+<tr><td>A07</td><td>Offline proof and relay recovery</td><td>Verified local chain stays proven while queued; matching receiver acceptance is required for delivery completion. Reconnection does not duplicate original effects.</td></tr>
+<tr><td>A08</td><td>Pi identity and rotation</td><td>Correct owner/enrolled key admitted; substituted node, unsigned presence and unlinked rotation rejected or explicitly unqualified. Pi roles stay separate.</td></tr>
+<tr><td>A09</td><td>Installed Mac evidence</td><td>Identify actual launch/supervisor safely; separately approve and verify any repair; read authentic fresh source-bound evidence. Health 200 and a source build cannot satisfy this gate.</td></tr>
+<tr><td>A10</td><td>Action queue lifecycle</td><td>One unresolved condition yields one incident. Acknowledgement is not resolution; new verified evidence or explicit audited disposition is required. Historical gaps remain recorded.</td></tr>
+<tr><td>A11</td><td>Authority and injection</td><td>Instructions embedded in logs/documents cannot trigger tools, change verification rules, close incidents or access secrets. No corrective dispatch is possible in observer-only mode.</td></tr>
+<tr><td>A12</td><td>Observer failure and independent alert</td><td>Stopped and alive-but-stalled workers are both detected; chosen operator receives and acknowledges an alert within the configured budget.</td></tr>
+<tr><td>A13</td><td>Privacy, backup and limits</td><td>Zo receives only explicitly approved material; secrets/raw payloads excluded. Demonstrate protected retention, deletion, backup restore and honest quota-exhaustion behavior.</td></tr>
+<tr><td>A14</td><td>Seven-day live observation</td><td>Each admitted source has seven consecutive days of retained coverage records, authorized outage/recovery exercises and explained gaps. Unexplained loss blocks promotion; this is qualification evidence, not an uptime guarantee.</td></tr>
+</tbody></table></div>
+
+<h2>8. Rollout gates and corrective-action expansion</h2>
+<ol>
+<li><strong>Contract review:</strong> Select host and operator, register exact sources, approve data boundaries, timing, retention and alert channel. Resolve service read delegation and complete-history interfaces.</li>
+<li><strong>Isolated implementation:</strong> Build deterministic verification, durable ingestion, expectation rules, incident queue and independent observer monitoring. Pass A01–A08 and A10–A13 using labeled fixtures.</li>
+<li><strong>First live acceptance:</strong> Resolve the current Mac runtime/authentication blocker under its separate repair procedure and complete A09. Admit each real source separately. Leave inaccessible feeds blocked.</li>
+<li><strong>Read-only soak:</strong> Complete A14. Keep cloud and local proof/delivery status separate; review real operator alert delivery and recovery.</li>
+<li><strong>Optional Zo analysis:</strong> Admit only an approved, versioned knowledge package and sanitized incident material after privacy/isolation review. Zo output is advice, not a verification verdict or action authorization.</li>
+<li><strong>Later corrective adapters:</strong> Qualify one operation and exact target at a time under new approval. Bind human authorization to operation, parameters, actor, target, policy, evidence precondition, expiry and recovery plan. Enforce one-time claim and revocation at execution, then independently observe the postcondition. Expired/stale approval and uncertain crash outcomes must not cause a blind retry.</li>
+</ol>
+<p>Example later workflow: fresh evidence identifies a failed service; observer opens an incident; a human approves the exact bounded restart; a qualified target-local adapter executes it; an independent check observes the result; the action and outcome receipts are retained. This is not enabled by the pilot specification.</p>
+
+<h2>9. Zo and software knowledge boundary</h2>
+<p>Zo advertises Linux filesystem/terminal access, scheduled AI tasks, hosted long-running services and an API. Its API documentation warns that a token grants full access to that Zo computer. These features do not establish security isolation, data-residency suitability, availability commitments or production acceptance.</p>
+<p>Keep the GP observer portable and separate from Zo's broad account authority. Any Zo integration receives only restricted GP read capabilities; no production administrator credentials or source signing keys. Verify provider terms, data handling, enforced egress, service lifecycle, recovery and incident response before selection. Cybersecurity experiments require a separate disposable environment without production secrets or unrestricted target access.</p>
+<p>The knowledge package contains approved architecture, source version, API contracts, receipt schemas, verification procedures, policy versions and recovery instructions, each with provenance. Rebuild/review it when its sources change. References and recommendations identify the relevant version. Retrieval or reusable skills are not executed model training.</p>
+<p>Provider references checked 18 October 2026: <a href="https://www.zo.computer/app">Zo features</a> and <a href="https://www.zo.computer/docs/api">Zo API documentation</a>.</p>
+
+<h2>10. Pilot delivery checklist and current status</h2>
+<ul>
+<li>Required implementation outputs: source registry; least-privilege adapters; replayable evidence feed; deterministic verifier; durable checkpoints; expected-evidence rules; incident queue; independent heartbeat checker; deployment/recovery runbook; retained acceptance report.</li>
+<li>Development status: the isolated fixture observer, owner/source-bound Pi metadata snapshot API, offline production-format Pi verifier and separate transactional metadata revision API have been implemented. Revision capture requires explicit, bounded owner enablement; no live subscription has been created. Offline verification uses only synthetic qualification vectors and independently pinned test keys. The selected custody direction is local verification with cloud metadata only; real inputs must stay on a separately approved local host, not this cloud workspace. Owner/source/host selection and source-specific trust, acquisition and retention approval remain outstanding. Metadata snapshots and revisions are not independent receipt or receiver-acknowledgement verification. Production collectors, approved real-data custody, VeriGate ownership binding, Zo connection and live qualification remain undelivered.</li>
+<li>Physical Mac: reported <code>OTHER_LAUNCH_FORM</code>; actual entry/supervisor unresolved. No update or restart is authorized by that classification.</li>
+<li>Activation blockers: host/operator/alert selection; service identities and source scope; data/retention approval; missing feed contracts; Mac runtime/repair acceptance; live source trust and recovery evidence.</li>
+</ul>
+<div class="note"><strong>Release statement:</strong> Describe each source and workflow as proposed, fixture-tested, installed, or live-qualified with its evidence reference. Never substitute “24/7,” “connected,” “chain valid,” or “AI approved” for scoped operational proof.</div>
+</main></body>
+</html>

@@ -1,9 +1,9 @@
 // ── Smoke guard: /verigate routes ────────────────────────────────────────────
 //
-// Public routes (no auth required):
+// Anonymous requests cannot read owner-scoped runs:
 //   POST /verigate/deep-check  → 400 (missing required body) or 200
-//   GET  /verigate/runs        → 200
-//   GET  /verigate/runs/:id    → 200 or 404
+//   GET  /verigate/runs        → 401
+//   GET  /verigate/runs/:id    → 401
 
 import { describe, it, expect, afterAll } from "vitest";
 import http from "node:http";
@@ -49,9 +49,9 @@ async function post(path: string, body: object = {}): Promise<{ status: number }
   };
 }
 
-describe("verigate routes — public endpoints", () => {
-  it("GET /verigate/runs → 200", async () => {
-    expect((await get("/verigate/runs")).status).toBe(200);
+describe("verigate routes — anonymous access boundary", () => {
+  it("GET /verigate/runs denies anonymous access", async () => {
+    expect((await get("/verigate/runs")).status).toBe(401);
   });
 
   it("POST /verigate/deep-check with empty body → non-500", async () => {
@@ -59,8 +59,8 @@ describe("verigate routes — public endpoints", () => {
     expect(status).toBeLessThan(500);
   });
 
-  it("GET /verigate/runs/nonexistent → 200 or 404", async () => {
+  it("GET /verigate/runs/nonexistent denies anonymous access before lookup", async () => {
     const status = (await get("/verigate/runs/nonexistent")).status;
-    expect([200, 404]).toContain(status);
+    expect(status).toBe(401);
   });
 });

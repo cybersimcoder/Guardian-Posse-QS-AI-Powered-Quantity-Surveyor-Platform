@@ -270,7 +270,7 @@ export default function NFPA72DetectorSpacing() {
     <>
       <SiteMeta
         title="NFPA 72 Smoke & Heat Detector Spacing Calculator · Kojie Tools"
-        description="Free NFPA 72 smoke and heat detector spacing calculator. Determines required detector spacing for smooth and beam ceilings, applies high-ceiling and beam-pocket adjustments per Annex B of NFPA 72 (current edition)."
+        description="Licensed NFPA 72 smoke and heat detector spacing calculator. Determines required detector spacing for smooth and beam ceilings, applies high-ceiling and beam-pocket adjustments per Annex B of NFPA 72 (current edition)."
         keywords="NFPA 72 detector spacing, smoke detector spacing calculator, heat detector spacing, beam ceiling detectors, fire alarm detector layout"
         path="/nfpa72-detector-spacing"
         jsonLd={{

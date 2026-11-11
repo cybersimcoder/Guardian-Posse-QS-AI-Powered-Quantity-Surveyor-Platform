@@ -1,0 +1,118 @@
+import { dialog, safeStorage, type IpcMainInvokeEvent } from "electron";
+import fs from "node:fs/promises";
+import { constants } from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { SkillGovernance } from "./skill-governance";
+
+const CHANNELS: Record<string, string> = {
+  "agent:nucleus:configure": "agent.configuration", "agent:nucleus:connect": "agent.connection",
+  "agent:nucleus:point-text": "nucleus.stage", "agent:nucleus:point-file": "nucleus.stage",
+  "agent:nucleus:run": "nucleus.execute", "agent:nucleus:view": "navigation.open",
+  "training:select": "training.select", "agent:evidence:export": "evidence.export",
+  "agent:hub:config": "agent.configuration", "agent:hub:connect": "agent.connection",
+  "agent:hub:disconnect": "agent.connection", "agent:spiderclaw:enroll": "agent.enrollment",
+  "agent:overwatch:watch:set": "agent.configuration", "agent:overwatch:peer-refresh": "agent.connection",
+};
+const READS = new Set(["app:info", "agent:status", "agent:config", "agent:evidence", "agent:evidence:verify",
+  "agent:nucleus:status", "training:status", "agent:overwatch:catalog", "agent:overwatch:skill",
+  "agent:overwatch:scan", "agent:overwatch:watch:status", "training:cancel", "training:start", "agent:chat"]);
+// Picker reads happen first; main delegates the exact approved UTF-8 bytes to runtime.run before staging.
+const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", "agent:recruiting:run",
+  "agent:spreadsheet:select", "agent:spreadsheet:ask", "agent:spreadsheet:watch",
+  "agent:spreadsheet:status", "agent:spreadsheet:clear"]);
+const SECRET_CHANNELS = new Set(["agent:spiderclaw:enroll", "agent:hub:config", "training:select"]);
+
+async function consent(id: string, request?: { inputHash: string; byteCount: number; actionId: string }): Promise<"retain" | "hash-only" | "deny"> {
+  const response = await dialog.showMessageBox({
+    type: "question", title: "Governed LSOA action", message: `Authorize ${id}?`,
+    detail: `Request ${request?.actionId ?? "unknown"}\nSHA-256 ${request?.inputHash ?? "unknown"} · ${request?.byteCount ?? 0} bytes\n\nThis is installation-operator consent, not a verified personal identity. Optional replay inputs/results are encrypted and eligible for 24 hours, then removed when the app next checks custody. Enrollment/configuration/selected-key details are hash-only. No raw-input cloud relay. Model training still requires its independently approved plan.`,
+    buttons: ["Deny", "Authorize, hashes only", "Authorize + encrypted retention"],
+    defaultId: 0, cancelId: 0,
+  });
+  return response.response === 2 ? "retain" : response.response === 1 ? "hash-only" : "deny";
+}
+export async function confirmControl(message: string) {
+  const result = await dialog.showMessageBox({ type: "question", title: "LSOA management", message,
+    detail: "Changes are recorded in the local authenticated ledger. Stopping does not prove that an already-started effect was undone.",
+    buttons: ["Cancel", "Confirm"], defaultId: 0, cancelId: 0 });
+  if (result.response !== 1) throw new Error("Management change not authorized.");
+}
+
+export function createNativeSkillGovernance(root: () => string) {
+  let keyPromise: Promise<Buffer> | undefined;
+  async function protectedKey(): Promise<Buffer> {
+    if (!safeStorage.isEncryptionAvailable() ||
+      (process.platform === "linux" && safeStorage.getSelectedStorageBackend() === "basic_text")) {
+      throw new Error("OS-protected key storage is unavailable. No governed execution or encrypted retention is permitted.");
+    }
+    if (!keyPromise) keyPromise = (async () => {
+      const directory = root();
+      await fs.mkdir(directory, { recursive: true, mode: 0o700 });
+      const stat = await fs.lstat(directory);
+      if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error("Native key custody directory must be regular.");
+      await fs.chmod(directory, 0o700);
+      const file = path.join(directory, "skill-key.os-sealed");
+      try {
+        const key = crypto.randomBytes(32);
+        const handle = await fs.open(file, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+        try { await handle.writeFile(safeStorage.encryptString(key.toString("base64"))); await handle.sync(); }
+        finally { await handle.close(); }
+      } catch (e) { if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e; }
+      const handle = await fs.open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+      try {
+        const info = await handle.stat();
+        if (!info.isFile() || info.size > 4096 || (process.platform !== "win32" && (info.mode & 0o077))) throw new Error("Native sealed key is not private/regular.");
+        const key = Buffer.from(safeStorage.decryptString(await handle.readFile()), "base64");
+        if (key.length !== 32) throw new Error("Native key is invalid.");
+        return key;
+      } finally { await handle.close(); }
+    })().catch(error => { keyPromise = undefined; throw error; });
+    return keyPromise;
+  }
+  async function runtimeHash() {
+    const files: string[] = [];
+    async function walk(directory: string) {
+      for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+        const file = path.join(directory, entry.name);
+        if (entry.isSymbolicLink()) throw new Error("Native artifact may not contain symlinks.");
+        if (entry.isDirectory() && entry.name !== "node_modules") await walk(file);
+        else if (entry.isFile() && /\.(?:js|cjs|json|sh|py|ts)$/.test(entry.name)) files.push(file);
+      }
+    }
+    await walk(__dirname);
+    const hash = crypto.createHash("sha256").update(`lsoa-runtime-v1\0${process.platform}\0${process.arch}\0${process.versions.node}\0`);
+    for (const file of files.sort()) hash.update(path.relative(__dirname, file) + "\0").update(await fs.readFile(file));
+    return hash.digest("hex");
+  }
+  const bootFingerprint = runtimeHash();
+  const loadedRuntimeHash = async () => {
+    const boot = await bootFingerprint;
+    if (boot !== await runtimeHash()) throw new Error("Native bytes changed since launch; restart before execution.");
+    return boot;
+  };
+  const runtime = new SkillGovernance({ root: path.join(root(), "skill-governance"), key: protectedKey, runtimeHash: loadedRuntimeHash, authorize: consent });
+  function govern(channel: string, handler: (event: IpcMainInvokeEvent, ...args: any[]) => any) {
+    if (READS.has(channel) || DELEGATED.has(channel)) return handler;
+    const skill = CHANNELS[channel];
+    if (!skill) throw new Error(`Unclassified native IPC channel: ${channel}`);
+    return async (event: IpcMainInvokeEvent, ...args: any[]) => {
+      const result = await runtime.run(skill, { channel, args: args.map(v => v ?? null) }, async () => handler(event, ...args),
+        { forbidRetention: SECRET_CHANNELS.has(channel) });
+      return result.value;
+    };
+  }
+  async function exportDraft(ids: string[]) {
+    await confirmControl("Approve selected chat examples for an encrypted training draft? This is NOT corpus approval or actual training.");
+    const destination = await dialog.showSaveDialog({ title: "Save encrypted LSOA training draft", defaultPath: "lsoa-training-draft.gpcorpus",
+      filters: [{ name: "Encrypted LSOA corpus draft", extensions: ["gpcorpus"] }] });
+    if (destination.canceled || !destination.filePath) throw new Error("Draft export cancelled.");
+    const draft = await runtime.trainingDraft(ids);
+    // Exclusive creation avoids overwriting an existing dataset or following a symlink.
+    const handle = await fs.open(destination.filePath, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+    try { await handle.writeFile(JSON.stringify(draft.envelope) + "\n"); await handle.sync(); } finally { await handle.close(); }
+    return { draft: true, trained: false, exampleCount: draft.exampleCount, corpusSha256: draft.corpusSha256,
+      fileName: path.basename(destination.filePath), expiresAt: draft.expiresAt };
+  }
+  return { runtime, govern, protectedKey, exportDraft };
+}

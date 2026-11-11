@@ -98,8 +98,8 @@ describe('Layout component responsive behavior', () => {
     expect(Array.from(nav.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
       '/',
       '/cm-standards', '/cm-process',
-      '/convention', '/leads', '/contacts', '/clients',
-      '/meetings', '/sales-ai', '/deals', '/pipeline', '/projects',
+      '/convention', '/leads', '/contacts', '/candidates', '/clients',
+      '/meetings', '/sales-ai', '/offline-recruiting', '/deals', '/pipeline', '/projects',
       '/doc-intelligence', '/work-orders',
       '/communications', '/secure-comms',
       '/platform-alignment',
