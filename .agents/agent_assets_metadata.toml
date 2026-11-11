@@ -3812,3 +3812,31 @@ mtime_ms = 1794363306914
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3ac22d6e-40b7-4bc2-8fb7-a1bef926ed92/6f32aaa4-3a6c-4acc-92cd-35c43dfccd11"
 storage_version_token = "1794363477401853"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "VCpJIez87SscCIH4Jk6YL"
+uri = "file://generated-artifacts/azure-cui-costs/line-item-price-list.html"
+type = "html"
+title = "Government cloud pilot — itemized price list"
+description = "Printable Azure Government versus AWS GovCloud quantities, verified public unit rates, monthly subtotals, official sources and separately quoted costs."
+logical_id = "67d61c74-368e-44ae-9c68-13f279ca7855"
+content_hash = "sha256:13edc728f5522372551fe258e31f6cfc0aab2d9bfca1a257679a7b65ff94ace3"
+size = 9500
+mtime_ms = 1794365735321
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/67d61c74-368e-44ae-9c68-13f279ca7855/3c9cd0c9-58e6-4471-924e-5110646ab8fc"
+storage_version_token = "1794365736931267"
+content_type = "text/html"
+
+[[outputs]]
+id = "_7kIwlaNFPjR4M6l8jD6P"
+uri = "file://generated-artifacts/azure-cui-costs/line-item-price-list.csv"
+type = "table"
+title = "Government cloud pilot — spreadsheet price list"
+description = "CSV version for Excel or Sheets; includes quantities, monthly amounts, exclusions and source links. Not an all-in CUI hosting quote."
+logical_id = "a7eaf566-b2f0-4935-a215-bdb06d401cfd"
+content_hash = "sha256:e737320483dcc51f90188fade125fe0fff65196cbfa4c515a202e021cf1d29ac"
+size = 5619
+mtime_ms = 1794365735905
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a7eaf566-b2f0-4935-a215-bdb06d401cfd/2ee9199c-8792-4a81-97ce-8e5e8a930530"
+storage_version_token = "1794365737759266"
+content_type = "text/csv"
