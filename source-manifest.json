@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "d5bd7daf4f7fc46ec6dc400022a3a384c3821970",
+  "workspaceCommit": "b6baffa1a9cd793706598278e07ecc5b40a6da99",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "6dba16616e203ff1c92d961dde662bf94d4725f08ba45c97cc9e74758bd6f63d",
+  "inventorySha256": "ac7ff0b4f2946467c55ab3a1a927ae824cb7eb85bac380530141cc704e2139b1",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -6377,8 +6377,8 @@
     {
       "path": "artifacts/api-server/src/routes/index.ts",
       "mode": "100644",
-      "bytes": 96503,
-      "sha256": "4e9f640a63c6a8a54f8ee7a2dff70d1a85e5f3fea96fb713488b8f3d020e58ab"
+      "bytes": 96618,
+      "sha256": "611d38b17d447afbe26ad060c508a4a7e8eb62d7707f210e96c0a11ce1794d10"
     },
     {
       "path": "artifacts/api-server/src/routes/inference-crta.smoke.test.ts",
@@ -6451,6 +6451,18 @@
       "mode": "100644",
       "bytes": 24978,
       "sha256": "a0f078af183a57052c8fd55e2351e10548f4529270381845d3ea170e2c8c4deb"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/isabelle-sandbox.test.ts",
+      "mode": "100644",
+      "bytes": 3931,
+      "sha256": "d8cd7f2ed19d6d23d814f4fbd9a604bfeebd018e258e484e3b768476fa720fa3"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/isabelle-sandbox.ts",
+      "mode": "100644",
+      "bytes": 5128,
+      "sha256": "04f97dedd638d1da31837a855f9073ea0b9c86c4e99f7c809a0a408e61385862"
     },
     {
       "path": "artifacts/api-server/src/routes/iso27001-evidence-hub.ts",
@@ -11785,6 +11797,18 @@
       "mode": "100644",
       "bytes": 6440,
       "sha256": "b8199a106acaf7be4828e473ab87d2a02106f3fe5491200d8ba33ef8128f4f2b"
+    },
+    {
+      "path": "artifacts/api-server/src/services/isabelleSandbox.test.ts",
+      "mode": "100644",
+      "bytes": 8613,
+      "sha256": "7ebfef5f167d4a4ca53c052a2d07c6f44242540048e1c3bb3e56687f09c52be1"
+    },
+    {
+      "path": "artifacts/api-server/src/services/isabelleSandbox.ts",
+      "mode": "100644",
+      "bytes": 12733,
+      "sha256": "4a05532e0a095152c99da3f3ebf035a168ae2a37eba9d3be479895718f06e845"
     },
     {
       "path": "artifacts/api-server/src/services/jdKnowledge.smoke.test.ts",
@@ -19643,8 +19667,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/hubUrl.ts",
       "mode": "100644",
-      "bytes": 4303,
-      "sha256": "c909866de78abf04cedf3f17099fc5289972dd7561f71fd39995e294aca5c2fa"
+      "bytes": 4259,
+      "sha256": "baca0ec1720e56fcce9c8ac0100c106cae44ddd81c790fc7e7ce653d26711335"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/i18n.ts",
@@ -53277,6 +53301,18 @@
       "sha256": "e2dc054c976111631629e643a8df46025e5efd8dde07c9b28e29015b8f15eda0"
     },
     {
+      "path": "scripts/spiderclaw-pi/isabelle-boundary-isolate.sh",
+      "mode": "100644",
+      "bytes": 1870,
+      "sha256": "e9630b1c8439927be1210ac682e6e9b334e514de14db0052c6b9c0702d05b7b4"
+    },
+    {
+      "path": "scripts/spiderclaw-pi/isabelle-boundary-probe.cjs",
+      "mode": "100644",
+      "bytes": 1083,
+      "sha256": "d0efabb854ba1469cc4afb21098ec97a264e99b3ac1775b42a2f3a64010e023d"
+    },
+    {
       "path": "scripts/spiderclaw-pi/isabelle-harness.mjs",
       "mode": "100644",
       "bytes": 12943,
@@ -53831,8 +53867,8 @@
     {
       "path": "scripts/vercel/build-service.mjs",
       "mode": "100644",
-      "bytes": 10179,
-      "sha256": "bf5f97ea9b7c1573afd16ef67286f76bd68981c0e6e27de8154e4e16a868bbab"
+      "bytes": 10109,
+      "sha256": "c240dc1f4fafa04d3e5d071da3f52165b974ef5dc105a399b6050f1894b74157"
     },
     {
       "path": "scripts/vercel/build-service.test.mjs",
@@ -53849,8 +53885,8 @@
     {
       "path": "scripts/vercel/build-static-site.test.mjs",
       "mode": "100644",
-      "bytes": 32471,
-      "sha256": "c984835e73d3978e18a70d78712165ba77e24f5ab8b5b864bd9096da2b219abd"
+      "bytes": 32475,
+      "sha256": "5b9b9cb380f437d5959801277935e7c5fcf579f621e98cffcfa8046010a8bb69"
     },
     {
       "path": "scripts/vercel/composer-function-package.mjs",
@@ -53927,8 +53963,8 @@
     {
       "path": "scripts/vercel/governor-profile.test.mjs",
       "mode": "100644",
-      "bytes": 6319,
-      "sha256": "4cc68befd971c8bef3019e86d842f8d6b5142db69c1b60137ce5b9b48fc6d615"
+      "bytes": 6727,
+      "sha256": "ba398ec1dabb31d944ab467b84f8478a2e50fc17f3988a05dd98f71a3881342c"
     },
     {
       "path": "scripts/vercel/multi-app-production-env.mjs",
@@ -53951,8 +53987,8 @@
     {
       "path": "scripts/vercel/profiles/multi-app-static.v1.json",
       "mode": "100644",
-      "bytes": 3387,
-      "sha256": "0c6068b32018836bf764a8260bbaab16f3fdf90540442475c2c6bb832ed7dc02"
+      "bytes": 3459,
+      "sha256": "b7636e44a2e5bd7d9577c8831a51d8da9d0831c885d903a81c3f4cd753c88579"
     },
     {
       "path": "scripts/vercel/read-api-deployment.mjs",
@@ -53969,8 +54005,8 @@
     {
       "path": "scripts/vercel/service-map.json",
       "mode": "100644",
-      "bytes": 1481,
-      "sha256": "ac55b8de876fe9b4981894b8e784ce89121864c7e07a8fa11da333bb85a4c5e6"
+      "bytes": 1387,
+      "sha256": "37197e40c8d4a19f58f0454173fd10f981f734ccd304a493162d9c1a011ebf4d"
     },
     {
       "path": "scripts/vercel/static-site-policy.json",
@@ -53982,7 +54018,7 @@
       "path": "scripts/vercel/topology.test.mjs",
       "mode": "100644",
       "bytes": 9739,
-      "sha256": "fcc31bbbc3f31d991f5b8ae5fee01c2127801fc1ddb563089cc854c78c561dd4"
+      "sha256": "865408a99ef23bd4c36fb0aefab8a90d465327f0501a310382a9eb4a91ebcc47"
     },
     {
       "path": "scripts/verify-radiological-demo-data.mjs",

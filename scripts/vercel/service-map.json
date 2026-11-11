@@ -14,8 +14,7 @@
     { "name": "kojie-tools", "prefix": "/kojie-tools/" },
     { "name": "kojie-talent-scout", "prefix": "/talent-scout/" },
     { "name": "lsoa-desktop-agent", "prefix": "/lsoa-desktop-agent/" },
-    { "name": "autospec", "prefix": "/autospec/" },
-    { "name": "bfs-recruiter-guide-reference", "prefix": "/bfs-recruiter-guide-reference/" }
+    { "name": "autospec", "prefix": "/autospec/" }
   ],
   "withheldServices": [
     {
