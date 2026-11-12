@@ -5,7 +5,7 @@ description: Design + honesty rules for the compliance audit HMAC integrity enve
 
 # Compliance audit authenticated origin (HMAC)
 
-The compliance audit trail binds each record to a server-held key (HMAC-SHA256)
+The compliance audit trail binds each record to a server-held key (HMAC)
 so after-the-fact alteration of a signed record fails verification.
 
 **Design rule — bind the envelope identity into the MAC.** The tag must cover the
@@ -45,7 +45,7 @@ Signing/verifying is behind a pluggable `AUDIT_KEY_AUTHORITY` seam
   without stranding historical records — signing always uses only the current
   key; the ring is verify-only. Rotation procedure: move the outgoing pair
   into the ring, then set new current key/id.
-- **Cloud HSM path (AWS KMS GenerateMac/VerifyMac, HMAC_SHA_256):** the only
+- **Cloud HSM path (AWS KMS GenerateMac/VerifyMac):** the only
   path in this codebase where `cmvpValidated: true` is an honest claim — and
   only per-call, when live and configured (`AUDIT_KMS_KEY_ID`). SDK is
   lazy-imported so it's never pulled in unless selected.
