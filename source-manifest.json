@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "534976dce70e8e087715d91044fb80f4018af208",
+  "workspaceCommit": "5c12865d9c7804939409a79cdb74b9eb02ddc45f",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "c02b1a1ad8611aff6024504b114351f9b9ea2fe1044c0181426a549041386e31",
+  "inventorySha256": "6caa14a660655e72a43ba0973cc267ef38adbbc4e196229bff1220341b26b200",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -12903,10 +12903,34 @@
       "sha256": "f3b0472c824c6e28391c60db92a2c2ea5fcd6bf7d2fc3c7949691e72d6f530d7"
     },
     {
+      "path": "artifacts/api-server/src/services/verigateNucleusAuthority.test.ts",
+      "mode": "100644",
+      "bytes": 5261,
+      "sha256": "dbdbd8d031e49dc3cab59fbece206d56ed318c511fc9a1cfe8673d9b1c3416f0"
+    },
+    {
+      "path": "artifacts/api-server/src/services/verigateNucleusAuthority.ts",
+      "mode": "100644",
+      "bytes": 6180,
+      "sha256": "d1fa59be3ec9a83d0caf9269d95288cd76f456ce533f96f3edf1abb9c478fcb2"
+    },
+    {
+      "path": "artifacts/api-server/src/services/verigateNucleusCanonical.test.ts",
+      "mode": "100644",
+      "bytes": 7407,
+      "sha256": "b21077fb0f899052d07a0a86b8367189d26a8792e81cdf0c70ea2f56fac68acc"
+    },
+    {
       "path": "artifacts/api-server/src/services/verigateNucleusCanonical.ts",
       "mode": "100644",
       "bytes": 6485,
       "sha256": "16ed34cb9b9b971712d3eb1d8611de9dca933ec34d48c0db8e3fec6b6a70de5f"
+    },
+    {
+      "path": "artifacts/api-server/src/services/verigateNucleusComposition.ts",
+      "mode": "100644",
+      "bytes": 3715,
+      "sha256": "13d9f087d93f497ce909cfd8ad267a392a8da8a1402be37873fb2569be16db23"
     },
     {
       "path": "artifacts/api-server/src/services/verigateNucleusContract.ts",
@@ -12939,6 +12963,12 @@
       "sha256": "3611b6a01bd2cc4ef1960af92fd2ec55134625b3619fb971cb1f31a8f5afa271"
     },
     {
+      "path": "artifacts/api-server/src/services/verigateNucleusLocalCanonical.ts",
+      "mode": "100644",
+      "bytes": 5863,
+      "sha256": "c332223efe6bd3d8df7bb43d27f2bc0317d0c0bebe8f524acd3ef9e5ba004f2e"
+    },
+    {
       "path": "artifacts/api-server/src/services/verigateNucleusOperational.test.ts",
       "mode": "100644",
       "bytes": 25632,
@@ -12951,10 +12981,28 @@
       "sha256": "4ef79c329a4b348f038600dd34dd90c6a842232894c07954376b9fe65d4c10a2"
     },
     {
+      "path": "artifacts/api-server/src/services/verigateNucleusPeer.ts",
+      "mode": "100644",
+      "bytes": 3646,
+      "sha256": "a0d45b28b5c83d270d1b261c4cb83396c57d673f0fd63b465d43e3e922b691f4"
+    },
+    {
       "path": "artifacts/api-server/src/services/verigateNucleusStore.ts",
       "mode": "100644",
       "bytes": 1958,
       "sha256": "f13372391174b2f47d8b5a01932e43bd5c7b7c2f7fd5611cb00d75694d72d02a"
+    },
+    {
+      "path": "artifacts/api-server/src/services/verigateNucleusTransport.test.ts",
+      "mode": "100644",
+      "bytes": 6409,
+      "sha256": "ae5a8ab7102bb33a6d40476c7c776ed058863cea40ca2b7c558c9b0c90a76859"
+    },
+    {
+      "path": "artifacts/api-server/src/services/verigateNucleusTransport.ts",
+      "mode": "100644",
+      "bytes": 3646,
+      "sha256": "193220518cc315786d2b12ee562766e5d7f382adfc70daa3925cc3fb338bab51"
     },
     {
       "path": "artifacts/api-server/src/services/verigateNucleusWire.ts",
@@ -13145,8 +13193,8 @@
     {
       "path": "artifacts/api-server/vitest.nucleus-verigate.config.ts",
       "mode": "100644",
-      "bytes": 489,
-      "sha256": "3dd713d6f70d6edb028b5fa86fac088688d5850e54daa3019c2df77beb268669"
+      "bytes": 654,
+      "sha256": "8bf48b6b9eac6abf31968a6327642658411fe4eca8a6e129d7d5a2b43749bb6b"
     },
     {
       "path": "artifacts/autospec/components.json",
