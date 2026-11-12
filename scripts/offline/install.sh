@@ -804,6 +804,7 @@ fi
 # The native Mac field nodes have separate Keychain identities. The public
 # enrollment requests still require an operator; installation never claims
 # that key creation is enrollment or live telemetry acceptance.
+node "$REPO_ROOT/scripts/offline/provision-nucleus-chain-key.cjs" "$ENV_FILE"
 if [ "$PLATFORM" = mac ]; then
   node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
 fi

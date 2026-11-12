@@ -178,3 +178,18 @@ operator/agent runbook.
 confirmed field lesson into a repeatable check; leave unknown serving-root,
 unwitnessed activation and physical-acceptance gaps explicit rather than making
 installation completion or service health stand in for production readiness.
+
+## Critical first-install coverage
+
+Treat RTOS with Isabelle, every in-scope Nucleus live API session, and VeriGate
+as critical commissioning requirements. Capture field work in maintained
+first-install scripts, regression gates and a canonical-baseline PR when absent;
+do not leave it as working-Mac-only repairs.
+
+**Why:** The operator explicitly prioritized these three capabilities and asked
+whether ongoing offline Hub work would actually work on the first installation.
+
+**How to apply:** Check a clean canonical source candidate without development
+credentials, preserve stronger remote safeguards, and distinguish source
+coverage from executed kernel proofs, complete session evidence and fresh-target
+acceptance. A bounded recent-receipt view cannot establish every live session.

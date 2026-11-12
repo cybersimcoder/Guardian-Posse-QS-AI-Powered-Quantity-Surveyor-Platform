@@ -131,6 +131,9 @@ a basis for subsequent read-only byte checks, not installed-runtime acceptance.
 
 **How to apply:** Invoke the private manager with the already-selected Node
 executable and scope both Node and pnpm wrappers to the build-child PATH.
+Check the actual Node version inside a package-manager child as well as in the
+parent shell: a Nix-wrapped manager can reset PATH and select an older Node even
+when the parent reports the desired major.
 Version and root-only offline policy probes are limited evidence: they do not
 prove all workspace importers, actual dependency installation or native runtime
 acceptance.

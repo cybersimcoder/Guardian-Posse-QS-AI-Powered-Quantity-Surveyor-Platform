@@ -47,7 +47,7 @@ if [ "$MODE" = toolchain ]; then
   exit 0
 fi
 if [ "$MODE" = audit ]; then
-  pnpm --filter @workspace/scripts run proofs:check
+  pnpm --filter @workspace/scripts run proofs:check --include-rtos-pcm --source-audit-only
   pnpm --filter @workspace/scripts run proofs:smt
   echo "Lightweight evaluation completed; source-only output is never full kernel or hardware acceptance."
 else

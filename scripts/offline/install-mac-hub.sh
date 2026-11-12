@@ -148,6 +148,8 @@ if [ "$PRODUCTION_BASELINE" = 1 ]; then
   [ -n "$EXPECTED_SOURCE_COMMIT" ] && [ "$UPDATE_URL_ONLY" = 0 ] && [ "$REMOVE_AUTOSTART" = 0 ] ||
     { echo "ERROR: --production-baseline requires --expected-source-commit and cannot repair/remove services." >&2; exit 1; }
   FULL_PLATFORMS=1
+  # The critical production profile must never silently select source-only proof.
+  WITH_ISABELLE=1
 fi
 
 if [ "$STRICT_OFFLINE" = 1 ]; then
@@ -929,7 +931,7 @@ else
 fi
 # Do not blanket-approve dependency hooks. Delivered platform binaries must
 # already be usable; a missing binary stops before credentials/schema/activation.
-pnpm exec esbuild --version ||
+pnpm --config.ignore-pnpmfile=true --filter @workspace/api-server exec esbuild --version ||
   die "Qualified native esbuild binary is unavailable. Preserve this attempt; do not enable all dependency hooks."
 if [ "$SOURCE_CANDIDATE_BUILD" = 1 ]; then
   pnpm run build:sovereign-source ||
@@ -943,6 +945,8 @@ fi
 # Both guarded builds compile the SDK/frontends/API after the regression gate.
 # Only release builds regenerate/check the compiled-media inventory; a verified
 # source checkout does not contain that media and cannot claim release acceptance.
+node "$REPO_ROOT/scripts/offline/provision-nucleus-chain-key.cjs" "$ENV_FILE" ||
+  die "Nucleus Hub chain key is not safely provisioned; refusing activation."
 [ -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ] ||
   die "Nucleus SDK build output is missing; Hub API cannot start."
 if ! node "$REPO_ROOT/scripts/offline/configure-local-hub-auth.cjs" "$ENV_FILE"; then
@@ -1227,13 +1231,13 @@ elif [ -f "$HARNESS" ]; then
   step "8. Formal verification (Isabelle)"
   if [ "$WITH_ISABELLE" = 1 ]; then
     info "Running required pre-staged Isabelle2024 kernel and SMT checks (no provisioning)."
-    GP_SOURCE_ROOT="$REPO_ROOT" bash "$HARNESS" --offline || {
+    GP_STRICT_OFFLINE="$STRICT_OFFLINE" GP_SOURCE_ROOT="$REPO_ROOT" bash "$HARNESS" --offline || {
       warn "Required Isabelle verification failed; installation is not accepted."
       exit 1
     }
   else
     info "Running lightweight source-audit + SMT check..."
-    GP_SOURCE_ROOT="$REPO_ROOT" bash "$HARNESS" --skip-proofs --offline || warn "Lightweight evaluation failed; proof readiness remains unverified."
+    GP_STRICT_OFFLINE="$STRICT_OFFLINE" GP_SOURCE_ROOT="$REPO_ROOT" bash "$HARNESS" --skip-proofs --offline || warn "Lightweight evaluation failed; proof readiness remains unverified."
   fi
 fi
 

@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.7 · **Issued:** 2026-11-12
+**Document:** GP-OPS-001 · **Revision:** 1.8 · **Issued:** 2026-11-12
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Start here — one manual, three levels
@@ -206,7 +206,7 @@ Choose exactly one path:
 
 ```sh
 (cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
-  /bin/bash scripts/offline/install.sh --production-baseline \
+  /bin/bash scripts/offline/install.sh --production-baseline --with-isabelle \
     --expected-source-commit "${GP_APPROVED_COMMIT:?Approved commit required}")
 ```
 
@@ -214,7 +214,7 @@ Choose exactly one path:
 
 ```sh
 (cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
-  /bin/bash scripts/offline/install.sh --full-hub --production-baseline \
+  /bin/bash scripts/offline/install.sh --full-hub --production-baseline --with-isabelle \
     --expected-source-commit "${GP_APPROVED_COMMIT:?Approved commit required}" \
     --migrate-from "${GP_OLD_ROOT:?Confirmed existing root required}" \
     --backup-restore-confirmed)
@@ -223,6 +223,18 @@ Choose exactly one path:
 For a prepared disconnected target add `--strict-offline` to the applicable
 command. There is no implicit online fallback. The backup flag is an operator
 attestation, not a backup/restore operation.
+
+The critical `--production-baseline` profile enforces the full proof gate even
+if the explicit `--with-isabelle` is omitted. These commands require verified native Isabelle2024
+and its dependencies. Set `ISABELLE_BIN` to the actual executable. A source audit,
+SMT-only result or skipped proof cannot satisfy `--with-isabelle`. Do not download
+a toolchain implicitly on a disconnected target.
+
+Before installation, run `node scripts/offline/audit-first-install-coverage.mjs`
+from the reviewed source. Follow
+[the critical-stack commissioning checklist](FIRST_INSTALL_CRITICAL_STACK.md).
+The audit checks source coverage only; it does not execute installation or prove
+live sessions, signed release media, receipt acceptance or native RTOS service operation.
 
 The production-baseline profile requires all eleven active Hub frontends rather than
 silently accepting an inherited core-only setting. The following inventory is
@@ -2654,6 +2666,10 @@ Supporting source references are for the maintainer, not extra operator guides:
 - `scripts/offline/MAC-HUB-CODEBOOK-PUBLICATION.md` — controlled codebook publication.
 - `scripts/offline/provision-nucleus-credentials.mjs` — non-rotating provisioning implementation.
 - `artifacts/api-server/src/routes/pentest-pi.ts` — campaign/receipt API contract.
+
+## Appendix — Critical-stack first-install checklist
+
+{{FIRST_INSTALL_CRITICAL_STACK}}
 
 No physical acceptance, release signing, source promotion or hosted publication is
 implied by issuing this manual. Installation and service configurations may or may

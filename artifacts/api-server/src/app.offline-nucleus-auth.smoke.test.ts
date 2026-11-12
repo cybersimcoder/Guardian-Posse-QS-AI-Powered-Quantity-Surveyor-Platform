@@ -16,6 +16,7 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
   beforeAll(async () => {
     vi.stubEnv("NODE_ENV", "test");
     vi.stubEnv("SESSION_SECRET", syntheticSecret);
+    vi.stubEnv("NUCLEUS_FIELD_CHAIN_KEY", "synthetic-nucleus-stream-key-not-session-key");
     vi.stubEnv("CLERK_SECRET_KEY", "");
     vi.stubEnv("CLERK_PUBLISHABLE_KEY", "");
     fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "gp-offline-governance-read-"));
