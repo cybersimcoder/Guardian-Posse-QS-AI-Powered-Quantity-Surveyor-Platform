@@ -29,6 +29,10 @@ private-storage and deployment boundaries is not an exhaustive security audit.
 - QS and Composer retain their dedicated hosted-auth resolvers. A CRM
   source-shape test now checks their maintained wiring rather than requiring
   obsolete inline ternaries. No authentication runtime was changed.
+- After separate explicit approval, the acceptance overlay was rebound to
+  reviewed source revision `a0d2cb7adde3df63e13ae7ba055a0493fb43d759`.
+  Its exact input-set checks, byte-hash checks and refusal-only guard were
+  retained. This does not apply an overlay or authorize running its output.
 
 ## Fixture repairs
 
@@ -63,8 +67,12 @@ Completed locally:
   those build inputs fixed setup without editing deployment configuration.
 - 300 deployment, source-export/inventory and dependency-policy Node tests
   passed.
-- The 41-file changed offline Node fixture set finished with 443 passes and
-  one failure: the pinned acceptance overlay refusal described below.
+- Before the approved pin review, the 41-file changed offline Node fixture
+  set finished with 443 passes and one failure: the old overlay binding
+  correctly refused three changed preimages. After rebinding, all 23 focused
+  acceptance preparation tests passed, including two added refusal cases.
+  The complete 41-file offline set then passed in one final command:
+  **446 tests passed, zero failed and zero skipped**.
   Initial runs as root or with an incomplete tool PATH were unsuitable for
   the non-root controls. The final run used an unprivileged user with the
   installed tools and a private freshly compiled Linux worker. It did not
@@ -108,21 +116,44 @@ journey to run. No production application fix was inferred from that error.
 The recording is component-level evidence, not a real Clerk, database or
 full-app authorization test.
 
+## Approved source-overlay binding review
+
+The former binding was revision
+`9a13ca0787b002ae3d96d820ef9bf08b664fbd06`. Every one of its 13 recorded
+hashes was verified against that Git revision before reviewing the differences.
+Ten current inputs remain byte-identical. Three changed:
+
+- API entry: additional audit-evidence/clock and public-telemetry/timing schema
+  startup initialization. These startup effects were inspected, not executed
+  by this source-only qualification.
+- Governance Vite configuration: removal of the development banner plugin.
+- QS Vite configuration: the existing opt-in frontend acceptance plugin,
+  compile-time flag and CSP header.
+
+Only these three hashes and the source revision were rebound. No API entry,
+database module, Vite configuration or native refusal-guard implementation was
+edited to achieve that binding. The retired reference app is not admitted:
+there are exactly 13 preimages, including 11 Vite configurations, and 26
+in-memory output files (one preserved preimage plus one refusal guard per
+input).
+
+Tests verify every original file remains unchanged, the precise first guard
+import, the complete output path set and the exact guard bytes. Every input
+individually rejects changed bytes and non-buffer data. Missing inputs,
+unknown additions and the retired reference app reject before preparation.
+The real ESM sentinel fixture still refuses every present marker value
+before an imported effect can run. Outputs remain
+`PREPARED_NOT_APPLIED_OR_QUALIFIED`, with native launch and production readiness
+false and no newly applied source commit.
+
 ## Remaining gates
 
-1. **Pinned Mac acceptance source overlay:** its maintained preimage pin is
-   still revision `9a13ca0787b002ae3d96d820ef9bf08b664fbd06`. Three current
-   inputs differ, so `ACCEPTANCE_OVERLAY_SOURCE_HASH_MISMATCH` correctly refuses
-   preparation. The retired frontend also makes the old fixed input counts
-   stale. The pin and refusal behavior were deliberately not changed merely
-   to make a test green. Rebinding needs a separate explicit decision and
-   review of the exact new preimages; it grants no native execution authority.
-2. **Live storage/service coverage:** the disposable database checks above
+1. **Live storage/service coverage:** the disposable database checks above
    do not qualify the 15 skipped live cases. No existing database was migrated
    or intentionally connected, and no live storage/service was activated.
-3. **Exact-head hosted checks:** must be evaluated on the published
+2. **Exact-head hosted checks:** must be evaluated on the published
    reconciliation, not inherited from the original PR head.
-4. **Approval to mark ready/merge:** not granted by the reconciliation request.
+3. **Approval to mark ready/merge:** not granted by the reconciliation request.
 
 Native Mac/Pi, real Isabelle/RTOS acceptance, independent human approval,
 live peer enrollment, production custody and real Clerk sign-in remain
