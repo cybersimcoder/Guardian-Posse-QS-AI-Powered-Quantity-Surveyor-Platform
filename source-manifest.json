@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "a0d2cb7adde3df63e13ae7ba055a0493fb43d759",
+  "workspaceCommit": "76ef7c1a21147120ac47b2df58aa0b43eb767c28",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "9b2a5e921b02bc1a85514525cca87cc217941f071bf5e6ff90dd44427093d2a5",
+  "inventorySha256": "ce3cc7604f181098e01bccabf4b9002b47d18f585611ac125c296ad0a000af6f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1937,8 +1937,8 @@
     {
       "path": "artifacts/api-server/src/app.offline-nucleus-auth.smoke.test.ts",
       "mode": "100644",
-      "bytes": 19812,
-      "sha256": "b4bf2efd5131a397c808d623e6274f45d341d7b06cdeb4159e37c93d7c9e3ec3"
+      "bytes": 20630,
+      "sha256": "fc9e37848fbeb2cf87ef295b98cac2a9ff653c1c35f87bbba682f05df992a826"
     },
     {
       "path": "artifacts/api-server/src/app.platform-pi-auth.smoke.test.ts",
@@ -1949,8 +1949,8 @@
     {
       "path": "artifacts/api-server/src/app.ts",
       "mode": "100644",
-      "bytes": 52740,
-      "sha256": "78f091b524e2f44334a3cae8b7f41ee322141c42524a6b2b4cc4918aaa8affac"
+      "bytes": 53056,
+      "sha256": "6559672a29c0cfef185e5f70d4800bf9bdbfa412001d4b5ef8fd469d2e777f24"
     },
     {
       "path": "artifacts/api-server/src/assets/edge-hosted-presence.cjs",
@@ -3161,8 +3161,8 @@
     {
       "path": "artifacts/api-server/src/lib/nucleusFieldReceiptVerification.ts",
       "mode": "100644",
-      "bytes": 6752,
-      "sha256": "d78bc244483530b076056fe941484f4c949bcb135f0756d1023754da12bc90db"
+      "bytes": 7411,
+      "sha256": "4286a329d278d48b1a97c8714eff6d204ebf378434897d05f19d97c3c7779f95"
     },
     {
       "path": "artifacts/api-server/src/lib/nucleusKeyProvisioner.smoke.test.ts",
@@ -6419,8 +6419,8 @@
     {
       "path": "artifacts/api-server/src/routes/index.ts",
       "mode": "100644",
-      "bytes": 96751,
-      "sha256": "5b9e0f9c1c79d919688c8c5156caa98cdebc75ec4c58a004f44459b1f69f0f3a"
+      "bytes": 96867,
+      "sha256": "c157be034bfb05175904f1dbb772031f89ce1d1cdb66582829147b1fa21b048b"
     },
     {
       "path": "artifacts/api-server/src/routes/inference-crta.smoke.test.ts",
@@ -7223,8 +7223,8 @@
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.auth.test.ts",
       "mode": "100644",
-      "bytes": 15147,
-      "sha256": "17620687d9a8fd7883c287ee2e1c13afd52ff5c0854cb1dee8bdd998a3439e27"
+      "bytes": 18221,
+      "sha256": "cc650da331b8b7f597fe19fbfa6692faa6eea5f92f1a6086ad445ec875444e7c"
     },
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.owner-telemetry.test.ts",
@@ -7235,8 +7235,8 @@
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.smoke.test.ts",
       "mode": "100644",
-      "bytes": 1433,
-      "sha256": "17e520182e42f52c77e50ab8f7822b57f633cdccecd042244a058f9415f348af"
+      "bytes": 1584,
+      "sha256": "ce0b72f57bc6de644eeccbcbd41e96b1650b26a887c504532cad5c223d30ea5c"
     },
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.telemetry-summary.test.ts",
@@ -7247,8 +7247,8 @@
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.ts",
       "mode": "100644",
-      "bytes": 32787,
-      "sha256": "26e34f3092b1b8879e783109cbd31943a1994729d4ce803ac236d294fa97fc91"
+      "bytes": 32965,
+      "sha256": "f839a3b202e8403f8f5e160c89071487b2c8d45aea1b9492532d6076323b5b31"
     },
     {
       "path": "artifacts/api-server/src/routes/nucleus-keys.smoke.test.ts",
@@ -29591,8 +29591,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/pages/useVerigateOperationalEvidence.ts",
       "mode": "100644",
-      "bytes": 5169,
-      "sha256": "3ec7a4ef3193e35e4c0149a827bbf5b06f4cddc8974379f1cb7557b676ba5720"
+      "bytes": 5649,
+      "sha256": "3ab0b883d179c8af43c49b97515b0ada78257e30a246e77bfe838434dbacb70c"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/VcgIntegration.tsx",
@@ -29639,8 +29639,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/pages/VerigateProduct.tsx",
       "mode": "100644",
-      "bytes": 28763,
-      "sha256": "a6a9a4d9122cd247ada81b4fb16f9b8aedc8b28fc9db942a087988e243b28079"
+      "bytes": 29357,
+      "sha256": "582610b6efcef1f53c8ac0825304ef0329625d0d8e85e7ec731b495dd8b6a5fe"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/VerigateSovereignBridge.tsx",
@@ -39749,8 +39749,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 155513,
-      "sha256": "ec491d0847c6d50515a7aeb58c3cba4b1749742a043928970d419b38d8ef6928"
+      "bytes": 156000,
+      "sha256": "a21195e7b1698fe4b3016d4e7483ec528b557515511f8f64da6c66a1dc56c4c2"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -40367,14 +40367,14 @@
     {
       "path": "lib/api-client-react/src/generated/api.schemas.ts",
       "mode": "100644",
-      "bytes": 216013,
-      "sha256": "513ce4dad21d4be77f761e4393d58d696d8d161a2e4f87b967a769c14e4c1806"
+      "bytes": 218722,
+      "sha256": "898aa879c67d2e967c9d0ca939d08553a19639e6818744a679d714e53ef9ba8a"
     },
     {
       "path": "lib/api-client-react/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 802835,
-      "sha256": "725cc97bcec0ea4d0a140440f33bccb2bd6e0e1c67b3c11ad9f6c83cf894128c"
+      "bytes": 805362,
+      "sha256": "99e0806640eeae52dc4627a0629ccba0a3d71bed43a97a4d85ad58b4a444ee17"
     },
     {
       "path": "lib/api-client-react/src/index.ts",
@@ -40421,8 +40421,8 @@
     {
       "path": "lib/api-spec/openapi.yaml",
       "mode": "100644",
-      "bytes": 460469,
-      "sha256": "6fca4c54de6072fecd5b090f6cc5a211d772c422ebc73f1871dbc5420dfe5d1d"
+      "bytes": 463213,
+      "sha256": "1ca3898b9e2660d4abedb4b36399846c4a2ea1e5184191124869eeb576d109ba"
     },
     {
       "path": "lib/api-spec/orval.config.ts",
@@ -40445,8 +40445,8 @@
     {
       "path": "lib/api-zod/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 395700,
-      "sha256": "b2e45012d33b5f92ad43fd2f64b511e6b739421e10b6c3604f5d2293f5ccce70"
+      "bytes": 397336,
+      "sha256": "bea6993c1e387e03d7fc169cc35994cadc6eefe53b983d374d91a59959e7b156"
     },
     {
       "path": "lib/api-zod/src/generated/types/agentResult.ts",
@@ -43157,8 +43157,8 @@
     {
       "path": "lib/api-zod/src/generated/types/index.ts",
       "mode": "100644",
-      "bytes": 40279,
-      "sha256": "641c63c10fa0586a22131cb377c63eecb5c99a97f7405845ad46eaed86ed26d3"
+      "bytes": 40747,
+      "sha256": "d4f67a65fee8830c23d230bdff8bc671d6cb5a4debf65787c6e5eb5878254a68"
     },
     {
       "path": "lib/api-zod/src/generated/types/intakeRecruitingReceivedApplication200.ts",
@@ -48869,8 +48869,8 @@
     {
       "path": "scripts/offline/build-operator-manual.py",
       "mode": "100644",
-      "bytes": 16236,
-      "sha256": "e6bbcfc301a264fa54d89b6ced3b30fa2d9d0239e42ccd9c1754339f62c18f94"
+      "bytes": 16357,
+      "sha256": "9576ecdde16aa9158fc36ba9d9563822c7abe853e9afd3e0f1a38334ea70c966"
     },
     {
       "path": "scripts/offline/build-pi-image.sh",
@@ -49463,8 +49463,8 @@
     {
       "path": "scripts/offline/install-mac-hub.sh",
       "mode": "100755",
-      "bytes": 82962,
-      "sha256": "69db78dbc55cee1280507435c8a278a2313a0c28365307f341ff3263e04b1b25"
+      "bytes": 83221,
+      "sha256": "d31040123cd9ff6c2af5ac98801e6157f145b8aa22194f55d73bb5ecd5e55cda"
     },
     {
       "path": "scripts/offline/install-mint-pi-telemetry.sh",
@@ -49535,8 +49535,8 @@
     {
       "path": "scripts/offline/install.sh",
       "mode": "100755",
-      "bytes": 49882,
-      "sha256": "38e9521d9950fa739ab2b8b8a7a9c98c00d98c76772908f5d053059eacb8e6dc"
+      "bytes": 49960,
+      "sha256": "c1f42eb8f3125391cfafa2e9c1da4bd2d72db8df2cd9ae1259ed089ed9567e1e"
     },
     {
       "path": "scripts/offline/installation-receipt.mjs",

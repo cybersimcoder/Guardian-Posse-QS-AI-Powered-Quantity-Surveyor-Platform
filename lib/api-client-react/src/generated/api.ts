@@ -346,6 +346,7 @@ import type {
   VaultResumeMetadataEnvelope,
   VaultResumeMetadataUpdate,
   VerifyOwnedAuditEvidenceChainParams,
+  VerigateNativeEvidence,
   VerigateOperationalEvidence,
   WhiteLabelWorkspaceTelemetry,
   WorkspacePackageManifest,
@@ -8780,6 +8781,84 @@ export const useCheckRecruiterMailboxAccess = <TError = ErrorType<void>,
       > => {
       return useMutation(getCheckRecruiterMailboxAccessMutationOptions(options));
     }
+
+export const getGetVerigateNativeEvidenceUrl = () => {
+
+
+
+
+  return `/api/verigate/native-evidence`
+}
+
+/**
+ * Read-only native source adapter. Uses existing enrollment and ingestion, not the anonymous evaluation ledger. No payload bytes or keys are returned. Signature provenance does not establish hardware acceptance, calibration, or a VeriGate payload verdict.
+ * @summary Re-verify owner-bound retained Pi and Nucleus Field receipts
+ */
+export const getVerigateNativeEvidence = async ( options?: Parameters<typeof customFetch>[1]): Promise<VerigateNativeEvidence> => {
+
+  return customFetch<VerigateNativeEvidence>(getGetVerigateNativeEvidenceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetVerigateNativeEvidenceQueryKey = () => {
+    return [
+    `/api/verigate/native-evidence`
+    ] as const;
+    }
+
+
+export const getGetVerigateNativeEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof getVerigateNativeEvidence>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVerigateNativeEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetVerigateNativeEvidenceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getVerigateNativeEvidence>>> = ({ signal }) => getVerigateNativeEvidence({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVerigateNativeEvidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetVerigateNativeEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof getVerigateNativeEvidence>>>
+export type GetVerigateNativeEvidenceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Re-verify owner-bound retained Pi and Nucleus Field receipts
+ */
+
+export function useGetVerigateNativeEvidence<TData = Awaited<ReturnType<typeof getVerigateNativeEvidence>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVerigateNativeEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetVerigateNativeEvidenceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetVerigateOperationalEvidenceUrl = () => {
 

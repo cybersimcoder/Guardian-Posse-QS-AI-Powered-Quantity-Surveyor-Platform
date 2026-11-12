@@ -13,6 +13,7 @@ import { isPentestPiKeyReadPath } from "./lib/pentestPiKeyReadPath.js";
 import { isOfflineFleetBrowserReadPath } from "./lib/offlineFleetBrowserAccess.js";
 import { skipOfflineClerkDecoration } from "./lib/offlineIdentityMode.js";
 import { handleOfflineNucleusAuth } from "./middleware/offlineNucleusAuth.js";
+import { isNucleusFieldSignedPost } from "./middleware/nucleusFieldSignedPaths.js";
 import { isPublicOverwatchCatalogPath } from "./lib/publicOverwatchCatalogPath.js";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import {
@@ -709,6 +710,8 @@ function isVerifiedExchangePiOwnerRequest(req: Request): boolean {
 }
 
 app.use((req: Request, res: Response, next: NextFunction) => {
+  // Machine event authentication remains in the enrolled signed-event handler.
+  if (isNucleusFieldSignedPost(req.method, req.originalUrl)) return next();
   if (handleOfflineNucleusAuth(req, res, next)) return;
   if (skipOfflineClerkDecoration(req, res, next)) return;
   if (isPentestPiKeyReadPath(req.method, req.originalUrl)) return next();
@@ -853,6 +856,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // other artifacts that don't use Clerk are unaffected.
 // CRM public-read routes skip both Clerk passes — they are fully anonymous.
 app.use((req: Request, res: Response, next: NextFunction) => {
+  if (isNucleusFieldSignedPost(req.method, req.originalUrl)) return next();
   if (handleOfflineNucleusAuth(req, res, next)) return;
   if (skipOfflineClerkDecoration(req, res, next)) return;
   if (isPentestPiKeyReadPath(req.method, req.originalUrl)) return next();

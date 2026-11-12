@@ -16,6 +16,7 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
   beforeAll(async () => {
     vi.stubEnv("NODE_ENV", "test");
     vi.stubEnv("SESSION_SECRET", syntheticSecret);
+    vi.stubEnv("NUCLEUS_FIELD_CHAIN_KEY", "synthetic-nucleus-stream-key-not-session-key");
     vi.stubEnv("CLERK_SECRET_KEY", "");
     vi.stubEnv("CLERK_PUBLISHABLE_KEY", "");
     fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "gp-offline-governance-read-"));
@@ -49,6 +50,21 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
     if (!address || typeof address === "string") throw new Error("Test server not listening");
     base = `http://127.0.0.1:${address.port}`;
   }, 120000);
+
+  it("dispatches canonical and legacy signed events without a browser session through both Clerk passes", async () => {
+    for (const prefix of ["/api", "/api-server/api"]) {
+      for (const namespace of ["nucleus", "neurpac"]) {
+        for (const event of ["heartbeat", "receipt"]) {
+          const response = await fetch(`${base}${prefix}/${namespace}/field/${event}`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+          });
+          expect(response.status).toBe(400);
+          expect(await response.json()).toMatchObject({ ok: false, error: "invalid signed event schema" });
+          expect(response.headers.get("location")).toBeNull();
+        }
+      }
+    }
+  });
 
   afterAll(async () => {
     if (server) await new Promise<void>((resolve, reject) =>

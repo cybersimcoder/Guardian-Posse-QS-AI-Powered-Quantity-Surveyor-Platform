@@ -3945,6 +3945,44 @@ export const CheckRecruiterMailboxAccessResponse = zod.object({
 
 
 /**
+ * Read-only native source adapter. Uses existing enrollment and ingestion, not the anonymous evaluation ledger. No payload bytes or keys are returned. Signature provenance does not establish hardware acceptance, calibration, or a VeriGate payload verdict.
+ * @summary Re-verify owner-bound retained Pi and Nucleus Field receipts
+ */
+
+export const getVerigateNativeEvidenceResponseSourcesItemReceiptsMax = 5;
+
+export const getVerigateNativeEvidenceResponseSourcesMin = 2;
+export const getVerigateNativeEvidenceResponseSourcesMax = 2;
+
+
+
+export const GetVerigateNativeEvidenceResponse = zod.object({
+  "schema": zod.enum(['gp.verigate.native-evidence.v1']),
+  "scope": zod.enum(['authenticated_owner']),
+  "capturedAt": zod.string(),
+  "expiresAt": zod.string(),
+  "sources": zod.array(zod.object({
+  "source": zod.enum(['pi_telemetry', 'nucleus_field']),
+  "state": zod.enum(['available', 'unavailable']),
+  "receipts": zod.array(zod.object({
+  "receiptId": zod.string(),
+  "nodeId": zod.string(),
+  "credentialId": zod.string(),
+  "sequence": zod.int().min(1),
+  "issuedAt": zod.string().nullable(),
+  "retainedAt": zod.string().nullable(),
+  "signature": zod.enum(['verified', 'failed', 'unknown']),
+  "chainBinding": zod.enum(['genesis', 'predecessor_matches', 'gap', 'mismatch', 'unknown']),
+  "credentialState": zod.enum(['active', 'inactive', 'unknown']),
+  "recent": zod.boolean()
+})).max(getVerigateNativeEvidenceResponseSourcesItemReceiptsMax)
+})).min(getVerigateNativeEvidenceResponseSourcesMin).max(getVerigateNativeEvidenceResponseSourcesMax),
+  "productionAccepted": zod.literal(false),
+  "boundary": zod.string()
+})
+
+
+/**
  * @summary Installation-admin VeriGate retention evidence; never physical issuer acceptance
  */
 export const getVerigateOperationalEvidenceResponseSampledReceiptCountMin = 0;
