@@ -16,7 +16,9 @@ export function checkGovernanceAlphaConfiguration(env = process.env) {
   add("supported_event_mac_algorithm", ["sha256", "sha384", "sha512"].includes(env.AUDIT_HMAC_ALG ?? "sha384"));
   add("event_key_and_explicit_id", present(env.AUDIT_SIGNING_KEY) && id.test(env.AUDIT_SIGNING_KEY_ID ?? ""));
   let ringValid = true;
+  const eventKeys = [env.AUDIT_SIGNING_KEY];
   try {
+    if ((env.AUDIT_SIGNING_KEY_RING?.length ?? 0) > 131072) throw new Error("EVENT_RING_TOO_LARGE");
     const entries = JSON.parse(env.AUDIT_SIGNING_KEY_RING ?? "[]");
     const ids = new Set();
     if (!Array.isArray(entries) || entries.length > 128) ringValid = false;
@@ -26,18 +28,25 @@ export function checkGovernanceAlphaConfiguration(env = process.env) {
         ringValid = false;
       }
       ids.add(entry?.keyId);
+      eventKeys.push(entry?.key);
     }
   } catch { ringValid = false; }
   add("event_verify_only_key_ring", ringValid);
   let aurValid = true;
-  try { configurationFromEnvironment(env); } catch { aurValid = false; }
+  let aurKeys = [];
+  try { aurKeys = [...configurationFromEnvironment(env).keys.values()]; } catch { aurValid = false; }
   add("aur_key_and_explicit_id", aurValid && present(env.COMPLIANCE_RECEIPT_KEY) &&
     id.test(env.COMPLIANCE_RECEIPT_KEY_ID ?? ""));
   const nucleus = env.NUCLEUS_FIELD_CHAIN_KEY ?? env.PLATFORM_ENCRYPTION_KEY;
   add("nucleus_hub_chain_key", present(nucleus));
-  const keys = [env.AUDIT_SIGNING_KEY, env.COMPLIANCE_RECEIPT_KEY, nucleus];
-  add("independent_signing_families", keys.every(present) && new Set(keys).size === keys.length &&
-    keys.every(key => key !== env.SESSION_SECRET));
+  // Verification-only keys remain cryptographic authority for retained history.
+  // Allow repeated material within a family, but never across families/session.
+  const families = [eventKeys, aurKeys, [nucleus]];
+  const independent = ringValid && aurValid &&
+    families.every(keys => keys.length > 0 && keys.every(present)) &&
+    families.every((keys, index) => keys.every(key =>
+      key !== env.SESSION_SECRET && families.slice(index + 1).every(other => !other.includes(key))));
+  add("independent_signing_families", independent);
   return {
     schema: "gp.governance.customer-alpha-config.v1",
     status: checks.every(check => check.status === "PRESENT")
