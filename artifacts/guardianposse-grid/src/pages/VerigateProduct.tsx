@@ -5,6 +5,7 @@ import {
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AIGovAmbient } from '@/components/AIGovAmbient';
+import VerigateNativeEvidenceCard from './VerigateNativeEvidenceCard';
 
 function ClaimTag({ type }: { type: 'Built' | 'Measured' | 'Proposed' | 'Synthetic' | 'Disclosure' }) {
   const styles = {
@@ -60,14 +61,14 @@ const CAPABILITIES = [
   },
   {
     id: 'VG-SI',
-    state: 'Proposed' as const,
-    title: 'System integration',
+    state: 'Built' as const,
+    title: 'Native source readback',
     subtitle: 'GP-#704 · VG-DXIV · VG-SI',
-    color: 'text-sky-400',
-    description: 'Connect governed evidence flows through proposed authenticated APIs while preserving source identity and chain continuity.',
+    color: 'text-emerald-400',
+    description: 'Read retained Pi and Nucleus Field receipts through an owner-scoped authenticated API. Re-verify enrolled source signatures and immediate predecessor bindings; production acceptance remains separate.',
     claims: [
-      'Proposed connected evidence flows',
-      'Source identity preservation remains a proposed capability',
+      'Owner-scoped native receipt re-verification',
+      'Historical evidence, active credentials, and freshness shown separately',
     ]
   },
 ];
@@ -181,12 +182,12 @@ export default function VerigateProduct() {
             </h2>
             <div className="text-sm text-muted-foreground leading-relaxed space-y-4">
               <p className="font-bold text-foreground">
-                The current deliverable excludes real production integration and specific authentication forms.
+                The downloadable 0.1.0 evaluation kit has the exclusions below. The platform now has a separate owner-scoped native receipt readback; its evidence and acceptance boundaries are shown separately.
               </p>
               <ul className="list-disc pl-5 space-y-2 text-muted-foreground/90">
                 <li><strong>Media Exclusion:</strong> Media, video, and image sealing implementations are explicitly excluded from this release.</li>
-                <li><strong>No Production API:</strong> A production API/auth service and real decoder telemetry are not provided.</li>
-                <li><strong>No Receipt Provenance:</strong> Ed25519 receipt provenance and fitted calibration are excluded.</li>
+                <li><strong>Evaluation Kit API Scope:</strong> The standalone kit does not include a production API/auth service or real decoder telemetry. The platform native-source adapter uses existing authenticated Pi and Nucleus Field receipt stores.</li>
+                <li><strong>Evaluation Receipt Provenance:</strong> The kit's receipts remain unkeyed digests; fitted calibration is excluded. The separate native-source adapter re-verifies enrolled Ed25519 source evidence and, for Nucleus Field, its retained Hub chain tag.</li>
                 <li><strong>No Execution Guarantees:</strong> Does not provide latency/WCET guarantees, certifications, or automatic compliance.</li>
                 <li><strong>Signature Scope:</strong> The detached publisher signature authenticates the downloadable release archive only, not the runtime receipts themselves.</li>
               </ul>
@@ -196,6 +197,7 @@ export default function VerigateProduct() {
                 </p>
               </div>
             </div>
+            <VerigateNativeEvidenceCard />
           </article>
 
           <article className="pl-6 border-l-2 border-border/30 relative mt-16">

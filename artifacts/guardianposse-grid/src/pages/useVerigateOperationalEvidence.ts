@@ -5,12 +5,23 @@ import { parseEvidence, isFresh, evidenceDeadline, POLL_MS, REQUEST_TIMEOUT_MS, 
 
 /** Raw Clerk JWT -> server-verified exchange (Authorization: Bearer, no body) -> API JWT -> read-only GET. Token is never persisted or cached. */
 export function useVerigateOperationalEvidence(): EvidenceState & { refresh: () => void } {
+  return useVerigateEvidence("verigate/operational-evidence", parseEvidence, isFresh, evidenceDeadline);
+}
+
+/** Same session isolation, bounded requests and expiry for each independent source. */
+export function useVerigateEvidence<T>(
+  endpoint: string,
+  parseSnapshot: (value: unknown) => T | null,
+  fresh: (value: T) => boolean,
+  deadline: (value: T) => number,
+): { status: EvidenceStatus; data: T | null; refresh: () => void } {
+  type State = { status: EvidenceStatus; data: T | null };
   const { getToken, isLoaded, isSignedIn, userId, sessionId } = useAuth();
   const tokenRef = useRef(getToken);
   tokenRef.current = getToken;
   const eligible = !!(isLoaded && isSignedIn && userId);
   const scope = `${userId ?? ""}|${sessionId ?? ""}|${eligible}`;
-  const [state, setState] = useState<{ scope: string; value: EvidenceState }>({ scope, value: { status: "loading", data: null } });
+  const [state, setState] = useState<{ scope: string; value: State }>({ scope, value: { status: "loading", data: null } });
   const [, setTick] = useState(0);
   const pollRef = useRef<() => void>(() => {});
 
@@ -20,7 +31,7 @@ export function useVerigateOperationalEvidence(): EvidenceState & { refresh: () 
     let live = true, inFlight = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let ctl: AbortController | null = null;
-    const put = (value: EvidenceState) => { if (live) setState({ scope, value }); };
+    const put = (value: State) => { if (live) setState({ scope, value }); };
     const run = async () => {
       if (!live || inFlight) return;
       inFlight = true;
@@ -44,15 +55,15 @@ export function useVerigateOperationalEvidence(): EvidenceState & { refresh: () 
         if (!live || c.signal.aborted) return;
         const apiToken = typeof exBody?.token === "string" && exBody.token ? exBody.token : null;
         if (!apiToken) { put({ status: "unavailable", data: null }); return; }
-        const res = await call("verigate/operational-evidence", apiToken, "GET");
+        const res = await call(endpoint, apiToken, "GET");
         if (!live || c.signal.aborted) return;
         if (res.status === 401 || res.status === 403) { put({ status: "forbidden", data: null }); return; }
         if (!res.ok) { put({ status: "unavailable", data: null }); return; }
         const body = await Promise.race([res.json() as Promise<unknown>, aborted]);
         if (!live || c.signal.aborted) return;
-        const d = parseEvidence(body);
+        const d = parseSnapshot(body);
         if (!d) put({ status: "invalid", data: null });
-        else put(isFresh(d) ? { status: "ready", data: d } : { status: "stale", data: null });
+        else put(fresh(d) ? { status: "ready", data: d } : { status: "stale", data: null });
       } catch {
         put({ status: "unavailable", data: null });
       } finally {
@@ -72,20 +83,20 @@ export function useVerigateOperationalEvidence(): EvidenceState & { refresh: () 
       document.removeEventListener("visibilitychange", recompute);
       window.removeEventListener("focus", recompute);
     };
-  }, [scope, eligible]);
+  }, [scope, eligible, endpoint, parseSnapshot, fresh]);
 
   useEffect(() => {
     const data = state.scope === scope ? state.value.data : null;
     if (!data || state.value.status !== "ready") return;
     const timer = setTimeout(() => setState(p =>
       p.scope === scope && p.value.data === data ? { scope, value: { status: "stale", data: null } } : p,
-    ), Math.max(0, evidenceDeadline(data) - Date.now()));
+    ), Math.max(0, deadline(data) - Date.now()));
     return () => clearTimeout(timer);
-  }, [state, scope]);
+  }, [state, scope, deadline]);
 
   const refresh = useCallback(() => pollRef.current(), []);
-  let value: EvidenceState = state.scope === scope ? state.value : { status: (eligible ? "loading" : "anonymous") as EvidenceStatus, data: null };
-  if (value.status === "ready" && value.data && !isFresh(value.data)) value = { status: "stale", data: null };
+  let value: State = state.scope === scope ? state.value : { status: (eligible ? "loading" : "anonymous") as EvidenceStatus, data: null };
+  if (value.status === "ready" && value.data && !fresh(value.data)) value = { status: "stale", data: null };
   if (!eligible) value = { status: "anonymous", data: null };
   return { ...value, refresh };
 }

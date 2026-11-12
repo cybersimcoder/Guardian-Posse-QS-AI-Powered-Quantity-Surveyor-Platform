@@ -52,6 +52,8 @@ describe("guardianposse-grid VerigateProduct — smoke", () => {
     // Check for specific scope claims
     expect(container.textContent).toContain("five deterministic checks");
     expect(container.textContent).toContain("Clean verified, drifted caveated, corrupted/injected rejected");
+    expect(screen.getByRole("heading", { name: "Hub and Pi receipt provenance" })).toBeTruthy();
+    expect(container.textContent).toContain("Owner-scoped native receipt re-verification");
     
     // Check exclusions
     expect(container.textContent).toContain("Media, video, and image sealing implementations are explicitly excluded");

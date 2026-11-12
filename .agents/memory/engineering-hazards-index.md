@@ -4,6 +4,7 @@ description: Focused runtime, dependency, serialization and source-validation le
 ---
 
 - [JSON calendar dates](json-calendar-date-validation.md) — generated Date validators can reject valid JSON date strings; normalize strictly and test the HTTP boundary.
+- [Generated API declarations](generated-api-declaration-refresh.md) — this workspace's codegen does not build declarations; refresh libs before leaf typechecks.
 - [Drizzle table-filter enum safety](drizzle-table-filter-enums.md) — reduced-schema pushes can target unrelated global enums and exit zero after a database error.
 - [Fail-closed Bash exit handling](fail-closed-bash-exit-handling.md) — security gates must not rely on `set -e`; conditional callers and cleanup traps can erase failures.
 - [Native process lifecycle](native-process-lifecycle.md) — IPC loss can strand Node's aggregate close event; bounded completion and verified process-group exit are separate requirements.

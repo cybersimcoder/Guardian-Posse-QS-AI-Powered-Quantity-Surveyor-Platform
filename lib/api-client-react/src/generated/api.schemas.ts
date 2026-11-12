@@ -2863,6 +2863,102 @@ export interface RecruiterReadiness {
   limitations: string[];
 }
 
+export type VerigateNativeReceiptSignature = typeof VerigateNativeReceiptSignature[keyof typeof VerigateNativeReceiptSignature];
+
+
+export const VerigateNativeReceiptSignature = {
+  verified: 'verified',
+  failed: 'failed',
+  unknown: 'unknown',
+} as const;
+
+export type VerigateNativeReceiptChainBinding = typeof VerigateNativeReceiptChainBinding[keyof typeof VerigateNativeReceiptChainBinding];
+
+
+export const VerigateNativeReceiptChainBinding = {
+  genesis: 'genesis',
+  predecessor_matches: 'predecessor_matches',
+  gap: 'gap',
+  mismatch: 'mismatch',
+  unknown: 'unknown',
+} as const;
+
+export type VerigateNativeReceiptCredentialState = typeof VerigateNativeReceiptCredentialState[keyof typeof VerigateNativeReceiptCredentialState];
+
+
+export const VerigateNativeReceiptCredentialState = {
+  active: 'active',
+  inactive: 'inactive',
+  unknown: 'unknown',
+} as const;
+
+export interface VerigateNativeReceipt {
+  receiptId: string;
+  nodeId: string;
+  credentialId: string;
+  /** @minimum 1 */
+  sequence: number;
+  /** @nullable */
+  issuedAt: string | null;
+  /** @nullable */
+  retainedAt: string | null;
+  signature: VerigateNativeReceiptSignature;
+  chainBinding: VerigateNativeReceiptChainBinding;
+  credentialState: VerigateNativeReceiptCredentialState;
+  recent: boolean;
+}
+
+export type VerigateNativeSourceSource = typeof VerigateNativeSourceSource[keyof typeof VerigateNativeSourceSource];
+
+
+export const VerigateNativeSourceSource = {
+  pi_telemetry: 'pi_telemetry',
+  nucleus_field: 'nucleus_field',
+} as const;
+
+export type VerigateNativeSourceState = typeof VerigateNativeSourceState[keyof typeof VerigateNativeSourceState];
+
+
+export const VerigateNativeSourceState = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export interface VerigateNativeSource {
+  source: VerigateNativeSourceSource;
+  state: VerigateNativeSourceState;
+  /** @maxItems 5 */
+  receipts: VerigateNativeReceipt[];
+}
+
+export type VerigateNativeEvidenceSchema = typeof VerigateNativeEvidenceSchema[keyof typeof VerigateNativeEvidenceSchema];
+
+
+export const VerigateNativeEvidenceSchema = {
+  'gpverigatenative-evidencev1': 'gp.verigate.native-evidence.v1',
+} as const;
+
+export type VerigateNativeEvidenceScope = typeof VerigateNativeEvidenceScope[keyof typeof VerigateNativeEvidenceScope];
+
+
+export const VerigateNativeEvidenceScope = {
+  authenticated_owner: 'authenticated_owner',
+} as const;
+
+export interface VerigateNativeEvidence {
+  schema: VerigateNativeEvidenceSchema;
+  scope: VerigateNativeEvidenceScope;
+  capturedAt: string;
+  expiresAt: string;
+  /**
+     * @minItems 2
+     * @maxItems 2
+     */
+  sources: VerigateNativeSource[];
+  productionAccepted: false;
+  boundary: string;
+}
+
 export type VerigateOperationalEvidenceScope = typeof VerigateOperationalEvidenceScope[keyof typeof VerigateOperationalEvidenceScope];
 
 

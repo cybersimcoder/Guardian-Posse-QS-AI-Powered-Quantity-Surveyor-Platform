@@ -7,6 +7,8 @@ import { parseEvidence, isFresh } from "./verigateOperationalEvidenceModel";
 const auth = vi.hoisted(() => ({ useAuth: vi.fn() }));
 vi.mock("@clerk/react", () => ({ useAuth: auth.useAuth }));
 vi.mock("../lib/api", () => ({ API_BASE: "/api/" }));
+// This suite isolates the legacy ledger; the native adapter has its own tests.
+vi.mock("./VerigateNativeEvidenceCard", () => ({ default: () => null }));
 
 const make = (o: Record<string, unknown> = {}) => ({
   capturedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 120_000).toISOString(),

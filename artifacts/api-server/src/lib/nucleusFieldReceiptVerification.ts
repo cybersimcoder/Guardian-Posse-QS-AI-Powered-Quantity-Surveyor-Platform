@@ -37,17 +37,23 @@ function failedBlocks(value: unknown): string[] | null {
 }
 
 /** Re-verifies durable provenance and distinguishes integrity failure from unavailable evidence. */
-export async function verifyNucleusFieldReceipt(receiptId: string): Promise<NucleusFieldReceiptVerification> {
+export async function verifyNucleusFieldReceipt(
+  receiptId: string,
+  scope?: { ownerId: string; query: (sql: string, values: unknown[]) => Promise<{ rows: Row[] }> },
+): Promise<NucleusFieldReceiptVerification> {
   const key = chainKey();
   if (!key) return { status: "unknown" };
+  if (scope && !scope.ownerId) return { status: "unknown" };
+  const query = scope?.query ?? ((sql: string, values: unknown[]) => pool.query(sql, values));
   try {
-    const found = await pool.query(
+    const found = await query(
       `SELECT r.*, c.public_key AS historical_public_key,
         c.public_key_fingerprint AS credential_public_key_fingerprint
        FROM nucleus_field_receipts r
        JOIN nucleus_field_credentials c ON c.credential_id=r.credential_id AND c.node_id=r.node_id
-       WHERE r.receipt_id=$1`,
-      [receiptId],
+       ${scope ? "JOIN nucleus_field_nodes n ON n.node_id=r.node_id" : ""}
+       WHERE r.receipt_id=$1 ${scope ? "AND n.owner_id=$2" : ""}`,
+      scope ? [receiptId, scope.ownerId] : [receiptId],
     );
     const row = found.rows[0] as Row | undefined;
     if (!row) return { status: "unknown" };
@@ -85,9 +91,12 @@ export async function verifyNucleusFieldReceipt(receiptId: string): Promise<Nucl
     if (sequence > 1) {
       let predecessor;
       try {
-        predecessor = await pool.query(
-          "SELECT hub_chain_tag FROM nucleus_field_receipts WHERE node_id=$1 AND sequence=$2",
-          [payload.nodeId, sequence - 1],
+        predecessor = await query(
+          scope ? `SELECT r.hub_chain_tag FROM nucleus_field_receipts r
+           JOIN nucleus_field_nodes n ON n.node_id=r.node_id
+           WHERE r.node_id=$1 AND r.sequence=$2 AND n.owner_id=$3`
+            : "SELECT hub_chain_tag FROM nucleus_field_receipts WHERE node_id=$1 AND sequence=$2",
+          scope ? [payload.nodeId, sequence - 1, scope.ownerId] : [payload.nodeId, sequence - 1],
         );
       } catch { return { status: "unknown" }; }
       if (!predecessor.rows[0]) return { status: "unknown" };

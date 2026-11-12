@@ -2268,6 +2268,24 @@ paths:
           description: Check cooldown
         "503":
           description: Configuration, authentication, persistence or source failure
+  /verigate/native-evidence:
+    get:
+      operationId: getVerigateNativeEvidence
+      summary: Re-verify owner-bound retained Pi and Nucleus Field receipts
+      description: Read-only native source adapter. Uses existing enrollment and ingestion, not the anonymous evaluation ledger. No payload bytes or keys are returned. Signature provenance does not establish hardware acceptance, calibration, or a VeriGate payload verdict.
+      responses:
+        "200":
+          description: Bounded source snapshots, including independently unavailable sources
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerigateNativeEvidence"
+        "401":
+          description: Authentication required
+        "403":
+          description: Stable owner identity required
+        "503":
+          description: Both native evidence sources are unavailable
   /verigate/operational-evidence:
     get:
       operationId: getVerigateOperationalEvidence
@@ -8557,6 +8575,50 @@ components:
         configured: { type: boolean }
         authenticationStatus: { type: string, enum: [not_configured, not_verified, verified, failed, stale] }
         lastCheckedAt: { type: [string, "null"] }
+    VerigateNativeReceipt:
+      type: object
+      additionalProperties: false
+      required: [receiptId, nodeId, credentialId, sequence, issuedAt, retainedAt, signature, chainBinding, credentialState, recent]
+      properties:
+        receiptId: { type: string }
+        nodeId: { type: string }
+        credentialId: { type: string }
+        sequence: { type: integer, minimum: 1 }
+        issuedAt: { type: [string, "null"] }
+        retainedAt: { type: [string, "null"] }
+        signature: { type: string, enum: [verified, failed, unknown] }
+        chainBinding: { type: string, enum: [genesis, predecessor_matches, gap, mismatch, unknown] }
+        credentialState: { type: string, enum: [active, inactive, unknown] }
+        recent: { type: boolean }
+    VerigateNativeSource:
+      type: object
+      additionalProperties: false
+      required: [source, state, receipts]
+      properties:
+        source: { type: string, enum: [pi_telemetry, nucleus_field] }
+        state: { type: string, enum: [available, unavailable] }
+        receipts:
+          type: array
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/VerigateNativeReceipt"
+    VerigateNativeEvidence:
+      type: object
+      additionalProperties: false
+      required: [schema, scope, capturedAt, expiresAt, sources, productionAccepted, boundary]
+      properties:
+        schema: { type: string, enum: [gp.verigate.native-evidence.v1] }
+        scope: { type: string, enum: [authenticated_owner] }
+        capturedAt: { type: string }
+        expiresAt: { type: string }
+        sources:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            $ref: "#/components/schemas/VerigateNativeSource"
+        productionAccepted: { type: boolean, enum: [false] }
+        boundary: { type: string }
     VerigateOperationalEvidence:
       type: object
       required: [capturedAt, expiresAt, scope, retentionState, sampledReceiptCount, recentRetainedCount, latestReceiptId, latestIssuedAt, latestRetainedAt, digestIntegrity, transportConnected, sampledReceiptBoundAcknowledgements, sourceHostVerified, productionReady, blockers]

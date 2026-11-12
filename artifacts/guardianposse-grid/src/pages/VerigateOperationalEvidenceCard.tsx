@@ -1,4 +1,5 @@
 import { useVerigateOperationalEvidence } from "./useVerigateOperationalEvidence";
+import VerigateNativeEvidenceCard from "./VerigateNativeEvidenceCard";
 
 const fmt = (v: string | null) => (v ? new Date(v).toLocaleString() : "none");
 const MSG: Record<string, string> = {
@@ -12,7 +13,7 @@ const MSG: Record<string, string> = {
 
 export default function VerigateOperationalEvidenceCard() {
   const { status, data, refresh } = useVerigateOperationalEvidence();
-  return <section className="dc-live dc-vg" aria-live="polite" data-testid="section-verigate-operational-evidence">
+  return <><VerigateNativeEvidenceCard /><section className="dc-live dc-vg" aria-live="polite" data-testid="section-verigate-operational-evidence">
     <div className="dc-live-head">
       <div>
         <div className="dc-mono dc-kicker">Live VeriGate evidence / admin-only · sampled</div>
@@ -37,5 +38,5 @@ export default function VerigateOperationalEvidenceCard() {
         {data.blockers.length > 0 && <ul className="dc-live-list" data-testid="list-verigate-blockers">{data.blockers.map(b => <li key={b}>{b}</li>)}</ul>}
       </>}
     </div>
-  </section>;
+  </section></>;
 }
