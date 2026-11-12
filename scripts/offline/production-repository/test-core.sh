@@ -49,6 +49,8 @@ pnpm --filter @workspace/guardian-qs exec vitest run \
 # A fresh disposable database is mandatory, and workers run sequentially:
 # imported feature-table bootstraps otherwise race PostgreSQL type creation.
 bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
+  src/services/aurVerification.live.test.ts \
+  src/services/aurSnapshotExport.live.test.ts \
   src/app.offline-nucleus-auth.smoke.test.ts \
   src/middleware/offlineGovernanceReadAuth.test.ts \
   src/lib/offlineIdentityMode.test.ts \
