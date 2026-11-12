@@ -2866,13 +2866,13 @@ id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
 title = "Guardian Posse Operator Manual"
-description = "Updated single operator manual with private receipt retention, separately protected baseline configuration, passive monitoring and acknowledgement qualification."
+description = "Updated single operator manual: disabled Azure Government audit adapter, configuration boundaries, historical key versions and required live qualification."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:0be9de860beea67a515661db1f87567f4666f7efd8e90df5e15fe9557fdc49a2"
-size = 1048625
-mtime_ms = 1794506354851
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/f957dcdd-32b5-4297-908e-320d4b413d76"
-storage_version_token = "1794506436041633"
+content_hash = "sha256:9dc2c29d46a6cdc9ff0aadec00f9926a4c9c13beb3d46c68baa2a9b0601c2a98"
+size = 1053603
+mtime_ms = 1794508246964
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/7fce90f2-2e9e-4928-a3f9-1d2a85fde459"
+storage_version_token = "1794508413621708"
 content_type = "text/html"
 
 [[outputs]]

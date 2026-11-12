@@ -223,7 +223,7 @@ export async function signAuditRecord(
   const signedAt = opts.signedAt ?? new Date().toISOString();
   const bound: BoundEnvelope = { keyId, nonce, signedAt };
   if (opts.prevMac !== undefined) bound.prevMac = opts.prevMac;
-  const outcome = await signPayload(serializedPayload(rec, bound), explicitKey);
+  const outcome = await signPayload(serializedPayload(rec, bound), explicitKey, keyId);
   if (!outcome.ok || !outcome.mac) {
     if (pqcRequired) {
       throw new Error(`AUDIT_REQUIRE_PQC=1 requires hybrid audit signing but classical signing failed: ${outcome.reason ?? "unknown error"}`);
@@ -311,6 +311,8 @@ export async function verifyAuditRecord(
   if (integrity.prevMac !== undefined) bound.prevMac = integrity.prevMac;
   const outcome = await verifyPayload(serializedPayload(rec, bound), integrity.keyId, integrity.mac, explicitKey);
   const pqc = verifyPqcField(rec, bound, integrity);
+  if (outcome.ok && outcome.algName && outcome.algName !== integrity.alg)
+    return { keyed: true, valid: false, reason: "Integrity envelope algorithm does not match the authenticated MAC", pqc };
   if (!outcome.ok && outcome.reason) {
     return { keyed: true, valid: false, reason: `cannot verify — ${outcome.reason}`, pqc };
   }

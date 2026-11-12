@@ -56,6 +56,9 @@ bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
   src/lib/localOperatorAccess.test.ts \
   src/lib/nativeNucleusDestination.test.ts \
   src/lib/audit-chain.transaction.live.test.ts \
+  src/lib/auditKeyAuthority.test.ts \
+  src/lib/auditAzureGovernment.test.ts \
+  src/lib/auditAzureGovernment.sdk.test.ts \
   src/routes/aurVerification.test.ts \
   src/services/aurVerification.live.test.ts \
   src/services/aurCustody.test.ts \

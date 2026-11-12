@@ -32,6 +32,8 @@
   },
   "dependencies": {
     "@aws-sdk/client-kms": "^3.1080.0",
+    "@azure/identity": "^4.14.1",
+    "@azure/keyvault-keys": "^4.10.2",
     "@clerk/express": "^2.1.77",
     "@clerk/shared": "^4.37.1",
     "@e965/xlsx": "^0.20.3",

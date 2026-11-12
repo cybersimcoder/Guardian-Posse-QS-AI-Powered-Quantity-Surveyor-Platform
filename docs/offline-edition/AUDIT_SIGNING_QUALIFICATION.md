@@ -425,3 +425,70 @@ WORM storage. The tool keeps `independentCustodyVerified=false` and
 action, not a unique human or end-to-end external delivery. Qualify separation of
 duties, authoritative time, designated recipients, delivery/acknowledgement and
 Mac/Pi operating effectiveness before claiming those objectives are met.
+
+## 14. Azure Government audit adapter — available, disabled, not qualified
+
+This optional adapter applies to the compliance audit **envelope** only. The AUR
+receipt chain, its portable verifier and Pi signing remain unchanged. Installing
+the dependencies neither creates an HSM/key nor selects this provider.
+
+The following are configuration names, **not an activation instruction**.
+Do not set them on a running installation without the existing maintenance,
+egress, data-custody and target-acceptance authority:
+
+| Setting | Meaning |
+| --- | --- |
+| `AUDIT_KEY_AUTHORITY` | Explicit `azure-government-hsm` selection; local remains the default |
+| `AUDIT_AZURE_GOV_ENABLED` | Separate explicit `1` gate; absent means disabled |
+| `AUDIT_AZURE_GOV_KEY_VERSION` | Exact HTTPS Government Managed HSM `/keys/name/version` identifier; no unversioned alias |
+| `AUDIT_AZURE_GOV_TENANT_ID` | Expected managed-identity tenant UUID |
+| `AUDIT_AZURE_GOV_MANAGED_IDENTITY_CLIENT_ID` | Optional user-assigned managed-identity client UUID; absent selects the host system identity |
+| `AUDIT_AZURE_GOV_VERIFY_KEY_VERSIONS` | Protected JSON array of retained historical version identifiers; default `[]`, excludes current version |
+
+Only canonical `*.managedhsm.usgovcloudapi.net` version URLs are accepted.
+Public-cloud vaults, user information, alternate ports, URL escapes, query/
+fragment overrides and arbitrary record-supplied destinations are refused.
+Key identities bind HS384 and the SHA-256 digest of the exact version URL;
+verification resolves them against the protected current/history registry.
+Retain that registry independently of mutable audit rows. Do not recycle an
+identity or destroy a historical key version needed for retention.
+
+Authentication uses the host's Azure managed identity, never developer CLI or
+environment-secret credential fallback. The adapter checks the SDK-issued
+token's tenant; Azure validates the token signature and HSM authorization.
+Separately qualify identity ownership, key-scoped sign/verify permissions,
+network/private-endpoint controls and the absence of key-administration rights.
+SDK metadata reads may be denied: the SDK then uses remote signing/verifying.
+No application permission to export key material is required or added.
+
+The adapter sends the exact canonical message bytes through remote `HS384`
+sign/verify, not SDK `signData`/`verifyData` pre-hashing. Test vectors and the real
+SDK wire-format test use simulated responses only; they do not establish the
+actual service's semantics, module certificate or Government-region availability.
+Live known-answer/interop qualification is still required before activation.
+
+Each adapter operation has a ten-second caller deadline and cancellation signal;
+HSM transport retries and redirects are disabled. Payloads over 4096 UTF-8 bytes
+are refused. Measure normal audit payload sizes and target service latency before
+acceptance. SDK/identity cancellation and actual network behavior require live
+qualification; a deadline is not proof that an external service stopped work.
+
+Failures produce explicit unsigned envelopes with static diagnostics, never a
+local-key fallback or fabricated MAC. Existing operation-specific audit/PQC
+policy still determines whether the associated operation must fail; this adapter
+does not create a global shutdown or containment authority.
+`ENCLAVE_OFFLINE=1` refuses Azure operations. Historical Azure verification also
+requires explicit provider selection/enabling and live HSM access; this is not
+an independent offline verifier.
+
+Successful calls keep both `cmvpValidated` and `potentialCmvpValidated` false.
+Neither configuration nor API success proves deployed FIPS qualification.
+Retain applicable certificate/security-policy, service/region authorization,
+tenant/identity/RBAC evidence and live rotation/outage/rollback results. The
+platform FIPS readiness gap must remain open until the actual scope is qualified.
+No key, provider setting, assessment score or installed-host setting was changed
+by adding this adapter.
+
+References: [Managed HSM algorithms](https://learn.microsoft.com/en-us/azure/key-vault/managed-hsm/about-keys-details),
+[Managed HSM JavaScript SDK](https://learn.microsoft.com/en-us/azure/key-vault/managed-hsm/quickstart-javascript),
+and [Azure Government endpoints](https://learn.microsoft.com/en-us/azure/azure-government/compare-azure-government-global-azure).

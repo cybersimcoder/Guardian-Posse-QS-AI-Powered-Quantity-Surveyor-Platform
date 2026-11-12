@@ -39,7 +39,7 @@ describe("auditKeyAuthority — pluggable audit signing backend", () => {
     process.env.AUDIT_KEY_AUTHORITY = "aws-kms";
     expect(activeAuthorityName()).toBe("aws-kms");
     process.env.AUDIT_KEY_AUTHORITY = "something-else";
-    expect(activeAuthorityName()).toBe("local");
+    expect(activeAuthorityName()).toBe("unavailable");
   });
 
   it("local authority signs and verifies round-trip", async () => {
