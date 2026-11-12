@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.8 · **Issued:** 2026-11-12
+**Document:** GP-OPS-001 · **Revision:** 1.9 · **Issued:** 2026-11-12
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Start here — one manual, three levels
@@ -2678,6 +2678,10 @@ Supporting source references are for the maintainer, not extra operator guides:
 ## Appendix — Critical-stack first-install checklist
 
 {{FIRST_INSTALL_CRITICAL_STACK}}
+
+## Appendix — Governance customer-alpha gates
+
+{{GOVERNANCE_CUSTOMER_ALPHA}}
 
 No physical acceptance, release signing, source promotion or hosted publication is
 implied by issuing this manual. Installation and service configurations may or may

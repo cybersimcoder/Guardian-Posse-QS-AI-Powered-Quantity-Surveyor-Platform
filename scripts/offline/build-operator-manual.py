@@ -67,6 +67,7 @@ def assemble():
         "{{SOURCE_STAGING_BLOCK}}": staging[0],
         "{{DAILY_OPERATIONS}}": daily,
         "{{FIRST_INSTALL_CRITICAL_STACK}}": (ROOT / "docs/offline-edition/FIRST_INSTALL_CRITICAL_STACK.md").read_text(),
+        "{{GOVERNANCE_CUSTOMER_ALPHA}}": (ROOT / "docs/offline-edition/GOVERNANCE_CUSTOMER_ALPHA.md").read_text(),
         "{{HUB_APPLICATION_INVENTORY}}": inventory,
         "{{RTOS_APPROVAL_EXPORT_BLOCK}}": approval_export_block(),
         "{{MAC_PUBLISHER_READONLY_BLOCK}}": publisher_readonly_block(),

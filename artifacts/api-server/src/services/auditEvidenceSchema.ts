@@ -9,6 +9,12 @@ export async function ensureAuditEvidenceSchema(): Promise<void> {
       aur_tag TEXT, prev_aur_tag TEXT NOT NULL, keyed BOOLEAN NOT NULL DEFAULT false,
       issued_at TEXT NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT now());
     CREATE INDEX IF NOT EXISTS aur_actor_id_idx ON audit_trail_receipts(lower(actor),id);
+    ALTER TABLE audit_trail_receipts ADD COLUMN IF NOT EXISTS format_version INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE audit_trail_receipts ADD COLUMN IF NOT EXISTS key_id TEXT;
+    ALTER TABLE audit_trail_receipts ADD COLUMN IF NOT EXISTS previous_commitment TEXT;
+    ALTER TABLE audit_trail_receipts ADD COLUMN IF NOT EXISTS prefix_snapshot_digest TEXT;
+    CREATE INDEX IF NOT EXISTS aur_serial_id_idx ON audit_trail_receipts(aur_serial,id);
+    CREATE INDEX IF NOT EXISTS aur_key_id_serial_idx ON audit_trail_receipts(key_id,aur_serial DESC) WHERE keyed=true;
     CREATE TABLE IF NOT EXISTS gp_radiological_evidence_runs (
       id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, run JSONB NOT NULL,digest TEXT NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now());
