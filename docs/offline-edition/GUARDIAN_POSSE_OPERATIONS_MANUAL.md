@@ -735,6 +735,44 @@ recommends history retrieval to test notarization credentials; Apple's
 documents named Keychain profiles. Discovery, credential access, submission,
 notarization acceptance, stapling and release installation remain separate gates.
 
+## WI-SIGN-04 — Prepare an isolated signed app candidate
+
+**Host:** the approved non-root Apple Silicon MacBook signing operator.
+**Authority:** this work instruction requires separate approval to assemble/sign
+a new app and contact Apple's timestamp service. Preparing the source path is
+not evidence that native signing has occurred.
+
+1. Preserve the working Hub, installed LSOA app, Keychain identities, retained
+   build folders and receipts. Do not rerun completed preparation or replace an
+   installed app to satisfy a packaging prerequisite.
+2. Follow the [app-only release-engineering supplement](../../scripts/offline/core-release/APP_ONLY.md)
+   to prepare new reviewed shell/runtime/build-record inputs and a separate,
+   independently pinned native toolchain. Verify retained completion records and
+   current bytes, including matching resumed-build records if applicable.
+3. Use the maintained `build-macos-app.sh --app-only` entrypoint only with the
+   documented exact arguments and operation-specific approval flag. This mode
+   is separate from the unchanged legacy no-argument DMG workflow. It installs
+   no dependencies, performs no runtime rebuild and has no unsigned fallback.
+4. Retain the signed `.app`, its inventory and receipt. Success remains
+   `SIGNED_APP_CANDIDATE_NOT_RELEASE_ACCEPTED`; no app execution, installation,
+   enrollment, service change, notarization or publication was performed.
+5. Stop on wrong identity/team, unavailable tools, changed retained bytes,
+   signing failures or unexpected prompts. Preserve failed private staging; do
+   not change trust, recreate keys or retry over existing outputs.
+6. After independent app review, use the existing core PKG builder with a fresh
+   two-directory packaging input and fresh inventory. Its PKG is unsigned until
+   a separate Developer ID **Installer** signing step. App signing does not
+   establish that authority, notarization, hardware acceptance or release readiness.
+
+**Configuration-management evidence checklist:** retain reviewed source revision,
+external app/tool inventory pins and review basis, exact tool versions, retained
+build/byte correspondence, operator authority, native host/scope, final app
+inventory and receipt, signature/timestamp/architecture result, failure stage if
+any, and the explicit package-signing/notarization/installation/publication gaps.
+The local inventories/receipts are unsigned consistency records, not independent
+approval or hardware attestation. All successful source-test Apple outputs are
+synthetic, not evidence that a signed native app exists.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

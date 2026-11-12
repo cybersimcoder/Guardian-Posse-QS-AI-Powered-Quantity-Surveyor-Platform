@@ -40,6 +40,17 @@
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
+# The app-only mode is deliberately dispatched before ANY legacy DMG setup,
+# environment checks, package installation, icon generation or publishing.
+if [[ "${1:-}" == "--app-only" ]]; then
+  shift
+  exec python3 "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/core-release/build_mac_hub_app.py" "$@"
+fi
+if (($#)); then
+  printf 'STOP: unsupported option; use --app-only or the documented legacy DMG flow\n' >&2
+  exit 2
+fi
+
 # ── Colors ───────────────────────────────────────────────────────────────────
 bold()  { printf '\033[1m%s\033[0m\n' "$1"; }
 info()  { printf '  \033[34m->\033[0m %s\n' "$1"; }

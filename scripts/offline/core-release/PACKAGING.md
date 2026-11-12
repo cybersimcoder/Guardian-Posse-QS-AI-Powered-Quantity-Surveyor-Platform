@@ -41,6 +41,20 @@ inventory and its SHA-256. Supply the externally retained digest to the builder.
 An inventory produced beside unreviewed inputs does not create approval,
 source-signature trust, or independently witnessed custody.
 
+**Narrow opt-in public source files:** complete retained source may contain
+public trust keys, environment examples or a noncredential `.npmrc`. The default
+scanner still rejects these names. After reviewing each exact file, supply a
+separate `--public-source-file 'relative/path=reviewed-lowercase-sha256'`
+argument to `packaging_inputs.py` for each exception. The inventory records
+`reviewedPublicSourceFiles`; its external digest binds the declarations as well
+as the full file inventory. Only `.env.*.example`/`.sample`/`.template`,
+noncredential `.npmrc` and structurally valid Ed25519 **public** `.pub.pem`
+files are eligible. Operational `.env` files, private keys, other private/state
+names, unsafe modes and links are still refused. Missing/changed declarations
+fail. No blanket public-name exemption is enabled, and an attached public key
+does not become a trusted release authority. Review template contents for real
+credentials; these checks are not a general content-based secret detector.
+
 ## Pi kit
 
 The input directory must contain exactly these two reviewed files, copied from
@@ -116,6 +130,10 @@ prerequisites. Existing Node/pnpm, PostgreSQL, Ollama/model preparation,
 supervision and readiness qualification remain governed by the manual.
 
 The owner app must be signed using the established Mac process before packaging.
+If no verified signed owner app is available, use **WI-SIGN-04** in the operations
+manual and the [app-only supplement](APP_ONLY.md) to prepare a separate candidate
+through the maintained Mac build entrypoint. Do not re-sign an installed LSOA
+app or run the legacy DMG workflow as a substitute.
 The builder verifies its existing Developer ID Application signature (rejecting
 ad-hoc signing) and ARM64-only declared executable.
 It never edits the signed app or derives a new signing identity.

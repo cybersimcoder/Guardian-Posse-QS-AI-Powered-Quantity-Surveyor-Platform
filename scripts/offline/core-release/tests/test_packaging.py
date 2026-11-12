@@ -351,6 +351,54 @@ class PackagingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pi.build(self.inputs, self.manifest, pin, out)
 
+    def test_public_source_files_require_explicit_path_and_digest_review(self):
+        p = self.put("trust/test.pub.pem",
+                     b"-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n-----END PUBLIC KEY-----\n")
+        allowed = {"trust/test.pub.pem": digest(p.read_bytes())}
+        with self.assertRaises(ValueError):
+            inventory(self.inputs)
+        observed = inventory(self.inputs, allowed)
+        write_json(self.manifest, observed)
+        pin = digest(self.manifest.read_bytes())
+        self.assertEqual(verify(self.inputs, self.manifest, pin), observed)
+        p.write_bytes(p.read_bytes().replace(b"AAAA", b"BBBB", 1))
+        with self.assertRaises(ValueError):
+            inventory(self.inputs, allowed)
+
+    def test_public_declarations_do_not_admit_private_keys_or_operational_env(self):
+        for name, data in [
+                ("identity.pem", b"private"), ("private.key", b"private"),
+                (".env.offline", b"TOKEN=private"),
+                ("fake.pub.pem", b"-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----"),
+                (".npmrc", b"//registry.npmjs.org/:_authToken=private\n")]:
+            self.put(name, data)
+            with self.assertRaises(ValueError):
+                inventory(self.inputs, {name: digest(data)})
+            (self.inputs / name).unlink()
+
+    def test_reviewed_templates_and_noncredential_npm_config_are_byte_bound(self):
+        public = {}
+        for name, data in [(".npmrc", b"ignore-scripts=true\n"),
+                           ("deploy/.env.example", b"PORT=8080\n")]:
+            self.put(name, data)
+            public[name] = digest(data)
+        observed = inventory(self.inputs, public)
+        self.assertEqual(observed["reviewedPublicSourceFiles"], public)
+        with self.assertRaises(ValueError):
+            inventory(self.inputs, {**public, "missing.pub.pem": "0" * 64})
+        with self.assertRaises(ValueError):
+            inventory(self.inputs, {"../outside": "0" * 64})
+
+    def test_mac_packaging_preserves_individually_reviewed_source_config(self):
+        self.mac_inputs()
+        p = self.put("hub-runtime/.npmrc", b"ignore-scripts=true\n")
+        allowed = {"hub-runtime/.npmrc": digest(p.read_bytes())}
+        self.manifest.unlink()
+        write_json(self.manifest, inventory(self.inputs, allowed))
+        pin = digest(self.manifest.read_bytes())
+        report = self.build_mac(pin)
+        self.assertEqual(report["packageSignature"], "unsigned")
+
 
 if __name__ == "__main__":
     unittest.main()

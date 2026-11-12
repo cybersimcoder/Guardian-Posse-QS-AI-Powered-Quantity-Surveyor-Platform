@@ -11,7 +11,7 @@ import shlex
 import tempfile
 
 from packaging_inputs import (directory, inventory, output_parent, publish, receipt,
-                              regular_bytes, run, verify, write_json)
+                              regular_bytes, run, verify, write_json, public_files_under)
 
 NAME = "mac-hub-arm64.pkg"
 PLATFORMS = ("guardian-qs", "forward-plan-engine", "guardianposse-grid", "guardian-crm",
@@ -19,7 +19,8 @@ PLATFORMS = ("guardian-qs", "forward-plan-engine", "guardianposse-grid", "guardi
              "kojie-talent-scout", "sovereign-wl-composer", "lsoa-desktop-agent", "autospec")
 
 
-def validate_layout(inputs):
+def validate_layout(inputs, observed=None):
+    observed = observed or {}
     if {p.name for p in inputs.iterdir()} != {"app", "hub-runtime"}:
         raise ValueError("requires separate app and hub-runtime inputs")
     apps = list((inputs / "app").iterdir())
@@ -27,9 +28,9 @@ def validate_layout(inputs):
         raise ValueError("requires exactly one app")
     app = apps[0]
     # Even internal links cannot cross from the signed app to runtime or vice versa.
-    inventory(app)
+    inventory(app, public_files_under(observed, "app/" + app.name))
     hub = directory(inputs / "hub-runtime")
-    inventory(hub)
+    inventory(hub, public_files_under(observed, "hub-runtime"))
     required = ["scripts/offline/install-mac-hub.sh", "scripts/offline/start.sh",
                 "scripts/offline/configure-mac-hub-startup.cjs",
                 "scripts/offline/lib/hub-platform-sources.sh", "pnpm-lock.yaml", "package.json",
@@ -79,8 +80,8 @@ def build(inputs, manifest, pin, output, version):
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", version):
         raise ValueError("numeric package version required")
     inputs = directory(inputs)
-    verify(inputs, manifest, pin)
-    app, hub, binary = validate_layout(inputs)
+    observed = verify(inputs, manifest, pin)
+    app, hub, binary = validate_layout(inputs, observed)
     output = output_parent(output, inputs)
     # Verification only; no codesign signing operation or key export here.
     run(["/usr/bin/codesign", "--verify", "--deep", "--strict",
@@ -96,7 +97,10 @@ def build(inputs, manifest, pin, output, version):
         shutil.copytree(app, app_dest, symlinks=True)
         shutil.copytree(hub, runtime_dest, symlinks=True)
         # Match the exact reviewed bytes/modes after copying; preserve code signatures.
-        if inventory(app) != inventory(app_dest) or inventory(hub) != inventory(runtime_dest):
+        app_public = public_files_under(observed, "app/" + app.name)
+        hub_public = public_files_under(observed, "hub-runtime")
+        if (inventory(app, app_public) != inventory(app_dest, app_public) or
+                inventory(hub, hub_public) != inventory(runtime_dest, hub_public)):
             raise ValueError("staged payload differs from approved inputs")
         verify(inputs, manifest, pin)
         result = work / "result"

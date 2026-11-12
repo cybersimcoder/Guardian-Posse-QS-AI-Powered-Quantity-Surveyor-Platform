@@ -47,3 +47,20 @@ and existing keys, and verified real signing only after issuer-chain repair.
 **How to apply:** Keep the probe separate from the worker and working Hub. A
 probe without a secure timestamp establishes neither timestamp-service access
 nor notarization, and never substitutes for exact-worker verification.
+
+For the first core Mac PKG, preserve the retained compiled Hub and installed LSOA
+app. Prepare a separate app-only candidate when no qualifying signed Hub app is
+available; do not re-sign the installed LSOA app or substitute a legacy DMG.
+
+**Why:** The operator approved isolated app-only preparation after the available
+LSOA candidate did not pass the Developer ID check. That observation did not
+establish the cause, authorize repairing the installed app, or approve native
+execution, installation, notarization or publication.
+
+**How to apply:** Continue from retained build receipts and bytes rather than
+repeating completed baseline/key probes. Keep app-signing and timestamp consent,
+Installer signing, notarization, installation and release acceptance distinct.
+Full retained source can legitimately include public trust keys, environment
+templates and noncredential package configuration. Preserve their historical
+bytes through individually reviewed path/digest declarations; never delete
+inventoried files or make blanket private-name exemptions to force packaging.

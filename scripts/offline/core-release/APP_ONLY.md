@@ -1,0 +1,217 @@
+# Prepare the signed app prerequisite, without a DMG or installation
+
+Start with **WI-SIGN-04** in
+[`GUARDIAN_POSSE_OPERATIONS_MANUAL.md`](../../../docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md#wi-sign-04--prepare-an-isolated-signed-app-candidate).
+This is its release-engineering supplement, not a second installation SOP.
+
+## Boundary
+
+The maintained entrypoint is `scripts/offline/build-macos-app.sh --app-only`.
+It dispatches to the app-only helper **before** any legacy DMG setup, temporary
+marker, dependency installation, notarization or upload. The legacy no-argument
+DMG workflow and its release gate are unchanged.
+
+The app-only mode assembles the maintained Electron shell and embeds a separate
+reviewed built Hub runtime at `Contents/Resources/app`, as required by that
+shell. It does not compile the twelve frontends again or adopt the installed
+LSOA app. It never launches its output, runs an installer, enrolls an owner,
+starts services, modifies system trust, creates a signing key or exports one.
+
+The existing shell's normal first-run/managed-Hub behavior is **not changed**.
+Launching a resulting app later can enter its existing installation/startup
+workflow when no managed Hub is detected. App creation does not authorize that
+launch. Review installation and customer lifecycle separately. Existing
+supervisor attachment is not proof of functional owner access.
+
+**Source preparation only:** this helper has Linux-hosted synthetic regressions.
+It has not produced or qualified a native signed app. Apple signing, secure
+timestamp service access, dependency closure, packaged runtime relocatability
+and clean-Mac behavior remain native qualification gates.
+
+## Reviewed inputs
+
+Python 3.9+ and a non-root Apple Silicon build operator are required.
+Prepare a **new** private input tree, never in a working Hub or retained build:
+
+```text
+inputs/
+  shell/
+    main.js
+    managed-hub.cjs
+    owner-window.cjs
+    owner-access-error.html
+    preload.js
+    setup.html
+    model-switcher.html
+    reconnecting.html
+    package.json
+    electron-builder.json
+    assets/...
+  hub-runtime/...
+  build-records/
+    build-receipt.json
+    build-artifact-inventory.json
+    postbuild-source-inventory.json
+```
+
+1. Copy the reviewed maintained shell files and assets from
+   `scripts/offline/macos-app/`, not the installed LSOA bundle. Do not copy its
+   `node_modules`, private files, tests or caches into `shell/`.
+2. Prepare a reviewed runtime from the retained build's `source/`. Preserve
+   all bytes named in both final inventories and include reviewed offline
+   runtime dependencies. Follow the full-Hub completeness floor in
+   [PACKAGING.md](PACKAGING.md), plus the shell's owner-access module and its
+   protocol dependency. There is no dependency-provisioning fallback.
+3. Copy the **matching completed** receipt and inventories to `build-records/`.
+   For resumed builds, use the matching completion record, retaining the
+   historical failure separately. Do not edit or relabel either receipt.
+4. The helper binds the explicitly approved source commit, completed Darwin/ARM64
+   receipt, recorded artifact count, inventory digests and every retained
+   artifact/postbuild-source byte. This is consistency with independently
+   approved inputs, **not a signed historical build attestation**. Recorded Node
+   22+ is accepted; a retained build on a compatible newer Node is not rejected
+   merely to force a rebuild on Node 22.
+5. The whole prepared tree also needs the external SHA-256 inventory pin from
+   `packaging_inputs.py`. The scanner's private-name/mode/link restrictions still
+   apply. Retained public `.pub.pem` trust keys, environment templates and
+   noncredential `.npmrc` files require the individually reviewed path+digest
+   declarations in [PACKAGING.md](PACKAGING.md#input-inventory-and-approval).
+   No default private-name exemption is enabled. The scanner is not a
+   content-based secret detector. For any other conflict, stop for review; do
+   not delete an inventoried file, relax the gate, or regenerate historical
+   receipts to force success.
+
+The runtime in the app is intentional: existing owner/installer code resolves
+resources from there. The PKG builder separately stages the reviewed runtime
+outside the app. This duplication is **not** an approved cutover, an assurance
+that the runtime can operate in a signed/root-owned directory, or a reason to
+start it from release-media storage.
+
+## Pre-provisioned toolchain
+
+Use a separate, private, reviewed tree:
+
+```text
+tools/
+  node
+  builder/
+    node_modules/
+      electron-builder/
+        cli.js
+        package.json
+        ...materialized entry package...
+      ...complete approved dependency closure, including native Mac tools...
+  electron/
+    Electron.app/...
+```
+
+- `node` must be an executable native ARM64 Node 22+.
+- `electron-builder` must be 26.15.3 or newer, with its complete approved
+  dependency closure. The entry package/CLI must not be a linked path; internal
+  dependency links must resolve inside this tool tree.
+- The pre-downloaded Electron distribution must be ARM64-only, match the exact
+  supplied `--electron-version`, and be at least 39.8.10. These are minimum
+  version floors, **not security review or blanket approval of every newer
+  version**. Retain vendor provenance and qualified exact versions separately.
+- The tool inventory is generated and externally pinned in the same way as the
+  app inputs. A copied Linux toolchain or a link into a global package cache
+  cannot satisfy the native toolchain requirement.
+- This mode has **no** `npm install`, `pnpm install`, `npx`, rebuild, tool download,
+  notarization submission or publisher call. Tools must be prepared under
+  separate authority. It uses explicit `electronDist`/`electronVersion`,
+  app-only `--dir`, `--publish never`, no package scripts/dependencies, no
+  configurable hooks, and disabled rebuilds.
+- It copies tools/runtime into a new private stage before packaging. The build
+  child has a private HOME/cache/TMPDIR and a restricted environment; application
+  credentials, token variables, Node overrides, certificate import settings and
+  notarization credentials are not inherited.
+- The pre-provisioned build tools are trusted executable inputs, **not
+  sandboxed**. They and Apple OS services may perform ordinary OS bookkeeping
+  and network activity. These controls are not a zero-egress attestation.
+
+## Explicit native signing invocation
+
+Use the existing Developer ID **Application** authority. Its public 40-hex
+certificate SHA-1 selector and 10-character Team ID are not private keys.
+No identity name, password or certificate file is accepted as a substitute.
+The helper uniquely matches the existing identity/team, passes the certificate
+hash qualifier to electron-builder, and verifies the exact leaf certificate and
+team in the final code-signing requirement. It does not repeat a disposable
+probe or repair Keychain trust.
+
+The following variables denote reviewed operator-supplied values, **not a
+copy/paste-ready Mac handoff**. Do not invent inventory pins, tool versions,
+approval records or paths. Generate and retain the two inventories outside
+their trees first, following [PACKAGING.md](PACKAGING.md#input-inventory-and-approval).
+
+```sh
+bash scripts/offline/build-macos-app.sh --app-only \
+  --inputs "$REVIEWED_APP_INPUTS" \
+  --manifest "$APP_INPUT_INVENTORY" \
+  --expected-manifest "$INDEPENDENT_APP_INVENTORY_SHA256" \
+  --tools "$REVIEWED_NATIVE_TOOLS" \
+  --tools-manifest "$TOOL_INPUT_INVENTORY" \
+  --expected-tools-manifest "$INDEPENDENT_TOOL_INVENTORY_SHA256" \
+  --expected-source-commit "$APPROVED_RETAINED_SOURCE_COMMIT" \
+  --identity-sha1 "$APPROVED_APPLICATION_CERTIFICATE_SHA1" \
+  --team-id "$APPROVED_APPLE_TEAM_ID" \
+  --electron-version "$APPROVED_EXACT_ELECTRON_VERSION" \
+  --output "$NEW_APP_CANDIDATE_DIRECTORY" \
+  --approve-app-signing-and-timestamp-network
+```
+
+This is an actual build/sign operation on the approved Mac, not a dry run.
+It uses existing signing authority and Apple's timestamp service. The consent
+flag is local CLI consent, **not independently authenticated authorization**.
+Stop on unexpected credential prompts, identity errors or trust failures;
+do not rotate keys, import certificates or select Always Trust to bypass them.
+
+The native tool runner kills leftover process-group descendants after each
+command, including failure/timeout. It refuses an unconfirmed exit rather than
+retrying while a signer may still be running. This is not OS/power-loss
+qualification. Failures retain a private `.gp-app-only-*` stage beside the
+requested output, with a sanitized failure receipt. Do not auto-delete it,
+reuse it or restart the build to bypass a refusal.
+
+## Result and next boundary
+
+The new output directory contains only:
+
+1. `Guardian Posse.app`
+2. `app-inventory.json`
+3. `app-build-receipt.json`
+
+Success is `SIGNED_APP_CANDIDATE_NOT_RELEASE_ACCEPTED`, with `releaseReady: false`.
+The helper checks the Developer ID leaf/team, strict deep signature, hardened
+runtime, secure timestamp display, ARM64 executable and byte-for-byte embedded
+runtime. It checks copied output bytes/modes and re-verifies original input/tool
+pins before publishing the **local candidate directory**. This does not mean
+publication to a service or release. The inventory/receipt are unsigned local
+records; they do not replace Apple signature verification or external approval.
+
+Native signing can change embedded native dependency bytes. If they no longer
+equal the approved runtime, the helper deliberately refuses. Do not exempt them
+from the inventory; separately review/pre-sign those exact runtime inputs.
+
+After independent review, copy only the verified `.app` into a fresh PKG
+input's `app/` directory and provide the reviewed runtime separately as
+`hub-runtime/`. Generate a **new packaging input inventory** for that exact
+two-directory tree; an app-build inventory is not a PKG input inventory.
+Keep all app-build receipts and tool records outside the package payload.
+
+Then follow [PACKAGING.md](PACKAGING.md#mac-hub-package). The resulting
+`mac-hub-arm64.pkg` is still **unsigned** until the separate Developer ID
+**Installer** signing operation. App signing does not prove Installer authority,
+PKG notarization/stapling, customer installation, recovery, Pi acceptance or
+publication. None is performed here.
+
+## Source regression command
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover \
+  -s scripts/offline/core-release/tests -p test_mac_app.py -v
+node --test scripts/offline/macos-app/release-gate.test.mjs
+```
+
+All successful Apple operations in these tests are explicitly synthetic
+fixtures. They are not signed distribution apps or native acceptance evidence.
