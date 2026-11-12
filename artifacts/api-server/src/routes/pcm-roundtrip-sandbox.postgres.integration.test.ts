@@ -123,6 +123,67 @@ describe.runIf(enabled)("real disposable canonical approval â†’ host component â
     expect((await invoke(routes, "/jobs/:id/run", {}, admin, job.job.id)).status).toBe(409);
     expect(core.inspect(job.job.id)?.state).toBe("REVOKED");
   });
+  it("reads actual keyed canonical approval/admission/result and requires a distinct transfer decision", async () => {
+    // Actual PostgreSQL and actual API-session middleware; actor is still a synthetic fixture.
+    const pending = await request(); await approve(pending);
+    const jobId = pending.job.id;
+    expect((await invoke(routes, "/jobs/:id/run", {}, admin, jobId)).status).toBe(200);
+    const publication = await invoke(routes, "/jobs/:id/publish-evidence", {}, admin, jobId);
+    expect(publication.status).toBe(200);
+    const { generateKeyPairSync } = await import("node:crypto");
+    const { NucleusEnrollment } = await import("../services/verigateNucleusEnrollment.js");
+    const { canonicalNucleusReader } = await import("../services/verigateNucleusCanonical.js");
+    const { requestCanonicalTransferReview } = await import("../services/verigateNucleusOperational.js");
+    const { signBody } = await import("../services/verigateNucleusContract.js");
+    const issuer = generateKeyPairSync("ed25519");
+    const keys = (["source", "receiver", "authority"] as const).map(purpose => ({
+      id: `${purpose}-test`, purpose, validFrom: 1, validUntil: null, revoked: false,
+      publicKey: generateKeyPairSync("ed25519").publicKey.export({ type: "spki", format: "pem" }).toString(),
+    }));
+    const body = {
+      schema: "gp.verigate.nc2-host.enrollment.v1", owner: "TEST-owner", workspace: "TEST-workspace", source: "TEST-mac",
+      requester: "synthetic-reviewer@example.invalid", receiver: "TEST-receiver",
+      receiverEndpoint: "https://receiver.example.invalid/nc2", authorityEndpoint: "https://authority.example.invalid/history",
+      issuerKeyId: "TEST-admin", approvedBy: "TEST-admin", approvedAt: 1,
+      approvalReference: "TEST-only-enrollment", generation: 1, previousDigest: null, keys,
+    };
+    const trust = new NucleusEnrollment({ body, signature: signBody(body, issuer.privateKey) },
+      { id: "TEST-admin", publicKey: issuer.publicKey });
+    const { readCanonicalRoundTripRecord } = await import("./pcm-roundtrip-sandbox.js");
+    const { appendGovernanceAction } = await import("../lib/governance-action.js");
+    const reader = await canonicalNucleusReader(core, trust, readCanonicalRoundTripRecord);
+    const expected = await reader(body.workspace, body.source, jobId);
+    expect(expected.transfer).toBeNull();
+    const review = await requestCanonicalTransferReview({
+      jobId, actor: body.requester, enrollment: trust, broker: core, intake: appendGovernanceAction,
+    });
+    expect((await reader(body.workspace, body.source, jobId)).transfer).toBeNull();
+    expect((await invoke(approvals, "/approve", { actionId: review.actionId }, nonAdmin)).status).toBe(403);
+    const approval = await invoke(approvals, "/approve", { actionId: review.actionId });
+    expect(approval.status).toBe(200);
+    const granted = await reader(body.workspace, body.source, jobId);
+    expect(granted.transfer).toMatchObject({
+      actionId: review.actionId, approvalReference: approval.value.approvalReference,
+      approvedBy: body.requester, evidenceDigest: review.evidenceDigest,
+    });
+    await expect(reader("wrong-workspace", body.source, jobId)).rejects.toThrow("owner_workspace_source_not_enrolled");
+    const alternate = { ...body, requester: "different-owner@example.invalid" };
+    const other = new NucleusEnrollment({ body: alternate, signature: signBody(alternate, issuer.privateKey) },
+      { id: "TEST-admin", publicKey: issuer.publicKey });
+    await expect((await canonicalNucleusReader(core, other, readCanonicalRoundTripRecord))(
+      body.workspace, body.source, jobId)).rejects.toThrow("job_owner_not_enrolled");
+    // Destroy only disposable DB evidence, then restore exactly; a digest label is not a valid MAC.
+    const rowId = publication.value.canonicalReceiptId;
+    const { rows } = await pool.query("SELECT metadata FROM qs_audit_logs WHERE id=$1", [rowId]);
+    try {
+      await pool.query(`UPDATE qs_audit_logs SET metadata=jsonb_set(
+        metadata, '{governance,evidenceHashes}', '[]'::jsonb) WHERE id=$1`, [rowId]);
+      await expect(reader(body.workspace, body.source, jobId)).rejects.toThrow();
+    } finally {
+      await pool.query("UPDATE qs_audit_logs SET metadata=$1::jsonb WHERE id=$2", [JSON.stringify(rows[0].metadata), rowId]);
+    }
+    expect((await invoke(routes, "/jobs/:id/run", {}, admin, jobId)).status).toBe(409);
+  });
   it("rejects both payload substitution and signed-metadata tampering before consumption", async () => {
     const job = await request(); const decision = await approve(job);
     const { rows } = await pool.query("SELECT metadata FROM qs_audit_logs WHERE id=$1", [decision.governanceReceiptId]);

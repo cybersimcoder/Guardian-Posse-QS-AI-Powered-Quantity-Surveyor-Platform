@@ -223,4 +223,20 @@ export class PcmRoundTripSandbox {
       throw Error("canonical_approval_evidence_unavailable");
     return evidence;
   }
+  /** Explicit bounded artifact handoff. Contains reconstructible input: private/local only.
+   * Historical authority is rechecked; this never grants authority or calls run().
+   */
+  async verifiedTransferEvidence(id: string) {
+    const evidence = await this.verifiedEvidence(id);
+    return this.#transaction(() => {
+      const row = this.#row(id);
+      if (!row || row.state !== "VERIFIED" || !row.approval || !row.receipt)
+        throw Error("verified_result_required");
+      const approval = approvalSchema.parse(JSON.parse(row.approval));
+      const receipt = JSON.parse(row.receipt);
+      if (hash(approval) !== evidence.approvalDigest || hash(receipt) !== evidence.receiptDigest)
+        throw Error("transfer_evidence_changed");
+      return { job: evidence.job, approval, admissionDigest: evidence.admissionDigest, receipt };
+    });
+  }
 }
