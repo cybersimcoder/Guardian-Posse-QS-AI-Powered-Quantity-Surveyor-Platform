@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { randomUUID } from "node:crypto";
 import { db } from "@workspace/db";
 import { auditLogsTable } from "@workspace/db";
 import { recordCompletedApiOperation } from "../services/apiOperationEvidence.js";
@@ -460,15 +461,16 @@ export function requireParentOrigin(req: Request, res: Response, next: NextFunct
 
 export function auditMiddleware(req: Request, res: Response, next: NextFunction): void {
   const start = Date.now();
-  const ip =
-    ((req.headers["x-forwarded-for"] as string) ?? "")
-      .split(",")[0]
-      .trim() || req.socket?.remoteAddress || null;
+  const monotonicStart = performance.now();
+  const requestId = randomUUID();
+  res.setHeader("X-GP-Audit-Correlation-ID", requestId);
+  // Proxy headers are caller-controlled unless separately authenticated; preserve the real peer.
+  const ip = req.socket?.remoteAddress || null;
 
   res.on("finish", () => {
     // Resolve after endpoint authentication, not before optionalAuth has populated identity.
     const userEmail = getUserEmail(req);
-    const latencyMs = Date.now() - start;
+    const latencyMs = Math.max(0, Math.round(performance.now() - monotonicStart));
     const path = req.path;
 
     if (path === "/health" || path === "/api/health") return;
@@ -481,6 +483,8 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
         path,
         statusCode: res.statusCode,
         latencyMs,
+        requestId, startedAt: new Date(start).toISOString(), completedAt: new Date().toISOString(),
+        actor: getApiAuditActor(req, userEmail),
       })
       .catch(() => {
         if (req.log) req.log.error({ component: "audit-evidence", collection: "api-response-completed" }, "API completion audit and receipt could not be retained");
@@ -505,4 +509,18 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
   });
 
   next();
+}
+
+/** Classify verified account/device provenance without treating a Hub installation as a human. */
+export function getApiAuditActor(req: Request, email = getUserEmail(req)): import("../services/apiOperationEvidence.js").ApiAuditActor {
+  const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
+  const platform = token ? verifyPlatformToken(token) : null;
+  if (platform && email === platform.email.trim().toLowerCase() && localOperatorTokenRequestAllowed(req, token!)) {
+    return { kind: platform.localOperator ? "installation-operator" : "authenticated-account",
+      subject: platform.userId, source: "platform-session", humanIdentityEstablished: false };
+  }
+  const verified = !!email && !email.startsWith("unverified:");
+  return { kind: verified ? "authenticated-account" : email ? "unverified-claim" : "anonymous",
+    subject: verified ? ((req as Request & { verifiedClerkUserId?: string }).verifiedClerkUserId ?? email) : null,
+    source: verified ? "verified-account" : "none", humanIdentityEstablished: false };
 }

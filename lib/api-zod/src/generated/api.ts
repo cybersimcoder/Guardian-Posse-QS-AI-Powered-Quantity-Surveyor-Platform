@@ -28,7 +28,21 @@ export const GetNativeHubLogsResponse = zod.object({
   "fileAvailable": zod.boolean(),
   "truncated": zod.boolean(),
   "checkedAt": zod.string(),
+  "limitation": zod.string(),
+  "auditCollection": zod.object({
+  "scope": zod.enum(['current-api-process']),
+  "startedAt": zod.string(),
+  "attempted": zod.int(),
+  "committed": zod.int(),
+  "failed": zod.int(),
+  "unsigned": zod.int(),
+  "unsignedReceipts": zod.int(),
+  "pending": zod.int(),
+  "lastCommittedAt": zod.string().nullable(),
+  "lastFailureAt": zod.string().nullable(),
+  "state": zod.enum(['attention-required', 'unsigned-records-observed', 'commits-observed', 'not-observed']),
   "limitation": zod.string()
+}).optional()
 })
 
 

@@ -5,6 +5,7 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+import type { AuditCollectionHealth } from './auditCollectionHealth';
 import type { NativeHubLogFile } from './nativeHubLogFile';
 
 export interface NativeHubLogs {
@@ -16,4 +17,5 @@ export interface NativeHubLogs {
   truncated: boolean;
   checkedAt: string;
   limitation: string;
+  auditCollection?: AuditCollectionHealth;
 }

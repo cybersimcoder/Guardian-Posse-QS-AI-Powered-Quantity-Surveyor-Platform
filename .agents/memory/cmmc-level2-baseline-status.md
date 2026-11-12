@@ -8,3 +8,28 @@ Keep the CMMC Level 2 control catalog aligned to the 110 requirements and 14 fam
 **Why:** Official sources reviewed on 2026-08-29 did not establish a CMMC Level 2 migration to Revision 3. DoW CIO reported Phase II suspended on 2026-07-13, while Phase I self-assessment requirements remain in effect.
 
 **How to apply:** When changing CMMC controls or customer-facing status text, verify the current eCFR, DoW CIO CMMC program page, and NIST publication. Preserve automated guards for 110 unique requirements across 14 domains.
+
+The user requires logging and receipted events to support passing an actual CMMC
+assessment, not merely display control mappings.
+
+**Why:** The user explicitly identified audit logging as a major assessment need.
+Working source code or a control label alone does not demonstrate operating
+effectiveness on the installed Hub/Pis.
+
+**How to apply:** Separate application-event hardening from organization-approved
+event selection/retention, human accountability, demonstrated alert delivery,
+time-source operation, administrator restrictions and deployed source coverage.
+Do not fabricate an approved retention period or mark an AU objective MET from
+counts, receipt presence, service-log rotation or unsigned hashes.
+
+Minimum audit-log retention is **one year**, selected by the user on
+2026-11-12. Treat this as an organization-selected minimum, not a universal
+CMMC rule or authorization for automatic disposal.
+
+**Why:** The user answered the explicit audit-retention approval question with
+"One year."
+
+**How to apply:** Preserve the minimum in controlled policy and new audit
+evidence; qualify actual storage/backup coverage separately. Do not equate
+short rotating diagnostic logs with the audit-retention store or claim all
+historical/source families are covered by an API-only safeguard.

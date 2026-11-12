@@ -68,6 +68,24 @@ export function NativeHubLogsPanel() {
         <p className="mt-3 text-xs text-slate-500">{logs.data.limitation}</p>
       </>}
     </section>
+    {logs.data?.auditCollection && <section className="rounded-xl border border-slate-700 bg-slate-900 p-5 text-sm" aria-label="CMMC audit collection">
+      <h2 className="font-semibold">CMMC audit collection — API process only</h2>
+      <p className="mt-2">Approved audit retention: <strong>minimum one year</strong>. New API audit events and their linked receipts have database early-deletion safeguards. No automatic purge is enabled; rotating service-log files remain diagnostic logs, not the assessment retention store.</p>
+      <p className="mt-2">Observed state: <strong>{logs.data.auditCollection.state}</strong></p>
+      <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div><dt>Committed events</dt><dd>{logs.data.auditCollection.committed}</dd></div>
+        <div><dt>Failed collections</dt><dd>{logs.data.auditCollection.failed}</dd></div>
+        <div><dt>Pending collections</dt><dd>{logs.data.auditCollection.pending}</dd></div>
+        <div><dt>Unsigned audit events</dt><dd>{logs.data.auditCollection.unsigned}</dd></div>
+        <div><dt>Unsigned AUR receipts</dt><dd>{logs.data.auditCollection.unsignedReceipts}</dd></div>
+      </dl>
+      {(logs.data.auditCollection.failed > 0 || logs.data.auditCollection.unsigned > 0 || logs.data.auditCollection.unsignedReceipts > 0) &&
+        <p role="alert" className="mt-3 text-amber-300">Audit evidence needs attention. Successful later writes do not clear earlier failures. Retained unsigned records are not authenticated receipts.</p>}
+      <p className="mt-3 text-xs text-slate-400">Process started: {logs.data.auditCollection.startedAt}. Last commit: {logs.data.auditCollection.lastCommittedAt ?? "not observed"}. Last failure: {logs.data.auditCollection.lastFailureAt ?? "not observed"}.</p>
+      <p className="mt-3 text-xs text-slate-400">{logs.data.auditCollection.limitation}</p>
+      <p className="mt-3 text-xs text-slate-400">Supports investigation of AU.L2-3.3.1, 3.3.2, 3.3.4, 3.3.5 and 3.3.8; this is not a MET determination or evidence of OS/Pi-wide event coverage. Rotating service logs are not the assessment retention store.</p>
+      <a href={resolveHubUrl("/ai-governance-evidence/")} className="mt-3 inline-block text-sky-300 underline">Open the governed CMMC evidence workspace</a>
+    </section>}
     <a href={resolveHubUrl("/log-agg")} className="inline-block text-sm text-sky-300 underline">Open aggregated Hub/Pi log intelligence (separate administrator access)</a>
   </main>;
 }

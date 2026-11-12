@@ -6524,6 +6524,24 @@ components:
         truncated: { type: boolean }
         checkedAt: { type: string }
         limitation: { type: string }
+        auditCollection:
+          $ref: "#/components/schemas/AuditCollectionHealth"
+    AuditCollectionHealth:
+      type: object
+      required: [scope, startedAt, attempted, committed, failed, unsigned, unsignedReceipts, pending, lastCommittedAt, lastFailureAt, state, limitation]
+      properties:
+        scope: { type: string, enum: [current-api-process] }
+        startedAt: { type: string }
+        attempted: { type: integer }
+        committed: { type: integer }
+        failed: { type: integer }
+        unsigned: { type: integer }
+        unsignedReceipts: { type: integer }
+        pending: { type: integer }
+        lastCommittedAt: { type: [string, "null"] }
+        lastFailureAt: { type: [string, "null"] }
+        state: { type: string, enum: [attention-required, unsigned-records-observed, commits-observed, not-observed] }
+        limitation: { type: string }
     OperationalLogExplanationInput:
       type: object
       additionalProperties: false

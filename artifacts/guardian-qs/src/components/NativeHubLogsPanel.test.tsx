@@ -65,4 +65,18 @@ describe("offline native Hub logs", () => {
     expect(screen.getByRole("button", { name: "Refresh logs" })).toBeTruthy();
     expect(screen.getByText(/has not started or restarted anything/)).toBeTruthy();
   });
+  it("exposes audit failures and unsigned receipt gaps without declaring compliance", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ...result, auditCollection: {
+      scope: "current-api-process", startedAt: result.checkedAt, attempted: 5, committed: 4, failed: 1,
+      pending: 0, unsigned: 2, unsignedReceipts: 3, lastCommittedAt: result.checkedAt, lastFailureAt: result.checkedAt,
+      state: "attention-required", limitation: "Counters reset on process restart.",
+    } }))));
+    show();
+    expect(await screen.findByRole("region", { name: "CMMC audit collection" })).toBeTruthy();
+    expect(screen.getByText("Failed collections")).toBeTruthy();
+    expect(screen.getByText("Unsigned AUR receipts")).toBeTruthy();
+    expect(screen.getByText(/Successful later writes do not clear earlier failures/)).toBeTruthy();
+    expect(screen.getByText(/not a MET determination/)).toBeTruthy();
+    expect(screen.getByText("minimum one year")).toBeTruthy();
+  });
 });

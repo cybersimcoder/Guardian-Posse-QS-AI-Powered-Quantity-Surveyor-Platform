@@ -44,6 +44,8 @@ export interface ChainedAuditInput {
   method?: string | null;
   path?: string | null;
   statusCode?: number | null;
+  latencyMs?: number;
+  userAgent?: string | null;
   /** Free-form structured payload. `chain` and `integrity` keys are reserved. */
   metadata?: Record<string, unknown>;
   /**
@@ -83,41 +85,7 @@ export async function appendChainedAudit(
 ): Promise<number | null> {
   const run = async (): Promise<number | null> => {
     try {
-      return await db.transaction(async (tx) => {
-        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${input.stream}, 0))`);
-        const prevMac = await headMac(input.stream, tx);
-        const baseMetadata: Record<string, unknown> = {
-          ...(input.metadata ?? {}),
-          chain: { stream: input.stream, schemaVersion: 1 },
-        };
-        const integrity = await signAuditRecord(
-          {
-            eventType: input.eventType,
-            userEmail: input.userEmail ?? null,
-            ipAddress: input.ipAddress ?? null,
-            method: input.method ?? null,
-            path: input.path ?? null,
-            statusCode: input.statusCode ?? 200,
-            metadata: baseMetadata,
-          },
-          input.signingKey,
-          { prevMac },
-        );
-        const [row] = await tx
-          .insert(auditLogsTable)
-          .values({
-            eventType: input.eventType,
-            userEmail: input.userEmail ?? null,
-            ipAddress: input.ipAddress ?? null,
-            method: input.method ?? null,
-            path: input.path ?? null,
-            statusCode: input.statusCode ?? 200,
-            latencyMs: 0,
-            metadata: { ...baseMetadata, integrity } as Record<string, unknown>,
-          })
-          .returning({ id: auditLogsTable.id });
-        return row?.id ?? null;
-      });
+      return await db.transaction(async tx => (await appendChainedAuditInTransaction(tx, input)).id);
     } catch (err: any) {
       console.error(
         `[audit-chain] CRITICAL: failed to append to stream "${input.stream}" event ${input.eventType} — ${err?.message}`,
@@ -135,6 +103,27 @@ export async function appendChainedAudit(
     next.catch(() => undefined),
   );
   return next;
+}
+
+/** Join an existing transaction: the event and its dependent receipts commit or roll back together. */
+export async function appendChainedAuditInTransaction(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0], input: ChainedAuditInput,
+): Promise<{ id: number; integrity: AuditIntegrity }> {
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${input.stream}, 0))`);
+  const prevMac = await headMac(input.stream, tx);
+  const baseMetadata = { ...(input.metadata ?? {}), chain: { stream: input.stream, schemaVersion: 1 } };
+  const record = {
+    eventType: input.eventType, userEmail: input.userEmail ?? null, ipAddress: input.ipAddress ?? null,
+    method: input.method ?? null, path: input.path ?? null, statusCode: input.statusCode ?? 200,
+    metadata: baseMetadata,
+  };
+  const integrity = await signAuditRecord(record, input.signingKey, { prevMac });
+  const [row] = await tx.insert(auditLogsTable).values({
+    ...record, latencyMs: input.latencyMs ?? 0, userAgent: input.userAgent ?? null,
+    metadata: { ...baseMetadata, integrity } as Record<string, unknown>,
+  }).returning({ id: auditLogsTable.id });
+  if (!row) throw new Error("Chained audit event was not stored");
+  return { id: row.id, integrity };
 }
 
 /**

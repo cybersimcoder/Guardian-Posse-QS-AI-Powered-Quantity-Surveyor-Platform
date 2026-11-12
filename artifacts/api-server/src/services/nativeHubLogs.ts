@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import { constants, type Stats } from "node:fs";
 import path from "node:path";
+import { readAuditCollectionHealth } from "./auditCollectionHealth.js";
 
 export const NATIVE_HUB_LOG_FILES = [
   "api-server.log", "guardian-qs.log", "launchd-hub.log", "nucleus-encoder.log",
@@ -23,6 +24,7 @@ export async function readNativeHubLogs(selectedFile = "api-server.log", directo
   const result = {
     directory, files: [] as { name: string; bytes: number; modifiedAt: string }[],
     selectedFile, content: "", fileAvailable: false, truncated: false, checkedAt: new Date().toISOString(),
+    auditCollection: readAuditCollectionHealth(),
     limitation: "The offline launcher enables bounded private file logging automatically. File observations do not prove a service is currently running. This viewer reads existing logs only; it never enables services, restarts them, or sends log content to AI or the cloud.",
   };
   let dirStat;

@@ -11,6 +11,40 @@ export interface NativeHubLogFile {
   modifiedAt: string;
 }
 
+export type AuditCollectionHealthScope = typeof AuditCollectionHealthScope[keyof typeof AuditCollectionHealthScope];
+
+
+export const AuditCollectionHealthScope = {
+  'current-api-process': 'current-api-process',
+} as const;
+
+export type AuditCollectionHealthState = typeof AuditCollectionHealthState[keyof typeof AuditCollectionHealthState];
+
+
+export const AuditCollectionHealthState = {
+  'attention-required': 'attention-required',
+  'unsigned-records-observed': 'unsigned-records-observed',
+  'commits-observed': 'commits-observed',
+  'not-observed': 'not-observed',
+} as const;
+
+export interface AuditCollectionHealth {
+  scope: AuditCollectionHealthScope;
+  startedAt: string;
+  attempted: number;
+  committed: number;
+  failed: number;
+  unsigned: number;
+  unsignedReceipts: number;
+  pending: number;
+  /** @nullable */
+  lastCommittedAt: string | null;
+  /** @nullable */
+  lastFailureAt: string | null;
+  state: AuditCollectionHealthState;
+  limitation: string;
+}
+
 export interface NativeHubLogs {
   directory: string;
   files: NativeHubLogFile[];
@@ -20,6 +54,7 @@ export interface NativeHubLogs {
   truncated: boolean;
   checkedAt: string;
   limitation: string;
+  auditCollection?: AuditCollectionHealth;
 }
 
 export interface OperationalLogExplanationInput {
