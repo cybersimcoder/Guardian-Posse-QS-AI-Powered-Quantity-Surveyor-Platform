@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { OperationalLogExplanation } from "@/components/OperationalLogExplanation";
+import { NativeHubLogsPanel } from "@/components/NativeHubLogsPanel";
 import {
   Search, Filter, Clock, Zap, Brain, Shield, AlertTriangle,
   Download, ChevronDown, ChevronRight, Send, RefreshCw,
@@ -104,6 +105,11 @@ export function validateIngestResponse(payload: unknown, httpOk: boolean): Inges
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function LogAggPage() {
+  return new URLSearchParams(window.location.search).get("view") === "native"
+    ? <NativeHubLogsPanel /> : <AggregatedLogPage />;
+}
+
+function AggregatedLogPage() {
   const [tab, setTab] = useState<"search" | "ai" | "compliance" | "anomalies" | "alerts" | "stats" | "capacity">("search");
 
   // Search state (GP-#1859–#1865 LGTF/LGEF/LGPF/LGFS/LGVS/LGCX/LGSH)

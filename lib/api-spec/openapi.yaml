@@ -48,6 +48,29 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /local/hub-logs:
+    get:
+      operationId: getNativeHubLogs
+      tags: [operational-logs]
+      summary: Read a bounded private log tail on the installed Hub computer
+      description: Native Apple Silicon Mac, verified local session and direct loopback only. No log writes, database, cloud requests or service changes.
+      parameters:
+        - in: query
+          name: file
+          schema:
+            type: string
+            enum: [api-server.log, guardian-qs.log, launchd-hub.log, nucleus-encoder.log, nucleus-decoder.log, ollama-offline.log, update-checker.log, guardianposse-grid.log, ai-governance-evidence.log, sovereign-wl-composer.log, guardian-crm.log, lsoa-desktop-agent.log, forward-plan-engine.log, verified-legal-ai.log, kojie-talent-scout.log, kojie-tools.log, autospec.log]
+      responses:
+        "200":
+          description: Actual local file observations, not an assertion that every service is running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NativeHubLogs"
+        "400": { description: Unsupported log name or query }
+        "401": { description: Verified local session required }
+        "403": { description: Direct access from the installed Hub computer required }
+        "503": { description: Log directory or file could not be safely read }
   /log-agg/explain:
     post:
       operationId: explainOperationalLog
@@ -6480,6 +6503,27 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    NativeHubLogFile:
+      type: object
+      required: [name, bytes, modifiedAt]
+      properties:
+        name: { type: string }
+        bytes: { type: integer }
+        modifiedAt: { type: string }
+    NativeHubLogs:
+      type: object
+      required: [directory, files, selectedFile, content, fileAvailable, truncated, checkedAt, limitation]
+      properties:
+        directory: { type: string }
+        files:
+          type: array
+          items: { $ref: "#/components/schemas/NativeHubLogFile" }
+        selectedFile: { type: string }
+        content: { type: string }
+        fileAvailable: { type: boolean }
+        truncated: { type: boolean }
+        checkedAt: { type: string }
+        limitation: { type: string }
     OperationalLogExplanationInput:
       type: object
       additionalProperties: false

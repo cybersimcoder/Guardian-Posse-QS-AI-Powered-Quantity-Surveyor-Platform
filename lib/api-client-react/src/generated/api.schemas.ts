@@ -5,6 +5,23 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface NativeHubLogFile {
+  name: string;
+  bytes: number;
+  modifiedAt: string;
+}
+
+export interface NativeHubLogs {
+  directory: string;
+  files: NativeHubLogFile[];
+  selectedFile: string;
+  content: string;
+  fileAvailable: boolean;
+  truncated: boolean;
+  checkedAt: string;
+  limitation: string;
+}
+
 export interface OperationalLogExplanationInput {
   /**
      * @minimum 1
@@ -7668,6 +7685,33 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type GetNativeHubLogsParams = {
+file?: GetNativeHubLogsFile;
+};
+
+export type GetNativeHubLogsFile = typeof GetNativeHubLogsFile[keyof typeof GetNativeHubLogsFile];
+
+
+export const GetNativeHubLogsFile = {
+  'api-serverlog': 'api-server.log',
+  'guardian-qslog': 'guardian-qs.log',
+  'launchd-hublog': 'launchd-hub.log',
+  'nucleus-encoderlog': 'nucleus-encoder.log',
+  'nucleus-decoderlog': 'nucleus-decoder.log',
+  'ollama-offlinelog': 'ollama-offline.log',
+  'update-checkerlog': 'update-checker.log',
+  'guardianposse-gridlog': 'guardianposse-grid.log',
+  'ai-governance-evidencelog': 'ai-governance-evidence.log',
+  'sovereign-wl-composerlog': 'sovereign-wl-composer.log',
+  'guardian-crmlog': 'guardian-crm.log',
+  'lsoa-desktop-agentlog': 'lsoa-desktop-agent.log',
+  'forward-plan-enginelog': 'forward-plan-engine.log',
+  'verified-legal-ailog': 'verified-legal-ai.log',
+  'kojie-talent-scoutlog': 'kojie-talent-scout.log',
+  'kojie-toolslog': 'kojie-tools.log',
+  autospeclog: 'autospec.log',
+} as const;
 
 export type ListRadiologicalEvidenceRuns200 = {
   runs: RadiologicalEvidenceRun[];

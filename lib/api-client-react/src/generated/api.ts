@@ -165,6 +165,7 @@ import type {
   GetLocalHubLearningTargets200,
   GetLocalHubLearningTrials200,
   GetNativeBridgeResults200,
+  GetNativeHubLogsParams,
   GetOTComplyReadObservationParams,
   GetObserverReceiptFeedParams,
   GetObserverRevisionFeedParams,
@@ -247,6 +248,7 @@ import type {
   MarssimSurvey,
   MarssimSurveyUnit,
   Measurement,
+  NativeHubLogs,
   NetworkNucleusCollectionInput,
   NetworkNucleusEvidence,
   NetworkNucleusPath,
@@ -385,6 +387,91 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetNativeHubLogsUrl = (params?: GetNativeHubLogsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/local/hub-logs?${stringifiedParams}` : `/api/local/hub-logs`
+}
+
+/**
+ * Native Apple Silicon Mac, verified local session and direct loopback only. No log writes, database, cloud requests or service changes.
+ * @summary Read a bounded private log tail on the installed Hub computer
+ */
+export const getNativeHubLogs = async (params?: GetNativeHubLogsParams, options?: Parameters<typeof customFetch>[1]): Promise<NativeHubLogs> => {
+
+  return customFetch<NativeHubLogs>(getGetNativeHubLogsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNativeHubLogsQueryKey = (params?: GetNativeHubLogsParams,) => {
+    return [
+    `/api/local/hub-logs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetNativeHubLogsQueryOptions = <TData = Awaited<ReturnType<typeof getNativeHubLogs>>, TError = ErrorType<void>>(params?: GetNativeHubLogsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNativeHubLogsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNativeHubLogs>>> = ({ signal }) => getNativeHubLogs(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogs>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNativeHubLogsQueryResult = NonNullable<Awaited<ReturnType<typeof getNativeHubLogs>>>
+export type GetNativeHubLogsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read a bounded private log tail on the installed Hub computer
+ */
+
+export function useGetNativeHubLogs<TData = Awaited<ReturnType<typeof getNativeHubLogs>>, TError = ErrorType<void>>(
+ params?: GetNativeHubLogsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNativeHubLogsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getExplainOperationalLogUrl = () => {
 

@@ -9,6 +9,30 @@ import * as zod from 'zod';
 
 
 /**
+ * Native Apple Silicon Mac, verified local session and direct loopback only. No log writes, database, cloud requests or service changes.
+ * @summary Read a bounded private log tail on the installed Hub computer
+ */
+export const GetNativeHubLogsQueryParams = zod.object({
+  "file": zod.enum(['api-server.log', 'guardian-qs.log', 'launchd-hub.log', 'nucleus-encoder.log', 'nucleus-decoder.log', 'ollama-offline.log', 'update-checker.log', 'guardianposse-grid.log', 'ai-governance-evidence.log', 'sovereign-wl-composer.log', 'guardian-crm.log', 'lsoa-desktop-agent.log', 'forward-plan-engine.log', 'verified-legal-ai.log', 'kojie-talent-scout.log', 'kojie-tools.log', 'autospec.log']).optional()
+})
+
+export const GetNativeHubLogsResponse = zod.object({
+  "directory": zod.string(),
+  "files": zod.array(zod.object({
+  "name": zod.string(),
+  "bytes": zod.int(),
+  "modifiedAt": zod.string()
+})),
+  "selectedFile": zod.string(),
+  "content": zod.string(),
+  "fileAvailable": zod.boolean(),
+  "truncated": zod.boolean(),
+  "checkedAt": zod.string(),
+  "limitation": zod.string()
+})
+
+
+/**
  * Admin-only, read-only advisory. No hosted fallback, log mutation, repair execution, or retention of model output.
  * @summary Explain one retained log using a loopback-only local model
  */
