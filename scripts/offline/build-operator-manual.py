@@ -68,6 +68,7 @@ def assemble():
         "{{SOURCE_STAGING_BLOCK}}": staging[0],
         "{{DAILY_OPERATIONS}}": daily,
         "{{FIRST_INSTALL_CRITICAL_STACK}}": (ROOT / "docs/offline-edition/FIRST_INSTALL_CRITICAL_STACK.md").read_text(),
+        "{{GOVERNANCE_CUSTOMER_ALPHA}}": (ROOT / "docs/offline-edition/GOVERNANCE_CUSTOMER_ALPHA.md").read_text(),
         "{{AUDIT_SIGNING_QUALIFICATION}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
