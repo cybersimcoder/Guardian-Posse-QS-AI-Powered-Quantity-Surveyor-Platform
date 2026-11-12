@@ -572,6 +572,13 @@ importers:
         specifier: 4.1.12
         version: 4.1.12(@types/node@25.3.5)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(jsdom@25.0.1)(vite@7.3.7(@types/node@25.3.5)(jiti@2.6.1)(lightningcss@1.31.1)(tsx@4.21.0)(yaml@2.9.0))
 
+      ajv:
+        specifier: ^8.18.0
+        version: 8.18.0
+      ajv-formats:
+        specifier: ^3.0.1
+        version: 3.0.1
+
   artifacts/autospec:
     dependencies:
       '@clerk/react':

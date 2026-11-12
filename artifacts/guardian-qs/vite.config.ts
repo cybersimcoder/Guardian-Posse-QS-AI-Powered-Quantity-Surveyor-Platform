@@ -3,6 +3,9 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+import { acceptanceCsp, frontendAcceptanceEnabled, frontendAcceptancePlugin } from "./src/lib/frontendAcceptance";
+
+const frontendAcceptance = frontendAcceptanceEnabled(process.env);
 
 const rawPort = process.env.PORT;
 const port = rawPort && !Number.isNaN(Number(rawPort)) && Number(rawPort) > 0
@@ -47,7 +50,11 @@ const brownFederalDocumentPlugin: Plugin = {
 
 export default defineConfig({
   base: basePath,
+  define: {
+    "import.meta.env.VITE_GP_FRONTEND_ACCEPTANCE": JSON.stringify(frontendAcceptance ? "1" : "0"),
+  },
   plugins: [
+    ...(frontendAcceptance ? [frontendAcceptancePlugin()] : []),
     react(),
     tailwindcss({ optimize: false }),
     runtimeErrorOverlay(),
@@ -111,6 +118,7 @@ export default defineConfig({
     headers: {
       "Cache-Control": "no-store, no-cache, must-revalidate",
       "Pragma": "no-cache",
+      ...(frontendAcceptance ? { "Content-Security-Policy": acceptanceCsp } : {}),
     },
     proxy: {
       // Replit path-based routing: /guardian-qs/* → /api-server/api/*

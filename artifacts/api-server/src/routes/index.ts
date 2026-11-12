@@ -1207,6 +1207,8 @@ router.use(aiGovernerGovernanceRouter);
 import governanceActionsRouter from "./governance-actions.js";
 import isabelleSandboxRouter from "./isabelle-sandbox.js";
 router.use("/isabelle-sandbox", isabelleSandboxRouter);
+import pcmRoundTripSandboxRouter from "./pcm-roundtrip-sandbox.js";
+router.use("/pcm-roundtrip-sandbox", pcmRoundTripSandboxRouter);
 import quadradisicGovernorRouter from "./quadradisic-governor.js";
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────

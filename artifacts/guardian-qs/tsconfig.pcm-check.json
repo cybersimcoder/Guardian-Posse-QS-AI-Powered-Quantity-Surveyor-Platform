@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/components/PcmRoundTripOversight.tsx",
+    "src/components/PcmRoundTripOversight.test.tsx",
+    "src/lib/api.ts",
+    "src/lib/hub-auth-mode.ts"
+  ],
+  "exclude": [],
+  "references": []
+}
