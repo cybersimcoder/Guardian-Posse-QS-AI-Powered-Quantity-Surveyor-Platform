@@ -21,15 +21,18 @@ raw process listings or raw launchd configuration into chat.
 ```sh
 /usr/bin/uname -s
 /usr/bin/uname -m
-node scripts/offline/collect-mac-hub-live-preflight.mjs
+node scripts/offline/collect-mac-hub-live-preflight.mjs --port "${GP_CONFIRMED_HUB_HTTP_PORT:?Set the confirmed local HTTP Hub port first}"
 ```
 
-The existing collector defaults to port 8080. If the installed Hub uses another
-port, use its confirmed configured port with the collector's `--port` option.
+The collector requires an explicit port; it does not guess port 8080. Set
+`GP_CONFIRMED_HUB_HTTP_PORT` to the actual port from the working local HTTP URL.
+If that port is unknown, stop rather than substitute a hosted URL or guess.
 Do not change the Hub port to make a probe pass. The collector performs bounded
 literal-loopback GET requests only; it does not install, restart or ingest.
 It reports hardware, health-service observations and anonymous journal denial,
 not signed-in authority or effective defense enforcement.
+An explicit service `error` is a failed observation; missing, unsupported,
+unconfigured or unobserved service evidence stays blocked, not a confirmed outage.
 
 Exit 0 means only those preflight observations passed. Exit 2 means a blocked,
 failed or unknown observation; exit 1 means an input or collection error.

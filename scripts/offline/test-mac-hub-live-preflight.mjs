@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { collectHubPreflight, localJson, parsePort } from "./collect-mac-hub-live-preflight.mjs";
 
 const NOW = Date.parse("2026-10-05T00:00:00Z");
@@ -20,6 +25,7 @@ const fetcher = (health = body(), journalStatus = 401) => async url =>
 test("cloud/unknown hardware is blocked without making network calls", async () => {
   for (const match of ["mismatch", "unknown"]) {
     const report = await collectHubPreflight({
+      port: 18080,
       inventory: () => ({ targetHardwareMatch: match }),
       fetchImpl: () => { throw new Error("Must not contact cloud-local services"); },
     });
@@ -60,7 +66,7 @@ test("stale, future, malformed and non-Mac health cannot pass service checks", a
   ];
   for (const health of variants) {
     const report = await collectHubPreflight({
-      inventory: native, now: () => NOW, fetchImpl: fetcher(health),
+      port: 18080, inventory: native, now: () => NOW, fetchImpl: fetcher(health),
     });
     assert.equal(report.checks.localApi.result, "blocked");
     assert.equal(report.checks.services.postgres.result, "blocked");
@@ -71,7 +77,7 @@ test("individual service failure is not hidden by overall healthy API", async ()
   const health = body();
   health.services.nucleus_decoder.status = "error";
   const report = await collectHubPreflight({
-    inventory: native, now: () => NOW, fetchImpl: fetcher(health),
+    port: 18080, inventory: native, now: () => NOW, fetchImpl: fetcher(health),
   });
   assert.equal(report.checks.localApi.result, "pass");
   assert.equal(report.checks.services.nucleus_decoder.result, "fail");
@@ -82,7 +88,7 @@ test("observed legacy Mac health preserves service evidence without inventing na
   delete legacy.runtime;
   legacy.uptime_s = 107835;
   const report = await collectHubPreflight({
-    inventory: native, now: () => NOW, fetchImpl: fetcher(legacy),
+    port: 18080, inventory: native, now: () => NOW, fetchImpl: fetcher(legacy),
   });
   assert.equal(report.checks.localApi.result, "pass");
   assert.equal(report.checks.localApi.responseSchema, "legacy-services");
@@ -95,7 +101,7 @@ test("observed legacy Mac health preserves service evidence without inventing na
 test("malformed or non-Mac explicit runtime cannot masquerade as legacy", async () => {
   for (const runtime of [null, {}, { platform: "linux", arch: "arm64", scope: "api-host" }]) {
     const report = await collectHubPreflight({
-      inventory: native, now: () => NOW,
+      port: 18080, inventory: native, now: () => NOW,
       fetchImpl: fetcher({ ...body(), uptime_s: 107835, runtime }),
     });
     assert.equal(report.checks.localApi.result, "blocked");
@@ -109,7 +115,7 @@ test("stale legacy health is not promoted to current service evidence", async ()
   legacy.uptime_s = 107835;
   legacy.timestamp = new Date(NOW - 31000).toISOString();
   const report = await collectHubPreflight({
-    inventory: native, now: () => NOW, fetchImpl: fetcher(legacy),
+    port: 18080, inventory: native, now: () => NOW, fetchImpl: fetcher(legacy),
   });
   assert.equal(report.checks.localApi.result, "blocked");
   assert.equal(report.checks.services.postgres.result, "blocked");
@@ -118,7 +124,7 @@ test("stale legacy health is not promoted to current service evidence", async ()
 test("anonymous journal success fails the denial check; 404 does not pass it", async () => {
   for (const [status, expected] of [[200, "fail"], [404, "blocked"], [500, "blocked"], [403, "pass"]]) {
     const report = await collectHubPreflight({
-      inventory: native, now: () => NOW, fetchImpl: fetcher(body(), status),
+      port: 18080, inventory: native, now: () => NOW, fetchImpl: fetcher(body(), status),
     });
     assert.equal(report.checks.anonymousJournalAccess.result, expected);
   }
@@ -159,9 +165,55 @@ test("remote hosts, secrets, queries and unrelated routes are rejected before fe
 });
 
 test("ports cannot inject URLs or shell arguments", () => {
-  assert.equal(parsePort(), 8080);
   assert.equal(parsePort("5173"), 5173);
-  for (const value of ["0", "65536", "-1", "1.5", "8080/path", "8080;rm", " 8080", ""]) {
+  for (const value of [undefined, null, "0", "65536", "-1", "1.5", "8080/path", "8080;rm", " 8080", ""]) {
     assert.throws(() => parsePort(value));
+  }
+});
+
+test("missing port stops before hardware collection or any request", async () => {
+  let calls = 0;
+  await assert.rejects(collectHubPreflight({
+    inventory: () => { calls++; return native(); },
+    fetchImpl: () => { calls++; throw new Error("Must not fetch"); },
+  }), /Hub port/);
+  assert.equal(calls, 0);
+});
+
+test("unobserved or malformed services stay blocked without hiding healthy peers", async () => {
+  for (const status of [undefined, null, "not_observed", "unconfigured", "unknown", {}, 1]) {
+    const health = body();
+    health.services.ollama = { status };
+    const report = await collectHubPreflight({
+      port: 18080, inventory: native, now: () => NOW, fetchImpl: fetcher(health),
+    });
+    assert.equal(report.checks.services.ollama.result, "blocked");
+    assert.equal(report.checks.services.postgres.result, "pass");
+    assert.equal(report.checks.services.ollama.observedStatus,
+      ["not_observed", "unconfigured"].includes(status) ? status : null);
+  }
+  const health = body();
+  delete health.services.ollama;
+  const report = await collectHubPreflight({
+    port: 18080, inventory: native, now: () => NOW, fetchImpl: fetcher(health),
+  });
+  assert.equal(report.checks.services.ollama.result, "blocked");
+  assert.equal(report.checks.services.nucleus_encoder.result, "pass");
+});
+
+test("direct and symlinked CLI entrypoints cannot silently succeed without a port", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-preflight-link-"));
+  try {
+    const source = new URL("./collect-mac-hub-live-preflight.mjs", import.meta.url);
+    const link = path.join(root, "preflight.mjs");
+    fs.symlinkSync(source, link);
+    for (const entry of [fileURLToPath(source), link]) {
+      const result = spawnSync(process.execPath, [entry], { encoding: "utf8", timeout: 10000 });
+      assert.equal(result.status, 1);
+      assert.equal(result.stdout, "");
+      assert.match(result.stderr, /--port ACTUAL_LOCAL_HTTP_PORT/);
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
