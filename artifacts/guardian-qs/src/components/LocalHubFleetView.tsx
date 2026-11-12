@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/authContext";
 import { apiHeaders, getApiBase } from "@/lib/api";
 import { localReceiptStatus, parseLocalSignedFleet, type LocalSignedFleet } from "@/lib/localSignedFleet";
+import { mergeLocalReceiptFeed, type LocalReceiptFeed } from "@/lib/localReceiptFeed";
 import { LocalHubAccountPanel } from "./LocalHubAccountPanel";
 import { LocalLanDiscoveryPanel } from "./LocalLanDiscoveryPanel";
 
@@ -14,15 +15,19 @@ export function LocalHubFleetView({ title = "Fleet Live", embedded = false }: { 
   const [loading, setLoading] = useState(false);
   const [now, setNow] = useState(Date.now());
   const [revision, setRevision] = useState(0);
+  const [feed, setFeed] = useState<LocalReceiptFeed | null>(null);
   useEffect(() => {
     setSnapshot(null); setError(null);
     if (!userId || !isSignedIn || apiSessionStatus !== "ready") { setLoading(false); return; }
     let active = true;
+    let reading = false;
     let current: AbortController | null = null;
     async function read() {
-      current?.abort();
+      if (reading || !active) return;
+      reading = true;
       const controller = new AbortController();
       current = controller;
+      const deadline = window.setTimeout(() => controller.abort(), 15_000);
       setLoading(true);
       try {
         const response = await fetch(`${getApiBase()}/api/telemetry/hub-local/signed-fleet/mine`, {
@@ -34,16 +39,20 @@ export function LocalHubFleetView({ title = "Fleet Live", embedded = false }: { 
         const data = parseLocalSignedFleet(await response.json());
         if (!active || controller.signal.aborted) return;
         setSnapshotOwner(userId); setSnapshot(data); setNow(Date.now()); setError(null);
+        setFeed(previous => mergeLocalReceiptFeed(previous, userId!, data));
       } catch (failure) {
-        if (!active || controller.signal.aborted) return;
+        if (!active) return;
         setSnapshot(null);
-        setError(failure instanceof Error ? failure.message : "Local fleet request failed.");
+        setError(controller.signal.aborted ? "Local fleet read timed out after 15 seconds. Reporting is unknown; the local feed will retry."
+          : failure instanceof Error ? failure.message : "Local fleet request failed.");
       } finally {
-        if (active && !controller.signal.aborted) setLoading(false);
+        window.clearTimeout(deadline);
+        reading = false;
+        if (active) setLoading(false);
       }
     }
     void read();
-    const poll = window.setInterval(() => { void read(); }, 30_000);
+    const poll = window.setInterval(() => { void read(); }, 10_000);
     const clock = window.setInterval(() => setNow(Date.now()), 5_000);
     return () => { active = false; current?.abort(); window.clearInterval(poll); window.clearInterval(clock); };
   }, [userId, isSignedIn, apiSessionStatus, revision]);
@@ -54,7 +63,7 @@ export function LocalHubFleetView({ title = "Fleet Live", embedded = false }: { 
   return <Container className={`${embedded ? "rounded-xl border border-white/15" : "min-h-screen"} bg-[#0A0F1E] p-4 text-white sm:p-6`}>
     <div className="mx-auto max-w-7xl space-y-5">
       <header><Heading className="text-2xl font-bold">{title}</Heading>
-        <p className="mt-2 text-sm text-slate-300">Local Mac Hub · owner-scoped, Hub-accepted Ed25519 receipt evidence · refreshes every 30 seconds</p>
+        <p className="mt-2 text-sm text-slate-300">Local Mac Hub · owner-scoped, Hub-accepted Ed25519 receipt evidence · refreshes every 10 seconds without cloud access</p>
       </header>
       {!embedded && <LocalHubAccountPanel />}
       {!embedded && <LocalLanDiscoveryPanel />}
@@ -81,6 +90,20 @@ export function LocalHubFleetView({ title = "Fleet Live", embedded = false }: { 
           </table></div>}
       </section>}
       <p className="text-xs text-slate-400">Pi 1 NC2 restoration is recomputed from retained signed telemetry. Check receipt freshness separately. Compression overhead can exceed savings; this is not hardware attestation or VeriGate approval. Old receipts without NC2 remain readable.</p>
+      {isSignedIn && apiSessionStatus === "ready" && <section aria-label="Local Pi receipt feed" className="rounded-xl border border-white/15 p-4 space-y-3">
+        <h2 className="text-lg font-semibold">Local Pi receipt feed</h2>
+        <p className="text-xs text-slate-400">Read-only observations of the latest accepted receipt per node, polled from this Hub every 10 seconds. At most 50 distinct receipts are kept in this browser session. Intermediate receipts between polls may be absent; this is not the complete audit journal. Historical entries do not establish current reporting.</p>
+        <p role="status">{error ? "Local source unavailable — reporting unknown; retained observations below are historical."
+          : loading ? "Reading local receipt source…" : snapshotFresh ? "Local source refreshed. Check each node’s receipt freshness above."
+          : "No current local snapshot — reporting unknown."}</p>
+        <ol role="log" aria-label="Observed local Pi receipts" aria-live="polite" aria-relevant="additions" className="max-h-80 overflow-y-auto space-y-2">
+          {feed && feed.owner === userId && feed.observations.map(item => <li key={`${item.nodeId}:${item.keyId}:${item.receiptHash}`} className="rounded border border-white/10 p-3 text-xs">
+            <p>{item.nodeId} · {item.role ?? "role unconfirmed"} · Hub received {item.lastReceivedAt}</p>
+            <p className="break-all font-mono text-slate-400">Receipt: {item.receiptHash}</p>
+          </li>)}
+        </ol>
+        {(!feed || feed.owner !== userId || feed.observations.length === 0) && <p className="text-sm text-slate-400">No verified receipt observations in this session. Confirm the existing Pi agent and local Hub connection; do not reinstall or enroll a second identity just to populate this feed.</p>}
+      </section>}
       <p className="text-xs text-slate-400">Source: this Mac Hub’s local verified-receipt database, scoped to the verified operator identity. Role comes from signed receipt data. No claim of LAN adjacency, physical location, calibrated health measurements or effective enforcement.</p>
     </div>
   </Container>;

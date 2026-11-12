@@ -7,8 +7,9 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const checker = fileURLToPath(new URL("./check-formal-proofs.ts", import.meta.url));
+const tsxLoader = import.meta.resolve("tsx");
 function run(binary: string) {
-  return spawnSync(process.execPath, ["--import", "tsx", checker], {
+  return spawnSync(process.execPath, ["--import", tsxLoader, checker], {
     encoding: "utf8", timeout: 30_000,
     env: { ...process.env, ISABELLE_BIN: binary, GP_PROOFS_PCM_RTOS: "1", PROOFS_ALLOW_MISSING_ISABELLE: "1" },
   });
@@ -19,7 +20,7 @@ test("strict gate cannot downgrade a missing runtime using the source-only escap
   assert.doesNotMatch(result.stdout, /PASSED/);
 });
 test("strict kernel mode cannot be bypassed with the explicit source-audit flag", () => {
-  const result = spawnSync(process.execPath, ["--import", "tsx", checker, "--source-audit-only"], {
+  const result = spawnSync(process.execPath, ["--import", tsxLoader, checker, "--source-audit-only"], {
     encoding: "utf8", timeout: 30_000,
     env: { ...process.env, ISABELLE_BIN: "/nonexistent/gp-isabelle-kernel-test",
       GP_PROOFS_PCM_RTOS: "1", PROOFS_ALLOW_MISSING_ISABELLE: "1" },
@@ -28,7 +29,7 @@ test("strict kernel mode cannot be bypassed with the explicit source-audit flag"
   assert.doesNotMatch(result.stdout, /PASSED/);
 });
 test("downloaded runner retains its explicit four-session source-audit interface", () => {
-  const result = spawnSync(process.execPath, ["--import", "tsx", checker,
+  const result = spawnSync(process.execPath, ["--import", tsxLoader, checker,
     "--include-rtos-pcm", "--source-audit-only"], {
     encoding: "utf8", timeout: 30_000,
     env: { ...process.env, ISABELLE_BIN: "/nonexistent/gp-isabelle-audit-test",
@@ -57,7 +58,7 @@ test("explicit audit does not invoke even an available Isabelle executable", () 
     const marker = join(root, "invoked");
     const binary = join(root, "mock-isabelle");
     writeFileSync(binary, '#!/bin/sh\ntouch "$AUDIT_MARKER"\necho Isabelle2024\n', { mode: 0o755 });
-    const result = spawnSync(process.execPath, ["--import", "tsx", checker,
+    const result = spawnSync(process.execPath, ["--import", tsxLoader, checker,
       "--include-rtos-pcm", "--source-audit-only"], {
       encoding: "utf8", timeout: 30_000,
       env: { ...process.env, ISABELLE_BIN: binary, AUDIT_MARKER: marker,

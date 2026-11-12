@@ -109,6 +109,38 @@ any later restart approval.
 
 ## Native command delivery integrity
 
+Mac source-staging handoffs must not depend exclusively on an HTML copy control
+to expose the runnable command.
+**Why:** The operator received a handoff but reported having no command to run.
+**How to apply:** When requested, provide the exact tested readable command in
+chat, with its archive prerequisite and scope. Keep binary payloads in the
+verified download rather than manually transcribing compressed data.
+
+Do not assume an archive download works in the operator's viewing context just
+because it passed in a headless browser.
+**Why:** The operator could not use the embedded archive download after a
+successful Chromium check. The exact browser failure mechanism was not established.
+**How to apply:** Include a local, readable recovery command that treats the
+downloaded handoff HTML as data, verifies the externally pinned archive hash and
+refuses to overwrite a different existing file. Recovery must not execute HTML
+scripts or start staging/application effects.
+
+Local-file recovery is not a transfer mechanism when the operator never
+received the handoff HTML. Provide a directly tested network transfer instead.
+**Why:** A file chooser repeated the missing-file dependency rather than solving
+it. Also, a preview `/@fs/` request for a `.tar.gz` returned HTTP 200 with the
+decompressed tar bytes, whereas the same bytes served with a `.bin` suffix
+arrived intact as `application/octet-stream`.
+**How to apply:** Verify the full actual HTTPS response checksum, not just its
+status. For a temporary development transfer, preserve the compressed bytes
+under a neutral binary suffix and save them locally with the intended archive
+name. Do not change the approved checksum to accommodate transformed bytes.
+The operator confirmed that the direct, checksum-pinned transfer and subsequent
+checksum-pinned source-only staging succeeded on the physical Mac. The staging
+result reported no application imports, worker execution or credential reads.
+This supports the delivery method's Mac compatibility, not native timing,
+bridge enrollment or production qualification.
+
 Do not manually transcribe long compressed or base64 command payloads into chat.
 Prefer readable commands or an exact-byte delivery path, and include fixed,
 sanitized failure-stage labels without returning raw exceptions.
@@ -145,6 +177,18 @@ to broaden a repair to recursive permission changes.
 **How to apply:** Keep diagnosis read-only and repair approval itemized. Approval
 to harden directories does not extend to file modes; do not consume the API
 attempt merely to discover another metadata gate.
+
+For Mac approval handoffs, supply one self-contained, readable command collecting
+the currently knowable prerequisites together rather than issuing a sequence of
+partial diagnostic commands.
+
+**Why:** The operator explicitly requested one Mac command providing all required
+approval information after separate SDK, source and directory checks.
+
+**How to apply:** Consolidate scoped observations and outstanding references in
+one packet. External signer approvals, owner/project authority and custody
+references remain explicitly unknown unless separately supplied. Do not read
+credentials or treat a complete-looking packet as permission to execute.
 
 For direct Node execution of a package-manager CLI, distinguish the declared
 package symlink from the resolved executable and its protected parent chain.
@@ -215,3 +259,72 @@ If a Replit-only command generator is run on the Mac and reports its module
 missing, supply the complete self-contained Mac command directly. Do not
 diagnose that handoff error as Hub damage, change directories speculatively,
 or copy new diagnostic modules into the protected installation.
+
+When the workspace reports that file uploads are unavailable, switch to pasted
+text rather than repeating Finder, extension-conversion or upload-picker steps.
+
+**Why:** A native code-review patch was successfully created, but attachment
+delivery was unavailable. A path or export-success message did not transfer the
+patch bytes, and changing its extension could not resolve that limitation.
+
+**How to apply:** Keep the private original intact, ask for credential-reviewed
+text via the Mac clipboard, and split large content into bounded parts if needed.
+Treat partial or redacted text as review material, not exact native-source proof.
+
+## Host-key diagnostic failures are not absence
+
+Do not use a failed prerequisite command to conclude that a host-key file is
+missing. Avoid assuming GNU executable locations on macOS.
+
+**Why:** A pasted check invoked the nonexistent `/usr/bin/test` on the Mac and
+then incorrectly printed that all private host keys were absent. The check
+never established their existence or absence.
+
+**How to apply:** Prefer the actual read-only operation and report its failure
+as unavailable, retaining the original error. Public host-key fingerprints can
+be derived by OpenSSH from existing private keys without copying or displaying
+private material. Never generate replacement host keys on the strength of a
+failed existence check. A launchd listener on port 22 proves a listening socket,
+not a completed SSH handshake or verified host identity.
+
+A successful server-config command with no extracted host-key paths is still
+UNKNOWN, not evidence of a custom path or permission to create defaults.
+Sandbox fixtures must cover empty responses; qualify the native version and
+actual output shape before interpreting the result.
+
+New native OpenSSH releases can change option capitalization and add standard
+host-key algorithms. Match the actual reported configuration precisely, and
+keep recognition of an existing/default path separate from authorization to
+generate that algorithm's key. A passing synthetic dump is not native acceptance.
+
+Distinguish a database query editor from Mac Terminal before delivering SQL.
+Never present bare SQL as a runnable Terminal handoff. A Terminal version needs
+a shell-wrapped database client and an independently established connection;
+do not invent database names or obtain credentials to make the wrapper work.
+
+**Why:** SQL pasted into interactive zsh was interpreted as shell commands and
+globs; the SQL alias keyword also invoked a native assembler/compiler command.
+Those errors were not database query results.
+
+**How to apply:** Ask whether an already-connected local query window exists.
+If it does not, keep local receiver readback NOT_VERIFIED and establish a safe
+connection method separately. Under a no-credential-read scope, do not silently
+fall back to environment files, password files or service profiles.
+If returned output still contains zsh errors after the operator selected a
+query window, trust the output over that selection. Do not resend SQL; switch
+to a Terminal-safe, metadata-only client check and require confirmed connection
+details before attempting a database query.
+
+Use a one-phase command extract for the current Mac operation; do not rely on
+the operator finding the right command in a multi-phase procedure. Keep the full
+canonical manual, but omit completed repair commands from the next read-only
+handoff, use a distinct filename, and show its command marker and output schema.
+
+**Why:** Native handoff output showed the completed repair command being rerun
+instead of the requested read-only preflight even after marker instructions.
+A harmless no-change result from the wrong phase is not new preflight evidence.
+
+**How to apply:** Share only the current phase's focused file with one copy
+button; test that its copied command matches the maintained helper and contains
+no competing phase's command. Explain mismatched results without treating them
+as acceptance or asking for a restart.

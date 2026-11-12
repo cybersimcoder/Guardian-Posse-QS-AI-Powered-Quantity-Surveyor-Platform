@@ -21,7 +21,7 @@ function ensureNoLinks(filename) {
     if (fs.lstatSync(p).isSymbolicLink()) throw new Error("symlink_refused");
   }
 }
-function readFile(filename, max, privateFile = false) {
+export function readFile(filename, max, privateFile = false) {
   ensureNoLinks(filename);
   const fd = fs.openSync(filename, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
   try {
@@ -32,11 +32,11 @@ function readFile(filename, max, privateFile = false) {
     return fs.readFileSync(fd);
   } finally { fs.closeSync(fd); }
 }
-function syncDirectory(dir) {
+export function syncDirectory(dir) {
   const fd = fs.openSync(dir, "r");
   try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
 }
-function durableWrite(filename, value) {
+export function durableWrite(filename, value) {
   const temporary = path.join(path.dirname(filename), `.pending-${randomUUID()}`);
   const fd = fs.openSync(temporary, fs.constants.O_WRONLY | fs.constants.O_CREAT |
     fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
@@ -48,7 +48,7 @@ function durableWrite(filename, value) {
     syncDirectory(path.dirname(filename));
   } finally { fs.unlinkSync(temporary); }
 }
-function privateDirectory(dir) {
+export function privateDirectory(dir) {
   ensureNoLinks(dir);
   const s = fs.lstatSync(dir);
   if (!s.isDirectory() || s.uid !== process.getuid() || (s.mode & 0o077))

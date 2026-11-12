@@ -23,6 +23,16 @@ The user reported on 2026-10-04 that the installed full Mac Hub, LSOA agent and
 Nucleus work. Preserve that operating baseline; this report does not itself
 constitute independently inspected release or physical-host acceptance.
 
+For VeriGate qualification, test the existing Mac Hub's encoder and decoder
+first. Move to Sovereign Pi 1 only after that Mac test has been evaluated.
+
+**Why:** The operator explicitly clarified this order on 2026-11-06; selecting
+the installed pipeline was not an instruction to test or change both machines now.
+
+**How to apply:** Keep the initial test on the working Mac, using its actual
+codec services and retained verification results. Do not expand it to Pi 1,
+cloud qualification, reinstallations or mitigation execution.
+
 For SpiderClaw activation, the operator selected the existing Mac Hub on
 2026-10-24, not a new dedicated Pi or a replacement installation.
 
@@ -157,6 +167,9 @@ Do not push to GitHub on the operator's behalf without new explicit approval.
 An older working native Hub can have functional local-account login while its
 shared frontend authentication context still reports signed out. Successful
 health/API probes do not prove that a new operator view can use that account.
+The operator also supplied a verified installation-operator account page while
+the capture panel rejected its session. Check served frontend contract parity,
+not just the presence of local account controls, before changing identity mode.
 
 **Why:** Equipment-first governance preparation encountered this compatibility
 gap in the installed baseline. Replacing the shared provider or upgrading the

@@ -48,20 +48,923 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /audit-evidence/radiological-demo:
+    get:
+      operationId: listRadiologicalEvidenceRuns
+      tags: [audit-evidence]
+      responses:
+        "200":
+          description: Latest twenty account-owned demonstration runs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [runs]
+                properties:
+                  runs:
+                    type: array
+                    items: { $ref: "#/components/schemas/RadiologicalEvidenceRun" }
+    post:
+      operationId: createRadiologicalEvidenceRun
+      tags: [audit-evidence]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RadiologicalDemoInput" }
+      responses:
+        "201":
+          description: Calculation, step logs and receipts committed together
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RadiologicalEvidenceRun" }
+  /audit-evidence/radiological-demo/{runId}:
+    get:
+      operationId: getRadiologicalEvidenceRun
+      tags: [audit-evidence]
+      parameters:
+        - { name: runId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Owner-bound retained run with database-backed evidence verification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RadiologicalEvidenceRun" }
+  /audit-evidence/activity:
+    get:
+      operationId: listAuditEvidenceActivity
+      tags: [projects]
+      parameters:
+        - {name: beforeId, in: query, schema: {type: integer, minimum: 1}}
+      responses:
+        "200":
+          description: Account-attributed log projections; source metadata is excluded
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditActivityPage"}
+  /audit-evidence/receipts:
+    get:
+      operationId: listAuditEvidenceReceipts
+      tags: [projects]
+      parameters:
+        - {name: beforeId, in: query, schema: {type: integer, minimum: 1}}
+      responses:
+        "200":
+          description: Account AUR receipt records, not a verified complete receipt chain
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditReceiptPage"}
+  /audit-evidence/chains:
+    get:
+      operationId: listAuditEvidenceChains
+      tags: [projects]
+      responses:
+        "200":
+          description: Account-attributed audit streams; mixed-actor streams require privileged review
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditChainList"}
+  /audit-evidence/chains/verify:
+    get:
+      operationId: verifyOwnedAuditEvidenceChain
+      tags: [projects]
+      parameters:
+        - {name: stream, in: query, required: true, schema: {type: string, minLength: 1, maxLength: 128}}
+      responses:
+        "200":
+          description: Existing cryptographic verifier over a scope-checked consistent snapshot
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditOwnedChainVerification"}
+  /audit-evidence/clock:
+    get:
+      operationId: getAuditEvidenceClock
+      tags: [projects]
+      responses:
+        "200":
+          description: Read-only API-host daemon observation, not clock attestation or compliance
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditClockState"}
+  /audit-evidence/clock/observations:
+    post:
+      operationId: retainAuditEvidenceClock
+      tags: [projects]
+      responses:
+        "201":
+          description: Immutable account-bound observation, with separate audit-append status
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditRetainedClock"}
+  /audit-evidence:
+    get:
+      operationId: getAuditEvidenceOverview
+      tags: [projects]
+      responses:
+        "200":
+          description: Authenticated account storage destinations and independently queried source availability
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditEvidenceOverview"}
+  /audit-evidence/archives:
+    get:
+      operationId: listAuditEvidenceArchives
+      tags: [projects]
+      responses:
+        "200":
+          description: Latest 100 owner-bound retained archive records
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditEvidenceArchiveList"}
+    post:
+      operationId: createAuditEvidenceArchive
+      tags: [projects]
+      responses:
+        "201":
+          description: Saved exact archive bytes; checksum only, not a signature or audit opinion
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditEvidenceArchive"}
+  /audit-evidence/archives/{archiveId}/download:
+    parameters:
+      - {name: archiveId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: downloadAuditEvidenceArchive
+      tags: [projects]
+      responses:
+        "200":
+          description: Exact retained JSON archive, checked against its full-file SHA-256
+          content:
+            application/json:
+              schema: {type: string, format: binary}
+  /audit-evidence/archives/{archiveId}/verify:
+    parameters:
+      - {name: archiveId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: verifyAuditEvidenceArchive
+      tags: [projects]
+      responses:
+        "200":
+          description: Readback checksum verification, not receipt-chain or signature verification
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditEvidenceVerification"}
+  /projects/{projectId}/air-monitoring/uploads:
+    parameters:
+      - {name: projectId, in: path, required: true, schema: {type: integer, minimum: 1}}
+    get:
+      operationId: listAirUploads
+      tags: [projects]
+      parameters:
+        - {name: offset, in: query, schema: {type: integer, minimum: 0, default: 0}}
+      responses:
+        "200":
+          description: Private project originals and unapproved calculation snapshots
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AirUploadList"}
+    post:
+      operationId: createAirUpload
+      tags: [projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AirUploadInput"}
+      responses:
+        "201":
+          description: Project-bound upload reservation; no file retained until completion
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AirUploadReservation"}
+  /projects/{projectId}/air-monitoring/uploads/{uploadId}/bytes:
+    parameters:
+      - {name: projectId, in: path, required: true, schema: {type: integer, minimum: 1}}
+      - {name: uploadId, in: path, required: true, schema: {type: string, format: uuid}}
+    put:
+      operationId: putLocalAirUpload
+      tags: [projects]
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        "204": {description: Local Hub bytes stored; completion still required}
+    get:
+      operationId: downloadAirUpload
+      tags: [projects]
+      responses:
+        "200":
+          description: Exact retained source, checked against its recorded SHA-256
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+  /projects/{projectId}/air-monitoring/uploads/{uploadId}/complete:
+    parameters:
+      - {name: projectId, in: path, required: true, schema: {type: integer, minimum: 1}}
+      - {name: uploadId, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      operationId: completeAirUpload
+      tags: [projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AirCalculationInput"}
+      responses:
+        "200":
+          description: Verified retained bytes and an immutable unapproved browser calculation snapshot
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AirUploadRecord"}
+  /projects/{projectId}/air-monitoring/uploads/{uploadId}/calculation:
+    parameters:
+      - {name: projectId, in: path, required: true, schema: {type: integer, minimum: 1}}
+      - {name: uploadId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: getAirCalculation
+      tags: [projects]
+      responses:
+        "200":
+          description: Saved trial calculation, never a release approval
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AirCalculationInput"}
+  /public/radiological-demo/trust:
+    get:
+      operationId: getRadiologicalDemoTrust
+      security: []
+      summary: Obtain the current process-scoped demonstration verification key separately from a run
+      responses:
+        "200":
+          description: Public demonstration signing key, not production identity
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RadiologicalDemoTrust" }
+  /public/radiological-demo/run:
+    post:
+      operationId: runRadiologicalDemo
+      security: []
+      summary: Execute or replay the fixed reference survey workflow; accepts no caller inputs
+      responses:
+        "200":
+          description: Signed reference workflow with actual recorded AI review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RadiologicalDemoRun" }
+        "400": { description: Caller inputs are not accepted }
+        "429": { description: Reference workflow is busy or cooling down }
+        "503": { description: AI review or evidence construction failed; no fabricated success }
+  /public/rtos-telemetry/run:
+    post:
+      operationId: runRtosTelemetry
+      summary: Execute fixed, bounded hosted task checks and return signed execution evidence
+      responses:
+        "200":
+          description: Actual API-host execution evidence; no native target or real-time qualification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RtosTelemetryRun"
+        "400":
+          description: Caller inputs are not accepted
+        "429":
+          description: Run in progress or cooling down
+        "503":
+          description: Execution evidence unavailable
+  /public/rtos-telemetry/download:
+    post:
+      operationId: exportRtosTelemetry
+      summary: Independently verify and download a complete signed RTOS execution packet
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/RtosEvidenceInput"
+      responses:
+        "200":
+          description: Verified JSON evidence attachment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RtosTelemetryRun"
+        "400":
+          description: Invalid or altered evidence
+        "429":
+          description: Download rate limit reached
+  /public/office-governance-demo/download:
+    post:
+      operationId: exportOfficeGovernanceEvidence
+      security: []
+      summary: Verify an existing synthetic evidence packet and return an HTTP attachment without persistence
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { $ref: "#/components/schemas/OfficeGovernanceEvidenceExport" }
+      responses:
+        "200":
+          description: JSON attachment preserving the signed packet and verification context
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficeGovernanceDemoRun" }
+        "400":
+          description: Malformed or unverifiable evidence packet
+  /public/office-governance-demo:
+    post:
+      operationId: runOfficeGovernanceDemo
+      tags: [telemetry]
+      security: []
+      summary: Run three fixed synthetic file-access cases; no customer files or production authority
+      responses:
+        "200":
+          description: Fresh isolated execution with Ed25519-signed receipts and a per-run demo public key
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficeGovernanceDemoRun" }
+        "400":
+          description: This fixed demonstration accepts no input
+        "429":
+          description: Demonstration concurrency or rate limit reached
+        "503":
+          description: Demonstration execution unavailable; no successful result is fabricated
   /public/landing-telemetry:
     get:
       operationId: getLandingTelemetry
       tags: [telemetry]
-      summary: Read the bounded public metadata publication window
-      description: Read-only approved metadata, not private tenant ledgers, device identity, incident closure or timing qualification. No query parameters accepted.
+      security: []
+      summary: Shared durable public metadata window, with process-local runtime measurements
       responses:
-        "200":
-          description: A bounded, unsigned public observation snapshot
+        "400":
+          description: This public projection accepts no query parameters.
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/LandingTelemetry" }
-        "400": { description: Query parameters are not accepted }
-        "503": { description: Publication persistence is unavailable or not initialized }
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "200":
+          description: Bounded publication window with explicit provenance and an unsigned snapshot checksum.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LandingTelemetry"
+        "503":
+          description: Publication persistence is pending or unavailable.
+  /cybersecurity-responses:
+    get:
+      operationId: listCybersecurityResponses
+      tags: [telemetry]
+      security: [{ BearerAuth: [] }]
+      summary: Owner or nominated reviewer response records; never public
+      responses:
+        "200":
+          description: Records belonging to the authenticated owner or nominated reviewer
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CybersecurityResponseRecord" }
+        "401": { description: Authentication required }
+        "503": { description: Evidence store unavailable }
+    post:
+      operationId: createCybersecurityResponse
+      tags: [telemetry]
+      security: [{ BearerAuth: [] }]
+      summary: Platform administrator proposes an owner-bound response for independent approval; no action execution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CybersecurityResponseInput" }
+      responses:
+        "201":
+          description: Owner-bound pending action proposal
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CybersecurityResponseRecord" }
+        "400": { description: Invalid input or self-review }
+        "401": { description: Authentication required }
+        "403": { description: Platform administrator required to claim a platform observation }
+        "404": { description: Observation not found in current publication window }
+        "409": { description: Response already linked }
+        "503": { description: Evidence store unavailable }
+  /cybersecurity-responses/{id}/transition:
+    post:
+      operationId: transitionCybersecurityResponse
+      tags: [telemetry]
+      security: [{ BearerAuth: [] }]
+      summary: Approve action, record execution evidence, independently verify mitigation, reject or revoke
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CybersecurityResponseTransition" }
+      responses:
+        "200":
+          description: Updated response; verification is human review, not automatic incident closure
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CybersecurityResponseRecord" }
+        "400": { description: Invalid evidence or chronology }
+        "401": { description: Authentication required }
+        "403": { description: Actor cannot perform this transition }
+        "404": { description: Record not found within actor scope }
+        "409": { description: Invalid lifecycle transition }
+        "503": { description: Evidence store unavailable }
+  /public/landing-telemetry/rtos-timing:
+    post:
+      operationId: submitRtosTiming
+      tags: [telemetry]
+      security: []
+      summary: Admit a signed measurement from an independently approved source, never grant execution authority
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RtosTimingSubmission" }
+      responses:
+        "201":
+          description: Signature and source approval verified; measurement retained and sanitized publication committed.
+        "400":
+          description: Invalid measurement.
+        "403":
+          description: Signature, freshness, binding or source admission rejected.
+        "409":
+          description: Measurement already received.
+        "429":
+          description: Admission rate limit.
+        "503":
+          description: Admission persistence unavailable.
+  /governance/provenance:
+    get:
+      operationId: getGovernanceProvenance
+      tags: [governance]
+      parameters:
+        - in: query
+          name: projectId
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - in: query
+          name: sha256
+          schema: { type: string, pattern: "^[a-fA-F0-9]{64}$" }
+      responses:
+        "200":
+          description: Owner-scoped recorded source chain, not inferred authorship.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GovernanceSourceChain" }
+        "401":
+          description: Authentication required.
+        "403":
+          description: Verified cloud identity required.
+        "404":
+          description: Project unavailable.
+  /governance-context:
+    get:
+      operationId: getGovernanceContext
+      tags: [governance]
+      responses:
+        "200":
+          description: Authorized projects and current server-qualified super-admin approvers.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GovernanceContext" }
+  /compliance-foundation/pilots:
+    post:
+      operationId: createAssessmentPilot
+      tags: [assessment-workflow]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssessmentPilotInput" }
+      responses:
+        "201":
+          description: Explicitly scoped assessment system; not accepted evidence.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssessmentPilotResult" }
+        "200":
+          description: Idempotent retry of the same active pilot; no boundary overwritten.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssessmentPilotResult" }
+  /otcomply/intelligence/cybersecurity-sources:
+    get:
+      operationId: getCybersecuritySources
+      tags: [assessment-workflow]
+      parameters:
+        - { name: projectId, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: pilotId, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Authorized live artifact inventory and canonical POAMs, independent of catalog scoring.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CybersecuritySources" }
+  /project-file-governance:
+    get:
+      operationId: getProjectFileGovernance
+      tags: [project-file-governance]
+      responses:
+        "200":
+          description: Owner-scoped register; no universal observation claim.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfRegister" }
+  /project-file-governance/projects:
+    post:
+      operationId: createGovernedProject
+      tags: [project-file-governance]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PfProjectInput" }
+      responses:
+        "201":
+          description: Project metadata observed, not a compliance determination.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/files:
+    post:
+      operationId: captureGovernedFile
+      tags: [project-file-governance]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/PfFileInput" }
+      responses:
+        "201":
+          description: Server-hashed file observation; uploaded bytes are not retained.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/assets/{assetId}:
+    parameters:
+      - { name: assetId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getGovernedAsset
+      tags: [project-file-governance]
+      responses:
+        "200":
+          description: Versions and checksum-linked events.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/assets/{assetId}/reviews:
+    parameters:
+      - { name: assetId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: reviewGovernedAsset
+      tags: [project-file-governance]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PfReviewInput" }
+      responses:
+        "200":
+          description: Explicit owner review of the current version; not independent approval.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/assets/{assetId}/verify:
+    parameters:
+      - { name: assetId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: verifyGovernedFile
+      tags: [project-file-governance]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/PfVerificationInput" }
+      responses:
+        "200":
+          description: Durable match or mismatch against an explicitly selected current version.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/assets/{assetId}/capture:
+    parameters:
+      - { name: assetId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: recaptureGovernedProject
+      tags: [project-file-governance]
+      responses:
+        "200":
+          description: Re-observe an authorized linked QS project; unchanged metadata is deduplicated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/assets/{assetId}/export:
+    parameters:
+      - { name: assetId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: exportGovernedAsset
+      tags: [project-file-governance]
+      responses:
+        "200":
+          description: Owner-bound JSON evidence manifest; no raw files, signatures or certification.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /crm/tags:
+    get:
+      operationId: listCrmTags
+      tags: [crm]
+      responses:
+        "200":
+          description: Existing reusable tags from the shared CRM contact registry, including clients.
+          content:
+            application/json:
+              schema: { type: array, items: { type: string } }
+  /convention/interactions/{id}/contact:
+    get:
+      operationId: getConventionContact
+      tags: [crm]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Authenticated read of the linked shared contact or a match requiring explicit linking.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConventionContactLink" }
+    post:
+      operationId: linkConventionContact
+      tags: [crm]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Explicitly linked contact. Ambiguous matches are never merged.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConventionContactLink" }
+  /crm/sales-ai/runs:
+    get:
+      operationId: listCrmSalesAiRuns
+      tags: [crm]
+      parameters:
+        - { name: contactId, in: query, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: dealId, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Latest actor-owned runs for this contact, including retained previews and outputs.
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CrmSalesAiRun" } }
+    post:
+      operationId: previewCrmSalesAiRun
+      tags: [crm]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmSalesAiPreviewInput" }
+      responses:
+        "201":
+          description: Retained preview only. No provider call or consent is inferred.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmSalesAiRun" }
+  /crm/sales-ai/runs/{id}/generate:
+    post:
+      operationId: generateCrmSalesAiRun
+      tags: [crm]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmSalesAiApprovalInput" }
+      responses:
+        "200":
+          description: Actual provider output retained with checksum; never an approval or certification.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmSalesAiRun" }
+  /crm/sales-ai/runs/{id}/review:
+    post:
+      operationId: reviewCrmSalesAiRun
+      tags: [crm]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmSalesAiReviewInput" }
+      responses:
+        "200":
+          description: Explicit human review of an exact retained output; no outreach dispatched.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmSalesAiRun" }
+  /crm/sales-ai/runs/{id}/resolve:
+    post:
+      operationId: resolveCrmSalesAiRun
+      tags: [crm]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmSalesAiResolutionInput" }
+      responses:
+        "200":
+          description: A stale attempt acknowledged as interrupted without invoking or retrying the provider. A late result may still be retained.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmSalesAiRun" }
+  /crm/sales-ai/runs/{id}/handoff:
+    get:
+      operationId: getCrmSalesAiHandoff
+      tags: [crm]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Account-bound exact request and reviewed draft in a checksummed JSON snapshot. Not a signature, approval to send, or dispatch.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmSalesAiHandoff" }
+  /crm/strategy-import-review/eteba-2026/apply:
+    post:
+      operationId: applyCrmLeadStrategy
+      tags: [crm]
+      summary: Apply explicitly approved fields to a version-bound target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmStrategyApproval" }
+      responses:
+        "200":
+          description: Audited application or exact retry; no outreach sent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmStrategyApplication" }
+        "409": { description: "Stale review, excluded row, duplicate or already applied" }
+
+  /crm/follow-ups:
+    get:
+      operationId: listCrmFollowUps
+      tags: [crm]
+      summary: In-app reminders with live source and company-hold status; newest 500
+      parameters:
+        - in: query
+          name: contactId
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Reminder queue; no messages sent
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CrmFollowUp" }
+    post:
+      operationId: createCrmFollowUp
+      tags: [crm]
+      summary: Explicitly approve a previewed reminder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmFollowUpCreation" }
+      responses:
+        "201":
+          description: Saved reminder or exact retry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmFollowUp" }
+        "409": { description: Preview changed or request key reused }
+
+  /crm/follow-ups/preview:
+    post:
+      operationId: previewCrmFollowUp
+      tags: [crm]
+      summary: Validate an actual operator-confirmed anchor and preview timing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmFollowUpPlan" }
+      responses:
+        "200":
+          description: Weekday-only timing, time zone, source change detector and company hold
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmFollowUpPreview" }
+
+  /crm/follow-ups/anchors:
+    get:
+      operationId: listCrmFollowUpAnchors
+      tags: [crm]
+      summary: Recorded email/call or past meeting candidates; occurrence still requires confirmation
+      parameters:
+        - in: query
+          name: contactId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Eligible record references, not evidence of completed outreach by themselves
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CrmFollowUpAnchor" }
+
+  /crm/follow-ups/{id}:
+    patch:
+      operationId: updateCrmFollowUp
+      tags: [crm]
+      summary: Complete, cancel, reanchor or attest a company-lead reply using current version
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmFollowUpChange" }
+      responses:
+        "200":
+          description: Updated reminder and live effective status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmFollowUp" }
+        "409": { description: "Stale version, inactive reminder, blocked source or company hold" }
+
+  /crm/strategy-import-review/eteba-2026:
+    get:
+      operationId: getCrmStrategyImportReview
+      tags: [crm]
+      summary: Read-only ETEBA strategy proposal and live contact match review
+      responses:
+        "200":
+          description: Proposed metadata only; no contacts changed or outreach sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmStrategyImportReview"
+        "401":
+          description: Sign in required
+        "404":
+          description: Source not prepared in this environment
+  /convention/trips/{id}/sync-contacts:
+    post:
+      operationId: syncConventionContacts
+      tags: [crm]
+      summary: Sync named saved convention attendees into the shared CRM
+      description: Authenticated, atomic and retry-safe reconciliation of at most 1000 retained interactions. Preserves existing CRM fields and convention history; ambiguous identity matches require review. Does not imply verified identity or completed outreach.
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Contacts reconciled; skipped and ambiguous attendees remain in convention history.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, summary]
+                properties:
+                  ok: { type: boolean }
+                  summary:
+                    type: object
+                    required: [created, updated, unchanged, skipped, needs_review]
+                    properties:
+                      created: { type: integer }
+                      updated: { type: integer }
+                      unchanged: { type: integer }
+                      skipped: { type: integer }
+                      needs_review: { type: integer }
+        "401":
+          description: Authentication required.
+        "404":
+          description: Trip not found.
+        "500":
+          description: Transaction rolled back; no partial contact sync was committed.
   /crm/calendly/meetings:
     get:
       operationId: listCalendlyMeetings
@@ -2330,6 +3233,53 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
   # ── CRM: Contacts ────────────────────────────────────────────────────────────
+  /crm/contacts/{id}/opportunities:
+    post:
+      operationId: createCrmContactOpportunity
+      tags: [crm]
+      summary: Create a sales opportunity for a qualified contact
+      description: Creates a governed CRM deal and linked activity atomically. Requires a qualified, proposal, negotiation or previously won contact. Editing and closing continue through the existing deal authorization flow.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrmOpportunityInput"
+      responses:
+        "201":
+          description: Persisted sales opportunity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmDeal"
+        "409":
+          description: Contact is not qualified
+        "400":
+          description: Invalid opportunity fields
+        "404":
+          description: Contact not found
+
+  /crm/contact-assignees:
+    get:
+      operationId: listCrmContactAssignees
+      tags: [crm]
+      summary: List configured admins available for contact assignment
+      description: Authenticated shared-workspace roster. Assignment does not change access or grant permissions.
+      responses:
+        "200":
+          description: Unique admin email addresses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
   /crm/contacts:
     get:
       operationId: listCrmContacts
@@ -2344,6 +3294,17 @@ paths:
           in: query
           schema:
             type: string
+        - name: cmmcPosture
+          in: query
+          schema:
+            type: string
+            enum: [none, l1, l2, l3]
+        - name: company
+          in: query
+          schema: { type: string }
+        - name: tag
+          in: query
+          schema: { type: string }
       responses:
         "200":
           description: List of contacts
@@ -2382,7 +3343,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CrmContactImportInput"
+              $ref: "#/components/schemas/CrmContactsCsvInput"
       responses:
         "200":
           description: Preview or committed import results
@@ -2576,6 +3537,15 @@ paths:
           in: query
           schema:
             type: integer
+            minimum: 1
+            maximum: 500
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
       responses:
         "200":
           description: List of activities
@@ -5479,6 +6449,395 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    AuditActivityPage:
+      type: object
+      required: [events, nextBeforeId, scope]
+      properties:
+        scope: {type: string}
+        nextBeforeId: {type: ["integer", "null"]}
+        events:
+          type: array
+          items:
+            type: object
+            required: [id, eventType, createdAt, method, path, statusCode, chainStream, integrityState]
+            properties:
+              id: {type: integer}
+              eventType: {type: string}
+              createdAt: {type: string}
+              method: {type: ["string", "null"]}
+              path: {type: ["string", "null"]}
+              statusCode: {type: ["integer", "null"]}
+              chainStream: {type: ["string", "null"]}
+              integrityState: {type: string}
+    AuditReceiptPage:
+      type: object
+      required: [receipts, nextBeforeId, limitation]
+      properties:
+        nextBeforeId: {type: ["integer", "null"]}
+        limitation: {type: string}
+        receipts:
+          type: array
+          items:
+            type: object
+            required: [id, serial, eventType, resourceId, issuedAt, keyed, tag, previousTag, actionHash, outcome]
+            properties:
+              id: {type: integer}
+              serial: {type: integer}
+              eventType: {type: string}
+              resourceId: {type: string}
+              issuedAt: {type: string}
+              keyed: {type: boolean}
+              tag: {type: ["string", "null"]}
+              previousTag: {type: string}
+              actionHash: {type: string}
+              outcome: {type: string}
+    AuditChainList:
+      type: object
+      required: [chains, truncated]
+      properties:
+        truncated: {type: boolean}
+        chains:
+          type: array
+          items:
+            type: object
+            required: [stream, count, latestId, verificationAvailable]
+            properties:
+              stream: {type: string}
+              count: {type: integer}
+              latestId: {type: integer}
+              verificationAvailable: {type: boolean}
+    AuditOwnedChainVerification:
+      type: object
+      required: [stream, verdict, valid, count, truncated, reason, checkedAt, scope]
+      properties:
+        stream: {type: string}
+        verdict: {type: string, enum: [verified, not-verifiable, failed, indeterminate]}
+        valid: {type: boolean}
+        count: {type: integer}
+        truncated: {type: boolean}
+        reason: {type: string}
+        checkedAt: {type: string}
+        scope: {type: string}
+    AuditClockObservation:
+      type: object
+      required: [status, scope, platform, observedAt, source, approvedSource, sourceApproved, provider, offsetMs, lastReferenceAt, synchronizationEnabled, clockSynchronized, controlId, signatureVerified, limitations]
+      properties:
+        status: {type: string, enum: [reported-synchronized, not-synchronized, unknown, unsupported]}
+        scope: {type: string, enum: [api-host]}
+        platform: {type: string}
+        observedAt: {type: string}
+        source: {type: ["string", "null"]}
+        approvedSource: {type: ["string", "null"]}
+        sourceApproved: {type: ["boolean", "null"]}
+        provider: {type: string}
+        offsetMs: {type: ["number", "null"]}
+        lastReferenceAt: {type: ["string", "null"]}
+        synchronizationEnabled: {type: ["boolean", "null"]}
+        clockSynchronized: {type: ["boolean", "null"]}
+        controlId: {type: string}
+        signatureVerified: {type: boolean, enum: [false]}
+        limitations: {type: array, items: {type: string}}
+    AuditRetainedClock:
+      type: object
+      required: [id, digest, observation, auditEventRecorded]
+      properties:
+        id: {type: string}
+        digest: {type: string}
+        observation: {$ref: "#/components/schemas/AuditClockObservation"}
+        auditEventRecorded: {type: boolean}
+    RadiologicalDemoInput:
+      type: object
+      additionalProperties: false
+      required: [grossCounts, backgroundCounts, sampleMinutes, backgroundMinutes, efficiency, areaCm2]
+      properties:
+        grossCounts: { type: integer, minimum: 0, maximum: 1000000000 }
+        backgroundCounts: { type: integer, minimum: 0, maximum: 1000000000 }
+        sampleMinutes: { type: number, minimum: 0.001, maximum: 1000000 }
+        backgroundMinutes: { type: number, minimum: 0.001, maximum: 1000000 }
+        efficiency: { type: number, minimum: 0.000001, maximum: 1 }
+        areaCm2: { type: number, minimum: 0.001, maximum: 1000000 }
+    RadiologicalEvidenceStep:
+      type: object
+      required: [sequence, eventType, summary, recordedAt, details, previousHash, hash, auditEventId, receiptId, receiptSerial]
+      properties:
+        sequence: { type: integer }
+        eventType: { type: string }
+        summary: { type: string }
+        recordedAt: { type: string }
+        details: { type: object, additionalProperties: true }
+        previousHash: { type: string }
+        hash: { type: string }
+        auditEventId: { type: integer }
+        receiptId: { type: integer }
+        receiptSerial: { type: integer }
+    RadiologicalEvidenceRun:
+      type: object
+      required: [id, createdAt, demonstration, input, output, steps, digest, verification, limitations]
+      properties:
+        id: { type: string }
+        createdAt: { type: string }
+        demonstration: { type: boolean, enum: [true] }
+        input: { $ref: "#/components/schemas/RadiologicalDemoInput" }
+        output:
+          type: object
+          required: [grossCpm, backgroundCpm, netCpm, activityDpm, activityBq, normalizedDpm100cm2]
+          properties:
+            grossCpm: { type: number }
+            backgroundCpm: { type: number }
+            netCpm: { type: number }
+            activityDpm: { type: number }
+            activityBq: { type: number }
+            normalizedDpm100cm2: { type: number }
+        steps:
+          type: array
+          items: { $ref: "#/components/schemas/RadiologicalEvidenceStep" }
+        digest: { type: string }
+        verification:
+          type: object
+          required: [valid, count, scope, signatureVerified]
+          properties:
+            valid: { type: boolean }
+            count: { type: integer }
+            scope: { type: string }
+            signatureVerified: { type: boolean, enum: [false] }
+        limitations: { type: array, items: { type: string } }
+    AuditClockState:
+      type: object
+      required: [current, latestRetained, historyAvailable]
+      properties:
+        current: {$ref: "#/components/schemas/AuditClockObservation"}
+        latestRetained:
+          oneOf:
+            - {$ref: "#/components/schemas/AuditRetainedClock"}
+            - {type: "null"}
+        historyAvailable: {type: boolean}
+    AuditEvidenceSource:
+      type: object
+      required: [id, label, destination, status, count, truncated, limitation]
+      properties:
+        id: {type: string}
+        label: {type: string}
+        destination: {type: string}
+        status: {type: string, enum: [available, unavailable, not-collected]}
+        count: {type: ["integer", "null"]}
+        truncated: {type: boolean}
+        limitation: {type: string}
+    AuditEvidenceOverview:
+      type: object
+      required: [scope, storageMode, archiveDestination, capturedAt, sources, limitations]
+      properties:
+        scope: {type: string, enum: [authenticated-account]}
+        storageMode: {type: string, enum: [hub-local, hosted-private]}
+        archiveDestination: {type: string}
+        capturedAt: {type: string}
+        sources:
+          type: array
+          items: {$ref: "#/components/schemas/AuditEvidenceSource"}
+        limitations:
+          type: array
+          items: {type: string}
+    AuditEvidenceArchive:
+      type: object
+      required: [id, createdAt, sha256, bytes, storageMode, sourceCount, status, auditEventRecorded]
+      properties:
+        id: {type: string, format: uuid}
+        createdAt: {type: string}
+        sha256: {type: string}
+        bytes: {type: integer}
+        storageMode: {type: string, enum: [hub-local, hosted-private]}
+        sourceCount: {type: integer}
+        status: {type: string, enum: [retained-bounded-snapshot, retained-with-gaps]}
+        auditEventRecorded: {type: boolean}
+    AuditEvidenceArchiveList:
+      type: object
+      required: [archives, truncated]
+      properties:
+        archives:
+          type: array
+          items: {$ref: "#/components/schemas/AuditEvidenceArchive"}
+        truncated: {type: boolean}
+    AuditEvidenceVerification:
+      type: object
+      required: [id, checksumVerified, signatureVerified, receiptChainsVerified, bytes, checkedAt]
+      properties:
+        id: {type: string}
+        checksumVerified: {type: boolean}
+        signatureVerified: {type: boolean, enum: [false]}
+        receiptChainsVerified: {type: boolean, enum: [false]}
+        bytes: {type: integer}
+        checkedAt: {type: string}
+    AirUploadInput:
+      type: object
+      required: [filename, bytes, sha256]
+      properties:
+        filename: {type: string, minLength: 1, maxLength: 180, pattern: '^[^/\\]+\.([xX][lL][sS][xX])$'}
+        bytes: {type: integer, minimum: 1, maximum: 12000000}
+        sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+    AirCalculationInput:
+      type: object
+      required: [draftJson]
+      properties:
+        draftJson:
+          type: string
+          minLength: 2
+          maxLength: 500000
+          description: JSON snapshot from the browser; unapproved and not independently recomputed
+    AirUploadRecord:
+      type: object
+      required: [id, filename, bytes, sha256, storageMode, createdAt, status]
+      properties:
+        id: {type: string, format: uuid}
+        filename: {type: string}
+        bytes: {type: integer}
+        sha256: {type: string}
+        storageMode: {type: string, enum: [hub-local, hosted-private]}
+        createdAt: {type: string}
+        status: {type: string, enum: [retained-draft]}
+    AirUploadReservation:
+      type: object
+      required: [id, uploadUrl, storageMode]
+      properties:
+        id: {type: string, format: uuid}
+        uploadUrl: {type: string}
+        storageMode: {type: string, enum: [hub-local, hosted-private]}
+    AirUploadList:
+      type: object
+      required: [uploads, hasMore, storageMode]
+      properties:
+        uploads:
+          type: array
+          items: {$ref: "#/components/schemas/AirUploadRecord"}
+        hasMore: {type: boolean}
+        storageMode: {type: string, enum: [hub-local, hosted-private]}
+    RadiologicalDemoTrust:
+      type: object
+      required: [keyFingerprint, publicKeySpkiBase64, scope]
+      properties:
+        keyFingerprint: { type: string }
+        publicKeySpkiBase64: { type: string }
+        scope: { type: string }
+    RadiologicalDemoRun:
+      type: object
+      required: [runId, payloadJson, payloadHash, signatureBase64, keyFingerprint, publicKeySpkiBase64]
+      properties:
+        runId: { type: string }
+        payloadJson: { type: string }
+        payloadHash: { type: string }
+        signatureBase64: { type: string }
+        keyFingerprint: { type: string }
+        publicKeySpkiBase64: { type: string }
+    OfficeGovernanceEvidenceExport:
+      type: object
+      additionalProperties: false
+      required: [bundleJson]
+      properties:
+        bundleJson: { type: string, maxLength: 131072 }
+        receiptIndex: { type: string, enum: ["0", "1", "2"] }
+    OfficeGovernanceDemoReceipt:
+      type: object
+      required: [caseId, decision, reason, resourceId, bytesRead, gateOpenCalls, payloadJson, signatureBase64, receiptHash, predecessorHash]
+      properties:
+        caseId: { type: string, enum: [allowed, denied, expired] }
+        decision: { type: string, enum: [allowed, denied, expired] }
+        reason: { type: string }
+        resourceId: { type: string }
+        bytesRead: { type: integer }
+        gateOpenCalls: { type: integer }
+        payloadJson: { type: string }
+        signatureBase64: { type: string }
+        receiptHash: { type: string }
+        predecessorHash: { type: string }
+    OfficeGovernanceDemoRun:
+      type: object
+      required: [schema, runId, createdAt, mode, publicKeySpkiBase64, keyFingerprint, signingTrust, executionScope, receipts]
+      properties:
+        schema: { type: string }
+        runId: { type: string }
+        createdAt: { type: string }
+        mode: { type: string }
+        publicKeySpkiBase64: { type: string }
+        keyFingerprint: { type: string }
+        signingTrust: { type: string }
+        executionScope: { type: string }
+        receipts:
+          type: array
+          items: { $ref: "#/components/schemas/OfficeGovernanceDemoReceipt" }
+    RtosTimingSubmission:
+      type: object
+      additionalProperties: false
+      required: [measurement, signature]
+      properties:
+        signature: { type: string, pattern: "^[A-Za-z0-9+/]{86}==$" }
+        measurement:
+          $ref: "#/components/schemas/RtosTimingMeasurement"
+    RtosTimingMeasurement:
+      type: object
+      additionalProperties: false
+      required: [schema, environment, sourceId, ownerId, workspaceId, projectId, runId, binarySha256, policySha256, approvalSha256, scope, clock, observedAt, durationMs, deadlineMs, outcome]
+      properties:
+        schema: { type: string, enum: [gp.rtos.timing.measurement.v1] }
+        environment: { type: string, enum: [sandbox, platform] }
+        sourceId: { type: string, pattern: "^[A-Za-z0-9_-]{1,80}$" }
+        ownerId: { type: string, pattern: "^[A-Za-z0-9_-]{1,80}$" }
+        workspaceId: { type: string, pattern: "^[A-Za-z0-9_-]{1,80}$" }
+        projectId: { type: string, pattern: "^[A-Za-z0-9_-]{1,80}$" }
+        runId: { type: string, format: uuid }
+        binarySha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        policySha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        approvalSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        scope: { type: string, enum: [hosted_posix, target_native] }
+        clock: { type: string, enum: [monotonic_process_elapsed] }
+        observedAt: { type: string, format: date-time }
+        durationMs: { type: number, minimum: 0, maximum: 300000 }
+        deadlineMs: { type: number, exclusiveMinimum: 0, maximum: 60000 }
+        outcome: { type: string, enum: [completed, failed, timeout] }
+    RtosTelemetryRun:
+      type: object
+      required: [schema, runId, createdAt, source, signingTrust, executionScope, publicKeySpkiBase64, keyFingerprint, receipts]
+      properties:
+        schema:
+          type: string
+        runId:
+          type: string
+        createdAt:
+          type: string
+        source:
+          type: string
+        signingTrust:
+          type: string
+        executionScope:
+          type: string
+        publicKeySpkiBase64:
+          type: string
+        keyFingerprint:
+          type: string
+        receipts:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/RtosExecutionReceipt"
+    RtosExecutionReceipt:
+      type: object
+      required: [payloadJson, signatureBase64, receiptHash, predecessorHash]
+      properties:
+        payloadJson:
+          type: string
+          maxLength: 32768
+        signatureBase64:
+          type: string
+        receiptHash:
+          type: string
+        predecessorHash:
+          type: string
+    RtosEvidenceInput:
+      type: object
+      additionalProperties: false
+      required: [bundleJson]
+      properties:
+        bundleJson:
+          type: string
+          maxLength: 262144
     LandingTelemetry:
       type: object
       required: [schemaVersion, generatedAt, startedAt, refreshAfterMs, windowSeconds, environment, scope, runtime, sources, events, projection]
@@ -5490,14 +6849,16 @@ components:
         windowSeconds: { type: integer }
         environment: { type: string }
         scope: { type: string }
-        runtime: { $ref: "#/components/schemas/LandingTelemetryRuntime" }
+        runtime:
+          $ref: "#/components/schemas/LandingTelemetryRuntime"
         sources:
           type: array
           items: { $ref: "#/components/schemas/LandingTelemetrySource" }
         events:
           type: array
           items: { $ref: "#/components/schemas/LandingTelemetryEvent" }
-        projection: { $ref: "#/components/schemas/LandingTelemetryProjection" }
+        projection:
+          $ref: "#/components/schemas/LandingTelemetryProjection"
     LandingTelemetryRuntime:
       type: object
       required: [uptimeSeconds, memoryMiB, observedEvents]
@@ -5527,6 +6888,66 @@ components:
         decision: { type: string }
         receipt: { type: string }
         assurance: { type: string }
+        response:
+          $ref: "#/components/schemas/PublicCybersecurityResponse"
+    PublicCybersecurityResponse:
+      type: object
+      description: Approved metadata only. Independent human review is not cryptographic verification, execution authority, or incident closure.
+      required: [id, action, state, proposedAt, assurance]
+      properties:
+        id: { type: string, format: uuid }
+        action: { type: string, enum: [access_revoked, credential_rotated, boundary_rule_updated, workload_isolated, recovery_validated] }
+        state: { type: string, enum: [unverified, action_approved, evidence_pending_review, verified_mitigated, verified_not_mitigated, rejected, revoked, stale] }
+        proposedAt: { type: string }
+        approvedAt: { type: string }
+        actionAt: { type: string }
+        evidenceId: { type: string, format: uuid }
+        evidenceRecordedAt: { type: string }
+        reviewedAt: { type: string }
+        validUntil: { type: string }
+        mitigationAt: { type: string }
+        assurance: { type: string }
+    CybersecurityResponseInput:
+      type: object
+      additionalProperties: false
+      required: [observationId, action, reviewerEmail, publishApprovedMetadata]
+      properties:
+        observationId: { type: string, format: uuid }
+        action: { type: string, enum: [access_revoked, credential_rotated, boundary_rule_updated, workload_isolated, recovery_validated] }
+        reviewerEmail: { type: string, format: email, maxLength: 254 }
+        publishApprovedMetadata: { type: boolean, enum: [true] }
+    CybersecurityResponseTransition:
+      type: object
+      additionalProperties: false
+      required: [action]
+      properties:
+        action: { type: string, enum: [approve_action, record_evidence, verify_mitigated, verify_not_mitigated, reject, revoke] }
+        actionAt: { type: string }
+        evidenceId: { type: string, format: uuid }
+        evidenceSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        validUntil: { type: string }
+        mitigationAt: { type: string }
+        attestation: { type: boolean }
+    CybersecurityResponseRecord:
+      type: object
+      required: [id, observationId, ownerEmail, reviewerEmail, action, state, proposedAt, assurance]
+      properties:
+        id: { type: string, format: uuid }
+        observationId: { type: string, format: uuid }
+        ownerEmail: { type: string }
+        reviewerEmail: { type: string }
+        action: { type: string, enum: [access_revoked, credential_rotated, boundary_rule_updated, workload_isolated, recovery_validated] }
+        state: { type: string, enum: [unverified, action_approved, evidence_pending_review, verified_mitigated, verified_not_mitigated, rejected, revoked, stale] }
+        proposedAt: { type: string }
+        approvedAt: { type: string }
+        actionAt: { type: string }
+        evidenceId: { type: string }
+        evidenceSha256: { type: string }
+        evidenceRecordedAt: { type: string }
+        reviewedAt: { type: string }
+        validUntil: { type: string }
+        mitigationAt: { type: string }
+        assurance: { type: string }
     LandingTelemetryProjection:
       type: object
       required: [policyId, policy, decision, receiptKind, digest, assurance]
@@ -5537,6 +6958,314 @@ components:
         receiptKind: { type: string }
         digest: { type: string }
         assurance: { type: string }
+    GovernanceSourceChain:
+      type: object
+      required: [projectId, projectName, status, items, sourceErrors, truncated, otcomplyBinding, scope]
+      properties:
+        projectId: { type: integer }
+        projectName: { type: string }
+        scope: { type: string }
+        status: { type: string, enum: [available, partial, unavailable] }
+        truncated: { type: boolean }
+        otcomplyBinding: { type: string, enum: [configured, not_configured, unavailable] }
+        sourceErrors:
+          type: array
+          items: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/GovernanceSourceRecord" }
+    GovernanceSourceRecord:
+      type: object
+      required: [id, kind, source, label, sha256, recordedAt, origin, custody]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [report_revision, evidence_artifact, governor_receipt] }
+        source: { type: string }
+        label: { type: string }
+        sha256: { type: string }
+        recordedAt: { type: string }
+        recordedBy: { type: string }
+        sourceRecordId: { type: string }
+        revision: { type: integer }
+        origin:
+          type: string
+          enum: [gp_generated, gp_recorded, otcomply_recorded, uploaded]
+        custody:
+          type: string
+          enum: [gp_retained, otcomply_handoff_recorded, handoff_unconfirmed, governor_recorded]
+        deliveryStatus: { type: string }
+    GovernanceContext:
+      type: object
+      required: [projects, approvers, actorEmail, canApprove, templateSet]
+      properties:
+        projects:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: { type: integer }
+              name: { type: string }
+        approvers:
+          type: array
+          items:
+            type: object
+            required: [email, label]
+            properties:
+              email: { type: string }
+              label: { type: string }
+        actorEmail: { type: string }
+        canApprove: { type: boolean }
+        templateSet: { type: string }
+    AssessmentPilotInput:
+      type: object
+      additionalProperties: false
+      required: [projectId, systemName, systemBoundary]
+      properties:
+        projectId: { type: integer, minimum: 1 }
+        systemName: { type: string, minLength: 1, maxLength: 200 }
+        systemBoundary: { type: string, minLength: 1, maxLength: 4000 }
+    AssessmentPilot:
+      type: object
+      required: [id, projectId, systemName, systemBoundary, active]
+      properties:
+        id: { type: integer }
+        projectId: { type: integer }
+        systemName: { type: string }
+        systemBoundary: { type: string }
+        active: { type: boolean }
+    AssessmentPilotResult:
+      type: object
+      required: [pilot, certification]
+      properties:
+        pilot: { $ref: "#/components/schemas/AssessmentPilot" }
+        certification: { type: boolean, enum: [false] }
+    CybersecuritySourceArtifact:
+      type: object
+      required: [id, projectId, filename, sourceType, sha256, createdAt, links]
+      properties:
+        id: { type: string }
+        projectId: { type: [integer, "null"] }
+        filename: { type: string }
+        sourceType: { type: string }
+        sha256: { type: string }
+        createdAt: { type: string }
+        links:
+          type: array
+          items: { $ref: "#/components/schemas/CybersecuritySourceLink" }
+    CybersecuritySourceLink:
+      type: object
+      required: [controlId, state]
+      properties:
+        controlId: { type: string }
+        state: { type: string }
+    CybersecuritySourcePoam:
+      type: object
+      required: [id, projectId, pilotId, controlId, status, issue, owner, dueDate]
+      properties:
+        id: { type: integer }
+        projectId: { type: integer }
+        pilotId: { type: integer }
+        controlId: { type: string }
+        status: { type: string }
+        issue: { type: string }
+        owner: { type: string }
+        dueDate: { type: [string, "null"] }
+    CybersecuritySources:
+      type: object
+      required: [projects, pilots, selection, artifacts, poams, collectedControls, baselineControls, sourceErrors, truncated, limitations]
+      properties:
+        projects: { type: array, items: { $ref: "#/components/schemas/PfSourceProject" } }
+        pilots: { type: array, items: { $ref: "#/components/schemas/AssessmentPilot" } }
+        selection:
+          type: object
+          required: [projectId, pilotId]
+          properties:
+            projectId: { type: [integer, "null"] }
+            pilotId: { type: [integer, "null"] }
+        artifacts:
+          oneOf:
+            - { type: array, items: { $ref: "#/components/schemas/CybersecuritySourceArtifact" } }
+            - { type: "null" }
+        poams:
+          oneOf:
+            - { type: array, items: { $ref: "#/components/schemas/CybersecuritySourcePoam" } }
+            - { type: "null" }
+        collectedControls: { type: [integer, "null"] }
+        baselineControls: { type: integer, enum: [110] }
+        sourceErrors: { type: array, items: { type: string } }
+        truncated: { type: boolean }
+        limitations: { type: array, items: { type: string } }
+    PfProjectInput:
+      type: object
+      additionalProperties: false
+      required: [title, purpose]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        purpose: { type: string, minLength: 1, maxLength: 1000 }
+        platformProjectId: { type: integer, minimum: 1 }
+    PfFileInput:
+      type: object
+      required: [file, authorized]
+      properties:
+        file: { type: string, format: binary }
+        authorized: { type: string, enum: ["true"] }
+        projectId: { type: string, format: uuid }
+        assetId: { type: string, format: uuid }
+    PfVerificationInput:
+      type: object
+      required: [file, authorized, versionId]
+      properties:
+        file: { type: string, format: binary }
+        authorized: { type: string, enum: ["true"] }
+        versionId: { type: string, format: uuid }
+    PfReviewInput:
+      type: object
+      additionalProperties: false
+      required: [versionId, decision, attestation]
+      properties:
+        versionId: { type: string, format: uuid }
+        decision: { type: string, enum: [reviewed, changes_requested] }
+        attestation: { type: boolean, enum: [true] }
+    PfVersion:
+      type: object
+      required: [id, number, sha256, byteSize, basis, capturedAt, projectSnapshot]
+      properties:
+        id: { type: string }
+        number: { type: integer }
+        sha256: { type: string }
+        byteSize: { type: integer }
+        basis: { type: string, enum: [file_bytes, registered_project_metadata, qs_project_metadata] }
+        capturedAt: { type: string }
+        projectSnapshot: { type: [object, "null"], additionalProperties: true }
+    PfAsset:
+      type: object
+      required: [id, kind, title, purpose, projectId, sourceKind, sourceId, createdAt, currentVersion, reviewState]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [project, file] }
+        title: { type: string }
+        purpose: { type: string }
+        projectId: { type: [string, "null"] }
+        sourceKind: { type: string, enum: [registered_project, qs_project, file_capture] }
+        sourceId: { type: [integer, "null"] }
+        createdAt: { type: string }
+        currentVersion: { oneOf: [{ $ref: "#/components/schemas/PfVersion" }, { type: "null" }] }
+        reviewState: { type: string, enum: [unreviewed, reviewed, changes_requested] }
+    PfEvent:
+      type: object
+      required: [id, sequence, versionId, type, capturedAt, previousHash, hash, preimage]
+      properties:
+        id: { type: string }
+        sequence: { type: integer }
+        versionId: { type: string }
+        type: { type: string, enum: [capture, owner_review, file_verification] }
+        capturedAt: { type: string }
+        previousHash: { type: string }
+        hash: { type: string }
+        preimage: { type: object, additionalProperties: true }
+    PfDetail:
+      type: object
+      required: [asset, versions, events, integrity, limitations, schema]
+      properties:
+        schema: { type: string, enum: [gp-project-file-governance/v1] }
+        asset: { $ref: "#/components/schemas/PfAsset" }
+        versions: { type: array, items: { $ref: "#/components/schemas/PfVersion" } }
+        events: { type: array, items: { $ref: "#/components/schemas/PfEvent" } }
+        integrity: { type: string, enum: [consistent, mismatch] }
+        limitations: { type: array, items: { type: string } }
+    PfSourceProject:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+    PfRegister:
+      type: object
+      required: [assets, sourceProjects, sourceProjectStatus, truncated, limitations]
+      properties:
+        assets: { type: array, items: { $ref: "#/components/schemas/PfAsset" } }
+        sourceProjects: { type: array, items: { $ref: "#/components/schemas/PfSourceProject" } }
+        sourceProjectStatus: { type: string, enum: [available, unavailable, cloud_identity_required] }
+        truncated: { type: boolean }
+        limitations: { type: array, items: { type: string } }
+    ConventionContactLink:
+      type: object
+      required: [status, contact]
+      properties:
+        status: { type: string, enum: [linked, matched, unlinked, needs_review] }
+        contact:
+          oneOf:
+            - { $ref: "#/components/schemas/CrmContact" }
+            - { type: "null" }
+    CrmSalesAiPreviewInput:
+      type: object
+      required: [contactId]
+      additionalProperties: false
+      properties:
+        contactId: { type: integer, minimum: 1 }
+        dealId: { type: integer, minimum: 1 }
+    CrmSalesAiApprovalInput:
+      type: object
+      required: [inputHash, approveExternalProcessing, confirmNoRestrictedData]
+      additionalProperties: false
+      properties:
+        inputHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        approveExternalProcessing: { type: boolean, enum: [true] }
+        confirmNoRestrictedData: { type: boolean, enum: [true] }
+    CrmSalesAiReviewInput:
+      type: object
+      required: [outputHash, attestReviewed]
+      additionalProperties: false
+      properties:
+        outputHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        attestReviewed: { type: boolean, enum: [true] }
+    CrmSalesAiRun:
+      type: object
+      required: [id, contactId, dealId, status, sourceJson, requestJson, inputHash, outputJson, outputHash, model, provider, createdAt, approvedAt, approvedBy, completedAt, reviewedAt, reviewedBy, checksumValid, error]
+      properties:
+        id: { type: integer }
+        contactId: { type: integer }
+        dealId: { type: [integer, "null"] }
+        status: { type: string, enum: [preview, running, completed, failed, interrupted] }
+        sourceJson: { type: string }
+        requestJson: { type: string }
+        inputHash: { type: string }
+        outputJson: { type: [string, "null"] }
+        outputHash: { type: [string, "null"] }
+        model: { type: string }
+        provider: { type: string }
+        createdAt: { type: string }
+        approvedAt: { type: [string, "null"] }
+        approvedBy: { type: [string, "null"] }
+        completedAt: { type: [string, "null"] }
+        reviewedAt: { type: [string, "null"] }
+        reviewedBy: { type: [string, "null"] }
+        checksumValid: { type: boolean }
+        error: { type: [string, "null"] }
+    CrmSalesAiResolutionInput:
+      type: object
+      additionalProperties: false
+      required: [inputHash, attestOutcomeUnknown]
+      properties:
+        inputHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        attestOutcomeUnknown: { type: boolean, enum: [true] }
+    CrmSalesAiHandoff:
+      type: object
+      required: [payloadJson, sha256]
+      properties:
+        payloadJson: { type: string }
+        sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+    CrmContactsCsvInput:
+      type: object
+      required: [csv, mode]
+      properties:
+        csv:
+          type: string
+          maxLength: 1048576
+        mode:
+          type: string
+          enum: [preview, import]
     CalendlyMeetingPage:
       type: object
       required: [meetings, nextPageToken, fetchedAt, from, to, status, schedulingUrl, timezone]
@@ -7076,6 +8805,7 @@ components:
       properties:
         projectId: { type: integer, minimum: 1 }
         proposalId: { type: string, minLength: 1, maxLength: 120 }
+        approverEmail: { type: string, format: email }
     GuardianGovernorExecutionInput:
       type: object
       additionalProperties: false
@@ -8187,6 +9917,7 @@ components:
       type: object
       required: [status, rationale]
       properties:
+        approverEmail: { type: string, format: email }
         status:
           type: string
           enum: [REQUEST_CHANGES, REVIEWED, APPROVED, REJECTED]
@@ -8338,6 +10069,16 @@ components:
     CrmContact:
       type: object
       properties:
+        strategyVersion:
+          type: string
+          description: Present on review targets; checksum of current contact snapshot, not a signature
+        leadStrategy:
+          anyOf:
+            - $ref: "#/components/schemas/CrmLeadStrategy"
+            - type: "null"
+        assignedTo:
+          type: ["string", "null"]
+          description: Assigned admin email, or null for Unassigned. Does not control access.
         id:
           type: integer
         firstName:
@@ -8384,16 +10125,245 @@ components:
         - createdAt
         - updatedAt
 
-    CrmContactImportInput:
+    CrmLeadStrategy:
       type: object
-      required: [csv, mode]
+      additionalProperties: false
+      required: [priority, priorityRationale, relationshipType, engagementStrategy, followUpPlan, companyCoordinationNotes, verificationFlags, source]
       properties:
-        csv:
+        priority:
           type: string
-          maxLength: 1048576
-        mode:
+          enum: [A, B, C, unrated]
+        priorityRationale: { type: string, maxLength: 12000 }
+        relationshipType:
           type: string
-          enum: [preview, import]
+          enum: [unclassified, buyer, channel_partner, technical_champion, adviser, guidance_contact, other]
+        engagementStrategy: { type: string, maxLength: 12000 }
+        followUpPlan: { type: string, maxLength: 12000 }
+        companyCoordinationNotes: { type: string, maxLength: 12000 }
+        verificationFlags:
+          type: array
+          maxItems: 50
+          items: { type: string, maxLength: 2000 }
+        source: { type: string, maxLength: 3000 }
+
+    CrmStrategyReviewEntry:
+      type: object
+      required: [id, rank, name, company, title, email, disposition, exclusionReason, proposedStrategy, matchStatus, candidates]
+      properties:
+        proposalVersion: { type: string }
+        appliedContactId: { type: [integer, "null"] }
+        id: { type: string }
+        rank: { type: [integer, "null"] }
+        name: { type: string }
+        company: { type: string }
+        title: { type: string }
+        email: { type: [string, "null"] }
+        disposition:
+          type: string
+          enum: [included, excluded]
+        exclusionReason: { type: string }
+        proposedStrategy: { $ref: "#/components/schemas/CrmLeadStrategy" }
+        matchStatus:
+          type: string
+          enum: [matched, suggested, ambiguous, unmatched]
+        candidates:
+          type: array
+          items: { $ref: "#/components/schemas/CrmContact" }
+
+    CrmStrategyImportReview:
+      type: object
+      required: [sourceId, sourceName, sourceSha256, preparedAt, mode, summary, rows]
+      properties:
+        contacts:
+          type: array
+          items: { $ref: "#/components/schemas/CrmContact" }
+        sourceId: { type: string }
+        sourceName: { type: string }
+        sourceSha256: { type: string }
+        preparedAt: { type: string }
+        mode: { type: string, enum: [review_only] }
+        summary:
+          type: object
+          required: [total, A, B, C, excluded, matched, suggested, ambiguous, unmatched]
+          properties:
+            total: { type: integer }
+            A: { type: integer }
+            B: { type: integer }
+            C: { type: integer }
+            excluded: { type: integer }
+            matched: { type: integer }
+            suggested: { type: integer }
+            ambiguous: { type: integer }
+            unmatched: { type: integer }
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/CrmStrategyReviewEntry" }
+
+    CrmStrategyApproval:
+      type: object
+      additionalProperties: false
+      required: [idempotencyKey, entryId, sourceSha256, proposalVersion, identityConfirmed, fields]
+      properties:
+        idempotencyKey: { type: string, format: uuid }
+        entryId: { type: string }
+        sourceSha256: { type: string }
+        proposalVersion: { type: string }
+        identityConfirmed: { type: boolean, enum: [true] }
+        fields:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [priority, priorityRationale, relationshipType, engagementStrategy, followUpPlan, companyCoordinationNotes, verificationFlags, source]
+        contactId: { type: integer }
+        expectedContactVersion: { type: string }
+        newContact:
+          type: object
+          required: [firstName, lastName, email, company, title]
+          properties:
+            firstName: { type: string }
+            lastName: { type: string }
+            email: { type: [string, "null"] }
+            company: { type: string }
+            title: { type: string }
+
+    CrmStrategyApplication:
+      type: object
+      required: [applicationId, contact, fields, createdContact, replayed]
+      properties:
+        applicationId: { type: string }
+        contact: { $ref: "#/components/schemas/CrmContact" }
+        fields:
+          type: array
+          items: { type: string }
+        createdContact: { type: boolean }
+        replayed: { type: boolean }
+
+    CrmFollowUpCompanyHold:
+      type: object
+      additionalProperties: false
+      required: [leadContactId, leadOutreachAt, confirmed]
+      properties:
+        leadContactId: { type: integer }
+        leadOutreachAt: { type: string }
+        confirmed:
+          type: boolean
+          enum: [true]
+          description: Human confirmation of shared company and actual lead outreach time
+
+    CrmFollowUpPlan:
+      type: object
+      additionalProperties: false
+      required: [contactId, title, notes, anchorType, anchorId, anchorAt, confirmed, delayBusinessDays, timezone, localTime, companyHold]
+      properties:
+        contactId: { type: integer }
+        title: { type: string, maxLength: 300 }
+        notes: { type: string, maxLength: 12000 }
+        anchorType:
+          type: string
+          enum: [activity, meeting, confirmed_start]
+        anchorId: { type: [integer, "null"] }
+        anchorAt:
+          type: string
+          description: Operator-confirmed actual occurrence/start, never a future booking
+        confirmed: { type: boolean, enum: [true] }
+        delayBusinessDays: { type: integer, minimum: 0, maximum: 60 }
+        timezone: { type: string }
+        localTime:
+          type: string
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+        companyHold:
+          anyOf:
+            - $ref: "#/components/schemas/CrmFollowUpCompanyHold"
+            - type: "null"
+
+    CrmFollowUpCreation:
+      type: object
+      additionalProperties: false
+      required: [contactId, title, notes, anchorType, anchorId, anchorAt, confirmed, delayBusinessDays, timezone, localTime, companyHold, idempotencyKey, previewVersion]
+      properties:
+        contactId: { type: integer }
+        title: { type: string, maxLength: 300 }
+        notes: { type: string, maxLength: 12000 }
+        anchorType:
+          type: string
+          enum: [activity, meeting, confirmed_start]
+        anchorId: { type: [integer, "null"] }
+        anchorAt: { type: string }
+        confirmed: { type: boolean, enum: [true] }
+        delayBusinessDays: { type: integer, minimum: 0, maximum: 60 }
+        timezone: { type: string }
+        localTime:
+          type: string
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+        companyHold:
+          anyOf:
+            - $ref: "#/components/schemas/CrmFollowUpCompanyHold"
+            - type: "null"
+        idempotencyKey: { type: string, format: uuid }
+        previewVersion: { type: string }
+
+    CrmFollowUpPreview:
+      type: object
+      required: [plan, dueAt, holdUntil, sourceVersion, calendar, previewVersion]
+      properties:
+        plan: { $ref: "#/components/schemas/CrmFollowUpPlan" }
+        dueAt: { type: string }
+        holdUntil: { type: [string, "null"] }
+        sourceVersion: { type: string }
+        calendar: { type: string, enum: [weekdays_only] }
+        previewVersion: { type: string }
+
+    CrmFollowUp:
+      type: object
+      required: [id, contactId, plan, dueAt, holdUntil, replyAt, replyNote, status, createdAt, updatedAt, version, effectiveStatus]
+      properties:
+        id: { type: integer }
+        contactId: { type: integer }
+        plan: { $ref: "#/components/schemas/CrmFollowUpPlan" }
+        dueAt: { type: string }
+        holdUntil: { type: [string, "null"] }
+        replyAt: { type: [string, "null"] }
+        replyNote: { type: [string, "null"] }
+        status:
+          type: string
+          enum: [open, completed, cancelled]
+        createdAt: { type: string }
+        updatedAt: { type: string }
+        version: { type: string }
+        effectiveStatus:
+          type: string
+          enum: [scheduled, due, held_company, blocked_source_changed, completed, cancelled]
+
+    CrmFollowUpChange:
+      type: object
+      additionalProperties: false
+      required: [action, expectedVersion]
+      properties:
+        action:
+          type: string
+          enum: [complete, cancel, reanchor, release_hold]
+        expectedVersion: { type: string }
+        plan: { $ref: "#/components/schemas/CrmFollowUpPlan" }
+        previewVersion:
+          type: string
+          description: Required for reanchor; binds the explicitly previewed replacement source and timing
+        replyAt: { type: string }
+        replyNote: { type: string }
+        replyConfirmed: { type: boolean, enum: [true] }
+
+    CrmFollowUpAnchor:
+      type: object
+      required: [id, type, label, recordedAt]
+      properties:
+        id: { type: integer }
+        type:
+          type: string
+          enum: [activity, meeting]
+        label: { type: string }
+        recordedAt: { type: string }
+
     CrmContactImportResult:
       type: object
       required: [mode, rows, summary]
@@ -8440,6 +10410,12 @@ components:
     CrmContactInput:
       type: object
       properties:
+        leadStrategy:
+          anyOf:
+            - $ref: "#/components/schemas/CrmLeadStrategy"
+            - type: "null"
+        assignedTo:
+          type: ["string", "null"]
         firstName:
           type: string
         lastName:
@@ -8470,7 +10446,15 @@ components:
 
     CrmContactUpdate:
       type: object
+      additionalProperties: false
+      minProperties: 1
       properties:
+        leadStrategy:
+          anyOf:
+            - $ref: "#/components/schemas/CrmLeadStrategy"
+            - type: "null"
+        assignedTo:
+          type: ["string", "null"]
         firstName:
           type: string
         lastName:
@@ -8539,6 +10523,35 @@ components:
         - probability
         - createdAt
         - updatedAt
+
+    CrmOpportunityInput:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 300
+        value:
+          type: number
+          minimum: 0
+          maximum: 1000000000000
+        stage:
+          type: string
+          enum: [qualified, proposal, negotiation]
+          default: qualified
+        probability:
+          type: number
+          minimum: 0
+          maximum: 100
+          default: 50
+        closeDate:
+          type: string
+          format: date
+        description:
+          type: string
+          maxLength: 20000
+      required: [title, value, closeDate]
 
     CrmDealInput:
       type: object
@@ -8624,6 +10637,7 @@ components:
 
     CrmActivityInput:
       type: object
+      additionalProperties: false
       properties:
         contactId:
           type: integer
@@ -8634,10 +10648,14 @@ components:
           enum: [call, email, meeting, note, proposal, demo, follow_up]
         subject:
           type: string
+          minLength: 1
+          maxLength: 300
         body:
           type: string
+          maxLength: 20000
         outcome:
           type: string
+          maxLength: 2000
       required:
         - type
         - subject

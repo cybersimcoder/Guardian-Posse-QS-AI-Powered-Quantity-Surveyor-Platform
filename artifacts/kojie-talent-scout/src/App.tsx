@@ -52,7 +52,7 @@ import Readiness from "@/pages/app/Readiness";
 
 const queryClient = new QueryClient();
 
-const clerkPubKey = publishableKeyFromHost(
+const clerkPubKey = import.meta.env.DEV ? import.meta.env.VITE_CLERK_PUBLISHABLE_KEY : publishableKeyFromHost(
   window.location.hostname,
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
 );

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Shield, LogIn, LogOut, User, AlertTriangle, ChevronDown, Menu, X, ExternalLink } from 'lucide-react';
-import { getToken, clearToken, decodeTokenPayload, tokenSecondsUntilExpiry } from '@/lib/auth';
+import { getToken, clearToken, decodeTokenPayload, tokenSecondsUntilExpiry, hasClerkProviderConfig } from '@/lib/auth';
 import SignInModal from './SignInModal';
 import { PRIMARY_NAV, SUPPORT_NAV, isActivePath, type NavItem } from './navConfig';
 
@@ -51,9 +51,14 @@ function SupportLink({ item, location }: { item: NavItem; location: string }) {
 }
 
 export default function Navigation() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
-  const [token, setToken_] = useState<string | null>(null);
+  const clerkEnabled = hasClerkProviderConfig(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+  const openSignIn = () => {
+    if (clerkEnabled) setLocation('/sign-in');
+    else setModalOpen(true);
+  };
+  const [token, setToken_] = useState<string | null>(getToken);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   function syncToken() { setToken_(getToken()); }
@@ -123,7 +128,7 @@ export default function Navigation() {
                   </button>
                 </>
               ) : (
-                <button onClick={() => setModalOpen(true)} data-testid="button-sign-in"
+                <button onClick={openSignIn} data-testid="button-sign-in"
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-all">
                   <LogIn className="w-3.5 h-3.5" />Sign in
                 </button>
@@ -162,11 +167,11 @@ export default function Navigation() {
         <div className="fixed top-16 left-0 right-0 z-40 flex items-center justify-center gap-2 px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 text-amber-400 text-xs font-medium">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
           <span>Your admin session expires in <strong>{days === 1 ? '1 day' : `${days} days`}</strong>. Sign in again to stay authenticated.</span>
-          <button onClick={() => setModalOpen(true)} className="ml-2 underline underline-offset-2 hover:text-amber-300 transition-colors">Re-authenticate</button>
+          <button onClick={openSignIn} className="ml-2 underline underline-offset-2 hover:text-amber-300 transition-colors">Re-authenticate</button>
         </div>
       )}
 
-      <SignInModal open={modalOpen} onClose={() => { setModalOpen(false); syncToken(); }} />
+      {!clerkEnabled && <SignInModal open={modalOpen} onClose={() => { setModalOpen(false); syncToken(); }} />}
     </>
   );
 }

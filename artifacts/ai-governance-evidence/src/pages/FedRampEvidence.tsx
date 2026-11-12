@@ -6,10 +6,10 @@ export const FW: FrameworkMeta = {
   version: 'Rev 5 · NIST SP 800-53',
   badgeLabel: 'FedRAMP Moderate',
   accentColor: '#38BDF8',
-  asOfDate: 'July 31, 2026',
+  asOfDate: 'November 3, 2026 (mapping review)',
   hubId: 'fedramp-hub',
   description:
-    'Per-control artifact mapping for FedRAMP Moderate authorization. Every control family shows the Guardian Posse receipt primitive that closes the evidence chain, the implementation mechanism, and the specific artifact or proof reference a 3PAO assessor would examine.',
+    'Design-reference mappings for FedRAMP Moderate authorization preparation, not a live assessment or authorization. Static status labels do not establish control satisfaction. Each family identifies proposed or applicable receipt primitives and the target-specific artifacts an assessor would need to examine.',
   families: [
     {
       abbrev: 'AC',
@@ -232,24 +232,24 @@ export const FW: FrameworkMeta = {
         {
           id: 'SC-7',
           title: 'Boundary Protection',
-          status: 'MET',
-          mechanism: 'VeriGate Gate A (VGA-CR) is the primary boundary protection mechanism. Every ingress packet traverses a 7-layer structural check before processing.',
+          status: 'PARTIAL',
+          mechanism: 'VeriGate Gate A can provide application-layer structural verification on supported paths. It is not a network firewall and does not prove that every ingress packet is inspected. Boundary protection requires target-specific network configuration and observed enforcement evidence.',
           gpReceipt: 'VGA-CR',
           artifact: 'VeriGate Gate A boundary check log + VGA-CR receipt',
         },
         {
           id: 'SC-8',
           title: 'Transmission Confidentiality & Integrity',
-          status: 'MET',
-          mechanism: 'SpiderClaw V2 mTLS relay provides transmission confidentiality and integrity. SC2VG-CR receipt binds encryption parameters to each transit event.',
+          status: 'PARTIAL',
+          mechanism: 'Supported SpiderClaw mTLS paths require independently verified peer identity, installed transport configuration and observed session evidence. A SC2VG-CR label alone does not establish encryption, coverage of every transit path, or control satisfaction.',
           gpReceipt: 'SC2VG-CR',
           artifact: 'SpiderClaw V2 mTLS session log + SC2VG-CR transit receipt',
         },
         {
           id: 'SC-28',
           title: 'Protection of Information at Rest',
-          status: 'MET',
-          mechanism: 'Nucleus PCM^RTOS codec (NFSC-CR) provides 82% compression with cryptographic lock. Data at rest is HMAC-keyed, auditable, and tamper-evident.',
+          status: 'PARTIAL',
+          mechanism: 'Nucleus compression is workload-dependent and is not encryption. Authenticated integrity receipts do not establish confidentiality at rest. SC-28 requires separately configured storage encryption, key management and target-specific evidence; an NFSC-CR receipt alone is insufficient.',
           gpReceipt: 'NFSC-CR',
           artifact: 'Nucleus codec lock receipt + HMAC key-ring audit record',
         },

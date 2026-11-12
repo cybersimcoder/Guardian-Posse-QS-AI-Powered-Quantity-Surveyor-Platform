@@ -43,6 +43,9 @@ import { captureCmmcInventory, renderCmmcInventory } from "../services/cmmcInven
 const REPORT_TYPES = new Set(["SSP", "SAP", "SAR", "POA&M", "cATO Package", "Insurance Package"]);
 const SUPPORTED_POSTURE_FRAMEWORKS = new Set(["NIST CSF 2.0", "NIST SP 800-53", "ISO 27001:2022", "SOC 2 Type II", "CMMC L2", "FedRAMP", "PCI DSS v4", "HIPAA", "GDPR", "NERC CIP", "IEC 62443", "DISA STIG", "CMMC Level 1", "NIST AI RMF", "NIST SP 800-171 Rev 3", "IEC 62443-3-3"]);
 
+import { buildPrintableComplianceReport, ReportValidationError, type PrintableReportInput } from "@workspace/governance-documents";
+import { canApproveAs, governanceApproverEmail } from "../lib/governance-approvers.js";
+
 export const governanceReportWorkspacesRouter = Router();
 
 function canonicalJson(value: unknown): string {
@@ -60,6 +63,17 @@ function isRetainedInventory(value: unknown): boolean {
 }
 function renderHtml(snapshot: Record<string, unknown>): string {
   if (isRetainedInventory(snapshot)) return renderCmmcInventory(snapshot);
+  if (snapshot.documentLayout === "governance-printable-v1") {
+    if (typeof snapshot.reportType !== "string" || !REPORT_TYPES.has(snapshot.reportType)) {
+      throw new ReportValidationError("Select an existing GP report format.");
+    }
+    const required = ["organization", "system", "boundary", "owner", "preparer", "classification", "reportingPeriod"];
+    const missing = required.filter(key => typeof snapshot[key] !== "string" || !(snapshot[key] as string).trim());
+    if (missing.length || !Array.isArray(snapshot.frameworks) || !snapshot.frameworks.length || !Array.isArray(snapshot.findings)) {
+      throw new ReportValidationError(`Complete the required document fields: ${missing.join(", ") || "frameworks and findings"}.`);
+    }
+    return buildPrintableComplianceReport(snapshot as unknown as PrintableReportInput);
+  }
   if (snapshot.documentLayout === "cmmc-collaboration-v1") return renderCmmcDocument(snapshot);
   // Canonical JSON makes this deliberately self-contained and byte-stable.
   const body = canonicalJson(snapshot)
@@ -71,7 +85,7 @@ function renderHtml(snapshot: Record<string, unknown>): string {
 // Deliberately exported only to permit byte-level integrity smoke tests without a database.
 export const governanceReportWorkspaceIntegrity = { canonicalJson, renderHtml, sha256 };
 function owner(req: Request): string { return (req as any).verifiedEmail as string; }
-function isAdmin(req: Request): boolean { return (req as any).verifiedIsAdmin === true; }
+function isAdmin(req: Request): boolean { return canApproveAs(req) || (req as any).verifiedIsAdmin === true; }
 function invalid(res: Response, error: unknown): void {
   res.status(400).json({ error: "validation_error", details: error instanceof Error ? error.message : "Invalid request" });
 }
@@ -485,15 +499,28 @@ governanceReportWorkspacesRouter.post("/governance-report-workspaces/:workspaceI
   if (!params.success || !body.success) return invalid(res, !params.success ? params.error : body.error);
   if (isRetainedInventory(body.data.inputSnapshot))
     return res.status(409).json({ error: "Client-supplied retained inventories are not allowed." });
+  // Never change the renderer or bytes of an already retained revision.
+  const inputSnapshot = body.data.inputSnapshot.documentLayout === "governance-printable-v1"
+    ? { ...body.data.inputSnapshot, approvalState: "DRAFT", explicitHumanAttestation: false,
+      generatedAt: body.data.inputSnapshot.generatedAt || new Date().toISOString(),
+      documentId: body.data.inputSnapshot.documentId || params.data.workspaceId }
+    : body.data.inputSnapshot;
+  try { renderHtml(inputSnapshot); }
+  catch (error) {
+    if (error instanceof ReportValidationError) {
+      return res.status(400).json({ error: "report_input_incomplete", details: error.message });
+    }
+    return res.status(400).json({ error: "invalid_report_format", details: "Check the selected report type and report-specific fields." });
+  }
   const result = await db.transaction(async tx => {
     const locked = await tx.execute(sql`select id from governance_report_workspaces where id = ${params.data.workspaceId} and owner_email = ${owner(req)} for update`);
     if (!locked.rows.length) return null;
     const workspace = (await tx.select().from(governanceReportWorkspacesTable).where(eq(governanceReportWorkspacesTable.id, params.data.workspaceId)).limit(1))[0];
     if (isRetainedInventory(workspace.documentInput)) return { reservedInventory: true };
     const revisionNumber = workspace.latestRevision + 1;
-    const html = renderHtml(body.data.inputSnapshot);
-    const revision = (await tx.insert(governanceReportRevisionsTable).values({ id: crypto.randomUUID(), workspaceId: workspace.id, revisionNumber, inputSnapshot: body.data.inputSnapshot, htmlSha256: sha256(html), createdBy: owner(req) }).returning())[0];
-    await tx.update(governanceReportWorkspacesTable).set({ latestRevision: revisionNumber, updatedAt: new Date() }).where(eq(governanceReportWorkspacesTable.id, workspace.id));
+    const html = renderHtml(inputSnapshot);
+    const revision = (await tx.insert(governanceReportRevisionsTable).values({ id: crypto.randomUUID(), workspaceId: workspace.id, revisionNumber, inputSnapshot, htmlSha256: sha256(html), createdBy: owner(req) }).returning())[0];
+    await tx.update(governanceReportWorkspacesTable).set({ latestRevision: revisionNumber, approvalState: "DRAFT", updatedAt: new Date() }).where(eq(governanceReportWorkspacesTable.id, workspace.id));
     return revision;
   });
   if (!result) return res.status(404).json({ error: "not_found" });
@@ -504,19 +531,37 @@ governanceReportWorkspacesRouter.post("/governance-report-workspaces/:workspaceI
 
 governanceReportWorkspacesRouter.post("/governance-report-workspaces/:workspaceId/reviews", async (req, res) => {
   const params = GetGovernanceReportWorkspaceParams.safeParse(req.params);
-  const body = CreateGovernanceReportReviewBody.safeParse(req.body);
+  // JSON carries dates as strings; the generated schema expects a Date.
+  // Require the exact calendar date instead of silently rolling February 31.
+  const rawDate = req.body?.approvalDate;
+  const parsedDate = typeof rawDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+    ? new Date(`${rawDate}T00:00:00.000Z`) : new Date(NaN);
+  const validDate = !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === rawDate;
+  const body = CreateGovernanceReportReviewBody.safeParse({
+    ...req.body, ...(rawDate !== undefined ? { approvalDate: validDate ? parsedDate : new Date(NaN) } : {}),
+  });
   if (!params.success || !body.success) return invalid(res, !params.success ? params.error : body.error);
   const v = body.data;
-  if (v.status === "APPROVED" && (!isAdmin(req) || !v.explicitHumanAttestation || !v.approvalDate)) {
+  if (v.status === "APPROVED" && (!canApproveAs(req, v.approverEmail) || !v.explicitHumanAttestation || !v.approvalDate)) {
     return res.status(403).json({ error: "approval_attestation_required" });
   }
   const result = await db.transaction(async tx => {
     const filters = [eq(governanceReportWorkspacesTable.id, params.data.workspaceId)];
     // Approval is an admin action; all other review writes remain owner-scoped.
     if (!isAdmin(req)) filters.push(eq(governanceReportWorkspacesTable.ownerEmail, owner(req)));
-    const workspace = (await tx.select().from(governanceReportWorkspacesTable).where(and(...filters)).limit(1))[0];
+    const workspace = (await tx.select().from(governanceReportWorkspacesTable).where(and(...filters)).limit(1).for("update"))[0];
     if (!workspace) return null;
     if (v.status === "APPROVED" && workspace.latestRevision < 1) throw new Error("latest_revision_required");
+    if (v.status === "APPROVED") {
+      const [revision] = await tx.select().from(governanceReportRevisionsTable).where(and(
+        eq(governanceReportRevisionsTable.workspaceId, workspace.id),
+        eq(governanceReportRevisionsTable.revisionNumber, workspace.latestRevision),
+      )).limit(1);
+      if (!revision) throw new Error("latest_revision_required");
+      const snapshot = revision.inputSnapshot as Record<string, unknown>;
+      if (snapshot.documentLayout === "governance-printable-v1" &&
+          snapshot.approvalName !== governanceApproverEmail(req)) throw new Error("saved_approver_mismatch");
+    }
     const nextState = v.status === "REVIEWED" ? "REVIEWED" : v.status === "APPROVED" ? "APPROVED" : "DRAFT";
     const review = (await tx.insert(governanceReportReviewsTable).values({
       id: crypto.randomUUID(), workspaceId: workspace.id, decision: v.status, rationale: v.rationale,
@@ -525,9 +570,14 @@ governanceReportWorkspacesRouter.post("/governance-report-workspaces/:workspaceI
     }).returning())[0];
     await tx.update(governanceReportWorkspacesTable).set({ approvalState: nextState, updatedAt: new Date() }).where(eq(governanceReportWorkspacesTable.id, workspace.id));
     return review;
-  }).catch(error => error instanceof Error && error.message === "latest_revision_required" ? "NO_REVISION" : Promise.reject(error));
+  }).catch(error => error instanceof Error && error.message === "latest_revision_required" ? "NO_REVISION"
+    : error instanceof Error && error.message === "saved_approver_mismatch" ? "APPROVER_MISMATCH" : Promise.reject(error));
   if (!result) return res.status(404).json({ error: "not_found" });
   if (result === "NO_REVISION") return res.status(409).json({ error: "latest_revision_required" });
+  if (result === "APPROVER_MISMATCH") return res.status(409).json({
+    error: "saved_approver_mismatch",
+    details: "Save a new draft revision with the signed-in super admin selected before approving.",
+  });
   res.status(201).json({
     status: result.decision,
     rationale: result.rationale,

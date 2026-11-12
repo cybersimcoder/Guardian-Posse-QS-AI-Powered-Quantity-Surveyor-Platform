@@ -4,6 +4,8 @@
  * so any component that cares (e.g. useIsAdmin) can re-probe without polling.
  */
 
+import { observeHandoff } from './sessionHandoffDiagnostics';
+
 const KEY = 'gp_session_token';
 const LEGACY_KEY = 'gp_token';
 
@@ -26,15 +28,23 @@ export class ClerkExchangeError extends Error {
   }
 }
 
+export class SessionStorageError extends Error {
+  constructor() {
+    super('Browser storage is unavailable. Allow site storage for this site, then retry the session.');
+    this.name = 'SessionStorageError';
+  }
+}
+
 /** Safe, actionable diagnostics; never display credentials or provider payloads. */
 export function clerkExchangeFailureMessage(error: unknown): string {
+  if (error instanceof SessionStorageError) return error.message;
   if (error instanceof ClerkExchangeError) {
     if (error.message === 'verified_email_required')
       return 'Verify an email address on your Clerk account, then retry the API session.';
     if (error.message === 'clerk_token_unavailable')
       return 'Clerk could not supply an active session credential. Sign out and sign in again.';
     if (error.message === 'clerk_exchange_invalid_response')
-      return 'The session endpoint returned an unexpected response. Reload the preview and retry.';
+      return `The API session service returned an unexpected response (HTTP ${error.status}). This is not a password rejection. Wait briefly, then retry the session.`;
     if (error.message === 'clerk_subject_mismatch')
       return 'The returned session did not match your signed-in account. Sign out and sign in again.';
     if (error.message === 'backend_temporarily_unavailable' || error.status === 500)
@@ -96,7 +106,7 @@ export function setToken(token: string): void {
   } catch {
     // Surface blocked storage to the caller so sign-in can't appear successful
     // when the app cannot retain the resulting session.
-    throw new Error('Unable to store the sign-in session in this browser.');
+    throw new SessionStorageError();
   }
 }
 
@@ -104,12 +114,13 @@ export function clearToken(options: { requestClerkSignOut?: boolean } = {}): voi
   try {
     localStorage.removeItem(KEY);
     localStorage.removeItem(LEGACY_KEY);
+    observeHandoff('session-cleared');
     window.dispatchEvent(new CustomEvent('gp-auth-changed'));
     if (options.requestClerkSignOut !== false) {
       window.dispatchEvent(new CustomEvent('gp-auth-signout-request'));
     }
   } catch {
-    throw new Error('Unable to clear the sign-in session from this browser.');
+    throw new SessionStorageError();
   }
 }
 
@@ -147,12 +158,14 @@ export async function exchangeClerkSession(
       const credential = getClerkToken ? await getClerkToken() : null;
       if (controller.signal.aborted) throw new DOMException('Session request cancelled.', 'AbortError');
       if (getClerkToken && !credential) throw new ClerkExchangeError(503, 'clerk_token_unavailable');
+      observeHandoff('requesting-api-session');
       const response = await fetch(`${apiBase}/api/auth/clerk-exchange`, {
         method: 'POST',
         credentials: 'same-origin',
         signal: controller.signal,
         ...(credential ? { headers: { Authorization: `Bearer ${credential}` } } : {}),
       });
+      observeHandoff('api-response', response.status);
       const result = await response.json().catch(() => {
         throw new ClerkExchangeError(response.status >= 400 ? response.status : 502, 'clerk_exchange_invalid_response');
       }) as { token?: string; error?: string; retryAfterMs?: unknown };

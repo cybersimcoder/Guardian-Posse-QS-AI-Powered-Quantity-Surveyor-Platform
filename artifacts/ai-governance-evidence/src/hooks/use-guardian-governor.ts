@@ -214,7 +214,7 @@ export function useProposeAction() {
 export function useApproveAction() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (data: { projectId: number; proposalId: string }) => {
+    mutationFn: async (data: { projectId: number; proposalId: string; approverEmail?: string }) => {
       return fetchApi(`/approvals`, {
         method: 'POST',
         body: JSON.stringify(data),

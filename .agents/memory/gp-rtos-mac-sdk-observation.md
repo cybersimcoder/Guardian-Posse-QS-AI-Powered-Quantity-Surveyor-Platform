@@ -18,3 +18,18 @@ the GP_RTOS source could be assessed.
 compiling on the Mac. Treat a passing hosted-POSIX roundtrip as native build
 feasibility only. It does not prove launchd operation, real-time timing,
 formal proofs, signed release trust or a governed Hub connection.
+
+Require fresh native compilation outside archived build-output paths, even
+when a reviewed Git checkout is clean.
+
+**Why:** A physical Mac evaluation passed source verification but make reported
+"Nothing to be done" and lipo rejected the retained artifact. The archive
+included a tracked Linux ELF binary with timestamps matching its source; CI
+success and source cleanliness did not establish that a Mac compiler ran.
+
+**How to apply:** Isolate native build targets from tracked/archived products.
+Regression tests need a stale foreign target and a negative control proving
+that the old invocation skips compilation. Preserve the failed Mac checkout;
+do not delete its tracked outputs or patch it to obtain a passing retry.
+A local fix needs separately reviewed canonical admission and new execution
+approval before another physical attempt.

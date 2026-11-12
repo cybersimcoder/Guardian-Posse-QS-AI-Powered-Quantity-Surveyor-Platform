@@ -13,6 +13,8 @@ import aiConfigRouter from "./ai-config";
 import ollamaHealthRouter from "./ollama-health";
 import hubHealthRouter from "./hubHealth";
 import projectsRouter from "./projects";
+import airMonitoringRouter from "./air-monitoring.js";
+import auditEvidenceRouter from "./audit-evidence.js";
 import storageRouter from "./storage";
 import fpeSampleDownloadsRouter from "./fpeSampleDownloads";
 import marssimRouter from "./marssim";
@@ -228,19 +230,30 @@ import operationalConvergenceRouter from "./operational-convergence.js";
 import { governedLearningRouter } from "./governed-learning.js";
 import governedTrainingRouter from "./governed-training.js";
 import { governanceReportWorkspacesRouter } from "./governance-report-workspaces.js";
+import { governanceContextRouter } from "./governance-context.js";
 import { geospatialGovernanceProtectedRouter, geospatialGovernancePublicRouter } from "./geospatial-governance.js";
 import guardianConnectionFabricRouter from "./guardian-connection-fabric.js";
 import { agentActivityPublicRouter, agentActivityRouter } from "./agent-activity-ledger.js";
 import mintLayer3SupportRouter from "./mint-layer3-support.js";
 import lsoaModelPreparationVerifyRouter from "./lsoa-model-preparation-verify.js";
 import { pi2EvidenceRouter } from "./pi2-evidence.js";
+import landingTelemetryRouter from "./landing-telemetry.js";
+import cybersecurityResponsesRouter from "./cybersecurity-responses.js";
+import officeGovernanceDemoRouter from "./office-governance-demo.js";
+import rtosTelemetryRouter from "./rtos-telemetry.js";
+import radiologicalDemoRouter from "./radiological-demo.js";
 
 const router: IRouter = Router();
-// Static Overwatch metadata must precede every root-mounted child guard, not
-// just protectedRouter. Host observations and /agent operations retain their
-// own authentication, local activation, and ownership gates in this router.
+// Exact public projection before catch-all child guards and audit DB writes.
+// Existing telemetry, Governor and RTOS mutation authorization is untouched.
+router.use(landingTelemetryRouter);
+router.use(cybersecurityResponsesRouter);
+router.use(officeGovernanceDemoRouter);
+router.use(rtosTelemetryRouter);
+router.use(radiologicalDemoRouter);
+// Exact-path routers above have no catch-all middleware. This path-scoped
+// catalog still precedes every unrelated root-mounted authorization guard.
 router.use("/spiderclaw", scCommandAgentRouter);
-
 router.use(auditMiddleware);
 
 // Telemetry owns endpoint-specific owner/operator/ticket/signature guards.
@@ -611,6 +624,7 @@ protectedRouter.use(requireAuth);
 protectedRouter.use(agentActivityRouter);
 // Immutable, owner-scoped governance report workspaces.
 protectedRouter.use(governanceReportWorkspacesRouter);
+protectedRouter.use(governanceContextRouter);
 protectedRouter.use(geospatialGovernanceProtectedRouter);
 // Customer-scoped install planning and AI provider secrets. This is mounted
 // behind the verified-auth wall: provider configuration never accepts headers
@@ -963,6 +977,9 @@ protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
 // leadsAdminRouter has its own requireClerkAuth gate — see leadsAdmin.ts
 protectedRouter.use(projectsRouter);
+// Project-scoped private raw iCAM originals and unapproved calculation snapshots.
+protectedRouter.use(airMonitoringRouter);
+protectedRouter.use(auditEvidenceRouter);
 protectedRouter.use(storageRouter);
 protectedRouter.use(marssimRouter);
 protectedRouter.use(marsameRouter);
@@ -1717,6 +1734,10 @@ router.use(hnsRouter);
 // producing "Unauthorized — sign in to access ClaraNotes" on unrelated routes.
 // Guardian Posse AI Governor: project-scoped admin control plane.
 import guardianGovernorRouter from "./guardian-governor.js";
+import projectFileGovernanceRouter from "./project-file-governance.js";
+import cybersecuritySourcesRouter from "./cybersecurity-sources.js";
+protectedRouter.use("/otcomply/intelligence/cybersecurity-sources", cybersecuritySourcesRouter);
+protectedRouter.use("/project-file-governance", projectFileGovernanceRouter);
 protectedRouter.use("/guardian-governor", guardianGovernorRouter);
 router.use(protectedRouter);
 

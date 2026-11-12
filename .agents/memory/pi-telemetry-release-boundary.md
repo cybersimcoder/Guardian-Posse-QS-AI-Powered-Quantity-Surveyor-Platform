@@ -5,6 +5,20 @@ description: Which Pi telemetry path can support customer-facing signed presence
 
 The signed Ed25519 enrollment and receipt path is the only basis for production **verified** Pi fleet claims. Shared-bearer compatibility heartbeats may establish reported operational presence, but remain legacy, unsigned evidence; they are not a fallback for owner-bound signed receipts.
 
+## Offline operational priority
+
+Pi Cubed telemetry is an operationally critical page for the installed offline
+Pi/Hub deployment, not merely an online dashboard.
+
+**Why:** On 2026-11-03 the operator explicitly stated that this page is
+"critical for our offline pi, too" and requested a live feed for the existing Pis.
+
+**How to apply:** Preserve local owner identity and local verified-receipt
+custody without a cloud or Clerk dependency. Keep Pi 1 and pentesting Pi 2
+distinct. Qualifying the source implementation does not establish reporting
+from physical equipment; require target observations before claiming the
+installed feed is live.
+
 Pi 1 governance observation should begin as soon as it reaches a network, or as
 early as practical, with an operator SOP that measures and validates this on the
 actual equipment.

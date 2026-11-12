@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardian Posse — Azure Government CUI Migration Blueprint</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172b42;background:#edf2f7;line-height:1.6}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:32px auto;background:white;padding:48px;border-top:8px solid #087f8c;box-shadow:0 10px 40px #10243a12}h1,h2,h3{color:#102b46;line-height:1.2}h1{font-size:35px;margin:12px 0}h2{font-size:24px;margin-top:36px}h3{font-size:18px;margin-top:24px}p,li{font-size:15px}a{color:#086b89;text-underline-offset:3px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#52677b;font-weight:750}.lead{font-size:18px;color:#39516b}.meta{font-size:13px;color:#52677b}.notice,.callout{padding:18px 22px;border-left:5px solid #087f8c;background:#edf8f8;margin:22px 0}.notice{border-color:#b47811;background:#fff7e8}table{border-collapse:collapse;width:100%;font-size:13px;margin:18px 0}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #dce5ef;padding:10px}th{background:#edf2f7;color:#102b46}.scroll{overflow-x:auto}code{font-size:12px;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65;background:#102b46;color:#e7f4f7;padding:22px;border-radius:8px}.badge{display:inline-block;font-size:11px;font-weight:750;color:#685215;background:#fff2cf;border-radius:4px;padding:3px 7px}.checklist{list-style:none;padding:0}.checklist li{position:relative;padding:7px 0 7px 27px}.checklist li:before{content:"☐";position:absolute;left:0;color:#087f8c}footer{border-top:1px solid #dce5ef;margin-top:32px;padding-top:14px;font-size:12px;color:#52677b}
+@media(max-width:650px){main{margin:0;padding:24px 18px}h1{font-size:28px}th,td{padding:7px}pre{font-size:11px}}
+@media print{body{background:white}main{max-width:none;margin:0;padding:0;box-shadow:none;border-top:4px solid #087f8c}h2,h3{break-after:avoid}tr,.notice,.callout,pre{break-inside:avoid}.scroll{overflow:visible}table{font-size:10px}th,td{padding:6px}a{color:inherit}@page{size:letter;margin:16mm}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">Guardian Posse · Proposed Azure Government pilot · 10 November 2026</div>
+<h1>CUI enclave migration blueprint</h1>
+<p class="lead">Qualify one secure-document workflow, then expand the platform deliberately.</p>
+<p class="meta">Draft architecture and implementation sequence. Account onboarding is pending. No Azure configuration, identity integration, cryptographic validation, live migration, or production acceptance has been performed.</p>
+</header>
+<div class="notice"><strong>Not a compliance determination or deployment approval.</strong> Source inspection shows reusable components, not an accredited installation. All target controls below remain proposed until deployed, independently checked where required, and accepted by the responsible organization. Do not introduce real CUI into the pilot before approval.</div>
+
+<h2>1. Scope and decisions</h2>
+<ul>
+<li><strong>Confirmed:</strong> intended data is governed by DoD/defense contracts; no Azure tenant has been identified.</li>
+<li><strong>Source environment, user-confirmed:</strong> Vercel Sandbox. Microsoft account onboarding and inspection of the actual Vercel sandbox remain separate steps. The working Replit copy has not been verified as identical to that sandbox.</li>
+<li><strong>Recommended for evaluation:</strong> Azure Government, subject to Microsoft eligibility, contract requirements, available authorized services, and an approved budget.</li>
+<li><strong>First candidate:</strong> the existing secure-document exchange and verification enclave, rather than the complete shared API and every public product.</li>
+<li><strong>Unresolved:</strong> exact CUI categories, export restrictions, applicable contract clauses and standard edition, CMMC assessment requirements, users and devices, availability targets, data volumes, retention, service SKUs, and customer tenancy model.</li>
+<li><strong>Preserve:</strong> the existing working platform and its historical records. Existing Mac Hub and Pi installations are not automatically migrated, admitted to the Azure CUI boundary, or qualified by this proposal.</li>
+</ul>
+<p>The CMMC Level 2 catalog currently maintained by this project uses the 110-requirement NIST SP 800-171 Revision 2 baseline. That catalog does not decide the edition or assessment applicable to a particular solicitation. Establish the contract baseline explicitly; do not silently substitute a different revision or treat every CUI use as requiring the same approval.</p>
+
+<h2>2. What the source inspection established</h2>
+<div class="scroll"><table>
+<thead><tr><th>Component inspected</th><th>Observed starting point</th><th>Azure work and limits</th></tr></thead>
+<tbody>
+<tr><td><code>artifacts/api-server/src/enclave/server.ts</code></td><td>Separate Express/Node enclave entrypoint; direct HTTPS/mTLS when configured; controlled browser origins.</td><td>Produce a dedicated release, run privately on a qualified host, and validate live client-certificate identity. No Azure runtime has been tested.</td></tr>
+<tr><td><code>artifacts/api-server/src/enclave/routes.ts</code></td><td>Restricted router mounts verification, audit, and CUI exchange instead of the whole shared API.</td><td>Audit the imported dependency closure, startup effects, health routes, and authorization. A reduced route list alone does not prove a minimal or isolated release.</td></tr>
+<tr><td><code>artifacts/api-server/src/enclave/config.ts</code> and <code>enclaveBootstrap.ts</code></td><td>Early outbound-connection guard; configured database host and explicit allowlist exceptions.</td><td>Add independently enforced network controls. Identity, key service, logging, DNS, time, certificate status, and update traffic must have an explicit approved design—not a broad internet exception.</td></tr>
+<tr><td><code>artifacts/api-server/src/routes/cui-exchange.ts</code></td><td>Local ciphertext files, envelope encryption, key material, and a restart-safe JSON custody ledger. Compression is not encryption.</td><td>Preserve a consistent custody snapshot and key history. Azure Blob storage would require an adapter and acceptance tests; changing a storage setting is not an implemented migration.</td></tr>
+<tr><td><code>docs/CUI_MTLS_ACTIVATION.md</code></td><td>Approved-CA certificates, individual browser operators, encrypted persistent storage, and direct enclave transfers.</td><td>Establish real CA issuance, expiry, revocation, endpoint enrollment, and organizational approval. A self-signed development CA is not production identity evidence.</td></tr>
+<tr><td><code>docs/compliance/enclave-control-mapping.md</code></td><td>Separates software, shared, and organizational controls; explicitly identifies cryptographic-validation responsibility.</td><td>Qualify the actual cryptographic module and operational configuration. “FIPS mode active” and HMAC receipts are not, by themselves, a FIPS 140 validation claim.</td></tr>
+<tr><td><code>artifacts/api-server/package.json</code> and <code>build.ts</code></td><td>TypeScript enclave development command; inspected main production build entry is the shared API index.</td><td>Create and verify an enclave-specific production build. Do not assume the existing shared-API production bundle is the enclave release.</td></tr>
+</tbody></table></div>
+<p class="meta">These are bounded source observations, not a full security review, dependency audit, successful build, or live control test.</p>
+
+<h2>3. Proposed boundary</h2>
+<pre aria-label="Proposed enclave data flow">Managed operator device or approved controlled desktop
+        │ organizational identity + authorized operator certificate
+        │ approved private connectivity
+        ▼
+PRIVATE AZURE GOVERNMENT CUI BOUNDARY — proposed
+  Enclave-facing application UI / secure-document workflow
+        │ direct TLS client authentication
+        ▼
+  Dedicated enclave service on hardened private compute
+        ├── persistent encrypted custody files and ledger
+        ├── private database for required application/audit state
+        ├── approved key custody and protected historical key recovery
+        └── sanitized monitoring + protected backups + incident evidence
+
+SEPARATE NON-CUI SYSTEMS
+  Public product websites, public demos, ordinary recruiting/CRM,
+  general shared API, external AI, email, analytics, and SaaS tools.
+  No CUI flow is assumed or approved between these and the boundary.</pre>
+<p><strong>Control-plane caution:</strong> an outside system that authorizes access, issues tokens, distributes executable UI code, administers the enclave, or holds sensitive metadata can still fall within assessment scope even if it does not store document bytes. Treat “non-CUI” as a classification decision, not an exemption based on a product label. Deploy the CUI-facing UI inside the boundary or otherwise establish its explicit assessed trust relationship.</p>
+
+<h3>Recommended pilot hosting pattern</h3>
+<p>Evaluate a hardened private Linux VM-based deployment first because the existing service directly verifies the TLS peer certificate. Keep private addresses, organizational access controls, independent outbound filtering, persistent encrypted storage, patching, and controlled releases. Verify that each chosen service and feature is available and appropriately authorized in the selected Government region.</p>
+<p><strong>Vercel Sandbox migration approach:</strong> Vercel documents isolated Linux microVMs with a managed session lifecycle and snapshot/persistence features. Use this as a source environment to inventory and reproduce, not as evidence of CUI authorization or an assumption that its snapshots are importable Azure VM disks. Rebuild a reviewed release for the selected Azure Linux runtime, then transfer only approved state through an approved channel.</p>
+<p>If a load balancer is needed, evaluate a Layer 4 pass-through pattern that preserves the TLS session to the enclave. Do not terminate client TLS at a generic application proxy and trust a caller-controlled certificate header. A trusted-proxy attestation alternative needs its own authenticated contract, threat model, and tests before use.</p>
+<p>This is a network-isolated application enclave proposal, not a claim of a physical air gap, confidential-computing enclave, DoD impact-level authorization, or suitability for classified data.</p>
+
+<h2>4. Required design work before implementation</h2>
+<div class="scroll"><table>
+<thead><tr><th>Area</th><th>Proposed action</th><th>Acceptance evidence</th></tr></thead>
+<tbody>
+<tr><td>Identity and authorization</td><td>Design Government-directory integration, strong operator authentication, privileged access, and individual certificate enrollment. Do not blindly copy a shared platform session secret into the enclave.</td><td>Document issuer, audience, tenant, subject, role, expiry, and revocation checks. Prove rejected access for wrong tenant, wrong owner, stale credentials, and unauthorized roles.</td></tr>
+<tr><td>Customer isolation</td><td>Define the mapping between directory identities, application workspaces, owners, reviewers, and recipients. An Entra tenant ID is not automatically an application customer tenant ID.</td><td>Cross-customer and cross-owner negative tests; deliberate historical identity mapping without granting new authority from an email match.</td></tr>
+<tr><td>mTLS and networking</td><td>Use an approved CA and controlled certificate lifecycle; deny unintended public data access and egress.</td><td>Direct TLS verification, private-route tests, revocation/expiry tests, independent network-denial evidence, and bounded health access.</td></tr>
+<tr><td>Crypto and key custody</td><td>Select a validated cryptographic module/configuration where required. Design approved key storage and local use, recovery, rotation, and historical verification.</td><td>Exact module version, validation reference, operating environment, security-policy applicability, observed configuration, and recovery tests. A cloud-managed encryption service does not validate unrelated Node cryptography.</td></tr>
+<tr><td>Storage and receipts</td><td>Use encrypted persistent storage for the existing vault initially, or implement a reviewed private-storage adapter. Preserve ciphertext, ledger state, receipt preimages, identities, tombstones, and key references together.</td><td>Consistent snapshot manifest; exact-byte reconciliation; decrypt/retrieve tests; fail-closed detection of tampered current custody state, receipt chains, and unauthorized transfers.</td></tr>
+<tr><td>Database</td><td>Inventory the enclave’s required tables and schema; choose an approved private PostgreSQL deployment pattern. Do not copy the entire shared database by default.</td><td>Explicit schema migrations, owner mapping, data reconciliation, backup/restore, concurrency and audit-chain tests. Confirm service eligibility and actual privileges.</td></tr>
+<tr><td>AI and integrations</td><td>Default to no external AI, search, recruiting, messaging, analytics, or SaaS document flow. Review any requested exception separately.</td><td>Data-flow inventory and negative exfiltration tests. Local structural mapping remains non-certifying; no automatic training or compliance claim.</td></tr>
+<tr><td>Logging and operations</td><td>Protect logs and alerts, eliminate content/credential leakage, document support access, incident response, retention, monitoring, and patching.</td><td>Sanitized event review, operational alert exercise, audit-integrity checks, protected retention, and named incident responders.</td></tr>
+</tbody></table></div>
+
+<h2>5. Migration sequence and stop/go gates</h2>
+<h3>Phase A — Contract and account readiness</h3>
+<p>Complete Microsoft eligibility and onboarding. Establish legal ownership, purchasing authority, identity administration, CUI categories, contract obligations, required assessment, data residency, and export restrictions. Request evidence for scoped cloud services and allocate organizational responsibilities.</p>
+<p><span class="badge">GO ONLY WHEN</span> The security owner approves the boundary and pilot budget, the chosen subscription is available, and requirements are recorded. Otherwise stay in planning; no CUI or paid provisioning.</p>
+<h3>Phase B — Reviewable infrastructure and release preparation</h3>
+<p><strong>Begin with a read-only Vercel Sandbox inventory:</strong></p>
+<ul>
+<li>Identify the authoritative repository/release and actual running entrypoints; do not assume the Replit source matches the sandbox.</li>
+<li>Record OS, architecture, runtime and package-manager versions, native dependencies, services, startup commands, listening ports, and restart behavior.</li>
+<li>Locate persistent files, attached storage, external databases, custody ledgers, ciphertext vaults, receipt/key references, and other dependencies. Do not assume a filesystem snapshot includes external database state or preserves running processes.</li>
+<li>Inventory configuration names and required secret authorities without printing, exporting, or copying secret values into chat, reports, or the development workspace.</li>
+<li>Classify source, files, logs, and metadata before export. If the sandbox contains CUI, handle any transfer or remediation under the responsible organization's approved procedure; do not download its live state here.</li>
+<li>Build and test a repeatable Linux installation using approved source and synthetic data. Preserve source state and do not stop, delete, or reconfigure the working sandbox during inventory.</li>
+</ul>
+<p>Prepare version-controlled Azure-native infrastructure definitions, an enclave-specific release, dependency inventory/SBOM, a source-to-release manifest, network rules, identity design, storage recovery design, and explicit schema procedures. Use placeholder configuration and synthetic fixtures, never embedded credentials.</p>
+<p><span class="badge">GO ONLY WHEN</span> The change is reviewed, costed, and explicitly authorized for deployment. Templates, a successful compile, or a policy dashboard do not establish control effectiveness.</p>
+<h3>Phase C — Deploy and qualify a synthetic-data pilot</h3>
+<p>Deploy the approved pilot. Run the acceptance matrix below, observe actual crypto and network posture, verify isolated application behavior, restore a backup into a clean environment, and exercise incident handling. Record exact release and host configuration with the results.</p>
+<p><span class="badge">GO ONLY WHEN</span> Required tests have evidence, failures are resolved or handled through an actually permitted formal exception, and the organization’s required assessment/acceptance conditions are met. A skipped test is not a pass.</p>
+<h3>Phase D — Controlled data transfer and cutover</h3>
+<ol>
+<li>Classify and authorize the exact source data, identities, recipient scope, and transfer channel. If any existing source already holds CUI, validate its handling and authorization before attempting to move it.</li>
+<li>Quiesce writes or obtain a documented consistent snapshot. Inventory ciphertext, custody metadata, receipts, databases, key references, retention/holds, tombstones, and versioned state.</li>
+<li>Back up the source and verify recovery. Transfer through an approved channel directly into the approved target; do not use this chat, generic email, a public download, or an unapproved intermediary.</li>
+<li>Reconcile counts and hashes, required database records, owner/recipient bindings, historical receipt verification, controlled decryption, and denied-access behavior.</li>
+<li>Preserve the ability to verify and decrypt historical records under their original key history. Do not regenerate receipt hashes, overwrite audit history, or indiscriminately rotate away required old keys. Rewrapping or custody changes require the appropriate governed events.</li>
+<li>Have the authorized operator approve the cutover. Update the CUI client endpoint and exact allowed origins through controlled configuration; retain the change and test evidence.</li>
+</ol>
+<p><span class="badge">GO ONLY WHEN</span> Data owners and the accountable authority approve the reconciled target and transfer. Keep a single authoritative writer; do not create uncontrolled bidirectional synchronization.</p>
+<h3>Phase E — Stabilize, then expand</h3>
+<p>Monitor the accepted workflow, verify scheduled backups and alerts, and resolve operational issues. Inventory and migrate other applications in separate waves according to their data, identity, service dependencies, licensing, and acceptance needs. Public applications can be migrated later without being falsely presented as part of the approved CUI enclave.</p>
+
+<h2>6. Rollback and recovery</h2>
+<ul>
+<li><strong>Before target writes:</strong> leave the old system authoritative; switch only to a source environment already approved for the same data and users.</li>
+<li><strong>After target writes:</strong> stop writes, preserve the target’s new receipts and records, and perform an approved reconciliation before any return. Never restore an old snapshot over accepted custody events or silently discard target-only records.</li>
+<li><strong>If the source is not approved for CUI:</strong> rollback means suspend the affected workflow and recover in an approved environment—not send CUI back to an unapproved location.</li>
+<li><strong>Incident:</strong> isolate according to the incident plan, preserve evidence, notify the responsible officials, and meet applicable reporting obligations. Do not delete logs or snapshots as a routine rollback action.</li>
+<li><strong>Acceptance targets:</strong> set and approve recovery-point and recovery-time objectives before provisioning; test them. No recovery SLA is claimed by this draft.</li>
+</ul>
+
+<h2>7. Pilot acceptance matrix</h2>
+<p>Every row currently has status <strong>Not executed</strong>. The required reviewer and evidence location must be assigned before testing.</p>
+<table>
+<thead><tr><th>ID</th><th>Required result</th><th>Evidence to retain</th></tr></thead>
+<tbody>
+<tr><td>A1</td><td>Unauthorized, wrong-tenant, expired, revoked, and certificate-mismatched clients receive no CUI.</td><td>Controlled positive/negative access results and approved identity/certificate inventory.</td></tr>
+<tr><td>A2</td><td>Public data access and unapproved outbound destinations are denied at the intended network and process boundaries.</td><td>Independent connectivity tests, guard posture, and denial events.</td></tr>
+<tr><td>A3</td><td>Actual runtime cryptography satisfies the approved requirement; unknown or inactive required posture fails closed.</td><td>Module applicability, version/configuration evidence, and live positive/negative checks.</td></tr>
+<tr><td>A4</td><td>The secure-document lifecycle preserves ownership, independent review, sealed state, recipient binding, and acknowledgement.</td><td>Synthetic lifecycle receipts and rejected cross-customer operations.</td></tr>
+<tr><td>A5</td><td>Current custody state and immutable receipt history both verify; tampered state, replay, expiry, and deletion attempts fail correctly.</td><td>Integrity, lifecycle, restart, retention, tombstone, and concurrency results.</td></tr>
+<tr><td>A6</td><td>Logs, telemetry, metadata exports, errors, and support bundles do not disclose unauthorized content or credentials.</td><td>Content-canary tests and sanitized operational log review.</td></tr>
+<tr><td>A7</td><td>A clean restore recovers ciphertext, consistent state, database records, required keys, and historical verification.</td><td>Restore manifest, exercised recovery objectives, and operator acceptance.</td></tr>
+<tr><td>A8</td><td>Only the approved release and expected services run; privilege, patching, monitoring, and incident procedures are usable.</td><td>Release provenance, component inventory, configuration review, operational exercises, and resolved findings.</td></tr>
+</tbody></table>
+
+<h2>8. Preliminary operating-cost worksheet</h2>
+<div class="notice"><strong>Planning allowances only—not Microsoft prices, a quote, or approval to spend.</strong> No Government subscription, exact region/SKUs, licensing inventory, or current provider quotation was available. The amounts below are deliberately explicit budget assumptions to be replaced before deployment, not measured costs or guaranteed bounds.</div>
+<p><strong>Illustrative assumptions:</strong> five named operators; one non-high-availability synthetic-data pilot; approximately 100 GB of retained files and 25 GB of application/database state; modest workload and approximately 0.5 GB/day of security-log ingestion; one region; ordinary backup usage. These quantities are assumptions, not observed demand or approved retention. Infrastructure, network design, service authorization, logs, licensing, and security requirements may make the actual cost materially higher.</p>
+<table id="costs">
+<thead><tr><th>Monthly budget category</th><th>Low allowance (USD)</th><th>High allowance (USD)</th></tr></thead>
+<tbody>
+<tr data-low="120" data-high="400"><td>Private application compute and host storage</td><td>$120</td><td>$400</td></tr>
+<tr data-low="150" data-high="600"><td>Private database deployment</td><td>$150</td><td>$600</td></tr>
+<tr data-low="75" data-high="250"><td>Custody storage, backups, and recovery copies</td><td>$75</td><td>$250</td></tr>
+<tr data-low="300" data-high="1200"><td>Private connectivity, administrative access, DNS, and network enforcement</td><td>$300</td><td>$1,200</td></tr>
+<tr data-low="150" data-high="650"><td>Security monitoring and log services</td><td>$150</td><td>$650</td></tr>
+<tr data-low="25" data-high="150"><td>Key and secret services</td><td>$25</td><td>$150</td></tr>
+<tr data-low="100" data-high="400"><td>Illustrative identity and endpoint-license allowance</td><td>$100</td><td>$400</td></tr>
+<tr data-low="50" data-high="250"><td>Support allowance</td><td>$50</td><td>$250</td></tr>
+</tbody>
+<tfoot><tr><th>Illustrative monthly total</th><th data-total-low="970">$970</th><th data-total-high="3900">$3,900</th></tr><tr><th>12-month operating allowance</th><th>$11,640</th><th>$46,800</th></tr></tfoot>
+</table>
+<p><strong>Excluded:</strong> migration/engineering labor, security administration or managed security service labor, C3PAO/consultant fees, legal review, taxes, new managed devices, Microsoft 365 GCC High or other collaboration subscriptions, virtual desktops, high availability, a second region, premium HSM choices, major log growth, exceptional incident preservation, and application license fees. Existing licenses may reduce some incremental charges; eligibility must be checked rather than assumed.</p>
+<p><strong>Before any purchase:</strong> replace allowances with quotes for the exact Government services, region, SKUs, runtime schedule, licensing, support, backup/retention, log volume, incident storage, and connectivity architecture. Review the resulting bill of materials with the budget owner. A budget alert is not a hard spending cap. The illustrative low range is not evidence that every proposed security design can be delivered at that price.</p>
+
+<h2>9. Responsibilities and decisions register</h2>
+<table>
+<thead><tr><th>Responsible party</th><th>Decision or work</th><th>Current state</th></tr></thead>
+<tbody>
+<tr><td>Organization’s authorized representative</td><td>Microsoft onboarding, legal terms, account ownership, spending approval.</td><td>Pending.</td></tr>
+<tr><td>Contract/data owner and security lead</td><td>CUI categories, applicable requirements, boundary, assessment route, retention, access, incident obligations, and acceptance.</td><td>Pending.</td></tr>
+<tr><td>Engineering assistance</td><td>Prepare reviewed infrastructure definitions, dedicated release, integration adaptations, migration tooling, and test evidence.</td><td>Blueprint only; implementation not performed.</td></tr>
+<tr><td>Cloud provider</td><td>Provide evidence and contractual commitments for the exact scoped services and shared controls.</td><td>To obtain and verify.</td></tr>
+<tr><td>Organizational assessor/authorizing parties as applicable</td><td>Make required independent assessment and authorization decisions.</td><td>Not replaced by this document or automated receipts.</td></tr>
+</tbody></table>
+<div class="callout"><strong>Immediate next actions:</strong> request Azure Government eligibility; have the responsible owner validate this boundary; then prepare a reviewable, priced pilot infrastructure change and a dedicated enclave release. Do not deploy or transfer CUI merely because planning documents exist.</div>
+
+<h2>10. Sources and reading limits</h2>
+<ul>
+<li><a href="https://azure.microsoft.com/en-us/explore/global-infrastructure/government/how-to-buy">Microsoft: Government eligibility and purchasing</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-dfars">Microsoft: DFARS, service scope, and customer responsibilities</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-cmmc">Microsoft: CMMC support</a>. Provider explanatory material does not override the current contract or rule.</li>
+<li><a href="https://www.acquisition.gov/dfars/252.204-7012-safeguarding-covered-defense-information-and-cyber-incident-reporting.">DFARS 252.204-7012</a>: applicable safeguarding, cloud-provider responsibilities, reporting, and evidence preservation. Confirm additional clauses separately.</li>
+<li><a href="https://azure.microsoft.com/en-us/pricing/calculator/">Microsoft pricing calculator</a>: a starting aid only; obtain the applicable Government purchasing quote and feature availability before approving the bill of materials.</li>
+<li><a href="https://vercel.com/docs/sandbox/concepts">Vercel Sandbox concepts</a>: Linux microVMs, session lifecycle, and snapshot/persistence behavior. These platform features do not establish the actual sandbox's configuration or compliance.</li>
+</ul>
+<p>No provider account inspection, live Azure service inventory, current SKU quotation, contract review, production data inspection, security scan, cryptographic validation, migration execution, or independent compliance assessment was performed for this blueprint.</p>
+<footer>Prepared 10 November 2026. Contains planning information, not CUI, credentials, or private live infrastructure identifiers. Print using the browser’s Print command for a paper or PDF copy. Keep source observations and proposed controls distinct when revising this document.</footer>
+</main></body></html>

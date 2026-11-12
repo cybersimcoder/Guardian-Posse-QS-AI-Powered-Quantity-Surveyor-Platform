@@ -1,0 +1,64 @@
+---
+name: Nuclear air-monitoring workflow
+description: User's 13-iCAM weekly reporting process and nuclear customer positioning.
+---
+
+The user operates 13 remote air monitors collecting continuously, 24 hours a day. The stated workflow downloads data weekly from one iCAM, parses location-based daily averages, and produces a chart. Guardian Posse Hub projects should support this workflow with a clear landing link and a sandbox, and the brand should focus on nuclear customers.
+
+Radiological-engineering demonstrations should show calculated engineering
+outputs together with the actual retained logs and receipts, not just a polished
+result screen.
+
+The public nuclear-governance telemetry surface should use operational
+headings and controls rather than a “demo” title or badge.
+
+**Why:** The user explicitly wants customers to see the intended operational
+workflow and will introduce the presentation verbally.
+
+**How to apply:** Preserve factual generated-record provenance and signing,
+retention and connection boundaries. Operational wording must never turn
+generated training inputs into facility observations or ephemeral run keys
+into enrolled device authority.
+
+**Why:** The user explicitly requested radiological-engineer outputs with thorough
+logging evidence for a customer demonstration.
+
+**How to apply:** Label synthetic inputs, expose assumptions, formulas and units,
+and persist real execution evidence. Demonstration records must not become site
+measurements, calibration evidence or release authorization.
+
+**Why:** The user described this operational process and customer direction explicitly, before providing raw instrument exports.
+
+**How to apply:** Keep instrument deployment/location history and calculation provenance visible. Do not assume every monitor is downloaded weekly or that a chart image supplies raw observations. Raw vendor semantics, the approved averaging method, calibration, reference limits and release authority require separate evidence; no default method should silently become the customer's approved reporting basis.
+
+The operator confirmed the instrument clock uses Eastern time. This does not establish whether the instruments apply daylight-saving changes or remain on fixed standard time.
+
+**Why:** The user explicitly supplied “Eastern” when asked about the raw export clock, but did not confirm an alpha reporting field or monitoring locations.
+
+**How to apply:** Label raw dates as Eastern instrument-clock dates as recorded; do not silently infer UTC offsets, DST corrections, CT-versus-LT reporting choices, or instrument-to-location assignments.
+
+The user's actual reporting process passes raw instrument data through another spreadsheet before charting. They want production raw uploads to streamline that project workflow, not merely improve the browser-only sandbox.
+
+**Why:** The user explicitly identified the intermediate spreadsheet as a step in the existing process.
+
+**How to apply:** Obtain the intermediate workbook and inspect its formulas, channel choices, exclusions and location assignments before replacing its calculations. Confirm the production storage target; do not infer that project context authorizes moving raw nuclear monitoring files to a hosted service.
+
+The user does not have the intermediate averaging workbook. They explicitly requested that both the local Hub and hosted project workspace store their uploads.
+
+**Why:** The user clarified that the intermediate workbook was never received and selected hosted storage while adding that local Hub uploads must also be retained.
+
+**How to apply:** Support persistent project-owned uploads in both deployment modes without blocking all work on the missing workbook. Keep calculation methods unvalidated until checked against the original procedure or known results. Retaining uploads in each installation is not an instruction to silently synchronize private files or join local/cloud identities.
+
+Interrupted-upload maintenance is not authority to expire saved nuclear evidence.
+Keep it explicit and project-scoped, preview before deleting unretained
+intermediates, and preserve retained originals, reports and lifecycle history.
+No automatic saved-evidence retention/deletion policy has been approved.
+
+**Why:** The user asked to continue cleanup without deleting saved reports and
+to qualify saved uploads across a Mac Hub restart. Maintenance must preserve
+the reporting evidence rather than treating all old uploads as disposable.
+
+**How to apply:** Distinguish pending-file cleanup from retained-file retention.
+Use the single operator manual for the approved before/after checks and keep
+actual Mac service restart/reboot witnessing separate from cloud/Linux
+fresh-process readback or checksum matching.

@@ -3,7 +3,7 @@ name: Fail-closed Bash exit handling
 description: Shell failure semantics that can accidentally turn a rejected install into a successful exit
 ---
 
-Security-critical shell installers must explicitly branch or `||` on every
+Security-critical shell installers and source-promotion batches must explicitly branch or `||` on every
 verification failure. Do not rely on `set -e` to preserve fail-closed behavior.
 An installer invoked as the condition of another script's `if` can inherit
 suppressed errexit semantics.
@@ -18,6 +18,16 @@ original status is preserved first.
 
 **How to apply:** use explicit failure branches for critical commands. In EXIT
 traps, save `$?` before cleanup and exit with the saved value.
+
+A validation heredoc must also gate every later commit, push or publication.
+Starting a new command list after its terminator does not preserve an earlier
+`&&` chain.
+
+**Why:** A nonzero validator can otherwise be followed by successful promotion
+commands, making the overall shell result look successful.
+
+**How to apply:** Explicitly exit on the validator's failure before any mutation,
+or keep validation and promotion in separate tool calls and inspect the result.
 
 Operator terminal pastes must not be treated as atomic guarded scripts.
 

@@ -11,6 +11,12 @@ const adapterHarness = vi.hoisted(() => ({
   delegate: null as null | ((toolId: string, action: string, payload: unknown) => Promise<unknown>),
 }));
 
+vi.mock("../lib/governance-approvers.js", () => ({
+  canApproveAs: (req: any, selected?: string) =>
+    ["owner@example.test", "admin@example.test"].includes(req.verifiedEmail) &&
+    (!selected || selected === req.verifiedEmail),
+  isSuperAdminEmail: (email: string) => ["owner@example.test", "admin@example.test"].includes(email),
+}));
 vi.mock("../middleware/security.js", () => ({
   requireAuth: (req: any, res: any, next: any) => {
     if (req.headers["x-test-auth"] !== "yes") return res.status(401).json({ ok: false });
@@ -279,6 +285,86 @@ afterAll(async () => {
 const integrationSuite = EPHEMERAL_INTEGRATION_REQUESTED ? describe : describe.skip;
 
 integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
+  it("retries concurrent identical agent registration without duplicate rows or receipts and never resurrects a revoked identity", async () => {
+    const input = { projectId, agentId: "guided-setup-agent", metadata: { logicalIdentityOnly: true } };
+    const results = await Promise.all([
+      postJson("/agents", input),
+      postJson("/agents", input, { instance: secondListener }),
+    ]);
+    expect(results.map(row => row.response.status).sort()).toEqual([200, 201]);
+    expect(results[0].body.agent.id).toBe(results[1].body.agent.id);
+    const registered = await db.select().from(guardianGovernorReceiptsTable).where(and(
+      eq(guardianGovernorReceiptsTable.projectId, projectId),
+      eq(guardianGovernorReceiptsTable.agentId, input.agentId),
+      eq(guardianGovernorReceiptsTable.eventType, "agent.register"),
+    ));
+    expect(registered).toHaveLength(1);
+    expect((await postJson("/agents", { ...input, metadata: { changed: true } })).response.status).toBe(409);
+    expect((await request("POST", `/agents/${input.agentId}/revoke`, { projectId })).status).toBe(200);
+    expect((await postJson("/agents", input)).response.status).toBe(409);
+    const rows = await db.select().from(guardianAgentsTable).where(and(
+      eq(guardianAgentsTable.projectId, projectId), eq(guardianAgentsTable.agentId, input.agentId),
+    ));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].status).toBe("revoked");
+  });
+
+  it("reuses an identical tool scope set but rejects scope changes and revoked tools", async () => {
+    const input = { projectId, toolId: "guided-scope", actionScopes: ["read", "write"] };
+    const results = await Promise.all([
+      postJson("/tools", input),
+      postJson("/tools", { ...input, actionScopes: ["write", "read", "read"] }, { instance: secondListener }),
+    ]);
+    expect(results.map(row => row.response.status).sort()).toEqual([200, 201]);
+    expect(results[0].body.tool.id).toBe(results[1].body.tool.id);
+    expect((await postJson("/tools", { ...input, actionScopes: ["admin"] })).response.status).toBe(409);
+    const registered = await db.select().from(guardianGovernorReceiptsTable).where(and(
+      eq(guardianGovernorReceiptsTable.projectId, projectId),
+      eq(guardianGovernorReceiptsTable.toolId, input.toolId),
+      eq(guardianGovernorReceiptsTable.eventType, "tool.register"),
+    ));
+    expect(registered).toHaveLength(1);
+    expect((await request("POST", `/tools/${input.toolId}/revoke`, { projectId })).status).toBe(200);
+    expect((await postJson("/tools", input)).response.status).toBe(409);
+  });
+
+  it("takes an empty project through explicit setup, approval, execution and evidence export", async () => {
+    const [fresh] = await db.insert(projectsTable).values({
+      name: "Fresh guided setup integration", ownerEmail: OWNER, status: "active",
+    }).returning({ id: projectsTable.id });
+    projectIds.push(fresh.id);
+    const scoped = { projectId: fresh.id };
+    for (const list of ["agents", "tools", "policies"]) {
+      const response = await request("GET", `/${list}?projectId=${fresh.id}`);
+      expect(response.status).toBe(200);
+      expect((await response.json())[list]).toEqual([]);
+    }
+    const proposal = { ...scoped, agentId: "fresh-agent", toolId: "echo.record", action: "record",
+      proposalId: "fresh-guided-action", payload: { message: "Operator-reviewed readiness check" } };
+    expect((await postJson("/proposals", proposal)).response.status).toBe(403);
+    expect((await postJson("/agents", { ...scoped, agentId: proposal.agentId, metadata: { logicalIdentityOnly: true } })).response.status).toBe(201);
+    expect((await postJson("/tools", { ...scoped, toolId: proposal.toolId, actionScopes: ["record"] })).response.status).toBe(201);
+    const created = await postJson("/policies", { ...scoped, document: {
+      allowedAgentIds: [proposal.agentId], allowedToolActions: { "echo.record": ["record"] },
+      riskByAction: { record: "medium" }, approvalRequired: { record: true }, maxPayloadBytes: 1048576,
+    } });
+    expect(created.response.status).toBe(201);
+    expect(created.body.policy.enabled).toBe(false);
+    expect((await postJson("/proposals", proposal)).response.status).toBe(403);
+    expect((await request("POST", `/policies/${created.body.policy.version}/activate`, scoped)).status).toBe(200);
+    const proposed = await postJson("/proposals", proposal);
+    expect(proposed.response.status).toBe(201);
+    const execution = { ...scoped, proposalId: proposal.proposalId,
+      leaseId: proposed.body.proposal.leaseId, payload: proposal.payload };
+    expect((await postJson("/execute", execution)).response.status).toBe(403);
+    expect((await postJson("/approvals", { ...scoped, proposalId: proposal.proposalId, approverEmail: OWNER })).response.status).toBe(201);
+    expect((await postJson("/execute", execution)).response.status).toBe(200);
+    expect((await postJson("/execute", execution)).response.status).toBe(409);
+    const evidence = await request("GET", `/evidence?projectId=${fresh.id}`);
+    expect(evidence.status).toBe(200);
+    expect((await evidence.json()).receipts.length).toBeGreaterThan(0);
+  });
+
   async function makeOfflineExport() {
     const executedProposal = await createProposal("offline-executed-null", null, "echo.record", "record");
     await approve(executedProposal.proposalId);

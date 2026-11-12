@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { LandingTelemetry, LandingTelemetryEvent } from "@workspace/api-zod";
+import { publicCybersecurityPolicy } from "./publicCybersecurityPolicy.js";
 
 // Public by construction: no tenant queries, identifiers, payloads, hostnames,
 // addresses, signing material or raw receipt hashes enter this observation store.
@@ -31,6 +32,7 @@ function append(event: Omit<LandingTelemetryEvent, "id" | "occurredAt"> | Landin
 export function retainCommittedTimingObservation(event: LandingTelemetryEvent) {
   append(event, false);
 }
+export function publicProcessObservations(): LandingTelemetryEvent[] { return [...events]; }
 
 /** Receives only transport facts, never req/res objects or request bodies. */
 export function observePublicBoundary(method: string, path: string, status: number): void {
@@ -40,15 +42,9 @@ export function observePublicBoundary(method: string, path: string, status: numb
   if (!/^\/(?:auth|agentic|desktop\/agent|pi-telemetry|guardian-governor|enclave)(?:\/|$)/.test(clean)) return;
   // Health and our publication requests cannot manufacture security activity.
   if (/(?:^|\/)(?:health|healthz|status|heartbeat-status)(?:\/|$)/.test(clean)) return;
-  const denied = status === 401 || status === 403 || status === 429;
   append({
     kind: "cybersecurity",
-    label: denied ? "API boundary denied a request" : status >= 500
-      ? "API boundary reported an error" : "API boundary response observed",
-    policy: "HTTP boundary observation; application authorization remains unchanged",
-    decision: `HTTP ${status}`,
-    receipt: "Process observation retained in this live window",
-    assurance: "Observed HTTP response, not an attack verdict or proof of device identity",
+    ...publicCybersecurityPolicy(status),
   });
 }
 
@@ -104,7 +100,7 @@ export function canonicalPublicTelemetry(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export function landingTelemetrySnapshot(now = new Date(), published?: LandingTelemetryEvent[]): LandingTelemetry {
+export function landingTelemetrySnapshot(now = new Date(), published?: LandingTelemetryEvent[], durable = !!published): LandingTelemetry {
   const current = now.getTime();
   const recent = (published ?? events).filter(event => {
     const age = current - Date.parse(event.occurredAt);
@@ -114,9 +110,9 @@ export function landingTelemetrySnapshot(now = new Date(), published?: LandingTe
     ["cybersecurity", "Cybersecurity signals",
       "Allowlisted API-boundary response observations; no network packet contents or attack attribution"],
     ["governance", "AI governance & compliance evidence",
-      "Approved receipt observations only; this source candidate adds no tenant-ledger readback or Governor producer"],
+      "Committed Governor receipts and explicitly labeled synthetic office outcomes; no customer payloads or inferred compliance"],
     ["rtos", "Bounded RTOS receipt scope",
-      "Task-context metadata only; this source candidate adds no signed timing intake, target timing or hardware qualification"],
+      "Task-context receipts and admitted signed timing reports; each event states its scope. No inferred WCET or hardware-clock qualification"],
   ] as const;
   const projection = {
     policyId: POLICY_ID,
@@ -129,7 +125,7 @@ export function landingTelemetrySnapshot(now = new Date(), published?: LandingTe
     schemaVersion: "gp.public-telemetry.v1",
     generatedAt: now.toISOString(), startedAt, refreshAfterMs: 5000, windowSeconds: WINDOW_MS / 1000,
     environment: process.env.NODE_ENV === "development" ? "Sandbox API host" : "Platform API host",
-    scope: published
+    scope: durable
       ? "Approved metadata from the shared durable 15-minute publication window. Runtime figures are from this API process. No customer content, identities or remote-device attestation are published."
       : "Live metadata-only observations from this API process since startup; durable publication continuity is unavailable. No customer content, identities or remote-device attestation are published.",
     runtime: {
@@ -138,7 +134,7 @@ export function landingTelemetrySnapshot(now = new Date(), published?: LandingTe
       observedEvents,
     },
     sources: definitions.map(([id, label, scope]) => {
-      const lastObservedAt = published
+      const lastObservedAt = durable
         ? recent.filter(event => event.kind === id).at(-1)?.occurredAt ?? null
         : lastSeen.get(id) ?? null;
       const age = lastObservedAt ? current - Date.parse(lastObservedAt) : null;

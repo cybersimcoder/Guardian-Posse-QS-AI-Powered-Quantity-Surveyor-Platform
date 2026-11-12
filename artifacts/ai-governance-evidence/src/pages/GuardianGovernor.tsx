@@ -4,7 +4,13 @@ import {
   ShieldCheck, Database, Key, CheckCircle2, AlertTriangle, Lock, Plus, Link as LinkIcon, RefreshCw, Eye, X, Activity, Play, Check, ShieldAlert, Download, FileJson, FileText, CheckSquare, Clock
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useGovernanceContext, useGovernanceProjectScope, approvalEligibility, defaultApprover } from '@/lib/governanceContext';
+import { GovernanceProjectSelect, ApproverSelect } from '@/components/governance/GovernanceScopeControls';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { GovernorSetupDialog } from '@/components/governor/GovernorSetupDialog';
+import { GovernorReadinessPanel } from '@/components/governor/GovernorReadinessPanel';
+import { assessReadiness, toolSpec } from '@/lib/governorSetup';
+import { SourceChainPanel } from '@/components/governance/SourceChainPanel';
 import { TaskScopePolicyFields, TaskResourcePolicySummary } from '@/components/governor/TaskScopePolicyFields';
 
 import {
@@ -28,13 +34,35 @@ import {
 export default function GuardianGovernor() {
   const { user } = useUser();
   const authUserId = user?.id ?? null;
-  const [projectIdInput, setProjectIdInput] = useState<string>('');
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const govCtx = useGovernanceContext();
+  const projectScope = useGovernanceProjectScope('governor', govCtx.data, govCtx.scope);
+  const projectId = projectScope.projectId;
+  const [approverEmail, setApproverEmail] = useState('');
+  useEffect(() => { setApproverEmail(defaultApprover(govCtx.data)); }, [govCtx.data?.actorEmail, govCtx.data?.canApprove, govCtx.scope]); // eslint-disable-line react-hooks/exhaustive-deps
+  const approval = approvalEligibility(govCtx.data, approverEmail);
+  const projectSelect = (
+    <GovernanceProjectSelect ctx={govCtx.data} isLoading={govCtx.isLoading} isError={govCtx.isError}
+      signedIn={govCtx.scope !== 'anonymous'} onRetry={() => void govCtx.refetch()}
+      projectId={projectId} onSelect={projectScope.select} restoredDenied={projectScope.restoredDenied} />
+  );
 
-  const { data: agentsData, isLoading: agentsLoading } = useGuardianAgents(projectId!);
-  const { data: toolsData, isLoading: toolsLoading } = useGuardianTools(projectId!);
-  const { data: policiesData, isLoading: policiesLoading } = useGuardianPolicies(projectId!);
-  const { data: proposalsData, isLoading: proposalsLoading } = useGuardianProposals(projectId!);
+  const agentsQ = useGuardianAgents(projectId!);
+  const toolsQ = useGuardianTools(projectId!);
+  const policiesQ = useGuardianPolicies(projectId!);
+  const proposalsQ = useGuardianProposals(projectId!);
+  const { data: agentsData, isLoading: agentsLoading } = agentsQ;
+  const { data: toolsData, isLoading: toolsLoading } = toolsQ;
+  const { data: policiesData, isLoading: policiesLoading } = policiesQ;
+  const { data: proposalsData, isLoading: proposalsLoading } = proposalsQ;
+  const sourcesLoading = !!(agentsQ.isLoading || toolsQ.isLoading || policiesQ.isLoading || proposalsQ.isLoading);
+  const sourcesError = !!(agentsQ.isError || toolsQ.isError || policiesQ.isError || proposalsQ.isError);
+  const sourcesFetching = !!(agentsQ.isFetching || toolsQ.isFetching || policiesQ.isFetching || proposalsQ.isFetching);
+  const retrySources = () => { void agentsQ.refetch?.(); void toolsQ.refetch?.(); void policiesQ.refetch?.(); void proposalsQ.refetch?.(); };
+  const readiness = assessReadiness(agentsData?.agents, toolsData?.tools, policiesData?.policies);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const reportError = (e: any) => { setActionNotice(null); setActionError(e?.message ?? 'Request failed.'); };
 
   const createAgent = useCreateGuardianAgent();
   const revokeAgent = useRevokeGuardianAgent();
@@ -70,12 +98,12 @@ export default function GuardianGovernor() {
     try {
       await createAgent.mutateAsync({ projectId, agentId: newAgentId, metadata: { registrationContext: "governor-console" } });
       setNewAgentId('');
-    } catch (e: any) { alert(e.message); }
+    } catch (e: any) { reportError(e); }
   };
   const handleRevokeAgent = async (agentId: string) => {
     if (!projectId) return;
     if (confirm(`Revoke agent ${agentId}?`)) {
-      try { await revokeAgent.mutateAsync({ projectId, agentId }); } catch (e: any) { alert(e.message); }
+      try { await revokeAgent.mutateAsync({ projectId, agentId }); } catch (e: any) { reportError(e); }
     }
   };
 
@@ -86,12 +114,12 @@ export default function GuardianGovernor() {
     try {
       await createTool.mutateAsync({ projectId, toolId: newToolId, actionScopes });
       setNewToolId('');
-    } catch (e: any) { alert(e.message); }
+    } catch (e: any) { reportError(e); }
   };
   const handleRevokeTool = async (toolId: string) => {
     if (!projectId) return;
     if (confirm(`Revoke tool ${toolId}?`)) {
-      try { await revokeTool.mutateAsync({ projectId, toolId }); } catch (e: any) { alert(e.message); }
+      try { await revokeTool.mutateAsync({ projectId, toolId }); } catch (e: any) { reportError(e); }
     }
   };
 
@@ -139,14 +167,14 @@ export default function GuardianGovernor() {
 
     try {
       await createPolicy.mutateAsync({ projectId, document: doc });
-    } catch (e: any) { alert(e.message); }
+    } catch (e: any) { reportError(e); }
   };
 
   const handleActivatePolicy = async (version: number) => {
     if (!projectId) return;
     try {
       await activatePolicy.mutateAsync({ projectId, version });
-    } catch (e: any) { alert(e.message); }
+    } catch (e: any) { reportError(e); }
   };
 
   // Execution flow state
@@ -194,7 +222,25 @@ export default function GuardianGovernor() {
     setScopeAgentId('');
     setScopeTaskId('');
     setScopeResources('');
+    setSetupOpen(false);
+    setActionError(null);
+    setActionNotice(null);
   }, [projectId, authUserId]);
+
+  const handleSetupReady = (agentId: string, toolId: string) => {
+    setSelectedAgent(agentId);
+    setSelectedTool(toolId);
+    const spec = toolSpec(toolId);
+    if (spec) setProposalPayloadStr(spec.template);
+    setActionError(null);
+    setActionNotice(`Ready: ${agentId} can propose ${toolId}. Review the payload template, then propose.`);
+  };
+  const eligibleAgentIds = new Set(readiness.eligibleAgents.map(a => a.agentId));
+  const eligibleToolIds = new Set(readiness.eligibleTools.map(t => t.toolId));
+  useEffect(() => {
+    if (selectedAgent && !eligibleAgentIds.has(selectedAgent) && !activeProposalState) setSelectedAgent('');
+    if (selectedTool && !eligibleToolIds.has(selectedTool) && !activeProposalState) setSelectedTool('');
+  }, [readiness.eligibleAgents.map(a => a.agentId).join(','), readiness.eligibleTools.map(t => t.toolId).join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const parsedPayload = useMemo(() => {
     try {
@@ -214,7 +260,7 @@ export default function GuardianGovernor() {
       setActiveProposalOwnerId(authUserId);
       setActiveProposalState(res.proposal);
       setExecutionResult(null);
-    } catch (e: any) { alert(e.message); }
+    } catch (e: any) { reportError(e); }
   };
 
   const [now, setNow] = useState(Date.now());
@@ -265,14 +311,14 @@ export default function GuardianGovernor() {
     activeProposalScopeValid;
 
   const handleApprove = async () => {
-    if (!projectId || !activeProposal || !activeProposalExecutable || isLeaseExpired) return;
+    if (!projectId || !activeProposal || !activeProposalExecutable || isLeaseExpired || !approval.allowed) return;
     try {
-      const res = await approveAction.mutateAsync({ projectId, proposalId: activeProposal.proposalId });
+      const res = await approveAction.mutateAsync({ projectId, proposalId: activeProposal.proposalId, approverEmail });
       const updatedProposal = res?.proposal || res?.approval?.proposal;
       if (updatedProposal) {
         setActiveProposalState(prev => prev?.proposalId === updatedProposal.proposalId ? { ...prev, ...updatedProposal } : prev);
       }
-    } catch (e: any) { alert(e.message); }
+    } catch (e: any) { reportError(e); }
   };
 
   const handleExecute = async () => {
@@ -281,7 +327,7 @@ export default function GuardianGovernor() {
     try {
       const res = await executeAction.mutateAsync({ projectId, proposalId: activeProposal.proposalId, leaseId: activeProposal.leaseId, payload: activeProposal.payload });
       setExecutionResult(res);
-    } catch (e: any) { alert(e.message); }
+    } catch (e: any) { reportError(e); }
   };
 
   const resetFlow = () => {
@@ -311,29 +357,9 @@ export default function GuardianGovernor() {
           <ShieldCheck className="w-8 h-8 text-primary mx-auto" />
           <div>
             <h2 className="text-xl font-bold tracking-tight">AI Governor Console</h2>
-            <p className="text-sm text-muted-foreground mt-2">Enter a Project ID to access governance rules, limits, and runtime verification.</p>
+            <p className="text-sm text-muted-foreground mt-2">Choose an authorized project to access governance rules, limits, and runtime verification.</p>
           </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const val = parseInt(projectIdInput, 10);
-              if (!isNaN(val) && val > 0) setProjectId(val);
-            }}
-            className="flex gap-2 pt-2"
-          >
-            <input
-              type="number"
-              placeholder="Project ID"
-              className="flex-1 px-3 py-2 text-sm rounded bg-background border border-border/50 outline-none"
-              value={projectIdInput}
-              onChange={e => setProjectIdInput(e.target.value)}
-              min="1"
-              required
-            />
-            <button type="submit" className="px-4 py-2 bg-primary text-primary-foreground text-sm font-semibold rounded hover:bg-primary/90 transition-colors">
-              Access
-            </button>
-          </form>
+          <div className="text-left">{projectSelect}</div>
         </div>
       </div>
     );
@@ -352,21 +378,12 @@ export default function GuardianGovernor() {
             </div>
             <h1 className="text-3xl font-bold tracking-tight mb-2">Guardian Posse AI Governor</h1>
             <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-              Define deterministic tool scopes, mandate cryptographic exact-match execution, and issue constrained human approvals for autonomous AI systems. This console reports server-backed validation state; it does not claim live containment.
+              Propose, approve, and run bounded deterministic tools under an active policy. Every proposal is hash-matched, human-approved by a qualified super admin, and recorded in an exportable receipt chain.
             </p>
           </div>
           
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                setProjectIdInput('');
-                setProjectId(null);
-              }}
-              data-testid="switch-project"
-              className="px-3 py-2 rounded-lg bg-card border border-border hover:bg-muted/50 transition-colors text-sm font-semibold"
-            >
-              Switch Project
-            </button>
+            <div className="min-w-[240px]" data-testid="switch-project">{projectSelect}</div>
             <button
               onClick={() => exportEvidence.mutate({ projectId })}
               disabled={exportEvidence.isPending}
@@ -379,19 +396,38 @@ export default function GuardianGovernor() {
           </div>
         </div>
 
-        {/* Evidence Verification Warning */}
+        {/* Evidence Verification */}
         <div className="p-4 rounded-xl border border-blue-500/20 bg-blue-500/5 flex items-start gap-4">
           <FileJson className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <h3 className="text-sm font-semibold text-blue-400">Offline Verification Notice</h3>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-4xl" aria-label="Offline Verification Status">
-              The project-scoped JSON evidence download provides operational accountability data, now including self-contained receipts and chainHead, formatted as a <code className="text-xs px-1 rounded bg-black/20 text-blue-300">guardian-governor-v1</code> export.
-              The included offline verifier can recompute the SHA-256 chain to verify payload exact-matches.
-              <br/><br/>
-              <strong className="text-blue-300/80">Constraint:</strong> This export is operational evidence. It is explicitly stated that there is no signature, nonrepudiation, certification, or external anchor for this module.
+              Download Evidence exports a <code className="text-xs px-1 rounded bg-black/20 text-blue-300">guardian-governor-v1</code> file with receipts and the chain head. Next step: run the included offline verifier to recompute the SHA-256 chain and confirm each executed payload matches what was approved.
             </p>
+            <details className="text-xs text-muted-foreground">
+              <summary className="cursor-pointer text-blue-300/80">What this evidence does not prove</summary>
+              <p className="mt-1 max-w-4xl">The export is self-contained operational evidence. It is not signed, has no nonrepudiation, is not externally anchored, and is not a certification. Pair it with your own signing or anchoring if those are required.</p>
+            </details>
           </div>
         </div>
+
+        {(actionError || actionNotice) && (
+          <div role={actionError ? 'alert' : 'status'} data-testid="governor-action-status"
+            className={`p-3 rounded-lg border text-xs flex items-start justify-between gap-3 ${actionError ? 'border-red-500/30 bg-red-500/5 text-red-400' : 'border-emerald-500/30 bg-emerald-500/5 text-emerald-500'}`}>
+            <span>{actionError ?? actionNotice}</span>
+            <button type="button" aria-label="Dismiss" onClick={() => { setActionError(null); setActionNotice(null); }}><X className="w-3 h-3" /></button>
+          </div>
+        )}
+
+        {projectScope.project && (
+          <GovernorSetupDialog key={`${projectId}:${authUserId ?? 'anon'}`} open={setupOpen} onOpenChange={setSetupOpen}
+            projectId={projectId} projectLabel={`${projectScope.project.name} #${projectId}`}
+            agents={agentsData?.agents} tools={toolsData?.tools} policies={policiesData?.policies} proposals={proposalsData?.proposals}
+            sourcesLoading={sourcesLoading} sourcesError={sourcesError} sourcesFetching={sourcesFetching}
+            onRetrySources={retrySources} onReady={handleSetupReady} />
+        )}
+
+        <SourceChainPanel key={projectId} projectId={projectId} />
 
         <Tabs defaultValue="runtime" className="w-full space-y-6">
           <TabsList className="bg-card/40 border border-border/50 p-1">
@@ -408,12 +444,8 @@ export default function GuardianGovernor() {
                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/20 to-transparent" />
                  <h2 className="text-sm font-semibold mb-4 flex items-center gap-2"><Play className="w-4 h-4 text-primary"/> Compose Proposal</h2>
                  
-                 {!(policiesData?.policies.some(p => p.enabled)) && (
-                   <div className="mb-4 p-3 border border-red-500/30 bg-red-500/10 rounded-lg text-red-400 text-xs flex items-center gap-2">
-                     <AlertTriangle className="w-4 h-4 shrink-0" />
-                     No active policy found. Proposals cannot be submitted until a policy is activated in Policy Management.
-                   </div>
-                 )}
+                 <GovernorReadinessPanel readiness={readiness} loading={sourcesLoading} error={sourcesError}
+                   onRetry={retrySources} onOpenSetup={() => setSetupOpen(true)} />
 
                  <div className="space-y-4">
                     <div>
@@ -425,7 +457,7 @@ export default function GuardianGovernor() {
                         className="w-full px-3 py-2 rounded-lg bg-background border border-border outline-none text-sm disabled:opacity-50"
                       >
                         <option value="">-- Choose Agent --</option>
-                        {agentsData?.agents.filter(a => a.status === 'active').map(a => (
+                        {readiness.eligibleAgents.map(a => (
                           <option key={a.agentId} value={a.agentId}>{a.agentId}</option>
                         ))}
                       </select>
@@ -435,12 +467,12 @@ export default function GuardianGovernor() {
                       <label className="text-xs font-semibold mb-1 block">Select Tool Scope</label>
                       <select 
                         value={selectedTool} 
-                        onChange={e => { setSelectedTool(e.target.value); if (e.target.value === 'nucleus.nc2.roundtrip') setProposalPayloadStr('{"sampleId":"gp-nc2-public-probe-v1"}'); }}
+                        onChange={e => { setSelectedTool(e.target.value); const spec = toolSpec(e.target.value); if (spec) setProposalPayloadStr(spec.template); }}
                         disabled={!!activeProposal}
                         className="w-full px-3 py-2 rounded-lg bg-background border border-border outline-none text-sm disabled:opacity-50"
                       >
                         <option value="">-- Choose Tool --</option>
-                        {toolsData?.tools.filter(t => t.status === 'active').map(t => (
+                        {readiness.eligibleTools.map(t => (
                           <option key={t.toolId} value={t.toolId}>{t.toolId} (Action: {t.actionScopes.join(', ')})</option>
                         ))}
                       </select>
@@ -458,6 +490,7 @@ export default function GuardianGovernor() {
                         className="w-full h-32 px-3 py-2 rounded-lg bg-background border border-border outline-none font-mono text-sm resize-none disabled:opacity-50 disabled:bg-muted/10"
                         placeholder="Enter JSON or text payload..."
                       />
+                      {toolSpec(selectedTool) && !activeProposal && <p className="text-[11px] text-muted-foreground mt-1" data-testid="payload-template-note">Template for {selectedTool}: {toolSpec(selectedTool)!.templateNote} Review before proposing; the exact payload hash is what gets approved.</p>}
                     </div>
 
                     {!activeProposal ? (
@@ -540,9 +573,13 @@ export default function GuardianGovernor() {
                               : <>Policy v{activeProposal.policyVersion} mandates explicit approval for <strong className="text-foreground">{activeProposal.agentId} · {activeProposal.toolId}/{activeProposal.action}</strong>. Confirm this payload hash matches your intent: <strong className="font-mono text-foreground">{activeProposal.payloadHash.substring(0, 16)}...</strong>.</>}
                          </p>
                           {!activeProposalScopeValid && <p className="text-xs text-red-400">The actor, tool scope, or active policy no longer matches this proposal.</p>}
+                         <div className="space-y-1" data-testid="governor-approver">
+                           <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Approver (qualified super admin)</div>
+                           <ApproverSelect ctx={govCtx.data} value={approverEmail} onChange={setApproverEmail} />
+                         </div>
                          <button 
                            onClick={handleApprove}
-                            disabled={approveAction.isPending || isLeaseExpired || !activeProposalScopeValid}
+                            disabled={approveAction.isPending || isLeaseExpired || !activeProposalScopeValid || !approval.allowed}
                            className={`w-full py-2 text-white text-sm font-semibold rounded-md transition-colors ${
                              isLeaseExpired 
                                ? 'bg-red-500/50 cursor-not-allowed opacity-50' 

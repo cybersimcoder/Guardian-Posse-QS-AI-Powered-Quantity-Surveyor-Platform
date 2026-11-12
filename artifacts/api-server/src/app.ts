@@ -31,10 +31,12 @@ import { getPiBundle, resetPiBundleCache } from "./routes/kojie-hub.js";
 import { guardianFabricManifest } from "./lib/guardianFabric.js";
 import { isAllowedCorsOrigin } from "./lib/corsOrigin.js";
 import { mountFullHubDelivery } from "./routes/full-hub-delivery.js";
-import { mountPublicLandingTelemetry, observeLandingHttpResponses } from "./routes/landing-telemetry.js";
+import { publicTelemetryBoundary } from "./middleware/publicTelemetryBoundary.js";
+
+import { mountPublicLandingTelemetry } from "./routes/landing-telemetry.js";
 
 const app: Express = express();
-observeLandingHttpResponses(app);
+app.use(publicTelemetryBoundary);
 
 // Public discovery is informational only. Trust is explicitly out-of-band;
 // this unsigned manifest must never be treated as a key bootstrap.
@@ -376,7 +378,15 @@ app.use("/api/telemetry/pi2/evidence/upload", express.raw({ type: "application/o
 app.use("/api-server/api/telemetry/pi2/evidence/upload", express.raw({ type: "application/octet-stream", limit: "100mb" }));
 // Schedule/XER uploads (Primavera P6 exports for large nuclear D&D programs
 // regularly run 20–40 MB). Keep this aligned with /api/upload (50 MB).
-app.use(express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "50mb" }));
+const generalTextParser = express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "50mb" });
+app.use((req, res, next) => {
+  // Leave XLSX bytes untouched until the project router has authenticated the
+  // caller and checked access; its bounded raw parser then consumes the body.
+  if (req.method === "PUT" && /^\/(?:api|api-server\/api)\/projects\/\d+\/air-monitoring\/uploads\/[a-f0-9-]{36}\/bytes$/.test(req.path)) {
+    next(); return;
+  }
+  generalTextParser(req, res, next);
+});
 
 // Read-only public metadata GET before browser-auth decoration and broad child
 // router guards. Body limits, CORS and general rate limiting remain in force.
@@ -829,7 +839,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   }
   // Fall through to Clerk for everything else (including unauthenticated field calls)
   return (clerkMiddleware((req) => ({
-    publishableKey: publishableKeyFromHost(
+    publishableKey: process.env.NODE_ENV === "development" ? process.env.CLERK_PUBLISHABLE_KEY : publishableKeyFromHost(
       getClerkProxyHost(req) ?? "",
       process.env.CLERK_PUBLISHABLE_KEY,
     ),
@@ -922,7 +932,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return next();
   }
   return (clerkMiddleware((req) => ({
-    publishableKey: publishableKeyFromHost(
+    publishableKey: process.env.NODE_ENV === "development" ? process.env.CLERK_PUBLISHABLE_KEY : publishableKeyFromHost(
       getClerkProxyHost(req) ?? "",
       process.env.CLERK_PUBLISHABLE_KEY,
     ),

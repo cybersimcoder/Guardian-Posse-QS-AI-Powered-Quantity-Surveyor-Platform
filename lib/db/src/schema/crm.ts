@@ -1,5 +1,27 @@
 import { pgTable, serial, text, integer, real, timestamp, jsonb, boolean } from "drizzle-orm/pg-core";
 
+export const crmSalesAiRuns = pgTable("crm_sales_ai_runs", {
+  id: serial("id").primaryKey(),
+  ownerKey: text("owner_key").notNull(),
+  contactId: integer("contact_id").notNull(),
+  dealId: integer("deal_id"),
+  status: text("status").notNull().default("preview"),
+  source: jsonb("source").notNull(),
+  sourceHash: text("source_hash").notNull(),
+  requestJson: text("request_json").notNull(),
+  inputHash: text("input_hash").notNull(),
+  outputJson: text("output_json"),
+  outputHash: text("output_hash"),
+  model: text("model").notNull(),
+  approvedBy: text("approved_by"),
+  approvedAt: timestamp("approved_at", { withTimezone: true }),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  reviewedBy: text("reviewed_by"),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  error: text("error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const crmContacts = pgTable("crm_contacts", {
   id: serial("id").primaryKey(),
   firstName: text("first_name").notNull(),
@@ -8,14 +30,52 @@ export const crmContacts = pgTable("crm_contacts", {
   phone: text("phone"),
   company: text("company"),
   title: text("title"),
+  assignedTo: text("assigned_to"),
   stage: text("stage").notNull().default("prospect"),
   omegaScore: real("omega_score").notNull().default(0.5),
   cmmcPosture: text("cmmc_posture").default("none"),
   tags: jsonb("tags").notNull().default([]),
   notes: text("notes"),
+  leadStrategy: jsonb("lead_strategy"),
   crtaReceiptHash: text("crta_receipt_hash"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Private structured proposals only; preparing a source never mutates contacts.
+export const crmStrategySources = pgTable("crm_strategy_sources", {
+  id: text("id").primaryKey(),
+  sourceName: text("source_name").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  entries: jsonb("entries").notNull(),
+  preparedAt: timestamp("prepared_at").notNull().defaultNow(),
+});
+
+export const crmStrategyApplications = pgTable("crm_strategy_applications", {
+  id: text("id").primaryKey(),
+  sourceEntryKey: text("source_entry_key").notNull().unique(),
+  requestHash: text("request_hash").notNull(),
+  actor: text("actor").notNull(),
+  contactId: integer("contact_id").notNull().references(() => crmContacts.id),
+  result: jsonb("result").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const crmFollowUps = pgTable("crm_follow_ups", {
+  id: serial("id").primaryKey(),
+  requestKey: text("request_key").notNull().unique(),
+  requestHash: text("request_hash").notNull(),
+  actor: text("actor").notNull(),
+  contactId: integer("contact_id").notNull().references(() => crmContacts.id),
+  plan: jsonb("plan").notNull(),
+  dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+  sourceVersion: text("source_version").notNull(),
+  holdUntil: timestamp("hold_until", { withTimezone: true }),
+  replyAt: timestamp("reply_at", { withTimezone: true }),
+  replyNote: text("reply_note"),
+  status: text("status").notNull().default("open"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const crmDeals = pgTable("crm_deals", {

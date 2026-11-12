@@ -54,3 +54,19 @@ loopback address alone cannot establish where the upstream executed.
 **How to apply:** Preserve useful reported health evidence, verify actual
 upstream/listener identity separately, and do not replace a working runtime
 merely to make it satisfy a newer diagnostic response schema.
+
+A separately named API LaunchAgent is not automatically the current Hub's
+intended upstream. A missing module explicitly referenced by that loaded job
+does not justify recreating an old directory or reinstalling the current Hub.
+
+**Why:** Field qualification found a running main Hub job alongside a retrying
+API job whose configured module was absent at a path outside the current Hub
+by name. That explained the job's module-resolution failure, but a gateway 502
+did not independently bind nginx to that particular job.
+
+**How to apply:** Verify the loaded module reference, intended source/release
+and active gateway upstream separately before retargeting, disabling or reloading
+anything. Keep terminal file-access observations separate from launchd access.
+Do not attribute module-not-found errors to a Node version without additional
+evidence. Any later cutover needs scoped authority, backups and a rollback path;
+the read-only qualification run itself grants none.

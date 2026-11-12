@@ -18,3 +18,35 @@ custody and customer entitlements intact. Account-bound apps should offer
 navigable public/local surfaces and truthful restrictions, not a failed-login
 wall. Record installation-level attribution honestly; introduce person-level
 SSO and explicit ownership migration separately.
+
+## Bounded local Nucleus capture
+
+The verified installation operator may initiate bounded native Nucleus host
+telemetry capture and roundtrip verification without being a super-administrator.
+This is installation-level activity, not human approval or an administrator grant.
+
+**Why:** The user explicitly approved this narrow permission change because
+administrator-only capture blocked qualification of the installed Hub.
+
+**How to apply:** Retain native-Mac and loopback restrictions, verified local
+identity, server-generated bounded input, explicit restoration checks and
+existing destination/redirect restrictions. Preserve privileged account,
+key, Codebook, command and governance gates. Capture success cannot clear
+governed acceptance or grant cloud ownership.
+
+## Human account lifecycle
+
+Automatic installation access is not a substitute for working human login,
+account establishment and password changes. Human super-administrator access
+must be diagnosed and recovered through the appropriate identity authority.
+
+**Why:** The user requested account/password controls and reiterated that
+super-administrator login remained blocked despite installation-operator access.
+They clarified that the failing login is the installed Mac Hub's local account
+path, not hosted Clerk sign-in.
+
+**How to apply:** Keep human account controls discoverable alongside automatic
+Hub access. Identify whether the failed login is local, hosted or preview before
+changing it. Preserve existing identities and roles; never solve human login
+failure by promoting the installation operator, resetting all accounts or
+weakening administrator checks.

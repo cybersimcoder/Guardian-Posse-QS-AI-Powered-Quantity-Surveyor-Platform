@@ -2376,7 +2376,7 @@ router.get("/telemetry/signed-fleet", requirePiGlobalOperatorAdmin, async (req: 
 // ── GET /api/telemetry/stream (SSE) ──────────────────────────────────────────
 function openTelemetryStream(req: Request, res: Response, ownerId: string | null): void {
   res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Cache-Control", "private, no-store, no-transform");
   res.setHeader("Connection", "keep-alive");
   res.setHeader("X-Accel-Buffering", "no");
   res.flushHeaders();

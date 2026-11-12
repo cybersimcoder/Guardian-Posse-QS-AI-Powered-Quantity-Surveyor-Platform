@@ -40,6 +40,7 @@ const { mockPolicyData, mockProposalsData, mockExecuteAsync, mockToolData, mockA
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.clearAllMocks();
   // reset to active
   mockPolicyData.policies[0].enabled = true;
@@ -51,6 +52,24 @@ afterEach(() => {
   mockPolicyData.policies[0].document.allowedToolActions['echo.record'] = ['record'];
   mockAuthUser.user = { id: 'test-user' };
 });
+
+vi.mock('@/lib/governanceContext', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/governanceContext')>();
+  return {
+    ...actual,
+    useGovernanceContext: vi.fn(() => ({
+      data: mockGovCtx, isLoading: false, isError: false, refetch: vi.fn(), scope: mockAuthUser.user?.id ?? 'anonymous',
+    })),
+  };
+});
+
+const mockGovCtx = {
+  projects: [{ id: 123, name: 'Test Project' }, { id: 456, name: 'Other Project' }],
+  approvers: [{ email: 'me@gp.test', label: 'Me Self' }, { email: 'other@gp.test', label: 'Other Admin' }],
+  actorEmail: 'me@gp.test', canApprove: true, templateSet: 'gp-existing-v1',
+};
+
+const workCombos = () => screen.getAllByRole('combobox').filter(el => !['select-governance-project', 'select-approver'].includes(el.getAttribute('data-testid') ?? ''));
 
 vi.mock('@clerk/react', () => ({
   useUser: vi.fn(() => ({ user: mockAuthUser.user, isLoaded: true }))
@@ -113,17 +132,15 @@ function renderWithClient(ui: React.ReactElement) {
 }
 
 describe('GuardianGovernor UI', () => {
-  it('renders sign-in/access wall initially', () => {
+  it('defaults to the first authorized project by name and ID, without raw ID entry', () => {
     renderWithClient(<GuardianGovernor />);
-    expect(screen.getByText('AI Governor Console')).toBeDefined();
-    expect(screen.getByPlaceholderText('Project ID')).toBeDefined();
+    expect(screen.queryByPlaceholderText('Project ID')).toBeNull();
+    expect(screen.getByTestId('text-governance-project').textContent).toMatch(/Test Project\s*#123/);
+    expect(screen.getByRole('option', { name: 'Other Project · #456' })).toBeDefined();
   });
 
   it('progresses past access wall and renders tabs', async () => {
     renderWithClient(<GuardianGovernor />);
-    
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
 
     await waitFor(() => {
       expect(screen.getByText('Guardian Posse AI Governor')).toBeDefined();
@@ -135,15 +152,13 @@ describe('GuardianGovernor UI', () => {
     renderWithClient(<GuardianGovernor />);
     
     // Bypass auth
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
 
     // Wait for the select elements to be available
     await waitFor(() => {
-      expect(screen.getAllByRole('combobox')).toHaveLength(2); // agent and tool
+      expect(workCombos()).toHaveLength(2); // agent and tool
     });
 
-    const selects = screen.getAllByRole('combobox');
+    const selects = workCombos();
     // Set Agent
     fireEvent.change(selects[0], { target: { value: 'test-agent' } });
     // Set Tool
@@ -169,8 +184,6 @@ describe('GuardianGovernor UI', () => {
 
   it('shows evidence download with offline verify instructions', async () => {
     renderWithClient(<GuardianGovernor />);
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
 
     await waitFor(() => {
       expect(screen.getByText('Download Evidence')).toBeDefined();
@@ -185,8 +198,6 @@ describe('GuardianGovernor UI', () => {
     mockPolicyData.policies[0].enabled = false;
 
     renderWithClient(<GuardianGovernor />);
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
 
     await waitFor(() => {
       expect(screen.getByText('Execution Runtime')).toBeDefined();
@@ -196,7 +207,7 @@ describe('GuardianGovernor UI', () => {
     expect(screen.getByText(/No active policy found/i)).toBeDefined();
     
     // Select agent/tool
-    const selects = screen.getAllByRole('combobox');
+    const selects = workCombos();
     fireEvent.change(selects[0], { target: { value: 'test-agent' } });
     fireEvent.change(selects[1], { target: { value: 'echo.record' } });
     
@@ -207,8 +218,6 @@ describe('GuardianGovernor UI', () => {
 
   it('displays history labels correctly for invalidated and failed states', async () => {
     renderWithClient(<GuardianGovernor />);
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
 
     await waitFor(() => {
       expect(screen.getByText('prop-fail')).toBeDefined();
@@ -221,8 +230,6 @@ describe('GuardianGovernor UI', () => {
 
   it('allows terminal history inspection without offering execution', async () => {
     renderWithClient(<GuardianGovernor />);
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
 
     await waitFor(() => expect(screen.getAllByText('Inspect').length).toBeGreaterThan(0));
     fireEvent.click(screen.getAllByText('Inspect')[0]);
@@ -233,8 +240,6 @@ describe('GuardianGovernor UI', () => {
 
   it('resumes pending proposals from server history with their stored payload metadata', async () => {
     renderWithClient(<GuardianGovernor />);
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
 
     await waitFor(() => expect(screen.getByText('Resume')).toBeDefined());
     fireEvent.click(screen.getByText('Resume'));
@@ -249,8 +254,6 @@ describe('GuardianGovernor UI', () => {
     mockPolicyData.policies[0].document.allowedToolActions['echo.record'] = ['record'];
 
     renderWithClient(<GuardianGovernor />);
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
     await waitFor(() => expect(screen.getByText('Resume')).toBeDefined());
     fireEvent.click(screen.getByText('Resume'));
 
@@ -260,17 +263,12 @@ describe('GuardianGovernor UI', () => {
 
   it('clears proposal flow state when switching projects', async () => {
     renderWithClient(<GuardianGovernor />);
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
     await waitFor(() => expect(screen.getByText('Resume')).toBeDefined());
     fireEvent.click(screen.getByText('Resume'));
     expect(screen.getByText('Locked for execution')).toBeDefined();
     expect(screen.getByText(/does not revoke server authority/i)).toBeDefined();
     expect(screen.getByText('Clear Selection & Start Over')).toBeDefined();
-
-    fireEvent.click(screen.getByTestId('switch-project'));
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '456' } });
-    fireEvent.click(screen.getByText('Access'));
+    fireEvent.change(screen.getByTestId('select-governance-project'), { target: { value: '456' } });
 
     await waitFor(() => expect(screen.getByText('Awaiting action proposal...')).toBeDefined());
     expect(screen.queryByText('Locked for execution')).toBeNull();
@@ -278,8 +276,6 @@ describe('GuardianGovernor UI', () => {
 
   it('clears the active selection immediately when authenticated identity changes', async () => {
     const { rerender, queryClient } = renderWithClient(<GuardianGovernor />);
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
     await waitFor(() => expect(screen.getByText('Resume')).toBeDefined());
     fireEvent.click(screen.getByText('Resume'));
     expect(screen.getByText('Locked for execution')).toBeDefined();
@@ -293,8 +289,6 @@ describe('GuardianGovernor UI', () => {
 
   it('blocks execution when the matching active policy changes', async () => {
     const { rerender, queryClient } = renderWithClient(<GuardianGovernor />);
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
     await waitFor(() => expect(screen.getByText('Resume')).toBeDefined());
     fireEvent.click(screen.getByText('Resume'));
     mockProposalsData.proposals.find(proposal => proposal.proposalId === 'prop-123')!.approvalGranted = true;
@@ -308,14 +302,12 @@ describe('GuardianGovernor UI', () => {
 
   it('refreshes approval and same-state renewed lease before execution', async () => {
     const { rerender, queryClient } = renderWithClient(<GuardianGovernor />);
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
 
     await waitFor(() => {
-      expect(screen.getAllByRole('combobox')).toHaveLength(2);
+      expect(workCombos()).toHaveLength(2);
     });
 
-    const selects = screen.getAllByRole('combobox');
+    const selects = workCombos();
     fireEvent.change(selects[0], { target: { value: 'test-agent' } });
     fireEvent.change(selects[1], { target: { value: 'echo.record' } });
     fireEvent.click(screen.getByText('Propose Execution'));
@@ -385,14 +377,12 @@ describe('GuardianGovernor UI', () => {
     vi.mocked(useProposeAction).mockImplementation(mockPropose as any);
 
     renderWithClient(<GuardianGovernor />);
-    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-    fireEvent.click(screen.getByText('Access'));
 
     await waitFor(() => {
-      expect(screen.getAllByRole('combobox')).toHaveLength(2);
+      expect(workCombos()).toHaveLength(2);
     });
 
-    const selects = screen.getAllByRole('combobox');
+    const selects = workCombos();
     fireEvent.change(selects[0], { target: { value: 'test-agent' } });
     fireEvent.change(selects[1], { target: { value: 'echo.record' } });
     
@@ -415,8 +405,6 @@ it('snapshots explicit engineering constraints without granting a hash bypass or
   const snapshot = vi.fn().mockResolvedValue({ ok: true });
   vi.mocked(useCreateGuardianPolicy).mockReturnValue({ mutateAsync: snapshot, isPending: false } as any);
   renderWithClient(<GuardianGovernor />);
-  fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-  fireEvent.click(screen.getByText('Access'));
   fireEvent.keyDown(screen.getByRole('tab', { name: 'Policy Management' }), { key: 'Enter' });
   fireEvent.click(screen.getByLabelText('Require engineering-math constraints'));
   const rules = [{ toolId: 'echo.record', action: 'record', constraints: [{
@@ -431,9 +419,7 @@ it('snapshots explicit engineering constraints without granting a hash bypass or
   expect(document.engineeringMathRules).toEqual(rules);
   expect(document.allowedToolActions['hash.sha256']).toBeUndefined();
   expect(document.approvalRequired.record).toBe(true);
-  fireEvent.click(screen.getByTestId('switch-project'));
-  fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '456' } });
-  fireEvent.click(screen.getByText('Access'));
+    fireEvent.change(screen.getByTestId('select-governance-project'), { target: { value: '456' } });
   fireEvent.keyDown(screen.getByRole('tab', { name: 'Policy Management' }), { key: 'Enter' });
   expect((screen.getByLabelText('Require engineering-math constraints') as HTMLInputElement).checked).toBe(false);
   expect(screen.queryByLabelText('Engineering-math rules (JSON array)')).toBeNull();
@@ -443,8 +429,6 @@ it('sends an explicit scoped policy snapshot without silently granting other age
   const snapshot = vi.fn().mockResolvedValue({ ok: true });
   vi.mocked(useCreateGuardianPolicy).mockReturnValue({ mutateAsync: snapshot, isPending: false } as any);
   renderWithClient(<GuardianGovernor />);
-  fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-  fireEvent.click(screen.getByText('Access'));
   fireEvent.keyDown(screen.getByRole('tab', { name: 'Policy Management' }), { key: 'Enter' });
   fireEvent.click(screen.getByLabelText('Require explicit task/resource scope'));
   expect(screen.getByText('Snapshot New Policy').hasAttribute('disabled')).toBe(true);
@@ -467,8 +451,6 @@ it('refuses wildcard scoped snapshots and clears task inputs when switching proj
   const snapshot = vi.fn();
   vi.mocked(useCreateGuardianPolicy).mockReturnValue({ mutateAsync: snapshot, isPending: false } as any);
   renderWithClient(<GuardianGovernor />);
-  fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
-  fireEvent.click(screen.getByText('Access'));
   fireEvent.keyDown(screen.getByRole('tab', { name: 'Policy Management' }), { key: 'Enter' });
   fireEvent.click(screen.getByLabelText('Require explicit task/resource scope'));
   fireEvent.change(screen.getByLabelText('Scoped agent'), { target: { value: 'test-agent' } });
@@ -476,10 +458,44 @@ it('refuses wildcard scoped snapshots and clears task inputs when switching proj
   fireEvent.change(screen.getByLabelText('Approved resource IDs (comma-separated)'), { target: { value: '*' } });
   expect(screen.getByText('Snapshot New Policy').hasAttribute('disabled')).toBe(true);
   expect(snapshot).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByTestId('switch-project'));
-  fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '456' } });
-  fireEvent.click(screen.getByText('Access'));
+    fireEvent.change(screen.getByTestId('select-governance-project'), { target: { value: '456' } });
   fireEvent.keyDown(screen.getByRole('tab', { name: 'Policy Management' }), { key: 'Enter' });
   expect((screen.getByLabelText('Require explicit task/resource scope') as HTMLInputElement).checked).toBe(false);
   expect(screen.queryByLabelText('Approved task ID')).toBeNull();
+});
+
+describe('GuardianGovernor approvals', () => {
+  it('lists qualified super admins, defaults to self, and blocks approving as another identity', async () => {
+    const approve = vi.fn().mockResolvedValue({});
+    const { useApproveAction } = await import('@/hooks/use-guardian-governor');
+    vi.mocked(useApproveAction).mockReturnValue({ mutateAsync: approve, isPending: false } as any);
+    renderWithClient(<GuardianGovernor />);
+    await waitFor(() => expect(screen.getByText('Resume')).toBeDefined());
+    fireEvent.click(screen.getByText('Resume'));
+    const approver = await screen.findByTestId('select-approver') as HTMLSelectElement;
+    expect(approver.value).toBe('me@gp.test');
+    fireEvent.change(approver, { target: { value: 'other@gp.test' } });
+    expect(screen.getByText(/signed in as themselves/)).toBeDefined();
+    expect((screen.getByText('Authorize Payload').closest('button') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(approver, { target: { value: 'me@gp.test' } });
+    fireEvent.click(screen.getByText('Authorize Payload'));
+    await waitFor(() => expect(approve).toHaveBeenCalledWith(expect.objectContaining({ projectId: 123, approverEmail: 'me@gp.test' })));
+  });
+});
+
+describe('GuardianGovernor setup entry', () => {
+  it('leads with readiness when ready and offers guided setup without writes when no policy is active', async () => {
+    const { useCreateGuardianAgent } = await import('@/hooks/use-guardian-governor');
+    const create = vi.fn();
+    vi.mocked(useCreateGuardianAgent).mockReturnValue({ mutateAsync: create, isPending: false } as any);
+    const first = renderWithClient(<GuardianGovernor />);
+    expect(screen.getByTestId('governor-readiness-ready').textContent).toMatch(/Ready to propose under policy v1/);
+    first.unmount();
+    mockPolicyData.policies[0].enabled = false;
+    renderWithClient(<GuardianGovernor />);
+    fireEvent.click(screen.getByTestId('button-open-governor-setup'));
+    expect(await screen.findByTestId('governor-setup-dialog')).toBeDefined();
+    expect(screen.getByTestId('setup-project').textContent).toBe('Test Project #123');
+    expect(create).not.toHaveBeenCalled();
+  });
 });

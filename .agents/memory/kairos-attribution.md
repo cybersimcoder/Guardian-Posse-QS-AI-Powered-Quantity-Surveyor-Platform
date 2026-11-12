@@ -4,6 +4,21 @@ description: Who built KAIROS vs the verified-AI math gates across the Kojie.Wor
 ---
 # KAIROS ↔ Chris Grauel; verified-AI math gates ↔ James "Kojie" Collins
 
+## Hermes name collision in desktop deployment proposals
+
+The operator's enterprise desktop deployment direction uses **Nous Research's
+Hermes Desktop**, the desktop client for Hermes Agent. Keep it distinct from
+the separately attributed KAIROS / Ark-Tos partner software discussed below.
+
+**Why:** The operator introduced Hermes Desktop alongside Zo Computer, LSOA
+and SpiderClaw on 2026-11-03; official Nous desktop documentation identifies
+that product. A shared Hermes name is not evidence of common authorship.
+
+**How to apply:** Name Nous Research in desktop deployment/procurement
+materials. Preserve Chris Grauel's KAIROS attribution without implying he
+created the Nous desktop product or that the two products share integration
+or commercial terms.
+
 **Rule:** KAIROS is the Hermes **agentic AI software** BUILT BY **Chris Grauel (Ark-Tos)** for the
 **manufacturing / industrial-automation** discipline. **KAIROS IS NOT A TEAM OF TWELVE AGENTS** — the
 **twelve-agent system is the "Guardian Posse" software** (the **cybersecurity** discipline at

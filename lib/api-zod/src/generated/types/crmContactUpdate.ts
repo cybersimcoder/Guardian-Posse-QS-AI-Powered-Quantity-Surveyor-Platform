@@ -7,8 +7,12 @@
  */
 import type { CrmContactUpdateCmmcPosture } from './crmContactUpdateCmmcPosture';
 import type { CrmContactUpdateStage } from './crmContactUpdateStage';
+import type { CrmLeadStrategy } from './crmLeadStrategy';
 
 export interface CrmContactUpdate {
+  leadStrategy?: CrmLeadStrategy | null;
+  /** @nullable */
+  assignedTo?: string | null;
   firstName?: string;
   lastName?: string;
   email?: string;

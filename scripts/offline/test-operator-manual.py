@@ -2,6 +2,7 @@
 """Documentation checks only: never install, scan, enroll or change host keys."""
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -15,6 +16,119 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_air_monitoring_restart_and_cleanup_preserve_target_acceptance_boundary(self):
+        for phrase in [
+            "WI-HUB-03", "check-air-monitoring-restart.ts --capture",
+            "check-air-monitoring-restart.ts --verify",
+            "managedHubRestartWitnessed=false", "operatingSystemRebootWitnessed=false",
+            "cleanup-air-monitoring.ts", "minimum age is **24 hours**",
+            "Every retained original, saved calculation and report.",
+            "There is no automatic",
+        ]:
+            self.assertIn(phrase, self.text)
+
+    def test_controlled_restart_handoff_stays_scoped_and_requires_individual_authority(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-controlled-restart.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["expiring services-only restart approval", "do not themselves grant execution authority",
+                       "Never delete these records", "one launchd bootstrap", "not merely bootstrap HTTP 200"]:
+            self.assertIn(phrase, expected)
+
+    def test_readonly_reboot_baseline_is_in_canonical_manual_with_closed_native_authority(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-reboot-baseline.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["GP_MAC_REBOOT_BASELINE_READ_ONLY", "writes no files",
+                       "READ_ONLY_BASELINE_CAPTURED_NOT_REBOOT_ACCEPTANCE",
+                       "This recorder grants no restart, reboot, outage or recovery authority"]:
+            self.assertIn(phrase, expected)
+
+    def test_outage_reboot_qualification_stays_synthetic_and_keeps_native_authority_closed(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-resilience-qualification.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["PREPARED, NATIVE NOT RUN", "Current authority: keep Hub running",
+                       "no stale-lock remover", "NOT_QUALIFIED", "not Mac reboot, Keychain"]:
+            self.assertIn(phrase, expected)
+
+    def test_controlled_restart_preparation_is_canonical_but_never_grants_downtime(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-restart-procedure.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["Controlled Hub restart — PREPARATION ONLY, NOT EXECUTED",
+                       "downtime and execution are NOT approved", "No executable command or copy button",
+                       "No real compression job", "same\nuser GUI domain"]:
+            self.assertIn(phrase, expected)
+
+    def test_postedit_readonly_phase_uses_current_source_and_never_infers_restart_or_delivery(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-postedit-readonly.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["GP_MAC_POST_EDIT_READ_ONLY", "gp.mac.telemetry.postedit-readonly.v1",
+                       "there is no automatic-restart history", "No source writes",
+                       "401/403 means authorization is required"]:
+            self.assertIn(phrase, expected)
+
+    def test_launcher_edit_preparation_discloses_automatic_start_and_separate_authority(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-launcher-edit.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["execution approval required", "including\nautomatic recovery",
+                       "No executable edit handoff is issued before approval",
+                       "LAUNCHER_EDIT_VERIFIED_NO_RESTART", "Do not run the old original-only preflight"]:
+            self.assertIn(phrase, expected)
+
+    def test_backup_only_phase_is_canonical_and_separate_from_downtime(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-recovery-backup.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["GP_MAC_RECOVERY_BACKUP_ONLY", "gp.mac.telemetry.recovery-backup.v1",
+                       "no launcher-edit, downtime or activation authority", "never overwritten or removed"]:
+            self.assertIn(phrase, expected)
+        self.assertIn("Later maintenance-window approval — NOT granted by backup approval", self.text)
+
+    def test_hosted_telemetry_setup_uses_maintained_terminal_command_and_no_implicit_activation(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-setup.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        self.assertIn("WI-RTOS-06", self.text)
+        for phrase in ["not a signing key", "no guessed restart", "RTOS remains NOT_READY"]:
+            self.assertIn(phrase, expected)
+
+    def test_telemetry_check_matches_existing_handoff_and_keeps_other_gates_unverified(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-nucleus-publisher-readonly.cjs').build().command)"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertEqual(manual.publisher_readonly_block(), "```sh\n" + expected + "\n```")
+        section = self.text.split(
+            "## WI-RTOS-05 — Observe existing telemetry without activating it", 1
+        )[1].split("## WI-NUC-01", 1)[0]
+        for phrase in ["TARGET RESULTS PENDING / NOT_VERIFIED", "without sudo",
+                       "401/403 means authorization is required", "at least two advancing signed events",
+                       "Recovery tests are not read-only", "does not collect a hosted session token",
+                       "B. Tailscale transport", "C. SSH access scope", "D. Pi 1 and Pi 2",
+                       "E. Receiver and freshness", "F. Recovery and native qualification"]:
+            self.assertIn(phrase, section)
+        self.assertIn(expected, section)
+
     def test_print_styles_keep_short_command_blocks_on_one_page(self):
         self.assertIn("@media print{pre{break-inside:avoid}}",
                       (HERE / "build-operator-manual.py").read_text())
@@ -40,13 +154,125 @@ class OperatorManualTests(unittest.TestCase):
     def setUpClass(cls):
         cls.text = manual.assemble()
 
+    def test_refreshed_native_build_preparation_keeps_execution_on_hold(self):
+        section = self.text.split(
+            "### Refreshed native Mac build preparation — preparation only", 1
+        )[1].split("### Future build command", 1)[0]
+        for phrase in [
+            "HOLD FOR SOURCE REVIEW AND SEPARATE EXECUTION APPROVAL",
+            "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873",
+            'BUILD="$TMP/mac-source-build"',
+            "canonical worker C source differs",
+            "old\npin",
+            "new private Git checkout",
+            "single unsigned",
+            "no\n   compile-only mode",
+            "builder removes\n   its own temporary workspace",
+            "Preserve the original build manifest",
+            "No worker was\nbuilt, executed, signed, installed or enrolled",
+        ]:
+            self.assertIn(phrase, section)
+        self.assertEqual(len(re.findall(r"^\d\. \*\*", section, re.M)), 6)
+        self.assertEqual(section.count("- [ ]"), 4)
+        self.assertEqual(section.count("- [x]"), 3)
+        for item in [
+            "- [x] One compilation and single unsigned self-test explicitly operator-approved at exact destinations.",
+            "- [ ] Fresh Mach-O ARM64 worker, original manifest and actual self-test observed.",
+            "- [ ] Signing/release evidence reviewed separately; NOT_READY remains explicit.",
+        ]:
+            self.assertIn(item, section)
+        self.assertNotIn("```sh", section.split("#### Refreshed source-only transfer", 1)[0])
+
+    def test_fresh_signed_timing_handoff_preserves_unqualified_and_unapproved_states(self):
+        record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_COMMISSIONING_REQUEST.json").read_text())
+        prior = record["observations"]["historicalReceiptInspection"]
+        self.assertEqual(prior["hmacTagsInspected"], 12)
+        self.assertEqual(prior["publicDemoKeyMatchingTags"], 12)
+        self.assertFalse(prior["trustedSignerEstablished"])
+        self.assertFalse(prior["eligibleAsFreshSignedTimingEvidence"])
+        self.assertFalse(prior["detachedSignaturesInspected"])
+        evaluation = record["firstSignedTimingEvaluation"]
+        self.assertEqual(evaluation["attemptsAuthorizedByThisRecord"], 0)
+        self.assertEqual(evaluation["scope"], "hosted_posix")
+        self.assertIsNone(evaluation["inputSha256"])
+        self.assertIsNone(evaluation["inputBytes"])
+        self.assertFalse(evaluation["historicalReceiptResigningPermitted"])
+        self.assertTrue(evaluation["inspectionRequiresSeparateLocalCredentialReadApproval"])
+        self.assertEqual(len(evaluation["gateEvidence"]), 10)
+        self.assertEqual(len({g["gate"] for g in evaluation["gateEvidence"]}), 10)
+        for gate in evaluation["gateEvidence"]:
+            self.assertNotIn(gate["status"], ["PASS", "READY", "WITNESSED"])
+            self.assertIsNone(gate["evidenceRef"])
+        for field in ["localEvidenceCreatedByPreparation", "receiverEvidenceCreatedByPreparation",
+                      "hardwareClockAttested", "wcetQualified", "continuousServiceQualified"]:
+            self.assertFalse(evaluation[field])
+        for phrase in ["not a credential-free inventory command",
+                       "First fresh signed timing report", "zero attempts",
+                       "not every surrounding local evidence field",
+                       "First unresolved prerequisite"]:
+            self.assertIn(phrase, self.text)
+
+    def test_workspace_build_safeguards_do_not_claim_mac_or_canonical_acceptance(self):
+        record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json").read_text())
+        safeguards = record["workspaceBuildSafeguards"]
+        for key in ["sourcePromotionApproved", "physicalExecutionApproved",
+                    "stagedCanonicalCheckoutContainsTheseChanges",
+                    "existingMacCheckoutsModified", "productionReady"]:
+            self.assertIs(safeguards[key], False)
+        section = self.text.split(
+            "#### Canonically admitted self-test safeguards — not installed on the Mac", 1
+        )[1].split("#### Configuration-management", 1)[0]
+        for phrase in ["not a hard real-time deadline", "16 KiB", "result.json",
+                       "incomplete attempt", "termination to remain UNKNOWN",
+                       "exactly the executable plus its separate",
+                        "physical source staging was separately authorized and operator-reported",
+                        "One build and one bounded self-test were separately operator-approved",
+                        "execution approval is consumed and no retry is authorized"]:
+            self.assertIn(phrase, section)
+        current = record["currentCanonicalCandidate"]
+        self.assertTrue(safeguards["historicalPreparationOnly"])
+        self.assertTrue(current["canonicalSourceAdmissionObserved"])
+        self.assertTrue(current["sourceStagingApproved"])
+        self.assertEqual(current["sourceStagingConsent"]["approvedCommit"], current["candidateCommit"])
+        self.assertFalse(current["sourceStagingConsent"]["runtimeAuthorityGranted"])
+        self.assertTrue(current["buildApproved"])
+        self.assertTrue(current["workerExecutionApproved"])
+        self.assertTrue(current["nativeBuildConsent"]["nativeExecutionReported"])
+        self.assertFalse(current["nativeBuildConsent"]["furtherExecutionApproved"])
+        for key in ["signingApproved", "installationApproved", "enrollmentApproved",
+                    "productionReady", "sourceTransferredByReview"]:
+            self.assertIs(current[key], False)
+        self.assertEqual(current["candidateCommit"], current["mergeEvidence"]["mergeCommit"])
+        self.assertIn("Production acceptance — Mac Hub and existing Pis", section)
+        self.assertEqual(safeguards["deadlineSeconds"], 10)
+        self.assertEqual(safeguards["outputLimitBytesPerStream"], 16384)
+
+    def test_workspace_supervisor_diagnostics_keep_promotion_and_mac_execution_unapproved(self):
+        record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json").read_text())
+        prepared = record["workspaceSupervisionDiagnostics"]
+        self.assertEqual(prepared["diagnosticsSchema"], "gp.rtos.mac.build-self-test-diagnostics.v1")
+        self.assertTrue(prepared["originalSupervisionOutcomeRetained"])
+        for key in ["exceptionMessagesCommandsEnvironmentsOrTracebacksRetained", "acceptancePredicateChanged",
+                    "sourcePromotionApproved", "newMacStagingApproved", "newBuildApproved",
+                    "newWorkerExecutionApproved", "nativeFailureCauseEstablished",
+                    "retainedMacEvidenceModified", "existingMacCheckoutModified", "productionReady"]:
+            self.assertIs(prepared[key], False)
+        section = self.text.split(
+            "#### Workspace-only supervisor diagnostics revision — not a Mac repair", 1
+        )[1].split("#### Canonically admitted self-test safeguards", 1)[0]
+        for phrase in ["not current process", "first/last metadata", "acceptance predicate are unchanged",
+                       "Do not overlay the Mac checkout", "does not establish the original"]:
+            self.assertIn(phrase, section)
+        self.assertIn("test-gp-rtos-build-diagnostics.py",
+                      (HERE / "test-native-capability-source.sh").read_text())
+
     def test_three_levels_and_required_capabilities(self):
         for value in ["# Part I — Installation", "# Part II — Daily",
                       "# Part III — Tool-specific", "I-10.", "WI-RTOS-00", "WI-RTOS-01",
                       "WI-NUC-01", "WI-NUC-02", "WI-PI2-01", "WI-PI2-02", "WI-PI2-03"]:
             self.assertIn(value, self.text)
         self.assertNotRegex(self.text, r"\{\{[A-Z_]+\}\}")
-        self.assertEqual(len(re.findall(r"^\| [a-z][a-z-]+ \| \d+ \|", self.text, re.M)), 12)
+        self.assertEqual(len(re.findall(r"^\| [a-z][a-z-]+ \| \d+ \|", self.text, re.M)), 11)
 
     def test_shell_syntax_without_executing_commands(self):
         blocks = re.findall(r"^```(?:sh|bash)\n(.*?)^```", self.text, re.M | re.S)
@@ -61,6 +287,27 @@ class OperatorManualTests(unittest.TestCase):
         self.assertEqual(self.text.count(stage), 1)
         self.assertIn("--no-checkout", stage)
         self.assertIn("--detach", stage)
+
+    def test_preservation_plan_is_embedded_and_is_not_execution_authority(self):
+        plan = (manual.ROOT / manual.PRESERVATION_PLAN).read_text()
+        for value in ["PLAN_PREPARED", "INSTALLATION_NOT_AUTHORIZED",
+                      "ccbab141b6e1101fefea2924ebe296e42d53d053",
+                      "GuardianPosseHub-isolated-build.v8Lsk5",
+                      "Do not chmod/chown", "Do not start a new API",
+                      "Code-directory reversal is insufficient",
+                      "No listener was", "native RTOS", "SpiderClaw",
+                      "Sovereign Pi 1", "existing-Mac appendix"]:
+            self.assertIn(value, plan)
+        self.assertNotIn("```", plan)  # Plan contains no executable command blocks.
+        self.assertIn("## Existing-Mac preservation-first installation and rollback plan", self.text)
+        self.assertEqual(self.text.count("## 6. Immediate disposition".replace("##", "###", 1)), 1)
+        for digest in [
+            "a58a7ae59100f8903fd6ca1247e044149bd5a66f636b93acfd234701fed35075",
+            "d1f59154d4fe7a6d3e2d6fb151aab0a6fd4d4e98cb598ad6acdbd494080352bd",
+            "1c8f9410138f9e1e0c5e6eb9a8f52f4e40d072fd9ae542b9ea41583076112c41",
+            "b4b8ad32905b4b1916302edb7212a09c6719da8ed724cd2375184666b5c15945",
+        ]:
+            self.assertEqual(plan.count(digest), 1)
 
     def test_daily_sop_included_not_replaced_by_installation(self):
         for value in ["## 1. Site card", "## 4. Daily system checks", "## 8. End of shift"]:
@@ -91,6 +338,131 @@ class OperatorManualTests(unittest.TestCase):
         self.assertIn("test-package-gp-rtos-mac-candidate.py", gate)
         self.assertIn("test-sign-gp-rtos-mac-candidate.py", gate)
         self.assertNotRegex(gate, r"install-gp-rtos-mac-service.sh --(?:stage|activate)")
+
+    def test_mac_build_preparation_discloses_unsigned_worker_execution(self):
+        section = self.text.split("## WI-RTOS-00", 1)[1].split("## WI-RTOS-01", 1)[0]
+        builder = (manual.ROOT / "scripts/offline/build-gp-rtos-mac-candidate.sh").read_text()
+        self.assertIn('gp-rtos-build-self-test.py', builder)
+        self.assertIn('--source-commit "$REV"', builder)
+        self.assertIn("Preparation-only hold before the build", section)
+        self.assertIn("not compile-only", section)
+        self.assertIn("execution of the newly built unsigned worker once", section)
+        self.assertIn("reading HEAD does not approve it", section)
+        self.assertIn("not a complete native build checkout", section)
+        self.assertIn("Preserve the\noriginal build manifest", section)
+        self.assertLess(section.index("**Execution warning:**"),
+                        section.index("bash scripts/offline/build-gp-rtos-mac-candidate.sh"))
+
+    def test_pinned_source_transfer_record_and_fail_closed_command(self):
+        record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json").read_text())
+        pin = record["candidateCommit"]
+        self.assertRegex(pin, r"^[0-9a-f]{40}$")
+        self.assertEqual(record["status"], "PREPARED_NOT_STAGED")
+        self.assertFalse(record["nativeTree"]["truncated"])
+        for key in ["sourceStagingApproved", "buildApproved", "workerExecutionApproved",
+                    "signingApproved", "installationApproved", "enrollmentApproved", "productionReady"]:
+            self.assertIs(record[key], False)
+        self.assertEqual(len(record["requiredCheckConclusionsAtReadback"]), 6)
+        self.assertEqual(set(record["requiredCheckConclusionsAtReadback"].values()), {"success"})
+        block = re.search(r"```sh\n(/bin/bash <<'GP_RTOS_SOURCE_ONLY'\n.*?)```",
+                          self.text, re.S)[1]
+        self.assertIn('pin="' + pin + '"', block)
+        self.assertIn('destination="$HOME/' + record["proposedDestinationUnderHome"] + '"', block)
+        self.assertNotIn("build-gp-rtos-mac-candidate.sh --", block)
+        # Execute only against a local fake Git and disposable fake source.
+        # No network, real clone, maintained source import, build or worker execution.
+        fake = r"""#!/bin/bash
+set -eu
+while [[ "${1:-}" == -c ]]; do shift 2; done
+if [[ "${1:-}" == -C ]]; then shift 2; fi
+printf '%s\n' "$1" >> "$HOME/git-calls"
+case "$1" in
+  ls-remote)
+    value="$FIXTURE_PIN"
+    [[ "$SCENARIO" != before_drift ]] || value=0000000000000000000000000000000000000000
+    printf '%s\trefs/heads/master\n' "$value" ;;
+  clone)
+    [[ "$SCENARIO" != clone_failure ]] || exit 9
+    dest="${@: -1}"
+    mkdir -p "$dest/scripts/offline" "$dest/native/gp-rtos-harness/service" "$dest/native/vendor/freertos-kernel"
+    touch "$dest/scripts/offline/build-gp-rtos-mac-candidate.sh" \
+      "$dest/native/gp-rtos-harness/service/gp_rtos_service.c" \
+      "$dest/native/gp-rtos-harness/Makefile" "$dest/native/vendor/freertos-kernel/tasks.c"
+    [[ "$SCENARIO" != missing_file ]] || rm "$dest/native/gp-rtos-harness/Makefile"
+    printf '%s\n' '#!/bin/bash' \
+      '[[ "$SCENARIO" != verifier_failure ]] || exit 8' \
+      'printf "SOURCE_PIN_VERIFIED %s\n" "$2"' \
+      > "$dest/scripts/offline/verify-mac-hub-source-pin.sh" ;;
+  rev-parse)
+    [[ "$SCENARIO" != during_drift ]] || { printf '%040d\n' 0; exit 0; }
+    printf '%s\n' "$FIXTURE_PIN" ;;
+  checkout) [[ "$SCENARIO" != checkout_failure ]] ;;
+  cat-file) [[ "$SCENARIO" != missing_object ]] ;;
+  *) exit 98 ;;
+esac
+"""
+        for scenario in ["success", "occupied", "symlink", "before_drift", "clone_failure",
+                         "during_drift", "checkout_failure", "verifier_failure",
+                         "missing_file", "missing_object"]:
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as work:
+                home = Path(work)
+                git = home / "fake-git"
+                git.write_text(fake)
+                git.chmod(0o700)
+                destination = home / record["proposedDestinationUnderHome"]
+                if scenario == "occupied":
+                    destination.mkdir()
+                    (destination / "preserve-me").write_text("retained")
+                elif scenario == "symlink":
+                    destination.symlink_to(home / "absent")
+                result = subprocess.run(["/bin/bash"], input=block.replace("/usr/bin/git", str(git)),
+                                        text=True, capture_output=True,
+                                        env={"HOME": work, "PATH": os.defpath,
+                                             "FIXTURE_PIN": pin, "SCENARIO": scenario}, timeout=10)
+                if scenario == "success":
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("SOURCE_ONLY_STAGED_VERIFIED", result.stdout)
+                    self.assertIn("SOURCE_PIN_VERIFIED " + pin, result.stdout)
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("SOURCE_ONLY_STAGED_VERIFIED", result.stdout)
+                if scenario == "occupied":
+                    self.assertEqual((destination / "preserve-me").read_text(), "retained")
+                if scenario in {"occupied", "symlink"}:
+                    self.assertFalse((home / "git-calls").exists())
+                if scenario == "before_drift":
+                    self.assertEqual((home / "git-calls").read_text(), "ls-remote\n")
+
+    def test_commissioning_is_requirements_only_and_matches_the_runtime_contract(self):
+        record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_COMMISSIONING_REQUEST.json").read_text())
+        self.assertEqual(record["schema"], "gp.rtos.mac.commissioning-requirements.v1")
+        self.assertNotEqual(record["schema"], "gp.rtos.mac.bridge-config.v1")
+        for name in ["installationApproved", "keyCreationApproved", "enrollmentApproved",
+                     "executionApproved", "publicationApproved", "productionReady",
+                     "runtimeConfigGenerationPermitted", "automaticRetryPermitted"]:
+            self.assertIs(record[name], False)
+        runtime = (manual.ROOT / "scripts/offline/gp-rtos-mac-hub-bridge.mjs").read_text()
+        declared = re.search(r"const CONFIG_FIELDS = \[(.*?)\];", runtime, re.S)[1]
+        fields = re.findall(r'"([^"]+)"', declared)
+        self.assertEqual(record["configuration"]["requiredRuntimeFields"], fields)
+        for section, field in [
+            ("release", "nativeWorkerArchive"), ("release", "approvedAppleTeamId"),
+            ("binding", "ownerId"), ("binding", "nodeId"), ("binding", "environment"),
+            ("binding", "declaredDeadlineMs"),
+            ("nativeAuthority", "ownerProjectIssuerQualificationEvidence"),
+            ("configuration", "approvedConfigPath"),
+            ("configuration", "independentlyApprovedExactFileSha256"),
+            ("timingPublication", "signedApprovalFile"),
+        ]:
+            self.assertIsNone(record[section][field])
+        self.assertIs(record["observations"]["globalBridgeAbsenceEstablished"], False)
+        self.assertIs(record["nodeCustody"]["privateKeyMaterialPermittedInRecord"], False)
+        self.assertIn("## WI-RTOS-04", self.text)
+        self.assertIn("Its separate `--stage` mode", self.text)
+        self.assertIn("executes the signed candidate's self-test", self.text)
+        self.assertIn("No timing measurement, run UUID", self.text)
+        self.assertIn("source-only archive already staged", self.text)
+        self.assertIn("no commissioning command to run yet", self.text)
 
     def test_portable_render_and_anchor_integrity(self):
         body, toc = manual.render(self.text)

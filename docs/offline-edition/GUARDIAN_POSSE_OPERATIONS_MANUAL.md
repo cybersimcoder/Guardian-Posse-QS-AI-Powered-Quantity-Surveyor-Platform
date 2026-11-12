@@ -22,7 +22,7 @@ source or a working installation while consolidating documentation.
 | Part III — Work instructions | Perform one bounded action with exact code and evidence | Specifically authorized operator | Only when that action is required |
 
 **Scope:** MacBook Pro decoder Hub, or the same installation family on Mac mini /
-Mac Studio; all twelve delivered Hub frontends, including the BFS reference deck; local models; Nucleus;
+Mac Studio; all eleven active Hub frontends; local models; Nucleus;
 integrated SpiderClaw; hosted GP_RTOS harness; desktop-agent workflow; existing
 Sovereign Pi 1 and pentesting/HaK5 Pi 2. An additional C2 Edge host, standalone
 SpiderClaw Pi, replacement OS or other catalogue product needs its own approved
@@ -39,6 +39,13 @@ delivered and qualified. A passing harness must not be substituted for it.
 Run Mac commands on the assigned Mac and Pi commands on the assigned Pi.
 No installation, scan, enrollment, key creation or service change was performed
 by producing this document.
+
+**Existing working Mac under the preservation-first review:** read the
+[site-specific plan](MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md) before any
+Part I commands. The portable manual includes it in
+[the existing-Mac appendix](#appendix-existing-mac-preservation-first-plan).
+Only plan preparation is currently authorized; the command examples elsewhere
+in this manual do not grant installation, database, stop/start or cutover authority.
 
 # Part I — Installation & commissioning
 
@@ -131,6 +138,10 @@ For an existing Hub, inventory its actual listeners, launchd jobs, gateway,
 database, external custody, models, Nucleus credentials, receipts and Pi bindings.
 Retain an approved consistent database backup and witness an isolated restore.
 File migration does not back up PostgreSQL.
+
+For a retained archive whose executable schema still requires private review,
+use the targeted [Mac archive consolidated read-only review](MAC_ARCHIVE_CONSOLIDATED_REVIEW.md)
+work instruction. Its lexical inventory never grants restore or recovery approval.
 
 Preview from the newly verified source:
 
@@ -333,7 +344,7 @@ Run the transport check from **WI-HUB-01**, then independently witness:
 
 | Capability group | Required evidence |
 |---|---|
-| API, database and twelve frontends | Actual listeners, correct applicable local identity, protected-action denial, representative save/reload |
+| API, database and eleven active frontends | Actual listeners, correct applicable local identity, protected-action denial, representative save/reload |
 | Local AI | Approved model identity, offline inference, unavailable-model behavior and no unapproved cloud fallback |
 | Nucleus | Distinct retained keys, approved enrollment, roundtrip, accepted signed receipts and continuity |
 | SpiderClaw / governance | Actual installed supervision, supported action adapters, bounded approval and terminal outcomes |
@@ -409,12 +420,199 @@ node "${GP_SOURCE_ROOT:?Installed root required}/scripts/offline/check-full-hub-
   --guardian-port "${GP_GUARDIAN_PORT:?Commissioned UI port required}"
 ```
 
-**Expected:** individual results for API and twelve frontends. AUTH_REQUIRED
+**Expected:** individual results for API and eleven active frontends. AUTH_REQUIRED
 means a protected destination, not accepted user access. HTTP_AVAILABLE is
 transport only. The checker uses its listed defaults for other apps; custom
 listeners require separately reconciled checks.
 **Stop:** wrong identity, failed required app, redirect or unexpected listener.
 Do not reinstall or free ports.
+
+## WI-HUB-02 — Rehearse offline source builds before signing
+
+**Host:** Linux review sandbox, never the working Mac. **Authority:** isolated
+source builds and disposable test databases only; no installation or activation.
+
+1. Run `node --test scripts/offline/test-rehearse-full-hub-offline-build.mjs`.
+2. Run `node scripts/offline/rehearse-full-hub-offline-build.mjs`. This copies
+   build inputs into a new private ignored staging directory, reuses the existing
+   qualified pnpm 10.26.1 and cached dependency store, requires a frozen offline
+   install with hooks disabled, and builds the SDK plus all active frontends in
+   local/loopback mode. It does not replace the sandbox's frontend outputs.
+3. Preserve the report and per-app byte inventories. A missing cached package,
+   source input, required frontend or changed workspace input is a failure.
+   Do not rerun with downloads enabled merely to obtain a passing offline result.
+4. Separately run `pnpm test:catalog-baseline` with the prepared Linux 15.18
+   fixture. Full API regression tests also create their own disposable cluster
+   and private Unix socket; select the exact fixture binaries on the review
+   runner when qualifying against 15.18. Neither test uses the Mac database.
+5. Compare source inventories, declared native build settings, packaged runtime
+   files, schema/bootstrap behavior and representative create/save/reload,
+   account/role denial, model-unavailable and restart/recovery workflows.
+   Source/build or transport success alone does not complete this step.
+6. Freeze the reviewed unsigned candidate only after its software checks pass.
+   Signing/notarization follow when the release authority's Apple account is
+   ready. Re-inventory and reverify the resulting signed deliverables; signatures
+   do not make an untested workflow pass.
+
+**Expected:** eleven independent frontend build results and explicit remaining
+gates. This is cache-assisted Linux compilation, not a cold disconnected Mac
+installation, physical WAN-disconnection test, customer-source export or native
+runtime acceptance. Standard Node network calls are blocked during the build;
+this is not OS-level zero-egress enforcement or a hostile-code sandbox.
+Keep browser cloud dependencies and unsupported local adapters visible.
+
+**Stop:** any failed step, wrong source/tool identity, missing cached dependency
+or changed source. Preserve the failed stage. Do not alter existing Mac state,
+customer databases, Nucleus keys or Pi roles to make a sandbox test pass.
+
+## WI-HUB-03 — Qualify saved air-monitoring readback and review interrupted uploads
+
+**Host:** the existing native Mac Hub, with its qualified Node/pnpm toolchain and
+the same installed source, `.env.offline`, local PostgreSQL and persistent
+air-monitoring directory as the running service. No source update, database move,
+global installation, restart or deletion is authorized by this instruction alone.
+If a different approved environment file is used by the service, use that exact
+file instead. Existing exported variables override Node's `--env-file`; stop if
+the terminal's configuration differs. Do not print credentials or copy them into
+commands. Do not force local mode against a hosted database to make a check pass.
+
+**Authority:** readback requires the site's authorized installation operator.
+Service restart/reboot needs the separately approved maintenance window.
+`--apply` cleanup needs explicit approval to delete only the expired, unretained
+staging/pending bytes described below. These privileged shell commands are not a
+browser API or a grant of access to another customer's installation.
+
+### A. Preserve a before-restart baseline
+
+1. In the existing project workspace, save a disposable or site-approved workbook
+   and its unapproved calculation draft. Confirm its saved history entry.
+2. Obtain its actual project number and upload UUID from that entry's API/history
+   record. Use a private persistent directory for the baseline, outside temporary
+   folders and source-build output. No customer workbook is made public.
+3. From the verified installed root, enter the actual values when prompted:
+
+```sh
+printf 'Actual air-monitoring project number: '
+IFS= read -r GP_AIR_PROJECT
+printf 'Actual retained upload UUID: '
+IFS= read -r GP_AIR_UPLOAD
+printf 'New private persistent baseline filename: '
+IFS= read -r GP_AIR_BASELINE
+cd "$GP_SOURCE_ROOT" &&
+pnpm --filter @workspace/api-server exec node --env-file="$GP_SOURCE_ROOT/.env.offline" --import tsx ./scripts/check-air-monitoring-restart.ts --capture --project-id="$GP_AIR_PROJECT" --upload-id="$GP_AIR_UPLOAD" --checkpoint="$GP_AIR_BASELINE"
+```
+
+Expected evidence is `baseline-retained` and an exclusively created `0600`
+checkpoint containing identifiers, complete source/calculation hashes,
+storage-root scope, time and platform—not raw workbook bytes or credentials.
+An existing baseline is never overwritten. A failed check is a stop, not
+permission to replace saved files or change their hashes.
+
+### B. Witness the separately approved restart, then compare
+
+1. Record the approved Hub asset, source pin, operator/reviewer, maintenance
+   window, actual service restart command and its observed terminal outcome in
+   the site change record. Use only the existing accepted supervisor procedure;
+   this readback tool never stops or starts a service.
+2. Once the Hub is back, reopen project history and download/reopen the same
+   saved original and calculation. Then run a fresh process against the baseline:
+
+```sh
+cd "$GP_SOURCE_ROOT" &&
+pnpm --filter @workspace/api-server exec node --env-file="$GP_SOURCE_ROOT/.env.offline" --import tsx ./scripts/check-air-monitoring-restart.ts --verify --checkpoint="$GP_AIR_BASELINE"
+```
+
+3. Retain its output in the site's private change-evidence store. A passing
+   `readback-verified` result requires matching complete original bytes,
+   canonical calculation contents, configured storage-root scope, OS and
+   architecture. Changed or missing files fail; no fallback copy is substituted.
+   The draft remains **unapproved**.
+4. Mark service-restart acceptance only when the separately witnessed restart,
+   fresh-process readback and browser reopen all passed on this Mac. A reboot
+   requires its own approved/witnessed reboot and another readback. The JSON
+   deliberately reports `managedHubRestartWitnessed=false` and
+   `operatingSystemRebootWitnessed=false`: it cannot independently witness either.
+   A Linux/cloud test, matching checksum or a new process ID is not physical-Mac
+   restart/reboot acceptance, a signature or a backup/restore qualification.
+
+### C. Review interrupted uploads without touching saved reports
+
+Use the same installation configuration. First inspect a single project's
+bounded dry-run:
+
+```sh
+cd "$GP_SOURCE_ROOT" &&
+pnpm --filter @workspace/api-server exec node --env-file="$GP_SOURCE_ROOT/.env.offline" --import tsx ./scripts/cleanup-air-monitoring.ts --project-id="$GP_AIR_PROJECT"
+```
+
+The default minimum age is **24 hours**, well beyond the one-hour reservation
+window. `--older-than-hours=N` may increase that age but cannot lower it below
+24. Batches default to 50, with an absolute cap of 100. Inspect `truncated`,
+candidate UUIDs, mode and scope; a dry-run performs metadata eligibility checks,
+not a guarantee that storage identity/shared-reference checks will pass.
+
+Only after explicit site approval for those expired unretained bytes, add
+`--apply` to that same command. It commits cleanup intent, pins the source
+identity/generation and rechecks under locks before deleting. It preserves:
+
+- Every retained original, saved calculation and report.
+- Active reservations, other projects and other storage modes.
+- Every final hosted object, including an unindexed final copy left by an
+  interrupted completion.
+- Database history: success leaves an `expired-cleaned` tombstone; failures leave
+  bounded error codes and retryable state.
+
+`skipped` means a concurrent operation held a lock or the state changed; it is
+not a successful deletion. `failed`/`protected`, changed files/generations,
+symlinks, shared staging references, unavailable storage or an uncertain outcome
+require review. Repeat dry-run before retrying. Never manually delete a final
+object or a saved report to clear a maintenance warning. There is no automatic
+purge, unindexed-object sweep, retention expiry or local/cloud synchronization.
+
+**Configuration-management checklist:** retain the source pin and toolchain,
+actual installation/environment/storage scope, before/after checkpoints, all
+failed checks, restart/reboot authority and witnessed result, browser reopen
+result, cleanup dry-run/approval/apply results and unresolved gaps. Lifecycle
+tombstones and SHA-256 checks are not signed authority or certification.
+
+## WI-HUB-04 — Review root audit evidence and the existing time reference
+
+**Host and authority:** the actual installation API host; read-only review by the
+authorized operator. A cloud/API observation does not establish the Mac/Pi state.
+No time-service change, server selection, privileged command, reboot, key creation
+or clock correction is authorized by this instruction alone.
+
+1. Open **Audit & Evidence** from the main navigation or Settings. Review account
+   logs, AUR receipts and audit streams. Verify eligible account-exclusive audit
+   streams; preserve unsigned/missing-key, scope-denied, failed and capped results.
+   A keyed AUR label is not a complete AUR-chain verification.
+2. Review clock **scope**, configured reference, synchronization report, measured
+   offset if available and observation time. Local display time is useful, but
+   does not replace an authoritative reference. See official CMMC
+   **AU.L2-3.3.7**, not a presumed cloud-provider NTP pass.
+3. Retain the current clock observation, including an honest unknown or failure.
+   Confirm it reopens and that its completion audit event was recorded; otherwise
+   retain the event gap. Include the record in a new saved evidence archive.
+   Prior receipts are not retroactively authenticated by this later observation.
+4. On the Mac, have the site administrator review the **existing** Date & Time
+   settings and time-server configuration through the approved administrative
+   procedure. Enabled automatic time does not by itself prove a current offset
+   or successful synchronization. Obtain actual daemon/synchronization evidence
+   and source acceptance under the site's approved procedure.
+5. When no authoritative source has been approved, record **unspecified** and
+   obtain the site decision. Do not choose a public server, force local mode,
+   replace a working reference, change the clock or elevate the API process to
+   turn an unknown status green.
+6. Keep clock source/approval, synchronization evidence, offset/freshness policy,
+   audit-stream verification, external head anchors and CMMC assessment review as
+   separate checklist items. Formal review belongs to AI Governance Evidence;
+   a checksum, timestamp, daemon report or valid HMAC chain is not certification.
+
+**Configuration-management evidence:** retain the actual host/platform/scope,
+approved source and approval record if one exists, current and retained clock
+observations, collection/permission gaps, chain verdict and bounds, archive hash,
+and independent review. Physical target acceptance remains pending until
+witnessed on that target.
 
 ## WI-SIGN-01 — Observe the existing MacBook signing prerequisites
 
@@ -676,19 +874,751 @@ existing private, operator-owned GP_RTOS `builds` and `packages` parent director
 under `$HOME/Library/Application Support/GuardianPosse/GP_RTOS`. The administrator
 must create/validate those parents without replacing retained state.
 
-### Bounded unsigned self-test — separate execution approval
+### Preparation-only hold before the build
 
-The builder uses the reviewed standard-library-only helper
-`scripts/offline/gp-rtos-build-self-test.py`. Building and executing its
-single unsigned `--once` self-test require explicit approval of the exact
-source commit, new output and evidence destination. This is not compile-only.
-Use a separately verified new source checkout; never overlay an earlier
-review stage or adopt the working Hub. Existing Python 3 and private,
-operator-owned destination parents are prerequisites, not permission to
-install tools or repair permissions. Prior source-staging approval does
-not authorize worker execution or transfer of a different source revision.
+Preparing this instruction does **not** approve running it. Keep the working Hub,
+retained checkouts and the verified seven-file timing-source stage unchanged.
+That timing-source stage is not a complete native build checkout: the builder
+requires the reviewed Git source, harness and vendored FreeRTOS kernel.
+A Linux proof install kit is not a Mac worker release.
 
-The behavior, measured only with disposable Python worker/tool fixtures here:
+Record these prerequisites before authorizing the command below:
+
+| Required coordinate or approval | Acceptance rule |
+|---|---|
+| `GP_SOURCE_ROOT` | Actual absolute path to the separately reviewed full Git checkout, not the live Hub or the timing-source stage |
+| `GP_APPROVED_COMMIT` | Independently approved full 40-character commit; reading HEAD does not approve it |
+| Build inputs | Reviewed builder, `native/gp-rtos-harness` and `native/vendor/freertos-kernel`; source pin matches and runtime inputs are clean |
+| Apple tools | Existing usable Apple Silicon compiler and macOS SDK; no tool installation is authorized by preparation |
+| Dedicated parents | Existing private, operator-owned `builds` and `packages` directories; missing parents remain a hold, not permission to create/chmod them |
+| `GP_RTOS_BUILD_ROOT` | New, unoccupied absolute direct child of the dedicated `builds` parent |
+| Build and self-test authority | Explicit approval for compilation **and execution of the newly built unsigned worker once** |
+
+**Execution warning:** `build-gp-rtos-mac-candidate.sh` compiles in temporary
+archived source and then runs an unsigned `gp_rtos_service --once` self-test
+before publishing the candidate (through the canonically admitted supervisor
+described below). It is **not compile-only** and has no
+no-execution mode. Do not run it
+under source-staging or preparation-only authority. It does not install a service,
+but that distinction does not remove the self-test execution requirement.
+
+The later Apple signer, approved Apple Team ID, notarization process, detached
+publisher signature and independently approved publisher pin are separate
+release gates. Do not create keys, infer approved pins from local files, or run
+signing/staging commands merely because compilation succeeds. Preserve the
+original build manifest; the packager creates a separate post-signing manifest.
+
+### Prepared pinned source-only transfer — not permission to stage
+
+Authenticated canonical GitHub readback identified candidate master commit
+`7d52d99d9a44adf00c8589905401a1e99e875d34`. All six required checks reported
+success for that exact commit. A complete, non-truncated `native` subtree read
+confirmed fourteen core build source/header files, and separate reads confirmed
+the Mac builder and read-only source verifier. This is scoped presence and CI
+evidence, not complete engineering review, source reproducibility or Mac acceptance.
+The readback and separate false approval fields are retained in
+`GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json`.
+
+**Preparation only:** the following command is for review until source-only
+staging is explicitly approved. It would download a complete private Git checkout
+into a new Home-directory child, which may be large and requires the Mac's
+existing configured GitHub access. It does not change Git authentication,
+install tools, copy over an old checkout, build, sign, enroll or start a service.
+Clone/checkout hooks and filesystem-monitor hooks are disabled for these Git calls.
+Do not paste credentials into chat or into the repository URL.
+
+```sh
+/bin/bash <<'GP_RTOS_SOURCE_ONLY'
+set -euo pipefail
+umask 077
+export LC_ALL=C
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export GIT_NO_REPLACE_OBJECTS=1
+repository="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git"
+pin="7d52d99d9a44adf00c8589905401a1e99e875d34"
+destination="$HOME/GP-RTOS-Native-Source-Review-7d52d99d9a44"
+source_git() {
+  /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"
+}
+[[ "$destination" = /* && ! -e "$destination" && ! -L "$destination" ]] ||
+  { printf '%s\n' 'STOP: destination is occupied or invalid; preserve it.' >&2; exit 1; }
+tip="$(source_git ls-remote --exit-code "$repository" refs/heads/master |
+  /usr/bin/awk '$2 == "refs/heads/master" {print $1}')"
+[[ "$tip" = "$pin" ]] ||
+  { printf '%s\n' 'STOP: master changed; review a new handoff, do not substitute its tip.' >&2; exit 1; }
+source_git clone --no-checkout --single-branch --branch master "$repository" "$destination"
+[[ "$(source_git -C "$destination" rev-parse refs/remotes/origin/master)" = "$pin" ]] ||
+  { printf '%s\n' 'STOP: master changed during transfer; preserve the incomplete stage.' >&2; exit 1; }
+source_git -C "$destination" checkout --detach "$pin"
+# The reviewed verifier reads source provenance only; disable hooks in its Git subprocesses too.
+GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null \
+  GIT_CONFIG_KEY_1=core.fsmonitor GIT_CONFIG_VALUE_1=false \
+  /bin/bash "$destination/scripts/offline/verify-mac-hub-source-pin.sh" "$destination" "$pin"
+for item in scripts/offline/build-gp-rtos-mac-candidate.sh \
+  native/gp-rtos-harness/service/gp_rtos_service.c \
+  native/gp-rtos-harness/Makefile native/vendor/freertos-kernel/tasks.c
+do
+  [[ -f "$destination/$item" ]] ||
+    { printf '%s\n' 'STOP: required build source is missing.' >&2; exit 1; }
+  source_git -C "$destination" cat-file -e "$pin:$item"
+done
+printf 'SOURCE_ONLY_STAGED_VERIFIED\nSOURCE_ROOT: %s\nCOMMIT: %s\n' "$destination" "$pin"
+printf '%s\n' 'Build, worker execution, signing, enrollment and installation: NOT_PERFORMED'
+GP_RTOS_SOURCE_ONLY
+```
+
+Require both `SOURCE_PIN_VERIFIED` and `SOURCE_ONLY_STAGED_VERIFIED` with the exact
+pin before recording a transfer pass. Any failure is a stop; preserve a partial
+directory and do not delete, reuse, repair or automatically retry it. A verified
+transfer still does not approve building or the unsigned worker self-test.
+Keep the earlier seven-file timing-source stage unchanged. This handoff pins the
+canonical source, not the newer workspace worker bytes; do not overlay workspace
+files or attribute their tests to the pinned canonical revision.
+
+### One-command Mac approval-information export
+
+Run this information collector on the Mac to print a JSON approval packet in
+Terminal. No newly added script needs to be installed in the pinned checkout.
+It reads only the named source and directory metadata plus native tool-location
+queries. It never imports application code, compiles, executes the worker,
+creates directories, changes permissions, reads credential files, uploads, signs
+or grants approval. It prints no raw Git changes, native errors, remote URLs,
+environment files, serial numbers or private-key paths.
+
+The packet includes the source pin/tree, build-input status and index visibility,
+SDK/compiler locations, numeric operator UID, directory ownership/modes,
+available disk bytes, proposed new build output, bounded proposed actions and
+explicitly null release/commissioning references. Missing or failed observations
+remain MISSING/UNKNOWN; they are not repaired. A compiler location is not a
+compiler execution test. Local observations are unattested, and null references
+mean not provided to this collector, not proven absent from the machine.
+Human approval, approved signer pins and project authority cannot be inferred
+from filesystem inspection. The command does not test release signatures,
+node custody, a live approval issuer or receiver admission.
+
+{{RTOS_APPROVAL_EXPORT_BLOCK}}
+
+Paste the JSON output for review; do not treat printed command text as a result.
+No report file is created. Any future signing/configuration/private-key evidence
+stays with its authorized custodian. This packet is information for approval,
+not a production qualification or an execution ticket.
+
+### Refreshed native Mac build preparation — preparation only
+
+**Disposition: PREPARED / HOLD FOR SOURCE REVIEW AND SEPARATE EXECUTION APPROVAL.**
+The earlier withdrawn source pin remains withdrawn; this section does not
+authorize retrying it, patching a retained checkout, or changing the working Hub.
+
+Authenticated, read-only canonical GitHub inspection observed master commit
+`cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873`. The bounded self-test safeguards were
+merged through the canonical review, and the builder, supervisor and their two
+focused test files match the reviewed workspace bytes. This corrects the older
+workspace-only preparation status; it does not authorize a physical retry.
+The builder selects
+`BUILD="$TMP/mac-source-build"` and consumes only that fresh output, so the
+archived `native/gp-rtos-harness/build/gp_rtos_service` is not its build target.
+The four focused fresh-output regression tests passed in the workspace,
+including stale-foreign-output negative control and compiler-failure refusal.
+These are software fixtures, not a native Mac build or approval of this commit.
+
+**Source distinction:** the canonical worker C source differs from the current
+workspace worker. Do not overlay workspace files, borrow its runtime-test results,
+or describe builder-byte equality as complete source qualification. The old
+approval-information collector and source-transfer command above bind the old
+pin; they must not be represented as validating this newer candidate.
+
+#### Numbered preparation and eventual execution order
+
+1. **Review source before transfer.** Independently approve the complete native
+   build inputs at the exact candidate commit: builder, harness, Makefile and
+   vendored FreeRTOS kernel. Confirm the candidate supplies the intended hosted
+   POSIX evaluation interface. Reading canonical master establishes availability,
+   not approval, signing authority or native acceptance.
+2. **Prepare a new source-only stage.** After separate source-staging approval,
+   transfer the exact approved commit into a new private Git checkout, outside
+   the live Hub and all retained review folders. Verify the commit, input
+   cleanliness, index visibility and reviewed builder bytes with Git hooks and
+   filesystem-monitor hooks disabled. Do not reset or update an existing checkout.
+3. **Check the Mac and destination without repairing them.** Require native
+   Darwin/arm64, the existing usable Apple SDK/compiler, and safe operator-owned
+   private `builds` and `packages` parents. Select a new, unoccupied direct child
+   of `builds`; do not reuse the failed candidate destination. Missing parents
+   require explicit directory-creation approval, not an automatic mkdir/chmod fix.
+4. **Obtain explicit build and self-test approval.** Approval must name the exact
+   reviewed source commit, new output and the builder's single unsigned
+   `gp_rtos_service --once` invocation. Source staging and successful disposable
+   Apple signing do not authorize that execution. The existing builder has no
+   compile-only mode; do not invent a flag or bypass its architecture check.
+5. **Build once, only after those gates.** Use the parameterized future build
+   command below with the approved coordinates. Preserve the short temporary
+   path (`TMPDIR=/tmp/`) and isolated Git/tool environment from the reviewed
+   invocation; never copy the withdrawn pin-specific command and substitute a
+   commit without review. Require fresh compilation and ARM64-only architecture
+   before the self-test. On failure, stop without retrying, cleaning historical
+   build files, or falling back to an archived executable. The builder removes
+   its own temporary workspace on exit; retain Terminal output and any published
+   candidate files for review.
+6. **Identify the result before separate signing.** Confirm the retained
+   `gp_rtos_service` is Mach-O arm64, its SHA-256 matches its original
+   `candidate-manifest.txt`, the source commit matches the approval, and the
+   self-test retained NOT_READY. Preserve the original build manifest. Then stop:
+   secure-timestamped Developer ID signing, notarization/Gatekeeper acceptance,
+   post-signing hash approval, packaging, detached publisher signing, bridge
+   commissioning and governed timing execution remain distinct later gates.
+
+#### Refreshed source-only transfer — requires separate staging approval
+
+The scoped review at the exact candidate commit confirmed the complete,
+non-truncated `native` tree is unchanged from the historical candidate. The
+corrected builder, service compile graph, worker entry points, NC2 source/header,
+host-only FreeRTOS configuration, POSIX platform branches and source verifier
+were inspected. All nine reported review check runs concluded success; the
+separate, non-required Vercel preview failed.
+This is not an exhaustive third-party audit, independent human approval or Mac
+qualification. Current observations are retained under `currentCanonicalCandidate` in
+`GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json`; historical observations remain intact.
+
+The canonical worker accepts `--once`, `--service` and `--roundtrip`; it does not
+itself authorize jobs. The existing Hub bridge must separately qualify its
+execution authority. At this pin the builder uses the bounded supervisor and
+retains original self-test evidence outside its temporary workspace. The older
+unbounded and non-retained behavior described by the historical
+`refreshedCandidate` is superseded for this pin, not rewritten as a passing
+historical execution. Native Mac supervision and recovery are still unwitnessed.
+
+**Do not run the following command until source-only staging is explicitly
+approved.** It would download a new complete source checkout with depth-one
+history using existing GitHub access; source files may still be large. HTTP/1.1
+is selected for these Git commands only, not saved in Git configuration.
+It does not update an old folder, install tools,
+build, run a worker, sign, enroll, install services or read bridge credentials.
+It runs only the hash-checked source-provenance helper. Hooks and filesystem
+monitor hooks are disabled; LFS smudge/process filters are disabled so managed
+non-build assets remain pointer files rather than triggering LFS downloads.
+
+```sh
+/bin/bash <<'GP_RTOS_REFRESHED_SOURCE_ONLY'
+set -euo pipefail
+umask 077
+export LC_ALL=C
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export GIT_NO_REPLACE_OBJECTS=1 GIT_OPTIONAL_LOCKS=0
+repository="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git"
+pin="cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873"
+native_tree="aa9734f371ea1cdd4b05ddb5f13bde5d35ca2e59"
+destination="$HOME/GP-RTOS-Native-Source-Review-cc2ccfaf92db"
+stop() { printf 'STOP: %s; preserve all existing and partial folders.\n' "$1" >&2; exit 1; }
+source_git() {
+  /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+    -c http.version=HTTP/1.1 \
+    -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false "$@"
+}
+[[ "$destination" = /* && ! -e "$destination" && ! -L "$destination" ]] ||
+  stop "destination is occupied or invalid"
+tip="$(source_git ls-remote --exit-code "$repository" refs/heads/master |
+  /usr/bin/awk '$2 == "refs/heads/master" {print $1}')"
+[[ "$tip" = "$pin" ]] || stop "master changed; do not substitute its tip"
+source_git clone --depth 1 --no-checkout --single-branch --branch master "$repository" "$destination" ||
+  stop "source download failed; no automatic retry"
+[[ "$(source_git -C "$destination" rev-parse refs/remotes/origin/master)" = "$pin" ]] ||
+  stop "master changed during transfer"
+source_git -C "$destination" checkout --detach "$pin"
+[[ "$(source_git -C "$destination" rev-parse --verify HEAD)" = "$pin" ]] ||
+  stop "checkout commit mismatch"
+[[ "$(source_git -C "$destination" rev-parse HEAD:native)" = "$native_tree" ]] ||
+  stop "native source tree mismatch"
+check_blob() {
+  local item="$1" expected="$2"
+  [[ -f "$destination/$item" && ! -L "$destination/$item" ]] ||
+    stop "required reviewed file missing or redirected"
+  [[ "$(source_git -C "$destination" hash-object --no-filters "$destination/$item")" = "$expected" ]] ||
+    stop "reviewed file bytes mismatch"
+}
+check_blob scripts/offline/build-gp-rtos-mac-candidate.sh 280ddbd983fe22bd64a4ba3f1dd99f60480f3a55
+check_blob scripts/offline/gp-rtos-build-self-test.py ca51fb6d815bc802cb510de50e71f34f87f18ccd
+check_blob scripts/offline/verify-mac-hub-source-pin.sh 042fd18b6c7b658ae4c01c218a0034c35aceba2d
+check_blob native/gp-rtos-harness/service/gp_rtos_service.c 3890aa5d45c29e31dda3bc8156d7c14864108d0a
+GIT_CONFIG_COUNT=5 \
+  GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null \
+  GIT_CONFIG_KEY_1=core.fsmonitor GIT_CONFIG_VALUE_1=false \
+  GIT_CONFIG_KEY_2=filter.lfs.process GIT_CONFIG_VALUE_2= \
+  GIT_CONFIG_KEY_3=filter.lfs.smudge GIT_CONFIG_VALUE_3= \
+  GIT_CONFIG_KEY_4=filter.lfs.required GIT_CONFIG_VALUE_4=false \
+  /bin/bash "$destination/scripts/offline/verify-mac-hub-source-pin.sh" "$destination" "$pin"
+printf 'REFRESHED_SOURCE_ONLY_STAGED_VERIFIED\nSOURCE_ROOT: %s\nCOMMIT: %s\n' "$destination" "$pin"
+printf '%s\n' 'Build, worker execution, signing, enrollment and installation: NOT_PERFORMED'
+GP_RTOS_REFRESHED_SOURCE_ONLY
+```
+
+Require both `SOURCE_PIN_VERIFIED` and `REFRESHED_SOURCE_ONLY_STAGED_VERIFIED`
+with the exact candidate pin before recording a source-stage pass. These are
+local source checks, not publisher signatures or native acceptance. If master
+has changed, stop for review rather than replacing the pin. Any error preserves
+the failed stage; do not delete, reset, clean, reuse or automatically retry it.
+Successful transfer does not authorize the builder or its unsigned self-test.
+
+The operator reported a connection reset and early EOF during the original
+full-history clone, before either success marker. A subsequent read-only check
+reported `DESTINATION_ABSENT`; this is operator-reported state, not independent
+Mac attestation. The operator separately approved one source-only retry using
+the depth-one, command-local HTTP/1.1 procedure above. No further retry is
+authorized by that consent. Recheck destination absence and live master on
+execution; never remove or reuse a destination that appears in the meantime.
+
+The operator subsequently returned both required success markers and
+`COMMIT: cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873` for that one retry,
+with source root under `$HOME/GP-RTOS-Native-Source-Review-cc2ccfaf92db`.
+Record source-only staging as operator-reported verified, not independently
+attested. The returned output explicitly reports build, worker execution,
+signing, enrollment and installation as `NOT_PERFORMED`. The retry consent is
+consumed: do not run the transfer again against the now-staged destination.
+Preserve this checkout unchanged; compilation and the unsigned worker self-test
+require separate execution approval. This source-stage result is not native
+acceptance or production readiness.
+
+#### Read-only native-build prerequisite inventory — no execution approval
+
+After source staging, run this inventory in the MacBook Terminal. It reads
+system and checkout metadata only. It does not run repository code, Python,
+the compiler, make, xcrun or the worker; it does not create build directories,
+refresh SDK caches, provision tools or alter the checkout. Missing observations
+stay missing/unknown. File presence is not tool usability, a resolved SDK,
+successful compilation, timing qualification or permission to build.
+
+```sh
+/bin/bash <<'GP_RTOS_PREREQUISITE_CHECK'
+set -euo pipefail
+export LC_ALL=C
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export GIT_NO_REPLACE_OBJECTS=1 GIT_OPTIONAL_LOCKS=0
+root="$HOME/GP-RTOS-Native-Source-Review-cc2ccfaf92db"
+pin="cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873"
+stop() { printf 'STOP: %s; no changes made by this check.\n' "$1" >&2; exit 1; }
+source_git() {
+  /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+    -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false "$@"
+}
+[[ "$(/usr/bin/uname -s)" = Darwin && "$(/usr/bin/uname -m)" = arm64 ]] ||
+  stop "intended ARM64 macOS host not observed"
+printf 'HOST: Darwin arm64\nMACOS_VERSION: '
+/usr/bin/sw_vers -productVersion
+[[ -d "$root" && ! -L "$root" ]] || stop "staged source absent or redirected"
+[[ "$(source_git -C "$root" rev-parse --show-toplevel)" = "$root" ]] ||
+  stop "staged source is not the checkout root"
+[[ "$(source_git -C "$root" rev-parse --verify HEAD)" = "$pin" ]] ||
+  stop "staged source commit mismatch"
+flags="$(source_git -C "$root" ls-files -v)"
+while IFS= read -r row; do
+  case "$row" in [a-zS]" "*) stop "index flags can hide changes" ;; esac
+done <<< "$flags"
+[[ -z "$(source_git -C "$root" status --porcelain --untracked-files=all --ignore-submodules=none)" ]] ||
+  stop "source modified or contains untracked files; preserve it"
+printf 'SOURCE_STATE: CLEAN_AT_APPROVED_PIN\nCOMMIT: %s\n' "$pin"
+for tool in /usr/bin/git /usr/bin/xcrun /usr/bin/clang /usr/bin/make /usr/bin/python3 /usr/bin/lipo /usr/bin/shasum /usr/bin/tar /usr/bin/mktemp; do
+  if [[ -f "$tool" && -x "$tool" ]]; then
+    printf 'TOOL_PRESENT_NOT_EXECUTION_TESTED: %s\n' "$tool"
+  else
+    printf 'TOOL_MISSING_OR_NOT_EXECUTABLE: %s\n' "$tool"
+  fi
+done
+if developer="$(/usr/bin/xcode-select -p)" && [[ -d "$developer" ]]; then
+  printf 'SELECTED_DEVELOPER_DIRECTORY: %s\n' "$developer"
+  sdk_seen=0
+  for sdk in "$developer/SDKs/MacOSX.sdk" "$developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"; do
+    if [[ -r "$sdk/usr/include/string.h" ]]; then
+      printf 'SDK_HEADER_CANDIDATE_NOT_RESOLVED_BY_XCRUN: %s\n' "$sdk"
+      sdk_seen=1
+    fi
+  done
+  [[ "$sdk_seen" = 1 ]] || printf '%s\n' 'SDK_HEADER_CANDIDATE: NOT_OBSERVED'
+else
+  printf '%s\n' 'SELECTED_DEVELOPER_DIRECTORY: UNAVAILABLE_OR_MISSING'
+fi
+builds="$HOME/Library/Application Support/GuardianPosse/GP_RTOS/builds"
+if [[ -L "$builds" ]]; then
+  printf '%s\n' 'BUILD_PARENT: SYMLINK_STOP_BEFORE_BUILD'
+elif [[ -d "$builds" ]]; then
+  printf '%s\n' 'BUILD_PARENT: PRESENT_NOT_AUTHORIZED_FOR_USE'
+elif [[ -e "$builds" ]]; then
+  printf '%s\n' 'BUILD_PARENT: NOT_DIRECTORY_STOP_BEFORE_BUILD'
+else
+  printf '%s\n' 'BUILD_PARENT: ABSENT_DO_NOT_CREATE'
+fi
+/bin/df -Pk "$HOME" | /usr/bin/awk 'NR == 2 {printf "HOME_AVAILABLE_KIB: %s\n", $4}'
+printf '%s\n' 'TOOL_EXECUTION_SDK_RESOLUTION_AND_COMPILATION: NOT_TESTED'
+printf '%s\n' 'PREREQUISITE_INVENTORY_COMPLETE_NOT_BUILD_APPROVAL'
+GP_RTOS_PREREQUISITE_CHECK
+```
+
+Return the complete inventory or the first failure, without credentials.
+The builder's actual tool selection, SDK resolution and Python execution
+remain untested by this intentionally read-only inventory. Review missing
+tools, directory state and available storage together before proposing a
+separately approved native build and bounded self-test. Do not create an output,
+choose a candidate name, or execute the builder on the strength of this marker.
+
+The operator returned the inventory-complete marker on Darwin ARM64, reporting
+macOS 27.2, a clean checkout at the approved pin, all nine tool files present,
+the Command Line Tools developer directory and its `MacOSX.sdk` header
+candidate. The build parent was present but not authorized for use. These
+operator-reported observations are retained in `reportedPrerequisiteInventory`
+in the source-transfer review record. Tool execution, actual SDK resolution and
+compilation were explicitly `NOT_TESTED`; no build or worker authority follows.
+
+#### Existing tool usability and build-parent metadata — no compilation
+
+Run this only after approving the tool-usability check. It executes the existing
+isolated system Python, standard-library imports, SDK lookup and compiler/make
+version queries, not repository code or a build. Apple tool lookup may refresh
+its discovery cache. If macOS asks to install tools or accept a license, stop
+without accepting; provisioning remains unapproved. Queries run from `/` with
+a minimal environment, no inherited compiler or make overrides, and 10-second
+deadlines. No directory, permission, service, credential or source changes are
+made. The directory check observes POSIX metadata and effective access only;
+it does not evaluate ACLs or establish runtime authority.
+
+```sh
+/usr/bin/python3 -I -S -B <<'GP_RTOS_TOOL_USABILITY'
+import argparse, hashlib, json, os, selectors, signal, stat, subprocess, sys, time
+from pathlib import Path
+import platform
+
+if platform.system() != "Darwin" or platform.machine() != "arm64":
+    raise SystemExit("STOP: intended ARM64 macOS host not observed")
+home = Path.home()
+env = {"HOME": str(home), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C"}
+failures = []
+print("PYTHON_VERSION:", sys.version.split()[0], flush=True)
+print("SUPERVISOR_STDLIB_IMPORTS: OBSERVED_NOT_WORKER_EXECUTION", flush=True)
+
+def query(label, argv):
+    try:
+        result = subprocess.run(argv, cwd="/", env=env, stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, timeout=10, check=False)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        print(label + ": UNAVAILABLE", type(error).__name__, flush=True)
+        failures.append(label)
+        return None
+    text = (result.stdout + result.stderr).strip()
+    if result.returncode != 0 or len(text) > 8192 or not text:
+        print(label + ": FAILED_OR_EMPTY_OR_OVERSIZED", flush=True)
+        print(text[:2048], flush=True)
+        failures.append(label)
+        return None
+    print(label + ":", text, flush=True)
+    return result.stdout.strip()
+
+sdk_text = query("XCRUN_MACOSX_SDK", ["/usr/bin/xcrun", "--sdk", "macosx", "--show-sdk-path"])
+if sdk_text is not None:
+    sdk = Path(sdk_text)
+    if not sdk.is_absolute() or not (sdk / "usr/include/string.h").is_file():
+        print("SDK_STRING_HEADER: NOT_OBSERVED", flush=True)
+        failures.append("SDK_STRING_HEADER")
+    else:
+        print("SDK_STRING_HEADER: OBSERVED_NOT_COMPILE_TESTED", flush=True)
+query("APPLE_CLANG_VERSION", ["/usr/bin/xcrun", "--sdk", "macosx", "clang", "--version"])
+query("SYSTEM_MAKE_VERSION", ["/usr/bin/make", "--version"])
+
+builds = home / "Library/Application Support/GuardianPosse/GP_RTOS/builds"
+review = []
+for directory in list(reversed(builds.parents)) + [builds]:
+    label = "$HOME" + str(directory)[len(str(home)):] if directory == home or home in directory.parents else str(directory)
+    try:
+        info = directory.lstat()
+    except OSError as error:
+        print("DIRECTORY_METADATA_UNAVAILABLE:", label, type(error).__name__, flush=True)
+        review.append(label)
+        break
+    print("DIRECTORY_METADATA:", label, "mode=" + format(stat.S_IMODE(info.st_mode), "04o"),
+          "uid=" + str(info.st_uid), "gid=" + str(info.st_gid), flush=True)
+    if not stat.S_ISDIR(info.st_mode):
+        print("DIRECTORY_REVIEW: SYMLINK_OR_NON_DIRECTORY_STOP", flush=True)
+        review.append(label)
+        break
+    if info.st_mode & 0o022 or info.st_uid not in (0, os.getuid()):
+        print("DIRECTORY_REVIEW: WRITE_BITS_OR_OWNER_REQUIRE_REVIEW", flush=True)
+        review.append(label)
+else:
+    print("BUILD_PARENT_EFFECTIVE_WRITE_SEARCH_ACCESS:", os.access(builds, os.W_OK | os.X_OK), flush=True)
+    if not os.access(builds, os.W_OK | os.X_OK):
+        review.append("$HOME/Library/Application Support/GuardianPosse/GP_RTOS/builds")
+print("DIRECTORY_REVIEW_ITEMS:", len(review), flush=True)
+print("ACL_AUTHORIZATION_AND_NATIVE_BUILD: NOT_TESTED", flush=True)
+print("COMPILATION_WORKER_SIGNING_ENROLLMENT_INSTALLATION: NOT_PERFORMED", flush=True)
+if failures or review:
+    raise SystemExit("TOOL_USABILITY_CHECK_INCOMPLETE_PRESERVE_WITHOUT_REPAIR")
+print("TOOL_USABILITY_OBSERVED_NOT_BUILD_APPROVAL", flush=True)
+GP_RTOS_TOOL_USABILITY
+```
+
+Return the full output or first startup error. A successful marker records only
+these queries and metadata observations; it never authorizes compilation,
+the bounded worker self-test, signing or installation. Keep all missing tools,
+permission concerns and native-execution approval requirements explicit.
+
+The operator returned `TOOL_USABILITY_OBSERVED_NOT_BUILD_APPROVAL`, reporting
+Python 3.9.6 with the supervisor's standard-library imports available, resolved
+Command Line Tools `MacOSX.sdk` with `string.h`, Apple clang 21.0.0 targeting
+`arm64-apple-darwin27.2.0`, and GNU Make 3.81. Make's own
+`i386-apple-darwin11.3.0` build label is not the architecture of any generated
+worker. The directory chain reported zero POSIX review items and effective
+write/search access to the existing build parent. ACL authorization and native
+build remain untested. These operator-reported observations are retained under
+`reportedToolUsability`; no compilation, worker execution, signing, enrollment
+or installation was performed by this check.
+
+#### Approved one-attempt native build and supervised self-test
+
+The operator separately approved exactly one local build and one unsigned
+`--once` self-test for the staged canonical pin, using the two exact destinations
+below. This is explicit operator consent, not a signed runtime ticket or
+production acceptance. Destination absence is not yet observed: check it at
+execution and stop if either destination exists. No reuse, cleanup, substituted
+destination, permission repair, provisioning or retry is authorized.
+
+**Historical approved handoff — do not run again.** The operator reported the
+single attempt below failed with `process_termination_unknown` and
+`terminationVerified: false`; its execution approval is consumed. Preserve its
+evidence. The following block is retained to identify what was authorized,
+not to authorize a retry. It checks source, pinned file
+bytes and source/output ancestor POSIX metadata before invoking the hash-checked
+canonical builder. Child processes receive a minimal environment, with Git
+hooks, filesystem monitoring and LFS filters disabled. No network fetch occurs.
+The builder compiles in its own temporary workspace and removes only that
+workspace. It retains the separate self-test evidence on failure; compiler
+failure can occur before that evidence exists. A 10-second worker deadline
+does not bound compilation or establish sandbox containment. No additional
+worker run, signing, packaging, service startup, installation, enrollment or
+working Hub/Pi change is approved.
+
+```sh
+/usr/bin/python3 -I -S -B <<'GP_RTOS_APPROVED_BUILD_ONCE'
+import os, platform, stat, subprocess, sys
+from pathlib import Path
+
+def stop(message):
+    raise SystemExit("STOP: " + message + "; preserve all existing outputs; do not retry.")
+
+if platform.system() != "Darwin" or platform.machine() != "arm64":
+    stop("intended ARM64 macOS host not observed")
+home = Path.home()
+root = home / "GP-RTOS-Native-Source-Review-cc2ccfaf92db"
+pin = "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873"
+output = home / "Library/Application Support/GuardianPosse/GP_RTOS/builds/cc2ccfaf92db-supervised-01"
+evidence = Path(str(output) + ".self-test")
+env = {"HOME": str(home), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+       "LC_ALL": "C", "TMPDIR": "/tmp/", "GIT_NO_REPLACE_OBJECTS": "1",
+       "GIT_OPTIONAL_LOCKS": "0", "GIT_CONFIG_COUNT": "5"}
+for index, (key, value) in enumerate([
+    ("core.hooksPath", "/dev/null"), ("core.fsmonitor", "false"),
+    ("filter.lfs.process", ""), ("filter.lfs.smudge", ""), ("filter.lfs.required", "false")
+]):
+    env["GIT_CONFIG_KEY_" + str(index)] = key
+    env["GIT_CONFIG_VALUE_" + str(index)] = value
+if os.path.lexists(output) or os.path.lexists(evidence):
+    stop("approved candidate or evidence destination is occupied")
+for target in (root, output.parent):
+    for directory in list(reversed(target.parents)) + [target]:
+        try:
+            info = directory.lstat()
+        except OSError:
+            stop("source or build-parent metadata unavailable")
+        if not stat.S_ISDIR(info.st_mode) or info.st_mode & 0o022 or info.st_uid not in (0, os.getuid()):
+            stop("source or build-parent ancestor is redirected, writable by others, or has an unexpected owner")
+if not os.access(output.parent, os.W_OK | os.X_OK):
+    stop("build-parent write/search access unavailable")
+
+def git(*args):
+    try:
+        result = subprocess.run(["/usr/bin/git", "-C", str(root), *args],
+                                cwd="/", env=env, stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, timeout=10, check=True)
+    except (OSError, subprocess.SubprocessError):
+        stop("source inspection failed")
+    return result.stdout.strip()
+
+if git("rev-parse", "--show-toplevel") != str(root) or git("rev-parse", "--verify", "HEAD") != pin:
+    stop("checkout root or source commit mismatch")
+if git("rev-parse", "HEAD:native") != "aa9734f371ea1cdd4b05ddb5f13bde5d35ca2e59":
+    stop("native source tree mismatch")
+if any(row.startswith("S ") or (len(row) > 1 and row[0].islower() and row[1] == " ")
+       for row in git("ls-files", "-v").splitlines()):
+    stop("index flags can hide source changes")
+if git("status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"):
+    stop("source modified or contains untracked files")
+for item, expected in [
+    ("scripts/offline/build-gp-rtos-mac-candidate.sh", "280ddbd983fe22bd64a4ba3f1dd99f60480f3a55"),
+    ("scripts/offline/gp-rtos-build-self-test.py", "ca51fb6d815bc802cb510de50e71f34f87f18ccd"),
+    ("scripts/offline/verify-mac-hub-source-pin.sh", "042fd18b6c7b658ae4c01c218a0034c35aceba2d"),
+    ("native/gp-rtos-harness/service/gp_rtos_service.c", "3890aa5d45c29e31dda3bc8156d7c14864108d0a")
+]:
+    file = root / item
+    if file.is_symlink() or not file.is_file() or git("hash-object", "--no-filters", str(file)) != expected:
+        stop("required reviewed file missing, redirected or changed")
+print("APPROVED_BUILD_PREFLIGHT_OBSERVED:", pin, flush=True)
+print("SELF_TEST_EVIDENCE:", str(evidence), flush=True)
+try:
+    result = subprocess.run(["/bin/bash", str(root / "scripts/offline/build-gp-rtos-mac-candidate.sh"),
+                             "--expected-commit", pin, "--output", str(output)],
+                            cwd="/", env=env, stdin=subprocess.DEVNULL, check=False)
+except OSError:
+    stop("could not start the approved builder")
+if result.returncode != 0:
+    stop("approved build or bounded self-test failed")
+print("CANDIDATE_MANIFEST:", flush=True)
+print((output / "candidate-manifest.txt").read_text(), flush=True)
+print("SELF_TEST_RESULT:", flush=True)
+print((evidence / "result.json").read_text(), flush=True)
+print("APPROVED_NATIVE_BUILD_ONCE_COMPLETED_NOT_READY", flush=True)
+print("SIGNING_PACKAGING_SERVICES_ENROLLMENT_INSTALLATION: NOT_PERFORMED", flush=True)
+GP_RTOS_APPROVED_BUILD_ONCE
+```
+
+Return the printed candidate manifest and self-test result, or the first failure.
+The wrapper's completion marker is not publisher signing, native timing
+acceptance, independently attested execution or production readiness. Do not
+start the candidate as a service, rerun the command or remove retained evidence.
+
+#### Failed native attempt — read retained evidence only
+
+The returned output shows a fresh compiler invocation and advancement to the
+supervisor, past the reviewed builder's ARM64 gate. The supervisor returned
+`passed: false`, `reason: process_termination_unknown`,
+`terminationVerified: false`, `readiness: NOT_READY`. The reviewed builder
+stopped before candidate publication. The final failure reason does not prove
+a live worker remains, nor does it prove termination. Do not infer either.
+The retained report is needed to distinguish spawn, process observation,
+cleanup and pipe-drain states. Do not patch the staged source, rerun the worker,
+kill guessed processes or rewrite the historical report.
+
+This inspection reads only the exact attempt's `intent.json`, `result.json`,
+`stdout.bin` and `stderr.bin`. It does not execute repository code, inspect
+credentials, enumerate unrelated processes or signal anything. JSON files are
+limited to 64 KiB each and stream files to 16 KiB each. Stream previews are
+limited to 2,048 characters; original files remain unchanged. Hash matches below
+are local consistency checks, not signatures or independent target attestation.
+
+```sh
+/usr/bin/python3 -I -S -B <<'GP_RTOS_FAILED_ATTEMPT_READ'
+import hashlib, json, os, stat
+from pathlib import Path
+
+home = Path.home()
+base = home / "Library/Application Support/GuardianPosse/GP_RTOS/builds"
+evidence = base / "cc2ccfaf92db-supervised-01.self-test"
+for directory in list(reversed(evidence.parents)) + [evidence]:
+    info = directory.lstat()
+    if not stat.S_ISDIR(info.st_mode):
+        raise SystemExit("STOP: evidence ancestor is redirected or not a directory; preserve it.")
+
+def read_retained(name, limit):
+    fd = os.open(str(evidence / name), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+            raise SystemExit("STOP: unexpected retained file type or size; preserve it.")
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise SystemExit("STOP: retained file exceeds inspection limit; preserve it.")
+    return raw
+
+intent = json.loads(read_retained("intent.json", 65536))
+result = json.loads(read_retained("result.json", 65536))
+if type(intent) is not dict or type(result) is not dict:
+    raise SystemExit("STOP: retained JSON is not an object; preserve it.")
+print("RETAINED_INTENT:", json.dumps(intent, sort_keys=True), flush=True)
+print("RETAINED_RESULT:", json.dumps(result, sort_keys=True), flush=True)
+print("RETAINED_BINDING:", json.dumps({
+    "bothSourcePinsMatch": intent.get("sourceCommit") == result.get("sourceCommit") == "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873",
+    "intentResultBinaryHashesMatch": isinstance(intent.get("unsignedBinarySha256"), str) and
+        intent.get("unsignedBinarySha256") == result.get("unsignedBinarySha256")
+}, sort_keys=True), flush=True)
+for name in ("stdout", "stderr"):
+    raw = read_retained(name + ".bin", 16384)
+    digest = hashlib.sha256(raw).hexdigest()
+    print("RETAINED_STREAM:", json.dumps({
+        "name": name, "bytes": len(raw), "sha256": digest,
+        "matchesRecordedBytes": result.get(name + "Bytes") == len(raw),
+        "matchesRecordedSha256": result.get(name + "Sha256") == digest,
+        "preview": raw.decode("utf-8", errors="replace")[:2048],
+        "previewTruncated": len(raw.decode("utf-8", errors="replace")) > 2048
+    }, sort_keys=True), flush=True)
+print("CANDIDATE_DESTINATION_PRESENT:", os.path.lexists(base / "cc2ccfaf92db-supervised-01"), flush=True)
+print("LIVE_PROCESS_PRESENCE: NOT_CHECKED", flush=True)
+print("FAILED_ATTEMPT_EVIDENCE_READ_ONLY_COMPLETE", flush=True)
+GP_RTOS_FAILED_ATTEMPT_READ
+```
+
+Return this output or the first read error. A missing, redirected or oversized
+file is an inspection gap, not permission to repair or reconstruct evidence.
+The inspection-complete marker never changes the failed self-test verdict.
+
+The operator returned this inspection's complete output. The retained result
+reports `workerStarted: true`, `binaryUnchanged: true`, `resultValidated: true`,
+`outputTruncated: false`, `exitCode: null`, `groupState: cleanup_failed`,
+`terminationVerified: false` and `passed: false`. Reported stdout was exactly
+196 bytes containing the expected NOT_READY idle-host result with
+`codecSelfTest: passed`, `hubAdapter: not_connected`, no governed actions and
+no target RTOS readiness. Stderr was empty. Both stream byte counts and hashes
+matched the reported retained result, and intent/result source and binary
+bindings matched. The candidate destination was reported absent. These are
+operator-returned observations, not transferred original evidence or independent
+attestation; the reported 131.821 ms duration is not timing qualification.
+
+The failure is in cleanup/termination verification, not a rejected worker
+output schema. The exact exception was not retained by this source pin:
+the broad cleanup exception handler records only `cleanup_failed`, and the
+final reason overwrites the earlier outcome with `process_termination_unknown`.
+Do not invent the missing OS error or treat validated stdout as a successful
+self-test. Any correction must preserve fail-closed acceptance, add bounded
+failure-stage/OS-error diagnostics and regressions, undergo separate canonical
+source admission, then obtain fresh staging/execution consent. No in-place Mac
+patch, evidence rewrite, guessed process stop or repeated build is authorized.
+
+#### Workspace-only supervisor diagnostics revision — not a Mac repair
+
+The operator approved preparation of a workspace-only diagnostic revision.
+It adds a versioned `diagnostics` object to new self-test reports and to the
+CLI verdict summary. Captured metadata includes:
+
+- Historical child PID and expected owned PGID, explicitly not current process
+  identity or authority to signal a process later.
+- The supervision outcome before cleanup and the reason before final acceptance
+  checks, so a termination-unknown verdict does not erase those observations.
+- Failure stage, exception class, numeric OS error, subprocess exit code and
+  numeric timeout budget for caught spawn, process observation, cleanup signal,
+  pipe-drain and wait failures. Messages, subprocess commands/output,
+  environments and tracebacks are not copied into these diagnostic fields.
+- Separate primary cleanup and fallback errors. Repeated cleanup-observation
+  errors retain a count plus first/last metadata, not an unbounded event list.
+
+The worker deadline, termination budgets, 16 KiB stream caps, strict output
+schema, immutable exact-byte evidence and acceptance predicate are unchanged.
+Successful stdout cannot override failed or unknown termination. Evidence-write
+failure, abrupt supervisor/host loss and deliberately escaped sessions retain
+their existing limitations; this is not a sandbox or a durable live identity
+observer.
+
+Disposable Python workers and injected OS, selector, observation and wait errors
+exercise this revision in the workspace. This does not establish the original
+Mac error or native macOS correctness. The reviewed canonical source pin and
+historical reports remain unchanged; its supervisor blob binding still names
+the earlier admitted bytes. Do not overlay the Mac checkout with this revision.
+No source promotion, new Mac staging, build, worker retry, signing, packaging,
+installation or process-stop authority follows from preparing it.
+
+#### Canonically admitted self-test safeguards — not installed on the Mac
+
+The canonical builder now calls the standard-library-only
+`scripts/offline/gp-rtos-build-self-test.py`. Both files were admitted together at
+the current canonical pin. The `workspaceBuildSafeguards` object preserves the
+historical preparation status; `currentCanonicalCandidate` supplies the current
+source-admission evidence. Neither establishes approval for a new Mac transfer
+or build. They are **not** part of the earlier
+`f45c9c4670c52fbfd408f77aac781c896a2a931b` checkout. Do not overlay that checkout
+with workspace files or reuse its existing source-staging approval for a new pin.
+
+The new behavior, measured only with disposable Python worker/tool fixtures here:
 
 - A new private sibling `<approved-output>.self-test` retains `intent.json`,
   `worker.snapshot`, bounded original `stdout.bin` and `stderr.bin`, and a
@@ -728,8 +1658,54 @@ No keys, bridge configuration, credentials, service units, listeners or installe
 Hub state are accessed by this self-test path. Its Python 3 prerequisite must
 already exist; no tool installation or execution is authorized by these notes.
 The new supervisor and builder integration tests are included in the existing
-native source regression gate. Neither these instructions nor source regressions authorize physical execution.
+native source regression gate. Canonical source admission is observed;
+physical source staging was separately authorized and operator-reported
+verified. One build and one bounded self-test were separately operator-approved.
+The operator reported that attempt failed with process termination unknown;
+execution approval is consumed and no retry is authorized.
 
+#### Production acceptance — Mac Hub and existing Pis
+
+The selected first-release topology is the Apple Silicon Mac Hub with the
+existing Sovereign Pi 1 and pentesting Pi 2. Preserve their installations,
+independent identities and credentials. GP_RTOS in this release is hosted POSIX;
+it is not a bare-metal Pi RTOS, WCET-qualified system or hard-real-time guarantee.
+
+| Gate | Current disposition | Evidence required before acceptance |
+|---|---|---|
+| RTOS build safeguards | Canonically admitted source only | Exact approved commit and transferred file bindings |
+| Mac source stage | Operator-authorized and operator-reported verified, not independently attested | Retain exact-pin source markers and reviewed tree/file bindings; do not infer native execution |
+| Tool usability and build parent | Operator-reported queries and POSIX metadata observed | Retain tool/SDK versions and directory observations; ACL authorization and compilation remain untested |
+| Native worker build | Compiler invocation reported; self-test failed with termination unknown, no accepted candidate | Retain original failed evidence; inspect cause before any separately approved revised attempt |
+| Release identity and media | Blocked pending actual artifacts | Existing approved Apple identity, independently pinned publisher authority and exact signed worker/Hub/Pi payloads |
+| Apple distribution acceptance | Not witnessed | Timestamp, signature, notarization/staple and applicable Gatekeeper checks for the actual release, not a disposable probe |
+| Governed commissioning | Requirements only | Approved owner/workspace/project/node, independent keys, policy, isolated config and one bounded execution ticket |
+| Fresh governed receipt path | Not witnessed | Original accepted/terminal receipt pair, signature/binding verification and separately approved receiver admission/readback |
+| Target operation and recovery | Not witnessed | Approved startup/reboot/recovery, negative tests and declared load/timing observations on the actual equipment |
+| Existing Pi roles | No new acceptance evidence | Exact signed ARM64 release and fresh owner-bound receipts for each retained role; no re-enrollment or active scans inferred |
+
+No preparation step checks an acceptance gate automatically. The commissioning
+record `GP_RTOS_MAC_COMMISSIONING_REQUEST.json` remains requirements-only.
+Missing evidence keeps production acceptance blocked; source CI or a successful
+disposable Apple signature cannot substitute for any target gate.
+
+#### Configuration-management evidence checklist
+
+- [ ] Exact newer native source reviewed and independently approved.
+- [x] New source stage separately approved and exact commit operator-reported verified on Mac.
+- [x] SDK/compiler queries and private destination parents operator-reported observed.
+- [ ] New output path unoccupied; existing Hub and failed reviews preserved.
+- [x] One compilation and single unsigned self-test explicitly operator-approved at exact destinations.
+- [ ] Fresh Mach-O ARM64 worker, original manifest and actual self-test observed.
+- [ ] Signing/release evidence reviewed separately; NOT_READY remains explicit.
+
+Checked items above reflect the explicitly reported operator observations,
+not preparation alone; unchecked approvals remain outstanding. No worker was
+built, executed, signed, installed or enrolled by preparing this instruction.
+An unsigned candidate is not signed timing evidence, WCET qualification or
+production readiness.
+
+### Future build command — only after the recorded approvals
 
 Set `GP_RTOS_BUILD_ROOT` to a new direct child of the dedicated builds parent.
 It must not already exist. Build from the reviewed source:
@@ -745,6 +1721,94 @@ It must not already exist. Build from the reviewed source:
 The builder uses the selected Mac SDK and isolated archived source, not the
 working Hub tree. Keep its original manifest as build evidence. A successful
 build has not produced a trusted release.
+
+#### Single invocation after explicit directory/build/self-test approval
+
+**WITHDRAWN FOR RETRY at pin `7d52d99d9a44adf00c8589905401a1e99e875d34`:**
+the reported Mac attempt passed source verification and created the approved
+directories, but make reused a tracked non-Mach-O artifact and the architecture
+gate stopped the build before the worker self-test. Do not rerun the command
+below, delete tracked build products or patch the retained checkout.
+The corrected builder must first be admitted as a separately reviewed canonical
+source revision; a workspace correction is not installed on the Mac and the
+consumed build/self-test approval does not authorize another attempt.
+
+This pin-specific command is only for the separately authorized evaluation
+described above. Run once, in one Mac Terminal. It creates only the three approved
+directories if missing, refuses symlinks/unsafe existing directories, never
+chmods an existing path, and stops if the candidate output is occupied.
+The existing `GuardianPosse` parent must already be safe; missing ancestors
+outside the three approved directories are not implicitly created.
+The builder compiles and runs its unsigned synthetic `--once` self-test.
+It is not a production job, signing step or installation.
+
+```sh
+/usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/bash <<'GP_RTOS_APPROVED_BUILD'
+set -euo pipefail
+umask 077
+export LC_ALL=C
+[[ "$(/usr/bin/uname -s)" = Darwin && "$(/usr/bin/uname -m)" = arm64 ]] ||
+  { printf '%s\n' 'STOP: native ARM64 macOS required.' >&2; exit 1; }
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export GIT_NO_REPLACE_OBJECTS=1 GIT_OPTIONAL_LOCKS=0
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null
+export GIT_CONFIG_KEY_1=core.fsmonitor GIT_CONFIG_VALUE_1=false
+pin="7d52d99d9a44adf00c8589905401a1e99e875d34"
+root="$HOME/GP-RTOS-Native-Source-Review-7d52d99d9a44"
+output="$HOME/Library/Application Support/GuardianPosse/GP_RTOS/builds/candidate-7d52d99d9a44"
+/bin/bash "$root/scripts/offline/verify-mac-hub-source-pin.sh" "$root" "$pin"
+/usr/bin/python3 -I -S -B <<'GP_RTOS_APPROVED_DIRECTORIES'
+import os, stat
+from pathlib import Path
+home = Path.home()
+base = home / "Library/Application Support/GuardianPosse/GP_RTOS"
+directories = (base, base / "builds", base / "packages")
+output = base / "builds/candidate-7d52d99d9a44"
+def stop():
+    raise SystemExit("STOP: directory safety or new-output check failed; no permission repair authorized.")
+for ancestor in reversed((base.parent, *base.parent.parents)):
+    try:
+        info = ancestor.lstat()
+    except OSError:
+        stop()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid not in (0, os.getuid()) or info.st_mode & 0o022:
+        stop()
+if os.path.lexists(output):
+    stop()
+missing = []
+for directory in directories:
+    if os.path.lexists(directory):
+        info = directory.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
+            stop()
+        if not os.access(directory, os.W_OK | os.X_OK):
+            stop()
+    else:
+        missing.append(directory)
+for directory in missing:
+    directory.mkdir(mode=0o700)
+    print("CREATED_PRIVATE_DIRECTORY:", directory)
+print("APPROVED_DIRECTORY_PREREQUISITES_VERIFIED")
+GP_RTOS_APPROVED_DIRECTORIES
+TMPDIR=/tmp/ /bin/bash "$root/scripts/offline/build-gp-rtos-mac-candidate.sh" \
+  --expected-commit "$pin" --output "$output"
+printf '\n%s\n' 'UNSIGNED_CANDIDATE_BUILD_RETURNED_SUCCESS — NOT_READY; no installation or enrollment.'
+/bin/cat "$output/candidate-manifest.txt"
+GP_RTOS_APPROVED_BUILD
+```
+
+On error, leave created directories and any candidate intact and report the
+Terminal output. Do not rerun, delete, repair permissions or start the candidate.
+Even on success, ignore the builder's legacy suggestion to edit the build
+manifest: preserve that original evidence; the packager writes a separate
+post-signing manifest.
+
+**Fresh compilation requirement:** the corrected builder uses a new
+`mac-source-build` directory outside the archived native tree, so tracked Linux
+outputs and matching Git-archive timestamps cannot make the target up-to-date.
+The source gate includes a stale-foreign-binary regression with a negative
+control. These are software fixtures, not a new physical Mac build or acceptance.
 
 Only the authorized release signer may sign this executable using the existing
 approved Developer ID identity:
@@ -886,6 +1950,434 @@ directory. Stage only after reviewing the delivered candidate and installer.
 Do not bootstrap a proposed LaunchAgent.
 **Stop:** missing release, signature/trust mismatch, occupied root or unqualified
 Hub adapter. No production-install command is established by this instruction.
+
+## WI-RTOS-03 — Prepare the Mac Hub for public timing qualification
+
+**Host:** the installed Apple Silicon Mac Hub, selected as the first timing
+target. **Authority:** preparation only; neither this selection nor publication
+approval authorizes execution, installation, key creation or service changes.
+**Current disposition:** timing producer implemented and software-tested;
+physical timing acceptance remains BLOCKED until the requirements below have
+been witnessed on the Mac. No real timing submission is supplied in this manual.
+
+1. Preserve the working Hub, its commissioned API port, existing credentials and
+   service configuration. Use WI-RTOS-01 inspection on the Mac with the verified
+   installed source. If catalog access is required, first run
+   `bash scripts/qualification/scoped-catalog-preflight.sh` on the review host.
+   That isolated regression gate does not inspect or authorize the Mac.
+2. Record the intended measurement boundary and declared deadline before the
+   run. For the existing hosted POSIX harness use `hosted_posix`, not
+   `target_native`. Identify the exact binary SHA-256, approved policy SHA-256,
+   owner/workspace/project and destination environment. A local smoke build is
+   not a signed release; WI-RTOS-01 removes its temporary executable and does
+   not enroll a timing source.
+3. Obtain an independently signed, unexpired publication approval binding those
+   exact fields and the node's existing authorized Ed25519 public key.
+   Independently verify the authority's public-key fingerprint. Node and
+   authority keys must differ. Retain private signing material on its authorized
+   host; never paste it into chat or transfer it to the publication API.
+   The database operator installs the public approval using the procedure in
+   `scripts/qualification/public-telemetry-followups.md`.
+4. Before execution, require a reviewed on-Mac timing producer connected to the
+   existing scoped execution authorization path. It must measure the declared
+   boundary using a monotonic process clock, retain actual completed/failed/
+   timeout outcomes, bind the measured executable and policy, and sign the
+   strict `RtosTimingSubmission` contract. Use
+   `scripts/offline/gp-rtos-mac-timing-producer.mjs`, described below.
+   The existing smoke checker and old Hub bridge receipts cannot retrospectively
+   supply a measurement. Do not infer elapsed duration from
+   two wall-clock receipt timestamps or invent a duration from five successful
+   roundtrips. Missing producer or missing execution authority means stop.
+5. Only after those gates, perform the separately authorized on-Mac run. Retain
+   the original signed measurement locally and submit it within five minutes to
+   the verified destination's `/api/public/landing-telemetry/rtos-timing` route.
+   Confirm the published build actually exposes that contract before sending;
+   never substitute a development URL or assume an HTML response is success.
+   Do not regenerate a run ID to bypass replay rejection. A lost response
+   requires receiver-side reconciliation, not a second invented run.
+6. Witness receiver acceptance and the sanitized public RTOS event. Retain the
+   admitted receipt with its source approval and authority verification
+   material. Report the actual result, including a declared-budget miss,
+   failure, timeout, rejected submission or unavailable receiver. Never change
+   the deadline after seeing the result to turn a miss into a pass.
+
+### Producer preflight and separately authorized run
+
+If the installed checkout lacks the producer, use the separately prepared
+**Mac Timing Source Staging Handoff** only after approving source staging.
+It carries five reviewed JavaScript modules, this assembled manual and the
+timing-admission notes. Its pinned archive is extracted only into a new private
+`~/GP-RTOS-Timing-Review.*` folder; it never updates the installed checkout.
+The staging check verifies source hashes and dependency closure without importing
+application modules, accessing bridge credentials or launching a worker.
+Checksums identify the delivered workspace snapshot; they are not publisher
+signatures, a verified upstream commit or permission to activate it.
+Keep failed stages for review. Recovery is to leave the new folder unused;
+do not delete, reset, relink or restart anything in the working installation.
+Source staging does not supply the missing signed executable, bridge
+configuration, node enrollment, execution ticket or publication approval.
+
+The administrator supplies existing absolute paths and independently verified
+pins; the producer does not generate keys, issue tickets, enroll sources, install
+services or upload anything. Its `loadBridge` gate requires an ARM64 Mac,
+the approved Apple-signed/Gatekeeper-assessed executable, pinned private bridge
+configuration, existing distinct authority/node/release identities and private
+state directory. An unsigned WI-RTOS-01 smoke binary cannot pass this gate.
+Do not install or replace the working Hub to bypass a failed check.
+
+The measured policy boundary must be approved as
+**governed-job-lifecycle-including-validation-spawn-roundtrip-and-durable-journaling**:
+from entering the existing ticket executor until it returns its retained
+terminal/outbox pair. The duration includes execution-ticket checks, lock/state
+checks, worker spawn, NC2 roundtrip, bounded cleanup and journaling overhead.
+Publication preflight, intent creation, timing-report signing and upload are
+outside the interval. This is not isolated kernel latency or a periodic-task
+scheduling measurement. The source ID must equal the bridge node ID.
+
+Inspect without executing a worker or changing state:
+
+**Credential boundary:** this is not a credential-free inventory command.
+`loadBridge` reads the existing local node signing key to check its public-key
+binding and invokes native executable/signature checks. It needs separate
+approval for that local inspection. Do not run it merely because a preparation
+handoff exists; it creates no replacement key and never sends that key to the API.
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
+  node scripts/offline/gp-rtos-mac-timing-producer.mjs inspect \
+    --config "${GP_RTOS_BRIDGE_CONFIG:?Existing private absolute config path required}" \
+    --config-sha256 "${GP_RTOS_BRIDGE_CONFIG_SHA256:?Independent config pin required}" \
+    --publication-approval "${GP_TIMING_APPROVAL:?Signed public approval path required}" \
+    --publication-authority-key "${GP_TIMING_AUTHORITY_PUBLIC_KEY:?Pinned public PEM path required}" \
+    --publication-authority-sha256 "${GP_TIMING_AUTHORITY_SHA256:?Independent SPKI pin required}")
+```
+
+After explicit approval of this particular execution, run once with its existing
+signed execution ticket and exact private input file:
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
+  node scripts/offline/gp-rtos-mac-timing-producer.mjs run \
+    --config "${GP_RTOS_BRIDGE_CONFIG:?Existing private absolute config path required}" \
+    --config-sha256 "${GP_RTOS_BRIDGE_CONFIG_SHA256:?Independent config pin required}" \
+    --publication-approval "${GP_TIMING_APPROVAL:?Signed public approval path required}" \
+    --publication-authority-key "${GP_TIMING_AUTHORITY_PUBLIC_KEY:?Pinned public PEM path required}" \
+    --publication-authority-sha256 "${GP_TIMING_AUTHORITY_SHA256:?Independent SPKI pin required}" \
+    --ticket "${GP_RTOS_EXECUTION_TICKET:?Existing exact-job signed ticket path required}" \
+    --input "${GP_RTOS_EXECUTION_INPUT:?Approved private exact-input path required}")
+```
+
+The producer retains no-clobber private files under the existing bridge state
+root's `timing/<run UUID>/`: intent, local verification evidence and the exact
+API-ready `submission.json`. Keep the original bridge job receipts as well.
+Intent and terminal evidence are retained on failure; no automatic rerun,
+stale-lock removal, PID adoption or recovery measurement is attempted. An intent
+without a submission is a gap requiring review, not a result to synthesize.
+Changed identity, unverifiable process termination or approval expiry during
+the run prevents report creation. Receiver-side revocation and replay checks
+remain authoritative; a local file cannot establish the receiver's latest
+approval sequence.
+
+Exit status `0` means a local completed measurement within its declared budget;
+`2` means a retained failure, timeout or budget miss; `1` means blocked or report
+creation failed. None means receiver admission or physical production acceptance.
+The summary identifies the exact submission/evidence files. Only the
+`submission.json` body goes to the timing endpoint, not the evidence wrapper or
+raw input. Do not share private evidence or keys in chat.
+
+**Configuration-management evidence checklist**
+
+- [ ] Physical Mac identity/architecture and commissioned API origin observed.
+- [ ] Exact retained executable, measured boundary, deadline and policy recorded.
+- [ ] Owner/workspace/project/environment bindings independently reviewed.
+- [ ] Publication authority fingerprint and distinct node public key verified.
+- [ ] Current signed approval installed; revocation/expiry checked before run.
+- [ ] Timing producer reviewed and separate execution authorization retained.
+- [ ] Real monotonic measurement and original signature retained on the Mac.
+- [ ] Receiver admission and matching sanitized public event witnessed.
+
+**Acceptance limit:** these steps can establish approved-source reported timing
+for the stated boundary. They do not attest a hardware clock, establish WCET,
+qualify bare-metal scheduling, prove continuous launchd operation or certify
+production readiness. A verified signature is not proof of those properties.
+
+## WI-RTOS-04 — Prepare commissioning of an isolated Mac bridge
+
+**Host:** existing Apple Silicon Mac Hub. **Scope:** commissioning preparation
+only, following WI-RTOS-03 source staging. **Disposition:** PREPARED / BLOCKED
+FOR EXECUTION. This instruction does not authorize key creation, enrollment,
+candidate execution, installation, launchd registration, network changes or
+replacement of the working Hub. There is no commissioning command to run yet.
+
+The operator reported successful isolated seven-file source staging, with
+`applicationImported`, `workerExecuted` and `credentialsRead` all false.
+The expected bridge state parent was not found, configuration location and
+approved pin remain unknown, and a bounded search found no matching RTOS launch
+files. These observations do not prove that a manually managed bridge is absent.
+Preserve the existing Hub, its credentials and every retained review stage.
+
+### Historical evidence disposition
+
+The operator's local signing-format inspection matched the previously observed
+receipt bytes and all **12 HMAC-SHA-256 tags** against the public all-zero demo
+key. This is operator-returned evidence, not an independently witnessed hardware
+attestation. No asymmetric signature was present in the recognized schema;
+detached signatures were not searched for. Whole-document authentication and
+hardware timing qualification remain unestablished.
+
+Retain that historical receipt unchanged. It remains a reported hosted functional
+result, not the fresh signed timing submission required here. Re-signing its bytes
+now would create a new statement, not authenticate the original execution.
+The preparation record below records this limitation without storing receipt
+contents, machine identifiers or keys.
+
+### 1. Collect the release package before proposing installation
+
+Require the actual ARM64 Mac worker archive and its detached publisher
+signature, independently pinned Ed25519 publisher public key/SPKI fingerprint,
+approved Apple Developer ID Application Team ID and the exact signed-binary
+SHA-256. Record the source commit represented by the candidate manifest and
+its independently reviewed provenance. The source-only archive already staged
+is **not** this worker archive and contains no native executable.
+
+Use WI-RTOS-00 when a candidate still needs to be built/signed/packaged.
+Do not rebuild merely to guess which existing binary was approved. Retain the
+working toolchain and SDK selection; never transfer an Apple signing identity
+or release signing private key into this workspace.
+
+WI-RTOS-02 describes verification without activating the bridge. Its
+`--dry-run` uses temporary verification files and native signature/Gatekeeper
+checks; it is not a zero-filesystem-write command. Its separate `--stage` mode
+executes the signed candidate's self-test, so staging that binary requires
+explicit execution approval. Source staging does not authorize either step.
+
+### 2. Assign authority roles without fabricating credentials
+
+| Role | Required evidence and custody |
+|---|---|
+| Release publisher | Independently pinned Ed25519 archive signer; private key stays with the approved publisher |
+| Apple signing authority | Approved Developer ID Application Team ID and accepted exact ARM64 executable; not a runtime job approval |
+| Native-action issuer | Qualified owner/workspace/project issuer mapping and pinned Ed25519 public key for exact short-lived `nc2.roundtrip` tickets |
+| Receipt-signing node | Separately approved node identity, enrolled public-key pin and locally controlled matching signing key |
+| Timing-publication authority | Independently pinned issuer and signed source approval; must be distinct from the reporting node |
+| Receiver operator | Verifies environment and installs the independently approved public timing source on the intended receiver |
+
+The bridge enforces distinct Ed25519 publisher, action-authority and node key
+IDs. Publication approval is a separate role, not execution authority.
+Do not infer qualification from a Hub login, enrollment token, API key, running
+Node process, product registration or existing web approval button. The live
+native-action issuer/key mapping still requires qualification; the source
+ticket contract alone does not provide it.
+
+If any credential or issuer is missing, record **NOT PROVIDED**. Creating a new
+identity, generating keys or connecting an issuer needs separately scoped
+approval and an approved custody procedure. Never silently borrow an existing
+Nucleus, Pi, cloud or release credential for another role.
+
+### 3. Bind the first evaluation and configuration
+
+Before a configuration can be approved, identify the actual owner, workspace,
+project and proposed node, the approved policy digest, signed worker digest,
+synthetic evaluation input and declared deadline. Use the existing hosted POSIX
+scope and the full governed-job-lifecycle boundary in WI-RTOS-03.
+Do not choose a deadline after observing results.
+
+The runtime configuration contract is the exact field table in
+`GP_RTOS_MAC_HUB_BRIDGE_PROTOCOL.md`. It requires owner-only private configuration,
+an independently approved exact-file SHA-256 and the canonical state root:
+
+`$HOME/Library/Application Support/GuardianPosse/GP_RTOS/bridge/<nodeId>`
+
+The node ID must be supplied by the identity approval, not invented to fill this
+path. Do not create this directory during preparation. Its later commissioning
+must refuse occupied paths, redirected paths, conflicting identities and
+unreconciled jobs; it must not adopt the existing Hub merely because it runs
+under the same user. Keep the candidate binary and source outside the live tree.
+The bridge opens no listener, so preparation introduces no new network port.
+
+Review exact configuration bytes with the responsible authority before pinning
+them. Computing a file's hash is not independent approval. Existing unknown
+pins cannot be replaced by a newly computed hash to make inspection pass.
+
+### 4. Prepare separate publication and run approvals
+
+Choose the receiver environment explicitly; do not default an evaluation to the
+live platform. Obtain its signed timing-source approval, authority public key
+and independently obtained SPKI pin. Bind node/source, ownership, worker, policy,
+hosted scope and declared deadline exactly. The receiver operator must install
+the approval and verify current revocation/sequence state before a live run.
+The source ID must match the bridge node ID.
+
+An independently signed publication approval may last at most seven days.
+A native-action ticket is different: it names one exact input and job and
+expires no more than 30 seconds after issuance. Do not pre-issue execution
+tickets while commissioning is still blocked. No timing measurement, run UUID,
+receipt, completion or receiver acknowledgement is manufactured by preparation.
+
+### 5. Record the acceptance gates in order
+
+- [ ] Signed worker archive, signature, publisher pin and Apple Team ID supplied.
+- [ ] Exact candidate verification separately authorized and witnessed on Mac.
+- [ ] Owner/project action issuer and distinct node custody independently approved.
+- [ ] Configuration bytes, policy, input bounds and measured boundary reviewed.
+- [ ] New isolated state/candidate placement separately authorized; no existing state adopted.
+- [ ] Exact configuration pin approved independently; read-only bridge inspection passes.
+- [ ] Receiver environment and current signed publication approval verified.
+- [ ] One exact job explicitly authorized, measured and terminated with local evidence.
+- [ ] Original signed report admitted and sanitized event read back from the receiver.
+
+These gates are sequential; do not check later boxes by inferring success from
+source staging or a running service. Continuous service registration, restart/
+reboot behavior and ongoing supervision require additional target acceptance;
+the first one-shot result does not establish them. Any future launchd use must
+review the existing candidate label and refuse occupied service identities,
+not introduce a competing startup stack.
+
+The machine-readable preparation record is
+`docs/offline-edition/GP_RTOS_MAC_COMMISSIONING_REQUEST.json`. It deliberately
+has a **different schema** from executable bridge configuration and leaves
+unknowns null. It is a requirements record, not a runtime input or approval.
+No private-key bytes or live credentials belong in this shared record.
+
+**Recovery:** retain preparation documents and isolated source stage. Until a
+separately authorized installation occurs, leave the working Hub unchanged.
+Do not release locks, kill historical PIDs, reset keys, delete failed evidence
+or run an installer as a recovery shortcut. No readiness or certification is
+asserted by this preparation.
+
+### First fresh signed timing report — commissioning handoff register
+
+This is the evidence register for WI-RTOS-03/04, not another installation SOP.
+The preparation record authorizes **zero attempts**. No key, approval, input,
+deadline, runtime configuration, run UUID or measurement is created by this
+handoff. All unknown identity/path/pin values remain null.
+
+| Order | Gate and responsible role | Required evidence before proceeding | Current disposition |
+|---|---|---|---|
+| 1 | Release publisher and Apple signing authority | Exact signed ARM64 worker archive, detached publisher signature, independent publisher SPKI pin, Apple Team ID, signed worker hash and source provenance | BLOCKED — not supplied |
+| 2 | Mac operator and release reviewer | Separately approved WI-RTOS-02 verification against those exact bytes; retain native signature/Gatekeeper results | NOT WITNESSED |
+| 3 | Native-action issuer and node custodian | Qualified owner/workspace/project issuer mapping, distinct publisher/action/node pins and approved local node-key custody | BLOCKED — not supplied |
+| 4 | Configuration/policy reviewer | Isolated candidate/state placement approved, exact configuration-byte pin, binary/policy bindings and recovery owner | BLOCKED — not supplied |
+| 5 | Evaluation owner | Exact approved synthetic input hash and byte length, worker timeout and timing deadline fixed before any run | BLOCKED — not supplied |
+| 6 | Mac operator | Separately approved WI-RTOS-03 inspection, including local signing-key access; no worker execution | NOT AUTHORIZED by preparation |
+| 7 | Publication authority and receiver operator | Explicit receiver environment, independently signed publication approval, installed current sequence/revocation state and source/node match | BLOCKED — not supplied |
+| 8 | Execution authority and Mac operator | Fresh exact-job ticket only when ready, followed by one explicitly approved run through the existing timing producer | NOT AUTHORIZED by preparation |
+| 9 | Evidence reviewer | Original signed acceptance/terminal pair, timing intent, local evidence and exact submission; verify with independently pinned public keys | NOT WITNESSED |
+| 10 | Receiver operator and evidence reviewer | Original submission admitted within five minutes, retained approval/verification material and matching sanitized event readback | NOT WITNESSED |
+
+For each gate retain the responsible role, reviewer, UTC observation time,
+controlled evidence reference and actual disposition. Keep personal identity
+references and private storage paths outside shared copies. A role name in this
+register does not appoint a signer or grant authority.
+
+For gate 9 verify both execution receipts and the timing signature. Check their
+owner/workspace/project/node, exact binary/policy/configuration and approval
+bindings, accepted-to-terminal relationship, terminal outcome and verified
+process termination. The timing signature covers the strict measurement
+contract, not every surrounding local evidence field. Cross-check the retained
+local evidence and its accepted/terminal hashes; do not claim the entire evidence
+wrapper is signed. Report signature validity separately from budget compliance.
+
+The permitted signing preimages are those in
+`scripts/offline/gp-rtos-bridge-contract.mjs` and
+`scripts/offline/gp-rtos-timing-contract.mjs`. In particular, timing measurements
+use the `gp.rtos.timing.measurement.v1` domain followed by a newline and sorted-key
+canonical JSON. Do not reserialize using a different signature format or use a
+release key to substitute for the node's receipt signature. Preserve original
+signed bytes and public verification material in controlled local custody.
+
+Record completed, failed, timeout and declared-budget-miss outcomes honestly.
+If execution does not produce a verified terminal result, retain the intent and
+failure/unpublished evidence as a gap; do not synthesize a submission. If an
+upload response is lost, reconcile receiver custody before any later action.
+Expiry, rejection or a missed deadline does not permit a retry, a new run ID,
+an altered deadline or weaker checks. Additional execution requires fresh scope.
+
+**First unresolved prerequisite:** identify whether an already signed ARM64 Mac
+worker package and its detached publisher signature exist in approved custody.
+If they do not, use WI-RTOS-00 only after separate build/sign/package approval.
+Do not invoke its build or self-test during this preparation step.
+
+**Success label, only after witnessed gates:** independently verified,
+approved-source **hosted-POSIX governed-job timing** for the exact recorded
+boundary and configuration. Do not label this native RTOS scheduling, WCET,
+hardware-clock attestation, continuous-service acceptance or certification.
+
+## WI-RTOS-05 — Observe existing telemetry without activating it
+
+**Status: READ-ONLY CHECK PREPARED / TARGET RESULTS PENDING / NOT_VERIFIED.**
+This is a staged acceptance check, not a claim that all RTOS telemetry is
+installed or accepted. Preserve the failed RTOS self-test evidence and its
+consumed execution approval. The idle RTOS worker is not a telemetry publisher.
+No part of this instruction retries that worker, opens SSH, enrolls a device,
+reads credentials, changes tailnet policy or activates a publisher.
+
+### Stage A — Existing Mac publisher public metadata
+
+**Host:** existing Apple Silicon MacBook, as the installation user, without sudo.
+Use an already installed Node 22 or newer. If unavailable, stop without
+installation, upgrade, relinking or service changes.
+
+The maintained check below reads only selected launchd metadata and the existing
+encoder/decoder's public enrollment request and public key. It makes at most
+four bounded unauthenticated loopback GETs: `/health` and `/status` for the two
+roles. Servers may log those GETs. It reads no Keychain entries, private keys,
+credential state, `.env` contents, journals or queue keys. It writes no files,
+opens no new listener and makes no hosted requests. Inherited Node preload,
+module-path and proxy settings are suppressed for this process only.
+
+Runtime discovery uses the existing owned Hub LaunchAgent's WorkingDirectory,
+not the new RTOS source review or an unsigned build. Port settings come from
+the owned LaunchAgent's literal role fields. Otherwise, 7340/7341 are explicitly
+unverified SDK default hints, not a scan or proof of actual configuration.
+Unresolved paths and absent public files stay unknown; do not clone, reinstall,
+rotate keys, search private files or guess a replacement runtime to obtain a pass.
+
+{{MAC_PUBLISHER_READONLY_BLOCK}}
+
+Return only the final JSON line. A 401/403 means authorization is required,
+not that a publisher is down; do not retrieve a token or bypass the guard.
+Public-file consistency and a matching reported node ID do not establish the
+running signer's identity or hosted owner binding. `accepted` mirror counters
+are reported acknowledgements, not independent retained-receipt verification.
+`productionReady` remains false for every result.
+
+### Stages B–F — Acceptance matrix and remaining boundaries
+
+| Gate | Read-only observation to establish | What this check does not authorize |
+|---|---|---|
+| B. Tailscale transport | Current Mac device identity/presence, exact receipt-reader TCP 22 grant, broader member grants and provider policy tests, inspected separately through the existing integration | Enrollment, policy edits, key creation, new collector, SSH session or a claim of live packet enforcement |
+| C. SSH access scope | Independently confirmed public host-key fingerprint and current receipt-only forced-command, exact file identity, source and expiry bindings; review sanitized metadata under separate scope | Using expired historical grants, installing keys, reading authorized-key contents wholesale, opening a session or using Tailscale SSH rules as proof of native OpenSSH restrictions |
+| D. Pi 1 and Pi 2 | Existing role, public signing identity, current source heartbeat/sequence and owner-bound receiver record for each Pi, using actual installed metadata locations and separately scoped reads | Guessing paths, tailnet enrollment, role changes, re-enrollment, active scans, remote commands or reading private agent configuration |
+| E. Receiver and freshness | Separately authenticated local/hosted readback, approved public-key/owner mapping, source event time, receiver time, at least two advancing signed events, sequence/ack correspondence and retained signature verification | Token collection, email-based identity joins, key rotation, replaying receipts, clearing queues or inferring freshness from an HTTP response alone |
+| F. Recovery and native qualification | Existing retained, independently reviewed evidence of rejection, duplicate/lost acknowledgement, disconnect/replay, queue limits, process restart and reboot behavior | Generating new events, disconnecting a host, stopping services, filling queues or rebooting equipment under read-only approval |
+
+Tailnet membership is not required for a Pi that legitimately publishes over
+the management LAN. A missing Pi in the tailnet device list is not proof it is
+offline. Public demo-key HMAC receipts cannot establish production signer
+authenticity. Local signing identity, hosted enrollment, receipt admission and
+RTOS native qualification remain separate gates.
+
+The overall verdict stays `NOT_VERIFIED` while any applicable gate is unknown.
+Recovery tests are not read-only and require separate approval. This document
+does not collect a hosted session token, inspect private configuration, open an
+SSH connection or grant another native RTOS execution attempt.
+
+## WI-RTOS-06 — Prepare hosted mirroring and private telemetry storage
+
+**Host:** working MacBook Hub. **Status:** PREPARATION AND EXPLICIT ENROLLMENT;
+NOT A PUBLISHER CUTOVER OR RTOS WORKER AUTHORIZATION.
+
+Use this after WI-RTOS-05 public observations and explicit operator approval to
+create configuration/storage. The operator approved hosted mirror configuration
+and telemetry folders; preserve the working local delivery and native identities.
+The command below is pinned to the two public fingerprints returned by this Mac
+and the published destination verified during preparation. If either identity
+changes, stop for review rather than editing the pin to bypass the check.
+
+{{MAC_TELEMETRY_SETUP_BLOCK}}
+
+{{MAC_CONTROLLED_RESTART_EXECUTION_BLOCK}}
 
 ## WI-NUC-01 — Verify retained public credential bindings without creating keys
 
@@ -1154,6 +2646,10 @@ requested action, public authority reference, start/end time, exact exit/status,
 sanitized error, terminal outcome and reviewer. Retain original evidence privately.
 Use Part II's fault procedure and the approved recovery plan; no generic wipe,
 key reset, unrestricted shell or reinstall command is authorized here.
+
+# Appendix — Existing-Mac preservation-first plan
+
+{{MAC_PRESERVATION_PLAN}}
 
 # Document control and supporting references
 

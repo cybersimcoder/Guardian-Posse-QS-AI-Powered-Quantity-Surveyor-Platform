@@ -1,0 +1,10 @@
+{
+  "name": "@workspace/governance-documents",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./src/index.ts" } },
+  "scripts": { "build": "tsc -b" }
+}

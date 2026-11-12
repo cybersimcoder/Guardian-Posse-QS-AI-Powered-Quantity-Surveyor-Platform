@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { usePilots, useCreatePilot } from './api';
+import { useEffect, useState } from 'react';
+import { usePilots, useCreatePilot, useCollectionProjects } from './api';
+import { useEvidenceProjectScope } from '@/lib/evidenceProjectScope';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -7,11 +8,13 @@ import { Target, Plus } from 'lucide-react';
 import { PilotDetailView } from './PilotDetailView';
 
 export function PilotSystemsView() {
-  const [projectId, setProjectId] = useState<number>(1);
-  const [projectIdInput, setProjectIdInput] = useState('1');
-  const [selectedPilot, setSelectedPilot] = useState<number | null>(null);
+  const projectsQuery = useCollectionProjects();
+  const projects: { id: number; name: string }[] = Array.isArray(projectsQuery.data) ? projectsQuery.data : projectsQuery.data?.projects ?? [];
+  const { projectId, select: setProjectId, scope } = useEvidenceProjectScope(projectsQuery.isError ? undefined : projects);
+  const [selectedPilot, setSelectedPilot] = useState<{ id: number; projectId: number | null; scope: string } | null>(null);
+  useEffect(() => { setSelectedPilot(null); setNewName(''); setNewBoundary(''); }, [projectId, scope]);
 
-  const { data, isLoading, error, refetch } = usePilots(projectId);
+  const { data, isLoading, error, refetch } = usePilots(projectId ?? 0);
   const createPilot = useCreatePilot();
   const { toast } = useToast();
 
@@ -19,7 +22,7 @@ export function PilotSystemsView() {
   const [newBoundary, setNewBoundary] = useState('');
 
   const handleCreate = () => {
-    if (!newName || !newBoundary) return;
+    if (!projectId || !newName || !newBoundary) return;
     createPilot.mutate({ projectId, systemName: newName, systemBoundary: newBoundary }, {
       onSuccess: () => {
         toast({ title: 'Pilot created' });
@@ -32,30 +35,28 @@ export function PilotSystemsView() {
 
   const pilots = data?.pilots || [];
 
-  if (selectedPilot) {
-    return <PilotDetailView pilotId={selectedPilot} onBack={() => setSelectedPilot(null)} />;
+  if (projectId && selectedPilot?.projectId === projectId && selectedPilot.scope === scope) {
+    return <PilotDetailView key={`${scope}:${projectId}:${selectedPilot.id}`} pilotId={selectedPilot.id} onBack={() => setSelectedPilot(null)} />;
   }
 
   return (
     <div className="flex h-[600px]">
       <div className="w-80 border-r border-border/50 bg-muted/10 flex flex-col">
         <div className="p-4 border-b border-border/50">
-          <label className="text-[10px] font-semibold text-muted-foreground font-mono uppercase tracking-wider mb-2 block">Context Project ID</label>
+          <label htmlFor="pilot-project" className="text-[10px] font-semibold text-muted-foreground font-mono uppercase tracking-wider mb-2 block">Authorized project</label>
           <div className="flex gap-2">
-            <Input 
-              value={projectIdInput} 
-              onChange={e => setProjectIdInput(e.target.value)} 
-              className="h-8 font-mono text-sm"
-              type="number"
-            />
-            <Button size="sm" variant="secondary" onClick={() => setProjectId(Number(projectIdInput))}>
-              Load
-            </Button>
+            <select id="pilot-project" value={projectId ?? ''} onChange={e => setProjectId(e.target.value ? Number(e.target.value) : null)}
+              disabled={projectsQuery.isLoading} className="w-full bg-background border rounded p-2 text-sm">
+              <option value="">Select project</option>
+              {projects.map(p => <option key={p.id} value={p.id}>{p.name} (#{p.id})</option>)}
+            </select>
           </div>
+          {projectsQuery.isError && <p role="alert" className="text-xs text-destructive">Authorized projects unavailable. <button onClick={() => projectsQuery.refetch()} className="underline">Retry projects</button></p>}
+          {!projectsQuery.isLoading && !projectsQuery.isError && projects.length === 0 && <p className="text-xs">No authorized projects. <a href="/projects" className="underline">Open QS projects</a></p>}
         </div>
         
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
-          {isLoading ? (
+          {!projectId ? <p className="p-4 text-xs text-muted-foreground">Select an authorized project to load its pilots.</p> : isLoading ? (
             <div className="p-4 text-xs font-mono text-muted-foreground animate-pulse">Loading pilots...</div>
           ) : error ? <div role="alert" className="p-4 text-xs text-destructive">{error.message} <button className="underline" onClick={() => refetch()}>Retry pilots</button></div> : pilots.length === 0 ? (
             <div className="p-4 text-xs text-muted-foreground text-center">No pilots found for project {projectId}.</div>
@@ -63,7 +64,7 @@ export function PilotSystemsView() {
             pilots.map((p: any) => (
               <button
                 key={p.id}
-                onClick={() => setSelectedPilot(p.id)}
+                onClick={() => setSelectedPilot({ id: p.id, projectId, scope })}
                 className="w-full text-left p-3 rounded-lg hover:bg-muted/50 transition-colors border border-transparent hover:border-border/50"
               >
                 <div className="font-semibold text-sm truncate flex items-center gap-2">
@@ -96,7 +97,7 @@ export function PilotSystemsView() {
               <label className="text-xs font-semibold uppercase tracking-wider font-mono text-muted-foreground">System Boundary</label>
               <Input value={newBoundary} onChange={e => setNewBoundary(e.target.value)} placeholder="e.g., API servers and database only" />
             </div>
-            <Button onClick={handleCreate} disabled={createPilot.isPending || !newName || !newBoundary} className="w-full font-bold">
+            <Button onClick={handleCreate} disabled={!projectId || createPilot.isPending || !newName || !newBoundary} className="w-full font-bold">
               {createPilot.isPending ? 'Creating...' : 'Register Pilot'}
             </Button>
           </div>

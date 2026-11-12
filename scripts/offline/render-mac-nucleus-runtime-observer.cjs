@@ -5,7 +5,7 @@ function build() {
   const source = fs.readFileSync(path.join(__dirname, "mac-nucleus-runtime-observer.cjs"), "utf8");
   const command = `node --input-type=commonjs <<'GP_NUCLEUS_RUNTIME_READONLY'\n` +
     `const observer={exports:{}};\n(function(require,module,exports){\n${source}\n})(require,observer,observer.exports);\n` +
-    `(async()=>{try{console.log(JSON.stringify(await observer.exports.collect()));}catch(e){\n` +
+    `(async()=>{try{console.log(JSON.stringify(await observer.exports.collect({inspectFrontend:true})));}catch(e){\n` +
     `const reason=typeof e.code==="string"&&/^[A-Z][A-Z0-9_]{0,99}$/.test(e.code)?e.code:"RUNTIME_OBSERVATION_STOPPED";\n` +
     `console.log(JSON.stringify({schema:"gp.mac-nucleus.runtime-observation.v1",status:"STOPPED",reason,localFilesWritten:false,servicesRestarted:false,productionReady:false}));process.exitCode=1;}})();\n` +
     `GP_NUCLEUS_RUNTIME_READONLY\n`;
@@ -29,10 +29,10 @@ That unsigned observation remains build evidence. It does not establish signing,
 The verified <code>2d25185f0f00c7d3b32f348004696187e06c6571</code> stage is unchanged; its inventory cannot attest these later installer/legal changes.
 A release carrying them needs its own source pin, build, complete delivered inventory, applicable signatures and native qualification.</p></section>
 <section><h2>Copy/paste: read-only runtime observation</h2>
-<p>Run without sudo on the physical Apple Silicon Mac using the selected Node 22+. It makes only four unauthenticated, bounded GET requests:
-Hub status on loopback ports 8080 and 18080, and encoder/decoder health on 7340 and 7341. These are the known project ports, not a network scan.</p>
-<p>It starts no candidate or subprocess, reads no config, credentials, keys, database or stages, and writes no local files. Existing servers may log the requests.
-Each response is capped at 16 KiB with a five-second request timeout. Only response classification, codec mode and up/down booleans are returned.</p>
+<p>Run without sudo on the physical Apple Silicon Mac using the selected Node 22+. It makes six unauthenticated, bounded GET requests:
+Hub status on loopback ports 8080 and 18080, encoder/decoder health on 7340 and 7341, and two public frontend modules on 5173. These are known project ports, not a network scan.</p>
+<p>It starts no candidate or subprocess, reads no filesystem configuration, credentials, signing keys, database or stages, and writes no local files. Existing servers may log the requests.
+Status responses are capped at 16 KiB and public modules at 512 KiB, with five-second request timeouts. Only response classifications, codec status, source fingerprints and fixed session-contract markers are returned, never module bodies or identity values.</p>
 <button id="copy" type="button">Copy read-only runtime command</button><span id="status" role="status"></span>
 <textarea id="command" readonly spellcheck="false" aria-label="Complete read-only Mac runtime command">${esc(command)}</textarea></section>
 <section><h2>Expected output</h2>
@@ -51,4 +51,19 @@ Receipt references alone are not retained PCM acceptance. Keep mirrors off unles
 Codeword savings is not net bandwidth savings. Missing gates stay NOT_READY or UNMEASURED. Cutover, keys and state/schema changes require separate authority.</p></section>
 <script>document.getElementById("copy").addEventListener("click",async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("status").textContent="Copied."}catch{e.focus();e.select();document.getElementById("status").textContent="Selected; use your system Copy shortcut."}});</script></html>`;
 }
-module.exports = { build, render };
+function renderSession() {
+  const { command, sha256 } = build();
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mac Hub local-session check</title><style>body{font:16px system-ui;line-height:1.5;background:#0b1423;color:#e8eef8;margin:auto;max-width:850px;padding:32px}textarea{box-sizing:border-box;width:100%;height:300px;background:#111e32;color:#e8eef8}button{padding:12px;background:#22d3ee;border:0;border-radius:6px}code{overflow-wrap:anywhere}</style></head><body>
+<h1>Mac Hub local-session compatibility check</h1>
+<p>The observed local-account page reports a verified installation operator. Do not create another administrator account merely to run bounded Nucleus capture. This check investigates whether the served capture panel and local session provider expose compatible contracts.</p>
+<p>On the existing Apple Silicon Mac, without sudo, copy and run the command below using the selected Node 22+. It performs six bounded unauthenticated GETs on the known local ports: 8080, 18080, 7340, 7341 and 5173. It starts no services, writes no files, reads no stored tokens or filesystem configuration, and does not capture telemetry. Servers may log requests.</p>
+<p>It examines public frontend source in memory and returns only source checksums and fixed boolean markers—not source bodies, account identifiers or credential values. Source observation does not prove what an already-open browser tab loaded.</p>
+<button id="copy">Copy read-only Mac command</button><p id="status" role="status"></p>
+<textarea id="command" readonly spellcheck="false">${esc(command)}</textarea>
+<p>Command SHA-256: <code>${sha256}</code>. This checksum is not a release signature.</p>
+<h2>Return only the sanitized JSON</h2><p>A legacy-provider marker mismatch is evidence for a narrowly reviewed frontend compatibility repair, not permission to bypass the server's identity checks. A missing source route remains UNKNOWN. Do not reinstall, restart, change keys, clear browser storage or alter accounts.</p>
+<p>After any separately approved source delivery and acceptance, repeat the one-shot native Mac capture; verify actual restoration and retained encoder/decoder receipts before independent VeriGate evaluation. Sovereign Pi 1 remains a later test. Neither this check nor the local-model pilot establishes production acceptance.</p>
+<p>Installation and update authority remains with the existing Guardian Posse Operations Manual; this is only a read-only diagnostic work instruction.</p>
+<script>document.getElementById("copy").onclick=async()=>{const t=document.getElementById("command");try{await navigator.clipboard.writeText(t.value);document.getElementById("status").textContent="Copied. Run in the Mac Terminal."}catch{t.focus();t.select();document.getElementById("status").textContent="Selected. Use your Copy shortcut."}};</script></body></html>`;
+}
+module.exports = { build, render, renderSession };

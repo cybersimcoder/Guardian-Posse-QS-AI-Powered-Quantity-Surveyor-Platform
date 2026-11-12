@@ -3,6 +3,26 @@ name: GitHub baseline sync safety
 description: How to avoid misreading Git divergence and overwriting a private remote from stale local tracking data.
 ---
 
+Combined GitHub release creation and asset upload can fail after creating the
+draft. Inspect the retained draft and its assets before retrying any creation,
+and do not claim that a rejected attachment was delivered.
+
+**Why:** An asset upload returned HTTP 400 after the draft already existed with
+no assets. Repeating release creation would misinterpret a partial mutation.
+
+**How to apply:** Recover by release ID, keep it unpublished, correct its notes,
+and preserve the intended tag and target explicitly when updating metadata.
+
+The GitHub CLI run-level jobs lookup can return 404 while individual check/job
+metadata and job logs remain accessible through the same authorized channel.
+
+**Why:** Required promotion checks were readable through commit check runs and
+individual job endpoints even when the run-level log command failed.
+
+**How to apply:** Use the check's job ID to inspect its steps and bounded failure
+context. If logs require escape-sequence opt-in, strip terminal escapes before
+inspection. Do not infer revoked repository authorization from this mismatch.
+
 An isolated Git checkout can still inherit an LFS storage path inside the
 protected workspace Git directory. Constrain LFS storage to the isolated
 repository before checkout; skipping smudge is appropriate only for unchanged
@@ -15,6 +35,11 @@ LFS store, hit Git protection, and left an initializing worktree and index lock.
 workspace, and verify no checkout process remains before removing a stale
 scratch-specific lock. Never bypass workspace Git protection or treat an LFS
 pointer as the original attachment.
+
+Inherited LFS filters can still execute during a scratch checkout despite a
+skip-smudge request. For source-only review, disable those filters explicitly
+in the scratch repository and keep its LFS storage isolated. This preserves
+pointer bytes only and does not qualify the original media.
 
 A successful Git push can precede the pull-request API's new head readback.
 Confirm the expected ref and tree with bounded read-only retries before declaring

@@ -36,6 +36,7 @@ import {
   type AuditTrailReceipt,
 } from "@workspace/db/schema";
 import { desc, sql } from "drizzle-orm";
+import { ensureAuditEvidenceSchema } from "./auditEvidenceSchema.js";
 
 export const GENESIS_AUR_TAG = "0".repeat(64) as string;
 const AUR_LOCK_KEY = 0x41555220n; // "AUR " in hex
@@ -79,10 +80,17 @@ export async function recordAuditEvent(input: {
   actionSummaryHash: string;
   outcome: AuditOutcome;
 }): Promise<AuditTrailReceipt | null> {
+  await ensureAuditEvidenceSchema();
+  return db.transaction(tx => recordAuditEventInTransaction(tx, input));
+}
+
+/** Share the caller's transaction so a calculation and all its receipts commit atomically. */
+export async function recordAuditEventInTransaction(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  input: { eventType: AuditEventType; actor: string; resourceId: string; actionSummaryHash: string; outcome: AuditOutcome },
+): Promise<AuditTrailReceipt | null> {
   const key = getKey();
   const issuedAt = new Date().toISOString();
-
-  return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(${AUR_LOCK_KEY})`);
 
     const prev = await tx
@@ -111,7 +119,6 @@ export async function recordAuditEvent(input: {
       .returning();
 
     return row ?? null;
-  });
 }
 
 export async function getAurChain(limit = 50): Promise<AuditTrailReceipt[]> {

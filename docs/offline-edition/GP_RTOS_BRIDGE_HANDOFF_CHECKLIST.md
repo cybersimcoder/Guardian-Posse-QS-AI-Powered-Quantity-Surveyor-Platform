@@ -105,6 +105,13 @@ a read-only acceptance step; those need separately approved isolated evaluation.
 
 ## 5. Separate operational and evidence gates
 
+- [ ] For a fresh signed timing report, use the ordered commissioning handoff
+      register in the single operator manual, **WI-RTOS-04**, together with
+      **WI-RTOS-03**. The historical receipt's 12 public-demo-key HMAC matches
+      do not satisfy its signature gates. Preparation authorizes zero attempts.
+- [ ] Obtain separate local credential-read approval before the timing producer's
+      `inspect` mode; it loads the existing node signing key even though it does
+      not execute a worker. Do not confuse it with credential-free source inventory.
 - [ ] Qualify the authenticated approval issuer; web login is not execution authority.
 - [ ] Approve data custody and retention before any non-synthetic input is submitted.
       Current bridge input files are private, not encrypted by this bridge.

@@ -1,0 +1,150 @@
+{
+  "schema": "gp.rtos.mac.commissioning-requirements.v1",
+  "documentKind": "requirements-only-not-executable-config",
+  "status": "PREPARED_BLOCKED_FOR_EXECUTION",
+  "operatorStartingPoint": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md#wi-rtos-04-prepare-commissioning-of-an-isolated-mac-bridge",
+  "installationApproved": false,
+  "keyCreationApproved": false,
+  "enrollmentApproved": false,
+  "executionApproved": false,
+  "publicationApproved": false,
+  "productionReady": false,
+  "observations": {
+    "basis": "operator-returned-diagnostic-output-not-independent-attestation",
+    "target": "darwin-arm64",
+    "isolatedSourceStageReported": "SOURCE_STAGED_VERIFIED",
+    "sourceFilesReported": 7,
+    "applicationImportedReported": false,
+    "workerExecutedReported": false,
+    "credentialsReadReported": false,
+    "expectedBridgeStateParent": "not-found-at-checked-location",
+    "boundedMatchingRtosLaunchFilesReported": 0,
+    "globalBridgeAbsenceEstablished": false,
+    "historicalReceiptInspection": {
+      "basis": "operator-returned-local-inspection-not-independent-attestation",
+      "historicalBytesMatched": true,
+      "format": "GP_HARNESS_V1_HMAC_SHA256",
+      "hmacTagsInspected": 12,
+      "publicDemoKeyMatchingTags": 12,
+      "asymmetricSignatureInRecognizedSchema": false,
+      "detachedSignaturesInspected": false,
+      "trustedSignerEstablished": false,
+      "wholeDocumentAuthentication": "NOT_ESTABLISHED",
+      "hardwareTimingQualification": "NOT_ESTABLISHED",
+      "eligibleAsFreshSignedTimingEvidence": false
+    }
+  },
+  "release": {
+    "status": "NOT_PROVIDED",
+    "nativeWorkerArchive": null,
+    "detachedPublisherSignature": null,
+    "publisherPublicKeyFile": null,
+    "independentPublisherSpkiSha256": null,
+    "approvedAppleTeamId": null,
+    "approvedSignedBinarySha256": null,
+    "approvedSourceCommit": null,
+    "sourceProvenanceEvidence": null
+  },
+  "binding": {
+    "status": "NOT_PROVIDED",
+    "ownerId": null,
+    "workspaceId": null,
+    "projectId": null,
+    "nodeId": null,
+    "environment": null,
+    "policySha256": null,
+    "declaredDeadlineMs": null,
+    "maxInputBytes": null,
+    "workerTimeoutMs": null,
+    "scope": "hosted_posix",
+    "measuredBoundary": "governed-job-lifecycle-including-validation-spawn-roundtrip-and-durable-journaling",
+    "evaluationInput": "synthetic-until-separate-data-custody-approval"
+  },
+  "nativeAuthority": {
+    "status": "NOT_QUALIFIED_BY_THIS_RECORD",
+    "authorityPublicKeyFile": null,
+    "independentAuthoritySpkiSha256": null,
+    "ownerProjectIssuerQualificationEvidence": null,
+    "distinctPublisherAuthorityNodePinsRequired": true
+  },
+  "nodeCustody": {
+    "status": "NOT_VERIFIED",
+    "enrollmentEvidence": null,
+    "nodePublicKeyFile": null,
+    "independentNodeSpkiSha256": null,
+    "localSigningKeyCustodyConfirmed": false,
+    "privateKeyMaterialPermittedInRecord": false
+  },
+  "configuration": {
+    "status": "NOT_PROVIDED",
+    "approvedConfigPath": null,
+    "independentlyApprovedExactFileSha256": null,
+    "stateRootCreatedByPreparation": false,
+    "canonicalStateRootRule": "$HOME/Library/Application Support/GuardianPosse/GP_RTOS/bridge/<approved-nodeId>",
+    "requiredRuntimeFields": [
+      "schema", "ownerId", "workspaceId", "projectId", "nodeId",
+      "policyDigest", "binaryPath", "binarySha256", "appleTeamId",
+      "authorityPublicKeyFile", "authorityKeyId", "releasePublisherKeyId",
+      "nodePublicKeyFile", "nodePrivateKeyFile", "nodeKeyId",
+      "stateRoot", "maxInputBytes", "timeoutMs"
+    ]
+  },
+  "timingPublication": {
+    "status": "NOT_PROVIDED",
+    "signedApprovalFile": null,
+    "authorityPublicKeyFile": null,
+    "independentAuthoritySpkiSha256": null,
+    "receiverApprovalInstallationEvidence": null,
+    "receiverCurrentSequenceRevocationEvidence": null,
+    "sourceIdMustEqualBridgeNodeId": true
+  },
+  "firstSignedTimingEvaluation": {
+    "status": "REQUIREMENTS_ONLY_NOT_AUTHORIZED",
+    "attemptsAuthorizedByThisRecord": 0,
+    "freshExecutionRequired": true,
+    "historicalReceiptResigningPermitted": false,
+    "inputCustody": "operator-approved-synthetic-bytes-only",
+    "inputBytes": null,
+    "inputSha256": null,
+    "deadlineChosenBeforeExecution": true,
+    "scope": "hosted_posix",
+    "clock": "monotonic_process_elapsed",
+    "inspectionRequiresSeparateLocalCredentialReadApproval": true,
+    "separateExecutionTicketRequired": true,
+    "separatePublicationApprovalRequired": true,
+    "separateReceiverAdmissionRequired": true,
+    "gateEvidence": [
+      {"gate": "signed-worker-release", "status": "BLOCKED_NOT_PROVIDED", "evidenceRef": null},
+      {"gate": "native-candidate-verification", "status": "NOT_WITNESSED", "evidenceRef": null},
+      {"gate": "issuer-and-node-custody", "status": "BLOCKED_NOT_PROVIDED", "evidenceRef": null},
+      {"gate": "isolated-configuration-and-policy", "status": "BLOCKED_NOT_PROVIDED", "evidenceRef": null},
+      {"gate": "synthetic-input-and-deadline", "status": "BLOCKED_NOT_PROVIDED", "evidenceRef": null},
+      {"gate": "local-inspection", "status": "NOT_AUTHORIZED_BY_THIS_RECORD", "evidenceRef": null},
+      {"gate": "receiver-source-approval", "status": "BLOCKED_NOT_PROVIDED", "evidenceRef": null},
+      {"gate": "one-exact-job-execution", "status": "NOT_AUTHORIZED_BY_THIS_RECORD", "evidenceRef": null},
+      {"gate": "local-signature-and-binding-verification", "status": "NOT_WITNESSED", "evidenceRef": null},
+      {"gate": "receiver-acceptance-and-public-readback", "status": "NOT_WITNESSED", "evidenceRef": null}
+    ],
+    "requiredLocalEvidence": [
+      "original-signed-execution-ticket",
+      "signed-accepted-and-terminal-receipt-pair",
+      "timing-intent",
+      "timing-local-evidence",
+      "exact-original-timing-submission",
+      "independently-pinned-public-verification-material"
+    ],
+    "requiredReceiverEvidence": [
+      "current-source-approval-sequence-and-revocation-check",
+      "retained-accepted-original-submission-and-approval",
+      "matching-sanitized-public-event"
+    ],
+    "localEvidenceCreatedByPreparation": false,
+    "receiverEvidenceCreatedByPreparation": false,
+    "hardwareClockAttested": false,
+    "wcetQualified": false,
+    "continuousServiceQualified": false
+  },
+  "nextPermittedAction": "collect-public-release-and-approval-references-without-host-mutation",
+  "runtimeConfigGenerationPermitted": false,
+  "automaticRetryPermitted": false
+}

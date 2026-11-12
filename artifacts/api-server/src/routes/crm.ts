@@ -10,6 +10,10 @@ import { crmClientsRouter } from "./crm-clients.js";
 import { offlineRecruitingRouter } from "./crm-offline-recruiting.js";
 import { crmCalendlyRouter } from "./crm-calendly.js";
 import { crmContactImportRouter } from "./crm-contact-import.js";
+import { crmStrategyReviewRouter } from "./crm-strategy-review.js";
+import { crmFollowUpsRouter } from "./crm-follow-ups.js";
+import { crmSalesAiRouter } from "./crm-sales-ai.js";
+import { crmLeadStrategyInput } from "../services/crmLeadStrategy.js";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
 import { ensureCanCharge, chargeCredits, QuotaExceededError } from "../lib/hunterQuota.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
@@ -25,6 +29,12 @@ import { getUserEmail, requireAuth } from "../middleware/security.js";
 import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
 import { authorizeCrmDealMutation } from "../services/crmDealAuthorization.js";
 import { verifyCrmAuditChain } from "../lib/crmAuditIntegrity.js";
+import { crmContactUpdateInput, crmContactSearchInput, crmContactSearchWhere } from "../services/crmContactInput.js";
+import { crmActivityInput, crmActivityQuery } from "../services/crmActivityInput.js";
+import { CRM_CONTACT_ASSIGNEES, crmContactAssigneeInput } from "../services/crmContactAssignees.js";
+import { crmOpportunityInput, opportunityEligibleStages } from "../services/crmOpportunityInput.js";
+import { normalizeCrmTags, crmTagsInput } from "../services/crmTags.js";
+import { CrmJourneyError, crmJourneyId, resolveMeetingRelationship } from "../services/crmJourneyRelationships.js";
 import {
   appendCrmAuditLog as appendAuditLog,
   appendCrmAuditLogInTransaction as appendAuditLogInTransaction,
@@ -34,6 +44,9 @@ export const crmRouter = Router();
 // CRM resources use the existing shared-workspace model. Authenticate the
 // entire CRM surface without assigning or backfilling ownership on legacy rows.
 crmRouter.use(requireAuth);
+crmRouter.use(crmStrategyReviewRouter);
+crmRouter.use(crmFollowUpsRouter);
+crmRouter.use(crmSalesAiRouter);
 crmRouter.use(crmContactImportRouter);
 crmRouter.use("/calendly", crmCalendlyRouter);
 crmRouter.use("/offline-recruiting", offlineRecruitingRouter);
@@ -92,24 +105,76 @@ async function mintCrtaReceipt(action: string, payload: object): Promise<{ hash:
 
 // ── Contacts ─────────────────────────────────────────────────────────────────
 
-crmRouter.get("/contacts", async (req, res) => {
+crmRouter.get("/contact-assignees", (_req, res) => {
+  res.json(CRM_CONTACT_ASSIGNEES);
+});
+
+crmRouter.get("/tags", async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   try {
-    const { stage, search } = req.query as Record<string, string>;
-    const conditions: ReturnType<typeof eq>[] = [];
-    if (stage) conditions.push(eq(crmContacts.stage, stage));
-    if (search) {
-      conditions.push(
-        or(
-          ilike(crmContacts.firstName, `%${search}%`),
-          ilike(crmContacts.lastName, `%${search}%`),
-          ilike(crmContacts.company, `%${search}%`),
-          ilike(crmContacts.email, `%${search}%`)
-        ) as ReturnType<typeof eq>
-      );
-    }
-    const rows = conditions.length > 0
-      ? await db.select().from(crmContacts).where(and(...conditions)).orderBy(desc(crmContacts.updatedAt))
-      : await db.select().from(crmContacts).orderBy(desc(crmContacts.updatedAt));
+    const result = await db.execute(sql`
+      SELECT DISTINCT btrim(tag.value) AS value FROM crm_contacts
+      CROSS JOIN LATERAL jsonb_array_elements_text(
+        CASE WHEN jsonb_typeof(tags) = 'array' THEN tags ELSE '[]'::jsonb END
+      ) AS tag(value)
+      WHERE length(btrim(tag.value)) BETWEEN 1 AND 200
+      ORDER BY value
+    `);
+    const tags = normalizeCrmTags(result.rows.map(row => String(row.value)));
+    return res.json(tags.sort((a, b) => a.localeCompare(b)));
+  } catch {
+    return res.status(503).json({ error: "Saved tags could not be loaded. Existing tags have not been changed." });
+  }
+});
+
+crmRouter.post("/contacts/:id/opportunities", async (req, res) => {
+  const contactId = Number(req.params.id);
+  if (!Number.isSafeInteger(contactId) || contactId <= 0 || contactId > 2147483647)
+    return res.status(400).json({ error: "Invalid contact ID." });
+  const input = crmOpportunityInput.safeParse(req.body);
+  if (!input.success) return res.status(400).json({ error: "Enter a title, nonnegative amount, open sales stage, probability from 0 to 100, and a valid expected close date." });
+  const actor = getUserEmail(req);
+  if (!actor) return res.status(401).json({ error: "Sign in before creating an opportunity." });
+  try {
+    const result = await db.transaction(async tx => {
+      const [contact] = await tx.select().from(crmContacts).where(eq(crmContacts.id, contactId)).for("share");
+      if (!contact) return { error: "Contact not found.", status: 404 } as const;
+      if (!opportunityEligibleStages.has(contact.stage))
+        return { error: "Qualify this contact before creating an opportunity.", status: 409 } as const;
+      const fields = { ...input.data, contactId };
+      const receipt = await mintCrtaReceipt("deal.created", fields);
+      const [deal] = await tx.insert(crmDeals).values({
+        ...fields, ownerEmail: actor, omegaScore: computeOmegaScore({ stage: fields.stage }),
+        crtaReceiptHash: receipt.hash,
+      }).returning();
+      await appendAuditLogInTransaction(tx, "deal.created", "deal", deal.id, fields, actor);
+      const activityFields = {
+        contactId, dealId: deal.id, type: "note", subject: `Opportunity created: ${deal.title}`,
+        body: `Stage: ${deal.stage}\nAmount: ${deal.value}\nProbability: ${deal.probability}%\nExpected close: ${deal.closeDate}`,
+      };
+      const activityReceipt = await mintCrtaReceipt("activity.logged", activityFields);
+      const [activity] = await tx.insert(crmActivities).values({
+        ...activityFields, crtaReceiptHash: activityReceipt.hash, govRndCoSig: activityReceipt.govCoSig,
+      }).returning();
+      await appendAuditLogInTransaction(tx, "activity.logged", "activity", activity.id, {
+        contactId, dealId: deal.id, type: activity.type, subject: activity.subject,
+      }, actor);
+      return { opportunity: { ...deal, contactName: `${contact.firstName} ${contact.lastName}` }, status: 201 } as const;
+    });
+    if (result.status !== 201) return res.status(result.status).json({ error: result.error });
+    return res.status(201).json(result.opportunity);
+  } catch {
+    console.error("[CRM] opportunity transaction failed");
+    return res.status(500).json({ error: "The opportunity could not be saved." });
+  }
+});
+
+crmRouter.get("/contacts", async (req, res) => {
+  const query = crmContactSearchInput.safeParse(req.query);
+  if (!query.success) return res.status(400).json({ error: "Invalid contact search or filter." });
+  try {
+    const rows = await db.select().from(crmContacts).where(crmContactSearchWhere(query.data))
+      .orderBy(desc(crmContacts.updatedAt), desc(crmContacts.id));
 
     res.json(rows.map(r => ({
       ...r,
@@ -122,6 +187,12 @@ crmRouter.get("/contacts", async (req, res) => {
 });
 
 crmRouter.post("/contacts", async (req, res) => {
+  const tagInput = crmTagsInput.optional().safeParse(req.body.tags);
+  if (!tagInput.success) return res.status(400).json({ error: "Choose up to 50 nonblank tags, each at most 200 characters." });
+  const assignment = crmContactAssigneeInput.safeParse(req.body.assignedTo);
+  if (!assignment.success) return res.status(400).json({ error: "Choose a configured admin or Unassigned." });
+  const strategy = crmLeadStrategyInput.nullable().optional().safeParse(req.body.leadStrategy);
+  if (!strategy.success) return res.status(400).json({ error: "Invalid lead strategy metadata." });
   try {
     const { firstName, lastName, email, phone, company, title, stage, cmmcPosture, tags, notes } = req.body;
     const omegaScore = computeOmegaScore({ stage: stage ?? "prospect", cmmcPosture });
@@ -136,14 +207,18 @@ crmRouter.post("/contacts", async (req, res) => {
         phone: phone ?? null,
         company: company ?? null,
         title: title ?? null,
+        assignedTo: assignment.data ?? null,
         stage: stage ?? "prospect",
         omegaScore,
         cmmcPosture: cmmcPosture ?? "none",
-        tags: tags ?? [],
+        tags: tagInput.data ?? [],
         notes: notes ?? null,
+        leadStrategy: strategy.data ?? null,
         crtaReceiptHash: hash,
       }).returning();
-      await appendAuditLogInTransaction(tx, "contact.created", "contact", created.id, { firstName, lastName }, actor);
+      await appendAuditLogInTransaction(tx, "contact.created", "contact", created.id, {
+        firstName, lastName, assignedTo: assignment.data ?? null,
+      }, actor);
       return created;
     });
     res.status(201).json({ ...contact, tags: (contact.tags as string[]) ?? [] });
@@ -165,22 +240,24 @@ crmRouter.get("/contacts/:id", async (req, res) => {
 });
 
 crmRouter.patch("/contacts/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ error: "Invalid contact ID." });
+  const parsed = crmContactUpdateInput.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid contact changes. Check names, email, stage, posture, tags and field lengths. Only editable contact fields are accepted." });
   try {
-    const id = parseInt(req.params.id);
-    const updates = req.body;
-    if (updates.stage || updates.cmmcPosture) {
-      const existing = await db.select().from(crmContacts).where(eq(crmContacts.id, id));
-      if (!existing[0]) return res.status(404).json({ error: "Not found" });
-      updates.omegaScore = computeOmegaScore({
-        stage: updates.stage ?? existing[0].stage,
-        cmmcPosture: updates.cmmcPosture ?? existing[0].cmmcPosture,
-      });
-    }
-    const { hash } = await mintCrtaReceipt("contact.updated", { id, ...updates });
-    updates.crtaReceiptHash = hash;
-    updates.updatedAt = new Date();
-
     const updated = await db.transaction(async tx => {
+      const [existing] = await tx.select().from(crmContacts).where(eq(crmContacts.id, id)).for("update");
+      if (!existing) return null;
+      const { hash } = await mintCrtaReceipt("contact.updated", { id, ...parsed.data });
+      const updates = {
+        ...parsed.data,
+        omegaScore: parsed.data.stage !== undefined || parsed.data.cmmcPosture !== undefined ? computeOmegaScore({
+          stage: parsed.data.stage ?? existing.stage,
+          cmmcPosture: parsed.data.cmmcPosture ?? existing.cmmcPosture,
+        }) : existing.omegaScore,
+        crtaReceiptHash: hash,
+        updatedAt: new Date(),
+      };
       const [row] = await tx.update(crmContacts).set(updates).where(eq(crmContacts.id, id)).returning();
       if (row) await appendAuditLogInTransaction(tx, "contact.updated", "contact", id, updates, getUserEmail(req) ?? "unknown");
       return row;
@@ -188,7 +265,7 @@ crmRouter.patch("/contacts/:id", async (req, res) => {
     if (!updated) return res.status(404).json({ error: "Contact not found" });
     res.json({ ...updated, tags: (updated.tags as string[]) ?? [] });
   } catch (err) {
-    console.error("[CRM] PATCH /contacts/:id error:", err);
+    console.error("[CRM] PATCH /contacts/:id transaction failed");
     res.status(500).json({ error: "Internal server error" });
   }
 });
@@ -414,16 +491,16 @@ crmRouter.delete("/deals/:id", async (req, res) => {
 // ── Activities ────────────────────────────────────────────────────────────────
 
 crmRouter.get("/activities", async (req, res) => {
+  const parsed = crmActivityQuery.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid event history filters or page." });
   try {
-    const { contactId, dealId, limit } = req.query as Record<string, string>;
+    const { contactId, dealId, limit = 50, offset = 0 } = parsed.data;
     const conditions: ReturnType<typeof eq>[] = [];
-    if (contactId) conditions.push(eq(crmActivities.contactId, parseInt(contactId)));
-    if (dealId) conditions.push(eq(crmActivities.dealId, parseInt(dealId)));
+    if (contactId) conditions.push(eq(crmActivities.contactId, contactId));
+    if (dealId) conditions.push(eq(crmActivities.dealId, dealId));
 
-    const query = db.select().from(crmActivities).orderBy(desc(crmActivities.createdAt));
-    const rows = conditions.length > 0
-      ? await query.where(and(...conditions)).limit(limit ? parseInt(limit) : 50)
-      : await query.limit(limit ? parseInt(limit) : 50);
+    const rows = await db.select().from(crmActivities).where(and(...conditions))
+      .orderBy(desc(crmActivities.createdAt), desc(crmActivities.id)).limit(limit).offset(offset);
 
     res.json(rows);
   } catch (err) {
@@ -432,12 +509,27 @@ crmRouter.get("/activities", async (req, res) => {
 });
 
 crmRouter.post("/activities", async (req, res) => {
+  const parsed = crmActivityInput.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Check the event type, subject (required, up to 300 characters), details and outcome. Only editable event fields are accepted." });
   try {
-    const { contactId, dealId, type, subject, body, outcome } = req.body;
-    const { hash, govCoSig } = await mintCrtaReceipt("activity.logged", { contactId, dealId, type, subject });
+    const { contactId, dealId, type, subject, body, outcome } = parsed.data;
 
     const actor = getUserEmail(req) ?? "unknown";
     const activity = await db.transaction(async tx => {
+      if (contactId) {
+        const [contact] = await tx.select({ id: crmContacts.id }).from(crmContacts).where(eq(crmContacts.id, contactId));
+        if (!contact) return { error: "Contact not found.", status: 404 } as const;
+      }
+      if (dealId) {
+        const [deal] = await tx.select({ contactId: crmDeals.contactId }).from(crmDeals).where(eq(crmDeals.id, dealId));
+        if (!deal) return { error: "Deal not found.", status: 404 } as const;
+        if (contactId && deal.contactId !== contactId)
+          return { error: "The deal belongs to a different contact.", status: 409 } as const;
+      }
+      const { hash, govCoSig } = await mintCrtaReceipt("activity.logged", {
+        contactId: contactId ?? null, dealId: dealId ?? null, type, subject,
+        body: body ?? null, outcome: outcome ?? null,
+      });
       const [created] = await tx.insert(crmActivities).values({
         contactId: contactId ?? null,
         dealId: dealId ?? null,
@@ -448,9 +540,12 @@ crmRouter.post("/activities", async (req, res) => {
         crtaReceiptHash: hash,
         govRndCoSig: govCoSig,
       }).returning();
-      await appendAuditLogInTransaction(tx, "activity.logged", "activity", created.id, { type, subject }, actor);
+      await appendAuditLogInTransaction(tx, "activity.logged", "activity", created.id, {
+        contactId: contactId ?? null, dealId: dealId ?? null, type, subject,
+      }, actor);
       return created;
     });
+    if ("error" in activity) return res.status(activity.status).json({ error: activity.error });
     res.status(201).json(activity);
   } catch (err) {
     console.error("[CRM] POST /activities error:", err);
@@ -883,7 +978,11 @@ const meetingObjectStorage = new ObjectStorageService();
 /** List all meetings, joined with contact/deal names */
 crmRouter.get("/meetings", async (req, res) => {
   try {
-    const rows = await db.select().from(crmMeetings).orderBy(desc(crmMeetings.heldAt)).limit(500);
+    const conditions = [
+      req.query.contactId !== undefined ? eq(crmMeetings.contactId, crmJourneyId(req.query.contactId)) : undefined,
+      req.query.dealId !== undefined ? eq(crmMeetings.dealId, crmJourneyId(req.query.dealId)) : undefined,
+    ];
+    const rows = await db.select().from(crmMeetings).where(and(...conditions)).orderBy(desc(crmMeetings.heldAt)).limit(500);
     const cIds = [...new Set(rows.map(r => r.contactId).filter(Boolean) as number[])];
     const dIds = [...new Set(rows.map(r => r.dealId).filter(Boolean) as number[])];
     const [contacts, deals] = await Promise.all([
@@ -901,6 +1000,7 @@ crmRouter.get("/meetings", async (req, res) => {
       dealTitle: r.dealId ? dMap[r.dealId] ?? null : null,
     })));
   } catch (err) {
+    if (err instanceof CrmJourneyError) return res.status(err.status).json({ error: err.message });
     console.error("[CRM] GET /meetings error:", err);
     res.status(500).json({ error: "Internal server error" });
   }
@@ -913,14 +1013,14 @@ crmRouter.post("/meetings", async (req, res) => {
             attendees, location, notes, outcome, followUpRequired } = req.body;
     if (!title || !heldAt) return res.status(400).json({ error: "title and heldAt required" });
 
-    const { hash } = await mintCrtaReceipt("meeting.created", { title, meetingType, heldAt });
     const row = await db.transaction(async tx => {
+      const relationship = await resolveMeetingRelationship(tx, { contactId, dealId });
+      const { hash } = await mintCrtaReceipt("meeting.created", { title, meetingType, heldAt, ...relationship });
       const [created] = await tx.insert(crmMeetings).values({
         title, meetingType: meetingType ?? "meeting",
         heldAt: new Date(heldAt),
         durationMinutes: durationMinutes ?? null,
-        contactId: contactId ?? null,
-        dealId: dealId ?? null,
+        ...relationship,
         workOrderId: workOrderId ?? null,
         attendees: attendees ?? null,
         location: location ?? null,
@@ -934,13 +1034,14 @@ crmRouter.post("/meetings", async (req, res) => {
         "meeting.created",
         "meeting",
         created.id,
-        { title, meetingType, heldAt },
+        { title, meetingType, heldAt, ...relationship },
         getUserEmail(req) ?? "unknown",
       );
       return created;
     });
     res.status(201).json(row);
   } catch (err) {
+    if (err instanceof CrmJourneyError) return res.status(err.status).json({ error: err.message });
     console.error("[CRM] POST /meetings error:", err);
     res.status(500).json({ error: "Internal server error" });
   }

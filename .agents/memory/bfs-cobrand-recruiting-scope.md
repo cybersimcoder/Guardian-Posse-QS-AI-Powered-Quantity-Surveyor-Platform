@@ -3,6 +3,20 @@ name: BFS co-brand and recruiting navigation scope
 description: Customer-approved branding placements and limits on the Talent Scout navigation surface
 ---
 
+## Deleted recruiter-guide reference
+
+The BFS Recruiter Guide Reference app is deleted and must not be restored or
+counted as an active offline frontend. This does not remove BFS recruiting
+features, approved branding or historical qualification evidence.
+
+**Why:** On 2026-11-07 the operator corrected the proposed restoration: “the BFS
+Guide is supposed to be deleted.”
+
+**How to apply:** Exclude this reference app from current startup, readiness,
+port and source inventories. Do not reimport its uploaded PPTX or reinstate it
+from an older source pin. Preserve independent BFS business features and
+historical receipts; never rewrite old twelve-frontend observations as eleven.
+
 Use the supplied Brown Federal Services logo as the authoritative BFS artwork, preserving its full wordmark and proportions. The agreed co-brand placements are the Guardian QS header and Talent Scout landing hero; BFS white-label branding is an explicit choice for the selected authorized workspace, never a global override.
 
 Guardian Posse is the primary platform identity; retain Brown Federal Services as the visible approved co-brand. Guardian QS remains a product/workspace name, not a replacement parent brand.

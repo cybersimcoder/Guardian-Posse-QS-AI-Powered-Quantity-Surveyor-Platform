@@ -116,9 +116,13 @@ test("mirror projection reports only bounded counters and sanitized errors", () 
 });
 test("copy/paste document has parseable complete command and honest scope", () => {
   const { command } = build();
+  assert.ok(command.startsWith("/usr/bin/env -u NODE_OPTIONS -u NODE_PATH -u NODE_USE_ENV_PROXY "));
+  for (const key of ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"])
+    assert.ok(command.split("\n")[0].includes(`-u ${key}`));
   new Function(command.slice(command.indexOf("\n") + 1, command.lastIndexOf("GP_MAC_PUBLISHER_READONLY")));
   const html = render();
   assert.ok(html.includes("without sudo")); assert.ok(html.includes("protected status route may return 401/403"));
   assert.ok(html.includes("productionReady: false")); assert.ok(html.includes("Existing servers may log"));
   assert.ok(!command.includes("find-generic-password"));
+  assert.ok(html.includes("stop; do not install or upgrade tools"));
 });

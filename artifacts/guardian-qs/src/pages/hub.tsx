@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
-import { PcmGovernanceSchematic } from "@/components/branding/PcmGovernanceSchematic";
+import { LandingTelemetryPanel } from "@/components/branding/LandingTelemetryPanel";
 import { SoftwareFlowGraphic } from "@/components/branding/SoftwareFlowGraphic";
 import { StartHere } from "@/components/home/StartHere";
 import DonateButton from "@/components/DonateButton";
@@ -20,6 +20,7 @@ import { PiEdgeAIModal } from "@/components/PiEdgeAIModal";
 import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
 import GpStackModal from "@/components/GpStackModal";
 import AiGovernanceMap from "@/components/AiGovernanceMap";
+import { EcosystemDirectory } from "@/components/home/EcosystemDirectory";
 import { getApiBase } from "@/lib/api";
 import { START_PROJECT_HREF, rememberStartProjectIntent } from "@/lib/startProjectIntent";
 import { resolveHubUrl } from "@/lib/hubUrl";
@@ -1247,7 +1248,8 @@ export default function Hub() {
           <div className="absolute bottom-0 right-0 w-[400px] h-[220px] rounded-full bg-primary/6 blur-3xl" />
         </div>
 
-        <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pt-8 sm:pt-12 pb-9 sm:pb-8">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-10 pb-8 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-10">
+          <div className="lg:pt-2">
           {/* ── Main stack: GP on top / BFS AI on bottom ── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -1293,10 +1295,13 @@ export default function Hub() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.22 }}
-            className="text-lg text-muted-foreground max-w-2xl mb-8 leading-relaxed"
+            className="text-lg text-muted-foreground max-w-2xl mb-3 leading-relaxed"
           >
             Create or select a project, add approved data, and use its connected tools to analyze and review the work. People keep the decisions.
           </motion.p>
+          <p className="text-xs font-mono uppercase tracking-widest text-secondary mb-8" data-testid="hero-demo-qualifier">
+            Demonstration on a fixed reference dataset. Not a regulatory release or site approval.
+          </p>
 
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -1331,39 +1336,71 @@ export default function Hub() {
               target="_blank"
               rel="noopener noreferrer"
               data-testid="hero-contact-us"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground font-semibold text-sm hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Contact us <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
+            <a
+              href="/office-governance-demo"
+              data-testid="hero-governance-telemetry"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Governance Telemetry <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a
+              href="/rtos-telemetry"
+              data-testid="hero-rtos-telemetry"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              RTOS Telemetry <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </a>
           </motion.div>
+          </div>
 
-        </div>
-        <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pb-6 sm:pb-8">
-          <PcmGovernanceSchematic />
+          <div className="relative mt-8 lg:mt-0">
+            <LandingTelemetryPanel />
+          </div>
         </div>
       </section>
 
       <StartHere onBrowse={() => setShowLibrary(true)} />
 
-      {/* Pillars: only AI Governance and AI Cybersecurity stay on the default home. */}
+      <section className="relative z-[1] border-b border-cyan-400/25 bg-[#0b192b]" aria-labelledby="nuclear-air-title" data-testid="home-nuclear-air-monitoring">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8 py-9 flex flex-col md:flex-row md:items-center gap-6">
+          <div className="flex-1">
+            <p className="text-xs font-mono uppercase tracking-widest text-cyan-300 mb-2">Nuclear customer workflows · Sandbox</p>
+            <h2 id="nuclear-air-title" className="text-2xl font-bold">From weekly iCAM downloads to location-based air-monitoring charts.</h2>
+            <p className="mt-3 text-sm text-foreground/75 max-w-3xl">Explore 13 monitors, daily averages, location history and traceable draft reports.
+              Try synthetic readings or a normalized CSV in your browser. Raw instrument mapping and site-approved reporting rules are pending; no compliance or release decision is made.</p>
+          </div>
+          <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/air-monitoring-sandbox`} data-testid="link-air-monitoring-sandbox"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-200 focus-visible:ring-2 focus-visible:ring-white">
+            Air Monitoring Sandbox <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      </section>
+
+      {/* Customer outcomes: AI governance, compliance evidence and cybersecurity. */}
       <SoftwareFlowGraphic />
 
       <section className="relative z-[1] border-b border-border/40" data-testid="home-pillars">
         <div className="mx-auto max-w-5xl px-5 sm:px-8 py-12 grid md:grid-cols-2 gap-6">
           <div className="rounded-xl border border-cyan-400/30 bg-[#111c33] shadow-lg shadow-black/30 p-7">
             <h2 className="text-2xl font-display font-bold mb-2">AI Governance</h2>
-            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Policy checks, explicit approval and retained receipts for governed actions. Open the evidence workspace to collect and review their provenance.</p>
+            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Policy checks, explicit human approval and retained receipts for AI-assisted actions. The evidence workspace is where you collect them and review where each one came from. The AI Governer button explains the sign-in step before anything opens.</p>
             <div className="flex flex-wrap gap-3">
               <a href={resolveHubUrl("/ai-governance-evidence/")} data-testid="link-ai-governance-evidence" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90">AI Governance Evidence <ArrowRight className="w-4 h-4" /></a>
               <button type="button" onClick={() => setGovModalOpen(true)} data-testid="button-open-ai-governer" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-cyan-500/40 text-cyan-300 text-sm font-semibold hover:bg-cyan-500/10">Launch AI Governer</button>
             </div>
           </div>
           <div className="rounded-xl border border-cyan-400/30 bg-[#111c33] shadow-lg shadow-black/30 p-7">
-            <h2 className="text-2xl font-display font-bold mb-2">AI Cybersecurity</h2>
-            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Document audit, scope-bound testing, and evidence collection on customer-owned infrastructure. Readiness is stated per product.</p>
+            <h2 className="text-2xl font-display font-bold mb-2">AI Compliance and Cybersecurity</h2>
+            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Upload security documents for an AI-assisted review you then check yourself, or see the full portfolio with licensing and readiness stated per product. Governance Telemetry shows nuclear record-access decisions, execution logs and signed receipt chains.</p>
             <div className="flex flex-wrap gap-3">
               <a href="/cyber-doc-upload" data-testid="link-cyber-doc-upload" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-sm font-semibold hover:bg-emerald-500/20">Cybersecurity Document Audit</a>
               <a href="/products" data-testid="link-product-catalogue" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border/50 text-muted-foreground text-sm font-semibold hover:text-foreground">Product catalogue</a>
+              <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/office-governance-demo`} data-testid="link-office-governance-demo" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/40 text-primary text-sm font-semibold hover:bg-primary/10">Governance Telemetry</a>
+              <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/rtos-telemetry`} data-testid="link-rtos-telemetry" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/40 text-primary text-sm font-semibold hover:bg-primary/10">RTOS Telemetry</a>
             </div>
           </div>
         </div>
@@ -1377,60 +1414,22 @@ export default function Hub() {
         </div></div>
       </section>
 
+      <div id="next-section" />
       {showLibrary && (
-        <section data-testid="home-full-library" className="relative z-[1] border-b border-border/40">
-          <div className="mx-auto max-w-5xl px-5 sm:px-8 py-10"><div data-testid="home-library-surface" className="space-y-8 rounded-xl border border-border bg-[#0f172a] p-5 sm:p-7 shadow-lg shadow-black/30 [&_a]:text-slate-100 [&_h2]:text-slate-300">
-            <div>
-              <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Platform navigation</h2>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {[
-                  { label: "Guardian QS platform", href: "/dashboard" },
-                  { label: "MARSSIM", href: "/kojie-tools/marssim-software" },
-                  { label: "Calculator bundle", href: "/kojie-tools/" },
-                  { label: "Cybersecurity Document Audit", href: "/cyber-doc-upload" },
-                  { label: "VeriGate", href: "/guardianposse-grid/verigate", id: "hub-product-guardian-posse-verigate" },
-                  { label: "SpiderClaw Standalone", href: "/guardianposse-grid/spiderclaw-standalone" },
-                  { label: "Pen Testing Pi", href: "/guardianposse-grid/pen-testing-pi" },
-                  { label: "Edge Control Center", href: "/sovereign-hub" },
-                  { label: "Full Hub installation", href: "/full-hub-install" },
-                  { label: "Verified Legal AI", href: "/verified-legal-ai/" },
-                  { label: "Guardian CRM", href: "/guardian-crm/" },
-                  { label: "Forward Plan Engine", href: "/forward-plan-engine/" },
-                  { label: "Talent Scout", href: "/talent-scout/" },
-                  { label: "Desktop Agent", href: "/lsoa-desktop-agent/" },
-                ].map((l) => (
-                  <a key={l.href} href={resolveHubUrl(l.href)} data-testid={l.id ?? `link-tool-${l.href.replace(/\W+/g, "-")}`} className="rounded-lg border border-border bg-[#162036] px-3 py-2 text-sm text-foreground hover:border-cyan-500/50 hover:text-cyan-300">
-                    {l.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Interactive tools</h2>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { label: "Governance flow simulator", fn: () => setShowGovernanceFlow(true) },
-                  { label: "Pi governance", fn: () => setShowPiGov(true) },
-                  { label: "Pi Edge AI", fn: () => setShowPiEdgeAI(true) },
-                  { label: "Drone swarm", fn: () => setShowDroneSwarm(true) },
-                  { label: "Data center", fn: () => setShowDataCenter(true) },
-                  { label: "Data center mesh", fn: () => setShowDcMesh(true) },
-                  { label: "Secure law infrastructure", fn: () => setShowSLI(true) },
-                  { label: "LINAC PSA", fn: () => setLinacPsaOpen(true) },
-                  { label: "Brown Federal Services", fn: () => setBfsModalOpen(true) },
-                  ...(isAdmin ? [{ label: "Installer", fn: () => setInstallerModalOpen(true) }] : []),
-                ].map((b) => (
-                  <button key={b.label} type="button" onClick={b.fn} className="rounded-lg border border-border bg-[#162036] px-3 py-2 text-sm text-foreground hover:border-cyan-500/50 hover:text-cyan-300">
-                    {b.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-cyan-300 hover:underline">
-              <CalendarDays className="h-4 w-4" /> Book a 30-minute call
-            </a>
-          </div></div>
-        </section>
+        <EcosystemDirectory
+          simulations={[
+            { label: "Governance flow simulator", description: "Explore an illustrated policy-to-review workflow.", onOpen: () => setShowGovernanceFlow(true) },
+            { label: "Pi governance", description: "Explore how Raspberry Pi devices fit into a governed system.", onOpen: () => setShowPiGov(true) },
+            { label: "Pi Edge AI", description: "Explore the edge AI concept and its stated device boundaries.", onOpen: () => setShowPiEdgeAI(true) },
+            { label: "Drone swarm", description: "Open the coordinated-drone governance illustration.", onOpen: () => setShowDroneSwarm(true) },
+            { label: "Data center", description: "Open the data-center governance walkthrough.", onOpen: () => setShowDataCenter(true) },
+            { label: "Data center mesh", description: "Explore governance across interconnected data centers.", onOpen: () => setShowDcMesh(true) },
+            { label: "Secure law infrastructure", description: "Explore the legal-infrastructure concept and its stated scope.", onOpen: () => setShowSLI(true) },
+            { label: "LINAC PSA", description: "Open the linear-accelerator screening calculator.", onOpen: () => setLinacPsaOpen(true) },
+            { label: "Brown Federal Services", description: "Read the partner overview and open the partner website.", onOpen: () => setBfsModalOpen(true) },
+            ...(isAdmin ? [{ label: "Installer", description: "View and copy installation instructions; no command runs automatically.", onOpen: () => setInstallerModalOpen(true) }] : []),
+          ]}
+        />
       )}
 
       {/* ── AI Governer modal ── */}

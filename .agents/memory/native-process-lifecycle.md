@@ -30,6 +30,32 @@ and drained output with a bounded watchdog. Confirm the process group is gone
 before calling a result stopped; preserve UNKNOWN if termination is unverified.
 This runtime observation is not an independent OS access observer.
 
+Cold process-group qualification must distinguish stable identity from volatile
+scheduler observations and enumeration order.
+
+**Why:** A real isolated-child CI check intermittently rejected an unchanged
+group when consecutive OS observations differed only in running/sleeping state.
+Other branches passing the same check did not establish that the comparison was
+correct; a deterministic synthetic state transition reproduced the defect.
+
+**How to apply:** Preserve last-moment identity, ownership and membership
+verification, but do not equate scheduler state or row order with identity.
+Require both an unchanged-identity positive case and changed-identity/membership
+negative cases rather than retrying CI until a race disappears.
+
+Treat component-control preparation and its initial native introduction as
+separate authority scopes. API-only restart approval never authorizes replacing
+the shared Hub supervisor or retroactively adopting an unmanaged legacy child.
+
+**Why:** An existing API can share a parent with field services while lacking
+any component handoff channel. Killing it and launching another process does
+not preserve that parent's lifecycle ownership, environment or recovery contract.
+
+**How to apply:** Keep legacy installations unchanged until a separately scoped
+transition is approved and qualified. Only an already-installed controller may
+exercise its bounded component handoff. Preserve the previous launch lane;
+source-to-compiled changes require their own qualification, not a restart label.
+
 Treat a live isolated-build worker adopted by PID 1, alongside a RUNNING
 receipt, as supervision-unverified rather than a supervised build still progressing.
 
@@ -52,3 +78,16 @@ assertions when run directly. The runner's underlying failure was not establishe
 assertion or a passing suite. A direct-module check can qualify those same
 assertions without proving that the worker-based workflow is healthy. Keep
 different test files in separate processes when their global mocks require it.
+
+Python supervisors should defer signal cancellation until they own the returned
+child handle, and test real signal delivery rather than only mocked exceptions.
+
+**Why:** Selector loops can consume InterruptedError from a signal handler as
+retryable EINTR, leaving a purportedly interrupted worker running to its normal
+deadline. Raising during subprocess construction also risks losing the owned
+child handle before cleanup can use it.
+
+**How to apply:** Let the signal handler request cancellation; observe that
+request in the bounded supervision loop, finish owned-group cleanup, and retain
+an explicit interrupted or termination-unknown outcome. Never infer cancellation
+from receipt of a signal alone.

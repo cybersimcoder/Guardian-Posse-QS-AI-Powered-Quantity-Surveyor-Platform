@@ -30,6 +30,19 @@ export function CybersecurityEventDialog({
   feedCurrent: boolean;
   onReturnFocus: () => void;
 }) {
+  const response = selected?.event.response;
+  const expired = !!response?.validUntil && Date.parse(response.validUntil) <= Date.now();
+  const state = expired && response && !["rejected", "revoked"].includes(response.state) ? "stale" : response?.state;
+  const labels = {
+    unverified: "Mitigation unverified",
+    action_approved: "Action approved; mitigation unverified",
+    evidence_pending_review: "Evidence awaits independent review",
+    verified_mitigated: "Independently reviewed mitigation evidence",
+    verified_not_mitigated: "Independently reviewed: not mitigated",
+    rejected: "Evidence rejected; mitigation unverified",
+    revoked: "Evidence revoked; mitigation unverified",
+    stale: "Evidence stale; current mitigation unverified",
+  };
   return (
     <Dialog open={selected !== null} onOpenChange={open => { if (!open) onClose(); }}>
       {selected && (
@@ -44,9 +57,10 @@ export function CybersecurityEventDialog({
           </DialogHeader>
           <div className="rounded-lg border border-amber-400/30 bg-amber-400/5 p-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-amber-200">Mitigation status</p>
-            <p className="mt-1 text-sm font-semibold">No mitigation evidence recorded</p>
+            <p className="mt-1 text-sm font-semibold">{state ? labels[state] : "No mitigation evidence recorded"}</p>
             <p className="mt-1 text-xs leading-relaxed text-slate-300">
-              This public event contains no linked remediation record, mitigation timestamp, or independent closure verification.
+              {response ? "Review state in the selected snapshot, not a current incident-closure determination. Evidence references record independent human attestation, not public verification of private evidence bytes."
+                : "This public event contains no linked remediation record, mitigation timestamp, or independent closure verification."}
             </p>
           </div>
           {!feedCurrent && (
@@ -68,8 +82,20 @@ export function CybersecurityEventDialog({
               <dd className="mt-1 break-all font-mono text-xs"><time dateTime={selected.event.occurredAt}>{selected.event.occurredAt}</time></dd>
               <dd className="mt-1 text-xs text-slate-400">Observation timestamp, not a separate mitigation time.</dd>
             </div>
-            <div><dt className="text-xs text-slate-400">Mitigation time</dt><dd className="mt-1">Not recorded</dd></div>
-            <div><dt className="text-xs text-slate-400">Policy</dt><dd className="mt-1">{selected.event.policy}</dd></div>
+            <div><dt className="text-xs text-slate-400">Mitigation time</dt><dd className="mt-1">{state === "verified_mitigated" ? response?.mitigationAt : response ? "Not verified" : "Not recorded"}</dd></div>
+            {response && <>
+              <div><dt className="text-xs text-slate-400">Approved response action</dt><dd className="mt-1">{response.action.replaceAll("_", " ")} · {response.approvedAt ?? "Approval not recorded"}</dd></div>
+              <div><dt className="text-xs text-slate-400">Actual action time</dt><dd className="mt-1">{response.actionAt ?? "Not recorded"}</dd></div>
+              <div><dt className="text-xs text-slate-400">Verification evidence reference</dt><dd className="mt-1 break-all">{response.evidenceId ?? "Not recorded"}</dd></div>
+              <div><dt className="text-xs text-slate-400">Independent review time</dt><dd className="mt-1">{response.reviewedAt ?? "Not recorded"}</dd></div>
+              <div><dt className="text-xs text-slate-400">Evidence valid until</dt><dd className="mt-1">{response.validUntil ?? "Not recorded"}</dd></div>
+              <div><dt className="text-xs text-slate-400">Response evidence assurance</dt><dd className="mt-1">{response.assurance}</dd></div>
+            </>}
+            <div>
+              <dt className="text-xs text-slate-400">Policy</dt>
+              <dd className="mt-1">{selected.event.policy}</dd>
+              <dd className="mt-1 text-xs text-slate-400">Response-observation policy, not the endpoint's enforcing rule. An HTTP status alone does not identify the authorization or protection rule that produced it.</dd>
+            </div>
             <div><dt className="text-xs text-slate-400">Recorded evidence</dt><dd className="mt-1 break-words">{selected.event.receipt}</dd></div>
             <div><dt className="text-xs text-slate-400">Assurance boundary</dt><dd className="mt-1 text-slate-300">{selected.event.assurance}</dd></div>
             <div><dt className="text-xs text-slate-400">Source environment</dt><dd className="mt-1">{selected.snapshot.environment}</dd></div>
@@ -87,6 +113,9 @@ export function CybersecurityEventDialog({
           <p className="text-xs leading-relaxed text-slate-400">
             Details remain fixed to the selected snapshot as the feed refreshes. Public metadata excludes customer payloads, network addresses and private ledger contents.
           </p>
+          <a className="text-xs text-cyan-200 underline" href={`${import.meta.env.BASE_URL}cybersecurity-responses?observationId=${encodeURIComponent(selected.event.id)}`}>
+            Manage response evidence in the private workspace
+          </a>
         </DialogContent>
       )}
     </Dialog>

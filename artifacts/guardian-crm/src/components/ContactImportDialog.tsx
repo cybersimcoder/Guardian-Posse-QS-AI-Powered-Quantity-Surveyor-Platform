@@ -4,13 +4,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Loader2, FileUp, RotateCcw } from "lucide-react";
+import { Loader2, FileUp, RotateCcw, Download } from "lucide-react";
+import { MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, checkImportText, excelSheetNames, excelSheetCsv, downloadContactTemplate } from "@/lib/contact-import-file";
 
 export type ImportResult = CrmContactImportResult;
 export type ImportRowStatus = ImportResult["rows"][number]["status"];
 
-export const MAX_IMPORT_BYTES = 1024 * 1024;
-export const MAX_IMPORT_ROWS = 500;
+export { MAX_IMPORT_BYTES, MAX_IMPORT_ROWS } from "@/lib/contact-import-file";
 
 function errMsg(e: unknown): string {
   const data = (e as { data?: unknown })?.data;
@@ -48,10 +48,15 @@ export default function ContactImportDialog({ open, onOpenChange, returnFocusRef
   const [result, setResult] = useState<ImportResult | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState<null | "preview" | "import">(null);
+  const [reading, setReading] = useState(false);
+  const [workbook, setWorkbook] = useState<File | null>(null);
+  const [sheets, setSheets] = useState<string[]>([]);
+  const [sheet, setSheet] = useState("");
 
   function reset() {
     fileReadVersion.current++;
     setFileName(""); setCsv(""); setResult(null); setError("");
+    setReading(false); setWorkbook(null); setSheets([]); setSheet("");
     if (inputRef.current) inputRef.current.value = "";
   }
 
@@ -66,21 +71,47 @@ export default function ContactImportDialog({ open, onOpenChange, returnFocusRef
     const file = e.target.files?.[0];
     const version = ++fileReadVersion.current;
     setResult(null); setError(""); setCsv(""); setFileName("");
+    setWorkbook(null); setSheets([]); setSheet("");
     if (!file) return;
-    if (!/\.csv$/i.test(file.name)) { setError("CSV files only. Save the workbook as CSV first."); return; }
+    if (!/\.(csv|xlsx)$/i.test(file.name)) { setError("Choose a .csv or .xlsx file. Save older .xls workbooks as .xlsx first."); return; }
     if (file.size > MAX_IMPORT_BYTES) { setError("File exceeds 1 MiB limit."); return; }
+    setReading(true);
     try {
-      const text = await readText(file);
+      let text: string;
+      if (/\.xlsx$/i.test(file.name)) {
+        const names = await excelSheetNames(file);
+        if (fileReadVersion.current !== version) return;
+        setWorkbook(file); setSheets(names); setSheet(names[0]); setFileName(file.name);
+        text = await excelSheetCsv(file, names[0]);
+      } else {
+        text = checkImportText(await readText(file));
+      }
       if (fileReadVersion.current !== version) return;
       // Only the server's CSV parser can count records: quoted notes may span many lines.
       setFileName(file.name); setCsv(text);
-    } catch {
-      if (fileReadVersion.current === version) setError("Could not read this file. Select it again.");
+    } catch (e) {
+      if (fileReadVersion.current === version) setError(errMsg(e));
+    } finally {
+      if (fileReadVersion.current === version) setReading(false);
+    }
+  }
+
+  async function onSheet(name: string) {
+    if (!workbook || pending) return;
+    const version = ++fileReadVersion.current;
+    setSheet(name); setCsv(""); setResult(null); setError(""); setReading(true);
+    try {
+      const text = await excelSheetCsv(workbook, name);
+      if (fileReadVersion.current === version) setCsv(text);
+    } catch (e) {
+      if (fileReadVersion.current === version) setError(errMsg(e));
+    } finally {
+      if (fileReadVersion.current === version) setReading(false);
     }
   }
 
   async function run(mode: "preview" | "import") {
-    if (!csv || pending) return;
+    if (!csv || pending || reading) return;
     setPending(mode); setError("");
     try {
       const res = await customFetch<ImportResult>("/api/crm/contacts/import", {
@@ -97,7 +128,7 @@ export default function ContactImportDialog({ open, onOpenChange, returnFocusRef
 
   const s = result?.summary;
   const committed = result?.mode === "import";
-  const canImport = !!result && !committed && !!s && s.invalid === 0 && s.ready > 0 && !pending;
+  const canImport = !!result && !committed && !!s && s.invalid === 0 && s.ready > 0 && !pending && !reading;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -111,19 +142,32 @@ export default function ContactImportDialog({ open, onOpenChange, returnFocusRef
         <DialogHeader className="pl-5 pr-16 py-3 border-b border-border flex-shrink-0 text-left">
           <DialogTitle className="text-sm font-bold font-mono tracking-wider">IMPORT CONTACTS</DialogTitle>
           <DialogDescription className="text-[10px] font-mono text-muted-foreground">
-            CSV only, max 1 MiB / {MAX_IMPORT_ROWS} contacts. Save spreadsheets as CSV first. Business-card photos are not included. No outreach is sent and existing records are never changed.
+            CSV or Excel (.xlsx), max 1 MiB / {MAX_IMPORT_ROWS} contacts per worksheet. Business-card photos are not included. No outreach is sent and existing records are never changed.
           </DialogDescription>
         </DialogHeader>
 
         <div className="overflow-y-auto flex-1 p-4 sm:p-5 space-y-4">
           <div className="text-[10px] font-mono text-muted-foreground">
-            Columns: firstName, lastName, email, phone, company, title, stage, tags (JSON array), notes. Original spreadsheet exports are also accepted.
+            Columns: firstName, lastName, email, phone, company, title, stage, tags (JSON array), notes. First and last names are required; blank stage defaults to prospect. Keep phone numbers as text to preserve leading zeros.
           </div>
-          <label className={`flex items-center gap-3 border border-dashed border-border/60 px-3 py-3 font-mono text-xs ${pending ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-primary"}`}>
+          <Button type="button" variant="outline" onClick={downloadContactTemplate} className="font-mono rounded-none gap-2 h-11 sm:h-9" data-testid="button-download-contact-template">
+            <Download className="w-4 h-4" /> DOWNLOAD CSV TEMPLATE
+          </Button>
+          <p className="text-[10px] font-mono text-muted-foreground">
+            The template contains headers only—add one contact per row. Optional tags use JSON, for example ["Conference","Needs review"]. Stage values: prospect, qualified, proposal, negotiation, closed_won, closed_lost. Excel uses the selected worksheet only; formulas are not recalculated.
+          </p>
+          <label className={`flex items-center gap-3 border border-dashed border-border/60 px-3 py-3 font-mono text-xs ${pending || reading ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-primary"}`}>
             <FileUp className="w-4 h-4 text-primary" aria-hidden="true" />
-            <span data-testid="text-import-filename">{fileName || "SELECT CSV FILE"}</span>
-            <input ref={inputRef} type="file" accept=".csv,text/csv" className="sr-only" disabled={!!pending} onChange={onFile} data-testid="input-import-file" aria-label="CSV file" />
+            <span data-testid="text-import-filename">{fileName || "SELECT CSV OR EXCEL FILE"}</span>
+            <input ref={inputRef} type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" disabled={!!pending || reading} onChange={onFile} data-testid="input-import-file" aria-label="CSV or Excel file" />
           </label>
+          {sheets.length > 1 && <label className="block text-xs font-mono space-y-2">
+            <span>WORKSHEET</span>
+            <select value={sheet} onChange={e => void onSheet(e.target.value)} disabled={!!pending || reading} className="block w-full border border-border bg-background p-2" aria-label="Worksheet" data-testid="select-import-sheet">
+              {sheets.map(name => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>}
+          {reading && <p role="status" className="text-xs font-mono text-muted-foreground">Reading spreadsheet…</p>}
 
           {error && <p className="text-xs text-red-400 font-mono" role="alert" data-testid="text-import-error">{error}</p>}
 
@@ -139,7 +183,7 @@ export default function ContactImportDialog({ open, onOpenChange, returnFocusRef
           )}
 
           {committed && <p className="text-xs font-mono text-emerald-400" data-testid="text-import-complete">IMPORT COMMITTED. {s?.imported} contacts added; duplicates skipped. No outreach sent.</p>}
-          {s && !committed && s.invalid > 0 && <p className="text-xs font-mono text-red-400">Fix {s.invalid} invalid row(s) in the CSV and preview again.</p>}
+          {s && !committed && s.invalid > 0 && <p className="text-xs font-mono text-red-400">Fix {s.invalid} invalid row(s) in the source file and preview again.</p>}
 
           {result && (
             <div className="border border-border/50 bg-card/30 max-h-72 overflow-auto">
@@ -168,7 +212,7 @@ export default function ContactImportDialog({ open, onOpenChange, returnFocusRef
 
         <div className="flex flex-wrap gap-2 px-4 sm:px-5 py-3 border-t border-border flex-shrink-0">
           {!committed && (
-            <Button type="button" variant="outline" disabled={!csv || !!pending} onClick={() => run("preview")} className="font-mono rounded-none gap-2 h-11 sm:h-9" data-testid="button-import-preview">
+            <Button type="button" variant="outline" disabled={!csv || !!pending || reading} onClick={() => run("preview")} className="font-mono rounded-none gap-2 h-11 sm:h-9" data-testid="button-import-preview">
               {pending === "preview" && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {result ? "RE-PREVIEW" : "PREVIEW"}
             </Button>

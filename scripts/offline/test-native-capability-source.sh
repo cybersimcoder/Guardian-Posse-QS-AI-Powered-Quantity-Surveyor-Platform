@@ -13,8 +13,13 @@ printf '%s\n' \
   'No service activation, publisher signing, enrollment or network scan is authorized.'
 
 python3 scripts/offline/test-operator-manual.py
+python3 scripts/offline/test-gp-rtos-refreshed-source-transfer.py
+python3 scripts/offline/test-gp-rtos-tool-usability.py
+python3 scripts/offline/test-gp-rtos-approved-build-handoff.py
+python3 scripts/offline/test-gp-rtos-failed-build-evidence.py
 python3 scripts/offline/test-gp-rtos-mac-fresh-build.py
 python3 scripts/offline/test-gp-rtos-build-self-test.py
+python3 scripts/offline/test-gp-rtos-build-diagnostics.py
 python3 scripts/offline/test-gp-rtos-build-integration.py
 python3 scripts/offline/test-package-gp-rtos-mac-candidate.py
 python3 scripts/offline/test-sign-gp-rtos-mac-candidate.py

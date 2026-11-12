@@ -57,12 +57,35 @@ export function validateSnapshotExport(document) {
   if (!Array.isArray(s.events) || s.events.length > 128) throw Error("Invalid observation list");
   const eventIds = new Set();
   for (const event of s.events) {
-    fields(event, ["id", "kind", "occurredAt", "label", "policy", "decision", "receipt", "assurance"]);
+    const hasResponse = Object.prototype.hasOwnProperty.call(event, "response");
+    fields(event, ["id", "kind", "occurredAt", "label", "policy", "decision", "receipt", "assurance",
+      ...(hasResponse ? ["response"] : [])]);
     text(event.id);
     if (!kinds.includes(event.kind) || eventIds.has(event.id)) throw Error("Invalid or duplicate observation");
     eventIds.add(event.id);
     time(event.occurredAt);
     for (const key of ["label", "policy", "decision", "receipt", "assurance"]) text(event[key]);
+    if (hasResponse) {
+      if (event.kind !== "cybersecurity") throw Error("Response metadata requires a cybersecurity observation");
+      const r = event.response;
+      const optional = ["approvedAt", "actionAt", "evidenceId", "evidenceRecordedAt", "reviewedAt", "validUntil", "mitigationAt"];
+      if (!r || typeof r !== "object") throw Error("Invalid response metadata");
+      fields(r, ["id", "action", "state", "proposedAt", "assurance",
+        ...optional.filter(key => Object.prototype.hasOwnProperty.call(r, key))]);
+      const uuid = value => {
+        if (typeof value !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value))
+          throw Error("Invalid public response reference");
+      };
+      uuid(r.id);
+      if (!["access_revoked", "credential_rotated", "boundary_rule_updated", "workload_isolated", "recovery_validated"].includes(r.action) ||
+        !["unverified", "action_approved", "evidence_pending_review", "verified_mitigated", "verified_not_mitigated", "rejected", "revoked", "stale"].includes(r.state))
+        throw Error("Invalid public response state");
+      time(r.proposedAt); text(r.assurance);
+      for (const key of optional) if (Object.prototype.hasOwnProperty.call(r, key)) {
+        if (key === "evidenceId") uuid(r[key]); else time(r[key]);
+      }
+      // Historical integrity only: never infer mitigation or current validity.
+    }
   }
   const selected = s.events.find(event => event.id === document.selectedEventId);
   if (!selected || selected.kind !== "cybersecurity") throw Error("Selected cybersecurity observation is missing");

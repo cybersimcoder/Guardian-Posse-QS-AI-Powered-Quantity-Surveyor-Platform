@@ -120,12 +120,15 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 const port = Number(process.env.PORT ?? 8099);
+// Native pilot launchers explicitly choose loopback; existing deployments retain
+// their current all-interface default.
+const host = process.env.ENCLAVE_BIND_HOST ?? "0.0.0.0";
 if (tlsConfig) {
-  https.createServer(tlsConfig, app).listen(port, () => {
+  https.createServer(tlsConfig, app).listen(port, host, () => {
     console.log(`[enclave] Verification enclave listening with mutual TLS on :${port}`);
   });
 } else {
-  app.listen(port, () => {
+  app.listen(port, host, () => {
     console.log(`[enclave] Verification enclave listening on :${port}; CUI transfer retrieval is unavailable without mutual TLS`);
   });
 }

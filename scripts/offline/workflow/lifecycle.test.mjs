@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { parse, execute, inspectAgents } from "../hub-lifecycle.mjs";
 import { sameProcess, isStartCommand, descendants, terminate, processTable } from "../lifecycle/processes.mjs";
 import { acquireLock, readLock, releaseLock } from "../lifecycle/control.mjs";
-import { parseListeningPorts } from "../lifecycle/listeners.mjs";
+import { parseListeningPorts, parseListenerOwnership } from "../lifecycle/listeners.mjs";
 
 const helper = fileURLToPath(new URL("../hub-lifecycle.mjs", import.meta.url));
 const uid = process.getuid();
@@ -78,6 +78,28 @@ test("global socket parsers see listeners independently of a per-user PID view",
   assert.deepEqual([...parseListeningPorts("sl local_address rem_address st\n0: 0100007F:4990 00000000:0000 0A\n", "linux")], [18832]);
   assert.deepEqual([...parseListeningPorts("Active Internet connections\ntcp4 0 0 127.0.0.1.18832 *.* LISTEN\ntcp6 0 0 ::1.5173 *.* LISTEN\n", "darwin")], [18832, 5173]);
   assert.throws(() => parseListeningPorts("corrupt socket table", "linux"), /UNRECOGNIZED/);
+});
+
+test("Darwin lsof descriptor framing preserves process/endpoint ownership", () => {
+  const ports = [18080, 7340, 7341, 5173, 5174, 5176, 5177, 5178, 5179, 5180, 5181, 5182, 5183, 5184];
+  const nativeShapeFixture = ports.map((port, i) => `p${1200 + i}\nf${10 + i}\nn127.0.0.1:${port}\n`).join("");
+  assert.deepEqual(parseListenerOwnership(nativeShapeFixture, ports, ports), ports.map((_, i) => 1200 + i));
+  assert.deepEqual(parseListenerOwnership("p1326\nf12\nn127.0.0.1:7340\nf13\nn[::1]:7340\n", [7340], ports), [1326]);
+  assert.deepEqual(parseListenerOwnership("p1326\nf12u\nn*:7340\n", [7340], ports), [1326]);
+  assert.deepEqual(parseListenerOwnership("p1326\nn127.0.0.1:7340\n", [7340], ports), [1326]);
+});
+
+test("descriptor parsing retains unknown ownership and rejects malformed record structure", () => {
+  assert.deepEqual(parseListenerOwnership("p1326\nf12\nn*:7340\n", [7340, 7341], [7340, 7341]), [1326, 0]);
+  for (const text of ["", "f12\nn*:7340\n", "n*:7340\n", "p1326\nf12\n", "p1326\n",
+    "p1326\nf12\nf13\nn*:7340\n", "p1326\nf12\nn*:7340\np1327\nf14\n",
+    "p0\nf12\nn*:7340\n", "p9007199254740992\nn*:7340\n",
+    "p1326\nfcwd\nn*:7340\n", "p1326\nf12x\nn*:7340\n",
+    "p1326\nf9007199254740992\nn*:7340\n", "p1326\nn*:9999\n", "p1326\nn*:0\n",
+    "p1326\nf12\nn*:7340\nTST=LISTEN\n"]) {
+    assert.throws(() => parseListenerOwnership(text, [7340], [7340]),
+      /LISTENER_OWNERSHIP_PROBE_UNRECOGNIZED/, text);
+  }
 });
 
 test("process binding rejects PID reuse, unrelated commands and foreign descendants", async () => {

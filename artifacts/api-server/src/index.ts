@@ -424,6 +424,10 @@ async function runStartupTasks() {
     await createIndexes();
   });
   await step("initializeCalcGuardAuditTable", async () => {
+    const { ensureAuditEvidenceSchema } = await import("./services/auditEvidenceSchema.js");
+    await ensureAuditEvidenceSchema();
+    const { ensureAuditClockTable } = await import("./services/auditClockEvidence.js");
+    await ensureAuditClockTable();
     const { initializeCalcGuardAuditTable } = await import("./services/calcPromptGuard.js");
     await initializeCalcGuardAuditTable();
   });
@@ -431,6 +435,8 @@ async function runStartupTasks() {
     const { pool } = await import("@workspace/db");
     const { initializePublicTelemetryStore } = await import("./services/landingTelemetryStore.js");
     await initializePublicTelemetryStore(pool);
+    const { initializeRtosTimingSchema } = await import("./services/rtosTimingAdmission.js");
+    await initializeRtosTimingSchema(pool);
   });
   await step("hydrateKnowledgeBank", async () => {
     const { hydrateKnowledgeBank } = await import("./routes/documents.js");

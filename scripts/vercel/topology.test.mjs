@@ -82,7 +82,7 @@ for (const [key, value] of [
 }
 test("fixed plan retains all twelve existing guarded frontend plans, not the API", () => {
   const plan = createStaticPlan();
-  assert.equal(plan.builds.length, 12);
+  assert.equal(plan.builds.length, 11);
   assert.deepEqual(plan.builds.map(build => build.service), map.services.map(service => service.name));
   assert.ok(!plan.builds.some(build => build.service === "api-server"));
   assert.deepEqual(map.bindings, []);

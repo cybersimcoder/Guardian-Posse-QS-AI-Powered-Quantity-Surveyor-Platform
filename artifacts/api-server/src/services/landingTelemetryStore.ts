@@ -1,19 +1,26 @@
 import type { PublicationSql } from "./publicationSql.js";
 import type { LandingTelemetryEvent } from "@workspace/api-zod";
 import { setPublicEventSink } from "./landingTelemetry.js";
+import { attachPublicResponses } from "./cybersecurityResponses.js";
 
 // A publication-only table: never a query into tenant ledgers. Sandbox and
 // production stay separate even when their databases happen to be shared.
 export const PUBLIC_WINDOW_MS = 15 * 60_000;
 export const publicationEnvironment = () => process.env.NODE_ENV === "development" ? "sandbox" : "platform";
+export const PUBLIC_TELEMETRY_DDL = `
+CREATE TABLE IF NOT EXISTS public_landing_observations (
+ environment text NOT NULL CHECK (environment IN ('sandbox','platform')),
+ id uuid NOT NULL, occurred_at timestamptz NOT NULL, event jsonb NOT NULL,
+ PRIMARY KEY(environment,id));
+CREATE INDEX IF NOT EXISTS public_landing_observations_window
+ ON public_landing_observations(environment,occurred_at DESC);`;
 
 export class PublicTelemetryStore {
   private cached: LandingTelemetryEvent[] | null = null;
   private cachedUntil = 0;
   private reading: Promise<LandingTelemetryEvent[]> | null = null;
   constructor(private readonly pool: PublicationSql, private readonly environment: string) {}
-  // The declared Drizzle schema is applied by the existing schema workflow.
-  // Never perform production schema migration from app startup or public GET.
+  // Schema changes belong to the reviewed schema workflow, not app startup.
   async initialize() {
     await this.pool.query({ text: "SELECT 1 FROM public_landing_observations LIMIT 0", query_timeout: 1000 });
   }
@@ -44,6 +51,9 @@ export class PublicTelemetryStore {
       (SELECT id FROM public_landing_observations WHERE environment=$1
        AND occurred_at < now()-interval '15 minutes' ORDER BY occurred_at LIMIT 1000)`,
       values: [this.environment], query_timeout: 1000 });
+  }
+  async attachResponses(events: LandingTelemetryEvent[], now: Date) {
+    return attachPublicResponses(this.pool, this.environment, events, now);
   }
 }
 
@@ -94,6 +104,17 @@ export async function loadPublicTelemetryWindow(): Promise<LandingTelemetryEvent
   try {
     return await Promise.race([store.read(), new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error("Publication read deadline")), 700);
+    })]);
+  } finally { clearTimeout(timer); }
+}
+
+export async function loadPublicResponseMetadata(events: LandingTelemetryEvent[], now: Date) {
+  if (!store) return events.map(({ response: _ignored, ...event }) => event);
+  // Read on every poll, not from the observation cache: revocation must not be cached.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([store.attachResponses(events, now), new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("Response projection read deadline")), 700);
     })]);
   } finally { clearTimeout(timer); }
 }

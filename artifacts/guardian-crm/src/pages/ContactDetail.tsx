@@ -1,10 +1,15 @@
 import { useRoute, Link } from "wouter";
 import { useState, useCallback, useRef, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { 
   useGetCrmContact, 
   useListCrmDeals, 
   useListCrmActivities,
-  useUpdateCrmContact
+  useUpdateCrmContact,
+  getGetCrmContactQueryKey,
+  getListCrmContactsQueryKey,
+  getListCrmDealsQueryKey,
+  getListCrmActivitiesQueryKey,
 } from "@workspace/api-client-react";
 import { formatCurrency } from "@/lib/utils";
 import { OmegaScore } from "@/components/ui/OmegaScore";
@@ -14,6 +19,12 @@ import { CrtaReceipt } from "@/components/ui/CrtaReceipt";
 import { GovRndCoSig } from "@/components/ui/GovRndCoSig";
 import { crmFetch } from "@/lib/crm-api";
 import { Button } from "@/components/ui/button";
+import ContactTagsEditor from "@/components/tags/ContactTagsEditor";
+import EditContactButton from "@/components/EditContactButton";
+import LogContactEventButton from "@/components/LogContactEventButton";
+import ContactOpportunityButton from "@/components/ContactOpportunityButton";
+import { JourneyLinks } from "@/components/ContactJourney";
+import { LeadStrategyPanel } from "@/components/LeadStrategy";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -268,23 +279,42 @@ function GpComplianceScanPanel({ contactId }: { contactId: number }) {
 
 export default function ContactDetail() {
   const [, params] = useRoute("/contacts/:id");
-  const contactId = params?.id ? parseInt(params.id, 10) : 0;
+  const contactId = Number(params?.id);
+  const validId = Number.isSafeInteger(contactId) && contactId > 0;
+  const queryClient = useQueryClient();
 
-  const { data: contact, isLoading: contactLoading } = useGetCrmContact(contactId, { 
-    query: { queryKey: [], enabled: !!contactId } 
+  const { data: contact, isLoading: contactLoading, isError: contactError, error, refetch } = useGetCrmContact(contactId, {
+    query: { queryKey: getGetCrmContactQueryKey(contactId), enabled: validId }
   });
   
-  const { data: deals, isLoading: dealsLoading } = useListCrmDeals(
+  const { data: deals, isLoading: dealsLoading, isError: dealsError } = useListCrmDeals(
     { contactId }, 
-    { query: { queryKey: [], enabled: !!contactId } }
+    { query: { queryKey: getListCrmDealsQueryKey({ contactId }), enabled: validId } }
   );
   
-  const { data: activities, isLoading: activitiesLoading } = useListCrmActivities(
-    { contactId }, 
-    { query: { queryKey: [], enabled: !!contactId } }
+  const [historyPage, setHistoryPage] = useState({ contactId: 0, page: 0 });
+  const page = historyPage.contactId === contactId ? historyPage.page : 0;
+  const historyParams = { contactId, limit: 50, offset: page * 50 };
+  const { data: activities, isLoading: activitiesLoading, isError: activitiesError, isFetching: activitiesFetching, refetch: refetchActivities } = useListCrmActivities(
+    historyParams,
+    { query: { queryKey: getListCrmActivitiesQueryKey(historyParams), enabled: validId,
+      staleTime: 15000, refetchInterval: 30000 } }
   );
 
   const updateContact = useUpdateCrmContact();
+
+  if (!validId || contactError || (!contactLoading && !contact)) {
+    const notFound = error && "status" in error && error.status === 404;
+    return (
+      <div className="space-y-4 p-6" role="alert">
+        <p>{!validId ? "Invalid contact link." : notFound ? "Contact not found." : "Unable to load this contact. Please retry."}</p>
+        <div className="flex gap-4 items-center">
+          <Link href="/contacts">Back to contacts</Link>
+          {validId && <Button variant="outline" onClick={() => void refetch()}>Retry</Button>}
+        </div>
+      </div>
+    );
+  }
 
   if (contactLoading || !contact) {
     return (
@@ -295,11 +325,27 @@ export default function ContactDetail() {
   }
 
   const handleStageChange = (newStage: any) => {
-    updateContact.mutate({ id: contactId, data: { stage: newStage } });
+    updateContact.mutate({ id: contactId, data: { stage: newStage } }, {
+      onSuccess: () => {
+        void queryClient.invalidateQueries({ queryKey: getGetCrmContactQueryKey(contactId) });
+        void queryClient.invalidateQueries({ queryKey: getListCrmContactsQueryKey() });
+      },
+    });
   };
 
   return (
     <div className="space-y-6 h-full flex flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-4">
+          <Link href="/contacts" className="text-sm text-primary hover:underline">Back to contacts</Link>
+          <Link href={`/follow-ups?contactId=${contact.id}`} className="text-sm text-primary hover:underline" data-testid="link-contact-follow-ups">Follow-up reminders</Link>
+        </div>
+        <EditContactButton key={contact.id} contact={contact} />
+      </div>
+      <JourneyLinks contactId={contact.id} compact />
+      <div className="text-sm text-muted-foreground">
+        Assigned to: <span className="text-foreground">{contact.assignedTo || "Unassigned"}</span>
+      </div>
       {/* Header Profile */}
       <div className="flex flex-col sm:flex-row gap-6 items-start justify-between flex-shrink-0">
         <div className="flex flex-col sm:flex-row gap-6 items-start min-w-0 w-full">
@@ -367,24 +413,16 @@ export default function ContactDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 overflow-hidden">
         {/* Left Column: Details & Deals */}
         <div className="lg:col-span-1 flex flex-col gap-6 overflow-y-auto pr-2">
-          {contact.tags.length > 0 && (
-            <Card className="bg-card/30 border-border/50 rounded-none">
-              <CardHeader className="py-3 px-4">
-                <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                  <Tag className="w-3 h-3" /> Classification Tags
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-4 pb-4">
-                <div className="flex flex-wrap gap-2">
-                  {contact.tags.map(tag => (
-                    <span key={tag} className="px-2 py-0.5 border border-border bg-muted/50 text-xs font-mono text-muted-foreground uppercase">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
+          <Card className="bg-card/30 border-border/50 rounded-none" data-testid="card-contact-tags">
+            <CardHeader className="py-3 px-4">
+              <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                <Tag className="w-3 h-3" /> Classification Tags
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              <ContactTagsEditor contactId={contact.id} label="Tags" />
+            </CardContent>
+          </Card>
 
           {contact.notes && (
             <Card className="bg-card/30 border-border/50 rounded-none">
@@ -399,25 +437,28 @@ export default function ContactDetail() {
             </Card>
           )}
 
+          <LeadStrategyPanel key={`strategy-${contact.id}`} contact={contact} />
+
           {/* GP Compliance Scan Panel */}
           <GpComplianceScanPanel contactId={contactId} />
 
           <Card className="bg-card/30 border-border/50 rounded-none flex-1 flex flex-col">
             <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-border/50">
               <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
-                Active Operations
+                Opportunities
               </CardTitle>
-              <Button variant="outline" size="sm" className="h-6 text-xs font-mono rounded-none">ADD</Button>
             </CardHeader>
             <CardContent className="p-0 flex-1 overflow-y-auto">
               {dealsLoading ? (
                 <div className="p-4 text-center font-mono text-xs text-primary animate-pulse">SCANNING...</div>
+              ) : dealsError ? (
+                <div role="alert" className="p-4 text-sm text-red-400">Unable to load linked opportunities.</div>
               ) : deals?.length === 0 ? (
                 <div className="p-4 text-center font-mono text-xs text-muted-foreground border-b border-border/50 border-dashed m-4">NO LINKED OPERATIONS</div>
               ) : (
                 <div className="divide-y divide-border/50">
                   {deals?.map(deal => (
-                    <Link key={deal.id} href={`/deals/${deal.id}`} className="block p-4 hover:bg-sidebar-accent/30 transition-colors group">
+                    <Link key={deal.id} href={`/deals/${deal.id}?contactId=${contactId}&dealId=${deal.id}`} className="block p-4 hover:bg-sidebar-accent/30 transition-colors group">
                       <div className="flex justify-between items-start mb-1">
                         <span className="font-medium text-sm group-hover:text-primary transition-colors">{deal.title}</span>
                         <div className="font-mono text-sm">{formatCurrency(deal.value)}</div>
@@ -441,14 +482,26 @@ export default function ContactDetail() {
               <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                 <ActivityIcon className="w-3 h-3" /> Cryptographic Audit Trail
               </CardTitle>
-              <Button variant="outline" size="sm" className="h-6 text-xs font-mono rounded-none">LOG EVENT</Button>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <ContactOpportunityButton key={`opportunity-${contact.id}`} contactId={contact.id}
+                  contactName={`${contact.firstName} ${contact.lastName}`} contactStage={contact.stage}
+                  onSaved={() => setHistoryPage({ contactId, page: 0 })} />
+                <LogContactEventButton key={contact.id} contactId={contact.id}
+                contactName={`${contact.firstName} ${contact.lastName}`}
+                onSaved={() => setHistoryPage({ contactId, page: 0 })} />
+              </div>
             </CardHeader>
             <CardContent className="p-0 flex-1 overflow-y-auto">
               {activitiesLoading ? (
                 <div className="p-4 text-center font-mono text-xs text-primary animate-pulse">RETRIEVING LEDGER...</div>
+              ) : activitiesError ? (
+                <div role="alert" className="p-4 text-sm text-red-400">
+                  Unable to load contact activity.{" "}
+                  <Button variant="outline" size="sm" onClick={() => void refetchActivities()}>Retry event history</Button>
+                </div>
               ) : activities?.length === 0 ? (
                 <div className="p-8 text-center font-mono text-sm text-muted-foreground border border-dashed border-border/50 m-4">
-                  NO AUDIT EVENTS DETECTED
+                  {page ? "NO EARLIER EVENTS ON THIS PAGE" : "NO AUDIT EVENTS DETECTED"}
                 </div>
               ) : (
                 <div className="relative p-6">
@@ -489,6 +542,7 @@ export default function ContactDetail() {
                           <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/30">
                             <CrtaReceipt hash={activity.crtaReceiptHash} />
                             <GovRndCoSig signature={activity.govRndCoSig} />
+                            {activity.dealId && <Link href={`/deals/${activity.dealId}?contactId=${contactId}&dealId=${activity.dealId}`} className="text-xs text-primary hover:underline">Open opportunity</Link>}
                           </div>
                         </div>
                       </div>
@@ -496,6 +550,13 @@ export default function ContactDetail() {
                   </div>
                 </div>
               )}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 p-4">
+                <Button variant="outline" size="sm" disabled={page === 0 || activitiesFetching}
+                  onClick={() => setHistoryPage({ contactId, page: page - 1 })}>Newer events</Button>
+                <span className="text-xs text-muted-foreground">History page {page + 1}</span>
+                <Button variant="outline" size="sm" disabled={activitiesFetching || activitiesError || (activities?.length ?? 0) < 50}
+                  onClick={() => setHistoryPage({ contactId, page: page + 1 })}>Older events</Button>
+              </div>
             </CardContent>
           </Card>
         </div>

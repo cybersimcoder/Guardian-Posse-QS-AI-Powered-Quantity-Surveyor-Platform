@@ -10,64 +10,15 @@ import {
 import { buildPoamWorkbook, downloadPoamWorkbook, type PoamRow } from '@/lib/poamXlsx';
 import { apiHeaders, getApiBase } from '@/lib/api';
 import { Link } from 'wouter';
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-interface ControlFamily {
-  abbrev: string;
-  name: string;
-  practices: number;
-  met: number;
-  score: number;
-  poams: number;
-  gpReceipt: string;
-}
-
-interface PoamNote {
-  noteId: string;
-  poamId: string;
-  note: string;
-  author: string;
-  percentComplete: number;
-  ts: string;
-}
-
-interface OpenPoam {
-  id: string;
-  control: string;
-  title: string;
-  priority: 'High' | 'Medium' | 'Low';
-  dueDate: string;
-  owner: string;
-  status: 'Open';
-  gpReceipt: string;
-  notes: PoamNote[];
-  percentComplete: number;
-  staleDays: number | null;
-}
-
-interface OicReceipt {
-  id: string;
-  gp: string;
-  desc: string;
-  tag: string;
-}
-
-interface PostureData {
-  otcomply: { synced: boolean; lastSync: string; source: string };
-  score: { met: number; accepted: number; applicable: number; total: number; unassessed: number; percent: number } | null;
-  families: ControlFamily[];
-  poams: { open: OpenPoam[]; closedCount: number; active: number; overdue: number };
-  gpChainIntegrity: { chainRoot: string; verifiedAt: string };
-  famOic: OicReceipt[];
-  certification: false;
-  assessmentLabel: string;
-  selection: { projectId: number | null; pilotId: number | null; selectionRequired: boolean };
-  available: { projects: Array<{ id: number; name: string }>; pilots: Array<{ id: number; projectId: number; systemName: string; active: boolean }> };
-  stateCounts: { accepted: number; missing: number; stale: number; unsupported: number; 'active-poam': number; 'not-applicable': number };
-  nextActions: string[];
-  catalog: { sourceAuthority: { authoritative: boolean; current: boolean; reason: string | null } };
-}
+import { CatalogAuthorityRecovery } from '@/components/CatalogAuthorityRecovery';
+import { PilotSetupPanel } from '@/components/PilotSetupPanel';
+import { CybersecuritySourcesPanel } from '@/components/CybersecuritySourcesPanel';
+import { SourceChainPanel } from '@/components/governance/SourceChainPanel';
+import { ProjectHostEvidenceCollector } from '@/components/ProjectHostEvidenceCollector';
+import { useSessionScope } from '@/lib/cyberSourcesApi';
+import { useEvidenceProjectScope } from '@/lib/evidenceProjectScope';
+import { useCollectionProjects } from '@/pages/NuclearCompliance/api';
+import { parsePostureResponse, type PostureData, type ControlFamily, type OpenPoam } from '@/lib/postureResponse';
 
 // ── Fetcher ───────────────────────────────────────────────────────────────────
 
@@ -85,7 +36,10 @@ async function fetchPosture(projectId: number | null, pilotId: number | null): P
     if (res.status === 400) throw new Error('The selected project or pilot is invalid.');
     throw new Error('Evidence-backed posture is temporarily unavailable.');
   }
-  return await res.json() as PostureData;
+  let payload: unknown;
+  try { payload = await res.json(); }
+  catch { throw new Error('The evidence posture service returned an unreadable response. Refresh to try again.'); }
+  return parsePostureResponse(payload);
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -377,15 +331,32 @@ function PoamNoteForm({ poamId, currentPct, onSaved }: NoteFormProps) {
 export default function Dashboard() {
   const [expandedPoam, setExpandedPoam] = useState<string | null>(null);
   const [poamExporting, setPoamExporting] = useState(false);
-  const [projectId, setProjectId] = useState<number | null>(null);
-  const [pilotId, setPilotId] = useState<number | null>(null);
+  const projectQuery = useCollectionProjects();
+  const authorizedProjects = Array.isArray(projectQuery.data) ? projectQuery.data : projectQuery.data?.projects;
+  const { projectId, select: setProjectId } = useEvidenceProjectScope(projectQuery.isError ? undefined : authorizedProjects);
+  const [pilotSelection, setPilotSelection] = useState<{ projectId: number | null; scope: string; id: number | null } | null>(null);
+  const [showSetup, setShowSetup] = useState(false);
+  const [sourceRefresh, setSourceRefresh] = useState(0);
   const queryClient = useQueryClient();
   const isAdmin = useIsAdmin();
+  const scope = useSessionScope();
+  const pilotId = pilotSelection?.projectId === projectId && pilotSelection?.scope === scope ? pilotSelection.id : null;
+  const setPilotId = (id: number | null, ownerProject = projectId) => setPilotSelection({ projectId: ownerProject, scope, id });
+  // Identity change: drop selection and any pending/expanded state.
+  useEffect(() => { setExpandedPoam(null); setShowSetup(false); }, [scope, projectId]);
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['otcomply-posture', projectId, pilotId],
+    queryKey: ['otcomply-posture', scope, projectId, pilotId],
     queryFn: () => fetchPosture(projectId, pilotId),
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchInterval: 30_000,
+    enabled: scope !== 'anonymous',
   });
+  // A single active pilot is unambiguous; never silently choose among boundaries.
+  useEffect(() => {
+    if (projectId === null || pilotId !== null || data?.selection.projectId !== projectId) return;
+    const active = data.available.pilots.filter(p => p.projectId === projectId && p.active);
+    if (active.length === 1) setPilotId(active[0].id);
+  }, [data, projectId, pilotId]);
 
   /** Export live POAM data in the official 6-sheet auditor template format */
   const handlePoamExport = async () => {
@@ -485,12 +456,16 @@ export default function Dashboard() {
               <p className="text-muted-foreground text-sm max-w-xl">
                 CMMC Level 2 evidence posture for a selected project and pilot. This is not certification; acceptance requires current, verified evidence and independent review.
               </p>
+              {projectQuery.isError && <p role="alert" className="mt-2 text-xs text-amber-300">Authorized projects could not be loaded. <button className="underline" onClick={() => void projectQuery.refetch()}>Retry projects</button></p>}
+              <Link href="/project-governance" data-testid="link-dashboard-project-governance" className="inline-flex items-center gap-1 mt-2 text-xs font-mono text-primary hover:underline">
+                Project &amp; file governance <ChevronRight className="w-3 h-3" />
+              </Link>
             </div>
             {data && (
               <div className="flex flex-wrap gap-2 w-full sm:w-auto">
                 <select aria-label="Project" value={projectId ?? ''} onChange={e => { setProjectId(e.target.value ? Number(e.target.value) : null); setPilotId(null); }} className="bg-card border border-border rounded px-2 py-2 text-xs">
                   <option value="">Select project</option>
-                  {data.available.projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
+                  {(authorizedProjects ?? []).map((project: { id: number; name: string }) => <option key={project.id} value={project.id}>{project.name}</option>)}
                 </select>
                 <select aria-label="Pilot" value={pilotId ?? ''} disabled={projectId === null} onChange={e => setPilotId(e.target.value ? Number(e.target.value) : null)} className="bg-card border border-border rounded px-2 py-2 text-xs disabled:opacity-50">
                   <option value="">Select pilot</option>
@@ -499,7 +474,13 @@ export default function Dashboard() {
               </div>
             )}
             <div className="flex items-center gap-3">
-              {data && (
+              {data && data.available.projects.length > 0 && (
+                <button data-testid="button-toggle-pilot-setup" onClick={() => setShowSetup(v => !v)}
+                  className="px-3 py-2 text-xs border border-primary/40 text-primary rounded hover:bg-primary/10 transition-all">
+                  {showSetup ? 'Close pilot setup' : 'New pilot'}
+                </button>
+              )}
+              {data?.otcomply && (
                 <div className={`flex items-center gap-2 px-3 py-2 rounded border text-xs font-mono ${
                   data.otcomply.synced
                     ? 'border-emerald-500/30 bg-emerald-900/20 text-emerald-400'
@@ -510,7 +491,7 @@ export default function Dashboard() {
                 </div>
               )}
               <button
-                onClick={() => refetch()}
+                onClick={() => { void refetch(); setSourceRefresh(value => value + 1); }}
                 className="flex items-center gap-1.5 px-3 py-2 text-xs text-muted-foreground border border-border/50 rounded hover:bg-muted/40 transition-all"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Refresh
@@ -537,17 +518,68 @@ export default function Dashboard() {
         </div>
       )}
 
+      {projectId !== null && (
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-4" data-testid="dashboard-project-evidence">
+          <div>
+            <h2 className="text-xl font-bold">Project evidence and recorded activity</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Project #{projectId} · Shared Guardian QS project identity, with separate evidence and assessment records.
+              Retained artifacts, control links, report revisions and Governor receipts below are real stored records.
+              They do not automatically satisfy the 110 controls. Device telemetry appears only when retained and linked to this project.
+            </p>
+          </div>
+          <CybersecuritySourcesPanel selection={{ projectId, pilotId }} refreshSignal={sourceRefresh} />
+          <section aria-label="Bounded RTOS receipt collection" className="rounded-lg border border-border p-4 text-sm space-y-2">
+            <h3 className="font-semibold">Bounded RTOS receipt collection</h3>
+            <p className="text-xs text-muted-foreground">Tailscale and SSH access are planned transport, not verified receipt evidence. No remote collection is initiated by selecting this project.</p>
+            <p className="text-xs text-muted-foreground">Before remote receipts can support this inventory, confirm the source device, approved read-only scope, logged-in owner and project binding; retain the exact receipt bytes and independently verify their signatures and freshness. A reachable host alone does not establish RTOS timing qualification or accepted controls.</p>
+          </section>
+          <ProjectHostEvidenceCollector key={`collector:${scope}:${projectId}`} projectId={projectId} onCollected={() => setSourceRefresh(value => value + 1)} />
+          <SourceChainPanel key={`provenance:${scope}:${projectId}`} projectId={projectId} refreshSignal={sourceRefresh} />
+        </div>
+      )}
+
+      {data && (showSetup || data.available.projects.length === 0 || (projectId !== null && !data.available.pilots.some(p => p.projectId === projectId)) || (projectId === null && data.available.pilots.length === 0)) && (
+        <div className="max-w-6xl mx-auto px-4 pt-10">
+          <PilotSetupPanel
+            projects={data.available.projects}
+            pilots={data.available.pilots}
+            projectId={projectId}
+            onProjectChange={id => { setProjectId(id); setPilotId(null); }}
+            onSelectExisting={(proj, pil) => { setProjectId(proj); setPilotId(pil, proj); setShowSetup(false); }}
+            onRecheck={() => { void queryClient.invalidateQueries({ queryKey: ['otcomply-posture'] }); }}
+            onCreated={async pilot => {
+              setProjectId(pilot.projectId); setPilotId(pilot.id, pilot.projectId); setShowSetup(false);
+              await queryClient.invalidateQueries({ queryKey: ['otcomply-posture'] });
+            }}
+          />
+        </div>
+      )}
+
       {data && !data.score && (
         <div className="max-w-6xl mx-auto px-4 py-12">
           <div className="bg-card border border-yellow-500/30 rounded-lg p-6">
             <h2 className="font-semibold text-foreground">Catalog authority unavailable</h2>
             <p className="mt-2 text-sm text-muted-foreground">{data.catalog.sourceAuthority.reason ?? 'No score is available until the official baseline is registered and re-verifiable.'}</p>
+            <CatalogAuthorityRecovery isAdmin={isAdmin === true} onReverified={() => queryClient.invalidateQueries({ queryKey: ['otcomply-posture'] })} />
             <p className="mt-2 text-xs text-muted-foreground">Phase II is suspended July 13 2026. Phase I self-assessment remains. This is not certification.</p>
           </div>
         </div>
       )}
 
-      {data && data.score && (
+      {data?.score && data.selection.selectionRequired && (
+        <div className="max-w-6xl mx-auto px-4 py-12">
+          <div className="bg-card border border-primary/30 rounded-lg p-6">
+            <h2 className="font-semibold text-foreground">Select a project and pilot</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Choose an authorized project and pilot above to view its evidence-backed posture. No assessment is shown before selection.</p>
+            <ul className="mt-3 text-sm text-muted-foreground">
+              {data.nextActions.map(action => <li key={action}>{action}</li>)}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {data && data.score && data.stateCounts && data.otcomply && data.gpChainIntegrity && data.famOic && !data.selection.selectionRequired && (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
 
           {/* Score + sync strip */}

@@ -213,3 +213,29 @@ and does not start processes or capture telemetry.
 NOT that the candidate is running or data passed through it. Return only the
 sanitized JSON. Missing or unsupported routes remain visible; do not reinstall,
 restart, alter ports, disable authentication or widen collection to bypass them.
+
+### Frontend source unavailable while codec services respond
+
+`SOURCE_UNAVAILABLE` alone does not identify an authentication failure. The
+observer preserves the HTTP status and a fixed response classification on new
+runs; older observations collapsed HTML fallback, HTTP errors and connection
+failure into the same label. Do not infer a session-provider mismatch from that
+label or change the verified local account.
+
+For an older installed checkout, this independent header-only check needs no
+new helper. Run on the existing Mac without sudo. It makes three unauthenticated,
+bounded GETs at the already-used frontend origin, discards bodies, ignores curl
+configuration/proxies, follows no redirects and creates no files. Existing
+servers may log requests. Return only these three status/content-type lines.
+
+```sh
+for endpoint in dashboard src/lib/authContext.tsx src/components/NucleusCodecPanel.tsx; do
+  /usr/bin/curl -q --noproxy '*' --connect-timeout 2 --max-time 5 --silent --output /dev/null --write-out "$endpoint HTTP=%{http_code} TYPE=%{content_type}\n" "http://127.0.0.1:5173/$endpoint"
+done
+```
+
+HTTP 200 HTML on source paths may be a built frontend or an HTML fallback;
+it is not evidence that the source module was observed. HTTP 404 means that
+path was not served; HTTP 000 means no HTTP response was obtained. None of
+these outcomes authorizes a restart, source replacement, account change, native
+capture or a move to Sovereign Pi 1.

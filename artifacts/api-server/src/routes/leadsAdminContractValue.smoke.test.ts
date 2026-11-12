@@ -29,7 +29,7 @@ const { clerkAuthImpl } = vi.hoisted(() => ({
       users: {
         getUser: async () => ({
           primaryEmailAddressId: "e1",
-          emailAddresses: [{ id: "e1", emailAddress: "admin@guardian-posse.com" }],
+          emailAddresses: [{ id: "e1", emailAddress: "admin@guardian-posse.com", verification: { status: "verified" } }],
         }),
       },
     },

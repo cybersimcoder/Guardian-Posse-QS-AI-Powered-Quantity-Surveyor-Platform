@@ -25,11 +25,10 @@
  * HONEST SCOPE:
  *   - Real ML-KEM-768 / ML-DSA-65 from @noble/post-quantum (NIST algorithms,
  *     NOT FIPS-140-3 validated module — distinct claim, disclosed clearly).
- *   - Secret keys stored hex-encoded in DB. For on-prem HSM delivery a caller
- *     may provide their own keying material; this module does not mandate a KMS.
- *   - "Seal" = classify + sign manifest + issue PQCE-CR receipt. Data at rest
- *     is protected by SP 800-111 AES-256-GCM using the KEM shared-secret as
- *     the symmetric key derivation input (HKDF-SHA384, CNSA 2.0 compliant).
+ *   - Initialization stores public keys; generated secret keys are not persisted.
+ *   - "Seal" records a metadata/count manifest and HMAC receipt. It does NOT
+ *     encrypt asset bytes, sign the seal with ML-DSA, establish a live encrypted
+ *     RTOS channel, or demonstrate CNSA 2.0 deployment conformance.
  */
 
 import { Router, type Request, type Response } from "express";
@@ -37,6 +36,7 @@ import { createHmac, createHash, randomBytes } from "node:crypto";
 import { z } from "zod/v4";
 import { requireAuth } from "../middleware/security.js";
 import { pool } from "@workspace/db";
+import { PQE_METADATA_ASSURANCE } from "../services/pqeAssurance.js";
 import {
   kemGenerateKeyPair, kemEncapsulate, sigGenerateKeyPair, sigSign, sigVerify,
   toHex, fromHex, PQC_KEM_ALG, PQC_SIG_ALG,
@@ -108,11 +108,12 @@ function fingerprint(kemPub: Uint8Array, sigPub: Uint8Array): string {
 function issueReceipt(type: string, payload: Record<string, unknown>) {
   const ts  = new Date().toISOString();
   const rid = `${type}-${randomBytes(6).toString("hex").toUpperCase()}`;
-  const canon = JSON.stringify({ receiptId: rid, type, ts, ...payload });
+  const assurance = PQE_METADATA_ASSURANCE;
+  const canon = JSON.stringify({ receiptId: rid, type, ts, ...payload, assurance });
   const hmac  = createHmac("sha384", process.env.SESSION_SECRET ?? "gp-pqe-dev-key")
     .update(canon)
     .digest("hex");
-  return { receiptId: rid, type, ts, ...payload, hmac };
+  return { receiptId: rid, type, ts, ...payload, assurance, hmac };
 }
 
 function regCitations() {
@@ -249,6 +250,7 @@ router.get("/projects/:id/enclave/status", requireAuth, async (req: Request, res
       projectId,
       initialized:    !!key,
       sealed:         key?.sealed ?? false,
+      assurance:      PQE_METADATA_ASSURANCE,
       keyId:          key?.key_id ?? null,
       fingerprint:    key?.fingerprint ?? null,
       kemAlg:         PQC_KEM_ALG,
@@ -260,7 +262,7 @@ router.get("/projects/:id/enclave/status", requireAuth, async (req: Request, res
       photoTotal:     Number(photoRows[0]?.total ?? 0),
       regulations:    regCitations(),
       spiderclawNode: process.env.GP_RELAY_ID ?? "sc-local",
-      pcmRtosChannel: "PCM^RTOS/ML-KEM-768/AES-256-GCM",
+      pcmRtosChannel: "Not verified — metadata only; no live encrypted channel established",
       siemTarget:     process.env.SIEM_WEBHOOK_URL ? "configured" : "not-configured",
       piAutoSealed:   key?.pi_auto_sealed ?? false,
       piSealAgent:    key?.pi_seal_agent ?? null,
@@ -476,7 +478,7 @@ router.post("/projects/:id/enclave/classify", requireAuth, async (req: Request, 
 });
 
 // ── POST /api/projects/:id/enclave/siem-push ─────────────────────────────────
-// GP-#1761 PQSI-CR — push PQC-signed events to SIEM
+// GP-#1761 PQSI-CR — forward metadata events to SIEM (not PQC-signed)
 router.post("/projects/:id/enclave/siem-push", requireAuth, async (req: Request, res: Response) => {
   try {
     await ensureTables();
@@ -512,6 +514,7 @@ router.post("/projects/:id/enclave/siem-push", requireAuth, async (req: Request,
         })),
         kemAlg:     PQC_KEM_ALG,
         sigAlg:     PQC_SIG_ALG,
+        assurance:  PQE_METADATA_ASSURANCE,
       };
       try {
         const r = await fetch(siemUrl, {
@@ -549,7 +552,7 @@ router.post("/projects/:id/enclave/siem-push", requireAuth, async (req: Request,
 });
 
 // ── POST /api/projects/:id/enclave/c2-dispatch ───────────────────────────────
-// GP-#1762 PQC2-CR — PQC-signed C2 command dispatch
+// GP-#1762 PQC2-CR — C2 intent metadata only; no signing or live dispatch
 router.post("/projects/:id/enclave/c2-dispatch", requireAuth, async (req: Request, res: Response) => {
   try {
     await ensureTables();
@@ -566,7 +569,7 @@ router.post("/projects/:id/enclave/c2-dispatch", requireAuth, async (req: Reques
     );
     if (!keyRows[0]) return res.status(409).json({ error: "Enclave not initialized" });
 
-    // Sign the command bytes with ML-DSA-65 (loaded from stored pub; sec key not retained in prod path)
+    // Hash the intent only. Public keys cannot sign; no command is dispatched.
     const cmdBytes   = Buffer.from(JSON.stringify({ channel: body.channel, command: body.command, projectId }));
     const cmdHash    = createHash("sha384").update(cmdBytes).digest("hex");
 

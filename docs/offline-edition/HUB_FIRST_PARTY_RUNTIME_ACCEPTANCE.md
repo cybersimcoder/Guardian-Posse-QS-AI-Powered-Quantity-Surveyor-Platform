@@ -12,28 +12,59 @@ source tests, or signed operator statements with an enforced runtime control.
 Each claim needs an exact target, source identity, test, observation, scope and
 freshness. Unknown, failed and blocked checks cannot count as passes.
 
-## Twelve-frontend review candidate
+## Full active-frontend source preparation
 
-The full Mac Hub source target includes all twelve frontend outputs, including
-the BFS Recruiter Guide reference deck on default port 5175 and base path
-`/bfs-recruiter-guide-reference/`. Guardian QS plus eleven siblings must agree
-across source completeness, compilation, startup, port-collision checks,
-readiness checks, local routing and the maintained transport inventory.
-`CORE_ONLY=1` remains an explicit reduced profile, not full-Hub acceptance.
+The current compilation-only handoff review and source-publication blocker are
+documented in [Twelve-frontend Mac rebuild](MAC_TWELVE_FRONTEND_REBUILD_HANDOFF.md).
+That review does not authorize a Mac command or service change.
 
-Source regression fixtures exercise all twelve frontend identities and fifteen
-build targets (twelve frontends, API, SDK and governance monitor). Synthetic
-output does not establish a new Mac build. A failed frontend remains a failed
-full build even if subsequent targets compile.
+The full Mac Hub target includes eleven active frontend build outputs, not just the
+Guardian QS dashboard. The isolated compiler already discovers every supported
+frontend. Full shared startup now includes all ten siblings alongside
+Guardian QS, including the BFS reference deck.
 
-The compiler retains a short private temporary sibling inside the approved
-build parent rather than inheriting TMPDIR or moving an occupied stage. Keep
-the working installation and the already inventoried retained build unchanged.
-No installer, schema, credential, supervisor, Pi or runtime-cutover action is
-authorized by this source review.
+| Frontend | Default local port | Base path |
+| --- | --- | --- |
+| Guardian QS | 5173 (configurable `GUARDIAN_PORT`) | `/` |
+| Forward Plan Engine | 5174 | `/forward-plan-engine/` |
+| Guardian Posse Grid | 5176 | `/guardianposse-grid/` |
+| Guardian CRM | 5177 | `/guardian-crm/` |
+| Verified Legal AI | 5178 | `/verified-legal-ai/` |
+| AI Governance Evidence | 5179 | `/ai-governance-evidence/` |
+| Kojie Tools | 5180 | `/kojie-tools/` |
+| Kojie Talent Scout | 5181 | `/talent-scout/` |
+| Sovereign WL Composer | 5182 | `/sovereign-wl-composer/` |
+| LSOA product page | 5183 | `/lsoa-desktop-agent/` |
+| AutoSpec | 5184 | `/autospec/` |
 
-See [compilation-only review scope](MAC_TWELVE_FRONTEND_REBUILD_REVIEW.md).
-The operator starting point remains the controlled Operations Manual.
+`CORE_ONLY=1` deliberately skips the ten siblings; unset/`0` selects full
+startup. Do not silently overwrite an operator's existing configuration.
+Whether the working Mac currently uses reduced mode has not been established.
+Collision checks must cover every selected port before startup, including
+collisions with a customized Guardian QS port. Serving uses the same base paths
+as compilation, loopback binding and strict ports; it must not select another
+port silently. Readiness polls every selected frontend, including the deck.
+
+These are source changes and development-fixture tests only. No new native
+build, source promotion, source-overlay application, installation, credential
+transfer, service restart or cutover follows from their preparation. Preserve
+the retained build and working Mac. A future separately approved rebuild must
+use a newly reviewed source identity; do not modify the already inventoried
+retained stage or call it the new candidate.
+
+The regression gates are `test-hub-twelve-frontends.cjs`,
+`test-build-isolated-mac-hub.cjs`, `test-hub-start-contract.mjs`,
+`test-check-hub-port-collisions.sh` and the Hub URL resolver tests. They check
+source/build/startup/readiness/routing parity and synthetic active-frontend compiler
+outcomes without starting the Hub, PostgreSQL or a browser. Synthetic compiler
+outputs are not eleven real Mac builds. A failed frontend cannot be hidden by
+later successful targets.
+
+Actual Mac qualification still requires all eleven active output inventories,
+selected-port ownership, local page/asset delivery and applicable authenticated
+workflow/denial evidence. HTTP page readiness is not full workflow acceptance.
+Do not change authentication or infer shared owner authority to make a frontend
+available. Native containment admission remains separately blocked.
 
 ## Sequence
 

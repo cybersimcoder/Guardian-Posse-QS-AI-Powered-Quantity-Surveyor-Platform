@@ -59,25 +59,31 @@ vi.stubGlobal(
 // framer-motion: forward children; suppress animation side-effects in jsdom.
 vi.mock("framer-motion", () => {
   const React = require("react");
-  const passthrough = ({ children, ...rest }: React.PropsWithChildren<Record<string, unknown>>) =>
-    React.createElement("div", rest, children);
-  const motionProxy = new Proxy(passthrough, {
-    get: (_target, prop) => {
-      if (prop === "div" || prop === "span" || prop === "a" || prop === "section") {
-        return passthrough;
-      }
-      return passthrough;
-    },
+  const MOTION_PROPS = new Set(["initial", "animate", "exit", "transition", "variants", "whileHover", "whileTap", "whileInView", "whileFocus", "viewport", "layout", "layoutId"]);
+  const cache = new Map<string, unknown>();
+  const make = (tag: string) => {
+    if (!cache.has(tag)) {
+      const C = ({ children, ...rest }: React.PropsWithChildren<Record<string, unknown>>) => {
+        const clean: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(rest)) if (!MOTION_PROPS.has(k)) clean[k] = v;
+        return React.createElement(tag, clean, children);
+      };
+      cache.set(tag, C);
+    }
+    return cache.get(tag);
+  };
+  const motionProxy = new Proxy(make("div") as object, {
+    get: (_target, prop) => make(typeof prop === "string" ? prop : "div"),
   });
   return {
     motion: motionProxy,
     AnimatePresence: ({ children }: React.PropsWithChildren<object>) => React.createElement(React.Fragment, null, children),
+    useReducedMotion: () => true,
     useAnimation: () => ({ start: vi.fn(), stop: vi.fn(), set: vi.fn() }),
     useMotionValue: (initial: number) => ({ get: () => initial, set: vi.fn(), onChange: vi.fn() }),
     useTransform: () => ({ get: () => 0 }),
     useScroll: () => ({ scrollY: { get: () => 0 } }),
     useInView: () => false,
-    useReducedMotion: () => true,
   };
 });
 
@@ -133,25 +139,64 @@ vi.mock("@workspace/admin-emails", () => ({
 // ── Subject under test ────────────────────────────────────────────────────────
 // Import Hub AFTER all vi.mock() calls so mocks are in place before the
 // module is evaluated.
-import HubPage from "../hub";
+import Hub from "../hub";
+import { DESTINATION_GROUPS, destinationTestId } from "../../components/home/ecosystemData";
 
-function Hub() {
-  const [client] = React.useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
-  return <QueryClientProvider client={client}><HubPage /></QueryClientProvider>;
+const queryClients: QueryClient[] = [];
+function HubHarness() {
+  const [client] = React.useState(() => {
+    const c = new QueryClient({ defaultOptions: { queries: { retry: false, refetchInterval: false } } });
+    queryClients.push(c);
+    return c;
+  });
+  return <QueryClientProvider client={client}><Hub /></QueryClientProvider>;
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 afterEach(() => {
   cleanup();
+  queryClients.splice(0).forEach((c) => c.clear());
 });
 
 describe("Hub homepage — smoke", () => {
+  it("explains every ecosystem destination and retains the existing routes", () => {
+    render(<HubHarness />);
+    expect(screen.getByTestId("hero-ecosystem-positioning").textContent).toContain("AI Governance · AI Compliance");
+    expect(screen.getByRole("heading", { name: "AI Compliance and Cybersecurity" })).toBeTruthy();
+    for (const destination of DESTINATION_GROUPS.flatMap(group => group.items)) {
+      const link = screen.getByTestId(destinationTestId(destination));
+      expect(link.getAttribute("href")).toBe(destination.href);
+      expect(link.textContent).toContain(destination.purpose);
+      expect(link.textContent).toContain(destination.opens);
+      expect(document.getElementById(link.getAttribute("aria-describedby")!)).toBeTruthy();
+    }
+    expect(screen.getByTestId("link-tool--guardianposse-grid-pi-fleet").getAttribute("href")).toBe("/guardianposse-grid/pi-fleet");
+    expect(screen.getByTestId("link-add-a-pi").getAttribute("href")).toBe("/guardianposse-grid/pi-fleet");
+  });
+  it("reopens the directory when Browse applications follows a collapsed directory", () => {
+    render(<HubHarness />);
+    fireEvent.click(screen.getByTestId("button-toggle-library"));
+    expect(screen.queryByTestId("home-full-library")).toBeNull();
+    fireEvent.click(screen.getByTestId("link-start-browse"));
+    expect(screen.getByTestId("home-full-library")).toBeTruthy();
+    expect(document.getElementById("next-section")).toBeTruthy();
+    expect(screen.getByTestId("link-start-radiological-demo").getAttribute("href")).toBe("/demo-station");
+    expect(screen.getByTestId("link-start-calendly").getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
+  });
+  it("keeps partner information separate from claims of simulated execution", () => {
+    render(<HubHarness />);
+    const partner = screen.getByRole("button", { name: "Brown Federal Services" });
+    expect(partner.textContent).toContain("partner overview");
+    fireEvent.click(partner);
+    expect(screen.getByRole("link", { name: /brownfederalservices.com/i }).getAttribute("href"))
+      .toBe("https://brownfederalservices.com");
+  });
   it(
     "renders without throwing and contains at least one h1 heading",
     () => {
       // render() throws synchronously if the component tree crashes.
-      expect(() => render(<Hub />)).not.toThrow();
+      expect(() => render(<HubHarness />)).not.toThrow();
 
       // The hero section always renders an h1 regardless of auth or API state.
       const headings = screen.getAllByRole("heading", { level: 1 });
@@ -164,7 +209,7 @@ describe("Hub homepage — smoke", () => {
   it(
     "does not show a runtime-error overlay after mount",
     () => {
-      render(<Hub />);
+      render(<HubHarness />);
 
       // Vite's runtime-error modal uses role='dialog' with a specific aria-label;
       // absence of any element containing 'runtime error' text is sufficient.
@@ -172,13 +217,13 @@ describe("Hub homepage — smoke", () => {
         "[data-plugin-runtime-error-modal], [aria-label*='error' i], .vite-error-overlay",
       );
       expect(errorOverlay).toBeNull();
-      expect(screen.queryByTestId("landing-telemetry")).toBeNull();
+      expect(screen.getByTestId("landing-telemetry")).toBeTruthy();
     },
     25_000,
   );
 
   it("keeps the default landing on the two pillars with working links", () => {
-    render(<Hub />);
+    render(<HubHarness />);
     expect(screen.getByTestId("link-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
     expect(screen.getByTestId("link-customer-workspaces").getAttribute("href")).toBe("/sovereign-wl-composer/launch");
     expect(screen.getByTestId("link-cyber-doc-upload").getAttribute("href")).toBe("/cyber-doc-upload");
@@ -190,7 +235,7 @@ describe("Hub homepage — smoke", () => {
   });
 
   it("launches the real AI Governor rather than the retired compliance URL", () => {
-    render(<Hub />);
+    render(<HubHarness />);
     fireEvent.click(screen.getByTestId("button-open-ai-governer"));
     const dialog = screen.getByRole("dialog", { name: "Launch AI Governer" });
     const link = within(dialog).getByRole("link", { name: /Sign In to Launch AI Governer/i });
@@ -199,7 +244,7 @@ describe("Hub homepage — smoke", () => {
   });
 
   it("lets the operator collapse and reopen visible platform navigation", () => {
-    render(<Hub />);
+    render(<HubHarness />);
     fireEvent.click(screen.getByTestId("button-toggle-library"));
     expect(screen.queryByTestId("home-full-library")).toBeNull();
     fireEvent.click(screen.getByTestId("button-toggle-library"));
@@ -207,7 +252,7 @@ describe("Hub homepage — smoke", () => {
   });
 
   it("keeps Guardian Posse primary with the approved BFS secondary mark", () => {
-    render(<Hub />);
+    render(<HubHarness />);
 
     const alliance = screen.getByTestId("landing-brand-alliance");
     const allianceQueries = within(alliance);
@@ -227,7 +272,7 @@ describe("Hub homepage — smoke", () => {
   });
 
   it("does not render the four removed landing hero actions", () => {
-    render(<Hub />);
+    render(<HubHarness />);
     for (const id of ["hero-ai-governance-evidence", "hero-catalogue", "hero-open-hub", "hero-add-a-pi"]) {
       expect(screen.queryByTestId(id)).toBeNull();
     }
@@ -236,24 +281,45 @@ describe("Hub homepage — smoke", () => {
   });
 
   it("links the landing hero Contact us action to the existing Calendly booking page", () => {
-    render(<Hub />);
+    render(<HubHarness />);
     const link = screen.getByTestId("hero-contact-us");
     expect(link.textContent).toBe("Contact us ");
     expect(link.getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
+  it("makes the nuclear air-monitoring sandbox visible without opening the product library", () => {
+    render(<HubHarness />);
+    fireEvent.click(screen.getByTestId("button-toggle-library"));
+    const section = screen.getByTestId("home-nuclear-air-monitoring");
+    expect(section.textContent).toContain("Nuclear customer workflows");
+    expect(section.textContent).toContain("13 monitors");
+    expect(within(section).getByTestId("link-air-monitoring-sandbox").getAttribute("href")).toBe("/air-monitoring-sandbox");
+    expect(screen.queryByTestId("home-full-library")).toBeNull();
+  });
+  it("places Governance Telemetry alongside Contact us and links the registered page", () => {
+    render(<HubHarness />);
+    const link = screen.getByTestId("hero-governance-telemetry");
+    expect(link.textContent).toContain("Governance Telemetry");
+    expect(link.getAttribute("href")).toBe("/office-governance-demo");
+    expect(link.parentElement).toBe(screen.getByTestId("hero-contact-us").parentElement);
+  });
 
-  it("keeps the readable governance banner outside the faded background layer", () => {
-    render(<Hub />);
-    const banner = screen.getByRole("figure", { name: "Illustrative PCM governance: policy, decision, receipt" });
-    expect(screen.getByTestId("landing-hero").contains(banner)).toBe(true);
-    expect(screen.getByTestId("landing-pcm-layer").contains(banner)).toBe(false);
-    expect(banner.className).not.toContain("hidden");
+  it("shows the live telemetry surface in the opener with the exact headline", async () => {
+    render(<HubHarness />);
+    const hero = screen.getByTestId("landing-hero");
+    expect(within(hero).getByRole("heading", { level: 1 }).textContent)
+      .toBe("Start a project. Bring your data. Keep control.");
+    const panel = screen.getByTestId("landing-telemetry");
+    expect(hero.contains(panel)).toBe(true);
+    expect(screen.getByTestId("landing-pcm-layer").contains(panel)).toBe(false);
+    expect(await screen.findByTestId("telemetry-error", {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen.getByTestId("telemetry-link-state").getAttribute("data-state")).toBe("offline");
+    expect(screen.queryByTestId("pcm-governance-schematic")).toBeNull();
   });
 
   it("makes the project-first headline and real project action primary", () => {
-    render(<Hub />);
+    render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
       .toBe("Start a project. Bring your data. Keep control.");
@@ -262,7 +328,7 @@ describe("Hub homepage — smoke", () => {
   });
 
   it("links the VeriGate product to its registered artifact route when the library is open", () => {
-    render(<Hub />);
+    render(<HubHarness />);
     expect(screen.getByTestId("hub-product-guardian-posse-verigate").getAttribute("href"))
       .toBe("/guardianposse-grid/verigate");
   });

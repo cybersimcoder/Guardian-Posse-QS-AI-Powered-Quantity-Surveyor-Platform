@@ -31,8 +31,13 @@
 import { Router, type Request, type Response } from "express";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
+import { requireAuth, requireAdmin, getUserEmail } from "../middleware/security.js";
+import { lookupKev, RETEST_GATE, VULNERABILITY_ASSURANCE } from "../services/vulnerabilityAssurance.js";
 
 const router = Router();
+// Global operational records have no tenant column: restrict to verified operators.
+// Scope this middleware to /vpr because this child router is root-mounted.
+router.use("/vpr", requireAuth, requireAdmin);
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -66,20 +71,13 @@ function calcPriorityScore(
 // ── VPRE: SLA remediation windows (NIST SP 800-40 Rev 4 + CISA KEV) ──────────
 
 function remediationDeadlineDays(priorityScore: number, isKev: boolean): number {
-  if (isKev) return 15;                     // CISA KEV: 15 days binding (FCEB agencies)
+  // Internal planning guidance only, never a statutory KEV deadline.
+  // KEV dates are handled separately from the source snapshot and contract policy.
   if (priorityScore >= 90) return 7;
   if (priorityScore >= 70) return 30;
   if (priorityScore >= 40) return 90;
   return 180;
 }
-
-// ── Known KEV sample set (for demo/seeding) ───────────────────────────────────
-
-const KNOWN_KEV_CVES = new Set([
-  "CVE-2021-44228", "CVE-2022-30190", "CVE-2021-26855", "CVE-2020-1472",
-  "CVE-2022-22965", "CVE-2023-23397", "CVE-2023-28252", "CVE-2024-3400",
-  "CVE-2024-21762", "CVE-2024-21893", "CVE-2024-21338", "CVE-2024-1709",
-]);
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
@@ -158,7 +156,7 @@ export const vprTableReady: Promise<void> = (async () => {
 
 function generateRemediationSteps(title: string, attackVector: string, isKev: boolean): string[] {
   const steps: string[] = [];
-  if (isKev) steps.push("⚠️ CISA KEV: Apply vendor patch within 15-day mandatory window");
+  if (isKev) steps.push("KEV listed in local snapshot: review vendor guidance, current CISA BOD 26-04 risk conditions and applicable contract/policy before adopting a deadline");
   if (attackVector === "network") {
     steps.push("Apply vendor-supplied patch or update to patched version immediately");
     steps.push("If patch unavailable: implement firewall rule to block exploit vector");
@@ -199,7 +197,8 @@ router.get("/vpr/spec", (_req, res) => {
       { id: "VPRI", gp: "GP-#2463", name: "Risk Acceptance Workflow",       route: "POST /vpr/:id/accept-risk" },
       { id: "VPRJ", gp: "GP-#2464", name: "Vulnerability Evidence Bundle",  route: "GET /vpr/evidence/:id" },
     ],
-    regulatory: ["NIST SP 800-40 Rev 4", "NIST SP 800-53 SI-2 RA-5", "CMMC L2 SI.2.214 RM.2.141 RM.2.142", "CISA KEV Catalog", "FedRAMP SI-2"],
+    regulatory: ["NIST SP 800-40 Rev 4", "NIST SP 800-53 Rev 5 SI-2 RA-5", "CMMC Level 2 SI.L2-3.14.1", "CISA KEV / BOD 26-04 (applicability required)"],
+    assurance: VULNERABILITY_ASSURANCE,
   });
 });
 
@@ -217,10 +216,16 @@ router.post("/vpr/ingest", async (req: Request, res: Response) => {
   };
   if (!title) return void res.status(400).json({ error: "title required" });
 
-  const isKev = cve_id ? KNOWN_KEV_CVES.has(cve_id) : false;
+  if (cve_id && !/^CVE-\d{4}-\d{4,}$/i.test(cve_id)) return void res.status(400).json({ error: "invalid_cve_id" });
+  if (typeof cvss_score !== "number" || !Number.isFinite(cvss_score) || cvss_score < 0 || cvss_score > 10 ||
+      !Number.isFinite(asset_criticality) || asset_criticality < 0 || asset_criticality > 10)
+    return void res.status(400).json({ error: "invalid_risk_inputs" });
+  const kevAssessment = await lookupKev(cve_id?.toUpperCase() ?? "");
+  if (kevAssessment.listed === null) return void res.status(503).json({ error: "kev_source_unavailable", kev_assessment: kevAssessment });
+  const isKev = kevAssessment.listed;
   const priority = calcPriorityScore(cvss_score, asset_criticality, isKev, has_public_exploit, attack_vector);
-  const deadlineDays = remediationDeadlineDays(priority, isKev);
-  const deadlineDate = new Date(Date.now() + deadlineDays * 86400000).toISOString().slice(0, 10);
+  const deadlineDays = isKev ? null : remediationDeadlineDays(priority, false);
+  const deadlineDate = isKev ? null : new Date(Date.now() + deadlineDays! * 86400000).toISOString().slice(0, 10);
   const vulnId = `VPR-${cve_id ?? `VULN-${Date.now()}`}`;
   const crta   = buildCrta({ vulnId, cveId: cve_id, priority, isKev });
 
@@ -232,18 +237,24 @@ router.post("/vpr/ingest", async (req: Request, res: Response) => {
          affected_assets, scanner_source, receipt_crta)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
       ON CONFLICT (vuln_id) DO UPDATE
-        SET priority_score=EXCLUDED.priority_score, updated_at=NOW()`,
+        SET priority_score=EXCLUDED.priority_score, is_kev=EXCLUDED.is_kev, updated_at=NOW()`,
       [vulnId, cve_id ?? null, title, description ?? null, cvss_score, cvss_vector ?? null,
        attack_vector, asset_criticality, priority, isKev, has_public_exploit,
-       deadlineDate, affected_assets, scanner_source, crta]
+       deadlineDate, [], scanner_source, crta]
     );
-  } catch { /* non-fatal — still return result */ }
+  } catch { return void res.status(503).json({ error: "vulnerability_persistence_failed", recorded: false }); }
 
   res.json({
     vuln_id: vulnId, cve_id, priority_score: priority, is_kev: isKev,
     deadline_date: deadlineDate, deadline_days: deadlineDays,
     severity: priority >= 90 ? "CRITICAL" : priority >= 70 ? "HIGH" : priority >= 40 ? "MEDIUM" : "LOW",
     receipt_crta: crta,
+    receipt_kind: "unsigned-content-checksum",
+    kev_assessment: kevAssessment,
+    source_due_date: kevAssessment.dueDate,
+    deadline_basis: isKev ? "policy-unconfigured" : "internal-planning-guidance",
+    candidate_assets: affected_assets,
+    assurance: VULNERABILITY_ASSURANCE,
   });
 });
 
@@ -263,7 +274,12 @@ router.get("/vpr/vulnerabilities", async (req: Request, res: Response) => {
       `SELECT * FROM vpr_vulnerabilities ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY priority_score DESC, created_at DESC LIMIT $${vals.length}`,
       vals
     );
-    res.json({ vulnerabilities: r.rows, total: r.rowCount });
+    const vulnerabilities = await Promise.all(r.rows.map(async row => ({
+      ...row, recorded_status: row.status,
+      status: row.status === "remediated" ? "historical-unverified" : row.status,
+      kev_assessment: await lookupKev(row.cve_id ?? ""), assurance: VULNERABILITY_ASSURANCE,
+    })));
+    res.json({ vulnerabilities, total: r.rowCount, assurance: VULNERABILITY_ASSURANCE });
   } catch { res.status(500).json({ error: "query failed" }); }
 });
 
@@ -271,6 +287,9 @@ router.get("/vpr/vulnerabilities", async (req: Request, res: Response) => {
 router.post("/vpr/:id/map-assets", async (req: Request, res: Response) => {
   await vprTableReady;
   const { additional_assets = [] } = req.body as { additional_assets?: string[] };
+  if (!Array.isArray(additional_assets) || additional_assets.length > 200 ||
+      additional_assets.some(a => typeof a !== "string" || a.length > 200))
+    return void res.status(400).json({ error: "invalid_candidate_assets" });
   try {
     // Pull from LNA scan results (devices discovered in subnet)
     const lna = await pool.query<{ scan_data: string }>(
@@ -287,11 +306,12 @@ router.post("/vpr/:id/map-assets", async (req: Request, res: Response) => {
     }
 
     const uniqueAssets = [...new Set(mapped)];
-    await pool.query(
-      `UPDATE vpr_vulnerabilities SET affected_assets=$1, updated_at=NOW() WHERE vuln_id=$2`,
-      [uniqueAssets, req.params.id]
-    );
-    res.json({ vuln_id: req.params.id, affected_assets: uniqueAssets, lna_enriched: lna.rows.length > 0 });
+    res.json({
+      vuln_id: req.params.id, candidate_assets: uniqueAssets, affected_assets: [],
+      applicability: "unknown", persisted: false,
+      message: "Discovery candidates only; no installed product/version match was verified or saved as affected.",
+      lna_enriched: lna.rows.length > 0,
+    });
   } catch { res.status(500).json({ error: "mapping failed" }); }
 });
 
@@ -322,17 +342,7 @@ router.post("/vpr/:id/ticket", async (req: Request, res: Response) => {
 
 // POST /vpr/:id/verify — VPRF: patch verification gate
 router.post("/vpr/:id/verify", async (req: Request, res: Response) => {
-  await vprTableReady;
-  const { scan_evidence, verifier = "system" } = req.body as { scan_evidence?: string; verifier?: string };
-  if (!scan_evidence) return void res.status(400).json({ error: "scan_evidence required (e.g. scan tool output, ticket reference)" });
-  const crta = buildCrta({ vulnId: req.params.id, verifier, evidence: scan_evidence.slice(0, 100) });
-  try {
-    await pool.query(
-      `UPDATE vpr_vulnerabilities SET status='remediated', verified_at=NOW(), remediation_note=$1, receipt_crta=$2, updated_at=NOW() WHERE vuln_id=$3`,
-      [scan_evidence, crta, req.params.id]
-    );
-    res.json({ ok: true, vuln_id: req.params.id, status: "remediated", receipt_crta: crta });
-  } catch { res.status(500).json({ error: "verification failed" }); }
+  res.status(409).json(RETEST_GATE);
 });
 
 // GET /vpr/overdue — VPRE: overdue per SLA
@@ -363,7 +373,8 @@ router.get("/vpr/trends", async (_req: Request, res: Response) => {
     ]);
     res.json({
       weekly_ingested: opened.rows.map(r => ({ week: r.week, count: Number(r.cnt) })),
-      weekly_remediated: closed.rows.map(r => ({ week: r.week, count: Number(r.cnt) })),
+      weekly_remediated: [],
+      historical_closure_labels: closed.rows.map(r => ({ week: r.week, count: Number(r.cnt) })),
       kev_total: Number(kev.rows[0]?.cnt ?? 0),
       kev_open: Number(kev.rows[0]?.open_cnt ?? 0),
     });
@@ -387,19 +398,17 @@ router.post("/vpr/:id/poam", async (req: Request, res: Response) => {
       { date: new Date().toISOString().slice(0, 10), milestone: "POAM created; remediation planning initiated" },
       { date: v.deadline_date, milestone: "Remediation complete and verified (VPRF gate)" },
     ];
-    await pool.query(`
+    const written = await pool.query(`
       INSERT INTO vpr_poam_entries
         (poam_id, vuln_id, control_ref, weakness, severity, resources, scheduled_completion, milestones, receipt_crta)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-      ON CONFLICT (poam_id) DO UPDATE SET updated_at=NOW()`,
+      ON CONFLICT (poam_id) DO NOTHING RETURNING poam_id`,
       [poamId, req.params.id, control_ref, v.title, severity,
        resources ?? "Patch management team, SOC analyst", v.deadline_date,
        JSON.stringify(milestones), crta]
-    ).catch(async () => {
-      // Add updated_at column if not exists
-      await pool.query(`ALTER TABLE vpr_poam_entries ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()`).catch(() => {});
-    });
-    res.json({ poam_id: poamId, severity, control_ref, scheduled_completion: v.deadline_date, milestones, receipt_crta: crta });
+    );
+    if (written.rowCount !== 1) return void res.status(409).json({ error: "poam_already_exists", recorded: false, message: "Existing draft preserved; no new receipt was issued." });
+    res.json({ poam_id: poamId, severity, control_ref, scheduled_completion: v.deadline_date, milestones, receipt_crta: crta, receipt_kind: "unsigned-content-checksum", mitigationVerified: false });
   } catch { res.status(500).json({ error: "POAM generation failed" }); }
 });
 
@@ -419,21 +428,29 @@ router.get("/vpr/poam", async (_req: Request, res: Response) => {
 // POST /vpr/:id/accept-risk — VPRI: formal risk acceptance
 router.post("/vpr/:id/accept-risk", async (req: Request, res: Response) => {
   await vprTableReady;
-  const { reason, accepted_by = "system", expiry_days = 180 } = req.body as {
+  const { reason, expiry_days = 180 } = req.body as {
     reason?: string; accepted_by?: string; expiry_days?: number;
   };
   if (!reason) return void res.status(400).json({ error: "reason required for risk acceptance" });
+  if (!Number.isSafeInteger(expiry_days) || expiry_days < 1 || expiry_days > 365)
+    return void res.status(400).json({ error: "invalid_acceptance_window" });
+  const accepted_by = getUserEmail(req);
+  if (!accepted_by || accepted_by.startsWith("unverified:"))
+    return void res.status(403).json({ error: "verified_operator_required" });
   const expiryDate = new Date(Date.now() + expiry_days * 86400000).toISOString().slice(0, 10);
   const crta = buildCrta({ vulnId: req.params.id, acceptedBy: accepted_by, reason: reason.slice(0, 100), expiryDate });
   try {
-    await pool.query(
+    const result = await pool.query(
       `UPDATE vpr_vulnerabilities SET risk_accepted=TRUE, risk_accept_reason=$1, risk_accept_crta=$2, status='risk_accepted', updated_at=NOW() WHERE vuln_id=$3`,
-      [reason, crta, req.params.id]
+      [JSON.stringify({ reason, accepted_by, expiry_date: expiryDate, mitigationVerified: false }), crta, req.params.id]
     );
+    if (result.rowCount !== 1) return void res.status(404).json({ error: "finding_not_found", recorded: false });
     res.json({
       ok: true, vuln_id: req.params.id, accepted_by,
       expiry_date: expiryDate, receipt_crta: crta,
       warning: "Risk acceptance must be re-evaluated before expiry per NIST SP 800-53 RA-3.",
+      mitigationVerified: false,
+      receipt_kind: "unsigned-content-checksum",
     });
   } catch { res.status(500).json({ error: "risk acceptance failed" }); }
 });
@@ -455,7 +472,9 @@ router.get("/vpr/evidence/:id", async (req: Request, res: Response) => {
       remediation_tickets: tickets.rows,
       poam_entries: poam.rows,
       nist_refs: ["SP 800-40 Rev 4 §4", "SP 800-53 SI-2/RA-5", "CISA KEV Catalog"],
-      cmmc_practices: ["SI.2.214", "RM.2.141", "RM.2.142"],
+      cmmc_practices: ["SI.L2-3.14.1"],
+      assurance: VULNERABILITY_ASSURANCE,
+      receipt_kind: "unsigned-content-checksum",
       bundle_crta: bundleCrta,
       generated_at: new Date().toISOString(),
     });
@@ -470,16 +489,17 @@ router.get("/vpr/stats", async (_req: Request, res: Response) => {
       total: string; open: string; kev_open: string; overdue: string; remediated: string;
     }>(`SELECT
         COUNT(*) AS total,
-        SUM(CASE WHEN status='open' THEN 1 ELSE 0 END) AS open,
-        SUM(CASE WHEN is_kev AND status='open' THEN 1 ELSE 0 END) AS kev_open,
-        SUM(CASE WHEN status='open' AND deadline_date < CURRENT_DATE THEN 1 ELSE 0 END) AS overdue,
+        COUNT(*) AS open,
+        SUM(CASE WHEN is_kev THEN 1 ELSE 0 END) AS kev_open,
+        SUM(CASE WHEN deadline_date < CURRENT_DATE THEN 1 ELSE 0 END) AS overdue,
         SUM(CASE WHEN status='remediated' THEN 1 ELSE 0 END) AS remediated
        FROM vpr_vulnerabilities`);
     const s = r.rows[0];
     res.json({
       total: Number(s?.total ?? 0), open: Number(s?.open ?? 0),
       kev_open: Number(s?.kev_open ?? 0), overdue: Number(s?.overdue ?? 0),
-      remediated: Number(s?.remediated ?? 0),
+      remediated: 0, historical_remediated_labels: Number(s?.remediated ?? 0),
+      assurance: VULNERABILITY_ASSURANCE,
     });
   } catch { res.status(500).json({ error: "stats failed" }); }
 });

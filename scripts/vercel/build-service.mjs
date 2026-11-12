@@ -19,7 +19,6 @@ const EXPECTED = Object.freeze({
   "kojie-talent-scout": "/talent-scout/",
   "lsoa-desktop-agent": "/lsoa-desktop-agent/",
   autospec: "/autospec/",
-  "bfs-recruiter-guide-reference": "/bfs-recruiter-guide-reference/",
 });
 
 // These helpers read source metadata only. Importing this module never launches

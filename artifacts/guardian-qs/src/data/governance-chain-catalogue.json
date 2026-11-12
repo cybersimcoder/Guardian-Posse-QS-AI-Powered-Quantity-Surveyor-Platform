@@ -796,19 +796,6 @@
       "requiresContext": false
     },
     {
-      "id": "ai-governance-evidence:Collect",
-      "name": "Collect — AI Governance Evidence",
-      "path": "/ai-governance-evidence/collect",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Collect",
-      "source": "artifacts/ai-governance-evidence/src/pages/Collect.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardianposse-grid:ColoradoRiver",
       "name": "Colorado River — Guardian Posse PCM^RTOS",
       "path": "/guardianposse-grid/colorado-river-chain",
@@ -2340,19 +2327,6 @@
       "component": "NistAiRmf",
       "source": "artifacts/ai-governance-evidence/src/pages/NistAiRmf.tsx",
       "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
-      "id": "ai-governance-evidence:Nist800171Evidence",
-      "name": "Nist800171 Evidence — AI Governance Evidence",
-      "path": "/ai-governance-evidence/nist-800-171",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Nist800171Evidence",
-      "source": "artifacts/ai-governance-evidence/src/pages/Nist800171Evidence.tsx",
-      "category": "governance",
       "evidenceBasis": "source-reference",
       "external": true,
       "requiresContext": false

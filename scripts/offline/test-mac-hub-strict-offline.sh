@@ -163,8 +163,35 @@ grep -q 'Strict offline mode will not install Electron dependencies' "$INSTALLER
   fail "strict Electron npm install guard exists"
 grep -q 'pnpm install --offline --frozen-lockfile' "$INSTALLER" ||
   fail "actual strict dependency install is offline and frozen"
-grep -q 'Skipping optional Isabelle harness in strict offline mode' "$INSTALLER" ||
-  fail "strict mode skips optional network-capable Isabelle provisioning"
+# Evaluate the maintained formal-check block against an owned stand-in. The
+# current installer runs pre-staged checks offline; a historical log sentence
+# about skipping the harness is not its network/readiness contract.
+FORMAL_BLOCK="$(sed -n '/^HARNESS=.*install-isabelle-harness.sh/,/^# .*8b\./p' "$INSTALLER" | sed '$d')"
+[ -n "$FORMAL_BLOCK" ] || fail "formal verification block remains inspectable"
+mkdir -p "$TMP/formal/scripts/spiderclaw-pi"
+FORMAL_ARGS="$TMP/formal-args"; export FORMAL_ARGS
+cat > "$TMP/formal/scripts/spiderclaw-pi/install-isabelle-harness.sh" <<'FORMAL_FIXTURE'
+printf '%s\n' "$*" >> "$FORMAL_ARGS"
+exit "${FORMAL_RESULT:-0}"
+FORMAL_FIXTURE
+evaluate_formal() (
+  REPO_ROOT="$TMP/formal"; WITH_ISABELLE="$1"; STRICT_OFFLINE=1
+  step() { :; }; info() { :; }; warn() { :; }
+  eval "$FORMAL_BLOCK"
+)
+FORMAL_RESULT=0; export FORMAL_RESULT
+evaluate_formal 0 || fail "lightweight offline formal check runs"
+[ "$(cat "$FORMAL_ARGS")" = '--skip-proofs --offline' ] ||
+  fail "lightweight formal check never provisions or claims kernel verification"
+: > "$FORMAL_ARGS"
+evaluate_formal 1 || fail "required pre-staged offline formal check runs"
+[ "$(cat "$FORMAL_ARGS")" = '--offline' ] ||
+  fail "required formal check does not skip proofs or provision tools"
+FORMAL_RESULT=1
+if evaluate_formal 1; then fail "required kernel failure must reject installation"; fi
+rm "$TMP/formal/scripts/spiderclaw-pi/install-isabelle-harness.sh"
+if evaluate_formal 1; then fail "missing required formal harness must reject installation"; fi
+pass "strict formal checks use pre-staged offline tools and preserve required failure"
 PRECHECK_LINE="$(grep -n '^strict_offline_preflight$' "$INSTALLER" | cut -d: -f1)"
 MUTATION_LINE="$(grep -n '^provision_hub_document_store$' "$INSTALLER" | cut -d: -f1)"
 [ "$PRECHECK_LINE" -lt "$MUTATION_LINE" ] ||

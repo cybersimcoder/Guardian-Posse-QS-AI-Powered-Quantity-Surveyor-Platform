@@ -28,41 +28,38 @@ interface ControlMapping {
   severity: string;
 }
 
-function mapVulnToControls(vuln: CisaVuln): ControlMapping[] {
+export function mapVulnToControls(vuln: CisaVuln): ControlMapping[] {
   const maps: ControlMapping[] = [];
   const desc = (vuln.shortDescription + " " + vuln.vulnerabilityName).toLowerCase();
   const isRansomware = vuln.knownRansomwareCampaignUse?.toLowerCase() === "known";
 
-  maps.push({ framework: "CMMC",       control_id: "SI.1.210", control_name: "Flaw Remediation",                       severity: "high" });
+  maps.push({ framework: "CMMC",       control_id: "SI.L2-3.14.1", control_name: "Flaw Remediation",                       severity: "high" });
   maps.push({ framework: "FedRAMP",    control_id: "SI-2",     control_name: "Flaw Remediation",                       severity: "high" });
-  maps.push({ framework: "IEC62443",   control_id: "SR 2.4",   control_name: "Software and Information Integrity",     severity: "high" });
+  // IEC candidates are withheld until an exact authoritative crosswalk is reviewed.
   maps.push({ framework: "NIST800-53", control_id: "RA-5",     control_name: "Vulnerability Monitoring and Scanning",  severity: "high" });
 
   if (isRansomware) {
-    maps.push({ framework: "CMMC",       control_id: "IR.2.093", control_name: "Incident Reporting",                  severity: "critical" });
+    maps.push({ framework: "CMMC",       control_id: "IR.L2-3.6.2", control_name: "Incident Reporting",                  severity: "critical" });
     maps.push({ framework: "FedRAMP",    control_id: "IR-4",     control_name: "Incident Handling",                   severity: "critical" });
     maps.push({ framework: "NIST800-53", control_id: "CP-10",    control_name: "System Recovery and Reconstitution",  severity: "critical" });
   }
 
   if (/remote code exec|rce|arbitrary code/i.test(desc)) {
-    maps.push({ framework: "CMMC",     control_id: "AC.1.001", control_name: "Limit System Access",      severity: "critical" });
+    maps.push({ framework: "CMMC",     control_id: "AC.L2-3.1.1", control_name: "Limit System Access",      severity: "critical" });
     maps.push({ framework: "FedRAMP",  control_id: "AC-3",     control_name: "Access Enforcement",       severity: "critical" });
-    maps.push({ framework: "IEC62443", control_id: "SR 2.1",   control_name: "Authorization Enforcement",severity: "critical" });
   }
 
   if (/privilege escalat|local privilege|elevation of privilege/i.test(desc)) {
-    maps.push({ framework: "CMMC",    control_id: "AC.1.003", control_name: "Control CUI Flow", severity: "high" });
+    maps.push({ framework: "CMMC",    control_id: "AC.L2-3.1.5", control_name: "Least Privilege", severity: "high" });
     maps.push({ framework: "FedRAMP", control_id: "AC-6",     control_name: "Least Privilege",  severity: "high" });
   }
 
   if (/authentication bypass|auth bypass|improper auth/i.test(desc)) {
-    maps.push({ framework: "CMMC",     control_id: "IA.1.076", control_name: "Authenticate Users",               severity: "critical" });
+    maps.push({ framework: "CMMC",     control_id: "IA.L2-3.5.2", control_name: "Authenticate Users",               severity: "critical" });
     maps.push({ framework: "FedRAMP",  control_id: "IA-2",     control_name: "Identification and Authentication",severity: "critical" });
-    maps.push({ framework: "IEC62443", control_id: "SR 1.1",   control_name: "Human User Identification",        severity: "critical" });
   }
 
   if (/sql injection|sqli/i.test(desc)) {
-    maps.push({ framework: "CMMC",    control_id: "SC.1.175", control_name: "Monitor System Connections", severity: "high" });
     maps.push({ framework: "FedRAMP", control_id: "SI-10",    control_name: "Information Input Validation",severity: "high" });
   }
 
@@ -71,13 +68,12 @@ function mapVulnToControls(vuln: CisaVuln): ControlMapping[] {
   }
 
   if (/information disclosure|sensitive data|data leak/i.test(desc)) {
-    maps.push({ framework: "CMMC",    control_id: "SC.1.177", control_name: "Protect CUI During Transmission",         severity: "high" });
+    maps.push({ framework: "CMMC",    control_id: "SC.L2-3.13.8", control_name: "Protect CUI During Transmission",         severity: "high" });
     maps.push({ framework: "FedRAMP", control_id: "SC-8",     control_name: "Transmission Confidentiality and Integrity",severity: "high" });
   }
 
   if (/denial.of.service|\bdos\b|ddos/i.test(desc)) {
     maps.push({ framework: "FedRAMP",  control_id: "SC-5",  control_name: "Denial of Service Protection", severity: "high" });
-    maps.push({ framework: "IEC62443", control_id: "SR 7.1",control_name: "Denial of Service Protection", severity: "high" });
   }
 
   const seen = new Set<string>();
@@ -89,6 +85,19 @@ function mapVulnToControls(vuln: CisaVuln): ControlMapping[] {
   });
 }
 
+/** Current suggestions are recomputed, not read from legacy cached crosswalk rows. */
+export async function getKevControls(cveId: string): Promise<ControlMapping[]> {
+  const r = await pool.query("SELECT * FROM kev_catalog WHERE cve_id=$1", [cveId]);
+  return r.rows[0] ? controlsForRow(r.rows[0]) : [];
+}
+
+function controlsForRow(row: any): ControlMapping[] {
+  return mapVulnToControls({
+    ...row, shortDescription: row.short_description ?? "", vulnerabilityName: row.vuln_name ?? "",
+    knownRansomwareCampaignUse: row.known_ransomware ? "Known" : "Unknown",
+  });
+}
+
 export async function ingestCisaKev(): Promise<{ inserted: number; skipped: number }> {
   let inserted = 0;
   let skipped = 0;
@@ -96,14 +105,23 @@ export async function ingestCisaKev(): Promise<{ inserted: number; skipped: numb
   const res = await fetch(CISA_KEV_URL, { signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`CISA KEV fetch failed: ${res.status}`);
   const data = (await res.json()) as CisaKevResponse;
+  if (!Array.isArray(data.vulnerabilities) || data.vulnerabilities.length === 0 ||
+      data.vulnerabilities.some(v => !/^CVE-\d{4}-\d{4,}$/.test(v.cveID) ||
+        typeof v.shortDescription !== "string" || typeof v.vulnerabilityName !== "string"))
+    throw new Error("Invalid or empty CISA KEV snapshot; no catalogue refresh performed");
 
   const client = await pool.connect();
   try {
+    await client.query("BEGIN");
     for (const vuln of data.vulnerabilities) {
       const r = await client.query(
         `INSERT INTO kev_catalog (cve_id, vendor_project, product, vuln_name, date_added, short_description, required_action, due_date, known_ransomware, notes)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
          ON CONFLICT (cve_id) DO UPDATE SET
+           vendor_project    = EXCLUDED.vendor_project,
+           product           = EXCLUDED.product,
+           notes             = EXCLUDED.notes,
+           date_added        = EXCLUDED.date_added,
            vuln_name         = EXCLUDED.vuln_name,
            short_description = EXCLUDED.short_description,
            required_action   = EXCLUDED.required_action,
@@ -121,18 +139,23 @@ export async function ingestCisaKev(): Promise<{ inserted: number; skipped: numb
 
       if (r.rows[0]?.was_inserted === true) {
         inserted++;
+      } else {
+        skipped++;
+      }
+        // Recompute suggestions on updates too. Saved POAMs/receipts are not rewritten.
         const controls = mapVulnToControls(vuln);
         for (const ctrl of controls) {
           await client.query(
             `INSERT INTO kev_control_map (cve_id, framework, control_id, control_name, severity)
-             VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`,
+             VALUES ($1,$2,$3,$4,$5) ON CONFLICT (cve_id, framework, control_id) DO UPDATE SET control_name=EXCLUDED.control_name, severity=EXCLUDED.severity`,
             [vuln.cveID, ctrl.framework, ctrl.control_id, ctrl.control_name, ctrl.severity]
           );
         }
-      } else {
-        skipped++;
-      }
     }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
   } finally {
     client.release();
   }
@@ -170,24 +193,14 @@ export async function draftPoam(
   const client = await pool.connect();
   try {
     const kevRes = await client.query(
-      `SELECT k.*,
-              json_agg(json_build_object(
-                'framework',    m.framework,
-                'control_id',   m.control_id,
-                'control_name', m.control_name,
-                'severity',     m.severity
-              )) FILTER (WHERE m.id IS NOT NULL) AS controls
-       FROM kev_catalog k
-       LEFT JOIN kev_control_map m ON m.cve_id = k.cve_id
-       WHERE k.cve_id = $1
-       GROUP BY k.id`,
+      `SELECT * FROM kev_catalog WHERE cve_id = $1`,
       [cveId]
     );
     if (!kevRes.rows[0]) throw new Error(`CVE ${cveId} not found in KEV catalog`);
     const kev = kevRes.rows[0];
 
-    const controls = kev.controls ?? [];
-    const receiptPayload = { cve_id: cveId, project_id: projectId, controls, ts: new Date().toISOString() };
+    const controls = controlsForRow(kev);
+    const receiptPayload = { cve_id: cveId, project_id: projectId, controls };
     const receiptHash = crypto.createHash("sha256").update(JSON.stringify(receiptPayload)).digest("hex");
 
     const ins = await client.query(

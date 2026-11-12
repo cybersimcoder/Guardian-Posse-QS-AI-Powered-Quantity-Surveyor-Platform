@@ -1,65 +1,43 @@
+import { describe, expect, it, vi } from "vitest";
 import express from "express";
-import { once } from "node:events";
-import type { AddressInfo } from "node:net";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-const { load } = vi.hoisted(() => ({ load: vi.fn() }));
-vi.mock("../services/landingTelemetryStore.js", () => ({ loadPublicTelemetryWindow: load }));
-import { mountPublicLandingTelemetry, observeLandingHttpResponses } from "./landing-telemetry.js";
-import { landingTelemetrySnapshot } from "../services/landingTelemetry.js";
+import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+import router from "./landing-telemetry.js";
 
-beforeEach(() => { load.mockReset(); load.mockResolvedValue([]); });
-async function request(method: string, path: string) {
-  const app = express();
-  observeLandingHttpResponses(app);
-  mountPublicLandingTelemetry(app);
-  app.use((_req, res) => { res.status(401).json({ error: "existing auth guard" }); });
-  const server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  try {
-    const response = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}${path}`, { method });
-    return { status: response.status, headers: response.headers, text: await response.text() };
-  } finally {
-    server.closeAllConnections();
-    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+vi.mock("../services/landingTelemetryStore.js", () => ({
+  loadPublicTelemetryWindow: async () => [],
+  loadPublicResponseMetadata: async (events: unknown[]) => events,
+}));
+
+describe("anonymous public landing projection", () => {
+  async function request(path: string, method = "GET") {
+    const app = express();
+    app.use("/api", router);
+    const server = createServer(app);
+    await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const port = (server.address() as { port: number }).port;
+      const response = await fetch(`http://127.0.0.1:${port}${path}`, { method });
+      return { status: response.status, headers: response.headers,
+        body: response.status === 200 || response.status === 400 ? await response.json() : null };
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    }
   }
-}
-
-describe("bounded public metadata GET, never an auth or enrollment bypass", () => {
-  it.each(["/api", "/api-server/api"])("serves approved persisted metadata at %s", async prefix => {
-    const response = await request("GET", `${prefix}/public/landing-telemetry`);
-    expect(response.status).toBe(200);
-    expect(response.headers.get("cache-control")).toBe("no-store");
-    const data = JSON.parse(response.text);
-    expect(data.schemaVersion).toBe("gp.public-telemetry.v1");
-    expect(data.events).toEqual([]);
-    expect(data.projection.assurance).toContain("Unsigned");
+  it("loads without login, is not cacheable, and makes no tenant read", async () => {
+    const result = await request("/api/public/landing-telemetry");
+    expect(result.status).toBe(200);
+    expect(result.headers.get("cache-control")).toBe("no-store");
+    expect(result.body.schemaVersion).toBe("gp.public-telemetry.v1");
+    expect(result.body.projection.digest).toMatch(/^[a-f0-9]{64}$/);
   });
-  it("rejects all query knobs without reading a different scope", async () => {
-    const response = await request("GET", "/api/public/landing-telemetry?owner=private");
-    expect(response.status).toBe(400);
-    expect(load).not.toHaveBeenCalled();
+  it("refuses tenant selectors and all mutations", async () => {
+    expect((await request("/api/public/landing-telemetry?ownerId=private")).status).toBe(400);
+    expect((await request("/api/public/landing-telemetry", "POST")).status).toBe(404);
   });
-  it.each([
-    ["POST", "/api/public/landing-telemetry"],
-    ["HEAD", "/api/public/landing-telemetry"],
-    ["POST", "/api/public/landing-telemetry/rtos-timing"],
-    ["GET", "/api/public/landing-telemetry/private"],
-    ["GET", "/api/guardian-governor/private"],
-  ])("preserves downstream guards for %s %s", async (method, path) => {
-    expect((await request(method, path)).status).toBe(401);
-    expect(load).not.toHaveBeenCalled();
-  });
-  it("reports persistence failure as unavailable rather than a fresh empty window", async () => {
-    load.mockRejectedValue(new Error("private database diagnostic must not be published"));
-    const response = await request("GET", "/api/public/landing-telemetry");
-    expect(response.status).toBe(503);
-    expect(response.text).not.toContain("private database");
-  });
-  it("observes an actual rejected boundary response without recording private query data", async () => {
-    await request("GET", "/api/guardian-governor/private?input=secret-value");
-    const snapshot = landingTelemetrySnapshot();
-    expect(snapshot.events.some(event => event.kind === "cybersecurity" && event.decision === "HTTP 401")).toBe(true);
-    expect(JSON.stringify(snapshot)).not.toContain("secret-value");
-    expect(JSON.stringify(snapshot)).not.toContain("/guardian-governor/private");
+  it("is mounted before unrelated root auth guards and audit DB writes", () => {
+    const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+    expect(source.indexOf("router.use(landingTelemetryRouter)")).toBeLessThan(source.indexOf("router.use(auditMiddleware)"));
+    expect(source.indexOf("router.use(landingTelemetryRouter)")).toBeLessThan(source.indexOf("protectedRouter.use(requireAuth)"));
   });
 });

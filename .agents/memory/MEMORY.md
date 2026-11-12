@@ -20,7 +20,7 @@
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
 - [SpiderClaw first-boot governance gate](spiderclaw-firstboot-governance-gate.md) — extract verified bundle before schema; poll readiness boundedly; allow tar `./` root but reject traversal.
 - [Admin action OTP gate](admin-action-otp-gate.md) — per-action email OTP on destructive ops; `_adm_:email` key namespace; `requireActionToken(action)` middleware.
-- [Formal proofs honesty gate](formal-proofs-honesty-gate.md) — Isabelle removed from nix; proofs:check PROOFS_ALLOW_MISSING_ISABELLE=1 → source-audit-only PASS.
+- [Formal proofs honesty gate](formal-proofs-honesty-gate.md) — isolate toolchains from deploy; kernel skips never count; model proofs do not establish hardware-rooted enforcement.
 - [SMT machine-check + non-vacuity gate](smt-machine-check-trust-monoid.md) — Z3 checks arithmetic core ONLY; canonical phrase "arithmetic core machine-checked by SMT (Z3)".
 - [Verifier hashes public surface + signing chain](verifier-hashes-surface.md) — canonical sha256 at /legal-verify/verifier-hashes; signing key must NOT be a Replit env var; gen:verifier-assets + gen:verifier-signature both needed after edits.
 - [Enclave FIPS + hash-chain posture honesty](enclave-fips-audit-posture.md) — chain single-writer; anchor as sound as store (WORM); SBOM is source not image; skip≠pass.
@@ -47,7 +47,6 @@
 - [GP relay protocol provenance](gp-relay-protocol-provenance.md) — preserve the live legacy protocol; expansions are additive, and repository samples do not prove the deployed contract.
 - [Installation readiness receipts](installation-readiness-receipts.md) — setup completion is never READY; simulators stay NOT_READY until live target evidence exists, and checksum hashes are not signatures.
 - [Offline Hub health-route boundary](offline-hub-health-route-boundary.md) — a public handler can still fail before execution when browser-auth middleware lacks offline configuration.
-- [Fail-closed Bash exit handling](fail-closed-bash-exit-handling.md) — security gates must not rely on `set -e`; conditional callers and cleanup traps can erase failures.
 - [Model preparation evidence boundary](model-preparation-evidence-boundary.md) — trust pre-enrolled target keys and exact staged bytes; self-enrolled keys or mutable inputs cannot support activation evidence.
 - [Operational convergence evidence boundary](operational-convergence-evidence-boundary.md) — receipts are historical; denial, stop, quarantine, and sandbox are distinct states.
 - [CyberDoc posture mapping boundary](cyberdoc-posture-mapping-boundary.md) — uploaded-document mappings are fingerprint-bound evidence signals, never automatic compliance determinations.
@@ -101,10 +100,8 @@
 - [GP_RTOS commercial boundary](gp-rtos-commercial-product-boundary.md) — approved product ladder and pricing; current release is POSIX proof, while native appliance evidence remains proposed.
 - [Canonical product catalogue](canonical-product-catalogue.md) — `/products` is authoritative; Grid menus are operational, excluding Products/ROI while retaining their pages and logic.
 - [Public domain identity](public-domain-identity.md) — guardianposse.com stays visible; preserve auth, APIs and other domains without an unrelated canonical migration.
-- [Drizzle table-filter enum safety](drizzle-table-filter-enums.md) — reduced-schema pushes can target unrelated global enums and exit zero after a database error.
 - [AI Governor execution boundary](ai-governor-execution-boundary.md) — exact actions use project locks, revocable authority, one-time leases, and transaction-bound receipts; v1 adapters have no external side effects.
 - [Math and intelligence decision layers](math-intelligence-product-requirement.md) — preserve actual decision-path use; menu presence is not integration evidence.
-- [Native process lifecycle](native-process-lifecycle.md) — IPC loss can strand Node's aggregate close event; bounded completion and verified process-group exit are separate requirements.
 - [Native field bundle execution](native-node-stdin-entrypoints.md) — preserve library/CLI boundaries; test real OS lookups and symlinked temporary-path launches through delivered bytes.
 - [GP_RTOS Mac SDK observation](gp-rtos-mac-sdk-observation.md) — explicit macOS SDK selection made the on-Mac hosted harness run; five roundtrips are not production acceptance.
 - [Governed Pi 2 pentest campaigns](governed-pi2-pentest-campaigns.md) — passive telemetry may continue; active commands require a durable scoped, timed, technique-specific authorization.
@@ -115,10 +112,11 @@
 - [MINT home-network product boundary](mint-home-network-product-boundary.md) — first Pi 5 candidate stays pilot-only until signed release and clean-hardware qualification gates pass.
 - [Perplexity Computer authorization boundary](perplexity-computer-authorization-boundary.md) — Agent API credentials do not grant Computer MCP access; require separate user OAuth before automated handoff.
 - [Guardian Posse SDVOSB status provenance](guardian-posse-sdvosb-status.md) — user confirmed current certified/verified SDVOSB status; no independent certification record was inspected.
-- [BFS co-brand and recruiting scope](bfs-cobrand-recruiting-scope.md) — use supplied artwork at approved placements; keep Talent navigation recruiting-only and customer logo changes explicit.
+- [BFS co-brand and recruiting scope](bfs-cobrand-recruiting-scope.md) — guide reference deleted; preserve approved artwork, recruiting-only navigation and explicit customer logo changes.
+- [Public landing telemetry](public-landing-telemetry-boundary.md) — real public metadata only; retain source/freshness and distinguish HTTP signals, committed receipts, task context and unsigned checksums.
+- [Public RTOS timing admission](rtos-public-timing-admission-boundary.md) — independently approved signed reports are not clock attestation, WCET qualification or execution authority.
 - [Evidence package snapshots](evidence-package-snapshot-boundary.md) — full-content owner-bound checksums preserve source gaps and never imply signatures or compliance.
 - [Native Overwatch authority](native-overwatch-authority-boundary.md) — shared skills and passive observations do not grant containment authority or prove trusted C2 coordination.
-- [Port preflight parity](port-preflight-configuration-parity.md) — diagnostics and startup must resolve the same literal configuration; failed probes and missing LAN evidence stay unknown.
 - [Nginx gateway and repair safety](nginx-repair-backup-boundary.md) — Mac port 8080 may be nginx; preserve gateway ownership and keep backups outside include paths.
 - [Mac terminal diagnostics](mac-hub-terminal-diagnostics.md) — interactive zsh reserves `path`; use neutral loop names, absolute command paths and comment-free snippets.
 - [Mac Hub source and state migration](mac-hub-source-state-migration.md) — pin the fresh source separately; preserve older runtime custody and require independent target/recovery acceptance.
@@ -148,3 +146,8 @@
 - [Artifact namespace migration](artifact-namespace-migration.md) — preserve immutable registry IDs; stop the old managed listener before moving its directory.
 - [Full Hub source completeness](full-hub-source-completeness.md) — independently build every installed app; public generator inputs and root configuration belong in source exports.
 - [Printed authority checklist](printed-authority-checklist.md) — signed paper is the SOW human-authority record; machine seals enforce its exact scope, not another signature requirement.
+- [Document source provenance](document-source-provenance.md) — GP/OTComply records support known origin; do not blanket-classify tool-produced documents as unknown authorship.
+- [Project-first customer entry](project-first-customer-entry.md) — start with the customer's project and approved inputs; connected tools and human review, not automatic ingestion everywhere.
+- [Nuclear air-monitoring workflow](nuclear-air-monitoring-workflow.md) — 13 continuous iCAMs; weekly downloads become location-based daily averages and charts, with a Hub sandbox.
+- [Shared verifier CLI entrypoints](shared-verifier-cli-entrypoints.md) — bundled ESM imports must not mistake API startup for an offline verifier invocation.
+- [Azure DoD CUI scope](azure-dod-cui-scope.md) — migration targets defense-contract CUI; Azure Government remains a proposed path, not compliance or transfer approval.

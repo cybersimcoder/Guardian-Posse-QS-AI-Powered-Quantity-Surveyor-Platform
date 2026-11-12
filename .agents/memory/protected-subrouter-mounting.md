@@ -14,3 +14,14 @@ The same boundary applies to fail-closed setup/readiness guards, not only authen
 **Why:** If one product's table bootstrap fails, an unscoped middleware gate in that product's root-mounted router can return 503 for every later product, even though the API health route is green.
 
 **How to apply:** Exercise a later unrelated route while deliberately failing the child router's bootstrap. Its own routes may return 503; the unrelated route must still reach its handler.
+
+Route-order checks must distinguish exact-path routers from routers with
+catch-all middleware; "first mounted router" is not the security boundary.
+
+**Why:** Independent public-route assertions can demand contradictory orders
+even though neither exact-path router can intercept the other. Reordering to
+satisfy one assertion can then break another without changing runtime safety.
+
+**How to apply:** Allow only explicitly reviewed exact-path routers before a
+public catalog, verify they contain no unscoped middleware, and keep every
+unrelated catch-all guard after the public routes.

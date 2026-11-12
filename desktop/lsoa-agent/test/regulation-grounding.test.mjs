@@ -9,6 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
 const packPath = path.join(root, "regulations", "regulation-pack.json");
 const main = fs.readFileSync(path.join(root, "src-main", "main.ts"), "utf8");
+const grounding = fs.readFileSync(path.join(root, "src-main", "subject-grounding.ts"), "utf8");
 
 const hash = (value) => crypto.createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
@@ -48,9 +49,10 @@ test("approved platform excerpts remain bound to reviewed source documents", () 
 });
 
 test("local grounding retrieves deterministically and binds v2 receipts", () => {
-  assert.match(main, /sort\(\(a, b\) => b\.score - a\.score \|\| a\.source\.sourceId\.localeCompare/);
-  assert.match(main, /slice\(0, limit\)/);
-  assert.match(main, /BEGIN LOCAL REGULATION CONTEXT/);
+  assert.match(grounding, /sort\(\(a, b\) => b\.score - a\.score \|\| a\.source\.sourceId\.localeCompare/);
+  assert.match(main, /retrieveSubjectSources\(instruction, pack, limit\)/);
+  assert.match(main, /messages: buildSubjectMessages/);
+  assert.match(grounding, /BEGIN LOCAL REGULATION CONTEXT/);
   assert.match(main, /regulationPackHash: pack\.packHash/);
   assert.match(main, /record\.version === "LSOA-LOCAL-RECEIPT-v2"/);
   assert.match(main, /: hmac\(key, legacyFields\)/);

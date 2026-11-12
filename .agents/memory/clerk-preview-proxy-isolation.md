@@ -1,7 +1,34 @@
 ---
 name: Clerk preview proxy isolation
-description: Environment and hostname boundaries for Replit-managed Clerk loading across platform artifacts.
+description: Preview/proxy isolation, external live-key hostname selection, and bounded Clerk initialization.
 ---
+
+`guardianposse.ai` is the production primary domain for the user's separate
+Vercel app and must remain there. Do not propose attaching it to the Replit
+deployment merely because Clerk uses that domain.
+
+**Why:** The user explicitly confirmed this hosting separation and corrected a
+recommendation to move the domain. A Vercel error response does not authorize a
+hosting migration.
+
+**How to apply:** Preserve Vercel website DNS and external Clerk ownership.
+The user requires working SSO and, after explicit clarification, selected
+Replit-managed Clerk for hosted Replit apps rather than Replit-account OAuth
+or the separate Vercel Clerk instance. Preserve Vercel hosting and existing
+identity-owned data; do not continue satellite registration by default.
+Replit-managed Clerk has distinct development and production user stores;
+its users do not automatically share the external Vercel Clerk identity.
+Shared identity must not merge application ownership or weaken authorization;
+offline Hub access cannot depend on a live cloud login.
+
+**Why:** Confusing Replit-account login, Replit-managed Clerk and external
+Clerk led to incompatible live credentials in Preview. The user explicitly
+selected managed Clerk when these choices were explained.
+
+**How to apply:** Use the supported managed provisioning flow, not a new
+Clerk CLI application or manual key restoration. Managed development-key
+warnings are expected in Preview. Treat a rendered sign-in form separately
+from a completed user session, existing-record access, and production acceptance.
 
 Platform artifacts, including CRM, must not pass the managed Clerk proxy URL to development previews, even if that value is present in the Vite environment. Development loads Clerk directly; production continues to use the configured same-origin `/api/__clerk` proxy. Resolve the publishable key from the browser hostname so multi-domain builds receive the correct key.
 
@@ -12,6 +39,45 @@ Platform artifacts, including CRM, must not pass the managed Clerk proxy URL to 
 Bound sign-in SDK identity initialization separately from API-token exchange.
 Repeated unresolved SDK notifications must not restart that deadline or erase
 a terminal error.
+
+With an externally managed live Clerk key, the SDK's host-derived key helper
+does not treat the configured live key as a fallback: it derives a new key for
+`clerk.<incoming-host>`. Only development keys are preserved automatically.
+
+**Why:** Switching to live credentials caused Preview to request Clerk's script
+from an invented Clerk subdomain of the development host.
+
+**How to apply:** Keep Preview's frontend and API on the explicitly configured
+external instance. Preserve separately verified production-domain mapping.
+Validate the actual provider script and environment endpoints; secret presence,
+passing type checks, and HTTP 200 from the application do not establish that
+Clerk's domain is activated or that a human can sign in.
+
+Check public DNS and the workspace's actual network destination independently
+when an external Clerk hostname still returns an old hosting provider's 404.
+
+**Why:** Public CNAME records matched Clerk's instance-reported targets while
+the workspace resolver still reached the previous Vercel address. Direct,
+TLS-verified checks against the newly resolved Clerk addresses separately
+exposed an HTTPS handshake failure; DNS correctness alone was not readiness.
+
+**How to apply:** Obtain required CNAME targets from the actual external Clerk
+instance, compare public answers, and verify HTTPS without disabling certificate
+checks. A temporary curl address override is diagnostic only, never an app
+configuration or certificate workaround. Do not rewrite already-correct DNS
+or remove CAA records that already permit Clerk's certificate issuers.
+
+External production Clerk credentials remain restricted to their configured
+domain; a working HTTPS endpoint does not authorize a Replit preview origin.
+
+**Why:** After certificate deployment, the Clerk browser script loaded with
+verified TLS, but the environment endpoint accepted guardianposse.ai and
+rejected the actual development preview origin with `origin_invalid`.
+
+**How to apply:** Distinguish certificate readiness from origin admission.
+Use matched development-instance credentials for Preview and matched
+production-instance credentials for the registered live domain. Never weaken
+origin checks or infer a successful human sign-in from an environment response.
 
 **Why:** The CRM session gate was reported stuck verifying again. An exchange
 timeout cannot help while the SDK has not yet supplied an identity and no

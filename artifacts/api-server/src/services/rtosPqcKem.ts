@@ -19,8 +19,8 @@
  *          secret itself is never stored.
  * RPKER.2: task-context binding — taskId and rtcrChainHead bind this receipt to
  *          a specific prior RTCR chain head.
- * RPKER.3: forward secrecy assertion — unique kemNonce per receipt proves a fresh
- *          ML-KEM-768 encapsulation was run (not a replayed ciphertext).
+ * RPKER.3: kemNonce distinguishes records. It is not independent proof of a
+ *          fresh encapsulation, forward secrecy or a live encrypted channel.
  *
  * Maps EO 14144 (PQC migration), NSM-10 CNSA 2.0, IEC 61508 §12 cryptographic
  * key management for SIL-2 systems, DO-178C §6.3.4 partition crypto.
@@ -28,9 +28,8 @@
  * HONESTY BOUNDARY:
  *   - taskId and rtcrChainHead are caller-asserted; the service does not re-query
  *     the RTCR table to verify that taskId matches.
- *   - An ephemeral ML-KEM-768 keypair is generated per call (no persistent keys
- *     configured by default — RPKER_ENCAP_KEY env var overrides the public key).
- *   - Lifts PQC-RTOS rung from L1 → L3 when combined with RTCR (PCM-LXVI).
+ *   - An ephemeral ML-KEM-768 keypair is generated per call. No persistent
+ *     recipient key or authenticated live RTOS channel is established here.
  *   - Dormant-until-keyed for the HMAC outer chain.
  */
 
@@ -108,6 +107,9 @@ export async function recordRtosPqcKem(input: {
   const key = getKey();
   const issuedAt = new Date().toISOString();
   const kem = await runMlKemRoundTrip();
+  if (!kem.roundTripOk) {
+    throw new Error("ML-KEM-768 round-trip failed; no RTOS KEM receipt was recorded");
+  }
 
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(${RPKER_LOCK_KEY})`);

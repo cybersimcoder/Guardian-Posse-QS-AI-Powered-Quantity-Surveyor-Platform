@@ -1,16 +1,19 @@
 import { useRef, useState } from "react";
-import { useListCrmContacts, useCreateCrmContact, type CrmContactInput } from "@workspace/api-client-react";
+import { useListCrmContacts, useCreateCrmContact, type CrmContactInput, type ListCrmContactsParams } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { OmegaScore } from "@/components/ui/OmegaScore";
 import { CmmcBadge } from "@/components/ui/CmmcBadge";
 import { StageBadge } from "@/components/ui/StageBadge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Link } from "wouter";
+import { Link, useSearchParams } from "wouter";
 import { Search, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import ContactImportDialog from "@/components/ContactImportDialog";
+import CrmTagInput from "@/components/tags/CrmTagInput";
+import ContactAssigneeSelect from "@/components/ContactAssigneeSelect";
+import { PriorityBadge, priorityOf, PRIORITIES } from "@/components/LeadStrategy";
 
 // ── Create Contact Modal ──────────────────────────────────────────────────────
 
@@ -33,7 +36,9 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
     firstName: "", lastName: "", email: "", phone: "",
     company: "", title: "", stage: "prospect",
     cmmcPosture: "none", notes: "",
+    assignedTo: "",
   });
+  const [tags, setTags] = useState<string[]>([]);
   const [err, setErr] = useState("");
 
   function set(k: string, v: string) { setForm(f => ({ ...f, [k]: v })); }
@@ -43,7 +48,7 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
     if (!form.firstName.trim() || !form.lastName.trim()) { setErr("First and last name required."); return; }
     setErr("");
     try {
-      await mutateAsync({ data: form as CrmContactInput });
+      await mutateAsync({ data: { ...form, ...(tags.length ? { tags } : {}) } as CrmContactInput });
       await qc.invalidateQueries();
       onOpenChange(false);
     } catch {
@@ -65,6 +70,7 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
 
         <div className="overflow-y-auto flex-1">
           <form onSubmit={submit} className="p-4 sm:p-5 space-y-4">
+            <ContactAssigneeSelect id="new-assigned-to" value={form.assignedTo} onChange={value => set("assignedTo", value)} disabled={isPending} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {field("f-fname", "First Name *", <input id="f-fname" className={inp} value={form.firstName} onChange={e => set("firstName", e.target.value)} placeholder="Jane" />)}
               {field("f-lname", "Last Name *",  <input id="f-lname" className={inp} value={form.lastName}  onChange={e => set("lastName",  e.target.value)} placeholder="Smith" />)}
@@ -93,6 +99,8 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
               <textarea id="f-notes" className={inp + " resize-none h-20 sm:h-16"} value={form.notes} onChange={e => set("notes", e.target.value)} placeholder="Meeting context, source, notes…" />
             ))}
 
+            <CrmTagInput id="f-tags" label="Tags" value={tags} onChange={setTags} disabled={isPending} />
+
             {err && <p className="text-xs text-red-400 font-mono">{err}</p>}
 
             <div className="flex gap-2 pt-2 pb-2">
@@ -112,11 +120,26 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ContactList() {
-  const [search, setSearch] = useState("");
+  const [params, setParams] = useSearchParams();
+  const search = params.get("search") ?? "";
+  function filter(name: string, value: string) {
+    setParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (value) next.set(name, value); else next.delete(name);
+      return next;
+    }, { replace: true });
+  }
+  const filters: ListCrmContactsParams = {
+    search: search || undefined, stage: params.get("stage") || undefined,
+    cmmcPosture: (params.get("cmmcPosture") || undefined) as ListCrmContactsParams["cmmcPosture"],
+    company: params.get("company") || undefined, tag: params.get("tag") || undefined,
+  };
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const importTriggerRef = useRef<HTMLButtonElement>(null);
-  const { data: contacts, isLoading } = useListCrmContacts({ search });
+  const priority = params.get("priority") ?? "";
+  const { data: allContacts, isLoading, isError, refetch, isFetching } = useListCrmContacts(filters);
+  const contacts = priority ? allContacts?.filter(c => priorityOf(c) === priority) : allContacts;
 
   return (
     <div className="space-y-6 h-full flex flex-col">
@@ -129,8 +152,14 @@ export default function ContactList() {
         </div>
         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           <Button ref={importTriggerRef} variant="outline" className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowImport(true)} data-testid="button-open-import">
-            IMPORT CSV
+            IMPORT EXCEL / CSV
           </Button>
+          <Link href="/strategy-import-review" className="inline-flex items-center justify-center border border-border px-3 font-mono text-sm h-11 sm:h-9 hover:border-primary hover:text-primary" data-testid="link-strategy-review">
+            STRATEGY IMPORT REVIEW
+          </Link>
+          <Link href="/follow-ups" className="inline-flex items-center justify-center border border-border px-3 font-mono text-sm h-11 sm:h-9 hover:border-primary hover:text-primary" data-testid="link-follow-ups">
+            FOLLOW-UPS
+          </Link>
           <Button className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowCreate(true)}>
             INITIALIZE CONTACT
           </Button>
@@ -142,12 +171,51 @@ export default function ContactList() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
         <Input 
           id="f-search"
-          placeholder="SEARCH REGISTRY..." 
+          placeholder="Search name, email, phone, company, title or tags"
           className="pl-10 font-mono bg-card/50 border-border/50 rounded-none focus-visible:ring-primary h-11 sm:h-9"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => filter("search", e.target.value)}
         />
       </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div>
+          <label htmlFor="filter-stage" className="text-xs font-mono">Stage filter</label>
+          <select id="filter-stage" className="w-full border border-border bg-background p-2 text-sm" value={filters.stage ?? ""} onChange={e => filter("stage", e.target.value)}>
+            <option value="">All stages</option>
+            {STAGES.map(stage => <option key={stage} value={stage}>{stage.replaceAll("_", " ")}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="filter-cmmc" className="text-xs font-mono">CMMC filter</label>
+          <select id="filter-cmmc" className="w-full border border-border bg-background p-2 text-sm" value={filters.cmmcPosture ?? ""} onChange={e => filter("cmmcPosture", e.target.value)}>
+            <option value="">All postures</option>
+            {CMMC.map(posture => <option key={posture} value={posture}>{posture.toUpperCase()}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="filter-priority" className="text-xs font-mono">Strategy priority</label>
+          <select id="filter-priority" data-testid="select-filter-priority" className="w-full border border-border bg-background p-2 text-sm" value={priority} onChange={e => filter("priority", e.target.value)}>
+            <option value="">All priorities</option>
+            {PRIORITIES.map(p => <option key={p} value={p}>{p === "unrated" ? "Unrated" : `Tier ${p}`}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="filter-company" className="text-xs font-mono">Company filter</label>
+          <Input id="filter-company" placeholder="Any company" value={filters.company ?? ""} onChange={e => filter("company", e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="filter-tag" className="text-xs font-mono">Tag filter</label>
+          <Input id="filter-tag" placeholder="Any tag" value={filters.tag ?? ""} onChange={e => filter("tag", e.target.value)} />
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span role="status">{isError ? "Contact search unavailable." : isFetching ? "Searching contacts…" : `${contacts?.length ?? 0} contacts found`}</span>
+        <Button variant="outline" onClick={() => setParams(new URLSearchParams(), { replace: true })} disabled={!priority && !Object.values(filters).some(Boolean)}>Clear filters</Button>
+      </div>
+      {isError && <div role="alert" className="text-sm text-red-400">
+        Unable to load contacts. Your filters have been retained.{" "}
+        <Button variant="outline" onClick={() => void refetch()}>Retry search</Button>
+      </div>}
 
       <div className="flex-1 overflow-auto border border-border/50 bg-card/30">
         <Table>
@@ -155,21 +223,24 @@ export default function ContactList() {
             <TableRow className="border-border/50 hover:bg-transparent">
               <TableHead className="font-mono text-xs text-muted-foreground uppercase">Identity</TableHead>
               <TableHead className="font-mono text-xs text-muted-foreground uppercase">Organization</TableHead>
+              <TableHead className="font-mono text-xs text-muted-foreground uppercase">Priority</TableHead>
               <TableHead className="font-mono text-xs text-muted-foreground uppercase">Status</TableHead>
               <TableHead className="font-mono text-xs text-muted-foreground uppercase">Compliance</TableHead>
               <TableHead className="font-mono text-xs text-muted-foreground uppercase text-right">Ω Score</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading ? (
+            {isError ? (
+              <TableRow><TableCell colSpan={6}>Contact results could not be loaded.</TableCell></TableRow>
+            ) : isLoading ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center font-mono text-primary animate-pulse">
+                <TableCell colSpan={6} className="h-24 text-center font-mono text-primary animate-pulse">
                   SCANNING REGISTRY...
                 </TableCell>
               </TableRow>
             ) : contacts?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center font-mono text-muted-foreground border-dashed">
+                <TableCell colSpan={6} className="h-24 text-center font-mono text-muted-foreground border-dashed">
                   NO ENTITIES FOUND
                 </TableCell>
               </TableRow>
@@ -187,6 +258,9 @@ export default function ContactList() {
                   <TableCell>
                     <div className="text-sm">{contact.company || "-"}</div>
                     <div className="text-xs text-muted-foreground">{contact.title}</div>
+                  </TableCell>
+                  <TableCell>
+                    <PriorityBadge priority={priorityOf(contact)} testId={`text-priority-${contact.id}`} />
                   </TableCell>
                   <TableCell>
                     <StageBadge stage={contact.stage} />

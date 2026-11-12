@@ -298,6 +298,7 @@ type StageStatus =
   | "done"
   | "queued"
   | "failed"
+  | "blocked"
   | "skipped"
   | "demo";
 
@@ -602,6 +603,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
   const [postureVisible, setPostureVisible] = useState(false);
   const [run, setRun]               = useState<GovernanceRunResult | null>(null);
   const [runError, setRunError]     = useState<string | null>(null);
+  const [accessStatus, setAccessStatus] = useState<401 | 403 | null>(null);
   const [downloadState, setDownloadState] = useState<EvidenceActionState>("idle");
   const [evidenceAction, setEvidenceAction] = useState<"download" | "verify" | null>(null);
   const [evidenceError, setEvidenceError] = useState<string | null>(null);
@@ -624,6 +626,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
     setPostureVisible(false);
     setRun(null);
     setRunError(null);
+    setAccessStatus(null);
     setDownloadState("idle");
     setEvidenceAction(null);
     setEvidenceError(null);
@@ -654,7 +657,14 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
         }),
       });
       const body = await response.json().catch(() => null) as GovernanceRunResult | { error?: string; message?: string } | null;
-      if (!body || !("contract" in body) || body.contract !== "GP-GOVERNANCE-RUN-v1") {
+      if (response.status === 401 || response.status === 403) {
+        setAccessStatus(response.status);
+        throw new Error(response.status === 401
+          ? "Sign in before running the governance proof. The request was rejected before an operational run could start."
+          : "This session is not authorized to run the governance proof. No operational completion is claimed.");
+      }
+      if (!body || !("contract" in body) || body.contract !== "GP-GOVERNANCE-RUN-v1" ||
+          (!response.ok && response.status !== 422)) {
         const detail = body && "message" in body
           ? body.message
           : body && "error" in body
@@ -663,6 +673,8 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
         throw new Error(detail || "governance-run did not return a proof contract");
       }
       const proof = body as GovernanceRunResult;
+      if (!response.ok && proof.status !== "failed")
+        throw new Error("The backend response status contradicts the returned proof. No operational completion is claimed.");
 
       const statusMap: Record<string, StageStatus> = Object.fromEntries(
         INSTALL_STAGES.map(stage => [stage.id, "demo" as const]),
@@ -713,7 +725,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
       );
       setStatuses(current => ({
         ...current,
-        [CHAIN_STAGES[0]!.id]: "failed",
+        [CHAIN_STAGES[0]!.id]: "blocked",
       }));
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
@@ -729,8 +741,8 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
   }, [open, onClose]);
 
   useEffect(() => {
-    if (open && autoStart && !running && !run) void runProof();
-  }, [open, autoStart, running, run, runProof]);
+    if (open && autoStart && !running && !run && !runError) void runProof();
+  }, [open, autoStart, running, run, runError, runProof]);
 
   useEffect(() => {
     if (!open) reset();
@@ -943,8 +955,15 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                 <div className="space-y-4 max-w-3xl mx-auto">
                   {runError && (
                     <div role="alert" className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-100">
-                      <div className="font-bold">Operational proof not established</div>
+                      <div className="font-bold">{accessStatus === 401 ? "Sign in required" : accessStatus === 403 ? "Access not granted" : "Operational proof not established"}</div>
                       <div className="mt-1 text-amber-100/80">{runError}</div>
+                      {!run && <p className="mt-2 text-xs text-amber-100/80">No backend operational receipt was received. The simulator has stopped; it will not retry automatically.</p>}
+                      {accessStatus === 401 && (
+                        <a className="mt-3 inline-block rounded-lg border border-amber-300/50 px-3 py-2 font-semibold text-amber-100 underline"
+                          href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/sign-in?redirect_url=${encodeURIComponent(window.location.pathname + window.location.search)}`}>
+                          Sign in to run governance proof
+                        </a>
+                      )}
                     </div>
                   )}
                   {currentStage && stageGuidance && (
@@ -1008,6 +1027,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                           stage={stage}
                           status={statuses[stage.id] ?? "idle"}
                           step={run?.steps.find(receipt => receipt.id === stage.id)}
+                          failureDetail={stage.id === CHAIN_STAGES[0]!.id && !run ? runError ?? undefined : undefined}
                         />
                       ))}
                     </div>
@@ -1351,10 +1371,12 @@ function StageRow({
   stage,
   status,
   step,
+  failureDetail,
 }: {
   stage: Stage;
   status: StageStatus;
   step?: GovernanceStepReceipt;
+  failureDetail?: string;
 }) {
   const isActive = status === "active";
   const isDone   = status === "done";
@@ -1362,6 +1384,7 @@ function StageRow({
   const isQueued = status === "queued";
   const isFailed = status === "failed";
   const isSkipped = status === "skipped";
+  const isBlocked = status === "blocked";
   const isVisible = status !== "idle";
   const Icon     = stage.icon;
 
@@ -1372,8 +1395,8 @@ function StageRow({
       transition={{ duration: 0.3 }}
       className="rounded-xl border transition-all duration-300 p-3"
       style={{
-        borderColor: isFailed ? "rgba(248,113,113,0.55)" : isQueued ? "rgba(245,158,11,0.45)" : isActive ? stage.color : isDone ? `${stage.color}35` : "rgba(255,255,255,0.06)",
-        backgroundColor: isFailed ? "rgba(248,113,113,0.06)" : isQueued ? "rgba(245,158,11,0.05)" : isActive ? `${stage.color}10` : isDone ? `${stage.color}05` : "transparent",
+        borderColor: isFailed ? "rgba(248,113,113,0.55)" : isQueued || isBlocked ? "rgba(245,158,11,0.45)" : isActive ? stage.color : isDone ? `${stage.color}35` : "rgba(255,255,255,0.06)",
+        backgroundColor: isFailed ? "rgba(248,113,113,0.06)" : isQueued || isBlocked ? "rgba(245,158,11,0.05)" : isActive ? `${stage.color}10` : isDone ? `${stage.color}05` : "transparent",
         boxShadow: isActive ? `0 0 20px ${stage.color}20` : undefined,
       }}
     >
@@ -1421,6 +1444,7 @@ function StageRow({
             {isDemo && <span className="text-[9px] font-mono font-bold text-violet-300">DEMO ONLY</span>}
             {isQueued && <span className="text-[9px] font-mono font-bold text-amber-300">QUEUED / REPLAYABLE</span>}
             {isFailed && <span className="text-[9px] font-mono font-bold text-red-300">FAILED</span>}
+            {isBlocked && <span className="text-[9px] font-mono font-bold text-amber-300">NO RECEIPT</span>}
             {isSkipped && <span className="text-[9px] font-mono font-bold text-slate-400">SKIPPED</span>}
           </div>
           {stage.phase === 1 && status !== "idle" && (
@@ -1440,6 +1464,8 @@ function StageRow({
                     </span>
                   )}
                 </>
+              ) : isBlocked ? (
+                `No backend-issued operational receipt was received. ${failureDetail ?? "Execution is not confirmed."}`
               ) : (
                 "Waiting for the backend-issued operational receipt."
               )}

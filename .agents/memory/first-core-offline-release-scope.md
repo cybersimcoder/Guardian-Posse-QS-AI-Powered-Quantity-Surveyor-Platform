@@ -13,6 +13,16 @@ Discover the existing Pi runtime before applying repository-based source checks.
 A compiled installation need not contain Git or the source tree's diagnostics.
 Missing default-path files must not trigger a clone, reinstall or role change.
 
+The user also selected this Mac Hub plus existing-Pis topology as the first
+GP_RTOS production qualification target, ahead of a native Pi RTOS appliance.
+
+**Why:** The explicit target choice keeps the immediate release focused on
+the working equipment, rather than silently broadening it into a new OS port.
+
+**How to apply:** Qualify the hosted POSIX runtime and its governed native
+integration on that topology. A bare-metal Pi/MCU port, hard-real-time guarantee
+or changed Pi role requires separate scope and target evidence.
+
 **Why:** Native observations found active application services in an extracted
 layout, while checks of the source installer's default directory did not locate
 the API. Requiring a checkout would misclassify that working installation and

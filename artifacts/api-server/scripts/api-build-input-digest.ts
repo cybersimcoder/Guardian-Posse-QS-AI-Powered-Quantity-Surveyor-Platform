@@ -7,6 +7,8 @@ export const API_BUILD_INPUTS = [
   "artifacts/api-server/build.ts",
   "artifacts/api-server/scripts/build-pi1-governance.ts",
   "scripts/spiderclaw-pi",
+  "scripts/lib/pi-web-build-provenance.mjs",
+  "scripts/lib/file-digest.mjs",
   "scripts/pi-telemetry/pi-fleet-agent.mjs",
   "scripts/pi-telemetry/install-pi-fleet-agent.sh",
   "native/gp-rtos-harness/Makefile",

@@ -1,0 +1,52 @@
+{
+  "asOf": "2026-11-03",
+  "currency": "USD",
+  "scope": "One site; two role-separated Pis; enterprise access at vendor minimum; no production or physical-host verification",
+  "rates": {
+    "electricityPerKwh": 0.18,
+    "hoursPerMonth": 730,
+    "engineeringPerHour": 150,
+    "enterpriseSeats": 20,
+    "enterpriseSeatMonthlyAnnualCommitment": 20,
+    "cloudInputMillionTokens": 25,
+    "cloudOutputMillionTokens": 5,
+    "inputPricePerMillion": 10,
+    "outputPricePerMillion": 50,
+    "cloudModel": "Claude Fable 5.1",
+    "zoProMonthly": 64,
+    "hostedApiEvidenceMonthlyAllowance": 100,
+    "onlineBackupMonthlyAllowance": 30,
+    "offlineBackupMediaMonthlyReserve": 30,
+    "pi5_16gbBoardEach": 385,
+    "piAccessoriesEachAllowance": 120
+  },
+  "scenarios": [
+    {"id":"reuse","name":"Online · reuse MacBook","hardware":750,"hardwareBasis":"Existing MacBook + existing Pi 1/Pi 2: no new purchase; $750 UPS, network and backup allowance. Existing asset value, wear and replacement are excluded.","integrationHours":32,"supportHoursMonthly":4,"averageWatts":65,"online":true},
+    {"id":"mac-online","name":"Online · new Mac mini","hardware":4959,"hardwareBasis":"$3,199 Mac mini M5 Pro / 64 GB / 1 TB; $1,010 for two Pi 5 16 GB boards and accessory allowances; $750 UPS/network/backup allowance. Existing display and peripherals reused.","integrationHours":32,"supportHoursMonthly":4,"averageWatts":75,"online":true},
+    {"id":"linux-online","name":"Online · Linux GPU host","hardware":8710,"hardwareBasis":"$6,500 unquoted GPU workstation/server allowance; $1,010 two-Pi bundle; $1,200 UPS, segmentation, backup and media allowance. Final RAM/VRAM, OS support and model fit require a qualified vendor BOM.","integrationHours":48,"supportHoursMonthly":4,"averageWatts":250,"online":true},
+    {"id":"mac-airgap","name":"Air gap · Mac Studio","hardware":7709,"hardwareBasis":"$5,499 Mac Studio M5 Ultra / 96 GB / 1 TB base; $1,010 two-Pi bundle; $1,200 UPS, physically separated LAN, backup and transfer-media allowance. Existing display reused.","integrationHours":64,"supportHoursMonthly":8,"averageWatts":120,"online":false},
+    {"id":"linux-airgap","name":"Air gap · Linux GPU host","hardware":8710,"hardwareBasis":"$6,500 unquoted GPU host allowance; $1,010 two-Pi bundle; $1,200 physically separated LAN, UPS, backup and media allowance. No specified GPU SKU or frontier-performance guarantee.","integrationHours":64,"supportHoursMonthly":8,"averageWatts":250,"online":false}
+  ],
+  "exclusions": [
+    "Full Guardian Posse suite license, support entitlements and Site/Mission agreement: Q_GP, quote required.",
+    "Any paid local model license and commercial runtime support: Q_local, quote required where applicable.",
+    "Tax, shipping, financing, connectivity, new displays and keyboards, replacement reserve, colocation and enterprise identity-provider licenses.",
+    "Accreditation, independent assessment, regulatory authorization, validated cryptographic modules, penetration-test specialist labor and formal hard-real-time qualification.",
+    "Availability, throughput, token mix, storage growth and target-hardware acceptance are not measured."
+  ],
+  "sources": [
+    {"id":"S1","label":"Hermes Desktop — official Nous documentation","url":"https://hermes-agent.nousresearch.com/docs/user-guide/desktop","basis":"Desktop shares the agent core; supported desktop platforms; YOLO bypasses dangerous-command approval prompts."},
+    {"id":"S2","label":"Hermes local models — official documentation","url":"https://hermes-agent.nousresearch.com/docs/user-guide/local-models","basis":"Local execution after staging models; hardware fit and context affect capacity. This is vendor documentation, not an observed GP integration."},
+    {"id":"S3","label":"Zo official pricing","url":"https://www.zo.computer/pricing","basis":"Basic $18, Pro $64, Ultra $200 per month; Pro includes $40 of Zo AI credits. The model uses Pro and does not add its included credits again."},
+    {"id":"S4","label":"Zo security and provider disclosure","url":"https://docs.zocomputer.com/information/security","basis":"Cloud custody and provider-specific processing; do not infer end-to-end zero retention or sensitive-data authorization."},
+    {"id":"S5","label":"Claude Enterprise official pricing","url":"https://claude.com/pricing/enterprise","basis":"$20 per seat/month billed annually, minimum 20 seats, usage separate; $4,800 annual seat commitment."},
+    {"id":"S6","label":"Anthropic official API model pricing","url":"https://www.anthropic.com/pricing","basis":"Fable 5.1 listed at $10/M input and $50/M output. Illustrative 25M input + 5M output = $500/month. Standard token rates; no caching/batch discounts assumed."},
+    {"id":"S7","label":"OpenAI official enterprise pricing","url":"https://openai.com/business/pricing/","basis":"Enterprise pricing is custom; Business is not an Enterprise quote or a substitute for required enterprise contractual controls."},
+    {"id":"S8","label":"Apple configured Mac mini","url":"https://www.apple.com/shop/buy-mac/mac-mini/m5-pro-chip-18-core-cpu-20-core-gpu-64gb-memory-1tb-storage","basis":"Configured US listing: $3,199; base Mac mini pricing is not this memory configuration."},
+    {"id":"S9","label":"Apple Mac Studio","url":"https://www.apple.com/shop/buy-mac/mac-studio","basis":"US M5 Ultra / 96 GB / 1 TB base listing $5,499; not a benchmark or accepted GP release target."},
+    {"id":"S10","label":"Raspberry Pi official November 2 price notice","url":"https://www.raspberrypi.com/news/price-rises-for-some-16gb-raspberry-pi-products/","basis":"16 GB Pi 5 raised to $385 on November 2, 2026. Two boards $770; accessories are a separate $240 planning allowance."},
+    {"id":"R1","label":"GP installation policy","path":".agents/skills/sovereign-installation/SKILL.md","basis":"Native Hub and independent Pi roles; supervised SpiderClaw; target-specific qualification."},
+    {"id":"R2","label":"GP Zo integration design","path":"docs/zo-spiderclaw-nucleus-verigate-integration.md","basis":"Zo-initiated approved metadata; no cloud authority or raw-data custody by default."},
+    {"id":"R3","label":"GP offline package scope","path":"docs/offline-deployment/SOVEREIGN-PACKAGE.md","basis":"Current POSIX proof and proposed/native acceptance boundaries; full suite pricing is not the GP_RTOS Edge-only price."}
+  ]
+}

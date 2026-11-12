@@ -1,5 +1,13 @@
 import { pgTable, text, integer, timestamp } from "drizzle-orm/pg-core";
 
+// No cascading deletes: a removed CRM contact must not silently rebind history
+// or delete a convention event. Missing targets are surfaced for review.
+export const conventionContactLinks = pgTable("convention_contact_links", {
+  interactionId: text("interaction_id").primaryKey(),
+  contactId: integer("contact_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // ── Convention Trip Tracker ────────────────────────────────────────────────────
 // Tracks field conventions, trade-show booths, and demo events.
 // Every interaction logged at a booth gets Nucleus-encoded + SpiderClaw-scored

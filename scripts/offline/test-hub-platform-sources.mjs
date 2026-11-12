@@ -26,7 +26,7 @@ function fixture() {
 test("current full-platform checkout has all required source without installing or starting it", () => {
   const result = check(repo);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /FULL_PLATFORM_SOURCE_PRESENT 12/);
+  assert.match(result.stdout, new RegExp(`FULL_PLATFORM_SOURCE_PRESENT ${hubApps.length}`));
   assert.match(result.stdout, /not build or native acceptance/);
 });
 test("every missing application fails, even when the caller uses a conditional", () => {

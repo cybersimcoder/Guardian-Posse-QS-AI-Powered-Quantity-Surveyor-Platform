@@ -15,3 +15,14 @@ and interpreting page coverage as execution or acceptance would overstate eviden
 receiver acknowledgement, ledger admission and compliance determination separate.
 Use a real context selector for parameterized routes; never fabricate identifiers.
 Do not bypass auth to visually verify a signed-in screen.
+
+Operator instructions must identify the actual rendered variant and active
+workspace, not merely a page that imports a shared component.
+
+**Why:** A compact telemetry view intentionally omitted enrollment controls
+available in the full operator view; instructions based only on the shared
+component sent the operator to a page without the required form.
+
+**How to apply:** Inspect compact/full early returns and tab visibility before
+giving a workflow location. Supply the full route, workspace and control label,
+and distinguish source verification from authenticated production visibility.

@@ -15,6 +15,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifiedFrontendIdentity } from "../../../../scripts/lib/pi-web-build-provenance.mjs";
 import { spawn } from "node:child_process";
 import { pool } from "@workspace/db";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
@@ -7495,7 +7496,8 @@ function _buildPiBundle(): Promise<string> {
     fs.rmSync(stagingPath, { recursive: true, force: true });
     return Promise.reject(new Error("dist/index.mjs not found — build the API server first"));
   }
-  if (!_piWebBuildFresh()) {
+  const frontendIdentity = _piWebBuildIdentity();
+  if (!frontendIdentity) {
     fs.rmSync(stagingPath, { recursive: true, force: true });
     return Promise.reject(new Error("Pi1 web builds are missing or stale — rebuild Guardian QS and GP Grid at their Pi base paths before bundling"));
   }
@@ -7678,7 +7680,12 @@ function _buildPiBundle(): Promise<string> {
           fs.unlinkSync(tmpPath);
           reject(new Error(`bundle too small: ${size} bytes — tar may have silently failed`)); return;
         }
+        if (_piWebBuildIdentity() !== frontendIdentity) {
+          fs.unlinkSync(tmpPath);
+          reject(new Error("Pi frontend inputs or outputs changed during archive construction")); return;
+        }
         fs.renameSync(tmpPath, _PI_BUNDLE_CACHE);
+        fs.writeFileSync(_PI_BUNDLE_CACHE + ".web-sha256", frontendIdentity + "\n");
         console.log(`[pi-bundle] cache ready: ${size.toLocaleString()} bytes → ${_PI_BUNDLE_CACHE}`);
         resolve(_PI_BUNDLE_CACHE);
       } catch (statErr) { reject(statErr); }
@@ -7690,18 +7697,13 @@ function _buildPiBundle(): Promise<string> {
     });
 }
 
-function _piWebBuildFresh(): boolean {
+function _piWebBuildIdentity(): string | undefined {
   try {
-    for (const app of ["guardian-qs", "guardianposse-grid"]) {
-      const root = path.join(_WORKSPACE_ROOT, "artifacts", app);
-      const built = fs.statSync(path.join(root, "dist/public/index.html")).mtimeMs;
-      if (built < fs.statSync(path.join(root, "src/pages", app === "guardianposse-grid" ? "Pi1GovernancePanel.tsx" : "hub.tsx")).mtimeMs) return false;
-    }
-    const gridAssets = path.join(_WORKSPACE_ROOT, "artifacts/guardianposse-grid/dist/public/assets");
-    return fs.readdirSync(gridAssets).some(file =>
-      file.endsWith(".js") && fs.readFileSync(path.join(gridAssets, file), "utf8").includes("Sovereign Pi telemetry evidence trail"));
+    const identities = ["guardian-qs", "guardianposse-grid"]
+      .map(app => verifiedFrontendIdentity(_WORKSPACE_ROOT, app));
+    return crypto.createHash("sha256").update(JSON.stringify(identities)).digest("hex");
   } catch {
-    return false;
+    return undefined;
   }
 }
 
@@ -7719,10 +7721,11 @@ function _getPiBundle(): Promise<string> {
       const distIdx = path.join(_WORKSPACE_ROOT, "artifacts/api-server/dist/index.mjs");
       try {
         const { mtimeMs: distMtime } = fs.statSync(distIdx);
-        const gridMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/guardianposse-grid/dist/public/index.html")).mtimeMs;
-        const qsMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/guardian-qs/dist/public/index.html")).mtimeMs;
         const governanceMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/api-server/dist/pi1-governance/verigate.mjs")).mtimeMs;
-        if (_piWebBuildFresh() && cacheMtime >= Math.max(distMtime, gridMtime, qsMtime, governanceMtime)) {
+        const frontendIdentity = _piWebBuildIdentity();
+        const cachedFrontendIdentity = fs.readFileSync(_PI_BUNDLE_CACHE + ".web-sha256", "utf8").trim();
+        if (frontendIdentity && cachedFrontendIdentity === frontendIdentity
+          && cacheMtime >= Math.max(distMtime, governanceMtime)) {
           return Promise.resolve(_PI_BUNDLE_CACHE); // fresh — serve immediately
         }
         const staleSecs = Math.round((distMtime - cacheMtime) / 1000);

@@ -3,9 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const clerkState = vi.hoisted(() => ({
+  realDashboard: false,
   providerProps: null as Record<string, unknown> | null,
   user: null as { id: string } | null,
   isLoaded: true,
+  sdkUser: undefined as { id: string } | null | undefined,
+  initialListenerUser: undefined as { id: string } | null | undefined,
   listener: null as ((state: { user: { id: string } | null }) => void) | null,
   getToken: vi.fn<(options?: { skipCache?: boolean }) => Promise<string | null>>(),
 }));
@@ -13,6 +16,23 @@ const clerkState = vi.hoisted(() => ({
 vi.mock('@clerk/react', async () => {
   const ReactModule = await import('react');
   const WouterModule = await import('wouter');
+  const clerk = {
+    get user() { return clerkState.sdkUser === undefined ? clerkState.user : clerkState.sdkUser; },
+    addListener: (callback: (state: { user: { id: string } | null }) => void) => {
+      const emit = (state: { user: { id: string } | null }) => {
+        clerkState.sdkUser = state.user;
+        callback(state);
+      };
+      clerkState.listener = emit;
+      if (clerkState.initialListenerUser !== undefined) {
+        callback({ user: clerkState.initialListenerUser });
+      }
+      return () => {
+        if (clerkState.listener === emit) clerkState.listener = null;
+      };
+    },
+    signOut: vi.fn(),
+  };
   return {
     ClerkProvider: ({ children, ...props }: { children: React.ReactNode } & Record<string, unknown>) => {
       clerkState.providerProps = props;
@@ -38,15 +58,7 @@ vi.mock('@clerk/react', async () => {
         'data-force-redirect': props.forceRedirectUrl,
         'data-fallback-redirect': props.fallbackRedirectUrl,
       }, 'Clerk sign-up UI'),
-    useClerk: () => ({
-      addListener: (callback: (state: { user: { id: string } | null }) => void) => {
-        clerkState.listener = callback;
-        return () => {
-          if (clerkState.listener === callback) clerkState.listener = null;
-        };
-      },
-      signOut: vi.fn(),
-    }),
+    useClerk: () => clerk,
     useUser: () => ({ user: clerkState.user, isLoaded: clerkState.isLoaded }),
     useAuth: () => ({ getToken: clerkState.getToken }),
   };
@@ -57,9 +69,14 @@ vi.mock('@clerk/react/internal', () => ({
 }));
 
 vi.mock('@clerk/themes', () => ({ shadcn: {} }));
-vi.mock('@/pages/Dashboard', () => ({
-  default: () => React.createElement('div', { 'data-testid': 'dashboard-content' }, 'Verified dashboard'),
-}));
+vi.mock('@/pages/Dashboard', async importOriginal => {
+  const { default: Dashboard } = await importOriginal<typeof import('./pages/Dashboard')>();
+  return {
+    default: () => clerkState.realDashboard
+      ? React.createElement(Dashboard)
+      : React.createElement('div', { 'data-testid': 'dashboard-content' }, 'Verified dashboard'),
+  };
+});
 
 const clerkRoutes = [
   ['/ai-governance-evidence/sign-in', 'clerk-sign-in', '/ai-governance-evidence/sign-in'],
@@ -73,8 +90,11 @@ beforeEach(() => {
   vi.stubEnv('VITE_CLERK_PROXY_URL', 'https://managed-proxy.example');
   vi.stubEnv('BASE_URL', '/ai-governance-evidence/');
   clerkState.providerProps = null;
+  clerkState.realDashboard = false;
   clerkState.user = null;
   clerkState.isLoaded = true;
+  clerkState.sdkUser = undefined;
+  clerkState.initialListenerUser = undefined;
   clerkState.listener = null;
   clerkState.getToken.mockReset().mockResolvedValue('clerk-sdk-session-credential');
 });
@@ -88,11 +108,11 @@ afterEach(() => {
   vi.resetModules();
 });
 
-function tokenForUser(userId: string): string {
+function tokenForUser(userId: string, lifetimeSeconds = 3_600): string {
   const payload = btoa(JSON.stringify({
     source: 'clerk',
     clerkUserId: userId,
-    exp: Math.floor(Date.now() / 1000) + 3_600,
+    exp: Math.floor(Date.now() / 1000) + lifetimeSeconds,
   })).replace(/=/g, '');
   return `header.${payload}.signature`;
 }
@@ -114,6 +134,140 @@ function expiredOfflineToken(): string {
 }
 
 describe('configured Clerk routes', () => {
+  it('finishes the handoff into the real dashboard when catalog-unavailable posture omits sync details', async () => {
+    const userId = 'real_dashboard_actor';
+    clerkState.user = { id: userId };
+    clerkState.realDashboard = true;
+    vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+      if (input.endsWith('/api/auth/clerk-exchange')) {
+        return { ok: true, status: 200, json: async () => ({ token: tokenForUser(userId) }) };
+      }
+      if (input.includes('/intelligence/posture')) {
+        return { ok: true, status: 200, json: async () => ({
+          schema: 'cmmc-l2-evidence-posture/v1', certification: false,
+          assessmentLabel: 'Evidence-backed self-assessment',
+          selection: { projectId: null, pilotId: null, selectionRequired: true },
+          available: { projects: [], pilots: [] },
+          catalog: { sourceAuthority: { authoritative: false, current: false, reason: 'Official baseline unavailable.' } },
+          score: null, stateCounts: null, families: [],
+          poams: { active: 0, overdue: 0, open: [], closedCount: 0 },
+          nextActions: ['Register and re-verify the official baseline.'],
+        }) };
+      }
+      return { ok: false, status: 403, json: async () => ({ error: 'forbidden' }) };
+    }));
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    expect(await screen.findByText('Catalog authority unavailable')).toBeTruthy();
+    expect(screen.getByTestId('auth-protected-ready')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Finishing sign-in…' })).toBeNull();
+    expect(window.location.pathname).toBe('/ai-governance-evidence/dashboard');
+    expect(screen.queryByTestId('session-handoff-diagnostics')).toBeNull();
+  }, 15_000);
+
+  it('starts the handoff when Clerk has advanced beyond the initial listener snapshot', async () => {
+    const userId = 'listener_snapshot_actor';
+    clerkState.isLoaded = false;
+    clerkState.initialListenerUser = null;
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ token: tokenForUser(userId) }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    const view = render(<App />);
+    // The SDK's live account and React hook advance before this subscriber
+    // receives a new notification. Its earlier null snapshot must not latch.
+    clerkState.initialListenerUser = undefined;
+    clerkState.user = { id: userId };
+    clerkState.isLoaded = true;
+    view.rerender(<App />);
+    expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  }, 15_000);
+
+  it('lets Retry session restart a handoff whose identity reconciliation was deferred', async () => {
+    const userId = 'deferred_retry_actor';
+    clerkState.user = { id: userId };
+    clerkState.initialListenerUser = null;
+    clerkState.sdkUser = null;
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ token: tokenForUser(userId) }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    expect(screen.getByText('Waiting for a verified API session for your signed-in account.')).toBeTruthy();
+    const { readHandoffDiagnostics } = await import('./lib/sessionHandoffDiagnostics');
+    const diagnostics = JSON.stringify(readHandoffDiagnostics());
+    expect(screen.queryByTestId('session-handoff-diagnostics')).toBeNull();
+    expect(diagnostics).toContain('identity-reconciliation-deferred');
+    expect(diagnostics).not.toContain(userId);
+    expect(diagnostics).not.toContain('clerk-sdk-session-credential');
+    expect(fetchMock).not.toHaveBeenCalled();
+    clerkState.initialListenerUser = undefined;
+    clerkState.sdkUser = { id: userId };
+    fireEvent.click(screen.getByRole('button', { name: 'Retry session' }));
+    expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  }, 15_000);
+
+  it('bounds a deferred handoff and never exchanges a stale rendered account on retry', async () => {
+    const userId = 'stale_render_actor';
+    clerkState.user = { id: userId };
+    clerkState.initialListenerUser = null;
+    clerkState.sdkUser = null;
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    render(<App />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+    expect(screen.getByRole('heading', { name: 'Could not finish sign-in' })).toBeTruthy();
+    expect(screen.getAllByRole('alert').some(element =>
+      /handoff did not complete/i.test(element.textContent ?? ''))).toBe(true);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retry session' })[0]);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(clerkState.getToken).not.toHaveBeenCalled();
+    expect(localStorage.getItem('gp_session_token')).toBeNull();
+    expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+  }, 15_000);
+
+  it('retains internal handoff observations without displaying debug panels during session loss', async () => {
+    const userId = 'navigation_diagnostic_actor';
+    clerkState.user = { id: userId };
+    let finish!: (response: unknown) => void;
+    const fetchMock = vi.fn().mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
+      .mockImplementation(() => new Promise(() => {}));
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const { readHandoffDiagnostics } = await import('./lib/sessionHandoffDiagnostics');
+    expect(screen.queryByTestId('session-handoff-diagnostics')).toBeNull();
+    await act(async () => {
+      finish({ ok: true, status: 200, json: async () => ({ token: tokenForUser(userId) }) });
+    });
+    expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
+    expect(screen.queryByTestId('session-handoff-diagnostics')).toBeNull();
+    const { clearToken } = await import('./lib/auth');
+    act(() => clearToken({ requestClerkSignOut: false }));
+    await waitFor(() => expect(readHandoffDiagnostics().protectedGate).toBe('waiting'));
+    expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+    expect(screen.queryByTestId('session-handoff-diagnostics')).toBeNull();
+    expect(JSON.stringify(readHandoffDiagnostics())).toContain('session-cleared');
+    expect(JSON.stringify(readHandoffDiagnostics())).not.toContain(userId);
+  }, 15_000);
+
   it('recovers when Clerk clears and restores the same account during an in-flight exchange', async () => {
     const userId = 'batched_identity_actor';
     clerkState.user = { id: userId };
@@ -157,6 +311,41 @@ describe('configured Clerk routes', () => {
     expect(localStorage.getItem('gp_session_token')).toBeNull();
     expect(screen.queryByTestId('dashboard-content')).toBeNull();
   }, 15_000);
+
+  it('keeps the actual 30-day API session when the browser clamps overflowing timers', async () => {
+    const userId = 'user_long_lived_session';
+    clerkState.user = { id: userId };
+    window.history.replaceState({}, '', '/ai-governance-evidence/dashboard');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    vi.setSystemTime(new Date('2026-11-04T00:00:00.000Z'));
+    const nativeTimer = window.setTimeout;
+    const timers = vi.spyOn(window, 'setTimeout').mockImplementation((handler, delay, ...args) =>
+      Reflect.apply(nativeTimer, window, [handler, Number(delay) > 2_147_483_647 ? 1 : delay, ...args]));
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true, status: 200, json: async () => ({ token: tokenForUser(userId, 30 * 86_400) }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      render(<App />);
+      await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(clerkState.getToken).toHaveBeenCalledTimes(1);
+      expect(localStorage.getItem('gp_session_token')).toBe(tokenForUser(userId, 30 * 86_400));
+      expect(timers.mock.calls.every(([, delay]) => Number(delay) <= 2_147_483_647)).toBe(true);
+
+      // A capped timer is a checkpoint, not permission to renew a still-fresh
+      // session. Renew only when the original expiry is actually approaching.
+      await act(async () => { await vi.advanceTimersByTimeAsync(2_147_483_647 - 100); });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      // JWT expiry is second-granular; allow the checkpoint's fractional second.
+      await act(async () => { await vi.advanceTimersByTimeAsync((30 * 86_400 - 60) * 1000 - 2_147_483_647 + 1000); });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      timers.mockRestore();
+    }
+  }, 20_000);
 
   it('requests a fresh SDK credential on initial handoff and explicit retry', async () => {
     clerkState.user = { id: 'fresh_credential_actor' };
@@ -414,7 +603,37 @@ describe('configured Clerk routes', () => {
     expect(localStorage.getItem('gp_session_token')).toBe(currentSubjectToken);
   });
 
+  it('keeps the verified session ready on the first paint of another protected screen', async () => {
+    clerkState.user = { id: 'navigation_subject' };
+    const fetchMock = vi.fn(async (url: string) => url.endsWith('/api/auth/clerk-exchange')
+      ? { ok: true, status: 200, json: async () => ({ token: tokenForUser('navigation_subject') }) }
+      : { ok: false, status: 403, json: async () => ({ error: 'fixture unavailable' }) });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/dashboard');
+    vi.resetModules();
+    const diagnostics = await import('./lib/sessionHandoffDiagnostics');
+    const gate = vi.spyOn(diagnostics, 'observeProtectedGate');
+    try {
+      const { default: App } = await import('./App');
+      render(<App />);
+      expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
+      // Cross a public reference route so the protected gate genuinely
+      // unmounts. Two protected routes may reuse the same React instance.
+      act(() => window.history.pushState({}, '', '/ai-governance-evidence/registry'));
+      expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+      gate.mockClear();
+      act(() => window.history.pushState({}, '', '/ai-governance-evidence/project-governance'));
+      expect(await screen.findByRole('heading', { name: /Project & file governance/i })).toBeTruthy();
+      const mountedStates = gate.mock.calls.map(call => call[0]).filter(state => state !== 'not-mounted');
+      expect(mountedStates.length).toBeGreaterThan(0);
+      expect(mountedStates.every(state => state === 'ready')).toBe(true);
+      expect(screen.queryByRole('heading', { name: 'Finishing sign-in…' })).toBeNull();
+      expect(fetchMock.mock.calls.filter(call => call[0].endsWith('/api/auth/clerk-exchange'))).toHaveLength(1);
+    } finally { gate.mockRestore(); }
+  });
+
   it('does not restart the exchange when Clerk returns a new user object for the same subject', async () => {
+    const exchangedToken = tokenForUser('same_clerk_subject');
     let resolveExchange!: (response: { ok: boolean; json: () => Promise<{ token: string }> }) => void;
     const exchangeResponse = new Promise<{ ok: boolean; json: () => Promise<{ token: string }> }>(resolve => {
       resolveExchange = resolve;
@@ -436,11 +655,11 @@ describe('configured Clerk routes', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      resolveExchange({ ok: true, json: async () => ({ token: tokenForUser('same_clerk_subject') }) });
+      resolveExchange({ ok: true, json: async () => ({ token: exchangedToken }) });
       await Promise.resolve();
       await Promise.resolve();
     });
-    expect(localStorage.getItem('gp_session_token')).toBe(tokenForUser('same_clerk_subject'));
+    expect(localStorage.getItem('gp_session_token')).toBe(exchangedToken);
   });
 
   it('shows the email sign-in fallback rather than a 404 when Clerk is not configured', async () => {
@@ -523,6 +742,57 @@ describe('configured Clerk routes', () => {
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
       headers: { Authorization: 'Bearer clerk-sdk-session-credential' },
     });
+  });
+
+  it('shows a recoverable error when browser session cleanup is blocked', async () => {
+    clerkState.user = { id: 'storage_blocked_actor' };
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    const remove = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new DOMException('Storage blocked', 'SecurityError');
+    });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    try {
+      render(<App />);
+      expect(await screen.findByRole('heading', { name: 'Could not finish sign-in' })).toBeTruthy();
+      expect(screen.getAllByRole('alert').some(element =>
+        /browser.*storage|storage.*browser/i.test(element.textContent ?? ''))).toBe(true);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+    } finally {
+      remove.mockRestore();
+    }
+    fetchMock.mockResolvedValue({
+      ok: true, json: async () => ({ token: tokenForUser('storage_blocked_actor') }),
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retry session' })[0]);
+    expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
+  });
+
+  it('shows a recoverable error when the verified API session cannot be stored', async () => {
+    clerkState.user = { id: 'storage_write_blocked_actor' };
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage blocked', 'QuotaExceededError');
+    });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ token: tokenForUser('storage_write_blocked_actor') }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    try {
+      render(<App />);
+      expect(await screen.findByRole('heading', { name: 'Could not finish sign-in' })).toBeTruthy();
+      expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+      expect(localStorage.getItem('gp_session_token')).toBeNull();
+    } finally {
+      write.mockRestore();
+    }
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retry session' })[0]);
+    expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
   });
 
   it('keeps a rejected Clerk exchange on an explicit error state, never on public home', async () => {

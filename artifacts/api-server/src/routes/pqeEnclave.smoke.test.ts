@@ -341,6 +341,11 @@ describe("PQC Enclave — uninitialized project (no keys)", () => {
     const body: any = await res.json();
     expect(Array.isArray(body.regulations)).toBe(true);
     expect(body.regulations.length).toBe(10);
+    expect(body.assurance).toMatchObject({
+      scope: "metadata-only", receiptAuthentication: "HMAC-SHA384",
+      pqcSignatureVerified: false, assetEncryptionVerified: false,
+      commandDispatchVerified: false, operationalReady: false, cnsa2Conformant: false,
+    });
     const ids = body.regulations.map((r: { id: string }) => r.id);
     expect(ids).toContain("FIPS-203");
     expect(ids).toContain("FIPS-204");
@@ -397,6 +402,9 @@ describe("PQC Enclave — full INIT → SEAL → PHOTO-ANCHOR → SIEM-PUSH flow
     expect(body.keyId).toMatch(/^PQE-42-/);
     expect(typeof body.fingerprint).toBe("string");
     expect(body.manifestSigValid).toBe(true);
+    expect(body.receipt.assurance).toMatchObject({
+      scope: "metadata-only", pqcSignatureVerified: false, operationalReady: false,
+    });
 
     initReceipt = body.receipt;
     expect(initReceipt.type).toBe("PQKM-CR");

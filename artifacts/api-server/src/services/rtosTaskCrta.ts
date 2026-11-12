@@ -28,6 +28,7 @@
  */
 
 import { createHmac, createHash } from "node:crypto";
+import { observePublicRtosContext } from "./landingTelemetry.js";
 import { db } from "@workspace/db";
 import {
   rtosTaskBoundReceiptsTable,
@@ -85,7 +86,7 @@ export async function recordRtosTaskCrta(input: {
   const issuedAt = new Date().toISOString();
   const sifContextHash = computeSifContextHash(input.taskId, input.priorityLevel, input.schedulerPolicy);
 
-  return db.transaction(async (tx) => {
+  const committed = await db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(${RTCR_LOCK_KEY})`);
 
     const prev = await tx
@@ -116,6 +117,8 @@ export async function recordRtosTaskCrta(input: {
 
     return row ?? null;
   });
+  if (committed) observePublicRtosContext(committed.keyed);
+  return committed;
 }
 
 export async function getRtcrChain(limit = 50): Promise<RtosTaskBoundReceipt[]> {

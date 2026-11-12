@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   Video, Calendar, FileText, AlertCircle,
@@ -8,6 +9,8 @@ import {
 import { useGpAuthState } from "@/lib/gp-auth";
 import { crmFetch } from "@/lib/crm-api";
 import CalendlySchedule from "@/components/CalendlySchedule";
+import ContactJourney, { useJourneyContext, useContactDeals } from "@/components/ContactJourney";
+import { relationshipError } from "@/lib/journey";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -66,7 +69,9 @@ function fmtTime(iso: string) {
 
 // ── Create Modal ──────────────────────────────────────────────────────────────
 
-function CreateModal({ open, onOpenChange, contacts, contactsError, onCreated }: {
+function CreateModal({ open, onOpenChange, contacts, contactsError, onCreated, presetContactId, presetDealId }: {
+  presetContactId?: number | null;
+  presetDealId?: number | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   contacts: Contact[];
@@ -79,8 +84,11 @@ function CreateModal({ open, onOpenChange, contacts, contactsError, onCreated }:
 
   const [form, setForm] = useState({
     title: "", meetingType: "meeting", heldAt: localISO,
-    durationMinutes: "", contactId: "", location: "", attendees: "", notes: "",
+    durationMinutes: "", contactId: presetContactId ? String(presetContactId) : "", location: "", attendees: "", notes: "",
   });
+  const dealId = presetDealId && form.contactId === String(presetContactId) ? presetDealId : null;
+  const pairDeals = useContactDeals(dealId ? presetContactId ?? null : null);
+  const pairErr = dealId ? relationshipError(presetContactId ?? null, dealId, pairDeals.data) : null;
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
@@ -89,6 +97,7 @@ function CreateModal({ open, onOpenChange, contacts, contactsError, onCreated }:
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.title || !form.heldAt) { setErr("Title and date/time required."); return; }
+    if (pairErr) { setErr(pairErr); return; }
     setErr(""); setLoading(true);
     try {
       const base = getApiBase();
@@ -101,6 +110,7 @@ function CreateModal({ open, onOpenChange, contacts, contactsError, onCreated }:
           heldAt: new Date(form.heldAt).toISOString(),
           durationMinutes: form.durationMinutes ? parseInt(form.durationMinutes) : null,
           contactId: form.contactId ? parseInt(form.contactId) : null,
+          dealId,
           location: form.location || null,
           attendees: form.attendees || null,
           notes: form.notes || null,
@@ -170,6 +180,17 @@ function CreateModal({ open, onOpenChange, contacts, contactsError, onCreated }:
                   </select>
                 )}
               </div>
+              <div className="col-span-1 sm:col-span-2" data-testid="field-meeting-deal">
+                <span className={lbl}>Opportunity</span>
+                {dealId ? (
+                  <div className="px-2.5 py-1.5 border border-border/60 text-xs font-mono flex items-center justify-between gap-2">
+                    <span data-testid="text-meeting-deal">{pairDeals.data?.find(d => d.id === dealId)?.title ?? `Opportunity #${dealId}`} (from page context)</span>
+                    {pairErr && <span className="text-red-400" role="alert">{pairErr}</span>}
+                  </div>
+                ) : (
+                  <div className="text-[11px] text-muted-foreground font-mono">{presetDealId ? "Opportunity context dropped because the contact was changed." : "None. Select an opportunity in the journey panel to attach one."}</div>
+                )}
+              </div>
               <div>
                 <label htmlFor="f-location" className={lbl}>Location / Platform</label>
                 <input id="f-location" className={inp} value={form.location} onChange={e => set("location", e.target.value)} placeholder="Zoom / Teams / In-person" />
@@ -215,6 +236,8 @@ export default function MeetingLog() {
   const [filterFollowUp, setFilterFollowUp] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [view, setView] = useState<"logs" | "calendly">("logs");
+  const journey = useJourneyContext();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -249,7 +272,7 @@ export default function MeetingLog() {
     const options = { signal: controller.signal };
     async function loadData() {
       const [mResult, cResult] = await Promise.allSettled([
-        crmFetch(`${base}/api/crm/meetings`, options),
+        crmFetch(`${base}/api/crm/meetings${journey.contactId ? `?contactId=${journey.contactId}${journey.dealId ? `&dealId=${journey.dealId}` : ""}` : ""}`, options),
         crmFetch(`${base}/api/crm/contacts`, options),
       ]);
       if (!current) return;
@@ -295,7 +318,7 @@ export default function MeetingLog() {
     }
     void loadData();
     return () => { current = false; controller.abort(); };
-  }, [auth.status, auth.subject, auth.error, reloadKey]);
+  }, [auth.status, auth.subject, auth.error, reloadKey, journey.contactId, journey.dealId]);
 
   function load() {
     setReloadKey(key => key + 1);
@@ -305,6 +328,8 @@ export default function MeetingLog() {
     ? meetings
     : [];
   const filtered = safe.filter(m => {
+    if (journey.contactId && m.contactId !== journey.contactId) return false;
+    if (journey.dealId && m.dealId !== journey.dealId) return false;
     if (filterType !== "all" && m.meetingType !== filterType) return false;
     if (filterFollowUp && !m.followUpRequired) return false;
     if (search) {
@@ -331,9 +356,12 @@ export default function MeetingLog() {
       <CreateModal
         open={showCreate}
         onOpenChange={setShowCreate}
+        key={`${journey.contactId ?? 0}-${journey.dealId ?? 0}-${showCreate}`}
+        presetContactId={journey.contactId}
+        presetDealId={journey.dealId}
         contacts={contacts}
         contactsError={contactsError}
-        onCreated={id => { setReloadKey(key => key + 1); setShowCreate(false); navigate(`/meetings/${id}`); }}
+        onCreated={id => { setReloadKey(key => key + 1); void queryClient.invalidateQueries({ queryKey: ["/api/crm/meetings"] }); setShowCreate(false); navigate(`/meetings/${id}`); }}
       />
 
       {/* Header */}
@@ -352,8 +380,10 @@ export default function MeetingLog() {
         </button>
       </div>
 
+      <ContactJourney here="/meetings" title="Meeting context" />
+
       <div className="flex border-b border-border/40 flex-shrink-0" role="tablist">
-        {([["logs", "SAVED CRM LOGS"], ["calendly", "CALENDLY SCHEDULE"]] as const).map(([k, l]) => (
+        {([["logs", "SAVED CRM LOGS"], ["calendly", "CALENDLY BOOKINGS (SOURCE, NOT HELD)"]] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} data-testid={`tab-meetings-${k}`}
             className={`px-4 py-2 text-xs font-mono -mb-px border-b-2 transition-colors ${view === k ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             {l}
@@ -488,7 +518,7 @@ export default function MeetingLog() {
                           {m.contactId && (
                             <button
                               title="Prepare Intelligence Brief"
-                              onClick={e => { e.stopPropagation(); navigate(`/brief?contactId=${m.contactId}`); }}
+                              onClick={e => { e.stopPropagation(); navigate(`/brief?contactId=${m.contactId}${m.dealId ? `&dealId=${m.dealId}` : ""}`); }}
                               className="flex items-center gap-1 px-2 py-0.5 border border-primary/40 bg-primary/5 text-primary text-[10px] font-mono hover:bg-primary/15 transition-colors"
                             >
                               <Zap className="w-3 h-3" /> BRIEF

@@ -11,8 +11,9 @@
 // caught by `test:ci` before it can merge.
 
 import { describe, it, expect } from "vitest";
-import { execFileSync } from "node:child_process";
-import { readFileSync, statSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,20 +26,24 @@ const PEM_PRIVATE_KEY_RE = new RegExp(
   ["-----BEGIN ", "[A-Z0-9 ]*", "PRIVATE KEY", "-----"].join(""),
 );
 
-const MAX_SCAN_BYTES = 512 * 1024; // skip large/binary blobs
-
-function trackedFiles(): string[] {
-  const out = execFileSync("git", ["ls-files", "-z"], {
-    cwd: REPO_ROOT,
+function findTrackedPrivateKeyFiles(root: string): string[] {
+  // Git scans tracked working-tree text directly, without materializing every
+  // file through thousands of JS stat/read calls. Disable textconv, bound Git's
+  // worker count and return filenames only, never matching key material.
+  // Unlike the old 512 KiB limit, large tracked text is still inspected.
+  const result = spawnSync("git", [
+    "-c", "grep.threads=2", "grep", "--no-textconv", "-I", "-l", "-z",
+    "-E", "-e", PEM_PRIVATE_KEY_RE.source, "--", ".",
+  ], {
+    cwd: root,
     encoding: "utf8",
+    timeout: 45000,
     maxBuffer: 64 * 1024 * 1024,
   });
-  return out.split("\0").filter(Boolean);
-}
-
-function looksBinary(buf: Buffer): boolean {
-  // A NUL byte in the first chunk is a strong binary signal.
-  return buf.subarray(0, 8000).includes(0);
+  if (result.error || (result.status !== 0 && result.status !== 1)) {
+    throw new Error("Tracked private-key scan did not complete; no clean result established.");
+  }
+  return result.stdout.split("\0").filter(Boolean).sort();
 }
 
 describe("no private-key PEM blocks are committed to version control", () => {
@@ -52,25 +57,38 @@ describe("no private-key PEM blocks are committed to version control", () => {
   });
 
   it("no git-tracked text file contains a PRIVATE KEY PEM header", () => {
-    // Scans the whole tracked tree; generous timeout for a loaded CI box.
-    const offenders: string[] = [];
-    for (const rel of trackedFiles()) {
-      const abs = resolve(REPO_ROOT, rel);
-      let st;
-      try {
-        st = statSync(abs);
-      } catch {
-        continue; // file removed/renamed between ls-files and read
-      }
-      if (!st.isFile() || st.size > MAX_SCAN_BYTES) continue;
-      const buf = readFileSync(abs);
-      if (looksBinary(buf)) continue;
-      if (PEM_PRIVATE_KEY_RE.test(buf.toString("utf8"))) offenders.push(rel);
-    }
+    const offenders = findTrackedPrivateKeyFiles(REPO_ROOT);
     expect(
       offenders,
       `Private-key PEM block found in committed file(s): ${offenders.join(", ")}. ` +
         "Private keys must live only in secret storage, never in version control.",
     ).toEqual([]);
   }, 60000);
+
+  it("detects tracked synthetic markers including large text, but not untracked or binary files", () => {
+    const root = mkdtempSync(resolve(tmpdir(), "gp-private-key-scan-fixture-"));
+    try {
+      execFileSync("git", ["-c", "core.hooksPath=/dev/null", "init", "-q", root]);
+      const marker = ["-----BEGIN ", "PRIVATE KEY", "-----"].join("");
+      writeFileSync(resolve(root, "tracked.txt"), marker + "\nSYNTHETIC_NONSECRET_MARKER\n");
+      writeFileSync(resolve(root, "large.txt"), "x".repeat(600_000) + "\n" + marker + "\n");
+      writeFileSync(resolve(root, "binary.dat"), Buffer.from("\0" + marker));
+      writeFileSync(resolve(root, "untracked.txt"), marker);
+      execFileSync("git", [
+        "-c", "core.hooksPath=/dev/null", "add", "--", "tracked.txt", "large.txt", "binary.dat",
+      ], { cwd: root });
+      expect(findTrackedPrivateKeyFiles(root)).toEqual(["large.txt", "tracked.txt"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("does not treat an unavailable repository as a clean scan", () => {
+    const root = mkdtempSync(resolve(tmpdir(), "gp-private-key-scan-unavailable-"));
+    try {
+      expect(() => findTrackedPrivateKeyFiles(root)).toThrow("no clean result established");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { db } from "@workspace/db";
 import { auditLogsTable } from "@workspace/db";
+import { recordCompletedApiOperation } from "../services/apiOperationEvidence.js";
 import { isAdminEmail, isSuperAdminEmail } from "@workspace/admin-emails";
 import { validMacOwnerClaims } from "../lib/macOwnerAccess.js";
 import jwt from "jsonwebtoken";
@@ -463,17 +464,16 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
     ((req.headers["x-forwarded-for"] as string) ?? "")
       .split(",")[0]
       .trim() || req.socket?.remoteAddress || null;
-  const userEmail = getUserEmail(req);
 
   res.on("finish", () => {
+    // Resolve after endpoint authentication, not before optionalAuth has populated identity.
+    const userEmail = getUserEmail(req);
     const latencyMs = Date.now() - start;
     const path = req.path;
 
     if (path === "/health" || path === "/api/health") return;
 
-    db.insert(auditLogsTable)
-      .values({
-        eventType: "api_request",
+    void recordCompletedApiOperation({
         userEmail,
         ipAddress: ip,
         userAgent: (req.headers["user-agent"] as string) ?? null,
@@ -481,9 +481,11 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
         path,
         statusCode: res.statusCode,
         latencyMs,
-        metadata: null,
       })
-      .catch(() => {});
+      .catch(() => {
+        if (req.log) req.log.error({ component: "audit-evidence", collection: "api-response-completed" }, "API completion audit and receipt could not be retained");
+        else process.emitWarning("API completion audit and receipt could not be retained; collection is not confirmed.", { code: "GP_AUDIT_COLLECTION_FAILED" });
+      });
 
     if (res.statusCode >= 400) {
       const level = res.statusCode >= 500 ? "SERVER_ERROR" : "CLIENT_ERROR";

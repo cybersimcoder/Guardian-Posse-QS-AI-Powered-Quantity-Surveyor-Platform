@@ -20,3 +20,14 @@ The requested LSOA company-spreadsheet workflow includes GUI file inputs, questi
 **Why:** The user asked how to train LSOA on company spreadsheet operations while using the GUI for file inputs and questions.
 
 **How to apply:** Separate local workbook grounding and read-only change monitoring from approved training examples, an executed model-training run, and authority to modify business records. Preserve explicit approval for every corrective change.
+
+The user wants SpiderClaw to understand GP software and CMMC-related remediation
+and evidence collection, including approved active mitigation rather than
+monitoring alone; a small local model is an acceptable candidate to evaluate.
+
+**Why:** This is an operational product objective, not permission to declare a
+searched corpus approved, assert a model effective, or activate corrective tools.
+
+**How to apply:** Evaluate software-specific, source-cited assistance separately
+from actual fine-tuning and from each target-bound mitigation adapter. Retain the
+existing per-corrective-change approval policy until explicitly changed.

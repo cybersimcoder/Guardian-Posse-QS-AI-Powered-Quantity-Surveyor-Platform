@@ -5,15 +5,25 @@ const { spawnSync } = require("node:child_process");
 const SOURCE_REFERENCE = "d822ad8615a540bb4f8da738d6a73b54e78efbf1";
 const PRODUCTS = ["guardian-qs", "api-server", "guardianposse-grid", "ai-governance-evidence",
   "guardian-crm", "kojie-talent-scout", "kojie-tools", "forward-plan-engine",
-  "verified-legal-ai", "sovereign-wl-composer", "lsoa-desktop-agent",
-  "bfs-recruiter-guide-reference"];
+  "verified-legal-ai", "sovereign-wl-composer", "lsoa-desktop-agent"];
 function collect(deps = {}) {
   const io = deps.fs || fs, execute = deps.execute || spawnSync;
+  const candidate = deps.candidateContext;
+  if (candidate !== undefined && (!candidate ||
+      !/^[a-f0-9]{40}$/.test(candidate.sourceCommit || "") ||
+      !/^GuardianPosseHub-isolated-build\.[A-Za-z0-9]+$/.test(candidate.stageFolder || "")))
+    throw Object.assign(Error("INVALID_PREFLIGHT_CANDIDATE_CONTEXT"),
+      { code: "INVALID_PREFLIGHT_CANDIDATE_CONTEXT" });
+  const sourceReference = candidate?.sourceCommit || SOURCE_REFERENCE;
   const host = deps.host || { platform: process.platform, arch: process.arch,
     node: process.versions.node, uid: process.getuid?.() };
   const result = { schema: "gp.mac.installation-preflight-readonly.v1",
-    status: "NOT_READY", observation: "NOT_COMPLETED", sourceReference: SOURCE_REFERENCE,
-    sourceReferenceMeaning: "VERIFIED_GITHUB_MASTER_REFERENCE_NOT_INSTALLED_RUNTIME",
+    status: "NOT_READY", observation: "NOT_COMPLETED", sourceReference,
+    sourceReferenceMeaning: candidate ? "VERIFIED_BUILD_CANDIDATE_NOT_INSTALLED_RUNTIME_OR_LIVE_MASTER"
+      : "HISTORICAL_MASTER_REFERENCE_NOT_INSTALLED_RUNTIME_OR_LIVE_MASTER",
+    workingHubLocationMeaning: "CONVENTIONAL_LOCATION_NOT_PROCESS_IDENTIFIED_RUNTIME",
+    databaseRecovery: "NOT_QUERIED_OR_ACCEPTED_BY_THIS_CHECK",
+    listenerScope: "REFERENCE_PORTS_8080_AND_18080_ONLY_NOT_ALL_APPLICATION_PORTS",
     checks: {}, blockers: [], writesPerformed: false, applicationConfigurationBodiesRead: false,
     credentialValuesRequestedOrEmitted: false, applicationCodeExecuted: false, packageManagerInvoked: false,
     httpRequests: false, databaseQueries: false, piContact: false,
@@ -54,7 +64,7 @@ function collect(deps = {}) {
   result.preservedLocations = {};
   for (const name of ["GuardianPosseHub-fresh", "GuardianPosseHub-codec-review",
     "GuardianPosseHub-codec-buildfix-review", "GuardianPosseHub-recovery",
-    "GuardianPosseHub-isolated-build.P9N64Y"])
+    candidate?.stageFolder || "GuardianPosseHub-isolated-build.P9N64Y"])
     result.preservedLocations[name] = metadata(path.join(home, name), "directory");
   result.completedStageDisposition = "DO_NOT_REBUILD_OR_RESUME";
   const env = { PATH: "/usr/bin:/bin:/usr/sbin:/sbin", LANG: "C", LC_ALL: "C",
@@ -81,7 +91,7 @@ function collect(deps = {}) {
       const head = command("/usr/bin/git", [...gitArgs, "rev-parse", "HEAD"]);
       result.workingCheckoutCommit = /^[a-f0-9]{40}$/.test(head || "") ? head : null;
       result.workingCheckoutMatchesSourceReference = result.workingCheckoutCommit === null
-        ? "UNKNOWN" : result.workingCheckoutCommit === SOURCE_REFERENCE ? "MATCH" : "DIFFERENT_PRESERVE";
+        ? "UNKNOWN" : result.workingCheckoutCommit === sourceReference ? "MATCH" : "DIFFERENT_PRESERVE";
       // Worktree status can invoke repository-defined clean/process filters.
       // Identity-only observation must not execute candidate code.
       result.trackedChanges = "NOT_INSPECTED_WORKTREE_FILTERS_NOT_EXECUTED";
@@ -112,7 +122,8 @@ function collect(deps = {}) {
   }
   result.unverifiedGates = ["Original private Node/pnpm pair and pnpm 10.26.1 qualification",
     "Working-tree changes, effective ACL access and complete installed-source identity",
-    "Complete candidate/output inventory and independently trusted release signatures",
+    candidate ? "Candidate payload audit previously reported, not repeated; release signatures unverified"
+      : "Complete candidate/output inventory and independently trusted release signatures",
     "Accepted recovery and complete executable-schema review",
     "Actual launchd runtime, configured ports and loaded application identity",
     "Hub-linked application login, records, integrations and workflow acceptance",

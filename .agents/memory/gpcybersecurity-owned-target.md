@@ -12,6 +12,17 @@ source access rather than assume OTComply is an externally managed partner.
 changing its authentication. Ownership does not itself identify the editable
 workspace, prove client-account identity or authorize production changes.
 
+Treat OTComply troubleshooting as recovery of an existing integration, not
+first-time onboarding. The user states that its connection and source location
+were provided previously.
+
+**Why:** Asking repeatedly for client IDs and editable-source URLs before
+checking retained connection history made the user repeat established context.
+
+**How to apply:** Search retained acceptance evidence, configuration history,
+and available source access first. Historical acceptance-test destinations are
+recovery clues, not authorization to bind a current project or send documents.
+
 An OTComply environment-level client identifier is not proof that the provider
 account belongs to gpcybersecurity.com or that a QS project is authorized to
 exchange evidence with it.

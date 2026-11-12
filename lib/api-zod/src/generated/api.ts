@@ -8,9 +8,723 @@
 import * as zod from 'zod';
 
 
+export const listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMin = 0;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMax = 1000000000;
+
+export const listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundCountsMin = 0;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundCountsMax = 1000000000;
+
+export const listRadiologicalEvidenceRunsResponseRunsItemInputSampleMinutesMin = 0.001;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputSampleMinutesMax = 1000000;
+
+export const listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundMinutesMin = 0.001;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundMinutesMax = 1000000;
+
+export const listRadiologicalEvidenceRunsResponseRunsItemInputEfficiencyMin = 0.000001;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputEfficiencyMax = 1;
+
+export const listRadiologicalEvidenceRunsResponseRunsItemInputAreaCm2Min = 0.001;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputAreaCm2Max = 1000000;
+
+
+
+export const ListRadiologicalEvidenceRunsResponse = zod.object({
+  "runs": zod.array(zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string(),
+  "demonstration": zod.literal(true),
+  "input": zod.object({
+  "grossCounts": zod.int().min(listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMin).max(listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMax),
+  "backgroundCounts": zod.int().min(listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundCountsMin).max(listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundCountsMax),
+  "sampleMinutes": zod.number().min(listRadiologicalEvidenceRunsResponseRunsItemInputSampleMinutesMin).max(listRadiologicalEvidenceRunsResponseRunsItemInputSampleMinutesMax),
+  "backgroundMinutes": zod.number().min(listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundMinutesMin).max(listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundMinutesMax),
+  "efficiency": zod.number().min(listRadiologicalEvidenceRunsResponseRunsItemInputEfficiencyMin).max(listRadiologicalEvidenceRunsResponseRunsItemInputEfficiencyMax),
+  "areaCm2": zod.number().min(listRadiologicalEvidenceRunsResponseRunsItemInputAreaCm2Min).max(listRadiologicalEvidenceRunsResponseRunsItemInputAreaCm2Max)
+}),
+  "output": zod.object({
+  "grossCpm": zod.number(),
+  "backgroundCpm": zod.number(),
+  "netCpm": zod.number(),
+  "activityDpm": zod.number(),
+  "activityBq": zod.number(),
+  "normalizedDpm100cm2": zod.number()
+}),
+  "steps": zod.array(zod.object({
+  "sequence": zod.int(),
+  "eventType": zod.string(),
+  "summary": zod.string(),
+  "recordedAt": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "auditEventId": zod.int(),
+  "receiptId": zod.int(),
+  "receiptSerial": zod.int()
+})),
+  "digest": zod.string(),
+  "verification": zod.object({
+  "valid": zod.boolean(),
+  "count": zod.int(),
+  "scope": zod.string(),
+  "signatureVerified": zod.literal(false)
+}),
+  "limitations": zod.array(zod.string())
+}))
+})
+
+
+export const createRadiologicalEvidenceRunBodyGrossCountsMin = 0;
+export const createRadiologicalEvidenceRunBodyGrossCountsMax = 1000000000;
+
+export const createRadiologicalEvidenceRunBodyBackgroundCountsMin = 0;
+export const createRadiologicalEvidenceRunBodyBackgroundCountsMax = 1000000000;
+
+export const createRadiologicalEvidenceRunBodySampleMinutesMin = 0.001;
+export const createRadiologicalEvidenceRunBodySampleMinutesMax = 1000000;
+
+export const createRadiologicalEvidenceRunBodyBackgroundMinutesMin = 0.001;
+export const createRadiologicalEvidenceRunBodyBackgroundMinutesMax = 1000000;
+
+export const createRadiologicalEvidenceRunBodyEfficiencyMin = 0.000001;
+export const createRadiologicalEvidenceRunBodyEfficiencyMax = 1;
+
+export const createRadiologicalEvidenceRunBodyAreaCm2Min = 0.001;
+export const createRadiologicalEvidenceRunBodyAreaCm2Max = 1000000;
+
+
+
+export const CreateRadiologicalEvidenceRunBody = zod.object({
+  "grossCounts": zod.int().min(createRadiologicalEvidenceRunBodyGrossCountsMin).max(createRadiologicalEvidenceRunBodyGrossCountsMax),
+  "backgroundCounts": zod.int().min(createRadiologicalEvidenceRunBodyBackgroundCountsMin).max(createRadiologicalEvidenceRunBodyBackgroundCountsMax),
+  "sampleMinutes": zod.number().min(createRadiologicalEvidenceRunBodySampleMinutesMin).max(createRadiologicalEvidenceRunBodySampleMinutesMax),
+  "backgroundMinutes": zod.number().min(createRadiologicalEvidenceRunBodyBackgroundMinutesMin).max(createRadiologicalEvidenceRunBodyBackgroundMinutesMax),
+  "efficiency": zod.number().min(createRadiologicalEvidenceRunBodyEfficiencyMin).max(createRadiologicalEvidenceRunBodyEfficiencyMax),
+  "areaCm2": zod.number().min(createRadiologicalEvidenceRunBodyAreaCm2Min).max(createRadiologicalEvidenceRunBodyAreaCm2Max)
+})
+
+export const createRadiologicalEvidenceRunResponseInputGrossCountsMin = 0;
+export const createRadiologicalEvidenceRunResponseInputGrossCountsMax = 1000000000;
+
+export const createRadiologicalEvidenceRunResponseInputBackgroundCountsMin = 0;
+export const createRadiologicalEvidenceRunResponseInputBackgroundCountsMax = 1000000000;
+
+export const createRadiologicalEvidenceRunResponseInputSampleMinutesMin = 0.001;
+export const createRadiologicalEvidenceRunResponseInputSampleMinutesMax = 1000000;
+
+export const createRadiologicalEvidenceRunResponseInputBackgroundMinutesMin = 0.001;
+export const createRadiologicalEvidenceRunResponseInputBackgroundMinutesMax = 1000000;
+
+export const createRadiologicalEvidenceRunResponseInputEfficiencyMin = 0.000001;
+export const createRadiologicalEvidenceRunResponseInputEfficiencyMax = 1;
+
+export const createRadiologicalEvidenceRunResponseInputAreaCm2Min = 0.001;
+export const createRadiologicalEvidenceRunResponseInputAreaCm2Max = 1000000;
+
+
+
+export const CreateRadiologicalEvidenceRunResponse = zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string(),
+  "demonstration": zod.literal(true),
+  "input": zod.object({
+  "grossCounts": zod.int().min(createRadiologicalEvidenceRunResponseInputGrossCountsMin).max(createRadiologicalEvidenceRunResponseInputGrossCountsMax),
+  "backgroundCounts": zod.int().min(createRadiologicalEvidenceRunResponseInputBackgroundCountsMin).max(createRadiologicalEvidenceRunResponseInputBackgroundCountsMax),
+  "sampleMinutes": zod.number().min(createRadiologicalEvidenceRunResponseInputSampleMinutesMin).max(createRadiologicalEvidenceRunResponseInputSampleMinutesMax),
+  "backgroundMinutes": zod.number().min(createRadiologicalEvidenceRunResponseInputBackgroundMinutesMin).max(createRadiologicalEvidenceRunResponseInputBackgroundMinutesMax),
+  "efficiency": zod.number().min(createRadiologicalEvidenceRunResponseInputEfficiencyMin).max(createRadiologicalEvidenceRunResponseInputEfficiencyMax),
+  "areaCm2": zod.number().min(createRadiologicalEvidenceRunResponseInputAreaCm2Min).max(createRadiologicalEvidenceRunResponseInputAreaCm2Max)
+}),
+  "output": zod.object({
+  "grossCpm": zod.number(),
+  "backgroundCpm": zod.number(),
+  "netCpm": zod.number(),
+  "activityDpm": zod.number(),
+  "activityBq": zod.number(),
+  "normalizedDpm100cm2": zod.number()
+}),
+  "steps": zod.array(zod.object({
+  "sequence": zod.int(),
+  "eventType": zod.string(),
+  "summary": zod.string(),
+  "recordedAt": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "auditEventId": zod.int(),
+  "receiptId": zod.int(),
+  "receiptSerial": zod.int()
+})),
+  "digest": zod.string(),
+  "verification": zod.object({
+  "valid": zod.boolean(),
+  "count": zod.int(),
+  "scope": zod.string(),
+  "signatureVerified": zod.literal(false)
+}),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const GetRadiologicalEvidenceRunParams = zod.object({
+  "runId": zod.uuid()
+})
+
+export const getRadiologicalEvidenceRunResponseInputGrossCountsMin = 0;
+export const getRadiologicalEvidenceRunResponseInputGrossCountsMax = 1000000000;
+
+export const getRadiologicalEvidenceRunResponseInputBackgroundCountsMin = 0;
+export const getRadiologicalEvidenceRunResponseInputBackgroundCountsMax = 1000000000;
+
+export const getRadiologicalEvidenceRunResponseInputSampleMinutesMin = 0.001;
+export const getRadiologicalEvidenceRunResponseInputSampleMinutesMax = 1000000;
+
+export const getRadiologicalEvidenceRunResponseInputBackgroundMinutesMin = 0.001;
+export const getRadiologicalEvidenceRunResponseInputBackgroundMinutesMax = 1000000;
+
+export const getRadiologicalEvidenceRunResponseInputEfficiencyMin = 0.000001;
+export const getRadiologicalEvidenceRunResponseInputEfficiencyMax = 1;
+
+export const getRadiologicalEvidenceRunResponseInputAreaCm2Min = 0.001;
+export const getRadiologicalEvidenceRunResponseInputAreaCm2Max = 1000000;
+
+
+
+export const GetRadiologicalEvidenceRunResponse = zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string(),
+  "demonstration": zod.literal(true),
+  "input": zod.object({
+  "grossCounts": zod.int().min(getRadiologicalEvidenceRunResponseInputGrossCountsMin).max(getRadiologicalEvidenceRunResponseInputGrossCountsMax),
+  "backgroundCounts": zod.int().min(getRadiologicalEvidenceRunResponseInputBackgroundCountsMin).max(getRadiologicalEvidenceRunResponseInputBackgroundCountsMax),
+  "sampleMinutes": zod.number().min(getRadiologicalEvidenceRunResponseInputSampleMinutesMin).max(getRadiologicalEvidenceRunResponseInputSampleMinutesMax),
+  "backgroundMinutes": zod.number().min(getRadiologicalEvidenceRunResponseInputBackgroundMinutesMin).max(getRadiologicalEvidenceRunResponseInputBackgroundMinutesMax),
+  "efficiency": zod.number().min(getRadiologicalEvidenceRunResponseInputEfficiencyMin).max(getRadiologicalEvidenceRunResponseInputEfficiencyMax),
+  "areaCm2": zod.number().min(getRadiologicalEvidenceRunResponseInputAreaCm2Min).max(getRadiologicalEvidenceRunResponseInputAreaCm2Max)
+}),
+  "output": zod.object({
+  "grossCpm": zod.number(),
+  "backgroundCpm": zod.number(),
+  "netCpm": zod.number(),
+  "activityDpm": zod.number(),
+  "activityBq": zod.number(),
+  "normalizedDpm100cm2": zod.number()
+}),
+  "steps": zod.array(zod.object({
+  "sequence": zod.int(),
+  "eventType": zod.string(),
+  "summary": zod.string(),
+  "recordedAt": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "auditEventId": zod.int(),
+  "receiptId": zod.int(),
+  "receiptSerial": zod.int()
+})),
+  "digest": zod.string(),
+  "verification": zod.object({
+  "valid": zod.boolean(),
+  "count": zod.int(),
+  "scope": zod.string(),
+  "signatureVerified": zod.literal(false)
+}),
+  "limitations": zod.array(zod.string())
+})
+
+
+
+
+
+export const ListAuditEvidenceActivityQueryParams = zod.object({
+  "beforeId": zod.coerce.number().int().min(1).optional()
+})
+
+export const ListAuditEvidenceActivityResponse = zod.object({
+  "scope": zod.string(),
+  "nextBeforeId": zod.int().nullable(),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "eventType": zod.string(),
+  "createdAt": zod.string(),
+  "method": zod.string().nullable(),
+  "path": zod.string().nullable(),
+  "statusCode": zod.int().nullable(),
+  "chainStream": zod.string().nullable(),
+  "integrityState": zod.string()
+}))
+})
+
+
+
+
+
+export const ListAuditEvidenceReceiptsQueryParams = zod.object({
+  "beforeId": zod.coerce.number().int().min(1).optional()
+})
+
+export const ListAuditEvidenceReceiptsResponse = zod.object({
+  "nextBeforeId": zod.int().nullable(),
+  "limitation": zod.string(),
+  "receipts": zod.array(zod.object({
+  "id": zod.int(),
+  "serial": zod.int(),
+  "eventType": zod.string(),
+  "resourceId": zod.string(),
+  "issuedAt": zod.string(),
+  "keyed": zod.boolean(),
+  "tag": zod.string().nullable(),
+  "previousTag": zod.string(),
+  "actionHash": zod.string(),
+  "outcome": zod.string()
+}))
+})
+
+
+export const ListAuditEvidenceChainsResponse = zod.object({
+  "truncated": zod.boolean(),
+  "chains": zod.array(zod.object({
+  "stream": zod.string(),
+  "count": zod.int(),
+  "latestId": zod.int(),
+  "verificationAvailable": zod.boolean()
+}))
+})
+
+
+export const verifyOwnedAuditEvidenceChainQueryStreamMax = 128;
+
+
+
+export const VerifyOwnedAuditEvidenceChainQueryParams = zod.object({
+  "stream": zod.coerce.string().min(1).max(verifyOwnedAuditEvidenceChainQueryStreamMax)
+})
+
+export const VerifyOwnedAuditEvidenceChainResponse = zod.object({
+  "stream": zod.string(),
+  "verdict": zod.enum(['verified', 'not-verifiable', 'failed', 'indeterminate']),
+  "valid": zod.boolean(),
+  "count": zod.int(),
+  "truncated": zod.boolean(),
+  "reason": zod.string(),
+  "checkedAt": zod.string(),
+  "scope": zod.string()
+})
+
+
+export const GetAuditEvidenceClockResponse = zod.object({
+  "current": zod.object({
+  "status": zod.enum(['reported-synchronized', 'not-synchronized', 'unknown', 'unsupported']),
+  "scope": zod.enum(['api-host']),
+  "platform": zod.string(),
+  "observedAt": zod.string(),
+  "source": zod.string().nullable(),
+  "approvedSource": zod.string().nullable(),
+  "sourceApproved": zod.boolean().nullable(),
+  "provider": zod.string(),
+  "offsetMs": zod.number().nullable(),
+  "lastReferenceAt": zod.string().nullable(),
+  "synchronizationEnabled": zod.boolean().nullable(),
+  "clockSynchronized": zod.boolean().nullable(),
+  "controlId": zod.string(),
+  "signatureVerified": zod.literal(false),
+  "limitations": zod.array(zod.string())
+}),
+  "latestRetained": zod.union([zod.object({
+  "id": zod.string(),
+  "digest": zod.string(),
+  "observation": zod.object({
+  "status": zod.enum(['reported-synchronized', 'not-synchronized', 'unknown', 'unsupported']),
+  "scope": zod.enum(['api-host']),
+  "platform": zod.string(),
+  "observedAt": zod.string(),
+  "source": zod.string().nullable(),
+  "approvedSource": zod.string().nullable(),
+  "sourceApproved": zod.boolean().nullable(),
+  "provider": zod.string(),
+  "offsetMs": zod.number().nullable(),
+  "lastReferenceAt": zod.string().nullable(),
+  "synchronizationEnabled": zod.boolean().nullable(),
+  "clockSynchronized": zod.boolean().nullable(),
+  "controlId": zod.string(),
+  "signatureVerified": zod.literal(false),
+  "limitations": zod.array(zod.string())
+}),
+  "auditEventRecorded": zod.boolean()
+}),zod.null()]),
+  "historyAvailable": zod.boolean()
+})
+
+
+export const RetainAuditEvidenceClockResponse = zod.object({
+  "id": zod.string(),
+  "digest": zod.string(),
+  "observation": zod.object({
+  "status": zod.enum(['reported-synchronized', 'not-synchronized', 'unknown', 'unsupported']),
+  "scope": zod.enum(['api-host']),
+  "platform": zod.string(),
+  "observedAt": zod.string(),
+  "source": zod.string().nullable(),
+  "approvedSource": zod.string().nullable(),
+  "sourceApproved": zod.boolean().nullable(),
+  "provider": zod.string(),
+  "offsetMs": zod.number().nullable(),
+  "lastReferenceAt": zod.string().nullable(),
+  "synchronizationEnabled": zod.boolean().nullable(),
+  "clockSynchronized": zod.boolean().nullable(),
+  "controlId": zod.string(),
+  "signatureVerified": zod.literal(false),
+  "limitations": zod.array(zod.string())
+}),
+  "auditEventRecorded": zod.boolean()
+})
+
+
+export const GetAuditEvidenceOverviewResponse = zod.object({
+  "scope": zod.enum(['authenticated-account']),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "archiveDestination": zod.string(),
+  "capturedAt": zod.string(),
+  "sources": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "destination": zod.string(),
+  "status": zod.enum(['available', 'unavailable', 'not-collected']),
+  "count": zod.int().nullable(),
+  "truncated": zod.boolean(),
+  "limitation": zod.string()
+})),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const ListAuditEvidenceArchivesResponse = zod.object({
+  "archives": zod.array(zod.object({
+  "id": zod.uuid(),
+  "createdAt": zod.string(),
+  "sha256": zod.string(),
+  "bytes": zod.int(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "sourceCount": zod.int(),
+  "status": zod.enum(['retained-bounded-snapshot', 'retained-with-gaps']),
+  "auditEventRecorded": zod.boolean()
+})),
+  "truncated": zod.boolean()
+})
+
+
+export const CreateAuditEvidenceArchiveResponse = zod.object({
+  "id": zod.uuid(),
+  "createdAt": zod.string(),
+  "sha256": zod.string(),
+  "bytes": zod.int(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "sourceCount": zod.int(),
+  "status": zod.enum(['retained-bounded-snapshot', 'retained-with-gaps']),
+  "auditEventRecorded": zod.boolean()
+})
+
+
+export const DownloadAuditEvidenceArchiveParams = zod.object({
+  "archiveId": zod.uuid()
+})
+
+export const DownloadAuditEvidenceArchiveResponse = zod.instanceof(File)
+
+
+export const VerifyAuditEvidenceArchiveParams = zod.object({
+  "archiveId": zod.uuid()
+})
+
+export const VerifyAuditEvidenceArchiveResponse = zod.object({
+  "id": zod.string(),
+  "checksumVerified": zod.boolean(),
+  "signatureVerified": zod.literal(false),
+  "receiptChainsVerified": zod.literal(false),
+  "bytes": zod.int(),
+  "checkedAt": zod.string()
+})
+
+
+
+
+
+export const ListAirUploadsParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1)
+})
+
+export const listAirUploadsQueryOffsetDefault = 0;
+export const listAirUploadsQueryOffsetMin = 0;
+
+
+
+export const ListAirUploadsQueryParams = zod.object({
+  "offset": zod.coerce.number().int().min(listAirUploadsQueryOffsetMin).default(listAirUploadsQueryOffsetDefault)
+})
+
+export const ListAirUploadsResponse = zod.object({
+  "uploads": zod.array(zod.object({
+  "id": zod.uuid(),
+  "filename": zod.string(),
+  "bytes": zod.int(),
+  "sha256": zod.string(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "createdAt": zod.string(),
+  "status": zod.enum(['retained-draft'])
+})),
+  "hasMore": zod.boolean(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private'])
+})
+
+
+
+
+
+export const CreateAirUploadParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1)
+})
+
+export const createAirUploadBodyFilenameMax = 180;
+
+
+export const createAirUploadBodyFilenameRegExp = new RegExp('^[^/\\\\]+\\.([xX][lL][sS][xX])$');
+export const createAirUploadBodyBytesMax = 12000000;
+
+export const createAirUploadBodySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const CreateAirUploadBody = zod.object({
+  "filename": zod.string().min(1).max(createAirUploadBodyFilenameMax).regex(createAirUploadBodyFilenameRegExp),
+  "bytes": zod.int().min(1).max(createAirUploadBodyBytesMax),
+  "sha256": zod.string().regex(createAirUploadBodySha256RegExp)
+})
+
+export const CreateAirUploadResponse = zod.object({
+  "id": zod.uuid(),
+  "uploadUrl": zod.string(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private'])
+})
+
+
+
+
+
+export const PutLocalAirUploadParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1),
+  "uploadId": zod.uuid()
+})
+
+export const PutLocalAirUploadResponse = zod.void()
+
+
+
+
+
+export const DownloadAirUploadParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1),
+  "uploadId": zod.uuid()
+})
+
+export const DownloadAirUploadResponse = zod.unknown()
+
+
+
+
+
+export const CompleteAirUploadParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1),
+  "uploadId": zod.uuid()
+})
+
+export const completeAirUploadBodyDraftJsonMin = 2;
+export const completeAirUploadBodyDraftJsonMax = 500000;
+
+
+
+export const CompleteAirUploadBody = zod.object({
+  "draftJson": zod.string().min(completeAirUploadBodyDraftJsonMin).max(completeAirUploadBodyDraftJsonMax).describe('JSON snapshot from the browser; unapproved and not independently recomputed')
+})
+
+export const CompleteAirUploadResponse = zod.object({
+  "id": zod.uuid(),
+  "filename": zod.string(),
+  "bytes": zod.int(),
+  "sha256": zod.string(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "createdAt": zod.string(),
+  "status": zod.enum(['retained-draft'])
+})
+
+
+
+
+
+export const GetAirCalculationParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1),
+  "uploadId": zod.uuid()
+})
+
+export const getAirCalculationResponseDraftJsonMin = 2;
+export const getAirCalculationResponseDraftJsonMax = 500000;
+
+
+
+export const GetAirCalculationResponse = zod.object({
+  "draftJson": zod.string().min(getAirCalculationResponseDraftJsonMin).max(getAirCalculationResponseDraftJsonMax).describe('JSON snapshot from the browser; unapproved and not independently recomputed')
+})
+
+
 /**
- * Read-only approved metadata, not private tenant ledgers, device identity, incident closure or timing qualification. No query parameters accepted.
- * @summary Read the bounded public metadata publication window
+ * @summary Obtain the current process-scoped demonstration verification key separately from a run
+ */
+export const GetRadiologicalDemoTrustResponse = zod.object({
+  "keyFingerprint": zod.string(),
+  "publicKeySpkiBase64": zod.string(),
+  "scope": zod.string()
+})
+
+
+/**
+ * @summary Execute or replay the fixed reference survey workflow; accepts no caller inputs
+ */
+export const RunRadiologicalDemoResponse = zod.object({
+  "runId": zod.string(),
+  "payloadJson": zod.string(),
+  "payloadHash": zod.string(),
+  "signatureBase64": zod.string(),
+  "keyFingerprint": zod.string(),
+  "publicKeySpkiBase64": zod.string()
+})
+
+
+/**
+ * @summary Execute fixed, bounded hosted task checks and return signed execution evidence
+ */
+export const runRtosTelemetryResponseReceiptsItemPayloadJsonMax = 32768;
+
+export const runRtosTelemetryResponseReceiptsMin = 3;
+export const runRtosTelemetryResponseReceiptsMax = 3;
+
+
+
+export const RunRtosTelemetryResponse = zod.object({
+  "schema": zod.string(),
+  "runId": zod.string(),
+  "createdAt": zod.string(),
+  "source": zod.string(),
+  "signingTrust": zod.string(),
+  "executionScope": zod.string(),
+  "publicKeySpkiBase64": zod.string(),
+  "keyFingerprint": zod.string(),
+  "receipts": zod.array(zod.object({
+  "payloadJson": zod.string().max(runRtosTelemetryResponseReceiptsItemPayloadJsonMax),
+  "signatureBase64": zod.string(),
+  "receiptHash": zod.string(),
+  "predecessorHash": zod.string()
+})).min(runRtosTelemetryResponseReceiptsMin).max(runRtosTelemetryResponseReceiptsMax)
+})
+
+
+/**
+ * @summary Independently verify and download a complete signed RTOS execution packet
+ */
+export const exportRtosTelemetryBodyBundleJsonMax = 262144;
+
+
+
+export const ExportRtosTelemetryBody = zod.object({
+  "bundleJson": zod.string().max(exportRtosTelemetryBodyBundleJsonMax)
+})
+
+export const exportRtosTelemetryResponseReceiptsItemPayloadJsonMax = 32768;
+
+export const exportRtosTelemetryResponseReceiptsMin = 3;
+export const exportRtosTelemetryResponseReceiptsMax = 3;
+
+
+
+export const ExportRtosTelemetryResponse = zod.object({
+  "schema": zod.string(),
+  "runId": zod.string(),
+  "createdAt": zod.string(),
+  "source": zod.string(),
+  "signingTrust": zod.string(),
+  "executionScope": zod.string(),
+  "publicKeySpkiBase64": zod.string(),
+  "keyFingerprint": zod.string(),
+  "receipts": zod.array(zod.object({
+  "payloadJson": zod.string().max(exportRtosTelemetryResponseReceiptsItemPayloadJsonMax),
+  "signatureBase64": zod.string(),
+  "receiptHash": zod.string(),
+  "predecessorHash": zod.string()
+})).min(exportRtosTelemetryResponseReceiptsMin).max(exportRtosTelemetryResponseReceiptsMax)
+})
+
+
+/**
+ * @summary Verify an existing synthetic evidence packet and return an HTTP attachment without persistence
+ */
+export const exportOfficeGovernanceEvidenceBodyBundleJsonMax = 131072;
+
+
+
+export const ExportOfficeGovernanceEvidenceBody = zod.object({
+  "bundleJson": zod.string().max(exportOfficeGovernanceEvidenceBodyBundleJsonMax),
+  "receiptIndex": zod.enum(['0', '1', '2']).optional()
+})
+
+export const ExportOfficeGovernanceEvidenceResponse = zod.object({
+  "schema": zod.string(),
+  "runId": zod.string(),
+  "createdAt": zod.string(),
+  "mode": zod.string(),
+  "publicKeySpkiBase64": zod.string(),
+  "keyFingerprint": zod.string(),
+  "signingTrust": zod.string(),
+  "executionScope": zod.string(),
+  "receipts": zod.array(zod.object({
+  "caseId": zod.enum(['allowed', 'denied', 'expired']),
+  "decision": zod.enum(['allowed', 'denied', 'expired']),
+  "reason": zod.string(),
+  "resourceId": zod.string(),
+  "bytesRead": zod.int(),
+  "gateOpenCalls": zod.int(),
+  "payloadJson": zod.string(),
+  "signatureBase64": zod.string(),
+  "receiptHash": zod.string(),
+  "predecessorHash": zod.string()
+}))
+})
+
+
+/**
+ * @summary Run three fixed synthetic file-access cases; no customer files or production authority
+ */
+export const RunOfficeGovernanceDemoResponse = zod.object({
+  "schema": zod.string(),
+  "runId": zod.string(),
+  "createdAt": zod.string(),
+  "mode": zod.string(),
+  "publicKeySpkiBase64": zod.string(),
+  "keyFingerprint": zod.string(),
+  "signingTrust": zod.string(),
+  "executionScope": zod.string(),
+  "receipts": zod.array(zod.object({
+  "caseId": zod.enum(['allowed', 'denied', 'expired']),
+  "decision": zod.enum(['allowed', 'denied', 'expired']),
+  "reason": zod.string(),
+  "resourceId": zod.string(),
+  "bytesRead": zod.int(),
+  "gateOpenCalls": zod.int(),
+  "payloadJson": zod.string(),
+  "signatureBase64": zod.string(),
+  "receiptHash": zod.string(),
+  "predecessorHash": zod.string()
+}))
+})
+
+
+/**
+ * @summary Shared durable public metadata window, with process-local runtime measurements
  */
 export const GetLandingTelemetryResponse = zod.object({
   "schemaVersion": zod.string(),
@@ -41,7 +755,21 @@ export const GetLandingTelemetryResponse = zod.object({
   "policy": zod.string(),
   "decision": zod.string(),
   "receipt": zod.string(),
+  "assurance": zod.string(),
+  "response": zod.object({
+  "id": zod.uuid(),
+  "action": zod.enum(['access_revoked', 'credential_rotated', 'boundary_rule_updated', 'workload_isolated', 'recovery_validated']),
+  "state": zod.enum(['unverified', 'action_approved', 'evidence_pending_review', 'verified_mitigated', 'verified_not_mitigated', 'rejected', 'revoked', 'stale']),
+  "proposedAt": zod.string(),
+  "approvedAt": zod.string().optional(),
+  "actionAt": zod.string().optional(),
+  "evidenceId": zod.uuid().optional(),
+  "evidenceRecordedAt": zod.string().optional(),
+  "reviewedAt": zod.string().optional(),
+  "validUntil": zod.string().optional(),
+  "mitigationAt": zod.string().optional(),
   "assurance": zod.string()
+}).optional().describe('Approved metadata only. Independent human review is not cryptographic verification, execution authority, or incident closure.')
 })),
   "projection": zod.object({
   "policyId": zod.string(),
@@ -50,6 +778,1528 @@ export const GetLandingTelemetryResponse = zod.object({
   "receiptKind": zod.string(),
   "digest": zod.string(),
   "assurance": zod.string()
+})
+})
+
+
+/**
+ * @summary Owner or nominated reviewer response records; never public
+ */
+export const ListCybersecurityResponsesResponseItem = zod.object({
+  "id": zod.uuid(),
+  "observationId": zod.uuid(),
+  "ownerEmail": zod.string(),
+  "reviewerEmail": zod.string(),
+  "action": zod.enum(['access_revoked', 'credential_rotated', 'boundary_rule_updated', 'workload_isolated', 'recovery_validated']),
+  "state": zod.enum(['unverified', 'action_approved', 'evidence_pending_review', 'verified_mitigated', 'verified_not_mitigated', 'rejected', 'revoked', 'stale']),
+  "proposedAt": zod.string(),
+  "approvedAt": zod.string().optional(),
+  "actionAt": zod.string().optional(),
+  "evidenceId": zod.string().optional(),
+  "evidenceSha256": zod.string().optional(),
+  "evidenceRecordedAt": zod.string().optional(),
+  "reviewedAt": zod.string().optional(),
+  "validUntil": zod.string().optional(),
+  "mitigationAt": zod.string().optional(),
+  "assurance": zod.string()
+})
+export const ListCybersecurityResponsesResponse = zod.array(ListCybersecurityResponsesResponseItem)
+
+
+/**
+ * @summary Platform administrator proposes an owner-bound response for independent approval; no action execution
+ */
+export const createCybersecurityResponseBodyReviewerEmailMax = 254;
+
+
+
+export const CreateCybersecurityResponseBody = zod.object({
+  "observationId": zod.uuid(),
+  "action": zod.enum(['access_revoked', 'credential_rotated', 'boundary_rule_updated', 'workload_isolated', 'recovery_validated']),
+  "reviewerEmail": zod.email().max(createCybersecurityResponseBodyReviewerEmailMax),
+  "publishApprovedMetadata": zod.literal(true)
+})
+
+export const CreateCybersecurityResponseResponse = zod.object({
+  "id": zod.uuid(),
+  "observationId": zod.uuid(),
+  "ownerEmail": zod.string(),
+  "reviewerEmail": zod.string(),
+  "action": zod.enum(['access_revoked', 'credential_rotated', 'boundary_rule_updated', 'workload_isolated', 'recovery_validated']),
+  "state": zod.enum(['unverified', 'action_approved', 'evidence_pending_review', 'verified_mitigated', 'verified_not_mitigated', 'rejected', 'revoked', 'stale']),
+  "proposedAt": zod.string(),
+  "approvedAt": zod.string().optional(),
+  "actionAt": zod.string().optional(),
+  "evidenceId": zod.string().optional(),
+  "evidenceSha256": zod.string().optional(),
+  "evidenceRecordedAt": zod.string().optional(),
+  "reviewedAt": zod.string().optional(),
+  "validUntil": zod.string().optional(),
+  "mitigationAt": zod.string().optional(),
+  "assurance": zod.string()
+})
+
+
+/**
+ * @summary Approve action, record execution evidence, independently verify mitigation, reject or revoke
+ */
+export const TransitionCybersecurityResponseParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const transitionCybersecurityResponseBodyEvidenceSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const TransitionCybersecurityResponseBody = zod.object({
+  "action": zod.enum(['approve_action', 'record_evidence', 'verify_mitigated', 'verify_not_mitigated', 'reject', 'revoke']),
+  "actionAt": zod.string().optional(),
+  "evidenceId": zod.uuid().optional(),
+  "evidenceSha256": zod.string().regex(transitionCybersecurityResponseBodyEvidenceSha256RegExp).optional(),
+  "validUntil": zod.string().optional(),
+  "mitigationAt": zod.string().optional(),
+  "attestation": zod.boolean().optional()
+})
+
+export const TransitionCybersecurityResponseResponse = zod.object({
+  "id": zod.uuid(),
+  "observationId": zod.uuid(),
+  "ownerEmail": zod.string(),
+  "reviewerEmail": zod.string(),
+  "action": zod.enum(['access_revoked', 'credential_rotated', 'boundary_rule_updated', 'workload_isolated', 'recovery_validated']),
+  "state": zod.enum(['unverified', 'action_approved', 'evidence_pending_review', 'verified_mitigated', 'verified_not_mitigated', 'rejected', 'revoked', 'stale']),
+  "proposedAt": zod.string(),
+  "approvedAt": zod.string().optional(),
+  "actionAt": zod.string().optional(),
+  "evidenceId": zod.string().optional(),
+  "evidenceSha256": zod.string().optional(),
+  "evidenceRecordedAt": zod.string().optional(),
+  "reviewedAt": zod.string().optional(),
+  "validUntil": zod.string().optional(),
+  "mitigationAt": zod.string().optional(),
+  "assurance": zod.string()
+})
+
+
+/**
+ * @summary Admit a signed measurement from an independently approved source, never grant execution authority
+ */
+export const submitRtosTimingBodySignatureRegExp = new RegExp('^[A-Za-z0-9+/]{86}==$');
+export const submitRtosTimingBodyMeasurementSourceIdRegExp = new RegExp('^[A-Za-z0-9_-]{1,80}$');
+export const submitRtosTimingBodyMeasurementOwnerIdRegExp = new RegExp('^[A-Za-z0-9_-]{1,80}$');
+export const submitRtosTimingBodyMeasurementWorkspaceIdRegExp = new RegExp('^[A-Za-z0-9_-]{1,80}$');
+export const submitRtosTimingBodyMeasurementProjectIdRegExp = new RegExp('^[A-Za-z0-9_-]{1,80}$');
+export const submitRtosTimingBodyMeasurementBinarySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitRtosTimingBodyMeasurementPolicySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitRtosTimingBodyMeasurementApprovalSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitRtosTimingBodyMeasurementDurationMsMin = 0;
+export const submitRtosTimingBodyMeasurementDurationMsMax = 300000;
+
+export const submitRtosTimingBodyMeasurementDeadlineMsExclusiveMin = 0;
+export const submitRtosTimingBodyMeasurementDeadlineMsMax = 60000;
+
+
+
+export const SubmitRtosTimingBody = zod.object({
+  "signature": zod.string().regex(submitRtosTimingBodySignatureRegExp),
+  "measurement": zod.object({
+  "schema": zod.enum(['gp.rtos.timing.measurement.v1']),
+  "environment": zod.enum(['sandbox', 'platform']),
+  "sourceId": zod.string().regex(submitRtosTimingBodyMeasurementSourceIdRegExp),
+  "ownerId": zod.string().regex(submitRtosTimingBodyMeasurementOwnerIdRegExp),
+  "workspaceId": zod.string().regex(submitRtosTimingBodyMeasurementWorkspaceIdRegExp),
+  "projectId": zod.string().regex(submitRtosTimingBodyMeasurementProjectIdRegExp),
+  "runId": zod.uuid(),
+  "binarySha256": zod.string().regex(submitRtosTimingBodyMeasurementBinarySha256RegExp),
+  "policySha256": zod.string().regex(submitRtosTimingBodyMeasurementPolicySha256RegExp),
+  "approvalSha256": zod.string().regex(submitRtosTimingBodyMeasurementApprovalSha256RegExp),
+  "scope": zod.enum(['hosted_posix', 'target_native']),
+  "clock": zod.enum(['monotonic_process_elapsed']),
+  "observedAt": zod.date(),
+  "durationMs": zod.number().min(submitRtosTimingBodyMeasurementDurationMsMin).max(submitRtosTimingBodyMeasurementDurationMsMax),
+  "deadlineMs": zod.number().gt(submitRtosTimingBodyMeasurementDeadlineMsExclusiveMin).max(submitRtosTimingBodyMeasurementDeadlineMsMax),
+  "outcome": zod.enum(['completed', 'failed', 'timeout'])
+})
+})
+
+export const SubmitRtosTimingResponse = zod.void()
+
+
+
+export const getGovernanceProvenanceQuerySha256RegExp = new RegExp('^[a-fA-F0-9]{64}$');
+
+
+export const GetGovernanceProvenanceQueryParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1),
+  "sha256": zod.coerce.string().regex(getGovernanceProvenanceQuerySha256RegExp).optional()
+})
+
+export const GetGovernanceProvenanceResponse = zod.object({
+  "projectId": zod.int(),
+  "projectName": zod.string(),
+  "scope": zod.string(),
+  "status": zod.enum(['available', 'partial', 'unavailable']),
+  "truncated": zod.boolean(),
+  "otcomplyBinding": zod.enum(['configured', 'not_configured', 'unavailable']),
+  "sourceErrors": zod.array(zod.string()),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['report_revision', 'evidence_artifact', 'governor_receipt']),
+  "source": zod.string(),
+  "label": zod.string(),
+  "sha256": zod.string(),
+  "recordedAt": zod.string(),
+  "recordedBy": zod.string().optional(),
+  "sourceRecordId": zod.string().optional(),
+  "revision": zod.int().optional(),
+  "origin": zod.enum(['gp_generated', 'gp_recorded', 'otcomply_recorded', 'uploaded']),
+  "custody": zod.enum(['gp_retained', 'otcomply_handoff_recorded', 'handoff_unconfirmed', 'governor_recorded']),
+  "deliveryStatus": zod.string().optional()
+}))
+})
+
+
+export const GetGovernanceContextResponse = zod.object({
+  "projects": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string()
+})),
+  "approvers": zod.array(zod.object({
+  "email": zod.string(),
+  "label": zod.string()
+})),
+  "actorEmail": zod.string(),
+  "canApprove": zod.boolean(),
+  "templateSet": zod.string()
+})
+
+
+
+export const createAssessmentPilotBodySystemNameMax = 200;
+
+export const createAssessmentPilotBodySystemBoundaryMax = 4000;
+
+
+
+export const CreateAssessmentPilotBody = zod.object({
+  "projectId": zod.int().min(1),
+  "systemName": zod.string().min(1).max(createAssessmentPilotBodySystemNameMax),
+  "systemBoundary": zod.string().min(1).max(createAssessmentPilotBodySystemBoundaryMax)
+})
+
+export const CreateAssessmentPilotResponse = zod.object({
+  "pilot": zod.object({
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "systemName": zod.string(),
+  "systemBoundary": zod.string(),
+  "active": zod.boolean()
+}),
+  "certification": zod.literal(false)
+})
+
+
+
+
+
+
+export const GetCybersecuritySourcesQueryParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1).optional(),
+  "pilotId": zod.coerce.number().int().min(1).optional()
+})
+
+export const GetCybersecuritySourcesResponse = zod.object({
+  "projects": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string()
+})),
+  "pilots": zod.array(zod.object({
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "systemName": zod.string(),
+  "systemBoundary": zod.string(),
+  "active": zod.boolean()
+})),
+  "selection": zod.object({
+  "projectId": zod.int().nullable(),
+  "pilotId": zod.int().nullable()
+}),
+  "artifacts": zod.union([zod.array(zod.object({
+  "id": zod.string(),
+  "projectId": zod.int().nullable(),
+  "filename": zod.string(),
+  "sourceType": zod.string(),
+  "sha256": zod.string(),
+  "createdAt": zod.string(),
+  "links": zod.array(zod.object({
+  "controlId": zod.string(),
+  "state": zod.string()
+}))
+})),zod.null()]),
+  "poams": zod.union([zod.array(zod.object({
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "pilotId": zod.int(),
+  "controlId": zod.string(),
+  "status": zod.string(),
+  "issue": zod.string(),
+  "owner": zod.string(),
+  "dueDate": zod.string().nullable()
+})),zod.null()]),
+  "collectedControls": zod.int().nullable(),
+  "baselineControls": zod.literal(110),
+  "sourceErrors": zod.array(zod.string()),
+  "truncated": zod.boolean(),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const GetProjectFileGovernanceResponse = zod.object({
+  "assets": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+})),
+  "sourceProjects": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string()
+})),
+  "sourceProjectStatus": zod.enum(['available', 'unavailable', 'cloud_identity_required']),
+  "truncated": zod.boolean(),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const createGovernedProjectBodyTitleMax = 200;
+
+export const createGovernedProjectBodyPurposeMax = 1000;
+
+
+
+
+export const CreateGovernedProjectBody = zod.object({
+  "title": zod.string().min(1).max(createGovernedProjectBodyTitleMax),
+  "purpose": zod.string().min(1).max(createGovernedProjectBodyPurposeMax),
+  "platformProjectId": zod.int().min(1).optional()
+})
+
+export const CreateGovernedProjectResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const CaptureGovernedFileBody = zod.object({
+  "file": zod.instanceof(File),
+  "authorized": zod.enum(['true']),
+  "projectId": zod.uuid().optional(),
+  "assetId": zod.uuid().optional()
+})
+
+export const CaptureGovernedFileResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const GetGovernedAssetParams = zod.object({
+  "assetId": zod.uuid()
+})
+
+export const GetGovernedAssetResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const ReviewGovernedAssetParams = zod.object({
+  "assetId": zod.uuid()
+})
+
+export const ReviewGovernedAssetBody = zod.object({
+  "versionId": zod.uuid(),
+  "decision": zod.enum(['reviewed', 'changes_requested']),
+  "attestation": zod.literal(true)
+})
+
+export const ReviewGovernedAssetResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const VerifyGovernedFileParams = zod.object({
+  "assetId": zod.uuid()
+})
+
+export const VerifyGovernedFileBody = zod.object({
+  "file": zod.instanceof(File),
+  "authorized": zod.enum(['true']),
+  "versionId": zod.uuid()
+})
+
+export const VerifyGovernedFileResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const RecaptureGovernedProjectParams = zod.object({
+  "assetId": zod.uuid()
+})
+
+export const RecaptureGovernedProjectResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const ExportGovernedAssetParams = zod.object({
+  "assetId": zod.uuid()
+})
+
+export const ExportGovernedAssetResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const ListCrmTagsResponseItem = zod.string()
+export const ListCrmTagsResponse = zod.array(ListCrmTagsResponseItem)
+
+
+export const GetConventionContactParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getConventionContactResponseContactOneLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const getConventionContactResponseContactOneLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const getConventionContactResponseContactOneLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const getConventionContactResponseContactOneLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const getConventionContactResponseContactOneLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const getConventionContactResponseContactOneLeadStrategyOneVerificationFlagsMax = 50;
+
+export const getConventionContactResponseContactOneLeadStrategyOneSourceMax = 3000;
+
+
+
+export const GetConventionContactResponse = zod.object({
+  "status": zod.enum(['linked', 'matched', 'unlinked', 'needs_review']),
+  "contact": zod.union([zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(getConventionContactResponseContactOneLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(getConventionContactResponseContactOneLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(getConventionContactResponseContactOneLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(getConventionContactResponseContactOneLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(getConventionContactResponseContactOneLeadStrategyOneVerificationFlagsItemMax)).max(getConventionContactResponseContactOneLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(getConventionContactResponseContactOneLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
+  "id": zod.int(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number().describe('Truth Algorithm Omega score 0.0–1.0'),
+  "cmmcPosture": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "tags": zod.array(zod.string()),
+  "notes": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish().describe('SHA256 CRTA receipt hash for last action'),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}),zod.null()])
+})
+
+
+export const LinkConventionContactParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const linkConventionContactResponseContactOneLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneVerificationFlagsMax = 50;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneSourceMax = 3000;
+
+
+
+export const LinkConventionContactResponse = zod.object({
+  "status": zod.enum(['linked', 'matched', 'unlinked', 'needs_review']),
+  "contact": zod.union([zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(linkConventionContactResponseContactOneLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(linkConventionContactResponseContactOneLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(linkConventionContactResponseContactOneLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(linkConventionContactResponseContactOneLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(linkConventionContactResponseContactOneLeadStrategyOneVerificationFlagsItemMax)).max(linkConventionContactResponseContactOneLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(linkConventionContactResponseContactOneLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
+  "id": zod.int(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number().describe('Truth Algorithm Omega score 0.0–1.0'),
+  "cmmcPosture": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "tags": zod.array(zod.string()),
+  "notes": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish().describe('SHA256 CRTA receipt hash for last action'),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}),zod.null()])
+})
+
+
+
+
+
+
+export const ListCrmSalesAiRunsQueryParams = zod.object({
+  "contactId": zod.coerce.number().int().min(1),
+  "dealId": zod.coerce.number().int().min(1).optional()
+})
+
+export const ListCrmSalesAiRunsResponseItem = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "dealId": zod.int().nullable(),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed', 'interrupted']),
+  "sourceJson": zod.string(),
+  "requestJson": zod.string(),
+  "inputHash": zod.string(),
+  "outputJson": zod.string().nullable(),
+  "outputHash": zod.string().nullable(),
+  "model": zod.string(),
+  "provider": zod.string(),
+  "createdAt": zod.string(),
+  "approvedAt": zod.string().nullable(),
+  "approvedBy": zod.string().nullable(),
+  "completedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "reviewedBy": zod.string().nullable(),
+  "checksumValid": zod.boolean(),
+  "error": zod.string().nullable()
+})
+export const ListCrmSalesAiRunsResponse = zod.array(ListCrmSalesAiRunsResponseItem)
+
+
+
+
+
+
+export const PreviewCrmSalesAiRunBody = zod.object({
+  "contactId": zod.int().min(1),
+  "dealId": zod.int().min(1).optional()
+})
+
+export const PreviewCrmSalesAiRunResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "dealId": zod.int().nullable(),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed', 'interrupted']),
+  "sourceJson": zod.string(),
+  "requestJson": zod.string(),
+  "inputHash": zod.string(),
+  "outputJson": zod.string().nullable(),
+  "outputHash": zod.string().nullable(),
+  "model": zod.string(),
+  "provider": zod.string(),
+  "createdAt": zod.string(),
+  "approvedAt": zod.string().nullable(),
+  "approvedBy": zod.string().nullable(),
+  "completedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "reviewedBy": zod.string().nullable(),
+  "checksumValid": zod.boolean(),
+  "error": zod.string().nullable()
+})
+
+
+
+
+
+export const GenerateCrmSalesAiRunParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const generateCrmSalesAiRunBodyInputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GenerateCrmSalesAiRunBody = zod.object({
+  "inputHash": zod.string().regex(generateCrmSalesAiRunBodyInputHashRegExp),
+  "approveExternalProcessing": zod.literal(true),
+  "confirmNoRestrictedData": zod.literal(true)
+})
+
+export const GenerateCrmSalesAiRunResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "dealId": zod.int().nullable(),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed', 'interrupted']),
+  "sourceJson": zod.string(),
+  "requestJson": zod.string(),
+  "inputHash": zod.string(),
+  "outputJson": zod.string().nullable(),
+  "outputHash": zod.string().nullable(),
+  "model": zod.string(),
+  "provider": zod.string(),
+  "createdAt": zod.string(),
+  "approvedAt": zod.string().nullable(),
+  "approvedBy": zod.string().nullable(),
+  "completedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "reviewedBy": zod.string().nullable(),
+  "checksumValid": zod.boolean(),
+  "error": zod.string().nullable()
+})
+
+
+
+
+
+export const ReviewCrmSalesAiRunParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const reviewCrmSalesAiRunBodyOutputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const ReviewCrmSalesAiRunBody = zod.object({
+  "outputHash": zod.string().regex(reviewCrmSalesAiRunBodyOutputHashRegExp),
+  "attestReviewed": zod.literal(true)
+})
+
+export const ReviewCrmSalesAiRunResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "dealId": zod.int().nullable(),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed', 'interrupted']),
+  "sourceJson": zod.string(),
+  "requestJson": zod.string(),
+  "inputHash": zod.string(),
+  "outputJson": zod.string().nullable(),
+  "outputHash": zod.string().nullable(),
+  "model": zod.string(),
+  "provider": zod.string(),
+  "createdAt": zod.string(),
+  "approvedAt": zod.string().nullable(),
+  "approvedBy": zod.string().nullable(),
+  "completedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "reviewedBy": zod.string().nullable(),
+  "checksumValid": zod.boolean(),
+  "error": zod.string().nullable()
+})
+
+
+
+
+
+export const ResolveCrmSalesAiRunParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const resolveCrmSalesAiRunBodyInputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const ResolveCrmSalesAiRunBody = zod.object({
+  "inputHash": zod.string().regex(resolveCrmSalesAiRunBodyInputHashRegExp),
+  "attestOutcomeUnknown": zod.literal(true)
+})
+
+export const ResolveCrmSalesAiRunResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "dealId": zod.int().nullable(),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed', 'interrupted']),
+  "sourceJson": zod.string(),
+  "requestJson": zod.string(),
+  "inputHash": zod.string(),
+  "outputJson": zod.string().nullable(),
+  "outputHash": zod.string().nullable(),
+  "model": zod.string(),
+  "provider": zod.string(),
+  "createdAt": zod.string(),
+  "approvedAt": zod.string().nullable(),
+  "approvedBy": zod.string().nullable(),
+  "completedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "reviewedBy": zod.string().nullable(),
+  "checksumValid": zod.boolean(),
+  "error": zod.string().nullable()
+})
+
+
+
+
+
+export const GetCrmSalesAiHandoffParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const getCrmSalesAiHandoffResponseSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GetCrmSalesAiHandoffResponse = zod.object({
+  "payloadJson": zod.string(),
+  "sha256": zod.string().regex(getCrmSalesAiHandoffResponseSha256RegExp)
+})
+
+
+/**
+ * @summary Apply explicitly approved fields to a version-bound target
+ */
+
+
+
+export const ApplyCrmLeadStrategyBody = zod.object({
+  "idempotencyKey": zod.uuid(),
+  "entryId": zod.string(),
+  "sourceSha256": zod.string(),
+  "proposalVersion": zod.string(),
+  "identityConfirmed": zod.literal(true),
+  "fields": zod.array(zod.enum(['priority', 'priorityRationale', 'relationshipType', 'engagementStrategy', 'followUpPlan', 'companyCoordinationNotes', 'verificationFlags', 'source'])).min(1),
+  "contactId": zod.int().optional(),
+  "expectedContactVersion": zod.string().optional(),
+  "newContact": zod.object({
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullable(),
+  "company": zod.string(),
+  "title": zod.string()
+}).optional()
+})
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneVerificationFlagsMax = 50;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneSourceMax = 3000;
+
+
+
+export const ApplyCrmLeadStrategyResponse = zod.object({
+  "applicationId": zod.string(),
+  "contact": zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOneVerificationFlagsItemMax)).max(applyCrmLeadStrategyResponseContactLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
+  "id": zod.int(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number().describe('Truth Algorithm Omega score 0.0–1.0'),
+  "cmmcPosture": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "tags": zod.array(zod.string()),
+  "notes": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish().describe('SHA256 CRTA receipt hash for last action'),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}),
+  "fields": zod.array(zod.string()),
+  "createdContact": zod.boolean(),
+  "replayed": zod.boolean()
+})
+
+
+/**
+ * @summary In-app reminders with live source and company-hold status; newest 500
+ */
+export const ListCrmFollowUpsQueryParams = zod.object({
+  "contactId": zod.coerce.number().int().optional()
+})
+
+export const listCrmFollowUpsResponsePlanTitleMax = 300;
+
+export const listCrmFollowUpsResponsePlanNotesMax = 12000;
+
+export const listCrmFollowUpsResponsePlanDelayBusinessDaysMin = 0;
+export const listCrmFollowUpsResponsePlanDelayBusinessDaysMax = 60;
+
+export const listCrmFollowUpsResponsePlanLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const ListCrmFollowUpsResponseItem = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "plan": zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(listCrmFollowUpsResponsePlanTitleMax),
+  "notes": zod.string().max(listCrmFollowUpsResponsePlanNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(listCrmFollowUpsResponsePlanDelayBusinessDaysMin).max(listCrmFollowUpsResponsePlanDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(listCrmFollowUpsResponsePlanLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+}),
+  "dueAt": zod.string(),
+  "holdUntil": zod.string().nullable(),
+  "replyAt": zod.string().nullable(),
+  "replyNote": zod.string().nullable(),
+  "status": zod.enum(['open', 'completed', 'cancelled']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "version": zod.string(),
+  "effectiveStatus": zod.enum(['scheduled', 'due', 'held_company', 'blocked_source_changed', 'completed', 'cancelled'])
+})
+export const ListCrmFollowUpsResponse = zod.array(ListCrmFollowUpsResponseItem)
+
+
+/**
+ * @summary Explicitly approve a previewed reminder
+ */
+export const createCrmFollowUpBodyTitleMax = 300;
+
+export const createCrmFollowUpBodyNotesMax = 12000;
+
+export const createCrmFollowUpBodyDelayBusinessDaysMin = 0;
+export const createCrmFollowUpBodyDelayBusinessDaysMax = 60;
+
+export const createCrmFollowUpBodyLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const CreateCrmFollowUpBody = zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(createCrmFollowUpBodyTitleMax),
+  "notes": zod.string().max(createCrmFollowUpBodyNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string(),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(createCrmFollowUpBodyDelayBusinessDaysMin).max(createCrmFollowUpBodyDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(createCrmFollowUpBodyLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()]),
+  "idempotencyKey": zod.uuid(),
+  "previewVersion": zod.string()
+})
+
+export const createCrmFollowUpResponsePlanTitleMax = 300;
+
+export const createCrmFollowUpResponsePlanNotesMax = 12000;
+
+export const createCrmFollowUpResponsePlanDelayBusinessDaysMin = 0;
+export const createCrmFollowUpResponsePlanDelayBusinessDaysMax = 60;
+
+export const createCrmFollowUpResponsePlanLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const CreateCrmFollowUpResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "plan": zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(createCrmFollowUpResponsePlanTitleMax),
+  "notes": zod.string().max(createCrmFollowUpResponsePlanNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(createCrmFollowUpResponsePlanDelayBusinessDaysMin).max(createCrmFollowUpResponsePlanDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(createCrmFollowUpResponsePlanLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+}),
+  "dueAt": zod.string(),
+  "holdUntil": zod.string().nullable(),
+  "replyAt": zod.string().nullable(),
+  "replyNote": zod.string().nullable(),
+  "status": zod.enum(['open', 'completed', 'cancelled']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "version": zod.string(),
+  "effectiveStatus": zod.enum(['scheduled', 'due', 'held_company', 'blocked_source_changed', 'completed', 'cancelled'])
+})
+
+
+/**
+ * @summary Validate an actual operator-confirmed anchor and preview timing
+ */
+export const previewCrmFollowUpBodyTitleMax = 300;
+
+export const previewCrmFollowUpBodyNotesMax = 12000;
+
+export const previewCrmFollowUpBodyDelayBusinessDaysMin = 0;
+export const previewCrmFollowUpBodyDelayBusinessDaysMax = 60;
+
+export const previewCrmFollowUpBodyLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const PreviewCrmFollowUpBody = zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(previewCrmFollowUpBodyTitleMax),
+  "notes": zod.string().max(previewCrmFollowUpBodyNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(previewCrmFollowUpBodyDelayBusinessDaysMin).max(previewCrmFollowUpBodyDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(previewCrmFollowUpBodyLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+})
+
+export const previewCrmFollowUpResponsePlanTitleMax = 300;
+
+export const previewCrmFollowUpResponsePlanNotesMax = 12000;
+
+export const previewCrmFollowUpResponsePlanDelayBusinessDaysMin = 0;
+export const previewCrmFollowUpResponsePlanDelayBusinessDaysMax = 60;
+
+export const previewCrmFollowUpResponsePlanLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const PreviewCrmFollowUpResponse = zod.object({
+  "plan": zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(previewCrmFollowUpResponsePlanTitleMax),
+  "notes": zod.string().max(previewCrmFollowUpResponsePlanNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(previewCrmFollowUpResponsePlanDelayBusinessDaysMin).max(previewCrmFollowUpResponsePlanDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(previewCrmFollowUpResponsePlanLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+}),
+  "dueAt": zod.string(),
+  "holdUntil": zod.string().nullable(),
+  "sourceVersion": zod.string(),
+  "calendar": zod.enum(['weekdays_only']),
+  "previewVersion": zod.string()
+})
+
+
+/**
+ * @summary Recorded email/call or past meeting candidates; occurrence still requires confirmation
+ */
+export const ListCrmFollowUpAnchorsQueryParams = zod.object({
+  "contactId": zod.coerce.number().int()
+})
+
+export const ListCrmFollowUpAnchorsResponseItem = zod.object({
+  "id": zod.int(),
+  "type": zod.enum(['activity', 'meeting']),
+  "label": zod.string(),
+  "recordedAt": zod.string()
+})
+export const ListCrmFollowUpAnchorsResponse = zod.array(ListCrmFollowUpAnchorsResponseItem)
+
+
+/**
+ * @summary Complete, cancel, reanchor or attest a company-lead reply using current version
+ */
+export const UpdateCrmFollowUpParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const updateCrmFollowUpBodyPlanTitleMax = 300;
+
+export const updateCrmFollowUpBodyPlanNotesMax = 12000;
+
+export const updateCrmFollowUpBodyPlanDelayBusinessDaysMin = 0;
+export const updateCrmFollowUpBodyPlanDelayBusinessDaysMax = 60;
+
+export const updateCrmFollowUpBodyPlanLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const UpdateCrmFollowUpBody = zod.object({
+  "action": zod.enum(['complete', 'cancel', 'reanchor', 'release_hold']),
+  "expectedVersion": zod.string(),
+  "plan": zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(updateCrmFollowUpBodyPlanTitleMax),
+  "notes": zod.string().max(updateCrmFollowUpBodyPlanNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(updateCrmFollowUpBodyPlanDelayBusinessDaysMin).max(updateCrmFollowUpBodyPlanDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(updateCrmFollowUpBodyPlanLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+}).optional(),
+  "previewVersion": zod.string().optional().describe('Required for reanchor; binds the explicitly previewed replacement source and timing'),
+  "replyAt": zod.string().optional(),
+  "replyNote": zod.string().optional(),
+  "replyConfirmed": zod.literal(true).optional()
+})
+
+export const updateCrmFollowUpResponsePlanTitleMax = 300;
+
+export const updateCrmFollowUpResponsePlanNotesMax = 12000;
+
+export const updateCrmFollowUpResponsePlanDelayBusinessDaysMin = 0;
+export const updateCrmFollowUpResponsePlanDelayBusinessDaysMax = 60;
+
+export const updateCrmFollowUpResponsePlanLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const UpdateCrmFollowUpResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "plan": zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(updateCrmFollowUpResponsePlanTitleMax),
+  "notes": zod.string().max(updateCrmFollowUpResponsePlanNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(updateCrmFollowUpResponsePlanDelayBusinessDaysMin).max(updateCrmFollowUpResponsePlanDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(updateCrmFollowUpResponsePlanLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+}),
+  "dueAt": zod.string(),
+  "holdUntil": zod.string().nullable(),
+  "replyAt": zod.string().nullable(),
+  "replyNote": zod.string().nullable(),
+  "status": zod.enum(['open', 'completed', 'cancelled']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "version": zod.string(),
+  "effectiveStatus": zod.enum(['scheduled', 'due', 'held_company', 'blocked_source_changed', 'completed', 'cancelled'])
+})
+
+
+/**
+ * @summary Read-only ETEBA strategy proposal and live contact match review
+ */
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneVerificationFlagsMax = 50;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneSourceMax = 3000;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyPriorityRationaleMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyEngagementStrategyMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyFollowUpPlanMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyCompanyCoordinationNotesMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyVerificationFlagsItemMax = 2000;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyVerificationFlagsMax = 50;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategySourceMax = 3000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneVerificationFlagsMax = 50;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneSourceMax = 3000;
+
+
+
+export const GetCrmStrategyImportReviewResponse = zod.object({
+  "contacts": zod.array(zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneVerificationFlagsItemMax)).max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
+  "id": zod.int(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number().describe('Truth Algorithm Omega score 0.0–1.0'),
+  "cmmcPosture": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "tags": zod.array(zod.string()),
+  "notes": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish().describe('SHA256 CRTA receipt hash for last action'),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})).optional(),
+  "sourceId": zod.string(),
+  "sourceName": zod.string(),
+  "sourceSha256": zod.string(),
+  "preparedAt": zod.string(),
+  "mode": zod.enum(['review_only']),
+  "summary": zod.object({
+  "total": zod.int(),
+  "A": zod.int(),
+  "B": zod.int(),
+  "C": zod.int(),
+  "excluded": zod.int(),
+  "matched": zod.int(),
+  "suggested": zod.int(),
+  "ambiguous": zod.int(),
+  "unmatched": zod.int()
+}),
+  "rows": zod.array(zod.object({
+  "proposalVersion": zod.string().optional(),
+  "appliedContactId": zod.int().nullish(),
+  "id": zod.string(),
+  "rank": zod.int().nullable(),
+  "name": zod.string(),
+  "company": zod.string(),
+  "title": zod.string(),
+  "email": zod.string().nullable(),
+  "disposition": zod.enum(['included', 'excluded']),
+  "exclusionReason": zod.string(),
+  "proposedStrategy": zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyPriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyEngagementStrategyMax),
+  "followUpPlan": zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyVerificationFlagsItemMax)).max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyVerificationFlagsMax),
+  "source": zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategySourceMax)
+}),
+  "matchStatus": zod.enum(['matched', 'suggested', 'ambiguous', 'unmatched']),
+  "candidates": zod.array(zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneVerificationFlagsItemMax)).max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
+  "id": zod.int(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number().describe('Truth Algorithm Omega score 0.0–1.0'),
+  "cmmcPosture": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "tags": zod.array(zod.string()),
+  "notes": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish().describe('SHA256 CRTA receipt hash for last action'),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+}))
+})
+
+
+/**
+ * Authenticated, atomic and retry-safe reconciliation of at most 1000 retained interactions. Preserves existing CRM fields and convention history; ambiguous identity matches require review. Does not imply verified identity or completed outreach.
+ * @summary Sync named saved convention attendees into the shared CRM
+ */
+export const SyncConventionContactsParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const SyncConventionContactsResponse = zod.object({
+  "ok": zod.boolean(),
+  "summary": zod.object({
+  "created": zod.int(),
+  "updated": zod.int(),
+  "unchanged": zod.int(),
+  "skipped": zod.int(),
+  "needs_review": zod.int()
 })
 })
 
@@ -3336,14 +5586,102 @@ export const GetWhiteLabelWorkspaceTelemetryResponse = zod.object({
 
 
 /**
+ * Creates a governed CRM deal and linked activity atomically. Requires a qualified, proposal, negotiation or previously won contact. Editing and closing continue through the existing deal authorization flow.
+ * @summary Create a sales opportunity for a qualified contact
+ */
+export const CreateCrmContactOpportunityParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const createCrmContactOpportunityBodyTitleMax = 300;
+
+export const createCrmContactOpportunityBodyValueMin = 0;
+export const createCrmContactOpportunityBodyValueMax = 1000000000000;
+
+export const createCrmContactOpportunityBodyStageDefault = `qualified`;
+export const createCrmContactOpportunityBodyProbabilityDefault = 50;
+export const createCrmContactOpportunityBodyProbabilityMin = 0;
+export const createCrmContactOpportunityBodyProbabilityMax = 100;
+
+export const createCrmContactOpportunityBodyDescriptionMax = 20000;
+
+
+
+export const CreateCrmContactOpportunityBody = zod.object({
+  "title": zod.string().min(1).max(createCrmContactOpportunityBodyTitleMax),
+  "value": zod.number().min(createCrmContactOpportunityBodyValueMin).max(createCrmContactOpportunityBodyValueMax),
+  "stage": zod.enum(['qualified', 'proposal', 'negotiation']).default(createCrmContactOpportunityBodyStageDefault),
+  "probability": zod.number().min(createCrmContactOpportunityBodyProbabilityMin).max(createCrmContactOpportunityBodyProbabilityMax).default(createCrmContactOpportunityBodyProbabilityDefault),
+  "closeDate": zod.date(),
+  "description": zod.string().max(createCrmContactOpportunityBodyDescriptionMax).optional()
+})
+
+export const CreateCrmContactOpportunityResponse = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "contactId": zod.int(),
+  "contactName": zod.string().nullish(),
+  "value": zod.number(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number(),
+  "probability": zod.number(),
+  "cmmcRequired": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "closeDate": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * Authenticated shared-workspace roster. Assignment does not change access or grant permissions.
+ * @summary List configured admins available for contact assignment
+ */
+export const ListCrmContactAssigneesResponseItem = zod.string()
+export const ListCrmContactAssigneesResponse = zod.array(ListCrmContactAssigneesResponseItem)
+
+
+/**
  * @summary List all CRM contacts
  */
 export const ListCrmContactsQueryParams = zod.object({
   "stage": zod.coerce.string().optional(),
-  "search": zod.coerce.string().optional()
+  "search": zod.coerce.string().optional(),
+  "cmmcPosture": zod.enum(['none', 'l1', 'l2', 'l3']).optional(),
+  "company": zod.coerce.string().optional(),
+  "tag": zod.coerce.string().optional()
 })
 
+export const listCrmContactsResponseLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const listCrmContactsResponseLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const listCrmContactsResponseLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const listCrmContactsResponseLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const listCrmContactsResponseLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const listCrmContactsResponseLeadStrategyOneVerificationFlagsMax = 50;
+
+export const listCrmContactsResponseLeadStrategyOneSourceMax = 3000;
+
+
+
 export const ListCrmContactsResponseItem = zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(listCrmContactsResponseLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(listCrmContactsResponseLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(listCrmContactsResponseLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(listCrmContactsResponseLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(listCrmContactsResponseLeadStrategyOneVerificationFlagsItemMax)).max(listCrmContactsResponseLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(listCrmContactsResponseLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),
@@ -3366,7 +5704,34 @@ export const ListCrmContactsResponse = zod.array(ListCrmContactsResponseItem)
 /**
  * @summary Create a new CRM contact
  */
+export const createCrmContactBodyLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const createCrmContactBodyLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const createCrmContactBodyLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const createCrmContactBodyLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const createCrmContactBodyLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const createCrmContactBodyLeadStrategyOneVerificationFlagsMax = 50;
+
+export const createCrmContactBodyLeadStrategyOneSourceMax = 3000;
+
+
+
 export const CreateCrmContactBody = zod.object({
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(createCrmContactBodyLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(createCrmContactBodyLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(createCrmContactBodyLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(createCrmContactBodyLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(createCrmContactBodyLeadStrategyOneVerificationFlagsItemMax)).max(createCrmContactBodyLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(createCrmContactBodyLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish(),
   "firstName": zod.string(),
   "lastName": zod.string(),
   "email": zod.string().optional(),
@@ -3379,7 +5744,35 @@ export const CreateCrmContactBody = zod.object({
   "notes": zod.string().optional()
 })
 
+export const createCrmContactResponseLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const createCrmContactResponseLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const createCrmContactResponseLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const createCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const createCrmContactResponseLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const createCrmContactResponseLeadStrategyOneVerificationFlagsMax = 50;
+
+export const createCrmContactResponseLeadStrategyOneSourceMax = 3000;
+
+
+
 export const CreateCrmContactResponse = zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(createCrmContactResponseLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(createCrmContactResponseLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(createCrmContactResponseLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(createCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(createCrmContactResponseLeadStrategyOneVerificationFlagsItemMax)).max(createCrmContactResponseLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(createCrmContactResponseLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),
@@ -3439,7 +5832,35 @@ export const GetCrmContactParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const getCrmContactResponseLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const getCrmContactResponseLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const getCrmContactResponseLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const getCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const getCrmContactResponseLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const getCrmContactResponseLeadStrategyOneVerificationFlagsMax = 50;
+
+export const getCrmContactResponseLeadStrategyOneSourceMax = 3000;
+
+
+
 export const GetCrmContactResponse = zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(getCrmContactResponseLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(getCrmContactResponseLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(getCrmContactResponseLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(getCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(getCrmContactResponseLeadStrategyOneVerificationFlagsItemMax)).max(getCrmContactResponseLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(getCrmContactResponseLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),
@@ -3465,7 +5886,34 @@ export const UpdateCrmContactParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const updateCrmContactBodyLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const updateCrmContactBodyLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const updateCrmContactBodyLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const updateCrmContactBodyLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const updateCrmContactBodyLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const updateCrmContactBodyLeadStrategyOneVerificationFlagsMax = 50;
+
+export const updateCrmContactBodyLeadStrategyOneSourceMax = 3000;
+
+
+
 export const UpdateCrmContactBody = zod.object({
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(updateCrmContactBodyLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(updateCrmContactBodyLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(updateCrmContactBodyLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(updateCrmContactBodyLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(updateCrmContactBodyLeadStrategyOneVerificationFlagsItemMax)).max(updateCrmContactBodyLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(updateCrmContactBodyLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish(),
   "firstName": zod.string().optional(),
   "lastName": zod.string().optional(),
   "email": zod.string().optional(),
@@ -3478,7 +5926,35 @@ export const UpdateCrmContactBody = zod.object({
   "notes": zod.string().optional()
 })
 
+export const updateCrmContactResponseLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const updateCrmContactResponseLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const updateCrmContactResponseLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const updateCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const updateCrmContactResponseLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const updateCrmContactResponseLeadStrategyOneVerificationFlagsMax = 50;
+
+export const updateCrmContactResponseLeadStrategyOneSourceMax = 3000;
+
+
+
 export const UpdateCrmContactResponse = zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(updateCrmContactResponseLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(updateCrmContactResponseLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(updateCrmContactResponseLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(updateCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(updateCrmContactResponseLeadStrategyOneVerificationFlagsItemMax)).max(updateCrmContactResponseLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(updateCrmContactResponseLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),
@@ -3640,10 +6116,19 @@ export const DeleteCrmDealResponse = zod.void()
 /**
  * @summary List activities
  */
+export const listCrmActivitiesQueryLimitDefault = 50;
+export const listCrmActivitiesQueryLimitMax = 500;
+
+export const listCrmActivitiesQueryOffsetDefault = 0;
+export const listCrmActivitiesQueryOffsetMin = 0;
+
+
+
 export const ListCrmActivitiesQueryParams = zod.object({
   "contactId": zod.coerce.number().int().optional(),
   "dealId": zod.coerce.number().int().optional(),
-  "limit": zod.coerce.number().int().optional()
+  "limit": zod.coerce.number().int().min(1).max(listCrmActivitiesQueryLimitMax).default(listCrmActivitiesQueryLimitDefault),
+  "offset": zod.coerce.number().int().min(listCrmActivitiesQueryOffsetMin).default(listCrmActivitiesQueryOffsetDefault)
 })
 
 export const ListCrmActivitiesResponseItem = zod.object({
@@ -3664,13 +6149,21 @@ export const ListCrmActivitiesResponse = zod.array(ListCrmActivitiesResponseItem
 /**
  * @summary Log an activity
  */
+export const createCrmActivityBodySubjectMax = 300;
+
+export const createCrmActivityBodyBodyMax = 20000;
+
+export const createCrmActivityBodyOutcomeMax = 2000;
+
+
+
 export const CreateCrmActivityBody = zod.object({
   "contactId": zod.int().optional(),
   "dealId": zod.int().optional(),
   "type": zod.enum(['call', 'email', 'meeting', 'note', 'proposal', 'demo', 'follow_up']),
-  "subject": zod.string(),
-  "body": zod.string().optional(),
-  "outcome": zod.string().optional()
+  "subject": zod.string().min(1).max(createCrmActivityBodySubjectMax),
+  "body": zod.string().max(createCrmActivityBodyBodyMax).optional(),
+  "outcome": zod.string().max(createCrmActivityBodyOutcomeMax).optional()
 })
 
 export const CreateCrmActivityResponse = zod.object({
@@ -6029,6 +8522,7 @@ export const CreateGovernanceReportReviewParams = zod.object({
 
 
 export const CreateGovernanceReportReviewBody = zod.unknown().and(zod.object({
+  "approverEmail": zod.email().optional(),
   "status": zod.enum(['REQUEST_CHANGES', 'REVIEWED', 'APPROVED', 'REJECTED']),
   "rationale": zod.string().min(1),
   "explicitHumanAttestation": zod.boolean().optional(),
@@ -7473,7 +9967,8 @@ export const approveGuardianGovernorProposalBodyProposalIdMax = 120;
 
 export const ApproveGuardianGovernorProposalBody = zod.object({
   "projectId": zod.int().min(1),
-  "proposalId": zod.string().min(1).max(approveGuardianGovernorProposalBodyProposalIdMax)
+  "proposalId": zod.string().min(1).max(approveGuardianGovernorProposalBodyProposalIdMax),
+  "approverEmail": zod.email().optional()
 })
 
 export const ApproveGuardianGovernorProposalResponse = zod.object({

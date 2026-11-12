@@ -11,9 +11,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
+import { buildSubjectMessages, retrieveSubjectSources, subjectPack, verifySubjectPack, type SubjectSource } from '@/lib/subject-grounding';
 
 const getApiUrl = (path: string) => {
-  const base = import.meta.env.DEV ? '/api-server/api/lsoa' : '/api/lsoa';
+  // Shared API is registered at /api in both preview and production.
+  const base = '/api/lsoa';
   return `${base}${path}`;
 };
 
@@ -44,6 +46,7 @@ type ChatMessage = {
   role: 'user' | 'agent';
   content: string;
   timestamp: string;
+  sources?: SubjectSource[];
 };
 
 type GovernedAction = {
@@ -96,6 +99,7 @@ export default function Console() {
   const [actions, setActions] = useState<GovernedAction[]>([]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [selectedModel, setSelectedModel] = useState('');
   const [zapApp, setZapApp] = useState('Slack');
   const [zapEvent, setZapEvent] = useState('Send channel message');
   const [zapSummary, setZapSummary] = useState('');
@@ -140,9 +144,10 @@ export default function Console() {
     queryFn: () => fetchJson<LsoaModelsResponse>(getApiUrl('/models')),
     retry: false,
   });
-  const localModel = modelsQuery.data?.providers
+  const availableModels = modelsQuery.data?.providers
     ?.find(provider => provider.provider === 'ollama' && provider.reachable)
-    ?.models[0];
+    ?.models ?? [];
+  const localModel = availableModels.includes(selectedModel) ? selectedModel : availableModels[0];
 
   const chatMutation = useMutation({
     mutationFn: async (payload: { instruction: string, localResponse: string }) => {
@@ -207,7 +212,7 @@ export default function Console() {
   });
 
   const handleSend = async (text: string) => {
-    if (!text.trim() || !sessionId || !localModel) return;
+    if (!text.trim() || !sessionId || !localModel || isTyping) return;
     
     const userMsg: ChatMessage = { id: crypto.randomUUID(), role: 'user', content: text, timestamp: new Date().toISOString() };
     setChat(prev => [...prev, userMsg]);
@@ -215,14 +220,18 @@ export default function Console() {
     setIsTyping(true);
 
     try {
+      await verifySubjectPack();
+      const sources = retrieveSubjectSources(text, subjectPack);
       const local = await fetchJson<OllamaChatResponse>(`${OLLAMA_BASE_URL}/api/chat`, {
         method: 'POST',
+        redirect: 'error',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(45_000),
         body: JSON.stringify({
           model: localModel,
           stream: false,
-          messages: [{ role: 'user', content: text }],
+          messages: buildSubjectMessages(text, subjectPack, sources),
+          options: { temperature: 0.2 },
         }),
       });
       const localResponse = local.message?.content?.trim();
@@ -236,6 +245,7 @@ export default function Console() {
         id: crypto.randomUUID(),
         role: 'agent',
         content: localResponse,
+        sources,
         timestamp: new Date().toISOString(),
       }]);
     } catch (error) {
@@ -429,9 +439,18 @@ export default function Console() {
                   </div>
                   <div className="flex justify-between items-center border-b border-border/50 pb-2">
                     <span className="text-muted-foreground">Model</span>
-                     <span className="font-mono text-xs text-foreground" data-testid="text-model">{localModel ?? 'not detected'}</span>
+                     <select aria-label="Local Ollama model" className="bg-background border border-border text-xs max-w-40 p-1"
+                       value={localModel ?? ''} disabled={isTyping || !availableModels.length}
+                       onChange={event => setSelectedModel(event.target.value)} data-testid="text-model">
+                       {!availableModels.length && <option value="">not detected</option>}
+                       {availableModels.map(model => <option key={model} value={model}>{model}</option>)}
+                     </select>
                   </div>
                 </div>
+                <p className="text-xs text-muted-foreground mt-4" data-testid="subject-grounding-disclosure">
+                  Local reference grounding: {subjectPack.sources.length} curated excerpts, pack {subjectPack.packVersion}.
+                  Not full regulatory text or model training. No customer files are added.
+                </p>
               </section>
             </div>
           </ScrollArea>
@@ -474,6 +493,21 @@ export default function Console() {
                       {msg.role === 'user' ? 'Operator' : 'Agent'} // {new Date(msg.timestamp).toLocaleTimeString()}
                     </div>
                     <div className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</div>
+                    {msg.sources && (
+                      <details className="mt-3 border-t border-border pt-2 text-xs" data-testid="chat-reference-sources">
+                        <summary className="cursor-pointer">Reference context supplied ({msg.sources.length})</summary>
+                        <p className="text-muted-foreground my-2">Retrieved context is not proof that the answer is correct or that each source was used.</p>
+                        {!msg.sources.length && <p>No relevant curated source retrieved.</p>}
+                        {msg.sources.map(source => (
+                          <div key={source.sourceId} className="my-3 space-y-1">
+                            <p className="font-semibold">[{source.sourceId}] {source.sourceTitle}</p>
+                            <p>{source.citation} — {source.versionOrStatus}</p>
+                            <p>{source.contentExcerpt}</p>
+                            <p className="break-all text-muted-foreground">SHA-256: {source.sourceHash}</p>
+                          </div>
+                        ))}
+                      </details>
+                    )}
                   </div>
                 </div>
               ))

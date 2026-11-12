@@ -55,4 +55,15 @@ describe("Guardian CRM authenticated API transport", () => {
     await expect(crmFetch("https://storage.example.test/upload")).rejects.toThrow(/same-origin CRM API endpoints/i);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+  it("authenticates convention contact writes without allowing unrelated endpoints", async () => {
+    const transport = vi.fn(async () => ({ ok: true, status: 200 }));
+    vi.stubGlobal("fetch", transport);
+    for (const action of ["interactions", "sync-contacts"]) {
+      await crmFetch(`/api/convention/trips/ete-ba/${action}`, { method: "POST" });
+      const [, init] = transport.mock.calls.at(-1) as unknown as [URL, RequestInit];
+      expect(new Headers(init.headers).get("authorization")).toBe("Bearer canonical-gp-session");
+    }
+    await expect(crmFetch("/api/convention/bootstrap")).rejects.toThrow(/same-origin CRM API endpoints/);
+    await expect(crmFetch("https://other.example/api/convention/trips/ete-ba/interactions")).rejects.toThrow();
+  });
 });

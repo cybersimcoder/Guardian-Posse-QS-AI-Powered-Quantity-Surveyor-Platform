@@ -22,10 +22,12 @@ import { EvidenceCollectionCard } from '@/components/EvidenceCollectionCard';
 import type { ControlEvidenceSummary } from '@/components/EvidenceCollectionCard';
 
 beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem('gp_session_token', 'fixture-session');
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 });
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 

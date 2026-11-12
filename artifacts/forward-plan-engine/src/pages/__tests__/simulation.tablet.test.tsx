@@ -16,7 +16,7 @@
  */
 
 import React from "react";
-import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 
 // ── jsdom stubs ─────────────────────────────────────────────────────────────
@@ -65,6 +65,11 @@ const mockGetFpeSimulation = vi.fn(() => ({
 const mockGetFpeProject = vi.fn(() => ({
   data: { id: 1, name: "Tablet Test Project" },
 }));
+
+beforeEach(() => {
+  mockRunFpeSimulation.mockReturnValue({ mutate: mockMutate, isPending: false });
+  mockGetFpeSimulation.mockReturnValue({ data: undefined, isLoading: false, refetch: vi.fn() });
+});
 
 vi.mock("@/lib/api", () => ({
   useRunFpeSimulation: () => mockRunFpeSimulation(),

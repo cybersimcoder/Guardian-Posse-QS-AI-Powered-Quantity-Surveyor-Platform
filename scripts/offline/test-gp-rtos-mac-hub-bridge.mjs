@@ -1,26 +1,35 @@
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateKeyPairSync } from "node:crypto";
+import { generateKeyPairSync, sign, verify } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { canonical, keyId, sha256, signedEnvelope, verifyReceiptPair, validateWorkerResult } from "./gp-rtos-bridge-contract.mjs";
 import { loadBridge, executeTicket, collectHubReceipts, reconcileInterrupted,
   submitHubJob, launchdProposal, serveInbox } from "./gp-rtos-mac-hub-bridge.mjs";
 import { runNativeWorker } from "./gp-rtos-bridge-process.mjs";
 import { readBridgeProjection, readOwnedNativeResults } from "./gp-rtos-bridge-projection.mjs";
+import { executeTimedTicket, MEASURED_BOUNDARY } from "./gp-rtos-mac-timing-producer.mjs";
+import { timingPreimage, validatePublication, approvalDigest } from "./gp-rtos-timing-contract.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const bin = path.join(repo, "native/gp-rtos-harness/build/gp_rtos_service");
-const built = spawnSync("make", ["-C", path.join(repo, "native/gp-rtos-harness"), "service"],
+const buildRoot = fs.mkdtempSync(path.join(os.tmpdir(), "gp-rtos-worker-build-"));
+after(() => fs.rmSync(buildRoot, { recursive: true, force: true }));
+const bin = path.join(buildRoot, "gp_rtos_service");
+const built = spawnSync("make", ["-C", path.join(repo, "native/gp-rtos-harness"), `BUILD=${buildRoot}`, "service"],
   { encoding: "utf8", timeout: 60000 });
 assert.equal(built.status, 0, "Linux worker logic must build; this is not Mac acceptance");
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-rtos-bridge-test-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // The checkout may be owned by a different build user. Exercise the real
+  // ownership guard against an owned private fixture copy, never relax it.
+  const fixtureBin = path.join(root, "gp_rtos_service");
+  fs.copyFileSync(bin, fixtureBin);
+  fs.chmodSync(fixtureBin, 0o700);
   const authority = generateKeyPairSync("ed25519"), node = generateKeyPairSync("ed25519");
   const write = (name, data) => {
     const p = path.join(root, name); fs.writeFileSync(p, data, { mode: 0o600 }); return p;
@@ -30,7 +39,7 @@ function fixture(t) {
   const config = {
     schema: "gp.rtos.mac.bridge-config.v1", ownerId: "owner-a", workspaceId: "workspace-a",
     projectId: "1", nodeId: "node-a", policyDigest: sha256("test-only-policy"),
-    binaryPath: bin, binarySha256: sha256(fs.readFileSync(bin)), appleTeamId: "TESTTEAM00",
+    binaryPath: fixtureBin, binarySha256: sha256(fs.readFileSync(fixtureBin)), appleTeamId: "TESTTEAM00",
     authorityPublicKeyFile: write("authority-public.pem", pub(authority)),
     authorityKeyId: keyId(authority.publicKey),
     releasePublisherKeyId: sha256("test-only-distinct-release-publisher"),
@@ -56,6 +65,167 @@ function fixture(t) {
   }, authority.privateKey);
   return { root, config, configFile, pin, checks, bridge, input, ticket, node, authority };
 }
+
+function publication(f, changes = {}) {
+  const body = {
+    schema: "gp.rtos.timing.approval.v1", environment: "sandbox",
+    sourceId: f.config.nodeId, ownerId: f.config.ownerId, workspaceId: f.config.workspaceId,
+    projectId: f.config.projectId,
+    nodePublicKey: f.node.publicKey.export({ type: "spki", format: "pem" }),
+    binarySha256: f.config.binarySha256, policySha256: f.config.policyDigest,
+    scope: "hosted_posix", deadlineMs: 1000,
+    issuedAt: new Date(Date.now() - 1000).toISOString(),
+    expiresAt: new Date(Date.now() + 60000).toISOString(),
+    sequence: 1, enabled: true, publicTimingApproved: true, ...changes,
+  };
+  return {
+    approval: { body, signature: sign(null, timingPreimage("approval", body),
+      f.authority.privateKey).toString("base64") },
+    authorityPem: f.authority.publicKey.export({ type: "spki", format: "pem" }),
+    authorityKeyId: keyId(f.authority.publicKey),
+  };
+}
+
+test("timing producer measures a real governed worker and retains a verifiable API-ready report", async t => {
+  const f = fixture(t), p = publication(f), ticket = f.ticket();
+  const output = await executeTimedTicket(f.bridge, ticket, f.input, p);
+  const submission = JSON.parse(fs.readFileSync(output.submissionFile));
+  const evidence = JSON.parse(fs.readFileSync(output.evidenceFile));
+  assert.equal(output.outcome, "completed");
+  assert.ok(output.durationMs > 0 && output.durationMs < 300000);
+  assert.equal(submission.measurement.durationMs, output.durationMs);
+  assert.equal(submission.measurement.approvalSha256, approvalDigest(p.approval));
+  assert.equal(submission.measurement.clock, "monotonic_process_elapsed");
+  assert.equal(submission.measurement.scope, "hosted_posix");
+  assert.ok(verify(null, timingPreimage("measurement", submission.measurement),
+    f.node.publicKey, Buffer.from(submission.signature, "base64")));
+  assert.equal(evidence.measuredBoundary, MEASURED_BOUNDARY);
+  const pair = collectHubReceipts(f.bridge).receipts[0];
+  assert.equal(evidence.terminalHash, pair.terminal.hash);
+  assert.equal(evidence.acceptedHash, pair.accepted.hash);
+  assert.equal(fs.statSync(output.submissionFile).mode & 0o777, 0o600);
+  assert.equal(output.receiverAdmission, "not_attempted");
+  assert.equal(output.productionReady, false);
+  assert.ok(!fs.readFileSync(output.evidenceFile, "utf8").includes(f.input.toString()));
+  await assert.rejects(executeTimedTicket(f.bridge, ticket, f.input, p), /EEXIST/);
+  assert.equal(collectHubReceipts(f.bridge).receipts.length, 1);
+});
+
+test("publication, identity and execution gates reject before a timing run", async t => {
+  const f = fixture(t);
+  for (const change of [
+    { enabled: false }, { publicTimingApproved: false }, { scope: "target_native" },
+    { ownerId: "another" }, { sourceId: "another" }, { deadlineMs: 0 },
+    { binarySha256: "0".repeat(64) }, { policySha256: "0".repeat(64) },
+    { workspaceId: "another" }, { projectId: "another" },
+    { expiresAt: new Date(Date.now() - 1).toISOString() }, { extra: true },
+    { issuedAt: "2026-02-30T00:00:00Z" },
+  ]) {
+    await assert.rejects(executeTimedTicket(f.bridge, f.ticket(), f.input, publication(f, change)));
+  }
+  const p = publication(f);
+  assert.throws(() => validatePublication(p.approval, p.authorityPem, "0".repeat(64), f.bridge));
+  assert.throws(() => validatePublication(p.approval,
+    f.authority.privateKey.export({ type: "pkcs8", format: "pem" }), p.authorityKeyId, f.bridge));
+  const self = publication(f, { nodePublicKey: p.authorityPem });
+  assert.throws(() => validatePublication(self.approval, self.authorityPem, self.authorityKeyId, f.bridge));
+  await assert.rejects(executeTimedTicket(f.bridge, f.ticket({ ownerId: "another" }), f.input, p));
+  const c = new AbortController(); c.abort();
+  await assert.rejects(executeTimedTicket(f.bridge, f.ticket(), f.input, p, c.signal), /cancelled/);
+  assert.equal(fs.existsSync(path.join(f.config.stateRoot, "timing")), false);
+  assert.equal(fs.existsSync(path.join(f.config.stateRoot, "jobs")), false);
+});
+
+function replaceWorker(f, script, timeoutMs = 200) {
+  const binary = path.join(f.root, "timing-worker");
+  fs.writeFileSync(binary, `#!/bin/sh\n/bin/cat >/dev/null\n${script}\n`, { mode: 0o700 });
+  f.config.binaryPath = binary;
+  f.config.binarySha256 = sha256(fs.readFileSync(binary));
+  f.config.timeoutMs = timeoutMs;
+  fs.writeFileSync(f.configFile, canonical(f.config));
+  f.pin = sha256(fs.readFileSync(f.configFile));
+  f.bridge = loadBridge(f.configFile, f.pin, f.checks);
+}
+
+test("real deadline expiry is signed as timeout only after group cleanup", async t => {
+  const f = fixture(t); replaceWorker(f, "exec /bin/sleep 15");
+  const result = await executeTimedTicket(f.bridge, f.ticket(), f.input, publication(f));
+  assert.equal(result.outcome, "timeout");
+  assert.equal(result.withinDeclaredBudget, false);
+  assert.ok(result.durationMs >= 200 && result.durationMs < 4000);
+  const terminal = collectHubReceipts(f.bridge).receipts[0].terminal.body;
+  assert.equal(terminal.processTerminationVerified, true);
+  assert.equal(terminal.reason, "worker_deadline");
+});
+
+test("real nonzero exit is signed as failed, never a budget pass", async t => {
+  const f = fixture(t); replaceWorker(f, "exit 7");
+  const result = await executeTimedTicket(f.bridge, f.ticket(), f.input, publication(f));
+  assert.equal(result.outcome, "failed");
+  assert.equal(result.withinDeclaredBudget, false);
+});
+
+test("tiny predeclared budget is preserved as a measured miss", async t => {
+  const f = fixture(t);
+  const result = await executeTimedTicket(f.bridge, f.ticket(), f.input,
+    publication(f, { deadlineMs: 0.000001 }));
+  assert.equal(result.outcome, "completed");
+  assert.equal(result.deadlineMs, 0.000001);
+  assert.equal(result.withinDeclaredBudget, false);
+});
+
+test("approval expiring during execution withholds publication, preserves terminal and never retries", async t => {
+  const f = fixture(t); replaceWorker(f, "/bin/sleep 1\nexit 7", 1500);
+  const p = publication(f, { expiresAt: new Date(Date.now() + 500).toISOString() });
+  await assert.rejects(executeTimedTicket(f.bridge, f.ticket(), f.input, p), /publication_approval/);
+  const pair = collectHubReceipts(f.bridge).receipts[0];
+  assert.equal(pair.terminal.body.phase, "failed");
+  const [dir] = fs.readdirSync(path.join(f.config.stateRoot, "timing"));
+  const folder = path.join(f.config.stateRoot, "timing", dir);
+  assert.equal(fs.existsSync(path.join(folder, "submission.json")), false);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(folder, "unpublished.json"))).automaticRetry, false);
+});
+
+test("identity uncertainty suppresses timing even when the governed job records failure", async t => {
+  const f = fixture(t);
+  let calls = 0;
+  f.bridge.assertFresh = () => {
+    if (++calls >= 3) throw new Error("configuration_or_binary_changed");
+  };
+  await assert.rejects(executeTimedTicket(f.bridge, f.ticket(), f.input, publication(f)), /unverified/);
+  const [dir] = fs.readdirSync(path.join(f.config.stateRoot, "timing"));
+  assert.equal(fs.existsSync(path.join(f.config.stateRoot, "timing", dir, "submission.json")), false);
+  const terminal = JSON.parse(fs.readFileSync(path.join(f.config.stateRoot, "jobs/job-a/terminal.json")));
+  assert.equal(terminal.body.reason, "configuration_or_binary_changed");
+});
+
+test("revocation and occupied timing state never bypass execution or state custody", async t => {
+  const f = fixture(t);
+  fs.symlinkSync(f.root, path.join(f.config.stateRoot, "timing"));
+  await assert.rejects(executeTimedTicket(f.bridge, f.ticket(), f.input, publication(f)), /symlink/);
+  assert.equal(fs.existsSync(path.join(f.config.stateRoot, "jobs")), false);
+  fs.unlinkSync(path.join(f.config.stateRoot, "timing"));
+  fs.mkdirSync(path.join(f.config.stateRoot, "revoked"), { mode: 0o700 });
+  fs.writeFileSync(path.join(f.config.stateRoot, "revoked/job-a"), "");
+  await assert.rejects(executeTimedTicket(f.bridge, f.ticket(), f.input, publication(f)), /revoked/);
+  assert.equal(collectHubReceipts(f.bridge).receipts.length, 0);
+  const dirs = fs.readdirSync(path.join(f.config.stateRoot, "timing"));
+  assert.equal(dirs.length, 1);
+  assert.equal(fs.existsSync(path.join(f.config.stateRoot, "timing", dirs[0], "submission.json")), false);
+});
+
+test("production timing CLI refuses this Linux host without touching configuration", t => {
+  if (process.platform === "darwin") return;
+  const cli = path.join(repo, "scripts/offline/gp-rtos-mac-timing-producer.mjs");
+  const result = spawnSync(process.execPath, [cli, "inspect",
+    "--config", "/does-not-exist", "--config-sha256", "0".repeat(64),
+    "--publication-approval", "/does-not-exist",
+    "--publication-authority-key", "/does-not-exist",
+    "--publication-authority-sha256", "0".repeat(64)], { encoding: "utf8", timeout: 5000 });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /blocked or failed/);
+  assert.equal(result.stdout, "");
+});
 
 test("real worker, durable signed acceptance/result and verified Hub feed", async t => {
   const f = fixture(t), envelope = f.ticket();

@@ -99,6 +99,33 @@ describe("generic storage route protection for owner-bound Pi2 captures", () => 
     expect(isProtectedPrivateObjectPath("pi2-captures%ZZ/capture-id")).toBe(true);
   });
 
+  it("never exposes air-monitoring originals or staging through generic storage routes", async () => {
+    for (const value of [
+      "air-monitoring/source-id", "air-monitoring/staging/source-id",
+      "AIR-MONITORING/source-id", "air-monitoring%2fstaging%2fsource-id",
+      "air-monitoring%252fsource-id", "uploads/../air-monitoring/source-id",
+    ]) {
+      expect(isProtectedPrivateObjectPath(value)).toBe(true);
+      for (const route of ["objects", "public-objects"]) {
+        const response = await fetch(`${baseUrl}/storage/${route}/${value}`, { headers: { "x-test-role": "superadmin" } });
+        expect(response.status).toBe(403);
+      }
+    }
+    expect(storageMocks.getObjectEntityFile).not.toHaveBeenCalled();
+    expect(storageMocks.searchPublicObject).not.toHaveBeenCalled();
+  });
+
+  it("never serves audit evidence archives through generic storage paths", async () => {
+    for (const value of ["audit-evidence/scope/id.json", "AUDIT-EVIDENCE/scope/id.json",
+      "audit-evidence%2fscope%2fid.json", "audit-evidence%252fscope%252fid.json", "uploads/../audit-evidence/scope/id.json"]) {
+      expect(isProtectedPrivateObjectPath(value)).toBe(true);
+      for (const route of ["objects", "public-objects"]) {
+        expect((await fetch(`${baseUrl}/storage/${route}/${value}`, { headers: { "x-test-role": "superadmin" } })).status).toBe(403);
+      }
+    }
+    expect(storageMocks.getObjectEntityFile).not.toHaveBeenCalled(); expect(storageMocks.searchPublicObject).not.toHaveBeenCalled();
+  });
+
   it("keeps the generic presigned uploader scoped to its uploads prefix", async () => {
     const response = await fetch(`${baseUrl}/storage/uploads/request-url`, {
       method: "POST",

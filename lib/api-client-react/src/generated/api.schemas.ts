@@ -5,6 +5,557 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type AuditActivityPageEventsItem = {
+  id: number;
+  eventType: string;
+  createdAt: string;
+  /** @nullable */
+  method: string | null;
+  /** @nullable */
+  path: string | null;
+  /** @nullable */
+  statusCode: number | null;
+  /** @nullable */
+  chainStream: string | null;
+  integrityState: string;
+};
+
+export interface AuditActivityPage {
+  scope: string;
+  /** @nullable */
+  nextBeforeId: number | null;
+  events: AuditActivityPageEventsItem[];
+}
+
+export type AuditReceiptPageReceiptsItem = {
+  id: number;
+  serial: number;
+  eventType: string;
+  resourceId: string;
+  issuedAt: string;
+  keyed: boolean;
+  /** @nullable */
+  tag: string | null;
+  previousTag: string;
+  actionHash: string;
+  outcome: string;
+};
+
+export interface AuditReceiptPage {
+  /** @nullable */
+  nextBeforeId: number | null;
+  limitation: string;
+  receipts: AuditReceiptPageReceiptsItem[];
+}
+
+export type AuditChainListChainsItem = {
+  stream: string;
+  count: number;
+  latestId: number;
+  verificationAvailable: boolean;
+};
+
+export interface AuditChainList {
+  truncated: boolean;
+  chains: AuditChainListChainsItem[];
+}
+
+export type AuditOwnedChainVerificationVerdict = typeof AuditOwnedChainVerificationVerdict[keyof typeof AuditOwnedChainVerificationVerdict];
+
+
+export const AuditOwnedChainVerificationVerdict = {
+  verified: 'verified',
+  'not-verifiable': 'not-verifiable',
+  failed: 'failed',
+  indeterminate: 'indeterminate',
+} as const;
+
+export interface AuditOwnedChainVerification {
+  stream: string;
+  verdict: AuditOwnedChainVerificationVerdict;
+  valid: boolean;
+  count: number;
+  truncated: boolean;
+  reason: string;
+  checkedAt: string;
+  scope: string;
+}
+
+export type AuditClockObservationStatus = typeof AuditClockObservationStatus[keyof typeof AuditClockObservationStatus];
+
+
+export const AuditClockObservationStatus = {
+  'reported-synchronized': 'reported-synchronized',
+  'not-synchronized': 'not-synchronized',
+  unknown: 'unknown',
+  unsupported: 'unsupported',
+} as const;
+
+export type AuditClockObservationScope = typeof AuditClockObservationScope[keyof typeof AuditClockObservationScope];
+
+
+export const AuditClockObservationScope = {
+  'api-host': 'api-host',
+} as const;
+
+export interface AuditClockObservation {
+  status: AuditClockObservationStatus;
+  scope: AuditClockObservationScope;
+  platform: string;
+  observedAt: string;
+  /** @nullable */
+  source: string | null;
+  /** @nullable */
+  approvedSource: string | null;
+  /** @nullable */
+  sourceApproved: boolean | null;
+  provider: string;
+  /** @nullable */
+  offsetMs: number | null;
+  /** @nullable */
+  lastReferenceAt: string | null;
+  /** @nullable */
+  synchronizationEnabled: boolean | null;
+  /** @nullable */
+  clockSynchronized: boolean | null;
+  controlId: string;
+  signatureVerified: false;
+  limitations: string[];
+}
+
+export interface AuditRetainedClock {
+  id: string;
+  digest: string;
+  observation: AuditClockObservation;
+  auditEventRecorded: boolean;
+}
+
+export interface RadiologicalDemoInput {
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     */
+  grossCounts: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     */
+  backgroundCounts: number;
+  /**
+     * @minimum 0.001
+     * @maximum 1000000
+     */
+  sampleMinutes: number;
+  /**
+     * @minimum 0.001
+     * @maximum 1000000
+     */
+  backgroundMinutes: number;
+  /**
+     * @minimum 0.000001
+     * @maximum 1
+     */
+  efficiency: number;
+  /**
+     * @minimum 0.001
+     * @maximum 1000000
+     */
+  areaCm2: number;
+}
+
+export type RadiologicalEvidenceStepDetails = { [key: string]: unknown };
+
+export interface RadiologicalEvidenceStep {
+  sequence: number;
+  eventType: string;
+  summary: string;
+  recordedAt: string;
+  details: RadiologicalEvidenceStepDetails;
+  previousHash: string;
+  hash: string;
+  auditEventId: number;
+  receiptId: number;
+  receiptSerial: number;
+}
+
+export type RadiologicalEvidenceRunOutput = {
+  grossCpm: number;
+  backgroundCpm: number;
+  netCpm: number;
+  activityDpm: number;
+  activityBq: number;
+  normalizedDpm100cm2: number;
+};
+
+export type RadiologicalEvidenceRunVerification = {
+  valid: boolean;
+  count: number;
+  scope: string;
+  signatureVerified: false;
+};
+
+export interface RadiologicalEvidenceRun {
+  id: string;
+  createdAt: string;
+  demonstration: true;
+  input: RadiologicalDemoInput;
+  output: RadiologicalEvidenceRunOutput;
+  steps: RadiologicalEvidenceStep[];
+  digest: string;
+  verification: RadiologicalEvidenceRunVerification;
+  limitations: string[];
+}
+
+export interface AuditClockState {
+  current: AuditClockObservation;
+  latestRetained: AuditRetainedClock | null;
+  historyAvailable: boolean;
+}
+
+export type AuditEvidenceSourceStatus = typeof AuditEvidenceSourceStatus[keyof typeof AuditEvidenceSourceStatus];
+
+
+export const AuditEvidenceSourceStatus = {
+  available: 'available',
+  unavailable: 'unavailable',
+  'not-collected': 'not-collected',
+} as const;
+
+export interface AuditEvidenceSource {
+  id: string;
+  label: string;
+  destination: string;
+  status: AuditEvidenceSourceStatus;
+  /** @nullable */
+  count: number | null;
+  truncated: boolean;
+  limitation: string;
+}
+
+export type AuditEvidenceOverviewScope = typeof AuditEvidenceOverviewScope[keyof typeof AuditEvidenceOverviewScope];
+
+
+export const AuditEvidenceOverviewScope = {
+  'authenticated-account': 'authenticated-account',
+} as const;
+
+export type AuditEvidenceOverviewStorageMode = typeof AuditEvidenceOverviewStorageMode[keyof typeof AuditEvidenceOverviewStorageMode];
+
+
+export const AuditEvidenceOverviewStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export interface AuditEvidenceOverview {
+  scope: AuditEvidenceOverviewScope;
+  storageMode: AuditEvidenceOverviewStorageMode;
+  archiveDestination: string;
+  capturedAt: string;
+  sources: AuditEvidenceSource[];
+  limitations: string[];
+}
+
+export type AuditEvidenceArchiveStorageMode = typeof AuditEvidenceArchiveStorageMode[keyof typeof AuditEvidenceArchiveStorageMode];
+
+
+export const AuditEvidenceArchiveStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export type AuditEvidenceArchiveStatus = typeof AuditEvidenceArchiveStatus[keyof typeof AuditEvidenceArchiveStatus];
+
+
+export const AuditEvidenceArchiveStatus = {
+  'retained-bounded-snapshot': 'retained-bounded-snapshot',
+  'retained-with-gaps': 'retained-with-gaps',
+} as const;
+
+export interface AuditEvidenceArchive {
+  id: string;
+  createdAt: string;
+  sha256: string;
+  bytes: number;
+  storageMode: AuditEvidenceArchiveStorageMode;
+  sourceCount: number;
+  status: AuditEvidenceArchiveStatus;
+  auditEventRecorded: boolean;
+}
+
+export interface AuditEvidenceArchiveList {
+  archives: AuditEvidenceArchive[];
+  truncated: boolean;
+}
+
+export interface AuditEvidenceVerification {
+  id: string;
+  checksumVerified: boolean;
+  signatureVerified: false;
+  receiptChainsVerified: false;
+  bytes: number;
+  checkedAt: string;
+}
+
+export interface AirUploadInput {
+  /**
+     * @minLength 1
+     * @maxLength 180
+     * @pattern ^[^/\\]+\.([xX][lL][sS][xX])$
+     */
+  filename: string;
+  /**
+     * @minimum 1
+     * @maximum 12000000
+     */
+  bytes: number;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sha256: string;
+}
+
+export interface AirCalculationInput {
+  /**
+     * JSON snapshot from the browser; unapproved and not independently recomputed
+     * @minLength 2
+     * @maxLength 500000
+     */
+  draftJson: string;
+}
+
+export type AirUploadRecordStorageMode = typeof AirUploadRecordStorageMode[keyof typeof AirUploadRecordStorageMode];
+
+
+export const AirUploadRecordStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export type AirUploadRecordStatus = typeof AirUploadRecordStatus[keyof typeof AirUploadRecordStatus];
+
+
+export const AirUploadRecordStatus = {
+  'retained-draft': 'retained-draft',
+} as const;
+
+export interface AirUploadRecord {
+  id: string;
+  filename: string;
+  bytes: number;
+  sha256: string;
+  storageMode: AirUploadRecordStorageMode;
+  createdAt: string;
+  status: AirUploadRecordStatus;
+}
+
+export type AirUploadReservationStorageMode = typeof AirUploadReservationStorageMode[keyof typeof AirUploadReservationStorageMode];
+
+
+export const AirUploadReservationStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export interface AirUploadReservation {
+  id: string;
+  uploadUrl: string;
+  storageMode: AirUploadReservationStorageMode;
+}
+
+export type AirUploadListStorageMode = typeof AirUploadListStorageMode[keyof typeof AirUploadListStorageMode];
+
+
+export const AirUploadListStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export interface AirUploadList {
+  uploads: AirUploadRecord[];
+  hasMore: boolean;
+  storageMode: AirUploadListStorageMode;
+}
+
+export interface RadiologicalDemoTrust {
+  keyFingerprint: string;
+  publicKeySpkiBase64: string;
+  scope: string;
+}
+
+export interface RadiologicalDemoRun {
+  runId: string;
+  payloadJson: string;
+  payloadHash: string;
+  signatureBase64: string;
+  keyFingerprint: string;
+  publicKeySpkiBase64: string;
+}
+
+export type OfficeGovernanceEvidenceExportReceiptIndex = typeof OfficeGovernanceEvidenceExportReceiptIndex[keyof typeof OfficeGovernanceEvidenceExportReceiptIndex];
+
+
+export const OfficeGovernanceEvidenceExportReceiptIndex = {
+  NUMBER_0: '0',
+  NUMBER_1: '1',
+  NUMBER_2: '2',
+} as const;
+
+export interface OfficeGovernanceEvidenceExport {
+  /** @maxLength 131072 */
+  bundleJson: string;
+  receiptIndex?: OfficeGovernanceEvidenceExportReceiptIndex;
+}
+
+export type OfficeGovernanceDemoReceiptCaseId = typeof OfficeGovernanceDemoReceiptCaseId[keyof typeof OfficeGovernanceDemoReceiptCaseId];
+
+
+export const OfficeGovernanceDemoReceiptCaseId = {
+  allowed: 'allowed',
+  denied: 'denied',
+  expired: 'expired',
+} as const;
+
+export type OfficeGovernanceDemoReceiptDecision = typeof OfficeGovernanceDemoReceiptDecision[keyof typeof OfficeGovernanceDemoReceiptDecision];
+
+
+export const OfficeGovernanceDemoReceiptDecision = {
+  allowed: 'allowed',
+  denied: 'denied',
+  expired: 'expired',
+} as const;
+
+export interface OfficeGovernanceDemoReceipt {
+  caseId: OfficeGovernanceDemoReceiptCaseId;
+  decision: OfficeGovernanceDemoReceiptDecision;
+  reason: string;
+  resourceId: string;
+  bytesRead: number;
+  gateOpenCalls: number;
+  payloadJson: string;
+  signatureBase64: string;
+  receiptHash: string;
+  predecessorHash: string;
+}
+
+export interface OfficeGovernanceDemoRun {
+  schema: string;
+  runId: string;
+  createdAt: string;
+  mode: string;
+  publicKeySpkiBase64: string;
+  keyFingerprint: string;
+  signingTrust: string;
+  executionScope: string;
+  receipts: OfficeGovernanceDemoReceipt[];
+}
+
+export type RtosTimingMeasurementSchema = typeof RtosTimingMeasurementSchema[keyof typeof RtosTimingMeasurementSchema];
+
+
+export const RtosTimingMeasurementSchema = {
+  gprtostimingmeasurementv1: 'gp.rtos.timing.measurement.v1',
+} as const;
+
+export type RtosTimingMeasurementEnvironment = typeof RtosTimingMeasurementEnvironment[keyof typeof RtosTimingMeasurementEnvironment];
+
+
+export const RtosTimingMeasurementEnvironment = {
+  sandbox: 'sandbox',
+  platform: 'platform',
+} as const;
+
+export type RtosTimingMeasurementScope = typeof RtosTimingMeasurementScope[keyof typeof RtosTimingMeasurementScope];
+
+
+export const RtosTimingMeasurementScope = {
+  hosted_posix: 'hosted_posix',
+  target_native: 'target_native',
+} as const;
+
+export type RtosTimingMeasurementClock = typeof RtosTimingMeasurementClock[keyof typeof RtosTimingMeasurementClock];
+
+
+export const RtosTimingMeasurementClock = {
+  monotonic_process_elapsed: 'monotonic_process_elapsed',
+} as const;
+
+export type RtosTimingMeasurementOutcome = typeof RtosTimingMeasurementOutcome[keyof typeof RtosTimingMeasurementOutcome];
+
+
+export const RtosTimingMeasurementOutcome = {
+  completed: 'completed',
+  failed: 'failed',
+  timeout: 'timeout',
+} as const;
+
+export interface RtosTimingMeasurement {
+  schema: RtosTimingMeasurementSchema;
+  environment: RtosTimingMeasurementEnvironment;
+  /** @pattern ^[A-Za-z0-9_-]{1,80}$ */
+  sourceId: string;
+  /** @pattern ^[A-Za-z0-9_-]{1,80}$ */
+  ownerId: string;
+  /** @pattern ^[A-Za-z0-9_-]{1,80}$ */
+  workspaceId: string;
+  /** @pattern ^[A-Za-z0-9_-]{1,80}$ */
+  projectId: string;
+  runId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  binarySha256: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  policySha256: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  approvalSha256: string;
+  scope: RtosTimingMeasurementScope;
+  clock: RtosTimingMeasurementClock;
+  observedAt: string;
+  /**
+     * @minimum 0
+     * @maximum 300000
+     */
+  durationMs: number;
+  /**
+     * @maximum 60000
+     * @exclusiveMinimum 0
+     */
+  deadlineMs: number;
+  outcome: RtosTimingMeasurementOutcome;
+}
+
+export interface RtosTimingSubmission {
+  /** @pattern ^[A-Za-z0-9+/]{86}==$ */
+  signature: string;
+  measurement: RtosTimingMeasurement;
+}
+
+export interface RtosExecutionReceipt {
+  /** @maxLength 32768 */
+  payloadJson: string;
+  signatureBase64: string;
+  receiptHash: string;
+  predecessorHash: string;
+}
+
+export interface RtosTelemetryRun {
+  schema: string;
+  runId: string;
+  createdAt: string;
+  source: string;
+  signingTrust: string;
+  executionScope: string;
+  publicKeySpkiBase64: string;
+  keyFingerprint: string;
+  /**
+     * @minItems 3
+     * @maxItems 3
+     */
+  receipts: RtosExecutionReceipt[];
+}
+
+export interface RtosEvidenceInput {
+  /** @maxLength 262144 */
+  bundleJson: string;
+}
+
 export interface LandingTelemetryRuntime {
   uptimeSeconds: number;
   memoryMiB: number;
@@ -48,6 +599,49 @@ export const LandingTelemetryEventKind = {
   rtos: 'rtos',
 } as const;
 
+export type PublicCybersecurityResponseAction = typeof PublicCybersecurityResponseAction[keyof typeof PublicCybersecurityResponseAction];
+
+
+export const PublicCybersecurityResponseAction = {
+  access_revoked: 'access_revoked',
+  credential_rotated: 'credential_rotated',
+  boundary_rule_updated: 'boundary_rule_updated',
+  workload_isolated: 'workload_isolated',
+  recovery_validated: 'recovery_validated',
+} as const;
+
+export type PublicCybersecurityResponseState = typeof PublicCybersecurityResponseState[keyof typeof PublicCybersecurityResponseState];
+
+
+export const PublicCybersecurityResponseState = {
+  unverified: 'unverified',
+  action_approved: 'action_approved',
+  evidence_pending_review: 'evidence_pending_review',
+  verified_mitigated: 'verified_mitigated',
+  verified_not_mitigated: 'verified_not_mitigated',
+  rejected: 'rejected',
+  revoked: 'revoked',
+  stale: 'stale',
+} as const;
+
+/**
+ * Approved metadata only. Independent human review is not cryptographic verification, execution authority, or incident closure.
+ */
+export interface PublicCybersecurityResponse {
+  id: string;
+  action: PublicCybersecurityResponseAction;
+  state: PublicCybersecurityResponseState;
+  proposedAt: string;
+  approvedAt?: string;
+  actionAt?: string;
+  evidenceId?: string;
+  evidenceRecordedAt?: string;
+  reviewedAt?: string;
+  validUntil?: string;
+  mitigationAt?: string;
+  assurance: string;
+}
+
 export interface LandingTelemetryEvent {
   id: string;
   kind: LandingTelemetryEventKind;
@@ -57,6 +651,7 @@ export interface LandingTelemetryEvent {
   decision: string;
   receipt: string;
   assurance: string;
+  response?: PublicCybersecurityResponse;
 }
 
 export interface LandingTelemetryProjection {
@@ -80,6 +675,665 @@ export interface LandingTelemetry {
   sources: LandingTelemetrySource[];
   events: LandingTelemetryEvent[];
   projection: LandingTelemetryProjection;
+}
+
+export type CybersecurityResponseInputAction = typeof CybersecurityResponseInputAction[keyof typeof CybersecurityResponseInputAction];
+
+
+export const CybersecurityResponseInputAction = {
+  access_revoked: 'access_revoked',
+  credential_rotated: 'credential_rotated',
+  boundary_rule_updated: 'boundary_rule_updated',
+  workload_isolated: 'workload_isolated',
+  recovery_validated: 'recovery_validated',
+} as const;
+
+export interface CybersecurityResponseInput {
+  observationId: string;
+  action: CybersecurityResponseInputAction;
+  /** @maxLength 254 */
+  reviewerEmail: string;
+  publishApprovedMetadata: true;
+}
+
+export type CybersecurityResponseTransitionAction = typeof CybersecurityResponseTransitionAction[keyof typeof CybersecurityResponseTransitionAction];
+
+
+export const CybersecurityResponseTransitionAction = {
+  approve_action: 'approve_action',
+  record_evidence: 'record_evidence',
+  verify_mitigated: 'verify_mitigated',
+  verify_not_mitigated: 'verify_not_mitigated',
+  reject: 'reject',
+  revoke: 'revoke',
+} as const;
+
+export interface CybersecurityResponseTransition {
+  action: CybersecurityResponseTransitionAction;
+  actionAt?: string;
+  evidenceId?: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  evidenceSha256?: string;
+  validUntil?: string;
+  mitigationAt?: string;
+  attestation?: boolean;
+}
+
+export type CybersecurityResponseRecordAction = typeof CybersecurityResponseRecordAction[keyof typeof CybersecurityResponseRecordAction];
+
+
+export const CybersecurityResponseRecordAction = {
+  access_revoked: 'access_revoked',
+  credential_rotated: 'credential_rotated',
+  boundary_rule_updated: 'boundary_rule_updated',
+  workload_isolated: 'workload_isolated',
+  recovery_validated: 'recovery_validated',
+} as const;
+
+export type CybersecurityResponseRecordState = typeof CybersecurityResponseRecordState[keyof typeof CybersecurityResponseRecordState];
+
+
+export const CybersecurityResponseRecordState = {
+  unverified: 'unverified',
+  action_approved: 'action_approved',
+  evidence_pending_review: 'evidence_pending_review',
+  verified_mitigated: 'verified_mitigated',
+  verified_not_mitigated: 'verified_not_mitigated',
+  rejected: 'rejected',
+  revoked: 'revoked',
+  stale: 'stale',
+} as const;
+
+export interface CybersecurityResponseRecord {
+  id: string;
+  observationId: string;
+  ownerEmail: string;
+  reviewerEmail: string;
+  action: CybersecurityResponseRecordAction;
+  state: CybersecurityResponseRecordState;
+  proposedAt: string;
+  approvedAt?: string;
+  actionAt?: string;
+  evidenceId?: string;
+  evidenceSha256?: string;
+  evidenceRecordedAt?: string;
+  reviewedAt?: string;
+  validUntil?: string;
+  mitigationAt?: string;
+  assurance: string;
+}
+
+export type GovernanceSourceChainStatus = typeof GovernanceSourceChainStatus[keyof typeof GovernanceSourceChainStatus];
+
+
+export const GovernanceSourceChainStatus = {
+  available: 'available',
+  partial: 'partial',
+  unavailable: 'unavailable',
+} as const;
+
+export type GovernanceSourceChainOtcomplyBinding = typeof GovernanceSourceChainOtcomplyBinding[keyof typeof GovernanceSourceChainOtcomplyBinding];
+
+
+export const GovernanceSourceChainOtcomplyBinding = {
+  configured: 'configured',
+  not_configured: 'not_configured',
+  unavailable: 'unavailable',
+} as const;
+
+export type GovernanceSourceRecordKind = typeof GovernanceSourceRecordKind[keyof typeof GovernanceSourceRecordKind];
+
+
+export const GovernanceSourceRecordKind = {
+  report_revision: 'report_revision',
+  evidence_artifact: 'evidence_artifact',
+  governor_receipt: 'governor_receipt',
+} as const;
+
+export type GovernanceSourceRecordOrigin = typeof GovernanceSourceRecordOrigin[keyof typeof GovernanceSourceRecordOrigin];
+
+
+export const GovernanceSourceRecordOrigin = {
+  gp_generated: 'gp_generated',
+  gp_recorded: 'gp_recorded',
+  otcomply_recorded: 'otcomply_recorded',
+  uploaded: 'uploaded',
+} as const;
+
+export type GovernanceSourceRecordCustody = typeof GovernanceSourceRecordCustody[keyof typeof GovernanceSourceRecordCustody];
+
+
+export const GovernanceSourceRecordCustody = {
+  gp_retained: 'gp_retained',
+  otcomply_handoff_recorded: 'otcomply_handoff_recorded',
+  handoff_unconfirmed: 'handoff_unconfirmed',
+  governor_recorded: 'governor_recorded',
+} as const;
+
+export interface GovernanceSourceRecord {
+  id: string;
+  kind: GovernanceSourceRecordKind;
+  source: string;
+  label: string;
+  sha256: string;
+  recordedAt: string;
+  recordedBy?: string;
+  sourceRecordId?: string;
+  revision?: number;
+  origin: GovernanceSourceRecordOrigin;
+  custody: GovernanceSourceRecordCustody;
+  deliveryStatus?: string;
+}
+
+export interface GovernanceSourceChain {
+  projectId: number;
+  projectName: string;
+  scope: string;
+  status: GovernanceSourceChainStatus;
+  truncated: boolean;
+  otcomplyBinding: GovernanceSourceChainOtcomplyBinding;
+  sourceErrors: string[];
+  items: GovernanceSourceRecord[];
+}
+
+export type GovernanceContextProjectsItem = {
+  id: number;
+  name: string;
+};
+
+export type GovernanceContextApproversItem = {
+  email: string;
+  label: string;
+};
+
+export interface GovernanceContext {
+  projects: GovernanceContextProjectsItem[];
+  approvers: GovernanceContextApproversItem[];
+  actorEmail: string;
+  canApprove: boolean;
+  templateSet: string;
+}
+
+export interface AssessmentPilotInput {
+  /** @minimum 1 */
+  projectId: number;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  systemName: string;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  systemBoundary: string;
+}
+
+export interface AssessmentPilot {
+  id: number;
+  projectId: number;
+  systemName: string;
+  systemBoundary: string;
+  active: boolean;
+}
+
+export interface AssessmentPilotResult {
+  pilot: AssessmentPilot;
+  certification: false;
+}
+
+export interface CybersecuritySourceLink {
+  controlId: string;
+  state: string;
+}
+
+export interface CybersecuritySourceArtifact {
+  id: string;
+  /** @nullable */
+  projectId: number | null;
+  filename: string;
+  sourceType: string;
+  sha256: string;
+  createdAt: string;
+  links: CybersecuritySourceLink[];
+}
+
+export interface CybersecuritySourcePoam {
+  id: number;
+  projectId: number;
+  pilotId: number;
+  controlId: string;
+  status: string;
+  issue: string;
+  owner: string;
+  /** @nullable */
+  dueDate: string | null;
+}
+
+export type CybersecuritySourcesSelection = {
+  /** @nullable */
+  projectId: number | null;
+  /** @nullable */
+  pilotId: number | null;
+};
+
+export type CybersecuritySourcesBaselineControls = typeof CybersecuritySourcesBaselineControls[keyof typeof CybersecuritySourcesBaselineControls];
+
+
+export const CybersecuritySourcesBaselineControls = {
+  NUMBER_110: 110,
+} as const;
+
+export interface PfSourceProject {
+  id: number;
+  title: string;
+}
+
+export interface CybersecuritySources {
+  projects: PfSourceProject[];
+  pilots: AssessmentPilot[];
+  selection: CybersecuritySourcesSelection;
+  artifacts: CybersecuritySourceArtifact[] | null;
+  poams: CybersecuritySourcePoam[] | null;
+  /** @nullable */
+  collectedControls: number | null;
+  baselineControls: CybersecuritySourcesBaselineControls;
+  sourceErrors: string[];
+  truncated: boolean;
+  limitations: string[];
+}
+
+export interface PfProjectInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  purpose: string;
+  /** @minimum 1 */
+  platformProjectId?: number;
+}
+
+export type PfFileInputAuthorized = typeof PfFileInputAuthorized[keyof typeof PfFileInputAuthorized];
+
+
+export const PfFileInputAuthorized = {
+  true: 'true',
+} as const;
+
+export interface PfFileInput {
+  file: Blob;
+  authorized: PfFileInputAuthorized;
+  projectId?: string;
+  assetId?: string;
+}
+
+export type PfVerificationInputAuthorized = typeof PfVerificationInputAuthorized[keyof typeof PfVerificationInputAuthorized];
+
+
+export const PfVerificationInputAuthorized = {
+  true: 'true',
+} as const;
+
+export interface PfVerificationInput {
+  file: Blob;
+  authorized: PfVerificationInputAuthorized;
+  versionId: string;
+}
+
+export type PfReviewInputDecision = typeof PfReviewInputDecision[keyof typeof PfReviewInputDecision];
+
+
+export const PfReviewInputDecision = {
+  reviewed: 'reviewed',
+  changes_requested: 'changes_requested',
+} as const;
+
+export interface PfReviewInput {
+  versionId: string;
+  decision: PfReviewInputDecision;
+  attestation: true;
+}
+
+export type PfVersionBasis = typeof PfVersionBasis[keyof typeof PfVersionBasis];
+
+
+export const PfVersionBasis = {
+  file_bytes: 'file_bytes',
+  registered_project_metadata: 'registered_project_metadata',
+  qs_project_metadata: 'qs_project_metadata',
+} as const;
+
+/**
+ * @nullable
+ */
+export type PfVersionProjectSnapshot = { [key: string]: unknown } | null;
+
+export interface PfVersion {
+  id: string;
+  number: number;
+  sha256: string;
+  byteSize: number;
+  basis: PfVersionBasis;
+  capturedAt: string;
+  /** @nullable */
+  projectSnapshot: PfVersionProjectSnapshot;
+}
+
+export type PfAssetKind = typeof PfAssetKind[keyof typeof PfAssetKind];
+
+
+export const PfAssetKind = {
+  project: 'project',
+  file: 'file',
+} as const;
+
+export type PfAssetSourceKind = typeof PfAssetSourceKind[keyof typeof PfAssetSourceKind];
+
+
+export const PfAssetSourceKind = {
+  registered_project: 'registered_project',
+  qs_project: 'qs_project',
+  file_capture: 'file_capture',
+} as const;
+
+export type PfAssetReviewState = typeof PfAssetReviewState[keyof typeof PfAssetReviewState];
+
+
+export const PfAssetReviewState = {
+  unreviewed: 'unreviewed',
+  reviewed: 'reviewed',
+  changes_requested: 'changes_requested',
+} as const;
+
+export interface PfAsset {
+  id: string;
+  kind: PfAssetKind;
+  title: string;
+  purpose: string;
+  /** @nullable */
+  projectId: string | null;
+  sourceKind: PfAssetSourceKind;
+  /** @nullable */
+  sourceId: number | null;
+  createdAt: string;
+  currentVersion: PfVersion | null;
+  reviewState: PfAssetReviewState;
+}
+
+export type PfEventType = typeof PfEventType[keyof typeof PfEventType];
+
+
+export const PfEventType = {
+  capture: 'capture',
+  owner_review: 'owner_review',
+  file_verification: 'file_verification',
+} as const;
+
+export type PfEventPreimage = { [key: string]: unknown };
+
+export interface PfEvent {
+  id: string;
+  sequence: number;
+  versionId: string;
+  type: PfEventType;
+  capturedAt: string;
+  previousHash: string;
+  hash: string;
+  preimage: PfEventPreimage;
+}
+
+export type PfDetailSchema = typeof PfDetailSchema[keyof typeof PfDetailSchema];
+
+
+export const PfDetailSchema = {
+  'gp-project-file-governance/v1': 'gp-project-file-governance/v1',
+} as const;
+
+export type PfDetailIntegrity = typeof PfDetailIntegrity[keyof typeof PfDetailIntegrity];
+
+
+export const PfDetailIntegrity = {
+  consistent: 'consistent',
+  mismatch: 'mismatch',
+} as const;
+
+export interface PfDetail {
+  schema: PfDetailSchema;
+  asset: PfAsset;
+  versions: PfVersion[];
+  events: PfEvent[];
+  integrity: PfDetailIntegrity;
+  limitations: string[];
+}
+
+export type PfRegisterSourceProjectStatus = typeof PfRegisterSourceProjectStatus[keyof typeof PfRegisterSourceProjectStatus];
+
+
+export const PfRegisterSourceProjectStatus = {
+  available: 'available',
+  unavailable: 'unavailable',
+  cloud_identity_required: 'cloud_identity_required',
+} as const;
+
+export interface PfRegister {
+  assets: PfAsset[];
+  sourceProjects: PfSourceProject[];
+  sourceProjectStatus: PfRegisterSourceProjectStatus;
+  truncated: boolean;
+  limitations: string[];
+}
+
+export type ConventionContactLinkStatus = typeof ConventionContactLinkStatus[keyof typeof ConventionContactLinkStatus];
+
+
+export const ConventionContactLinkStatus = {
+  linked: 'linked',
+  matched: 'matched',
+  unlinked: 'unlinked',
+  needs_review: 'needs_review',
+} as const;
+
+export type CrmLeadStrategyPriority = typeof CrmLeadStrategyPriority[keyof typeof CrmLeadStrategyPriority];
+
+
+export const CrmLeadStrategyPriority = {
+  A: 'A',
+  B: 'B',
+  C: 'C',
+  unrated: 'unrated',
+} as const;
+
+export type CrmLeadStrategyRelationshipType = typeof CrmLeadStrategyRelationshipType[keyof typeof CrmLeadStrategyRelationshipType];
+
+
+export const CrmLeadStrategyRelationshipType = {
+  unclassified: 'unclassified',
+  buyer: 'buyer',
+  channel_partner: 'channel_partner',
+  technical_champion: 'technical_champion',
+  adviser: 'adviser',
+  guidance_contact: 'guidance_contact',
+  other: 'other',
+} as const;
+
+export interface CrmLeadStrategy {
+  priority: CrmLeadStrategyPriority;
+  /** @maxLength 12000 */
+  priorityRationale: string;
+  relationshipType: CrmLeadStrategyRelationshipType;
+  /** @maxLength 12000 */
+  engagementStrategy: string;
+  /** @maxLength 12000 */
+  followUpPlan: string;
+  /** @maxLength 12000 */
+  companyCoordinationNotes: string;
+  /**
+     * @maxItems 50
+     * @items.maxLength 2000
+     */
+  verificationFlags: string[];
+  /** @maxLength 3000 */
+  source: string;
+}
+
+export type CrmContactStage = typeof CrmContactStage[keyof typeof CrmContactStage];
+
+
+export const CrmContactStage = {
+  prospect: 'prospect',
+  qualified: 'qualified',
+  proposal: 'proposal',
+  negotiation: 'negotiation',
+  closed_won: 'closed_won',
+  closed_lost: 'closed_lost',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CrmContactCmmcPosture = typeof CrmContactCmmcPosture[keyof typeof CrmContactCmmcPosture] | null;
+
+
+export const CrmContactCmmcPosture = {
+  none: 'none',
+  l1: 'l1',
+  l2: 'l2',
+  l3: 'l3',
+} as const;
+
+export interface CrmContact {
+  /** Present on review targets; checksum of current contact snapshot, not a signature */
+  strategyVersion?: string;
+  leadStrategy?: CrmLeadStrategy | null;
+  /**
+     * Assigned admin email, or null for Unassigned. Does not control access.
+     * @nullable
+     */
+  assignedTo?: string | null;
+  id: number;
+  firstName: string;
+  lastName: string;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  company?: string | null;
+  /** @nullable */
+  title?: string | null;
+  stage: CrmContactStage;
+  /** Truth Algorithm Omega score 0.0–1.0 */
+  omegaScore: number;
+  /** @nullable */
+  cmmcPosture?: CrmContactCmmcPosture;
+  tags: string[];
+  /** @nullable */
+  notes?: string | null;
+  /**
+     * SHA256 CRTA receipt hash for last action
+     * @nullable
+     */
+  crtaReceiptHash?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ConventionContactLink {
+  status: ConventionContactLinkStatus;
+  contact: CrmContact | null;
+}
+
+export interface CrmSalesAiPreviewInput {
+  /** @minimum 1 */
+  contactId: number;
+  /** @minimum 1 */
+  dealId?: number;
+}
+
+export interface CrmSalesAiApprovalInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  inputHash: string;
+  approveExternalProcessing: true;
+  confirmNoRestrictedData: true;
+}
+
+export interface CrmSalesAiReviewInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  outputHash: string;
+  attestReviewed: true;
+}
+
+export type CrmSalesAiRunStatus = typeof CrmSalesAiRunStatus[keyof typeof CrmSalesAiRunStatus];
+
+
+export const CrmSalesAiRunStatus = {
+  preview: 'preview',
+  running: 'running',
+  completed: 'completed',
+  failed: 'failed',
+  interrupted: 'interrupted',
+} as const;
+
+export interface CrmSalesAiRun {
+  id: number;
+  contactId: number;
+  /** @nullable */
+  dealId: number | null;
+  status: CrmSalesAiRunStatus;
+  sourceJson: string;
+  requestJson: string;
+  inputHash: string;
+  /** @nullable */
+  outputJson: string | null;
+  /** @nullable */
+  outputHash: string | null;
+  model: string;
+  provider: string;
+  createdAt: string;
+  /** @nullable */
+  approvedAt: string | null;
+  /** @nullable */
+  approvedBy: string | null;
+  /** @nullable */
+  completedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  reviewedBy: string | null;
+  checksumValid: boolean;
+  /** @nullable */
+  error: string | null;
+}
+
+export interface CrmSalesAiResolutionInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  inputHash: string;
+  attestOutcomeUnknown: true;
+}
+
+export interface CrmSalesAiHandoff {
+  payloadJson: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sha256: string;
+}
+
+export type CrmContactsCsvInputMode = typeof CrmContactsCsvInputMode[keyof typeof CrmContactsCsvInputMode];
+
+
+export const CrmContactsCsvInputMode = {
+  preview: 'preview',
+  import: 'import',
+} as const;
+
+export interface CrmContactsCsvInput {
+  /** @maxLength 1048576 */
+  csv: string;
+  mode: CrmContactsCsvInputMode;
 }
 
 export type CalendlyMeetingPageStatus = typeof CalendlyMeetingPageStatus[keyof typeof CalendlyMeetingPageStatus];
@@ -2474,6 +3728,7 @@ export interface GuardianGovernorApprovalInput {
      * @maxLength 120
      */
   proposalId: string;
+  approverEmail?: string;
 }
 
 export interface GuardianGovernorExecutionInput {
@@ -3806,6 +5061,7 @@ export const GovernanceReportReviewInputStatus = {
 } as const;
 
 export type GovernanceReportReviewInput = unknown & {
+  approverEmail?: string;
   status: GovernanceReportReviewInputStatus;
   /** @minLength 1 */
   rationale: string;
@@ -3960,72 +5216,279 @@ export interface WhiteLabelWorkspaceTelemetry {
   errors: WhiteLabelWorkspaceTelemetryErrorsItem[];
 }
 
-export type CrmContactStage = typeof CrmContactStage[keyof typeof CrmContactStage];
+export type CrmStrategyReviewEntryDisposition = typeof CrmStrategyReviewEntryDisposition[keyof typeof CrmStrategyReviewEntryDisposition];
 
 
-export const CrmContactStage = {
-  prospect: 'prospect',
-  qualified: 'qualified',
-  proposal: 'proposal',
-  negotiation: 'negotiation',
-  closed_won: 'closed_won',
-  closed_lost: 'closed_lost',
+export const CrmStrategyReviewEntryDisposition = {
+  included: 'included',
+  excluded: 'excluded',
 } as const;
 
-/**
- * @nullable
- */
-export type CrmContactCmmcPosture = typeof CrmContactCmmcPosture[keyof typeof CrmContactCmmcPosture] | null;
+export type CrmStrategyReviewEntryMatchStatus = typeof CrmStrategyReviewEntryMatchStatus[keyof typeof CrmStrategyReviewEntryMatchStatus];
 
 
-export const CrmContactCmmcPosture = {
-  none: 'none',
-  l1: 'l1',
-  l2: 'l2',
-  l3: 'l3',
+export const CrmStrategyReviewEntryMatchStatus = {
+  matched: 'matched',
+  suggested: 'suggested',
+  ambiguous: 'ambiguous',
+  unmatched: 'unmatched',
 } as const;
 
-export interface CrmContact {
-  id: number;
+export interface CrmStrategyReviewEntry {
+  proposalVersion?: string;
+  /** @nullable */
+  appliedContactId?: number | null;
+  id: string;
+  /** @nullable */
+  rank: number | null;
+  name: string;
+  company: string;
+  title: string;
+  /** @nullable */
+  email: string | null;
+  disposition: CrmStrategyReviewEntryDisposition;
+  exclusionReason: string;
+  proposedStrategy: CrmLeadStrategy;
+  matchStatus: CrmStrategyReviewEntryMatchStatus;
+  candidates: CrmContact[];
+}
+
+export type CrmStrategyImportReviewMode = typeof CrmStrategyImportReviewMode[keyof typeof CrmStrategyImportReviewMode];
+
+
+export const CrmStrategyImportReviewMode = {
+  review_only: 'review_only',
+} as const;
+
+export type CrmStrategyImportReviewSummary = {
+  total: number;
+  A: number;
+  B: number;
+  C: number;
+  excluded: number;
+  matched: number;
+  suggested: number;
+  ambiguous: number;
+  unmatched: number;
+};
+
+export interface CrmStrategyImportReview {
+  contacts?: CrmContact[];
+  sourceId: string;
+  sourceName: string;
+  sourceSha256: string;
+  preparedAt: string;
+  mode: CrmStrategyImportReviewMode;
+  summary: CrmStrategyImportReviewSummary;
+  rows: CrmStrategyReviewEntry[];
+}
+
+export type CrmStrategyApprovalFieldsItem = typeof CrmStrategyApprovalFieldsItem[keyof typeof CrmStrategyApprovalFieldsItem];
+
+
+export const CrmStrategyApprovalFieldsItem = {
+  priority: 'priority',
+  priorityRationale: 'priorityRationale',
+  relationshipType: 'relationshipType',
+  engagementStrategy: 'engagementStrategy',
+  followUpPlan: 'followUpPlan',
+  companyCoordinationNotes: 'companyCoordinationNotes',
+  verificationFlags: 'verificationFlags',
+  source: 'source',
+} as const;
+
+export type CrmStrategyApprovalNewContact = {
   firstName: string;
   lastName: string;
   /** @nullable */
-  email?: string | null;
-  /** @nullable */
-  phone?: string | null;
-  /** @nullable */
-  company?: string | null;
-  /** @nullable */
-  title?: string | null;
-  stage: CrmContactStage;
-  /** Truth Algorithm Omega score 0.0–1.0 */
-  omegaScore: number;
-  /** @nullable */
-  cmmcPosture?: CrmContactCmmcPosture;
-  tags: string[];
-  /** @nullable */
-  notes?: string | null;
-  /**
-     * SHA256 CRTA receipt hash for last action
-     * @nullable
-     */
-  crtaReceiptHash?: string | null;
-  createdAt: string;
-  updatedAt: string;
+  email: string | null;
+  company: string;
+  title: string;
+};
+
+export interface CrmStrategyApproval {
+  idempotencyKey: string;
+  entryId: string;
+  sourceSha256: string;
+  proposalVersion: string;
+  identityConfirmed: true;
+  /** @minItems 1 */
+  fields: CrmStrategyApprovalFieldsItem[];
+  contactId?: number;
+  expectedContactVersion?: string;
+  newContact?: CrmStrategyApprovalNewContact;
 }
 
-export type CrmContactImportInputMode = typeof CrmContactImportInputMode[keyof typeof CrmContactImportInputMode];
+export interface CrmStrategyApplication {
+  applicationId: string;
+  contact: CrmContact;
+  fields: string[];
+  createdContact: boolean;
+  replayed: boolean;
+}
+
+export interface CrmFollowUpCompanyHold {
+  leadContactId: number;
+  leadOutreachAt: string;
+  /** Human confirmation of shared company and actual lead outreach time */
+  confirmed: true;
+}
+
+export type CrmFollowUpPlanAnchorType = typeof CrmFollowUpPlanAnchorType[keyof typeof CrmFollowUpPlanAnchorType];
 
 
-export const CrmContactImportInputMode = {
-  preview: 'preview',
-  import: 'import',
+export const CrmFollowUpPlanAnchorType = {
+  activity: 'activity',
+  meeting: 'meeting',
+  confirmed_start: 'confirmed_start',
 } as const;
 
-export interface CrmContactImportInput {
-  /** @maxLength 1048576 */
-  csv: string;
-  mode: CrmContactImportInputMode;
+export interface CrmFollowUpPlan {
+  contactId: number;
+  /** @maxLength 300 */
+  title: string;
+  /** @maxLength 12000 */
+  notes: string;
+  anchorType: CrmFollowUpPlanAnchorType;
+  /** @nullable */
+  anchorId: number | null;
+  /** Operator-confirmed actual occurrence/start, never a future booking */
+  anchorAt: string;
+  confirmed: true;
+  /**
+     * @minimum 0
+     * @maximum 60
+     */
+  delayBusinessDays: number;
+  timezone: string;
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  localTime: string;
+  companyHold: CrmFollowUpCompanyHold | null;
+}
+
+export type CrmFollowUpCreationAnchorType = typeof CrmFollowUpCreationAnchorType[keyof typeof CrmFollowUpCreationAnchorType];
+
+
+export const CrmFollowUpCreationAnchorType = {
+  activity: 'activity',
+  meeting: 'meeting',
+  confirmed_start: 'confirmed_start',
+} as const;
+
+export interface CrmFollowUpCreation {
+  contactId: number;
+  /** @maxLength 300 */
+  title: string;
+  /** @maxLength 12000 */
+  notes: string;
+  anchorType: CrmFollowUpCreationAnchorType;
+  /** @nullable */
+  anchorId: number | null;
+  anchorAt: string;
+  confirmed: true;
+  /**
+     * @minimum 0
+     * @maximum 60
+     */
+  delayBusinessDays: number;
+  timezone: string;
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  localTime: string;
+  companyHold: CrmFollowUpCompanyHold | null;
+  idempotencyKey: string;
+  previewVersion: string;
+}
+
+export type CrmFollowUpPreviewCalendar = typeof CrmFollowUpPreviewCalendar[keyof typeof CrmFollowUpPreviewCalendar];
+
+
+export const CrmFollowUpPreviewCalendar = {
+  weekdays_only: 'weekdays_only',
+} as const;
+
+export interface CrmFollowUpPreview {
+  plan: CrmFollowUpPlan;
+  dueAt: string;
+  /** @nullable */
+  holdUntil: string | null;
+  sourceVersion: string;
+  calendar: CrmFollowUpPreviewCalendar;
+  previewVersion: string;
+}
+
+export type CrmFollowUpStatus = typeof CrmFollowUpStatus[keyof typeof CrmFollowUpStatus];
+
+
+export const CrmFollowUpStatus = {
+  open: 'open',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export type CrmFollowUpEffectiveStatus = typeof CrmFollowUpEffectiveStatus[keyof typeof CrmFollowUpEffectiveStatus];
+
+
+export const CrmFollowUpEffectiveStatus = {
+  scheduled: 'scheduled',
+  due: 'due',
+  held_company: 'held_company',
+  blocked_source_changed: 'blocked_source_changed',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface CrmFollowUp {
+  id: number;
+  contactId: number;
+  plan: CrmFollowUpPlan;
+  dueAt: string;
+  /** @nullable */
+  holdUntil: string | null;
+  /** @nullable */
+  replyAt: string | null;
+  /** @nullable */
+  replyNote: string | null;
+  status: CrmFollowUpStatus;
+  createdAt: string;
+  updatedAt: string;
+  version: string;
+  effectiveStatus: CrmFollowUpEffectiveStatus;
+}
+
+export type CrmFollowUpChangeAction = typeof CrmFollowUpChangeAction[keyof typeof CrmFollowUpChangeAction];
+
+
+export const CrmFollowUpChangeAction = {
+  complete: 'complete',
+  cancel: 'cancel',
+  reanchor: 'reanchor',
+  release_hold: 'release_hold',
+} as const;
+
+export interface CrmFollowUpChange {
+  action: CrmFollowUpChangeAction;
+  expectedVersion: string;
+  plan?: CrmFollowUpPlan;
+  /** Required for reanchor; binds the explicitly previewed replacement source and timing */
+  previewVersion?: string;
+  replyAt?: string;
+  replyNote?: string;
+  replyConfirmed?: true;
+}
+
+export type CrmFollowUpAnchorType = typeof CrmFollowUpAnchorType[keyof typeof CrmFollowUpAnchorType];
+
+
+export const CrmFollowUpAnchorType = {
+  activity: 'activity',
+  meeting: 'meeting',
+} as const;
+
+export interface CrmFollowUpAnchor {
+  id: number;
+  type: CrmFollowUpAnchorType;
+  label: string;
+  recordedAt: string;
 }
 
 export type CrmContactImportResultMode = typeof CrmContactImportResultMode[keyof typeof CrmContactImportResultMode];
@@ -4093,6 +5556,9 @@ export const CrmContactInputCmmcPosture = {
 } as const;
 
 export interface CrmContactInput {
+  leadStrategy?: CrmLeadStrategy | null;
+  /** @nullable */
+  assignedTo?: string | null;
   firstName: string;
   lastName: string;
   email?: string;
@@ -4128,6 +5594,9 @@ export const CrmContactUpdateCmmcPosture = {
 } as const;
 
 export interface CrmContactUpdate {
+  leadStrategy?: CrmLeadStrategy | null;
+  /** @nullable */
+  assignedTo?: string | null;
   firstName?: string;
   lastName?: string;
   email?: string;
@@ -4185,6 +5654,37 @@ export interface CrmDeal {
   crtaReceiptHash?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export type CrmOpportunityInputStage = typeof CrmOpportunityInputStage[keyof typeof CrmOpportunityInputStage];
+
+
+export const CrmOpportunityInputStage = {
+  qualified: 'qualified',
+  proposal: 'proposal',
+  negotiation: 'negotiation',
+} as const;
+
+export interface CrmOpportunityInput {
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  title: string;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  value: number;
+  stage?: CrmOpportunityInputStage;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  probability?: number;
+  closeDate: string;
+  /** @maxLength 20000 */
+  description?: string;
 }
 
 export type CrmDealInputStage = typeof CrmDealInputStage[keyof typeof CrmDealInputStage];
@@ -4302,8 +5802,14 @@ export interface CrmActivityInput {
   contactId?: number;
   dealId?: number;
   type: CrmActivityInputType;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   subject: string;
+  /** @maxLength 20000 */
   body?: string;
+  /** @maxLength 2000 */
   outcome?: string;
 }
 
@@ -6122,6 +7628,93 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  */
 export type GeospatialGovernanceSignatureParameter = string;
 
+export type ListRadiologicalEvidenceRuns200 = {
+  runs: RadiologicalEvidenceRun[];
+};
+
+export type ListAuditEvidenceActivityParams = {
+/**
+ * @minimum 1
+ */
+beforeId?: number;
+};
+
+export type ListAuditEvidenceReceiptsParams = {
+/**
+ * @minimum 1
+ */
+beforeId?: number;
+};
+
+export type VerifyOwnedAuditEvidenceChainParams = {
+/**
+ * @minLength 1
+ * @maxLength 128
+ */
+stream: string;
+};
+
+export type ListAirUploadsParams = {
+/**
+ * @minimum 0
+ */
+offset?: number;
+};
+
+export type GetGovernanceProvenanceParams = {
+/**
+ * @minimum 1
+ */
+projectId: number;
+/**
+ * @pattern ^[a-fA-F0-9]{64}$
+ */
+sha256?: string;
+};
+
+export type GetCybersecuritySourcesParams = {
+/**
+ * @minimum 1
+ */
+projectId?: number;
+/**
+ * @minimum 1
+ */
+pilotId?: number;
+};
+
+export type ListCrmSalesAiRunsParams = {
+/**
+ * @minimum 1
+ */
+contactId: number;
+/**
+ * @minimum 1
+ */
+dealId?: number;
+};
+
+export type ListCrmFollowUpsParams = {
+contactId?: number;
+};
+
+export type ListCrmFollowUpAnchorsParams = {
+contactId: number;
+};
+
+export type SyncConventionContacts200Summary = {
+  created: number;
+  updated: number;
+  unchanged: number;
+  skipped: number;
+  needs_review: number;
+};
+
+export type SyncConventionContacts200 = {
+  ok: boolean;
+  summary: SyncConventionContacts200Summary;
+};
+
 export type ListCalendlyMeetingsParams = {
 from?: string;
 to?: string;
@@ -6572,7 +8165,20 @@ limit?: number;
 export type ListCrmContactsParams = {
 stage?: string;
 search?: string;
+cmmcPosture?: ListCrmContactsCmmcPosture;
+company?: string;
+tag?: string;
 };
+
+export type ListCrmContactsCmmcPosture = typeof ListCrmContactsCmmcPosture[keyof typeof ListCrmContactsCmmcPosture];
+
+
+export const ListCrmContactsCmmcPosture = {
+  none: 'none',
+  l1: 'l1',
+  l2: 'l2',
+  l3: 'l3',
+} as const;
 
 export type ListCrmDealsParams = {
 stage?: string;
@@ -6582,7 +8188,15 @@ contactId?: number;
 export type ListCrmActivitiesParams = {
 contactId?: number;
 dealId?: number;
+/**
+ * @minimum 1
+ * @maximum 500
+ */
 limit?: number;
+/**
+ * @minimum 0
+ */
+offset?: number;
 };
 
 export type GetCrmAuditTrailParams = {

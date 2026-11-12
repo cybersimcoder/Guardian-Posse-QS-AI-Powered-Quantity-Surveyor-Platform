@@ -11,6 +11,7 @@ import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
 import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
 import { AuthProvider } from "@/lib/authContext";
+import CybersecurityResponses from "@/pages/CybersecurityResponses";
 import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
 import { resolveHostedClerkConfig } from "@/lib/hosted-clerk-config";
@@ -130,6 +131,7 @@ import HipaaGovernance from "@/pages/HipaaGovernance";
 
 import Dashboard from "@/pages/dashboard";
 import Hub from "@/pages/hub";
+import AirMonitoringSandbox from "@/pages/air-monitoring";
 import IntelligenceShowcase from "@/pages/intelligence";
 import FieldMode from "@/pages/FieldMode";
 import Downloads from "@/pages/Downloads";
@@ -188,6 +190,9 @@ import Documents from "@/pages/documents";
 import Settings from "@/pages/settings";
 import Legal from "@/pages/legal";
 import About from "@/pages/about";
+import OfficeGovernanceDemo from "@/pages/office-governance-demo";
+import RtosTelemetry from "@/pages/rtos-telemetry";
+import RadiologicalSurveyDemo from "@/pages/radiological-survey-demo";
 import Team from "@/pages/team";
 import Family from "@/pages/family";
 import Trust from "@/pages/trust";
@@ -254,6 +259,7 @@ import PcmCmiiPage from "@/pages/project/pcm-cmii";
 import PcmSpinePage from "@/pages/project/pcm-spine";
 import CmmcEvidence from "@/pages/CmmcEvidence";
 import EvidencePackages from "@/pages/EvidencePackages";
+import AuditEvidence from "@/pages/AuditEvidence";
 import EvidenceCollectionCenter from "@/pages/EvidenceCollectionCenter";
 import AiRiskRegister from "@/pages/AiRiskRegister";
 import CmmcMonitor from "@/pages/CmmcMonitor";
@@ -327,6 +333,12 @@ import CustomerReleaseApp from "@/pages/CustomerWorkspace";
 
 if (typeof console !== "undefined") {
   console.info(`[guardian-qs] Mirroring ${CALC_ROUTE_COUNT} kojie-tools calculator routes under /calc/*`);
+}
+
+function ProjectAirMonitoring({ params }: { params: { id?: string } }) {
+  const id = Number(params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) return <NotFound />;
+  return <AirMonitoringSandbox key={id} projectId={id} />;
 }
 
 const queryClient = new QueryClient({
@@ -791,6 +803,7 @@ function GatedRouter() {
             <Route path="/" component={Hub} />
             <Route path="/full-hub-install" component={FullHubInstallPage} />
             <Route path="/dashboard" component={Dashboard} />
+            <Route path="/cybersecurity-responses" component={CybersecurityResponses} />
             <Route path="/signin">{() => <Redirect to="/dashboard" />}</Route>
             <Route path="/intelligence" component={IntelligenceShowcase} />
             <Route path="/field-mode" component={FieldMode} />
@@ -803,6 +816,8 @@ function GatedRouter() {
             <Route path="/projects/:id/ask" component={AskQuestion} />
             <Route path="/projects/:id/measurements" component={MeasurementsDashboard} />
             <Route path="/projects/:id/claims" component={ProgressClaims} />
+            <Route path="/projects/:id/air-monitoring" component={ProjectAirMonitoring} />
+            <Route path="/project/:id/air-monitoring" component={ProjectAirMonitoring} />
             <Route path="/projects/:id/marssim" component={MarssimSurvey} />
             <Route path="/projects/:id/marsame" component={MarsamePage} />
             <Route path="/projects/:id/alara" component={ALARADashboard} />
@@ -864,6 +879,7 @@ function GatedRouter() {
             <Route path="/reports" component={Reports} />
             <Route path="/documents" component={Documents} />
             <Route path="/settings" component={Settings} />
+            <Route path="/audit-evidence" component={AuditEvidence} />
             <Route path="/blogs" component={Blogs} />
             <Route path="/community" component={Community} />
             <Route path="/site-intelligence" component={SiteIntelligenceBrief} />
@@ -1134,6 +1150,10 @@ function Router() {
   if (normalized === "/about") return <PublicShell><About /></PublicShell>;
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
   if (normalized === "/family") return <PublicShell><Family /></PublicShell>;
+  if (normalized === "/office-governance-demo") return <PublicShell><OfficeGovernanceDemo /></PublicShell>;
+  if (normalized === "/rtos-telemetry") return <PublicShell><RtosTelemetry /></PublicShell>;
+  if (normalized === "/radiological-survey-demo") return <PublicShell><RadiologicalSurveyDemo /></PublicShell>;
+  if (normalized === "/air-monitoring-sandbox") return <PublicShell><AirMonitoringSandbox /></PublicShell>;
   if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;
   if (normalized === "/partners/nls") return <PublicShell><NLSPartner /></PublicShell>;
   if (normalized === "/partners/brown-ai") return <PublicShell><BrownAiPartner /></PublicShell>;
@@ -1199,8 +1219,43 @@ class ClerkErrorBoundary extends React.Component<
 }
 
 function ClerkProviderWithRoutes() {
-  const [, setLocation] = useLocation();
+  const [currentLocation, setLocation] = useLocation();
   const brownFederalAuth = isBrownFederalAuthFlow();
+
+  // The existing root landing document is public, too. Keep the marketing CTA
+  // available without initializing identity; Router preserves domain redirects.
+  // Private workspace paths still pass through Clerk and the existing gate.
+  if (normalizedAppPath(currentLocation) === "/") {
+    return <QueryClientProvider client={queryClient}><TooltipProvider>
+      <Router /><Toaster />
+    </TooltipProvider></QueryClientProvider>;
+  }
+
+  // Intentional fixed-reference public demo: renders without Clerk so it stays
+  // available when authentication services are unavailable. No gated route is affected.
+  if (normalizedAppPath(currentLocation) === "/radiological-survey-demo") {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <PublicShell><RadiologicalSurveyDemo /></PublicShell>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
+
+  // Browser-only air-monitoring sandbox. Does not read project APIs, accept
+  // device connections, or turn a project query parameter into authorization.
+  if (normalizedAppPath(currentLocation) === "/air-monitoring-sandbox") {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <PublicShell><AirMonitoringSandbox /></PublicShell>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <ClerkProvider

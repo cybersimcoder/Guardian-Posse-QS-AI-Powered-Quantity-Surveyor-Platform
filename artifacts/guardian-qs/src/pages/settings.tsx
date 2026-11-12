@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Settings2, Link as LinkIcon, Database, Cpu, CheckCircle2, XCircle, Loader2, Eye, EyeOff, Save, Wifi, WifiOff, RefreshCw, AlertTriangle, Timer, ShieldCheck, Zap, Radio, Users, KeyRound, ExternalLink, FlaskConical } from "lucide-react";
+import { Link } from "wouter";
+import { Archive } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -447,6 +449,17 @@ export default function Settings() {
 
         {/* ── Local AI (Spark / Ollama) ─ desktop toolkit only ─────────────── */}
         <SparkModelPicker />
+
+        <Card className="bg-card border-border" data-testid="card-audit-evidence">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 font-display"><Archive className="w-5 h-5 text-primary" /> Audit &amp; Evidence</CardTitle>
+            <CardDescription>See where your audit rows, AUR receipts and canonical snapshots reside, and retain exact SHA-256 checked snapshot files for your account.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            <Link href="/audit-evidence" className="inline-flex items-center gap-2 rounded-md border border-primary/30 px-3 py-1.5 text-sm text-primary hover:bg-primary/10" data-testid="link-settings-audit-evidence">Open Audit &amp; Evidence</Link>
+            <a href="/ai-governance-evidence/packages" className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground" data-testid="link-settings-evidence-packages">Canonical Evidence Packages <ExternalLink className="w-3.5 h-3.5" /></a>
+          </CardContent>
+        </Card>
 
         {/* ── AI Agent Configuration ─────────────────────────────────────────── */}
         <Card className="bg-card border-border">

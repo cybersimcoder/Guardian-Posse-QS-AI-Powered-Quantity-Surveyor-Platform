@@ -1,18 +1,45 @@
 #!/usr/bin/env python3
-"""Assemble the single offline operator manual without executing its commands."""
+"""Assemble the single offline operator manual without executing operator commands."""
 import base64
 import hashlib
 import html
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MASTER = "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md"
 INSTALL = "docs/offline-edition/FULL_HUB_INSTALL.md"
 DAILY = "docs/offline-edition/DAILY_OPERATOR_SOP.md"
+PRESERVATION_PLAN = "docs/offline-edition/MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md"
 APPS = "scripts/offline/check-full-hub-links.mjs"
 LOGO = "artifacts/guardian-qs/public/guardian-posse-logo.png"
+RTOS_APPROVAL = "scripts/offline/collect-gp-rtos-mac-approval.py"
+PUBLISHER_READONLY = "scripts/offline/mac-nucleus-publisher-readonly.cjs"
+PUBLISHER_RENDERER = "scripts/offline/render-mac-nucleus-publisher-readonly.cjs"
 OUT = ROOT / "generated-artifacts/guardian-posse-operator-manual"
+
+def approval_export_block():
+    return ("```sh\n/usr/bin/python3 -I -S -B <<'GP_RTOS_APPROVAL_EXPORT'\n"
+            + (ROOT / RTOS_APPROVAL).read_text()
+            + "GP_RTOS_APPROVAL_EXPORT\n```")
+
+def publisher_readonly_block():
+    # Contract-tested against the existing standalone handoff renderer.
+    command = (
+        "/usr/bin/env -u NODE_OPTIONS -u NODE_PATH -u NODE_USE_ENV_PROXY "
+        "-u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy "
+        "node --input-type=commonjs <<'GP_MAC_PUBLISHER_READONLY'\n"
+        "const helper={exports:{}};\n(function(require,module,exports){\n"
+        + (ROOT / PUBLISHER_READONLY).read_text()
+        + "\n})(require,helper,helper.exports);\n"
+        "// Optional: specify the EXISTING runtime and actual ports here; never use a fresh build as identity custody.\n"
+        "const options={};\n"
+        "(async()=>{try{console.log(JSON.stringify(await helper.exports.collect(options)));}catch(e){\n"
+        'console.log(JSON.stringify({status:"STOPPED",reason:/^[A-Z][A-Z0-9_]{0,99}$/.test(e.code||"")?e.code:"UNVERIFIED",productionReady:false}));process.exitCode=1;}})();\n'
+        "GP_MAC_PUBLISHER_READONLY"
+    )
+    return "```sh\n" + command + "\n```"
 
 
 def assemble():
@@ -29,7 +56,7 @@ def assemble():
         daily, flags=re.M,
     )
     apps = re.findall(r'\["([^"]+)", (\d+), "([^"]+)"\]', (ROOT / APPS).read_text())
-    if len(apps) != 12:
+    if len(apps) != 11 or len({app[0] for app in apps}) != 11:
         raise ValueError("Review changed Hub application inventory before issuing manual")
     inventory = "\n".join([
         "| Delivered application | Checker default port | Base path |",
@@ -40,6 +67,21 @@ def assemble():
         "{{SOURCE_STAGING_BLOCK}}": staging[0],
         "{{DAILY_OPERATIONS}}": daily,
         "{{HUB_APPLICATION_INVENTORY}}": inventory,
+        "{{RTOS_APPROVAL_EXPORT_BLOCK}}": approval_export_block(),
+        "{{MAC_PUBLISHER_READONLY_BLOCK}}": publisher_readonly_block(),
+        "{{MAC_TELEMETRY_SETUP_BLOCK}}": subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-setup.cjs').instructions())"],
+            cwd=ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout,
+        "{{MAC_CONTROLLED_RESTART_EXECUTION_BLOCK}}": subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-controlled-restart.cjs').instructions())"],
+            cwd=ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout,
+        "{{MAC_PRESERVATION_PLAN}}": re.sub(
+            r"^(#{1,6}) (.*)$",
+            lambda m: "#" * min(len(m[1]) + 1, 6) + " " + m[2],
+            (ROOT / PRESERVATION_PLAN).read_text(), flags=re.M,
+        ),
     }.items():
         if source.count(marker) != 1:
             raise ValueError(f"Expected one assembly marker: {marker}")
@@ -156,7 +198,32 @@ def build():
     markdown = assemble()
     body, toc = render(markdown)
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
-    inputs = [MASTER, INSTALL, DAILY, APPS, LOGO, "scripts/offline/build-operator-manual.py"]
+    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, APPS, LOGO, RTOS_APPROVAL,
+              PUBLISHER_READONLY, PUBLISHER_RENDERER,
+              "scripts/offline/prepare-mac-telemetry.cjs",
+              "scripts/offline/mac-nucleus-settings-readonly.cjs",
+              "scripts/offline/mac-nucleus-keychain-readonly.cjs",
+              "scripts/offline/initialize-mac-telemetry-journals.cjs",
+              "scripts/offline/render-mac-telemetry-journal-init.cjs",
+              "scripts/offline/mac-telemetry-activation-preflight.cjs",
+              "scripts/offline/render-mac-telemetry-activation.cjs",
+              "scripts/offline/mac-telemetry-recovery-backup.cjs",
+              "scripts/offline/render-mac-telemetry-recovery-backup.cjs",
+              "scripts/offline/mac-telemetry-launcher-edit.cjs",
+              "scripts/offline/render-mac-telemetry-launcher-edit.cjs",
+              "scripts/offline/mac-telemetry-postedit-readonly.cjs",
+              "scripts/offline/render-mac-telemetry-postedit-readonly.cjs",
+              "scripts/offline/render-mac-telemetry-restart-procedure.cjs",
+              "scripts/offline/render-mac-telemetry-resilience-qualification.cjs",
+              "scripts/offline/mac-telemetry-reboot-baseline.cjs",
+              "scripts/offline/render-mac-telemetry-reboot-baseline.cjs",
+              "scripts/offline/mac-telemetry-controlled-restart.cjs",
+              "scripts/offline/mac-restart-node-launcher.cjs",
+              "scripts/offline/render-mac-telemetry-controlled-restart.cjs",
+              "scripts/offline/repair-mac-listener-parser.cjs",
+              "scripts/offline/render-mac-listener-parser-repair.cjs",
+              "scripts/offline/render-mac-telemetry-setup.cjs",
+              "scripts/offline/build-operator-manual.py"]
     hashes = [(p, hashlib.sha256((ROOT / p).read_bytes()).hexdigest()) for p in inputs]
     links = "".join(
         f'<a class="level-{level}" href="#{anchor}">{html.escape(title)}</a>'

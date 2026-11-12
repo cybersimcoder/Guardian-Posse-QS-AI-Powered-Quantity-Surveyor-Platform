@@ -1,0 +1,38 @@
+[Unit]
+Description=Guardian Posse verification enclave - synthetic Ubuntu pilot ONLY
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=gp-ubuntu-pilot
+Group=gp-ubuntu-pilot
+WorkingDirectory=/opt/guardian-posse-ubuntu-pilot/current
+EnvironmentFile=/etc/guardian-posse-ubuntu-pilot/pilot.env
+ExecStartPre=/usr/bin/node /opt/guardian-posse-ubuntu-pilot/current/runtime.mjs --check
+ExecStart=/usr/bin/node /opt/guardian-posse-ubuntu-pilot/current/runtime.mjs
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+ReadWritePaths=/var/lib/guardian-posse-ubuntu-pilot
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -25,6 +25,7 @@ import {
   AlertTriangle
 } from "lucide-react";
 import { format } from "date-fns";
+import ContactTagsEditor from "@/components/tags/ContactTagsEditor";
 
 function InvoiceStatusBadge({ status }: { status: Invoice["status"] }) {
   if (status === "paid") {
@@ -229,6 +230,12 @@ function ClientDetailsPane({ id }: { id: number }) {
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <Card className="bg-card/30 border-border/50 rounded-none" data-testid="card-client-tags">
+          <CardContent className="p-4">
+            <ContactTagsEditor contactId={contact.id} label="Client contact tags" />
+          </CardContent>
+        </Card>
+
         {/* Financial Summary */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-card/40 border border-border p-4 flex flex-col justify-between">

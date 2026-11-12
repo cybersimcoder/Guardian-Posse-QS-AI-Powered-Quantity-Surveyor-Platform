@@ -764,6 +764,16 @@ export default function ProjectDetail() {
       stat: "C-14 · H-3",
     }] : []),
     {
+      title: "Nuclear Air Monitoring",
+      desc: "Raw iCAM workbook to daily calculation table to chart. Save exact originals with unapproved calculation drafts to private project history.",
+      path: `/projects/${id}/air-monitoring?${new URLSearchParams({ projectName: project.name }).toString()}`,
+      icon: <Activity className="w-6 h-6" />,
+      color: "from-cyan-500/20 to-transparent",
+      border: "hover:border-cyan-500/50",
+      iconBg: "bg-cyan-500/10 text-cyan-300",
+      stat: "Project draft · Unapproved",
+    },
+    {
       title: "Project Controls",
       desc: "EVM snapshots, Bill of Quantities, S-curve, and full change order log with DOE 413.3B materiality testing.",
       path: `/projects/${id}/controls`,

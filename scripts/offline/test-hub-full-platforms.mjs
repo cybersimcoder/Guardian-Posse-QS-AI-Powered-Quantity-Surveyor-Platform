@@ -29,7 +29,8 @@ exit 0
   const full = run(["--full-platforms"]);
   assert.equal(full.status, 1);
   assert.ok(full.stdout.includes('"service":"guardian-crm","port":5177,"status":"occupied"'));
-  assert.equal(full.stdout.trim().split("\n").length, 15);
+  assert.equal(full.stdout.trim().split("\n").length, 14);
+  assert.ok(!full.stdout.includes("bfs-recruiter-guide-reference"));
   assert.equal(readFileSync(envFile, "utf8"), original,
     "full-platform preflight must not change the preserved configuration");
 

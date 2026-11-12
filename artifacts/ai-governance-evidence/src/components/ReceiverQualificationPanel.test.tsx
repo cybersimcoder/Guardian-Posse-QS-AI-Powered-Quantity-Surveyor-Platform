@@ -14,13 +14,15 @@ let stored: unknown = null;
 const show = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
   <ReceiverQualificationPanel /></QueryClientProvider>);
 beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem("gp_session_token", "fixture-session");
   stored = null; vi.clearAllMocks();
   vi.mocked(apiFetch).mockImplementation(async (path, options) => {
     if (options?.method === "POST") { stored = { qualification: report, receiptId: 42 }; return stored; }
     return path.includes("/projects/8/") ? { qualification: null, receiptId: null } : stored ?? { qualification: null, receiptId: null };
   });
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); localStorage.clear(); });
 describe("receiver qualification controls", () => {
   it("does not assume a project or invent a successful connection", () => {
     show();

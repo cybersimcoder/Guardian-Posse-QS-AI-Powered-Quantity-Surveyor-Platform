@@ -3,7 +3,7 @@
 gp_hub_require_platform_sources() {
   local root="$1" app item
   local apps=(
-    guardian-qs forward-plan-engine bfs-recruiter-guide-reference guardianposse-grid guardian-crm
+    guardian-qs forward-plan-engine guardianposse-grid guardian-crm
     verified-legal-ai ai-governance-evidence kojie-tools kojie-talent-scout
     sovereign-wl-composer lsoa-desktop-agent autospec
   )
@@ -27,5 +27,5 @@ gp_hub_require_platform_sources() {
       return 1
     fi
   done
-  echo "FULL_PLATFORM_SOURCE_PRESENT 12 (source presence only; not build or native acceptance)"
+  echo "FULL_PLATFORM_SOURCE_PRESENT ${#apps[@]} (source presence only; not build or native acceptance)"
 }

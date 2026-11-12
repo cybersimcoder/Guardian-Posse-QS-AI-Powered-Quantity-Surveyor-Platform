@@ -55,6 +55,22 @@ failure must not be mistaken for proof that the access-control rule is wrong.
 repair test infrastructure where appropriate, retain positive and negative
 authorization assertions, and require the full hosted gates before merging.
 
+Frontend build freshness must compare exact source and output content rather
+than source/build timestamps. The operator explicitly approved this boundary.
+
+**Why:** Identical-byte checkouts can refresh modification times without changing
+the compiled inputs. Timestamp gates then reject good builds, while partial
+source inventories can incorrectly accept stale builds.
+
+**How to apply:** Preserve rejection of real source/dependency/output changes,
+missing build records and wrong deployment bases while allowing identical-byte
+checkouts. Bind cached archives to the verified frontend generation and reject
+mid-build drift. Include cross-artifact compiled sources and additional HTML
+entrypoints, not just the main app source directory. After actual source
+reconciliation, rebuild every affected surface and its delivery inventory.
+Build checksums are not publisher signatures or release approval; never
+retrofit approval onto preexisting output.
+
 The operator requires Linux, Windows and macOS compatibility, with a Linux
 sandbox as the first update/qualification target and the GitHub baseline feeding
 the Mac download.
@@ -67,3 +83,16 @@ not satisfy the complete ecosystem requirement.
 Identify the actual sandbox before treating the cloud workspace as that target,
 and require platform-specific operational evidence before claiming Windows or
 Mac acceptance.
+
+Discover the existing dependency store with its nonsecret XDG/tool configuration
+before constructing the credential-free build environment; then pass the chosen
+store explicitly. Keep package-manager discovery independent of `which`.
+
+**Why:** This Linux sandbox lacked `which`, and its pnpm store followed
+`XDG_DATA_HOME` rather than the detached build HOME. A clean environment otherwise
+selected a nonexistent store even though all required cached packages were present.
+
+**How to apply:** Verify the selected manager version, freeze dependency resolution,
+disable hooks and downloads, and retain the zero-download result. Cache-assisted
+Linux success does not qualify the Mac's architecture-specific packages or a
+cold disconnected target; use the same-Mac preparation and acceptance gates.

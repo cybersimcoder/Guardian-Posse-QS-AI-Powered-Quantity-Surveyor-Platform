@@ -1,46 +1,60 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Collect from './Collect';
-import { downloadEvidencePack, EvidencePackDownloadError } from '@/lib/evidencePackDownload';
 
-vi.mock('@/lib/evidencePackDownload', async importOriginal => ({
-  ...await importOriginal<typeof import('@/lib/evidencePackDownload')>(),
-  downloadEvidencePack: vi.fn(),
-}));
-vi.mock('@/lib/auth', () => ({ getToken: () => null }));
-vi.mock('@/components/EvidenceChainStatus', () => ({ default: () => null }));
+let scope = 'anonymous';
+vi.mock('@/lib/projectGovernanceApi', () => ({ sessionScope: () => scope }));
+vi.mock('@/lib/api', () => ({ getApiBase: () => '', apiHeaders: () => ({}) }));
+
+const clients: QueryClient[] = [];
+function renderCollect() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  clients.push(client);
+  return render(<QueryClientProvider client={client}><Collect /></QueryClientProvider>);
+}
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
 beforeEach(() => {
-  vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 500, headers: { 'Content-Type': 'application/json' } })));
-  vi.mocked(downloadEvidencePack).mockReset();
+  scope = 'anonymous';
+  localStorage.clear();
+  vi.stubGlobal('fetch', vi.fn());
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-
-it('shows HTTP failure visibly, restores retry, and never claims a saved file', async () => {
-  vi.mocked(downloadEvidencePack).mockRejectedValueOnce(new EvidencePackDownloadError('http', 500));
-  render(<Collect />);
-  fireEvent.click(screen.getByRole('button', { name: 'Export Pack' }));
-  expect((await screen.findByRole('alert')).textContent).toContain('HTTP 500');
-  expect((screen.getByRole('button', { name: 'Export Pack' }) as HTMLButtonElement).disabled).toBe(false);
-  expect(screen.queryByText(/Download requested/)).toBeNull();
+afterEach(() => {
+  cleanup();
+  clients.splice(0).forEach(client => client.clear());
+  vi.unstubAllGlobals();
 });
 
-it('disables duplicate exports, clears stale errors on retry and reports only a requested download', async () => {
-  vi.mocked(downloadEvidencePack).mockRejectedValueOnce(new EvidencePackDownloadError('http', 403));
-  render(<Collect />);
-  const button = screen.getByRole('button', { name: 'Export Pack' }) as HTMLButtonElement;
-  fireEvent.click(button);
-  await screen.findByRole('alert');
-  let finish!: () => void;
-  vi.mocked(downloadEvidencePack).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
-  fireEvent.click(button);
-  fireEvent.click(button);
-  expect(button.disabled).toBe(true);
-  expect(button.getAttribute('aria-busy')).toBe('true');
-  expect(screen.queryByRole('alert')).toBeNull();
-  expect(downloadEvidencePack).toHaveBeenCalledTimes(2);
-  finish();
-  await waitFor(() => expect(button.disabled).toBe(false));
-  expect(screen.getByRole('status').textContent).toContain('Download requested');
-  expect(screen.queryByRole('alert')).toBeNull();
-  expect(downloadEvidencePack).toHaveBeenLastCalledWith('/api/otcomply/intelligence/evidence/pack', { 'Content-Type': 'application/json' });
+it('shows the signed-out boundary without fetching or claiming collected evidence', () => {
+  renderCollect();
+  expect(screen.getByTestId('sources-signed-out').textContent).toContain('Sign in');
+  expect(fetch).not.toHaveBeenCalled();
+  expect(screen.getByRole('link', { name: 'Collect evidence' }).getAttribute('href')).toBe('/cmmc-l2');
+  expect(screen.getByRole('link', { name: 'Review pilot scope' }).getAttribute('href')).toBe('/nuclear-compliance');
+  expect(screen.queryByRole('button', { name: 'Export Pack' })).toBeNull();
+  expect(screen.queryByTestId('text-collection-coverage')).toBeNull();
+});
+
+it('keeps authorization failures visible, then distinguishes a recovered empty inventory', async () => {
+  scope = 'fixture-user';
+  let denied = true;
+  vi.mocked(fetch).mockImplementation(async () => denied
+    ? json(403, { error: 'forbidden' })
+    : json(200, {
+        selection: { projectId: null, pilotId: null },
+        projects: [], pilots: [], artifacts: [], poams: [],
+        baselineControls: 110, collectedControls: null,
+        sourceErrors: [], truncated: false, limitations: [],
+      }));
+  renderCollect();
+  expect((await screen.findByRole('alert')).textContent).toContain('not authorized');
+  expect(screen.queryByTestId('sources-no-projects')).toBeNull();
+  expect(screen.queryByTestId('text-collection-coverage')).toBeNull();
+  denied = false;
+  fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+  await screen.findByTestId('sources-no-projects');
+  await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  expect(screen.getByRole('link', { name: /Open QS projects/ }).getAttribute('href')).toBe('/projects');
 });

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.2.0
  */
 import type { LandingTelemetryEventKind } from './landingTelemetryEventKind';
+import type { PublicCybersecurityResponse } from './publicCybersecurityResponse';
 
 export interface LandingTelemetryEvent {
   id: string;
@@ -16,4 +17,5 @@ export interface LandingTelemetryEvent {
   decision: string;
   receipt: string;
   assurance: string;
+  response?: PublicCybersecurityResponse;
 }

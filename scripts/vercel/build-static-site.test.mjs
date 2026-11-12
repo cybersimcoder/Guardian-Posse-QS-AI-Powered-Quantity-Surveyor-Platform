@@ -148,8 +148,8 @@ test("synthetic twelve-app assembly qualifies HTML resources, preserves other by
   const f = fixture(t);
   const before = inputSnapshot(f.specs);
   const inventory = assembleStaticOutputs(f.specs, f.container);
-  assert.equal(inventory.files.length, 12 * 5);
-  assert.equal(inventory.excluded.length, 12 * 2);
+  assert.equal(inventory.files.length, 11 * 5);
+  assert.equal(inventory.excluded.length, 11 * 2);
   assert.equal(inventory.productionReady, false);
   assert.equal(inventory.qualification,
     "ASSEMBLED_FILES_ONLY_NOT_HTTP_AUTHENTICATION_OR_DEPLOYMENT_ACCEPTANCE");
@@ -288,7 +288,7 @@ test("resource scanner does not adopt HTML-looking strings in comments or inline
     '<!-- <script src="/missing-comment.js"></script> -->' +
     '<script>const template=\'<img src="/missing-template.svg">\';</script></body>'));
   const inventory = assembleStaticOutputs(f.specs, f.container);
-  assert.equal(inventory.files.length, 60);
+  assert.equal(inventory.files.length, 11 * 5);
   assert.equal(inventory.resourceInspectionScope, "HTML_RESOURCE_ATTRIBUTES_AND_CSS_URL_FUNCTIONS_ONLY");
 });
 test("excluded files are named in the private inventory without reading or copying their contents", t => {

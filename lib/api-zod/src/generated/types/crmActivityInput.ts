@@ -11,7 +11,13 @@ export interface CrmActivityInput {
   contactId?: number;
   dealId?: number;
   type: CrmActivityInputType;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   subject: string;
+  /** @maxLength 20000 */
   body?: string;
+  /** @maxLength 2000 */
   outcome?: string;
 }

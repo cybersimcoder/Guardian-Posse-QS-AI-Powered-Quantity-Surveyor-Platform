@@ -122,6 +122,19 @@ A launchd plist's working directory is supervisor configuration, not evidence
 that the API listener executes from that checkout. Terminal working directory
 also has no bearing on which process answers a localhost HTTP probe.
 
+Conventional Hub folder names are not an exhaustive runtime inventory. If a
+listener does not match those folders, inspect its actual working directory
+before choosing an update target. A Git root found there must also belong to
+the application: nginx can report the Homebrew repository, not Hub source.
+
+**Why:** Native observations found API, frontend and codec listeners sharing a
+separately staged installation candidate while older conventional Hub checkouts
+still existed. The nginx listener independently reported Homebrew's Git identity.
+
+**How to apply:** Preserve every retained checkout, bind the update to the
+observed application source, and keep gateway ownership separate. An unmatched
+folder label is a diagnostic limitation, not evidence of a broken runtime.
+
 **Why:** A Mac reported healthy dashboard/API responses and a configured older
 Hub supervisor while the operator reported starting the API from fresh source.
 Those observations cannot establish one active source identity without listener
@@ -170,7 +183,8 @@ allowed pinned source preparation without reusing an occupied fresh-Hub
 destination. Successful source staging does not approve that folder for runtime
 activation or establish the installed Hub's identity.
 
-The protected working installation is `$HOME/GuardianPosseHub`.
+The original state-bearing `$HOME/GuardianPosseHub` remains protected; this
+path is not a permanent assertion of which installation is currently running.
 The operator temporarily moved it under `$HOME/Builds`, where native process
 observations found it while the loaded launchd configuration still named the
 Home location. The operator then returned it to the Home location; native
@@ -305,6 +319,21 @@ Neither matching client versions nor an empty destination removes those risks.
 preconditions are observed. Catalog risk screening is not archive review;
 unsupported objects or uncertain external effects stop restoration.
 
+State-preserving Hub database archives and their private schema-review material
+must retain database ownership and grant metadata. Suppressing ownership or
+privileges for an isolated restore is a separate, reviewed execution choice.
+Cluster role definitions, application files and signing keys are separate
+recovery scopes, not implied by a per-database archive.
+
+**Why:** The operator requires the working identities and local state to survive
+the Hub update. A data-only or permission-suppressed test restore cannot establish
+that the original authorization configuration is recoverable.
+
+**How to apply:** Preserve this metadata in the retained archive and full local
+schema extraction, disclose omitted recovery scopes, and review owner/grant
+effects before authorizing any restore. Never change the live roles or grants
+to make a qualification test pass.
+
 Split backup creation from executable archive approval and isolated restore.
 A readable archive and extracted schema establish review material, not recovery.
 
@@ -317,6 +346,17 @@ later review and restoration to their exact bytes, and keep recovery unaccepted
 until an actual isolated restore is verified. Preserve partial files on failure.
 Do not upload schema contents or treat checksums, listings, filesystem encryption
 or operator-declared sync exclusions as signed recovery or enforcement evidence.
+
+Treat schema-review diagnostic counts as analyzer-dependent observations, not
+distinct executable dependencies, archive defects or proof of byte drift.
+
+**Why:** A native review returned inflated expression/call-like totals while
+all retained-file hashes still matched. Matching helpers and successful source
+tests did not establish that the diagnostic's extraction boundaries were correct.
+
+**How to apply:** Require bounded, non-overlapping expression extraction and
+separate identity/type-modifier accounting; retain unknown semantics. Compare
+independently verified archive bindings, not changing analyzer totals, for drift.
 
 A diagnostic's `backupCreated: false` describes that invocation, not the absence
 of earlier retained backups. Check existing source-bound receipts before
@@ -551,3 +591,52 @@ those errors as runtime failures would invite unnecessary service changes.
 copyable block. When returned output is accidentally executed, clarify the
 distinction and repeat only the intended read-only command; do not reinstall or
 restart services to repair a paste error.
+
+## Legacy service shutdown compatibility
+
+Do not rewrite an older installed LaunchAgent merely to satisfy a newer shutdown
+controller's required logging-wrapper format. Matching service labels, working
+directories and entry paths establish configuration correspondence only.
+
+**Why:** The older Mac service definitions referenced the intended Hub entry
+paths without the wrapper required by the new controller, so its preview refused
+before shutdown. That compatibility refusal did not establish a broken runtime.
+
+**How to apply:** Keep preview refusal separate from shutdown failure. Any
+separately approved native unload must first bind the loaded job's process owner,
+working directory and complete command to the retained definition, recheck for
+changes, and target only the named Hub/tray jobs. Preserve definitions and state;
+job unload alone does not establish that all child listeners have exited.
+
+## Inventory preflight before maintenance downtime
+
+Verify the candidate's complete source inventory as well as its Git pin before
+stopping an existing Hub. A clean exact Git checkout does not establish that its
+committed delivery manifest agrees with the committed files.
+
+**Why:** An installation handoff passed Git provenance but stopped after Hub
+shutdown because the published manifest described older instruction-file bytes.
+The guard correctly refused before migration; the ordering caused avoidable
+downtime.
+
+**How to apply:** Check both gates on the exact delivered candidate while the
+old Hub remains available. Correct stale inventories in a separately reviewed
+candidate, retain historical source and build evidence, and never delete the
+manifest, relax verification or patch the physical checkout to proceed.
+
+## Resume after state migration
+
+Once state migration has completed and installation has updated the destination
+configuration, preserve that destination and resume installation there rather
+than blindly repeating migration from the old Hub.
+
+**Why:** A dependency-tool lookup failure occurred after successful state copy
+and managed configuration updates. Repeating the original migration could
+conflict with the destination's now-intentionally-changed state.
+
+**How to apply:** Check the completed receipt and absence of a migration blocker,
+retain the exact source pin and dependency hooks-off policy, and review the
+installer's ordinary rerun behavior before omitting migration flags. In
+particular, refuse a resume that would reset custom codebook or SpiderClaw
+custody paths. Keep tool-lookup adjustments process-scoped; do not change global
+links or patch verified source merely to expose an already installed compiler.

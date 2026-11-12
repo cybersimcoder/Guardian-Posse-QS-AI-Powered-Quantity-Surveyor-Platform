@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { SalesEnclaveIntake } from "@/components/cui/EnclaveOperations";
+import ContactJourney from "@/components/ContactJourney";
+import LiveSalesExample from "@/components/LiveSalesExample";
+import GovernedSalesAi from "@/components/GovernedSalesAi";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function djb2(s: string): number {
@@ -106,7 +109,7 @@ function LiveDemo() {
       <div className="flex items-center gap-2 mb-5">
         <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
         <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">
-          Live Demo · Zapier → GP Relay → Local AI → VeriGate Receipt
+          Simulation · not real sales activity · Zapier → GP Relay → Local AI → VeriGate Receipt
         </span>
       </div>
 
@@ -421,6 +424,18 @@ export default function SalesAi() {
         </div>
       </section>
 
+      <section className="py-10 px-6 border-b border-border/20" data-testid="section-live-bridge">
+        <div className="max-w-5xl mx-auto space-y-2">
+          <p className="text-xs font-mono text-muted-foreground">Live contact bridge: real CRM contacts, opportunities and logged meetings. The AI brief link opens the working brief generator.</p>
+          <ContactJourney here="/sales-ai" title="Live contact bridge" />
+          <Link href="/strategy-import-review" data-testid="link-sales-strategy-review" className="inline-flex items-center gap-2 text-sm text-primary hover:underline">
+            Review prepared contact strategy import (read-only) <ArrowRight className="w-4 h-4" />
+          </Link>
+          <LiveSalesExample />
+          <GovernedSalesAi />
+        </div>
+      </section>
+
       <section id="enclave-intake" className="py-12 px-6 border-b border-border/20">
         <div className="max-w-5xl mx-auto">
           <SalesEnclaveIntake />
@@ -430,6 +445,9 @@ export default function SalesAi() {
       {/* ── How It Works ────────────────────────────────────────────────── */}
       <section className="py-20 px-6">
         <div className="max-w-5xl mx-auto">
+          <div className="mb-8 border border-amber-400/30 bg-amber-400/5 px-4 py-2 text-xs font-mono text-amber-300" data-testid="notice-illustrative">
+            ILLUSTRATIVE MATERIAL BELOW: product description, coverage and pricing. Simulated flows are not recorded sales activity.
+          </div>
           <motion.div variants={fade} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ duration: 0.5 }} className="mb-12">
             <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">How It Works</div>
             <h2 className="text-2xl md:text-3xl font-bold mb-3">Four steps. Zero new apps. Full governance.</h2>

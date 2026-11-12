@@ -48,7 +48,7 @@ async function auditGovernedEmissionFailure(action: "boq-correction"): Promise<v
   }
 }
 
-async function checkProjectAccess(
+export async function checkProjectAccess(
   id: number,
   req: Request
 ): Promise<typeof projectsTable.$inferSelect | null> {
@@ -246,7 +246,17 @@ router.delete("/projects/:id", async (req, res) => {
     if (!userEmail) return res.status(401).json({ error: "auth_required" });
     return res.status(404).json({ error: "not_found", message: "Project not found" });
   }
-  await db.delete(projectsTable).where(eq(projectsTable.id, id));
+  try {
+    await db.delete(projectsTable).where(eq(projectsTable.id, id));
+  } catch (error) {
+    const wrapper = error as { cause?: unknown };
+    const failure = (wrapper.cause ?? error) as { code?: string; table?: string };
+    if (failure.code === "23503" && failure.table === "qs_air_monitoring_uploads") {
+      return res.status(409).json({ error: "air_monitoring_retention_required",
+        message: "This project has saved or pending air-monitoring uploads. Resolve their retention before deleting the project; no originals were deleted." });
+    }
+    throw error;
+  }
   res.json({ success: true, deleted: id });
 });
 

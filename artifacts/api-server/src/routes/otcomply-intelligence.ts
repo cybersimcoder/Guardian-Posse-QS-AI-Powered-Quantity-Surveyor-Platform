@@ -60,7 +60,7 @@ import {
 import { eq, and as dbAnd, desc, isNull } from "drizzle-orm";
 import { getRun as getLegalVerifyRun } from "../services/legalVerifyLedger.js";
 import { refreshAcceptedProposalStatuses } from "../services/nuclearEvidenceBroker.js";
-import { CMMC_L2_REV2_FRAMEWORK_KEY, CMMC_L2_REV2_VERSION, isCmmcL2PostureAuthoritative, loadPilotComplianceRows } from "./compliance-foundation.js";
+import { CMMC_L2_REV2_FRAMEWORK_KEY, CMMC_L2_REV2_VERSION, isCmmcL2PostureAuthoritative, cmmcL2PostureAuthorityFailure, loadPilotComplianceRows } from "./compliance-foundation.js";
 import { CMMC_L2_REV2_CANONICAL_IDENTIFIERS } from "../services/cmmcL2SourceCustody.js";
 
 const router = Router();
@@ -877,7 +877,7 @@ const CMMC_L2_FAMILIES: FamilyDef[] = [
     ],
   },
   {
-    abbrev: "AU", name: "Audit & Accountability", practices: 9, met: 9, score: 100, gpReceipt: "EVEP-CR",
+    abbrev: "AU", name: "Audit & Accountability", practices: 9, met: 8, score: 89, gpReceipt: "EVEP-CR",
     controls: [
       { id:"AU.L2-3.3.1", title:"Audit Log Creation & Retention",  status:"MET", mechanism:"HMAC-chained audit log on every request; tamper-evident; PostgreSQL with retention policy",         gpReceipt:"EVEP-CR" },
       { id:"AU.L2-3.3.2", title:"User Action Traceability",        status:"MET", mechanism:"Every audit record includes userEmail, path, method, status, latencyMs, HMAC chain",              gpReceipt:"EVEP-CR" },
@@ -885,7 +885,7 @@ const CMMC_L2_FAMILIES: FamilyDef[] = [
       { id:"AU.L2-3.3.4", title:"Audit Failure Alerting",          status:"MET", mechanism:"Relay heartbeat monitors audit pipeline; failure triggers GP relay alert",                         gpReceipt:"EVVR-CR" },
       { id:"AU.L2-3.3.5", title:"Audit Review Correlation",        status:"MET", mechanism:"Audit logs queryable by admin; cross-run correlation via run ledger endpoint",                      gpReceipt:"EVEP-CR" },
       { id:"AU.L2-3.3.6", title:"Audit Reduction & Reporting",     status:"MET", mechanism:"Admin audit export endpoint; run history export with full chain context",                          gpReceipt:"EVRT-CR" },
-      { id:"AU.L2-3.3.7", title:"System Clock Synchronization",    status:"MET", mechanism:"NTP via cloud provider; all timestamps ISO-8601 UTC; drift detection in audit chain",              gpReceipt:"EVVR-CR" },
+      { id:"AU.L2-3.3.7", title:"System Clock Synchronization", status:"PARTIAL", mechanism:"API-host time-daemon observations and retained evidence at /audit-evidence; authoritative-source approval and actual installed-host synchronization require review. An audit chain does not measure clock drift.", gpReceipt:"" },
       { id:"AU.L2-3.3.8", title:"Audit Information Protection",    status:"MET", mechanism:"Audit table write-gated to auditMiddleware only; reads require requireAdmin",                      gpReceipt:"EVID-CR" },
       { id:"AU.L2-3.3.9", title:"Audit Management Restriction",    status:"MET", mechanism:"Only superAdmin can purge or modify audit records; action-OTP required",                           gpReceipt:"EVAP-CR" },
     ],
@@ -1096,15 +1096,16 @@ export type { PoamNote, PoamNotesStore };
 //
 // Three invariants enforced:
 //   (A) #OPEN-POAM controls in CMMC_L2_FAMILIES === OPEN_POAMS.length
-//   (B) Σ family.met                            === total − OPEN_POAMS.length
+//   (B) Σ family.met                            === total − open POAMs − partial controls
 //   (C) Every OPEN-POAM control has a poamId ∈ OPEN_POAMS
 
 (function assertRegistrySync(): void {
   const allControls     = CMMC_L2_FAMILIES.flatMap(f => f.controls);
   const openPoamCtrls   = allControls.filter(c => c.status === "OPEN-POAM");
+  const partialCtrls    = allControls.filter(c => c.status === "PARTIAL");
   const total           = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.practices, 0);
   const metSum          = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.met, 0);
-  const expectedMet     = total - openPoamCtrls.length;
+  const expectedMet     = total - openPoamCtrls.length - partialCtrls.length;
 
   // ── Invariant A ──────────────────────────────────────────────────────────────
   if (openPoamCtrls.length !== OPEN_POAMS.length) {
@@ -1120,7 +1121,7 @@ export type { PoamNote, PoamNotesStore };
   if (metSum !== expectedMet) {
     throw new Error(
       `[REGISTRY SYNC] CMMC_L2_FAMILIES met sum=${metSum} but ` +
-      `expected total(${total}) − openPoams(${openPoamCtrls.length})=${expectedMet}. ` +
+      `expected total(${total}) − openPoams(${openPoamCtrls.length}) − partial(${partialCtrls.length})=${expectedMet}. ` +
       `Update the affected family's 'met' count whenever a control status changes.`,
     );
   }
@@ -1256,7 +1257,9 @@ router.get("/posture", requireAuth, async (req: Request, res: Response) => {
     const catalogAuthority = {
       authoritative: officialBaseline, current: officialBaseline,
       frameworkVersion: authoritativeVersion?.version ?? null, sourceUri: authoritativeVersion?.sourceUri ?? null,
-      reason: officialBaseline ? null : "The exact CMMC L2 Rev2 source-custody identity, two immutable NIST sources, approved 110-control catalog, and recent reverification are required.",
+      reason: officialBaseline ? null : authoritativeVersion
+        ? cmmcL2PostureAuthorityFailure(authoritativeVersion, authoritativeSources, authoritativeRequirements)
+        : "The official CMMC L2 Rev2 catalog has not been registered. Retain the fixed official sources and obtain authorized catalog approval.",
     };
     if (!officialBaseline) {
       res.json({
@@ -1264,8 +1267,7 @@ router.get("/posture", requireAuth, async (req: Request, res: Response) => {
         assessmentLabel: "Evidence-backed self-assessment", selection: { projectId, pilotId, selectionRequired: !pilot },
         available: { projects: projects.map(p => ({ id: p.id, name: p.name })), pilots },
         catalog: { framework: "CMMC Level 2 / NIST SP 800-171 Rev. 2", controlCount: null,
-          sourceAuthority: { ...catalogAuthority, authoritative: false, current: false,
-            reason: authoritativeVersion ? "The authoritative version does not contain the exact official 110 AVAILABLE requirements baseline." : catalogAuthority.reason } },
+          sourceAuthority: { ...catalogAuthority, authoritative: false, current: false } },
         boundary: pilot ? { systemName: pilot.systemName, systemBoundary: pilot.systemBoundary } : null,
         score: null, stateCounts: null, families: [], poams: { active: 0, overdue: 0, open: [], closedCount: 0 },
         readyForAssessment: false,

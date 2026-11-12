@@ -12,7 +12,7 @@ export function crmClerkConfig({
 }) {
   if (localOperator || !configuredKey) return { publishableKey: undefined, proxyUrl: undefined };
   return {
-    publishableKey: publishableKeyFromHost(hostname, configuredKey),
+    publishableKey: development ? configuredKey : publishableKeyFromHost(hostname, configuredKey),
     // The API proxy intentionally no-ops in development.
     proxyUrl: development ? undefined : configuredProxy,
   };

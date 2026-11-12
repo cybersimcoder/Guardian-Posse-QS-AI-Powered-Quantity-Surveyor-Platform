@@ -87,7 +87,11 @@ test("hosted router selects strict transaction evidence and passes a binding to 
   assert.match(route, /if \(hosted\) return null/);
   assert.match(route, /safeAdapter\(locked.toolId, locked.action, parsed.data.payload, hosted\)/);
   assert.match(route, /expectedReceipt\(locked, "approval.create", \(approval as any\)\.receiptId\)/);
-  assert.doesNotMatch(route, /superAdmin|isSuperAdmin/);
+  // Current approver checks may revoke an approval, never bypass hosted proof.
+  assert.match(route, /if \(!canApproveAs\(req, parsed\.data\.approverEmail\)\)/);
+  assert.match(route, /if \(!receipt \|\| !isSuperAdminEmail\(receipt\.actor\)\) return rejectLifecycle/);
+  assert.match(route, /if \(!approvalReceipt \|\| !isSuperAdminEmail\(approvalReceipt\.actor\)\)/);
+  assert.doesNotMatch(route, /if\s*\(\s*isSuperAdminEmail|isSuperAdminEmail\([^)]*\)\s*\|\|/);
   const core = read(`${base}lib/nucleus-probe-core.ts`);
   assert.doesNotMatch(core, /from .*governedNucleusRuntime|readFileSync|existsSync/);
 });

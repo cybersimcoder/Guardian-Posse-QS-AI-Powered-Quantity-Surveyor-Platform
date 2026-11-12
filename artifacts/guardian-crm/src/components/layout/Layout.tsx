@@ -1,4 +1,15 @@
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
+import { journeyHref, parseJourneyContext } from "@/lib/journey";
+
+const JOURNEY_ROUTES = new Set(["/leads", "/meetings", "/sales-ai", "/brief"]);
+
+/** Journey context from the URL: query string, or inferred from /contacts/:id. */
+export function navJourneyContext(location: string, search: string) {
+  const ctx = parseJourneyContext(search);
+  if (ctx.contactId) return ctx;
+  const m = /^\/contacts\/(\d+)\/?$/.exec(location);
+  return m ? { contactId: Number(m[1]), dealId: null } : ctx;
+}
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
@@ -9,57 +20,43 @@ import {
   ShieldCheck,
   ClipboardList,
   Mail,
-  FileText,
   Video,
   TrendingUp,
   Brain,
   Lock,
   Search,
-  GitBranch,
   Globe,
   FolderOpen,
   MapPin,
   Menu,
-  UserCheck,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useState, useEffect } from "react";
 
 const dashboard = { name: "Dashboard", href: "/", icon: LayoutDashboard };
 
-// Follow the operating sequence: define what we intend to do, then carry it
-// out, and finally inspect the record. AI tools stay beside the human step
+// Follow the operating sequence: discover opportunities, carry out the work,
+// and finally inspect the record. AI tools stay beside the human step
 // they support rather than in a separate "AI" bucket.
 const navigationGroups = [
   {
     step: "01",
-    name: "Define the rules",
-    purpose: "Document standards and process",
-    items: [
-      { name: "CM Standards", href: "/cm-standards", icon: GitBranch },
-      { name: "CM Process Guide", href: "/cm-process", icon: FileText },
-    ],
-  },
-  {
-    step: "02",
     name: "Discover & qualify",
     purpose: "Find and understand opportunities",
     items: [
       { name: "Convention Tracker", href: "/convention", icon: MapPin },
       { name: "Lead Pipeline", href: "/leads", icon: TrendingUp },
       { name: "Contacts", href: "/contacts", icon: Users },
-      { name: "Candidates", href: "/candidates", icon: UserCheck, description: "Bridged recruiting lifecycle" },
       { name: "Clients", href: "/clients", icon: Building2 },
     ],
   },
   {
-    step: "03",
+    step: "02",
     name: "Execute & coordinate",
     purpose: "Do the work and manage operations",
     items: [
       { name: "Meetings", href: "/meetings", icon: Video },
       { name: "Sales AI", href: "/sales-ai", icon: Brain, description: "Governed sales-note intake" },
-      { name: "Offline Recruiting", href: "/offline-recruiting", icon: FileText, description: "Local resume, match and draft review" },
       { name: "Deals", href: "/deals", icon: Briefcase },
       { name: "Pipeline", href: "/pipeline", icon: Kanban },
       { name: "Projects", href: "/projects", icon: FolderOpen },
@@ -71,7 +68,7 @@ const navigationGroups = [
     ],
   },
   {
-    step: "04",
+    step: "03",
     name: "Review the record",
     purpose: "Compare activity with the plan",
     items: [
@@ -82,6 +79,8 @@ const navigationGroups = [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const search = useSearch();
+  const journeyCtx = navJourneyContext(location, search);
   const [open, setOpen] = useState(false);
 
   // Close sheet on navigation
@@ -133,7 +132,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={JOURNEY_ROUTES.has(item.href) ? journeyHref(item.href, journeyCtx) : item.href}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
                       "flex items-start gap-3 px-3 py-2 text-sm font-medium transition-colors border",

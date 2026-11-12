@@ -1,5 +1,13 @@
 import { getToken } from '@/lib/auth';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery as useActorQuery, useMutation, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
+import { useSessionScope } from '@/lib/cyberSourcesApi';
+
+/** Retained nuclear evidence is never reused across signed-in principals. */
+function useQuery<T = any>(options: UseQueryOptions<T>) {
+  const scope = useSessionScope();
+  return useActorQuery({ ...options, queryKey: [...options.queryKey, scope],
+    enabled: scope !== 'anonymous' && options.enabled !== false });
+}
 
 const getHeaders = () => {
   const token = getToken();
@@ -40,12 +48,15 @@ export const useFrameworks = () => useQuery({
   queryFn: () => apiFetch('/compliance-foundation/frameworks')
 });
 
-export const usePilots = (projectId: number) => useQuery({
-  queryKey: ['nuclear', 'pilots', projectId],
+export const usePilots = (projectId: number) => {
+  const scope = useSessionScope();
+  return useQuery({
+  queryKey: ['nuclear', 'pilots', projectId, scope],
   retry: false,
   queryFn: () => apiFetch(`/compliance-foundation/pilots/${projectId}`),
-  enabled: !!projectId
-});
+  enabled: scope !== 'anonymous' && !!projectId,
+  refetchInterval: 30_000,
+}); };
 
 export const useCreatePilot = () => {
   const queryClient = useQueryClient();
@@ -183,11 +194,15 @@ export const usePendingProposals = (projectId: number | null) => useQuery({
   retry: false, refetchInterval: 30_000
 });
 
-export const useCollectionProjects = () => useQuery({
-  queryKey: ['nuclear', 'collection-projects'],
+export const useCollectionProjects = () => {
+  const scope = useSessionScope();
+  return useQuery({
+  queryKey: ['nuclear', 'collection-projects', scope],
   queryFn: () => apiFetch('/projects'),
+  enabled: scope !== 'anonymous',
+  refetchInterval: 30_000,
   retry: false
-});
+}); };
 
 export const useCollectionArtifacts = (projectId: number | null) => useQuery({
   queryKey: ['nuclear', 'collection-artifacts', projectId],

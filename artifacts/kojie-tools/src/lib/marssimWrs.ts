@@ -19,6 +19,7 @@ export interface MarssimWrsInput {
 
 export type WrsCriticalSource =
   | "appendix-table-exact"
+  | "conditional-permutation-exact"
   | "equation-i-2-no-ties"
   | "equation-i-3-tie-corrected";
 
@@ -135,34 +136,44 @@ function rankValues(
 }
 
 /**
- * Exact upper-tail critical rank sum for the reference group. This reproduces
- * the Appendix critical table for m,n <= 20 without embedding a transcription
- * of the table. The decision is reject H0 only when W_r > returned value.
+ * Conditional label-permutation distribution, indexed by twice the rank sum.
+ * Doubling midranks preserves half-rank ties exactly. Without ties this
+ * reproduces the Appendix distribution; with ties it is a distinct conditional
+ * permutation calculation, not an untied Appendix-table lookup.
  */
-function exactUpperCriticalRankSum(referenceCount: number, surveyCount: number, alpha: number): number {
-  const N = referenceCount + surveyCount;
+function exactRankDistribution(referenceCount: number, ranks: number[]): bigint[] {
+  const scaledRanks = ranks.map(rank => Math.round(rank * 2));
+  const N = ranks.length;
   const counts: bigint[][] = Array.from(
     { length: referenceCount + 1 },
-    () => Array<bigint>(referenceCount * N + 1).fill(0n),
+    () => Array<bigint>(referenceCount * N * 2 + 1).fill(0n),
   );
   counts[0][0] = 1n;
-  for (let rank = 1; rank <= N; rank += 1) {
-    for (let chosen = Math.min(referenceCount, rank); chosen >= 1; chosen -= 1) {
-      for (let sum = referenceCount * N; sum >= rank; sum -= 1) {
+  for (let index = 0; index < N; index += 1) {
+    const rank = scaledRanks[index];
+    for (let chosen = Math.min(referenceCount, index + 1); chosen >= 1; chosen -= 1) {
+      for (let sum = referenceCount * N * 2; sum >= rank; sum -= 1) {
         counts[chosen][sum] += counts[chosen - 1][sum - rank];
       }
     }
   }
-  const distribution = counts[referenceCount];
+  return counts[referenceCount];
+}
+
+function exactCriticalAndTail(referenceCount: number, ranks: number[], observed: number, alpha: number) {
+  const distribution = exactRankDistribution(referenceCount, ranks);
   const total = distribution.reduce((sum, count) => sum + count, 0n);
   let cumulative = 0n;
   const scale = 1_000_000_000n;
   const target = BigInt(Math.round((1 - alpha) * Number(scale)));
   for (let sum = 0; sum < distribution.length; sum += 1) {
     cumulative += distribution[sum];
-    if (cumulative * scale >= target * total) return sum;
+    if (cumulative * scale >= target * total) {
+      const tail = distribution.slice(Math.round(observed * 2)).reduce((a, b) => a + b, 0n);
+      return { critical: sum / 2, pValue: Number(tail) / Number(total) };
+    }
   }
-  return referenceCount * (2 * N - referenceCount + 1) / 2;
+  throw new Error("wrs_exact_distribution_incomplete");
 }
 
 function calculateFromTransformedValues(
@@ -195,15 +206,16 @@ function calculateFromTransformedValues(
   const Z_critical = 1.645;
   const useTable = n <= 20 && m <= 20;
   const criticalSource: WrsCriticalSource = useTable
-    ? "appendix-table-exact"
+    ? tieGroupSizes.length ? "conditional-permutation-exact" : "appendix-table-exact"
     : tieGroupSizes.length > 0
       ? "equation-i-3-tie-corrected"
       : "equation-i-2-no-ties";
-  const W_critical = useTable
-    ? exactUpperCriticalRankSum(n, m, 0.05)
+  const exact = useTable ? exactCriticalAndTail(n, ranked.map(row => row.rank), W_r, 0.05) : null;
+  const W_critical = exact
+    ? exact.critical
     : mu_W + Z_critical * sigma_W;
   const Z = sigma_W === 0 ? 0 : (W_r - mu_W) / sigma_W;
-  const pValue = sigma_W === 0 ? 0.5 : 1 - normCdf(Z);
+  const pValue = exact ? exact.pValue : sigma_W === 0 ? 1 : 1 - normCdf(Z);
   const rejectNull = sigma_W > 0 && W_r > W_critical;
   const expectedRankSum = N * (N + 1) / 2;
 

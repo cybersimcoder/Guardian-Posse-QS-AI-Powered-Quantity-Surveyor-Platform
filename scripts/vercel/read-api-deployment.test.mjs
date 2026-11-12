@@ -134,7 +134,7 @@ function staticFixture(root, mutate = () => {}) {
   fs.writeFileSync(path.join(directory, "inventory.json"), JSON.stringify(inventory));
   fs.writeFileSync(path.join(directory, "ASSEMBLED"), "fixture only\n");
 }
-test("mocked assembly emits all twelve entries, three private functions and config without credentials", async () => {
+test("mocked assembly emits eleven active entries, three private functions and config without credentials", async () => {
   await fixture(async root => {
     staticFixture(root);
     const env = environment(), before = { ...env };
@@ -144,7 +144,7 @@ test("mocked assembly emits all twelve entries, three private functions and conf
     });
     assert.equal(calls, 1);
     assert.deepEqual(env, before);
-    assert.equal(receipt.files.length, 19);
+    assert.equal(receipt.files.length, 18);
     assert.equal(receipt.productionReady, false);
     const output = path.join(root, ".vercel/output");
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(output, "config.json"))),

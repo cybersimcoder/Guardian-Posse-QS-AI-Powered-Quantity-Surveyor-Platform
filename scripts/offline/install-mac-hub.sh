@@ -1442,7 +1442,6 @@ _poll_audit_storage && _audit_ready=true
 WEB_SURFACES=(
   "http://localhost:5173"
   "http://localhost:5174/forward-plan-engine/"
-  "http://localhost:5175/bfs-recruiter-guide-reference/"
   "http://localhost:5176/guardianposse-grid/"
   "http://localhost:5177/guardian-crm/"
   "http://localhost:5178/verified-legal-ai/"

@@ -1,0 +1,39 @@
+---
+name: Frontend test worker contention
+description: Import-smoke timeout diagnosis in the multi-artifact workspace.
+---
+
+Bound frontend test worker parallelism when many managed application workflows are running.
+
+**Why:** Default suite fan-out exhausted shared resources and caused otherwise passing module-import smoke tests to exceed their timeout. The identical affected files passed with two workers, without changing assertions or application code.
+
+**How to apply:** Inspect failures before changing code. For import-time resource contention, use a bounded worker count such as `--maxWorkers=2` and a realistic import timeout. Preserve assertion failures and separately disclose any unresolved hanging suite; a successful narrower run is not an all-tests pass.
+
+Scoped typechecks must retain the application's ambient type context.
+
+**Why:** Moving a temporary validation config outside its application changes
+type-library discovery and can produce false missing-Node or ImportMeta errors.
+Those are validation-context problems, not evidence of a product regression.
+
+**How to apply:** Preserve the app's type resolution and Vite ambient declarations,
+rebuild generated library declarations before leaf checks, and distinguish a
+passing changed-component check from a full-app typecheck that exceeded its budget.
+
+Do not carry worker flags forward blindly across test-runner major versions.
+
+**Why:** An older minimum-worker flag was removed in Vitest 4 and failed before
+any tests ran, even though bounded maximum-worker execution was still supported.
+
+**How to apply:** Use the installed runner's help for version-specific flags.
+An unknown-option error is not a failed assertion or a reason to change product code.
+
+Treat simultaneous preview startup failures with Go `newosproc` / `errno=11`
+as shared process/thread contention before changing Vite configuration.
+
+**Why:** Build-tool thread exhaustion can stop several frontend services while
+the API remains healthy; available memory alone does not exclude this failure.
+
+**How to apply:** Check current process/thread limits and startup logs, avoid
+launching all test and preview workflows together, and recover affected services
+in small batches once capacity is available. Verify the rendered preview;
+restored services do not turn historical failed checks into passing checks.

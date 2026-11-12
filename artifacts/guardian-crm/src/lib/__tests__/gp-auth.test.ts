@@ -26,6 +26,33 @@ afterEach(() => {
 });
 
 describe("CRM canonical API session", () => {
+  it("keeps a 30-day session usable for contacts without overflowing browser timers", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-04T00:00:00.000Z"));
+    const browserMax = 2_147_483_647;
+    const nativeTimer = globalThis.setTimeout;
+    const timers = vi.spyOn(globalThis, "setTimeout").mockImplementation((handler, delay, ...args) =>
+      Reflect.apply(nativeTimer, globalThis, [handler, Number(delay) > browserMax ? 1 : delay, ...args]));
+    const lifetime = 30 * 86_400;
+    const token = jwt("user_live_sales", Math.floor(Date.now() / 1000) + lifetime);
+    const fetchMock = vi.fn(async () => ({
+      ok: true, json: async () => ({ token: jwt("user_live_sales", Math.floor(Date.now() / 1000) + lifetime) }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    setClerkAuthMode(true);
+    setClerkIdentityLoaded(true, "user_live_sales");
+    await vi.advanceTimersByTimeAsync(100);
+    expect(getGpSessionToken()).toBe(token);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(timers.mock.calls.every(([, delay]) => Number(delay) <= browserMax)).toBe(true);
+    await vi.advanceTimersByTimeAsync(browserMax - 100);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(lifetime * 1000 - 30_000 - browserMax);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(getGpAuthState().status).toBe("ready");
+    expect(getGpSessionToken()).not.toBeNull();
+  });
+
   it("clears actor caches only on confirmed account changes, not transient SDK loading", () => {
     expect(isConfirmedClerkActorChange(false, "actor-a", null)).toBe(false);
     expect(isConfirmedClerkActorChange(true, "actor-a", "actor-a")).toBe(false);

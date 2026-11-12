@@ -103,7 +103,35 @@ make acceptance pass.
 
 ## Consolidate field lessons into recurring installation checks
 
+The MacBook full-Hub target explicitly includes all twelve frontend builds and
+their local serving paths, including the recruiter-guide reference deck—not
+only the Guardian QS dashboard.
+
+**Why:** The operator explicitly requested rebuilding with all twelve rather
+than one frontend. Dashboard-only compilation/repair is not that full-Hub scope.
+
+**How to apply:** Preserve explicit reduced-core modes for other deployments,
+but distinguish a twelve-output build from twelve served pages and accepted
+workflows. Preparing sources/tests does not authorize changing the working Mac,
+retained build, accounts, services or cutover.
+
 ## Primary Hub choices and installation discovery
+
+## Sandbox parity precedes Apple signing
+
+Qualify the full active-frontend offline installation against the working
+sandbox before Apple signing. The operator reports all twelve frontends working
+and plans to obtain an Apple Developer account after verification. That report
+preceded the explicit retirement of the BFS Guide reference.
+
+**Why:** On 2026-11-07 the operator explicitly selected unsigned verification
+first, signing afterward. Private Unix sockets isolate fixture databases but do
+not establish an effective air gap or Mac runtime acceptance.
+
+**How to apply:** Preserve the working frontends and physical Mac. Use isolated
+source/build and database rehearsals, disclose cache-assisted versus cold
+offline preparation, and keep functional, physical-network and signed-release
+gates separate. Do not activate signing or change Pi authority during rehearsal.
 
 ## Daily production operation is separate from installation
 

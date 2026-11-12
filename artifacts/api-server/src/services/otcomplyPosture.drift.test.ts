@@ -50,9 +50,15 @@ describe("OTComply posture drift — family-level counters match control records
     expect(total).toBe(110);
   });
 
-  it("sum of family.met equals the reported met (105)", () => {
+  it("sum of family.met excludes the unqualified authoritative-time control (104)", () => {
     const met = sumMet();
-    expect(met).toBe(105);
+    expect(met).toBe(104);
+  });
+
+  it("does not promote clock formatting or provider assumptions to a qualified CMMC time-source claim", () => {
+    const time = CMMC_L2_FAMILIES.flatMap(f => f.controls).find(c => c.id === "AU.L2-3.3.7");
+    expect(time?.status).toBe("PARTIAL");
+    expect(time?.gpReceipt).toBe("");
   });
 
   it("sum of family.practices equals the count derived from controls arrays", () => {

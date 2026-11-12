@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cleanup,
+  act,
   fireEvent,
   render,
   screen,
@@ -131,14 +132,14 @@ function proofResponse(
   };
 }
 
-function ModalHarness({ initialOpen = true }: { initialOpen?: boolean }) {
+function ModalHarness({ initialOpen = true, autoStart = false }: { initialOpen?: boolean; autoStart?: boolean }) {
   const [open, setOpen] = useState(initialOpen);
   return (
     <>
       <button data-testid="toggle-open" onClick={() => setOpen(true)}>
         Open
       </button>
-      <GovernanceFlowModal open={open} onClose={() => setOpen(false)} />
+      <GovernanceFlowModal open={open} onClose={() => setOpen(false)} autoStart={autoStart} />
     </>
   );
 }
@@ -162,6 +163,36 @@ afterEach(() => {
 });
 
 describe("GovernanceFlowModal — offline proof contract", () => {
+  it.each([401, 403, 503])("stops auto-start after HTTP %s without inventing a failed Raw Input receipt", async status => {
+    const fetcher = vi.fn().mockResolvedValueOnce({
+      ok: false, status,
+      json: async () => ({ error: status === 503 ? "Required local dependency unavailable" : "Authentication required" }),
+    }).mockImplementation(() => new Promise(() => {}));
+    vi.stubGlobal("fetch", fetcher);
+    render(<ModalHarness autoStart />);
+    await screen.findByRole("alert");
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 40)); });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("NO RECEIPT")).toBeTruthy();
+    expect(screen.queryByText("FAILED")).toBeNull();
+    expect(screen.queryByText("Waiting for the backend-issued operational receipt.")).toBeNull();
+    expect(screen.getByText(/The simulator has stopped; it will not retry automatically/)).toBeTruthy();
+    if (status === 401) {
+      expect(screen.getByText("Sign in required")).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Sign in to run governance proof" }).getAttribute("href")).toContain("/sign-in?");
+    } else if (status === 403) expect(screen.getByText("Access not granted")).toBeTruthy();
+  });
+  it("does not repeatedly submit after a transport failure with unknown execution state", async () => {
+    const fetcher = vi.fn().mockRejectedValueOnce(Error("Network unavailable"))
+      .mockImplementation(() => new Promise(() => {}));
+    vi.stubGlobal("fetch", fetcher);
+    render(<ModalHarness autoStart />);
+    await screen.findByRole("alert");
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 40)); });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("NO RECEIPT")).toBeTruthy();
+    expect(screen.queryByText("FAILED")).toBeNull();
+  });
   it("keeps the 3 demonstration install stages and 11 operational receipt IDs", () => {
     expect(ALL_STAGES).toHaveLength(14);
     expect(ALL_STAGES.filter(stage => stage.phase === 0)).toHaveLength(3);

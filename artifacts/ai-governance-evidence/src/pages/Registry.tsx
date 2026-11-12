@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, AlertCircle, Loader2, RefreshCw, ChevronDown, ChevronUp,
@@ -34,7 +35,9 @@ interface Family {
 interface RegistryData {
   framework: string;
   total: number;
-  met: number;
+  met?: number;
+  catalogOnly?: boolean;
+  disclaimer?: string;
   families: Family[];
 }
 
@@ -73,11 +76,12 @@ function StatusChip({ status }: { status: ControlStatus }) {
 }
 
 function FamilyBlock({
-  family, filter, searchQ,
+  family, filter, searchQ, catalogOnly,
 }: {
   family: Family;
   filter: string;
   searchQ: string;
+  catalogOnly: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -86,6 +90,7 @@ function FamilyBlock({
     if (filter === 'MET') controls = controls.filter(c => c.status === 'MET');
     if (filter === 'PARTIAL') controls = controls.filter(c => c.status === 'PARTIAL');
     if (filter === 'OPEN-POAM') controls = controls.filter(c => c.status === 'OPEN-POAM');
+    if (filter === 'CATALOG_ONLY') controls = controls.filter(c => c.status === 'CATALOG_ONLY');
     if (searchQ) {
       const q = searchQ.toLowerCase();
       controls = controls.filter(c =>
@@ -107,6 +112,8 @@ function FamilyBlock({
   return (
     <div className="bg-card border border-border rounded-lg overflow-hidden hover:border-primary/30 transition-colors">
       <button
+        type="button"
+        aria-expanded={open}
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center gap-4 p-5 text-left group"
       >
@@ -123,13 +130,13 @@ function FamilyBlock({
               </span>
             )}
           </div>
-          <div className="flex items-center gap-3">
+          {catalogOnly ? <p className="text-xs text-slate-300">Catalog only · {family.practices} practices · not assessed</p> : <div className="flex items-center gap-3">
             <div className="flex-1 h-1 bg-border/60 rounded-full overflow-hidden">
               <div className={`h-full rounded-full ${barColor}`} style={{ width: `${family.score}%` }} />
             </div>
             <span className={`text-xs font-mono font-bold ${scoreColor} shrink-0`}>{family.score}%</span>
             <span className="text-xs text-muted-foreground font-mono shrink-0">{family.met}/{family.practices}</span>
-          </div>
+          </div>}
         </div>
         <div className="flex items-center gap-2 shrink-0 pl-2">
           {open ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
@@ -170,7 +177,7 @@ function FamilyBlock({
                       <td className="py-2.5 px-4 whitespace-nowrap"><StatusChip status={ctrl.status} /></td>
                       <td className="py-2.5 px-4 text-muted-foreground max-w-[280px] leading-snug">{ctrl.mechanism}</td>
                       <td className="py-2.5 px-4 font-mono text-primary/70 whitespace-nowrap">
-                        {ctrl.gpReceipt}
+                        {catalogOnly ? "Not supplied — catalog reference only" : ctrl.gpReceipt}
                         {ctrl.poamId && (
                           <span className="ml-2 text-yellow-400/80">· {ctrl.poamId}</span>
                         )}
@@ -195,7 +202,7 @@ function FamilyBlock({
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function Registry() {
-  const [filter, setFilter] = useState<'ALL' | 'MET' | 'PARTIAL' | 'OPEN-POAM'>('ALL');
+  const [filter, setFilter] = useState<'ALL' | ControlStatus>('ALL');
   const [searchQ, setSearchQ] = useState('');
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -203,15 +210,18 @@ export default function Registry() {
     queryFn: fetchRegistry,
     staleTime: 10 * 60 * 1000,
   });
+  const catalogOnly = data?.catalogOnly === true ||
+    (!!data?.families.length && data.families.every(f => f.controls.every(c => c.status === 'CATALOG_ONLY')));
 
   const filterCounts = useMemo(() => {
-    if (!data) return { ALL: 0, MET: 0, PARTIAL: 0, 'OPEN-POAM': 0 };
+    if (!data) return { ALL: 0, MET: 0, PARTIAL: 0, 'OPEN-POAM': 0, CATALOG_ONLY: 0 };
     const all = data.families.flatMap(f => f.controls);
     return {
       ALL: all.length,
       MET: all.filter(c => c.status === 'MET').length,
       PARTIAL: all.filter(c => c.status === 'PARTIAL').length,
       'OPEN-POAM': all.filter(c => c.status === 'OPEN-POAM').length,
+      CATALOG_ONLY: all.filter(c => c.status === 'CATALOG_ONLY').length,
     };
   }, [data]);
 
@@ -232,7 +242,7 @@ export default function Registry() {
               Evidence <span className="text-primary italic" style={{ fontFamily: 'Georgia, serif' }}>Registry</span>
             </h1>
             <p className="text-sm text-muted-foreground max-w-2xl">
-              All 110 NIST SP 800-171 practices organized by control family. Each practice shows its current status, implementation mechanism, and GP chain receipt.
+              All 110 NIST SP 800-171 Revision 2 practices organized by control family. This reference catalog is not an assessment result or proof of implementation. Open an authenticated evidence snapshot for scoped evidence.
             </p>
           </motion.div>
         </div>
@@ -255,19 +265,23 @@ export default function Registry() {
           </div>
 
           {/* Filter pills */}
-          <div className="flex items-center gap-2 shrink-0">
-            {(['ALL', 'MET', 'PARTIAL', 'OPEN-POAM'] as const).map((f) => (
+          <div className="flex flex-wrap items-center gap-2">
+            {(['ALL', 'CATALOG_ONLY', 'MET', 'PARTIAL', 'OPEN-POAM'] as const).map((f) => (
               <button
                 key={f}
+                type="button"
+                aria-pressed={filter === f}
+                disabled={!data || isError || (catalogOnly && f !== 'ALL' && f !== 'CATALOG_ONLY')}
+                title={catalogOnly && f !== 'ALL' && f !== 'CATALOG_ONLY' ? 'Assessment statuses are not available in the static catalog.' : undefined}
                 onClick={() => setFilter(f)}
-                className={`px-3 py-1.5 text-xs font-mono rounded border transition-all ${
+                className={`px-3 py-1.5 text-xs font-mono rounded border transition-all disabled:opacity-40 ${
                   filter === f
                     ? 'bg-primary text-primary-foreground border-primary'
                     : 'bg-card border-border text-muted-foreground hover:border-primary/50 hover:text-foreground'
                 }`}
               >
-                {f}
-                {data && <span className="ml-1.5 opacity-70">({filterCounts[f]})</span>}
+                {f === 'CATALOG_ONLY' ? 'CATALOG ONLY' : f}
+                {data && (!catalogOnly || f === 'ALL' || f === 'CATALOG_ONLY') && <span className="ml-1.5 opacity-70">({filterCounts[f]})</span>}
               </button>
             ))}
           </div>
@@ -299,7 +313,7 @@ export default function Registry() {
           </div>
         )}
 
-        {data && (
+        {data && !isError && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -308,14 +322,17 @@ export default function Registry() {
           >
             {/* Summary row */}
             <div className="flex items-center justify-between text-xs text-muted-foreground font-mono mb-4">
-              <span>{data.framework} · {data.met}/{data.total} controls met · {data.families.length} families</span>
-              <a
+              <span>{data.framework} · {catalogOnly ? `${data.total} catalog practices · not assessed` : Number.isFinite(data.met) ? `${data.met}/${data.total} controls met` : 'Assessment result unavailable'} · {data.families.length} families</span>
+              <Link
                 href="/packages"
                 className="flex items-center gap-1.5 text-primary hover:underline"
               >
                 Open authenticated evidence snapshot
-              </a>
+              </Link>
             </div>
+            {catalogOnly && <p role="status" className="rounded border border-sky-500/30 bg-sky-500/5 p-3 text-sm text-muted-foreground">
+              {data.disclaimer ?? 'Static reference catalog only. No assessment score, accepted evidence, or verified chain receipt is supplied by this catalog.'}
+            </p>}
 
             {data.families.map((family) => (
               <FamilyBlock
@@ -323,11 +340,12 @@ export default function Registry() {
                 family={family}
                 filter={filter}
                 searchQ={searchQ}
+                catalogOnly={catalogOnly}
               />
             ))}
 
             <div className="text-xs text-muted-foreground/50 text-center pt-4 font-mono">
-              OICCF-CR per-family receipts · OICCP-CR posture snapshot · FAM-OIC GP-#1438–#1447
+              {catalogOnly ? 'Reference identifiers only · no verified receipts or posture score supplied' : 'OICCF-CR per-family receipts · OICCP-CR posture snapshot · FAM-OIC GP-#1438–#1447'}
             </div>
           </motion.div>
         )}

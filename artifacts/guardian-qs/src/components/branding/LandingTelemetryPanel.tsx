@@ -103,8 +103,15 @@ export function LandingTelemetryPanel() {
         </div>
       </header>
       <div className="border-b border-[#00E5FF]/15 px-4 py-3 text-xs text-slate-300 sm:px-5">
-        Select “View response &amp; evidence” on a cybersecurity observation to inspect or export its public snapshot.
-        {" "}This panel shows this environment's API observations—not a Mac/Pi fleet connection. RTOS stays empty until an actual qualifying receipt arrives.
+        Open{" "}
+        <a className="font-semibold text-[#7cf0ff] underline" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/office-governance-demo`}>
+          Governance Telemetry
+        </a>
+        {" "}for scoped access checks and signed receipts, or{" "}
+        <a className="font-semibold text-[#7cf0ff] underline" data-testid="link-landing-rtos-telemetry" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/rtos-telemetry`}>
+          RTOS Telemetry
+        </a>
+        {" "}for hosted governed task execution with signed timing receipts. This panel shows this environment's API observations—not a Mac/Pi fleet connection. Cybersecurity rows map the response-observation policy, HTTP decision and timestamped evidence; a response observation is not a signed execution receipt. RTOS stays empty until an actual qualifying receipt arrives.
       </div>
 
       {link === "offline" && (
@@ -144,6 +151,8 @@ export function LandingTelemetryPanel() {
           </footer>
         </div>
       )}
+      <div className="px-4 pb-3"><a className="text-xs text-cyan-200 underline"
+        href={`${import.meta.env.BASE_URL}cybersecurity-responses`}>Private response approval &amp; review workspace</a></div>
       <CybersecurityEventDialog selected={selectedEvent} onClose={() => setSelectedEvent(null)} feedCurrent={link === "current"}
         onReturnFocus={() => {
           (inspectionTrigger.current?.isConnected ? inspectionTrigger.current : panel.current)?.focus();
