@@ -79,10 +79,24 @@ Completed locally:
   After its compatibility repair, all five Clerk configuration cases passed.
   The unchanged QS hosted-auth resolver's 13 tests and Composer's 12 Node
   configuration tests also passed.
-- A route-boundary run had 98 passing tests. Database-backed cases were not
-  qualified: without a configured disposable database, 16 cases were skipped
-  and project-file-governance setup/cleanup hooks failed. This is not a passing
-  database integration run.
+- The initial route-boundary run had 98 passing tests, 16 skips and
+  project-file-governance setup/cleanup failures without a configured database.
+  After separate explicit approval, 68 changed API test files ran against a
+  newly initialized private Unix-socket PostgreSQL cluster with no inherited
+  database configuration. Schema writes were confined to that disposable
+  cluster. The first attempt stopped on a local Vite cache permission error;
+  its cleanup was verified before retry.
+- The completed database-enabled run had 578 passes, one failure and 15 skips.
+  The sole failure was the private-key guard: Git refused the root-owned
+  checkout under the unprivileged database user. All four private-key tests
+  then passed under the checkout owner without changing Git trust settings.
+  Cumulatively, 579 unique cases passed and 15 remained skipped; this is not a
+  claim that the original aggregate command exited zero. Both temporary
+  clusters were removed.
+- The 15 skips are explicitly live cases: eight air-maintenance, two private
+  air-upload, one audit-live qualification, two audit-archive and two
+  radiological cases. Their extra live prerequisites were not activated or
+  substituted with invented results.
 
 The browser journey exercised the actual Collect and source-inventory
 components with mocked API responses and a synthetic session: project
@@ -103,8 +117,9 @@ full-app authorization test.
    stale. The pin and refusal behavior were deliberately not changed merely
    to make a test green. Rebinding needs a separate explicit decision and
    review of the exact new preimages; it grants no native execution authority.
-2. **Disposable PostgreSQL coverage:** requested separately, not run without
-   approval. No existing database was migrated or intentionally connected.
+2. **Live storage/service coverage:** the disposable database checks above
+   do not qualify the 15 skipped live cases. No existing database was migrated
+   or intentionally connected, and no live storage/service was activated.
 3. **Exact-head hosted checks:** must be evaluated on the published
    reconciliation, not inherited from the original PR head.
 4. **Approval to mark ready/merge:** not granted by the reconciliation request.
