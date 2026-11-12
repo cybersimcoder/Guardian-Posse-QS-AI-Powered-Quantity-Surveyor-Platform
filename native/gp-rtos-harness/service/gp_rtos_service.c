@@ -12,13 +12,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef GP_RTOS_NATIVE_ADMISSION
+#include "gp_native_admission.h"
+#endif
 
 static StaticTask_t worker_tcb, idle_tcb;
 static StackType_t worker_stack[configMINIMAL_STACK_SIZE * 2];
 static StackType_t idle_stack[configMINIMAL_STACK_SIZE];
 static int once = 0;
 static int roundtrip = 0;
+#ifdef GP_RTOS_NATIVE_ADMISSION
+#define JOB_MAX_BYTES 4096u
+#else
 #define JOB_MAX_BYTES 65536u
+#endif
 static uint8_t job_input[JOB_MAX_BYTES + 1u];
 static uint8_t job_encoded[NC2_MAX_ENCODED(JOB_MAX_BYTES)];
 static uint8_t job_decoded[JOB_MAX_BYTES];
@@ -35,6 +42,9 @@ static void digest_hex(const uint8_t *data, size_t size, char out[65])
 
 static void run_roundtrip(void)
 {
+#ifdef GP_RTOS_NATIVE_ADMISSION
+    if (gp_native_recheck() != 0) exit(4);
+#endif
     int encoded = gp_nc2_encode(job_input, job_size, job_encoded,
                                 sizeof(job_encoded));
     int decoded = encoded < 0 ? -1 :
@@ -49,8 +59,17 @@ static void run_roundtrip(void)
     digest_hex(job_input, job_size, input_hash);
     digest_hex(job_encoded, (size_t)encoded, encoded_hash);
     digest_hex(job_decoded, (size_t)decoded, decoded_hash);
+#ifdef GP_RTOS_NATIVE_ADMISSION
+    printf("{\"schema\":\"gp.rtos.admitted-nc2.result.v1\","
+           "\"permitSha256\":\"%s\",\"encodedHex\":\"", gp_native_permit_hash());
+    for (int i = 0; i < encoded; ++i) printf("%02x", job_encoded[i]);
+    printf("\",");
+    printf("\"nativeAdmissionVerified\":true,");
+    printf("\"inputSha256\":\"%s\",\"encodedSha256\":\"%s\","
+#else
     printf("{\"schema\":\"gp.rtos.nc2.result.v1\","
            "\"inputSha256\":\"%s\",\"encodedSha256\":\"%s\","
+#endif
            "\"decodedSha256\":\"%s\",\"inputBytes\":%u,"
            "\"encodedBytes\":%d,\"roundtripValid\":true,"
            "\"readiness\":\"NOT_READY\",\"targetRtosReady\":false}\n",
@@ -106,6 +125,14 @@ static void worker(void *ignored)
 
 int main(int argc, char **argv)
 {
+#ifdef GP_RTOS_NATIVE_ADMISSION
+    /* The admitted build has no diagnostic/ungated execution entry point. */
+    if (argc != 2 || strcmp(argv[1], "--admitted-roundtrip") != 0) {
+        fputs("native_admission_required\n", stderr);
+        return 4;
+    }
+    roundtrip = 1;
+#else
     if (argc != 2 ||
         (strcmp(argv[1], "--once") != 0 && strcmp(argv[1], "--service") != 0 &&
          strcmp(argv[1], "--roundtrip") != 0)) {
@@ -114,6 +141,7 @@ int main(int argc, char **argv)
     }
     once = strcmp(argv[1], "--once") == 0;
     roundtrip = strcmp(argv[1], "--roundtrip") == 0;
+#endif
     if (roundtrip) {
         size_t size = fread(job_input, 1, sizeof(job_input), stdin);
         if (ferror(stdin) || size == 0 || size > JOB_MAX_BYTES) {
@@ -122,6 +150,12 @@ int main(int argc, char **argv)
         }
         job_size = (uint32_t)size;
     }
+#ifdef GP_RTOS_NATIVE_ADMISSION
+    if (gp_native_claim(job_input, job_size) != 0) {
+        fputs("native_admission_denied\n", stderr);
+        return 4;
+    }
+#endif
     if (!xTaskCreateStatic(worker, "gp-host-idle",
                            configMINIMAL_STACK_SIZE * 2, NULL,
                            tskIDLE_PRIORITY + 1, worker_stack, &worker_tcb)) {

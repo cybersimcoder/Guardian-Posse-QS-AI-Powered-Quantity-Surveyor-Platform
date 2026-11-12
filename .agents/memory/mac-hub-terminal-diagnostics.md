@@ -3,6 +3,17 @@ name: Mac Hub terminal diagnostics
 description: Copy-paste diagnostics must tolerate interactive zsh and preserve its special command-search variables.
 ---
 
+When a Mac prompt needs a commit hash or filesystem path, state that it requires
+the actual value, not a yes/no confirmation. For a recovery handoff, prefer
+inserting the independently verified approved source pin directly.
+
+**Why:** The operator entered `yes` at both the approved-commit and existing-root
+prompts, then attempted migration after source staging had correctly refused.
+
+**How to apply:** Keep source staging separate from installation and migration.
+Require successful source-pin verification before offering the next runnable
+step, and never infer a runtime root from a proposed fresh checkout.
+
 Do not use `path` as a shell-loop variable in Mac terminal instructions.
 Use a neutral name such as `probe_url`, omit standalone comment lines, and
 use absolute system-command paths for recovery diagnostics.
@@ -44,3 +55,163 @@ directories. Remove only the approved group/world write bits, without recursive
 chmod, ownership changes, file-mode normalization, source edits or service restarts.
 Repeat the read-only compatibility check afterward; permission repair is not
 source-patch or activation approval.
+
+## Installed-version logging differences
+
+Establish the installed launcher's logging behavior before proposing a component
+log. Do not assume current-source logging features exist in an older installation.
+
+**Why:** The retained installation baseline launched the API as direct background
+children, while newer source used a per-component logging wrapper. A reader built
+only against newer source sent the operator through a nonexistent logging path.
+Unlinked supervisor logs do not imply an accessible component log exists.
+
+**How to apply:** Inspect the recorded baseline first, then distinguish it from
+local installed changes. Recognize direct-child stdout/stderr inheritance without
+claiming complete runtime routing. Stop log-path guesses when no accessible
+destination is established; a new execution attempt needs separate approval.
+
+An API-only diagnostic start is real application execution, not an extension of
+read-only log inspection. Stopping its process group does not roll back database
+initialization, writes, network calls, or detached background effects.
+
+**Why:** Recovering inaccessible historical startup output can require a fresh
+execution, and normal startup may have persistent effects even when it fails.
+Approval for one bounded attempt is not approval for repeated launches.
+
+**How to apply:** Explain normal startup effects before requesting execution
+approval. Consume one-attempt authority before spawning; do not silently retry
+after a failed spawn or diagnostic timeout. Verify only the group actually
+created, retain unknown cleanup states, and never substitute a full Hub restart.
+
+## Open logs with missing filenames
+
+When lsof reports an open log but reading its pathname returns ENOENT, check
+the descriptor's link count before repeating reads through alternate path names.
+Treat an unlinked-open file as a hypothesis until link-count evidence confirms it.
+
+**Why:** The Mac supervisor retained log descriptors while reads through both
+the configured `/tmp` name and lsof's `/private/tmp` name failed. A subsequent
+link-count check confirmed both files had zero links. An open descriptor does
+not establish that its displayed pathname remains accessible.
+
+**How to apply:** Use a bounded read-only lsof link-count check. Do not recreate
+the log, redirect descriptors, attach a debugger or restart the service merely
+to obtain logs; those changes require separately scoped approval.
+Preserve an allowlisted OS error category when withholding private exception
+text. A generic failure cannot distinguish a missing pathname from denied
+access and does not justify changing permissions.
+Once missing paths and zero-link regular descriptors are confirmed for a
+stable Hub PID, stop pathname retries. This establishes lost log accessibility,
+not the cause of an API outage or database damage. Closing the last descriptor
+can discard the remaining unlinked log contents; include that consequence in
+any later restart approval.
+
+## Native command delivery integrity
+
+Do not manually transcribe long compressed or base64 command payloads into chat.
+Prefer readable commands or an exact-byte delivery path, and include fixed,
+sanitized failure-stage labels without returning raw exceptions.
+
+**Why:** A tested private-schema reviewer was corrupted during chat transcription;
+decompression correctly refused it, but its generic stop concealed the delivery
+defect and could have been mistaken for archive damage.
+
+**How to apply:** Validate the exact delivered command, not just its source
+generator. Treat payload decoding/checksum failure as a delivery problem, never
+as permission to modify backups, relax schema checks or retry restoration.
+
+When a gate combines several predicates, return the fixed component role and the
+individual failed predicates, not only a generic location/metadata error.
+
+**Why:** A combined executable guard could mean an unrecognized scoped toolchain,
+unsafe ownership, writable mode, or missing execute bits. Treating those as the
+same fault sent the operator into another diagnostic round without evidence for
+the appropriate remedy.
+
+**How to apply:** Keep predicates unchanged while inspecting metadata, withhold
+credentials and arbitrary paths, and consult the toolchain-selection constraints.
+A non-Homebrew installation is not, by itself, a broken runtime.
+
+Before proposing a permission repair, collect bounded metadata for the remaining
+known launch inputs and their parent directories together, without opening file
+contents or executing selected tools.
+
+**Why:** Sequential stop-on-first-error launches exposed separate directory,
+executable-location and package-file permission gates without reaching the API.
+One complete metadata review reduces repeated operator runs and avoids pressure
+to broaden a repair to recursive permission changes.
+
+**How to apply:** Keep diagnosis read-only and repair approval itemized. Approval
+to harden directories does not extend to file modes; do not consume the API
+attempt merely to discover another metadata gate.
+
+For direct Node execution of a package-manager CLI, distinguish the declared
+package symlink from the resolved executable and its protected parent chain.
+
+**Why:** A normal pnpm directory link was reported as blocking even though the
+runner correctly checked the canonical in-Hub CLI path. That label could prompt
+an unnecessary destructive dependency repair.
+
+**How to apply:** Keep resolved-path confinement and metadata revalidation;
+make the metadata review mirror the runner's checks. Never replace or chmod a
+normal package link solely because it is a symlink.
+
+An execution diagnostic must preserve bounded, owner-only local output before
+discarding its in-memory buffers, including when no error signature matches.
+
+**Why:** A native API exited unsuccessfully with substantial, fully captured
+stderr, but category-only output concealed the cause and the discarded text
+could not be recovered. An empty recognized-error list is not an error-free run.
+
+**How to apply:** Obtain approval for local retention, protect the log directory
+and files, cap captured bytes, and keep raw logs off chat/cloud by default.
+Preserve unfamiliar errors for authorized local review. A consumed startup
+attempt still requires new execution approval; logging changes do not reset it.
+Once capture is verified, inspect the retained output locally before requesting
+another execution. An unfamiliar error is a log-review problem, not authority
+to repeat the startup or upload private raw logs.
+
+Check PostgreSQL username fallback semantics before changing database credentials
+in response to a failure from a deliberately isolated diagnostic environment.
+
+**Why:** The reviewed Node pg driver uses URL/config user, then PGUSER, then its
+USER-based default. LOGNAME alone does not supply that default. The earlier
+read-only native database probe explicitly used the OS account when the URL
+omitted a username; that probe can succeed while an isolated Node environment
+has no username. Native presence-only review confirmed this omission with an
+available OS account. It does not attest the normal Hub's live environment or
+prove the final exit cause.
+
+**How to apply:** Inspect presence and precedence without printing values or
+connecting. Preserve explicit database identities, never borrow cloud secrets
+or the entire interactive environment, and obtain approval before another
+startup. Do not repair roles/passwords merely to compensate for a probe's
+missing OS identity.
+Any OS-user fallback must be explicitly opted into for the diagnostic child,
+derived from the current UID-verified OS account, and separately reported.
+Preserve explicit URL/query, PGUSER and USER identities; do not persist this
+diagnostic correction into the installed service without separate authority.
+
+Native evidence supports the OS fallback for the diagnostic child only; it
+advanced beyond the missing-username error to missing-relation errors.
+That is not evidence of an empty database, lost records, a correct search path,
+or compatibility between installed source and retained schema. Establish the
+intended target and relation visibility read-only before proposing any DDL,
+schema synchronization, reset, or restoration.
+
+For native handoffs after opening `less`, explicitly require exiting with `q`
+and seeing the normal shell prompt before pasting another command. Distinguish
+the Replit-generated command text from the JSON produced by executing it on Mac.
+
+**Why:** Repeated API crash excerpts were eventually confirmed to come from the
+still-open saved-log viewer, not new database probes. Repeating diagnostic
+instructions without checking the terminal state did not resolve the confusion.
+
+**How to apply:** Give window-labeled steps, do not count displayed command text
+as execution evidence, and do not request more startup attempts for a viewer or
+handoff problem.
+If a Replit-only command generator is run on the Mac and reports its module
+missing, supply the complete self-contained Mac command directly. Do not
+diagnose that handoff error as Hub damage, change directories speculatively,
+or copy new diagnostic modules into the protected installation.

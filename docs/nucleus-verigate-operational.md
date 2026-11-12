@@ -1,5 +1,48 @@
 # Enrolled Nucleus–VeriGate host exchange
 
+## Baseline reconciliation qualification — November 11, 2026
+
+PR44 was merged into master as
+`65ce0934dae2020c436f8793b84d7d3ded9f0d7a`. This candidate was reconciled
+against that baseline without changing exchange, approval, authentication or
+activation behavior. Only the source inventory conflicted. Source promotion
+under the operator's protected-merge approval is separate from installing or
+activating these adapters.
+
+Current local checks passed:
+
+- Fresh frozen offline installation across 37 workspaces, with install hooks
+  disabled; shared-library and maintained Nucleus SDK builds.
+- Full API typecheck and API production build.
+- A separate API-policy TypeScript check including the new services, optional
+  router, test files, exercise command and receiver child. Its ignored local
+  configuration resolves Node types from this checkout's API dependencies.
+- 54 focused exchange/broker/enrollment/wire/operator/safe-command tests.
+  The actual HTTPS case used a separate local receiver child and disposable
+  identities, retained the exact acknowledgement through restart and signing-key
+  rotation, and denied repeat execution.
+- 68 neighboring canonical-governance, approval, PCM route and local-account
+  authority regressions.
+- After explicit operator approval, all four guarded disposable PostgreSQL
+  integration cases passed against the actual keyed canonical reader and
+  session middleware, including the separate transfer decision, wrong-owner
+  denial and tampered result-MAC rejection. The isolated cluster had no TCP
+  listener or inherited application credentials and was removed afterward.
+  These were synthetic test actors, not witnessed human approval.
+
+The current total is 126 unique passing tests across ten files, not a
+whole-monorepo or live installation acceptance claim. Earlier verification
+statements below remain historical; the four database cases above were
+explicitly rerun for this reconciliation.
+No normal application, operator router, live authority/receiver, operational
+database, Mac Keychain item or production identity was activated. No GUI changed;
+the actual HTTPS/process tests are more direct evidence than an invented browser
+surface. Existing host-only, synthetic-authority and hardware limitations remain.
+
+Ready marking and merge additionally require final source-inventory verification,
+current remote-state confirmation and all six exact-head protected CI contexts
+plus Vercel. A local test result is not a hosted CI or deployment result.
+
 ## Current acceptance
 
 **Software candidate, not production-ready.** No real operator enrollment,
@@ -150,9 +193,10 @@ exact retry recovers that record. Signed readback is historical acceptance, not
 a continuing availability assertion. Private stores remain inside the trusted
 process/filesystem boundary.
 
-## Verification and remaining live gates
+## Historical verification and remaining live gates
 
-Software checks performed with disposable, explicitly synthetic identities:
+Earlier software checks performed with disposable, explicitly synthetic identities
+(current-run results and omissions are recorded above):
 
 - 54 focused tests: existing broker/exchange/safe-command plus operational,
   enrollment, wire and authenticated operator-route coverage.

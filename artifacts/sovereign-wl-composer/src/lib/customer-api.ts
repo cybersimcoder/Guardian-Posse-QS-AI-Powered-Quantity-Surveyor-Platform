@@ -494,11 +494,14 @@ export type CustomerSession = {
   openSignIn: () => void;
   openUserProfile: () => void;
   signOut: () => Promise<void>;
+  /** True when no hosted identity is configured; sign-in cannot be offered. */
+  identityUnavailable?: boolean;
 };
 const noSession: CustomerSession = {
   isLoaded: true, isSignedIn: false, needsVerification: false, userId: null,
   getToken: async () => null, currentUserId: () => null,
   openSignIn: () => {}, openUserProfile: () => {}, signOut: async () => {},
+  identityUnavailable: true,
 };
 const Context = createContext<CustomerSession>(noSession);
 export function useCustomerSession() { return useContext(Context); }

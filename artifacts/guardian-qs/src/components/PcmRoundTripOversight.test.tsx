@@ -79,4 +79,11 @@ describe("PCM host oversight (mocked API, not live approval acceptance)", () => 
     await act(async () => finish(response(view())));
     expect(screen.queryByText("State: REQUESTED · Local integrity intact")).toBeNull();
   });
+  it("wraps long qualification blockers rather than clipping mobile content", async () => {
+    const blocker = "INDEPENDENT_RECEIPT_AUTHENTICATION_UNAVAILABLE";
+    vi.stubGlobal("fetch", vi.fn(async () => response({ ...view(), blockers: [blocker] })));
+    render(<PcmRoundTripOversight review={{ id, digest }} chainIntact onChanged={() => {}} />);
+    const label = await screen.findByText(blocker);
+    expect(label.closest("ul")?.classList.contains("break-words")).toBe(true);
+  });
 });

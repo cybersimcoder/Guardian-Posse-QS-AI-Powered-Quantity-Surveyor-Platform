@@ -143,7 +143,7 @@ export function PcmRoundTripOversight({ review, chainIntact, onChanged }: {
         {view.timeline.map(event => <li key={event.sequence} className="break-all font-mono">{event.sequence}. {event.state} — {event.evidenceReference}</li>)}
       </ol>
       <p className="mt-4 text-xs font-semibold">Remaining qualification blockers</p>
-      <ul className="mt-1 space-y-1 text-xs text-amber-200">{view.blockers.map(value => <li key={value}>{value}</li>)}</ul>
+      <ul className="mt-1 space-y-1 break-words text-xs text-amber-200">{view.blockers.map(value => <li key={value}>{value}</li>)}</ul>
     </>}
   </section>;
 }

@@ -3,11 +3,37 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as codec from "./embeddedCodec";
 import { canonical, safeAdapter, validateAdapterInput } from "./guardian-governor";
 import { isNucleusProbePayload, runNucleusGovernedProbe } from "./nucleus-governed-probe";
+import { GOVERNED_NC2_CODEC_FINGERPRINT } from "./governedNucleusRuntime";
+import { runNucleusProbeWithProfile } from "./nucleus-probe-core";
+vi.mock("@workspace/db", async () => ({
+  ...await vi.importActual<typeof import("@workspace/db/schema")>("@workspace/db/schema"),
+  db: new Proxy({}, { get: () => { throw Error("SQL forbidden in probe fixtures"); } }),
+  pool: { query: () => { throw Error("SQL forbidden in probe fixtures"); } },
+}));
 
 const payload = { sampleId: "gp-nc2-public-probe-v1" };
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 afterEach(() => vi.restoreAllMocks());
 describe("bounded real NC2 governed probe", () => {
+  it("preserves the exact offline profile and legacy fingerprint", () => {
+    expect(runNucleusGovernedProbe(payload).profile).toEqual({
+      codec: "nucleus-embedded-nc2", version: "2", fingerprint: GOVERNED_NC2_CODEC_FINGERPRINT,
+      externalFullModeCodebook: false,
+    });
+  });
+  it("pure calculation accepts an explicit profile without a checkout lookup", () => {
+    const profile = {
+      codec: "nucleus-embedded-nc2" as const, version: "2" as const,
+      fingerprint: hash("synthetic profile"), externalFullModeCodebook: false as const,
+    };
+    const result = runNucleusProbeWithProfile(payload, profile);
+    expect(result.profileDigest).toBe(hash(canonical(profile)));
+    expect(result.exactBytesRestored).toBe(true);
+  });
+  it("a forged hosted binding never falls back to the offline wrapper", async () => {
+    await expect(safeAdapter("nucleus.nc2.roundtrip", "verify", payload, {} as any)).rejects.toThrow(/UNVERIFIED/);
+    await expect(safeAdapter("nucleus.nc2.roundtrip", "verify", payload, null as any)).rejects.toThrow(/UNVERIFIED/);
+  });
   it("is available only through its exact Governor tool, action and bounded payload contract", async () => {
     expect(() => validateAdapterInput("nucleus.nc2.roundtrip", "verify", payload)).not.toThrow();
     expect(() => validateAdapterInput("nucleus.nc2.roundtrip", "record", payload)).toThrow();

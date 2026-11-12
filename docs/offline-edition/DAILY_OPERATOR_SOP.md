@@ -1,6 +1,11 @@
 # Production Governance System
 ## Daily Operator SOP — Cold Start, Checks and Fault Recovery
 
+This maintained SOP is **Part II** of the
+[single Guardian Posse operator manual](GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+Use Part I for installation and Part III for separately authorized targeted
+tool actions. Do not treat daily startup as another installation.
+
 For missing telemetry schema, Pi 1 early network observations, signed evidence,
 offline replay and reboot acceptance, use the numbered
 [Pi 1 telemetry validation SOP](FULL_HUB_INSTALL.md#pi-1-telemetry-and-earliest-passive-governance--validation-sop).

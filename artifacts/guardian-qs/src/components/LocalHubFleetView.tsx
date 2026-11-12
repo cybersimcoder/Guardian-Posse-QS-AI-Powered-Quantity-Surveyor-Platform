@@ -68,15 +68,19 @@ export function LocalHubFleetView({ title = "Fleet Live", embedded = false }: { 
         {!snapshotFresh && <p role="alert" className="text-amber-200">Snapshot stale or future-dated. Current reporting is unknown.</p>}
         {snapshot.nodes.length === 0 ? <p>No signed Pi records are visible to this local owner. This does not prove the Pis are off or unenrolled elsewhere. Do not reinstall or re-enroll to populate this view.</p>
           : <div className="overflow-x-auto"><table className="w-full text-left text-sm">
-            <thead><tr>{["Node record / signed role", "Receipt status", "Issued / received", "Signed node-reported facts"].map(text => <th key={text} className="p-3">{text}</th>)}</tr></thead>
+            <thead><tr>{["Node record / signed role", "Receipt status", "Issued / received", "Signed node-reported facts", "Pi 1 source compression"].map(text => <th key={text} className="p-3">{text}</th>)}</tr></thead>
             <tbody>{snapshot.nodes.map(node => <tr key={`${node.nodeId}:${node.keyId}`} className="border-t border-white/15">
               <td className="p-3 break-all">{node.nodeId}<br />{node.role ?? "role unconfirmed"}<br /><span className="text-xs text-slate-400">Active signing key: {node.keyId}</span></td>
               <td className="p-3">{localReceiptStatus(node, snapshot, now)}</td>
               <td className="p-3">{node.lastIssuedAt ?? "no issue time"}<br />{node.lastReceivedAt ?? "no receipt time"}</td>
               <td className="p-3"><pre className="max-w-sm whitespace-pre-wrap break-all">{Object.keys(node.payload).length ? JSON.stringify(node.payload.health ?? node.payload, null, 2) : "No signed health measurements"}</pre></td>
+               <td className="p-3"><pre className="max-w-sm whitespace-pre-wrap break-all">{node.payload.nucleusCompression
+                 ? JSON.stringify(node.payload.nucleusCompression, null, 2)
+                 : "No retained Pi 1 NC2 compression observation"}</pre></td>
             </tr>)}</tbody>
           </table></div>}
       </section>}
+      <p className="text-xs text-slate-400">Pi 1 NC2 restoration is recomputed from retained signed telemetry. Check receipt freshness separately. Compression overhead can exceed savings; this is not hardware attestation or VeriGate approval. Old receipts without NC2 remain readable.</p>
       <p className="text-xs text-slate-400">Source: this Mac Hub’s local verified-receipt database, scoped to the verified operator identity. Role comes from signed receipt data. No claim of LAN adjacency, physical location, calibrated health measurements or effective enforcement.</p>
     </div>
   </Container>;

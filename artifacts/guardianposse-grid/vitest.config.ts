@@ -20,13 +20,7 @@ export default defineConfig({
     // 307 test files × default 1:1 worker mapping → SIGABRT on resource-limited
     // containers. 4 workers cover all 8 cores with headroom for the dev server.
     pool: "threads",
-    poolOptions: {
-      threads: {
-        maxThreads: 4,
-        minThreads: 1,
-        singleThread: false,
-      },
-    },
+    maxWorkers: 4,
     testTimeout: 30_000,   // generous for slow mounts (HumanoidRobot, EmergencyRecovery)
     hookTimeout: 15_000,
   },

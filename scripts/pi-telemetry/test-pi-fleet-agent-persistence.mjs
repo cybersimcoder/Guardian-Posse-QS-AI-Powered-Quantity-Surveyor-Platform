@@ -17,6 +17,35 @@ const hostReport = path.join(hostDirectory, "measurements.json");
 const preloadFile = path.join(temp, "mock-fetch.mjs");
 const nodeId = "pi-persistence-test";
 const keyId = `${nodeId}-ed25519`;
+// Independent, bounded fixture decoder. This runs in a synthetic test process;
+// it is not evidence of a physical Pi or Mac Hub round trip.
+function restoreTelemetry(payload) {
+  const wire = payload.nucleusTelemetry;
+  if (!wire) return payload;
+  const input = Buffer.from(wire.packed, "base64");
+  if (!Number.isSafeInteger(wire.originalBytes) || wire.originalBytes < 1 || wire.originalBytes > 262144)
+    throw Error("fixture output bound");
+  const out = Buffer.alloc(wire.originalBytes);
+  let i = 0, n = 0;
+  if (wire.strategy === "raw-passthrough") {
+    if (input.length !== out.length) throw Error("fixture raw length");
+    input.copy(out); n = input.length;
+  } else if (wire.strategy === "packed") {
+    while (i < input.length) {
+      if (n >= out.length) throw Error("fixture output bound");
+      if (input[i] !== 254) { out[n++] = input[i++]; continue; }
+      if (i + 2 >= input.length) throw Error("fixture truncated token");
+      const offset = (input[i + 1] << 8) | input[i + 2]; i += 3;
+      if (!offset) { out[n++] = 254; continue; }
+      const length = input[i++];
+      if (!Number.isInteger(length) || length < 3 || offset > n || n + length > out.length) throw Error("fixture reference");
+      for (let k = 0; k < length; k++) { out[n] = out[n - offset]; n++; }
+    }
+  } else throw Error("fixture strategy");
+  if (n !== out.length || crypto.createHash("sha256").update(out).digest("hex") !== wire.originalSha256)
+    throw Error("fixture restoration mismatch");
+  return JSON.parse(out.toString("utf8"));
+}
 const { privateKey } = crypto.generateKeyPairSync("ed25519");
 const privateKeyPem = privateKey.export({ type: "pkcs8", format: "pem" });
 fs.mkdirSync(root, { recursive: true, mode: 0o700 });
@@ -67,6 +96,7 @@ fs.chmodSync(configFile, 0o600);
 fs.writeFileSync(preloadFile, `
 import fs from "node:fs";
 import crypto from "node:crypto";
+const restoreTelemetry = ${restoreTelemetry.toString()};
 const testAgent = await import(${JSON.stringify(script)});
 testAgent.enableTestOwnerOverride();
 if (process.env.PI_FLEET_TEST_CRASH_BEFORE_SPOOL_UNLINK === "true") {
@@ -123,6 +153,19 @@ globalThis.fetch = async (_url, options) => {
       },
     },
   };
+  if (receipt.payload.nucleusTelemetry) {
+    restoreTelemetry(receipt.payload);
+    const wire = receipt.payload.nucleusTelemetry;
+    response.receipt.nucleusCompression = {
+      status: "verified-lossless", profile: wire.profile, encoderNodeId: receipt.nodeId,
+      originalSha256: wire.originalSha256, restoredSha256: wire.originalSha256,
+      decoderPlatform: "darwin", decoderArch: "arm64",
+    };
+    const mode = process.env.PI_FLEET_TEST_COMPRESSION_REPLY;
+    if (mode === "wrong-hash") response.receipt.nucleusCompression.restoredSha256 = "0".repeat(64);
+    if (mode === "missing") delete response.receipt.nucleusCompression;
+    if (mode === "wrong-host") response.receipt.nucleusCompression.decoderPlatform = "linux";
+  }
   if (process.env.PI_FLEET_TEST_SERVER_MISMATCH === "true") {
     response.receipt.nodeId = "different-node";
   }
@@ -143,6 +186,7 @@ function childOptions(label, options = {}) {
       PI_FLEET_TEST_DELAY_MS: String(options.delayMs ?? ""),
       PI_FLEET_TEST_CRASH_BEFORE_SPOOL_UNLINK: String(options.crashBeforeSpoolUnlink ?? false),
       PI_FLEET_TEST_SERVER_MISMATCH: String(options.serverMismatch ?? false),
+      PI_FLEET_TEST_COMPRESSION_REPLY: String(options.compressionReply ?? ""),
       PI_FLEET_TEST_KILL_AFTER_LOCK_CREATE: String(options.killAfterLockCreate ?? ""),
     },
   };
@@ -246,14 +290,25 @@ try {
   const persistedBytes = fs.readFileSync(queuedFile, "utf8");
   assert.equal(persistedBytes, capture("offline"));
   const hostReceipt = JSON.parse(persistedBytes);
-  assert.equal(hostReceipt.payload.hostDiagnostics.host.memory.totalBytes, 4096);
-  assert.equal(hostReceipt.payload.hostDiagnostics.host.interfaces.names[0].rxBytes, 1000);
-  assert.equal(hostReceipt.payload.hostDiagnostics.neighbourObservation, undefined);
+  const restoredOwnTelemetry = restoreTelemetry(hostReceipt.payload);
+  assert.equal(restoredOwnTelemetry.hostDiagnostics.host.memory.totalBytes, 4096);
+  assert.equal(restoredOwnTelemetry.hostDiagnostics.host.interfaces.names[0].rxBytes, 1000);
+  assert.equal(restoredOwnTelemetry.hostDiagnostics.neighbourObservation, undefined);
+  assert.equal(restoredOwnTelemetry.sourceNodeObservation.source, "agent-host-os-observation");
+  assert.equal(hostReceipt.payload.nucleusTelemetry.encoder, "source-node");
+  assert.equal(hostReceipt.payload.hostDiagnostics, undefined, "self-observations travel encoded, not duplicated raw");
   assert.equal(persistedBytes.includes("192.0.2.1"), false);
   assert.equal(hostReceipt.payload.calculatorMeasurements.source.sha256, surveyHash);
   const identityBefore = fs.readFileSync(path.join(root, "identity-ed25519.pem"), "utf8");
   const configBeforeRestart = fs.readFileSync(configFile, "utf8");
   assert.equal(fs.existsSync(path.join(root, "chain.json")), false);
+  for (const compressionReply of ["wrong-hash", "missing", "wrong-host"]) {
+    const rejected = childSend(`compression-${compressionReply}`, { compressionReply });
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stderr, /Mac Hub did not confirm exact restoration/);
+    assert.equal(fs.readFileSync(queuedFile, "utf8"), persistedBytes);
+    assert.equal(fs.existsSync(path.join(root, "chain.json")), false);
+  }
 
   const reconnected = childSend("reconnected");
   assert.equal(reconnected.status, 0, reconnected.stderr);
@@ -264,6 +319,7 @@ try {
   const firstState = JSON.parse(fs.readFileSync(path.join(root, "chain.json"), "utf8"));
   assert.equal(firstState.epochSeq, 1);
   assert.equal(firstState.lastSurveyDigest, surveyHash);
+  assert.equal(firstState.lastAcceptedHeartbeat.nucleusCompression.status, "verified-lossless");
 
   const nextHeartbeat = childSend("next-heartbeat");
   assert.equal(nextHeartbeat.status, 0, nextHeartbeat.stderr);

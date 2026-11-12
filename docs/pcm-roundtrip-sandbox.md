@@ -1,5 +1,47 @@
 # PCM governed host round-trip integration
 
+## Current baseline source qualification — 2026-11-11
+
+The candidate was reconciled by normal merge with master
+`f6dec4f6cd1ae26a5526ccae7a3d8598bff0a103`. PRs #42 and #43 are now in that
+baseline; the older integration identifiers and observations below are
+historical. The route conflict retained both current Isabelle admission and
+the separate PCM mount; the newer Isabelle documentation was preserved and
+the unsigned source inventory regenerated. No authentication policy,
+deployment profile, native allowlist or default-off activation was changed.
+
+Fresh local checks passed with a frozen offline install of all 37 workspaces
+and package hooks disabled:
+
+- Shared-library/SDK builds, full API and Guardian QS typechecks, API production
+  build and Guardian QS production build.
+- The first frontend build exhausted Node's default 2 GiB heap. A local-only
+  retry with `NODE_OPTIONS=--max-old-space-size=4096` passed; no deployment
+  configuration was edited to obtain this result.
+- 182 focused API/control tests and 53 interface/navigation tests. These include
+  actual maintained NC2 encode/re-decode with private SQLite fixtures, exact
+  approval/receipt binding, spend/replay/corruption checks, scoped-account and
+  duplicate-aware parser fixtures, schemas, cold-import refusal, mocked
+  oversight lifecycle and existing navigation/auth-mode regressions.
+
+The actual oversight component was also exercised in a browser with explicitly
+mocked, in-memory API responses. Approval did not run the job; run and digest
+publication were separate actions. Lost run responses disabled retries and an
+unknown canonical chain blocked approval. A 390-pixel check caught overflowing
+unbroken blocker labels; wrapping plus an automated regression fixed it.
+The final mobile document had equal scroll/client widths and no overlapping
+controls. These observations do not authenticate a human or execute the codec:
+the recording is component/mock evidence only. Earlier navigation styling
+evidence remains separately labeled in the PR.
+
+The three opt-in PostgreSQL cases were not rerun: their earlier results below
+remain historical, not fresh canonical-store acceptance. No browser-acceptance
+API, operational database, real sign-in, native/proof worker or device was
+activated. Current interactive evidence must be labeled by its actual data
+source; an in-memory browser fixture cannot qualify human approval or a live
+canonical store. Exact-head hosted checks and Vercel must pass separately
+before the operator-approved protected merge. Production readiness stays false.
+
 ## Scope and baseline
 
 This is an **implemented source-run sandbox composition**, not production RTOS
@@ -257,9 +299,11 @@ not new end-to-end acceptance.
 
 The separate source-only browser launcher is documented in
 [`pcm-browser-acceptance-launcher.md`](pcm-browser-acceptance-launcher.md).
-It excludes normal application startup but does not fix the known local
-platform-token versus PCM administrator-session incompatibility. Do not treat
-successful password login or the host software tests as browser acceptance.
+It excludes normal application startup. The normal legacy PCM verifier still
+rejects platform password-session tokens; only the separately opted-in
+acceptance composition selects the scoped adapter documented in
+`pcm-local-account-acceptance.md`. Do not treat successful password login or
+the host software tests as browser acceptance.
 
 All are explicit blockers, not implicit passes from CI. No merge or deployment
 is authorized or performed by this integration.

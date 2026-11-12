@@ -31,8 +31,10 @@ import { getPiBundle, resetPiBundleCache } from "./routes/kojie-hub.js";
 import { guardianFabricManifest } from "./lib/guardianFabric.js";
 import { isAllowedCorsOrigin } from "./lib/corsOrigin.js";
 import { mountFullHubDelivery } from "./routes/full-hub-delivery.js";
+import { mountPublicLandingTelemetry, observeLandingHttpResponses } from "./routes/landing-telemetry.js";
 
 const app: Express = express();
+observeLandingHttpResponses(app);
 
 // Public discovery is informational only. Trust is explicitly out-of-band;
 // this unsigned manifest must never be treated as a key bootstrap.
@@ -375,6 +377,10 @@ app.use("/api-server/api/telemetry/pi2/evidence/upload", express.raw({ type: "ap
 // Schedule/XER uploads (Primavera P6 exports for large nuclear D&D programs
 // regularly run 20–40 MB). Keep this aligned with /api/upload (50 MB).
 app.use(express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "50mb" }));
+
+// Read-only public metadata GET before browser-auth decoration and broad child
+// router guards. Body limits, CORS and general rate limiting remain in force.
+mountPublicLandingTelemetry(app);
 
 // ── AI rate limiter on expensive endpoints ──────────────────────────────────
 app.use([

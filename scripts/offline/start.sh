@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch the Offline Local-Model Export Edition (api-server + Guardian QS).
+# Launch the Offline Local-Model Export Edition (API + all 12 frontends by default).
 #
 # Requires scripts/offline/install.sh to have been run at least once. Safe to
 # run repeatedly — this only starts services, it doesn't reinstall anything.
@@ -523,7 +523,16 @@ if [ ! -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ]; then
   }
 fi
 echo "Starting api-server on http://localhost:${PORT:-8080} ..."
-if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
+if [ "${GP_API_COMPONENT_CONTROL:-0}" = "1" ]; then
+  _api_control_args=(--root "$REPO_ROOT" --port "${PORT:-8080}")
+  if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
+    _api_control_args+=(--entry "$SOVEREIGN_RUNTIME_ENTRYPOINT")
+  else
+    _api_control_args+=(--pnpm "$(command -v pnpm)")
+  fi
+  start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 GP_HUB_PRODUCT_ROOT="$REPO_ROOT" \
+    node "$REPO_ROOT/scripts/offline/api-component-supervisor.mjs" "${_api_control_args[@]}"
+elif [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
   start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 GP_HUB_PRODUCT_ROOT="$REPO_ROOT" node "$SOVEREIGN_RUNTIME_ENTRYPOINT"
 else
   start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 GP_HUB_PRODUCT_ROOT="$REPO_ROOT" pnpm --filter @workspace/api-server run dev
@@ -664,6 +673,7 @@ WEB_PID=$!
 #
 #  PORT   ARTIFACT                  BROWSER PATH
 #  5174   forward-plan-engine       /forward-plan-engine/
+#  5175   bfs-recruiter-guide-reference /bfs-recruiter-guide-reference/
 #  5176   guardianposse-grid             /guardianposse-grid/
 #  5177   guardian-crm              /guardian-crm/
 #  5178   verified-legal-ai         /verified-legal-ai/
@@ -684,6 +694,7 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   # Each entry: "pkg-name:port:base-path"
   SIBLING_CONFIG=(
     "forward-plan-engine:5174:/forward-plan-engine/"
+    "bfs-recruiter-guide-reference:5175:/bfs-recruiter-guide-reference/"
     "guardianposse-grid:5176:/guardianposse-grid/"
     "guardian-crm:5177:/guardian-crm/"
     "verified-legal-ai:5178:/verified-legal-ai/"
@@ -962,6 +973,7 @@ fi
 node "$REPO_ROOT/scripts/offline/receipt-gui-links.mjs" "$GUARDIAN_PORT" "/" "$_receipt_composer_mode"
 if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  Forward Plan Engine:    http://localhost:5174/forward-plan-engine/"
+  echo "  BFS Recruiter Guide:    http://localhost:5175/bfs-recruiter-guide-reference/"
   echo "  PCM^RTOS Grid:          http://localhost:5176/guardianposse-grid/"
   echo "  Guardian CRM:           http://localhost:5177/guardian-crm/"
   echo "  Verified Legal AI:      http://localhost:5178/verified-legal-ai/"

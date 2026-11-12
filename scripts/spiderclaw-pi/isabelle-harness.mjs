@@ -172,6 +172,7 @@ function cachedDependencies(root) {
 
 function inputs(root) {
   const files = ["formal/ROOT", "scripts/src/check-formal-proofs.ts",
+    "scripts/src/isabelle-process.ts", "scripts/src/isabelle-source-staging.ts",
     "scripts/src/check-smt-proofs.ts", "scripts/src/check-smt-bundle.ts"];
   function walk(relative) {
     for (const entry of fs.readdirSync(path.join(root, relative), { withFileTypes: true })) {
@@ -185,13 +186,13 @@ function inputs(root) {
   return files.sort().map((file) => ({ path: file, sha256: fileHash(path.join(root, file)) }));
 }
 
-function gate(id, command, args, cwd) {
+function gate(id, command, args, cwd, overrides = {}) {
   const logPath = path.join(runDir, `${id}.log`);
   const fd = fs.openSync(logPath, "wx", 0o600);
   let result;
   try {
     result = spawnSync(command, args, {
-      cwd, env, stdio: ["ignore", fd, fd], timeout: 1800000,
+      cwd, env: { ...env, ...overrides }, stdio: ["ignore", fd, fd], timeout: 1800000,
     });
   } finally { fs.closeSync(fd); }
   const passed = !result.error && !result.signal && result.status === 0;
@@ -244,10 +245,14 @@ async function main() {
     "--include-rtos-pcm", "--source-audit-only",
   ], root);
   if (toolchain) {
-    gate("isabelle-kernel", toolchain.binary, [
-      "build", "-d", path.join(root, "formal"),
-      "-o", "quick_and_dirty=false", "-o", "threads=2", ...SESSIONS,
-    ], root);
+    // Use the same strict, staged build as the installed entrypoint. Building
+    // canonical ROOT directly would collide on shared composition directories.
+    gate("isabelle-kernel", process.execPath, [
+      tsx, path.join(root, "scripts/src/check-formal-proofs.ts"), "--include-rtos-pcm",
+    ], root, {
+      ISABELLE_BIN: toolchain.binary, GP_PROOFS_PCM_RTOS: "1",
+      PROOFS_ALLOW_MISSING_ISABELLE: "0",
+    });
     report.kernelChecked = true;
   } else {
     report.gates.push({ id: "isabelle-kernel", status: "SKIPPED", reason: "explicit source-audit mode" });

@@ -14,6 +14,8 @@ interface AuthContextValue {
   userId?: string;
   signOut: () => void;
   openBillingPortal?: () => void;
+  /** Clerk-owned profile UI only; never grants local or application permissions. */
+  openAccountSettings?: () => void;
   /** true after the selected session authority finishes its initial check */
   isLoaded: boolean;
   /** true only after the selected authentication authority verifies the user */
@@ -41,7 +43,7 @@ export const AuthContext = createContext<AuthContextValue>({
 
 // ── Online inner component — only ever rendered when ClerkProvider is present ─
 function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
-  const { signOut: clerkSignOut } = useClerk();
+  const { signOut: clerkSignOut, openUserProfile } = useClerk();
   const { getToken: getClerkToken } = useClerkAuth();
   const { user, isLoaded } = useUser();
   const email = user?.primaryEmailAddress?.emailAddress ?? "";
@@ -108,7 +110,9 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   }, [getApiToken, isLoaded, user?.id]);
 
   return (
-      <AuthContext.Provider value={{ authSource: "clerk", userEmail: email, userId: user?.id, signOut, openBillingPortal, isLoaded, isSignedIn, apiSessionStatus, getApiToken }}>
+      <AuthContext.Provider value={{ authSource: "clerk", userEmail: email, userId: user?.id, signOut, openBillingPortal,
+        openAccountSettings: isSignedIn ? () => { openUserProfile(); } : undefined,
+        isLoaded, isSignedIn, apiSessionStatus, getApiToken }}>
       {children}
     </AuthContext.Provider>
   );
