@@ -6,6 +6,7 @@ node --test artifacts/api-server/scripts/runtime-import-contract.test.mjs script
 node --test scripts/offline/test-aur-integrity.mjs
 python3 scripts/offline/test-audit-signing-procedure.py
 pnpm --filter @workspace/guardian-qs exec vitest run src/components/AurVerificationPanel.test.tsx
+pnpm --filter @workspace/guardian-qs exec vitest run src/components/AurCustodyMonitorPanel.test.tsx
 pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/command-menu-access.test.ts \
   src/lib/hubUrl.local.test.ts \
@@ -57,6 +58,9 @@ bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
   src/lib/audit-chain.transaction.live.test.ts \
   src/routes/aurVerification.test.ts \
   src/services/aurVerification.live.test.ts \
+  src/services/aurCustody.test.ts \
+  src/services/aurMonitor.postgres.test.ts \
+  src/routes/aurCustodyRoutes.test.ts \
   src/lib/dependencyPatches.test.ts \
   src/middlewares/clerkProxyMiddleware.test.ts \
   src/routes/nucleus-proxy.auth.integration.test.ts \

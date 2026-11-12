@@ -47,6 +47,7 @@ export const AUR_SNAPSHOT_MAX_BYTES = 64 * 1024 * 1024;
 
 /** Full ordered read under the caller's transaction. A cap is an explicit failure, never a partial chain. */
 export async function readAllAurReceipts(tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) {
+  const deadline = Date.now() + 30000;
   const total = await tx.execute(sql`SELECT count(*)::text AS count FROM audit_trail_receipts`);
   const totalCount = Number(total.rows[0]?.count);
   if (!Number.isSafeInteger(totalCount) || totalCount > AUR_SNAPSHOT_MAX_ROWS) throw new Error("AUR_SNAPSHOT_LIMIT");
@@ -54,6 +55,7 @@ export async function readAllAurReceipts(tx: Parameters<Parameters<typeof db.tra
   let afterId = 0, bytes = 0;
   // IDs are append-order cursors; final serial ordering is checked by the verifier.
   for (;;) {
+    if (Date.now() > deadline) throw new Error("AUR_SNAPSHOT_TIMEOUT");
     const page = await tx.select().from(auditTrailReceiptsTable).where(gt(auditTrailReceiptsTable.id, afterId))
       .orderBy(asc(auditTrailReceiptsTable.id)).limit(1000);
     for (const row of page) {

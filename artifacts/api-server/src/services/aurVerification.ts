@@ -15,12 +15,14 @@ export async function captureAurVerificationBundle() {
 }
 /** Caller must establish its consistent transaction before any reads. Also used by isolated DB qualification. */
 export async function captureAurVerificationBundleInTransaction(tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) {
+    const deadline = Date.now() + 30000;
     const receipts = await readAllAurReceipts(tx);
     const events: unknown[] = [];
     const ids = [...new Set(receipts.filter(row => /^api-audit:[1-9][0-9]*$/.test(row.resourceId))
       .map(row => Number(row.resourceId.slice(10))))];
     let bytes = Buffer.byteLength(JSON.stringify(receipts));
     for (let offset = 0; offset < ids.length; offset += 500) {
+      if (Date.now() > deadline) throw new Error("AUR_SNAPSHOT_TIMEOUT");
       const page = await tx.select({
         id: auditLogsTable.id, userEmail: auditLogsTable.userEmail, method: auditLogsTable.method,
         path: auditLogsTable.path, statusCode: auditLogsTable.statusCode, latencyMs: auditLogsTable.latencyMs,

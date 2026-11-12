@@ -5,6 +5,101 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type AurCustodySnapshotStorageMode = typeof AurCustodySnapshotStorageMode[keyof typeof AurCustodySnapshotStorageMode];
+
+
+export const AurCustodySnapshotStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export interface AurCustodySnapshot {
+  id: string;
+  createdAt: string;
+  snapshotDigest: string;
+  archiveSha256: string;
+  bytes: number;
+  receiptCount: number;
+  storageMode: AurCustodySnapshotStorageMode;
+  readbackVerified: boolean;
+  independentCustodyVerified: boolean;
+}
+
+export interface AurAlertAcknowledgementInput {
+  /**
+     * @minLength 10
+     * @maxLength 1000
+     */
+  note: string;
+}
+
+export type AurMonitorReportState = typeof AurMonitorReportState[keyof typeof AurMonitorReportState];
+
+
+export const AurMonitorReportState = {
+  'integrity-failure': 'integrity-failure',
+  'historical-gaps': 'historical-gaps',
+  'continuity-verified': 'continuity-verified',
+  unavailable: 'unavailable',
+  busy: 'busy',
+} as const;
+
+export interface AurMonitorReport {
+  state: AurMonitorReportState;
+  checkedAt: string;
+  continuityValid: boolean;
+  baselineCount: number;
+  currentCount: number;
+  addedCount: number;
+  wholeHistoryAuthenticated: boolean;
+  issues: string[];
+  independentCustodyVerified: boolean;
+  recipientDeliveryVerified: boolean;
+}
+
+export type AurMonitorAlertSeverity = typeof AurMonitorAlertSeverity[keyof typeof AurMonitorAlertSeverity];
+
+
+export const AurMonitorAlertSeverity = {
+  warning: 'warning',
+  critical: 'critical',
+} as const;
+
+export interface AurMonitorAlert {
+  id: string;
+  code: string;
+  severity: AurMonitorAlertSeverity;
+  firstSeen: string;
+  lastSeen: string;
+  occurrences: number;
+  active: boolean;
+  /** @nullable */
+  acknowledgedAt: string | null;
+  /** @nullable */
+  acknowledgedBy: string | null;
+  /** @nullable */
+  acknowledgementNote: string | null;
+}
+
+export type AurMonitorStateFreshness = typeof AurMonitorStateFreshness[keyof typeof AurMonitorStateFreshness];
+
+
+export const AurMonitorStateFreshness = {
+  'not-observed': 'not-observed',
+  fresh: 'fresh',
+  stale: 'stale',
+} as const;
+
+export interface AurMonitorState {
+  enabled: boolean;
+  baselineConfigured: boolean;
+  freshness: AurMonitorStateFreshness;
+  lastRun: AurMonitorReport | null;
+  alerts: AurMonitorAlert[];
+  alertsTruncated: boolean;
+  limitation: string;
+}
+
 export type AurVerificationBundleSchema = typeof AurVerificationBundleSchema[keyof typeof AurVerificationBundleSchema];
 
 
@@ -7800,6 +7895,20 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListAurCustody200 = {
+  snapshots: AurCustodySnapshot[];
+  truncated: boolean;
+};
+
+export type RetainAurCustody201Baseline = { [key: string]: unknown };
+
+export type RetainAurCustody201 = {
+  snapshot: AurCustodySnapshot;
+  baseline: RetainAurCustody201Baseline;
+};
+
+export type GetAurCustodyBaseline200 = { [key: string]: unknown };
 
 export type GetAurVerificationParams = {
 /**

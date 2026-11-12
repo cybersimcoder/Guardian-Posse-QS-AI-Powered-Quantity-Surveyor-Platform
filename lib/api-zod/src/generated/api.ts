@@ -8,6 +8,137 @@
 import * as zod from 'zod';
 
 
+export const ListAurCustodyResponse = zod.object({
+  "snapshots": zod.array(zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string(),
+  "snapshotDigest": zod.string(),
+  "archiveSha256": zod.string(),
+  "bytes": zod.int(),
+  "receiptCount": zod.int(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "readbackVerified": zod.boolean(),
+  "independentCustodyVerified": zod.boolean()
+})),
+  "truncated": zod.boolean()
+})
+
+
+export const RetainAurCustodyResponse = zod.object({
+  "snapshot": zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string(),
+  "snapshotDigest": zod.string(),
+  "archiveSha256": zod.string(),
+  "bytes": zod.int(),
+  "receiptCount": zod.int(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "readbackVerified": zod.boolean(),
+  "independentCustodyVerified": zod.boolean()
+}),
+  "baseline": zod.record(zod.string(), zod.unknown())
+})
+
+
+export const DownloadAurCustodyParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DownloadAurCustodyResponse = zod.object({
+  "schema": zod.enum(['gp.aur.verification-bundle.v1']),
+  "capturedAt": zod.string(),
+  "snapshotDigest": zod.string(),
+  "scope": zod.string(),
+  "capture": zod.object({
+  "complete": zod.boolean(),
+  "totalCount": zod.int()
+}),
+  "receipts": zod.array(zod.record(zod.string(), zod.unknown())),
+  "events": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+export const GetAurCustodyBaselineParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetAurCustodyBaselineResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const GetAurMonitorResponse = zod.object({
+  "enabled": zod.boolean(),
+  "baselineConfigured": zod.boolean(),
+  "freshness": zod.enum(['not-observed', 'fresh', 'stale']),
+  "lastRun": zod.union([zod.object({
+  "state": zod.enum(['integrity-failure', 'historical-gaps', 'continuity-verified', 'unavailable', 'busy']),
+  "checkedAt": zod.string(),
+  "continuityValid": zod.boolean(),
+  "baselineCount": zod.int(),
+  "currentCount": zod.int(),
+  "addedCount": zod.int(),
+  "wholeHistoryAuthenticated": zod.boolean(),
+  "issues": zod.array(zod.string()),
+  "independentCustodyVerified": zod.boolean(),
+  "recipientDeliveryVerified": zod.boolean()
+}),zod.null()]),
+  "alerts": zod.array(zod.object({
+  "id": zod.string(),
+  "code": zod.string(),
+  "severity": zod.enum(['warning', 'critical']),
+  "firstSeen": zod.string(),
+  "lastSeen": zod.string(),
+  "occurrences": zod.int(),
+  "active": zod.boolean(),
+  "acknowledgedAt": zod.string().nullable(),
+  "acknowledgedBy": zod.string().nullable(),
+  "acknowledgementNote": zod.string().nullable()
+})),
+  "alertsTruncated": zod.boolean(),
+  "limitation": zod.string()
+})
+
+
+export const RunAurMonitorResponse = zod.object({
+  "state": zod.enum(['integrity-failure', 'historical-gaps', 'continuity-verified', 'unavailable', 'busy']),
+  "checkedAt": zod.string(),
+  "continuityValid": zod.boolean(),
+  "baselineCount": zod.int(),
+  "currentCount": zod.int(),
+  "addedCount": zod.int(),
+  "wholeHistoryAuthenticated": zod.boolean(),
+  "issues": zod.array(zod.string()),
+  "independentCustodyVerified": zod.boolean(),
+  "recipientDeliveryVerified": zod.boolean()
+})
+
+
+export const AcknowledgeAurMonitorAlertParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const acknowledgeAurMonitorAlertBodyNoteMin = 10;
+export const acknowledgeAurMonitorAlertBodyNoteMax = 1000;
+
+
+
+export const AcknowledgeAurMonitorAlertBody = zod.object({
+  "note": zod.string().min(acknowledgeAurMonitorAlertBodyNoteMin).max(acknowledgeAurMonitorAlertBodyNoteMax)
+})
+
+export const AcknowledgeAurMonitorAlertResponse = zod.object({
+  "id": zod.string(),
+  "code": zod.string(),
+  "severity": zod.enum(['warning', 'critical']),
+  "firstSeen": zod.string(),
+  "lastSeen": zod.string(),
+  "occurrences": zod.int(),
+  "active": zod.boolean(),
+  "acknowledgedAt": zod.string().nullable(),
+  "acknowledgedBy": zod.string().nullable(),
+  "acknowledgementNote": zod.string().nullable()
+})
+
+
 /**
  * @summary Verify the installation-wide AUR snapshot with optional independently retained digest
  */

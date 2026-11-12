@@ -14,8 +14,10 @@ import {
   recordAuditEvent,
   getAurChain,
 } from "../services/auditTrailReceipt.js";
+import aurCustodyRoutes from "./aurCustodyRoutes.js";
 
 const router: IRouter = Router();
+router.use(aurCustodyRoutes);
 
 router.get("/verify", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   res.set("Cache-Control", "private, no-store");

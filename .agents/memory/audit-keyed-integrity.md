@@ -91,6 +91,18 @@ Distinguish whole-history authentication from an explicitly approved signed
 suffix; neither the database's current head nor a checksum stored beside it
 establishes independent custody.
 
+For passive monitoring, preserve the protected historical prefix and compare
+legitimate append growth against it. Acknowledgement, a baseline switch or an
+unavailable comparison cannot resolve an earlier integrity fault.
+
+**Why:** Treating an absent issue code in a failed observation as recovery would
+hide an unresolved fault precisely when verification became unavailable.
+
+**How to apply:** Resolve observed faults only after a successful continuity
+comparison against the same protected baseline. Keep configured pins separate
+from mutable database indexes; private off-database storage alone is not
+independent administration.
+
 ## Secret configuration diagnostics
 
 Never include parser exception text from private signing-key configuration in

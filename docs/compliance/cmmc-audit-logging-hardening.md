@@ -85,6 +85,33 @@ one-year capacity or complete CUI-enclave event coverage. Event-HMAC streams and
 Pi Ed25519 identities remain separate from AUR verification. Non-API action
 hashes remain declarations until their domain-specific source evidence is checked.
 
+### Protected baseline retention and passive observation
+
+Administrator-owned complete bundles can now be retained to the existing private
+archive destination, with create-only writes, exact-hash readback and an immutable
+database reference. Account-scoped retrieval checks the authenticated owner's
+expected file namespace, not just the index-supplied path. Native private
+directories/files must have owner-only permissions; unsafe existing permissions
+are rejected, not rewritten.
+
+Optional monitoring uses a separately protected `GP_AUR_MONITOR_BASELINE`
+manifest, never an automatically inferred database head. It compares the pinned
+historical prefix and accepts legitimate append growth without silently
+rebaselining. Five-minute scheduling requires explicit `GP_AUR_MONITOR_ENABLED=1`
+and the appropriate activation authority; the default is disabled. Results are
+stale after ten minutes or a configuration-baseline change.
+
+Observations and alert lifecycles are retained in PostgreSQL, with separate
+stderr failure warnings. Repeated active faults coalesce; first acknowledgement
+is preserved, does not clear a fault, and recurrence after recovery opens a new
+incident. A baseline switch never clears an unresolved prior-baseline fault.
+DB/storage failures cannot produce a successful observation.
+
+These controls do not demonstrate independent WORM administration, actual
+designated-person delivery, unique human identity, trusted time or installed
+operating effectiveness. Those gates remain explicit, and no automatic policy/
+assessment score changes or external notifications were introduced.
+
 Failures are emitted on an independent stderr path and appear in process-local
 health, even if later writes succeed. The normal offline launcher captures
 stderr in bounded private files. Neither emitting an alert nor reading counters

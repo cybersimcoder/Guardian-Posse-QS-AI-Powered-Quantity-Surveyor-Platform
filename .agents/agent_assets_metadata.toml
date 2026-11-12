@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Operator Manual — AUR Verification and Safe Rotation"
-description = "Updated Part III includes the implemented verifier, private bundle workflow, offline command, key rotation, explicit unsigned-history boundaries and native qualification requirements."
+title = "Guardian Posse Operator Manual"
+description = "Updated single operator manual with private receipt retention, separately protected baseline configuration, passive monitoring and acknowledgement qualification."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:3c12cd6b4dc354c90e9ae0cfda7d976173af89271c79b8f8d6a81a73c7bec561"
-size = 1043636
-mtime_ms = 1794503673193
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/e7d27c86-1256-4a92-afae-dfd7ca715243"
-storage_version_token = "1794504520521135"
+content_hash = "sha256:0be9de860beea67a515661db1f87567f4666f7efd8e90df5e15fe9557fdc49a2"
+size = 1048625
+mtime_ms = 1794506354851
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/f957dcdd-32b5-4297-908e-320d4b413d76"
+storage_version_token = "1794506436041633"
 content_type = "text/html"
 
 [[outputs]]

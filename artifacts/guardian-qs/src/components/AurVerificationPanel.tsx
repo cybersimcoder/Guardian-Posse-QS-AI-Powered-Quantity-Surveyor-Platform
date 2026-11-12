@@ -4,6 +4,7 @@ import type { AurVerification } from "@workspace/api-client-react";
 import { apiHeaders, getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { resolveHubUrl } from "@/lib/hubUrl";
+import { AurCustodyMonitorPanel } from "./AurCustodyMonitorPanel";
 
 export function AurVerificationPanel() {
   const { userId, userEmail, authSource, apiSessionStatus } = useAuth();
@@ -95,5 +96,6 @@ export function AurVerificationPanel() {
       </ul>}
       <ul className="list-inside list-disc space-y-2 text-xs text-slate-400">{result.limitations.map(item => <li key={item}>{item}</li>)}</ul>
     </section>}
+    <AurCustodyMonitorPanel />
   </main>;
 }

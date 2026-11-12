@@ -6,6 +6,7 @@ const session = vi.hoisted(() => ({ userId: "fixture", userEmail: "fixture@examp
 vi.mock("@/lib/authContext", () => ({ useAuth: () => session }));
 vi.mock("@/lib/api", () => ({ apiHeaders: () => ({ Authorization: "Bearer fixture" }), getApiBase: () => "" }));
 vi.mock("@/lib/hubUrl", () => ({ resolveHubUrl: (value: string) => value }));
+vi.mock("./AurCustodyMonitorPanel", () => ({ AurCustodyMonitorPanel: () => null }));
 const result = { verdict: "historical-gaps", cryptographicallyValid: false, completeForPinnedSnapshot: false,
   authenticatedSuffixForPinnedSnapshot: false, count: 300, verifiedCount: 250, unsignedCount: 50, missingKeyCount: 0,
   missingSourceCount: 0, apiBindingsChecked: 250, declarationOnlyCount: 50, authenticatedSuffixFromSerial: 51,

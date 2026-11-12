@@ -22,10 +22,13 @@ vi.mock("../lib/objectStorage.js", () => ({
       if (!entry || (options && String(options.generation) !== entry.generation)) throw new Error("missing generation");
       return [{ size: String(entry.bytes.length), generation: entry.generation }];
     },
-    async *createReadStream() {
-      const entry = state.cloud.get(`${bucket}/${name}`);
-      if (!entry || (options && String(options.generation) !== entry.generation)) throw new Error("missing generation");
-      yield entry.bytes;
+    createReadStream() {
+      const iterator = (async function* () {
+        const entry = state.cloud.get(`${bucket}/${name}`);
+        if (!entry || (options && String(options.generation) !== entry.generation)) throw new Error("missing generation");
+        yield entry.bytes;
+      })();
+      return Object.assign(iterator, { destroy() {} });
     },
   }) }) },
 }));

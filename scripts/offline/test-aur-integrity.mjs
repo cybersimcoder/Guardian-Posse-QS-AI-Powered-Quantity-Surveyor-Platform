@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { advanceHistory, authenticReceipt, canonical, GENESIS_TAG, HISTORY_GENESIS, keyConfiguration,
+import { advanceHistory, authenticReceipt, canonical, GENESIS_TAG, HISTORY_GENESIS, keyConfiguration, verifyAurExtension,
   configurationFromEnvironment, receiptCommitment, receiptMac, sha256, verifyAurBundle } from "../../lib/governance-documents/aur-integrity.mjs";
 const A = "public-test-fixture-key-a".repeat(3), B = "public-test-fixture-key-b".repeat(3);
 function append(rows, { version = 2, key = A, keyId = "legacy", resourceId = "fixture", actionSummaryHash = sha256("declaration") } = {}) {
@@ -24,6 +24,23 @@ const config = () => keyConfiguration({ currentKey: A });
 const verify = (rows, keys = config()) => verifyAurBundle(bundle(rows), keys);
 
 describe("portable full AUR verification", () => {
+  it("accepts legitimate append growth without mistaking it for a changed baseline", () => {
+    const rows = []; append(rows); const baseline = bundle(rows), pin = verify(rows).snapshotDigest;
+    append(rows); append(rows);
+    assert.equal(verifyAurExtension(bundle(rows), baseline, config(), pin).state, "continuity-verified");
+    assert.equal(verifyAurExtension(bundle(rows), baseline, config(), pin).addedCount, 2);
+    assert.equal(verifyAurExtension(bundle([]), baseline, config(), pin).continuityValid, false);
+    assert.equal(verifyAurExtension(bundle(rows), baseline, config(), "f".repeat(64)).continuityValid, false);
+  });
+  it("does not convert a pinned unsigned history into authenticated history", () => {
+    const rows = []; append(rows, { key: null }); const baseline = bundle(rows), pin = verify(rows).snapshotDigest;
+    append(rows);
+    const result = verifyAurExtension(bundle(rows), baseline, config(), pin);
+    assert.equal(result.continuityValid, true); assert.equal(result.wholeHistoryAuthenticated, false);
+    assert.equal(result.state, "historical-gaps");
+    rows[0].resourceId = "changed";
+    assert.equal(verifyAurExtension(bundle(rows), baseline, config(), pin).continuityValid, false);
+  });
   it("matches the original v1 HMAC byte protocol independently", () => {
     const rows = []; const row = append(rows, { version: 1 });
     assert.equal(row.aurTag, createHmac("sha256", A).update([row.eventType, row.actor, row.resourceId,

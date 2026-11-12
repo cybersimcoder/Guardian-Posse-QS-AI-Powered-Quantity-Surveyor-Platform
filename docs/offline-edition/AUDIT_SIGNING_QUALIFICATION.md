@@ -356,3 +356,72 @@ AU requirements and organization-wide scope in the assessment gap record.
 Overall **QUALIFIED** requires independent review and no required BLOCKED/
 FAILED/NOT_STARTED check. No part of preparing this manual establishes that
 the installed Mac, either Pi or the assessment has passed.
+
+## 13. Retain protected baselines and qualify passive monitoring
+
+The **Retained custody and passive monitoring** section of Hub Logs → Verify AUR
+receipts provides administrator-only retention, retrieval, manual checks and
+acknowledgement. None of these actions generates keys or repairs history.
+
+1. Under the existing private-evidence authority, select **Retain private
+   snapshot**. This captures the full bounded bundle, creates an exclusive
+   private archive object/file and verifies readback before saving its index.
+   Hosted mode uses existing private App Storage with create-only generation
+   preconditions; native local mode uses the existing approved Hub archive
+   destination. There is no cloud fallback for a local installation.
+2. Verify the returned size, count, source scope and digest. The index is not
+   the archive. Readback is a retention-time observation, not ongoing integrity
+   proof. Download the retained bundle and baseline manifest; both remain
+   retrievable from the account's retained-snapshot list after a page reload.
+   An empty or over-limit capture is refused rather than truncated.
+3. Protect the manifest separately through approved configuration control.
+   It contains hashes and the exact archive reference, not signing keys.
+   Set `GP_AUR_MONITOR_BASELINE` to that manifest's JSON only in the existing
+   protected service configuration. Do not put it in the audit database or an
+   ordinary request body and call that independent custody. The monitor ignores
+   mutable index values when resolving its configured baseline.
+4. **Run passive continuity check** verifies the retained object hash and pinned
+   historical prefix against a fresh consistent source snapshot. Legitimate
+   appended receipts are reported as growth, not tampering. A shortened chain,
+   changed protected prefix, invalid snapshot, missing keys or unsigned history
+   stays visible. The monitor never silently adopts a new baseline.
+5. Scheduled checks are **disabled by default**. Only under the existing site/
+   maintenance authority, add `GP_AUR_MONITOR_ENABLED=1` to the existing service
+   configuration and activate through its approved native SOP. The passive
+   schedule is five minutes and serializes across API processes using a separate
+   PostgreSQL monitor lock. It grants no active scan, repair, containment,
+   key-management or device authority.
+6. Retain a manual/scheduled result, check its timestamp and prove the next
+   scheduled result arrived. Observations older than ten minutes, clock reversal,
+   or a different configured baseline are not fresh. A disabled scheduler or
+   absent baseline must not be labeled continuous coverage.
+7. Review the retained alert list. Repeated observations of one active fault
+   update its count instead of generating a new incident each time.
+   **Record acknowledgement** with a meaningful note; first acknowledgement is
+   preserved and does not clear an active fault. An actual recovery closes its
+   active state; recurrence creates a new, unacknowledged incident. Changing the
+   baseline does not clear unresolved faults from a previous baseline.
+   An unavailable or failed comparison cannot establish recovery either.
+8. Inject only separately authorized isolated failures: object readback mismatch,
+   protected prefix change, tail removal, missing configuration/keys, DB outage,
+   and a process restart. Verify retained results, independent stderr warnings,
+   denied unauthorized requests and acknowledgement persistence. A DB outage can
+   prevent durable alert storage; it is explicitly reported, not treated as a
+   successful check. Do not alter production evidence for this test.
+
+New custody references are application-immutable and no purge was introduced.
+Archive, monitor-run and alert capacity/backup/retention still need site
+qualification against the approved minimum one-year policy. Do not delete an
+archive merely because its index write failed; the failure warns about the
+retained orphan and requires controlled reconciliation.
+
+Local archive roots, account directories and files must already be owner-private.
+The implementation rejects unsafe permissions, aliases, symlinks, occupied files
+and mismatched ownership; it never silently chmods a working installation.
+
+Private storage and a configured pin are not proof of independently administered
+WORM storage. The tool keeps `independentCustodyVerified=false` and
+`recipientDeliveryVerified=false`. A console acknowledgement proves an account
+action, not a unique human or end-to-end external delivery. Qualify separation of
+duties, authoritative time, designated recipients, delivery/acknowledgement and
+Mac/Pi operating effectiveness before claiming those objectives are met.
