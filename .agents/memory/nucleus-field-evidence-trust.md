@@ -110,7 +110,9 @@ falling through to the browser-session wall while the canonical Nucleus signed
 handler was reachable. The rejection occurred before native verification.
 
 **How to apply:** Confirm which handler answers before rotating or re-enrolling
-a publisher. Preserve its existing endpoint origin and identity. If legacy
-compatibility is approved, map only the exact heartbeat/receipt POST paths to the
-same canonical signed handlers; never bypass enrollment/signature checks or
+a publisher. Preserve its existing endpoint origin and identity. The operator
+approved exact legacy heartbeat/receipt POST compatibility through the same
+canonical signed handlers; never bypass enrollment/signature checks or
 publicize administrative enrollment, rotation, or evidence-read routes.
+Retired names in protocol compatibility identifiers are not permission to
+restore retired branding in user-facing product copy.

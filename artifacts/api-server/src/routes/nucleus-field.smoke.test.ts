@@ -25,6 +25,9 @@ describe("nucleus-field route — module integrity", () => {
     expect(paths).toContain("/nucleus/field/topology");
     expect(paths).toContain("/nucleus/field/owner-candidates");
     expect(paths).toContain("/nucleus/field/enroll-mine");
-    expect(paths).toHaveLength(14);
+    expect(paths.filter((path: string) => path.startsWith("/neurpac/"))).toEqual([
+      "/neurpac/field/heartbeat", "/neurpac/field/receipt",
+    ]);
+    expect(paths).toHaveLength(16);
   });
 });

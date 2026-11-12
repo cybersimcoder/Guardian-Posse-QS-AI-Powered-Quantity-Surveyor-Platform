@@ -50,6 +50,21 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
     base = `http://127.0.0.1:${address.port}`;
   }, 120000);
 
+  it("dispatches canonical and legacy signed events without a browser session through both Clerk passes", async () => {
+    for (const prefix of ["/api", "/api-server/api"]) {
+      for (const namespace of ["nucleus", "neurpac"]) {
+        for (const event of ["heartbeat", "receipt"]) {
+          const response = await fetch(`${base}${prefix}/${namespace}/field/${event}`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+          });
+          expect(response.status).toBe(400);
+          expect(await response.json()).toMatchObject({ ok: false, error: "invalid signed event schema" });
+          expect(response.headers.get("location")).toBeNull();
+        }
+      }
+    }
+  });
+
   afterAll(async () => {
     if (server) await new Promise<void>((resolve, reject) =>
       server.close(error => error ? reject(error) : resolve()));

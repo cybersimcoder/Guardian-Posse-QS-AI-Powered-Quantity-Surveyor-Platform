@@ -61,3 +61,22 @@ Signing the distributable software archive is a separate control.
 
 No live Mac/Pi, hosted database or release-signing qualification is established
 by disposable test fixtures.
+
+## Compatibility with installed native publishers
+
+The API supports exact legacy `POST /api/neurpac/field/heartbeat` and
+`POST /api/neurpac/field/receipt` aliases, including the `/api-server/api` preview
+prefix. They dispatch directly to the same signed Nucleus event handlers as
+the canonical `/api/nucleus/field/...` paths; no HTTP redirect is involved.
+
+Both Clerk decoration passes exclude only these exact machine event POSTs
+and their canonical counterparts. The event schema, active enrollment, Ed25519
+verification, durable sequence checks and exact-retry reconciliation remain
+mandatory. A shared API key or browser login cannot replace a node signature.
+There are no legacy aliases for enrollment, key lifecycle or private reads.
+
+An installed publisher can keep its current origin, keys, counters and pending
+event bytes. Successful compatibility testing is not proof that a particular
+installed publisher is enrolled, correctly signing, or delivering to production.
+After publishing, qualify it with a fresh signed event and retained readback;
+401 after correct dispatch still requires an enrollment/signature investigation.

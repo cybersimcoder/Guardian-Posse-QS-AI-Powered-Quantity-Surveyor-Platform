@@ -128,6 +128,55 @@ const heartbeat = (privateKey: string, credentialId = "cred-1", sequence = 1) =>
 const receipt = (privateKey: string, credentialId = "cred-1", sequence = 1) => signed("receipt", privateKey, { nodeId: "node-1", credentialId, sequence, ts: new Date().toISOString(), type: "ENCODER-CRTA", sourceReceiptId: `source-${sequence}`, sessionId: "session-1", chainHead: "b".repeat(64), blockCount: 1, originalBytes: 4 });
 
 describe("Nucleus Field request authentication", () => {
+  it("accepts enrolled legacy events through the canonical verifier and reconciles exact retries across paths", async () => {
+    const pair = crypto.generateKeyPairSync("ed25519", { publicKeyEncoding: { format: "pem", type: "spki" },
+      privateKeyEncoding: { format: "pem", type: "pkcs8" } });
+    await call("/nucleus/field/enroll", enrollment(pair), "admin");
+    const event = heartbeat(pair.privateKey);
+    expect((await call("/neurpac/field/heartbeat", event)).status).toBe(200);
+    const heartbeatRetry = await call("/nucleus/field/heartbeat", event);
+    expect(heartbeatRetry.status).toBe(200);
+    expect(heartbeatRetry.body.idempotentReplay).toBe(true);
+    const evidence = receipt(pair.privateKey);
+    const accepted = await call("/neurpac/field/receipt", evidence);
+    expect(accepted.status).toBe(200);
+    const retry = await call("/nucleus/field/receipt", evidence);
+    expect(retry.status).toBe(200);
+    expect(retry.body.receiptId).toBe(accepted.body.receiptId);
+    expect(retry.body.idempotentReplay).toBe(true);
+    expect(state.receipts).toHaveLength(1);
+    expect(state.nodes.size).toBe(1);
+  });
+  it("rejects malformed, unenrolled, tampered, out-of-order and revoked legacy events", async () => {
+    const pair = crypto.generateKeyPairSync("ed25519", { publicKeyEncoding: { format: "pem", type: "spki" },
+      privateKeyEncoding: { format: "pem", type: "pkcs8" } });
+    for (const event of ["heartbeat", "receipt"]) {
+      expect((await call(`/neurpac/field/${event}`, {})).status).toBe(400);
+    }
+    const first = heartbeat(pair.privateKey);
+    expect((await call("/neurpac/field/heartbeat", first)).status).toBe(401);
+    await call("/nucleus/field/enroll", enrollment(pair), "admin");
+    expect((await call("/neurpac/field/heartbeat", { ...first, uptimeMs: 999999 })).status).toBe(401);
+    expect((await call("/neurpac/field/receipt", { ...receipt(pair.privateKey), originalBytes: 999999 })).status).toBe(401);
+    expect((await call("/neurpac/field/heartbeat", first)).status).toBe(200);
+    expect((await call("/neurpac/field/heartbeat", heartbeat(pair.privateKey, "cred-1", 2))).status).toBe(200);
+    expect((await call("/neurpac/field/heartbeat", first)).status).toBe(409);
+    await call("/nucleus/field/revoke", { nodeId: "node-1" }, "admin");
+    expect((await call("/neurpac/field/heartbeat", heartbeat(pair.privateKey, "cred-1", 3))).status).toBe(401);
+    expect((await call("/neurpac/field/receipt", receipt(pair.privateKey))).status).toBe(401);
+  });
+  it("does not add legacy aliases for enrollment, lifecycle or private reads", async () => {
+    await ready;
+    for (const action of ["enroll", "enroll-mine", "register-node", "rotate", "revoke", "nodes", "telemetry-mine"]) {
+      const response = await fetch(`${baseUrl}/neurpac/field/${action}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+      });
+      expect(response.status).toBe(404);
+      await response.text();
+    }
+    expect(state.nodes.size).toBe(0);
+    expect(state.credentials.size).toBe(0);
+  });
   function macEnrollment(pair: { publicKey: crypto.KeyObject; privateKey: crypto.KeyObject }) {
     const publicKeyPem = pair.publicKey.export({ type: "spki", format: "pem" }).toString();
     return { version: 1, nodeId: "node-1", nodeLabel: "Mac Encoder", mode: "encoder",
