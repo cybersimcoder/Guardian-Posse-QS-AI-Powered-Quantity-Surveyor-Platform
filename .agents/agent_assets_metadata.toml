@@ -3882,3 +3882,17 @@ mtime_ms = 1794499992182
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/10261e5b-4056-43a4-939f-3609e9454092/f03f6b84-ca43-42d9-a6a3-975a6f80f386"
 storage_version_token = "1794500401193188"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "c8Ad3BtjduBdynVvHgiTy"
+uri = "file://generated-artifacts/existing-mac-alpha/Existing-Mac-Hub-Alpha-Observation.html"
+type = "html"
+title = "Existing Mac Hub — read-only alpha preflight"
+description = "Open this self-contained operator supplement, copy the command, and run it once on the existing Mac. No installation, service control or key changes; GET probes may produce normal access logs."
+logical_id = "f801a95a-8b40-46d8-8313-41e350f301ce"
+content_hash = "sha256:02cebea4458a138c3047c1a27d6c594ac568a03ee7c9beb27ba41627fc135c16"
+size = 22924
+mtime_ms = 1794516915593
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f801a95a-8b40-46d8-8313-41e350f301ce/21dc36a9-760b-472e-b057-f0afdb8314ef"
+storage_version_token = "1794517001313490"
+content_type = "text/html"
