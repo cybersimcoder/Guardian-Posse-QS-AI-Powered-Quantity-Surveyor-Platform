@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.4 · **Issued:** 2026-11-06
+**Document:** GP-OPS-001 · **Revision:** 1.8 · **Issued:** 2026-11-12
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Start here — one manual, three levels
@@ -217,7 +217,7 @@ Choose exactly one path:
 
 ```sh
 (cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
-  /bin/bash scripts/offline/install.sh --production-baseline \
+  /bin/bash scripts/offline/install.sh --production-baseline --with-isabelle \
     --expected-source-commit "${GP_APPROVED_COMMIT:?Approved commit required}")
 ```
 
@@ -225,7 +225,7 @@ Choose exactly one path:
 
 ```sh
 (cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
-  /bin/bash scripts/offline/install.sh --full-hub --production-baseline \
+  /bin/bash scripts/offline/install.sh --full-hub --production-baseline --with-isabelle \
     --expected-source-commit "${GP_APPROVED_COMMIT:?Approved commit required}" \
     --migrate-from "${GP_OLD_ROOT:?Confirmed existing root required}" \
     --backup-restore-confirmed)
@@ -235,14 +235,21 @@ For a prepared disconnected target add `--strict-offline` to the applicable
 command. There is no implicit online fallback. The backup flag is an operator
 attestation, not a backup/restore operation.
 
-The installation profile and proof mode are separate. `--production-baseline`
-does not imply native kernel verification. When required by the approved release
-or site scope, complete **WI-FORMAL-01** preparation before installation and add
-`--with-isabelle` to the selected command. This requires pre-staged Isabelle2024
+The critical-stack commands above explicitly require the proof gate. Before
+installation, run `node scripts/offline/audit-first-install-coverage.mjs`
+from the reviewed source and follow
+[the critical-stack commissioning checklist](FIRST_INSTALL_CRITICAL_STACK.md).
+Source coverage does not establish live sessions, signed release media,
+receipt acceptance or native RTOS service operation.
+
+The critical `--production-baseline` profile enforces the Isabelle gate even
+without an explicit proof flag. Complete **WI-FORMAL-01** preparation before
+installation. The `--with-isabelle` in the commands also documents the
+requirement for pre-staged Isabelle2024
 and successful four-session kernel plus SMT checks; it never downloads the
 toolchain. For disconnected use, those assets must already be present.
 
-Without that option, the lightweight check explicitly audits all ten selected
+For non-production evaluation without that option, the lightweight check explicitly audits all ten selected
 theory sources and runs SMT; it does not invoke Isabelle even if installed.
 That source-only result is not kernel verification or physical acceptance.
 
@@ -2667,6 +2674,10 @@ Supporting source references are for the maintainer, not extra operator guides:
 - `scripts/offline/MAC-HUB-CODEBOOK-PUBLICATION.md` — controlled codebook publication.
 - `scripts/offline/provision-nucleus-credentials.mjs` — non-rotating provisioning implementation.
 - `artifacts/api-server/src/routes/pentest-pi.ts` — campaign/receipt API contract.
+
+## Appendix — Critical-stack first-install checklist
+
+{{FIRST_INSTALL_CRITICAL_STACK}}
 
 No physical acceptance, release signing, source promotion or hosted publication is
 implied by issuing this manual. Installation and service configurations may or may

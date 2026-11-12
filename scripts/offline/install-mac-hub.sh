@@ -149,6 +149,8 @@ if [ "$PRODUCTION_BASELINE" = 1 ]; then
   [ -n "$EXPECTED_SOURCE_COMMIT" ] && [ "$UPDATE_URL_ONLY" = 0 ] && [ "$REMOVE_AUTOSTART" = 0 ] ||
     { echo "ERROR: --production-baseline requires --expected-source-commit and cannot repair/remove services." >&2; exit 1; }
   FULL_PLATFORMS=1
+  # The critical production profile must never silently select source-only proof.
+  WITH_ISABELLE=1
 fi
 
 if [ "$STRICT_OFFLINE" = 1 ]; then
@@ -946,6 +948,8 @@ fi
 # Both guarded builds compile the SDK/frontends/API after the regression gate.
 # Only release builds regenerate/check the compiled-media inventory; a verified
 # source checkout does not contain that media and cannot claim release acceptance.
+node "$REPO_ROOT/scripts/offline/provision-nucleus-chain-key.cjs" "$ENV_FILE" ||
+  die "Nucleus Hub chain key is not safely provisioned; refusing activation."
 [ -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ] ||
   die "Nucleus SDK build output is missing; Hub API cannot start."
 if ! node "$REPO_ROOT/scripts/offline/configure-local-hub-auth.cjs" "$ENV_FILE"; then

@@ -17,11 +17,12 @@ test("baseline guidance distinguishes required kernel verification from source-o
     assert.match(text, /--production-baseline/);
     assert.match(text, /--with-isabelle/);
     assert.match(text, /WI-FORMAL-01/);
-    assert.match(text, /does not imply/);
+    assert.match(text, /production.*(?:requires|enforces)|production-baseline` profile enforces/);
     assert.match(text, /pre-staged|already be available/);
   }
   assert.match(guide, /install-isabelle-harness\.sh --skip-proofs --offline/);
   assert.match(mac, /--with-isabelle\s+Require pre-staged Isabelle2024 kernel \+ SMT verification/);
+  assert.match(mac, /if \[ "\$PRODUCTION_BASELINE" = 1 \]; then[\s\S]*?WITH_ISABELLE=1\nfi/);
 });
 
 function fixture(t, scenario = "success") {
