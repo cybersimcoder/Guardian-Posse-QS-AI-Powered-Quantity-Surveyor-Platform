@@ -615,6 +615,11 @@ witnessed on that target.
 
 ## WI-SIGN-01 — Observe the existing MacBook signing prerequisites
 
+**Release-engineering supplement:** the [two core packaging paths](../../scripts/offline/core-release/PACKAGING.md)
+assemble pinned, reviewed inputs into the exact Mac PKG and Pi fleet-kit
+candidates. They do not replace this manual, activate the Hub/Pis, create
+signing identities, notarize, publish, or establish release acceptance.
+
 **Host:** the MacBook Pro holding the existing Apple signing identity.
 **Authority:** read-only local observation only. No signing, key export, trust
 repair, credential lookup, notarization submission, provisioning or installation.

@@ -12,6 +12,15 @@ about whether another existing installer output is equivalent. Until an
 actual Mac Hub `.pkg` and Pi kit are produced and reviewed, there is no
 release media to sign.
 
+## Packaging paths
+
+[PACKAGING.md](PACKAGING.md) defines the pinned-input builders:
+`build_mac_hub_pkg.py` and `build_pi_fleet_kit.py`. They produce candidates only,
+preserve existing identities, and never install, sign, notarize or publish.
+The Mac path requires a real pre-signed owner app and a reviewed built full-Hub
+runtime. The Pi kit is source-only and requires pre-provisioned native ARM64
+Node/system dependencies. Neither path supplies or asserts hardware acceptance.
+
 ## Signing and verification
 
 Start with **WI-SIGN-01** in the

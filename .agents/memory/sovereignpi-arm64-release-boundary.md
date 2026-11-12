@@ -8,3 +8,17 @@ SovereignPi standalone archives contain an external production runtime and are o
 **Why:** The shared build workspace is x64 while Raspberry Pi deployments are ARM64; allowing the archive to download or install would turn a native-runtime mismatch into a field failure.
 
 **How to apply:** Keep the bundle metadata, authenticated download surface, and installer host checks aligned. A future ARM64 release pipeline must produce and validate the native archive before the Pi download is enabled.
+
+Source-only fleet kits for already provisioned Pis are a separate packaging
+case: they may be assembled on a non-ARM host, but must not be described as
+bundled native-runtime media or a complete cold offline installation.
+
+**Why:** The first core packaging work deliberately reuses the existing Pis'
+approved Node/system prerequisites rather than copying a cloud-host runtime or
+provisioning tools on working equipment. This preserves the existing runtime
+and identity boundary without claiming clean-target readiness.
+
+**How to apply:** Keep ARM64/Node checks at the target wrapper, disclose every
+external prerequisite, and require actual installation/lifecycle evidence for
+both existing roles. If a runtime binary is added later, the native ARM64
+build/validation rule above applies again; source-only tests cannot qualify it.
