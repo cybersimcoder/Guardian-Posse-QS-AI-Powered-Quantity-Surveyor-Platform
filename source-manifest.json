@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "76ef7c1a21147120ac47b2df58aa0b43eb767c28",
+  "workspaceCommit": "6a7b49ff5013a5c4337943d4a9ddccbe3e8662f8",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "ce3cc7604f181098e01bccabf4b9002b47d18f585611ac125c296ad0a000af6f",
+  "inventorySha256": "e8952e05971be74524ecc186417e659cb1c247e27206274320f505a9e2d728a4",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -3763,6 +3763,18 @@
       "mode": "100644",
       "bytes": 1101,
       "sha256": "2f438f51b499edc8a9e857fe6af23c4fd562437683346c8d60e7627a3bb9e027"
+    },
+    {
+      "path": "artifacts/api-server/src/middleware/nucleusFieldSignedPaths.test.ts",
+      "mode": "100644",
+      "bytes": 2423,
+      "sha256": "91c823bb32b895d0dc2d1771269ae8a03f1479c2fe4829761e62f62e897a5867"
+    },
+    {
+      "path": "artifacts/api-server/src/middleware/nucleusFieldSignedPaths.ts",
+      "mode": "100644",
+      "bytes": 460,
+      "sha256": "949f225627e0b10272b22720da7bc1ee494e1da28c3a92e9239d21545bb1291c"
     },
     {
       "path": "artifacts/api-server/src/middleware/offlineGovernanceReadAuth.test.ts",
@@ -9717,6 +9729,18 @@
       "sha256": "bdf0fbbcec5723ddad36d058ec9894b9a572161fa074ce443f05a0158c0e539e"
     },
     {
+      "path": "artifacts/api-server/src/routes/verigate-native-evidence.test.ts",
+      "mode": "100644",
+      "bytes": 3554,
+      "sha256": "f4405528d632b57f813aecca89af4cb6e3865af24c37d84477bbe997d56c57ae"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/verigate-native-evidence.ts",
+      "mode": "100644",
+      "bytes": 960,
+      "sha256": "77b618a825bf492e745a153b81cdf5e7031787928c19dc5de49f7430ccae6c7c"
+    },
+    {
       "path": "artifacts/api-server/src/routes/verigate-nuclear.smoke.test.ts",
       "mode": "100644",
       "bytes": 606,
@@ -13801,6 +13825,18 @@
       "mode": "100644",
       "bytes": 14873,
       "sha256": "f3b0472c824c6e28391c60db92a2c2ea5fcd6bf7d2fc3c7949691e72d6f530d7"
+    },
+    {
+      "path": "artifacts/api-server/src/services/verigateNativeEvidence.test.ts",
+      "mode": "100644",
+      "bytes": 11792,
+      "sha256": "04f35824b87a00239d25301a9758ac28daaafc0f23f6bf3b5c64e5ab98384007"
+    },
+    {
+      "path": "artifacts/api-server/src/services/verigateNativeEvidence.ts",
+      "mode": "100644",
+      "bytes": 8699,
+      "sha256": "53189a9fdc30b7eb0a4059e694d3e9f583926c32e8502002c75725d24196b922"
     },
     {
       "path": "artifacts/api-server/src/services/verigateNucleusAuthority.test.ts",
@@ -24081,6 +24117,12 @@
       "sha256": "38b65c302836b14753eec3302d09bf55c52f7d38d49df0e5f1eb9f7595813d7c"
     },
     {
+      "path": "artifacts/guardianposse-grid/docs/verigate-native-receipts.md",
+      "mode": "100644",
+      "bytes": 4782,
+      "sha256": "6ee6385e57bac1d5aa567880eceb1bcbd85433fb07039550a57a003ac83b991a"
+    },
+    {
       "path": "artifacts/guardianposse-grid/index.html",
       "mode": "100644",
       "bytes": 21892,
@@ -29611,6 +29653,24 @@
       "mode": "100644",
       "bytes": 33331,
       "sha256": "f8796693d59a199bf84eba4a4933e375e7eaf2593033d00e88ce6817ec1d817f"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/pages/VerigateNativeEvidence.test.tsx",
+      "mode": "100644",
+      "bytes": 5360,
+      "sha256": "ba738307131c604b0cdafb1c520f2191a5e76af9d12a3665e507070694423c63"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/pages/VerigateNativeEvidenceCard.tsx",
+      "mode": "100644",
+      "bytes": 3594,
+      "sha256": "61afbe1106818fd9028a72a19a98a7efbd526f04a74ccc7f389ac7fd10761a96"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/pages/verigateNativeEvidenceModel.ts",
+      "mode": "100644",
+      "bytes": 2494,
+      "sha256": "985c092a29a3b10112aaa785938c69d844b694f6d07e78fd418138f1e3086bab"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/VerigateOperationalEvidence.test.tsx",
@@ -39705,10 +39765,16 @@
       "sha256": "1494eb155acfde74c08b2210eadd8925c85f3b1830f7b8f4dff60889f4913414"
     },
     {
+      "path": "docs/offline-edition/FIRST_INSTALL_CRITICAL_STACK.md",
+      "mode": "100644",
+      "bytes": 4784,
+      "sha256": "ffbd891a2b250649f9648667719d2ddeb78673eda97f0d37f51b7fd994c2b5ce"
+    },
+    {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 62422,
-      "sha256": "4760e87ac452e681d0e8213d57698c33d543b4d1706a109bffd27429834c6b3d"
+      "bytes": 62419,
+      "sha256": "7075ed45c77c163bc5205806f51dde92f871e5e38f1e3fa316262e9d546a6e32"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -45369,6 +45435,66 @@
       "sha256": "3f858341f215194c608bbc32cc3931aadb35d0af51d1b5c15f4f46bceaf8c473"
     },
     {
+      "path": "lib/api-zod/src/generated/types/verigateNativeEvidence.ts",
+      "mode": "100644",
+      "bytes": 699,
+      "sha256": "c946d9e3086dab3fcae68df1023b04c44815046ce0f0800c52f208eac67f8b12"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateNativeEvidenceSchema.ts",
+      "mode": "100644",
+      "bytes": 414,
+      "sha256": "7c40a3a121c24a5fdb43aa2eb14e65d33a1002e91ecf49bdc8f22db1a81a918a"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateNativeEvidenceScope.ts",
+      "mode": "100644",
+      "bytes": 389,
+      "sha256": "11be02404d429a08d714089b743dc90444e4151bc8dcaaad6680dd24b0d1b027"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateNativeReceipt.ts",
+      "mode": "100644",
+      "bytes": 858,
+      "sha256": "02cb74bf4e8421aa30812552051fc5f5afe306938292e8ddc2121e6db4a0c9d5"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateNativeReceiptChainBinding.ts",
+      "mode": "100644",
+      "bytes": 495,
+      "sha256": "47b80074320785e66511c69c67645a3095f2b1bba9eee87aaa94353c16c5111d"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateNativeReceiptCredentialState.ts",
+      "mode": "100644",
+      "bytes": 445,
+      "sha256": "5dac92b7b303fb45a67ce40544d055f1db9a7a7344036af514441ace3e8c0828"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateNativeReceiptSignature.ts",
+      "mode": "100644",
+      "bytes": 421,
+      "sha256": "cae080a578e0ce28f048a9ddd51dd35f4dc86ad825c38f878d13e1083b8a8190"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateNativeSource.ts",
+      "mode": "100644",
+      "bytes": 566,
+      "sha256": "dfdb206ded5bed7007da683374b8fc46eee4f24da4765b8021926c81edd08713"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateNativeSourceSource.ts",
+      "mode": "100644",
+      "bytes": 405,
+      "sha256": "f52132cdcf55cb09797bd2dc34ab431b4301ad59552b17aa94e7394b911677dd"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateNativeSourceState.ts",
+      "mode": "100644",
+      "bytes": 391,
+      "sha256": "8ef9cbe0224b28bd8fe95d7f0cbc97d57d89c7006683173ae13b3c31dea44bad"
+    },
+    {
       "path": "lib/api-zod/src/generated/types/verigateOperationalEvidence.ts",
       "mode": "100644",
       "bytes": 1209,
@@ -48759,6 +48885,12 @@
       "sha256": "23267d7ab04f3b2d9e2415bd67ba3aa6402c5b7e120a2375d54288fd273cdd39"
     },
     {
+      "path": "scripts/offline/audit-first-install-coverage.mjs",
+      "mode": "100644",
+      "bytes": 5057,
+      "sha256": "f4de5cae26da4e99ce8bda88738dd6fdcbdd1abb4b3a4209624cb242a97cc817"
+    },
+    {
       "path": "scripts/offline/audit-mac-hub-app-access.cjs",
       "mode": "100644",
       "bytes": 2833,
@@ -50619,6 +50751,12 @@
       "sha256": "878e51eb2fd4f4ac4be7812efdcb75b2e667cbe1d506be3c68446dcb3f4623fd"
     },
     {
+      "path": "scripts/offline/provision-nucleus-chain-key.cjs",
+      "mode": "100644",
+      "bytes": 3659,
+      "sha256": "933838d6dd001999d7e91edb33dc0c7b26e01b5ff718d9555950c5f10af3b8fa"
+    },
+    {
       "path": "scripts/offline/provision-nucleus-credentials.mjs",
       "mode": "100644",
       "bytes": 6537,
@@ -51105,6 +51243,12 @@
       "sha256": "bc9d82a63b2ca118709659703121cec6f4120f38d238aacdc4834720a3cc0eab"
     },
     {
+      "path": "scripts/offline/test-first-install-coverage.mjs",
+      "mode": "100644",
+      "bytes": 3107,
+      "sha256": "1686906ca58e9e14fce8752b517a3f6809122d824e35ab8c5875b28c06cb9d0b"
+    },
+    {
       "path": "scripts/offline/test-full-hub-install-entrypoints.mjs",
       "mode": "100644",
       "bytes": 11902,
@@ -51413,8 +51557,8 @@
     {
       "path": "scripts/offline/test-live-branch-install-guide.mjs",
       "mode": "100644",
-      "bytes": 6936,
-      "sha256": "6788cbd18e55fd9388f35b0fb3eeb2ed7f1e1a49b06e240d473607d99a546cb9"
+      "bytes": 7087,
+      "sha256": "52cc58957b8a2362ddc0e85d7a1bd668c712bc59eb6a9240a5002e341a7a8319"
     },
     {
       "path": "scripts/offline/test-local-hub-auth.cjs",
@@ -52189,6 +52333,12 @@
       "mode": "100644",
       "bytes": 2551,
       "sha256": "f9ccecedb83a208abbef5a6647b13f8d96852f79299220926c744818ccd9eb7d"
+    },
+    {
+      "path": "scripts/offline/test-provision-nucleus-chain-key.cjs",
+      "mode": "100644",
+      "bytes": 3450,
+      "sha256": "f06298665e3bcb7af12396a94cfa9ad0b0c7847d2dd47cfaa12b9bffff1950cd"
     },
     {
       "path": "scripts/offline/test-provision-nucleus-credentials.mjs",

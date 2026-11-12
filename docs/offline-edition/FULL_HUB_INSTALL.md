@@ -170,17 +170,16 @@ A new clone does not change the root served by an existing job or gateway.
 If the Hub still looks old, first identify the browser URL, active service root
 and delivered UI before deciding whether source, build or routing needs repair.
 
-**Proof mode is separate from the installation baseline.** `--production-baseline`
-selects the exact-source, all-application installation profile; it does not imply
-native Isabelle verification. If the approved release or site requires the full
-kernel gate, first follow **WI-FORMAL-01** in
+**The critical production baseline requires full proof verification.** `--production-baseline`
+selects the exact-source, all-application installation profile and the Isabelle
+kernel gate. It does not imply native appliance acceptance. First follow **WI-FORMAL-01** in
 [`GUARDIAN_POSSE_OPERATIONS_MANUAL.md`](GUARDIAN_POSSE_OPERATIONS_MANUAL.md),
 then add `--with-isabelle` to the applicable command below. A verified native
 Isabelle2024 executable must already be available through `ISABELLE_BIN`.
 Required four-session kernel or SMT failure stops acceptance; the installer
 never downloads Isabelle, including in `--strict-offline` mode.
 
-Without `--with-isabelle`, the installed lightweight evaluator explicitly runs
+For non-production evaluation without `--with-isabelle`, the lightweight evaluator explicitly runs
 the ten-theory source audit and SMT without invoking an available Isabelle:
 `bash scripts/spiderclaw-pi/install-isabelle-harness.sh --skip-proofs --offline`.
 This is not kernel verification, release acceptance or hardware qualification.
