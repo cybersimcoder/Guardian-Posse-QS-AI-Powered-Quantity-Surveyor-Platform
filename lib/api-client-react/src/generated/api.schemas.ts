@@ -5,6 +5,83 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface LandingTelemetryRuntime {
+  uptimeSeconds: number;
+  memoryMiB: number;
+  observedEvents: number;
+}
+
+export type LandingTelemetrySourceId = typeof LandingTelemetrySourceId[keyof typeof LandingTelemetrySourceId];
+
+
+export const LandingTelemetrySourceId = {
+  cybersecurity: 'cybersecurity',
+  governance: 'governance',
+  rtos: 'rtos',
+} as const;
+
+export type LandingTelemetrySourceState = typeof LandingTelemetrySourceState[keyof typeof LandingTelemetrySourceState];
+
+
+export const LandingTelemetrySourceState = {
+  awaiting_events: 'awaiting_events',
+  active: 'active',
+  stale: 'stale',
+} as const;
+
+export interface LandingTelemetrySource {
+  id: LandingTelemetrySourceId;
+  label: string;
+  state: LandingTelemetrySourceState;
+  count: number;
+  /** @nullable */
+  lastObservedAt: string | null;
+  scope: string;
+}
+
+export type LandingTelemetryEventKind = typeof LandingTelemetryEventKind[keyof typeof LandingTelemetryEventKind];
+
+
+export const LandingTelemetryEventKind = {
+  cybersecurity: 'cybersecurity',
+  governance: 'governance',
+  rtos: 'rtos',
+} as const;
+
+export interface LandingTelemetryEvent {
+  id: string;
+  kind: LandingTelemetryEventKind;
+  occurredAt: string;
+  label: string;
+  policy: string;
+  decision: string;
+  receipt: string;
+  assurance: string;
+}
+
+export interface LandingTelemetryProjection {
+  policyId: string;
+  policy: string;
+  decision: string;
+  receiptKind: string;
+  digest: string;
+  assurance: string;
+}
+
+export interface LandingTelemetry {
+  schemaVersion: string;
+  generatedAt: string;
+  startedAt: string;
+  refreshAfterMs: number;
+  windowSeconds: number;
+  environment: string;
+  scope: string;
+  runtime: LandingTelemetryRuntime;
+  sources: LandingTelemetrySource[];
+  events: LandingTelemetryEvent[];
+  projection: LandingTelemetryProjection;
+}
+
 export type CalendlyMeetingPageStatus = typeof CalendlyMeetingPageStatus[keyof typeof CalendlyMeetingPageStatus];
 
 
@@ -3542,6 +3619,14 @@ export interface CmmcDocumentationInput {
   zoContribution?: CmmcDocumentationInputZoContribution;
 }
 
+export interface CmmcInventorySnapshotRequest {
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  projectId: number;
+}
+
 export interface GovernanceReportDocumentInput { [key: string]: unknown }
 
 export interface GovernanceReportFinding { [key: string]: unknown }
@@ -3560,6 +3645,7 @@ export const GovernanceReportWorkspaceReportType = {
   'POA&M': 'POA&M',
   cATO_Package: 'cATO Package',
   Insurance_Package: 'Insurance Package',
+  Evidence_Inventory: 'Evidence Inventory',
 } as const;
 
 export type GovernanceReportWorkspaceApprovalState = typeof GovernanceReportWorkspaceApprovalState[keyof typeof GovernanceReportWorkspaceApprovalState];
@@ -3926,6 +4012,62 @@ export interface CrmContact {
   crtaReceiptHash?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export type CrmContactImportInputMode = typeof CrmContactImportInputMode[keyof typeof CrmContactImportInputMode];
+
+
+export const CrmContactImportInputMode = {
+  preview: 'preview',
+  import: 'import',
+} as const;
+
+export interface CrmContactImportInput {
+  /** @maxLength 1048576 */
+  csv: string;
+  mode: CrmContactImportInputMode;
+}
+
+export type CrmContactImportResultMode = typeof CrmContactImportResultMode[keyof typeof CrmContactImportResultMode];
+
+
+export const CrmContactImportResultMode = {
+  preview: 'preview',
+  import: 'import',
+} as const;
+
+export type CrmContactImportResultRowsItemStatus = typeof CrmContactImportResultRowsItemStatus[keyof typeof CrmContactImportResultRowsItemStatus];
+
+
+export const CrmContactImportResultRowsItemStatus = {
+  ready: 'ready',
+  duplicate: 'duplicate',
+  invalid: 'invalid',
+  imported: 'imported',
+} as const;
+
+export type CrmContactImportResultRowsItem = {
+  row: number;
+  name: string;
+  company: string;
+  email: string;
+  status: CrmContactImportResultRowsItemStatus;
+  reason?: string;
+  contactId?: number;
+};
+
+export type CrmContactImportResultSummary = {
+  total: number;
+  ready: number;
+  duplicates: number;
+  invalid: number;
+  imported: number;
+};
+
+export interface CrmContactImportResult {
+  mode: CrmContactImportResultMode;
+  rows: CrmContactImportResultRowsItem[];
+  summary: CrmContactImportResultSummary;
 }
 
 export type CrmContactInputStage = typeof CrmContactInputStage[keyof typeof CrmContactInputStage];

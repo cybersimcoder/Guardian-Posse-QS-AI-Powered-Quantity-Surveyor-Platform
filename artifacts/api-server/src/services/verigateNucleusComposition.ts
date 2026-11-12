@@ -5,7 +5,7 @@
 import {
   createNucleusAuthority, createAuthenticatedNucleusReader, type AuthorityTrust,
 } from "./verigateNucleusAuthority.js";
-import { bindCanonicalNucleusReader, type CanonicalExpected } from "./verigateNucleusCanonical.js";
+import { bindCanonicalNucleusReader, type CanonicalExpected } from "./verigateNucleusLocalCanonical.js";
 import type { Signer } from "./verigateNucleusContract.js";
 import {
   NucleusVeriGateOutbox, VeriGateNucleusReceiver, type SourceTrust, type ReceiverTrust,

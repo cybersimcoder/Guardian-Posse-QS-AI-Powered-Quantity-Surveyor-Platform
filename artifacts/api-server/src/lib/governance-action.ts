@@ -9,6 +9,7 @@
 import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
 import { appendChainedAudit, loadAndVerifyChain } from "./audit-chain.js";
+import { verifyAuditRecord, type AuditIntegrity } from "./audit-integrity.js";
 
 export const GOVERNANCE_STREAM = "agent-actions";
 export const GOVERNANCE_SCHEMA = "governance-action/v1";
@@ -244,6 +245,31 @@ export async function findGovernanceActionByRequestId(requestId: string): Promis
     1,
   );
   return record ?? null;
+}
+
+/** Authenticate the exact row returned, not only its membership in an earlier
+ * stream check. Read-only: does not mint authority or repair an invalid record.
+ */
+export async function findAuthenticatedGovernanceActionByRequestId(requestId: string): Promise<GovernanceActionRecord | null> {
+  const result = await pool.query<{
+    id: number; created_at: string; event_type: string; user_email: string | null;
+    ip_address: string | null; method: string | null; path: string | null;
+    status_code: number | null; metadata: Record<string, unknown>;
+  }>(`SELECT id,created_at,event_type,user_email,ip_address,method,path,status_code,metadata
+       FROM qs_audit_logs
+      WHERE metadata -> 'chain' ->> 'stream' = $1
+        AND metadata -> 'governance' ->> 'requestId' = $2
+      ORDER BY id DESC LIMIT 2`, [GOVERNANCE_STREAM, requestId]);
+  if (result.rows.length !== 1) return null;
+  const row = result.rows[0], parsed = recordFromRow(row);
+  if (!parsed?.integrity.keyed) return null;
+  const checked = await verifyAuditRecord({
+    eventType: row.event_type, userEmail: row.user_email, ipAddress: row.ip_address,
+    method: row.method, path: row.path, statusCode: row.status_code, metadata: row.metadata,
+  }, row.metadata.integrity as AuditIntegrity, governanceTestSigningKey());
+  if (checked.valid !== true) return null;
+  parsed.integrity.valid = true;
+  return parsed;
 }
 
 export async function findGovernanceActionEvent(

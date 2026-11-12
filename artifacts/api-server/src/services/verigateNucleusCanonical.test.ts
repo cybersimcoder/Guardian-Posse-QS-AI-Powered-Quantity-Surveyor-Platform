@@ -5,7 +5,7 @@ import { hash, jobSchema, type VerifiedApproval } from "./pcmRoundTripContract.j
 import { authorityStamp } from "./localAccountAuthority.js";
 import {
   createCanonicalNucleusReader, type CanonicalBindings, type CanonicalRecord,
-} from "./verigateNucleusCanonical.js";
+} from "./verigateNucleusLocalCanonical.js";
 
 function fixture() {
   const now = Date.now(), id = randomUUID();
@@ -29,7 +29,7 @@ function fixture() {
   };
   const evidence = { job, approval, admissionDigest: hash("admission"), receipt: { unitFixture: true } };
   const record = (rowId: number, phase: string): CanonicalRecord => ({
-    rowId, integrity: { keyed: true, mac: hash(`unit-record:${rowId}`) }, envelope: {
+    rowId, integrity: { keyed: true, valid: true, mac: hash(`unit-record:${rowId}`) }, envelope: {
       actionId: id, requestId: phase === "authorization" ? approval.reference : `pcm-host:${id}:evidence`,
       actionType: job.operation, target: job.target, phase,
       decision: "allowed", outcome: phase === "authorization" ? "allowed" : "executed",
@@ -44,7 +44,9 @@ function fixture() {
   const chain = { valid: true, truncated: false, ids: [11, 12] };
   const bindings = {
     validateGovernanceApproval: vi.fn(async () => authorization),
-    findGovernanceActionEvent: vi.fn(async () => terminal),
+    findAuthenticatedGovernanceActionByRequestId: vi.fn(async (reference: string) =>
+      reference === approval.reference ? authorization
+        : reference === `pcm-host:${id}:evidence` ? terminal : null),
     verifyGovernanceChain: vi.fn(async () => chain),
   } satisfies CanonicalBindings;
   const broker = { verifiedTransferEvidence: vi.fn(async () => evidence as any) };
@@ -106,5 +108,18 @@ describe("canonical approval and committed-result reader, unit contract only", (
     const f = fixture();
     f.bindings.verifyGovernanceChain.mockRejectedValueOnce(Error("store unavailable"));
     await expect(f.read("unit-workspace", "unit-source", f.id)).rejects.toThrow("store unavailable");
+  });
+  it("rejects unauthenticated rows even when the full chain reports their IDs", async () => {
+    for (const role of ["authorization", "terminal"] as const) {
+      const f = fixture(); f[role].integrity.valid = false;
+      expect(await f.read("unit-workspace", "unit-source", f.id)).toBeNull();
+    }
+  });
+  it("rejects a different authenticated approval from the eligibility lookup", async () => {
+    const f = fixture();
+    f.bindings.findAuthenticatedGovernanceActionByRequestId.mockResolvedValueOnce({
+      ...f.authorization, rowId: 99,
+    });
+    expect(await f.read("unit-workspace", "unit-source", f.id)).toBeNull();
   });
 });

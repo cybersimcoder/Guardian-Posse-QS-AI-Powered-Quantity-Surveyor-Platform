@@ -16,3 +16,54 @@ and the word “main” caused confusion.
 live GitHub protections and integrate both histories without force pushes,
 wholesale export overlays or resurrection of remote-deleted private uploads.
 Source integration does not authorize changing physical Mac/Pi installations.
+
+Keep the installation instructions current as the process evolves, including
+operator-facing command copy and downloadable guidance.
+
+**Why:** On 2026-11-02, the operator explicitly approved the installation
+instruction approach and requested that updates continue as work proceeds.
+
+**How to apply:** Reconcile instructions with the actual reviewed process when
+that process changes; do not treat earlier source approval as physical acceptance.
+
+Compare source histories in both directions before promotion. A newer workspace
+feature does not establish that every workspace installer is newer than GitHub.
+
+**Why:** Live installer verification found stricter explicit-proof failure
+handling on GitHub while the workspace independently contained a CRM feature
+absent from that live baseline. A wholesale overlay could regress live safety.
+
+**How to apply:** Pin and inspect the actual branch, required check conclusions
+and relevant file differences. Keep source verification, documentation updates,
+source promotion and physical installation acceptance separately stated.
+
+An attached/healthy GitHub connector can still supply no callable connection.
+Existing authenticated Git/GitHub CLI access is a separate verification route.
+
+**Why:** The connector yielded an empty connection list while authenticated
+`git ls-remote` and `gh api` successfully read the private canonical repository.
+Anonymous 404 responses did not indicate that the repository or branch was absent.
+
+**How to apply:** Keep credentials inside the existing credential helper/CLI.
+Do not hunt for or print tokens. Report which route actually verified the source;
+do not infer private repository state from connector presence or public access.
+
+Integration reviews should retain the live baseline's historical uploaded assets
+unless their removal is separately in scope, rather than automatically carrying
+workspace asset-cleanup deletions into a Hub readiness change.
+
+**Why:** Source histories can contain unrelated private-document cleanup alongside
+installer repairs; preserving evidence custody is separate from source promotion.
+
+**How to apply:** Compare against the actual live tree, exclude unrelated asset
+deletions and generated asset-library metadata from the review, and never
+resurrect files already removed from the live repository.
+
+Native diagnostic source changes require reviewing the full exact-byte pin
+dependency chain, including derived probes, not only the launcher next to a file.
+
+**Why:** A standalone diagnostic can embed maintained logic and also serve as the
+hash-pinned template for another probe; formatting-only drift can break delivery.
+
+**How to apply:** Check maintained-function parity and all dependent pin tests
+together. New candidate hashes do not modify or attest historical Mac downloads.

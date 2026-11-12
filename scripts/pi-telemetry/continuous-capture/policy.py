@@ -11,6 +11,7 @@ import stat
 import subprocess
 import tempfile
 import time
+from l2scope import validate_scope, layer2_bpf
 
 STATE = Path("/var/lib/gp-pi2-continuous")
 RUNTIME = Path("/etc/gp-pi2-continuous/runtime.json")
@@ -169,7 +170,15 @@ def validate(policy):
             not re.fullmatch(r"[a-f0-9]{64}", policy.get("networkFingerprint", ""))):
         raise ValueError("INVALID_POLICY")
     interface_name(policy["interface"])
-    scopes(policy["cidrs"])
+    if policy.get("layer2Scope") is not None:
+        layer2 = validate_scope(policy["layer2Scope"])
+        if (policy["cidrs"] != [] or layer2["interface"] != policy["interface"] or
+                layer2["engagement"] != policy["engagement"] or
+                layer2["capturePoint"] not in ("SPAN", "TAP") or
+                policy.get("promiscuous") is not True or policy.get("isolatedLink") is not True):
+            raise ValueError("L2_POLICY_MUST_MATCH_ISOLATED_APPROVED_OBSERVATION")
+    else:
+        scopes(policy["cidrs"])
     observation = policy.get("networkObservation", {})
     identity = {key: value for key, value in observation.items() if key not in ("fingerprint", "anchored")}
     if digest(identity) != policy["networkFingerprint"] or observation.get("fingerprint") != policy["networkFingerprint"]:
@@ -184,6 +193,8 @@ def validate(policy):
 
 
 def bpf(policy):
+    if policy.get("layer2Scope") is not None:
+        return layer2_bpf(policy["layer2Scope"])
     nets = scopes(policy["cidrs"])
     families = []
     for version in (4, 6):

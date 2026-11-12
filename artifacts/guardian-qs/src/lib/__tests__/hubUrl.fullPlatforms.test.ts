@@ -4,6 +4,7 @@ import { resolveHubUrl } from "../hubUrl";
 afterEach(() => vi.unstubAllGlobals());
 const siblings: [string, number][] = [
   ["/forward-plan-engine", 5174], ["/guardianposse-grid", 5176],
+  ["/bfs-recruiter-guide-reference", 5175],
   ["/guardian-crm", 5177], ["/verified-legal-ai", 5178],
   ["/ai-governance-evidence", 5179], ["/kojie-tools", 5180],
   ["/talent-scout", 5181], ["/sovereign-wl-composer", 5182],

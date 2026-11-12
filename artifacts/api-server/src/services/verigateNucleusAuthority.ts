@@ -8,7 +8,7 @@ import { approvalSchema, hash, jobSchema } from "./pcmRoundTripContract.js";
 import {
   parseBounded, signBody, verifyBody, type EvidenceReader, type Signer,
 } from "./verigateNucleusContract.js";
-import type { CanonicalExpected } from "./verigateNucleusCanonical.js";
+import type { CanonicalExpected } from "./verigateNucleusLocalCanonical.js";
 import type { ReceiverTrust } from "./verigateNucleusExchange.js";
 
 const label = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/);

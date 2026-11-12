@@ -3,6 +3,7 @@ import { getApiBase } from "@/lib/api";
 import { FullHubOperationsGuide } from "./FullHubOperationsGuide";
 import { InstallationStart } from "./InstallationStart";
 import { useLocation } from "wouter";
+import { hubInstallCommands, hubSourceRepository } from "@/lib/hubInstallationCopy";
 
 type Delivery = {
   schema: string;
@@ -49,6 +50,19 @@ export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
     <p>Use the maintained installer from a reviewed, complete source checkout. It selects local
       authentication and full-platform startup. No Clerk key or cloud sign-in is required for
       supported local workflows. This replaces the older Node 20/nginx bootstrap for this path.</p>
+    <div data-testid="full-hub-live-branch-process" className="rounded-lg border border-slate-700 p-3 space-y-2">
+      <h4 className="font-semibold text-emerald-300">Review master → download separately → install → start → verify</h4>
+      <p>Canonical source: <code>{hubSourceRepository}</code>, protected <code>master</code>—not the separate production repository’s main.
+        Read the numbered installation guide before copying commands. Verify GitHub checks, approve the full commit
+        and stage it in a new, unoccupied Home folder; stop if the branch advances.</p>
+      <pre className="overflow-x-auto rounded bg-slate-950 p-2">{hubInstallCommands.liveBranch}</pre>
+      <p>This read-only branch query does not download or approve source. Use the guide’s complete pinned-download procedure.
+        Set GP_SOURCE_ROOT and GP_APPROVED_COMMIT there; never paste credentials into a clone URL.</p>
+      <p>Choose fresh installation or existing-Hub migration. Existing Hub: retain a tested database recovery point,
+        approve downtime and stop only the owned runtime before migration. Keep nginx, keys and Pi identities unchanged.</p>
+      <p>The installer attempts service startup. Do not start a second supervisor.
+        Verify all applications and retained records, Nucleus/SpiderClaw, Pi continuity, reboot and recovery before acceptance.</p>
+    </div>
     <div data-testid="full-hub-prerequisite-automation" className="rounded-lg border border-slate-700 p-3 space-y-2">
       <h4 className="font-semibold text-emerald-300">Prerequisites are scripted</h4>
       <p>Online Mac installation provisions missing Homebrew, Apple build tools, Node.js 22+,
@@ -56,8 +70,8 @@ export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
         are reused; global Node links and shell profiles are not replaced.
         Approve native macOS or administrator prompts when requested.</p>
       <p>For a disconnected installation, prepare this same Mac and checkout while connected:</p>
-      <pre className="overflow-x-auto rounded bg-slate-950 p-2">bash scripts/offline/prepare-mac-hub-offline.sh</pre>
-      <p>Then use <code>install.sh --strict-offline</code> on the fresh Mac checkout. Missing offline prerequisites
+      <pre className="overflow-x-auto rounded bg-slate-950 p-2">{hubInstallCommands.prepareOffline}</pre>
+      <p>Then use the pinned strict-offline installation command for the applicable fresh/migration path. Missing offline prerequisites
         remain explicit blockers, never permission for a network fallback. Preparation is not installation
         or production acceptance. The downloadable guide contains the numbered SOP and configuration-management checklist.</p>
     </div>
@@ -66,7 +80,7 @@ export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
       <p>The maintained full Mac installer is <code>scripts/offline/install-mac-hub.sh</code>.
         From an approved fresh Mac source root, <code>bash scripts/offline/install.sh</code>
         now delegates to that installer with <code>--full-platforms</code>.
-        Ordinary <code>install.sh</code> remains the generic offline setup;
+        Configured/legacy checkouts retain their existing generic setup behavior;
         <code> start.sh</code> starts an already configured runtime and is not an upgrade command.</p>
       <p className="text-amber-200">If install-mac-hub.sh is absent on your Mac, its checkout is
         missing the maintained source. Downloading one script does not update that checkout.
@@ -102,13 +116,15 @@ bash scripts/offline/install.sh --full-hub --help`}</pre>
           </p>
           <p>A matching checksum is not an independent release signature or whole-source verification.</p>
         </li>
-        <li>After approval, run from the complete source root:
-          <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">bash scripts/offline/install-mac-hub.sh --full-platforms</pre>
-          <p>Use the approved port/network/model options. Do not overwrite an occupied gateway or runtime.</p>
+        <li>After source/recovery approval, choose the applicable command in the starting section.
+          For a fresh online Mac only:
+          <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">{hubInstallCommands.freshOnline}</pre>
+          <p>An existing Hub must instead use the separately approved migration path. Use the approved port/network/model options.
+            Do not overwrite an occupied gateway or runtime. A successful installer is not physical acceptance.</p>
         </li>
         <li>After launch, check every full-platform listener:
-          <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">node scripts/offline/check-full-hub-links.mjs</pre>
-          <p>Use --api-port and --guardian-port for non-default target ports. A page responding
+          <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">{hubInstallCommands.checkLinks}</pre>
+          <p>Set GP_API_PORT and GP_GUARDIAN_PORT from the commissioned configuration. A page responding
             does not verify login, save/reload, governance or Pi presence.</p>
         </li>
       </ol>

@@ -17,19 +17,40 @@ import { useNuclearBilling } from "@/hooks/useNuclearBilling";
 import { SignInButton, SignUpButton, useUser } from "@clerk/react";
 import { NUCLEAR_SUITE_TOOLS } from "@/lib/nuclearSuiteCatalog";
 
-export default function NuclearSuite() {
+const unavailableBillingView: Pick<ReturnType<typeof useNuclearBilling>,
+  "isLoaded" | "isSignedIn" | "entitlement" | "checkoutLoading" | "portalLoading" | "plans" | "actionError"> = {
+  isLoaded: true,
+  isSignedIn: false,
+  entitlement: { status: "inactive", plan: null },
+  checkoutLoading: null,
+  portalLoading: false,
+  plans: [],
+  actionError: null,
+};
+
+// The public catalogue must also render in local/no-provider deployments.
+// Only the explicitly hosted branch may call Clerk-dependent hooks.
+export default function NuclearSuite({ hostedAccountAvailable = false }: { hostedAccountAvailable?: boolean } = {}) {
+  return hostedAccountAvailable ? <HostedNuclearSuite /> : <NuclearSuiteContent />;
+}
+
+function HostedNuclearSuite() {
   const { user } = useUser();
+  const billing = useNuclearBilling();
+  return <NuclearSuiteContent billing={billing} email={user?.primaryEmailAddress?.emailAddress} />;
+}
+
+function NuclearSuiteContent({ billing, email }: { billing?: ReturnType<typeof useNuclearBilling>; email?: string }) {
   const { 
     isLoaded, 
     isSignedIn, 
     entitlement, 
-    checkout, 
-    openPortal, 
     checkoutLoading, 
     portalLoading,
     plans,
     actionError,
-  } = useNuclearBilling();
+  } = billing ?? unavailableBillingView;
+  const returnUrl = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/nuclear-suite`;
 
   const isPro = entitlement.status === "active" || entitlement.status === "trialing";
   const monthlyAvailable = plans.some((plan) => plan.recurring?.interval === "month");
@@ -99,7 +120,18 @@ export default function NuclearSuite() {
                 )}
               </div>
 
-              {!isLoaded ? (
+              {!billing ? (
+                <div className="space-y-4">
+                  <p className="text-sm text-zinc-400">
+                    The calculator catalogue is available without a hosted account.
+                    Nuclear Suite sign-in and billing are not configured for this deployment.
+                    No subscription access has been granted.
+                  </p>
+                  <a href="/account/email" className="text-sm text-amber-400 underline">
+                    Guardian QS sign-in settings
+                  </a>
+                </div>
+              ) : !isLoaded ? (
                 <div className="flex items-center gap-3 py-8 text-zinc-500 justify-center">
                   <Loader2 className="w-5 h-5 animate-spin" />
                   <span className="text-sm font-mono">Authenticating...</span>
@@ -110,12 +142,12 @@ export default function NuclearSuite() {
                     Sign in to manage your Nuclear Suite subscription and access professional features.
                   </p>
                   <div className="grid grid-cols-2 gap-3 pt-2">
-                    <SignInButton mode="modal" fallbackRedirectUrl="/nuclear-suite">
+                    <SignInButton mode="modal" fallbackRedirectUrl={returnUrl}>
                       <button className="w-full py-2.5 px-4 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-semibold transition-colors border border-zinc-700">
                         Sign In
                       </button>
                     </SignInButton>
-                    <SignUpButton mode="modal" fallbackRedirectUrl="/nuclear-suite">
+                    <SignUpButton mode="modal" fallbackRedirectUrl={returnUrl}>
                       <button className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-amber-950 text-sm font-bold transition-colors shadow-[0_0_15px_rgba(245,158,11,0.2)]">
                         Register
                       </button>
@@ -126,14 +158,14 @@ export default function NuclearSuite() {
                 <div className="space-y-6">
                   <div className="bg-[#181a22] rounded-lg p-4 border border-zinc-800/80">
                     <div className="text-xs text-zinc-500 font-mono mb-1 uppercase tracking-widest">Account</div>
-                    <div className="text-sm text-zinc-200 font-medium truncate">{user?.primaryEmailAddress?.emailAddress}</div>
+                    <div className="text-sm text-zinc-200 font-medium truncate">{email}</div>
                     
                     <div className="text-xs text-zinc-500 font-mono mt-4 mb-1 uppercase tracking-widest">Plan</div>
                     <div className="text-sm text-zinc-200 font-medium capitalize">{entitlement.plan} Billing</div>
                   </div>
                   
                   <button 
-                    onClick={openPortal}
+                    onClick={billing.openPortal}
                     disabled={portalLoading}
                     className="w-full py-2.5 px-4 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-semibold transition-colors border border-zinc-700 flex items-center justify-center gap-2 disabled:opacity-50"
                   >
@@ -145,12 +177,12 @@ export default function NuclearSuite() {
                 <div className="space-y-5">
                   <div className="bg-[#181a22] rounded-lg p-4 border border-zinc-800/80">
                     <div className="text-xs text-zinc-500 font-mono mb-1 uppercase tracking-widest">Account</div>
-                    <div className="text-sm text-zinc-200 font-medium truncate">{user?.primaryEmailAddress?.emailAddress}</div>
+                    <div className="text-sm text-zinc-200 font-medium truncate">{email}</div>
                   </div>
 
                   <div className="space-y-3 pt-2">
                     <button 
-                      onClick={() => checkout("monthly")}
+                      onClick={() => billing.checkout("monthly")}
                      disabled={checkoutLoading !== null || !monthlyAvailable}
                       className="w-full flex items-center justify-between p-4 rounded-lg bg-[#181a22] border border-zinc-700 hover:border-amber-500/50 hover:bg-[#1c1e26] transition-colors group disabled:opacity-50"
                     >
@@ -165,7 +197,7 @@ export default function NuclearSuite() {
                     </button>
 
                     <button 
-                      onClick={() => checkout("annual")}
+                      onClick={() => billing.checkout("annual")}
                      disabled={checkoutLoading !== null || !annualAvailable}
                       className="w-full flex items-center justify-between p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 hover:border-amber-500/60 transition-colors group disabled:opacity-50 relative overflow-hidden"
                     >

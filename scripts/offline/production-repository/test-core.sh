@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 node --test artifacts/api-server/scripts/runtime-import-contract.test.mjs scripts/test-stage-api-production-runtime.mjs
 node --test scripts/spiderclaw-pi/isabelle-harness.test.mjs
+node --test scripts/offline/api-component/controller.test.mjs scripts/offline/api-component/native.test.mjs scripts/offline/api-component/protocol.test.mjs
 pnpm --filter @workspace/api-server exec vitest run src/lib/isabelleHarnessDownload.test.ts
 pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/command-menu-access.test.ts \
@@ -31,6 +32,8 @@ pnpm --filter @guardian-posse/nucleus-sdk run test
 pnpm run test:mac-nucleus-build
 node --test scripts/offline/test-full-hub-links.mjs
 node --test scripts/offline/test-full-hub-install-entrypoints.mjs
+node --test scripts/offline/test-live-branch-install-guide.mjs
+bash scripts/offline/test-native-capability-source.sh
 node --test scripts/offline/test-hub-platform-sources.mjs
 node --test scripts/pi-telemetry/test-pi-network-governance.mjs \
   scripts/pi-telemetry/test-pi-fleet-local-evidence.mjs \
@@ -55,6 +58,7 @@ bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
   src/middlewares/clerkProxyMiddleware.test.ts \
   src/routes/nucleus-proxy.auth.integration.test.ts \
   src/routes/nucleus-proxy.native-egress.test.ts \
+  src/routes/nucleus-proxy.operator-capture.test.ts \
   src/routes/guardian-governor.postgres.integration.test.ts \
   src/services/nucleusFailureReports.test.ts
 # Telemetry setup and CRM failure isolation are also mandatory source gates.

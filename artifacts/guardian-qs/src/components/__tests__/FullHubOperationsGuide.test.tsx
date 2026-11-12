@@ -28,8 +28,10 @@ it("links downloads and states read-only boundaries", () => {
 it("is plan-first with no execute, hash or curl-pipe-shell", () => {
   render(<FullHubOperationsGuide />);
   const t = section().textContent ?? "";
-  expect(t).toContain("plan --action install --root /absolute/checkout --profile");
-  expect(t).toContain("http://127.0.0.1:18080/api");
+  expect(t).toContain('plan --action install --root "$GP_SOURCE_ROOT" --profile');
+  expect(t).toContain("GP_API_URL:?Use the commissioned API URL");
+  expect(t).not.toContain("/absolute/checkout");
+  expect(t).toContain("Automatic Mac profile");
   expect(t).not.toMatch(/--execute|--approve|sha256[= ]/i);
   expect(t).not.toMatch(/(curl|wget)[^\n]*\|\s*(ba|z)?sh/);
   expect(t).toContain("exact hash approval");

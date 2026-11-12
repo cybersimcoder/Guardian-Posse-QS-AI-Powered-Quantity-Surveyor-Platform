@@ -11,13 +11,13 @@ const downloads = [
   ["/guardianposse-grid/field-toolkit/DATA-CENTER-PCM-PATHS.md", "DATA-CENTER-PCM-PATHS.md", true],
 ] as const;
 const wf = {
-  verify: (p: string) => `node scripts/offline/hub-workflow.mjs verify --root /absolute/checkout --profile ${p} --json`,
-  plan: (p: string) => `node scripts/offline/hub-workflow.mjs plan --action install --root /absolute/checkout --profile ${p} --api-url http://127.0.0.1:18080/api --json`,
+  verify: (p: string) => `node "\${GP_SOURCE_ROOT:?Set the verified root}/scripts/offline/hub-workflow.mjs" verify --root "$GP_SOURCE_ROOT" --profile ${p} --json`,
+  plan: (p: string) => `node "\${GP_SOURCE_ROOT:?Set the verified root}/scripts/offline/hub-workflow.mjs" plan --action install --root "$GP_SOURCE_ROOT" --profile ${p} --api-url "\${GP_API_URL:?Use the commissioned API URL ending in /api}" --json`,
 };
 
 const commands = {
-  agentCheck: `node scripts/offline/hub-agent-check.mjs --root /absolute/checkout --api-url http://127.0.0.1:18080/api --json`,
-  agentCheckNoUrl: `node scripts/offline/hub-agent-check.mjs --root /absolute/checkout --json`,
+  agentCheck: `node "\${GP_SOURCE_ROOT:?Set the installed root}/scripts/offline/hub-agent-check.mjs" --root "$GP_SOURCE_ROOT" --api-url "\${GP_API_URL:?Use the commissioned API URL ending in /api}" --json`,
+  agentCheckNoUrl: `node "\${GP_SOURCE_ROOT:?Set the installed root}/scripts/offline/hub-agent-check.mjs" --root "$GP_SOURCE_ROOT" --json`,
   open: `/usr/bin/open "http://localhost:5173/spiderclaw-agent-hub?tab=status"
 /usr/bin/open "http://localhost:5173/hub-governance"
 /usr/bin/open "http://localhost:5173/pcm4-stack"
@@ -32,13 +32,14 @@ curl --fail --silent --show-error --max-time 5 http://127.0.0.1:7341/status`,
   -d '{"source":"native-host-telemetry","verifyRoundtrip":true}' \\
   http://127.0.0.1:7340/encode`,
   prepare: "bash scripts/offline/build-codebook.sh",
-  load: `# Fresh approved startup only; not a restart command for a working Hub.
+  load: `# Approved manual profile only; automatic Hub service must not be loaded.
+(cd "\${GP_SOURCE_ROOT:?Set the verified installed root}" &&
 # Set this to the digest from the separately approved artifact/receipt.
 printf 'Independently approved codebook digest: '
 IFS= read -r NUCLEUS_CODEBOOK_APPROVED_DIGEST
 export NUCLEUS_CODEBOOK_APPROVED_DIGEST
 node -e 'const c=require("./.nucleus/codebook.json"); if(!/^[a-f0-9]{64}$/i.test(process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST||"") || c.artifactDigest !== process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST) process.exit(1)' &&
-bash scripts/offline/start.sh`,
+bash scripts/offline/start.sh)`,
 };
 
 function Command({ text }: { text: string }) {
@@ -72,9 +73,11 @@ function ConsolidatedWorkflow() {
     <p>verify is READ-ONLY: it does not install, restart, enroll, scan or certify. Missing release, native or governance evidence blocks production acceptance; required native evidence that was not witnessed is reported NOT_RUN. Verification is not production certification, and it does not mean every acceptance adapter is automated. No active pentesting runs from verification.</p>
     <h4 className="font-semibold">Mutations are plan-first</h4>
     {prof.installer ? <Command text={wf.plan(sel)} /> : <p>This is a read-only qualification profile; it does not offer an installation action.</p>}
-    <p>18080 is an example, not a default. Planning writes nothing. A change needs a reviewed plan plus exact hash approval by the owner; no execute command is offered here.</p>
+    <p>Use the source coordinates from the pinned master procedure and the actual commissioned API URL; do not guess ports.
+      Planning writes nothing. A change needs a reviewed plan plus exact hash approval by the owner; no execute command is offered here.</p>
     <ul className="list-disc space-y-1 pl-5">
-      <li>Existing installations are not fresh installs: use start.sh for normal startup from the stable established root.</li>
+      <li>Existing installations are not fresh installs. Automatic Mac profile: use the registered service.
+        Use start.sh only for an approved manual profile with that service not loaded, from the established root.</li>
       <li>Update uses a separately staged candidate and the existing native --migrate-from with accepted recovery; never overwrite the current working tree.</li>
       <li>Pi1 and pentest Pi2 identities and keys are preserved; there is no standalone SpiderClaw Pi assignment.</li>
       <li>The Desktop 500 remains a blocker.</li>

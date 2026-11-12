@@ -1,0 +1,31 @@
+{
+  "schema": "gp.vercel.frontend-service-map.v1",
+  "sourceBaseline": "a7ea10f3de27862f6c30d3c3848a60a2dfdcabe1",
+  "qualification": "SOURCE_AND_LOCAL_BUILD_ONLY_NOT_DEPLOYMENT_ACCEPTANCE",
+  "frontendOutput": "dist/public",
+  "services": [
+    { "name": "guardian-qs", "prefix": "/" },
+    { "name": "guardianposse-grid", "prefix": "/guardianposse-grid/" },
+    { "name": "ai-governance-evidence", "prefix": "/ai-governance-evidence/" },
+    { "name": "forward-plan-engine", "prefix": "/forward-plan-engine/" },
+    { "name": "sovereign-wl-composer", "prefix": "/sovereign-wl-composer/" },
+    { "name": "guardian-crm", "prefix": "/guardian-crm/" },
+    { "name": "verified-legal-ai", "prefix": "/verified-legal-ai/" },
+    { "name": "kojie-tools", "prefix": "/kojie-tools/" },
+    { "name": "kojie-talent-scout", "prefix": "/talent-scout/" },
+    { "name": "lsoa-desktop-agent", "prefix": "/lsoa-desktop-agent/" },
+    { "name": "autospec", "prefix": "/autospec/" },
+    { "name": "bfs-recruiter-guide-reference", "prefix": "/bfs-recruiter-guide-reference/" }
+  ],
+  "withheldServices": [
+    {
+      "name": "api-server",
+      "root": "artifacts/api-server",
+      "intendedPrefix": "/api/",
+      "status": "BLOCKED_PENDING_REQUEST_GRAPH_QUALIFICATION",
+      "reason": "Existing entrypoint and imported route modules initiate SQL setup, timers and other startup work. No safe full-API hosted entrypoint is claimed."
+    }
+  ],
+  "bindings": [],
+  "productionReady": false
+}

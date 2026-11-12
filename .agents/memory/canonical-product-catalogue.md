@@ -57,3 +57,13 @@ runtime proof.
 derive published totals from the authoritative inventory. Demonstrate live
 coverage separately through identity, approval, execution and terminal-result
 evidence; never substitute an invention counter for operational acceptance.
+
+Use the existing Guardian QS homepage as the visual reference when softening
+Guardian Posse Grid branding, rather than introducing an unrelated identity.
+
+**Why:** The operator explicitly requested that Grid feel like their homepage.
+The visual cleanup is not a request to change product ownership, remove access
+controls or reduce operational capabilities.
+
+**How to apply:** Keep Grid's product name and real workflow destinations;
+adjust presentation without weakening sign-in, deployment or evidence gates.

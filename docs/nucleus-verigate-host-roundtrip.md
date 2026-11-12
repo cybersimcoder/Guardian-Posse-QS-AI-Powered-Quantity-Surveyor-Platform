@@ -3,8 +3,11 @@
 ## Scope and initial gap map
 
 This is a narrow integration on top of the PCM host round-trip candidate.
-It does not merge or activate that candidate. It adds no HTTP routes,
-background services, device calls, installer actions or application startup.
+It does not merge or activate that candidate. The original exercise below
+remains synthetic. Default-off authenticated operational adapters and an
+unmounted operator router are now available; see
+[operational enrollment and qualification](nucleus-verigate-operational.md).
+No listener, device call, installer action or normal startup is activated.
 
 | Boundary | Baseline | This integration |
 |---|---|---|
@@ -133,7 +136,9 @@ resumable production enrollment mechanism. Reopen/retry behavior is tested
 with injected retained in-memory credentials. An operational deployment needs
 approved native credential custody, historical key retention/rotation,
 authenticated transport, bounded timeout/retry scheduling and a real canonical
-reader before it can use these adapters.
+reader before it can use these adapters. The operational modules implement
+those software boundaries, but no operator enrollment or independently
+operated live receiver has been witnessed.
 
 Private SQLite stores and trusted server-composition code are inside the
 boundary. Filesystem permissions are not hostile-process confinement or

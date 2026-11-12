@@ -17,3 +17,16 @@ clean-source acceptance under the stronger promise by itself.
 preflights. Use separately reviewed source-verification procedures when actual
 changed-source acceptance is needed; never substitute a matching commit for
 proof of a clean or loaded runtime.
+
+An isolated/shared review clone does not necessarily isolate Git LFS storage.
+Disable process filters as well as smudge filters before a source-only checkout,
+or explicitly give the clone its own LFS storage.
+
+**Why:** An inherited absolute LFS storage setting directed a temporary clone's
+checkout into the main workspace's Git metadata. Disabling only the smudge
+filter did not disable the LFS process filter.
+
+**How to apply:** Inspect effective filters before materializing review source;
+do not bypass workspace Git protections to make a temporary checkout succeed.
+LFS pointer files are not delivered asset bytes and must not be called verified
+assets merely because the checkout completed.

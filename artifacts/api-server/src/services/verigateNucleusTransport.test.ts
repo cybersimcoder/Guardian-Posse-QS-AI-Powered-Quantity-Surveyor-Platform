@@ -3,10 +3,23 @@ import { describe, expect, it, vi } from "vitest";
 import { Readable } from "node:stream";
 import { createNucleusJsonTransport, PEER_PATHS, peerOrigin } from "./verigateNucleusTransport.js";
 import { nucleusPeerHandler, startLocalNucleusPeer } from "./verigateNucleusPeer.js";
+import { prepareCanonicalNucleusSource } from "./verigateNucleusComposition.js";
 
 const json = (body: string, status = 200, headers: Record<string, string> = {}) =>
   new Response(body, { status, headers: { "content-type": "application/json", ...headers } });
 describe("bounded authenticated peer transport, no actual HTTP", () => {
+  it("refuses remote reconstructible transfer before canonical database composition", async () => {
+    await expect(prepareCanonicalNucleusSource({
+      receiverOrigin: "https://receiver.example", allowLocalArtifactTransfer: true,
+    } as Parameters<typeof prepareCanonicalNucleusSource>[0]))
+      .rejects.toThrow("separate_remote_custody_approval_required");
+  });
+  it("requires explicit local custody permission before composing any source", async () => {
+    await expect(prepareCanonicalNucleusSource({
+      receiverOrigin: "http://127.0.0.1:4321", allowLocalArtifactTransfer: false,
+    } as Parameters<typeof prepareCanonicalNucleusSource>[0]))
+      .rejects.toThrow("separate_remote_custody_approval_required");
+  });
   it("allows exact HTTPS and literal loopback origins only", () => {
     expect(peerOrigin("http://127.0.0.1:4321")).toBe("http://127.0.0.1:4321");
     expect(peerOrigin("https://receiver.example")).toBe("https://receiver.example");

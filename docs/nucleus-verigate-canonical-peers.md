@@ -1,5 +1,43 @@
 # Canonical approval and separate VeriGate receiver
 
+## Baseline reconciliation qualification — November 12, 2026
+
+This candidate was reconciled with master
+`76141a4fe6ab3ade9aa669a0fd2f24303add46ec`, including the merged PR44/PR45
+implementations. The conflicting canonical-reader APIs are preserved separately:
+the enrolled reader stays byte-unchanged, and the local-only adapter has its own
+module with exact returned-row authentication. The focused test configuration
+retains both the enrolled/operator suites and the local canonical/peer suites.
+This avoids silently dropping existing transfer-review or enrollment controls.
+
+Current local qualification passed:
+
+- Fresh frozen offline installation across 37 workspaces, with install hooks
+  disabled, followed by shared-library and maintained SDK builds.
+- Full API typecheck and production build, plus a separate API-policy typecheck
+  including the new services, tests, receiver fixture, exercise and test config.
+- 76 focused tests across eight files. Four reconciliation regressions cover
+  unauthenticated canonical rows despite valid chain membership, a different
+  authenticated approval row, refusal of remote reconstructible transfer and
+  refusal of local transfer without explicit custody permission.
+- Both reader APIs remain available. The combined suite reran PR45's actual
+  local HTTPS receiver-child recovery/rotation checks. PR46's new peer tests
+  remain in-memory protocol/handler tests, not independently operated services
+  or witnessed human acceptance.
+
+The four previously approved PostgreSQL cases were not rerun here: the tested
+database case file, authenticated-row helper and enrolled canonical/operational
+readers are byte-unchanged from master. Their passing evidence is reused only
+for those unchanged inputs, not claimed as real-DB coverage of the new local
+composition. No operational database or live peer was started.
+
+No normal startup, authentication middleware or deployment profile changed.
+No GUI changed; protocol tests are more direct evidence than an invented
+browser surface. All physical-target, human-review, custody and installation
+blockers below remain. Source promotion requires the final inventory check and
+all six exact-head protected CI contexts plus Vercel; local success alone does
+not authorize a bypass or establish deployment success.
+
 ## Status
 
 Source-prepared continuation of the NC2 host-component integration.
@@ -39,7 +77,15 @@ verification of every PostgreSQL audit MAC or an external truncation anchor.
 
 ## Canonical acceptance rules
 
-`createCanonicalNucleusReader()` / `bindCanonicalNucleusReader()`:
+The local-only `createCanonicalNucleusReader()` / `bindCanonicalNucleusReader()`
+live in `verigateNucleusLocalCanonical.ts`. PR45's enrolled reader remains
+unchanged in `verigateNucleusCanonical.ts`, including its separate transfer
+grant and signed enrollment requirements. The two compositions are not
+interchangeable: this local factory still refuses remote artifact transfer.
+Separating the modules resolves their independently introduced, incompatible
+APIs without replacing the newer enrolled path.
+
+The local-only adapter:
 
 - Require an already VERIFIED broker result and its historical approval.
 - Require the exact scoped local-account approval stamp, job digest,
@@ -48,6 +94,10 @@ verification of every PostgreSQL audit MAC or an external truncation anchor.
   target, approval reference, admission digest, result digest and approval digest.
 - Require both records to be keyed and present in a currently valid,
   non-truncated governance stream.
+- Authenticate each exact returned row through the existing MAC-checking
+  `findAuthenticatedGovernanceActionByRequestId` capability. Chain membership
+  alone is insufficient. Require the authenticated approval's row ID and
+  complete envelope to match the separately validated eligibility record.
 - Return only expected evidence metadata, never encoded/raw input.
 - Do not approve, authorize, run, repair or retry an operation.
 

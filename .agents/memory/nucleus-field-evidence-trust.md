@@ -64,6 +64,22 @@ transport payload, which cannot support a bandwidth-savings or value-pricing cla
 from net transport metrics, and keep codec integrity distinct from compression
 efficiency. A matching digest is also not receiver-verified VeriGate acceptance.
 
+Keep NC2 host-component receipt acceptance separate from VeriGate telemetry,
+generated-codebook CRTA, native RTOS admission and installation readiness.
+Distinct source/receiver keys and stores in one process establish a scoped
+exchange test, not independently operated production custody.
+
+**Why:** The governed round-trip mission joins mechanisms with different
+evidence requirements. Re-decoding a lossless binary artifact and authenticating
+its acknowledgement cannot supply missing telemetry history, codebook tags,
+human authority, native admission or physical-target evidence.
+
+**How to apply:** Use an explicit bounded acceptance profile. Require a trusted
+historical authority/admission/result lookup and authenticated receiver-retained
+readback before closing that profile; preserve all wider qualification gaps.
+Never fill them by manufacturing telemetry or treating disposable test enrollment
+as production identity.
+
 **Why:** Credential rotation must not invalidate historical evidence, and a crash after Hub acceptance but before local state persistence must not permanently strand a node. Exact idempotent replay closes that gap without allowing altered reuse. Automatic replacement of a partially provisioned key would also break the node's identity continuity. Available local signing material can exist without a receiver credential record or an authorized owner binding.
 
 **How to apply:** Preserve credential history, serialize and persist each stream independently, retain an accepted-but-uncommitted signed payload for exact retry, reject future-dated events, and keep every CMMC mapping suggested, non-certifying, and independently reviewed. Verify existing Mac key bundles on reinstall without rotating or treating local key creation as Hub acceptance. Establish running-signer use through fresh verified signed evidence, and verify each receiver's enrollment and immutable owner independently.
