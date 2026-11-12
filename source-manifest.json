@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "bde5834957228bf9cfebcddcaedf2cba6d735651",
+  "workspaceCommit": "0b37ccb49f4851e0507684da295d35bc68d7966e",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "a7adec7dee54927c77f63eb7254eb9008a54d4100200421ef3013b0a9ce092e7",
+  "inventorySha256": "6db79376103bb8bcd55c90ccefad4368bd36046f11cb2f3d35fc386a590bbab7",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -38919,6 +38919,12 @@
       "sha256": "9b6f78be487dae9e380f15b1b0dbfc37b71575eaf7fde2cf54d07d7b36f12e60"
     },
     {
+      "path": "docs/offline-edition/AUDIT_SIGNING_QUALIFICATION.md",
+      "mode": "100644",
+      "bytes": 17670,
+      "sha256": "ea2eabf704fb69956479fc24c92eff3f65c118f4960d935f9cbff7770f10d184"
+    },
+    {
       "path": "docs/offline-edition/BOOT_DISCOVERY_APPROVAL_CONTROLS.md",
       "mode": "100644",
       "bytes": 4940,
@@ -38981,8 +38987,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 154064,
-      "sha256": "a5dac241cec6321ed2cb8d9721c0dbb60f8aed605cd00f845ef7e573cf8f7236"
+      "bytes": 154498,
+      "sha256": "95b71b2127972afb32c40cd96cf5d84d560357f05ce24f96900e9bf5565c8d28"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -48071,8 +48077,8 @@
     {
       "path": "scripts/offline/build-operator-manual.py",
       "mode": "100644",
-      "bytes": 16236,
-      "sha256": "e6bbcfc301a264fa54d89b6ced3b30fa2d9d0239e42ccd9c1754339f62c18f94"
+      "bytes": 16553,
+      "sha256": "757593889ed63c946dcbae11abb866478954bfe933c866e19eb36d73a5a1f3ab"
     },
     {
       "path": "scripts/offline/build-pi-image.sh",
@@ -50215,6 +50221,12 @@
       "mode": "100644",
       "bytes": 9444,
       "sha256": "16b4c07d40efdeab5b993f1df3518dbaf298bc73d87ace2c606f6c29b6c7faf1"
+    },
+    {
+      "path": "scripts/offline/test-audit-signing-procedure.py",
+      "mode": "100644",
+      "bytes": 3211,
+      "sha256": "6d820e4d99192c4ea53d565ed152df4ee8ba7a314224c3ec6403e563920dbfb7"
     },
     {
       "path": "scripts/offline/test-build-isolated-mac-hub.cjs",

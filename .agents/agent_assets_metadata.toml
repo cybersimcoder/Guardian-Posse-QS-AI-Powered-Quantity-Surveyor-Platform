@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Operator Manual — Audit and Clock Evidence"
-description = "Updated WI-HUB-04 covers top-level logs, receipt-chain checks, retained clock observations, authoritative-source approval and physical-host acceptance. No system clock or server configuration was changed."
+title = "Updated Operator Manual — Audit Signing Qualification"
+description = "Open Part III for the numbered Mac Hub/Pi signing-key qualification procedure, custody checklist, verification gates, rotation/recovery limits and evidence requirements. Self-contained offline HTML; no keys generated or installed systems changed."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:af199c03300c1924c0a6d50dad9d1fd26106065bbd1a92bb1d591987b48e7f6f"
-size = 1016637
-mtime_ms = 1794347824844
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/3abaf037-8362-4767-a324-d23a08752ced"
-storage_version_token = "1794348162456452"
+content_hash = "sha256:b86e0b652efed420622c9c64bdc5f84819e70b5bc575df350648e1073cd5e0b8"
+size = 1038007
+mtime_ms = 1794501973603
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/ff9d323b-355f-4ba2-b202-80f293b8f596"
+storage_version_token = "1794502093260740"
 content_type = "text/html"
 
 [[outputs]]

@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.3 · **Issued:** 2026-11-06
+**Document:** GP-OPS-001 · **Revision:** 1.4 · **Issued:** 2026-11-12
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Start here — one manual, three levels
@@ -358,6 +358,15 @@ model downloads, key changes or active Pi 2 scans.
 {{DAILY_OPERATIONS}}
 
 # Part III — Tool-specific work instructions
+
+## Audit signing qualification — targeted CMMC work instruction
+
+Follow this only under the existing approved site/change authority. Preparation
+does not authorize key generation, service activation, Pi enrollment or downtime.
+The maintained work instruction is [audit signing qualification](AUDIT_SIGNING_QUALIFICATION.md);
+the assembled offline manual includes its full numbered procedure below.
+
+{{AUDIT_SIGNING_QUALIFICATION}}
 
 ## How to use a work instruction
 

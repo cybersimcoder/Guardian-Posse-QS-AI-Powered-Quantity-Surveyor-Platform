@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MASTER = "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md"
 INSTALL = "docs/offline-edition/FULL_HUB_INSTALL.md"
 DAILY = "docs/offline-edition/DAILY_OPERATOR_SOP.md"
+AUDIT_SIGNING = "docs/offline-edition/AUDIT_SIGNING_QUALIFICATION.md"
 PRESERVATION_PLAN = "docs/offline-edition/MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md"
 APPS = "scripts/offline/check-full-hub-links.mjs"
 LOGO = "artifacts/guardian-qs/public/guardian-posse-logo.png"
@@ -66,6 +67,11 @@ def assemble():
     for marker, value in {
         "{{SOURCE_STAGING_BLOCK}}": staging[0],
         "{{DAILY_OPERATIONS}}": daily,
+        "{{AUDIT_SIGNING_QUALIFICATION}}": re.sub(
+            r"^(#{1,6}) (.*)$",
+            lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
+            (ROOT / AUDIT_SIGNING).read_text(), flags=re.M,
+        ),
         "{{HUB_APPLICATION_INVENTORY}}": inventory,
         "{{RTOS_APPROVAL_EXPORT_BLOCK}}": approval_export_block(),
         "{{MAC_PUBLISHER_READONLY_BLOCK}}": publisher_readonly_block(),
@@ -223,6 +229,7 @@ def build():
               "scripts/offline/repair-mac-listener-parser.cjs",
               "scripts/offline/render-mac-listener-parser-repair.cjs",
               "scripts/offline/render-mac-telemetry-setup.cjs",
+              AUDIT_SIGNING,
               "scripts/offline/build-operator-manual.py"]
     hashes = [(p, hashlib.sha256((ROOT / p).read_bytes()).hexdigest()) for p in inputs]
     links = "".join(

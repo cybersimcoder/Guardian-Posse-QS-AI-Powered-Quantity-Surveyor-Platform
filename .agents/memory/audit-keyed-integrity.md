@@ -58,3 +58,19 @@ Signing/verifying is behind a pluggable `AUDIT_KEY_AUTHORITY` seam
 - Local rotation alone does NOT satisfy the "FIPS-140-validated crypto" chip
   (atombeam-grid readiness `fips-crypto`) — it stays "missing" until a
   validated module is the *deployed default*, not just an available option.
+
+## Qualification must preserve historical custody
+
+Do not repair an unsigned audit prefix by deleting it, switching accounts,
+reenrolling devices or silently declaring a replacement stream authoritative.
+Separate event-chain, audit-receipt and device-signature qualification; success
+in one family cannot approve another.
+
+**Why:** The assessment preparation exposed a temptation to equate newly keyed
+records with authenticated historical continuity. That would hide the original
+collection gap and confuse installation identity with accountable human action.
+
+**How to apply:** Preserve originals and record the unsigned interval. Any new
+epoch or key-history migration needs explicit reviewed boundaries and a suitable
+verifier before qualification. Missing support stays BLOCKED rather than being
+worked around by changing identity.
