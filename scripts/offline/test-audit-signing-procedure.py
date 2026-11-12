@@ -32,9 +32,10 @@ class AuditSigningProcedure(unittest.TestCase):
             self.assertIn(setting, self.procedure)
         self.assertIn('process.env.AUDIT_HMAC_ALG ?? "sha384"', authority)
         self.assertIn("defaults to `sha384`", self.procedure)
-        self.assertIn("k.length >= 32", aur)
+        core = (ROOT / "lib/governance-documents/aur-integrity.mjs").read_text()
+        self.assertIn("currentKey.length < 32", core)
         self.assertIn("COMPLIANCE_RECEIPT_KEY", self.procedure)
-        self.assertIn('createHmac("sha256"', aur)
+        self.assertIn('createHmac("sha256"', core)
         self.assertIn("64 hexadecimal", self.procedure)
 
     def test_verification_and_retrieval_are_not_conflated(self):
@@ -46,7 +47,9 @@ class AuditSigningProcedure(unittest.TestCase):
         self.assertIn("X-Admin-Key", self.procedure)
         self.assertIn("getAurChain(100)", aur_routes)
         self.assertIn("Not** a cryptographic AUR verifier", self.procedure)
-        self.assertIn("routine rotation remains **BLOCKED**", self.procedure)
+        self.assertIn("COMPLIANCE_RECEIPT_KEY_RING", self.procedure)
+        self.assertIn("verify-aur.mjs", self.procedure)
+        self.assertIn("never a successful partial export", self.procedure)
 
     def test_history_and_native_authority_stay_closed(self):
         for boundary in [

@@ -9,6 +9,61 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Verify the installation-wide AUR snapshot with optional independently retained digest
+ */
+export const getAurVerificationQueryExpectedSnapshotDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GetAurVerificationQueryParams = zod.object({
+  "expectedSnapshotDigest": zod.coerce.string().regex(getAurVerificationQueryExpectedSnapshotDigestRegExp).optional()
+})
+
+export const GetAurVerificationResponse = zod.object({
+  "verdict": zod.enum(['invalid', 'empty', 'historical-gaps', 'verified', 'verified-unanchored']),
+  "cryptographicallyValid": zod.boolean(),
+  "completeForPinnedSnapshot": zod.boolean(),
+  "authenticatedSuffixForPinnedSnapshot": zod.boolean(),
+  "count": zod.int(),
+  "verifiedCount": zod.int(),
+  "unsignedCount": zod.int(),
+  "missingKeyCount": zod.int(),
+  "missingSourceCount": zod.int(),
+  "apiBindingsChecked": zod.int(),
+  "declarationOnlyCount": zod.int(),
+  "authenticatedSuffixFromSerial": zod.int().nullable(),
+  "authenticatedSuffixCount": zod.int(),
+  "historicalSnapshotsVerified": zod.int(),
+  "snapshotDigest": zod.string().nullable(),
+  "historyDigest": zod.string().nullable(),
+  "headCommitment": zod.string().nullable(),
+  "pinStatus": zod.enum(['not-supplied', 'matches', 'mismatch']),
+  "snapshotComplete": zod.boolean(),
+  "errors": zod.array(zod.object({
+  "code": zod.string(),
+  "serial": zod.int().nullable()
+})),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Download a complete sensitive administrator-only AUR verification bundle
+ */
+export const GetAurVerificationBundleResponse = zod.object({
+  "schema": zod.enum(['gp.aur.verification-bundle.v1']),
+  "capturedAt": zod.string(),
+  "snapshotDigest": zod.string(),
+  "scope": zod.string(),
+  "capture": zod.object({
+  "complete": zod.boolean(),
+  "totalCount": zod.int()
+}),
+  "receipts": zod.array(zod.record(zod.string(), zod.unknown())),
+  "events": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
  * Native Apple Silicon Mac, verified local session and direct loopback only. No log writes, database, cloud requests or service changes.
  * @summary Read a bounded private log tail on the installed Hub computer
  */

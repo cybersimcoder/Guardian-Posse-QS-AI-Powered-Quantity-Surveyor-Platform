@@ -326,6 +326,10 @@ export type RedTeamReceipt = typeof redTeamReceiptsTable.$inferSelect;
 // is now a chain-verifiable claim. EU Art. 17 + NIST GOVERN 5.2.
 export const auditTrailReceiptsTable = pgTable("audit_trail_receipts", {
   id: serial("id").primaryKey(),
+  formatVersion: integer("format_version").notNull().default(1),
+  keyId: text("key_id"),
+  previousCommitment: text("previous_commitment"),
+  prefixSnapshotDigest: text("prefix_snapshot_digest"),
   aurSerial: integer("aur_serial").notNull(),
   eventType: text("event_type").notNull(),          // "data_access" | "config_change" | "model_invocation" | "admin_action"
   actor: text("actor").notNull(),                   // email of the actor who performed the event

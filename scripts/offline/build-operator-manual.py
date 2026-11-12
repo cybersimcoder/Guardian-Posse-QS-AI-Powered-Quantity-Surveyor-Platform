@@ -230,6 +230,8 @@ def build():
               "scripts/offline/render-mac-listener-parser-repair.cjs",
               "scripts/offline/render-mac-telemetry-setup.cjs",
               AUDIT_SIGNING,
+              "scripts/offline/verify-aur.mjs",
+              "lib/governance-documents/aur-integrity.mjs",
               "scripts/offline/build-operator-manual.py"]
     hashes = [(p, hashlib.sha256((ROOT / p).read_bytes()).hexdigest()) for p in inputs]
     links = "".join(

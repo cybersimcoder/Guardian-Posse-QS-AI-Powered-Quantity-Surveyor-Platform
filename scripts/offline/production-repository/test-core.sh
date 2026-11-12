@@ -3,6 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 node --test artifacts/api-server/scripts/runtime-import-contract.test.mjs scripts/test-stage-api-production-runtime.mjs
+node --test scripts/offline/test-aur-integrity.mjs
+python3 scripts/offline/test-audit-signing-procedure.py
+pnpm --filter @workspace/guardian-qs exec vitest run src/components/AurVerificationPanel.test.tsx
 pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/command-menu-access.test.ts \
   src/lib/hubUrl.local.test.ts \
@@ -51,6 +54,9 @@ bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
   src/lib/offlineIdentityMode.test.ts \
   src/lib/localOperatorAccess.test.ts \
   src/lib/nativeNucleusDestination.test.ts \
+  src/lib/audit-chain.transaction.live.test.ts \
+  src/routes/aurVerification.test.ts \
+  src/services/aurVerification.live.test.ts \
   src/lib/dependencyPatches.test.ts \
   src/middlewares/clerkProxyMiddleware.test.ts \
   src/routes/nucleus-proxy.auth.integration.test.ts \

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "0b37ccb49f4851e0507684da295d35bc68d7966e",
+  "workspaceCommit": "8d567f17203b3deeb4330928ebb584421c0c328b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "6db79376103bb8bcd55c90ccefad4368bd36046f11cb2f3d35fc386a590bbab7",
+  "inventorySha256": "5991c86997539ce9c9c221c156736e22b05b854187d2a83bfbff4b0f898e80be",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2241,6 +2241,12 @@
       "sha256": "21756712c7cde7a7b02869b28a14885f397c0084abcbc6b3dc5dd829118e9b12"
     },
     {
+      "path": "artifacts/api-server/src/lib/auditKeyRing.redaction.test.ts",
+      "mode": "100644",
+      "bytes": 640,
+      "sha256": "8f330ec49f8b007700e5e3a1d6cec91c31f16a7b7f89782106f2019aaba86f88"
+    },
+    {
       "path": "artifacts/api-server/src/lib/auditKeyRing.smoke.test.ts",
       "mode": "100644",
       "bytes": 442,
@@ -2249,8 +2255,8 @@
     {
       "path": "artifacts/api-server/src/lib/auditKeyRing.ts",
       "mode": "100644",
-      "bytes": 3394,
-      "sha256": "619e68187effdffef891c40c6f5e8075fe660bb0ab31be2300aa9d024fa2c38a"
+      "bytes": 3455,
+      "sha256": "e41dfd0dc94906f8b431abc7580a20bab9c1ce8d1c84e4c998dba6dd17208df9"
     },
     {
       "path": "artifacts/api-server/src/lib/auditPqcOverlay.smoke.test.ts",
@@ -4085,8 +4091,14 @@
     {
       "path": "artifacts/api-server/src/routes/audittrail.ts",
       "mode": "100644",
-      "bytes": 2193,
-      "sha256": "26efc92080d3a310c9f16a6342368b4b518132cf1698a85c1994f445f21de99f"
+      "bytes": 3563,
+      "sha256": "d1e8193ee4c268710ed34af493df5e0e1e6f46a1e31384e91403441adbfd0cac"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/aurVerification.test.ts",
+      "mode": "100644",
+      "bytes": 4159,
+      "sha256": "7c84afb8faae6eb69ae203b4eea36d6d3b245c8b045003252b3b50153aaf3db4"
     },
     {
       "path": "artifacts/api-server/src/routes/auth.clerk-exchange.test.ts",
@@ -10247,8 +10259,8 @@
     {
       "path": "artifacts/api-server/src/services/auditEvidenceSchema.ts",
       "mode": "100644",
-      "bytes": 2010,
-      "sha256": "ffb3a99e270658065450eda0057f0402ed485514e588faa2c53248b38be09315"
+      "bytes": 2577,
+      "sha256": "bd266defc6973e41e6ba6c4cbd49997af85f31b4b0d249bd7e9a2a7024891f15"
     },
     {
       "path": "artifacts/api-server/src/services/auditEvidenceSources.ts",
@@ -10265,8 +10277,20 @@
     {
       "path": "artifacts/api-server/src/services/auditTrailReceipt.ts",
       "mode": "100644",
-      "bytes": 4517,
-      "sha256": "98418d845f7511a2158df470f9494d6bfb1efc8aedb4f8e80817184ba17b2793"
+      "bytes": 7098,
+      "sha256": "c505b4c91f754331a0187494db274ef203ca65d22623cf15079ec45856de882b"
+    },
+    {
+      "path": "artifacts/api-server/src/services/aurVerification.live.test.ts",
+      "mode": "100644",
+      "bytes": 5989,
+      "sha256": "a8577ee2dbb24eba9ab72f2989471b56e4288b2cb5451e58a8a2cde35e77c860"
+    },
+    {
+      "path": "artifacts/api-server/src/services/aurVerification.ts",
+      "mode": "100644",
+      "bytes": 2551,
+      "sha256": "cf0e87b6cd16283ac0089b67f18352e75a1bade5b78e0f8efeb89b712920fc54"
     },
     {
       "path": "artifacts/api-server/src/services/bem.smoke.test.ts",
@@ -17301,6 +17325,18 @@
       "sha256": "bd7fcffa35873a8bda1895ad696754780f2f21b69bd883aaa9c1ce93dd927132"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/AurVerificationPanel.test.tsx",
+      "mode": "100644",
+      "bytes": 4120,
+      "sha256": "075f06009213b844b038fd8d1b037ed5d4f4b1056247e961fa2b82176cf6e1d3"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/AurVerificationPanel.tsx",
+      "mode": "100644",
+      "bytes": 7788,
+      "sha256": "c13807446e9472a6cb6ef698b609844ec5aebd5ec994becbe4f508fc13b81439"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/branding/AmbientStage.tsx",
       "mode": "100644",
       "bytes": 2166,
@@ -17879,8 +17915,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/NativeHubLogsPanel.tsx",
       "mode": "100644",
-      "bytes": 8059,
-      "sha256": "6d7d2d4781b6fa04110a606fc914f4473b9c18a630c2996efec959fbf41a366b"
+      "bytes": 8214,
+      "sha256": "f0215c844dcbc4152dac21ef0b9d5525248b66ab98be49bff79d68ba974154c5"
     },
     {
       "path": "artifacts/guardian-qs/src/components/NCRAlertPanel.tsx",
@@ -22235,8 +22271,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/LogAggPage.tsx",
       "mode": "100644",
-      "bytes": 75935,
-      "sha256": "a893cd3584f832731363128697475dffb4f156407f29dc005031a4813ecda50d"
+      "bytes": 76216,
+      "sha256": "6b586f068fe0df20379d9218c325ec9e8b900c883595d67ee5bd320e5f4e5f47"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/LootCaptures.tsx",
@@ -38921,8 +38957,8 @@
     {
       "path": "docs/offline-edition/AUDIT_SIGNING_QUALIFICATION.md",
       "mode": "100644",
-      "bytes": 17670,
-      "sha256": "ea2eabf704fb69956479fc24c92eff3f65c118f4960d935f9cbff7770f10d184"
+      "bytes": 22476,
+      "sha256": "b94cd1e0ef0fcfab4f9f89470b6b00ddf83342da0b2d022d66e1441b2cbf7ec5"
     },
     {
       "path": "docs/offline-edition/BOOT_DISCOVERY_APPROVAL_CONTROLS.md",
@@ -38988,7 +39024,7 @@
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
       "bytes": 154498,
-      "sha256": "95b71b2127972afb32c40cd96cf5d84d560357f05ce24f96900e9bf5565c8d28"
+      "sha256": "cad9a964dfcf798ef7b13cea39467f1a2b6faafeca098c3a02c854ccff0d5403"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -39581,14 +39617,14 @@
     {
       "path": "lib/api-client-react/src/generated/api.schemas.ts",
       "mode": "100644",
-      "bytes": 219143,
-      "sha256": "b6f2b77156374ffb8722bb37db9a721b872e05b58c26cff6d89c73d0e505585f"
+      "bytes": 221504,
+      "sha256": "d27e5eb1c52565d725079f5fa1198c32abd7db6b44871ab2198670d99ea4e45b"
     },
     {
       "path": "lib/api-client-react/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 808858,
-      "sha256": "c11a13de03d5875b7aff8c54b390df1fa40fed0ae353aea69ee1d4f3f96d51ba"
+      "bytes": 813920,
+      "sha256": "8b5a16a8f0623d6e0516005f03d80c2eb0776e152a0745dacaf503286f587f9f"
     },
     {
       "path": "lib/api-client-react/src/index.ts",
@@ -39635,8 +39671,8 @@
     {
       "path": "lib/api-spec/openapi.yaml",
       "mode": "100644",
-      "bytes": 465928,
-      "sha256": "8e90133da5c15739cc6009e4bae9c5a1cddd00a3856c961e415933bf73896cd2"
+      "bytes": 469951,
+      "sha256": "cb6aff6d7469c6cd6652154a61dbad06ca9f6515562f7e62d35f89182fd743d1"
     },
     {
       "path": "lib/api-spec/orval.config.ts",
@@ -39659,8 +39695,8 @@
     {
       "path": "lib/api-zod/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 399017,
-      "sha256": "ee7e5f048d630443d75633a948fcfcb740c0bc8da4aecd8aef0f128494ebc717"
+      "bytes": 400964,
+      "sha256": "fdac8edf65cdf22bf5dc118c58f7bc08949a3397edd78fa4d7a9537eba125c6d"
     },
     {
       "path": "lib/api-zod/src/generated/types/agentResult.ts",
@@ -39961,6 +39997,60 @@
       "mode": "100644",
       "bytes": 375,
       "sha256": "bc4931939a0eab455455be2b788301d81576bb5c9524465bc72e0d3a462f6ab7"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/aurVerification.ts",
+      "mode": "100644",
+      "bytes": 1199,
+      "sha256": "f2e17cf0d1d2ea20453775bffebcc9e7d7571fd1484d7e3a928f89f396e7fc50"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/aurVerificationBundle.ts",
+      "mode": "100644",
+      "bytes": 796,
+      "sha256": "cd0ef8aec3c1f1bdafaa113098c18612c23dc7d0f4b242b8aaaf41783256ced9"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/aurVerificationBundleCapture.ts",
+      "mode": "100644",
+      "bytes": 255,
+      "sha256": "731ddea64f24a167b9454dd8ecddc39e0b5621f3648f79b48b5af413c23b5dd4"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/aurVerificationBundleEventsItem.ts",
+      "mode": "100644",
+      "bytes": 238,
+      "sha256": "f1f4c1ccf7b9fd136c53e8e94a809f2588f234565b34f37a1172ff8e8b6f2f1f"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/aurVerificationBundleReceiptsItem.ts",
+      "mode": "100644",
+      "bytes": 240,
+      "sha256": "9c4d9c875e55df0cf79cf7209a078a0895938bd061435e9c0a32ccb3ba9cb4c8"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/aurVerificationBundleSchema.ts",
+      "mode": "100644",
+      "bytes": 408,
+      "sha256": "cd0d490d3d3815d4a402362016a25f4809b7e6bddf2a1ada61d10a588cc4344e"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/aurVerificationErrorsItem.ts",
+      "mode": "100644",
+      "bytes": 269,
+      "sha256": "222118d935e9fa9d07ece8bbcb46225ec55c63a71201eed25a493610eade6636"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/aurVerificationPinStatus.ts",
+      "mode": "100644",
+      "bytes": 411,
+      "sha256": "3cde1e93517e7998a73e4fdf34ecb9d900823e6db8bcf1253944ddac67403397"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/aurVerificationVerdict.ts",
+      "mode": "100644",
+      "bytes": 475,
+      "sha256": "6dc311811f7204c9db925036b78ddbc2b94266143c08509a95d08d94efe9c461"
     },
     {
       "path": "lib/api-zod/src/generated/types/badRequestResponse.ts",
@@ -41679,6 +41769,12 @@
       "sha256": "b8fccbad912ab3662038b030951cd2976d80dc972f107959cdede23e77946ef3"
     },
     {
+      "path": "lib/api-zod/src/generated/types/getAurVerificationParams.ts",
+      "mode": "100644",
+      "bytes": 276,
+      "sha256": "17a6f6dd21d84e588ac2990f4c3410c78eb6550198f4a9c7ea62f57b33b2b183"
+    },
+    {
       "path": "lib/api-zod/src/generated/types/getCrmAuditTrailParams.ts",
       "mode": "100644",
       "bytes": 222,
@@ -42401,8 +42497,8 @@
     {
       "path": "lib/api-zod/src/generated/types/index.ts",
       "mode": "100644",
-      "bytes": 40658,
-      "sha256": "401607aa38fce2fb24edd916f9364d34e68545309d587ec185c7c79296a9d13a"
+      "bytes": 41108,
+      "sha256": "9b33574459f7f4781bb0317737a7936f67789e0a22f3b381ae77dc50c0b8cf4c"
     },
     {
       "path": "lib/api-zod/src/generated/types/intakeRecruitingReceivedApplication200.ts",
@@ -45041,8 +45137,8 @@
     {
       "path": "lib/db/src/schema/compliance-receipts.ts",
       "mode": "100644",
-      "bytes": 124890,
-      "sha256": "cd2ad4475944c3b232f7c67c89857110e36db7fbb43a1fef7f0a0e884f08b365"
+      "bytes": 125087,
+      "sha256": "6b8b6989ab3df772d2f30aa001c6c8d226d828e5b07c6bec805d616956c313e8"
     },
     {
       "path": "lib/db/src/schema/convention.ts",
@@ -45345,10 +45441,16 @@
       "sha256": "ce42f43a14a170c7ad5fd627045bfa86545ffa49f2b94151c2e8ee9c2dfbe3db"
     },
     {
+      "path": "lib/governance-documents/aur-integrity.mjs",
+      "mode": "100644",
+      "bytes": 13214,
+      "sha256": "54a60d62a206c1f38ea5e9aea2b6cb891226ded6d0439bc4760eebfdb5656a27"
+    },
+    {
       "path": "lib/governance-documents/package.json",
       "mode": "100644",
-      "bytes": 290,
-      "sha256": "4f484e8cea3562682ef6f88c88894127baacc843e1dacdb9fe378e6ebfc657d3"
+      "bytes": 342,
+      "sha256": "edf1ce2381ce4235a811cd202baddf6827271e62bc2841b0622110b888c3581d"
     },
     {
       "path": "lib/governance-documents/src/governanceEvidenceModel.ts",
@@ -48077,8 +48179,8 @@
     {
       "path": "scripts/offline/build-operator-manual.py",
       "mode": "100644",
-      "bytes": 16553,
-      "sha256": "757593889ed63c946dcbae11abb866478954bfe933c866e19eb36d73a5a1f3ab"
+      "bytes": 16661,
+      "sha256": "9a16f3500425c9d56e039b6474a39f0dd6bee6a3b6e93482bb9368c2d009996f"
     },
     {
       "path": "scripts/offline/build-pi-image.sh",
@@ -49805,8 +49907,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 3930,
-      "sha256": "5ee9038403a9981c7031aa0157fcc041f9a9cd20ce1dc176b96a71f354ff1833"
+      "bytes": 4269,
+      "sha256": "0496e2e5a532d637d9403452381e2e7fd7c057b6c8246725d36e3c3f70406ad8"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -50225,8 +50327,14 @@
     {
       "path": "scripts/offline/test-audit-signing-procedure.py",
       "mode": "100644",
-      "bytes": 3211,
-      "sha256": "6d820e4d99192c4ea53d565ed152df4ee8ba7a314224c3ec6403e563920dbfb7"
+      "bytes": 3424,
+      "sha256": "513b53c19a25c9b64dd4c1d7ba4893c8f86e57c8284e1996f6939083f9fef9b4"
+    },
+    {
+      "path": "scripts/offline/test-aur-integrity.mjs",
+      "mode": "100644",
+      "bytes": 9727,
+      "sha256": "816b84cfb1d192e4f3a869a5b65ee59c1a62edf455aa0dcfbd7cb24e2e26db1d"
     },
     {
       "path": "scripts/offline/test-build-isolated-mac-hub.cjs",
@@ -51643,6 +51751,12 @@
       "mode": "100644",
       "bytes": 9329,
       "sha256": "5e2f0e3ab26613efe6210f8724da1c8376040574814b1abb1e2b2fa90897ce13"
+    },
+    {
+      "path": "scripts/offline/verify-aur.mjs",
+      "mode": "100644",
+      "bytes": 3071,
+      "sha256": "5cebd683c035af6651dd2fece312e00864cd493b606c8386e624164e31f24d89"
     },
     {
       "path": "scripts/offline/verify-cached-pnpm.cjs",

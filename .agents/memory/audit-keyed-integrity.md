@@ -74,3 +74,30 @@ collection gap and confuse installation identity with accountable human action.
 epoch or key-history migration needs explicit reviewed boundaries and a suitable
 verifier before qualification. Missing support stays BLOCKED rather than being
 worked around by changing identity.
+
+## Pin the exported snapshot, not a moving live head
+
+Use the exact retained verification bundle when checking an independently
+custodied snapshot digest. Treat a mismatch against a later live database as a
+snapshot difference, not automatic proof of tampering.
+
+**Why:** Verification/export requests are themselves auditable, and ordinary
+concurrent operations can append receipts after a snapshot was captured.
+Matching the old digest to the changing live head would reject legitimate
+growth and encourage weakening the completeness gate.
+
+**How to apply:** Keep the bundle and separately protected digest associated.
+Distinguish whole-history authentication from an explicitly approved signed
+suffix; neither the database's current head nor a checksum stored beside it
+establishes independent custody.
+
+## Secret configuration diagnostics
+
+Never include parser exception text from private signing-key configuration in
+logs or verification responses.
+
+**Why:** JSON parser diagnostics can embed source snippets, turning an invalid
+key-ring value into a secret disclosure.
+
+**How to apply:** Emit static failure codes/messages; retain configuration
+status and non-secret key IDs separately from the private values.

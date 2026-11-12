@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Updated Operator Manual — Audit Signing Qualification"
-description = "Open Part III for the numbered Mac Hub/Pi signing-key qualification procedure, custody checklist, verification gates, rotation/recovery limits and evidence requirements. Self-contained offline HTML; no keys generated or installed systems changed."
+title = "Operator Manual — AUR Verification and Safe Rotation"
+description = "Updated Part III includes the implemented verifier, private bundle workflow, offline command, key rotation, explicit unsigned-history boundaries and native qualification requirements."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:b86e0b652efed420622c9c64bdc5f84819e70b5bc575df350648e1073cd5e0b8"
-size = 1038007
-mtime_ms = 1794501973603
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/ff9d323b-355f-4ba2-b202-80f293b8f596"
-storage_version_token = "1794502093260740"
+content_hash = "sha256:3c12cd6b4dc354c90e9ae0cfda7d976173af89271c79b8f8d6a81a73c7bec561"
+size = 1043636
+mtime_ms = 1794503673193
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/e7d27c86-1256-4a92-afae-dfd7ca715243"
+storage_version_token = "1794504520521135"
 content_type = "text/html"
 
 [[outputs]]

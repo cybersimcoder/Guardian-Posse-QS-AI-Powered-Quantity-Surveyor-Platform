@@ -38,7 +38,7 @@ one required component is blocked.
 | Family | Supported mechanism | Boundary |
 |---|---|---|
 | API audit event chain | Local HMAC authority: `AUDIT_SIGNING_KEY`, non-secret `AUDIT_SIGNING_KEY_ID`, verify-only `AUDIT_SIGNING_KEY_RING`; `AUDIT_HMAC_ALG` supports `sha256`, `sha384`, `sha512` and defaults to `sha384` | Symmetric authenticated integrity, not a public signature or proof of human authorship. Historical verification uses each stored algorithm/key ID. |
-| AUR audit-trail receipts | Independent `COMPLIANCE_RECEIPT_KEY`; current writer uses HMAC-SHA256 and requires at least 32 characters | No per-receipt key ID, historical-key ring or complete cryptographic AUR verifier is exposed by the inspected implementation. Do not silently rotate this key. |
+| AUR audit-trail receipts | Independent `COMPLIANCE_RECEIPT_KEY`; HMAC-SHA256, at least 32 characters; v2 signs serial, key ID, predecessor commitment and historical snapshot boundary | `COMPLIANCE_RECEIPT_KEY_ID` selects the current key. `COMPLIANCE_RECEIPT_KEY_RING` is verify-only. `COMPLIANCE_RECEIPT_LEGACY_KEY_ID` identifies the original v1 key. Never silently overwrite IDs or discard history. |
 | Pi source receipts | Existing owner-bound enrolled Ed25519 device identity and receiver admission | Independent from both Hub HMAC keys. Preserve original private keys, public fingerprints, enrollment, role and receipt continuity. |
 
 Never reuse Hub audit/AUR material as Pi credentials, or copy Pi 1's identity
@@ -89,10 +89,17 @@ records. The current complete-stream verifier will not make an unsigned prefix
 valid. Do not delete rows, rewrite tags, invent a predecessor, switch accounts,
 reenroll devices or silently start a replacement stream to manufacture a pass.
 
-If an explicit new signing epoch is required, record the unsigned interval and
-its source custody. A reviewed epoch/anchor migration and a verifier that
-understands its boundary are separate release work. This instruction does not
-implement or authorize that migration.
+The new AUR v2 writer records an explicit prefix-snapshot digest at the v1-to-v2
+boundary and when signing resumes after an unsigned interval. It binds the exact
+retained historical bytes from that boundary forward; it does not rewrite rows,
+authenticate their original collection or record a human approval.
+
+The verifier reports the unsigned interval separately from the authenticated
+suffix. An authorized reviewer may qualify the explicitly named suffix only;
+the whole historical stream must remain NOT_AUTHENTICATED where gaps exist.
+Event-HMAC streams remain a separate mechanism: an AUR boundary does not repair
+their unsigned prefix. A separately approved event-stream epoch migration is
+separate release work, not authorized by this procedure.
 
 ## 5. Prepare recovery and custody before any approved edit
 
@@ -178,15 +185,61 @@ parameters, command history or an evidence screenshot.
 | `GET /api/admin/audit/<actual-id>/verify` | Read-only event verification; requires the route's configured `X-Admin-Key` in addition to any enclosing authentication gates. A normal local operator session does not supply it. |
 | `GET /api/admin/audit/chain/<URL-encoded-actual-stream>/verify` | Complete-stream verification subject to reported caps and historical keys; inspect all limits. Same additional admin-key requirement. |
 | `GET /api/audittrail/chain` | Admin-gated retrieval of only the latest 100 AUR receipts. **Not** a cryptographic AUR verifier or complete-chain export. |
+| `GET /api/audittrail/verify` | Authenticated administrator-only full consistent AUR verification. Separately reports original MACs, missing keys, unsigned history, prefix snapshots, signed suffix and API-source bindings. |
+| `GET /api/audittrail/verification-bundle` | Authenticated administrator-only private full snapshot including source preimages and its checksum. Never contains signing keys. |
 
 Treat event HMAC verification, canonical receipt-hash matching, AUR cryptographic
 verification, Pi signature verification and receiver acceptance as separate
 results. HMAC verification needs secret custody; it is not publicly verifiable.
 
-**AUR verification gate:** if a controlled independent complete-chain verifier,
-the required exact preimages, historical key custody and an approved starting
-anchor are not available, mark AUR cryptographic qualification **BLOCKED**.
-`keyed=true` and a chain listing must never substitute for that gate.
+Open **Hub Logs → Verify AUR receipts** with a verified administrator session.
+The installation-operator session alone does not grant this access. Verification
+is read-only. Exported bundles contain account identities and source preimages;
+keep them in the approved private evidence destination, not public downloads or
+chat. Preserve the displayed bundle digest separately under independent custody.
+An exported checksum is not itself a signature or proof of independent custody.
+
+The source-delivered standalone command uses only Node built-ins and performs
+no network calls or installation:
+
+```sh
+test -n "${GP_AUR_BUNDLE:-}" && test -n "${GP_AUR_PRIVATE_KEYS:-}" && test -n "${GP_AUR_EXPECTED_SNAPSHOT:-}" || exit 1
+node scripts/offline/verify-aur.mjs \
+  --bundle "$GP_AUR_BUNDLE" \
+  --keys "$GP_AUR_PRIVATE_KEYS" \
+  --expected-snapshot "$GP_AUR_EXPECTED_SNAPSHOT"
+```
+
+Have the authorized custodian supply actual absolute file paths and the separately
+retained digest through the existing approved local process. The keys JSON file
+must be a regular, owner-private file with no group/other permissions, symlink
+or hard-link aliases. It supports `currentKey`, `currentKeyId`, `legacyKeyId` and
+`retired` (an array of `keyId`/`key` objects). Do not put secrets in the command,
+manual, chat or ordinary evidence bundle. The source checkout contains both the
+command and its shared core at `lib/governance-documents/aur-integrity.mjs`;
+moving the command alone is not a complete transfer.
+
+Exit **0** means the requested cryptographic scope matched the exact pinned
+snapshot. Exit **2** means it was not qualified (including missing pin, unsigned
+history, missing keys/sources, tampering or empty data); exit **1** means unsafe
+inputs or the verifier could not run. Without a pin the result is never complete.
+Only after independent scope approval, `--scope authenticated-suffix` can qualify
+the specifically reported suffix; the whole-history verdict still exposes its gaps.
+
+Use the exact exported bundle for repeatable pinned verification. A new legitimate
+receipt changes a live head digest; a live mismatch alone is not proof of an
+attack. Both online and offline tools reject silently truncated captures. Safety
+limits are 250,000 receipts and 64 MiB, with paginated database reads inside one
+repeatable-read transaction. Exceeding a bound or a DB timeout produces an explicit
+failure, never a successful partial export. Requalify capacity against actual
+one-year volume before calling the installed system ready.
+
+**AUR verification gate:** a successful MAC alone is not enough. Require the
+approved exact snapshot pin, available historical keys, required source preimages,
+the reported scope and a nonempty complete capture. `keyed=true`, an unanchored
+chain or a chain listing must never substitute for those gates. Non-API action
+hashes are authenticated declarations; their original business inputs/effects
+need separate domain evidence.
 
 Test unauthorized reads/admin calls and normal operator separation without
 exposing a credential. Retain denied outcomes. A valid event MAC does not prove
@@ -248,11 +301,28 @@ boundary. A fresh new event is insufficient. Verify recovery after service
 restart under its real configuration loader. Apply any production rotation
 only under the approved change window and retain its bounded event gap.
 
-For **AUR**, routine rotation remains **BLOCKED** until a reviewed versioned
-key-ID/history-verifier or explicit epoch migration is delivered and qualified.
-An event-key ring does not supply AUR key history. If compromised, use the
-approved incident response process; do not continue using a compromised key
-just because routine rotation support is missing.
+For **AUR**, independently stage its supported v2 rotation:
+
+1. Preserve the outgoing secret under its original key ID in
+   `COMPLIANCE_RECEIPT_KEY_RING`; retain every earlier required entry. This ring
+   uses the same private `keyId`/`key` JSON-array shape but is not the event ring.
+2. For v1 receipts, pin `COMPLIANCE_RECEIPT_LEGACY_KEY_ID` to the actual original
+   key's retained ID. The stable software default is `legacy`; never reinterpret
+   it as whichever current key happens to be active after a rotation.
+3. Assign the independent new secret and unique `COMPLIANCE_RECEIPT_KEY_ID`.
+   A missing current key never borrows a retired key to sign. Duplicate IDs,
+   malformed rings and short configured keys are explicit configuration failures.
+4. Verify the predecessor and complete retained snapshot with old and new keys.
+   The writer refuses a signed predecessor whose key is missing or mismatched.
+   Reusing an outgoing ID for a different secret must fail, not produce a
+   misleading transition.
+5. Restore and verify the same pinned bundle in the isolated recovery clone.
+   Test missing retired keys, secret/ID mismatches and unsigned-gap recovery.
+   Retain separate verdicts for whole history and any specifically qualified suffix.
+
+Only after those results and the approved native change may production activation
+occur. If compromised, follow approved incident response; routine rotation never
+retroactively resolves the exposure interval or supplies independent provenance.
 
 For **Pi Ed25519 identity**, follow that device's supported owner-approved key
 replacement/revocation protocol. This SOP never resets enrollment to make a
@@ -273,7 +343,7 @@ Evidence workflow. Record source hashes as checksums, not signatures. Include:
 | Pi 1 and Pi 2 | Distinct pinned public identities, exact signed bytes, verified source and receiver evidence |
 | Retention/recovery | One-year effective guards, private backups, isolated restore and approved disposal limitations |
 | Failure response | Injected condition, retained alert, named-recipient delivery/acknowledgement and recovery |
-| Rotation | Event-key boundary verification; AUR/Pi restrictions recorded independently |
+| Rotation | Separate event/AUR history verification, original v1 key mapping and Pi replacement restrictions |
 | Final review | Reviewer identity, PASS/FAILED/BLOCKED per required check and unresolved actions |
 
 Retain audit evidence for at least one calendar year, and retain protected

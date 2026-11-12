@@ -87,5 +87,6 @@ export function NativeHubLogsPanel() {
       <a href={resolveHubUrl("/ai-governance-evidence/")} className="mt-3 inline-block text-sky-300 underline">Open the governed CMMC evidence workspace</a>
     </section>}
     <a href={resolveHubUrl("/log-agg")} className="inline-block text-sm text-sky-300 underline">Open aggregated Hub/Pi log intelligence (separate administrator access)</a>
+    <a href={resolveHubUrl("/log-agg?view=aur")} className="ml-4 inline-block text-sm text-sky-300 underline">Verify AUR receipts (administrator only)</a>
   </main>;
 }

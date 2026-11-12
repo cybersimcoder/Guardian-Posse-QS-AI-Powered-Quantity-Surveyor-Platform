@@ -42,6 +42,8 @@ import type {
   AuditOwnedChainVerification,
   AuditReceiptPage,
   AuditRetainedClock,
+  AurVerification,
+  AurVerificationBundle,
   BadRequestResponse,
   BoqItem,
   CalendlyMeetingPage,
@@ -155,6 +157,7 @@ import type {
   GeospatialGovernanceEventPage,
   GeospatialGovernanceEventRecord,
   GeospatialGovernanceReceipt,
+  GetAurVerificationParams,
   GetCrmAuditTrailParams,
   GetCrmCandidateRelationshipParams,
   GetCybersecuritySourcesParams,
@@ -387,6 +390,167 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAurVerificationUrl = (params?: GetAurVerificationParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/audittrail/verify?${stringifiedParams}` : `/api/audittrail/verify`
+}
+
+/**
+ * @summary Verify the installation-wide AUR snapshot with optional independently retained digest
+ */
+export const getAurVerification = async (params?: GetAurVerificationParams, options?: Parameters<typeof customFetch>[1]): Promise<AurVerification> => {
+
+  return customFetch<AurVerification>(getGetAurVerificationUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAurVerificationQueryKey = (params?: GetAurVerificationParams,) => {
+    return [
+    `/api/audittrail/verify`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAurVerificationQueryOptions = <TData = Awaited<ReturnType<typeof getAurVerification>>, TError = ErrorType<void>>(params?: GetAurVerificationParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurVerification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAurVerificationQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAurVerification>>> = ({ signal }) => getAurVerification(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAurVerification>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAurVerificationQueryResult = NonNullable<Awaited<ReturnType<typeof getAurVerification>>>
+export type GetAurVerificationQueryError = ErrorType<void>
+
+
+/**
+ * @summary Verify the installation-wide AUR snapshot with optional independently retained digest
+ */
+
+export function useGetAurVerification<TData = Awaited<ReturnType<typeof getAurVerification>>, TError = ErrorType<void>>(
+ params?: GetAurVerificationParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurVerification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAurVerificationQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAurVerificationBundleUrl = () => {
+
+
+
+
+  return `/api/audittrail/verification-bundle`
+}
+
+/**
+ * @summary Download a complete sensitive administrator-only AUR verification bundle
+ */
+export const getAurVerificationBundle = async ( options?: Parameters<typeof customFetch>[1]): Promise<AurVerificationBundle> => {
+
+  return customFetch<AurVerificationBundle>(getGetAurVerificationBundleUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAurVerificationBundleQueryKey = () => {
+    return [
+    `/api/audittrail/verification-bundle`
+    ] as const;
+    }
+
+
+export const getGetAurVerificationBundleQueryOptions = <TData = Awaited<ReturnType<typeof getAurVerificationBundle>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurVerificationBundle>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAurVerificationBundleQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAurVerificationBundle>>> = ({ signal }) => getAurVerificationBundle({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAurVerificationBundle>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAurVerificationBundleQueryResult = NonNullable<Awaited<ReturnType<typeof getAurVerificationBundle>>>
+export type GetAurVerificationBundleQueryError = ErrorType<void>
+
+
+/**
+ * @summary Download a complete sensitive administrator-only AUR verification bundle
+ */
+
+export function useGetAurVerificationBundle<TData = Awaited<ReturnType<typeof getAurVerificationBundle>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurVerificationBundle>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAurVerificationBundleQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetNativeHubLogsUrl = (params?: GetNativeHubLogsParams,) => {
   const normalizedParams = new URLSearchParams();

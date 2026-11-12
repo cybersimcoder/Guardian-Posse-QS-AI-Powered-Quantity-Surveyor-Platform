@@ -48,6 +48,43 @@ is not a public signature, externally trusted timestamp or proof of a deployed
 FIPS-validated cryptographic boundary. A complete replay check still requires
 the verifier, historical keys and independently retained head anchors.
 
+## Complete AUR verification and controlled rotation
+
+The new v2 receipt format signs its serial, key ID, original action declaration,
+previous tag and full predecessor commitment. At first v2 capture or after an
+unsigned interval it also binds a digest of every retained prefix receipt.
+Original rows and tags are not rewritten. That boundary is an authenticated
+snapshot of retained bytes, never retroactive authentication or human approval.
+
+The administrator-only **Hub Logs → Verify AUR receipts** view uses a paginated
+repeatable-read database snapshot, not the old latest-100 route. It verifies
+v1/v2 HMACs, original legacy-key mapping, serial continuity, history boundaries
+and API receipt/source preimages. Missing keys, missing sources, unsigned
+intervals, structural errors and empty captures remain explicit. A missing or
+mismatched independently retained snapshot pin cannot produce complete pinned
+verification. Tail removal is detectable against that exact pin; newer legitimate
+receipts also change a live digest.
+
+The private bundle endpoint and offline `scripts/offline/verify-aur.mjs` command
+use the same maintained cryptographic core. The tool requires owner-private key
+files, never embeds or exports secrets, and has no network dependency. Its
+default scope is the whole retained snapshot. Separately authorized
+`authenticated-suffix` verification can qualify a specifically reported new
+interval while the whole-history verdict still exposes earlier gaps.
+
+`COMPLIANCE_RECEIPT_KEY_ID`, verify-only `COMPLIANCE_RECEIPT_KEY_RING` and stable
+`COMPLIANCE_RECEIPT_LEGACY_KEY_ID` preserve old-key lookup across rotations.
+Malformed configuration and a missing/mismatched signed predecessor prevent
+misleading new signing. No production keys were generated or rotated by building
+this feature. Database/CLI safety caps are explicit (250,000 receipts, 64 MiB);
+timeouts or limits fail instead of returning successful partial evidence.
+
+Source checks and disposable PostgreSQL tests do not establish actual installed
+Hub/Pi qualification, independent anchor custody, validated cryptography,
+one-year capacity or complete CUI-enclave event coverage. Event-HMAC streams and
+Pi Ed25519 identities remain separate from AUR verification. Non-API action
+hashes remain declarations until their domain-specific source evidence is checked.
+
 Failures are emitted on an independent stderr path and appear in process-local
 health, even if later writes succeed. The normal offline launcher captures
 stderr in bounded private files. Neither emitting an alert nor reading counters

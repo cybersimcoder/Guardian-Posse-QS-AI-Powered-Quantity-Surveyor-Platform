@@ -48,6 +48,39 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /audittrail/verify:
+    get:
+      operationId: getAurVerification
+      tags: [operational-logs]
+      summary: Verify the installation-wide AUR snapshot with optional independently retained digest
+      parameters:
+        - in: query
+          name: expectedSnapshotDigest
+          schema: { type: string, pattern: "^[a-f0-9]{64}$" }
+      responses:
+        "200":
+          description: Separate cryptographic, historical-gap and pinned-snapshot results; never certification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AurVerification" }
+        "400": { description: Invalid snapshot pin }
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "503": { description: Complete consistent snapshot or key configuration unavailable }
+  /audittrail/verification-bundle:
+    get:
+      operationId: getAurVerificationBundle
+      tags: [operational-logs]
+      summary: Download a complete sensitive administrator-only AUR verification bundle
+      responses:
+        "200":
+          description: Full snapshot; includes account identities and source preimages but never keys
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AurVerificationBundle" }
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "503": { description: A complete bounded snapshot could not be obtained }
   /local/hub-logs:
     get:
       operationId: getNativeHubLogs
@@ -6503,6 +6536,58 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    AurVerificationBundle:
+      type: object
+      required: [schema, capturedAt, scope, snapshotDigest, capture, receipts, events]
+      properties:
+        schema: { type: string, enum: [gp.aur.verification-bundle.v1] }
+        capturedAt: { type: string }
+        snapshotDigest: { type: string }
+        scope: { type: string }
+        capture:
+          type: object
+          required: [complete, totalCount]
+          properties:
+            complete: { type: boolean }
+            totalCount: { type: integer }
+        receipts:
+          type: array
+          items: { type: object, additionalProperties: true }
+        events:
+          type: array
+          items: { type: object, additionalProperties: true }
+    AurVerification:
+      type: object
+      required: [verdict, cryptographicallyValid, completeForPinnedSnapshot, authenticatedSuffixForPinnedSnapshot, count, verifiedCount, unsignedCount, missingKeyCount, missingSourceCount, apiBindingsChecked, declarationOnlyCount, authenticatedSuffixFromSerial, authenticatedSuffixCount, historicalSnapshotsVerified, snapshotDigest, historyDigest, headCommitment, pinStatus, snapshotComplete, errors, limitations]
+      properties:
+        verdict: { type: string, enum: [invalid, empty, historical-gaps, verified, verified-unanchored] }
+        cryptographicallyValid: { type: boolean }
+        completeForPinnedSnapshot: { type: boolean }
+        authenticatedSuffixForPinnedSnapshot: { type: boolean }
+        count: { type: integer }
+        verifiedCount: { type: integer }
+        unsignedCount: { type: integer }
+        missingKeyCount: { type: integer }
+        missingSourceCount: { type: integer }
+        apiBindingsChecked: { type: integer }
+        declarationOnlyCount: { type: integer }
+        authenticatedSuffixFromSerial: { type: [integer, "null"] }
+        authenticatedSuffixCount: { type: integer }
+        historicalSnapshotsVerified: { type: integer }
+        snapshotDigest: { type: [string, "null"] }
+        historyDigest: { type: [string, "null"] }
+        headCommitment: { type: [string, "null"] }
+        pinStatus: { type: string, enum: [not-supplied, matches, mismatch] }
+        snapshotComplete: { type: boolean }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [code, serial]
+            properties:
+              code: { type: string }
+              serial: { type: [integer, "null"] }
+        limitations: { type: array, items: { type: string } }
     NativeHubLogFile:
       type: object
       required: [name, bytes, modifiedAt]

@@ -5,6 +5,86 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type AurVerificationBundleSchema = typeof AurVerificationBundleSchema[keyof typeof AurVerificationBundleSchema];
+
+
+export const AurVerificationBundleSchema = {
+  'gpaurverification-bundlev1': 'gp.aur.verification-bundle.v1',
+} as const;
+
+export type AurVerificationBundleCapture = {
+  complete: boolean;
+  totalCount: number;
+};
+
+export type AurVerificationBundleReceiptsItem = { [key: string]: unknown };
+
+export type AurVerificationBundleEventsItem = { [key: string]: unknown };
+
+export interface AurVerificationBundle {
+  schema: AurVerificationBundleSchema;
+  capturedAt: string;
+  snapshotDigest: string;
+  scope: string;
+  capture: AurVerificationBundleCapture;
+  receipts: AurVerificationBundleReceiptsItem[];
+  events: AurVerificationBundleEventsItem[];
+}
+
+export type AurVerificationVerdict = typeof AurVerificationVerdict[keyof typeof AurVerificationVerdict];
+
+
+export const AurVerificationVerdict = {
+  invalid: 'invalid',
+  empty: 'empty',
+  'historical-gaps': 'historical-gaps',
+  verified: 'verified',
+  'verified-unanchored': 'verified-unanchored',
+} as const;
+
+export type AurVerificationPinStatus = typeof AurVerificationPinStatus[keyof typeof AurVerificationPinStatus];
+
+
+export const AurVerificationPinStatus = {
+  'not-supplied': 'not-supplied',
+  matches: 'matches',
+  mismatch: 'mismatch',
+} as const;
+
+export type AurVerificationErrorsItem = {
+  code: string;
+  /** @nullable */
+  serial: number | null;
+};
+
+export interface AurVerification {
+  verdict: AurVerificationVerdict;
+  cryptographicallyValid: boolean;
+  completeForPinnedSnapshot: boolean;
+  authenticatedSuffixForPinnedSnapshot: boolean;
+  count: number;
+  verifiedCount: number;
+  unsignedCount: number;
+  missingKeyCount: number;
+  missingSourceCount: number;
+  apiBindingsChecked: number;
+  declarationOnlyCount: number;
+  /** @nullable */
+  authenticatedSuffixFromSerial: number | null;
+  authenticatedSuffixCount: number;
+  historicalSnapshotsVerified: number;
+  /** @nullable */
+  snapshotDigest: string | null;
+  /** @nullable */
+  historyDigest: string | null;
+  /** @nullable */
+  headCommitment: string | null;
+  pinStatus: AurVerificationPinStatus;
+  snapshotComplete: boolean;
+  errors: AurVerificationErrorsItem[];
+  limitations: string[];
+}
+
 export interface NativeHubLogFile {
   name: string;
   bytes: number;
@@ -7720,6 +7800,13 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type GetAurVerificationParams = {
+/**
+ * @pattern ^[a-f0-9]{64}$
+ */
+expectedSnapshotDigest?: string;
+};
 
 export type GetNativeHubLogsParams = {
 file?: GetNativeHubLogsFile;

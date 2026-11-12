@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { OperationalLogExplanation } from "@/components/OperationalLogExplanation";
 import { NativeHubLogsPanel } from "@/components/NativeHubLogsPanel";
+import { AurVerificationPanel } from "@/components/AurVerificationPanel";
 import {
   Search, Filter, Clock, Zap, Brain, Shield, AlertTriangle,
   Download, ChevronDown, ChevronRight, Send, RefreshCw,
@@ -105,6 +106,7 @@ export function validateIngestResponse(payload: unknown, httpOk: boolean): Inges
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function LogAggPage() {
+  if (new URLSearchParams(window.location.search).get("view") === "aur") return <AurVerificationPanel />;
   return new URLSearchParams(window.location.search).get("view") === "native"
     ? <NativeHubLogsPanel /> : <AggregatedLogPage />;
 }
@@ -339,6 +341,7 @@ function AggregatedLogPage() {
             <div className="flex items-center gap-2 mb-1">
               <Layers className="w-5 h-5 text-amber-400" />
               <h1 className="text-lg font-bold text-white tracking-tight">Gather Logs</h1>
+              <a href="?view=aur" className="text-xs text-sky-300 underline">Verify AUR receipts</a>
               <span className="text-[9px] font-bold px-1.5 py-0.5 bg-amber-700/80 text-amber-200 rounded uppercase tracking-wide">Log Intelligence</span>
             </div>
             <p className="text-slate-400 text-xs">All logs from your Pi fleet land here automatically once devices are connected. Search for a specific event, ask the AI what went wrong, check your compliance posture, or spot anomalies — all in one place.</p>
