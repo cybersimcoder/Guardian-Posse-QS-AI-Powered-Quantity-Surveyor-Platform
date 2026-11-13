@@ -68,6 +68,13 @@ def approved_bytes(chosen):
     return raw
 
 
+def approved_der(raw):
+    require(isinstance(raw, bytes) and len(raw) == CERTIFICATE_SIZE and
+            hashlib.sha256(raw).hexdigest() == CERTIFICATE_SHA256,
+            "NOT_THE_APPROVED_EMBEDDED_INSTALLER_CERTIFICATE")
+    return raw
+
+
 def native(args, timeout=None):
     picker = args == ["/usr/bin/osascript", "-e", PICKER]
     importing = len(args) == 5 and args[:3] == ["/usr/bin/security", "add-certificates", "-k"]
@@ -126,13 +133,14 @@ def matching(report):
     return matches[0] if matches else None
 
 
-def execute(pin, run=None, observe=None, check=None):
+def execute(pin, run=None, observe=None, check=None, certificate_der=None):
     result = {
         "schema": "gp.mac-hub.approved-installer-public-import.v1",
         "status": "STOPPED_INSTALLER_PUBLIC_IMPORT", "phase": "HOST",
         "observedAtUtc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "observationTimeScope": "LOCAL_OS_CLOCK_NOT_ATTESTED",
         "reviewProcedurePayloadSha256": pin, "approvedTeamId": TEAM,
+        "certificateSource": "EMBEDDED_APPROVED_PUBLIC_DER" if certificate_der is not None else "FILE_PICKER",
         "approvedInstallerCertificateSha256": CERTIFICATE_SHA256,
         "importAttempted": False, "importToolSucceeded": False,
         "importOutcome": "NOT_ATTEMPTED", "temporaryApprovedPublicCopyWritten": False,
@@ -144,16 +152,22 @@ def execute(pin, run=None, observe=None, check=None):
         "limitations": ["unsigned operator-run report, not host attestation",
                        "Installer basic-policy listing is not a signing-capability test",
                        "no direct network request; OS trust services may use caches/network",
-                       "only the selected public file and existing Keychain path metadata are read",
+                       ("only embedded approved public bytes and existing Keychain path metadata are used"
+                        if certificate_der is not None else
+                        "only the selected public file and existing Keychain path metadata are read"),
                        "approved public import is a Keychain write, not a read-only operation"],
     }
-    run, observe, check = run or native, observe or public.collect, check or check_tools
+    run, observe = run or native, observe or public.collect
+    check = check or (public.check_tools if certificate_der is not None else check_tools)
     try:
         require(platform.system() == "Darwin" and platform.machine() == "arm64" and
                 os.getuid() != 0 and os.geteuid() == os.getuid(),
                 "NON_ROOT_APPLE_SILICON_HOST_REQUIRED")
         require(isinstance(pin, str) and len(pin) == 64 and all(c in "0123456789abcdef" for c in pin),
                 "INVALID_IMPORT_HANDOFF_PIN")
+        if certificate_der is not None:
+            result["phase"] = "APPROVED_EMBEDDED_CERTIFICATE_BYTES"
+            approved_der(certificate_der)
         result["phase"] = "TOOLS_AND_EXISTING_LOGIN_KEYCHAIN"
         check()
         target = login_keychain()
@@ -171,11 +185,14 @@ def execute(pin, run=None, observe=None, check=None):
                                 "STOPPED_CERTIFICATE_PRESENT_BUT_NO_VALID_IDENTITY")
             result["phase"] = "OBSERVATION_FINISHED"
             return result
-        result["phase"] = "CHOOSE_APPROVED_INSTALLER_CER_NOT_CSR"
-        selected = run(["/usr/bin/osascript", "-e", PICKER]).removesuffix("\n")
-        require(selected and "\n" not in selected and "\r" not in selected and "\0" not in selected,
-                "PUBLIC_CERTIFICATE_SELECTION_REFUSED")
-        raw = approved_bytes(Path(selected))
+        if certificate_der is None:
+            result["phase"] = "CHOOSE_APPROVED_INSTALLER_CER_NOT_CSR"
+            selected = run(["/usr/bin/osascript", "-e", PICKER]).removesuffix("\n")
+            require(selected and "\n" not in selected and "\r" not in selected and "\0" not in selected,
+                    "PUBLIC_CERTIFICATE_SELECTION_REFUSED")
+            raw = approved_bytes(Path(selected))
+        else:
+            raw = approved_der(certificate_der)
         result["phase"] = "IMPORT_EXACT_APPROVED_PUBLIC_CERTIFICATE"
         with tempfile.TemporaryDirectory(prefix="gp-installer-public-") as work:
             os.chmod(work, 0o700)

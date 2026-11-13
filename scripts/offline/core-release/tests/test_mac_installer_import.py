@@ -58,11 +58,45 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(public_copy.parent.stat().st_mode & 0o777, 0o700)
         return ""
 
-    def execute(self, run=None):
+    def execute(self, run=None, certificate_der=None):
         with patch.object(importer.platform, "system", return_value="Darwin"), \
              patch.object(importer.platform, "machine", return_value="arm64"):
             return importer.execute(PIN, run=run or self.fake,
-                                    observe=lambda pin: self.observations.pop(0), check=lambda: None)
+                                    observe=lambda pin: self.observations.pop(0), check=lambda: None,
+                                    certificate_der=certificate_der)
+
+    def test_embedded_certificate_import_never_opens_a_picker_or_original_download(self):
+        with patch.object(importer, "approved_bytes", wraps=importer.approved_bytes) as reader:
+            result = self.execute(certificate_der=self.raw)
+        self.assertEqual(result["status"], "PUBLIC_CERTIFICATE_IMPORTED_IDENTITY_LISTED_NOT_SIGNING_TESTED")
+        self.assertEqual(result["certificateSource"], "EMBEDDED_APPROVED_PUBLIC_DER")
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(self.calls[0][:3], ["/usr/bin/security", "add-certificates", "-k"])
+        self.assertTrue(all(call.args[0] != self.cert for call in reader.call_args_list))
+
+    def test_bad_embedded_certificate_stops_before_keychain_or_native_tools(self):
+        for raw in (b"PUBLIC CSR", b"X"*1481, "not bytes"):
+            with patch.object(importer.platform, "system", return_value="Darwin"), \
+                 patch.object(importer.platform, "machine", return_value="arm64"):
+                run, observe, check = unittest.mock.Mock(), unittest.mock.Mock(), unittest.mock.Mock()
+                result = importer.execute(PIN, run=run, observe=observe, check=check, certificate_der=raw)
+            self.assertEqual(result["reason"], "NOT_THE_APPROVED_EMBEDDED_INSTALLER_CERTIFICATE")
+            self.assertFalse(result["importAttempted"])
+            run.assert_not_called()
+            observe.assert_not_called()
+            check.assert_not_called()
+
+    def test_embedded_mode_needs_no_osascript_and_builder_refuses_other_bytes(self):
+        with patch.object(importer.platform, "system", return_value="Darwin"), \
+             patch.object(importer.platform, "machine", return_value="arm64"), \
+             patch.object(importer.public, "check_tools") as public_tools, \
+             patch.object(importer, "check_tools", side_effect=AssertionError("NO PICKER DEPENDENCY")):
+            result = importer.execute(PIN, run=self.fake, observe=lambda pin: self.observations.pop(0),
+                                      certificate_der=self.raw)
+        public_tools.assert_called_once()
+        self.assertTrue(result["importToolSucceeded"])
+        with self.assertRaises(importer.public.Refusal):
+            renderer.build(b"WRONG PUBLIC CERTIFICATE")
 
     def test_exact_certificate_is_copied_privately_imported_once_and_observed(self):
         result = self.execute()
@@ -246,8 +280,8 @@ class ImportTests(unittest.TestCase):
                 namespace["login_keychain"]()
 
     def test_copied_command_is_exact_self_contained_current_source_and_single_phase(self):
-        command, pin = renderer.build()
-        page = renderer.render()
+        command, pin = renderer.build(self.raw)
+        page = renderer.render(self.raw)
         self.assertEqual(page.count("<button "), 1)
         field = re.search(r'<textarea id="command"[^>]*>(.*?)</textarea>', page, re.S)
         self.assertEqual(html.unescape(field[1]), command)
@@ -258,11 +292,13 @@ class ImportTests(unittest.TestCase):
                                                               for t in node.targets))
         packed = base64.b64decode(encoded)
         self.assertEqual(hashlib.sha256(packed).hexdigest(), pin)
-        for name, source in json.loads(gzip.decompress(packed)).items():
+        payload = json.loads(gzip.decompress(packed))
+        self.assertEqual(base64.b64decode(payload["certificateDerBase64"]), self.raw)
+        for name, source in payload["modules"].items():
             self.assertEqual(source, (renderer.HERE / (name + ".py")).read_text())
         for phrase in ("KEYCHAIN WRITE", "NOT A READ-ONLY CHECK", "Configuration-management",
-                       "NOT the certificate signing request", "No manual hash comparison"):
-            self.assertIn(phrase, page if phrase != "NOT the certificate signing request" else command + importer.PICKER)
+                       "No file chooser", "No manual hash comparison"):
+            self.assertIn(phrase, page)
         if sys.platform != "darwin":
             result = subprocess.run(["/bin/bash"], input=command, capture_output=True, text=True, timeout=10)
             report = json.loads(next(line for line in result.stdout.splitlines() if line.startswith("{")))
@@ -270,7 +306,7 @@ class ImportTests(unittest.TestCase):
             self.assertFalse(report["importAttempted"])
 
     def test_payload_tampering_refuses_before_loading_native_action(self):
-        command, pin = renderer.build()
+        command, pin = renderer.build(self.raw)
         result = subprocess.run(["/bin/bash"], input=command.replace(pin, "0"*64),
                                 capture_output=True, text=True, timeout=10)
         report = json.loads(next(line for line in result.stdout.splitlines() if line.startswith("{")))
@@ -299,6 +335,7 @@ class ImportTests(unittest.TestCase):
             ("  raise KeyboardInterrupt()\n" if interrupt else
              "  frame.f_globals['native']=fake_run\n"
              "  frame.f_globals['check_tools']=lambda:None\n"
+             "  frame.f_globals['public'].check_tools=lambda:None\n"
              "  frame.f_globals['public'].collect=fake_observe\n"
              "  frame.f_globals['login_keychain']=lambda:Path(" + repr(str(self.root / "login.keychain-db")) + ")\n"
              "  frame.f_globals['CERTIFICATE_SHA256']=" + repr(self.fingerprint) + "\n") +
@@ -306,18 +343,19 @@ class ImportTests(unittest.TestCase):
         )
 
     def test_complete_delivered_command_with_synthetic_mac_never_calls_real_tools(self):
-        command, _ = renderer.build()
+        command, _ = renderer.build(self.raw)
         program = command.split("\n", 1)[1].rsplit(renderer.MARKER + "\n", 1)[0]
         result = subprocess.run([sys.executable, "-I", "-B", "-c", self.synthetic_wrapper(program)],
                                 capture_output=True, text=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         report = json.loads(next(line for line in result.stdout.splitlines() if line.startswith("{")))
-        self.assertEqual(report["status"], "PUBLIC_CERTIFICATE_IMPORTED_IDENTITY_LISTED_NOT_SIGNING_TESTED")
+        self.assertEqual(report["status"], "PUBLIC_CERTIFICATE_IMPORTED_IDENTITY_LISTED_NOT_SIGNING_TESTED",
+                         json.dumps(report))
         self.assertFalse(report["releaseReady"])
         self.assertIn(renderer.MARKER + "_END", result.stdout)
 
     def test_interrupted_action_never_reports_no_import_or_rollback(self):
-        command, _ = renderer.build()
+        command, _ = renderer.build(self.raw)
         program = command.split("\n", 1)[1].rsplit(renderer.MARKER + "\n", 1)[0]
         result = subprocess.run([sys.executable, "-I", "-B", "-c", self.synthetic_wrapper(program, True)],
                                 capture_output=True, text=True, timeout=10)

@@ -1596,34 +1596,40 @@ The reviewed `.cer` is DER encoded, so its file SHA-256 equals that certificate
 fingerprint. Its public key matched the supplied CSR. That comparison did not
 prove current Mac key availability or validate Apple's trust chain.
 
-The current maintained handoff replaces the older manual hash/drag/import steps
-and separate read-only command. Hashing a `.certSigningRequest` proves nothing
-about the issued `.cer`; an old empty identity report is not proof of key loss.
+The current maintained handoff replaces the older manual hash/drag/import steps,
+file-picker version and separate read-only command. It embeds only the exact
+approved public certificate: no local Downloads/Documents file needs selecting
+or changing permissions. A metadata refusal does not establish its cause or
+justify weakening ownership/trust rules. Hashing a `.certSigningRequest` proves
+nothing about the issued `.cer`; an empty identity report is not proof of key loss.
 
 1. Prepare the current one-phase handoff in the reviewed source workspace:
 
    ```sh
    python3 -B scripts/offline/core-release/render_mac_installer_import.py \
-     --output "$NEW_PRIVATE_REVIEW_DIRECTORY/Mac-Guarded-Installer-Import.html"
+     --certificate "$APPROVED_PUBLIC_INSTALLER_CER" \
+     --output "$NEW_PRIVATE_REVIEW_DIRECTORY/Mac-Exact-Certificate-Import.html"
    ```
 
    Preparation writes only the new HTML, never accesses a Mac/Keychain and refuses
-   existing output. It embeds both maintained helpers with verified payload bytes.
+   existing output. It refuses any certificate bytes other than the approved
+   1,481-byte DER, and embeds that public certificate plus both maintained helpers
+   in the verified payload. No CSR or private key is included.
 2. On the same MacBook and normal user that created the CSR, open a fresh Terminal
-   tab at the normal shell prompt. Use **Mac-Guarded-Installer-Import.html**, not
-   the older public-inspection-only handoff. Click its single Copy button and paste
+   tab at the normal shell prompt. Use **Mac-Exact-Certificate-Import.html**, not
+   the older file-picker or public-inspection-only handoff. Click its single Copy button and paste
    once. Existing approval covers this exact public import and read-only check.
 3. The command first checks its non-root Apple Silicon host, protected native
    tools, existing owned **login** Keychain metadata and current public identities.
    If this exact certificate is already observed, it **does not import again**.
    A missing valid identity is a stop, not permission for repair or replacement.
-4. Otherwise, a native Mac file chooser opens. Choose the new **Developer ID
-   Installer `.cer`**, never the CSR, Application certificate, private key,
-   `.p12` or `.pfx`. No manual hashing or typed path is required.
-   The chooser may appear behind Terminal and has a two-minute deadline.
-5. The helper accepts only a safe user-owned, single-linked `.cer` of exactly
-   **1,481 bytes** whose SHA-256 matches the approved value above. A CSR or other
-   file is refused before import. Bytes and file identity/metadata are rechecked.
+4. **No file chooser, local file path, drag-and-drop or manual hashing is needed.**
+   Do not choose or upload the CSR, Application certificate, private key, `.p12`
+   or `.pfx`. The current command never opens an original certificate download.
+5. The helper rechecks the embedded public DER's exact **1,481 bytes** and
+   approved SHA-256 **before import** or any public Keychain lookup. Substituted
+   CSR, Application or other bytes are refused. Source-file metadata is not
+   relaxed; the dependency on the selected local file is removed entirely.
 6. Only approved public bytes are copied into a fresh private temporary directory
    (0700; public copy 0600), then added once using **security add-certificates -k**
    into the existing user's **login** Keychain, **not System or System Roots**.
@@ -1644,11 +1650,12 @@ approval is recorded separately. Existing-certificate observations cover the
 configured search list, not an attested per-Keychain location. Local timestamps
 are OS-clock reports, not attested freshness.
 
-The file chooser is fixed **osascript**; the only mutating native command is the
-exact public add into the existing login Keychain. Native calls use closed stdin,
-sanitized environment, bounded output and process-group termination. Selection
-has a 120-second deadline; add has 20 seconds/64 KiB; each public metadata tool
-has 15 seconds/256 KiB. No shell command is constructed from the selected path.
+The embedded-certificate command does not use **osascript** or any file picker.
+The only mutating native command is the exact public add into the existing login
+Keychain. Native calls use closed stdin, sanitized environment, bounded output
+and process-group termination. Add has 20 seconds/64 KiB; each public metadata
+tool has 15 seconds/256 KiB. The private staged public copy's safety and exact
+bytes are rechecked immediately before the add. No local original file is opened.
 A timeout/failure after an add attempt or action interruption means an **unknown
 outcome**, never automatic rollback or proof that nothing changed. No automatic
 retry occurs. Public certificate visibility/basic-policy pairing is not actual

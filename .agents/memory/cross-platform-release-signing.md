@@ -148,16 +148,19 @@ availability, Apple default trust, signing operability, timestamp/notarization,
 or release acceptance. Import approval does not authorize signing, trust repair,
 Keychain unlock, private-key export or changes to the approved Application identity.
 
-Use one guarded current-phase file-selection/import handoff when the operator
-confuses a CSR with its issued certificate. Validate the exact approved public
-certificate bytes before any Keychain write; do not rely on filename or manual
-drag/hash instructions alone.
+Use one guarded current-phase handoff carrying the already-approved public
+certificate when CSR/certificate selection is unreliable. Validate its exact
+bytes before any Keychain write; do not rely on filename or manual drag/hash
+instructions, or weaken source ownership/permission checks to force an import.
 
 **Why:** A post-import report still contained no Installer candidate, and its
 accompanying hash matched the CSR rather than the approved certificate. That
-handoff mismatch did not establish missing private keys or broken trust.
+handoff mismatch did not establish missing private keys or broken trust. A later
+file-picker metadata refusal still did not establish which file property failed.
 
-**How to apply:** Reject CSR/Application files before import, skip an already
-observed exact certificate, perform the public check in the same phase, and
-report uncertain add/interruption outcomes without claiming rollback. Preserve
-the approved keys; never use this mismatch as authority to repair or reissue.
+**How to apply:** Embed only the reviewed public DER, never a CSR or private key,
+with its independent approved certificate hash. Remove the local file-selection
+dependency rather than loosening guards. Skip an already observed exact
+certificate, perform the public check in the same phase, and report uncertain
+add/interruption outcomes without claiming rollback. Preserve the approved keys;
+never use a handoff mismatch as authority to repair or reissue.

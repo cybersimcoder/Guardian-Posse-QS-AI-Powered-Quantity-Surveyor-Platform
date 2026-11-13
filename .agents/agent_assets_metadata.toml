@@ -4134,3 +4134,17 @@ mtime_ms = 1794598121083
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/22a34c49-51a7-464c-8063-7ae154a4464b/547251c1-6cda-443e-8946-489ce42bb72c"
 storage_version_token = "1794598165703258"
 content_type = "text/html"
+
+[[outputs]]
+id = "-5k_gmavTQuaKubWt18EH"
+uri = "file://generated-artifacts/mac-exact-certificate-import/Mac-Exact-Certificate-Import.html"
+type = "html"
+title = "Current — exact public certificate import, no file picker"
+description = "Replaces the earlier file-picker handoff. Carries only the already-approved public Installer certificate, checks its exact hash on the Mac, imports only if absent, then observes public identities. No CSR, private key, local file selection or source-file permission changes."
+logical_id = "9bcbb36f-edf0-4d91-8f91-f813fda4cf0f"
+content_hash = "sha256:c121f56e2e85a53b9ef5c6afa5bf0e0d3223205f7c015fa06f38e54bfa853ed2"
+size = 22656
+mtime_ms = 1794599512131
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9bcbb36f-edf0-4d91-8f91-f813fda4cf0f/54149865-13e2-4108-bbb9-e2f13404d76a"
+storage_version_token = "1794599612732653"
+content_type = "text/html"
