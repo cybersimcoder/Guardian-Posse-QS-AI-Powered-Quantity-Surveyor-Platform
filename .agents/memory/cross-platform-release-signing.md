@@ -104,3 +104,25 @@ unchecked; healthy listeners and process metadata cannot close release-signing g
 Apple identifiers are missing, collect only the existing public certificate
 metadata, with no unlock, signing, key replacement or trust repair. Keep Installer
 basic-policy identity pairing distinct from actual Installer-purpose verification.
+
+## Operator-approved GP Application certificate
+
+The operator explicitly approved this exact Application certificate for GP
+release-signing authority after reviewing its reported public identifiers:
+
+- Apple Team ID: `4QUDTVQXHN`
+- Application certificate SHA-1: `43b7a2aa7dd5c254e68f7562a382cfd4adcd68d2`
+- Application certificate SHA-256: `e5db04bfce52b1d16fedf749226c2c9a00202bcb6053b8615ea9848b95602b6a`
+
+**Why:** The operator selected this authority explicitly; do not discard that
+decision, ask for the same approval repeatedly, or replace it with an identity
+inferred from a future artifact. These are public certificate identifiers, not
+private-key material. Approval is operator-attested, not an independent audit of
+the Apple Developer account.
+
+**How to apply:** Bind Application validation to this exact certificate and Team
+unless the operator explicitly approves a rotation. This identity decision does
+not authorize signing execution, new keys/certificates, Keychain import/unlock,
+trust changes, notarization, installation, or service changes. Installer
+authority remains a distinct certificate and approval; never substitute the
+Application certificate into an Installer pin.
