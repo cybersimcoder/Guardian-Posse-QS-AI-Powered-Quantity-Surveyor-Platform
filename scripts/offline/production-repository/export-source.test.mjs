@@ -67,6 +67,13 @@ test("uploads, history, host state, environment, keys and old media never qualif
   }
 });
 
+test("native Swift source is transferable without admitting compiled apps or private state", () => {
+  assert.equal(eligible("scripts/offline/core-release/native-app/GuardianPosseHub.swift"), true);
+  assert.equal(eligible("scripts/offline/core-release/native-app/GuardianPosseHub"), false);
+  assert.equal(eligible("scripts/offline/core-release/dist/GuardianPosseHub.swift"), false);
+  assert.equal(eligible("scripts/offline/.guardian-posse/private.swift"), false);
+});
+
 test("credential heuristics refuse key bodies and live tokens, not token placeholders", () => {
   const header = "-".repeat(5) + "BEGIN PRIVATE KEY" + "-".repeat(5);
   assert.equal(unsafeContent(Buffer.from(`${header}\n${"A".repeat(64)}`)), true);
@@ -85,6 +92,7 @@ function fixture() {
   for (const [file, contents] of [
     ["package.json", '{"private":true}'],
     ["artifacts/api-server/src/app.ts", "export const candidate = true;"],
+    ["scripts/offline/core-release/native-app/GuardianPosseHub.swift", "// Synthetic Swift source transfer fixture.\n"],
     [".env.offline", "DO_NOT_READ=private"],
     ["scripts/offline/production-repository/README.md", "# Candidate\n"],
     ["scripts/offline/production-repository/source-gates.workflow.yml", "name: Source gates\n"],
@@ -105,6 +113,8 @@ test("export is inventoried, excludes a tracked environment file, and refuses ov
   assert.equal(result.status, "SOURCE_CANDIDATE_NOT_PRODUCTION_QUALIFIED");
   assert.equal(fs.existsSync(path.join(f.destination, ".env.offline")), false);
   assert.equal(fs.existsSync(path.join(f.destination, ".git")), false);
+  assert.equal(fs.readFileSync(path.join(f.destination, "scripts/offline/core-release/native-app/GuardianPosseHub.swift"), "utf8"),
+    "// Synthetic Swift source transfer fixture.\n");
   const manifest = JSON.parse(fs.readFileSync(path.join(f.destination, "source-manifest.json")));
   assert.equal(manifest.gates.productionReady, false);
   assert.equal(manifest.files.length, result.files);

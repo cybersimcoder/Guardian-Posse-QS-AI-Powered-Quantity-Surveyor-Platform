@@ -9,7 +9,10 @@ The native app, complete runtime dependency closure and ARM64 Pi runtime must
 exist first. Missing inputs are a blocker, not permission to generate dummy
 binaries, omit dependencies or reuse a historical source pin. The maintained
 compile-only Hub builder alone does not create this app or the final Pi kit.
-This is a packaging path, not a claim that those upstream producers now exist.
+The separate [native app source builder](NATIVE_APP.md) can compile the ARM64
+existing-enrolled-Hub launcher and assemble separately reviewed Mac resources.
+Its unexecuted, Developer-ID-unsigned output still needs native qualification
+and separate app signing; it does not create Node or the Pi runtime closure.
 
 ## Input layout
 

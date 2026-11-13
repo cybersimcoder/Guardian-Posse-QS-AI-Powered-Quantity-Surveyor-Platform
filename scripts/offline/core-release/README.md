@@ -1,5 +1,11 @@
 # First core offline release verifier
 
+The separate [native app source builder](NATIVE_APP.md) compiles an ARM64
+existing-enrolled-Hub launcher and assembles reviewed resources without running
+the app, Developer ID signing or changing services. It does not bootstrap a Hub
+or establish native acceptance. Continue through the separate app-signing,
+package-preparation and final release gates; a compiler success is not READY.
+
 This is a deliberately narrow release gate for exactly two artifacts:
 
 * `mac-hub-arm64.pkg`: the Apple Silicon **Mac Hub package**, not the older
