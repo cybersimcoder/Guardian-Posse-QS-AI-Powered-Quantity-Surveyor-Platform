@@ -3924,3 +3924,17 @@ mtime_ms = 1794535811707
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fb04f002-9763-4a4e-874e-c674d2cdf0d3/003bce56-d4cf-461d-a802-1c27686f69bc"
 storage_version_token = "1794535844150824"
 content_type = "text/html"
+
+[[outputs]]
+id = "JTRlfrsF8itlvhzYQu4q2"
+uri = "file://generated-artifacts/mac-app-review/bwcaebkh-dependency-review-only.html"
+type = "html"
+title = "MacBook dependency and public-file review — bwcaebkh"
+description = "One read-only command for the existing stage, plus an 11-path local content checklist. No dependency execution, installation, Keychain access, signing or input approval."
+logical_id = "e5c17412-e945-4b16-b3eb-698102eec2fd"
+content_hash = "sha256:c95756be04916d519f4514749dd47518e9193cddfe948149bcea11c9142d4b91"
+size = 31199
+mtime_ms = 1794536278043
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e5c17412-e945-4b16-b3eb-698102eec2fd/4095b877-ca72-49c5-878b-780a96a0b288"
+storage_version_token = "1794536299361370"
+content_type = "text/html"

@@ -841,6 +841,43 @@ local public-content review and dependency/tool gaps. Hashes are not release
 signatures, independent attestations or signing consent. The command writes no
 application files; ordinary Python/macOS bookkeeping is not a zero-write OS claim.
 
+## WI-SIGN-07 — Inspect dependency layout and review public files locally
+
+**Host:** the same non-root Apple Silicon MacBook and unchanged stage.
+**Authority:** read-only inventory and manifest metadata inspection plus a local
+review checklist. No dependency execution, package installation, staging, file
+edits, approval, signing, Keychain access or network request is authorized.
+
+1. Continue from the successful WI-SIGN-06 result. Preserve its returned JSON
+   alongside the original successful staging JSON. Do not rerun staging.
+2. Use the same `render_mac_app_review.py` renderer with `--staging-report`,
+   `--dependency-review-report` (the successful WI-SIGN-06 JSON), and a new
+   `--output` HTML path under `generated-artifacts/`. The renderer refuses
+   mismatched stage/source/proposal metadata.
+3. Open the downloaded handoff on the MacBook, use a fresh Terminal tab and
+   existing Python 3.9+, and run its single read-only command once without sudo.
+4. Return only JSON between `GP_APP_DEPENDENCY_REVIEW_ONLY_BEGIN` and
+   `GP_APP_DEPENDENCY_REVIEW_ONLY_END`. Success is
+   `LAYOUT_INSPECTED_CONTENT_REVIEW_AND_CLOSURE_REQUIRED`. Dependency-directory
+   contents and direct manifest paths are inventory observations, not Node
+   resolution, bundled-import analysis or transitive/native-module acceptance.
+5. Use the handoff's per-path/hash checklist to review public-file contents
+   locally in a read-only text viewer. Never source templates or execute config.
+   Check `.npmrc` and templates for actual credentials, private endpoints and
+   machine/customer data. Compare public keys with independent trust references;
+   matching public-key copies or source hashes alone do not establish trust.
+6. Checklist boxes are visual only, not saved/submitted approval. Keep all file
+   contents local. Report doubts by path and issue category only. Preserve
+   suspect files unchanged; do not delete or replace them to force a pass.
+7. On refusal, preserve both retained builds and the existing stage and return
+   the sanitized result. Dependency preparation, content/input approval, native
+   tools and all signing/release gates remain separate.
+
+**Configuration-management evidence:** retain both previous results, the new
+handoff command/payload hashes, exact public paths/digests, local review basis
+and inventory-only dependency findings. No builder-compatible inventory or
+approval pin is generated. Ordinary OS bookkeeping is not a zero-write guarantee.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

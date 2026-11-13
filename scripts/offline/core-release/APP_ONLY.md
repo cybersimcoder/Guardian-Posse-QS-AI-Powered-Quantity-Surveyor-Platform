@@ -49,6 +49,16 @@ It never imports staged code, writes approval inventories, follows dependency
 stores or runs Node. Manifest observations do not establish runtime closure;
 public content review and native-tool preparation remain separate gates.
 
+**WI-SIGN-07** extends that same renderer with
+`--dependency-review-report <returned-stage-review.json>`. It adds bounded
+inventoried dependency-directory/file/byte counts, top-level samples, direct
+manifest-path checks for declared root/API/SDK dependencies, and an unchecked
+local public-file checklist bound to the returned public paths/hashes.
+It never follows package links/stores or executes Node, dependencies or package
+scripts. Missing direct manifests do not by themselves prove a runtime failure
+(dependencies may be bundled). No transitive closure, native-module acceptance,
+content approval or signing authority is established.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 
