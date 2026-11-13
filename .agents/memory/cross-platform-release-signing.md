@@ -173,6 +173,11 @@ never use a handoff mismatch as authority to repair or reissue.
 The operator separately approved one disposable Installer signing test using the
 existing approved Installer key and an Apple secure-timestamp operation. This is
 not general authority to sign a real app/customer installer or notarize releases.
+That one-time approval has been consumed. The operator returned a native report
+whose payload matched the maintained handoff: one signing invocation attempt
+succeeded, the pinned Installer leaf/team and trusted timestamp were verified,
+and the probe receipt was written. This is operator-reported disposable-artifact
+evidence, not independent host attestation or qualification of the real Hub/PKG.
 
 **Why:** A valid basic-policy identity listing cannot establish that the private
 key works for Installer signing or that a trusted timestamp can be obtained.
