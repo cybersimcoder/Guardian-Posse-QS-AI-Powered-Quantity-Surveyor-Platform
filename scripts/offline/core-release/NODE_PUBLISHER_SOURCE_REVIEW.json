@@ -1,0 +1,37 @@
+{
+  "schema": "gp.mac-hub.node-publisher-source-review.v1",
+  "reviewedDate": "2026-11-13",
+  "releaseLabel": "node-v22.23.5-darwin-arm64",
+  "status": "UNRESOLVED",
+  "expectedPublisherIdentityPinned": false,
+  "expectedTeamIdentifier": null,
+  "additionalSignatureCheckJustified": false,
+  "finding": "No adequate independent expected Apple Team ID was established in the reviewed authoritative sources. This does not establish that no such reference exists.",
+  "sources": [
+    {
+      "url": "https://github.com/nodejs/node/blob/897307554a6391035566731b9755458dda04e32f/tools/osx-codesign.sh",
+      "title": "Node.js official macOS signing script, immutable source reference",
+      "finding": "The script signs bin/node using the configurable SIGN environment variable, hardened runtime and timestamp. It does not specify an expected Apple Team ID. This historical script is not an attestation of the exact release build."
+    },
+    {
+      "url": "https://github.com/nodejs/node/blob/v22.23.5/BUILDING.md",
+      "title": "Node.js v22.23.5 build and platform documentation",
+      "finding": "The platform table lists macOS ARM64 >= 11.0, and official ARM64 build flags target macOS 11.0. This is documentation, not observation of the staged binary's minimum-OS load command, publisher identity or runtime behavior."
+    },
+    {
+      "url": "https://developer.apple.com/library/archive/technotes/tn2206/_index.html",
+      "title": "Apple TN2206: macOS Code Signing In Depth",
+      "finding": "The reviewed code-requirements and trust-policy sections distinguish signature validity from policy-specific identity acceptance. This Apple guidance does not identify Node.js's expected publisher."
+    }
+  ],
+  "excludedAsIdentityAuthority": [
+    "the observed WI-SIGN-17 Team ID itself",
+    "another copy of the same Node archive",
+    "third-party package documentation or user-submitted issue reports"
+  ],
+  "limitations": [
+    "The reviewed public sources do not approve the observed Team ID.",
+    "Prior manifest-backed exact-byte provenance remains a separate historical finding.",
+    "No Mac-side network request or additional signature-tool invocation is needed for this unresolved result."
+  ]
+}

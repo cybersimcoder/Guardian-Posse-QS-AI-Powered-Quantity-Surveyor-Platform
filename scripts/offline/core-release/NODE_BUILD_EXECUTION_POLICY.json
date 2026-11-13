@@ -1,0 +1,18 @@
+{
+  "schema": "gp.mac-hub.node-build-execution-policy.v1",
+  "authority": "OPERATOR_APPROVED_EXACT_OFFICIAL_SIGNED_RELEASE",
+  "release": "v22.23.5",
+  "archive": "node-v22.23.5-darwin-arm64.tar.gz",
+  "archiveSha256": "e7131995759b61a0170b646010d2ad35a5d37b4cb0d471f3e8317eac6f742f3d",
+  "signedManifestSha256": "fa48c3ebf4d3246b12090c0a5e0de342b65c7a035737d5fc7d24d6af8c60b884",
+  "verifiedPlaintextManifestSha256": "ac0ca4f1c611a9550597878656e393c13dde62aba301b2a13f55ca72fafe0534",
+  "releasePrimaryFingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+  "manifestVerificationScope": "PRIOR_REVIEW_WORKSPACE_GPGV_NOT_REPEATED_ON_MAC",
+  "member": "node-v22.23.5-darwin-arm64/bin/node",
+  "memberSha256": "ff9365ccf73e95b7ac69867418124973addde63043650c0db96bd6a722c53cd8",
+  "memberSize": 113024160,
+  "appleStrictSignatureRequired": true,
+  "independentAppleTeamReference": "UNRESOLVED_NOT_USED_AS_AUTHORITY",
+  "scope": "FRESH_PRIVATE_RUNTIME_VERSION_AND_PINNED_PARSER_STATIC_REVIEW_ONLY",
+  "releaseReady": false
+}

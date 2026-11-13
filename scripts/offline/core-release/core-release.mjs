@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 export const MANIFEST_NAME = "manifest.json";
 export const SIGNATURE_NAME = "manifest.sig";
@@ -34,11 +34,15 @@ function run(program, args, options = {}) {
   const result = spawnSync(program, args, {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
+    timeout: 300000,
+    maxBuffer: 1024 * 1024,
+    killSignal: "SIGKILL",
+    env: { PATH: "/usr/bin:/bin:/usr/sbin:/sbin", LC_ALL: "C" },
     ...options,
   });
-  if (result.error) fail(`${program} could not run: ${result.error.message}`);
+  if (result.error) fail("Apple validation command could not complete within its bounds");
   if (result.status !== 0) {
-    fail(`${program} failed (${result.status}): ${(result.stderr || result.stdout || "").trim()}`);
+    fail(`Apple validation command failed (${result.status}); artifact not accepted`);
   }
   return result.stdout || "";
 }
@@ -76,6 +80,32 @@ function stableJson(value) {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
+function digestFile(file) {
+  const before = assertRegularFile(file, "payload");
+  if (before.size <= 0 || before.size > 16 * 1024 ** 3) fail("payload size outside verification bound");
+  const stable = info => [info.dev, info.ino, info.size, info.mode, info.uid, info.gid,
+    info.nlink, info.mtimeMs, info.ctimeMs].join(":");
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+  const hash = crypto.createHash("sha256");
+  const buffer = Buffer.alloc(64 * 1024);
+  let count = 0;
+  try {
+    if (stable(fs.fstatSync(fd)) !== stable(before)) fail("payload changed before read");
+    for (;;) {
+      const length = fs.readSync(fd, buffer, 0, buffer.length, null);
+      if (!length) break;
+      count += length;
+      if (count > before.size) fail("payload grew during verification");
+      hash.update(buffer.subarray(0, length));
+    }
+    if (count !== before.size || stable(fs.fstatSync(fd)) !== stable(before) ||
+        stable(fs.lstatSync(file)) !== stable(before)) fail("payload changed during verification");
+  } finally {
+    fs.closeSync(fd);
+  }
+  return { sha256: hash.digest("hex"), size: count };
+}
+
 export function createManifest(directory, macFile, piFile) {
   const inputs = [
     { ...expectedPayloads[0], source: macFile },
@@ -83,8 +113,7 @@ export function createManifest(directory, macFile, piFile) {
   ];
   const payloads = inputs.map(({ source, ...item }) => {
     assertRegularFile(source, `${item.id} payload`);
-    const bytes = fs.readFileSync(source);
-    return { ...item, sha256: sha256(bytes), size: bytes.length };
+    return { ...item, ...digestFile(source) };
   });
   return {
     schema: SCHEMA,
@@ -172,48 +201,28 @@ function verifyPayloadBytes(directory, manifest) {
     assertRegularFile(path.join(directory, name), `release-media entry ${name}`);
   }
   for (const payload of manifest.payloads) {
-    const bytes = fs.readFileSync(path.join(directory, payload.file));
-    if (bytes.length !== payload.size || sha256(bytes) !== payload.sha256) {
+    const actual = digestFile(path.join(directory, payload.file));
+    if (actual.size !== payload.size || actual.sha256 !== payload.sha256) {
       fail(`${payload.id} payload digest or size does not match the signed manifest`);
     }
   }
 }
 
-function verifyMacOSPayload(file) {
+function verifyMacOSPayload(file, expectedHash, policy) {
   if (process.platform !== "darwin") fail("Apple signature/notarization/Gatekeeper checks require macOS");
-  run("pkgutil", ["--check-signature", file]);
-  run("xcrun", ["stapler", "validate", file]);
-  run("spctl", ["--assess", "--type", "install", "--verbose", file]);
-
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "gp-core-release-pkg-"));
-  try {
-    const expanded = path.join(temp, "expanded");
-    run("pkgutil", ["--expand-full", file, expanded]);
-    const apps = [];
-    const walk = current => {
-      for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
-        const child = path.join(current, entry.name);
-        if (entry.isDirectory() && entry.name.endsWith(".app")) apps.push(child);
-        else if (entry.isDirectory() && !entry.isSymbolicLink()) walk(child);
-      }
-    };
-    walk(expanded);
-    if (apps.length !== 1) fail(`Mac Hub package must contain exactly one .app; found ${apps.length}`);
-    const app = apps[0];
-    run("codesign", ["--verify", "--deep", "--strict", "--verbose=2", app]);
-    run("spctl", ["--assess", "--type", "execute", "--verbose", app]);
-    const binaries = path.join(app, "Contents", "MacOS");
-    const executable = fs.readdirSync(binaries, { withFileTypes: true })
-      .filter(entry => entry.isFile())
-      .map(entry => path.join(binaries, entry.name))[0];
-    if (!executable) fail("signed Mac Hub app has no executable");
-    const architectures = run("lipo", ["-archs", executable]).trim().split(/\s+/);
-    if (architectures.length !== 1 || architectures[0] !== "arm64") {
-      fail(`Mac Hub executable must be arm64-only; found ${architectures.join(", ")}`);
-    }
-  } finally {
-    fs.rmSync(temp, { recursive: true, force: true });
+  if (!policy || typeof policy.path !== "string" || !/^[a-f0-9]{64}$/.test(policy.sha256 ?? "")) {
+    fail("macOS validation requires an external approved Apple signing policy and its SHA-256");
   }
+  const helper = fileURLToPath(new URL("./mac_release_signatures.py", import.meta.url));
+  const result = JSON.parse(run("/usr/bin/python3", [
+    "-s", "-B", helper, "--package", file, "--expected-package", expectedHash,
+    "--policy", path.resolve(policy.path), "--expected-policy", policy.sha256,
+  ]));
+  if (result.status !== "APPLE_SIGNATURE_CHECKS_PASSED_NOT_RELEASE_ACCEPTED" ||
+      result.packageSha256 !== expectedHash || result.releaseReady !== false) {
+    fail("Apple validator returned an unexpected or unbound result");
+  }
+  return result;
 }
 
 export function verifyRelease(directory, publicKeyPath, expectedFingerprint, options = {}) {
@@ -225,8 +234,10 @@ export function verifyRelease(directory, publicKeyPath, expectedFingerprint, opt
 
   const manifestFile = path.join(directory, MANIFEST_NAME);
   const signatureFile = path.join(directory, SIGNATURE_NAME);
-  assertRegularFile(manifestFile, "manifest");
-  assertRegularFile(signatureFile, "detached signature");
+  if (assertRegularFile(manifestFile, "manifest").size > 64 * 1024 ||
+      assertRegularFile(signatureFile, "detached signature").size !== 64) {
+    fail("manifest or Ed25519 signature size outside verification bounds");
+  }
   const manifestBytes = fs.readFileSync(manifestFile);
   let manifest;
   try {
@@ -246,9 +257,10 @@ export function verifyRelease(directory, publicKeyPath, expectedFingerprint, opt
   verifyPayloadBytes(directory, manifest);
 
   const onMac = options.platform ?? process.platform;
-  if (onMac === "darwin" && options.skipAppleChecks !== true) {
-    verifyMacOSPayload(path.join(directory, expectedPayloads[0].file));
-  }
+  const appleEvidence = onMac === "darwin" && options.skipAppleChecks !== true
+    ? verifyMacOSPayload(path.join(directory, expectedPayloads[0].file),
+      manifest.payloads[0].sha256, options.applePolicy)
+    : null;
   const macChecks = onMac === "darwin" && options.skipAppleChecks !== true
     ? "passed"
     : "not-performed";
@@ -256,6 +268,7 @@ export function verifyRelease(directory, publicKeyPath, expectedFingerprint, opt
     integrity: "verified",
     status: "NOT_RELEASE_READY",
     macOSAppleChecks: macChecks,
+    ...(appleEvidence ? { appleSignatureEvidence: appleEvidence } : {}),
     physicalPiAcceptance: "not-provided",
     reason: macChecks === "not-performed"
       ? "Full release readiness requires macOS Apple validation and physical Pi acceptance."

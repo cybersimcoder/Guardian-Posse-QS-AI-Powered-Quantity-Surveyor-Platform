@@ -91,6 +91,86 @@ class OperatorManualTests(unittest.TestCase):
                        "LAUNCHER_EDIT_VERIFIED_NO_RESTART", "Do not run the old original-only preflight"]:
             self.assertIn(phrase, expected)
 
+    def test_node_only_signature_phase_keeps_preparation_and_execution_separate(self):
+        section = self.text.split("## WI-SIGN-17", 1)[1].split("## WI-SIGN-18", 1)[0]
+        for phrase in ("Separate Mac-side execution approval", "not read-only",
+                       "render_mac_node_signature.py", "mode `0600`",
+                       "GP_MAC_NODE_ONLY_SIGNATURE_INSPECTION_BEGIN",
+                       "GP_MAC_NODE_ONLY_SIGNATURE_INSPECTION_END",
+                       "NODE_STAGED_AS_DATA_SIGNATURE_CHECKED_NOT_EXECUTION_QUALIFIED",
+                       "113,024,160", "20-second deadline", "64 KiB combined output",
+                       "No Node/parser execution", "unsigned observation",
+                       "not publisher-approved", "inspection-receipt.json"):
+            self.assertIn(phrase, section)
+
+    def test_existing_stage_read_only_review_keeps_unresolved_gates_explicit(self):
+        section = self.text.split("## WI-SIGN-18", 1)[1].split("## WI-SIGN-19", 1)[0]
+        for phrase in ("Separate Mac-side execution approval", "render_mac_node_qualification.py",
+                       "GuardianPosse-Node-signature-review.hsg6gr4z",
+                       "NODE_PUBLISHER_SOURCE_REVIEW.json", "UNRESOLVED", "historical",
+                       "dyld shared cache", "No new local receipt",
+                       "GP_MAC_NODE_READ_ONLY_QUALIFICATION_BEGIN",
+                       "GP_MAC_NODE_READ_ONLY_QUALIFICATION_END",
+                       "READ_ONLY_REVIEW_FINISHED_WITH_UNRESOLVED_GATES"):
+            self.assertIn(phrase, section)
+
+    def test_offline_build_signature_validation_pins_both_approved_publishers(self):
+        section = self.text.split("## WI-SIGN-19", 1)[1].split("## WI-SIGN-20", 1)[0]
+        for phrase in ("mac_release_signatures.py", "--apple-policy", "--expected-apple-policy",
+                       "Installer **leaf**", "CFBundleExecutable", "Gatekeeper",
+                       "notarization", "releaseReady", "not another Node review",
+                       "unsigned PKG candidate", "never installs"):
+            self.assertIn(phrase, section)
+
+    def test_existing_public_signers_keep_telemetry_and_execution_authority_separate(self):
+        section = self.text.split("## WI-SIGN-20", 1)[1].split("## WI-SIGN-21", 1)[0]
+        for phrase in ("Separate Mac-side execution approval", "render_mac_public_signers.py",
+                       "gp.mac.telemetry.reboot-baseline.v1", "not Application/Installer certificates",
+                       "find-identity -v -p basic", "GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_BEGIN",
+                       "GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_END", "signerApproved", "releaseReady",
+                       "No signing", "no stage/build data", "Keychain metadata",
+                       "PUBLIC_SIGNER_METADATA_OBSERVED_NOT_APPROVED"):
+            self.assertIn(phrase, section)
+
+    def test_installer_issuance_stops_before_import_and_preserves_application_key(self):
+        section = self.text.split("## WI-SIGN-21", 1)[1].split("## WI-SIGN-22", 1)[0]
+        for phrase in ("explicit operator approval", "before Keychain import",
+                       "Account Holder", "Developer ID Installer", "Saved to disk",
+                       "Guardian Posse Installer Signing", "GP-Developer-ID-Installer.certSigningRequest",
+                       "Do not request a CSR using an existing Application key",
+                       "Do not open/double-click", "Never supply `.p12`, `.pfx`, private keys",
+                       "certificate revocation", "service changes, restart or reboot",
+                       "Approval is not evidence that any step has been executed"):
+            self.assertIn(phrase, section)
+
+    def test_public_installer_import_pins_bytes_and_preserves_scope(self):
+        section = self.text.split("## WI-SIGN-22", 1)[1].split("## WI-SIGN-23", 1)[0]
+        for phrase in ("27dc817940d33c719c09ad70238e6f7c0fe2502814222b661dcb9d8673a8a0e9",
+                       "4QUDTVQXHN", "render_mac_installer_import.py", "security add-certificates -k",
+                       "not System or System Roots", "default trust", "Do not choose Always Trust",
+                       "does not import again", "Mac-Exact-Certificate-Import.html",
+                       "--certificate", "No file chooser", "No CSR or private key is included",
+                       "GP_MAC_APPROVED_INSTALLER_PUBLIC_IMPORT_BEGIN",
+                       "GP_MAC_APPROVED_INSTALLER_PUBLIC_IMPORT_END", "signerApproved:false",
+                       "1,481 bytes", "before import", "unknown", "No automatic",
+                       "releaseReady", "private-key", "No app/package signing"):
+            self.assertIn(phrase, section)
+
+    def test_installer_probe_requires_separate_one_attempt_authority_and_no_installation(self):
+        section = self.text.split("## WI-SIGN-23", 1)[1].split("## WI-QUAL-01", 1)[0]
+        for phrase in ("separate, explicit operator approval", "public import approval alone is insufficient",
+                       "render_mac_installer_signing_probe.py", "Mac-One-Installer-Signing-Test.html",
+                       "GuardianPosse-Installer-signing-probe", "Do not delete/rename",
+                       "NEVER-INSTALL.txt", "pkgbuild --root", "productbuild --package",
+                       "productsign --sign", "--timestamp", "Always Allow", "pkgutil --check-signature",
+                       "7b1a181172098cf6bdb821ce1015d9a35a77d657",
+                       "27dc817940d33c719c09ad70238e6f7c0fe2502814222b661dcb9d8673a8a0e9",
+                       "GP_MAC_DISPOSABLE_INSTALLER_SIGNING_BEGIN",
+                       "GP_MAC_DISPOSABLE_INSTALLER_SIGNING_END",
+                       "Never open or install", "probe-report.json", "receiptWritten",
+                       "256 KiB", "180 seconds", "No Node/parser execution", "releaseReady"):
+            self.assertIn(phrase, section)
+
     def test_backup_only_phase_is_canonical_and_separate_from_downtime(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-recovery-backup.cjs').instructions())"],
