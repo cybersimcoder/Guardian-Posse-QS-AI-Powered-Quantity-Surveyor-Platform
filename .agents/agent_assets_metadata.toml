@@ -3994,3 +3994,17 @@ mtime_ms = 1794579257767
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a3780500-ea2e-4c72-b8a3-44e6d4a4e826/a0f29a7d-5382-4bdd-87c3-8cf120f0f0ff"
 storage_version_token = "1794579266198160"
 content_type = "text/html"
+
+[[outputs]]
+id = "T-D8hoy06wc4dwFl0TtGv"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-alternatives-metadata-only.html"
+type = "html"
+title = "MacBook — Alternative Node locator, metadata only"
+description = "WI-SIGN-12: one Copy button. Bounded Homebrew alias and NVM/fnm/Volta version-folder observations; no Node execution, header reads, copying, installations or permission changes."
+logical_id = "42427fa8-ccaa-4558-b5f5-3659780a8212"
+content_hash = "sha256:ee479a633262acd59ad2f771b1871900ae8867a6875d1282ed6ccc5235f8cfbc"
+size = 15933
+mtime_ms = 1794581012686
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/42427fa8-ccaa-4558-b5f5-3659780a8212/c5ea8b2d-0b39-4337-9e02-98fb1501ece4"
+storage_version_token = "1794581028943861"
+content_type = "text/html"

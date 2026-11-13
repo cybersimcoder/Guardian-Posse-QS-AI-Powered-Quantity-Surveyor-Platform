@@ -115,6 +115,18 @@ and not followed. First-present-target behavior is separate from the later
 single-link hash prerequisite. Even compatible metadata/header observations
 do not establish Node version/startup, parser behavior or the prior stopping point.
 
+**WI-SIGN-12** uses `render_mac_node_alternatives.py --output <new.html>` to
+locate existing alternative candidates without executing or copying them.
+Its explicit scope is eight Homebrew version aliases plus bounded version-name
+samples from NVM, two common fnm locations and Volta. It returns no executable
+bytes/headers and performs no PATH, project, recursive-disk or package-cache
+search. Unsafe or link-redirected manager roots are not listed. Samples examine
+at most 25 entries/root, return at most 24 version candidates/root and remain
+explicitly incomplete when truncated. Path labels never establish actual Node
+version, retained-build provenance, architecture or execution qualification.
+No candidate is automatically selected and no global permission/link changes
+or weakening of the original parser gate is authorized.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 

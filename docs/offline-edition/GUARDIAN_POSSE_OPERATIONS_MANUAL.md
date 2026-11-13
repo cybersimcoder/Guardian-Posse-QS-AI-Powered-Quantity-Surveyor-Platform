@@ -1042,6 +1042,49 @@ parser behavior, signature validity, runtime closure and release readiness remai
 unverified. Ordinary Python/macOS bookkeeping is not a zero-write OS guarantee.
 No native gates, public-content approvals or historical receipts are replaced.
 
+## WI-SIGN-12 — Locate existing alternative Node candidates without execution
+
+**Host:** the same non-root Apple Silicon MacBook using existing Python 3.9+.
+**Authority:** names, link and permission metadata only. No header/body reads,
+runtime selection/execution/copying, installations, relinks or permission changes.
+
+1. Preserve the completed staging/build evidence and both failed/diagnostic JSON
+   results. A group-writable Homebrew ancestor is not authority to chmod it,
+   relink/upgrade global Node, weaken the parser gate or rebuild retained output.
+2. Generate one phase-specific handoff with
+   `scripts/offline/core-release/render_mac_node_alternatives.py --output <new.html>`.
+   Read its exact search scope before using the single Copy button in a fresh
+   MacBook Terminal tab. Do not use sudo or install anything.
+3. Eight fixed aliases cover `opt/node/bin/node`, `opt/node@22/bin/node`,
+   `opt/node@24/bin/node` and `opt/node@26/bin/node` under `/opt/homebrew`
+   and `/usr/local`. These are candidates, not an approved runtime list.
+4. Up to 24 numeric version names/root are sampled from
+   `~/.nvm/versions/node`, `~/.local/share/fnm/node-versions`,
+   `~/Library/Application Support/fnm/node-versions` and
+   `~/.volta/tools/image/node`. One additional entry detects truncation:
+   at most 25 examined entries/root and 104 candidate locations overall.
+   Only those roots are listed, never recursively. Non-version names are
+   counted without returning their text. Unsafe/shared or redirected manager
+   roots are not listed; outside link targets are withheld and not inspected.
+5. Return only JSON between `GP_MAC_NODE_ALTERNATIVES_METADATA_ONLY_BEGIN`
+   and `GP_MAC_NODE_ALTERNATIVES_METADATA_ONLY_END`.
+   `ALTERNATIVE_NODE_METADATA_OBSERVED_NOT_QUALIFIED` means observations were
+   returned, not that an acceptable runtime exists. Missing locations, refused
+   roots and truncated samples do not establish an exhaustive absence.
+6. Preserve all existing tools, permissions and builds. Do not execute or copy
+   a found candidate, rerun the old syntax review or change its gates.
+   Qualification and any separate private-tool staging need explicit decisions.
+
+**Configuration-management evidence:** retain exact handoff pins, root
+phases/reasons and truncation flags, candidate path labels (home redacted to `~`),
+link/permission observations and the earlier receipts. Path version labels do
+not establish binary version or association with a retained build. No candidate
+is ranked/selected, hashed, architecture-checked or started; no PATH, project,
+whole-disk, credential or package-cache search occurs. The original failure
+phase, runtime dependency closure, public-content approval and native signing
+gates remain open. Metadata assumes a trusted idle host, not hostile-filesystem
+or zero-write OS attestation; checksums are not signatures.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.
