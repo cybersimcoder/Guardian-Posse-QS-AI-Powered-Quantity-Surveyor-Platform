@@ -42,3 +42,15 @@ without producing its diagnostic report.
 **How to apply:** Canonicalize the invoked filename before comparing it with
 the module URL. Test a real subprocess launched through a symlinked directory,
 not just imported functions, and assert both structured stdout and exit status.
+
+Native parser instrumentation must demonstrate that each relied-on guard actually
+ran; a success status cannot override an impossible zero guard counter.
+
+**Why:** A Mac archive review returned populated member observations but a zero
+header-guard count, despite passing source-side fixtures. The available evidence
+does not establish why the target bypassed the instrumentation.
+
+**How to apply:** Preserve the historical report, distinguish useful byte/header
+observations from unproven parsing bounds, and fail closed before extraction or
+execution approval. Require a tested counter invariant and target-runtime evidence;
+do not attribute the anomaly to a particular Python version without proof.
