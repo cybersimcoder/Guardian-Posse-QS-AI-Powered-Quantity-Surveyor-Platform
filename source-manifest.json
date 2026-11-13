@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "66cd41bdfee35b78209993520cbe3ab080e4e06b",
+  "workspaceCommit": "c7e4db3951edbe60916e45f914e49ac480a437d0",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "5e8910fc05fdfabf9cfe9d11a884f0b6f512b44d75c2fcffc7844f86aca9ab90",
+  "inventorySha256": "31fe789681a754c4c987a27d6187475fb70ff2e5cabcee2990ee7961b977251f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -49227,6 +49227,12 @@
       "sha256": "14b185823023d58fc07926f53c58667c57e6d0282e3d1f2e0c6b9b41f280131a"
     },
     {
+      "path": "scripts/offline/core-release/assemble-native-bundle.mjs",
+      "mode": "100644",
+      "bytes": 11660,
+      "sha256": "2941942a8fa6fecc07d35e2cbe248b42a71f1a4aa65d6193347b017bacfd13ce"
+    },
+    {
       "path": "scripts/offline/core-release/build-native-app.mjs",
       "mode": "100644",
       "bytes": 12993,
@@ -49277,8 +49283,8 @@
     {
       "path": "scripts/offline/core-release/plan-native-bundle.mjs",
       "mode": "100644",
-      "bytes": 7909,
-      "sha256": "eecc4b0c22dd95c74e14876f82c161b404ec5e70b6082dc1d13826311a2beeba"
+      "bytes": 8129,
+      "sha256": "2af94ae402e79aef7200db74def980a765b6c06a74ca931a1f7ac675a750fc02"
     },
     {
       "path": "scripts/offline/core-release/prepare-native-resources.mjs",
@@ -49301,14 +49307,20 @@
     {
       "path": "scripts/offline/core-release/RESOURCE_PREPARATION.md",
       "mode": "100644",
-      "bytes": 9426,
-      "sha256": "f470eed1c4d2e2854e1c2321180beea148e732b2933561287e6b0ea076c49a26"
+      "bytes": 15190,
+      "sha256": "76c81a4888cd654c729107073c3ba32f0eba0f4b0a6a04fb03dd5721dc05d740"
     },
     {
       "path": "scripts/offline/core-release/sign-manifest.mjs",
       "mode": "100644",
       "bytes": 1130,
       "sha256": "e397f4c45217d3c747a90b79dc52023a868af4115726555eeeb3766e803e49c4"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/assemble-native-bundle.test.mjs",
+      "mode": "100644",
+      "bytes": 14732,
+      "sha256": "372d2ab4b4c199284f3aca059dab4caa4e7c0e37597929efeeb33646607822cd"
     },
     {
       "path": "scripts/offline/core-release/tests/build-native-app.test.mjs",
@@ -49343,8 +49355,8 @@
     {
       "path": "scripts/offline/core-release/tests/plan-native-bundle.test.mjs",
       "mode": "100644",
-      "bytes": 9319,
-      "sha256": "1d7864b163ae4cd69d26ec791416805cee0a1729c970b0620084c596f829bc0c"
+      "bytes": 9359,
+      "sha256": "6100cf95853d99215d3a9eae523483097921ab56b6a6691b3ca2ab9cb4bcd129"
     },
     {
       "path": "scripts/offline/core-release/tests/prepare-native-resources.test.mjs",
