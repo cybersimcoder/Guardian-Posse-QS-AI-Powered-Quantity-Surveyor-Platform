@@ -305,16 +305,16 @@ describe("Hub homepage — smoke", () => {
     expect(link.parentElement).toBe(screen.getByTestId("hero-contact-us").parentElement);
   });
 
-  it("shows the live telemetry surface in the opener with the exact headline", async () => {
+  it("introduces customer Nuclear projects without the telemetry panel or demo callouts", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
-      .toBe("Start a project. Bring your data. Keep control.");
-    const panel = screen.getByTestId("landing-telemetry");
-    expect(hero.contains(panel)).toBe(true);
-    expect(screen.getByTestId("landing-pcm-layer").contains(panel)).toBe(false);
-    expect(await screen.findByTestId("telemetry-error", {}, { timeout: 4000 })).toBeTruthy();
-    expect(screen.getByTestId("telemetry-link-state").getAttribute("data-state")).toBe("offline");
+      .toBe("Start a Nuclear project. Bring your data. On Prem or Cloud available.");
+    expect(screen.queryByTestId("landing-telemetry")).toBeNull();
+    expect(screen.queryByTestId("hero-demo-qualifier")).toBeNull();
+    expect(screen.queryByTestId("hero-radiological-demo")).toBeNull();
+    expect(within(hero).queryByText(/Demonstration on a fixed reference dataset/i)).toBeNull();
+    expect(within(hero).queryByRole("link", { name: /survey-to-evidence demo/i })).toBeNull();
     expect(screen.queryByTestId("pcm-governance-schematic")).toBeNull();
   });
 

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "48f4f93e02d6833d5e20b018f091ce7a101f6eac",
+  "workspaceCommit": "d6e61db2f939ee3bc0e4f4216dd3b543e87c5125",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "a08fdff0f8e22dbba9358b02d10710c79dad64e3d089ab65693440c718743c43",
+  "inventorySha256": "e358223bf57a4224bc5570a92e9a4100625e332d1c8d30d4bf5f73df0ca8c2fc",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -20969,8 +20969,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/hub.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 16599,
-      "sha256": "8394df922e1dd229449ff4c9583fd88c87182dacb9728d91d463d3eba9b21154"
+      "bytes": 16644,
+      "sha256": "baa7117139b2b86e224c3e15fc198a47ef5ce15be0e7944f295253286b060510"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/HubAutomations.smoke.test.tsx",
@@ -22781,8 +22781,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/hub.tsx",
       "mode": "100644",
-      "bytes": 80816,
-      "sha256": "e2d56f04b8683423acc3dd4b3c98d5e8820a9b52b19db61812b756d374bdb333"
+      "bytes": 79787,
+      "sha256": "413e354ef4b16cbb7e209cb716c9752143d4f54cafedf7ca58da8f6af1665623"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/HubAutomations.tsx",
@@ -39839,8 +39839,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 230093,
-      "sha256": "a19c2abb1b6520ed74beea1d7cde90695a9dc54808858f57c42df3e5133b31e7"
+      "bytes": 232286,
+      "sha256": "0c3f6a5127a56e8c5884d893d9ab376eaf97a5b7bdde475feeeb831dfe0a4a74"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -49419,6 +49419,12 @@
       "sha256": "fe0eece7bca4d8c6942602164771c927249a2bdd7a909e4706f63b7bac5d3dd5"
     },
     {
+      "path": "scripts/offline/core-release/PNPM_TOOL_REVIEW.json",
+      "mode": "100644",
+      "bytes": 215840,
+      "sha256": "9abee1bfa7a21d1be17271317a2d7469addb5fbb3da404a09563df1482d06510"
+    },
+    {
       "path": "scripts/offline/core-release/prepare-native-resources.mjs",
       "mode": "100644",
       "bytes": 9685,
@@ -49429,6 +49435,12 @@
       "mode": "100644",
       "bytes": 13803,
       "sha256": "7986519a66e8d8a908e21e1ab9518f203ea6468b5a498f6a82464328f9fadc93"
+    },
+    {
+      "path": "scripts/offline/core-release/PRIVATE_MAC_BUILD_INPUTS.md",
+      "mode": "100644",
+      "bytes": 6703,
+      "sha256": "afbfa30c29eb54a7da1b7b1b1777419323de9db43c5bf22a4d77934b411d6511"
     },
     {
       "path": "scripts/offline/core-release/probe_mac_installer_signing.py",
@@ -49593,6 +49605,12 @@
       "sha256": "0fb33c6a8205597666655598945c462215daca3adc5db28b9b16d42f4ae32e13"
     },
     {
+      "path": "scripts/offline/core-release/review-pnpm-archive.py",
+      "mode": "100644",
+      "bytes": 3169,
+      "sha256": "ca2cc3b478edbbb9c4c5a114d6d9ea1b6b879cf8710918194ae724caeb1dc725"
+    },
+    {
       "path": "scripts/offline/core-release/scan_mac_api_imports.py",
       "mode": "100644",
       "bytes": 7673,
@@ -49615,6 +49633,12 @@
       "mode": "100644",
       "bytes": 11506,
       "sha256": "dca8943c5b688191213b9520a90f8cea50d76510988da0dc2ffcd51be94de113"
+    },
+    {
+      "path": "scripts/offline/core-release/stage-pnpm-build-tool.mjs",
+      "mode": "100644",
+      "bytes": 6123,
+      "sha256": "0ba958400cd892de8f5c3c4af573dd334e4d57720e0508ddef73938ae6302085"
     },
     {
       "path": "scripts/offline/core-release/tests/assemble-native-bundle.test.mjs",
@@ -49675,6 +49699,12 @@
       "mode": "100644",
       "bytes": 18449,
       "sha256": "ffe1a7ca4baef37ea248aa5936dfe4870f3ad1888db933d421a5f385ebb56e16"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/stage-pnpm-build-tool.test.mjs",
+      "mode": "100644",
+      "bytes": 5809,
+      "sha256": "de968244cc0b5dcd1110346818a5541cad7679d0ed7e0c00d16d59dfe3d89b7c"
     },
     {
       "path": "scripts/offline/core-release/tests/test_mac_api_ast.py",
