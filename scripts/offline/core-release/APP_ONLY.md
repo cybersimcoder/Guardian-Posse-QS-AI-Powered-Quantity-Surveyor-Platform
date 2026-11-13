@@ -212,6 +212,16 @@ completion status, not execution approval or release acceptance. The canonical
 numbered procedure, limits and evidence checklist are in the operator manual.
 
 Python 3.9+ and a non-root Apple Silicon build operator are required.
+For **offline-build signature validation (WI-SIGN-19)**, use the shared
+`mac_release_signatures.py` validator and externally approved Apple signing
+policy described in `PACKAGING.md`. The package builder now refuses missing
+policy and pins the GP Application leaf, Team ID and bundle ID before and after
+copying. Final-package verification separately pins the Installer leaf and checks
+notarization/Gatekeeper; it never substitutes the Node vendor identity or an
+installed LSOA app. Policy identifiers are public, but must be independently
+approved rather than derived from the candidate. Native results, not mocked
+Apple-tool fixtures, are required for actual signature acceptance.
+
 Prepare a **new** private input tree, never in a working Hub or retained build:
 
 ```text

@@ -1,5 +1,6 @@
 """Source regressions only. Fake Apple outputs do not qualify macOS media."""
 import os
+import json
 from pathlib import Path
 import plistlib
 import shutil
@@ -25,6 +26,15 @@ class PackagingTests(unittest.TestCase):
         self.inputs = self.root / "inputs"
         self.inputs.mkdir()
         self.manifest = self.root / "inputs.json"
+        self.apple_policy = self.root / "approved-apple-policy.json"
+        self.apple_policy.write_text(json.dumps({
+            "schema": "gp.mac-release.apple-policy.v1", "teamId": "SYNTH12345",
+            "applicationCertificateSha1": "a" * 40,
+            "installerCertificateSha256": "b" * 64, "bundleId": "com.guardianposse.hub"}))
+        self.apple_policy_pin = digest(self.apple_policy.read_bytes())
+        native = patch.object(mac, "native_run", side_effect=self.fake_apple)
+        native.start()
+        self.addCleanup(native.stop)
 
     def put(self, path, data=b"fixture", mode=0o644):
         p = self.inputs / path
@@ -59,6 +69,10 @@ class PackagingTests(unittest.TestCase):
         return app, self.pin()
 
     def fake_apple(self, args):
+        if args[:2] == ["/usr/bin/codesign", "--display"]:
+            return ("Identifier=com.guardianposse.hub\nTeamIdentifier=SYNTH12345\n"
+                    "Timestamp=Nov 13, 2026 at 10:00:00 AM\n"
+                    "CodeDirectory flags=0x10000(runtime)\n")
         if args[0] == "/usr/bin/lipo":
             return "arm64"
         if args[0] == "/usr/bin/pkgbuild":
@@ -79,7 +93,8 @@ class PackagingTests(unittest.TestCase):
         with patch.object(mac.platform, "system", return_value="Darwin"), \
                 patch.object(mac.platform, "machine", return_value="arm64"), \
                 patch.object(mac, "run", side_effect=self.fake_apple):
-            return mac.build(self.inputs, self.manifest, pin, output or self.root / "out", "1.2.3")
+            return mac.build(self.inputs, self.manifest, pin, output or self.root / "out", "1.2.3",
+                             self.apple_policy, self.apple_policy_pin)
 
     def test_inventory_is_exact_and_pinned(self):
         p = self.put("payload")
@@ -259,7 +274,9 @@ class PackagingTests(unittest.TestCase):
         self.assertFalse(json.loads(built.stdout)["releaseReady"])
         if sys.platform != "darwin":
             failed = subprocess.run([sys.executable, str(HERE / "build_mac_hub_pkg.py"),
-                                     *args[:-1], str(self.root / "mac-cli-out"), "--version", "1"],
+                                     *args[:-1], str(self.root / "mac-cli-out"), "--version", "1",
+                                     "--apple-policy", str(self.apple_policy),
+                                     "--expected-apple-policy", self.apple_policy_pin],
                                     env=env, capture_output=True, text=True)
             self.assertNotEqual(failed.returncode, 0)
             self.assertIn("STOP: Mac packaging refused", failed.stderr)
@@ -281,6 +298,14 @@ class PackagingTests(unittest.TestCase):
             tool.assert_not_called()
         self.assertFalse((self.root / "out").exists())
 
+    def test_passive_bundle_import_does_not_require_native_verification_module(self):
+        namespace = {"__name__": "passive_packaging_metadata", "__file__": str(HERE / "build_mac_hub_pkg.py")}
+        with patch.dict(sys.modules, {"mac_release_signatures": None}), patch.object(
+                subprocess, "Popen", side_effect=AssertionError("NO_NATIVE_OPERATION")):
+            exec(compile((HERE / "build_mac_hub_pkg.py").read_text(),
+                         "<passive-packaging-module>", "exec"), namespace)
+        self.assertEqual(namespace["PLATFORMS"], mac.PLATFORMS)
+
     def test_mac_refuses_missing_runtime_or_multiple_apps(self):
         _, pin = self.mac_inputs()
         (self.inputs / "hub-runtime/artifacts/api-server/dist/index.mjs").unlink()
@@ -297,14 +322,16 @@ class PackagingTests(unittest.TestCase):
         _, pin = self.mac_inputs()
         with patch.object(mac.platform, "system", return_value="Darwin"), \
                 patch.object(mac.platform, "machine", return_value="arm64"), \
-                patch.object(mac, "run", side_effect=lambda args: "x86_64" if "lipo" in args[0] else ""):
+                patch.object(mac, "native_run", side_effect=lambda args: "x86_64" if "lipo" in args[0] else self.fake_apple(args)):
             with self.assertRaises(ValueError):
-                mac.build(self.inputs, self.manifest, pin, self.root / "out", "1")
+                mac.build(self.inputs, self.manifest, pin, self.root / "out", "1",
+                          self.apple_policy, self.apple_policy_pin)
         with patch.object(mac.platform, "system", return_value="Darwin"), \
                 patch.object(mac.platform, "machine", return_value="arm64"), \
-                patch.object(mac, "run", side_effect=subprocess.CalledProcessError(1, "codesign")):
+                patch.object(mac, "native_run", side_effect=subprocess.CalledProcessError(1, "codesign")):
             with self.assertRaises(subprocess.CalledProcessError):
-                mac.build(self.inputs, self.manifest, pin, self.root / "out", "1")
+                mac.build(self.inputs, self.manifest, pin, self.root / "out", "1",
+                          self.apple_policy, self.apple_policy_pin)
         self.build_mac(pin)
         with self.assertRaises(ValueError):
             self.build_mac(pin)
@@ -320,7 +347,8 @@ class PackagingTests(unittest.TestCase):
                 patch.object(mac.platform, "machine", return_value="arm64"), \
                 patch.object(mac, "run", side_effect=failed):
             with self.assertRaises(subprocess.CalledProcessError):
-                mac.build(self.inputs, self.manifest, pin, self.root / "out", "1")
+                mac.build(self.inputs, self.manifest, pin, self.root / "out", "1",
+                          self.apple_policy, self.apple_policy_pin)
         self.assertFalse((self.root / "out").exists())
 
     def test_mac_refuses_input_changes_during_packaging(self):
@@ -334,7 +362,8 @@ class PackagingTests(unittest.TestCase):
                 patch.object(mac.platform, "machine", return_value="arm64"), \
                 patch.object(mac, "run", side_effect=changed):
             with self.assertRaises(ValueError):
-                mac.build(self.inputs, self.manifest, pin, self.root / "out", "1.2.3")
+                mac.build(self.inputs, self.manifest, pin, self.root / "out", "1.2.3",
+                          self.apple_policy, self.apple_policy_pin)
         self.assertFalse((self.root / "out").exists())
 
     def test_preinstall_refuses_other_volume_without_host_changes(self):

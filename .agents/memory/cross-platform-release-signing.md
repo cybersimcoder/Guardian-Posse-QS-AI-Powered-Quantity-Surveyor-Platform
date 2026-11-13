@@ -80,3 +80,15 @@ expected identity unresolved when no adequate reference is established in the
 reviewed sources. Do not claim no reference exists anywhere or manufacture a
 requirement from the observed identity. A bounded metadata review may complete
 with explicit unresolved gates without granting execution or release authority.
+
+When the user asks to proceed with offline-build signature validation, repair
+resolvable validator defects in the current scope rather than only proposing
+follow-ups. Distinguish the GP app/Installer authorities from vendor Node identity.
+
+**Why:** The user explicitly requested on-the-spot fixes toward a production-ready
+application, not repeated diagnostic-only reports or deferred fixes.
+
+**How to apply:** Fix and test the maintained build/release path and synchronized
+operator guidance. Preserve working installations and historical bytes. Never
+convert source-test success into native signing, notarization or production
+acceptance; obtain actual artifact/signing-policy inputs where they are missing.

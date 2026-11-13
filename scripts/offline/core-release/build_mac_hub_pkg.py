@@ -19,6 +19,13 @@ PLATFORMS = ("guardian-qs", "forward-plan-engine", "guardianposse-grid", "guardi
              "kojie-talent-scout", "sovereign-wl-composer", "lsoa-desktop-agent", "autospec")
 
 
+def native_run(args):
+    # Read-only embedded handoffs import PLATFORMS from this module. They must
+    # not import a native verification dependency merely to inspect metadata.
+    from mac_release_signatures import native_run as invoke
+    return invoke(args)
+
+
 def validate_layout(inputs, observed=None):
     observed = observed or {}
     if {p.name for p in inputs.iterdir()} != {"app", "hub-runtime"}:
@@ -74,21 +81,21 @@ done
 """
 
 
-def build(inputs, manifest, pin, output, version):
-    if platform.system() != "Darwin" or platform.machine() != "arm64":
-        raise ValueError("native Apple Silicon packaging host required")
+def build(inputs, manifest, pin, output, version, apple_policy=None, apple_policy_pin=None):
+    if platform.system() != "Darwin" or platform.machine() != "arm64" or os.getuid() == 0:
+        raise ValueError("native non-root Apple Silicon packaging host required")
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", version):
         raise ValueError("numeric package version required")
     inputs = directory(inputs)
+    if apple_policy is None or apple_policy_pin is None:
+        raise ValueError("external approved Apple signing policy and SHA-256 required")
+    from mac_release_signatures import load_policy, validate_app
+    policy = load_policy(apple_policy, apple_policy_pin, inputs)
     observed = verify(inputs, manifest, pin)
     app, hub, binary = validate_layout(inputs, observed)
     output = output_parent(output, inputs)
     # Verification only; no codesign signing operation or key export here.
-    run(["/usr/bin/codesign", "--verify", "--deep", "--strict",
-         "-R", "anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists",
-         str(app)])
-    if run(["/usr/bin/lipo", "-archs", str(binary)]).split() != ["arm64"]:
-        raise ValueError("app executable must be ARM64-only")
+    app_validation = validate_app(app, policy, run=native_run)
     with tempfile.TemporaryDirectory(prefix=".gp-mac-pkg-", dir=output.parent) as temp:
         work = Path(temp)
         payload = work / "payload"
@@ -102,6 +109,7 @@ def build(inputs, manifest, pin, output, version):
         if (inventory(app, app_public) != inventory(app_dest, app_public) or
                 inventory(hub, hub_public) != inventory(runtime_dest, hub_public)):
             raise ValueError("staged payload differs from approved inputs")
+        validate_app(app_dest, policy, run=native_run)
         verify(inputs, manifest, pin)
         result = work / "result"
         result.mkdir()
@@ -121,6 +129,7 @@ def build(inputs, manifest, pin, output, version):
         report.update(architecture="darwin/arm64", appSignature="developer-id-verified-at-packaging",
                       packageSignature="unsigned", notarization="not-performed",
                       activation="not-performed", version=version)
+        report.update(applePolicySha256=apple_policy_pin, appSignatureValidation=app_validation)
         write_json(result / "packaging-receipt.json", report)
         publish(result, output)
     return report
@@ -128,10 +137,12 @@ def build(inputs, manifest, pin, output, version):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    for name in ("inputs", "manifest", "expected-manifest", "output", "version"):
+    for name in ("inputs", "manifest", "expected-manifest", "output", "version",
+                 "apple-policy", "expected-apple-policy"):
         cli.add_argument("--" + name, required=True)
     args = cli.parse_args()
-    print(json.dumps(build(args.inputs, args.manifest, args.expected_manifest, args.output, args.version)))
+    print(json.dumps(build(args.inputs, args.manifest, args.expected_manifest, args.output, args.version,
+                           args.apple_policy, args.expected_apple_policy)))
 
 
 if __name__ == "__main__":

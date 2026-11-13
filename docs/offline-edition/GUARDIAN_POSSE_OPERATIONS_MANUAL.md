@@ -1415,6 +1415,54 @@ scope. Gatekeeper, notarization, app/PKG qualification and release acceptance
 remain separate. Trusted idle host assumed; ordinary OS/Python bookkeeping is
 not an OS-wide zero-write attestation.
 
+## WI-SIGN-19 — Validate the offline build's approved Apple signatures
+
+**Scope:** the Guardian Posse owner app and final Mac PKG, not another Node review.
+Use the existing signing process and preserve the retained build, working Hub,
+installed LSOA, staged Node and existing app stage. Source-side repairs do not
+establish that a signed app or signed/notarized PKG already exists on the Mac.
+
+1. Identify the exact existing **signed candidate**, never the installed LSOA or
+   working Hub as a substitute. Obtain the independently approved public
+   Application certificate SHA-1, Installer certificate SHA-256, Guardian Posse
+   Team ID and expected app bundle ID. No password or private key is required.
+2. Follow the approved-policy schema and exact commands in
+   `scripts/offline/core-release/PACKAGING.md`. Keep the reviewed policy outside
+   the artifact/input tree and supply its independently approved SHA-256.
+   A valid but unrelated Developer ID signature is not accepted. Never infer
+   trusted policy from the same artifact or use Node's vendor identity as GP's.
+3. The package builder now requires `--apple-policy` and
+   `--expected-apple-policy`. It verifies the signed app's exact leaf/team/bundle,
+   hardened runtime, timestamp and ARM64-only `CFBundleExecutable` before and
+   after copying. Its output remains an **unsigned PKG candidate**, not signed
+   distribution media. Actual signing remains a separate authorized operation.
+4. After authorized Installer signing, notarization and stapling, run the
+   maintained `mac_release_signatures.py` against the final package, its pinned
+   SHA-256 and the external signing policy. This requires a non-root Apple
+   Silicon Mac and Python 3.9+. It validates the Installer **leaf** fingerprint
+   and Team ID, trusted timestamp, stapled ticket and Gatekeeper install policy.
+5. It expands only into a fresh private temporary directory, never installs
+   the package or runs its scripts. It requires exactly one owner app, verifies
+   its approved signature/runtime/timestamp, reads the declared executable from
+   Info.plist (never the first file in MacOS), checks ARM64-only architecture and
+   Gatekeeper execute policy, then rehashes the package. Failed extraction stays
+   retained without retry, repair, trust/permission change or activation.
+6. Native tool operations are allowlisted; environment/stdin, output and runtime
+   are bounded. Both stdout and stderr are checked. OS trust services may access
+   Apple; there is no OS-wide zero-network assertion. This phase does not invoke
+   signing, notarization submission, private-key export or application execution.
+7. Use the same external Apple policy with `verify-release.mjs` when validating
+   signed release media on macOS. The external Ed25519 release-key fingerprint
+   remains separately required. Integrity-only verification on Linux is not
+   native Apple qualification.
+
+**Configuration-management evidence:** retain independently approved policy
+bytes/hash, exact final artifact hash, signature-check results and any refusal.
+`APPLE_SIGNATURE_CHECKS_PASSED_NOT_RELEASE_ACCEPTED` is not production acceptance.
+Final signed bytes, native/offline lifecycle/recovery and physical-Pi acceptance
+must actually pass; `releaseReady` stays false rather than masking missing gates.
+No final artifact paths or GP signer identifiers are fabricated by this procedure.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

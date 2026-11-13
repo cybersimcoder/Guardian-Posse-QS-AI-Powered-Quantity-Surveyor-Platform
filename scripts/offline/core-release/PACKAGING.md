@@ -134,14 +134,18 @@ If no verified signed owner app is available, use **WI-SIGN-04** in the operatio
 manual and the [app-only supplement](APP_ONLY.md) to prepare a separate candidate
 through the maintained Mac build entrypoint. Do not re-sign an installed LSOA
 app or run the legacy DMG workflow as a substitute.
-The builder verifies its existing Developer ID Application signature (rejecting
-ad-hoc signing) and ARM64-only declared executable.
+The builder requires an externally approved Apple signing policy and its SHA-256.
+It verifies the exact Application certificate, Team ID, bundle ID, hardened runtime,
+secure timestamp display and ARM64-only **declared** executable, both before and
+after copying the signed app. A different valid Developer ID signer is rejected.
 It never edits the signed app or derives a new signing identity.
 
 ```sh
 python3 scripts/offline/core-release/build_mac_hub_pkg.py \
   --inputs "$REVIEWED_MAC_INPUTS" --manifest "$MAC_INPUT_INVENTORY" \
   --expected-manifest "$INDEPENDENT_MAC_INVENTORY_SHA256" \
+  --apple-policy "$EXTERNAL_APPROVED_APPLE_POLICY_JSON" \
+  --expected-apple-policy "$INDEPENDENT_APPLE_POLICY_SHA256" \
   --version "$APPROVED_NUMERIC_PACKAGE_VERSION" \
   --output "$NEW_MAC_CANDIDATE_DIRECTORY"
 ```
@@ -164,6 +168,62 @@ Do not start the Hub from the root-owned release-media directory.
 
 ## Signing, release assembly and qualification
 
+### Independent Apple signing policy
+
+Use an independently reviewed JSON file outside the input/artifact/release tree:
+
+```json
+{
+  "schema": "gp.mac-release.apple-policy.v1",
+  "teamId": "<approved Guardian Posse Apple Team ID>",
+  "applicationCertificateSha1": "<approved Application certificate SHA-1>",
+  "installerCertificateSha256": "<approved Installer certificate SHA-256>",
+  "bundleId": "<approved owner-app bundle identifier>"
+}
+```
+
+This is a schema illustration, not an executable approval or real certificate
+data. Obtain these **public** identifiers from the established, explicitly
+approved signing process; do not infer them from the artifact being accepted,
+use the Node.js vendor identity, export private keys, replace keys or change
+certificate trust. Pin the exact reviewed policy bytes with a separately supplied
+SHA-256. Policy files are bounded to 16 KiB, reject duplicate/unknown fields and
+symlinked paths, and cannot reside inside the artifact/input tree. The checksum
+binds approved bytes; it is not independently authenticated human approval.
+
+### Exact final-package validation
+
+After separately authorized Installer signing, notarization and stapling, validate
+the **final signed bytes**, not the unsigned packaging candidate:
+
+```sh
+python3 -s -B scripts/offline/core-release/mac_release_signatures.py \
+  --package "$FINAL_SIGNED_MAC_PKG" \
+  --expected-package "$APPROVED_FINAL_PACKAGE_SHA256" \
+  --policy "$EXTERNAL_APPROVED_APPLE_POLICY_JSON" \
+  --expected-policy "$INDEPENDENT_APPLE_POLICY_SHA256"
+```
+
+Requires a non-root Apple Silicon Mac and Python 3.9+. This command verifies; it
+does not sign, submit, install, launch the app or activate any runtime. It checks
+the Installer leaf fingerprint (not an intermediate/root), approved Team ID and
+trusted timestamp, validates the stapled notarization ticket and Gatekeeper's
+install assessment, then expands the package in one fresh private temporary
+directory. Package expansion does not run installer scripts. It requires exactly
+one owner app, validates its pinned Application leaf/team/bundle, hardened runtime,
+timestamp, `CFBundleExecutable` architecture and Gatekeeper execute assessment.
+Native verification tools are restricted to fixed operations with closed stdin,
+sanitized environment, 60-second calls, capped output and private process-group
+termination. Both stdout and stderr are checked (codesign displays on stderr).
+The final package is rehashed afterward. Failed extraction is retained; there is
+no retry/repair, permission change, signing or activation fallback. OS trust
+services may access Apple; this is not an OS-wide zero-network guarantee.
+
+`APPLE_SIGNATURE_CHECKS_PASSED_NOT_RELEASE_ACCEPTED` establishes these signature
+and OS-policy checks for those package bytes only. Lifecycle/recovery, dependency
+closure, customer/offline installation, existing-Pi acceptance and publication
+remain separately evidenced gates. This is not a production-ready declaration.
+
 1. On the approved Mac, use the existing Developer ID **Installer** authority to
    sign the PKG candidate into a new location, then separately authorize
    notarization and stapling. App signing capability does not establish that
@@ -173,7 +233,14 @@ Do not start the Hub from the root-owned release-media directory.
    producing `manifest.json` and `manifest.sig`.
 3. Retain packaging receipts outside that exact four-file release directory;
    the verifier intentionally rejects extra entries. Verify with the independent
-   public-key fingerprint using `verify-release.mjs`.
+   public-key fingerprint using `verify-release.mjs`. On macOS also supply
+   `--apple-policy "$EXTERNAL_APPROVED_APPLE_POLICY_JSON"` and
+   `--expected-apple-policy "$INDEPENDENT_APPLE_POLICY_SHA256"`; the verifier uses
+   the same pinned-publisher Python validator, never PATH-selected Apple tools.
+   Keep its Python helper and sibling source module available with the verifier.
+   Linux verification performs integrity checks only, never Apple qualification.
+   Large payload hashes stream in bounded chunks; manifest/signature sizes are
+   checked before parsing rather than reading entire package payloads into RAM.
 4. The existing verifier stays `NOT_RELEASE_READY`, even after integrity and
    Apple checks pass. Independently retain native Mac lifecycle/recovery and
    ARM64 Pi acceptance for both roles. Earlier bounded results remain historical

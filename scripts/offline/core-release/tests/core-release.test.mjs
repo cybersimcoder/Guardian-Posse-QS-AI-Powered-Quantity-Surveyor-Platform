@@ -90,3 +90,46 @@ test("rejects a signed manifest that declares wrong roles or architecture", () =
     fs.rmSync(f.root, { recursive: true, force: true });
   }
 });
+
+test("payload verification streams package bytes instead of reading whole files into memory", () => {
+  const f = fixture();
+  const read = fs.readFileSync;
+  try {
+    fs.readFileSync = function (file, ...args) {
+      if (/\.(pkg|tar\.gz)$/.test(String(file))) throw Error("whole-payload read forbidden");
+      return read.call(this, file, ...args);
+    };
+    assert.equal(verifyRelease(f.media, f.publicPath, f.fingerprint, { platform: "linux" }).integrity,
+      "verified");
+  } finally {
+    fs.readFileSync = read;
+    fs.rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test("oversized manifests and malformed signature lengths are refused before parsing", () => {
+  for (const [name, bytes] of [["manifest.json", Buffer.alloc(65537)], ["manifest.sig", Buffer.alloc(65)]]) {
+    const f = fixture();
+    try {
+      fs.writeFileSync(path.join(f.media, name), bytes);
+      assert.throws(() => verifyRelease(f.media, f.publicPath, f.fingerprint, { platform: "linux" }),
+        /size outside verification bounds/);
+    } finally {
+      fs.rmSync(f.root, { recursive: true, force: true });
+    }
+  }
+});
+
+test("skipping Apple checks never reports Apple or release acceptance", () => {
+  const f = fixture();
+  try {
+    const result = verifyRelease(f.media, f.publicPath, f.fingerprint,
+      { platform: "darwin", skipAppleChecks: true });
+    assert.equal(result.macOSAppleChecks, "not-performed");
+    assert.equal(result.status, "NOT_RELEASE_READY");
+    assert.throws(() => verifyRelease(f.media, f.publicPath, f.fingerprint, { platform: "darwin" }),
+      /require macOS|external approved Apple signing policy/);
+  } finally {
+    fs.rmSync(f.root, { recursive: true, force: true });
+  }
+});

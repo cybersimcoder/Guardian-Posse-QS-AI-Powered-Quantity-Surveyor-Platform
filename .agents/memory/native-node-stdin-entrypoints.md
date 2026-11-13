@@ -16,6 +16,18 @@ contract before loading their dependencies. Test the actual stdin execution
 path, including unsupported-host refusal, and require exactly one sanitized
 result with no premature configuration or native-command access.
 
+Metadata-only bundles can consume packaging modules solely for passive constants
+and schema helpers. Keep native verification dependencies behind their action
+entry points, rather than making them new import-time requirements.
+
+**Why:** Strengthening the packaging signature gate broke existing embedded
+read-only handoffs when a newly imported validation module was absent from those
+otherwise complete bundles.
+
+**How to apply:** Exercise the existing delivered loaders after packaging changes,
+not just the new CLI. Keep passive imports usable with native-action modules
+unavailable, while requiring the full validation dependency at the guarded action.
+
 Prefer a pure parser/module when an existing native CLI has no safe library
 contract; a caller's approval guard cannot contain effects triggered by imports.
 Include direct `node -e` and stdin loading in the import-purity check, with
