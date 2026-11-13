@@ -878,6 +878,46 @@ handoff command/payload hashes, exact public paths/digests, local review basis
 and inventory-only dependency findings. No builder-compatible inventory or
 approval pin is generated. Ordinary OS bookkeeping is not a zero-write guarantee.
 
+## WI-SIGN-08 — Inspect dependencies available in the retained Mac build
+
+**Host:** the same non-root Apple Silicon MacBook holding the selected retained build.
+**Authority:** bounded read-only availability inspection inside that retained
+build only. No global-cache scan, dependency execution/copy/install, stage
+changes, Keychain access, signing, network request or service changes.
+
+1. Preserve both retained builds and the existing app stage. Use the original
+   successful staging JSON to bind retained receipt/inventory hashes and counts.
+   Do not repeat staging, baseline/key probes or compilation.
+2. Generate a new HTML handoff with
+   `scripts/offline/core-release/render_retained_mac_dependencies.py`,
+   supplying `--staging-report`, the exact `--retained-folder`, and a new
+   `--output` path under `generated-artifacts/`.
+3. Keep the retained build idle. On the MacBook, open the downloaded handoff,
+   use a fresh Terminal tab and existing Python 3.9+, and run its single
+   read-only command once without sudo.
+4. Return only JSON between `GP_RETAINED_DEPENDENCY_READ_ONLY_BEGIN` and
+   `GP_RETAINED_DEPENDENCY_READ_ONLY_END`. Success is
+   `RETAINED_AVAILABILITY_INSPECTED_NOT_APPROVED`.
+5. Interpret root/API/SDK dependency-directory counts, internal `.pnpm`
+   presence and candidate package metadata as bounded availability observations,
+   not full Node resolution, lockfile/transitive closure or native qualification.
+   The retained `pnpm-store` is checked for presence only, never enumerated.
+6. Internal relative aliases may be inspected within the selected build;
+   absolute/outside/private/unsafe targets and hardlinked metadata are reported
+   without reading them. No package scripts or code are executed. Keep raw
+   metadata, config, cache contents and credentials private.
+7. Preserve any refusal and return its sanitized JSON; do not repair links,
+   restage, install or copy dependencies to force a pass. Local public-file
+   content review, dependency preparation/input approval, native-tool preparation
+   and signing remain separate gates.
+
+**Configuration-management evidence:** retain the original staging result,
+exact retained folder/source pin, handoff command/payload hashes, returned
+availability report and explicit skipped/unknown metadata. Dependency metadata
+outside the retained inventories is not approved release input. These checks
+assume an idle trusted host, not hostile-filesystem attestation; checksums are
+not signatures or independent approval.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

@@ -3938,3 +3938,17 @@ mtime_ms = 1794536278043
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e5c17412-e945-4b16-b3eb-698102eec2fd/4095b877-ca72-49c5-878b-780a96a0b288"
 storage_version_token = "1794536299361370"
 content_type = "text/html"
+
+[[outputs]]
+id = "4cAwHG3x0GISdGMudjYjg"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-retained-dependency-read-only.html"
+type = "html"
+title = "MacBook retained-dependency check — Z5LE81"
+description = "One bounded read-only command for dependencies available inside the retained build. No package execution, copying, installation, Keychain access, signing or global-cache scan."
+logical_id = "904d6936-1fd9-4c75-8e8c-e64fc002a1bd"
+content_hash = "sha256:f00be8c0666f10aa0c61e82cecd5380119885a18bc5d42f86422c8245e18fdca"
+size = 27316
+mtime_ms = 1794536785774
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/904d6936-1fd9-4c75-8e8c-e64fc002a1bd/ba52f5fe-5851-45b3-845f-3ac787e0a90c"
+storage_version_token = "1794536825063444"
+content_type = "text/html"

@@ -59,6 +59,17 @@ scripts. Missing direct manifests do not by themselves prove a runtime failure
 (dependencies may be bundled). No transitive closure, native-module acceptance,
 content approval or signing authority is established.
 
+If the app stage lacks dependencies, **WI-SIGN-08** uses
+`render_retained_mac_dependencies.py --staging-report <original-result.json>
+--retained-folder <selected-retained-folder> --output <new.html>`.
+It checks the externally pinned retained records/bytes and observes bounded
+in-build dependency availability without changing the stage or retained build.
+Internal relative aliases can supply package metadata observations; absolute,
+escaped/private/unsafe paths and hardlinked metadata are not read. It never
+scans global caches, executes Node/package code, installs or copies dependencies.
+Uninventoried dependency metadata is availability evidence, not approved release
+input or lockfile/transitive/native-module qualification.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 
