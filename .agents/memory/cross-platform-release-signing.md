@@ -126,3 +126,15 @@ not authorize signing execution, new keys/certificates, Keychain import/unlock,
 trust changes, notarization, installation, or service changes. Installer
 authority remains a distinct certificate and approval; never substitute the
 Application certificate into an Installer pin.
+
+The operator also confirmed an existing Developer ID Installer certificate
+listed in the GP Apple Developer account. Portal presence is operator-reported,
+not an independent account inspection or proof of a local matching private key.
+
+**Why:** The Mac's public-metadata lookup returned no Installer candidates, but
+that local observation did not establish that no certificate had been issued.
+
+**How to apply:** Inspect the existing public certificate and locate its original
+key through the established signing process before considering new issuance.
+Do not create or replace certificates merely because one Mac lacks an identity;
+downloading a public `.cer` does not restore the private key.
