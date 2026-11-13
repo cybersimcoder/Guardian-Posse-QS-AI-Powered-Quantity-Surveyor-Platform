@@ -55,6 +55,11 @@ older retained build, invent an approval or modify an existing working Hub.
 
 ## Resource inputs and review
 
+Use [RESOURCE_PREPARATION.md](RESOURCE_PREPARATION.md) to inventory an already
+materialized candidate and optionally copy it into a fresh private stage.
+Its diagnostic report and proposal do not qualify dependency closure or grant
+input approval; the proposal is deliberately incompatible with the review below.
+
 ```text
 resources/
   runtime/bin/node

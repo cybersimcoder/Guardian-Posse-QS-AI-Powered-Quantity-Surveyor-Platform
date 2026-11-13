@@ -41,12 +41,14 @@ function read(file, maximum = 512 * 1024 * 1024) {
   } finally { fs.closeSync(fd); }
 }
 
+export { read as readResource };
+
 function arm64(bytes) {
   return bytes.length >= 32 && bytes.readUInt32LE(0) === 0xfeedfacf &&
     bytes.readUInt32LE(4) === 0x0100000c && bytes.readUInt32LE(12) === 2;
 }
 
-export function inspectResources(input, source) {
+export function inventoryResources(input) {
   const root = directory(input), files = [], names = new Set();
   let total = 0, count = 0;
   insist(JSON.stringify(fs.readdirSync(root).sort()) === JSON.stringify(["hub", "runtime"]),
@@ -74,13 +76,22 @@ export function inspectResources(input, source) {
   }
   for (const name of ["hub", "runtime"]) walk(name);
   files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-  for (const name of ["hub/artifacts/api-server/dist/index.mjs", "hub/lib/nucleus-sdk/dist/index.js",
-    `hub/${OWNER}`, `hub/${PROTOCOL}`, "runtime/bin/node",
-    ...products(source).map(p => `hub/${p.output}/index.html`)])
-    insist(files.some(f => f.path === name && f.size > 0), "REQUIRED_RESOURCE_MISSING");
-  const node = read(path.join(root, "runtime/bin/node"));
-  insist(node.mode === 0o755 && arm64(node.bytes), "ARM64_MAC_NODE_REQUIRED");
   return { root, files, bytes: total };
+}
+
+export function requiredResources(source) {
+  return ["hub/artifacts/api-server/dist/index.mjs", "hub/lib/nucleus-sdk/dist/index.js",
+    `hub/${OWNER}`, `hub/${PROTOCOL}`, "runtime/bin/node",
+    ...products(source).map(p => `hub/${p.output}/index.html`)];
+}
+
+export function inspectResources(input, source) {
+  const inspected = inventoryResources(input);
+  for (const name of requiredResources(source))
+    insist(inspected.files.some(f => f.path === name && f.size > 0), "REQUIRED_RESOURCE_MISSING");
+  const node = read(path.join(inspected.root, "runtime/bin/node"));
+  insist(node.mode === 0o755 && arm64(node.bytes), "ARM64_MAC_NODE_REQUIRED");
+  return inspected;
 }
 
 function reviewInputs(options) {
