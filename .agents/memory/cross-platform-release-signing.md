@@ -64,3 +64,19 @@ Full retained source can legitimately include public trust keys, environment
 templates and noncredential package configuration. Preserve their historical
 bytes through individually reviewed path/digest declarations; never delete
 inventoried files or make blanket private-name exemptions to force packaging.
+
+An observed Developer ID/Team ID is not its own independent publisher-identity
+pin. A successful signature check, exact-byte release provenance and publisher
+acceptance remain separate findings.
+
+**Why:** A vendor executable can pass strict Apple signature verification while
+the reviewed authoritative build scripts delegate the signer identity to
+configuration rather than publishing an independent expected identity.
+Repeating the same validity check or quoting third-party observations does not
+close that gap.
+
+**How to apply:** Retain the actual signature result and provenance; label the
+expected identity unresolved when no adequate reference is established in the
+reviewed sources. Do not claim no reference exists anywhere or manufacture a
+requirement from the observed identity. A bounded metadata review may complete
+with explicit unresolved gates without granting execution or release authority.

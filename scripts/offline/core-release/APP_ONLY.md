@@ -188,6 +188,29 @@ may be used; there is no OS-wide zero-network/zero-write claim. Failures preserv
 partial staging without retry/repair/cleanup; receipt failures remain explicit.
 The canonical numbered SOP and evidence checklist are in the operator manual.
 
+**WI-SIGN-18** uses `render_mac_node_qualification.py --output <new.html>` to
+prepare a read-only review of the exact existing Node signature stage and pinned
+unsigned receipt. Preparation does not grant Mac-side execution authority.
+It never re-downloads/stages Node, reads the archive, enumerates directories,
+changes execute bits, invokes a subprocess or writes a new receipt.
+It hashes and validates the prior receipt before parsing and binds its historical
+signature result separately from a fresh signature check. Node/receipt are each
+rehashed after review. Public host OS-version metadata is the only other file read.
+
+The embedded `NODE_PUBLISHER_SOURCE_REVIEW.json` records reviewed official
+Node/Apple sources and an UNRESOLVED expected publisher identity: the observed
+Team ID is not its own authority. No independent expected-identity pin was
+established in the reviewed sources; this is not a claim that none exists.
+No repeated codesign check or invented identity requirement is performed.
+Thin ARM64 executable metadata, bounded minimum-OS/SDK commands and declared
+library/rpath references are interpreted without running or loading Node.
+A version predicate may be MET/NOT_MET/UNRESOLVED; documentation is not substituted
+for missing binary metadata. Apple shared-cache libraries are not declared
+missing merely because a standalone path is absent. Targets/transitive closure
+stay UNVERIFIED. `READ_ONLY_REVIEW_FINISHED_WITH_UNRESOLVED_GATES` is a review
+completion status, not execution approval or release acceptance. The canonical
+numbered procedure, limits and evidence checklist are in the operator manual.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 

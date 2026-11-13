@@ -92,7 +92,7 @@ class OperatorManualTests(unittest.TestCase):
             self.assertIn(phrase, expected)
 
     def test_node_only_signature_phase_keeps_preparation_and_execution_separate(self):
-        section = self.text.split("## WI-SIGN-17", 1)[1].split("## WI-QUAL-01", 1)[0]
+        section = self.text.split("## WI-SIGN-17", 1)[1].split("## WI-SIGN-18", 1)[0]
         for phrase in ("Separate Mac-side execution approval", "not read-only",
                        "render_mac_node_signature.py", "mode `0600`",
                        "GP_MAC_NODE_ONLY_SIGNATURE_INSPECTION_BEGIN",
@@ -101,6 +101,17 @@ class OperatorManualTests(unittest.TestCase):
                        "113,024,160", "20-second deadline", "64 KiB combined output",
                        "No Node/parser execution", "unsigned observation",
                        "not publisher-approved", "inspection-receipt.json"):
+            self.assertIn(phrase, section)
+
+    def test_existing_stage_read_only_review_keeps_unresolved_gates_explicit(self):
+        section = self.text.split("## WI-SIGN-18", 1)[1].split("## WI-QUAL-01", 1)[0]
+        for phrase in ("Separate Mac-side execution approval", "render_mac_node_qualification.py",
+                       "GuardianPosse-Node-signature-review.hsg6gr4z",
+                       "NODE_PUBLISHER_SOURCE_REVIEW.json", "UNRESOLVED", "historical",
+                       "dyld shared cache", "No new local receipt",
+                       "GP_MAC_NODE_READ_ONLY_QUALIFICATION_BEGIN",
+                       "GP_MAC_NODE_READ_ONLY_QUALIFICATION_END",
+                       "READ_ONLY_REVIEW_FINISHED_WITH_UNRESOLVED_GATES"):
             self.assertIn(phrase, section)
 
     def test_backup_only_phase_is_canonical_and_separate_from_downtime(self):

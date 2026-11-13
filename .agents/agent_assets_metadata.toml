@@ -4092,3 +4092,17 @@ mtime_ms = 1794587772542
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2a651fed-e833-4766-a13f-0b8d0ecdc787/bbb8284d-34b4-48a8-8ad6-a797806b6705"
 storage_version_token = "1794587810867677"
 content_type = "text/html"
+
+[[outputs]]
+id = "z6GHbcwzSATackE6lc2xR"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-existing-stage-read-only-qualification.html"
+type = "html"
+title = "MacBook — Proposed existing-stage read-only Node qualification"
+description = "WI-SIGN-18. One Copy button; pinned existing Node/receipt and bounded compatibility metadata only. No subprocesses or file writes. Separate Mac-side execution approval required."
+logical_id = "73c6e04b-c0d3-47cf-9078-0341ce1144d5"
+content_hash = "sha256:c6be020091d206fc99b9e0ef09153850d94cdd51d493ef0613d449d02dc507a2"
+size = 25053
+mtime_ms = 1794589016643
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/73c6e04b-c0d3-47cf-9078-0341ce1144d5/3bac1b73-06c9-47a9-b441-dd0c4a47e149"
+storage_version_token = "1794589069473870"
+content_type = "text/html"

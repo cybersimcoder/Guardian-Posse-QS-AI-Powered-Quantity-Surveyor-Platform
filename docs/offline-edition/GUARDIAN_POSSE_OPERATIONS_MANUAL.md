@@ -1333,6 +1333,88 @@ OS-wide zero network or zero writes. No `security`, `spctl`, `stapler` or repair
 fallback is run. The working Hub, installed LSOA, retained builds, existing app
 stage, Homebrew and identities remain untouched. Trusted idle host assumed.
 
+## WI-SIGN-18 — Review the existing Node stage without execution or writes
+
+**Preparation status:** implementation and HTML preparation only.
+**Separate Mac-side execution approval is required before pasting the command.**
+Read-only scope: existing Node/receipt, public OS-version metadata and their
+ancestor metadata. No new stage, receipt write, archive read or native tool call.
+
+**Host:** same non-root Apple Silicon MacBook, normal operator, existing Python 3.9+.
+**Starting evidence:** completed WI-SIGN-17 report, not a repeated staging attempt.
+
+1. Prepare a fresh focused handoff using
+   `scripts/offline/core-release/render_mac_node_qualification.py --output <new.html>`.
+   Confirm **WI-SIGN-18**, its preparation-only warning and separate execution
+   approval. Only after that approval, open a fresh Terminal tab at the normal
+   prompt and use its single Copy button once. No sudo, downloads or tool installs.
+2. Preserve `~/GuardianPosse-Node-signature-review.hsg6gr4z` and all earlier
+   evidence. The helper reads only its exact `node` and `inspection-receipt.json`,
+   plus `/System/Library/CoreServices/SystemVersion.plist` and ancestor metadata.
+   It never enumerates directories, discovers another runtime, reads the archive
+   or falls back to installed software.
+3. Require Node size 113,024,160 bytes and SHA-256
+   `ff9365ccf73e95b7ac69867418124973addde63043650c0db96bd6a722c53cd8`.
+   Require receipt SHA-256
+   `5f9d0978b2fb68aa6d314c37a13a73a9a7806eb7be8defbcc312c80ebde33abf`.
+   Both are operator-owned single-link regular files in mode `0600`; the stage
+   is operator-owned mode `0700`. Unsafe, linked or changed inputs stop review.
+   No chmod, permission repair, restaging or deletion is performed.
+4. Hash the receipt before JSON parsing, refuse duplicate keys, and validate
+   its prior handoff/stage/archive/Node bindings and historical non-execution
+   flags. Its strict-signature result is a pinned **historical** observation,
+   not a fresh signature check or independently authenticated attestation.
+5. The embedded workspace source review
+   (`scripts/offline/core-release/NODE_PUBLISHER_SOURCE_REVIEW.json`) leaves
+   independent publisher approval **UNRESOLVED**. The official
+   [Node signing script](https://github.com/nodejs/node/blob/897307554a6391035566731b9755458dda04e32f/tools/osx-codesign.sh)
+   uses configurable `SIGN`; it does not independently pin the observed Team ID.
+   [Node's version-specific build documentation](https://github.com/nodejs/node/blob/v22.23.5/BUILDING.md)
+   provides platform/build guidance, not an expected signer identity.
+   [Apple TN2206](https://developer.apple.com/library/archive/technotes/tn2206/_index.html)
+   distinguishes signature validity from policy-specific identity acceptance.
+   No adequate independent expected Team ID was established in these reviewed
+   sources; this does not prove no such reference exists. Do not promote
+   `HX7739G8FX`, another copy of the same archive, third-party documentation or
+   user-submitted issue reports into their own identity authority. No additional
+   signature predicate or repeated codesign call is justified by this review.
+6. Parse bounded thin ARM64 `MH_EXECUTE` metadata: minimum-macOS build/version
+   commands, SDK version and declared libraries/rpaths. Refuse malformed,
+   conflicting or non-macOS platform commands. If no minimum-OS command exists,
+   report UNRESOLVED rather than substituting documentation's build target.
+   Compare a declared minimum with the host OS version and report MET, NOT_MET
+   or UNRESOLVED. This version predicate never qualifies startup or execution.
+7. Keep library declarations separate from resolved targets and transitive
+   closure. Apple system libraries may reside in the dyld shared cache.
+   Do not infer a missing dependency from an absent standalone dylib path.
+   No library lookup, shared-cache scan, dynamic loader or Node execution occurs;
+   dependency resolution remains UNVERIFIED.
+8. Rehash both Node and receipt and recheck file/ancestor identity plus OS metadata.
+   Print only JSON between `GP_MAC_NODE_READ_ONLY_QUALIFICATION_BEGIN` and
+   `GP_MAC_NODE_READ_ONLY_QUALIFICATION_END`. No new local receipt is written.
+   Stop after completion, unresolved findings or failure; do not retry or repair.
+
+**Bounds:** 64 KiB per read, Node hashing limited to its pinned size, Node prefix
+capture limited to 4 MiB + 32 bytes, receipt/OS plist each at most 64 KiB,
+4,096 load commands and 4 MiB command data, at most 32 build-tool records.
+The 120-second cooperative deadline does not forcibly cancel blocked OS reads.
+
+**Configuration-management evidence:** retain the handoff's command/payload
+hashes, source-review basis/hash and marked JSON. Retain Node/receipt checksums,
+historical-versus-fresh signature distinction, minimum-OS command/source,
+SDK/host-version observations, version-gate status and final input rechecks.
+Preserve explicit unresolved publisher and dependency-closure gates.
+
+`READ_ONLY_REVIEW_FINISHED_WITH_UNRESOLVED_GATES` means the bounded review
+finished, not that all gates passed. A NOT_MET minimum-OS finding is adverse even
+when the review finished. No publisher approval, executable-bit activation,
+runtime/parser execution, installation, signing, trust/quarantine or PATH/selector
+change, network request, subprocess, credential probe or service change occurs.
+The working Hub, installed LSOA, retained builds and app stage remain outside
+scope. Gatekeeper, notarization, app/PKG qualification and release acceptance
+remain separate. Trusted idle host assumed; ordinary OS/Python bookkeeping is
+not an OS-wide zero-write attestation.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.
