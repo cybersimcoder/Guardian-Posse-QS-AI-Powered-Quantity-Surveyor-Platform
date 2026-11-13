@@ -103,6 +103,18 @@ dependency acceptance. Parser provenance is an exact installed distribution
 plus source/license hashes and regression tests, not an independent security
 audit or release signature. Keep all prior lexical reports as historical output.
 
+If that syntax review returns a generic refusal, **WI-SIGN-11** uses
+`render_mac_node_prerequisites.py --output <new.html>` for a separate
+Python-only observation. It does not retry the parser or reread retained
+inventories/code. It observes only the two fixed Node locations, bounded link
+resolution/ancestor metadata and at most eight header bytes per safe executable.
+No Node/parser/package-manager execution, executable hashing, directory listing,
+PATH/cache/nvm search, permission change, trust repair or tool installation occurs.
+Per-location phases/reasons remain sanitized; out-of-prefix paths are withheld
+and not followed. First-present-target behavior is separate from the later
+single-link hash prerequisite. Even compatible metadata/header observations
+do not establish Node version/startup, parser behavior or the prior stopping point.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 

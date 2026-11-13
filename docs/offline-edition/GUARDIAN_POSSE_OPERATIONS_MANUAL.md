@@ -1002,6 +1002,46 @@ parser is regression-tested, not independently security-audited. Native Node
 and OS libraries remain trusted inputs; no OS-sandbox or zero-egress claim is
 made. Hashes are not signatures. The public-content checklist remains open.
 
+## WI-SIGN-11 — Observe Node prerequisites without executing Node
+
+**Host:** the same non-root Apple Silicon MacBook, using existing Python 3.9+.
+**Authority:** metadata and at most eight executable-header bytes per standard
+Node location only. This is a new observation, not a retry or repair.
+
+1. Preserve the failed WI-SIGN-10 JSON, both retained builds, Z5LE81's existing
+   app stage, the installed LSOA app and all completed build/staging evidence.
+   The generic refusal does not identify the original failing phase or establish
+   whether Node/the parser ran. Do not infer broken compiled JavaScript.
+2. Generate the one-phase HTML using
+   `scripts/offline/core-release/render_mac_node_prerequisites.py --output <new.html>`.
+   It embeds the maintained Python helper with payload/command SHA-256 pins.
+3. Open the HTML on the MacBook, use a fresh Terminal tab and its single Copy
+   button. No sudo, installation, relink, trust/quarantine or permission change.
+4. The helper observes `/opt/homebrew/bin/node` and `/usr/local/bin/node`,
+   link paths, resolved-target/ancestor owner classes and modes, and at most
+   eight header bytes per safe regular executable. It classifies headers
+   without returning raw bytes. Resolution is bounded to 160 component steps
+   and 16 symlinks per location, within the Homebrew/local prefixes and ancestors;
+   outside/nonstandard targets are withheld and not followed.
+5. Return only JSON between `GP_MAC_NODE_PREREQUISITES_READ_ONLY_BEGIN` and
+   `GP_MAC_NODE_PREREQUISITES_READ_ONLY_END`. Completed observations use
+   `NODE_PREREQUISITES_OBSERVED_NOT_EXECUTED`; individual locations can still
+   fail or be unknown. Preserve per-location phases and reason codes.
+6. Do not rerun the old syntax command or repair Node to force a pass. Metadata
+   can establish a current selection incompatibility, not retrospectively prove
+   the old failure phase. The prior selector stops on its first existing target
+   even if another target would pass; unknown earlier observations stay unknown.
+   The later single-link hashing prerequisite remains separately reported.
+
+**Configuration-management evidence:** retain the diagnostic pins and JSON,
+per-location link/owner/mode observations, bounded header classifications and
+the earlier failed result. No Node, parser, API or package manager is executed;
+no retained source/inventory, executable hash, directory listing, PATH/cache/nvm,
+Keychain, credential or service inspection occurs. Node version/startup/libraries,
+parser behavior, signature validity, runtime closure and release readiness remain
+unverified. Ordinary Python/macOS bookkeeping is not a zero-write OS guarantee.
+No native gates, public-content approvals or historical receipts are replaced.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

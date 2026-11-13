@@ -3980,3 +3980,17 @@ mtime_ms = 1794538039044
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/00b7cff4-c255-4ea5-b7bb-1e7dee2112a7/5e17ba16-170b-4cca-a481-85ae81093e50"
 storage_version_token = "1794538065591149"
 content_type = "text/html"
+
+[[outputs]]
+id = "GaIuqpRYHK7H2FmxvP9ho"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-prerequisites-read-only.html"
+type = "html"
+title = "MacBook — Node prerequisites without executing Node"
+description = "WI-SIGN-11: one Copy button; Python-only metadata and eight-byte header observations. No Node/parser execution, retained-build reads, installations or repairs."
+logical_id = "a3780500-ea2e-4c72-b8a3-44e6d4a4e826"
+content_hash = "sha256:7c61ddd894c43d3eb38df792e98c48f08db51212690726558299d516cac310f0"
+size = 11584
+mtime_ms = 1794579257767
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a3780500-ea2e-4c72-b8a3-44e6d4a4e826/a0f29a7d-5382-4bdd-87c3-8cf120f0f0ff"
+storage_version_token = "1794579266198160"
+content_type = "text/html"
