@@ -3966,3 +3966,17 @@ mtime_ms = 1794537271763
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d2ddd1bc-f0e7-4bce-9535-9975bbce2468/9c7b8c39-cb38-44a0-9975-c5e1672fa677"
 storage_version_token = "1794537283606676"
 content_type = "text/html"
+
+[[outputs]]
+id = "-OV_qr7-4dR9eCaceO1qT"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-api-syntax-review.html"
+type = "html"
+title = "Z5LE81 — Syntax-aware API import review"
+description = "One Copy button for the retained Z5LE81 build. Runs the pinned Acorn parser with existing native Node; does not run the API, install tools, rebuild or sign."
+logical_id = "00b7cff4-c255-4ea5-b7bb-1e7dee2112a7"
+content_hash = "sha256:6999fc69f106f19c293561b7af9ad27737498bc6c736fe0f0b7795449d122d6c"
+size = 119238
+mtime_ms = 1794538039044
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/00b7cff4-c255-4ea5-b7bb-1e7dee2112a7/5e17ba16-170b-4cca-a481-85ae81093e50"
+storage_version_token = "1794538065591149"
+content_type = "text/html"

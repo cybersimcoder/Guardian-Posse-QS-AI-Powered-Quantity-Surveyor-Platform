@@ -10,7 +10,7 @@ from stage_mac_hub_app import RECORDS, retained_records
 from scan_mac_api_imports import (PREFIX, ENTRYPOINTS, MAX_FILE, classify, literal_candidates)
 
 
-def inspect(root, expected, folder):
+def retained_api_inputs(root, expected, folder):
     validate_expected(expected)
     if (not re.fullmatch(r"GuardianPosseHub-isolated-build\.[A-Za-z0-9]+", folder) or
             platform.system() != "Darwin" or platform.machine() != "arm64" or os.getuid() == 0):
@@ -30,6 +30,11 @@ def inspect(root, expected, folder):
         raise ValueError("API code scan bound exceeded or no code")
     if not all(p in code for p in ENTRYPOINTS):
         raise ValueError("missing API or worker entrypoint")
+    return source, raw, build, rows, code
+
+
+def inspect(root, expected, folder):
+    source, raw, build, rows, code = retained_api_inputs(root, expected, folder)
     files, packages, builtins, totals = [], {}, set(), Counter()
     for relative in code:
         if (len(relative) > 512 or not re.fullmatch(r"[A-Za-z0-9_./+-]+", relative) or

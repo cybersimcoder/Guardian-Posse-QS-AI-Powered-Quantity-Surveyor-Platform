@@ -954,6 +954,54 @@ hashes, per-file hashes, candidate classes and explicit analysis gaps. Bounds ar
 stop rather than silently skipping files. Checksums remain consistency evidence,
 not signatures, independent attestation or release approval.
 
+## WI-SIGN-10 — Parse retained API syntax without executing the API
+
+**Host:** the same non-root Apple Silicon MacBook and unchanged retained build.
+**Authority:** execute the embedded pinned Acorn parser/driver with an existing
+native Node, reading retained API outputs as data only. This is not authority
+to execute the API/dependency code, install tools, copy dependencies, build, sign,
+access Keychain, contact a service or alter the app stage.
+
+1. Preserve the original successful staging JSON and both retained builds.
+   Do not treat the earlier lexical scanner's `unterminatedLiterals` results
+   as evidence that compiled JavaScript needs rebuilding or editing.
+2. Generate a new handoff with `render_retained_mac_dependencies.py`, supplying
+   `--staging-report`, `--retained-folder`, a new `--output`, and
+   `--syntax-aware-parser` pointing to the exact local Acorn 8.16.0 distribution
+   used by the renderer. This option is separate from `--external-imports`.
+   Exact ESM-source/license hashes are checked; the MIT notice ships with the
+   download. No parser download or package installation is performed.
+3. Open the handoff on the MacBook. Read its parser-execution disclosure, keep
+   the retained build idle, and use existing Python 3.9+ in a fresh Terminal tab.
+   Pasting its single command authorizes only this bounded parser operation.
+4. The helper selects only an existing thin ARM64 Node at
+   `/opt/homebrew/bin/node` or `/usr/local/bin/node`, validates ownership/modes,
+   native header and runtime Node 22+, and records its hash. If unavailable or
+   unsupported, stop. No PATH/cache/nvm search, installation or global relink.
+   Stop on unexpected credential/trust prompts; do not alter trust/quarantine.
+5. The parser runs from memory with a restricted environment, no inherited
+   application credentials/Node overrides, no addons, a 1 GiB JS heap ceiling
+   and a 240-second subprocess deadline. API text is stdin data, never imported,
+   evaluated or executed. No temporary parser or source files are written.
+6. Return only JSON between `GP_RETAINED_API_AST_REVIEW_BEGIN` and
+   `GP_RETAINED_API_AST_REVIEW_END`. Full parse success is
+   `AST_PARSED_STATIC_IMPORTS_RUNTIME_CLOSURE_REQUIRED`.
+   `AST_REVIEW_COMPLETED_WITH_PARSE_FAILURES` preserves incomplete analysis;
+   no lexical fallback or rebuild is attempted. Parse errors report positions,
+   not snippets or tokens. On `STOPPED_SYNTAX_REVIEW_NOT_APPROVED`, preserve
+   everything and return the short JSON; the parser may already have run.
+7. Review static ESM/export/dynamic facts and syntactic require calls separately
+   from computed paths, aliased loaders, optionality/binding, conditional exports,
+   transitive/native assets and other applications. Even all files parsed does
+   not establish runtime closure, input approval or signing readiness.
+
+**Configuration-management evidence:** retain exact parser/driver/handoff pins,
+MIT notice, native Node version/architecture/executable hash, retained code
+hashes, per-file parse status and unresolved expressions. The pinned installed
+parser is regression-tested, not independently security-audited. Native Node
+and OS libraries remain trusted inputs; no OS-sandbox or zero-egress claim is
+made. Hashes are not signatures. The public-content checklist remains open.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

@@ -16,7 +16,7 @@ MODULES = ("packaging_inputs", "build_mac_hub_pkg", "mac_app_inputs",
 MARKER = "GP_RETAINED_DEPENDENCY_READ_ONLY"
 
 
-def build(expected, folder, external_imports=False):
+def build(expected, folder, external_imports=False, parser_assets=None):
     validate_expected(expected)
     if not re.fullmatch(r"GuardianPosseHub-isolated-build\.[A-Za-z0-9]+", folder):
         raise ValueError("invalid retained build folder")
@@ -24,7 +24,20 @@ def build(expected, folder, external_imports=False):
     marker = "GP_RETAINED_API_IMPORTS_READ_ONLY" if external_imports else MARKER
     module_name = "review_mac_api_imports" if external_imports else "review_retained_mac_dependencies"
     schema = "gp.mac-hub.api-import-review.v1" if external_imports else "gp.mac-hub.retained-dependency-review.v1"
+    syntax = parser_assets is not None
+    if syntax:
+        if external_imports:
+            raise ValueError("choose lexical or syntax-aware mode, not both")
+        names = (*MODULES, "scan_mac_api_imports", "review_mac_api_imports", "review_mac_api_ast")
+        marker, module_name, schema = ("GP_RETAINED_API_AST_REVIEW", "review_mac_api_ast",
+                                      "gp.mac-hub.api-ast-review.v1")
     payload = {name: (HERE / (name + ".py")).read_text() for name in names}
+    if syntax:
+        names = (*names, "mac_api_ast_assets")
+        payload["mac_api_ast_assets"] = "import json\nASSETS = json.loads(" + repr(json.dumps(parser_assets)) + ")\n"
+    extra = ', sys.modules["mac_api_ast_assets"].ASSETS' if syntax else ""
+    failure_status = "STOPPED_SYNTAX_REVIEW_NOT_APPROVED" if syntax else "STOPPED_RETAINED_DEPENDENCY_REVIEW_NOT_APPROVED"
+    failure_reason = "AST_REVIEW_PREREQUISITE_OR_PARSER_CHECK_FAILED" if syntax else "RETAINED_REVIEW_PREREQUISITE_OR_BYTE_CHECK_FAILED"
     raw = gzip.compress(json.dumps(payload, sort_keys=True).encode(), mtime=0)
     pin = hashlib.sha256(raw).hexdigest()
     encoded = base64.b64encode(raw).decode()
@@ -53,15 +66,16 @@ try:
     if home.stat().st_uid != os.getuid() or home.stat().st_mode & 0o022:
         raise ValueError("HOME")
     expected = json.loads({json.dumps(expected, sort_keys=True)!r})
-    result = sys.modules[{module_name!r}].inspect(home / {folder!r}, expected, {folder!r})
+    result = sys.modules[{module_name!r}].inspect(home / {folder!r}, expected, {folder!r}{extra})
     result["reviewProcedurePayloadSha256"] = {pin!r}
     print(json.dumps(result), flush=True)
 except Exception:
     print(json.dumps({{"schema":{schema!r},
-        "status":"STOPPED_RETAINED_DEPENDENCY_REVIEW_NOT_APPROVED",
-        "reason":"RETAINED_REVIEW_PREREQUISITE_OR_BYTE_CHECK_FAILED",
+        "status":{failure_status!r},
+        "reason":{failure_reason!r},
         "writeScope":"NO_APPLICATION_FILES_WRITTEN", "releaseReady":False,
         "dependenciesCopied":False, "dependenciesInstalled":False, "packagesExecuted":False,
+        "parserExecution":"MAY_HAVE_RUN" if {syntax!r} else "NOT_REQUESTED",
         "signingPerformed":False, "keychainAccessed":False,
         "retention":"Preserve both retained builds and the existing app stage; do not repair or retry to force a pass."}}), flush=True)
     sys.exit(1)
@@ -72,14 +86,16 @@ finally:
     return command, pin
 
 
-def render(expected, folder, external_imports=False):
-    command, pin = build(expected, folder, external_imports)
+def render(expected, folder, external_imports=False, parser_assets=None):
+    command, pin = build(expected, folder, external_imports, parser_assets)
     command_hash = hashlib.sha256(command.encode()).hexdigest()
     marker = "GP_RETAINED_API_IMPORTS_READ_ONLY" if external_imports else MARKER
     heading = "scan retained API import candidates" if external_imports else "inspect retained dependency availability"
     instruction = "WI-SIGN-09" if external_imports else "WI-SIGN-08"
     button = "Copy API import check" if external_imports else "Copy retained-dependency check"
     success = "STATIC_IMPORT_CANDIDATES_REVIEW_REQUIRED" if external_imports else "RETAINED_AVAILABILITY_INSPECTED_NOT_APPROVED"
+    execution_scope = "No package code, Node, pnpm or build command is executed."
+    license_section = ""
     scope = ("""<p>This mode scans every inventoried <code>.js</code>, <code>.mjs</code> and
 <code>.cjs</code> output below <code>artifacts/api-server/dist/</code>, including both required
 API/worker entrypoints and lazy chunks. Bounds: 4,096 code files, 32 MiB per file,
@@ -102,6 +118,37 @@ Only candidate package.json metadata along in-build ancestor lookup paths is ins
 <li>Relative aliases may be followed only within this retained build. Absolute links, escaped/private
 targets, excessive link chains, unsafe ownership/modes and shared hardlinked metadata are reported without reading
 those targets. No global caches or directories outside the selected build are inspected.</li></ul>""")
+    if parser_assets is not None:
+        marker = "GP_RETAINED_API_AST_REVIEW"
+        heading, instruction = "parse retained API imports without running the API", "WI-SIGN-10"
+        button, success = "Copy syntax-aware review", "AST_PARSED_STATIC_IMPORTS_RUNTIME_CLOSURE_REQUIRED"
+        execution_scope = """<strong>This command DOES execute the existing native Node binary and
+the embedded Acorn parser/driver.</strong> It never imports/evaluates API code or API dependency code.
+Pasting this command authorizes this bounded parser operation only, not a build or signing operation."""
+        scope = f"""<p>The handoff embeds Acorn <strong>8.16.0</strong> ESM source and the driver.
+Parser SHA-256: <code>{html.escape(parser_assets["parserSha256"])}</code>.
+This exact installed parser distribution is pinned and regression-tested here, not independently security-audited.
+It is supplied inside the command; no Mac dependency installation or parser download occurs.</p>
+<p>The command selects an existing thin ARM64 Node executable from <code>/opt/homebrew/bin/node</code>
+or <code>/usr/local/bin/node</code>, validates ownership/modes and native header, and records its hash.
+It does not search inherited PATH, global caches or nvm locations. If absent/unsupported, it stops;
+do not install, relink or replace Node to force a pass.</p>
+<p>Node receives a restricted environment, private stdin/stdout pipes, no inherited Node options or app credentials,
+<code>--no-addons</code>, a 1 GiB JS heap limit and a 240-second subprocess timeout.
+Source and parser text are held in memory; no temporary parser/source files are created.
+Native Node and its OS libraries remain trusted executable inputs, not an OS sandbox or zero-egress attestation.</p>
+<p>Stop on unexpected credential, quarantine or trust prompts. Do not change trust, import keys,
+remove quarantine attributes or repair the executable under this review authority.</p>
+<p>Every inventoried API <code>.js</code>/<code>.mjs</code>/<code>.cjs</code> output is parsed,
+including API/worker entrypoints and lazy chunks. Syntax errors are reported per file by position
+without printing source snippets. <code>AST_REVIEW_COMPLETED_WITH_PARSE_FAILURES</code> means
+analysis remains incomplete; no lexical fallback or rebuild runs.</p>
+<p>Successful parsing handles template expressions and regex syntax but does not establish runtime closure.
+The report separates ESM imports/exports, literal dynamic imports, syntactic require calls and unresolved
+loader expressions. Require binding/optionality, aliased/computed loaders, conditional exports,
+native assets, transitive dependencies and other products remain outside acceptance.</p>"""
+        license_section = "<section><h2>Included parser license</h2><pre style='white-space:pre-wrap'>" + \
+                          html.escape(parser_assets["license"]) + "</pre></section>"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MacBook — {heading}</title>
@@ -113,7 +160,7 @@ button{{font:inherit;background:#174e7a;color:white;border:0;border-radius:6px;p
 button:focus-visible{{outline:3px solid #b07800;outline-offset:3px}}small{{display:block}}</style></head>
 <body><h1>MacBook: {heading}</h1>
 <p class="warning"><strong>Read-only, one retained build only.</strong> No files are copied, installed or changed.
-No package code, Node, pnpm or build command is executed. No Keychain access, signing, network request,
+{execution_scope} No Keychain access, signing, network request,
 global-cache scan, app execution or service change is requested. Ordinary Python/macOS bookkeeping
 is not a zero-write operating-system guarantee.</p>
 <section><h2>Continue without restaging</h2>
@@ -153,6 +200,7 @@ Checksums are not release signatures or independent attestations. Native signing
 <p>On refusal, preserve both retained builds and the existing app stage; return the sanitized result.
 Do not restage, install dependencies, repair links, edit receipts or rerun to force a pass.
 The prior 11-file local content checklist remains open and independent of this command.</p></section>
+{license_section}
 <script>document.getElementById('copy').addEventListener('click',async()=>{{
 const field=document.getElementById('command'),status=document.getElementById('status');
 try{{await navigator.clipboard.writeText(field.value);status.textContent='Retained-dependency check copied. Paste it once in the MacBook Terminal.';}}
@@ -167,9 +215,15 @@ def main():
     parser.add_argument("--output", required=True)
     parser.add_argument("--external-imports", action="store_true",
                         help="scan inventoried API code outputs instead of dependency metadata")
+    parser.add_argument("--syntax-aware-parser",
+                        help="exact local Acorn package root to embed; executes the parser with existing native Node")
     args = parser.parse_args()
     expected = json.loads(Path(args.staging_report).read_text())
-    document = render(expected, args.retained_folder, args.external_imports)
+    parser_assets = None
+    if args.syntax_aware_parser:
+        from mac_api_ast_tools import assets
+        parser_assets = assets(args.syntax_aware_parser)
+    document = render(expected, args.retained_folder, args.external_imports, parser_assets)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     with open(output, "x", encoding="utf8") as stream:

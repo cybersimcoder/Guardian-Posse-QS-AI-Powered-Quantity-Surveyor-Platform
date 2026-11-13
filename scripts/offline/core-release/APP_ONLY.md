@@ -79,6 +79,30 @@ explicit limitations even when counters are zero. No JavaScript, package code
 or build tool is executed; no dependencies are copied/installed and no import
 candidate alone grants approval to include or omit a package.
 
+**WI-SIGN-10** uses `render_retained_mac_dependencies.py` with
+`--syntax-aware-parser <exact-local-acorn-package-root>`, instead of
+`--external-imports`. The renderer verifies the pinned Acorn 8.16.0 ESM source
+and MIT license, then embeds both with the trusted driver. There is no parser
+installation or native dependency-provisioning fallback.
+
+This phase explicitly **executes existing native ARM64 Node and the embedded
+parser/driver**, not the API or its dependency code. It selects only an existing
+Node at `/opt/homebrew/bin/node` or `/usr/local/bin/node`, requires Node 22+,
+checks native header/ownership/modes and records the executable hash.
+Unusual/nvm/universal/wrapped executables stop for review rather than triggering
+an installation, global relink or trust repair. Node runs with a restricted
+environment, no inherited app credentials/Node overrides, no addons, a bounded
+heap and subprocess deadline; source/parser text stays in pipes/memory.
+This is not an OS sandbox or zero-egress attestation.
+
+The parser visits template expressions and regex syntax, reports literal
+ESM/export/dynamic/require facts and nonliteral loader gaps, and reports parse
+failures per file without echoing source. Full parsing never implies complete
+runtime closure, require-binding/optionality analysis or transitive/native
+dependency acceptance. Parser provenance is an exact installed distribution
+plus source/license hashes and regression tests, not an independent security
+audit or release signature. Keep all prior lexical reports as historical output.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 
