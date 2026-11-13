@@ -1170,6 +1170,49 @@ selector integration, signing or release approval is established.
 No application files, credentials, Keychain or services are read or modified.
 Trusted idle host and existing Python trust are assumed.
 
+## WI-SIGN-15 — Inspect the saved Node archive without writing extracted files
+
+**Host:** same non-root Apple Silicon MacBook, existing Python 3.9+.
+**Authority:** read the exact acquired archive and ancestor metadata; decompress
+bounded data in memory only. No network, file extraction, runtime or parser execution.
+
+1. Preserve the archive in
+   `~/GuardianPosse-Node-archive-review.tz37oji3/node-v22.23.5-darwin-arm64.tar.gz`,
+   its acquisition receipt, retained builds, app stage, installed LSOA app and working Hub.
+2. Generate the focused HTML using
+   `scripts/offline/core-release/render_mac_node_archive_inspection.py --output <new.html>`.
+   In a fresh Mac Terminal tab at the normal shell prompt, use its single Copy
+   button once. No sudo, repeated downloads, builds or parser retries.
+3. The helper requires exactly 50,004,868 compressed bytes and SHA-256
+   `e7131995759b61a0170b646010d2ad35a5d37b4cb0d471f3e8317eac6f742f3d`.
+   It hashes before and after inspection and revalidates file/ancestor metadata.
+   No acquisition-receipt content or other local runtime is read.
+4. Streaming gzip/tar inspection is bounded to 512 MiB decompressed data,
+   30,000 tar headers, 256 MiB per ordinary member, 64 KiB per extended-metadata
+   header and 512-character paths. A 180-second cooperative deadline does not
+   forcibly cancel blocked operating-system reads.
+   Unsafe paths, duplicates/case collisions, privileged modes, unsupported
+   device/sparse entries, escaping links and parent type conflicts stop review.
+5. Only the exact regular `node-v22.23.5-darwin-arm64/bin/node` member is
+   individually hashed and interpreted for bounded Mach-O header/library findings.
+   Its bytes are read in memory, never written to disk or loaded as executable code.
+   Other member bodies are skipped as stream data. Return samples are limited
+   to 24 paths and 16 links; full link-graph resolution is not performed.
+6. Return only JSON between `GP_MAC_NODE_ARCHIVE_INSPECTION_BEGIN` and
+   `GP_MAC_NODE_ARCHIVE_INSPECTION_END`. Stop on success or failure; do not retry,
+   extract, install, launch Node or run the syntax review.
+
+**Configuration-management evidence:** retain handoff pins, archive hash,
+status/phase/reason, entry/header/type counts, bounded samples and Node
+member hash/size/mode plus native-header/library declarations.
+`ARCHIVE_INSPECTED_IN_MEMORY_NOT_EXECUTION_QUALIFIED` grants neither extraction
+nor execution authority. Signature-command presence is not Apple signature
+verification. Library targets, transitive closure, actual runtime version,
+startup and parser behavior remain unknown. Nonstandard references may be withheld.
+The prior workspace-authenticated checksum is reused; Mac PGP verification is
+not repeated. No application, Keychain, identity, service or Homebrew change occurs.
+Trusted idle host assumed, not hostile-filesystem or zero-write OS attestation.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

@@ -147,6 +147,15 @@ package manager, global relink, permission repair or application change occurs.
 Failures retain partial files and a local receipt without automatic retries.
 Archive acquisition is not approval of its contents, runtime closure or execution.
 
+**WI-SIGN-15** uses `render_mac_node_archive_inspection.py --output <new.html>`
+to inspect the exact saved vendor archive without another download or any
+filesystem extraction. It rechecks the compressed pin before and after bounded
+streaming gzip/tar inspection and reads the exact Node member for its hash and
+Mach-O declarations. Unsupported entries, unsafe paths and declared bounds stop
+review. Link observations do not resolve the full graph or authorize extraction.
+Apple signatures, startup, transitive library closure, private-runtime staging
+and selector integration remain separate. No Node/parser or system tool is run.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 

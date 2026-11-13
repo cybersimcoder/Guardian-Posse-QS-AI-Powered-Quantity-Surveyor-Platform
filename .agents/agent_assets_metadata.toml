@@ -4050,3 +4050,17 @@ mtime_ms = 1794584304907
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b40bd9b7-17a0-4c96-9965-f5b81fdfd186/2c7c0a4a-2dc4-480d-a8ab-e20d39e0f82c"
 storage_version_token = "1794584334270794"
 content_type = "text/html"
+
+[[outputs]]
+id = "g13KLjhcr759qiEkSJ_en"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-archive-read-only-inspection.html"
+type = "html"
+title = "MacBook — Read-only saved Node archive inspection"
+description = "WI-SIGN-15. One Copy button, bound to the already acquired archive. Rechecks its hash and inspects bounded archive entries and Node native declarations in memory. No new download, extracted files or Node execution."
+logical_id = "95d5ce61-24fb-4125-97cd-2bb3642a326b"
+content_hash = "sha256:d7fabcd8cd5ea244e5453275c8842612fa307fd58d06bec021e13934bc06268d"
+size = 17821
+mtime_ms = 1794585529719
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/95d5ce61-24fb-4125-97cd-2bb3642a326b/d5ba30d2-5c69-4a62-94f6-a9e908028f8f"
+storage_version_token = "1794585556669621"
+content_type = "text/html"
