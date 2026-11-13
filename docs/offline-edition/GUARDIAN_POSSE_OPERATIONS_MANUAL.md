@@ -1596,39 +1596,63 @@ The reviewed `.cer` is DER encoded, so its file SHA-256 equals that certificate
 fingerprint. Its public key matched the supplied CSR. That comparison did not
 prove current Mac key availability or validate Apple's trust chain.
 
-1. Use the same MacBook and normal user that created the Installer CSR. Preserve
-   the existing Application identity, Hub, LSOA, retained builds, stages and baseline.
-2. Before import, confirm the **same new Installer `.cer`** has the hash above.
-   In Terminal, type `/usr/bin/shasum -a 256` followed by a space **without pressing
-   Return**, drag the new `.cer` from Finder into Terminal, then press Return.
-   Compare the first 64 hexadecimal characters exactly. Do not import on mismatch.
-   Do not use an earlier Application-certificate download or convert/rename one
-   to force a match. Do not send the local pathname back to chat.
-3. Open **Keychain Access** and choose the existing **login** Keychain. Use
-   **File → Import Items** and select only that hash-matched public Installer
-   `.cer`. Keep the destination **login**, not System or System Roots.
-   Do not select `.p12`, `.pfx`, a private key, the CSR or an Application certificate.
-4. Keep **default trust**. Do not choose Always Trust, unlock/repair a Keychain,
-   import intermediates, replace keys or remove duplicates. If blocked by a
-   locked Keychain, unexpected credential prompt, duplicate/conflict or trust
-   error, stop and report it without retrying or changing configuration.
-5. Under **login → My Certificates**, check whether **Developer ID Installer**
-   appears. A disclosure triangle/private-key association is only a pairing
-   observation, not a signing-capability test. Do not export or open private-key data.
-6. Run the **existing unchanged** WI-SIGN-20 **Mac-Public-Signer-Identifiers.html**
-   single-copy command once. The present scoped approval covers this post-import
-   read-only check. This is justified by the changed certificate state, not a
-   repeat reboot baseline, Node review or signing probe.
-7. Return only the JSON between **GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_BEGIN** and
-   **GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_END**. Compare the returned Installer
-   fingerprint against the approved value and preserve the result even if
-   it has no matching valid identity. Do not repair or replace keys to force success.
+The current maintained handoff replaces the older manual hash/drag/import steps
+and separate read-only command. Hashing a `.certSigningRequest` proves nothing
+about the issued `.cer`; an old empty identity report is not proof of key loss.
+
+1. Prepare the current one-phase handoff in the reviewed source workspace:
+
+   ```sh
+   python3 -B scripts/offline/core-release/render_mac_installer_import.py \
+     --output "$NEW_PRIVATE_REVIEW_DIRECTORY/Mac-Guarded-Installer-Import.html"
+   ```
+
+   Preparation writes only the new HTML, never accesses a Mac/Keychain and refuses
+   existing output. It embeds both maintained helpers with verified payload bytes.
+2. On the same MacBook and normal user that created the CSR, open a fresh Terminal
+   tab at the normal shell prompt. Use **Mac-Guarded-Installer-Import.html**, not
+   the older public-inspection-only handoff. Click its single Copy button and paste
+   once. Existing approval covers this exact public import and read-only check.
+3. The command first checks its non-root Apple Silicon host, protected native
+   tools, existing owned **login** Keychain metadata and current public identities.
+   If this exact certificate is already observed, it **does not import again**.
+   A missing valid identity is a stop, not permission for repair or replacement.
+4. Otherwise, a native Mac file chooser opens. Choose the new **Developer ID
+   Installer `.cer`**, never the CSR, Application certificate, private key,
+   `.p12` or `.pfx`. No manual hashing or typed path is required.
+   The chooser may appear behind Terminal and has a two-minute deadline.
+5. The helper accepts only a safe user-owned, single-linked `.cer` of exactly
+   **1,481 bytes** whose SHA-256 matches the approved value above. A CSR or other
+   file is refused before import. Bytes and file identity/metadata are rechecked.
+6. Only approved public bytes are copied into a fresh private temporary directory
+   (0700; public copy 0600), then added once using **security add-certificates -k**
+   into the existing user's **login** Keychain, **not System or System Roots**.
+   The temporary public copy is removed afterward. No private-key import occurs.
+7. The helper automatically performs the bounded public identity inspection
+   afterward; do not run a second command. Return only JSON between
+   **GP_MAC_APPROVED_INSTALLER_PUBLIC_IMPORT_BEGIN** and
+   **GP_MAC_APPROVED_INSTALLER_PUBLIC_IMPORT_END**.
+8. Keep **default trust**. Cancel unexpected credential/unlock prompts and stop.
+   Do not choose Always Trust, unlock/repair a Keychain, import intermediates,
+   replace keys, remove duplicates or retry import to force a result.
 
 **Configuration-management evidence:** retain the approval, expected/matched
-public hash, import outcome and marked post-import report. The public report
-always retains `signerApproved:false`; it is a generic observer, not the external
-operator approval record. Its basic-policy Installer pairing observation does
-not prove actual Installer signing, timestamp access or notarization.
+public hash, command/payload hashes and marked report. Check `importAttempted`,
+`importToolSucceeded`, `importOutcome`, phase/reason and nested public identity
+report. The generic observer retains `signerApproved:false`; external operator
+approval is recorded separately. Existing-certificate observations cover the
+configured search list, not an attested per-Keychain location. Local timestamps
+are OS-clock reports, not attested freshness.
+
+The file chooser is fixed **osascript**; the only mutating native command is the
+exact public add into the existing login Keychain. Native calls use closed stdin,
+sanitized environment, bounded output and process-group termination. Selection
+has a 120-second deadline; add has 20 seconds/64 KiB; each public metadata tool
+has 15 seconds/256 KiB. No shell command is constructed from the selected path.
+A timeout/failure after an add attempt or action interruption means an **unknown
+outcome**, never automatic rollback or proof that nothing changed. No automatic
+retry occurs. Public certificate visibility/basic-policy pairing is not actual
+Installer signing, timestamp access, notarization or private-key operability.
 
 No app/package signing, build execution, notarization, installation, private-key
 export, Application-key changes, trust override, service changes, restart or

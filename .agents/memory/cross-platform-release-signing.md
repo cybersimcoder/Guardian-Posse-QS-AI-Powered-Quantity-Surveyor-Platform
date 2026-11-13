@@ -147,3 +147,17 @@ authority record is not evidence of successful Mac import, current private-key
 availability, Apple default trust, signing operability, timestamp/notarization,
 or release acceptance. Import approval does not authorize signing, trust repair,
 Keychain unlock, private-key export or changes to the approved Application identity.
+
+Use one guarded current-phase file-selection/import handoff when the operator
+confuses a CSR with its issued certificate. Validate the exact approved public
+certificate bytes before any Keychain write; do not rely on filename or manual
+drag/hash instructions alone.
+
+**Why:** A post-import report still contained no Installer candidate, and its
+accompanying hash matched the CSR rather than the approved certificate. That
+handoff mismatch did not establish missing private keys or broken trust.
+
+**How to apply:** Reject CSR/Application files before import, skip an already
+observed exact certificate, perform the public check in the same phase, and
+report uncertain add/interruption outcomes without claiming rollback. Preserve
+the approved keys; never use this mismatch as authority to repair or reissue.

@@ -146,11 +146,12 @@ class OperatorManualTests(unittest.TestCase):
     def test_public_installer_import_pins_bytes_and_preserves_scope(self):
         section = self.text.split("## WI-SIGN-22", 1)[1].split("## WI-QUAL-01", 1)[0]
         for phrase in ("27dc817940d33c719c09ad70238e6f7c0fe2502814222b661dcb9d8673a8a0e9",
-                       "4QUDTVQXHN", "/usr/bin/shasum -a 256", "File → Import Items",
+                       "4QUDTVQXHN", "render_mac_installer_import.py", "security add-certificates -k",
                        "not System or System Roots", "default trust", "Do not choose Always Trust",
-                       "existing unchanged", "Mac-Public-Signer-Identifiers.html",
-                       "GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_BEGIN",
-                       "GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_END", "signerApproved:false",
+                       "does not import again", "Mac-Guarded-Installer-Import.html",
+                       "GP_MAC_APPROVED_INSTALLER_PUBLIC_IMPORT_BEGIN",
+                       "GP_MAC_APPROVED_INSTALLER_PUBLIC_IMPORT_END", "signerApproved:false",
+                       "1,481 bytes", "before import", "unknown", "No automatic",
                        "releaseReady", "private-key", "No app/package signing"):
             self.assertIn(phrase, section)
 

@@ -4120,3 +4120,17 @@ mtime_ms = 1794591366003
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/472cabcd-5af5-411d-af77-7469b50d9f75/350c378f-6c72-4d01-8e41-78915e16e67b"
 storage_version_token = "1794596130824149"
 content_type = "text/html"
+
+[[outputs]]
+id = "5n9za5IvBlU-pVZc3IaVo"
+uri = "file://generated-artifacts/mac-guarded-installer-import/Mac-Guarded-Installer-Import.html"
+type = "html"
+title = "Current phase — guarded Installer certificate import"
+description = "Replaces the manual hash/drag/import steps and separate old inspection. One copy button; native Mac file chooser; exact approved public-certificate check; import only if absent; automatic public identity check. Uses the existing import approval, not signing or trust-repair authority."
+logical_id = "22a34c49-51a7-464c-8063-7ae154a4464b"
+content_hash = "sha256:058f6bce36e5b8d20fd952bada6f6f37c872c08cde2721a9c40c2e0e666e9b27"
+size = 19631
+mtime_ms = 1794598121083
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/22a34c49-51a7-464c-8063-7ae154a4464b/547251c1-6cda-443e-8946-489ce42bb72c"
+storage_version_token = "1794598165703258"
+content_type = "text/html"
