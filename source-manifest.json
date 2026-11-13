@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "8399065bbf7f33661d8078ca1a5a481d304a9ef0",
+  "workspaceCommit": "722841dfa93931fdab9e9f2631ccc1a83c225e40",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "04096b70c10f852bba6c47addff23c0ac70c4010b23c4defe4cc49d028b588bf",
+  "inventorySha256": "9f7290b188b9ae50d6edd8a183b19680e729eeaa74e8cbebcd24f3b69a37f88e",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -10609,6 +10609,24 @@
       "mode": "100644",
       "bytes": 7209,
       "sha256": "46dec64914a6391c5f68ced7e83fccfd8fa2c6fb1199d4d790d1bffa51e7a967"
+    },
+    {
+      "path": "artifacts/api-server/src/services/aurSnapshotExport.live.test.ts",
+      "mode": "100644",
+      "bytes": 2725,
+      "sha256": "ef8354ceeb77c5db84fbebbcbe81f884567d2fa7eb4e8a2d74d7a08414a6eb56"
+    },
+    {
+      "path": "artifacts/api-server/src/services/aurVerification.live.test.ts",
+      "mode": "100644",
+      "bytes": 5989,
+      "sha256": "a8577ee2dbb24eba9ab72f2989471b56e4288b2cb5451e58a8a2cde35e77c860"
+    },
+    {
+      "path": "artifacts/api-server/src/services/aurVerification.ts",
+      "mode": "100644",
+      "bytes": 2666,
+      "sha256": "ef30fb007fc3b8995047a3f3ea64e3fed241871dc1f07d059a619672d1a2b784"
     },
     {
       "path": "artifacts/api-server/src/services/bem.smoke.test.ts",
@@ -39783,6 +39801,12 @@
       "sha256": "0aad03c17afdacbb9b03ae6491cc563de9881718b5035adb9b7be824b9c7af78"
     },
     {
+      "path": "docs/offline-edition/GOVERNANCE_CUSTOMER_ALPHA.md",
+      "mode": "100644",
+      "bytes": 5148,
+      "sha256": "3578beec4cd1bff1f7d3398cf754f06b1647d6a76d39eefd6b63f271a38b5ff0"
+    },
+    {
       "path": "docs/offline-edition/GP_RTOS_BRIDGE_HANDOFF_CHECKLIST.md",
       "mode": "100644",
       "bytes": 9984,
@@ -46203,6 +46227,12 @@
       "sha256": "ce42f43a14a170c7ad5fd627045bfa86545ffa49f2b94151c2e8ee9c2dfbe3db"
     },
     {
+      "path": "lib/governance-documents/aur-integrity.mjs",
+      "mode": "100644",
+      "bytes": 14952,
+      "sha256": "c146f5184f6646a104e2ebd46f7bdf6b8dfd5f7a5b14461d163f9c73d5b800f0"
+    },
+    {
       "path": "lib/governance-documents/package.json",
       "mode": "100644",
       "bytes": 342,
@@ -49047,6 +49077,12 @@
       "sha256": "c588fa9417d8b441507a6683b4f3fcba71579692474746a2226ccf9c25aba9ce"
     },
     {
+      "path": "scripts/offline/check-governance-alpha-config.mjs",
+      "mode": "100644",
+      "bytes": 3373,
+      "sha256": "07ea21072d4bf646e7b5c1ff976e87d445acbf1acaaad3f554177a27303966f5"
+    },
+    {
       "path": "scripts/offline/check-gp-rtos-bridge-handoff.mjs",
       "mode": "100644",
       "bytes": 5006,
@@ -49215,10 +49251,22 @@
       "sha256": "d3b881eb0a5d81a0b5b7a19c0fa6721a43031f75670d5fc45071323c64dd80fe"
     },
     {
+      "path": "scripts/offline/core-release/PACKAGING.md",
+      "mode": "100644",
+      "bytes": 10194,
+      "sha256": "04493eac56a70728ef30df44a23f67e51dcf08f2fbf64006bb62c870544c4f81"
+    },
+    {
+      "path": "scripts/offline/core-release/prepare-packages.mjs",
+      "mode": "100644",
+      "bytes": 13803,
+      "sha256": "7986519a66e8d8a908e21e1ab9518f203ea6468b5a498f6a82464328f9fadc93"
+    },
+    {
       "path": "scripts/offline/core-release/README.md",
       "mode": "100644",
-      "bytes": 5275,
-      "sha256": "e6acc752b08ab8df5c3ae6f71f607d7bb78e075f9ffba6b46790828f69074088"
+      "bytes": 5918,
+      "sha256": "2bd120742229253b70276e6b63f2b20ec0c733ab828ec5da107c4334049c5a39"
     },
     {
       "path": "scripts/offline/core-release/sign-manifest.mjs",
@@ -49251,6 +49299,12 @@
       "sha256": "64de85e7487dbea03ff85cadfdd433704f2bb8b242acbbb04c467e5a69c21ed3"
     },
     {
+      "path": "scripts/offline/core-release/tests/prepare-packages.test.mjs",
+      "mode": "100644",
+      "bytes": 12913,
+      "sha256": "95abc673c34f3863654838e9dcd20fcaad95c9585865a717fa957ef6f6937c8e"
+    },
+    {
       "path": "scripts/offline/core-release/verify-release.mjs",
       "mode": "100644",
       "bytes": 1069,
@@ -49273,6 +49327,12 @@
       "mode": "100644",
       "bytes": 3479,
       "sha256": "92eadddf42a8813debd9ba35acd938e2d92f9a24a34bea6181c8aa07848f1445"
+    },
+    {
+      "path": "scripts/offline/export-aur-snapshot.mjs",
+      "mode": "100644",
+      "bytes": 3262,
+      "sha256": "0a71eb4c6fa71484a55324364d924e0690cadef8a45b8d0902f3b24e456a2f68"
     },
     {
       "path": "scripts/offline/export-installation-notes.mjs",
@@ -51153,6 +51213,12 @@
       "sha256": "16b4c07d40efdeab5b993f1df3518dbaf298bc73d87ace2c606f6c29b6c7faf1"
     },
     {
+      "path": "scripts/offline/test-aur-integrity.mjs",
+      "mode": "100644",
+      "bytes": 10979,
+      "sha256": "d473a481604fbbbbb42e1813cad0ec26b1375245e554401bf3337a9fd19cb34e"
+    },
+    {
       "path": "scripts/offline/test-build-isolated-mac-hub.cjs",
       "mode": "100644",
       "bytes": 23913,
@@ -51243,6 +51309,12 @@
       "sha256": "bc9d82a63b2ca118709659703121cec6f4120f38d238aacdc4834720a3cc0eab"
     },
     {
+      "path": "scripts/offline/test-export-aur-snapshot.mjs",
+      "mode": "100644",
+      "bytes": 3502,
+      "sha256": "05b701b5a9f2f6be7d5606f87180cf2f7f56fce180ae941e3d4deb66a905e9e4"
+    },
+    {
       "path": "scripts/offline/test-first-install-coverage.mjs",
       "mode": "100644",
       "bytes": 3107,
@@ -51259,6 +51331,12 @@
       "mode": "100644",
       "bytes": 3419,
       "sha256": "d776366d808fe9ca30cfa93c64f2409b5ba3f59205743d1d1b0778a868e8ad5a"
+    },
+    {
+      "path": "scripts/offline/test-governance-alpha-config.mjs",
+      "mode": "100644",
+      "bytes": 3829,
+      "sha256": "e41d5ff4e7280a71efd19273910af08942ef4d916edc4c5ddff35d378865f89f"
     },
     {
       "path": "scripts/offline/test-governance-chain-catalogue.mjs",
@@ -52579,6 +52657,12 @@
       "mode": "100644",
       "bytes": 9329,
       "sha256": "5e2f0e3ab26613efe6210f8724da1c8376040574814b1abb1e2b2fa90897ce13"
+    },
+    {
+      "path": "scripts/offline/verify-aur.mjs",
+      "mode": "100644",
+      "bytes": 3071,
+      "sha256": "5cebd683c035af6651dd2fece312e00864cd493b606c8386e624164e31f24d89"
     },
     {
       "path": "scripts/offline/verify-cached-pnpm.cjs",
