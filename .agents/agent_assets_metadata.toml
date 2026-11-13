@@ -4008,3 +4008,17 @@ mtime_ms = 1794581012686
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/42427fa8-ccaa-4558-b5f5-3659780a8212/c5ea8b2d-0b39-4337-9e02-98fb1501ece4"
 storage_version_token = "1794581028943861"
 content_type = "text/html"
+
+[[outputs]]
+id = "h6YYWbh7gtcw-R6QNwNIC"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-candidate-read-only-inspection.html"
+type = "html"
+title = "MacBook — Read-only Node candidate inspection"
+description = "WI-SIGN-13. One Copy button; reads only the exact Node candidate and its local installation receipt. No Node execution, copying, installation or permission changes."
+logical_id = "8308ba2b-4445-4e6a-8699-9278cd091715"
+content_hash = "sha256:a2776c3b99c23e982fe81bb89c47c82557e56a91a8511590c018a8c179769d09"
+size = 12274
+mtime_ms = 1794583547650
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8308ba2b-4445-4e6a-8699-9278cd091715/84323ed2-aca9-4bbd-be3a-90ff2279d6ea"
+storage_version_token = "1794583572736594"
+content_type = "text/html"

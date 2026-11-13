@@ -1085,6 +1085,45 @@ phase, runtime dependency closure, public-content approval and native signing
 gates remain open. Metadata assumes a trusted idle host, not hostile-filesystem
 or zero-write OS attestation; checksums are not signatures.
 
+## WI-SIGN-13 — Inspect the exact alternative Node bytes without execution
+
+**Host:** the same non-root Apple Silicon MacBook, existing Python 3.9+.
+**Authority:** read the exact discovered executable and local installation receipt;
+no execution, copying, installation, permission repair or runtime approval.
+
+1. Preserve Z5LE81, the existing app stage, installed LSOA app, working Hub and all
+   earlier reports. Do not repeat staging, builds or the failed syntax review.
+2. Generate the focused handoff using
+   `scripts/offline/core-release/render_mac_node_candidate.py --output <new.html>`.
+   Use its single Copy button in a fresh Mac Terminal tab at the normal shell
+   prompt. No sudo. Keep the host idle; exit any log viewer with q first.
+3. Inspect only `/opt/homebrew/Cellar/node@22/22.23.1/bin/node` (maximum 256 MiB)
+   and `/opt/homebrew/Cellar/node@22/22.23.1/INSTALL_RECEIPT.json` (maximum 1 MiB).
+   Both reads share a 30-second cooperative deadline, not forced cancellation
+   of blocked filesystem calls. No directory listing or symlink following occurs.
+4. The exact known group-writable Cellar ancestor is observed for this diagnostic
+   read only, never repaired or accepted by the original parser selector.
+   Other group-writable paths, unexpected owners, world-writable paths, linked
+   inputs, hardlinked leaves and changed inputs stop their read.
+5. Return only JSON between `GP_MAC_NODE_CANDIDATE_BYTES_BEGIN` and
+   `GP_MAC_NODE_CANDIDATE_BYTES_END`. Preserve refusals; no automatic retry.
+   `CANDIDATE_BYTES_OBSERVED_NOT_QUALIFIED` grants no execution or copying authority.
+
+**Configuration-management evidence:** retain command/payload pins, status,
+phase/reason, binary SHA-256/size and ancestry, thin ARM64 header findings,
+bounded Mach-O declarations (4 MiB / 4,096 commands) and receipt observation.
+Declared library/rpath references are sanitized and their targets are not read.
+Receipt output includes only its hash/metadata and boolean bottle facts, not raw
+contents. Missing or refused receipt evidence is a provenance gap.
+Hashes and local receipts are not publisher signatures; a signature load command
+is not signature verification. Actual Node version, startup, library resolution,
+retained-build association and runtime closure remain unknown. Copying bytes out
+of a writable ancestor cannot establish trusted origin. Trusted idle host assumed,
+not hostile-filesystem, zero-write, sandbox or zero-egress attestation.
+No native executable or system inspection tool, Keychain, service or application
+is invoked. Public-content, private-runtime staging, selector integration and
+native signing gates remain separate.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

@@ -127,6 +127,16 @@ version, retained-build provenance, architecture or execution qualification.
 No candidate is automatically selected and no global permission/link changes
 or weakening of the original parser gate is authorized.
 
+**WI-SIGN-13** uses `render_mac_node_candidate.py --output <new.html>` for
+read-only byte inspection of the exact Node candidate found by WI-SIGN-12.
+It hashes the fixed `node@22/22.23.1/bin/node`, parses bounded thin-ARM64
+Mach-O declarations and observes the exact local installation receipt without
+executing any native tool. The known writable Cellar ancestor is diagnostic
+evidence only, never accepted by the original selector. Library targets are
+not read; hashes/local receipts and signature-command presence do not establish
+publisher trust, actual runtime version, signature validity or dependency closure.
+No copy, permission repair, private-runtime approval or parser retry occurs.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 
