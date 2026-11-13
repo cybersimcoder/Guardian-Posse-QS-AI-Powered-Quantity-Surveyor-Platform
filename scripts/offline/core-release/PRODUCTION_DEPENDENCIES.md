@@ -1,0 +1,150 @@
+# Production dependencies — guarded candidate producer
+
+`materialize-production-dependencies.mjs` implements the production dependency
+step. It does **not** assemble the entire Hub resource tree, sign or install an
+app, approve dependencies, or establish native/application acceptance.
+
+The single operator starting point is
+`docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md`, WI-SIGN-25.
+This reference is not an executable Mac handoff.
+
+## Inputs and authority
+
+- A clean canonical checkout at a full, independently selected source commit.
+- A **completed Mac ARM64 build of that same source**, its staged source and
+  original or resumed records directory. Supply the externally retained
+  SHA-256 of `build-receipt.json`. The producer verifies its source identity,
+  completion state, postbuild source inventory and complete compiled artifact
+  inventory. Old Z5LE81 bytes remain historical; they cannot stand in for a
+  newly selected source commit.
+- The existing approved private Node v22.23.5 executable and its successful
+  WI-SIGN-24 receipt, with an externally supplied receipt SHA-256. The running
+  executable must be that exact private path and binary digest. The expected
+  vendor Apple Team reference stays unresolved; GP certificate pins do not change.
+- A regular-file pnpm **10.26.1** package root, including its complete tool
+  contents, and a separate reviewed tool inventory with an external hash.
+  An entry-script hash or `pnpm --version` alone does not approve the other files.
+- A new, separate, owned private output. It must not overlap source, retained
+  build, records, tools or the qualified Node directory. Existing outputs stop.
+
+`--inspect-pnpm /absolute/package/root` reads the complete tool tree and prints
+`gp.pnpm-tool-review-proposal.v1`; it does not run pnpm or grant approval.
+The separately approved `gp.pnpm-tool-review.v1` document has exactly the reviewed
+`version`, `entry` and sorted `files` records from that proposal. Its external
+hash is an operator custody/approval input, not a signature or proof of vendor
+authenticity. Never merely relabel a proposal or self-approve its generated hash.
+Public registry/source provenance and all tool bytes must be reviewed separately.
+Symlink-based global shims are not a tool package root.
+
+## Read-only planning
+
+The CLI accepts explicit `--plan` or `--materialize`, never implicit execution.
+Plan verifies inputs and prints gaps/authority scope without starting pnpm,
+creating output, downloading anything or changing files. These are reference
+arguments; replace every variable with an actual reviewed value:
+
+```sh
+"$APPROVED_PRIVATE_NODE" \
+  scripts/offline/core-release/materialize-production-dependencies.mjs \
+  --plan \
+  --source "$CLEAN_CANONICAL_SOURCE" --expected-source "$FULL_SOURCE_COMMIT" \
+  --build-source "$MATCHING_COMPLETED_BUILD_SOURCE" \
+  --build-records "$MATCHING_BUILD_RECORDS" \
+  --build-receipt-sha256 "$EXTERNAL_BUILD_RECEIPT_HASH" \
+  --pnpm-root "$REVIEWED_PNPM_PACKAGE_ROOT" \
+  --pnpm-review "$APPROVED_TOOL_REVIEW_JSON" \
+  --pnpm-review-sha256 "$EXTERNAL_TOOL_REVIEW_HASH" \
+  --node-receipt "$SUCCESSFUL_PRIVATE_NODE_RECEIPT" \
+  --node-receipt-sha256 "$EXTERNAL_NODE_RECEIPT_HASH"
+```
+
+Do not execute with unknown paths, pins or unreviewed tools.
+
+## Explicit materialization
+
+After separate approval for that exact Mac operation, use the same reviewed
+inputs with `--materialize --output "$NEW_PRIVATE_OUTPUT"`.
+By default the manager runs **offline with no fallback**, in a fresh empty
+private store. Thus registry dependencies will normally stop in this mode.
+For a connected preparation run, the additional **`--fetch`** flag explicitly
+permits locked registry downloads into the new private store. It never
+silently falls back from offline to online. No historical cache/store is reused
+or written; cache-assisted/disconnected production preparation is not implemented.
+
+The producer copies only inventoried source/build bytes and reviewed tool bytes
+to its own private working area, then uses the same qualified Node to run pnpm
+version validation and:
+
+```text
+pnpm --filter=<source-bound API package> deploy --legacy --prod
+```
+
+The actual argv also fixes the isolated store/config/state directories, frozen
+lockfile, hook disabling, manager-version handling, registry and hoisted linker.
+`npm_config_ignore_pnpmfile=true` and `npm_config_ignore_scripts=true` are set
+in the stripped child environment **before manager startup**. Command flags
+alone did not prevent a project pnpmfile from running during `--version` in the
+real local fixture. No source hooks, lifecycle scripts or package entry points
+are intentionally run.
+
+pnpm's maintained hoisted linker creates the new dependency layout. The producer
+does not dereference/flatten the original pnpm store or rewrite package imports.
+It explicitly disables symlink-preferred executables and extended Node paths;
+ordinary pnpm defaults can otherwise produce forbidden `.bin` links.
+Unexpected links, virtual stores and shims pointing into the private build
+directory stop the operation rather than being silently rewritten or dropped.
+
+## Outputs and later gates
+
+```text
+new-private-output/
+  dependencies/node_modules/...
+  dependency-bundle-receipt.json
+  dependency-review-proposal.json
+  pnpm-version.log
+  pnpm-deployment.log
+  work/...                         # NOT package payload
+```
+
+Every deployed package file, license and data asset is retained, including nested
+dependencies and bins. Only the exact install metadata `.modules.yaml` and
+`.pnpm/lock.yaml` is excluded from the payload; its hashes remain in the proposal.
+Nothing removes tests/templates merely to pass inspection. Key material, unsafe
+names, case/Unicode collisions, special files, links, excessive sizes and input
+drift cause a stop. Credential-named source npm configuration is refused.
+Original build/source/tool inputs and the frozen lockfile are rechecked.
+
+The candidate is intended for the future resource location
+`hub/artifacts/api-server/node_modules`, **not** as the entire app input.
+Full API/SDK/frontend outputs, owner helper/protocol, Node runtime and license,
+other runtime data and source-to-output binding remain separate assembly inputs.
+`prepare-native-resources.mjs` still requires a complete existing resource tree.
+This dependency proposal is not a `gp.native-hub-resource-review.v1` approval.
+Potentially legitimate vendor `.pem`/database assets are reported for separate
+native-resource review; the producer does not rename them or weaken that scanner.
+
+Even successful output is `PRODUCTION_DEPENDENCIES_STAGED_NOT_QUALIFIED`.
+Hoisted resolution changes layout; version constraints, exports/peers, singleton
+semantics, dynamic imports, disabled-hook generated assets, native ABI/libraries,
+data paths and target runtime behavior still require qualification. Never
+reinterpret the earlier 22 external import candidates or 129 loader-alias
+initializers as a complete dependency graph.
+
+Children have a stripped environment, bounded logs/deadlines and private process
+groups. This is not an OS filesystem/network sandbox, hostile-host defense or
+disk quota. Preserve failed stages and receipts; no automatic retry or cleanup.
+No working Hub/LSOA, historical build, global tools, keys, trust or services are
+changed. No app is launched, installed, signed, notarized, published or marked ready.
+
+## Source verification
+
+```sh
+node --test scripts/offline/core-release/tests/production-dependencies.test.mjs
+```
+
+Fixtures exercise actual file copies and refusal paths. The integration fixture
+uses real installed pnpm 10.26.1 in offline mode, workspace-only packages and
+deliberately failing pnpmfile/lifecycle/package-code sentinels. It preserves data,
+licenses and bins and omits development dependencies without running those
+sentinels. A test-only runtime-gate injection permits this on Linux; CLI users
+have no bypass flag. This is not actual Mac dependency/native qualification.

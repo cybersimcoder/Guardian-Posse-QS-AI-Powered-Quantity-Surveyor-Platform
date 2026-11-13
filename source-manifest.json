@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c4c6808830f7820d4609672c8d44c888aeb9a7c3",
+  "workspaceCommit": "37c960a94ba47db128d0a21886147d91a0693a5b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "507b4b93b50d0dd28541ad69875a071a6451b954ebdd8812f4caf0107fe65d8e",
+  "inventorySha256": "0e60a8043b1695fc0415f92a00866b6359be5263e02071148aacba0a6157a00f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -39839,8 +39839,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 227319,
-      "sha256": "1f22091d21f69dae51de443f347c9aaa48715e27d27fac80bd9e65651b772b7e"
+      "bytes": 230093,
+      "sha256": "a19c2abb1b6520ed74beea1d7cde90695a9dc54808858f57c42df3e5133b31e7"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -49365,6 +49365,12 @@
       "sha256": "d3b881eb0a5d81a0b5b7a19c0fa6721a43031f75670d5fc45071323c64dd80fe"
     },
     {
+      "path": "scripts/offline/core-release/materialize-production-dependencies.mjs",
+      "mode": "100644",
+      "bytes": 19143,
+      "sha256": "80a919767b389688f38918f2fab96fa5247f18dc925d00432188148522ae3d5c"
+    },
+    {
       "path": "scripts/offline/core-release/NATIVE_APP.md",
       "mode": "100644",
       "bytes": 10370,
@@ -49403,8 +49409,8 @@
     {
       "path": "scripts/offline/core-release/plan-native-bundle.mjs",
       "mode": "100644",
-      "bytes": 7909,
-      "sha256": "eecc4b0c22dd95c74e14876f82c161b404ec5e70b6082dc1d13826311a2beeba"
+      "bytes": 8870,
+      "sha256": "ac6b3c20153ea7da0c7932c378a32bb56487b2682b96e89dddfce0b4c9a54b8b"
     },
     {
       "path": "scripts/offline/core-release/prepare-native-resources.mjs",
@@ -49423,6 +49429,18 @@
       "mode": "100644",
       "bytes": 13390,
       "sha256": "e9b0cf73dc1999d2bcfc1edb1ac5242f72e62728c0aa582600b139f5a7827ee9"
+    },
+    {
+      "path": "scripts/offline/core-release/PRODUCTION_DEPENDENCIES.md",
+      "mode": "100644",
+      "bytes": 7984,
+      "sha256": "481cc89cb1ff6aefe706b9524d7e92a69699d6af0c65da1d8ec1a4cbf9557d71"
+    },
+    {
+      "path": "scripts/offline/core-release/production-dependency-inputs.mjs",
+      "mode": "100644",
+      "bytes": 5431,
+      "sha256": "7d29c0691437ae2313ef03bf4f54c32f6cfd9fec8287f43f31a2d2d4892c3ca5"
     },
     {
       "path": "scripts/offline/core-release/qualify_mac_build_node.py",
@@ -49523,8 +49541,8 @@
     {
       "path": "scripts/offline/core-release/RESOURCE_PREPARATION.md",
       "mode": "100644",
-      "bytes": 9426,
-      "sha256": "f470eed1c4d2e2854e1c2321180beea148e732b2933561287e6b0ea076c49a26"
+      "bytes": 9847,
+      "sha256": "9c9f3375a055defba4622f6fac0068c2fc903b7daeab491241108a8e3be365f2"
     },
     {
       "path": "scripts/offline/core-release/review_mac_api_ast.py",
@@ -49625,8 +49643,8 @@
     {
       "path": "scripts/offline/core-release/tests/plan-native-bundle.test.mjs",
       "mode": "100644",
-      "bytes": 9319,
-      "sha256": "1d7864b163ae4cd69d26ec791416805cee0a1729c970b0620084c596f829bc0c"
+      "bytes": 9673,
+      "sha256": "104f40a4b5b92d2229312c8ac0aa702f8cc93b776ee1dfa2b068bab0d9431b47"
     },
     {
       "path": "scripts/offline/core-release/tests/prepare-native-resources.test.mjs",
@@ -49639,6 +49657,12 @@
       "mode": "100644",
       "bytes": 12913,
       "sha256": "95abc673c34f3863654838e9dcd20fcaad95c9585865a717fa957ef6f6937c8e"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/production-dependencies.test.mjs",
+      "mode": "100644",
+      "bytes": 17788,
+      "sha256": "dbb355eec1757cff7206a7943fe495ec90156ecc243c1bb4922c9b8e77f48904"
     },
     {
       "path": "scripts/offline/core-release/tests/test_mac_api_ast.py",
