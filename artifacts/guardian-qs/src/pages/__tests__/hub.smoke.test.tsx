@@ -217,7 +217,8 @@ describe("Hub homepage — smoke", () => {
         "[data-plugin-runtime-error-modal], [aria-label*='error' i], .vite-error-overlay",
       );
       expect(errorOverlay).toBeNull();
-      expect(screen.getByTestId("landing-telemetry")).toBeTruthy();
+      expect(screen.getByTestId("landing-hero")).toBeTruthy();
+      expect(screen.queryByTestId("landing-telemetry")).toBeNull();
     },
     25_000,
   );
@@ -322,9 +323,9 @@ describe("Hub homepage — smoke", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
-      .toBe("Start a project. Bring your data. Keep control.");
+      .toBe("Start a Nuclear project. Bring your data. On Prem or Cloud available.");
     expect(screen.getByTestId("hero-start-project").getAttribute("href")).toBe("/dashboard?start=project");
-    expect(screen.getByTestId("hero-radiological-demo").getAttribute("href")).toBe("/demo-station");
+    expect(screen.queryByTestId("hero-radiological-demo")).toBeNull();
   });
 
   it("links the VeriGate product to its registered artifact route when the library is open", () => {
