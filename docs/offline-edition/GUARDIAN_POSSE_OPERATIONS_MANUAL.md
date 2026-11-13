@@ -918,6 +918,42 @@ outside the retained inventories is not approved release input. These checks
 assume an idle trusted host, not hostile-filesystem attestation; checksums are
 not signatures or independent approval.
 
+## WI-SIGN-09 — Scan retained API import candidates without execution
+
+**Host:** the same non-root Apple Silicon MacBook holding the unchanged retained build.
+**Authority:** read retained evidence and inventoried API code bytes only.
+No JavaScript/package execution, Node/pnpm invocation, dependency preparation,
+copying/installing, stage mutation, Keychain access, signing or network request.
+
+1. Continue from the retained-availability result. Use the original successful
+   staging JSON to bind the same retained receipt, inventory hashes and counts.
+2. Generate a new handoff with `render_retained_mac_dependencies.py`, supplying
+   `--external-imports`, `--staging-report`, `--retained-folder` and a new
+   `--output` HTML path under `generated-artifacts/`.
+3. Keep the retained build idle. Open the handoff on the MacBook and run its
+   single command once in a fresh Terminal tab with existing Python 3.9+, no sudo.
+4. Return only JSON between `GP_RETAINED_API_IMPORTS_READ_ONLY_BEGIN` and
+   `GP_RETAINED_API_IMPORTS_READ_ONLY_END`. Success is
+   `STATIC_IMPORT_CANDIDATES_REVIEW_REQUIRED`, never a complete import graph.
+5. Review candidates across every inventoried API code output, including both
+   required entrypoints and lazy chunks. Literal static/dynamic import,
+   export-from and require candidates are advisory. The lexical helper is not
+   a JavaScript parser and can have false positives/omissions. It reports opaque
+   templates, nonliteral loader calls and slash-grammar heuristic sites.
+6. A zero counter does not remove limitations for aliased/computed loaders,
+   conditional exports, non-code assets, transitive/native modules or other
+   applications. No single candidate proves a mandatory package; no absent
+   candidate authorizes leaving out a package. Runtime closure remains unestablished.
+7. Preserve failures and return sanitized results. Do not rebuild, restage or
+   change receipts to force a pass. The local public-content checklist and all
+   dependency/tool/input approval and signing gates remain separate.
+
+**Configuration-management evidence:** retain source/record pins, command/payload
+hashes, per-file hashes, candidate classes and explicit analysis gaps. Bounds are
+4,096 inventoried code files, 32 MiB per file and 256 MiB total; out-of-bound scans
+stop rather than silently skipping files. Checksums remain consistency evidence,
+not signatures, independent attestation or release approval.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

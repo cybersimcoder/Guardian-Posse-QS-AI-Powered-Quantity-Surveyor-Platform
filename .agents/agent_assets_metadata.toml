@@ -3952,3 +3952,17 @@ mtime_ms = 1794536785774
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/904d6936-1fd9-4c75-8e8c-e64fc002a1bd/ba52f5fe-5851-45b3-845f-3ac787e0a90c"
 storage_version_token = "1794536825063444"
 content_type = "text/html"
+
+[[outputs]]
+id = "TlJs900wdFa5uoQXzZaIG"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-api-imports-read-only.html"
+type = "html"
+title = "MacBook API external-import check — Z5LE81"
+description = "One read-only scan of inventoried API entrypoints, worker and lazy chunks. Reports literal import candidates and analysis gaps without executing JavaScript, copying dependencies or signing."
+logical_id = "d2ddd1bc-f0e7-4bce-9535-9975bbce2468"
+content_hash = "sha256:f52e8f84d3b09e149ab9767a2df4b69ba5b87925dc8a686d79e2eb8c1db95aea"
+size = 32591
+mtime_ms = 1794537271763
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d2ddd1bc-f0e7-4bce-9535-9975bbce2468/9c7b8c39-cb38-44a0-9975-c5e1672fa677"
+storage_version_token = "1794537283606676"
+content_type = "text/html"

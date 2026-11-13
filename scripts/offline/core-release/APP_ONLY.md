@@ -70,6 +70,15 @@ scans global caches, executes Node/package code, installs or copies dependencies
 Uninventoried dependency metadata is availability evidence, not approved release
 input or lockfile/transitive/native-module qualification.
 
+**WI-SIGN-09** uses the retained renderer's `--external-imports` mode to scan
+every inventoried API `.js`/`.mjs`/`.cjs` output, including API and worker
+entrypoints and lazy chunks. This standard-library lexical scanner returns
+literal candidates, not syntax-verified imports or complete dependency closure.
+Opaque templates, computed/aliased loaders and regex/division ambiguities remain
+explicit limitations even when counters are zero. No JavaScript, package code
+or build tool is executed; no dependencies are copied/installed and no import
+candidate alone grants approval to include or omit a package.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 
