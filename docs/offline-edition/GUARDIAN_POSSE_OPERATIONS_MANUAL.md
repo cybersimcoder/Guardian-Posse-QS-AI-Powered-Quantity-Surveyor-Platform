@@ -1753,6 +1753,60 @@ No Node/parser execution, stage or retained-build read, Application re-signing,
 new keys, private-key export, Keychain unlock, trust override, notarization,
 installation, service change, repeated baseline, restart or reboot is authorized.
 
+## WI-SIGN-24 — Qualify the approved private Node build runtime
+
+**Host:** the same non-root Apple Silicon MacBook/operator, Python 3.9+.
+**Authority:** operator-approved exact official Node v22.23.5 Darwin ARM64 release
+provenance for isolated build preparation. This uses the independently recorded
+Node release PGP key and authenticated archive checksum as the vendor authority,
+with Apple strict signature validity as an additional check. The independently
+expected Node Apple Team reference remains **unresolved**, not inferred from
+the executable. GP Application/Installer certificate pins are unchanged.
+Historical WI-SIGN-18 observations remain historical; do not rewrite their
+unresolved result or repeat WI-SIGN-23's consumed signing approval.
+
+1. Prepare a new self-contained handoff from reviewed source and the existing
+   exact Acorn 8.16.0 package; preparation never executes Mac tools:
+
+   ```sh
+   python3 -B scripts/offline/core-release/render_mac_build_node.py \
+     --parser-root "$REVIEWED_ACORN_8_16_0_PACKAGE_ROOT" \
+     --output "$NEW_PRIVATE_REVIEW_DIRECTORY/Mac-Private-Build-Node-Qualification.html"
+   ```
+
+   The renderer refuses existing output and changed parser/license/policy bytes.
+   It embeds the maintained sources, signed-release policy, parser and license in
+   a payload-hash-checked command. This checksum is not a release signature.
+2. On the MacBook, preserve Z5LE81, `bwcaebkh`, the working Hub/LSOA, original Node
+   signature-inspection stage, archive, receipts and certificate-probe folders.
+   Open the handoff, use its single Copy button and paste once in a fresh
+   Terminal tab at the normal prompt. No sudo or global tools/trust repair.
+3. The command revalidates exact historical Node/receipt hashes, ownership/modes,
+   ARM64 metadata and host minimum OS. It creates a **new private sibling**
+   `~/GuardianPosse-Node-build-runtime.*`, copies only the exact Node, verifies its
+   Apple strict signature and activates only the new copy (0700). The historical
+   source stays 0600 and unmodified. Official manifest signature verification was
+   performed in the review workspace; the command does not claim to repeat it.
+4. With a stripped environment, bounded I/O/deadlines and process-group cleanup,
+   it runs exact-version startup, the pinned synthetic parser fixture and only
+   then Z5LE81's API AST review. Synthetic source deliberately contains a throw
+   which must be parsed, never evaluated. No API/dependency code, package manager
+   or Hub backend is executed. The existing global/Homebrew selector is unchanged.
+5. Return only marked JSON. Preserve the new private qualification receipt and
+   folder after success or failure. Stop; no automatic retry, deletion or repair.
+   An uncertain process outcome is recorded as an attempted/possibly executed
+   operation, never asserted to be a non-execution.
+
+**PRIVATE_NODE_AND_STATIC_API_REVIEW_COMPLETED_CLOSURE_REQUIRED** means the exact
+private runtime and static API review completed, not that runtime dependency
+closure was established. Parse failures remain explicit. These are local unsigned
+observations, not independent Mac attestation or an OS/network sandbox. Apple/OS
+verification may access its own caches/network. No working installation,
+services, keys, trust or global tools change; no signing, notarization, app
+startup, installation or publication occurs. Complete materialized dependencies,
+current-source native app construction, GP Developer ID signing, notarization,
+Gatekeeper and actual Mac/Pi acceptance remain separate requirements.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

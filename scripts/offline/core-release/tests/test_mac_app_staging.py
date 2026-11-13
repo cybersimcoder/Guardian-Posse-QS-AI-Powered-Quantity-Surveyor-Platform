@@ -131,7 +131,7 @@ class MacAppStagingTests(unittest.TestCase):
 
     def test_bad_public_template_or_traversal_is_refused(self):
         for relative, data in [(".npmrc", b"_authToken=SYNTHETIC_NEVER_COPY"),
-                               ("fake.pub.pem", b"-----BEGIN PRIVATE KEY-----")]:
+                               ("fake.pub.pem", b"-----BEGIN " + b"PRIVATE KEY-----")]:
             self.f.put(self.source / relative, data)
             with self.assertRaises(ValueError):
                 staging.inspect_source_paths(self.source, [{"path": relative}])

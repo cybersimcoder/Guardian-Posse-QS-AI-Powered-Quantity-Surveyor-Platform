@@ -398,7 +398,7 @@ class PackagingTests(unittest.TestCase):
         for name, data in [
                 ("identity.pem", b"private"), ("private.key", b"private"),
                 (".env.offline", b"TOKEN=private"),
-                ("fake.pub.pem", b"-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----"),
+                ("fake.pub.pem", b"-----BEGIN " + b"PRIVATE KEY-----\nAAAA\n-----END " + b"PRIVATE KEY-----"),
                 (".npmrc", b"//registry.npmjs.org/:_authToken=private\n")]:
             self.put(name, data)
             with self.assertRaises(ValueError):

@@ -63,7 +63,7 @@ def run_parser(node, driver, request):
         child.wait(timeout=10)
 
 
-def inspect(root, expected, folder, assets, run=run_parser):
+def inspect(root, expected, folder, assets, run=run_parser, node_selector=None):
     if (assets.get("parserVersion") != "8.16.0" or
             assets.get("parserSha256") != "efb0124a960b34d53f9928c4926bfcfd300bb6a3d7ab64ee949b3a8bed1c7e5f" or
             digest(assets["parserSource"].encode()) != assets["parserSha256"]):
@@ -78,7 +78,7 @@ def inspect(root, expected, folder, assets, run=run_parser):
         if digest(data) != rows[relative]["sha256"]:
             raise ValueError("changed API bytes")
         files.append({"path": relative, "sha256": rows[relative]["sha256"], "code": data.decode("utf8")})
-    node = select_node()
+    node = select_node() if node_selector is None else node_selector()
     binary_before = file_digest(node)
     result = run(node, assets["driverSource"], {
         "parserSource": assets["parserSource"], "parserSha256": assets["parserSha256"],
