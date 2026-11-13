@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "722841dfa93931fdab9e9f2631ccc1a83c225e40",
+  "workspaceCommit": "2f30bb602581f88adf8955efdc38879078513270",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "9f7290b188b9ae50d6edd8a183b19680e729eeaa74e8cbebcd24f3b69a37f88e",
+  "inventorySha256": "c2f371be280d7b7861a6dfc06e704ac6ffd259c248588eed23fc7238f3e10621",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -49227,6 +49227,12 @@
       "sha256": "14b185823023d58fc07926f53c58667c57e6d0282e3d1f2e0c6b9b41f280131a"
     },
     {
+      "path": "scripts/offline/core-release/build-native-app.mjs",
+      "mode": "100644",
+      "bytes": 12742,
+      "sha256": "11b66179d66b437ef15c9b397c58e09eae928d429cf99929264c8b732d85c4ce"
+    },
+    {
       "path": "scripts/offline/core-release/core-release.mjs",
       "mode": "100644",
       "bytes": 10856,
@@ -49251,10 +49257,16 @@
       "sha256": "d3b881eb0a5d81a0b5b7a19c0fa6721a43031f75670d5fc45071323c64dd80fe"
     },
     {
+      "path": "scripts/offline/core-release/NATIVE_APP.md",
+      "mode": "100644",
+      "bytes": 9806,
+      "sha256": "8d1ca54faa3c8910c8f3f4e5aa9a04251bca3fddd9494fa57560f733f6d7203e"
+    },
+    {
       "path": "scripts/offline/core-release/PACKAGING.md",
       "mode": "100644",
-      "bytes": 10194,
-      "sha256": "04493eac56a70728ef30df44a23f67e51dcf08f2fbf64006bb62c870544c4f81"
+      "bytes": 10427,
+      "sha256": "0d25b8f8caf73a7b9b4ca0e660b79167503b521b49fd1bf705e0ea7ae15a9b73"
     },
     {
       "path": "scripts/offline/core-release/prepare-packages.mjs",
@@ -49265,14 +49277,20 @@
     {
       "path": "scripts/offline/core-release/README.md",
       "mode": "100644",
-      "bytes": 5918,
-      "sha256": "2bd120742229253b70276e6b63f2b20ec0c733ab828ec5da107c4334049c5a39"
+      "bytes": 6306,
+      "sha256": "03cda68374a8d01d94c4cb8766f09e483e8422c12b38b7a9cff16542fa9b4217"
     },
     {
       "path": "scripts/offline/core-release/sign-manifest.mjs",
       "mode": "100644",
       "bytes": 1130,
       "sha256": "e397f4c45217d3c747a90b79dc52023a868af4115726555eeeb3766e803e49c4"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/build-native-app.test.mjs",
+      "mode": "100644",
+      "bytes": 13300,
+      "sha256": "d001be8a5cf14c5f6665775d5d1c4af62146564989eee3371c69c01b0a673e2a"
     },
     {
       "path": "scripts/offline/core-release/tests/core-release.test.mjs",
