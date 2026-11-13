@@ -16,8 +16,8 @@ const mac = { platform: "darwin", arch: "arm64", uid: 501 };
 const hash = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const git = (root, ...args) => execFileSync("git", ["-C", root, ...args], { stdio: ["ignore", "pipe", "pipe"] }).toString().trim();
 const identity = {
-  name: git(repo, "config", "user.name"),
-  email: git(repo, "config", "user.email"),
+  name: git(repo, "log", "-1", "--format=%cn"),
+  email: git(repo, "log", "-1", "--format=%ce"),
 };
 function executable() {
   const bytes = Buffer.alloc(32);
@@ -60,7 +60,7 @@ function fixture(t) {
   return { root, source, input, declared, options, save, put };
 }
 
-test("plan verifies a clean pinned source and exact external resource review without processes/writes", t => {
+test("plan verifies a clean pinned source and exact external resource review without native tools or writes", t => {
   const f = fixture(t), before = fs.readdirSync(f.root);
   const result = buildNativeApp(f.options, () => assert.fail("plan executed native command"));
   assert.equal(result.sourceCommit, f.options.expectedSource);

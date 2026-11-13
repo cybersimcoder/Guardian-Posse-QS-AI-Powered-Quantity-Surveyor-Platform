@@ -11,6 +11,10 @@ shows a native address form. Only an explicit **Open enrolled Hub** click
 invokes the separately bundled, unchanged maintained owner helper in `open`
 mode. No automatic network or Keychain action occurs on app startup.
 
+This build reference is not another installation SOP. The operator starting
+point remains `docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md`,
+with its ordered installation and configuration-management evidence checklist.
+
 The helper proves the retained local owner identity against the existing API,
 using the existing Keychain and pin protocol, then issues the one-use browser
 handoff. The app does not receive or print the private key or capability URL.
@@ -19,8 +23,8 @@ refusal from handoff issuance, not verified browser login. HTTP root UI and
 `/api` addresses need explicit ports and the same exact loopback hostname.
 Remote URLs, credentials, queries, fragments and guest fallback are refused.
 
-Only one helper runs at a time. Controls and quit/window-close are disabled
-while it is active; a 75-second timeout requests helper termination and keeps
+Only one helper runs at a time. Controls are disabled and quit/window-close
+requests are refused while it is active; a 75-second timeout requests helper termination and keeps
 retry disabled until it actually exits. This does not prove termination of
 every descendant or revoke an already issued handoff. The maintained helper
 also bounds its own API, Keychain and browser-open subprocess operations.

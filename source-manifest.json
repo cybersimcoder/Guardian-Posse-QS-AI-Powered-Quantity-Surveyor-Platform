@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "2f30bb602581f88adf8955efdc38879078513270",
+  "workspaceCommit": "1db5999e9d497ffef4a6fade3e48c71eb74cb967",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "c2f371be280d7b7861a6dfc06e704ac6ffd259c248588eed23fc7238f3e10621",
+  "inventorySha256": "4578e0430f7c0e2caccf4d155e9108018ea043f0a8b765f841254fc488465133",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -49259,8 +49259,14 @@
     {
       "path": "scripts/offline/core-release/NATIVE_APP.md",
       "mode": "100644",
-      "bytes": 9806,
-      "sha256": "8d1ca54faa3c8910c8f3f4e5aa9a04251bca3fddd9494fa57560f733f6d7203e"
+      "bytes": 10057,
+      "sha256": "a1071c5956d6eb1071858952bcbc8a7cd77b878e575a2fd13464f116777dd973"
+    },
+    {
+      "path": "scripts/offline/core-release/native-app/GuardianPosseHub.swift",
+      "mode": "100644",
+      "bytes": 7012,
+      "sha256": "778d3b4aa076670c85ad15f9b5adf7da43f232c140be64ef2d4f934bf4682866"
     },
     {
       "path": "scripts/offline/core-release/PACKAGING.md",
@@ -49289,8 +49295,8 @@
     {
       "path": "scripts/offline/core-release/tests/build-native-app.test.mjs",
       "mode": "100644",
-      "bytes": 13300,
-      "sha256": "d001be8a5cf14c5f6665775d5d1c4af62146564989eee3371c69c01b0a673e2a"
+      "bytes": 13317,
+      "sha256": "93190037b2d433201a2f92f55e380d1d61ff4f43e582527f423daa6a78813d5c"
     },
     {
       "path": "scripts/offline/core-release/tests/core-release.test.mjs",
@@ -50765,14 +50771,14 @@
     {
       "path": "scripts/offline/production-repository/export-source.mjs",
       "mode": "100644",
-      "bytes": 9538,
-      "sha256": "8c08790dbefd3f09c5a3a925cd5174fbbf49dd5f3a46da6ea50c2cd93e609366"
+      "bytes": 9544,
+      "sha256": "b00a8bac9f3137ac06252578761a601cc5cdaccc52cacd9da0e92a2c4efcf62c"
     },
     {
       "path": "scripts/offline/production-repository/export-source.test.mjs",
       "mode": "100644",
-      "bytes": 8030,
-      "sha256": "74ae8bd44b71f9b9e32c671931d3cd299bbc4a07350fb33a6786265f04ec20c4"
+      "bytes": 8809,
+      "sha256": "ed9180110fc6021444aaf2e5da283124c23d9b29b768127cb938350cc26a7524"
     },
     {
       "path": "scripts/offline/production-repository/README.md",

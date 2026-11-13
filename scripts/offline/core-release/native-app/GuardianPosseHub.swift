@@ -1,4 +1,5 @@
 import Cocoa
+import Darwin
 
 @MainActor
 final class HubDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
