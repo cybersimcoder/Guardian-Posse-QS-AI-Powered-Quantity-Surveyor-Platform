@@ -773,6 +773,43 @@ The local inventories/receipts are unsigned consistency records, not independent
 approval or hardware attestation. All successful source-test Apple outputs are
 synthetic, not evidence that a signed native app exists.
 
+## WI-SIGN-05 — Stage retained Mac app inputs without signing
+
+**Host:** the same non-root Apple Silicon MacBook holding the retained build.
+**Authority:** permission to read the selected inventoried source/build bytes and
+copy them into a new private review stage only. This is not a read-only step and
+does not authorize native building, signing, Keychain access or installation.
+
+1. Use the exact retained folder and recorded source commit already established
+   by the operator-returned build receipt. Do not rerun baseline/key probes or
+   overwrite a retained build merely to create another source label.
+2. Generate the one-phase HTML handoff with
+   `scripts/offline/core-release/render_mac_app_staging.py`, supplying
+   `--retained-folder`, `--source-commit`, and a new `--output` HTML path under
+   `generated-artifacts/`. The handoff embeds only the current preparation
+   helpers and supplements, not credentials or a full repository. It makes no
+   live-repository or source-promotion claim.
+3. On the Mac, use a fresh Terminal tab and existing Python 3.9+. Copy and run
+   the handoff's single staging command once without sudo. It checks retained
+   completion/inventory digests and bytes, then copies only inventoried files.
+   Unlisted state, dependencies and credentials are never adopted.
+4. Return only the short JSON between `GP_APP_STAGING_ONLY_BEGIN` and
+   `GP_APP_STAGING_ONLY_END`. Success remains
+   `STAGED_FOR_REVIEW_NOT_APPROVED`. Preserve the new private stage, original
+   build and installed apps. On refusal, preserve any failed stage and report
+   the sanitized result rather than rerunning or relaxing byte checks.
+5. Review the staged-input proposal and eligible public-source path/digest
+   declarations independently. The proposal is deliberately not accepted by
+   the builder as an input inventory. Runtime dependency closure and the
+   native signing toolchain remain unstaged/unreviewed. Return to WI-SIGN-04
+   only after those separate preparation/approval gates are satisfied.
+
+**Configuration-management evidence:** retain the exact handoff command/payload
+hashes and procedure-file inventory; retained source commit, completion receipt
+and final inventory hashes; staging receipt and unapproved proposal; native
+operator scope and missing dependency/tool/public-source review. These checksums
+are not release signatures, independent build attestations or signing consent.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

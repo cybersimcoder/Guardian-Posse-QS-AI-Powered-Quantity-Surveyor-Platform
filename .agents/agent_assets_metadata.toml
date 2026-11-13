@@ -3896,3 +3896,17 @@ mtime_ms = 1794519790987
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f801a95a-8b40-46d8-8313-41e350f301ce/c85521bf-7737-44a5-902d-026758b7ada2"
 storage_version_token = "1794519806974031"
 content_type = "text/html"
+
+[[outputs]]
+id = "zQL5G6zKSiKXt74HeWbq8"
+uri = "file://generated-artifacts/mac-app-staging/Z5LE81-staging-only.html"
+type = "html"
+title = "MacBook staging handoff — Z5LE81"
+description = "One staging-only command with a Copy button. Verifies retained build bytes and creates a new private review folder; no rebuilding, signing, installation or service changes."
+logical_id = "de8d2fe4-dfba-4554-b6a0-cd48b346a905"
+content_hash = "sha256:dfc7ec7efa8b647932139d73f410a9c560a2cfa91479c77eace0a65d619a4467"
+size = 60915
+mtime_ms = 1794528360889
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/de8d2fe4-dfba-4554-b6a0-cd48b346a905/000d7000-d9b5-4aec-9073-449f16210696"
+storage_version_token = "1794528384397490"
+content_type = "text/html"

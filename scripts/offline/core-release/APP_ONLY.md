@@ -30,6 +30,16 @@ and clean-Mac behavior remain native qualification gates.
 
 ## Reviewed inputs
 
+For an already retained build, use **WI-SIGN-05** in the operator manual to
+generate a one-phase staging handoff with `render_mac_app_staging.py`. It carries
+the current preparation helpers directly, bound by per-file and payload hashes,
+without updating a Mac checkout or claiming a live GitHub revision. Its one
+command copies only the selected retained source/build inventory into a new
+private stage. It starts no build/signing tools and does not stage dependencies.
+It produces a **review proposal**, not a builder-compatible input inventory or
+public-source approval. Preserve the original build; review exact copied
+inputs, public-source declarations and dependency closure separately.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 
