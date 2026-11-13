@@ -1124,6 +1124,52 @@ No native executable or system inspection tool, Keychain, service or application
 is invoked. Public-content, private-runtime staging, selector integration and
 native signing gates remain separate.
 
+## WI-SIGN-14 — Acquire the pinned Node archive without extracting it
+
+**Host:** same non-root Apple Silicon MacBook, existing Python 3.9+ with HTTPS.
+**Authority when the operator runs it:** HTTPS acquisition and writes in one new
+private directory only. No extraction, installer, runtime or parser execution.
+
+1. Preserve Homebrew, PATH, the working Hub, installed LSOA app, all retained builds,
+   the existing app stage and identities. Do not repeat completed work.
+2. Generate the one-phase HTML with
+   `scripts/offline/core-release/render_mac_node_acquisition.py --output <new.html>`.
+   Read its network/write scope. In a fresh Mac Terminal tab at the normal shell
+   prompt, use its single Copy button once only if that scope is approved.
+   No sudo, missing-tool installation or trust repair.
+3. The command acquires only the exact official
+   `https://nodejs.org/dist/v22.23.5/node-v22.23.5-darwin-arm64.tar.gz`.
+   Redirects and inherited proxies are disabled; existing Python certificate
+   trust is used. TLS failure stops without weakening verification.
+4. A fresh `~/GuardianPosse-Node-archive-review.<random>` directory is created
+   with mode 0700; archive and receipt files are created with mode 0600.
+   Existing files/directories are never adopted or overwritten. The archive
+   remains `.partial` until streamed and saved-byte hashes match the exact pin.
+   Download size is capped at 128 MiB with required bounded Content-Length.
+   Download/recheck use a 180-second cooperative deadline and a 20-second socket
+   timeout, not a hard cancellation guarantee for blocked operating-system calls.
+5. The pin is
+   `e7131995759b61a0170b646010d2ad35a5d37b4cb0d471f3e8317eac6f742f3d`.
+   It came from the preceding workspace review's signature-verified manifest,
+   signed by fingerprint `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356`.
+   **The Mac repeats SHA-256 verification, not PGP signature verification.**
+   No GPG installation or key import is required or attempted. Trust depends on
+   the prior review and delivery of the exact pinned handoff; hashes are not signatures.
+6. Return only JSON between `GP_MAC_NODE_ARCHIVE_ACQUISITION_BEGIN` and
+   `GP_MAC_NODE_ARCHIVE_ACQUISITION_END`. Keep the new directory and its unsigned
+   `acquisition-receipt.json`. Failures retain partial files; do not retry,
+   resume, clean up, extract or launch the archive contents.
+
+**Configuration-management evidence:** retain command/payload pins, exact source,
+expected/observed archive hashes, byte count, new directory label, saved-byte
+recheck and local receipt. `ARCHIVE_SHA256_VERIFIED_NOT_EXTRACTED` establishes
+only acquisition matching the previously authenticated digest. No archive-content
+inspection, fresh Mac PGP/revocation check, native architecture/version check,
+library closure, Apple signature, notarization, runtime startup, private-runtime
+selector integration, signing or release approval is established.
+No application files, credentials, Keychain or services are read or modified.
+Trusted idle host and existing Python trust are assumed.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

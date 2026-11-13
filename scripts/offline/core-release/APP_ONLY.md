@@ -137,6 +137,16 @@ not read; hashes/local receipts and signature-command presence do not establish
 publisher trust, actual runtime version, signature validity or dependency closure.
 No copy, permission repair, private-runtime approval or parser retry occurs.
 
+**WI-SIGN-14** uses `render_mac_node_acquisition.py --output <new.html>` to
+prepare a separate download-and-verification-only handoff. Running it explicitly
+contacts the exact official Node 22.23.5 Darwin ARM64 archive URL and creates one
+new private archive-review directory. The Mac hashes the archive and rechecks saved
+bytes against the pin from the preceding workspace signature-verified manifest;
+it does not repeat PGP verification or install GPG. No extraction, native startup,
+package manager, global relink, permission repair or application change occurs.
+Failures retain partial files and a local receipt without automatic retries.
+Archive acquisition is not approval of its contents, runtime closure or execution.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 

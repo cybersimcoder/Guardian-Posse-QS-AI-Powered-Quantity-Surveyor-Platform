@@ -4036,3 +4036,17 @@ mtime_ms = 1794583999778
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/85703325-6fbb-4765-b8d7-387ea1f023ba/2a40548a-09a6-4cd6-8a61-e83ec5e524bd"
 storage_version_token = "1794584019740648"
 content_type = "text/html"
+
+[[outputs]]
+id = "1dGoUCSEk_bTxv7VhqLNl"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-archive-download-and-verification-only.html"
+type = "html"
+title = "MacBook — Download and verify Node archive only"
+description = "WI-SIGN-14. One Copy button. Downloads the exact official Node 22.23.5 ARM64 archive into a new private directory and checks streamed and saved bytes against the previously authenticated checksum. Stops before extraction or execution."
+logical_id = "b40bd9b7-17a0-4c96-9965-f5b81fdfd186"
+content_hash = "sha256:634fe9baeda6edb0a61e29f375a3b3e4d038e8577fcec05caf29967d4367ec0f"
+size = 12730
+mtime_ms = 1794584304907
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b40bd9b7-17a0-4c96-9965-f5b81fdfd186/2c7c0a4a-2dc4-480d-a8ab-e20d39e0f82c"
+storage_version_token = "1794584334270794"
+content_type = "text/html"
