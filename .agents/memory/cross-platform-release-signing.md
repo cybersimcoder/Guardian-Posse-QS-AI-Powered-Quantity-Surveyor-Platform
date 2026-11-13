@@ -126,3 +126,24 @@ not authorize signing execution, new keys/certificates, Keychain import/unlock,
 trust changes, notarization, installation, or service changes. Installer
 authority remains a distinct certificate and approval; never substitute the
 Application certificate into an Installer pin.
+
+## Operator-approved GP Installer certificate
+
+The operator approved this exact new Installer certificate and its public
+certificate import into the CSR-creating MacBook's login Keychain:
+
+- Apple Team ID: `4QUDTVQXHN`
+- Installer certificate SHA-256: `27dc817940d33c719c09ad70238e6f7c0fe2502814222b661dcb9d8673a8a0e9`
+- Installer certificate SHA-1 (public identity selector): `7b1a181172098cf6bdb821ce1015d9a35a77d657`
+
+**Why:** The inspected certificate has Installer-purpose metadata, matches the
+approved team and exactly matches the public key in the operator's verified
+CSR. Explicit approval binds this certificate, rather than an arbitrary future
+same-team certificate.
+
+**How to apply:** Preserve this Installer pin unless the operator approves a
+rotation. Do not repeatedly request approval for the same identity. This public
+authority record is not evidence of successful Mac import, current private-key
+availability, Apple default trust, signing operability, timestamp/notarization,
+or release acceptance. Import approval does not authorize signing, trust repair,
+Keychain unlock, private-key export or changes to the approved Application identity.

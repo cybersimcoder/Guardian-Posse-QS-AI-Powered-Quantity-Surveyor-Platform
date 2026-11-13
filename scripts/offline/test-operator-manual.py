@@ -133,7 +133,7 @@ class OperatorManualTests(unittest.TestCase):
             self.assertIn(phrase, section)
 
     def test_installer_issuance_stops_before_import_and_preserves_application_key(self):
-        section = self.text.split("## WI-SIGN-21", 1)[1].split("## WI-QUAL-01", 1)[0]
+        section = self.text.split("## WI-SIGN-21", 1)[1].split("## WI-SIGN-22", 1)[0]
         for phrase in ("explicit operator approval", "before Keychain import",
                        "Account Holder", "Developer ID Installer", "Saved to disk",
                        "Guardian Posse Installer Signing", "GP-Developer-ID-Installer.certSigningRequest",
@@ -141,6 +141,17 @@ class OperatorManualTests(unittest.TestCase):
                        "Do not open/double-click", "Never supply `.p12`, `.pfx`, private keys",
                        "certificate revocation", "service changes, restart or reboot",
                        "Approval is not evidence that any step has been executed"):
+            self.assertIn(phrase, section)
+
+    def test_public_installer_import_pins_bytes_and_preserves_scope(self):
+        section = self.text.split("## WI-SIGN-22", 1)[1].split("## WI-QUAL-01", 1)[0]
+        for phrase in ("27dc817940d33c719c09ad70238e6f7c0fe2502814222b661dcb9d8673a8a0e9",
+                       "4QUDTVQXHN", "/usr/bin/shasum -a 256", "File → Import Items",
+                       "not System or System Roots", "default trust", "Do not choose Always Trust",
+                       "existing unchanged", "Mac-Public-Signer-Identifiers.html",
+                       "GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_BEGIN",
+                       "GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_END", "signerApproved:false",
+                       "releaseReady", "private-key", "No app/package signing"):
             self.assertIn(phrase, section)
 
     def test_backup_only_phase_is_canonical_and_separate_from_downtime(self):

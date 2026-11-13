@@ -1579,6 +1579,62 @@ unlock or repair a locked Keychain: stop if that additional action is required.
 Preserve the working Hub, installed LSOA, retained builds, stages and baseline.
 Import/pairing and exact Installer-authority approval are separate later steps.
 
+## WI-SIGN-22 — Import the approved public Installer certificate
+
+**Authority:** explicit operator approval of this exact GP Installer certificate,
+its public import into the CSR-creating MacBook's existing login Keychain, and a
+read-only identity check afterward. This is not private-key import or signing
+authority. It does not apply to customer machines or authorize replacing keys.
+
+Approved Team ID: **4QUDTVQXHN**. Approved public Installer certificate SHA-256:
+
+```text
+27dc817940d33c719c09ad70238e6f7c0fe2502814222b661dcb9d8673a8a0e9
+```
+
+The reviewed `.cer` is DER encoded, so its file SHA-256 equals that certificate
+fingerprint. Its public key matched the supplied CSR. That comparison did not
+prove current Mac key availability or validate Apple's trust chain.
+
+1. Use the same MacBook and normal user that created the Installer CSR. Preserve
+   the existing Application identity, Hub, LSOA, retained builds, stages and baseline.
+2. Before import, confirm the **same new Installer `.cer`** has the hash above.
+   In Terminal, type `/usr/bin/shasum -a 256` followed by a space **without pressing
+   Return**, drag the new `.cer` from Finder into Terminal, then press Return.
+   Compare the first 64 hexadecimal characters exactly. Do not import on mismatch.
+   Do not use an earlier Application-certificate download or convert/rename one
+   to force a match. Do not send the local pathname back to chat.
+3. Open **Keychain Access** and choose the existing **login** Keychain. Use
+   **File → Import Items** and select only that hash-matched public Installer
+   `.cer`. Keep the destination **login**, not System or System Roots.
+   Do not select `.p12`, `.pfx`, a private key, the CSR or an Application certificate.
+4. Keep **default trust**. Do not choose Always Trust, unlock/repair a Keychain,
+   import intermediates, replace keys or remove duplicates. If blocked by a
+   locked Keychain, unexpected credential prompt, duplicate/conflict or trust
+   error, stop and report it without retrying or changing configuration.
+5. Under **login → My Certificates**, check whether **Developer ID Installer**
+   appears. A disclosure triangle/private-key association is only a pairing
+   observation, not a signing-capability test. Do not export or open private-key data.
+6. Run the **existing unchanged** WI-SIGN-20 **Mac-Public-Signer-Identifiers.html**
+   single-copy command once. The present scoped approval covers this post-import
+   read-only check. This is justified by the changed certificate state, not a
+   repeat reboot baseline, Node review or signing probe.
+7. Return only the JSON between **GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_BEGIN** and
+   **GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_END**. Compare the returned Installer
+   fingerprint against the approved value and preserve the result even if
+   it has no matching valid identity. Do not repair or replace keys to force success.
+
+**Configuration-management evidence:** retain the approval, expected/matched
+public hash, import outcome and marked post-import report. The public report
+always retains `signerApproved:false`; it is a generic observer, not the external
+operator approval record. Its basic-policy Installer pairing observation does
+not prove actual Installer signing, timestamp access or notarization.
+
+No app/package signing, build execution, notarization, installation, private-key
+export, Application-key changes, trust override, service changes, restart or
+reboot is authorized. `releaseReady` remains false. Do not represent these
+instructions or software tests as proof that Mac import/pairing has occurred.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.
