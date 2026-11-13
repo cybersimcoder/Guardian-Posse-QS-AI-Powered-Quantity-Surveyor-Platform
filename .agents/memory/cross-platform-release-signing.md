@@ -157,6 +157,9 @@ instructions, or weaken source ownership/permission checks to force an import.
 accompanying hash matched the CSR rather than the approved certificate. That
 handoff mismatch did not establish missing private keys or broken trust. A later
 file-picker metadata refusal still did not establish which file property failed.
+The operator then returned a successful native report from the embedded-public-
+certificate approach: the approved public add succeeded and the exact Installer
+identity was listed under basic policy, without new keys or trust-setting changes.
 
 **How to apply:** Embed only the reviewed public DER, never a CSR or private key,
 with its independent approved certificate hash. Remove the local file-selection
