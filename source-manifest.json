@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "a9cb04f6387bb4adbc7a28158b2174995b859227",
+  "workspaceCommit": "461e049f3b31587b5489a3944b4ba3419991ff2a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "2237568ef9c776521612293473b750f8ecd06c5cddd708d8f52d69eadd8baec9",
+  "inventorySha256": "28089393bb3130ffc4692f5fa31b3709aac98f95acec9bf92e23545bd45f89ea",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2297,14 +2297,14 @@
     {
       "path": "artifacts/api-server/src/hosted/governor-app.test.ts",
       "mode": "100644",
-      "bytes": 33911,
-      "sha256": "bed9c2232a05c6a877f61c8ab2fc1cfc7b2f85c511990ed6af8ad7b1bd808c38"
+      "bytes": 35261,
+      "sha256": "d274ab0dfa356a11aa6351a198c219c43e4258c9f1933ea810608ffb948da873"
     },
     {
       "path": "artifacts/api-server/src/hosted/governor-app.ts",
       "mode": "100644",
-      "bytes": 7094,
-      "sha256": "4f86f5187540eb1ec862de348e8a14353a540f1423fccffb4ad3f7828a31b2ae"
+      "bytes": 7104,
+      "sha256": "656b5790f46de8bd1c95560727f4718089bf03feaa350c6d1568f41f64ebedfc"
     },
     {
       "path": "artifacts/api-server/src/hosted/origin-policy.ts",
@@ -19727,8 +19727,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/authContext.tsx",
       "mode": "100644",
-      "bytes": 8810,
-      "sha256": "fa9827c4b4637619d79f19c02a49e7786c30dbe6303540c5a2ccbae3ae3c36df"
+      "bytes": 8872,
+      "sha256": "092bd184b0612623a4963825a6c2ba19d97d2791cc2dc8b0235cbd704c4e9578"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/bridgeFilters.ts",
@@ -51341,8 +51341,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 5052,
-      "sha256": "9895adc75e9834d411cb56ccb8c843e111c95f3f47aef465408653d18c7005dd"
+      "bytes": 5088,
+      "sha256": "0694b92871579c658bef583bf1bc3c3119cb2d4ba2fbbd38afbff64bf4e8248b"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -55037,8 +55037,8 @@
     {
       "path": "scripts/vercel/governor-profile.test.mjs",
       "mode": "100644",
-      "bytes": 6727,
-      "sha256": "ba398ec1dabb31d944ab467b84f8478a2e50fc17f3988a05dd98f71a3881342c"
+      "bytes": 7331,
+      "sha256": "980477a341850cc5132a7f21b47f13d5c903b45ecdafc9bf782ee2c846f9f4b4"
     },
     {
       "path": "scripts/vercel/multi-app-production-env.mjs",

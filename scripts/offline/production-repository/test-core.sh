@@ -39,7 +39,8 @@ pnpm --filter @workspace/guardian-qs exec vitest run \
   src/pages/__tests__/hub.smoke.test.tsx
 pnpm --filter @workspace/api-server exec vitest run \
   src/middleware/adminDashboardAccess.test.ts src/routes/auth.clerk-exchange.test.ts \
-  src/routes/mac-owner-auth.test.ts src/routes/platform-hub-evidence.test.ts
+  src/routes/mac-owner-auth.test.ts src/routes/platform-hub-evidence.test.ts \
+  src/hosted/governor-app.test.ts
 pnpm --filter @guardian-posse/nucleus-sdk run test
 pnpm run test:mac-nucleus-build
 node --test scripts/offline/test-full-hub-links.mjs

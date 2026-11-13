@@ -75,7 +75,7 @@ describe("request-only Governor composition; injected fixtures, not production e
     ["GET", "/agents"], ["POST", "/agents"], ["POST", "/agents/fixture/revoke"],
     ["GET", "/tools"], ["POST", "/tools"], ["POST", "/tools/fixture/revoke"],
     ["GET", "/policies"], ["POST", "/policies"], ["POST", "/policies/1/activate"],
-    ["GET", "/proposals"], ["POST", "/proposals"], ["POST", "/approvals"],
+    ["GET", "/proposals"], ["POST", "/proposals"], ["POST", "/approvals"], ["POST", "/decisions"],
     ["POST", "/execute"], ["GET", "/evidence"],
   ])("passes the reviewed %s %s operation to its injected guarded router", async (method, path) => {
     const governor = express.Router(), decorate = vi.fn(pass), guarded = vi.fn(pass);
@@ -348,7 +348,7 @@ describe("existing Governor router + token guard with a scripted in-memory store
     const token = security.generateClerkExchangeToken(email, staleAdmin, "user_fixture");
     return invoke(app, "/api/guardian-governor/execute", "POST", body, { authorization: `Bearer ${token}` });
   }
-  async function selectStrictFixture(probe = false) {
+  async function selectStrictFixture(probe = false, approve = true) {
     strictStore = true;
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "gp-http-binding-"));
     artifactDirectories.push(directory);
@@ -402,13 +402,35 @@ describe("existing Governor router + token guard with a scripted in-memory store
       exchange: (_req, res) => { res.status(503).json({ fixture: "exchange_not_selected" }); },
       governor: governorModule.createGuardianGovernorRouter(binding),
     });
-    const token = security.generateClerkExchangeToken(approver, true, "user_approver_fixture");
-    const approved = await invoke(app, "/api/guardian-governor/approvals", "POST", {
-      projectId, proposalId: proposal.proposalId,
-    }, { authorization: `Bearer ${token}` });
-    expect(approved.status, JSON.stringify(approved.body)).toBe(201);
+    if (approve) {
+      const token = security.generateClerkExchangeToken(approver, true, "user_approver_fixture");
+      const approved = await invoke(app, "/api/guardian-governor/approvals", "POST", {
+        projectId, proposalId: proposal.proposalId,
+      }, { authorization: `Bearer ${token}` });
+      expect(approved.status, JSON.stringify(approved.body)).toBe(201);
+    }
     transaction.mockClear(); adapter.mockClear();
   }
+  it.each([false, true])("binds compact hosted denial to verified primary request evidence; tampered=%s", async (tampered) => {
+    await selectStrictFixture(false, false);
+    const proposal = rows.get(schema.guardianProposalsTable)![0];
+    if (tampered) rows.get(schema.guardianGovernorReceiptsTable)![0].receiptHash = "0".repeat(64);
+    const token = security.generateClerkExchangeToken(approver, true, "user_approver_fixture");
+    const result = await invoke(app, "/api/guardian-governor/decisions", "POST", {
+      projectId, proposalId: proposal.proposalId, decision: "deny",
+      expectedPayloadHash: proposal.payloadHash, expectedPolicyDigest: proposal.policyDigest,
+    }, { authorization: `Bearer ${token}` });
+    expect(result.status, JSON.stringify(result.body)).toBe(tampered ? 503 : 201);
+    expect(proposal.state).toBe(tampered ? "pending" : "denied");
+    expect(adapter).not.toHaveBeenCalled();
+    if (!tampered) {
+      const receipt = rows.get(schema.guardianGovernorReceiptsTable)!.at(-1)!;
+      expect(receipt.eventType).toBe("approval.deny");
+      expect(receipt.actor).toBe(approver);
+      expect(result.body.receiptId).toBe(receipt.id);
+      expect(rows.get(schema.auditLogsTable)!.at(-1)!.metadata.integrity.keyed).toBe(true);
+    }
+  });
   it("strict super-admin approval is keyed and its receipt actor is retained for another current admin executor", async () => {
     await selectStrictFixture();
     currentAdmins.add("executor@example.test");

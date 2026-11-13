@@ -134,11 +134,11 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
       setApiSessionStatus("error");
       setApiSessionError(error instanceof ApiSessionError ? error.code : "api_unavailable");
       return null;
-    } finally {
-      if (flight.current?.promise === promise) flight.current = null;
     }
     })();
     flight.current = { identity: requestedIdentity, promise };
+    const clearFlight = () => { if (flight.current?.promise === promise) flight.current = null; };
+    void promise.then(clearFlight, clearFlight);
     return promise;
   }, [identity]);
 

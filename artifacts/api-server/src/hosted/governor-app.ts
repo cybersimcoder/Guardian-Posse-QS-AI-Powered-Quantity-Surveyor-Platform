@@ -92,7 +92,7 @@ export async function createGovernorApp(
     [/^\/(?:agents|tools|policies|proposals)$/, ["GET", "POST"]],
     [/^\/(?:agents|tools)\/[^/]+\/revoke$/, ["POST"]],
     [/^\/policies\/[^/]+\/activate$/, ["POST"]],
-    [/^\/(?:approvals|execute)$/, ["POST"]],
+    [/^\/(?:approvals|decisions|execute)$/, ["POST"]],
     [/^\/evidence$/, ["GET"]],
   ];
   app.use((req, res, next) => {
