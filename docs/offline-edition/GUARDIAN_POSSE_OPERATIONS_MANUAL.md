@@ -1525,6 +1525,60 @@ inspection finished. Zero or multiple candidates do not authorize replacing
 keys. `signerApproved` and `releaseReady` remain false. This is not a new signing
 capability probe, artifact-signature validation, notarization or production acceptance.
 
+## WI-SIGN-21 — Create the separate Developer ID Installer identity
+
+**Authority:** explicit operator approval for a new, separate Installer key/CSR
+on the MacBook and Developer ID Installer issuance under the existing approved
+GP Apple team. Approval is not evidence that any step has been executed.
+**Stop point:** public certificate downloaded, before Keychain import.
+
+Apple distinguishes [Developer ID Application and Installer certificates](https://developer.apple.com/help/account/certificates/create-developer-id-certificates).
+Follow its [Keychain Access CSR procedure](https://developer.apple.com/help/account/certificates/create-a-certificate-signing-request),
+not the Apple Pay or App License Delivery examples.
+
+1. On the MacBook that will hold the Installer key, open **Keychain Access**
+   using Spotlight. Use the existing normal user's login Keychain; no sudo,
+   new Keychain, command-line private-key files or key export.
+   Deselect existing certificates/keys, especially the approved Application
+   identity. Do not request a CSR using an existing Application key.
+2. Choose **Keychain Access → Certificate Assistant → Request a Certificate
+   From a Certificate Authority**. Enter your own email locally. Use
+   **Guardian Posse Installer Signing** as the new key's Common Name/label.
+   Leave **CA Email Address** empty and select **Saved to disk**.
+   Do not overwrite an existing key or CSR if a naming conflict appears.
+3. Save a new **GP-Developer-ID-Installer.certSigningRequest** file in a private
+   local folder. This is an intentional persistent change: the separate private
+   key stays in the Mac Keychain and the CSR is saved locally. Never export or
+   upload the private key. The CSR is for Apple, not for this chat.
+4. In the Apple Developer account, use the previously approved GP team.
+   The **Account Holder** performs Developer ID issuance. Open **Certificates,
+   Identifiers & Profiles → Certificates**, click **+**, and select
+   **Developer ID Installer** under the Developer ID options. Do not select
+   Developer ID Application or Mac Installer Distribution.
+   If the Installer option is unavailable, stop; do not choose a substitute.
+5. Continue through Apple's issuance form, choose the new `.certSigningRequest`,
+   submit it to Apple, and download the resulting public `.cer` certificate.
+   Do not create multiple certificates or repeat issuance to force a result.
+6. **Do not open/double-click the `.cer` or complete a Keychain import prompt.**
+   If the browser opens an import prompt automatically, cancel it.
+   Supply only the public `.cer` for inspection of role, Team ID, validity dates
+   and SHA-256 fingerprint. Never supply `.p12`, `.pfx`, private keys or
+   Keychain exports. Keep the CSR and private key on the Mac.
+
+**Configuration-management evidence:** retain the scoped approval, local CSR
+filename, public certificate and its subsequently verified identifiers. Record
+the actual completion/failure of each step, not merely these instructions.
+Public certificate issuance does not prove matching-key availability, default
+trust, signing operability, notarization or a signed app/package.
+
+**Not authorized:** Application-key replacement, certificate revocation,
+Keychain import/unlock, trust changes, private-key export, app/package signing,
+build execution, notarization, installation, service changes, restart or reboot.
+Normal approval for a protected key-creation operation is not permission to
+unlock or repair a locked Keychain: stop if that additional action is required.
+Preserve the working Hub, installed LSOA, retained builds, stages and baseline.
+Import/pairing and exact Installer-authority approval are separate later steps.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

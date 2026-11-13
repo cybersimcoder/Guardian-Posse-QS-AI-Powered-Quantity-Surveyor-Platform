@@ -123,13 +123,24 @@ class OperatorManualTests(unittest.TestCase):
             self.assertIn(phrase, section)
 
     def test_existing_public_signers_keep_telemetry_and_execution_authority_separate(self):
-        section = self.text.split("## WI-SIGN-20", 1)[1].split("## WI-QUAL-01", 1)[0]
+        section = self.text.split("## WI-SIGN-20", 1)[1].split("## WI-SIGN-21", 1)[0]
         for phrase in ("Separate Mac-side execution approval", "render_mac_public_signers.py",
                        "gp.mac.telemetry.reboot-baseline.v1", "not Application/Installer certificates",
                        "find-identity -v -p basic", "GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_BEGIN",
                        "GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_END", "signerApproved", "releaseReady",
                        "No signing", "no stage/build data", "Keychain metadata",
                        "PUBLIC_SIGNER_METADATA_OBSERVED_NOT_APPROVED"):
+            self.assertIn(phrase, section)
+
+    def test_installer_issuance_stops_before_import_and_preserves_application_key(self):
+        section = self.text.split("## WI-SIGN-21", 1)[1].split("## WI-QUAL-01", 1)[0]
+        for phrase in ("explicit operator approval", "before Keychain import",
+                       "Account Holder", "Developer ID Installer", "Saved to disk",
+                       "Guardian Posse Installer Signing", "GP-Developer-ID-Installer.certSigningRequest",
+                       "Do not request a CSR using an existing Application key",
+                       "Do not open/double-click", "Never supply `.p12`, `.pfx`, private keys",
+                       "certificate revocation", "service changes, restart or reboot",
+                       "Approval is not evidence that any step has been executed"):
             self.assertIn(phrase, section)
 
     def test_backup_only_phase_is_canonical_and_separate_from_downtime(self):
