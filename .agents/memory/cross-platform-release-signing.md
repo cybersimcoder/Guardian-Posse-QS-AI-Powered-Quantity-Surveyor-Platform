@@ -188,3 +188,24 @@ failure or interruption. Never delete/rename its folder to reuse the approval.
 Keep the payload text-only and never install/open the PKG, change key permissions
 or trust, unlock the Keychain, repeat the Application probe, or touch the working
 Hub/LSOA/retained builds. Successful disposable signing is not release acceptance.
+
+## Approved Node vendor trust basis
+
+The operator approved the verified official Node v22.23.5 Darwin ARM64 release
+as the vendor trust basis for isolated production-build preparation. Use the
+exact release archive authenticated by the official PGP-signed checksum
+manifest, plus Apple strict signature validity as an additional check.
+The independent expected Node Apple Team reference remains unresolved and is
+not an authority inferred from the executable itself.
+
+**Why:** The operator explicitly selected “Use verified Node release” after
+reviewing this alternative to the unresolved Apple Team reference. Do not
+repeat that decision request or silently convert it to a purported Team pin.
+
+**How to apply:** Preserve historical unresolved observations and GP's exact
+Application/Installer pins. Use a fresh private hash-bound runtime, never
+global relinks or chmod of historical Node inputs. The approved next scope is
+version startup and the pinned parser's synthetic and retained API static
+reviews, progressing toward dependency qualification. This is not authority
+to execute application/package code, install, alter services/trust, repeat
+certificate probes, sign real media, notarize or publish; those remain separate.

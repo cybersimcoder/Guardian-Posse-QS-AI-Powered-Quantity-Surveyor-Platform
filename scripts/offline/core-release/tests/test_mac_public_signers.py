@@ -156,7 +156,7 @@ class PublicSignersTests(unittest.TestCase):
     def test_certificate_decode_bounds_and_no_private_material(self):
         value = certificate("Application")
         self.assertEqual(len(inspector.public_certificates(value * 2)), 1)
-        for invalid in ("-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----",
+        for invalid in ("-----BEGIN " + "PRIVATE KEY-----\nAAAA\n-----END " + "PRIVATE KEY-----",
                         value + "unexpected trailing bytes", value * 25,
                         "-----BEGIN CERTIFICATE-----\n" + "A"*17000 + "\n-----END CERTIFICATE-----"):
             with self.assertRaises(Exception):

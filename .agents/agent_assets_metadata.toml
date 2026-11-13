@@ -4162,3 +4162,17 @@ mtime_ms = 1794600525716
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d664fb8c-9b04-4611-bea7-273d421ce186/0c13a998-6d03-4405-aabd-df9a97f8e780"
 storage_version_token = "1794600902854870"
 content_type = "text/html"
+
+[[outputs]]
+id = "9sKJprCld7XTlAMRuQrwl"
+uri = "file://generated-artifacts/mac-app-review/Mac-Private-Build-Node-Qualification.html"
+type = "html"
+title = "MacBook — Approved private Node qualification"
+description = "WI-SIGN-24: one copyable command for the exact approved Node, synthetic parser test and retained API static review. Does not install, sign, launch or change the working Hub."
+logical_id = "f5efdc0c-db8d-430c-a048-c788e92c8a01"
+content_hash = "sha256:5029ce71c27fba2926aa074cb154e91ce32342c3a5de5c9ffb1bc23436980177"
+size = 153543
+mtime_ms = 1794602880348
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5efdc0c-db8d-430c-a048-c788e92c8a01/5e6c8af9-e018-4bc9-baa8-6ee8d81681db"
+storage_version_token = "1794603493776902"
+content_type = "text/html"
