@@ -1666,6 +1666,90 @@ export, Application-key changes, trust override, service changes, restart or
 reboot is authorized. `releaseReady` remains false. Do not represent these
 instructions or software tests as proof that Mac import/pairing has occurred.
 
+## WI-SIGN-23 — Test the approved Installer key once on a disposable package
+
+**Authority:** separate, explicit operator approval for one disposable Installer
+signing attempt and its Apple secure-timestamp operation on the CSR-creating
+MacBook. WI-SIGN-22 public import approval alone is insufficient. This procedure
+does not grant customer-release signing, Application signing, notarization or
+installation authority.
+
+Approved Installer selector SHA-1: **7b1a181172098cf6bdb821ce1015d9a35a77d657**.
+Approved Team: **4QUDTVQXHN**. Verification pins certificate SHA-256:
+
+```text
+27dc817940d33c719c09ad70238e6f7c0fe2502814222b661dcb9d8673a8a0e9
+```
+
+Public/basic-policy identity listing is not an actual signing test.
+
+1. Prepare the current one-phase handoff from reviewed source:
+
+   ```sh
+   python3 -B scripts/offline/core-release/render_mac_installer_signing_probe.py \
+     --output "$NEW_PRIVATE_REVIEW_DIRECTORY/Mac-One-Installer-Signing-Test.html"
+   ```
+
+   Preparation writes only a new HTML and refuses an existing output. It does
+   not access a Mac/Keychain or perform signing. It packages the maintained probe
+   and shared exact-Installer verifier in a hash-checked self-contained command.
+2. On the same non-root Apple Silicon MacBook/operator, use a fresh Terminal tab
+   at the normal shell prompt. Open **Mac-One-Installer-Signing-Test.html**, click
+   its single Copy button and paste **once**. Do not run an older import command.
+3. The command validates protected system packaging tools and the owned home,
+   then atomically claims the fresh private directory
+   **~/GuardianPosse-Installer-signing-probe** (0700). Any preexisting file,
+   directory or symlink at that name causes a stop, without reading, modifying,
+   renaming or deleting it. **Do not delete/rename the folder or retry**.
+4. The only package payload is the owned, private, non-executable
+   **NEVER-INSTALL.txt**. No scripts or application code are included. Fixed
+   **pkgbuild --root** creates a disposable component and **productbuild --package**
+   assembles its product archive. The hypothetical install destination is an
+   isolated explicitly marked probe path; installation is never invoked.
+5. Exactly one **productsign --sign** invocation is attempted with the approved
+   Installer SHA-1 selector and explicit **--timestamp**. A claim record binds the
+   unsigned package hash, certificate hash and handoff payload before that attempt.
+   No selector fallback, second signing attempt or automatic retry is allowed.
+6. macOS may ask permission to use the existing Installer key for this operation
+   once. Do not choose **Always Allow**, change key permissions or unlock/repair
+   a Keychain. Cancel password/unlock/trust-repair prompts and stop. Never share
+   passwords, private keys, `.p12` or `.pfx`. The Application key is not used.
+7. The command runs **pkgutil --check-signature**, requires Apple's trusted
+   Developer ID Installer distribution status, the exact leaf/team and one
+   non-placeholder trusted timestamp. Component/input/output bytes are hashed
+   and checked for changes; payload safety is rechecked. Packages are never
+   opened, installed or executed.
+8. Return only JSON between **GP_MAC_DISPOSABLE_INSTALLER_SIGNING_BEGIN** and
+   **GP_MAC_DISPOSABLE_INSTALLER_SIGNING_END**. Retain the complete private folder,
+   both product PKGs, component, claim and **probe-report.json**, even on failure.
+   Never open or install either test PKG.
+
+**Configuration-management evidence:** retain the separate approval, handoff and
+payload hash, exact identity pins, status/phase/reason, `signingAttempted`,
+`productsignInvocationAttempts`, `privateKeyMayHaveBeenUsed`,
+`timestampServiceMayHaveBeenContacted`, `signingToolSucceeded`,
+`signatureAndTimestampVerified`, `receiptWritten`, and unsigned/signed package
+hashes. A receipt-write failure stays explicit and never authorizes another run.
+After a signing attempt or an interrupted/unknown report, key use and timestamp
+traffic may already have occurred. Do not claim rollback or infer no side effects.
+Completed native calls retain bounded, private `tool-1.log` through `tool-4.log`
+as applicable. A nonzero exit adds the tool/exit code and a redacted message
+category to JSON, not a guessed root cause. Share only marked JSON, not raw logs.
+
+Native operations have closed stdin, stripped environment, no shell construction,
+256 KiB combined output bounds and process-group termination. Signing allows
+180 seconds; other operations allow 60 seconds. The timestamp operation may
+contact Apple, and OS trust services may use network/caches. This is not an
+OS-wide zero-network or zero-write attestation.
+
+Only **DISPOSABLE_INSTALLER_SIGNING_TIMESTAMP_VERIFIED_NOT_RELEASE_ACCEPTED**
+reports a successful complete probe. It qualifies that disposable package's
+observed signing/timestamp path only. The report is unsigned and local-clock
+time is not attested. `releaseReady` remains false.
+No Node/parser execution, stage or retained-build read, Application re-signing,
+new keys, private-key export, Keychain unlock, trust override, notarization,
+installation, service change, repeated baseline, restart or reboot is authorized.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

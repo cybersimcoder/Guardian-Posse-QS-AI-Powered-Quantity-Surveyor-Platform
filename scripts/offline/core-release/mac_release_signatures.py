@@ -183,13 +183,24 @@ def validate_app(app, policy, run=native_run, assess=False):
 
 def validate_installer_display(text, policy):
     validate_policy(policy)
+    return validate_installer_identity_display(
+        text, policy["teamId"], policy["installerCertificateSha256"])
+
+
+def validate_installer_identity_display(text, team_id, certificate_sha256):
+    """Shared Installer-only check; full release-policy validation stays above."""
+    require(isinstance(team_id, str) and re.fullmatch(r"[A-Z0-9]{10}", team_id),
+            "invalid Installer Team ID")
+    require(isinstance(certificate_sha256, str) and
+            re.fullmatch(r"[a-fA-F0-9]{64}", certificate_sha256), "invalid Installer certificate pin")
     require(re.search(r"^\s*Status:\s*signed by a developer certificate issued by Apple for distribution\s*$",
                       text, re.M), "trusted Developer ID Installer status missing")
-    require(re.search(r"^\s*Signed with a trusted timestamp on:\s*\S", text, re.M),
-            "trusted Installer timestamp missing")
+    timestamps = re.findall(r"^\s*Signed with a trusted timestamp on:[ \t]*(\S[^\r\n]*)$", text, re.M)
+    require(len(timestamps) == 1 and timestamps[0].strip().lower().strip(" ()") not in
+            ("none", "unavailable", "null", "n/a"), "trusted Installer timestamp missing")
     leaf = re.findall(r"^\s*1\.\s+Developer ID Installer: [^\n]+\(([A-Z0-9]{10})\)\s*$",
                       text, re.M)
-    require(leaf == [policy["teamId"]], "Installer team/type mismatch")
+    require(leaf == [team_id], "Installer team/type mismatch")
     # Parse only certificate 1, never an intermediate/root fingerprint.
     chain = re.split(r"(?m)^\s*1\.\s+", text)
     require(len(chain) == 2, "ambiguous Installer leaf certificate")
@@ -206,7 +217,7 @@ def validate_installer_display(text, policy):
         if len(octets) >= 32:
             break
     require(len(octets) == 32 and "".join(octets).lower() ==
-            policy["installerCertificateSha256"].lower(), "Installer leaf certificate mismatch")
+            certificate_sha256.lower(), "Installer leaf certificate mismatch")
     return {"installerSignature": "approved-leaf-team-verified",
             "secureTimestamp": "present-in-verified-installer-display"}
 

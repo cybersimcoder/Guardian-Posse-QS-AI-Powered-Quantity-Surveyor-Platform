@@ -167,3 +167,19 @@ dependency rather than loosening guards. Skip an already observed exact
 certificate, perform the public check in the same phase, and report uncertain
 add/interruption outcomes without claiming rollback. Preserve the approved keys;
 never use a handoff mismatch as authority to repair or reissue.
+
+## Separate disposable Installer signing authority
+
+The operator separately approved one disposable Installer signing test using the
+existing approved Installer key and an Apple secure-timestamp operation. This is
+not general authority to sign a real app/customer installer or notarize releases.
+
+**Why:** A valid basic-policy identity listing cannot establish that the private
+key works for Installer signing or that a trusted timestamp can be obtained.
+The operator limited this next operation to one test, no automatic retries.
+
+**How to apply:** Preserve the single-attempt claim and all probe results after
+failure or interruption. Never delete/rename its folder to reuse the approval.
+Keep the payload text-only and never install/open the PKG, change key permissions
+or trust, unlock the Keychain, repeat the Application probe, or touch the working
+Hub/LSOA/retained builds. Successful disposable signing is not release acceptance.

@@ -144,7 +144,7 @@ class OperatorManualTests(unittest.TestCase):
             self.assertIn(phrase, section)
 
     def test_public_installer_import_pins_bytes_and_preserves_scope(self):
-        section = self.text.split("## WI-SIGN-22", 1)[1].split("## WI-QUAL-01", 1)[0]
+        section = self.text.split("## WI-SIGN-22", 1)[1].split("## WI-SIGN-23", 1)[0]
         for phrase in ("27dc817940d33c719c09ad70238e6f7c0fe2502814222b661dcb9d8673a8a0e9",
                        "4QUDTVQXHN", "render_mac_installer_import.py", "security add-certificates -k",
                        "not System or System Roots", "default trust", "Do not choose Always Trust",
@@ -154,6 +154,21 @@ class OperatorManualTests(unittest.TestCase):
                        "GP_MAC_APPROVED_INSTALLER_PUBLIC_IMPORT_END", "signerApproved:false",
                        "1,481 bytes", "before import", "unknown", "No automatic",
                        "releaseReady", "private-key", "No app/package signing"):
+            self.assertIn(phrase, section)
+
+    def test_installer_probe_requires_separate_one_attempt_authority_and_no_installation(self):
+        section = self.text.split("## WI-SIGN-23", 1)[1].split("## WI-QUAL-01", 1)[0]
+        for phrase in ("separate, explicit operator approval", "public import approval alone is insufficient",
+                       "render_mac_installer_signing_probe.py", "Mac-One-Installer-Signing-Test.html",
+                       "GuardianPosse-Installer-signing-probe", "Do not delete/rename",
+                       "NEVER-INSTALL.txt", "pkgbuild --root", "productbuild --package",
+                       "productsign --sign", "--timestamp", "Always Allow", "pkgutil --check-signature",
+                       "7b1a181172098cf6bdb821ce1015d9a35a77d657",
+                       "27dc817940d33c719c09ad70238e6f7c0fe2502814222b661dcb9d8673a8a0e9",
+                       "GP_MAC_DISPOSABLE_INSTALLER_SIGNING_BEGIN",
+                       "GP_MAC_DISPOSABLE_INSTALLER_SIGNING_END",
+                       "Never open or install", "probe-report.json", "receiptWritten",
+                       "256 KiB", "180 seconds", "No Node/parser execution", "releaseReady"):
             self.assertIn(phrase, section)
 
     def test_backup_only_phase_is_canonical_and_separate_from_downtime(self):

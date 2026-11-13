@@ -4148,3 +4148,17 @@ mtime_ms = 1794599512131
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9bcbb36f-edf0-4d91-8f91-f813fda4cf0f/54149865-13e2-4108-bbb9-e2f13404d76a"
 storage_version_token = "1794599612732653"
 content_type = "text/html"
+
+[[outputs]]
+id = "GUBJdl-jZO6bu94k4BMUg"
+uri = "file://generated-artifacts/mac-installer-signing-probe/Mac-One-Installer-Signing-Test.html"
+type = "html"
+title = "Current — one approved Installer signing test"
+description = "WI-SIGN-23: creates a fresh private text-only probe, uses the approved Installer key once with Apple secure timestamp, verifies the exact certificate/team and trusted timestamp, and retains results. Never installs/opens a PKG or modifies the working Hub. Preparation did not run signing."
+logical_id = "d664fb8c-9b04-4611-bea7-273d421ce186"
+content_hash = "sha256:0c38a4463d4de43f6614099a111c779253397ccee50329f41768ec773ef8bfcd"
+size = 25956
+mtime_ms = 1794600525716
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d664fb8c-9b04-4611-bea7-273d421ce186/353f3f1c-5209-43b6-a55d-117a57a6e491"
+storage_version_token = "1794600591167220"
+content_type = "text/html"
