@@ -4106,3 +4106,17 @@ mtime_ms = 1794589016643
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/73c6e04b-c0d3-47cf-9078-0341ce1144d5/3bac1b73-06c9-47a9-b441-dd0c4a47e149"
 storage_version_token = "1794589069473870"
 content_type = "text/html"
+
+[[outputs]]
+id = "idiQZwbHHg9jNu_VrAZDf"
+uri = "file://generated-artifacts/mac-public-signers/Mac-Public-Signer-Identifiers.html"
+type = "html"
+title = "Proposed Mac public-signing-identifier inspection"
+description = "WI-SIGN-20. Self-contained single-copy command, numbered procedure and evidence checklist. Prepared only; separate approval required before Mac execution. Reads existing public certificate identifiers without signing, unlocking, key replacement, trust changes or restarting."
+logical_id = "472cabcd-5af5-411d-af77-7469b50d9f75"
+content_hash = "sha256:aed39f74719e7c295f45eba958151a718d96011944b4fc1efb253db3d614476b"
+size = 15065
+mtime_ms = 1794591366003
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/472cabcd-5af5-411d-af77-7469b50d9f75/0b443fda-28ff-4cce-a710-570822a94f8c"
+storage_version_token = "1794591413804211"
+content_type = "text/html"

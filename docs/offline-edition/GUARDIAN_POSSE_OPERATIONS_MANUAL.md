@@ -1463,6 +1463,68 @@ Final signed bytes, native/offline lifecycle/recovery and physical-Pi acceptance
 must actually pass; `releaseReady` stays false rather than masking missing gates.
 No final artifact paths or GP signer identifiers are fabricated by this procedure.
 
+## WI-SIGN-20 — Identify existing public Apple signer certificates
+
+**State:** PREPARED ONLY. **Separate Mac-side execution approval required.**
+This is the next narrow prerequisite when only the existing app input stage is
+available, not a signed GP app or PKG. It does not repeat completed signing probes,
+Node inspection or the reboot baseline.
+
+The historical `gp.mac.telemetry.reboot-baseline.v1` observation is not Apple
+release-signature evidence. Its encoder/decoder public fingerprints identify
+telemetry keys, not Application/Installer certificates. Its metadata checksums,
+listener health and process counts neither approve a GP signer nor authorize
+restart, reboot, signing, key repair or release acceptance.
+
+1. Prepare the maintained single-copy, self-contained HTML handoff:
+
+   ```sh
+   python3 -B scripts/offline/core-release/render_mac_public_signers.py \
+     --output "$NEW_PRIVATE_REVIEW_DIRECTORY/Mac-Public-Signer-Identifiers.html"
+   ```
+
+   Preparation reads repository source and creates that new HTML only. It does
+   not access any Mac, Keychain or staged build. Existing output is never replaced.
+2. On the existing Apple Silicon MacBook, **after separate execution approval**,
+   use its existing Python 3.9+ as the normal non-root operator. Open one fresh
+   Terminal tab, use the handoff's single Copy button and paste once. No sudo,
+   new tools, Node execution or source checkout is required.
+3. The bounded procedure reads only existing system Keychain **public metadata**:
+   Application `find-identity -v -p codesigning`, Installer `find-identity -v -p basic`,
+   and the corresponding `find-certificate -a -c ... -p` public X.509 lookups.
+   System OpenSSL decodes only subject and not-after fields from public PEM on
+   stdin. SHA-1 selectors and SHA-256 fingerprints are computed from DER bytes.
+4. The report returns only roles, public Team IDs/certificate fingerprints,
+   not-after displays and valid-identity-list correspondence. Subject names,
+   Keychain paths, raw certificates and raw errors are withheld. Installer
+   basic-policy pairing is not Installer-purpose verification or actual signing.
+   A same-Team pair is a candidate only, never automatically approved GP ownership.
+5. Return the JSON between `GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_BEGIN` and
+   `GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_END`. Retain its command/payload hashes.
+   On unexpected credential/unlock prompts, missing identities or failure,
+   stop without retry, renewal, import, key replacement, unlock or trust changes.
+6. Preserve the working Hub, installed LSOA, retained build, existing stages,
+   keys and historical telemetry baseline. No staged Node/parser is executed;
+   no stage/build data, private credential files or telemetry journal is read.
+   No signing, submission, service changes, restart or reboot is performed.
+   Each native tool is allowlisted, deadline/output bounded and process-group
+   terminated; stdin is closed except for bounded public PEM. System tool paths
+   must be non-linked, root-owned and not group/world-writable.
+
+**Configuration-management evidence:** retain the exact proposed HTML and
+command/payload hashes, marked JSON, status/phase/reason, and public candidate
+identifiers. Check them against independently approved GP signing ownership
+before creating the external WI-SIGN-19 policy. Identical duplicate public
+certificates collapse; conflicting metadata stops inspection. Keychain metadata
+is deliberately read: do not claim zero Keychain access. OS trust services may
+use their caches or services; there is no OS-wide zero-write/zero-network
+attestation. No local receipt, approval or policy file is created on the Mac.
+
+`PUBLIC_SIGNER_METADATA_OBSERVED_NOT_APPROVED` means only that public-metadata
+inspection finished. Zero or multiple candidates do not authorize replacing
+keys. `signerApproved` and `releaseReady` remain false. This is not a new signing
+capability probe, artifact-signature validation, notarization or production acceptance.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

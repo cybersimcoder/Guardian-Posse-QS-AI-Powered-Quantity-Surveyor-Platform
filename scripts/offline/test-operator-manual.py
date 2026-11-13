@@ -115,11 +115,21 @@ class OperatorManualTests(unittest.TestCase):
             self.assertIn(phrase, section)
 
     def test_offline_build_signature_validation_pins_both_approved_publishers(self):
-        section = self.text.split("## WI-SIGN-19", 1)[1].split("## WI-QUAL-01", 1)[0]
+        section = self.text.split("## WI-SIGN-19", 1)[1].split("## WI-SIGN-20", 1)[0]
         for phrase in ("mac_release_signatures.py", "--apple-policy", "--expected-apple-policy",
                        "Installer **leaf**", "CFBundleExecutable", "Gatekeeper",
                        "notarization", "releaseReady", "not another Node review",
                        "unsigned PKG candidate", "never installs"):
+            self.assertIn(phrase, section)
+
+    def test_existing_public_signers_keep_telemetry_and_execution_authority_separate(self):
+        section = self.text.split("## WI-SIGN-20", 1)[1].split("## WI-QUAL-01", 1)[0]
+        for phrase in ("Separate Mac-side execution approval", "render_mac_public_signers.py",
+                       "gp.mac.telemetry.reboot-baseline.v1", "not Application/Installer certificates",
+                       "find-identity -v -p basic", "GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_BEGIN",
+                       "GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_END", "signerApproved", "releaseReady",
+                       "No signing", "no stage/build data", "Keychain metadata",
+                       "PUBLIC_SIGNER_METADATA_OBSERVED_NOT_APPROVED"):
             self.assertIn(phrase, section)
 
     def test_backup_only_phase_is_canonical_and_separate_from_downtime(self):

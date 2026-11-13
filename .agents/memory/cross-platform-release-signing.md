@@ -92,3 +92,15 @@ application, not repeated diagnostic-only reports or deferred fixes.
 operator guidance. Preserve working installations and historical bytes. Never
 convert source-test success into native signing, notarization or production
 acceptance; obtain actual artifact/signing-policy inputs where they are missing.
+
+Telemetry reboot baselines and their encoder/decoder public fingerprints are not
+Apple Application/Installer signer references. Public Keychain certificate
+enumeration may supply unapproved candidates, never independent GP ownership.
+
+**Why:** A retained telemetry baseline explicitly left signing-key availability
+unchecked; healthy listeners and process metadata cannot close release-signing gates.
+
+**How to apply:** Preserve the baseline without repeating it. If approved public
+Apple identifiers are missing, collect only the existing public certificate
+metadata, with no unlock, signing, key replacement or trust repair. Keep Installer
+basic-policy identity pairing distinct from actual Installer-purpose verification.
