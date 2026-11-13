@@ -16,7 +16,7 @@ export function GovernorApprovalAttention() {
   const [projectId, setProjectId] = useState<number>();
   const [selected, setSelected] = useState<{ proposal: GuardianGovernorProposal; owner: string; projectId: number } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const activeProject = useRef(projectId); activeProject.current = projectId;
+  const activeProject = useRef(projectId);
   useEffect(() => { setSelected(null); setProjectId(undefined); setNotice(null); setExpanded(false); }, [owner]);
   async function send<T>(operation: (options: RequestInit) => Promise<T>, signal?: AbortSignal): Promise<T> {
     const requestedOwner = owner;
@@ -38,6 +38,7 @@ export function GovernorApprovalAttention() {
   });
   const choices = projects.data ?? [];
   const effectiveProject = projectId ?? choices[0]?.id;
+  activeProject.current = effectiveProject;
   const proposals = useQuery({
     queryKey: ["approval-attention-proposals", owner, effectiveProject],
     enabled: enabled && !!effectiveProject,
@@ -49,20 +50,20 @@ export function GovernorApprovalAttention() {
     Date.parse(p.leaseExpiresAt) > Date.now());
   async function decide(decision: "approve" | "deny") {
     if (!selected || selected.owner !== currentOwner.current ||
-        selected.projectId !== (activeProject.current ?? choices[0]?.id)) throw Error("review_changed");
+        selected.projectId !== activeProject.current) throw Error("review_changed");
     const snapshot = selected;
     try {
       const result = await send(options => decideGuardianGovernorProposal({
         projectId: snapshot.projectId, proposalId: snapshot.proposal.proposalId, decision,
         expectedPayloadHash: snapshot.proposal.payloadHash, expectedPolicyDigest: snapshot.proposal.policyDigest,
       }, options));
-      if (snapshot.owner !== currentOwner.current) return;
+      if (snapshot.owner !== currentOwner.current || snapshot.projectId !== activeProject.current) return;
       if (!result.ok || result.proposalId !== snapshot.proposal.proposalId || result.decision !== decision ||
           !Number.isSafeInteger(result.receiptId) || result.receiptId <= 0) throw Error("receipt_unconfirmed");
       setNotice(`${decision === "approve" ? "Approval" : "Denial"} recorded. Primary receipt #${result.receiptId}. Approval is not execution.`);
       await proposals.refetch();
     } catch {
-      if (snapshot.owner === currentOwner.current) {
+      if (snapshot.owner === currentOwner.current && snapshot.projectId === activeProject.current) {
         setNotice("Decision outcome is unconfirmed. Refresh proposal status and receipts before retrying.");
         void proposals.refetch();
       }

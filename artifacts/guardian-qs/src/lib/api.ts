@@ -7,7 +7,7 @@ let selectedHostedIdentity: string | null | undefined;
 let publishedHostedIdentity: string | null = null;
 let publishedHostedToken: string | null = null;
 export function selectHostedApiIdentity(identity: string | null): void {
-  if (selectedHostedIdentity !== identity && publishedHostedIdentity !== identity) {
+  if (selectedHostedIdentity !== identity && (!identity || publishedHostedIdentity !== identity)) {
     publishedHostedIdentity = null; publishedHostedToken = null;
     // Also protect older callers that still read transport directly.
     try { localStorage.removeItem("gp_token"); } catch { /* managed getter remains fail-closed */ }
