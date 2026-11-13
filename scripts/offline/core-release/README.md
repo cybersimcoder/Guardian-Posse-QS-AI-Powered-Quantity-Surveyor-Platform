@@ -12,6 +12,17 @@ about whether another existing installer output is equivalent. Until an
 actual Mac Hub `.pkg` and Pi kit are produced and reviewed, there is no
 release media to sign.
 
+## Preparing core package inputs
+
+The separate [core packaging procedure](PACKAGING.md) validates a separately
+reviewed, already-built native Hub app and ARM64 fleet kit, stages exact bytes
+and can create an unsigned Mac package on an explicitly approved ARM64 Mac.
+It has no signing, installation, service-activation or publication action.
+It does not build the native app or infer runtime dependency completeness from
+an inventory. Missing native/runtime inputs remain blocked. The standalone
+Legal AI/Talent wrapper is not substituted for the core app package.
+All acceptance and independent-signature requirements below remain unchanged.
+
 ## Signing and verification
 
 Start with **WI-SIGN-01** in the
