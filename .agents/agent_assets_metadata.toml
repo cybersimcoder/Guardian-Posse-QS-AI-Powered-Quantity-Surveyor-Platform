@@ -4022,3 +4022,17 @@ mtime_ms = 1794583547650
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8308ba2b-4445-4e6a-8699-9278cd091715/84323ed2-aca9-4bbd-be3a-90ff2279d6ea"
 storage_version_token = "1794583572736594"
 content_type = "text/html"
+
+[[outputs]]
+id = "uuqU8MNDedhObjTTAMR6w"
+uri = "file://generated-artifacts/mac-app-review/Node-v22.23.5-vendor-source-review.html"
+type = "html"
+title = "Node macOS ARM64 — Vendor source review"
+description = "Official Node 22.23.5 candidate, verified release-manifest signature, exact archive checksum, trust limits and remaining qualification gates. No runtime archive downloaded or executed."
+logical_id = "85703325-6fbb-4765-b8d7-387ea1f023ba"
+content_hash = "sha256:80d058800fef840f937248e1240f58907c401152fdbb69a1578b257e04b880ba"
+size = 7302
+mtime_ms = 1794583999778
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/85703325-6fbb-4765-b8d7-387ea1f023ba/2a40548a-09a6-4cd6-8a61-e83ec5e524bd"
+storage_version_token = "1794584019740648"
+content_type = "text/html"
