@@ -101,6 +101,7 @@ new-private-output/
   dependencies/node_modules/...
   dependency-bundle-receipt.json
   dependency-review-proposal.json
+  dependency-file-map.json           # private absolute inputs; unapproved assembly data
   pnpm-version.log
   pnpm-deployment.log
   work/...                         # NOT package payload
@@ -116,6 +117,11 @@ Original build/source/tool inputs and the frozen lockfile are rechecked.
 
 The candidate is intended for the future resource location
 `hub/artifacts/api-server/node_modules`, **not** as the entire app input.
+The canonical release assembler `assemble-native-bundle.mjs` accepts the emitted
+`gp.native-hub-dependency-file-map.v1` file and the receipt's map SHA-256.
+It contains exact private candidate file paths, delivery paths, sizes, modes and
+hashes. Keep this map private; returning the redacted receipt does not require it.
+Producing/hash-binding a map is not approval to run assembly or ship its contents.
 Full API/SDK/frontend outputs, owner helper/protocol, Node runtime and license,
 other runtime data and source-to-output binding remain separate assembly inputs.
 `prepare-native-resources.mjs` still requires a complete existing resource tree.

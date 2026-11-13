@@ -134,6 +134,17 @@ test("fresh staging copies reviewed tool and compiled source, preserves inputs a
   const proposal = JSON.parse(fs.readFileSync(proposalFile));
   assert.equal(proposal.schema, "gp.production-dependency-review-proposal.v1");
   assert.equal(proposal.excludedInstallerMetadata.length, 2);
+  const mapBytes = fs.readFileSync(path.join(f.output, "dependency-file-map.json"));
+  assert.equal(hash(mapBytes), report.dependencyFileMapSha256);
+  const fileMap = JSON.parse(mapBytes);
+  assert.equal(fileMap.schema, "gp.native-hub-dependency-file-map.v1");
+  assert.equal(fileMap.sourceCommit, f.options.expectedSource);
+  assert.equal(fileMap.files.length, proposal.files.length);
+  for (const row of fileMap.files) {
+    assert.deepEqual(Object.keys(row).sort(), ["input", "mode", "path", "sha256", "size"]);
+    assert.equal(hash(fs.readFileSync(row.input)), row.sha256);
+    assert.ok(row.path.startsWith("hub/artifacts/api-server/node_modules/"));
+  }
   for (const flag of ["releaseReady", "payloadExecuted", "installed", "servicesChanged", "published", "signingPerformed"])
     assert.equal(report[flag], false);
   assert.equal(fs.statSync(f.output).mode & 0o777, 0o700);

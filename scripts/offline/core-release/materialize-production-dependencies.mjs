@@ -196,6 +196,14 @@ export function verifyRuntime(prepared) {
     "APPROVED_PRIVATE_NODE_EXECUTABLE_REQUIRED");
 }
 
+// This is assembly input data, not an approval or a resource-review document.
+export function dependencyFileMap(root, files, sourceCommit) {
+  return { schema: "gp.native-hub-dependency-file-map.v1", sourceCommit,
+    files: files.map(row => ({ input: path.join(root, row.path),
+      path: `hub/${API}/node_modules/${row.path}`, size: row.size,
+      sha256: row.sha256, mode: row.mode })) };
+}
+
 // The second argument is dependency injection for source fixtures, never CLI options.
 export async function materializeDependencies(options, { runtime = verifyRuntime, run = runPnpm } = {}) {
   const prepared = preflight(options);
@@ -287,6 +295,10 @@ export async function materializeDependencies(options, { runtime = verifyRuntime
     };
     const bytes = Buffer.from(JSON.stringify(proposal, null, 2) + "\n");
     fs.writeFileSync(path.join(output, "dependency-review-proposal.json"), bytes, { flag: "wx", mode: 0o600 });
+    const mapBytes = Buffer.from(JSON.stringify(
+      dependencyFileMap(target, candidate.files, prepared.snapshot.pin), null, 2) + "\n");
+    fs.writeFileSync(path.join(output, "dependency-file-map.json"), mapBytes, { flag: "wx", mode: 0o600 });
+    report.dependencyFileMapSha256 = hash(mapBytes);
     report.status = "PRODUCTION_DEPENDENCIES_STAGED_NOT_QUALIFIED";
     report.phase = "FINISHED"; report.fileCount = candidate.files.length;
     report.packageManifestCount = candidate.files.filter(row =>

@@ -66,8 +66,8 @@ test("source-only planning enumerates pinned build inputs without producing a bu
   assert.equal(report.resourceDiagnostics, null);
   assert.ok(report.blockers.includes("MATERIALIZED_RESOURCE_CANDIDATE_NOT_SUPPLIED"));
   assert.equal(report.steps[1].implementation, "scripts/offline/core-release/materialize-production-dependencies.mjs");
-  assert.equal(report.steps[2].implementation, "NOT_IMPLEMENTED");
-  assert.ok(report.blockers.includes("FULL_RUNTIME_RESOURCE_ASSEMBLY_NOT_IMPLEMENTED"));
+  assert.equal(report.steps[2].implementation, "scripts/offline/core-release/assemble-native-bundle.mjs");
+  assert.ok(report.blockers.includes("TARGET_BUILD_RUNTIME_AND_DEPENDENCY_FILE_MAP_NOT_SUPPLIED"));
   assert.ok(report.buildInputHashes.every(row => /^[a-f0-9]{64}$/.test(row.sha256)));
   assert.deepEqual(fs.readdirSync(f.root), before);
   assert.equal(git(f.source, "status", "--porcelain"), "");

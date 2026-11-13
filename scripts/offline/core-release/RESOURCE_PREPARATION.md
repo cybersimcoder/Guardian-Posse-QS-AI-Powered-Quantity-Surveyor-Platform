@@ -7,7 +7,7 @@ prints a source-bound assembly plan to stdout. It needs no compiled candidate.
 It reads the pinned manifests, discovers every frontend through the maintained
 discovery helper, records selected build-input hashes and describes the existing
 isolated Mac build, the implemented production dependency producer, the
-**not implemented** complete runtime-resource assembly step and
+explicit-file-map runtime assembly step and
 later resource inspection. These are descriptive steps, not executable commands
 or permission to run them. It does not fetch, install, compile, copy or write files.
 Only the maintained read-only Git probes run; supplied package scripts,
@@ -31,9 +31,113 @@ backend's first-install path or change an existing enrolled Hub.
 
 The dependency producer is documented in
 [PRODUCTION_DEPENDENCIES.md](PRODUCTION_DEPENDENCIES.md). Its regular-file
-`dependencies/node_modules` candidate is only one input to the future complete
-resource assembly. It is not an existing complete `hub/` plus `runtime/` candidate,
-does not grant resource approval, and does not satisfy native/data closure alone.
+`dependencies/node_modules` candidate and unapproved, hash-bound dependency
+file map supply only the dependency input to the assembler below.
+They are not an existing complete `hub/` plus `runtime/` candidate,
+do not grant resource approval, and do not satisfy native/data closure alone.
+
+## Assembling separate build, runtime and dependency inputs
+
+`assemble-native-bundle.mjs` is the assembly producer, not a compiler, package
+resolver or installer. Implementation approval is not permission to execute it
+on an owner's Mac. First use its read-only `--plan`; separately approved
+`--assemble` copies inputs into a **new** private stage. Neither mode fetches,
+executes Node or payloads, runs pnpm/lifecycle scripts, builds, signs, enrolls,
+connects to a database or changes installed services. The only child commands
+are the existing read-only source inspector's Git probes.
+
+It requires a clean, independently pinned source checkout, a separate compiled
+output root with the repository's directory layout, a separate runtime root
+with `bin/node` and its supplied libraries/data, and an explicit dependency
+file map with an independently supplied SHA256. All compiled API `dist` files
+(including split chunks, workers and assets), SDK `dist`, and **every** discovered
+frontend's `dist/public` tree are collected in full. Helper/protocol and API/SDK
+package metadata come from the pinned source, never retained substitutes.
+Unrelated source files and build toolchains are not automatically copied.
+
+The runtime's entire tree is copied under `runtime/`. Its Node must pass the
+existing minimum executable ARM64 Mach-O header check, which is **not** Node
+provenance, a signature check, native ABI qualification or a successful launch.
+The compiled root is a supplied set of bytes, not independently attested build
+provenance. A matching source pin in a map is a declaration, not proof that the
+compiled inputs were built from that source. Preserve retained build receipts
+and review source-to-output binding separately.
+
+The map has exactly this structure (illustrative, not an installation handoff):
+
+```json
+{
+  "schema": "gp.native-hub-dependency-file-map.v1",
+  "sourceCommit": "<reviewed-full-40-hex-commit>",
+  "files": [
+    {
+      "input": "/private/reviewed/package-files/alpha/package.json",
+      "path": "hub/artifacts/api-server/node_modules/alpha/package.json",
+      "size": 123,
+      "sha256": "<exact-64-hex-file-hash>",
+      "mode": 420
+    }
+  ]
+}
+```
+
+Each file has an absolute, canonical, owned **regular-file** input, exact size,
+SHA256 and normalized0644/0755 mode. Destinations must be below a `hub/.../node_modules/`
+location. Include actual package code, metadata, conditional exports, peer and
+transitive dependencies, native binaries and data under their explicitly
+selected runtime resolution locations. Multiple versions may use distinct nested
+locations. Workspace packages need explicit metadata/output mappings too.
+An empty map is allowed for an independently reviewed fully bundled payload;
+it does not waive closure review and missing declarations remain diagnostic.
+
+No pnpm symlink tree is recursively flattened. To use files from a pnpm virtual
+store, the reviewer must identify real regular-file paths and their intended
+delivery locations explicitly; linked inputs or linked parents are refused.
+This mapping mechanism does not discover, resolve, repair or validate Node's
+import graph, conditional exports, semver, peers or native library loading.
+It can preserve a chosen resolution layout, but cannot establish that it is
+complete or correct. The supplied map hash binds selected bytes; it is **not**
+the later independent resource approval or a publisher trust pin.
+
+```sh
+node scripts/offline/core-release/assemble-native-bundle.mjs \
+  --plan \
+  --source /private/reviewed/clean-checkout \
+  --expected-source <reviewed-full-40-hex-commit> \
+  --compiled /private/reviewed/compiled-products \
+  --runtime /private/reviewed/selected-node-runtime \
+  --map /private/reviewed/dependency-file-map.json \
+  --map-sha256 <independently-supplied-64-hex-map-hash>
+```
+
+For separately approved copying, replace `--plan` with `--assemble` and supply
+`--output /private/reviewed/new-assembly-stage`. The existing output parent
+must be canonical, owned and not group/other writable. Occupied/linked outputs,
+overlap with input files/roots, private-state filenames, unsafe permissions,
+special files, links, empty trees and destination case/Unicode/file-directory
+collisions are refused. Existing per-file, total-byte and entry bounds apply.
+The output root is0700. Inputs are re-read before copying and afterward; complete
+compiled/runtime directory membership is rechecked so observed new files also
+invalidate the assembly. These drift checks are not a same-user sandbox or
+power-loss/crash guarantee. Filename exclusions are not content secret scanning.
+
+Output consists of `resources/hub/`, `resources/runtime/`, `bundle-assembly.json`
+and `resource-review-proposal.json`. The receipt binds the source, supplied map
+hash and exact delivered file inventory, and includes the existing resource
+diagnostics. Its successful status is `BUNDLE_ASSEMBLED_FOR_REVIEW_NOT_APPROVED`,
+not release readiness. Dependency closure, compiled-source binding, native
+compatibility and secret-content review remain unqualified. The proposal still
+has the deliberately incompatible proposal schema, null version and empty
+macOS requirements; the native builder rejects it as an approval document.
+Any observed copy/postcheck failure retains the new partial stage and writes a
+stopped receipt when possible. Do not reuse a stopped stage or modify retained
+inputs to make it pass.
+
+No actual current Mac build, runtime dependency map or signed installer has
+been qualified by the synthetic assembly tests. Independent closure review,
+actual native execution and owner/lifecycle acceptance, source and Node
+provenance, signing/notarization, packaging and real Mac/Pi acceptance remain
+separate gates. The operator starting point is unchanged.
 
 ## Inspecting an existing candidate
 

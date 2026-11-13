@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "37c960a94ba47db128d0a21886147d91a0693a5b",
+  "workspaceCommit": "48f4f93e02d6833d5e20b018f091ce7a101f6eac",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "0e60a8043b1695fc0415f92a00866b6359be5263e02071148aacba0a6157a00f",
+  "inventorySha256": "a08fdff0f8e22dbba9358b02d10710c79dad64e3d089ab65693440c718743c43",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -49239,6 +49239,12 @@
       "sha256": "adf96b520e5e07f399497b1a22c3df5d8ed25dc95c5d4862986d3973d8734407"
     },
     {
+      "path": "scripts/offline/core-release/assemble-native-bundle.mjs",
+      "mode": "100644",
+      "bytes": 11660,
+      "sha256": "2941942a8fa6fecc07d35e2cbe248b42a71f1a4aa65d6193347b017bacfd13ce"
+    },
+    {
       "path": "scripts/offline/core-release/build_mac_hub_app.py",
       "mode": "100644",
       "bytes": 15069,
@@ -49367,8 +49373,8 @@
     {
       "path": "scripts/offline/core-release/materialize-production-dependencies.mjs",
       "mode": "100644",
-      "bytes": 19143,
-      "sha256": "80a919767b389688f38918f2fab96fa5247f18dc925d00432188148522ae3d5c"
+      "bytes": 19842,
+      "sha256": "917668095161110ae6126835a4fce961921ba6101e7dd4e1c1d16dd46a1abe74"
     },
     {
       "path": "scripts/offline/core-release/NATIVE_APP.md",
@@ -49409,8 +49415,8 @@
     {
       "path": "scripts/offline/core-release/plan-native-bundle.mjs",
       "mode": "100644",
-      "bytes": 8870,
-      "sha256": "ac6b3c20153ea7da0c7932c378a32bb56487b2682b96e89dddfce0b4c9a54b8b"
+      "bytes": 8973,
+      "sha256": "fe0eece7bca4d8c6942602164771c927249a2bdd7a909e4706f63b7bac5d3dd5"
     },
     {
       "path": "scripts/offline/core-release/prepare-native-resources.mjs",
@@ -49433,8 +49439,8 @@
     {
       "path": "scripts/offline/core-release/PRODUCTION_DEPENDENCIES.md",
       "mode": "100644",
-      "bytes": 7984,
-      "sha256": "481cc89cb1ff6aefe706b9524d7e92a69699d6af0c65da1d8ec1a4cbf9557d71"
+      "bytes": 8476,
+      "sha256": "68f3b3477f058ff0ff4c325a06b2b6d039a38a416fc3f0f519ec7e61b4321e70"
     },
     {
       "path": "scripts/offline/core-release/production-dependency-inputs.mjs",
@@ -49541,8 +49547,8 @@
     {
       "path": "scripts/offline/core-release/RESOURCE_PREPARATION.md",
       "mode": "100644",
-      "bytes": 9847,
-      "sha256": "9c9f3375a055defba4622f6fac0068c2fc903b7daeab491241108a8e3be365f2"
+      "bytes": 15643,
+      "sha256": "23d893f5ddbf6d006274a135a695b4c524e78376a8a56aeeb45dc3ebfee72131"
     },
     {
       "path": "scripts/offline/core-release/review_mac_api_ast.py",
@@ -49611,6 +49617,12 @@
       "sha256": "dca8943c5b688191213b9520a90f8cea50d76510988da0dc2ffcd51be94de113"
     },
     {
+      "path": "scripts/offline/core-release/tests/assemble-native-bundle.test.mjs",
+      "mode": "100644",
+      "bytes": 15849,
+      "sha256": "38afa1aa1acafd7c8c3d4456d2f2bdcf87bfb7ebfa8c0d37146fa759d48f17ab"
+    },
+    {
       "path": "scripts/offline/core-release/tests/build-native-app.test.mjs",
       "mode": "100644",
       "bytes": 13317,
@@ -49643,8 +49655,8 @@
     {
       "path": "scripts/offline/core-release/tests/plan-native-bundle.test.mjs",
       "mode": "100644",
-      "bytes": 9673,
-      "sha256": "104f40a4b5b92d2229312c8ac0aa702f8cc93b776ee1dfa2b068bab0d9431b47"
+      "bytes": 9724,
+      "sha256": "059a3552f045037b12df5c0f6a40c9a40d33196a37f4be38f75894231231cc5f"
     },
     {
       "path": "scripts/offline/core-release/tests/prepare-native-resources.test.mjs",
@@ -49661,8 +49673,8 @@
     {
       "path": "scripts/offline/core-release/tests/production-dependencies.test.mjs",
       "mode": "100644",
-      "bytes": 17788,
-      "sha256": "dbb355eec1757cff7206a7943fe495ec90156ecc243c1bb4922c9b8e77f48904"
+      "bytes": 18449,
+      "sha256": "ffe1a7ca4baef37ea248aa5936dfe4870f3ad1888db933d421a5f385ebb56e16"
     },
     {
       "path": "scripts/offline/core-release/tests/test_mac_api_ast.py",
