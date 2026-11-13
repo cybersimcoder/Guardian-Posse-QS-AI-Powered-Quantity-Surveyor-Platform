@@ -40,6 +40,15 @@ It produces a **review proposal**, not a builder-compatible input inventory or
 public-source approval. Preserve the original build; review exact copied
 inputs, public-source declarations and dependency closure separately.
 
+After staging succeeds, **WI-SIGN-06** provides a one-phase read-only handoff via
+`render_mac_app_review.py --staging-report <returned-report.json> --output <new.html>`.
+It binds the operator-returned stage path, source, proposal and record hashes,
+checks the complete proposed input inventory and retained bytes, and returns
+bounded public-file path/hash metadata plus root/API/SDK dependency counts.
+It never imports staged code, writes approval inventories, follows dependency
+stores or runs Node. Manifest observations do not establish runtime closure;
+public content review and native-tool preparation remain separate gates.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 

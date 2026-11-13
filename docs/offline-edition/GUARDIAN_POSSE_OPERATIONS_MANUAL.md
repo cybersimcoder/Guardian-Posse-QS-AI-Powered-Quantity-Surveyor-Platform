@@ -810,6 +810,37 @@ and final inventory hashes; staging receipt and unapproved proposal; native
 operator scope and missing dependency/tool/public-source review. These checksums
 are not release signatures, independent build attestations or signing consent.
 
+## WI-SIGN-06 — Review an existing Mac app stage without signing
+
+**Host:** the same non-root Apple Silicon MacBook that returned successful staging.
+**Authority:** read the existing stage only. No restaging, dependency provisioning,
+Keychain access, app execution, building, signing or approval is authorized.
+
+1. Preserve the returned staging JSON and exact existing stage. Do not repeat
+   WI-SIGN-05 or the completed baseline/key probes.
+2. Generate one HTML handoff using
+   `scripts/offline/core-release/render_mac_app_review.py --staging-report`
+   with the operator-returned JSON file and a new `--output` HTML path under
+   `generated-artifacts/`. It embeds review code in memory, not a Mac checkout update.
+3. Open the handoff on the MacBook, use a fresh Terminal tab and existing
+   Python 3.9+, and run its single review command once without sudo.
+4. Return only JSON between `GP_APP_STAGE_REVIEW_ONLY_BEGIN` and
+   `GP_APP_STAGE_REVIEW_ONLY_END`. The result includes public-source paths/hashes
+   and bounded dependency counts, never file contents or environment values.
+5. Success is `STAGED_BYTES_MATCH_REVIEW_STILL_REQUIRED`, not input approval.
+   Review eligible public-file contents locally and establish full runtime
+   closure separately. Manifest counts and adjacent dependency-directory presence
+   are not Node resolution, bundled-import analysis or native-module qualification.
+   Native tools remain uninspected/unstaged. No approval inventory is generated.
+6. On refusal, preserve the stage and both retained builds, return the sanitized
+   result, and diagnose narrowly. Do not edit historical receipts or restage to pass.
+
+**Configuration-management evidence:** retain the original staging result,
+review command/payload hashes, returned byte-consistency report, outstanding
+local public-content review and dependency/tool gaps. Hashes are not release
+signatures, independent attestations or signing consent. The command writes no
+application files; ordinary Python/macOS bookkeeping is not a zero-write OS claim.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

@@ -3910,3 +3910,17 @@ mtime_ms = 1794528360889
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/de8d2fe4-dfba-4554-b6a0-cd48b346a905/000d7000-d9b5-4aec-9073-449f16210696"
 storage_version_token = "1794528384397490"
 content_type = "text/html"
+
+[[outputs]]
+id = "QgN8lnjwqdTWFHH-dBc_3"
+uri = "file://generated-artifacts/mac-app-review/bwcaebkh-review-only.html"
+type = "html"
+title = "MacBook staged-input review — bwcaebkh"
+description = "One copyable read-only command for the existing stage. Checks pinned bytes and reports public-file review candidates and bounded dependency metadata; no staging, tools, Keychain access or signing."
+logical_id = "fb04f002-9763-4a4e-874e-c674d2cdf0d3"
+content_hash = "sha256:f646f24f9336ae74c0adffed959465bed3b0f843b302fe568da4a220f6a2b9f5"
+size = 20359
+mtime_ms = 1794535811707
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fb04f002-9763-4a4e-874e-c674d2cdf0d3/003bce56-d4cf-461d-a802-1c27686f69bc"
+storage_version_token = "1794535844150824"
+content_type = "text/html"
