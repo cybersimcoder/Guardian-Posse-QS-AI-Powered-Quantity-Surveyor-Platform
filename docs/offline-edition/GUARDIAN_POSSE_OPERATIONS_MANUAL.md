@@ -738,6 +738,1021 @@ recommends history retrieval to test notarization credentials; Apple's
 documents named Keychain profiles. Discovery, credential access, submission,
 notarization acceptance, stapling and release installation remain separate gates.
 
+## WI-SIGN-04 — Prepare an isolated signed app candidate
+
+**Host:** the approved non-root Apple Silicon MacBook signing operator.
+**Authority:** this work instruction requires separate approval to assemble/sign
+a new app and contact Apple's timestamp service. Preparing the source path is
+not evidence that native signing has occurred.
+
+1. Preserve the working Hub, installed LSOA app, Keychain identities, retained
+   build folders and receipts. Do not rerun completed preparation or replace an
+   installed app to satisfy a packaging prerequisite.
+2. Follow the [app-only release-engineering supplement](../../scripts/offline/core-release/APP_ONLY.md)
+   to prepare new reviewed shell/runtime/build-record inputs and a separate,
+   independently pinned native toolchain. Verify retained completion records and
+   current bytes, including matching resumed-build records if applicable.
+3. Use the maintained `build-macos-app.sh --app-only` entrypoint only with the
+   documented exact arguments and operation-specific approval flag. This mode
+   is separate from the unchanged legacy no-argument DMG workflow. It installs
+   no dependencies, performs no runtime rebuild and has no unsigned fallback.
+4. Retain the signed `.app`, its inventory and receipt. Success remains
+   `SIGNED_APP_CANDIDATE_NOT_RELEASE_ACCEPTED`; no app execution, installation,
+   enrollment, service change, notarization or publication was performed.
+5. Stop on wrong identity/team, unavailable tools, changed retained bytes,
+   signing failures or unexpected prompts. Preserve failed private staging; do
+   not change trust, recreate keys or retry over existing outputs.
+6. After independent app review, use the existing core PKG builder with a fresh
+   two-directory packaging input and fresh inventory. Its PKG is unsigned until
+   a separate Developer ID **Installer** signing step. App signing does not
+   establish that authority, notarization, hardware acceptance or release readiness.
+
+**Configuration-management evidence checklist:** retain reviewed source revision,
+external app/tool inventory pins and review basis, exact tool versions, retained
+build/byte correspondence, operator authority, native host/scope, final app
+inventory and receipt, signature/timestamp/architecture result, failure stage if
+any, and the explicit package-signing/notarization/installation/publication gaps.
+The local inventories/receipts are unsigned consistency records, not independent
+approval or hardware attestation. All successful source-test Apple outputs are
+synthetic, not evidence that a signed native app exists.
+
+## WI-SIGN-05 — Stage retained Mac app inputs without signing
+
+**Host:** the same non-root Apple Silicon MacBook holding the retained build.
+**Authority:** permission to read the selected inventoried source/build bytes and
+copy them into a new private review stage only. This is not a read-only step and
+does not authorize native building, signing, Keychain access or installation.
+
+1. Use the exact retained folder and recorded source commit already established
+   by the operator-returned build receipt. Do not rerun baseline/key probes or
+   overwrite a retained build merely to create another source label.
+2. Generate the one-phase HTML handoff with
+   `scripts/offline/core-release/render_mac_app_staging.py`, supplying
+   `--retained-folder`, `--source-commit`, and a new `--output` HTML path under
+   `generated-artifacts/`. The handoff embeds only the current preparation
+   helpers and supplements, not credentials or a full repository. It makes no
+   live-repository or source-promotion claim.
+3. On the Mac, use a fresh Terminal tab and existing Python 3.9+. Copy and run
+   the handoff's single staging command once without sudo. It checks retained
+   completion/inventory digests and bytes, then copies only inventoried files.
+   Unlisted state, dependencies and credentials are never adopted.
+4. Return only the short JSON between `GP_APP_STAGING_ONLY_BEGIN` and
+   `GP_APP_STAGING_ONLY_END`. Success remains
+   `STAGED_FOR_REVIEW_NOT_APPROVED`. Preserve the new private stage, original
+   build and installed apps. On refusal, preserve any failed stage and report
+   the sanitized result rather than rerunning or relaxing byte checks.
+5. Review the staged-input proposal and eligible public-source path/digest
+   declarations independently. The proposal is deliberately not accepted by
+   the builder as an input inventory. Runtime dependency closure and the
+   native signing toolchain remain unstaged/unreviewed. Return to WI-SIGN-04
+   only after those separate preparation/approval gates are satisfied.
+
+**Configuration-management evidence:** retain the exact handoff command/payload
+hashes and procedure-file inventory; retained source commit, completion receipt
+and final inventory hashes; staging receipt and unapproved proposal; native
+operator scope and missing dependency/tool/public-source review. These checksums
+are not release signatures, independent build attestations or signing consent.
+
+## WI-SIGN-06 — Review an existing Mac app stage without signing
+
+**Host:** the same non-root Apple Silicon MacBook that returned successful staging.
+**Authority:** read the existing stage only. No restaging, dependency provisioning,
+Keychain access, app execution, building, signing or approval is authorized.
+
+1. Preserve the returned staging JSON and exact existing stage. Do not repeat
+   WI-SIGN-05 or the completed baseline/key probes.
+2. Generate one HTML handoff using
+   `scripts/offline/core-release/render_mac_app_review.py --staging-report`
+   with the operator-returned JSON file and a new `--output` HTML path under
+   `generated-artifacts/`. It embeds review code in memory, not a Mac checkout update.
+3. Open the handoff on the MacBook, use a fresh Terminal tab and existing
+   Python 3.9+, and run its single review command once without sudo.
+4. Return only JSON between `GP_APP_STAGE_REVIEW_ONLY_BEGIN` and
+   `GP_APP_STAGE_REVIEW_ONLY_END`. The result includes public-source paths/hashes
+   and bounded dependency counts, never file contents or environment values.
+5. Success is `STAGED_BYTES_MATCH_REVIEW_STILL_REQUIRED`, not input approval.
+   Review eligible public-file contents locally and establish full runtime
+   closure separately. Manifest counts and adjacent dependency-directory presence
+   are not Node resolution, bundled-import analysis or native-module qualification.
+   Native tools remain uninspected/unstaged. No approval inventory is generated.
+6. On refusal, preserve the stage and both retained builds, return the sanitized
+   result, and diagnose narrowly. Do not edit historical receipts or restage to pass.
+
+**Configuration-management evidence:** retain the original staging result,
+review command/payload hashes, returned byte-consistency report, outstanding
+local public-content review and dependency/tool gaps. Hashes are not release
+signatures, independent attestations or signing consent. The command writes no
+application files; ordinary Python/macOS bookkeeping is not a zero-write OS claim.
+
+## WI-SIGN-07 — Inspect dependency layout and review public files locally
+
+**Host:** the same non-root Apple Silicon MacBook and unchanged stage.
+**Authority:** read-only inventory and manifest metadata inspection plus a local
+review checklist. No dependency execution, package installation, staging, file
+edits, approval, signing, Keychain access or network request is authorized.
+
+1. Continue from the successful WI-SIGN-06 result. Preserve its returned JSON
+   alongside the original successful staging JSON. Do not rerun staging.
+2. Use the same `render_mac_app_review.py` renderer with `--staging-report`,
+   `--dependency-review-report` (the successful WI-SIGN-06 JSON), and a new
+   `--output` HTML path under `generated-artifacts/`. The renderer refuses
+   mismatched stage/source/proposal metadata.
+3. Open the downloaded handoff on the MacBook, use a fresh Terminal tab and
+   existing Python 3.9+, and run its single read-only command once without sudo.
+4. Return only JSON between `GP_APP_DEPENDENCY_REVIEW_ONLY_BEGIN` and
+   `GP_APP_DEPENDENCY_REVIEW_ONLY_END`. Success is
+   `LAYOUT_INSPECTED_CONTENT_REVIEW_AND_CLOSURE_REQUIRED`. Dependency-directory
+   contents and direct manifest paths are inventory observations, not Node
+   resolution, bundled-import analysis or transitive/native-module acceptance.
+5. Use the handoff's per-path/hash checklist to review public-file contents
+   locally in a read-only text viewer. Never source templates or execute config.
+   Check `.npmrc` and templates for actual credentials, private endpoints and
+   machine/customer data. Compare public keys with independent trust references;
+   matching public-key copies or source hashes alone do not establish trust.
+6. Checklist boxes are visual only, not saved/submitted approval. Keep all file
+   contents local. Report doubts by path and issue category only. Preserve
+   suspect files unchanged; do not delete or replace them to force a pass.
+7. On refusal, preserve both retained builds and the existing stage and return
+   the sanitized result. Dependency preparation, content/input approval, native
+   tools and all signing/release gates remain separate.
+
+**Configuration-management evidence:** retain both previous results, the new
+handoff command/payload hashes, exact public paths/digests, local review basis
+and inventory-only dependency findings. No builder-compatible inventory or
+approval pin is generated. Ordinary OS bookkeeping is not a zero-write guarantee.
+
+## WI-SIGN-08 — Inspect dependencies available in the retained Mac build
+
+**Host:** the same non-root Apple Silicon MacBook holding the selected retained build.
+**Authority:** bounded read-only availability inspection inside that retained
+build only. No global-cache scan, dependency execution/copy/install, stage
+changes, Keychain access, signing, network request or service changes.
+
+1. Preserve both retained builds and the existing app stage. Use the original
+   successful staging JSON to bind retained receipt/inventory hashes and counts.
+   Do not repeat staging, baseline/key probes or compilation.
+2. Generate a new HTML handoff with
+   `scripts/offline/core-release/render_retained_mac_dependencies.py`,
+   supplying `--staging-report`, the exact `--retained-folder`, and a new
+   `--output` path under `generated-artifacts/`.
+3. Keep the retained build idle. On the MacBook, open the downloaded handoff,
+   use a fresh Terminal tab and existing Python 3.9+, and run its single
+   read-only command once without sudo.
+4. Return only JSON between `GP_RETAINED_DEPENDENCY_READ_ONLY_BEGIN` and
+   `GP_RETAINED_DEPENDENCY_READ_ONLY_END`. Success is
+   `RETAINED_AVAILABILITY_INSPECTED_NOT_APPROVED`.
+5. Interpret root/API/SDK dependency-directory counts, internal `.pnpm`
+   presence and candidate package metadata as bounded availability observations,
+   not full Node resolution, lockfile/transitive closure or native qualification.
+   The retained `pnpm-store` is checked for presence only, never enumerated.
+6. Internal relative aliases may be inspected within the selected build;
+   absolute/outside/private/unsafe targets and hardlinked metadata are reported
+   without reading them. No package scripts or code are executed. Keep raw
+   metadata, config, cache contents and credentials private.
+7. Preserve any refusal and return its sanitized JSON; do not repair links,
+   restage, install or copy dependencies to force a pass. Local public-file
+   content review, dependency preparation/input approval, native-tool preparation
+   and signing remain separate gates.
+
+**Configuration-management evidence:** retain the original staging result,
+exact retained folder/source pin, handoff command/payload hashes, returned
+availability report and explicit skipped/unknown metadata. Dependency metadata
+outside the retained inventories is not approved release input. These checks
+assume an idle trusted host, not hostile-filesystem attestation; checksums are
+not signatures or independent approval.
+
+## WI-SIGN-09 — Scan retained API import candidates without execution
+
+**Host:** the same non-root Apple Silicon MacBook holding the unchanged retained build.
+**Authority:** read retained evidence and inventoried API code bytes only.
+No JavaScript/package execution, Node/pnpm invocation, dependency preparation,
+copying/installing, stage mutation, Keychain access, signing or network request.
+
+1. Continue from the retained-availability result. Use the original successful
+   staging JSON to bind the same retained receipt, inventory hashes and counts.
+2. Generate a new handoff with `render_retained_mac_dependencies.py`, supplying
+   `--external-imports`, `--staging-report`, `--retained-folder` and a new
+   `--output` HTML path under `generated-artifacts/`.
+3. Keep the retained build idle. Open the handoff on the MacBook and run its
+   single command once in a fresh Terminal tab with existing Python 3.9+, no sudo.
+4. Return only JSON between `GP_RETAINED_API_IMPORTS_READ_ONLY_BEGIN` and
+   `GP_RETAINED_API_IMPORTS_READ_ONLY_END`. Success is
+   `STATIC_IMPORT_CANDIDATES_REVIEW_REQUIRED`, never a complete import graph.
+5. Review candidates across every inventoried API code output, including both
+   required entrypoints and lazy chunks. Literal static/dynamic import,
+   export-from and require candidates are advisory. The lexical helper is not
+   a JavaScript parser and can have false positives/omissions. It reports opaque
+   templates, nonliteral loader calls and slash-grammar heuristic sites.
+6. A zero counter does not remove limitations for aliased/computed loaders,
+   conditional exports, non-code assets, transitive/native modules or other
+   applications. No single candidate proves a mandatory package; no absent
+   candidate authorizes leaving out a package. Runtime closure remains unestablished.
+7. Preserve failures and return sanitized results. Do not rebuild, restage or
+   change receipts to force a pass. The local public-content checklist and all
+   dependency/tool/input approval and signing gates remain separate.
+
+**Configuration-management evidence:** retain source/record pins, command/payload
+hashes, per-file hashes, candidate classes and explicit analysis gaps. Bounds are
+4,096 inventoried code files, 32 MiB per file and 256 MiB total; out-of-bound scans
+stop rather than silently skipping files. Checksums remain consistency evidence,
+not signatures, independent attestation or release approval.
+
+## WI-SIGN-10 — Parse retained API syntax without executing the API
+
+**Host:** the same non-root Apple Silicon MacBook and unchanged retained build.
+**Authority:** execute the embedded pinned Acorn parser/driver with an existing
+native Node, reading retained API outputs as data only. This is not authority
+to execute the API/dependency code, install tools, copy dependencies, build, sign,
+access Keychain, contact a service or alter the app stage.
+
+1. Preserve the original successful staging JSON and both retained builds.
+   Do not treat the earlier lexical scanner's `unterminatedLiterals` results
+   as evidence that compiled JavaScript needs rebuilding or editing.
+2. Generate a new handoff with `render_retained_mac_dependencies.py`, supplying
+   `--staging-report`, `--retained-folder`, a new `--output`, and
+   `--syntax-aware-parser` pointing to the exact local Acorn 8.16.0 distribution
+   used by the renderer. This option is separate from `--external-imports`.
+   Exact ESM-source/license hashes are checked; the MIT notice ships with the
+   download. No parser download or package installation is performed.
+3. Open the handoff on the MacBook. Read its parser-execution disclosure, keep
+   the retained build idle, and use existing Python 3.9+ in a fresh Terminal tab.
+   Pasting its single command authorizes only this bounded parser operation.
+4. The helper selects only an existing thin ARM64 Node at
+   `/opt/homebrew/bin/node` or `/usr/local/bin/node`, validates ownership/modes,
+   native header and runtime Node 22+, and records its hash. If unavailable or
+   unsupported, stop. No PATH/cache/nvm search, installation or global relink.
+   Stop on unexpected credential/trust prompts; do not alter trust/quarantine.
+5. The parser runs from memory with a restricted environment, no inherited
+   application credentials/Node overrides, no addons, a 1 GiB JS heap ceiling
+   and a 240-second subprocess deadline. API text is stdin data, never imported,
+   evaluated or executed. No temporary parser or source files are written.
+6. Return only JSON between `GP_RETAINED_API_AST_REVIEW_BEGIN` and
+   `GP_RETAINED_API_AST_REVIEW_END`. Full parse success is
+   `AST_PARSED_STATIC_IMPORTS_RUNTIME_CLOSURE_REQUIRED`.
+   `AST_REVIEW_COMPLETED_WITH_PARSE_FAILURES` preserves incomplete analysis;
+   no lexical fallback or rebuild is attempted. Parse errors report positions,
+   not snippets or tokens. On `STOPPED_SYNTAX_REVIEW_NOT_APPROVED`, preserve
+   everything and return the short JSON; the parser may already have run.
+7. Review static ESM/export/dynamic facts and syntactic require calls separately
+   from computed paths, aliased loaders, optionality/binding, conditional exports,
+   transitive/native assets and other applications. Even all files parsed does
+   not establish runtime closure, input approval or signing readiness.
+
+**Configuration-management evidence:** retain exact parser/driver/handoff pins,
+MIT notice, native Node version/architecture/executable hash, retained code
+hashes, per-file parse status and unresolved expressions. The pinned installed
+parser is regression-tested, not independently security-audited. Native Node
+and OS libraries remain trusted inputs; no OS-sandbox or zero-egress claim is
+made. Hashes are not signatures. The public-content checklist remains open.
+
+## WI-SIGN-11 — Observe Node prerequisites without executing Node
+
+**Host:** the same non-root Apple Silicon MacBook, using existing Python 3.9+.
+**Authority:** metadata and at most eight executable-header bytes per standard
+Node location only. This is a new observation, not a retry or repair.
+
+1. Preserve the failed WI-SIGN-10 JSON, both retained builds, Z5LE81's existing
+   app stage, the installed LSOA app and all completed build/staging evidence.
+   The generic refusal does not identify the original failing phase or establish
+   whether Node/the parser ran. Do not infer broken compiled JavaScript.
+2. Generate the one-phase HTML using
+   `scripts/offline/core-release/render_mac_node_prerequisites.py --output <new.html>`.
+   It embeds the maintained Python helper with payload/command SHA-256 pins.
+3. Open the HTML on the MacBook, use a fresh Terminal tab and its single Copy
+   button. No sudo, installation, relink, trust/quarantine or permission change.
+4. The helper observes `/opt/homebrew/bin/node` and `/usr/local/bin/node`,
+   link paths, resolved-target/ancestor owner classes and modes, and at most
+   eight header bytes per safe regular executable. It classifies headers
+   without returning raw bytes. Resolution is bounded to 160 component steps
+   and 16 symlinks per location, within the Homebrew/local prefixes and ancestors;
+   outside/nonstandard targets are withheld and not followed.
+5. Return only JSON between `GP_MAC_NODE_PREREQUISITES_READ_ONLY_BEGIN` and
+   `GP_MAC_NODE_PREREQUISITES_READ_ONLY_END`. Completed observations use
+   `NODE_PREREQUISITES_OBSERVED_NOT_EXECUTED`; individual locations can still
+   fail or be unknown. Preserve per-location phases and reason codes.
+6. Do not rerun the old syntax command or repair Node to force a pass. Metadata
+   can establish a current selection incompatibility, not retrospectively prove
+   the old failure phase. The prior selector stops on its first existing target
+   even if another target would pass; unknown earlier observations stay unknown.
+   The later single-link hashing prerequisite remains separately reported.
+
+**Configuration-management evidence:** retain the diagnostic pins and JSON,
+per-location link/owner/mode observations, bounded header classifications and
+the earlier failed result. No Node, parser, API or package manager is executed;
+no retained source/inventory, executable hash, directory listing, PATH/cache/nvm,
+Keychain, credential or service inspection occurs. Node version/startup/libraries,
+parser behavior, signature validity, runtime closure and release readiness remain
+unverified. Ordinary Python/macOS bookkeeping is not a zero-write OS guarantee.
+No native gates, public-content approvals or historical receipts are replaced.
+
+## WI-SIGN-12 — Locate existing alternative Node candidates without execution
+
+**Host:** the same non-root Apple Silicon MacBook using existing Python 3.9+.
+**Authority:** names, link and permission metadata only. No header/body reads,
+runtime selection/execution/copying, installations, relinks or permission changes.
+
+1. Preserve the completed staging/build evidence and both failed/diagnostic JSON
+   results. A group-writable Homebrew ancestor is not authority to chmod it,
+   relink/upgrade global Node, weaken the parser gate or rebuild retained output.
+2. Generate one phase-specific handoff with
+   `scripts/offline/core-release/render_mac_node_alternatives.py --output <new.html>`.
+   Read its exact search scope before using the single Copy button in a fresh
+   MacBook Terminal tab. Do not use sudo or install anything.
+3. Eight fixed aliases cover `opt/node/bin/node`, `opt/node@22/bin/node`,
+   `opt/node@24/bin/node` and `opt/node@26/bin/node` under `/opt/homebrew`
+   and `/usr/local`. These are candidates, not an approved runtime list.
+4. Up to 24 numeric version names/root are sampled from
+   `~/.nvm/versions/node`, `~/.local/share/fnm/node-versions`,
+   `~/Library/Application Support/fnm/node-versions` and
+   `~/.volta/tools/image/node`. One additional entry detects truncation:
+   at most 25 examined entries/root and 104 candidate locations overall.
+   Only those roots are listed, never recursively. Non-version names are
+   counted without returning their text. Unsafe/shared or redirected manager
+   roots are not listed; outside link targets are withheld and not inspected.
+5. Return only JSON between `GP_MAC_NODE_ALTERNATIVES_METADATA_ONLY_BEGIN`
+   and `GP_MAC_NODE_ALTERNATIVES_METADATA_ONLY_END`.
+   `ALTERNATIVE_NODE_METADATA_OBSERVED_NOT_QUALIFIED` means observations were
+   returned, not that an acceptable runtime exists. Missing locations, refused
+   roots and truncated samples do not establish an exhaustive absence.
+6. Preserve all existing tools, permissions and builds. Do not execute or copy
+   a found candidate, rerun the old syntax review or change its gates.
+   Qualification and any separate private-tool staging need explicit decisions.
+
+**Configuration-management evidence:** retain exact handoff pins, root
+phases/reasons and truncation flags, candidate path labels (home redacted to `~`),
+link/permission observations and the earlier receipts. Path version labels do
+not establish binary version or association with a retained build. No candidate
+is ranked/selected, hashed, architecture-checked or started; no PATH, project,
+whole-disk, credential or package-cache search occurs. The original failure
+phase, runtime dependency closure, public-content approval and native signing
+gates remain open. Metadata assumes a trusted idle host, not hostile-filesystem
+or zero-write OS attestation; checksums are not signatures.
+
+## WI-SIGN-13 — Inspect the exact alternative Node bytes without execution
+
+**Host:** the same non-root Apple Silicon MacBook, existing Python 3.9+.
+**Authority:** read the exact discovered executable and local installation receipt;
+no execution, copying, installation, permission repair or runtime approval.
+
+1. Preserve Z5LE81, the existing app stage, installed LSOA app, working Hub and all
+   earlier reports. Do not repeat staging, builds or the failed syntax review.
+2. Generate the focused handoff using
+   `scripts/offline/core-release/render_mac_node_candidate.py --output <new.html>`.
+   Use its single Copy button in a fresh Mac Terminal tab at the normal shell
+   prompt. No sudo. Keep the host idle; exit any log viewer with q first.
+3. Inspect only `/opt/homebrew/Cellar/node@22/22.23.1/bin/node` (maximum 256 MiB)
+   and `/opt/homebrew/Cellar/node@22/22.23.1/INSTALL_RECEIPT.json` (maximum 1 MiB).
+   Both reads share a 30-second cooperative deadline, not forced cancellation
+   of blocked filesystem calls. No directory listing or symlink following occurs.
+4. The exact known group-writable Cellar ancestor is observed for this diagnostic
+   read only, never repaired or accepted by the original parser selector.
+   Other group-writable paths, unexpected owners, world-writable paths, linked
+   inputs, hardlinked leaves and changed inputs stop their read.
+5. Return only JSON between `GP_MAC_NODE_CANDIDATE_BYTES_BEGIN` and
+   `GP_MAC_NODE_CANDIDATE_BYTES_END`. Preserve refusals; no automatic retry.
+   `CANDIDATE_BYTES_OBSERVED_NOT_QUALIFIED` grants no execution or copying authority.
+
+**Configuration-management evidence:** retain command/payload pins, status,
+phase/reason, binary SHA-256/size and ancestry, thin ARM64 header findings,
+bounded Mach-O declarations (4 MiB / 4,096 commands) and receipt observation.
+Declared library/rpath references are sanitized and their targets are not read.
+Receipt output includes only its hash/metadata and boolean bottle facts, not raw
+contents. Missing or refused receipt evidence is a provenance gap.
+Hashes and local receipts are not publisher signatures; a signature load command
+is not signature verification. Actual Node version, startup, library resolution,
+retained-build association and runtime closure remain unknown. Copying bytes out
+of a writable ancestor cannot establish trusted origin. Trusted idle host assumed,
+not hostile-filesystem, zero-write, sandbox or zero-egress attestation.
+No native executable or system inspection tool, Keychain, service or application
+is invoked. Public-content, private-runtime staging, selector integration and
+native signing gates remain separate.
+
+## WI-SIGN-14 — Acquire the pinned Node archive without extracting it
+
+**Host:** same non-root Apple Silicon MacBook, existing Python 3.9+ with HTTPS.
+**Authority when the operator runs it:** HTTPS acquisition and writes in one new
+private directory only. No extraction, installer, runtime or parser execution.
+
+1. Preserve Homebrew, PATH, the working Hub, installed LSOA app, all retained builds,
+   the existing app stage and identities. Do not repeat completed work.
+2. Generate the one-phase HTML with
+   `scripts/offline/core-release/render_mac_node_acquisition.py --output <new.html>`.
+   Read its network/write scope. In a fresh Mac Terminal tab at the normal shell
+   prompt, use its single Copy button once only if that scope is approved.
+   No sudo, missing-tool installation or trust repair.
+3. The command acquires only the exact official
+   `https://nodejs.org/dist/v22.23.5/node-v22.23.5-darwin-arm64.tar.gz`.
+   Redirects and inherited proxies are disabled; existing Python certificate
+   trust is used. TLS failure stops without weakening verification.
+4. A fresh `~/GuardianPosse-Node-archive-review.<random>` directory is created
+   with mode 0700; archive and receipt files are created with mode 0600.
+   Existing files/directories are never adopted or overwritten. The archive
+   remains `.partial` until streamed and saved-byte hashes match the exact pin.
+   Download size is capped at 128 MiB with required bounded Content-Length.
+   Download/recheck use a 180-second cooperative deadline and a 20-second socket
+   timeout, not a hard cancellation guarantee for blocked operating-system calls.
+5. The pin is
+   `e7131995759b61a0170b646010d2ad35a5d37b4cb0d471f3e8317eac6f742f3d`.
+   It came from the preceding workspace review's signature-verified manifest,
+   signed by fingerprint `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356`.
+   **The Mac repeats SHA-256 verification, not PGP signature verification.**
+   No GPG installation or key import is required or attempted. Trust depends on
+   the prior review and delivery of the exact pinned handoff; hashes are not signatures.
+6. Return only JSON between `GP_MAC_NODE_ARCHIVE_ACQUISITION_BEGIN` and
+   `GP_MAC_NODE_ARCHIVE_ACQUISITION_END`. Keep the new directory and its unsigned
+   `acquisition-receipt.json`. Failures retain partial files; do not retry,
+   resume, clean up, extract or launch the archive contents.
+
+**Configuration-management evidence:** retain command/payload pins, exact source,
+expected/observed archive hashes, byte count, new directory label, saved-byte
+recheck and local receipt. `ARCHIVE_SHA256_VERIFIED_NOT_EXTRACTED` establishes
+only acquisition matching the previously authenticated digest. No archive-content
+inspection, fresh Mac PGP/revocation check, native architecture/version check,
+library closure, Apple signature, notarization, runtime startup, private-runtime
+selector integration, signing or release approval is established.
+No application files, credentials, Keychain or services are read or modified.
+Trusted idle host and existing Python trust are assumed.
+
+## WI-SIGN-15 — Inspect the saved Node archive without writing extracted files
+
+**Historical phase:** preserve its returned report. A native result reported
+populated entries but a zero header-guard count; advertised pre-processing guard
+bounds were therefore not established. Use the corrected **WI-SIGN-16** for a new
+separately approved read-only attempt, not this phase's old HTML.
+
+**Host:** same non-root Apple Silicon MacBook, existing Python 3.9+.
+**Authority:** read the exact acquired archive and ancestor metadata; decompress
+bounded data in memory only. No network, file extraction, runtime or parser execution.
+
+1. Preserve the archive in
+   `~/GuardianPosse-Node-archive-review.tz37oji3/node-v22.23.5-darwin-arm64.tar.gz`,
+   its acquisition receipt, retained builds, app stage, installed LSOA app and working Hub.
+2. Generate the focused HTML using
+   `scripts/offline/core-release/render_mac_node_archive_inspection.py --output <new.html>`.
+   In a fresh Mac Terminal tab at the normal shell prompt, use its single Copy
+   button once. No sudo, repeated downloads, builds or parser retries.
+3. The helper requires exactly 50,004,868 compressed bytes and SHA-256
+   `e7131995759b61a0170b646010d2ad35a5d37b4cb0d471f3e8317eac6f742f3d`.
+   It hashes before and after inspection and revalidates file/ancestor metadata.
+   No acquisition-receipt content or other local runtime is read.
+4. Streaming gzip/tar inspection is bounded to 512 MiB decompressed data,
+   30,000 tar headers, 256 MiB per ordinary member, 64 KiB per extended-metadata
+   header and 512-character paths. A 180-second cooperative deadline does not
+   forcibly cancel blocked operating-system reads.
+   Unsafe paths, duplicates/case collisions, privileged modes, unsupported
+   device/sparse entries, escaping links and parent type conflicts stop review.
+5. Only the exact regular `node-v22.23.5-darwin-arm64/bin/node` member is
+   individually hashed and interpreted for bounded Mach-O header/library findings.
+   Its bytes are read in memory, never written to disk or loaded as executable code.
+   Other member bodies are skipped as stream data. Return samples are limited
+   to 24 paths and 16 links; full link-graph resolution is not performed.
+6. Return only JSON between `GP_MAC_NODE_ARCHIVE_INSPECTION_BEGIN` and
+   `GP_MAC_NODE_ARCHIVE_INSPECTION_END`. Stop on success or failure; do not retry,
+   extract, install, launch Node or run the syntax review.
+
+**Configuration-management evidence:** retain handoff pins, archive hash,
+status/phase/reason, entry/header/type counts, bounded samples and Node
+member hash/size/mode plus native-header/library declarations.
+`ARCHIVE_INSPECTED_IN_MEMORY_NOT_EXECUTION_QUALIFIED` grants neither extraction
+nor execution authority. Signature-command presence is not Apple signature
+verification. Library targets, transitive closure, actual runtime version,
+startup and parser behavior remain unknown. Nonstandard references may be withheld.
+The prior workspace-authenticated checksum is reused; Mac PGP verification is
+not repeated. No application, Keychain, identity, service or Homebrew change occurs.
+Trusted idle host assumed, not hostile-filesystem or zero-write OS attestation.
+
+## WI-SIGN-16 — Reinspect the saved archive with explicit header guards
+
+**Host:** same non-root Apple Silicon MacBook, existing Python 3.9+.
+**Authority:** corrected read-only attempt on the same saved archive; no download,
+disk extraction, runtime copying, installation, Node/parser or system-tool execution.
+
+1. Preserve the earlier zero-counter result, archive and acquisition receipt.
+   Nothing is deleted, overwritten, repaired or relabeled.
+2. Generate a new focused HTML using
+   `scripts/offline/core-release/render_mac_node_archive_inspection.py --output <new.html>`.
+   Confirm **WI-SIGN-16** and the corrected marker below. In a fresh Mac Terminal
+   tab at the normal shell prompt, use its single Copy button once; no sudo.
+3. The corrected helper runs an in-memory fixture self-test before opening the
+   existing archive. It returns Python version/implementation, never interpreter
+   paths. A failed self-test stops before reading the saved archive.
+4. It reads and counts each physical 512-byte tar header explicitly, bounding
+   type/size before extended-metadata bodies are read. No stdlib TarFile iteration
+   or subclass callback supplies this guard. GNU long names/links and a bounded
+   allowlist of PAX fields are supported; unsupported metadata stops for review.
+5. Success requires `ordinaryHeaderCount = entryCount` and
+   `headerCount = entryCount + metadataHeaderCount`, with positive counters
+   within the header limit. A zero or inconsistent counter returns an explicit
+   refusal. Two zero end blocks and zero-only remaining padding are required.
+6. The exact archive path, 50,004,868-byte compressed size, authenticated checksum,
+   before/after hash and file/ancestor identity checks remain those of WI-SIGN-15.
+   Bounds remain 512 MiB expanded, 30,000 headers, 256 MiB per ordinary member,
+   64 KiB per metadata header, 512-character paths and a 180-second cooperative
+   deadline. Other member data is skipped in bounded reads, never executed.
+7. Return only JSON between `GP_MAC_NODE_ARCHIVE_INSPECTION_CORRECTED_BEGIN` and
+   `GP_MAC_NODE_ARCHIVE_INSPECTION_CORRECTED_END`.
+   Stop after success or failure; do not retry or extract/run anything.
+
+**Configuration-management evidence:** retain the earlier report separately,
+new command/payload pins, v2 schema, runtime version, self-test result, header
+implementation label, ordinary/metadata/header/entry counts and invariant result.
+Retain the unchanged archive and Node-member hash/header/library findings.
+The old counter anomaly's root cause is not established by changing implementation.
+Successful read-only inspection is still not extraction approval, full link-graph
+resolution, library closure, Apple signature verification, runtime startup,
+retained-build requalification or release acceptance.
+No working Hub, LSOA, retained build, app stage, Homebrew, PATH, identity,
+Keychain or service is modified.
+
+## WI-SIGN-17 — Stage only Node as data and inspect its existing Apple signature
+
+**Preparation status:** implementation and HTML preparation only.
+**Separate Mac-side execution approval is required before pasting the command.**
+This phase is not read-only: the proposed write scope is one new private review
+directory, one non-executable Node file and one unsigned evidence receipt.
+
+**Host:** same non-root Apple Silicon MacBook, normal operator, existing Python 3.9+.
+**Prerequisite:** retain the corrected WI-SIGN-16 result and original anomaly report.
+Do not repeat archive acquisition, app staging, builds, key probes or syntax review.
+
+1. Prepare a new focused handoff using
+   `scripts/offline/core-release/render_mac_node_signature.py --output <new.html>`.
+   Confirm **WI-SIGN-17**, the preparation-only warning and separate execution
+   approval. Only after that approval, open a fresh Terminal tab and use its
+   single Copy button once. No sudo, packages or global tool changes.
+2. The helper revalidates the exact saved archive, authenticated checksum and
+   50,004,868-byte size from WI-SIGN-16. It runs the guard self-test, scans the
+   entire archive with explicit counters, checks the pinned Node member, and
+   rehashes the archive before creating a stage.
+3. It creates a fresh `~/GuardianPosse-Node-signature-review.<random>` directory,
+   mode `0700`, never an existing app stage or runtime directory. A second guarded
+   scan streams only `node-v22.23.5-darwin-arm64/bin/node` to a new `node` file,
+   mode `0600`; it does not create executable bits, archive links or package tools.
+   Require exactly 113,024,160 bytes and SHA-256
+   `ff9365ccf73e95b7ac69867418124973addde63043650c0db96bd6a722c53cd8`.
+   The write is bounded to this pinned size. No bulk extraction is performed.
+4. Both archive scans must return identical observations. The compressed archive
+   and staged binary are rehashed before signature inspection. File and ancestor
+   identities/modes are rechecked. Creating the new review directory legitimately
+   changes the home directory's size/timestamps/link count; only those fields
+   may change at that creation boundary, never its identity, owner or mode.
+5. After checking the system tool's root-owned non-writable path, it invokes only
+   `/usr/bin/codesign --display --verbose=4 <staged-node>` and
+   `/usr/bin/codesign --verify --strict --verbose=2 <staged-node>`.
+   Each call has a 20-second deadline, 64 KiB combined output cap, closed stdin,
+   restricted environment and process-group termination on failure.
+   Only bounded sanitized signature fields and exit statuses are reported.
+   Missing/invalid signatures, tool failures, timeout or excess output stop review.
+6. Rehash the staged file after signature inspection. Preserve the new directory
+   and `inspection-receipt.json` (mode `0600`), including on failure; receipt-write
+   failure is explicit. No automatic retry, permission repair, activation or
+   deletion occurs. Return only JSON between
+   `GP_MAC_NODE_ONLY_SIGNATURE_INSPECTION_BEGIN` and
+   `GP_MAC_NODE_ONLY_SIGNATURE_INSPECTION_END`. Stop.
+
+**Bounds:** 512 MiB expanded per scan, 30,000 headers, 256 MiB per ordinary member,
+64 KiB per metadata header, 512-character paths, and a 180-second cooperative data
+deadline. OS reads are not forcibly cancelled. The complete link graph remains
+unqualified; links are neither created nor followed during this narrow staging.
+
+**Configuration-management evidence:** retain the HTML's command/payload hashes,
+marked JSON, archive/guard/member observations, stage location, Node hash/size/mode,
+signature kind/authority/identifier fields and verification exit status. Retain the
+private receipt and its SHA-256 from Terminal JSON; it is an unsigned observation,
+not an independently authenticated attestation.
+
+`NODE_STAGED_AS_DATA_SIGNATURE_CHECKED_NOT_EXECUTION_QUALIFIED` means pinned-byte
+checks and strict signature verification passed. An ad-hoc signature remains
+labeled ad-hoc; identity-bearing signatures are not publisher-approved without an
+independent expected-identity pin. This phase does not establish actual Node
+version/startup, parser behavior, resolved/transitive dependencies, Gatekeeper or
+notarization acceptance, app/PKG qualification or release readiness.
+
+No Node/parser execution, executable-bit activation, PATH/selector integration,
+package installation, existing permission/trust/quarantine change, credential
+probe, signing, certificate export, service change or network submission is
+authorized. System trust services/caches may be used by codesign: do not claim
+OS-wide zero network or zero writes. No `security`, `spctl`, `stapler` or repair
+fallback is run. The working Hub, installed LSOA, retained builds, existing app
+stage, Homebrew and identities remain untouched. Trusted idle host assumed.
+
+## WI-SIGN-18 — Review the existing Node stage without execution or writes
+
+**Preparation status:** implementation and HTML preparation only.
+**Separate Mac-side execution approval is required before pasting the command.**
+Read-only scope: existing Node/receipt, public OS-version metadata and their
+ancestor metadata. No new stage, receipt write, archive read or native tool call.
+
+**Host:** same non-root Apple Silicon MacBook, normal operator, existing Python 3.9+.
+**Starting evidence:** completed WI-SIGN-17 report, not a repeated staging attempt.
+
+1. Prepare a fresh focused handoff using
+   `scripts/offline/core-release/render_mac_node_qualification.py --output <new.html>`.
+   Confirm **WI-SIGN-18**, its preparation-only warning and separate execution
+   approval. Only after that approval, open a fresh Terminal tab at the normal
+   prompt and use its single Copy button once. No sudo, downloads or tool installs.
+2. Preserve `~/GuardianPosse-Node-signature-review.hsg6gr4z` and all earlier
+   evidence. The helper reads only its exact `node` and `inspection-receipt.json`,
+   plus `/System/Library/CoreServices/SystemVersion.plist` and ancestor metadata.
+   It never enumerates directories, discovers another runtime, reads the archive
+   or falls back to installed software.
+3. Require Node size 113,024,160 bytes and SHA-256
+   `ff9365ccf73e95b7ac69867418124973addde63043650c0db96bd6a722c53cd8`.
+   Require receipt SHA-256
+   `5f9d0978b2fb68aa6d314c37a13a73a9a7806eb7be8defbcc312c80ebde33abf`.
+   Both are operator-owned single-link regular files in mode `0600`; the stage
+   is operator-owned mode `0700`. Unsafe, linked or changed inputs stop review.
+   No chmod, permission repair, restaging or deletion is performed.
+4. Hash the receipt before JSON parsing, refuse duplicate keys, and validate
+   its prior handoff/stage/archive/Node bindings and historical non-execution
+   flags. Its strict-signature result is a pinned **historical** observation,
+   not a fresh signature check or independently authenticated attestation.
+5. The embedded workspace source review
+   (`scripts/offline/core-release/NODE_PUBLISHER_SOURCE_REVIEW.json`) leaves
+   independent publisher approval **UNRESOLVED**. The official
+   [Node signing script](https://github.com/nodejs/node/blob/897307554a6391035566731b9755458dda04e32f/tools/osx-codesign.sh)
+   uses configurable `SIGN`; it does not independently pin the observed Team ID.
+   [Node's version-specific build documentation](https://github.com/nodejs/node/blob/v22.23.5/BUILDING.md)
+   provides platform/build guidance, not an expected signer identity.
+   [Apple TN2206](https://developer.apple.com/library/archive/technotes/tn2206/_index.html)
+   distinguishes signature validity from policy-specific identity acceptance.
+   No adequate independent expected Team ID was established in these reviewed
+   sources; this does not prove no such reference exists. Do not promote
+   `HX7739G8FX`, another copy of the same archive, third-party documentation or
+   user-submitted issue reports into their own identity authority. No additional
+   signature predicate or repeated codesign call is justified by this review.
+6. Parse bounded thin ARM64 `MH_EXECUTE` metadata: minimum-macOS build/version
+   commands, SDK version and declared libraries/rpaths. Refuse malformed,
+   conflicting or non-macOS platform commands. If no minimum-OS command exists,
+   report UNRESOLVED rather than substituting documentation's build target.
+   Compare a declared minimum with the host OS version and report MET, NOT_MET
+   or UNRESOLVED. This version predicate never qualifies startup or execution.
+7. Keep library declarations separate from resolved targets and transitive
+   closure. Apple system libraries may reside in the dyld shared cache.
+   Do not infer a missing dependency from an absent standalone dylib path.
+   No library lookup, shared-cache scan, dynamic loader or Node execution occurs;
+   dependency resolution remains UNVERIFIED.
+8. Rehash both Node and receipt and recheck file/ancestor identity plus OS metadata.
+   Print only JSON between `GP_MAC_NODE_READ_ONLY_QUALIFICATION_BEGIN` and
+   `GP_MAC_NODE_READ_ONLY_QUALIFICATION_END`. No new local receipt is written.
+   Stop after completion, unresolved findings or failure; do not retry or repair.
+
+**Bounds:** 64 KiB per read, Node hashing limited to its pinned size, Node prefix
+capture limited to 4 MiB + 32 bytes, receipt/OS plist each at most 64 KiB,
+4,096 load commands and 4 MiB command data, at most 32 build-tool records.
+The 120-second cooperative deadline does not forcibly cancel blocked OS reads.
+
+**Configuration-management evidence:** retain the handoff's command/payload
+hashes, source-review basis/hash and marked JSON. Retain Node/receipt checksums,
+historical-versus-fresh signature distinction, minimum-OS command/source,
+SDK/host-version observations, version-gate status and final input rechecks.
+Preserve explicit unresolved publisher and dependency-closure gates.
+
+`READ_ONLY_REVIEW_FINISHED_WITH_UNRESOLVED_GATES` means the bounded review
+finished, not that all gates passed. A NOT_MET minimum-OS finding is adverse even
+when the review finished. No publisher approval, executable-bit activation,
+runtime/parser execution, installation, signing, trust/quarantine or PATH/selector
+change, network request, subprocess, credential probe or service change occurs.
+The working Hub, installed LSOA, retained builds and app stage remain outside
+scope. Gatekeeper, notarization, app/PKG qualification and release acceptance
+remain separate. Trusted idle host assumed; ordinary OS/Python bookkeeping is
+not an OS-wide zero-write attestation.
+
+## WI-SIGN-19 — Validate the offline build's approved Apple signatures
+
+**Scope:** the Guardian Posse owner app and final Mac PKG, not another Node review.
+Use the existing signing process and preserve the retained build, working Hub,
+installed LSOA, staged Node and existing app stage. Source-side repairs do not
+establish that a signed app or signed/notarized PKG already exists on the Mac.
+
+1. Identify the exact existing **signed candidate**, never the installed LSOA or
+   working Hub as a substitute. Obtain the independently approved public
+   Application certificate SHA-1, Installer certificate SHA-256, Guardian Posse
+   Team ID and expected app bundle ID. No password or private key is required.
+2. Follow the approved-policy schema and exact commands in
+   `scripts/offline/core-release/PACKAGING.md`. Keep the reviewed policy outside
+   the artifact/input tree and supply its independently approved SHA-256.
+   A valid but unrelated Developer ID signature is not accepted. Never infer
+   trusted policy from the same artifact or use Node's vendor identity as GP's.
+3. The package builder now requires `--apple-policy` and
+   `--expected-apple-policy`. It verifies the signed app's exact leaf/team/bundle,
+   hardened runtime, timestamp and ARM64-only `CFBundleExecutable` before and
+   after copying. Its output remains an **unsigned PKG candidate**, not signed
+   distribution media. Actual signing remains a separate authorized operation.
+4. After authorized Installer signing, notarization and stapling, run the
+   maintained `mac_release_signatures.py` against the final package, its pinned
+   SHA-256 and the external signing policy. This requires a non-root Apple
+   Silicon Mac and Python 3.9+. It validates the Installer **leaf** fingerprint
+   and Team ID, trusted timestamp, stapled ticket and Gatekeeper install policy.
+5. It expands only into a fresh private temporary directory, never installs
+   the package or runs its scripts. It requires exactly one owner app, verifies
+   its approved signature/runtime/timestamp, reads the declared executable from
+   Info.plist (never the first file in MacOS), checks ARM64-only architecture and
+   Gatekeeper execute policy, then rehashes the package. Failed extraction stays
+   retained without retry, repair, trust/permission change or activation.
+6. Native tool operations are allowlisted; environment/stdin, output and runtime
+   are bounded. Both stdout and stderr are checked. OS trust services may access
+   Apple; there is no OS-wide zero-network assertion. This phase does not invoke
+   signing, notarization submission, private-key export or application execution.
+7. Use the same external Apple policy with `verify-release.mjs` when validating
+   signed release media on macOS. The external Ed25519 release-key fingerprint
+   remains separately required. Integrity-only verification on Linux is not
+   native Apple qualification.
+
+**Configuration-management evidence:** retain independently approved policy
+bytes/hash, exact final artifact hash, signature-check results and any refusal.
+`APPLE_SIGNATURE_CHECKS_PASSED_NOT_RELEASE_ACCEPTED` is not production acceptance.
+Final signed bytes, native/offline lifecycle/recovery and physical-Pi acceptance
+must actually pass; `releaseReady` stays false rather than masking missing gates.
+No final artifact paths or GP signer identifiers are fabricated by this procedure.
+
+## WI-SIGN-20 — Identify existing public Apple signer certificates
+
+**State:** PREPARED ONLY. **Separate Mac-side execution approval required.**
+This is the next narrow prerequisite when only the existing app input stage is
+available, not a signed GP app or PKG. It does not repeat completed signing probes,
+Node inspection or the reboot baseline.
+
+The historical `gp.mac.telemetry.reboot-baseline.v1` observation is not Apple
+release-signature evidence. Its encoder/decoder public fingerprints identify
+telemetry keys, not Application/Installer certificates. Its metadata checksums,
+listener health and process counts neither approve a GP signer nor authorize
+restart, reboot, signing, key repair or release acceptance.
+
+1. Prepare the maintained single-copy, self-contained HTML handoff:
+
+   ```sh
+   python3 -B scripts/offline/core-release/render_mac_public_signers.py \
+     --output "$NEW_PRIVATE_REVIEW_DIRECTORY/Mac-Public-Signer-Identifiers.html"
+   ```
+
+   Preparation reads repository source and creates that new HTML only. It does
+   not access any Mac, Keychain or staged build. Existing output is never replaced.
+2. On the existing Apple Silicon MacBook, **after separate execution approval**,
+   use its existing Python 3.9+ as the normal non-root operator. Open one fresh
+   Terminal tab, use the handoff's single Copy button and paste once. No sudo,
+   new tools, Node execution or source checkout is required.
+3. The bounded procedure reads only existing system Keychain **public metadata**:
+   Application `find-identity -v -p codesigning`, Installer `find-identity -v -p basic`,
+   and the corresponding `find-certificate -a -c ... -p` public X.509 lookups.
+   System OpenSSL decodes only subject and not-after fields from public PEM on
+   stdin. SHA-1 selectors and SHA-256 fingerprints are computed from DER bytes.
+4. The report returns only roles, public Team IDs/certificate fingerprints,
+   not-after displays and valid-identity-list correspondence. Subject names,
+   Keychain paths, raw certificates and raw errors are withheld. Installer
+   basic-policy pairing is not Installer-purpose verification or actual signing.
+   A same-Team pair is a candidate only, never automatically approved GP ownership.
+5. Return the JSON between `GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_BEGIN` and
+   `GP_MAC_PUBLIC_SIGNER_IDENTIFIERS_END`. Retain its command/payload hashes.
+   On unexpected credential/unlock prompts, missing identities or failure,
+   stop without retry, renewal, import, key replacement, unlock or trust changes.
+6. Preserve the working Hub, installed LSOA, retained build, existing stages,
+   keys and historical telemetry baseline. No staged Node/parser is executed;
+   no stage/build data, private credential files or telemetry journal is read.
+   No signing, submission, service changes, restart or reboot is performed.
+   Each native tool is allowlisted, deadline/output bounded and process-group
+   terminated; stdin is closed except for bounded public PEM. System tool paths
+   must be non-linked, root-owned and not group/world-writable.
+
+**Configuration-management evidence:** retain the exact proposed HTML and
+command/payload hashes, marked JSON, status/phase/reason, and public candidate
+identifiers. Check them against independently approved GP signing ownership
+before creating the external WI-SIGN-19 policy. Identical duplicate public
+certificates collapse; conflicting metadata stops inspection. Keychain metadata
+is deliberately read: do not claim zero Keychain access. OS trust services may
+use their caches or services; there is no OS-wide zero-write/zero-network
+attestation. No local receipt, approval or policy file is created on the Mac.
+
+`PUBLIC_SIGNER_METADATA_OBSERVED_NOT_APPROVED` means only that public-metadata
+inspection finished. Zero or multiple candidates do not authorize replacing
+keys. `signerApproved` and `releaseReady` remain false. This is not a new signing
+capability probe, artifact-signature validation, notarization or production acceptance.
+
+## WI-SIGN-21 — Create the separate Developer ID Installer identity
+
+**Authority:** explicit operator approval for a new, separate Installer key/CSR
+on the MacBook and Developer ID Installer issuance under the existing approved
+GP Apple team. Approval is not evidence that any step has been executed.
+**Stop point:** public certificate downloaded, before Keychain import.
+
+Apple distinguishes [Developer ID Application and Installer certificates](https://developer.apple.com/help/account/certificates/create-developer-id-certificates).
+Follow its [Keychain Access CSR procedure](https://developer.apple.com/help/account/certificates/create-a-certificate-signing-request),
+not the Apple Pay or App License Delivery examples.
+
+1. On the MacBook that will hold the Installer key, open **Keychain Access**
+   using Spotlight. Use the existing normal user's login Keychain; no sudo,
+   new Keychain, command-line private-key files or key export.
+   Deselect existing certificates/keys, especially the approved Application
+   identity. Do not request a CSR using an existing Application key.
+2. Choose **Keychain Access → Certificate Assistant → Request a Certificate
+   From a Certificate Authority**. Enter your own email locally. Use
+   **Guardian Posse Installer Signing** as the new key's Common Name/label.
+   Leave **CA Email Address** empty and select **Saved to disk**.
+   Do not overwrite an existing key or CSR if a naming conflict appears.
+3. Save a new **GP-Developer-ID-Installer.certSigningRequest** file in a private
+   local folder. This is an intentional persistent change: the separate private
+   key stays in the Mac Keychain and the CSR is saved locally. Never export or
+   upload the private key. The CSR is for Apple, not for this chat.
+4. In the Apple Developer account, use the previously approved GP team.
+   The **Account Holder** performs Developer ID issuance. Open **Certificates,
+   Identifiers & Profiles → Certificates**, click **+**, and select
+   **Developer ID Installer** under the Developer ID options. Do not select
+   Developer ID Application or Mac Installer Distribution.
+   If the Installer option is unavailable, stop; do not choose a substitute.
+5. Continue through Apple's issuance form, choose the new `.certSigningRequest`,
+   submit it to Apple, and download the resulting public `.cer` certificate.
+   Do not create multiple certificates or repeat issuance to force a result.
+6. **Do not open/double-click the `.cer` or complete a Keychain import prompt.**
+   If the browser opens an import prompt automatically, cancel it.
+   Supply only the public `.cer` for inspection of role, Team ID, validity dates
+   and SHA-256 fingerprint. Never supply `.p12`, `.pfx`, private keys or
+   Keychain exports. Keep the CSR and private key on the Mac.
+
+**Configuration-management evidence:** retain the scoped approval, local CSR
+filename, public certificate and its subsequently verified identifiers. Record
+the actual completion/failure of each step, not merely these instructions.
+Public certificate issuance does not prove matching-key availability, default
+trust, signing operability, notarization or a signed app/package.
+
+**Not authorized:** Application-key replacement, certificate revocation,
+Keychain import/unlock, trust changes, private-key export, app/package signing,
+build execution, notarization, installation, service changes, restart or reboot.
+Normal approval for a protected key-creation operation is not permission to
+unlock or repair a locked Keychain: stop if that additional action is required.
+Preserve the working Hub, installed LSOA, retained builds, stages and baseline.
+Import/pairing and exact Installer-authority approval are separate later steps.
+
+## WI-SIGN-22 — Import the approved public Installer certificate
+
+**Authority:** explicit operator approval of this exact GP Installer certificate,
+its public import into the CSR-creating MacBook's existing login Keychain, and a
+read-only identity check afterward. This is not private-key import or signing
+authority. It does not apply to customer machines or authorize replacing keys.
+
+Approved Team ID: **4QUDTVQXHN**. Approved public Installer certificate SHA-256:
+
+```text
+27dc817940d33c719c09ad70238e6f7c0fe2502814222b661dcb9d8673a8a0e9
+```
+
+The reviewed `.cer` is DER encoded, so its file SHA-256 equals that certificate
+fingerprint. Its public key matched the supplied CSR. That comparison did not
+prove current Mac key availability or validate Apple's trust chain.
+
+The current maintained handoff replaces the older manual hash/drag/import steps,
+file-picker version and separate read-only command. It embeds only the exact
+approved public certificate: no local Downloads/Documents file needs selecting
+or changing permissions. A metadata refusal does not establish its cause or
+justify weakening ownership/trust rules. Hashing a `.certSigningRequest` proves
+nothing about the issued `.cer`; an empty identity report is not proof of key loss.
+
+1. Prepare the current one-phase handoff in the reviewed source workspace:
+
+   ```sh
+   python3 -B scripts/offline/core-release/render_mac_installer_import.py \
+     --certificate "$APPROVED_PUBLIC_INSTALLER_CER" \
+     --output "$NEW_PRIVATE_REVIEW_DIRECTORY/Mac-Exact-Certificate-Import.html"
+   ```
+
+   Preparation writes only the new HTML, never accesses a Mac/Keychain and refuses
+   existing output. It refuses any certificate bytes other than the approved
+   1,481-byte DER, and embeds that public certificate plus both maintained helpers
+   in the verified payload. No CSR or private key is included.
+2. On the same MacBook and normal user that created the CSR, open a fresh Terminal
+   tab at the normal shell prompt. Use **Mac-Exact-Certificate-Import.html**, not
+   the older file-picker or public-inspection-only handoff. Click its single Copy button and paste
+   once. Existing approval covers this exact public import and read-only check.
+3. The command first checks its non-root Apple Silicon host, protected native
+   tools, existing owned **login** Keychain metadata and current public identities.
+   If this exact certificate is already observed, it **does not import again**.
+   A missing valid identity is a stop, not permission for repair or replacement.
+4. **No file chooser, local file path, drag-and-drop or manual hashing is needed.**
+   Do not choose or upload the CSR, Application certificate, private key, `.p12`
+   or `.pfx`. The current command never opens an original certificate download.
+5. The helper rechecks the embedded public DER's exact **1,481 bytes** and
+   approved SHA-256 **before import** or any public Keychain lookup. Substituted
+   CSR, Application or other bytes are refused. Source-file metadata is not
+   relaxed; the dependency on the selected local file is removed entirely.
+6. Only approved public bytes are copied into a fresh private temporary directory
+   (0700; public copy 0600), then added once using **security add-certificates -k**
+   into the existing user's **login** Keychain, **not System or System Roots**.
+   The temporary public copy is removed afterward. No private-key import occurs.
+7. The helper automatically performs the bounded public identity inspection
+   afterward; do not run a second command. Return only JSON between
+   **GP_MAC_APPROVED_INSTALLER_PUBLIC_IMPORT_BEGIN** and
+   **GP_MAC_APPROVED_INSTALLER_PUBLIC_IMPORT_END**.
+8. Keep **default trust**. Cancel unexpected credential/unlock prompts and stop.
+   Do not choose Always Trust, unlock/repair a Keychain, import intermediates,
+   replace keys, remove duplicates or retry import to force a result.
+
+**Configuration-management evidence:** retain the approval, expected/matched
+public hash, command/payload hashes and marked report. Check `importAttempted`,
+`importToolSucceeded`, `importOutcome`, phase/reason and nested public identity
+report. The generic observer retains `signerApproved:false`; external operator
+approval is recorded separately. Existing-certificate observations cover the
+configured search list, not an attested per-Keychain location. Local timestamps
+are OS-clock reports, not attested freshness.
+
+The embedded-certificate command does not use **osascript** or any file picker.
+The only mutating native command is the exact public add into the existing login
+Keychain. Native calls use closed stdin, sanitized environment, bounded output
+and process-group termination. Add has 20 seconds/64 KiB; each public metadata
+tool has 15 seconds/256 KiB. The private staged public copy's safety and exact
+bytes are rechecked immediately before the add. No local original file is opened.
+A timeout/failure after an add attempt or action interruption means an **unknown
+outcome**, never automatic rollback or proof that nothing changed. No automatic
+retry occurs. Public certificate visibility/basic-policy pairing is not actual
+Installer signing, timestamp access, notarization or private-key operability.
+
+No app/package signing, build execution, notarization, installation, private-key
+export, Application-key changes, trust override, service changes, restart or
+reboot is authorized. `releaseReady` remains false. Do not represent these
+instructions or software tests as proof that Mac import/pairing has occurred.
+
+## WI-SIGN-23 — Test the approved Installer key once on a disposable package
+
+**Authority:** separate, explicit operator approval for one disposable Installer
+signing attempt and its Apple secure-timestamp operation on the CSR-creating
+MacBook. WI-SIGN-22 public import approval alone is insufficient. This procedure
+does not grant customer-release signing, Application signing, notarization or
+installation authority.
+
+Approved Installer selector SHA-1: **7b1a181172098cf6bdb821ce1015d9a35a77d657**.
+Approved Team: **4QUDTVQXHN**. Verification pins certificate SHA-256:
+
+```text
+27dc817940d33c719c09ad70238e6f7c0fe2502814222b661dcb9d8673a8a0e9
+```
+
+Public/basic-policy identity listing is not an actual signing test.
+
+1. Prepare the current one-phase handoff from reviewed source:
+
+   ```sh
+   python3 -B scripts/offline/core-release/render_mac_installer_signing_probe.py \
+     --output "$NEW_PRIVATE_REVIEW_DIRECTORY/Mac-One-Installer-Signing-Test.html"
+   ```
+
+   Preparation writes only a new HTML and refuses an existing output. It does
+   not access a Mac/Keychain or perform signing. It packages the maintained probe
+   and shared exact-Installer verifier in a hash-checked self-contained command.
+2. On the same non-root Apple Silicon MacBook/operator, use a fresh Terminal tab
+   at the normal shell prompt. Open **Mac-One-Installer-Signing-Test.html**, click
+   its single Copy button and paste **once**. Do not run an older import command.
+3. The command validates protected system packaging tools and the owned home,
+   then atomically claims the fresh private directory
+   **~/GuardianPosse-Installer-signing-probe** (0700). Any preexisting file,
+   directory or symlink at that name causes a stop, without reading, modifying,
+   renaming or deleting it. **Do not delete/rename the folder or retry**.
+4. The only package payload is the owned, private, non-executable
+   **NEVER-INSTALL.txt**. No scripts or application code are included. Fixed
+   **pkgbuild --root** creates a disposable component and **productbuild --package**
+   assembles its product archive. The hypothetical install destination is an
+   isolated explicitly marked probe path; installation is never invoked.
+5. Exactly one **productsign --sign** invocation is attempted with the approved
+   Installer SHA-1 selector and explicit **--timestamp**. A claim record binds the
+   unsigned package hash, certificate hash and handoff payload before that attempt.
+   No selector fallback, second signing attempt or automatic retry is allowed.
+6. macOS may ask permission to use the existing Installer key for this operation
+   once. Do not choose **Always Allow**, change key permissions or unlock/repair
+   a Keychain. Cancel password/unlock/trust-repair prompts and stop. Never share
+   passwords, private keys, `.p12` or `.pfx`. The Application key is not used.
+7. The command runs **pkgutil --check-signature**, requires Apple's trusted
+   Developer ID Installer distribution status, the exact leaf/team and one
+   non-placeholder trusted timestamp. Component/input/output bytes are hashed
+   and checked for changes; payload safety is rechecked. Packages are never
+   opened, installed or executed.
+8. Return only JSON between **GP_MAC_DISPOSABLE_INSTALLER_SIGNING_BEGIN** and
+   **GP_MAC_DISPOSABLE_INSTALLER_SIGNING_END**. Retain the complete private folder,
+   both product PKGs, component, claim and **probe-report.json**, even on failure.
+   Never open or install either test PKG.
+
+**Configuration-management evidence:** retain the separate approval, handoff and
+payload hash, exact identity pins, status/phase/reason, `signingAttempted`,
+`productsignInvocationAttempts`, `privateKeyMayHaveBeenUsed`,
+`timestampServiceMayHaveBeenContacted`, `signingToolSucceeded`,
+`signatureAndTimestampVerified`, `receiptWritten`, and unsigned/signed package
+hashes. A receipt-write failure stays explicit and never authorizes another run.
+After a signing attempt or an interrupted/unknown report, key use and timestamp
+traffic may already have occurred. Do not claim rollback or infer no side effects.
+Completed native calls retain bounded, private `tool-1.log` through `tool-4.log`
+as applicable. A nonzero exit adds the tool/exit code and a redacted message
+category to JSON, not a guessed root cause. Share only marked JSON, not raw logs.
+
+Native operations have closed stdin, stripped environment, no shell construction,
+256 KiB combined output bounds and process-group termination. Signing allows
+180 seconds; other operations allow 60 seconds. The timestamp operation may
+contact Apple, and OS trust services may use network/caches. This is not an
+OS-wide zero-network or zero-write attestation.
+
+Only **DISPOSABLE_INSTALLER_SIGNING_TIMESTAMP_VERIFIED_NOT_RELEASE_ACCEPTED**
+reports a successful complete probe. It qualifies that disposable package's
+observed signing/timestamp path only. The report is unsigned and local-clock
+time is not attested. `releaseReady` remains false.
+No Node/parser execution, stage or retained-build read, Application re-signing,
+new keys, private-key export, Keychain unlock, trust override, notarization,
+installation, service change, repeated baseline, restart or reboot is authorized.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

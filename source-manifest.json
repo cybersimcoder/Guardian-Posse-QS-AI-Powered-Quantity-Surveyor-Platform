@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "66cd41bdfee35b78209993520cbe3ab080e4e06b",
+  "workspaceCommit": "c7e4db3951edbe60916e45f914e49ac480a437d0",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "5e8910fc05fdfabf9cfe9d11a884f0b6f512b44d75c2fcffc7844f86aca9ab90",
+  "inventorySha256": "e1a7073337f4c15408a04ffc5964974800e61ea76710605ed2e6e6a17be3fc73",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -39839,8 +39839,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 156080,
-      "sha256": "63d1fc91aa5bea8978c477087529decc9065d62fa2e120fcf94e4a56ad59a101"
+      "bytes": 223743,
+      "sha256": "5dea84d21c3b1926b201987c178035cbdcf8159e06a550f6e93dd0d44643fb26"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -49025,8 +49025,8 @@
     {
       "path": "scripts/offline/build-macos-app.sh",
       "mode": "100755",
-      "bytes": 15455,
-      "sha256": "b8a15139c7366cf6f4d0ad3ee59670d68c7ed6ba749e29b35887f08994c15aa8"
+      "bytes": 15880,
+      "sha256": "b8b00b685aa3b56a80314a0a9695d8e4ad8c28b394acfb222792572302b7c267"
     },
     {
       "path": "scripts/offline/build-operator-manual.py",
@@ -49227,6 +49227,36 @@
       "sha256": "14b185823023d58fc07926f53c58667c57e6d0282e3d1f2e0c6b9b41f280131a"
     },
     {
+      "path": "scripts/offline/core-release/acquire_mac_node_archive.py",
+      "mode": "100644",
+      "bytes": 9116,
+      "sha256": "31a9aa9aea94fe60f407bd19e674021382965349bd8ee8738d9b67fff82ca407"
+    },
+    {
+      "path": "scripts/offline/core-release/APP_ONLY.md",
+      "mode": "100644",
+      "bytes": 23970,
+      "sha256": "adf96b520e5e07f399497b1a22c3df5d8ed25dc95c5d4862986d3973d8734407"
+    },
+    {
+      "path": "scripts/offline/core-release/build_mac_hub_app.py",
+      "mode": "100644",
+      "bytes": 15069,
+      "sha256": "e494736a9693013abe75399436e05556d56cd12804503aa3540158de2f7b86f8"
+    },
+    {
+      "path": "scripts/offline/core-release/build_mac_hub_pkg.py",
+      "mode": "100644",
+      "bytes": 7845,
+      "sha256": "4d7d5ab30727c9ae073be0612dbd4ba1fb8dc8783ff117bd5b38b2b93473ee71"
+    },
+    {
+      "path": "scripts/offline/core-release/build_pi_fleet_kit.py",
+      "mode": "100644",
+      "bytes": 5549,
+      "sha256": "11661401bb9fdea0914d0d6930b4b9f74695d8ffcfc43089041215bd74b6dfc5"
+    },
+    {
       "path": "scripts/offline/core-release/build-native-app.mjs",
       "mode": "100644",
       "bytes": 12993,
@@ -49235,8 +49265,80 @@
     {
       "path": "scripts/offline/core-release/core-release.mjs",
       "mode": "100644",
-      "bytes": 10856,
-      "sha256": "8a6dfca1d266a54dac479c095b64031984b8b912216c0dad22fc817a10a5dc17"
+      "bytes": 11547,
+      "sha256": "1aef5f4c799729c52177fa49bf3fb5707071c18d1c03bb9cc22e7ade8b3e0631"
+    },
+    {
+      "path": "scripts/offline/core-release/import_mac_installer_certificate.py",
+      "mode": "100644",
+      "bytes": 11840,
+      "sha256": "0f83c928b8be5e34c9c3c827d55fb198b27f60b96d9da95994edc2a22b175271"
+    },
+    {
+      "path": "scripts/offline/core-release/inspect_mac_node_archive.py",
+      "mode": "100644",
+      "bytes": 16553,
+      "sha256": "7b6b76ed964d4a097043e142caf5ef9ba984b24cc899a2d3926accd2be7a3952"
+    },
+    {
+      "path": "scripts/offline/core-release/inspect_mac_node_candidate.py",
+      "mode": "100644",
+      "bytes": 9214,
+      "sha256": "53fbac2268cba9b42511854ffd1b335a680656c0fd87dfc5eb5155e965375621"
+    },
+    {
+      "path": "scripts/offline/core-release/inspect_mac_public_signers.py",
+      "mode": "100644",
+      "bytes": 12167,
+      "sha256": "c223ec3ca9d560a7563620414c347da6bc5005d976603959a9e6261bccaee95b"
+    },
+    {
+      "path": "scripts/offline/core-release/locate_mac_node_alternatives.py",
+      "mode": "100644",
+      "bytes": 8562,
+      "sha256": "9eac9b877539d8a64087b3b15527daccd119bb395a3165e285ce7e33f766de95"
+    },
+    {
+      "path": "scripts/offline/core-release/mac_api_ast_driver.mjs",
+      "mode": "100644",
+      "bytes": 5873,
+      "sha256": "547e2ed6b81af91d6d405d71c3ece04bedb79332aaee3dea2b6dabffecb83552"
+    },
+    {
+      "path": "scripts/offline/core-release/mac_api_ast_tools.py",
+      "mode": "100644",
+      "bytes": 1075,
+      "sha256": "772979d55c7de5e54baa938dde7f603617d6aeb3074f7e489ddf0af406417b51"
+    },
+    {
+      "path": "scripts/offline/core-release/mac_app_inputs.py",
+      "mode": "100644",
+      "bytes": 5833,
+      "sha256": "aec9b3b45fb3aeaab75ffbd977fbabc72ff27dc4fcc9cf8613a3bd12314aa817"
+    },
+    {
+      "path": "scripts/offline/core-release/mac_node_compatibility.py",
+      "mode": "100644",
+      "bytes": 3032,
+      "sha256": "59e7dfbe5ed72d571a61d49d6acc3c9fd7bdbe2317ccc2192b10f7c0495bc3e9"
+    },
+    {
+      "path": "scripts/offline/core-release/mac_node_readonly_inputs.py",
+      "mode": "100644",
+      "bytes": 3933,
+      "sha256": "a3f74d43934a21aba6a5113a3e3d0e5aff8247032bfbe5fdb4a76118cd47ffe8"
+    },
+    {
+      "path": "scripts/offline/core-release/mac_node_signature_tools.py",
+      "mode": "100644",
+      "bytes": 5510,
+      "sha256": "11be21b5fff37270cb5b5a29f3d180dda91e0f868374e248931a2ba34cc48f85"
+    },
+    {
+      "path": "scripts/offline/core-release/mac_release_signatures.py",
+      "mode": "100644",
+      "bytes": 13498,
+      "sha256": "d5d2584145a5935522c6b2893e55568a46dc34ff6b80fdfeff716c80ce3bae5f"
     },
     {
       "path": "scripts/offline/core-release/mac-signing-follow-on-cli.mjs",
@@ -49269,10 +49371,22 @@
       "sha256": "778d3b4aa076670c85ad15f9b5adf7da43f232c140be64ef2d4f934bf4682866"
     },
     {
+      "path": "scripts/offline/core-release/NODE_PUBLISHER_SOURCE_REVIEW.json",
+      "mode": "100644",
+      "bytes": 2218,
+      "sha256": "f9e518039c11ca480c1e27a4bc07b6e4f4fc141645b30331a393e189362dcfa7"
+    },
+    {
+      "path": "scripts/offline/core-release/packaging_inputs.py",
+      "mode": "100644",
+      "bytes": 10347,
+      "sha256": "654fe53a4455e53efbe6886cc284b120ee120e6a0284e95c19335752f2f02da9"
+    },
+    {
       "path": "scripts/offline/core-release/PACKAGING.md",
       "mode": "100644",
-      "bytes": 10427,
-      "sha256": "0d25b8f8caf73a7b9b4ca0e660b79167503b521b49fd1bf705e0ea7ae15a9b73"
+      "bytes": 24440,
+      "sha256": "f1f6360d767446ebb1c4b9a85fd38529c0e5d0a7541659f3de64da67e729e6a4"
     },
     {
       "path": "scripts/offline/core-release/plan-native-bundle.mjs",
@@ -49293,10 +49407,94 @@
       "sha256": "7986519a66e8d8a908e21e1ab9518f203ea6468b5a498f6a82464328f9fadc93"
     },
     {
+      "path": "scripts/offline/core-release/probe_mac_installer_signing.py",
+      "mode": "100644",
+      "bytes": 13390,
+      "sha256": "e9b0cf73dc1999d2bcfc1edb1ac5242f72e62728c0aa582600b139f5a7827ee9"
+    },
+    {
       "path": "scripts/offline/core-release/README.md",
       "mode": "100644",
-      "bytes": 6306,
-      "sha256": "03cda68374a8d01d94c4cb8766f09e483e8422c12b38b7a9cff16542fa9b4217"
+      "bytes": 7127,
+      "sha256": "05cd3ee1ee59a5cf474a626b244e1db49d0e7d87a532d16c7148be1a39ec916f"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_app_review.py",
+      "mode": "100644",
+      "bytes": 12777,
+      "sha256": "ad82f309c08f1c613a1aad43a763c949cb4884a11f8810b53db3d6a53fe7164f"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_app_staging.py",
+      "mode": "100644",
+      "bytes": 9802,
+      "sha256": "d6917e20622a7ebf18eb0e71ad00e8f4a72ab10aaa4b9f36910a93458ab31394"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_installer_import.py",
+      "mode": "100644",
+      "bytes": 9854,
+      "sha256": "e3ea9a79ea87a448ee16927dd21cc7f9e665304e4ea0df80d2b53774caecb5e1"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_installer_signing_probe.py",
+      "mode": "100644",
+      "bytes": 8818,
+      "sha256": "9379adacb61f70a9fe26ccc48c7aa2911dd3121d888c8fb32aacafd36565791b"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_node_acquisition.py",
+      "mode": "100644",
+      "bytes": 7647,
+      "sha256": "0d2d72acdd18744099cb2ddfbe3067764a15ada3bf660246a983e2ae26e24550"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_node_alternatives.py",
+      "mode": "100644",
+      "bytes": 7953,
+      "sha256": "3060eec1daf1db27fa6acb1292681282a18cdbe5ba2b7e8c871723d69dd2827a"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_node_archive_inspection.py",
+      "mode": "100644",
+      "bytes": 8595,
+      "sha256": "b5a2a20ff41217f156fca237f3c1600fea68ab67d3d725375ff06c8469eb2c32"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_node_candidate.py",
+      "mode": "100644",
+      "bytes": 7213,
+      "sha256": "0bde1ae6009b92f7abd028828a1de37c59f859c44451ae7a2077adc622171db3"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_node_prerequisites.py",
+      "mode": "100644",
+      "bytes": 7187,
+      "sha256": "4e2ec49f7eb6848f228a62ffaf9fa5cc3f037f845cb151fc18c91dede58a511f"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_node_qualification.py",
+      "mode": "100644",
+      "bytes": 10604,
+      "sha256": "df91d89d2a607e2c1e16cdf4283a43ac1016c0e6540344be533f27c921e20283"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_node_signature.py",
+      "mode": "100644",
+      "bytes": 9848,
+      "sha256": "a163a862754902d906c536942089936d11d0b43f6c03cd9ce4530f632bdde2e1"
+    },
+    {
+      "path": "scripts/offline/core-release/render_mac_public_signers.py",
+      "mode": "100644",
+      "bytes": 8976,
+      "sha256": "94dee0a71cfdc9b20ff6110147458e3c40ce5e767bee2de3ca9791119af6e335"
+    },
+    {
+      "path": "scripts/offline/core-release/render_retained_mac_dependencies.py",
+      "mode": "100644",
+      "bytes": 16218,
+      "sha256": "1839e177b034338ca17183b42021810a49dacf217935657e60315a6f5ba43122"
     },
     {
       "path": "scripts/offline/core-release/RESOURCE_PREPARATION.md",
@@ -49305,10 +49503,70 @@
       "sha256": "f470eed1c4d2e2854e1c2321180beea148e732b2933561287e6b0ea076c49a26"
     },
     {
+      "path": "scripts/offline/core-release/review_mac_api_ast.py",
+      "mode": "100644",
+      "bytes": 8786,
+      "sha256": "178e55d54e09512ab16b4ec942b9843559a1ff09c736ba478d6ad3670e343d2e"
+    },
+    {
+      "path": "scripts/offline/core-release/review_mac_api_imports.py",
+      "mode": "100644",
+      "bytes": 5619,
+      "sha256": "3b9df5e75c6d28b0e8ca5cc87a86e2a42926b43cae403485a0d90466564a2087"
+    },
+    {
+      "path": "scripts/offline/core-release/review_mac_app_dependencies.py",
+      "mode": "100644",
+      "bytes": 6230,
+      "sha256": "3f40197ace4a2a8d3958daa766cadf2923f81f20b1a3ea98fd53caae4a7760b7"
+    },
+    {
+      "path": "scripts/offline/core-release/review_mac_app_stage.py",
+      "mode": "100644",
+      "bytes": 7279,
+      "sha256": "89ebed43176fe8c37c0e09097ccf361cb8a60c7876523da2759f88377d6f7b76"
+    },
+    {
+      "path": "scripts/offline/core-release/review_mac_node_prerequisites.py",
+      "mode": "100644",
+      "bytes": 8733,
+      "sha256": "2d664f65744a0ce25e18e953e6fb85c52923d69c635d3d8c940bac430cdf8dc9"
+    },
+    {
+      "path": "scripts/offline/core-release/review_mac_node_qualification.py",
+      "mode": "100644",
+      "bytes": 9506,
+      "sha256": "4ef7dce078491476158b4d385705fcd581e6d341f61921ccc4f6376aa3b50773"
+    },
+    {
+      "path": "scripts/offline/core-release/review_retained_mac_dependencies.py",
+      "mode": "100644",
+      "bytes": 9738,
+      "sha256": "0fb33c6a8205597666655598945c462215daca3adc5db28b9b16d42f4ae32e13"
+    },
+    {
+      "path": "scripts/offline/core-release/scan_mac_api_imports.py",
+      "mode": "100644",
+      "bytes": 7673,
+      "sha256": "343f8facd81e2e6a5eb7c9123d98485f892a5ea6f96cc5dd2c4e3ea76ecb62d1"
+    },
+    {
       "path": "scripts/offline/core-release/sign-manifest.mjs",
       "mode": "100644",
       "bytes": 1130,
       "sha256": "e397f4c45217d3c747a90b79dc52023a868af4115726555eeeb3766e803e49c4"
+    },
+    {
+      "path": "scripts/offline/core-release/stage_mac_hub_app.py",
+      "mode": "100644",
+      "bytes": 9850,
+      "sha256": "97bb41472a710d182e3fd5ae814181f4fa0852cab2fa51cb8be5ef597f69e3fa"
+    },
+    {
+      "path": "scripts/offline/core-release/stage_mac_node_signature.py",
+      "mode": "100644",
+      "bytes": 11506,
+      "sha256": "dca8943c5b688191213b9520a90f8cea50d76510988da0dc2ffcd51be94de113"
     },
     {
       "path": "scripts/offline/core-release/tests/build-native-app.test.mjs",
@@ -49319,8 +49577,8 @@
     {
       "path": "scripts/offline/core-release/tests/core-release.test.mjs",
       "mode": "100644",
-      "bytes": 4272,
-      "sha256": "b116cd3d8d1925f8d15de95c1abfd82c0b63560933c02e6647cbc7da1811c382"
+      "bytes": 5990,
+      "sha256": "bcfe1c7a0be3e6b005d6b17ab0d0871ca95ee62a119814424b583348f1cd2020"
     },
     {
       "path": "scripts/offline/core-release/tests/installation-dry-run.test.mjs",
@@ -49359,10 +49617,124 @@
       "sha256": "95abc673c34f3863654838e9dcd20fcaad95c9585865a717fa957ef6f6937c8e"
     },
     {
+      "path": "scripts/offline/core-release/tests/test_mac_api_ast.py",
+      "mode": "100644",
+      "bytes": 11227,
+      "sha256": "6d7f7ffc5cd84b5f14491127ee1da02959b4e00f4633cbbbe19680a11cf19889"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_api_imports.py",
+      "mode": "100644",
+      "bytes": 8818,
+      "sha256": "71ac6b475020303a0fd27a016155bc144e8c1b01889ead20ee4743588a3547ba"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_app_dependencies.py",
+      "mode": "100644",
+      "bytes": 8083,
+      "sha256": "0b6b0b4b03e8f6bd668e2f16e4ad16e3b445e285c900e85689c73728be7e5f7f"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_app_review.py",
+      "mode": "100644",
+      "bytes": 8393,
+      "sha256": "c2bd8c0ff218f2562768afa08a8efb5dd31322c727e7e4b437061aae3577840f"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_app_staging.py",
+      "mode": "100644",
+      "bytes": 10452,
+      "sha256": "4aa7bd0e7bc92e0942d5f442f0249c46827dd09a1b1d09d137093afbafa17123"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_app.py",
+      "mode": "100644",
+      "bytes": 16917,
+      "sha256": "9d79c4f47af8064a358891e7ce095abd8dad98d912d47c1a666d2b9c8e8cc9ef"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_installer_import.py",
+      "mode": "100644",
+      "bytes": 20943,
+      "sha256": "0ad837768a1f511dfbc7780f4934dbe0322c15e75a8eacae1fb801efb2d791d4"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_installer_signing_probe.py",
+      "mode": "100644",
+      "bytes": 20125,
+      "sha256": "6692e6c004d022ffbf09f042c3004db5a8272abae822e7af669ffbf71d5f827f"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_node_acquisition.py",
+      "mode": "100644",
+      "bytes": 9947,
+      "sha256": "3849619ebe31debf6507d5da22bbaf3f0ff98966f269a91b906288c3b3d56209"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_node_alternatives.py",
+      "mode": "100644",
+      "bytes": 9846,
+      "sha256": "3d714f7dafe8a0ed5cb279aeba47f4c712b6acf5f1c630ca535ede703f104547"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_node_archive_inspection.py",
+      "mode": "100644",
+      "bytes": 17508,
+      "sha256": "39afa2adc8b00bec8d06e389da92961dd4b32f3a38a037cb6a9b85d6a9876e27"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_node_candidate.py",
+      "mode": "100644",
+      "bytes": 8532,
+      "sha256": "8d28c1548036518eaad078399b6d24e89945bd61abda27f0e05ac85d4cb1d244"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_node_prerequisites.py",
+      "mode": "100644",
+      "bytes": 10825,
+      "sha256": "918c96ea8e647be28c2ed924a0e32b3b657d63ff7850195545bec0795be8e28f"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_node_qualification.py",
+      "mode": "100644",
+      "bytes": 20179,
+      "sha256": "f8be7a4f8e2aabd9b43f47f2afe40c6860b42b365a7621ae71b15f2f5b5a0600"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_node_signature.py",
+      "mode": "100644",
+      "bytes": 22267,
+      "sha256": "a573cd14809bdd15c8361b6a126ed6b4cb345d09c161e1587c878cbd030b21cd"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_public_signers.py",
+      "mode": "100644",
+      "bytes": 16611,
+      "sha256": "b27c131390182afdae2ce84dad1089c33f3218c828b2935f1e256133c34192b1"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_mac_release_signatures.py",
+      "mode": "100644",
+      "bytes": 11709,
+      "sha256": "d9e97eafdf0073457b7882df81ed92f4f6b617feadbff8daa3c3c2504d4ba05f"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_packaging.py",
+      "mode": "100644",
+      "bytes": 22316,
+      "sha256": "117264ccdab2663871f305baf6c1cdd69ad8ff09198826b7917d69d5c0eaf442"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_retained_mac_dependencies.py",
+      "mode": "100644",
+      "bytes": 9041,
+      "sha256": "51643b1e9364f13b2be4200ac3e1318d3343a5749d2ff4d33defb92d6750e252"
+    },
+    {
       "path": "scripts/offline/core-release/verify-release.mjs",
       "mode": "100644",
-      "bytes": 1069,
-      "sha256": "2818e308a1de11bfedaf365b6bdd0883ecdb7ffb26001fd1f9cea2b3d9fc3748"
+      "bytes": 1521,
+      "sha256": "ce4c7cdd4eec42f5a25e84e88efb8bfc246bad90c923aaf7a1790905419d95d5"
     },
     {
       "path": "scripts/offline/DATA-CENTER-PCM-PATHS.md",
@@ -52367,8 +52739,8 @@
     {
       "path": "scripts/offline/test-operator-manual.py",
       "mode": "100644",
-      "bytes": 32199,
-      "sha256": "2e7bd292d962674d0f511a1d69aa7654f498872a4724291779ddd3bd7a6b65f8"
+      "bytes": 38128,
+      "sha256": "79b4c83c592cee743433c41ae7056f001b20c3829f71aa171c0427a472585a04"
     },
     {
       "path": "scripts/offline/test-package-cmmc-hub-acceptance.py",

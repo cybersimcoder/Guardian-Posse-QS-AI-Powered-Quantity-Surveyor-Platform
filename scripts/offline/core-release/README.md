@@ -116,3 +116,6 @@ release.
 Tests create short-lived Ed25519 keys and arbitrary fixture bytes only in
 temporary directories; they do not create release media or real signatures
 for distribution.
+## Additional pinned signing and isolated app-only tooling
+
+The native AppKit builder above remains the maintained native launcher path. The additional [app-only preparation](APP_ONLY.md) preserves the previously reviewed retained-build workflow as a separate Electron alternative; it does not replace AppKit or authorize provisioning/execution. [PACKAGING.md](PACKAGING.md) now also documents the separately inventoried Python builders and independently pinned Apple signature policy. Final macOS verification pins the GP Application and Installer leaves/team and requires trusted timestamps, stapled notarization and Gatekeeper checks. Diagnostic/import/probe instructions are WI-SIGN-04 through WI-SIGN-23 in the canonical operator manual. Existing successful disposable signing tests never qualify the real app/PKG.
