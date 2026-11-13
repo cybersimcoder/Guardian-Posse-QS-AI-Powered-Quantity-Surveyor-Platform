@@ -1,5 +1,35 @@
 # Native Hub resource preparation — no approval or execution
 
+## Before a candidate exists
+
+`plan-native-bundle.mjs --plan --source <clean-checkout> --expected-source <full-commit>`
+prints a source-bound assembly plan to stdout. It needs no compiled candidate.
+It reads the pinned manifests, discovers every frontend through the maintained
+discovery helper, records selected build-input hashes and describes the existing
+isolated Mac build, the **not implemented** runtime materialization step and
+later resource inspection. These are descriptive steps, not executable commands
+or permission to run them. It does not fetch, install, compile, copy or write files.
+Only the maintained read-only Git probes run; supplied package scripts,
+configuration, payloads and Node binaries are never executed.
+
+Optional `--input <materialized-resources>` adds the existing read-only candidate
+diagnostics. All unsafe-candidate refusals still apply. Without it, a missing
+candidate is an explicit blocker. With it, even zero diagnostic gaps leave
+closure, compiled-source binding, Node provenance/native compatibility, secret
+content review and independent approval unqualified. Declared API dependency
+names are not a static/dynamic import graph or proof that each package must be
+shipped: some may already be bundled. Transitive dependencies, conditional
+exports, peers, native libraries and data need separate resolution and review.
+
+The current planner requires the pinned repository's Node22.x/pnpm10.26.1 policy;
+a change stops for review. It does not locate, execute or attest a toolchain.
+`--build`, `--prepare`, `--output`, `--approve` and signing flags are refused.
+Its `gp.native-hub-bundle-assembly-plan.v1` output is neither a resource-review
+document nor a build receipt. A plan cannot qualify native media, supply the
+backend's first-install path or change an existing enrolled Hub.
+
+## Inspecting an existing candidate
+
 `prepare-native-resources.mjs` inventories an **already materialized** candidate
 and, only in explicit prepare mode, copies its exact bytes into a new private
 stage. It does not create a target runtime from a pnpm store, flatten links,

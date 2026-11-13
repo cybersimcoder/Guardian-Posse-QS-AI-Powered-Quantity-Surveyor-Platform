@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "af3158f015da3fae31d6b725d3493a438cc486e6",
+  "workspaceCommit": "66cd41bdfee35b78209993520cbe3ab080e4e06b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "98a656474925ec5cce473092a952b17dfe84cba9e195cd36089a2d815e47a8c1",
+  "inventorySha256": "5e8910fc05fdfabf9cfe9d11a884f0b6f512b44d75c2fcffc7844f86aca9ab90",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -49275,6 +49275,12 @@
       "sha256": "0d25b8f8caf73a7b9b4ca0e660b79167503b521b49fd1bf705e0ea7ae15a9b73"
     },
     {
+      "path": "scripts/offline/core-release/plan-native-bundle.mjs",
+      "mode": "100644",
+      "bytes": 7909,
+      "sha256": "eecc4b0c22dd95c74e14876f82c161b404ec5e70b6082dc1d13826311a2beeba"
+    },
+    {
       "path": "scripts/offline/core-release/prepare-native-resources.mjs",
       "mode": "100644",
       "bytes": 9685,
@@ -49295,8 +49301,8 @@
     {
       "path": "scripts/offline/core-release/RESOURCE_PREPARATION.md",
       "mode": "100644",
-      "bytes": 7566,
-      "sha256": "c7face9fea247742bd1981d1051243e915d6b2c3994800e30d3e1afbba3fd226"
+      "bytes": 9426,
+      "sha256": "f470eed1c4d2e2854e1c2321180beea148e732b2933561287e6b0ea076c49a26"
     },
     {
       "path": "scripts/offline/core-release/sign-manifest.mjs",
@@ -49333,6 +49339,12 @@
       "mode": "100644",
       "bytes": 5512,
       "sha256": "64de85e7487dbea03ff85cadfdd433704f2bb8b242acbbb04c467e5a69c21ed3"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/plan-native-bundle.test.mjs",
+      "mode": "100644",
+      "bytes": 9319,
+      "sha256": "1d7864b163ae4cd69d26ec791416805cee0a1729c970b0620084c596f829bc0c"
     },
     {
       "path": "scripts/offline/core-release/tests/prepare-native-resources.test.mjs",
