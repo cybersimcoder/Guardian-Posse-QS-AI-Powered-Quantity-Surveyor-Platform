@@ -1286,8 +1286,8 @@ export default function Hub() {
               Guardian Posse Ecosystem · AI Governance · AI Compliance
             </p>
             <h1 className="text-4xl sm:text-6xl lg:text-[3.4rem] font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
-              Start a project. Bring your data.{" "}
-              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>Keep control.</span>
+              Start a Nuclear Waste Management project. Bring your data.{" "}
+              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>On Prem or Cloud available.</span>
             </h1>
           </motion.div>
 

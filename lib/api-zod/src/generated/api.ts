@@ -3496,6 +3496,9 @@ export const DeleteCandidatePocketImportResponse = zod.object({
 /**
  * @summary Read the local-account-owned network observation compression path
  */
+export const getNetworkNucleusPathResponseRecordsItemPreviousArtifactSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
 export const GetNetworkNucleusPathResponse = zod.object({
   "available": zod.boolean(),
   "reason": zod.string(),
@@ -3516,7 +3519,9 @@ export const GetNetworkNucleusPathResponse = zod.object({
   "custody": zod.string(),
   "sourceSignature": zod.string(),
   "pcmAcceptance": zod.string(),
-  "measurementScope": zod.string()
+  "measurementScope": zod.string(),
+  "previousRecordId": zod.uuid().optional(),
+  "previousArtifactSha256": zod.string().regex(getNetworkNucleusPathResponseRecordsItemPreviousArtifactSha256RegExp).optional()
 }))
 })
 
@@ -3526,8 +3531,12 @@ export const GetNetworkNucleusPathResponse = zod.object({
  * @summary Collect read-only Hub observations, compress with NC2, verify and retain
  */
 export const CollectNetworkNucleusEvidenceBody = zod.object({
-  "confirmReadOnly": zod.literal(true)
+  "confirmReadOnly": zod.literal(true),
+  "previousRecordId": zod.uuid().optional()
 })
+
+export const collectNetworkNucleusEvidenceResponsePreviousArtifactSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
 
 export const CollectNetworkNucleusEvidenceResponse = zod.object({
   "id": zod.uuid(),
@@ -3546,7 +3555,9 @@ export const CollectNetworkNucleusEvidenceResponse = zod.object({
   "custody": zod.string(),
   "sourceSignature": zod.string(),
   "pcmAcceptance": zod.string(),
-  "measurementScope": zod.string()
+  "measurementScope": zod.string(),
+  "previousRecordId": zod.uuid().optional(),
+  "previousArtifactSha256": zod.string().regex(collectNetworkNucleusEvidenceResponsePreviousArtifactSha256RegExp).optional()
 })
 
 
@@ -3556,6 +3567,9 @@ export const CollectNetworkNucleusEvidenceResponse = zod.object({
 export const GetNetworkNucleusEvidenceParams = zod.object({
   "id": zod.uuid()
 })
+
+export const getNetworkNucleusEvidenceResponseRecordPreviousArtifactSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
 
 export const GetNetworkNucleusEvidenceResponse = zod.object({
   "record": zod.object({
@@ -3575,7 +3589,9 @@ export const GetNetworkNucleusEvidenceResponse = zod.object({
   "custody": zod.string(),
   "sourceSignature": zod.string(),
   "pcmAcceptance": zod.string(),
-  "measurementScope": zod.string()
+  "measurementScope": zod.string(),
+  "previousRecordId": zod.uuid().optional(),
+  "previousArtifactSha256": zod.string().regex(getNetworkNucleusEvidenceResponseRecordPreviousArtifactSha256RegExp).optional()
 }),
   "report": zod.record(zod.string(), zod.unknown())
 })
@@ -9924,6 +9940,7 @@ export const ListGuardianGovernorProposalsQueryParams = zod.object({
 
 export const ListGuardianGovernorProposalsResponse = zod.object({
   "ok": zod.boolean(),
+  "canApprove": zod.boolean().optional(),
   "proposals": zod.array(zod.object({
   "id": zod.int(),
   "projectId": zod.int(),
@@ -10026,6 +10043,34 @@ export const ApproveGuardianGovernorProposalResponse = zod.object({
 }),
   "leaseExpiresAt": zod.date(),
   "replayed": zod.boolean()
+})
+
+
+/**
+ * @summary Record a compact human decision against an exact pending proposal
+ */
+
+export const decideGuardianGovernorProposalBodyProposalIdMax = 120;
+
+export const decideGuardianGovernorProposalBodyExpectedPayloadHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const decideGuardianGovernorProposalBodyExpectedPolicyDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const DecideGuardianGovernorProposalBody = zod.object({
+  "projectId": zod.int().min(1),
+  "proposalId": zod.string().min(1).max(decideGuardianGovernorProposalBodyProposalIdMax),
+  "decision": zod.enum(['approve', 'deny']),
+  "expectedPayloadHash": zod.string().regex(decideGuardianGovernorProposalBodyExpectedPayloadHashRegExp),
+  "expectedPolicyDigest": zod.string().regex(decideGuardianGovernorProposalBodyExpectedPolicyDigestRegExp)
+})
+
+export const DecideGuardianGovernorProposalResponse = zod.object({
+  "ok": zod.boolean(),
+  "decision": zod.enum(['approve', 'deny']),
+  "proposalId": zod.string(),
+  "receiptId": zod.int(),
+  "leaseExpiresAt": zod.date().optional(),
+  "replayed": zod.boolean().optional()
 })
 
 

@@ -322,6 +322,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   }, [location, mobileOpen, onMobileClose]);
 
   const isAdminUser = canSeeCommandMenu(auth, isOfflineMode);
+  const canOperateSovereignty = isOfflineMode || !!auth.isSignedIn;
 
   type NavItem = { name: string; path: string; icon: React.ElementType; external?: boolean };
   type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald" | "cyan" | "teal" | "rose";
@@ -447,6 +448,20 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Site Intelligence Brief", path: "/site-intelligence", icon: Brain },
       ],
     },
+    // Sovereignty mirrors GlobalNav's operational gate: offline Hub or signed-in session.
+    ...(canOperateSovereignty ? [{
+      label: "Sovereignty",
+      color: "cyan" as GroupColor,
+      items: [
+        { name: "Sovereign Platform Network", path: "/sovereign-platform-network", icon: Network },
+        { name: "Encrypt Codeword Session",   path: "/codeword-encryption",        icon: Key },
+        { name: "Network → Nucleus Data Path", path: "/network-nucleus",          icon: Network },
+        { name: "AI Intelligence Router",     path: "/sovereign-ai-router",        icon: Brain },
+        { name: "MINT Receipt Verification",  path: "/mint-networking",            icon: Network },
+        { name: "Evidence Collection Center", path: "/evidence-collection-center", icon: ClipboardList },
+        { name: "SIEM Receipt Bridge",        path: "/siem-bridge",                icon: Zap },
+      ],
+    }] : []),
     ...(isAdminUser ? [{
       label: "Admin",
       color: "default" as GroupColor,

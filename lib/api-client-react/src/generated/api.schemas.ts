@@ -2371,6 +2371,7 @@ export interface PocketImportRecord {
 
 export interface NetworkNucleusCollectionInput {
   confirmReadOnly: true;
+  previousRecordId?: string;
 }
 
 export interface NetworkNucleusRecord {
@@ -2391,6 +2392,9 @@ export interface NetworkNucleusRecord {
   sourceSignature: string;
   pcmAcceptance: string;
   measurementScope: string;
+  previousRecordId?: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  previousArtifactSha256?: string;
 }
 
 export interface NetworkNucleusPath {
@@ -3816,6 +3820,46 @@ export interface GuardianGovernorProposalInput {
   payload: unknown;
 }
 
+export type GuardianGovernorDecisionInputDecision = typeof GuardianGovernorDecisionInputDecision[keyof typeof GuardianGovernorDecisionInputDecision];
+
+
+export const GuardianGovernorDecisionInputDecision = {
+  approve: 'approve',
+  deny: 'deny',
+} as const;
+
+export interface GuardianGovernorDecisionInput {
+  /** @minimum 1 */
+  projectId: number;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  proposalId: string;
+  decision: GuardianGovernorDecisionInputDecision;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedPayloadHash: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedPolicyDigest: string;
+}
+
+export type GuardianGovernorDecisionEnvelopeDecision = typeof GuardianGovernorDecisionEnvelopeDecision[keyof typeof GuardianGovernorDecisionEnvelopeDecision];
+
+
+export const GuardianGovernorDecisionEnvelopeDecision = {
+  approve: 'approve',
+  deny: 'deny',
+} as const;
+
+export interface GuardianGovernorDecisionEnvelope {
+  ok: boolean;
+  decision: GuardianGovernorDecisionEnvelopeDecision;
+  proposalId: string;
+  receiptId: number;
+  leaseExpiresAt?: string;
+  replayed?: boolean;
+}
+
 export interface GuardianGovernorApprovalInput {
   /** @minimum 1 */
   projectId: number;
@@ -3886,6 +3930,7 @@ export interface GuardianGovernorProposal {
 
 export interface GuardianGovernorProposalList {
   ok: boolean;
+  canApprove?: boolean;
   proposals: GuardianGovernorProposal[];
 }
 

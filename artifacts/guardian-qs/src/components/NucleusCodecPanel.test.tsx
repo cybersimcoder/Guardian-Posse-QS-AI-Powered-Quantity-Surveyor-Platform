@@ -183,7 +183,7 @@ describe("Nucleus operator encode/decode contract", () => {
     const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
     render(<NucleusCodecPanel />);
     fireEvent.click(screen.getByText("Encode Payload"));
-    await screen.findByText("A signed-in API session is required.");
+    await screen.findByText(/API access could not be established/);
     expect(fetcher).not.toHaveBeenCalled();
   });
   it.each(["missing getter", "missing token"])("blocks decoding with %s without bypassing the API session", async mode => {
@@ -199,7 +199,7 @@ describe("Nucleus operator encode/decode contract", () => {
     authState.missingGetter = mode === "missing getter"; authState.token = null;
     rerender(<NucleusCodecPanel />);
     fireEvent.click(screen.getByRole("button", { name: /verify/i }));
-    await screen.findByText("A signed-in API session is required.");
+    await screen.findByText(/API access could not be established/);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
   it("uses same-origin native roundtrip, never forwards a session key from the browser, and exposes missing field services", async () => {

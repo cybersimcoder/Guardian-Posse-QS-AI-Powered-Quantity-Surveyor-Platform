@@ -315,6 +315,49 @@ function receiptChain() {
 }
 
 describe("guardian governor HTTP lifecycle", () => {
+  function compactInput(proposal: any, decision: "approve" | "deny") {
+    return { projectId: 1, proposalId: proposal.proposalId, decision,
+      expectedPayloadHash: proposal.payloadHash, expectedPolicyDigest: proposal.policyDigest };
+  }
+  function bindRealPolicyDigest() {
+    const policy = memory.database.guardian_policies[0];
+    policy.digest = sha256(canonical(policy.document));
+  }
+  it("commits a compact approval once and rejects changed, cross-project and expired reviews", async () => {
+    bindRealPolicyDigest();
+    const proposal = await createProposal("compact-approve");
+    const input = compactInput(proposal, "approve");
+    expect((await request("POST", "/decisions", { ...input, projectId: 2 })).status).toBe(404);
+    expect((await request("POST", "/decisions", { ...input, expectedPayloadHash: "0".repeat(64) })).status).toBe(409);
+    const first = await request("POST", "/decisions", input);
+    expect(first.status).toBe(201);
+    const body = await first.json();
+    expect(body).toMatchObject({ ok: true, decision: "approve", proposalId: proposal.proposalId });
+    expect(body.receiptId).toBeGreaterThan(0);
+    expect((await request("POST", "/decisions", input)).status).toBe(200);
+    expect(memory.database.guardian_approvals).toHaveLength(1);
+    const expired = await createProposal("compact-expired");
+    memory.database.guardian_proposals.find((p: any) => p.proposalId === expired.proposalId).leaseExpiresAt = new Date(0);
+    expect((await request("POST", "/decisions", compactInput(expired, "approve"))).status).toBe(409);
+    expect(safeAdapter).not.toHaveBeenCalled();
+    receiptChain();
+  });
+  it("records an explicit denial, keeps historical approvals, and prevents execution and replay", async () => {
+    bindRealPolicyDigest();
+    const proposal = await createProposal("compact-deny");
+    expect((await request("POST", "/decisions", compactInput(proposal, "approve"))).status).toBe(201);
+    const denial = await request("POST", "/decisions", compactInput(proposal, "deny"));
+    expect(denial.status).toBe(201);
+    const result = await denial.json();
+    expect(result).toMatchObject({ ok: true, decision: "deny", proposalId: proposal.proposalId });
+    expect(memory.database.guardian_governor_receipts.find((r: any) => r.id === result.receiptId))
+      .toMatchObject({ eventType: "approval.deny", outcome: "denied" });
+    expect(memory.database.guardian_approvals).toHaveLength(1);
+    expect((await execute(proposal)).status).toBe(409);
+    expect((await request("POST", "/decisions", compactInput(proposal, "approve"))).status).toBe(409);
+    expect(safeAdapter).not.toHaveBeenCalled();
+    receiptChain();
+  });
   it("requires a verified project owner or admin before any database query", async () => {
     expect((await request("GET", "/agents?projectId=1", undefined, "none")).status).toBe(401);
     expect(memory.queryCount).toBe(0);

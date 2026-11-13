@@ -85,12 +85,11 @@ describe("GlobalNav — operational flow curation", () => {
     ]);
   });
 
-  it("keeps the product catalogue entry without a separate SpiderClaw menu", () => {
-    expect(navSource).toContain('label: "Products"');
-    expect(navSource).toContain('path: "/products"');
-    expect(navSource).toContain(
-      '{ name: "SpiderClaw Standalone",        path: "/guardianposse-grid/spiderclaw-standalone",     icon: Shield,      external: true }',
-    );
+  it("removes the Guardian QS Products menu and lists evidence routes under Sovereignty", () => {
+    expect(navSource).not.toContain('label: "Products"');
+    expect(navSource).not.toContain('PRODUCTS_MENU');
+    expect(navSource).toContain('path: "/evidence-collection-center"');
+    expect(navSource).toContain('path: "/siem-bridge"');
     expect(navSource).not.toContain('key: "spiderclaw"');
     expect(navSource).not.toContain('path: "/guardianposse-grid/get-spiderclaw"');
   });

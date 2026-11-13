@@ -1,5 +1,32 @@
 import { hubAuth } from "./hub-auth-mode";
 
+// Once the hosted provider is mounted, cached transport is usable only after
+// that exact verified identity/session publishes it. Never reuse another user's
+// persisted bearer during an account switch or API exchange failure.
+let selectedHostedIdentity: string | null | undefined;
+let publishedHostedIdentity: string | null = null;
+let publishedHostedToken: string | null = null;
+export function selectHostedApiIdentity(identity: string | null): void {
+  if (selectedHostedIdentity !== identity && publishedHostedIdentity !== identity) {
+    publishedHostedIdentity = null; publishedHostedToken = null;
+    // Also protect older callers that still read transport directly.
+    try { localStorage.removeItem("gp_token"); } catch { /* managed getter remains fail-closed */ }
+  }
+  selectedHostedIdentity = identity;
+}
+export function publishHostedApiToken(identity: string, token: string): boolean {
+  if (selectedHostedIdentity !== identity) return false;
+  localStorage.setItem("gp_token", token);
+  publishedHostedIdentity = identity;
+  publishedHostedToken = token;
+  return true;
+}
+export function clearHostedApiToken(): void {
+  publishedHostedIdentity = null;
+  publishedHostedToken = null;
+  localStorage.removeItem("gp_token");
+}
+
 export function getApiBase(): string {
   return (import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "").replace(
     "/guardian-qs",
@@ -12,6 +39,9 @@ export function getStoredToken(): string | null {
     // Local platform sessions are separate from hosted Clerk sessions.
     if (hubAuth.error) return null;
     if (hubAuth.local) return localStorage.getItem("platform_token");
+    if (selectedHostedIdentity !== undefined &&
+        (!selectedHostedIdentity || selectedHostedIdentity !== publishedHostedIdentity)) return null;
+    if (selectedHostedIdentity !== undefined && localStorage.getItem("gp_token") !== publishedHostedToken) return null;
     return localStorage.getItem("gp_token");
   } catch {
     return null;

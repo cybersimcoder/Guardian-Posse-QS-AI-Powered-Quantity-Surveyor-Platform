@@ -309,7 +309,7 @@ describe("Hub homepage — smoke", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
-      .toBe("Start a project. Bring your data. Keep control.");
+      .toBe("Start a Nuclear Waste Management project. Bring your data. On Prem or Cloud available.");
     const panel = screen.getByTestId("landing-telemetry");
     expect(hero.contains(panel)).toBe(true);
     expect(screen.getByTestId("landing-pcm-layer").contains(panel)).toBe(false);
@@ -322,7 +322,7 @@ describe("Hub homepage — smoke", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
-      .toBe("Start a project. Bring your data. Keep control.");
+      .toBe("Start a Nuclear Waste Management project. Bring your data. On Prem or Cloud available.");
     expect(screen.getByTestId("hero-start-project").getAttribute("href")).toBe("/dashboard?start=project");
     expect(screen.getByTestId("hero-radiological-demo").getAttribute("href")).toBe("/demo-station");
   });

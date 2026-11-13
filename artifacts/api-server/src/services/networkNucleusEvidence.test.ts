@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { chmod, mkdtemp, readFile, readdir, rm, stat, writeFile, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -30,6 +30,30 @@ async function fixture() {
   };
   return { root, rows, deps, service: createNetworkNucleusEvidence(deps) };
 }
+describe("retained capture recovery", () => {
+  it("verifies retained bytes after service reconstruction and links a fresh observation without changing history", async () => {
+    const f = await fixture();
+    const first = await f.service.capture("platform:one");
+    const original = structuredClone(f.rows.get("platform:one"));
+    const restarted = createNetworkNucleusEvidence(f.deps);
+    expect((await restarted.get("platform:one", first.id))?.record).toEqual(first);
+    const next = await restarted.capture("platform:one", first.id);
+    expect(next.id).not.toBe(first.id);
+    expect(next.previousRecordId).toBe(first.id);
+    expect(next.previousArtifactSha256).toBe(first.artifactSha256);
+    expect(f.rows.get("platform:one")![0]).toEqual(original![0]);
+    expect((await restarted.list("platform:one"))).toHaveLength(2);
+  });
+  it("does not collect under a different owner or when the predecessor is missing", async () => {
+    const f = await fixture();
+    const first = await f.service.capture("platform:one");
+    const collect = vi.fn(f.deps.collect);
+    const restarted = createNetworkNucleusEvidence({ ...f.deps, collect });
+    await expect(restarted.capture("platform:two", first.id)).rejects.toThrow("previous_evidence_not_found");
+    expect(collect).not.toHaveBeenCalled();
+    expect(await restarted.get("platform:two", first.id)).toBeNull();
+  });
+});
 const artifactPath = (root: string, owner: string, id: string) =>
   join(root, createHash("sha256").update(owner).digest("hex"), `${id}.nc2.enc`);
 

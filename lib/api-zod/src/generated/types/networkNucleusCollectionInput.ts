@@ -8,4 +8,5 @@
 
 export interface NetworkNucleusCollectionInput {
   confirmReadOnly: true;
+  previousRecordId?: string;
 }
