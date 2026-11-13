@@ -209,3 +209,23 @@ version startup and the pinned parser's synthetic and retained API static
 reviews, progressing toward dependency qualification. This is not authority
 to execute application/package code, install, alter services/trust, repeat
 certificate probes, sign real media, notarize or publish; those remain separate.
+
+## Production dependency deployment boundary
+
+Use pinned pnpm's hoisted deployment into a fresh private working area rather
+than dereferencing/flattening an existing pnpm symlink store. Review the complete
+tool package and bind compiled inputs to matching source/build records. A
+candidate deployment is not complete native/import/data closure or resource
+approval, and installer metadata stays outside the payload.
+
+**Why:** A real pnpm fixture showed that regular-file deployment can preserve
+workspace data/licenses without hooks, but default executable handling produces
+symlinks. A project pnpmfile also ran during manager version startup when only
+command configuration flags disabled it.
+
+**How to apply:** Set hook disabling in the stripped process environment before
+any pnpm startup, not just command flags. Explicitly disable symlink-preferred
+executables and extended Node paths; reject unexpected links or non-relocatable
+shims rather than patching them. Fetch requires explicit authority; never reuse
+or write historical stores implicitly. Preserve failed stages and leave actual
+Mac/native/resource/signing acceptance separate from source-fixture success.
