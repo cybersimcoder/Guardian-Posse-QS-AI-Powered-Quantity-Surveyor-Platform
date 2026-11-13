@@ -156,6 +156,15 @@ review. Link observations do not resolve the full graph or authorize extraction.
 Apple signatures, startup, transitive library closure, private-runtime staging
 and selector integration remain separate. No Node/parser or system tool is run.
 
+Its historical native report contained populated entries but a zero header
+counter, so the relied-on header guard was not established. Preserve that
+report; **WI-SIGN-16** is the corrected attempt produced by the maintained
+renderer. It explicitly reads/counts physical headers before metadata bodies,
+runs a pre-archive in-memory self-test, reports Python version/implementation
+and refuses inconsistent counters. It does not depend on TarFile iteration or
+subclass callbacks. The exact archive and read-only authority remain unchanged.
+Source fixtures do not establish why the earlier native counter was zero.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 

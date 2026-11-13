@@ -1,12 +1,15 @@
 """Inspect one pinned gzip/tar in memory; never extract files or execute tools."""
 import gzip
 import hashlib
+import io
 import os
 from pathlib import Path, PurePosixPath
 import platform
 import posixpath
 import re
 import stat
+import struct
+import sys
 import tarfile
 import time
 
@@ -47,23 +50,133 @@ class LimitedReader:
         return data
 
 
-def checked_info_class():
-    class CheckedInfo(tarfile.TarInfo):
-        headers = 0
+def read_exact(source, size):
+    data = bytearray()
+    while len(data) < size:
+        block = source.read(min(64 * 1024, size - len(data)))
+        if not block:
+            raise Refusal("TRUNCATED_TAR_STREAM")
+        data.extend(block)
+    return bytes(data)
 
-        @classmethod
-        def frombuf(cls, buf, encoding, errors):
-            cls.headers += 1
-            if cls.headers > MAX_HEADERS:
-                raise Refusal("TAR_HEADER_COUNT_BOUND")
-            value = super().frombuf(buf, encoding, errors)
-            if value.type not in (b"\0", b"0", b"1", b"2", b"5", b"x", b"g", b"L", b"K"):
-                raise Refusal("UNSUPPORTED_TAR_ENTRY_TYPE")
-            limit = MAX_METADATA if value.type in (b"x", b"g", b"L", b"K") else MAX_MEMBER
-            if not 0 <= value.size <= limit:
-                raise Refusal("TAR_MEMBER_OR_METADATA_SIZE_BOUND")
-            return value
-    return CheckedInfo
+
+def pax_values(data):
+    values, offset = {}, 0
+    allowed = {"path", "linkpath", "size", "uid", "gid", "uname", "gname",
+               "mtime", "atime", "ctime", "charset", "comment"}
+    while offset < len(data):
+        space = data.find(b" ", offset, min(offset + 12, len(data)))
+        if space < 0 or not data[offset:space].isdigit():
+            raise Refusal("MALFORMED_PAX_LENGTH")
+        length = int(data[offset:space])
+        if length < 5 or offset + length > len(data):
+            raise Refusal("MALFORMED_PAX_LENGTH")
+        record = data[space + 1:offset + length]
+        if not record.endswith(b"\n") or b"=" not in record:
+            raise Refusal("MALFORMED_PAX_RECORD")
+        key, value = record[:-1].split(b"=", 1)
+        key, value = key.decode("ascii"), value.decode("ascii")
+        if "sparse" in key.lower():
+            raise Refusal("SPARSE_ARCHIVE_ENTRY_REFUSED")
+        if key not in allowed or key in values:
+            raise Refusal("UNSUPPORTED_OR_DUPLICATE_PAX_KEY")
+        values[key] = value
+        offset += length
+    return values
+
+
+class MemberReader:
+    def __init__(self, source, size):
+        self.source, self.remaining = source, size
+
+    def read(self, size):
+        if not 0 <= size <= 64 * 1024:
+            raise Refusal("MEMBER_READ_BOUND")
+        amount = min(size, self.remaining)
+        value = read_exact(self.source, amount)
+        self.remaining -= len(value)
+        return value
+
+
+def explicit_members(source, counters):
+    """Own each physical header read; never delegate iteration to TarFile."""
+    global_pax, pending = {}, {}
+    while True:
+        header = read_exact(source, 512)
+        if not any(header):
+            if pending:
+                raise Refusal("DANGLING_EXTENDED_METADATA")
+            if any(read_exact(source, 512)):
+                raise Refusal("NONZERO_DATA_AFTER_TAR_END")
+            while True:
+                tail = source.read(64 * 1024)
+                if not tail:
+                    return
+                if any(tail):
+                    raise Refusal("NONZERO_DATA_AFTER_TAR_END")
+        counters["headers"] += 1
+        if counters["headers"] > MAX_HEADERS:
+            raise Refusal("TAR_HEADER_COUNT_BOUND")
+        kind = header[156:157]
+        metadata = kind in (b"x", b"g", b"L", b"K")
+        if kind not in (b"\0", b"0", b"1", b"2", b"5", b"x", b"g", b"L", b"K"):
+            raise Refusal("UNSUPPORTED_TAR_ENTRY_TYPE")
+        # Fixed 512-byte decoding only: no stdlib callback or extended-body processing.
+        member = tarfile.TarInfo.frombuf(header, "ascii", "strict")
+        limit = MAX_METADATA if metadata else MAX_MEMBER
+        if not 0 <= member.size <= limit:
+            raise Refusal("TAR_MEMBER_OR_METADATA_SIZE_BOUND")
+        if metadata:
+            counters["metadata"] += 1
+            data = read_exact(source, member.size)
+            read_exact(source, (-member.size) % 512)
+            if kind in (b"x", b"g"):
+                values = pax_values(data)
+                if kind == b"g":
+                    # Global path/size overrides are not needed for this scoped vendor archive.
+                    if {"path", "linkpath", "size"} & set(values):
+                        raise Refusal("GLOBAL_STRUCTURAL_PAX_OVERRIDE_REFUSED")
+                    global_pax.update(values)
+                else:
+                    if set(values) & set(pending):
+                        raise Refusal("CONFLICTING_EXTENDED_METADATA")
+                    pending.update(values)
+            else:
+                if not data.endswith(b"\0") or b"\0" in data[:-1]:
+                    raise Refusal("MALFORMED_GNU_LONG_STRING")
+                key = "path" if kind == b"L" else "linkpath"
+                if key in pending:
+                    raise Refusal("CONFLICTING_EXTENDED_METADATA")
+                pending[key] = data[:-1].decode("ascii")
+            continue
+        overrides = dict(global_pax)
+        overrides.update(pending)
+        pending.clear()
+        if "path" in overrides:
+            member.name = overrides["path"]
+        if "linkpath" in overrides:
+            member.linkname = overrides["linkpath"]
+        if "size" in overrides:
+            value = overrides["size"]
+            if not value.isascii() or not value.isdigit() or len(value) > 12:
+                raise Refusal("MALFORMED_PAX_SIZE")
+            member.size = int(value)
+        member.pax_headers = overrides
+        if not 0 <= member.size <= MAX_MEMBER:
+            raise Refusal("TAR_MEMBER_OR_METADATA_SIZE_BOUND")
+        counters["ordinary"] += 1
+        body = MemberReader(source, member.size)
+        yield member, body
+        while body.remaining:
+            body.read(64 * 1024)
+        read_exact(source, (-member.size) % 512)
+
+
+def validate_counters(counters, entry_count):
+    if (entry_count <= 0 or counters["ordinary"] != entry_count or
+            counters["headers"] != entry_count + counters["metadata"] or
+            not entry_count <= counters["headers"] <= MAX_HEADERS):
+        raise Refusal("HEADER_GUARD_COUNTER_INCONSISTENCY")
 
 
 def member_path(raw):
@@ -92,82 +205,83 @@ def link_target(member, target):
 
 def scan_tar(source, deadline):
     limited = LimitedReader(source, deadline)
-    info_class = checked_info_class()
+    counters = {"headers": 0, "metadata": 0, "ordinary": 0}
     paths, folded, counts, links, sample = {}, set(), {}, [], []
     node, declared_bytes = None, 0
-    # Streaming iteration; metadata allocations are bounded before stdlib processing.
-    with tarfile.open(fileobj=limited, mode="r|", tarinfo=info_class,
-                      encoding="ascii", errors="strict") as archive:
-        for member in archive:
-            check_deadline(deadline)
-            name = member_path(member.name)
-            if name in paths or name.casefold() in folded:
-                raise Refusal("DUPLICATE_OR_CASE_COLLIDING_ARCHIVE_PATH")
-            if member.sparse is not None or any("sparse" in key.lower() for key in member.pax_headers):
-                raise Refusal("SPARSE_ARCHIVE_ENTRY_REFUSED")
-            if not 0 <= member.size <= MAX_MEMBER:
-                raise Refusal("TAR_MEMBER_OR_METADATA_SIZE_BOUND")
-            if member.mode & 0o7000:
-                raise Refusal("PRIVILEGED_ARCHIVE_MODE")
-            kind = ("file" if member.isreg() else "directory" if member.isdir()
-                    else "symlink" if member.issym() else "hardlink" if member.islnk() else None)
-            if kind is None or (kind != "file" and member.size != 0):
-                raise Refusal("UNSUPPORTED_ARCHIVE_ENTRY")
-            if name == ROOT and kind != "directory":
-                raise Refusal("VERSION_ROOT_NOT_DIRECTORY")
-            paths[name] = kind
-            folded.add(name.casefold())
-            counts[kind] = counts.get(kind, 0) + 1
-            declared_bytes += member.size
-            if declared_bytes > MAX_EXPANDED:
-                raise Refusal("DECLARED_EXPANDED_SIZE_BOUND")
-            if len(sample) < 24:
-                sample.append({"path": name, "kind": kind})
-            if kind in ("symlink", "hardlink"):
-                target = link_target(member, member.linkname)
-                if len(links) < 16:
-                    links.append({"path": name, "kind": kind, "lexicalTarget": target})
-            if name == ROOT + "/bin/node":
-                if kind != "file" or member.size < 32:
-                    raise Refusal("NODE_MEMBER_NOT_REGULAR_EXECUTABLE_BYTES")
-                stream = archive.extractfile(member)  # Memory reader only, no filesystem extraction.
-                sha, prefix, read_count = hashlib.sha256(), bytearray(), 0
-                with stream:
-                    while True:
-                        check_deadline(deadline)
-                        block = stream.read(64 * 1024)
-                        if not block:
-                            break
-                        read_count += len(block)
-                        if read_count > member.size:
-                            raise Refusal("NODE_MEMBER_SIZE_MISMATCH")
-                        sha.update(block)
-                        prefix.extend(block[:max(0, 4 * 1024**2 + 32 - len(prefix))])
-                if read_count != member.size:
-                    raise Refusal("NODE_MEMBER_SIZE_MISMATCH")
-                node = {"path": name, "size": read_count, "sha256": sha.hexdigest(),
-                        "archiveMode": format(member.mode, "04o"),
-                        "executeBitsPresent": bool(member.mode & 0o111),
-                        "machO": macho(bytes(prefix), read_count)}
-        # tarfile can stop at the first zero header, retaining buffered tail bytes.
-        # Require the rest of this decompressed stream to be zero padding only.
-        while True:
-            padding = archive.fileobj.read(64 * 1024)
-            if not padding:
-                break
-            if any(padding):
-                raise Refusal("NONZERO_DATA_AFTER_TAR_END")
+    for member, stream in explicit_members(limited, counters):
+        check_deadline(deadline)
+        name = member_path(member.name)
+        if name in paths or name.casefold() in folded:
+            raise Refusal("DUPLICATE_OR_CASE_COLLIDING_ARCHIVE_PATH")
+        if member.sparse is not None:
+            raise Refusal("SPARSE_ARCHIVE_ENTRY_REFUSED")
+        if member.mode & 0o7000:
+            raise Refusal("PRIVILEGED_ARCHIVE_MODE")
+        kind = ("file" if member.isreg() else "directory" if member.isdir()
+                else "symlink" if member.issym() else "hardlink" if member.islnk() else None)
+        if kind is None or (kind != "file" and member.size != 0):
+            raise Refusal("UNSUPPORTED_ARCHIVE_ENTRY")
+        if name == ROOT and kind != "directory":
+            raise Refusal("VERSION_ROOT_NOT_DIRECTORY")
+        paths[name] = kind
+        folded.add(name.casefold())
+        counts[kind] = counts.get(kind, 0) + 1
+        declared_bytes += member.size
+        if declared_bytes > MAX_EXPANDED:
+            raise Refusal("DECLARED_EXPANDED_SIZE_BOUND")
+        if len(sample) < 24:
+            sample.append({"path": name, "kind": kind})
+        if kind in ("symlink", "hardlink"):
+            target = link_target(member, member.linkname)
+            if len(links) < 16:
+                links.append({"path": name, "kind": kind, "lexicalTarget": target})
+        if name == ROOT + "/bin/node":
+            if kind != "file" or member.size < 32:
+                raise Refusal("NODE_MEMBER_NOT_REGULAR_EXECUTABLE_BYTES")
+            sha, prefix, read_count = hashlib.sha256(), bytearray(), 0
+            while True:
+                check_deadline(deadline)
+                block = stream.read(64 * 1024)
+                if not block:
+                    break
+                read_count += len(block)
+                sha.update(block)
+                prefix.extend(block[:max(0, 4 * 1024**2 + 32 - len(prefix))])
+            if read_count != member.size:
+                raise Refusal("NODE_MEMBER_SIZE_MISMATCH")
+            node = {"path": name, "size": read_count, "sha256": sha.hexdigest(),
+                    "archiveMode": format(member.mode, "04o"),
+                    "executeBitsPresent": bool(member.mode & 0o111),
+                    "machO": macho(bytes(prefix), read_count)}
     for name in paths:
         for parent in PurePosixPath(name).parents:
             if str(parent) in paths and paths[str(parent)] != "directory":
                 raise Refusal("ARCHIVE_PARENT_TYPE_CONFLICT")
     if node is None:
         raise Refusal("EXACT_NODE_MEMBER_MISSING")
-    return {"entryCount": len(paths), "headerCount": info_class.headers,
+    validate_counters(counters, len(paths))
+    return {"entryCount": len(paths), "headerCount": counters["headers"],
+            "ordinaryHeaderCount": counters["ordinary"],
+            "metadataHeaderCount": counters["metadata"],
+            "headerGuardImplementation": "EXPLICIT_512_BYTE_STREAM_LOOP",
+            "headerCounterInvariantPassed": True,
             "typeCounts": counts, "declaredRegularBytes": declared_bytes,
             "decompressedBytesRead": limited.count, "pathSample": sample,
             "linkSample": links, "linkGraphResolved": False, "node": node,
             "completeStreamInspectedWithinBounds": True}
+
+
+def guard_selftest():
+    fixture = tarfile.TarInfo(ROOT + "/bin/node")
+    fixture.mode, fixture.size = 0o755, 32
+    raw = (fixture.tobuf(format=tarfile.USTAR_FORMAT) +
+           struct.pack("<8I", 0xFEEDFACF, 0x0100000C, 0, 2, 0, 0, 0, 0) +
+           b"\0" * 480 + b"\0" * 1024)
+    observed = scan_tar(io.BytesIO(raw), time.monotonic() + 5)
+    if (observed["entryCount"] != 1 or observed["headerCount"] != 1 or
+            observed["metadataHeaderCount"] != 0 or
+            observed["headerCounterInvariantPassed"] is not True):
+        raise Refusal("HEADER_GUARD_SELFTEST_FAILED")
 
 
 def archive_metadata(path, uid):
@@ -202,8 +316,11 @@ def hash_stream(stream, deadline):
 
 def inspect():
     result = {
-        "schema": "gp.mac-hub.node-archive-inspection.v1",
+        "schema": "gp.mac-hub.node-archive-inspection.v2",
         "status": "STOPPED_NODE_ARCHIVE_INSPECTION", "phase": "HOST",
+        "pythonVersion": list(sys.version_info[:3]),
+        "pythonImplementation": sys.implementation.name,
+        "headerGuardSelfTestPassed": False,
         "archiveDirectory": "~/" + DIRECTORY, "archiveFile": FILENAME,
         "expectedArchiveSha256": EXPECTED, "nodeExecuted": False,
         "parserExecuted": False, "filesExtractedToDisk": False,
@@ -226,6 +343,9 @@ def inspect():
     try:
         if platform.system() != "Darwin" or platform.machine() != "arm64" or os.getuid() == 0:
             raise Refusal("NON_ROOT_APPLE_SILICON_HOST_REQUIRED")
+        result["phase"] = "IN_MEMORY_HEADER_GUARD_SELFTEST"
+        guard_selftest()
+        result["headerGuardSelfTestPassed"] = True
         path = Path.home() / DIRECTORY / FILENAME
         deadline = time.monotonic() + 180
         result["phase"] = "EXACT_ARCHIVE_METADATA"

@@ -1172,6 +1172,11 @@ Trusted idle host and existing Python trust are assumed.
 
 ## WI-SIGN-15 — Inspect the saved Node archive without writing extracted files
 
+**Historical phase:** preserve its returned report. A native result reported
+populated entries but a zero header-guard count; advertised pre-processing guard
+bounds were therefore not established. Use the corrected **WI-SIGN-16** for a new
+separately approved read-only attempt, not this phase's old HTML.
+
 **Host:** same non-root Apple Silicon MacBook, existing Python 3.9+.
 **Authority:** read the exact acquired archive and ancestor metadata; decompress
 bounded data in memory only. No network, file extraction, runtime or parser execution.
@@ -1212,6 +1217,49 @@ startup and parser behavior remain unknown. Nonstandard references may be withhe
 The prior workspace-authenticated checksum is reused; Mac PGP verification is
 not repeated. No application, Keychain, identity, service or Homebrew change occurs.
 Trusted idle host assumed, not hostile-filesystem or zero-write OS attestation.
+
+## WI-SIGN-16 — Reinspect the saved archive with explicit header guards
+
+**Host:** same non-root Apple Silicon MacBook, existing Python 3.9+.
+**Authority:** corrected read-only attempt on the same saved archive; no download,
+disk extraction, runtime copying, installation, Node/parser or system-tool execution.
+
+1. Preserve the earlier zero-counter result, archive and acquisition receipt.
+   Nothing is deleted, overwritten, repaired or relabeled.
+2. Generate a new focused HTML using
+   `scripts/offline/core-release/render_mac_node_archive_inspection.py --output <new.html>`.
+   Confirm **WI-SIGN-16** and the corrected marker below. In a fresh Mac Terminal
+   tab at the normal shell prompt, use its single Copy button once; no sudo.
+3. The corrected helper runs an in-memory fixture self-test before opening the
+   existing archive. It returns Python version/implementation, never interpreter
+   paths. A failed self-test stops before reading the saved archive.
+4. It reads and counts each physical 512-byte tar header explicitly, bounding
+   type/size before extended-metadata bodies are read. No stdlib TarFile iteration
+   or subclass callback supplies this guard. GNU long names/links and a bounded
+   allowlist of PAX fields are supported; unsupported metadata stops for review.
+5. Success requires `ordinaryHeaderCount = entryCount` and
+   `headerCount = entryCount + metadataHeaderCount`, with positive counters
+   within the header limit. A zero or inconsistent counter returns an explicit
+   refusal. Two zero end blocks and zero-only remaining padding are required.
+6. The exact archive path, 50,004,868-byte compressed size, authenticated checksum,
+   before/after hash and file/ancestor identity checks remain those of WI-SIGN-15.
+   Bounds remain 512 MiB expanded, 30,000 headers, 256 MiB per ordinary member,
+   64 KiB per metadata header, 512-character paths and a 180-second cooperative
+   deadline. Other member data is skipped in bounded reads, never executed.
+7. Return only JSON between `GP_MAC_NODE_ARCHIVE_INSPECTION_CORRECTED_BEGIN` and
+   `GP_MAC_NODE_ARCHIVE_INSPECTION_CORRECTED_END`.
+   Stop after success or failure; do not retry or extract/run anything.
+
+**Configuration-management evidence:** retain the earlier report separately,
+new command/payload pins, v2 schema, runtime version, self-test result, header
+implementation label, ordinary/metadata/header/entry counts and invariant result.
+Retain the unchanged archive and Node-member hash/header/library findings.
+The old counter anomaly's root cause is not established by changing implementation.
+Successful read-only inspection is still not extraction approval, full link-graph
+resolution, library closure, Apple signature verification, runtime startup,
+retained-build requalification or release acceptance.
+No working Hub, LSOA, retained build, app stage, Homebrew, PATH, identity,
+Keychain or service is modified.
 
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 

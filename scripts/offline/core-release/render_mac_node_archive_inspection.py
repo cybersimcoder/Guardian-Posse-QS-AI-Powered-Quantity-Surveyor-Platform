@@ -1,4 +1,4 @@
-"""WI-SIGN-15: one focused read-only archive inspection handoff."""
+"""WI-SIGN-16: corrected explicit-header read-only archive inspection."""
 import argparse
 import base64
 import gzip
@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MARKER = "GP_MAC_NODE_ARCHIVE_INSPECTION"
+MARKER = "GP_MAC_NODE_ARCHIVE_INSPECTION_CORRECTED"
 MODULES = ("inspect_mac_node_candidate", "inspect_mac_node_archive")
 
 
@@ -42,7 +42,7 @@ try:
     result["reviewProcedurePayloadSha256"] = {pin!r}
     print(json.dumps(result), flush=True)
 except Exception:
-    print(json.dumps({{"schema":"gp.mac-hub.node-archive-inspection.v1",
+    print(json.dumps({{"schema":"gp.mac-hub.node-archive-inspection.v2",
         "status":"STOPPED_NODE_ARCHIVE_INSPECTION", "phase":phase,
         "reason":"EMBEDDED_INSPECTION_PREREQUISITE_FAILED",
         "nodeExecuted":False, "filesExtractedToDisk":False,
@@ -58,7 +58,7 @@ def render():
     command, pin = build()
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MacBook — Inspect the saved Node archive without extracting files</title>
+<title>MacBook — Corrected read-only Node archive inspection</title>
 <style>body{{font:16px/1.6 system-ui,sans-serif;max-width:960px;margin:32px auto;padding:0 22px;background:#f5f7fa;color:#182430}}
 section{{background:white;border:1px solid #ccd4df;padding:22px;margin:20px 0;border-radius:8px}}
 .warning{{background:#fff3d6;border-left:5px solid #946000;padding:16px}}
@@ -66,10 +66,12 @@ code,small{{overflow-wrap:anywhere}}small{{display:block}}
 textarea{{width:100%;height:230px;box-sizing:border-box;font:12px/1.5 monospace}}
 button{{background:#174e7a;color:white;padding:12px 18px;border:0;border-radius:6px;font:inherit;cursor:pointer}}
 button:focus-visible{{outline:3px solid #946000;outline-offset:3px}}</style></head><body>
-<h1>Inspect the saved Node archive — no extracted files</h1>
-<p class="warning"><strong>WI-SIGN-15 — read-only, in-memory archive inspection.</strong>
+<h1>Corrected saved Node archive inspection — no extracted files</h1>
+<p class="warning"><strong>WI-SIGN-16 — corrected read-only, in-memory inspection.</strong>
 No new download, files, Node/parser execution, runtime copying, installation,
-permission repair or trust modification. This is not the earlier download command.</p>
+permission repair or trust modification. Preserve the earlier report with the zero
+header count. This corrected command uses an explicit header loop and a new marker;
+it is not the earlier inspection or download command.</p>
 <section><h2>Numbered operator procedure</h2><ol>
 <li>Use the same Apple Silicon MacBook and normal operator account with existing Python 3.9+.
 No sudo, package installation or changes to Homebrew.</li>
@@ -81,7 +83,7 @@ staging, build or parser commands again.</li>
 <li>Stop after success or failure. Preserve the archive and earlier receipt;
 do not retry, extract, install, run Node or start the syntax review.</li></ol></section>
 <section><h2>Copy this inspection phase only</h2>
-<button id="copy" type="button">Copy read-only archive inspection</button>
+<button id="copy" type="button">Copy corrected read-only inspection</button>
 <p id="status" role="status" aria-live="polite"></p>
 <label for="command">Complete self-contained Mac Terminal command</label>
 <textarea id="command" readonly spellcheck="false">{html.escape(command)}</textarea>
@@ -97,6 +99,14 @@ No path discovery, directory enumeration, receipt-content read or fallback downl
 Decompresses in memory, bounded to 512 MiB, 30,000 tar headers, 256 MiB per ordinary member,
 64 KiB per extended-metadata header and 512 characters per returned path.
 Uses a 180-second cooperative deadline, not forced cancellation of blocked OS reads.</p>
+<p>Before opening the archive, runs a tiny in-memory header-guard self-test.
+Every physical 512-byte header is counted and bounded explicitly before any extended
+metadata body is read; no TarFile iteration or subclass hook is used.
+Success requires positive counters and
+<code>headerCount = entryCount + metadataHeaderCount</code>, with
+<code>ordinaryHeaderCount = entryCount</code>.
+Any inconsistency stops rather than reporting success. Python version/implementation
+are returned without interpreter paths. Unsupported PAX metadata stops for review.</p>
 <p>Refuses unsafe/out-of-root paths, duplicates/case collisions, unsupported device/sparse
 entries, privileged modes and lexically escaping links. Returns counts and at most
 24 path samples and 16 link samples. Parent type conflicts are checked.
@@ -108,6 +118,7 @@ member into the Node inspection path: its full member hash plus a prefix of at m
 stream data, not imported or executed. No archive member is written to disk.</p>
 <h2>Evidence checklist and interpretation</h2>
 <p>Retain handoff pins, status/phase/reason, archive hash, entry/header/type counts,
+metadata/ordinary counts, self-test/invariant results, Python version/implementation,
 samples, Node member hash/size/mode, ARM64/header and declared library/rpath findings.
 Nonstandard library references may be withheld by the conservative string filter.</p>
 <p><code>ARCHIVE_INSPECTED_IN_MEMORY_NOT_EXECUTION_QUALIFIED</code> is an observation,

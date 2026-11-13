@@ -4064,3 +4064,17 @@ mtime_ms = 1794585529719
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/95d5ce61-24fb-4125-97cd-2bb3642a326b/d5ba30d2-5c69-4a62-94f6-a9e908028f8f"
 storage_version_token = "1794585556669621"
 content_type = "text/html"
+
+[[outputs]]
+id = "FyDx_2P3z0sgsZ2W6dO-j"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-archive-corrected-read-only-inspection.html"
+type = "html"
+title = "MacBook — Corrected read-only Node archive inspection"
+description = "WI-SIGN-16. Explicit physical-header guards, pre-archive self-test and fail-closed counter checks. Same saved archive; no download, extracted files or Node execution."
+logical_id = "f5e3b969-bd71-4260-a4bb-579c0605aef6"
+content_hash = "sha256:3820562423eb7d735962fcb0b244c2490cdd0aa6873aa4d2396163c0af8dde91"
+size = 20578
+mtime_ms = 1794586352334
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5e3b969-bd71-4260-a4bb-579c0605aef6/b8c4d091-dbfc-4226-8077-ee651bd0ff0a"
+storage_version_token = "1794586380507267"
+content_type = "text/html"

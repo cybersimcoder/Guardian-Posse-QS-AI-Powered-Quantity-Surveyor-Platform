@@ -6,6 +6,7 @@ import hashlib
 import html
 import io
 import json
+from contextlib import redirect_stdout
 import os
 from pathlib import Path
 import re
@@ -57,7 +58,44 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(out["node"]["sha256"], hashlib.sha256(NODE).hexdigest())
         self.assertEqual(out["node"]["machO"]["headerKind"], "THIN_ARM64_MACH_O")
         self.assertEqual(out["entryCount"], 2)
+        self.assertEqual(out["headerCount"], 2)
+        self.assertEqual(out["ordinaryHeaderCount"], 2)
+        self.assertEqual(out["metadataHeaderCount"], 0)
+        self.assertTrue(out["headerCounterInvariantPassed"])
         self.assertFalse(out["linkGraphResolved"])
+
+    def test_no_tarfile_iteration_or_subclass_callback_is_used(self):
+        raw = archive_bytes()
+        with patch.object(tarfile, "open", side_effect=AssertionError("NO_DELEGATION")), patch.object(
+                tarfile.TarInfo, "fromtarfile", side_effect=AssertionError("NO_CALLBACK")):
+            out = self.scan(raw)
+        self.assertEqual(out["headerGuardImplementation"], "EXPLICIT_512_BYTE_STREAM_LOOP")
+        self.assertEqual(out["headerCount"], out["entryCount"])
+
+    def test_zero_and_inconsistent_guard_counters_refused(self):
+        for counters in ({"headers": 0, "ordinary": 2, "metadata": 0},
+                         {"headers": 2, "ordinary": 0, "metadata": 0},
+                         {"headers": 2, "ordinary": 2, "metadata": 1}):
+            with self.assertRaisesRegex(inspect.Refusal, "COUNTER_INCONSISTENCY"):
+                inspect.validate_counters(counters, 2)
+        original = inspect.explicit_members
+        def bypassed(source, counters):
+            yield from original(source, counters)
+            counters["headers"] = 0
+        with patch.object(inspect, "explicit_members", side_effect=bypassed):
+            with self.assertRaisesRegex(inspect.Refusal, "COUNTER_INCONSISTENCY"):
+                self.scan(archive_bytes())
+
+    def test_guard_selftest_failure_stops_before_opening_saved_archive(self):
+        with patch.object(inspect.platform, "system", return_value="Darwin"), patch.object(
+                inspect.platform, "machine", return_value="arm64"), patch.object(
+                os, "getuid", return_value=123), patch.object(inspect, "guard_selftest",
+                side_effect=inspect.Refusal("HEADER_GUARD_SELFTEST_FAILED")), patch.object(os, "open") as opened:
+            result = inspect.inspect()
+        opened.assert_not_called()
+        self.assertEqual(result["phase"], "IN_MEMORY_HEADER_GUARD_SELFTEST")
+        self.assertFalse(result["headerGuardSelfTestPassed"])
+        self.assertEqual(result["status"], "STOPPED_NODE_ARCHIVE_INSPECTION")
 
     def test_traversal_absolute_and_outside_paths_refused(self):
         for name in ("/private/secret", "../secret", inspect.ROOT+"/../secret",
@@ -103,9 +141,40 @@ class ArchiveTests(unittest.TestCase):
         name = inspect.ROOT+"/include/"+("a"*110)+".h"
         for fmt in (tarfile.PAX_FORMAT, tarfile.GNU_FORMAT):
             raw = archive_bytes([entry(name)], fmt=fmt)
-            self.assertEqual(self.scan(raw)["entryCount"], 3)
+            observed = self.scan(raw)
+            self.assertEqual(observed["entryCount"], 3)
+            self.assertEqual(observed["metadataHeaderCount"], 1)
+            self.assertEqual(observed["headerCount"], 4)
             with patch.object(inspect, "MAX_METADATA", 8), self.assertRaises(inspect.Refusal):
                 self.scan(raw)
+
+    def test_oversized_metadata_refused_before_its_body_is_read(self):
+        name = inspect.ROOT+"/include/"+("a"*110)+".h"
+        raw = archive_bytes([entry(name)], fmt=tarfile.PAX_FORMAT)
+        source = io.BytesIO(raw)
+        # root(512), node header(512), node body with padding(512), metadata header(512)
+        with patch.object(inspect, "MAX_METADATA", 8):
+            with self.assertRaisesRegex(inspect.Refusal, "METADATA_SIZE_BOUND"):
+                inspect.scan_tar(source, time.monotonic()+30)
+        self.assertEqual(source.tell(), 2048)
+
+    def test_malformed_pax_and_truncated_tar_end_refused(self):
+        for data in (b"999 path=a\n", b"0 x=\n", b"12 path=a", b"not-pax"):
+            with self.assertRaises(inspect.Refusal):
+                inspect.pax_values(data)
+        raw = archive_bytes()
+        # Only one zero end block after the ordinary members.
+        with self.assertRaisesRegex(inspect.Refusal, "TRUNCATED_TAR_STREAM"):
+            self.scan(raw[:2048])
+
+    def test_damaged_gzip_and_concatenated_nonzero_members_refused(self):
+        packed = gzip.compress(archive_bytes())
+        damaged = bytearray(packed)
+        damaged[-8] ^= 1
+        for data in (packed[:-4], bytes(damaged), packed+gzip.compress(b"NONZERO")):
+            with gzip.GzipFile(fileobj=io.BytesIO(data)) as decoded:
+                with self.assertRaises((inspect.Refusal, OSError, EOFError)):
+                    inspect.scan_tar(decoded, time.monotonic()+30)
 
     def test_pax_sparse_and_overridden_unsafe_name_refused(self):
         for key, value in (("GNU.sparse.name", "bad"), ("path", "../bad")):
@@ -198,6 +267,59 @@ class ArchiveTests(unittest.TestCase):
             self.assertEqual(lines[0], renderer.MARKER+"_BEGIN")
             self.assertEqual(lines[-1], renderer.MARKER+"_END")
             self.assertEqual(json.loads(lines[1])["reason"], "NON_ROOT_APPLE_SILICON_HOST_REQUIRED")
+
+    def test_exact_embedded_command_reaches_success_with_mocked_native_inputs(self):
+        command, _ = renderer.build()
+        body = command.split("\n", 1)[1].rsplit("\n"+renderer.MARKER, 1)[0]
+        packed = gzip.compress(archive_bytes())
+        previous_profile = sys.getprofile()
+        previous_modules = {name: sys.modules.get(name) for name in renderer.MODULES}
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder)
+            stage = home / inspect.DIRECTORY
+            stage.mkdir()
+            target = stage / inspect.FILENAME
+            target.write_bytes(packed)
+            # Keep the delivered command and embedded sources byte-for-byte intact.
+            # Mock only target OS lookup, fixture pin/size and filesystem ancestry.
+            def fixture_inputs(frame, event, arg):
+                if (event == "call" and frame.f_code.co_name == "inspect" and
+                        frame.f_code.co_filename == "<embedded-inspect_mac_node_archive>"):
+                    scope = frame.f_globals
+                    scope["EXPECTED_SIZE"] = len(packed)
+                    scope["EXPECTED"] = hashlib.sha256(packed).hexdigest()
+                    scope["archive_metadata"] = lambda path, uid: {
+                        path: inspect.identity(path.stat())}
+            output = io.StringIO()
+            try:
+                with patch.object(inspect.platform, "system", return_value="Darwin"), patch.object(
+                        inspect.platform, "machine", return_value="arm64"), patch.object(
+                        os, "getuid", return_value=123), patch.object(
+                        os.path, "expanduser", return_value=str(home)), patch.object(
+                        tarfile, "open", side_effect=AssertionError("NO_TARFILE_ITERATION")), patch.object(
+                        subprocess, "Popen", side_effect=AssertionError("NO_EXEC")), redirect_stdout(output):
+                    sys.setprofile(fixture_inputs)
+                    exec(compile(body, "<exact-delivered-command>", "exec"), {})
+            finally:
+                sys.setprofile(previous_profile)
+                for name, module in previous_modules.items():
+                    if module is None:
+                        sys.modules.pop(name, None)
+                    else:
+                        sys.modules[name] = module
+            self.assertEqual(list(stage.iterdir()), [target])
+        lines = output.getvalue().splitlines()
+        self.assertEqual(lines[0], renderer.MARKER+"_BEGIN")
+        self.assertEqual(lines[-1], renderer.MARKER+"_END")
+        result = json.loads(lines[1])
+        self.assertEqual(result["status"], "ARCHIVE_INSPECTED_IN_MEMORY_NOT_EXECUTION_QUALIFIED")
+        self.assertEqual(result["schema"], "gp.mac-hub.node-archive-inspection.v2")
+        self.assertTrue(result["headerGuardSelfTestPassed"])
+        self.assertTrue(result["archive"]["headerCounterInvariantPassed"])
+        self.assertEqual(result["archive"]["headerCount"], 2)
+        self.assertEqual(result["archive"]["ordinaryHeaderCount"], 2)
+        self.assertFalse(result["filesExtractedToDisk"])
+        self.assertFalse(result["nodeExecuted"])
 
 
 if __name__ == "__main__":
