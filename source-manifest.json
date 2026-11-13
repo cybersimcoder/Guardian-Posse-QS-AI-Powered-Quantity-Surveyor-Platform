@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "461e049f3b31587b5489a3944b4ba3419991ff2a",
+  "workspaceCommit": "b51669d658fd230d45921c78e0fce8648be39c36",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "28089393bb3130ffc4692f5fa31b3709aac98f95acec9bf92e23545bd45f89ea",
+  "inventorySha256": "66e12e9ebb993777ca89fc0d31c971b314a00d663df2a12d66ddb081a1c576ab",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -18125,14 +18125,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/GovernorApprovalAttention.test.tsx",
       "mode": "100644",
-      "bytes": 3887,
-      "sha256": "d6604f168e9b12d704e3b4aea1254fa22d950547a31492479c9b793b98bafb63"
+      "bytes": 4475,
+      "sha256": "79a967ad3d0a7e29f62f625909f04ea45024085ffdc642f819481d2ee411af00"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GovernorApprovalAttention.tsx",
       "mode": "100644",
-      "bytes": 8137,
-      "sha256": "971d7772ca65031b67521154fa21ce7973162073395105bf326637045b6f71e0"
+      "bytes": 8272,
+      "sha256": "8f9331e9ff5dcbcc2a661fc9d246b6bb907c18509827b9f4a85833baf332607c"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GpPlatformMap.tsx",

@@ -88,12 +88,13 @@ export function GovernorApprovalAttention() {
       </label>
       {(projects.isError || proposals.isError) && <p role="alert">Could not read owned project approvals. Check your API session and project access.</p>}
       <button type="button" disabled={!enabled} onClick={() => { void projects.refetch(); if (effectiveProject) void proposals.refetch(); }} className="underline">Refresh approval status</button>
-      {!proposals.isError && !proposals.isLoading && !pending.length && <p>No active request awaiting approval in this project.</p>}
+      {!enabled && <p role="status">Connect your API session before reading or reviewing approvals.</p>}
+      {enabled && projects.isSuccess && proposals.isSuccess && !pending.length && <p>No active request awaiting approval in this project.</p>}
       {pending.map(p => <div key={p.proposalId} className="rounded border border-border p-2">
         <p className="font-medium">{p.action} · {p.toolId}</p>
         <p>Agent {p.agentId} · policy {p.policyVersion} · expires {new Date(p.leaseExpiresAt).toLocaleString()}</p>
         {proposals.data?.canApprove
-          ? <button type="button" className="mt-2 underline" onClick={() => setSelected({ proposal: p, owner, projectId: effectiveProject! })}>Review proposed action</button>
+          ? <button type="button" disabled={!enabled} className="mt-2 underline" onClick={() => setSelected({ proposal: p, owner, projectId: effectiveProject! })}>Review proposed action</button>
           : <p>An authorized approver must sign in. This session does not grant approval rights.</p>}
       </div>)}
       {notice && <p role="status">{notice}</p>}

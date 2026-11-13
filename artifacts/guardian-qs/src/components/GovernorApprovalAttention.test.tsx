@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const state = vi.hoisted(() => ({
-  userId: "actor-a", canApprove: true, terminal: false, expiry: Date.now() + 600000,
+  userId: "actor-a", canApprove: true, terminal: false, apiStatus: "ready", expiry: Date.now() + 600000,
   decisions: vi.fn(),
 }));
 vi.mock("@/lib/authContext", () => ({ useAuth: () => ({
   authSource: "clerk", userId: state.userId, userEmail: "fixture@invalid.test", apiSessionEpoch: 1,
-  isSignedIn: true, apiSessionStatus: "ready", getApiToken: async () => "fixture-transport",
+  isSignedIn: true, apiSessionStatus: state.apiStatus, getApiToken: async () => "fixture-transport",
 }) }));
 vi.mock("@workspace/api-client-react", () => ({
   listProjects: async () => [{ id: 1, name: "Fixture project" }],
@@ -15,7 +15,7 @@ vi.mock("@workspace/api-client-react", () => ({
     proposals: state.terminal || state.userId !== "actor-a" ? [] : [{
       projectId: 1, proposalId: "probe-1", state: "pending", approvalRequired: true,
       approvalGranted: false, agentId: "configured-agent", toolId: "nucleus.nc2.roundtrip",
-      action: "verify", policyVersion: 3, payloadHash: "a".repeat(64),
+      action: "verify", payload: { sampleId: "gp-nc2-public-probe-v1" }, policyVersion: 3, payloadHash: "a".repeat(64),
       policyDigest: "b".repeat(64), leaseExpiresAt: new Date(state.expiry).toISOString(),
     }] }),
   decideGuardianGovernorProposal: async (input: any, options: any) => {
@@ -30,11 +30,19 @@ function mount() {
   return { ...render(ui()), ui };
 }
 beforeEach(() => {
-  state.userId = "actor-a"; state.canApprove = true; state.terminal = false;
+  state.userId = "actor-a"; state.canApprove = true; state.terminal = false; state.apiStatus = "ready";
   state.expiry = Date.now() + 600000; state.decisions.mockClear();
 });
 afterEach(cleanup);
 describe("compact receipt-backed approval attention", () => {
+  it("does not misreport an unavailable API connection as an empty approval queue", () => {
+    state.apiStatus = "error";
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: "Approval attention" }));
+    expect(screen.getByText("Connect your API session before reading or reviewing approvals.")).toBeTruthy();
+    expect(screen.queryByText("No active request awaiting approval in this project.")).toBeNull();
+    expect(state.decisions).not.toHaveBeenCalled();
+  });
   it.each(["Allow once", "Deny"])("records %s against the reviewed exact action, not an email form", async label => {
     mount();
     fireEvent.click(await screen.findByRole("button", { name: /Needs your approval/ }));
