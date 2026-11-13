@@ -203,7 +203,7 @@ def link_target(member, target):
     return normalized
 
 
-def scan_tar(source, deadline):
+def scan_tar(source, deadline, node_sink=None):
     limited = LimitedReader(source, deadline)
     counters = {"headers": 0, "metadata": 0, "ordinary": 0}
     paths, folded, counts, links, sample = {}, set(), {}, [], []
@@ -246,6 +246,8 @@ def scan_tar(source, deadline):
                     break
                 read_count += len(block)
                 sha.update(block)
+                if node_sink is not None and node_sink.write(block) != len(block):
+                    raise Refusal("SHORT_NODE_STAGE_WRITE")
                 prefix.extend(block[:max(0, 4 * 1024**2 + 32 - len(prefix))])
             if read_count != member.size:
                 raise Refusal("NODE_MEMBER_SIZE_MISMATCH")

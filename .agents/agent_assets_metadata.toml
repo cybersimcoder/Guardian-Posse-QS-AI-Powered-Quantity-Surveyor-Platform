@@ -4078,3 +4078,17 @@ mtime_ms = 1794586352334
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5e3b969-bd71-4260-a4bb-579c0605aef6/b8c4d091-dbfc-4226-8077-ee651bd0ff0a"
 storage_version_token = "1794586380507267"
 content_type = "text/html"
+
+[[outputs]]
+id = "9yAIm_mDANQRvOp9roo4u"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-only-staging-signature-inspection.html"
+type = "html"
+title = "MacBook — Proposed Node-only staging and signature inspection"
+description = "WI-SIGN-17. One Copy button; pinned Node-only staging as non-executable data and bounded Apple signature diagnostics. Prepared only: separate Mac-side execution approval is required."
+logical_id = "2a651fed-e833-4766-a13f-0b8d0ecdc787"
+content_hash = "sha256:a3a921a92c1e60c844ae56dd214b33ac2350bfef88d8e115aa918aef45601dac"
+size = 28416
+mtime_ms = 1794587772542
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2a651fed-e833-4766-a13f-0b8d0ecdc787/bbb8284d-34b4-48a8-8ad6-a797806b6705"
+storage_version_token = "1794587810867677"
+content_type = "text/html"

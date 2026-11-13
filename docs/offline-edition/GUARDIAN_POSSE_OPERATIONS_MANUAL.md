@@ -1261,6 +1261,78 @@ retained-build requalification or release acceptance.
 No working Hub, LSOA, retained build, app stage, Homebrew, PATH, identity,
 Keychain or service is modified.
 
+## WI-SIGN-17 — Stage only Node as data and inspect its existing Apple signature
+
+**Preparation status:** implementation and HTML preparation only.
+**Separate Mac-side execution approval is required before pasting the command.**
+This phase is not read-only: the proposed write scope is one new private review
+directory, one non-executable Node file and one unsigned evidence receipt.
+
+**Host:** same non-root Apple Silicon MacBook, normal operator, existing Python 3.9+.
+**Prerequisite:** retain the corrected WI-SIGN-16 result and original anomaly report.
+Do not repeat archive acquisition, app staging, builds, key probes or syntax review.
+
+1. Prepare a new focused handoff using
+   `scripts/offline/core-release/render_mac_node_signature.py --output <new.html>`.
+   Confirm **WI-SIGN-17**, the preparation-only warning and separate execution
+   approval. Only after that approval, open a fresh Terminal tab and use its
+   single Copy button once. No sudo, packages or global tool changes.
+2. The helper revalidates the exact saved archive, authenticated checksum and
+   50,004,868-byte size from WI-SIGN-16. It runs the guard self-test, scans the
+   entire archive with explicit counters, checks the pinned Node member, and
+   rehashes the archive before creating a stage.
+3. It creates a fresh `~/GuardianPosse-Node-signature-review.<random>` directory,
+   mode `0700`, never an existing app stage or runtime directory. A second guarded
+   scan streams only `node-v22.23.5-darwin-arm64/bin/node` to a new `node` file,
+   mode `0600`; it does not create executable bits, archive links or package tools.
+   Require exactly 113,024,160 bytes and SHA-256
+   `ff9365ccf73e95b7ac69867418124973addde63043650c0db96bd6a722c53cd8`.
+   The write is bounded to this pinned size. No bulk extraction is performed.
+4. Both archive scans must return identical observations. The compressed archive
+   and staged binary are rehashed before signature inspection. File and ancestor
+   identities/modes are rechecked. Creating the new review directory legitimately
+   changes the home directory's size/timestamps/link count; only those fields
+   may change at that creation boundary, never its identity, owner or mode.
+5. After checking the system tool's root-owned non-writable path, it invokes only
+   `/usr/bin/codesign --display --verbose=4 <staged-node>` and
+   `/usr/bin/codesign --verify --strict --verbose=2 <staged-node>`.
+   Each call has a 20-second deadline, 64 KiB combined output cap, closed stdin,
+   restricted environment and process-group termination on failure.
+   Only bounded sanitized signature fields and exit statuses are reported.
+   Missing/invalid signatures, tool failures, timeout or excess output stop review.
+6. Rehash the staged file after signature inspection. Preserve the new directory
+   and `inspection-receipt.json` (mode `0600`), including on failure; receipt-write
+   failure is explicit. No automatic retry, permission repair, activation or
+   deletion occurs. Return only JSON between
+   `GP_MAC_NODE_ONLY_SIGNATURE_INSPECTION_BEGIN` and
+   `GP_MAC_NODE_ONLY_SIGNATURE_INSPECTION_END`. Stop.
+
+**Bounds:** 512 MiB expanded per scan, 30,000 headers, 256 MiB per ordinary member,
+64 KiB per metadata header, 512-character paths, and a 180-second cooperative data
+deadline. OS reads are not forcibly cancelled. The complete link graph remains
+unqualified; links are neither created nor followed during this narrow staging.
+
+**Configuration-management evidence:** retain the HTML's command/payload hashes,
+marked JSON, archive/guard/member observations, stage location, Node hash/size/mode,
+signature kind/authority/identifier fields and verification exit status. Retain the
+private receipt and its SHA-256 from Terminal JSON; it is an unsigned observation,
+not an independently authenticated attestation.
+
+`NODE_STAGED_AS_DATA_SIGNATURE_CHECKED_NOT_EXECUTION_QUALIFIED` means pinned-byte
+checks and strict signature verification passed. An ad-hoc signature remains
+labeled ad-hoc; identity-bearing signatures are not publisher-approved without an
+independent expected-identity pin. This phase does not establish actual Node
+version/startup, parser behavior, resolved/transitive dependencies, Gatekeeper or
+notarization acceptance, app/PKG qualification or release readiness.
+
+No Node/parser execution, executable-bit activation, PATH/selector integration,
+package installation, existing permission/trust/quarantine change, credential
+probe, signing, certificate export, service change or network submission is
+authorized. System trust services/caches may be used by codesign: do not claim
+OS-wide zero network or zero writes. No `security`, `spctl`, `stapler` or repair
+fallback is run. The working Hub, installed LSOA, retained builds, existing app
+stage, Homebrew and identities remain untouched. Trusted idle host assumed.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

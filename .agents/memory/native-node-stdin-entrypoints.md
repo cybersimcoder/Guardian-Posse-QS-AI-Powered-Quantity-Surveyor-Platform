@@ -32,6 +32,18 @@ Unsupported-host and syntax checks do not enter the native-success branch.
 the optional home override. Run the same guarded inspection through both the
 maintained module and its self-contained delivery, keeping native effects mocked.
 
+Native-success fixtures must model target OS filesystem boundaries without
+weakening the production ancestry guards.
+
+**Why:** The Linux sandbox can expose a writable root directory even though the
+target Mac's root is trusted and non-writable. Using the sandbox's permissions
+unchanged can stop every simulated Mac success before the behavior being tested.
+
+**How to apply:** Mock only the foreign OS boundary, retain real test-directory
+ownership/mode checks and real metadata changes, and keep unsafe-ancestry refusal
+tests separate. Never make an installer accept weaker target ancestry just to
+make cloud fixtures pass.
+
 ESM CLI entry detection must account for symlinked launch paths.
 
 **Why:** macOS aliases `/tmp` to `/private/tmp`. Node resolves the ESM module's

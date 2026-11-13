@@ -91,6 +91,18 @@ class OperatorManualTests(unittest.TestCase):
                        "LAUNCHER_EDIT_VERIFIED_NO_RESTART", "Do not run the old original-only preflight"]:
             self.assertIn(phrase, expected)
 
+    def test_node_only_signature_phase_keeps_preparation_and_execution_separate(self):
+        section = self.text.split("## WI-SIGN-17", 1)[1].split("## WI-QUAL-01", 1)[0]
+        for phrase in ("Separate Mac-side execution approval", "not read-only",
+                       "render_mac_node_signature.py", "mode `0600`",
+                       "GP_MAC_NODE_ONLY_SIGNATURE_INSPECTION_BEGIN",
+                       "GP_MAC_NODE_ONLY_SIGNATURE_INSPECTION_END",
+                       "NODE_STAGED_AS_DATA_SIGNATURE_CHECKED_NOT_EXECUTION_QUALIFIED",
+                       "113,024,160", "20-second deadline", "64 KiB combined output",
+                       "No Node/parser execution", "unsigned observation",
+                       "not publisher-approved", "inspection-receipt.json"):
+            self.assertIn(phrase, section)
+
     def test_backup_only_phase_is_canonical_and_separate_from_downtime(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-recovery-backup.cjs').instructions())"],

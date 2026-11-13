@@ -165,6 +165,29 @@ and refuses inconsistent counters. It does not depend on TarFile iteration or
 subclass callbacks. The exact archive and read-only authority remain unchanged.
 Source fixtures do not establish why the earlier native counter was zero.
 
+**WI-SIGN-17** uses `render_mac_node_signature.py --output <new.html>` to prepare
+a Node-only staging and existing-signature inspection handoff. Preparation is
+not Mac-side execution approval. If separately approved, it first revalidates
+the same saved archive and exact Node member, then creates one fresh private
+`GuardianPosse-Node-signature-review.<random>` directory (`0700`), one pinned
+Node file as non-executable data (`0600`) and an unsigned evidence receipt (`0600`).
+Only that member is streamed; no archive links or package-manager files are made.
+The staged write cannot exceed the pinned member size. Both guarded archive scans
+must agree; archive/staged hashes and ancestry are rechecked. Expected home
+directory metadata changes caused by creating the stage do not relax owner,
+mode or identity checks. No existing permission is changed.
+
+Only the root-owned system `codesign` display and strict-verification operations
+are invoked, each with a 20-second deadline, 64 KiB output bound, restricted
+environment and process-group termination. No Node or parser execution occurs.
+Returned fields distinguish absent, invalid, ad-hoc and identity-bearing findings;
+passing strict verification does not establish the expected publisher, notarization,
+dependency closure, startup, selector integration or release acceptance. Only
+sanitized diagnostics are retained, not raw tool output. OS trust services/caches
+may be used; there is no OS-wide zero-network/zero-write claim. Failures preserve
+partial staging without retry/repair/cleanup; receipt failures remain explicit.
+The canonical numbered SOP and evidence checklist are in the operator manual.
+
 Python 3.9+ and a non-root Apple Silicon build operator are required.
 Prepare a **new** private input tree, never in a working Hub or retained build:
 
