@@ -2056,6 +2056,12 @@ regular-file tool input. Do not alter the cache or strip metadata in place.
    installation, services/state/device changes, signing, notarization and
    publication remain outside this operation and require their own authority.
 
+**Recorded decision:** the operator explicitly approved **staging and plan only**
+for this fixed attempt. The enabled handoff may now be delivered. This records
+permission, not evidence that the Mac operation ran or succeeded. Keep the
+original locked review unchanged and do not broaden this consent to pnpm
+execution, dependency preparation or signing.
+
 Source checks:
 
 ```sh

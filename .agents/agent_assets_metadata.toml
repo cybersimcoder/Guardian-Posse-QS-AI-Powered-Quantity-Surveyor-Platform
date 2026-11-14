@@ -4288,3 +4288,17 @@ mtime_ms = 1794681026639
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/85b28423-5f7b-4de3-9e14-c231129e93a8/c22132d7-58fa-473f-9e55-154797ea9228"
 storage_version_token = "1794681048816507"
 content_type = "text/html"
+
+[[outputs]]
+id = "wIEPS2nLHIbfx7h1c_G1T"
+uri = "file://generated-artifacts/mac-signing/tool-stage-and-plan-approved.html"
+type = "html"
+title = "Approved: private tool staging and read-only plan"
+description = "Run once on the same MacBook Pro/account. Creates only the approved private tool folder, stages reviewed tools and runs the maintained plan. No pnpm execution, dependency downloads or signing."
+logical_id = "1ed923e3-50c7-4422-9902-36626581131a"
+content_hash = "sha256:6758cdbdfc4bc7e53211eeb767c4250f2b9a66fd3be0e3f35becad44b1445fb8"
+size = 113582
+mtime_ms = 1794681252724
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1ed923e3-50c7-4422-9902-36626581131a/7b7bf98d-725a-4ad4-8be3-7ae388d143a6"
+storage_version_token = "1794681267499886"
+content_type = "text/html"

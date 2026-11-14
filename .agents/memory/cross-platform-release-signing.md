@@ -267,3 +267,19 @@ execution. An apparently read-only Git command is not sufficient authority.
 **How to apply:** Preserve this property when changing source validation or
 packaging handoffs; retain tests for unchanged index metadata and a non-executed
 configured filter. Do not inherit Git/Node configuration from the operator shell.
+
+The operator separately approved one private preparation-tool staging attempt
+followed by the maintained read-only dependency plan. This permits writing the
+reviewed procedure files, a verified regular-file pnpm copy, private scratch/logs
+and the attempt receipt, and starting the approved private Node for the stager
+and plan with read-only Git metadata checks.
+
+**Why:** The explicit choice was “Approve staging and plan only”. It is distinct
+from the earlier source-policy approval and does not authorize executing pnpm,
+materializing/downloading dependencies, application execution, installation,
+services, real signing, notarization or publication.
+
+**How to apply:** Deliver only the reviewed enabled handoff for its fixed attempt.
+Check its durable folder/receipt before considering any replay; never delete or
+rename a claim to reuse consent, or ask for this same grant again absent a changed
+operation. Approval is not native execution evidence.
