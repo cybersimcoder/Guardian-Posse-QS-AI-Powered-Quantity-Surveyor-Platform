@@ -4498,3 +4498,31 @@ mtime_ms = 1794695418670
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fa1915ff-8767-44f9-920d-6a860c32aa6f/00afb08c-c1dc-4e1d-b703-1374e3853ed5"
 storage_version_token = "1794695448349632"
 content_type = "text/html"
+
+[[outputs]]
+id = "Sn5hHFR-l_Oe1SxZFhdKX"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ccp-draft.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — CCP Draft"
+description = "41-page working revision told by readiness CCP Ruth Danner. Incorporates all 13 screenshot concepts through original scenes and metaphors; retains all 110 Level 2 requirements."
+logical_id = "a268b29d-06b7-4182-a134-578dfc093ffc"
+content_hash = "sha256:b8485fc432a9efc73aa94995b8d48d85a32cd98d12680cc7cadc98fcfb54e496"
+size = 301132
+mtime_ms = 1794696163072
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a268b29d-06b7-4182-a134-578dfc093ffc/97f6d779-be05-4813-b26f-34f5af9d41db"
+storage_version_token = "1794696204729649"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "PK8-Lo7B3xtJJwt7XyQWh"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ccp-draft.html"
+type = "html"
+title = "The Last Lock at Alderwake — Readable HTML"
+description = "Self-contained reading edition with chapter navigation. Interim CCP-perspective draft awaiting the next screenshot batch."
+logical_id = "6675c652-e37c-4109-9b39-c6490ec23a33"
+content_hash = "sha256:716edd53aa131b61eb76c433914b4a28bbce689b0235091ac3846b312ac2a586"
+size = 82930
+mtime_ms = 1794696120423
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6675c652-e37c-4109-9b39-c6490ec23a33/19fd5a40-b0dc-4912-afe1-d61e00cfdd35"
+storage_version_token = "1794696205475729"
+content_type = "text/html"

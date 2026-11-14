@@ -33,3 +33,17 @@ CMMC rule or authorization for automatic disposal.
 evidence; qualify actual storage/backup coverage separately. Do not equate
 short rotating diagnostic logs with the audit-retention store or claim all
 historical/source families are covered by an API-only safeguard.
+
+Do not transfer specialized-asset treatment between assessment levels.
+Qualifying specialized assets are excluded from the Level 1 self-assessment
+scope; at Level 2 they are in scope with the specified documented, risk-based
+treatment.
+
+**Why:** The official Level 1 and Level 2 scoping guides deliberately assign
+different treatment. A familiar device name, an IoT label, or a network
+connection alone does not establish the right scope decision.
+
+**How to apply:** Check current 32 CFR 170.19(b) and (c) and the corresponding
+guide. Establish the actual information handled, function, connections,
+security-protection role, and specialized-asset conditions before selecting
+the treatment; do not adopt an abbreviated practice explanation as authority.
