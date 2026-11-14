@@ -18,3 +18,14 @@ not the receiver. The name change did not deploy an application, migrate data,
 link billing, change IAM or establish that the project is empty. Inventory and
 deployment permission remain separate. Use `us-central1` for the proposed
 regional deployment; a Google Cloud project itself is global.
+
+The user confirmed an existing Google Cloud organization is available.
+Its identity, accessible administrators and suitability as the platform's parent
+have not been established.
+
+**Why:** On 2026-11-14 the user answered “Yes” when asked whether they already
+have a Google Cloud organization.
+
+**How to apply:** Locate or ask for the existing organization's display name or
+ID rather than assuming a new organization is needed. Confirmation of existence
+does not approve a destination, project move, IAM change or billing linkage.
