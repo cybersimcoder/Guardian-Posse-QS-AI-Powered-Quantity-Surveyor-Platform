@@ -2114,6 +2114,13 @@ do not rerun the tool-staging command or rename/delete its folder.
    `GP_DEPENDENCY_PREPARATION_END`; never share private logs.
 
 The review is execution-locked by default. Enable only after explicit consent.
+The operator has now approved **connected preparation only** for the exact
+reviewed command and fixed output above. Deliver the enabled handoff without
+changing its source/tool/receipt bindings. This records consent, not evidence
+that downloads, manager execution or candidate creation occurred. Prior staging
+remains consumed and must not be rerun; real signing and application/runtime
+acceptance remain outside this grant.
+
 Source check:
 
 ```sh

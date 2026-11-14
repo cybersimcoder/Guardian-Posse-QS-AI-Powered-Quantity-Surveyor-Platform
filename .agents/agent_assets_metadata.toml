@@ -4344,3 +4344,17 @@ mtime_ms = 1794681906567
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dc2c140f-a021-43f9-a1f1-c4abd4102d8d/a4aa841f-c4bf-4912-9050-3bf49cf5a10c"
 storage_version_token = "1794681926661256"
 content_type = "text/html"
+
+[[outputs]]
+id = "HjGnG4tRzXwtx5TcfgZJ_"
+uri = "file://generated-artifacts/mac-signing/RUN-APPROVED-DEPENDENCY-PREPARATION.html"
+type = "html"
+title = "RUN THIS — Approved dependency preparation"
+description = "Enabled command for one connected preparation attempt on the MacBook Pro. Runs reviewed pnpm with locked downloads into the new private candidate folder. No application execution, installation or signing."
+logical_id = "147b38e1-4b19-4474-8003-54a5269a2727"
+content_hash = "sha256:b91622bb4f248e6aecb4227dc5319b82c94c981d54a25e97546a16e21b872547"
+size = 12759
+mtime_ms = 1794682000467
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/147b38e1-4b19-4474-8003-54a5269a2727/72d6c3bf-1a13-4555-819b-114880d267d5"
+storage_version_token = "1794682019957618"
+content_type = "text/html"

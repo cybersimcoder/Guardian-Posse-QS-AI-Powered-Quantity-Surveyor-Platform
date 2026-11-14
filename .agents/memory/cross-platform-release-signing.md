@@ -288,3 +288,18 @@ dry-run behavior, not a failed staging result.
 dependency materialization is a new operation requiring explicit consent for
 pnpm execution and locked downloads; source-policy or plan approval cannot be
 reused for it. Native completion is operator-reported, not independent attestation.
+
+The operator separately approved one connected production-dependency candidate
+preparation attempt. This permits the reviewed pnpm version check and
+production-only deployment under the qualified private Node, with locked registry
+downloads into a fresh private working/store/cache/output area and hooks disabled.
+
+**Why:** The explicit choice was “Approve connected preparation only”; this is
+new authority beyond the already consumed tool-staging/read-only-plan grant.
+
+**How to apply:** Enable only the reviewed preparation handoff with its fixed
+exclusive output and unchanged source/tool/receipt bindings. Preserve occupied
+or partial output; never rename/delete it to reuse consent or automatically retry.
+Do not ask for this same unchanged grant again. It does not authorize application
+execution, rebuilds, installation, state/services/devices, signing-key access,
+real signing, notarization or publication. Consent is not execution evidence.
