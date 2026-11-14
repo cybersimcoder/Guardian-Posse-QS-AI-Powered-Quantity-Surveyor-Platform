@@ -25,3 +25,15 @@ explicitly corrected the scope with “No POAMS.”
 matrix, assessment objectives, evidence and controlled documentation. Do not
 create, edit, close or assess POA&M entries as part of this review. Do not delete
 historical records or interpret this exclusion as evidence of zero deficiencies.
+
+Google Cloud is the user's selected deployment target, not an identified
+currently assessed service offering. Service selection is delegated for a
+security-focused recommendation.
+
+**Why:** On 2026-11-14 the user clarified: “whichever is most secure we will
+deploy there.” The preceding provider answer was “google cloud.”
+
+**How to apply:** Recommend a bounded Google Cloud architecture and verify exact
+service, feature, region and contract coverage before assigning inheritance.
+Do not keep asking the user which service is already deployed, treat the target
+as installed, or interpret the selection as authority to provision or move CUI.
