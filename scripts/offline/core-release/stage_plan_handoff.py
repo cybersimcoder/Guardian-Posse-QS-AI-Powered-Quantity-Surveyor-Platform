@@ -10,6 +10,10 @@ import stat
 import subprocess
 import time
 
+RECEIPT_LIMIT = 32 * 1024**2
+NODE_LIMIT = 128 * 1024**2
+SOURCE_METADATA_LIMIT = 16 * 1024**2
+
 
 class Refusal(Exception):
     pass
@@ -53,9 +57,11 @@ def execute(home, payload, *, native_check=True, run=None):
                              not s.st_mode & 0o022, "UNSAFE_INPUT_DIRECTORY")
             return p.lstat()
 
-        def read(rel, pin, maximum):
+        def read(rel, pin, maximum, role):
+            result["inputCheck"] = {"role": role}
             p = home / rel
             before = metadata(p)
+            result["inputCheck"].update(observedBytes=before.st_size, maximumBytes=maximum)
             need(before.st_size <= maximum, "INPUT_SIZE_LIMIT")
             fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
             digest, count = hashlib.sha256(), 0
@@ -77,6 +83,7 @@ def execute(home, payload, *, native_check=True, run=None):
             finally:
                 os.close(fd)
             need(digest.hexdigest() == pin, "INPUT_HASH_MISMATCH")
+            result.pop("inputCheck", None)
 
         pins = payload["pins"]
         source = home / "GuardianPosseHub-twelve-ccbab141b6e1-review"
@@ -84,11 +91,14 @@ def execute(home, payload, *, native_check=True, run=None):
         runtime = home / "GuardianPosse-Node-build-runtime.6xeq0wn6"
         node = runtime / "node"
         node_receipt = runtime / "qualification-receipt.json"
-        read(str(node.relative_to(home)), pins["node"], 128 * 1024**2)
-        read(str(node_receipt.relative_to(home)), pins["nodeReceipt"], 128 * 1024)
-        read(str((build / "build-receipt.json").relative_to(home)), pins["buildReceipt"], 2 * 1024**2)
+        read(str(node.relative_to(home)), pins["node"], NODE_LIMIT, "QUALIFIED_NODE_BINARY")
+        read(str(node_receipt.relative_to(home)), pins["nodeReceipt"],
+             RECEIPT_LIMIT, "NODE_QUALIFICATION_RECEIPT")
+        read(str((build / "build-receipt.json").relative_to(home)), pins["buildReceipt"],
+             RECEIPT_LIMIT, "RETAINED_BUILD_RECEIPT")
         for name, pin in pins["sourceFiles"].items():
-            read(str((source / name).relative_to(home)), pin, 16 * 1024**2)
+            read(str((source / name).relative_to(home)), pin, SOURCE_METADATA_LIMIT,
+                 "SOURCE_METADATA:" + name)
         # Fixed attempt folder is the durable one-use claim. Never delete/reuse it.
         stage = home / "GuardianPosse-release-input-plan.ccbab141b6e1"
         stage.mkdir(mode=0o700)
@@ -123,7 +133,7 @@ def execute(home, payload, *, native_check=True, run=None):
             if run is not None:
                 return run(argv, env, stage, label)
             # Bound output and time; terminate the private process group without retries.
-            read(str(node.relative_to(home)), pins["node"], 128 * 1024**2)
+            read(str(node.relative_to(home)), pins["node"], NODE_LIMIT, "QUALIFIED_NODE_BINARY")
             child = subprocess.Popen(argv, cwd=procedure, env=env, stdin=subprocess.DEVNULL,
                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
             result["privateNodeStarted"] = True

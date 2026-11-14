@@ -100,7 +100,10 @@ Qualification-receipt SHA-256: <code>{package["pins"]["nodeReceipt"]}</code></li
 <li>Reviewed pnpm cache: <code>~/.cache/node/corepack/v1/pnpm/10.26.1</code></li></ul>
 <h2>One attempt, bounded effects</h2><ol>
 <li>Verify existing Node/receipt bytes, retained build receipt and selected source
-metadata against their pins before creating output.</li>
+metadata against their pins before creating output. Receipt reads use the same
+32 MiB cap as the maintained producer; exact hashes remain mandatory. A size
+refusal identifies the input role, observed size and limit without exposing
+private contents. Node and source-metadata limits are unchanged.</li>
 <li>Exclusively create <code>~/GuardianPosse-release-input-plan.ccbab141b6e1</code>
 with private permissions. An occupied folder is a stop; never delete or rename it
 to repeat the attempt without a new decision.</li>

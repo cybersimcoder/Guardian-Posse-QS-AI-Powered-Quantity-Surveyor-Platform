@@ -2062,6 +2062,15 @@ permission, not evidence that the Mac operation ran or succeeded. Keep the
 original locked review unchanged and do not broaden this consent to pnpm
 execution, dependency preparation or signing.
 
+**Pre-claim size refusal:** the wrapper's Node/build receipt limits must match
+the maintained producer's 32 MiB JSON limit, not a smaller summary-sized cap.
+Exact external receipt hashes, Node and source-metadata limits remain unchanged.
+Refusals report the input role and observed/allowed bytes, not private contents.
+If `attemptClaimed` and `privateNodeStarted` are both false, preserve all inputs
+and the fixed attempt name; a corrected wrapper must not reset or replace a
+claimed attempt. Do not infer which file exceeded a limit from an older report
+that lacked the input label.
+
 Source checks:
 
 ```sh

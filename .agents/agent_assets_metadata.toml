@@ -4316,3 +4316,17 @@ mtime_ms = 1794681306311
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5bb113d-590d-4e51-aaae-68a9b993357c/0c41d3e3-756a-41cb-a9c7-81c363bc8393"
 storage_version_token = "1794681327005142"
 content_type = "text/html"
+
+[[outputs]]
+id = "d2cztsFnzZz7KCVuR3w2n"
+uri = "file://generated-artifacts/mac-signing/RUN-APPROVED-MAC-PLAN-CORRECTED.html"
+type = "html"
+title = "RUN THIS — Corrected approved Mac plan"
+description = "Fixes mismatched receipt-size limits while retaining exact hashes, all nine reviewed procedure files and the same unclaimed attempt folder. Run only this corrected version."
+logical_id = "a5813a08-bbcd-4179-9d8f-3f6f4f4a754d"
+content_hash = "sha256:e77e85b9c57b5586621362b209f17c590b562fd7ea097771586013de6cb07023"
+size = 114053
+mtime_ms = 1794681465873
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a5813a08-bbcd-4179-9d8f-3f6f4f4a754d/388784ab-d990-4aa2-a165-f5c3299887e1"
+storage_version_token = "1794681484575581"
+content_type = "text/html"

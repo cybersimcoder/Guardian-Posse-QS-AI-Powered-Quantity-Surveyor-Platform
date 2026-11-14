@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
@@ -110,6 +111,63 @@ class HandoffTests(unittest.TestCase):
     def test_changed_source_metadata_stops_before_claim(self):
         self.put(self.source + "/package.json", b"changed")
         self.assertEqual(self.review()["reason"], "INPUT_HASH_MISMATCH")
+        self.assertEqual(self.calls, [])
+
+    def test_hash_pinned_node_receipt_above_old_128k_limit_is_accepted(self):
+        raw = json.dumps({"review": "x" * (192 * 1024)}).encode()
+        self.payload["pins"]["nodeReceipt"] = self.put(
+            self.node + "/qualification-receipt.json", raw)
+        result = self.review()
+        self.assertEqual(result["status"], "PRIVATE_TOOL_STAGED_AND_READ_ONLY_PLAN_COMPLETED_NOT_QUALIFIED")
+        self.assertNotIn("inputCheck", result)
+        self.assertEqual(len(self.calls), 2)
+
+    def test_receipt_cap_matches_maintained_producer_contract(self):
+        source = (HERE / "production-dependency-inputs.mjs").read_text()
+        cap = re.search(r"export function json\(file, pin, maximum = (\d+) \* 1024 \*\* 2\)", source)
+        self.assertIsNotNone(cap)
+        self.assertEqual(M.RECEIPT_LIMIT, int(cap[1]) * 1024**2)
+        self.assertEqual(M.NODE_LIMIT, 128 * 1024**2)
+        self.assertEqual(M.SOURCE_METADATA_LIMIT, 16 * 1024**2)
+
+    def test_hash_pinned_build_receipt_above_old_2m_limit_is_accepted(self):
+        raw = json.dumps({"changes": "x" * (3 * 1024**2)}).encode()
+        self.payload["pins"]["buildReceipt"] = self.put(
+            self.build + "/build-receipt.json", raw)
+        self.assertEqual(self.review()["status"],
+                         "PRIVATE_TOOL_STAGED_AND_READ_ONLY_PLAN_COMPLETED_NOT_QUALIFIED")
+
+    def test_large_receipt_still_requires_original_hash(self):
+        self.put(self.node + "/qualification-receipt.json", b"x" * (192 * 1024))
+        result = self.review()
+        self.assertEqual(result["reason"], "INPUT_HASH_MISMATCH")
+        self.assertEqual(result["inputCheck"]["role"], "NODE_QUALIFICATION_RECEIPT")
+        self.assertFalse(result["attemptClaimed"])
+        self.assertFalse((self.home / ATTEMPT).exists())
+        self.assertEqual(self.calls, [])
+
+    def test_receipt_above_shared_cap_reports_role_and_sizes_before_claim(self):
+        p = self.home / self.node / "qualification-receipt.json"
+        with p.open("r+b") as f:
+            f.truncate(M.RECEIPT_LIMIT + 1)
+        result = self.review()
+        self.assertEqual(result["reason"], "INPUT_SIZE_LIMIT")
+        self.assertEqual(result["inputCheck"], {
+            "role": "NODE_QUALIFICATION_RECEIPT",
+            "observedBytes": M.RECEIPT_LIMIT + 1, "maximumBytes": M.RECEIPT_LIMIT})
+        self.assertFalse(result["attemptClaimed"])
+        self.assertFalse((self.home / ATTEMPT).exists())
+        self.assertEqual(self.calls, [])
+
+    def test_source_metadata_limit_is_unchanged_and_labeled(self):
+        p = self.home / self.source / "package.json"
+        with p.open("r+b") as f:
+            f.truncate(M.SOURCE_METADATA_LIMIT + 1)
+        result = self.review()
+        self.assertEqual(result["reason"], "INPUT_SIZE_LIMIT")
+        self.assertEqual(result["inputCheck"]["role"], "SOURCE_METADATA:package.json")
+        self.assertEqual(result["inputCheck"]["maximumBytes"], 16 * 1024**2)
+        self.assertFalse(result["attemptClaimed"])
         self.assertEqual(self.calls, [])
 
     def test_failed_tool_stage_keeps_attempt_and_never_runs_dependency_plan(self):
