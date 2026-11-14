@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Copy, Lock, RefreshCw, ShieldQuestion } from 'lucide-react';
-import { Link } from 'wouter';
-import { useWorkspaceStore } from '@/lib/use-workspace';
+import { Link, useLocation, useSearch } from 'wouter';
 import { useCustomerSession } from '@/lib/customer-api';
 import InstallationReceipts from '@/components/customer-setup/installation-receipts';
 import PiComplianceIntelligence from '@/components/customer-setup/pi-compliance-intelligence';
@@ -45,12 +44,19 @@ function CopyCmd({ id, text }: { id: string; text: string }) {
 }
 
 export default function SetupPage() {
-  const { config, isLoaded } = useWorkspaceStore();
   const session = useCustomerSession();
+  const search = useSearch();
+  const [, navigate] = useLocation();
+  const requestedWorkspace = new URLSearchParams(search).get('workspace') ?? undefined;
   const defaultProfile = DEFAULT_SUPPORTED_INSTALLATION_PROFILE;
   const spiderclaw = defaultProfile.requiredComponents[0];
   const catalogQ = useCanonicalCatalog();
-  const manifest = useManifest(config.workspaceSlug);
+  const manifest = useManifest(requestedWorkspace, true);
+  const packageModel = { ...manifest,
+    setWorkspaceSlug: (slug: string) => navigate(`/setup?workspace=${encodeURIComponent(slug)}`) };
+  const config = { workspaceSlug: manifest.data?.workspace.slug ?? '',
+    organizationName: manifest.data?.workspace.name ?? '' };
+  const isLoaded = session.isLoaded;
   const storageKey = progressKey(session.userId, config.workspaceSlug);
   const formKey = makeFormKey(session.userId, config.workspaceSlug);
   const [form, setForm] = useState<Form>(EMPTY);
@@ -60,19 +66,20 @@ export default function SetupPage() {
 
   // Reset and rehydrate on every owner/workspace change so nothing leaks across.
   useEffect(() => {
+    if (!config.workspaceSlug) { setHydrated(''); return; }
     setHydrated('');
     let p = null; let f = EMPTY;
     try { const raw = localStorage.getItem(storageKey); p = raw ? parseSetupProgress(raw) : null; f = parseForm(localStorage.getItem(formKey)); } catch { /* unavailable */ }
     setSelected(p?.selectedOfferingIds ?? []); setAtt(p?.attestations ?? {}); setForm(f); setHydrated(storageKey);
-  }, [storageKey, formKey]);
+  }, [storageKey, formKey, config.workspaceSlug]);
 
   useEffect(() => {
-    if (hydrated !== storageKey) return;
+    if (!config.workspaceSlug || hydrated !== storageKey) return;
     try {
       localStorage.setItem(storageKey, serializeSetupProgress({ schemaVersion: 1, selectedOfferingIds: selected, attestations: att, updatedAt: new Date().toISOString() }));
       localStorage.setItem(formKey, JSON.stringify(form));
     } catch { /* ignore */ }
-  }, [selected, att, form, storageKey, formKey, hydrated]);
+  }, [selected, att, form, storageKey, formKey, hydrated, config.workspaceSlug]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm(f => ({ ...f, [k]: v }));
   const catalog = catalogQ.data;
@@ -104,7 +111,13 @@ export default function SetupPage() {
   const toggleOffering = (id: string) => setSelected(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
   const hubFieldError = (needle: string) => built.errors.some(e => e.toLowerCase().includes(needle));
 
-  if (!isLoaded) return <div className="p-6 md:p-10 space-y-4 animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading setup guide"><div className="h-36 rounded-2xl bg-muted" /><div className="h-96 rounded-2xl bg-muted" /></div>;
+  if (!isLoaded || (manifest.data && hydrated !== storageKey)) return <div className="p-6 md:p-10 space-y-4 animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading setup guide"><div className="h-36 rounded-2xl bg-muted" /><div className="h-96 rounded-2xl bg-muted" /></div>;
+  if (!manifest.data) return <main className="max-w-6xl mx-auto p-4 md:p-8 space-y-6">
+    <h1 className="text-3xl font-semibold">Set up your customer workspace</h1>
+    <p className="text-muted-foreground">Setup uses your saved, authorized workspace—not a browser preview profile.</p>
+    <WorkspacePackage model={packageModel} />
+    <Link href="/launch" className="inline-block rounded-md border px-4 py-3">Create or open a workspace</Link>
+  </main>;
 
   return (
     <main className="max-w-6xl mx-auto w-full min-w-0 p-4 md:p-8 lg:p-10 space-y-8 break-words">
@@ -132,10 +145,10 @@ export default function SetupPage() {
         </div>
       </section>
 
-      <WorkspacePackage model={manifest} />
-      <InstallationReceipts />
-      <PiComplianceIntelligence />
-      <ReceiptDestinations showModel />
+      <WorkspacePackage model={packageModel} />
+      <InstallationReceipts key={`receipts:${config.workspaceSlug}`} />
+      <PiComplianceIntelligence key={`compliance:${config.workspaceSlug}`} />
+      <ReceiptDestinations key={`destinations:${config.workspaceSlug}`} showModel />
 
       <section aria-labelledby="scope-title" className="rounded-2xl border border-border bg-card p-5 md:p-6 space-y-6">
         <h2 id="scope-title" className="text-xl font-semibold">Scope and values</h2>

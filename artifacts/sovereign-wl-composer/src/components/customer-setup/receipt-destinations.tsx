@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { ExternalLink, ShieldQuestion } from 'lucide-react';
 import { receiptContextFromEnv } from '@/lib/receipt-context';
 import { BOUNDARY_COPY, MODEL_STATUS, modelRequirements, receiptLinks } from '@/lib/receipt-links';

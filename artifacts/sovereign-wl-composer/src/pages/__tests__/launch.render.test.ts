@@ -14,7 +14,10 @@ const session = (uid = 'u1', cur: () => string | null = () => uid): CustomerSess
 async function harness(routes: (m: string, u: string) => { status?: number; body: unknown }, el: any) {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' });
   const calls: string[] = [];
-  Object.assign(globalThis, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, HTMLInputElement: dom.window.HTMLInputElement, Node: dom.window.Node, Element: dom.window.Element, Event: dom.window.Event, IS_REACT_ACT_ENVIRONMENT: true });
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document, location: dom.window.location,
+    history: dom.window.history, addEventListener: dom.window.addEventListener.bind(dom.window),
+    removeEventListener: dom.window.removeEventListener.bind(dom.window),
+    HTMLElement: dom.window.HTMLElement, HTMLInputElement: dom.window.HTMLInputElement, Node: dom.window.Node, Element: dom.window.Element, Event: dom.window.Event, IS_REACT_ACT_ENVIRONMENT: true });
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: dom.window.navigator });
   globalThis.fetch = (async (u: any, init: any) => { const m = init?.method ?? 'GET'; calls.push(`${m} ${String(u).replace(/^.*api/, '')}`); const r = routes(m, String(u)); return new Response(JSON.stringify(r.body), { status: r.status ?? 200 }); }) as any;
   const { createRoot } = await import('react-dom/client');
@@ -44,6 +47,8 @@ test('create, save, explicit launch, runtime link; launch needs confirmation', a
   await h.flush();
   assert.ok(h.calls.some(c => c.startsWith('POST') && c.includes('/self-service')));
   assert.equal(launched, false);
+  assert.match(h.text(), /Workspace saved\. It is not launched yet/);
+  assert.match(h.$('workspace-setup-link').getAttribute('href'), /setup\?workspace=acme-ops$/);
   assert.ok(h.$('button-launch-workspace').disabled);
   assert.match(h.text(), /does not prove GP_RTOS native acceptance/);
   assert.match(h.text(), /relay down/);
@@ -70,6 +75,28 @@ test('conflicting creation shows error and does not launch', async () => {
   assert.match(h.$('error-launch').textContent, /slug taken/);
   assert.equal(h.$('section-launch'), null);
   await act(async () => h.root.unmount());
+});
+
+test('saved creation survives detail-refresh failure and is not submitted twice', async () => {
+  let creations = 0;
+  const h = await harness((m, u) => {
+    if (u.endsWith('/me')) return { body: { memberships: [], canProvision: false } };
+    if (m === 'POST' && u.endsWith('/self-service')) { creations++; return { body: { workspace: ws } }; }
+    if (m === 'PATCH') return { body: { workspace: ws } };
+    return { status: 503, body: { error: 'temporarily_unavailable' } };
+  }, createElement(CustomerSessionProvider, { session: session(), children: createElement(LaunchPage) }));
+  try {
+    await h.flush();
+    await h.type('input-ws-name', 'Harbor Ops'); await h.type('input-ws-slug', 'acme-ops');
+    await act(async () => { h.$('form-branding').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
+    await h.flush();
+    assert.match(h.text(), /Workspace was saved, but details could not be refreshed/);
+    assert.ok(h.$('workspace-setup-link'));
+    assert.equal(h.$('input-ws-slug').disabled, true);
+    await act(async () => { h.$('form-branding').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
+    await h.flush();
+    assert.equal(creations, 1);
+  } finally { await act(async () => h.root.unmount()); }
 });
 
 test('runtime: account change fails closed, denial neutral, proof errors scoped', async () => {

@@ -31,7 +31,10 @@ PASS=0
 FAIL=0
 
 pass() { printf '  OK  %s\n' "$1"; PASS=$((PASS+1)); }
-fail() { printf ' FAIL %s\n' "$1"; FAIL=$((FAIL+1)); }
+fail() {
+  printf ' FAIL %s\n' "$1"; FAIL=$((FAIL+1));
+  if [ -f "${WORK_DIR:-}/install-output.log" ]; then tail -25 "$WORK_DIR/install-output.log" >&2; fi
+}
 
 assert_contains() {
   local text="$1" pattern="$2" label="$3"
@@ -75,6 +78,10 @@ gp_test_install_port_probe_fixture "$FAKE_ROOT" "$MOCK_BIN"
 cp "$(dirname "${BASH_SOURCE[0]}")/installation-receipt.mjs" \
    "$FAKE_ROOT/scripts/offline/installation-receipt.mjs"
 printf 'lockfileVersion: fixture\n' > "$FAKE_ROOT/pnpm-lock.yaml"
+# Argument parsing is independent of private key provisioning. Never run the
+# real key writer under the cloud process's inherited credential environment.
+printf '"use strict"; process.exit(0);\n' \
+  > "$FAKE_ROOT/scripts/offline/provision-nucleus-chain-key.cjs"
 
 export MOCK_STATE_DIR="$STATE_DIR"
 
@@ -259,7 +266,7 @@ TEST_DB_URL="postgresql://argtest-host:7777/argtest_db"
 # D1  space form: --db-url <url>
 rm -f "$ENV_FILE"
 if bash "$FAKE_ROOT/scripts/offline/install.sh" --db-url "$TEST_DB_URL" \
-     >/dev/null 2>&1; then
+     >"$WORK_DIR/install-output.log" 2>&1; then
   pass "D1: --db-url <url> (space form) — installer exits 0"
 else
   fail "D1: --db-url <url> (space form) — installer exits 0"
@@ -270,7 +277,7 @@ assert_file_contains "$ENV_FILE" "$TEST_DB_URL" \
 # D2  equals form: --db-url=<url>
 rm -f "$ENV_FILE"
 if bash "$FAKE_ROOT/scripts/offline/install.sh" "--db-url=$TEST_DB_URL" \
-     >/dev/null 2>&1; then
+     >"$WORK_DIR/install-output.log" 2>&1; then
   pass "D2: --db-url=<url> (equals form) — installer exits 0"
 else
   fail "D2: --db-url=<url> (equals form) — installer exits 0"
@@ -286,7 +293,7 @@ printf '\n--- P: --port flag parsing ---\n'
 # P1  space form: --port <num>
 rm -f "$ENV_FILE"
 if bash "$FAKE_ROOT/scripts/offline/install.sh" --port 9876 \
-     >/dev/null 2>&1; then
+     >"$WORK_DIR/install-output.log" 2>&1; then
   pass "P1: --port <num> (space form) — installer exits 0"
 else
   fail "P1: --port <num> (space form) — installer exits 0"
@@ -297,7 +304,7 @@ assert_file_contains "$ENV_FILE" "PORT=9876" \
 # P2  equals form: --port=<num>
 rm -f "$ENV_FILE"
 if bash "$FAKE_ROOT/scripts/offline/install.sh" --port=9876 \
-     >/dev/null 2>&1; then
+     >"$WORK_DIR/install-output.log" 2>&1; then
   pass "P2: --port=<num> (equals form) — installer exits 0"
 else
   fail "P2: --port=<num> (equals form) — installer exits 0"

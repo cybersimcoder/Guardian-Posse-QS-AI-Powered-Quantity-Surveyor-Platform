@@ -38,3 +38,13 @@ SpiderClaw workspace role settings are required-baseline desired state, not nati
 **Why:** The full package integration must preserve both the user's required SpiderClaw installation baseline and the custody of existing operator data. A cloud configuration record cannot start, stop or prove a service on a Mac/Pi.
 
 **How to apply:** Bind manifest access to verified membership, recheck superuser authority when saving, and require a separate target-bound installation/enrollment/runtime handoff. Do not expose legacy shared execution data as tenant data without explicit isolation.
+
+Working signed-release scope includes the real customer workspace lifecycle,
+not just package assembly or browser-preview branding.
+
+**Why:** The user explicitly expects a working signed release to cover a customer
+creating a workspace and continuing its setup.
+
+**How to apply:** Qualify create, persisted reload, workspace selection and setup
+as a connected path. Keep source tests, cloud acceptance and installed Mac
+acceptance distinct; repairs in the workspace do not update retained build bytes.

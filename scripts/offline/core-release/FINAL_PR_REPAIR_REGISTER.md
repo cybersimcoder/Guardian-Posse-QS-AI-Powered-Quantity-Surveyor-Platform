@@ -223,6 +223,62 @@ source/output drift, metadata exclusions and receipt hardlink replacement.
 These checks do not verify native source/build/tool authority or customer
 resource/import/ABI closure. No full-project workflow pass is claimed.
 
+## Customer-workspace and installer repairs retained for release review
+
+The customer setup guide previously used a browser-local preview profile while
+the package panel independently selected a server-authorized workspace. Setup
+now takes its name and slug from the membership-checked package response. An
+explicit unauthorized workspace URL is denied instead of silently using another
+tenant. The workspace selector updates the setup URL, remounts scope-sensitive
+panels, and waits for owner/workspace progress rehydration before showing inputs.
+Creation/opening now exposes a workspace-bound setup link. Successful creation is
+kept visible when the subsequent details read fails; saving again does not repeat
+the creation request. These changes do not replace or weaken server authorization.
+
+Verification: **9 launch tests and 29 setup tests passed, none skipped**, plus the
+Composer type check. New rendered tests exercise preview-profile rejection,
+unauthorized URL denial and retention of successful creation across refresh
+failure. The preview screenshot verifies the signed-out page only. The signed-in
+browser lifecycle, real customer save/reload and installed Mac lifecycle remain
+separate acceptance checks; mocked responses do not establish database or hardware
+acceptance. No customer records were created for these tests.
+
+Regenerated the shared-runtime checksum inventory for the files currently present:
+**237 delivered files checked**; all **3 native-delivery integrity tests passed**.
+This is checksum reconciliation, **not** a new compiled release, source-freshness
+qualification, signature, or acceptance of the historical Mac dependency graph.
+The earlier whole-project run stopped at those three failures; the entire
+whole-project workflow has not been rerun or represented as passing.
+
+Three synthetic installer fixtures omitted the key-provisioning entrypoint now
+called by the real installer. Added explicit no-op provisioning stubs in the
+argument, repeatability and peer-auth fixtures, consistent with their mocked
+Postgres/package/service boundaries. This avoids running the private key writer
+under inherited cloud credentials. Production provisioning remains unchanged.
+Argument-test failures now retain bounded synthetic diagnostic output. All
+twelve shell suites in the configured offline-installer workflow passed across
+the focused reruns, including **25 argument** and **26 repeatability** checks.
+The workflow's earlier failed status is not a new full-workflow pass.
+
+### Still blocking a working signed release
+
+- The new source repairs must be included in a separately pinned release source;
+  neither the retained build nor an installed Mac silently receives these edits.
+- Correct-version frozen dependencies still need an exact content review,
+  qualified Hub resource/entrypoint projection and composed native producer
+  authority. The inactive content proposal and deployment-lock blocker remain.
+- App/Installer signing, notarization where required, relocation, startup,
+  customer-workspace acceptance and recovery must run on the actual Mac with
+  separately qualified native tools and identities. None occurred here.
+- The Pi-bundle freshness workflow separately reported stale compiled API inputs
+  and a 503 bundle response. Checksum refresh alone does not repair that build.
+- The enclave monitor separately reported an aged SBOM and skipped signing/anchor
+  checks. Neither a timestamp edit nor skipped checks can close those gaps.
+
+No historical procedure, public evidence pin, consumed attempt, working Mac,
+signing identity or cloud publication was changed. These remaining gaps prevent
+calling the current source a signed or customer-ready release.
+
 ## Final-PR checklist
 
 - [ ] Include maintained repairs, focused regressions, operator SOP changes and this register.

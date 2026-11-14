@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'wouter';
 import { createCustomerApi, useCustomerSession, type CustomerMe, type GovernanceRecord, type LaunchResult, type Workspace } from '@/lib/customer-api';
 import { isSuperuser, readableOn, safeLaunchUrl, validateBranding, type BrandingForm } from '@/lib/launch-logic';
 import { WorkspaceEvidence } from '@/components/launch/workspace-evidence';
@@ -66,9 +67,23 @@ function LaunchSession() {
     setBusy('create'); setError(''); setNote(''); setLaunched(null);
     try {
       const r = await api.createWorkspace(data);
+      if (r.workspace.slug !== data.slug) throw new Error('The service returned a different workspace.');
+      setWs(r.workspace); setGov([]); setLimits([]); setDigest({ matches: false }); setConfirm(false);
+      setForm({ slug: r.workspace.slug, name: r.workspace.name, tagline: r.workspace.tagline,
+        primaryColor: r.workspace.primaryColor, secondaryColor: r.workspace.secondaryColor,
+        backgroundColor: r.workspace.backgroundColor });
       setNote('Workspace saved. It is not launched yet.');
       void loadMe();
-      await open(r.workspace.slug);
+      try {
+        const d = await api.workspace(r.workspace.slug);
+        if (d.workspace.slug !== r.workspace.slug) throw new Error('The service returned a different workspace.');
+        setWs(d.workspace); setGov(d.governance ?? []); setLimits(d.limitations ?? []);
+        setDigest({ value: d.currentConfigurationDigest, matches: d.launchApprovalMatchesCurrentConfiguration });
+        setRefreshError('');
+      } catch (refresh) {
+        setRefreshError(`Workspace was saved, but details could not be refreshed: ${errText(refresh)}`);
+      }
+      setBusy('');
     } catch (e) { setError(errText(e)); setBusy(''); }
   }
 
@@ -102,6 +117,7 @@ function LaunchSession() {
     <div className="flex flex-wrap items-start justify-between gap-4"><div>
       <p className="mb-2 font-mono text-[11px] uppercase tracking-[.2em] text-accent">Create and launch / customer front door</p>
       <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Your branded workspace</h1>
+      {ws && <Link href={`/setup?workspace=${encodeURIComponent(ws.slug)}`} className="mt-3 inline-block rounded-md border px-4 py-2 text-sm" data-testid="workspace-setup-link">Set up {ws.name}</Link>}
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Name it, choose colors, save it, then launch it as a separate step. Name, tagline and colors may appear in the public partner directory; telemetry and private receipts stay access-controlled. Each account can own up to five self-service workspaces.</p></div>
       <button type="button" onClick={() => void session.signOut()} data-testid="button-launch-sign-out" className="text-sm text-muted-foreground underline">Sign out</button></div>
 

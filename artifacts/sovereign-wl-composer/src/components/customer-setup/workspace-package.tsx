@@ -15,6 +15,7 @@ export default function WorkspacePackage({ model }: { model: Model }) {
     </div>
     {model.workspaces.length > 0 && <label className="block text-sm">Authorized workspace
       <select className="block mt-1 min-h-11 w-full rounded-md border bg-background px-3" value={model.workspaceSlug} onChange={e => model.setWorkspaceSlug(e.target.value)}>
+        {!model.workspaceSlug && <option value="" disabled>Select an authorized workspace</option>}
         {model.workspaces.map(member => <option key={member.slug} value={member.slug}>{member.name ?? member.slug}</option>)}
       </select></label>}
     {!model.data ? <div role={model.status === 'loading' ? 'status' : 'alert'} className="text-sm text-muted-foreground">

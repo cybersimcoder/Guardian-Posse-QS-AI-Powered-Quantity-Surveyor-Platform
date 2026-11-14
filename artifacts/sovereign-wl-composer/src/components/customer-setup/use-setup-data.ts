@@ -23,7 +23,7 @@ export function useCanonicalCatalog() {
 }
 
 /** Never exchange platform credentials or infer membership from a preview slug. */
-export function useManifest(preferredSlug?: string) {
+export function useManifest(preferredSlug?: string, strictPreferred = false) {
   const session = useCustomerSession();
   const api = useMemo(() => createCustomerApi(session), [session.userId, session.getToken, session.currentUserId]);
   const [selection, setWorkspaceSlug] = useState('');
@@ -35,7 +35,9 @@ export function useManifest(preferredSlug?: string) {
   });
   const workspaces = !directory.error && session.isSignedIn
     ? directory.data?.memberships.filter(member => member.status === 'active') ?? [] : [];
-  const workspaceSlug = workspaces.find(member => member.slug === selection)?.slug
+  const desired = selection || preferredSlug;
+  const requestedUnavailable = !!(strictPreferred && desired && !workspaces.some(member => member.slug === desired));
+  const workspaceSlug = requestedUnavailable ? '' : workspaces.find(member => member.slug === selection)?.slug
     ?? workspaces.find(member => member.slug === preferredSlug)?.slug
     ?? workspaces[0]?.slug ?? '';
   const query = useQuery({
@@ -55,6 +57,7 @@ export function useManifest(preferredSlug?: string) {
     status: data ? 'available' : directory.isFetching || query.isFetching ? 'loading' : 'unavailable',
     reason: !session.isSignedIn ? 'Sign in with your verified workspace account.'
       : error instanceof Error ? error.message
+      : requestedUnavailable ? 'The requested workspace is not an active membership for this account. Select an authorized workspace.'
       : !workspaceSlug ? 'No active customer-workspace membership is available for this account.'
       : 'The workspace manifest is loading.',
   };

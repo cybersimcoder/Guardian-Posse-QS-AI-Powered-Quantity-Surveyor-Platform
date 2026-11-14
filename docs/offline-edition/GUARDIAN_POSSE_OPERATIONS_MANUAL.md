@@ -779,6 +779,33 @@ recommends history retrieval to test notarization credentials; Apple's
 documents named Keychain profiles. Discovery, credential access, submission,
 notarization acceptance, stapling and release installation remain separate gates.
 
+## Customer-workspace acceptance before release packaging
+
+Use the customer console's **Create and launch** path for real workspaces, not a
+browser-local preview profile. Creation requires a verified account and creates
+server-owned membership; it does not install products, grant licenses or approve
+a native release.
+
+1. In a designated acceptance workspace, create the customer, then reload and
+   reopen it from the authorized workspace list. Verify saved branding.
+2. Follow **Set up [workspace]**. Confirm that the guide, package, receipts and
+   setup URL refer to that same authorized workspace. Switching workspaces must
+   not carry another workspace's progress or configuration into the new one.
+3. Verify that an unauthorized workspace URL reveals no package or installation
+   commands. Test denial without changing real customer memberships.
+4. If creation succeeds but the details refresh fails, preserve the saved
+   workspace and retry its read; do not create it again. A launch approval is a
+   separate explicit action and is invalidated by saved configuration changes.
+5. Record cloud/customer acceptance separately from the installed Mac's lifecycle.
+   Source tests and checksums do not update a retained build. Include repairs in
+   a new reviewed source candidate before rebuilding or packaging.
+
+The current source fixes have automated rendered coverage, not live signed-in or
+native acceptance. The dependency content review, customer resource projection,
+native signing and installed-system checks remain release gates; do not bypass
+them to make a setup checklist display READY. Preserve retained builds and
+consumed attempts.
+
 ## WI-SIGN-04 — Prepare an isolated signed app candidate
 
 **Host:** the approved non-root Apple Silicon MacBook signing operator.
