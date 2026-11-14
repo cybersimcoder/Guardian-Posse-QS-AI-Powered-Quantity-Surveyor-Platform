@@ -216,7 +216,7 @@ test("source changes, wrong Node architecture and incomplete builds stop before 
   const f = fixture(t);
   assert.throws(() => assembleNativeBundle({ ...f.options, expectedSource: "0".repeat(40) }), /pin differs/);
   fs.appendFileSync(path.join(f.source, OWNER), "\nchanged");
-  assert.throws(() => assembleNativeBundle(f.options), /not clean/);
+  assert.throws(() => assembleNativeBundle(f.options), /source bytes differ from pinned Git/);
   git(f.source, "checkout", "--", OWNER);
   f.put(f.runtime, "bin/node", "not ARM64", 0o755);
   assert.throws(() => assembleNativeBundle(f.options), /ARM64_MAC_NODE_REQUIRED/);

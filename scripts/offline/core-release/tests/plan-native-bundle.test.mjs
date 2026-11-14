@@ -127,7 +127,7 @@ test("pin mismatch, dirty source and hidden index flags are refused", t => {
   assert.throws(() => planNativeBundle(f.options), /hidden index flags/);
   git(f.source, "update-index", "--no-assume-unchanged", OWNER);
   fs.appendFileSync(path.join(f.source, OWNER), "\nchanged");
-  assert.throws(() => planNativeBundle(f.options), /not clean/);
+  assert.throws(() => planNativeBundle(f.options), /source bytes differ from pinned Git/);
 });
 
 test("changed toolchain policy requires review instead of accepting an arbitrary version", t => {

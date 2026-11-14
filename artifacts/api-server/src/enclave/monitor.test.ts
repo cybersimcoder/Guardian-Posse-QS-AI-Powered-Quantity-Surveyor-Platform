@@ -62,6 +62,18 @@ describe("enclave continuous monitor", () => {
     expect(result.status).toBe("skip");
   });
 
+  it("does not promote a fresh source inventory into production image evidence", () => {
+    const source = { name: "sbom-freshness", status: "pass" as const,
+      detail: "SOURCE/direct dependency SBOM (not an image SBOM) generation age 0.0d" };
+    expect(applyPosturePolicy([source], "development")[0].status).toBe("pass");
+    const [production] = applyPosturePolicy([source], "production");
+    expect(production.status).toBe("fail");
+    expect(production.detail).toMatch(/Production image SBOM subject and provenance/);
+    expect(applyPosturePolicy([{
+      name: "sbom-freshness", status: "pass", detail: "SPDX SBOM generation age 0.0d",
+    }], "production")[0].status).toBe("fail");
+  });
+
   it("fails PQC posture when production has no verified signing key pair", () => {
     const keys = ["AUDIT_PQC_SECRET_KEY", "AUDIT_PQC_PUBLIC_KEY", "AUDIT_REQUIRE_PQC"] as const;
     const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));

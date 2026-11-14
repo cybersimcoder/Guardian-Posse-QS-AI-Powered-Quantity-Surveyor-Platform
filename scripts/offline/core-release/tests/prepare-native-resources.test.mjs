@@ -130,7 +130,7 @@ test("source pin drift and dirty source are refused before staging", t => {
   const f = fixture(t);
   assert.throws(() => prepareNativeResources({ ...f.options, expectedSource: "0".repeat(40) }), /pin differs/);
   fs.appendFileSync(path.join(f.source, OWNER), "\n// changed");
-  assert.throws(() => prepareNativeResources(f.options), /not clean/);
+  assert.throws(() => prepareNativeResources(f.options), /source bytes differ from pinned Git/);
 });
 
 test("links and private installed identity paths are not flattened or copied", t => {

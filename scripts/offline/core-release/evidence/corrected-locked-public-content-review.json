@@ -1,0 +1,212 @@
+{
+  "schema": "gp.corrected-locked-public-content-review.v1",
+  "sourceLockSha256": "126a0b0fa5f4266a55e57e8353863a6c8897c7702e44921af576284286656ca9",
+  "status": "TARGETED_PUBLIC_PROVENANCE_VERIFIED_NOT_NATIVE_ADMISSION",
+  "packages": [
+    {
+      "name": "@azure/msal-node",
+      "version": "7.1.1",
+      "archiveSha256": "bcba668eb45c220f647e44e07dd200c4f8ed9472ae205d678d42d15aa909e45c",
+      "manifestSha256": "c1dbba16c004a1a222ee5135a563b3a8a35821ea7fad66a1774c3931a0b3d322",
+      "fileCount": 343,
+      "expandedBytes": 2542868,
+      "markerFiles": [
+        {
+          "path": "@azure/msal-node/types/config/Configuration.d.ts",
+          "bytes": 5981,
+          "sha256": "0d9b0b2b9b82e97786f86efc07cf62b74dc46bfcb4d90387cd306cd0aa2516ed",
+          "markerCount": 1,
+          "classification": "PUBLIC_MARKER_LITERAL",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        },
+        {
+          "path": "@azure/msal-node/src/config/Configuration.ts",
+          "bytes": 8888,
+          "sha256": "6a0d99d1677a35922bce0cb97b23fc0787b454f1ef2f1562a6836e80762ea104",
+          "markerCount": 1,
+          "classification": "PUBLIC_MARKER_LITERAL",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        }
+      ],
+      "sourceLockIntegrity": "sha512-zHXTJB38XVrsNaXrPBCMqEUjeyQysFfgmKtUHRDsEKTRjNIPckJ/w6fE5wBXrmJXBim1D3C7O7LOag0msPTrgw=="
+    },
+    {
+      "name": "@clerk/backend",
+      "version": "3.23.1",
+      "archiveSha256": "bb95aaa4ec45de40d6618c451e3e6d7b7d4f54511eefa4be255a8e20a2f5745c",
+      "manifestSha256": "86633c13041da34aabb87431036810b4e9850a99c83cf14d1144dfc1bc75a436",
+      "fileCount": 343,
+      "expandedBytes": 4097161,
+      "markerFiles": [
+        {
+          "path": "@clerk/backend/dist/fixtures/index.d.ts",
+          "bytes": 8892,
+          "sha256": "ecb1bfbd1693ee86aab0ac89edc0b230edbd5d21e394d14fe33797d11bab8953",
+          "markerCount": 1,
+          "classification": "PUBLIC_PEM_SHAPED_BODY",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        }
+      ],
+      "sourceLockIntegrity": "sha512-AKGCBBRWx2zZlwRFYInu7TNSE4tketIELYqbhuCzosEEFd8H2rMWXFFDPJw7mEkAMf5cXkSQc/0/L6tGdVQCOw=="
+    },
+    {
+      "name": "@google-cloud/storage",
+      "version": "7.19.0",
+      "archiveSha256": "2540a13c17f7bab54b5e6c8c912d62717362e665a3e1fd7c1b7f9c593a58452b",
+      "manifestSha256": "00e8483c2c98209a2f054ee3f67fb9d4666921e6175e47f675baee32f19a9a00",
+      "fileCount": 82,
+      "expandedBytes": 1609513,
+      "markerFiles": [
+        {
+          "path": "@google-cloud/storage/build/cjs/src/storage.js",
+          "bytes": 47308,
+          "sha256": "d6f84f6f3ee2fd451faa07f4df297c54e1603c89c85440aac240b870de726e45",
+          "markerCount": 1,
+          "classification": "PUBLIC_MARKER_LITERAL",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        },
+        {
+          "path": "@google-cloud/storage/build/esm/src/storage.js",
+          "bytes": 46395,
+          "sha256": "9e96ffa93fa87716af4acf291be86ff8feed951c17b0a1c171da2fa2b4ee7267",
+          "markerCount": 1,
+          "classification": "PUBLIC_MARKER_LITERAL",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        },
+        {
+          "path": "@google-cloud/storage/build/cjs/src/storage.d.ts",
+          "bytes": 27046,
+          "sha256": "d90b7e433245817ff6432383b21fcc994c122a0c05594197ac2854352935e811",
+          "markerCount": 1,
+          "classification": "PUBLIC_MARKER_LITERAL",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        },
+        {
+          "path": "@google-cloud/storage/build/esm/src/storage.d.ts",
+          "bytes": 27046,
+          "sha256": "d90b7e433245817ff6432383b21fcc994c122a0c05594197ac2854352935e811",
+          "markerCount": 1,
+          "classification": "PUBLIC_MARKER_LITERAL",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        }
+      ],
+      "sourceLockIntegrity": "sha512-n2FjE7NAOYyshogdc7KQOl/VZb4sneqPjWouSyia9CMDdMhRX5+RIbqalNmC7LOLzuLAN89VlF2HvG8na9G+zQ=="
+    },
+    {
+      "name": "@img/sharp-libvips-darwin-arm64",
+      "version": "1.3.4",
+      "archiveSha256": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f",
+      "manifestSha256": "394ecfe4e823ebf6ddc9f9b7155046aad1f0492300920323ddfb84cae85dbac0",
+      "fileCount": 6,
+      "expandedBytes": 18243502,
+      "markerFiles": [
+        {
+          "path": "@img/sharp-libvips-darwin-arm64/lib/libvips-cpp.8.18.7.dylib",
+          "bytes": 18231688,
+          "sha256": "c1a5b5633b21aeb8a229abf7d062e07e4d778c0b44ed43cd1f93362bda58c322",
+          "markerCount": 1,
+          "classification": "PUBLIC_MARKER_LITERAL",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        }
+      ],
+      "sourceLockIntegrity": "sha512-5R89nBYiRdUlSWJxPhO+GVtaXzXSxKnRu/xqMn3KTA3L9EB9Oy/P+Nn2f2vlhPuUdy/Zusb2DarbyTpGCfEDuw=="
+    },
+    {
+      "name": "gtoken",
+      "version": "7.1.0",
+      "archiveSha256": "a42d2d3b361a42a7610baaca3f554024e8792dfb3362ea0869c47f995d09e34f",
+      "manifestSha256": "0925167cc590953b07575b64f80ec0ff5407631bbdd016f279fceb612b4c8de7",
+      "fileCount": 6,
+      "expandedBytes": 41388,
+      "markerFiles": [
+        {
+          "path": "gtoken/README.md",
+          "bytes": 5527,
+          "sha256": "9fa01d5857ddf1c44e258d456f8898a49262330cba90c983c07e428696f66957",
+          "markerCount": 1,
+          "classification": "PUBLIC_MARKER_LITERAL",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        }
+      ],
+      "sourceLockIntegrity": "sha512-pCcEwRi+TKpMlxAQObHDQ56KawURgyAf6jtIY046fJ5tIv3zDe/LEIubckAO8fj6JnAxLdmWkUfNyulQ2iKdEw=="
+    },
+    {
+      "name": "imapflow",
+      "version": "1.3.1",
+      "archiveSha256": "511da9b6da570d35659e08e70da6b8ec8e4164f64b3437d6bd43cc6e393ed4b0",
+      "manifestSha256": "301e78ce67df3b030de496b5276056839096e298102f4f3e7fef33b5c7400a27",
+      "fileCount": 96,
+      "expandedBytes": 1310843,
+      "markerFiles": [],
+      "sourceLockIntegrity": "sha512-DKwpMDR1EWXpV5T7adqQAccN7n684AX3poEZ5F3YoPlm2MyGeKavpRgNr3qptdEQaK+x5SlZ9jigT+cMs4geBA=="
+    },
+    {
+      "name": "jose",
+      "version": "6.2.4",
+      "archiveSha256": "2baa41d7c7cf6a72f6801363b953334fe0a826687d9f185663854c6269d43ddc",
+      "manifestSha256": "25d0c4953fd08fa978a2ed9bc1fb9bccae33d4dfd0d4a3ee3f232dad68c0f769",
+      "fileCount": 88,
+      "expandedBytes": 257393,
+      "markerFiles": [
+        {
+          "path": "jose/dist/webapi/key/import.js",
+          "bytes": 2371,
+          "sha256": "b4e122bd70624cdbca8ca2e002e85540ac6f20e2c5c72c2b4b93e8e8ba4f2f5d",
+          "markerCount": 1,
+          "classification": "PUBLIC_MARKER_LITERAL",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        }
+      ],
+      "sourceLockIntegrity": "sha512-N8acGzVsQy6M/fjFcxtysNc4Q379TcM5dM/qKkNtsHFji88yANnXTr7BLeP75iPnFwBfQzM/jg2BZ9+HZrHCZA=="
+    },
+    {
+      "name": "twilio",
+      "version": "5.3.2",
+      "archiveSha256": "d62f3ad5d109f42b0dd0b977aeb82042e1ea39e772f409f92672ef8647daefca",
+      "manifestSha256": "16fe265c50c5c6d0e8201f5d362ea7acfeb0e728230d8543bbe26cab0167ff2a",
+      "fileCount": 1317,
+      "expandedBytes": 10418246,
+      "markerFiles": [
+        {
+          "path": "twilio/lib/rest/chat/v1/credential.d.ts",
+          "bytes": 13650,
+          "sha256": "22f2330239f6181a71695084f320e4e565d8b94f43976b0f57fb0f80ddfcfba1",
+          "markerCount": 2,
+          "classification": "PUBLIC_PEM_SHAPED_BODY",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        },
+        {
+          "path": "twilio/lib/rest/chat/v2/credential.d.ts",
+          "bytes": 13571,
+          "sha256": "e4ea825f5d7e8b96fcc9d46ce8ef1f7885f6b6b2aaa12451272dde9569cdec7b",
+          "markerCount": 2,
+          "classification": "PUBLIC_PEM_SHAPED_BODY",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        },
+        {
+          "path": "twilio/lib/rest/conversations/v1/credential.d.ts",
+          "bytes": 13457,
+          "sha256": "ec4d3cba1093aa99ee9721880ca0ade04730244629e7ed42f9a4f3d36f3838a3",
+          "markerCount": 2,
+          "classification": "PUBLIC_PEM_SHAPED_BODY",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        },
+        {
+          "path": "twilio/lib/rest/notify/v1/credential.d.ts",
+          "bytes": 13681,
+          "sha256": "87f719002581d1d0f5dc42f20fd6464f9516a6fa52f5f417668cedc7dc32eede",
+          "markerCount": 2,
+          "classification": "PUBLIC_MARKER_LITERAL",
+          "deliveryDisposition": "DENIED_PENDING_EXACT_CONTENT_POLICY_REVIEW"
+        }
+      ],
+      "sourceLockIntegrity": "sha512-d9qdZBB4ozlBcZz4vqvMq461OfUrhZPLwdGBHlwiPzLPL82gmVwQFkhD7/KGxy9B1j18LfJkL1whI3KmKtWM6w=="
+    }
+  ],
+  "selectedGraphProven": false,
+  "nativeBytesCompared": false,
+  "publisherSignatureVerified": false,
+  "contentPolicyActivated": false,
+  "executionAuthorized": false,
+  "releaseReady": false
+}

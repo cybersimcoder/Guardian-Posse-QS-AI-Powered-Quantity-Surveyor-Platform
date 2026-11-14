@@ -39,6 +39,12 @@ or the prior successful Node qualification receipt.
 
 ## Order of operations
 
+This sequence describes a **new-source** build, not a requirement to repeat a
+completed retained compilation. For an operator-selected existing build whose
+source predates the root toolchain declarations, follow WI-SIGN-27/28 and the
+exact retained-build policy in `PRODUCTION_DEPENDENCIES.md`. Preserve its source
+pin and successful receipts; never silently relabel it as the current workspace.
+
 1. Promote the reviewed source changes to canonical **master after its checks
    pass**. Pin and verify that exact retrievable commit. It must include the
    requested landing-page changes, these tools and the dependency producer.

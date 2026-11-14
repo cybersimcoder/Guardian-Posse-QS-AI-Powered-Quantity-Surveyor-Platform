@@ -1,5 +1,18 @@
 # First core offline release verifier
 
+## Draft Mac dependency repair
+
+The maintained dependency preparer now uses a normal frozen workspace install,
+not legacy deploy. It retains the complete private workspace for content and
+resource review; no portable dependency file map is emitted for the native
+assembler. See [the updated dependency procedure](PRODUCTION_DEPENDENCIES.md)
+and [retained repair register](FINAL_PR_REPAIR_REGISTER.md).
+The native AppKit builder and its separately reviewed resource gates below are
+preserved. The Electron/Python path remains separate. Neither path is supplied
+with approved dependencies by this preparation result. No historical grant,
+public-marker review, source checksum or passing fixture authorizes a new
+Mac attempt, signing, notarization or installation.
+
 The separate [native app source builder](NATIVE_APP.md) compiles an ARM64
 existing-enrolled-Hub launcher and assembles reviewed resources without running
 the app, Developer ID signing or changing services. It does not bootstrap a Hub
