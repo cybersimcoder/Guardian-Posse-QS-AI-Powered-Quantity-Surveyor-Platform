@@ -242,3 +242,16 @@ source or editing retained manifests would break custody.
 the complete build/toolchain record before preparing a reviewed compatibility
 path. Do not bypass gates, silently substitute newer source, or reinterpret
 Node/static-analysis success as a completed application build.
+
+The operator approved the exact retained-build compatibility policy alternative
+only. Its separately recorded approved policy does not authorize a preparation
+command, downloads, copying, package-manager/application execution, services,
+signing, notarization, installation or publication.
+
+**Why:** The explicit choice was “Approve compatibility policy only”; do not
+reinterpret the schema's preparation-purpose approval label as execution consent
+or repeatedly ask for the same source-policy decision.
+
+**How to apply:** Preserve the proposal and use the separately hash-bound approved
+policy when planning. Obtain independent exact-command consent before a native
+operation with effects; keep runtime compatibility and release acceptance open.

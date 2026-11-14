@@ -86,6 +86,16 @@ with a newly retained external hash. Never merely relabel a proposal to make a
 blocked operation pass. A policy delivered with its own hash is not independent
 attestation, and this local CLI cannot authenticate the operator's identity.
 
+The operator has now approved **the policy alternative only** for the exact
+retained source/receipt in `RETAINED_BUILD_DEPENDENCY_POLICY_APPROVED.json`.
+The original proposal is unchanged. Approved document SHA-256:
+`ddc31e02b03b6d6c559518884695a2ed715d6464f0ebd2b0c1d59ef9c86bcf4b`.
+The schema's `OPERATOR_APPROVED_DEPENDENCY_PREPARATION_ONLY` value approves the
+source-policy basis; it does **not** authorize executing a preparation command.
+No downloads, dependency copying, package-manager or application execution,
+installation, service changes, real signing, notarization or publication were
+approved. Obtain separate exact-command consent before any such Mac operation.
+
 The compatibility document is reverified after preparation. A changed hash,
 wrong source/receipt/Node/manager/file, additional policy field or incomplete
 approval stops the operation. Candidate dependencies remain unqualified even

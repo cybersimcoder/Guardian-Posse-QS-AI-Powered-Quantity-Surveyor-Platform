@@ -1968,6 +1968,10 @@ missing root toolchain declarations. Do not rewrite or relabel retained source.
 3. Obtain explicit operator approval for **that exact source-policy alternative**
    before creating an approved policy. The committed proposal remains NOT_GRANTED.
    Do not request the already-approved GP signer identities again.
+   The recorded approved alternative is now
+   `RETAINED_BUILD_DEPENDENCY_POLICY_APPROVED.json`, SHA-256
+   `ddc31e02b03b6d6c559518884695a2ed715d6464f0ebd2b0c1d59ef9c86bcf4b`.
+   This records **policy-only** consent, not authorization to execute preparation.
 4. The maintained producer's optional `--compatibility-policy` and
    `--compatibility-policy-sha256` arguments may use the proposal for `--plan`.
    Unknown paths, wrong source/tool bytes and missing approvals stop. The original
