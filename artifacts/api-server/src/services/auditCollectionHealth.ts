@@ -33,6 +33,6 @@ export function readAuditCollectionHealth() {
     pending: Math.max(0, attempted - committed - failed), lastCommittedAt, lastFailureAt,
     state: failed > 0 ? "attention-required" : unsigned > 0 || unsignedReceipts > 0 ? "unsigned-records-observed"
       : committed > 0 ? "commits-observed" : "not-observed",
-    limitation: "Counters reset on process restart and are not durable assessment evidence or chain verification. Failures remain visible after later successful writes. Stderr capture and delivery to designated personnel require installation testing. API completion capture is asynchronous and does not prevent an already-completed action. Approved minimum retention is one calendar year for the API audit scope; database guards, backup/restore, trusted clock synchronization, external head anchoring and human review require installation qualification.",
+    limitation: "Collection instrumentation is not connected in this candidate; zero counters do not prove collector health or complete API capture. Counters reset on process restart and are not durable assessment evidence or chain verification. Recorded failures remain visible after later successful writes. Stderr capture and delivery to designated personnel require installation testing. Retention policy, database guards, backup/restore, trusted clock synchronization, external head anchoring and human review require separate implementation or installation qualification.",
   };
 }

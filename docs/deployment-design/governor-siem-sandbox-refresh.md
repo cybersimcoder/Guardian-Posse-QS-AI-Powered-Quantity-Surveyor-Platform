@@ -7,7 +7,9 @@ candidate, followed by the completed Governor request-logging, SIEM/session,
 desktop sender, native Hub log, log-explanation and audit-verification changes
 needed by the updated interfaces.
 
-The separate Mac production dependency/release preparation work is excluded.
+The separate Mac production dependency/release preparation work from PR86 is
+inherited unchanged through reconciliation with the merged baseline; it is not
+new native execution or release authority in this candidate.
 Unfinished iCAM workbook corrections and report adjustments are also excluded.
 Existing hosted identity, subscription, tenant and receipt-verification controls
 are retained; this is not a wholesale replacement with the development workspace.
@@ -46,6 +48,38 @@ are retained; this is not a wholesale replacement with the development workspace
   compression ratios.
 
 ## Qualification limits
+
+### Current baseline reconciliation
+
+The combined candidate was normally merged with master
+`aaed4183ad325d471301855ca9119a5a487a7030`. The landing-page conflict preserves
+the simplified hero and release controls while retaining this candidate's
+Nuclear Waste Management headline. The source inventory is regenerated, not
+resolved by discarding either branch's source changes.
+
+The failing SIEM test mixed a hosted-authentication fixture with local-token
+transport. Its repaired fixture exercises both selected transport modes and
+places a different token in the other mode's storage, without changing
+production authentication. The complete Guardian QS UI suite passed 2,550
+tests in 506 files; 178 focused API tests and 37 Governor UI tests passed.
+API, Guardian QS and Evidence type checks, API production build, shared
+declarations and SDK build passed. OpenAPI regeneration reproduced the checked-in
+generated output. The Mac source gate passed 210 Node checks and 32 UI checks;
+one unavailable UTF-8-locale case remains explicitly skipped. Five grid-header
+navigation contract checks and nine hosted Governor profile checks passed.
+
+Audit-hardening documentation is corrected to distinguish the proposed API
+completion collector and retention design from implemented receipt/custody
+helpers. Collection callbacks are not wired to a completion collector in this
+candidate; the process-health response now explicitly reports that limitation.
+Zero counters do not establish healthy collection, and this candidate does not
+implement `gp.api-audit.v2` retention guards or establish policy approval.
+
+The new compact-decision PostgreSQL integration case requires the hosted
+disposable-database suite; no operational database or local PostgreSQL cluster
+was used during this qualification. Exact-head protected CI remains a separate
+merge gate. Browser component fixtures use synthetic identities and mocked APIs,
+not real Clerk, installed log files, database custody, or physical-device evidence.
 
 Workspace Governor/navigation checks passed before this candidate was assembled.
 Canonical checks must qualify this branch's exact head; older checks on another

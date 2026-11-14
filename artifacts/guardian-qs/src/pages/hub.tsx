@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
-import { LandingTelemetryPanel } from "@/components/branding/LandingTelemetryPanel";
 import { SoftwareFlowGraphic } from "@/components/branding/SoftwareFlowGraphic";
 import { StartHere } from "@/components/home/StartHere";
 import DonateButton from "@/components/DonateButton";
@@ -1248,7 +1247,7 @@ export default function Hub() {
           <div className="absolute bottom-0 right-0 w-[400px] h-[220px] rounded-full bg-primary/6 blur-3xl" />
         </div>
 
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-10 pb-8 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-10">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-10 pb-8">
           <div className="lg:pt-2">
           {/* ── Main stack: GP on top / BFS AI on bottom ── */}
           <motion.div
@@ -1295,7 +1294,7 @@ export default function Hub() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.22 }}
-            className="text-lg text-muted-foreground max-w-2xl mb-3 leading-relaxed"
+            className="text-lg text-muted-foreground max-w-2xl mb-8 leading-relaxed"
           >
             Create or select a project, add approved data, and use its connected tools to analyze and review the work. People keep the decisions.
           </motion.p>
@@ -1347,9 +1346,6 @@ export default function Hub() {
           </motion.div>
           </div>
 
-          <div className="relative mt-8 lg:mt-0">
-            <LandingTelemetryPanel />
-          </div>
         </div>
       </section>
 

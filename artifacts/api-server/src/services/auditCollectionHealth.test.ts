@@ -5,6 +5,8 @@ describe("audit collection failure visibility", () => {
     vi.resetModules();
     const health = await import("./auditCollectionHealth");
     expect(health.readAuditCollectionHealth()).toMatchObject({ state: "not-observed", committed: 0, failed: 0 });
+    expect(health.readAuditCollectionHealth().limitation).toContain("Collection instrumentation is not connected in this candidate");
+    expect(health.readAuditCollectionHealth().limitation).not.toContain("Approved minimum retention");
   });
   it("preserves failure visibility after subsequent successful commits", async () => {
     vi.resetModules();
