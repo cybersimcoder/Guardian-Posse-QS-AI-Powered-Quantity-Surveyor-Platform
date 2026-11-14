@@ -4400,3 +4400,17 @@ mtime_ms = 1794684283270
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/be654168-f861-4ac2-9872-be368f1b0308/6093e24e-7c2e-49e6-b515-8fcd97b67ce2"
 storage_version_token = "1794684304862080"
 content_type = "text/html"
+
+[[outputs]]
+id = "bKzErpRbVg0DrWbFZw1ih"
+uri = "file://generated-artifacts/mac-signing/READ-ONLY-DEPENDENCY-MATERIAL-METADATA.html"
+type = "html"
+title = "Read-only dependency-content inspection"
+description = "Same-Mac metadata-only command. Returns paths, hashes, package identity and text-shape categories—never file snippets or key bodies. Does not retry preparation, change policy, install or sign."
+logical_id = "ed7ba24d-3857-4704-9599-aeed048066d1"
+content_hash = "sha256:b9e89d32b9e2ee6e7ff2f4674835ae679c3f472429eb4721be11a59622dd855b"
+size = 10087
+mtime_ms = 1794684957669
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ed7ba24d-3857-4704-9599-aeed048066d1/7d1ebe03-04cd-42f2-bf1c-a1a8da3f8be3"
+storage_version_token = "1794684979206149"
+content_type = "text/html"

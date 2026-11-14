@@ -2278,6 +2278,46 @@ python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_m
 node --test scripts/offline/core-release/tests/tracked-preparation-runner.test.mjs
 ```
 
+## WI-SIGN-35 — Retain final-PR findings and inspect content metadata only
+
+**Standing instruction:** retain all repairs, gaps, source changes and verification
+evidence for the final PR in
+`scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md`. Do not rely solely
+on chat, temporary outputs or automatically archived task suggestions. Keep
+open gaps visible; do not create/push a PR or promote source without a separate
+instruction. Keep secrets, private logs, raw maps and customer state out of it.
+
+**New field observation:** the corrected attempt was claimed and executed the
+approved one-file copy transformation. Original retained-input reverification
+was `PASS`. It then stopped at `PRIVATE_KEY_CONTENT_REFUSED` while inventorying
+the deployed dependencies. All 13 reported procedure hashes matched the reviewed
+source. The grant is consumed; preserve the entire mode-copy attempt and both
+older attempts. No accepted dependency candidate, app launch, installation,
+signing or release readiness was reported.
+
+1. Use the read-only handoff from `render_dependency_material.py`. Only system
+   Python reads the existing stopped receipt graph/transformation and deployed
+   dependency files; it never starts Node/pnpm, fetches, writes, repairs or retries.
+2. The scanner returns bounded relative names, hashes, sizes, marker line,
+   sanitized package identity and a coarse text-shape category. **Never return
+   key bytes, file snippets, PEM blocks or private logs.**
+3. A private-header match might be a source string, a fixture or credential
+   material. The report alone establishes none of these dispositions.
+   Text-shape categories are not credential validation, an exception policy or
+   approval to remove files. Keep the strict producer unchanged.
+4. Return JSON between `GP_DEPENDENCY_MATERIAL_BEGIN` and
+   `GP_DEPENDENCY_MATERIAL_END`. Limits/mismatches stop or bound the inspection;
+   unfollowed links and truncation remain explicit.
+5. Retain observations and any subsequent repair/test evidence in the final-PR
+   register. The receipt graph does not historically seal the dependency tree;
+   returned file hashes are current local observations. Resolve the actual offending paths before proposing another
+   preparation policy or attempt. Historical modes, native ABI/import closure,
+   full assembly, runtime acceptance and signing remain separately unqualified.
+
+```sh
+python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_dependency_material.py'
+```
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

@@ -376,3 +376,26 @@ refuse an occupied new claim. Await actual native evidence before considering
 the grant consumed or claiming a candidate exists. No app execution, rebuild,
 installation, state/services/devices, key access, signing, notarization or
 publication is included.
+
+The user requires repairs and identified gaps to be retained for the **final PR**,
+with their evidence and tests, not merely reported in chat.
+
+**Why:** Field work spans repeated attempts and checkpoints; an archived suggestion
+or clean working tree is not a complete final-change record.
+
+**How to apply:** Maintain the final-PR repair register in the release source,
+carry source regressions and sanitized observations forward, and keep unresolved
+qualification/security gaps explicit. Never include key contents, credentials,
+private logs/maps or customer state. Do not infer permission to open/push a PR.
+
+The corrected mode-copy native attempt returned a recorded transformation and
+original-input reverification PASS, then stopped on the dependency private-header
+content gate. That corrected attempt's grant is consumed too.
+
+**Why:** Fixing the observed permission mismatch did not establish complete
+dependency content, native compatibility, application or release acceptance.
+
+**How to apply:** Preserve all three consumed attempts. Diagnose the offending
+deployed paths with bounded, content-free local metadata only. Marker matches
+alone do not establish an exposed credential or a harmless fixture; do not
+export material, whitelist files or relax the producer on that assumption.

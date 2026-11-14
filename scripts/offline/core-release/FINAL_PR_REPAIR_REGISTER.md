@@ -1,0 +1,85 @@
+# Mac release preparation — retained repairs and gaps for the final PR
+
+## Standing delivery requirement
+
+The user requires repairs, discovered gaps, evidence and verification results
+to be retained for a **final PR**, not lost between field attempts or chats.
+Update this register as work progresses. Keep repaired, source-tested,
+field-observed and still-unqualified states distinct.
+
+This register does **not** create/push a PR, promote a source branch, authorize
+another Mac attempt, or qualify an installation. Preserve original source,
+retained builds and all consumed attempt directories. Do not include private
+logs, raw file maps, key material, credentials or customer state in a PR.
+
+## Repairs to carry
+
+| Area | Retained implementation and tests | Evidence / remaining limit |
+| --- | --- | --- |
+| Read-only source inspection | `../mac-isolated-build-source.cjs`; `../test-build-isolated-mac-hub.cjs` | Use index/tree/bytes with optional locks disabled, not Git status/clean filters. Keep the regression tests. |
+| Receipt sizing and diagnostics | `stage_plan_handoff.py`; `tests/test_stage_plan_handoff.py` | Receipt cap aligned to the maintained producer's 32 MiB cap; external hashes remain required. Retain role/size diagnostics. |
+| Exact retained-source policy | `retained-build-compatibility.mjs`; policy proposal/approved JSON; `tests/production-dependencies.test.mjs` | Missing historical toolchain metadata has an explicit exact-source policy, not a manifest rewrite or runtime acceptance. |
+| Hook-safe package-manager invocation | `materialize-production-dependencies.mjs`; `tests/production-dependencies.test.mjs` | Disable pnpmfile and lifecycle hooks before manager startup; keep frozen production-only deployment and isolated configuration/store. |
+| Exact compiled-CLI permission correction | `compiled-cli-copy-preparation.mjs`; `DEPENDENCY_EXECUTABLE_MODE_POLICY_*.json`; `tests/production-dependencies.test.mjs` | **Field-observed applied:** only the hash-bound copied CLI changed 0644→0755; original inputs reverified PASS. Full dependency preparation then stopped on the separate content gate. |
+| Reviewed handoff and cancellation | `mode_copy_preparation_handoff.py`; `render_mode_copy_review.py`; `run-compiled-cli-preparation.mjs`; `tracked-preparation-runner.mjs`; corresponding Python/Node tests | Old nine-file procedure stays unchanged. New claims are exclusive; live manager groups receive cooperative abort before outer force termination. Mac cancellation remains unqualified. |
+| Read-only drift and content diagnostics | `inspect_dependency_drift.py`; `inspect_dependency_material.py`; their renderers and tests | Return bounded metadata only. Neither diagnostic changes policy, resumes an attempt, nor establishes release acceptance. |
+
+## Latest retained field finding
+
+See [operator-observation summary](evidence/mode-copy-stopped-observation.json).
+The original uploaded report's byte and semantic hashes are retained there;
+the detailed private receipts remain on the Mac. This is operator-returned
+evidence, **not** independent host attestation.
+
+- Source/build identity and all 13 reviewed procedure hashes matched.
+- The exact compiled CLI transformation was recorded with SHA-256
+  `5a7961a79dd2c24c2abec00a6568216342b25b210ece9869edc2d9bee703179f`.
+- `originalRetainedInputsReverification: PASS`.
+- Corrected preparation stopped with `PRIVATE_KEY_CONTENT_REFUSED`.
+- Its claim/approval is consumed. Do not reuse or rename the output.
+- No accepted dependency candidate, application launch, installation, signing,
+  Keychain access or release readiness was reported.
+
+## Open gaps — must remain visible in the final PR
+
+| Gap | Required disposition; no silent waiver |
+| --- | --- |
+| Dependency-content refusal, offending path not yet known | Read only the stopped tree locally; report path/hash/size/package/text-shape metadata, never key bodies. Determine whether the match is code text, fixture material or a credential before any separately reviewed repair. Keep the strict scanner unchanged until then. |
+| Strict refusal lacks a sanitized offending-path summary | Current receipts give the reason only. Retain this diagnostic gap; future changes must be bounded, content-free and separately reviewed rather than rewriting consumed receipts/procedure bytes. |
+| Historical compiled inventory lacks executable modes | Current-retained comparisons are not historical mode attestation. Keep the separate copy transformation; never backfill or relabel old evidence. |
+| Production dependency/import/data/native ABI closure | Successful pnpm or a fixed mode does not establish closure. Complete evidence is still absent. |
+| Full resource assembly and native app acceptance | Dependency outputs alone are not complete Hub resources, licenses, runtime assets or a witnessed application workflow. |
+| Actual native interruption/recovery behavior | Linux child-group tests are source-fixture evidence, not witnessed Mac cleanup/recovery. Forced fallback must retain uncertainty. |
+| Real app/PKG signing and notarization | Existing certificate approvals are not another probe grant. Do not repeat consumed probes or imply signing/Apple notarization/publication occurred. |
+
+## Verification to retain
+
+Recorded focused checks from this preparation work:
+
+- Production/policy suite: **62 passed**, including compiled-artifact fixtures
+  and real offline pnpm deployment in disposable Linux fixtures.
+- Earlier handoff/drift/staging suites: **9 + 8 + 15 passed**.
+- Corrected-handoff suite: **12 passed**.
+- Tracked-runner suite: **5 passed**; compiled deployment was additionally
+  rechecked using the tracked runner.
+- Metadata-only material diagnostic: **10 passed**, covering non-export of
+  synthetic PEM bodies/source snippets, literal-marker versus text-shape
+  categories, nested module-scope package identity, bound receipts, no link
+  following, oversized-file refusal and capped findings. The stopped deployment
+  is not historically sealed by its receipt; returned file hashes are current
+  local observations, never automatic acceptance or a scanner exception.
+
+These are named source-check results at their respective change boundaries,
+not a claim that every project workflow passed or a substitute for target
+qualification. Retain test commands, subsequent changes and any invalidated
+results when preparing the final PR.
+
+## Final-PR checklist
+
+- [ ] Include maintained repairs, focused regressions, operator SOP changes and this register.
+- [ ] Link retained sanitized observations; keep private evidence and key bytes out.
+- [ ] State which findings are repaired, field-observed, source-tested, blocked or unqualified.
+- [ ] Reconcile new repairs with the exact reviewed/transferred source; do not alter historical build records.
+- [ ] Re-run checks invalidated by final changes and disclose unrelated/pre-existing failures separately.
+- [ ] Keep native qualification and signing/publication approvals separate from opening/reviewing the PR.
+- [ ] Preserve unresolved gaps explicitly; never convert a diagnostic or skipped gate into a pass.
