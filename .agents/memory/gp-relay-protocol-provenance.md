@@ -66,3 +66,28 @@ override that instruction.
 **How to apply:** Sign the exact method/path/current Unix-seconds tuple. Preserve
 independent credential channels and report a live authenticated 200 separately
 from fixture success, configured names, GitHub publication or deployment identity.
+
+A healthy GP receiver readiness response is not PCM or receipt-custody
+qualification.
+
+**Why:** Live readiness passed while the authenticated PCM inventory remained
+empty. The reviewed receiver readiness gate checks initialization and
+critical-route regulatory citation coverage, not PCM boot, action enforcement,
+receipt signatures or retained custody.
+
+**How to apply:** Inspect each predicate in its own scope. Verify the actual
+traffic-serving deployment and worker imports through the receiver's authorized
+environment; this QS workspace's deployment logs describe a different service.
+
+Confirm the public domain's actual backend before applying a receiver deployment
+repair. A Cloud Run tag/digest match does not establish public routing or the
+worker's loaded source.
+
+**Why:** Console inspection found a candidate image matching the receiver's
+current commit-named tag while public PCM provenance remained inconsistent.
+An empty Cloud Run domain-mapping list and unavailable load-balancer views did
+not resolve whether that candidate served the public domain.
+
+**How to apply:** Retain a confirmed domain/load-balancer route or a witnessed
+request bound to the serving revision. Treat unavailable metadata and missing
+log-query matches as UNKNOWN, not proof that a service or route is absent.
