@@ -19,6 +19,7 @@
 
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 interface PkgJson {
   name?: string;
@@ -62,9 +63,14 @@ function spdxId(name: string): string {
 }
 
 /** Resolve a dependency's installed version from the nearest node_modules. */
-function installedVersion(rootDir: string, dep: string): string | null {
-  const pj = readJson(path.join(rootDir, "node_modules", dep, "package.json"));
-  return pj?.version ?? null;
+function installedManifest(workspaceDir: string, dep: string, rootDir: string): string | null {
+  if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(dep)) throw new Error("INVALID_DEPENDENCY_NAME");
+  for (let dir = workspaceDir; ; dir = path.dirname(dir)) {
+    const file = path.join(dir, "node_modules", dep, "package.json");
+    const pj = readJson(file);
+    if (pj?.name === dep && pj.version) return file;
+    if (dir === rootDir || dir === path.dirname(dir)) return null;
+  }
 }
 
 function listWorkspacePackageDirs(rootDir: string): string[] {
@@ -79,6 +85,28 @@ function listWorkspacePackageDirs(rootDir: string): string[] {
     }
   }
   return dirs;
+}
+
+/** Bind source inventory freshness to actual manifests and lock bytes, not mtime. */
+export function sourceSbomInputDigest(rootDir: string): string {
+  const inputs = ["pnpm-lock.yaml", "package.json", ...listWorkspacePackageDirs(rootDir)
+    .map(dir => path.relative(rootDir, path.join(dir, "package.json")))];
+  if (existsSync(path.join(rootDir, "scripts/package.json"))) inputs.push("scripts/package.json");
+  const hash = createHash("sha256");
+  for (const relative of inputs.sort()) {
+    hash.update(relative.split(path.sep).join("/") + "\0");
+    hash.update(readFileSync(path.join(rootDir, relative)));
+    hash.update("\0");
+  }
+  for (const dir of listWorkspacePackageDirs(rootDir).sort()) {
+    for (const dep of Object.keys(readJson(path.join(dir, "package.json"))?.dependencies ?? {}).sort()) {
+      hash.update(path.relative(rootDir, dir).split(path.sep).join("/") + "\0" + dep + "\0");
+      const installed = installedManifest(dir, dep, rootDir);
+      hash.update(installed ? readFileSync(installed) : "NOT_INSTALLED");
+      hash.update("\0");
+    }
+  }
+  return hash.digest("hex");
 }
 
 /**
@@ -113,7 +141,8 @@ export function buildSourceSbom(
     add(pj.name, pj.version ?? "0.0.0", "workspace package");
     for (const [dep, range] of Object.entries(pj.dependencies ?? {})) {
       if (range.startsWith("workspace:")) continue; // captured as its own pkg
-      const resolved = installedVersion(rootDir, dep);
+      const manifest = installedManifest(dir, dep, rootDir);
+      const resolved = manifest ? readJson(manifest)?.version : null;
       add(
         dep,
         resolved ?? range,
@@ -135,6 +164,8 @@ export function buildSourceSbom(
       creators: ["Tool: enclave-source-sbom"],
       comment:
         "SOURCE / dependency SBOM generated from the repo + node_modules. " +
+        "Scope: workspace packages and their direct runtime dependencies; not full transitive or native ABI closure. " +
+        `SOURCE_INPUT_SHA256=${sourceSbomInputDigest(rootDir)}. ` +
         "NOT the built-image SBOM — the authoritative production SBOM is " +
         "produced by deploy/airgap/build-airgap.sh (syft over the Docker image).",
     },
@@ -150,6 +181,10 @@ if (invokedDirectly) {
   const rootDir = path.resolve(process.cwd(), "../..");
   const outDir = path.join(rootDir, "deploy", "airgap", "out");
   const outFile = path.join(outDir, "sbom.spdx.json");
+  if (existsSync(outFile)) {
+    const prior = JSON.parse(readFileSync(outFile, "utf8"));
+    if (prior.name !== "verification-enclave-source-sbom") throw new Error("REFUSING_TO_OVERWRITE_NON_SOURCE_SBOM");
+  }
   const sbom = buildSourceSbom(rootDir);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(outFile, JSON.stringify(sbom, null, 2) + "\n", "utf8");

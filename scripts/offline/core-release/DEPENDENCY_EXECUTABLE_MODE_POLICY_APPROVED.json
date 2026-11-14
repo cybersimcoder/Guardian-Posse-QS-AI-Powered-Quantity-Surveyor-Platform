@@ -1,0 +1,42 @@
+{
+  "schema": "gp.dependency-compiled-cli-copy-mode-policy.v1",
+  "approval": "OPERATOR_APPROVED_EXACT_COMPILED_CLI_COPY_MODE",
+  "executionAuthorized": false,
+  "purpose": "EXACT_COMPILED_CLI_MODE_IN_FUTURE_PRIVATE_COPY_ONLY",
+  "sourceCommit": "ccbab141b6e1101fefea2924ebe296e42d53d053",
+  "buildReceiptSha256": "a58a7ae59100f8903fd6ca1247e044149bd5a66f636b93acfd234701fed35075",
+  "stoppedDependencyReceiptSha256": "995a285eaf7f00bf6407c6387110674022ba146ae3d8e551206c321c65e25355",
+  "declaredBin": {
+    "manifest": "lib/nucleus-sdk/package.json",
+    "manifestSha256": "1768e9a5cefc139a4f2a6155f16f26b9092fba92463ee57d19d9658e7285f132",
+    "command": "nucleus-field",
+    "target": "dist/bin/nucleus-field.js"
+  },
+  "rule": {
+    "path": "lib/nucleus-sdk/dist/bin/nucleus-field.js",
+    "kind": "regular_file",
+    "bytes": 15164,
+    "sha256": "2cb531d6dea5544cf23d7166aa4745a985d2aa6ca57819a3ad542dda8adec562",
+    "retainedExecutableObserved": false,
+    "futurePrivateCopyMode": "0755",
+    "historicalCompiledModeAttested": false
+  },
+  "requirements": [
+    "Reverify the exact source, build receipt, artifact inventory and declared-bin manifest before applying any future copy rule.",
+    "Apply only to a freshly created private candidate copy; never chmod the retained build, selected checkout or consumed output.",
+    "Verify the regular-file identity, exact size and SHA-256 before and after copying and setting its mode; record the transformation separately.",
+    "Keep all other content, mode, source, tool, runtime and output integrity checks unchanged.",
+    "Preserve both consumed attempts and their receipts, logs, stores, caches and original inputs.",
+    "No automatic retry, recovery, self-approval or policy broadening."
+  ],
+  "notAuthorized": [
+    "Mac filesystem changes, new attempt creation or resumption",
+    "Node or pnpm execution and registry downloads",
+    "application execution, rebuild or installation",
+    "state, services, devices, Keychain or certificate probes",
+    "signing, notarization, publication or release acceptance"
+  ],
+  "producerSupport": "IMPLEMENTED_NOT_NATIVE_QUALIFIED",
+  "nativeCompatibility": "NOT_QUALIFIED",
+  "releaseReady": false
+}

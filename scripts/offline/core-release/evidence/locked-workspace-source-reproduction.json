@@ -1,0 +1,50 @@
+{
+  "schema": "gp.source-only.locked-workspace-reproduction.v1",
+  "evidenceBasis": "DISPOSABLE_LINUX_SOURCE_FIXTURE_NOT_NATIVE_MAC_ACCEPTANCE",
+  "approvalScope": "PREPARE_SOURCE_ONLY_DEPLOYMENT_REGRESSION_AND_REPAIR",
+  "pnpmVersion": "10.26.1",
+  "fixtureToolCliSha256": "91dc5fc978bf3af46c9388f4342a35897b70ae0acfaaab478acaba16677483f5",
+  "fixtureToolBundleSha256": "4f8c554a65804fd2b176c636fed278761236d763727be7bb96ed0e609e925f61",
+  "fixtureToolIsAttestedMacTool": false,
+  "upstreamLegacyHandlerFindings": [
+    "frozenLockfile: false",
+    "preferFrozenLockfile: false",
+    "useLockfile: opts.nodeLinker !== \"hoisted\"",
+    "rawLocalConfig frozen-lockfile: false"
+  ],
+  "fixtureRegistry": "TEMPORARY_LOOPBACK_HTTP_ONLY_NO_EXTERNAL_REGISTRY",
+  "fixtureRegistrySubstitution": "ONLY_REGISTRY_ARGUMENT_CHANGED_IN_TEST_NOT_EXPOSED_BY_PRODUCTION_PLAN",
+  "lockedVersion": "1.0.0",
+  "newerAvailableVersion": "1.1.0",
+  "historicalLegacyHoistedDeployment": {
+    "requestedFrozenConfiguration": true,
+    "selectedVersion": "1.1.0",
+    "sourceLockBytesUnchanged": true,
+    "deploymentModulesLockRecordedSelectedVersion": true,
+    "deploymentRootLockPresent": false
+  },
+  "replacementFrozenWorkspaceInstall": {
+    "selectedVersion": "1.0.0",
+    "sourceLockBytesUnchanged": true,
+    "installedModulesLockRecordedLockedVersion": true,
+    "newerTarballRequested": false,
+    "workspaceAssetAndLicensePreserved": true,
+    "changedManifestRefusedWithOutdatedLockError": true,
+    "missingLockRefusedWithoutCreatingLock": true,
+    "emptyOfflineStoreRefusedWithoutNetworkFallback": true
+  },
+  "regressionCommand": "node --test scripts/offline/core-release/tests/locked-workspace-plan.test.mjs",
+  "testsPassed": 6,
+  "testsFailed": 0,
+  "testsSkipped": 0,
+  "historicalProcedureFilesModified": false,
+  "newNativeCommandEnabled": false,
+  "nativeProducerIntegrated": false,
+  "sourceCandidateLayout": "COMPLETE_WORKSPACE_NOT_PORTABLE_DEPLOYMENT_NODE_MODULES",
+  "hoistedFilterProvesMinimalDependencyClosure": false,
+  "assemblyAndRuntimeClosureQualified": false,
+  "previousContentScopeReusableWithoutReview": false,
+  "preparationBlockerCleared": false,
+  "executionAuthorized": false,
+  "releaseReady": false
+}

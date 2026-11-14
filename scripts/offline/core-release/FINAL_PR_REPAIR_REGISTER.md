@@ -1,0 +1,397 @@
+# Mac release preparation — retained repairs and gaps for the final PR
+
+## Standing delivery requirement
+
+The user requires repairs, discovered gaps, evidence and verification results
+to be retained for a **final PR**, not lost between field attempts or chats.
+Update this register as work progresses. Keep repaired, source-tested,
+field-observed and still-unqualified states distinct.
+
+This register does **not** create/push a PR, promote a source branch, authorize
+another Mac attempt, or qualify an installation. Preserve original source,
+retained builds and all consumed attempt directories. Do not include private
+logs, raw file maps, key material, credentials or customer state in a PR.
+
+## Repairs to carry
+
+### Mac continuation — frozen preparation command integrated
+
+The maintained `materialize-production-dependencies.mjs` now calls the tested
+normal frozen workspace install instead of legacy deploy. Existing preflight,
+native Node, source/build/tool, exact-copy mode, environment, timeout and
+before/after integrity checks remain. The compiled-CLI wrapper carries the new
+`MODE_AWARE_FROZEN_WORKSPACE_REVIEW_REQUIRED` result. The new final preparation
+status is `FROZEN_WORKSPACE_INSTALLED_REVIEW_REQUIRED`, not a portable candidate.
+The complete private workspace is retained; no old `dependencies/` payload or
+`dependency-file-map.json` is emitted for an incompatible copier. Root and
+installed lock hashes bind metadata observations only; selected-graph, content,
+resource, runtime and release flags remain unqualified.
+
+Source verification: **62 producer tests, 17 assembly tests and 6 lock-plan
+tests passed**, across the combined run and its focused lock-test correction.
+The two initially failing lock tests were incorrectly deriving their historical
+negative control from the newly repaired producer; they now preserve the exact
+old command locally. Real pnpm again reproduced old selection drift and proved
+normal frozen selection preserved the pin. A source-declared non-executable
+CLI became executable under normal install; the strict source gate correctly
+refused it. The compiled exact-copy policy remained narrow and passed.
+Workspace-only installs can omit `.modules.yaml`; the installed lock is bound,
+without inventing that cache or treating it as required proof.
+
+No native operation or new grant was performed. The old 13-file handoffs remain
+historical: the current producer requires the additional locked-plan module and
+must be delivered with its complete fresh module closure. Corrected content and
+customer runtime projection remain the next packaging gates; no policy was
+activated. The canonical repository's protected live `master` was read through
+authenticated GitHub metadata and differs from the local repair source.
+No review branch was pushed, no PR opened and no default branch advanced.
+The next operator handoff must use a reviewed, retrievable source pin rather
+than invent a Mac command against unpublished repairs. See WI-SIGN-40.
+
+| Area | Retained implementation and tests | Evidence / remaining limit |
+| --- | --- | --- |
+| Read-only source inspection | `../mac-isolated-build-source.cjs`; `../test-build-isolated-mac-hub.cjs` | Use index/tree/bytes with optional locks disabled, not Git status/clean filters. Keep the regression tests. |
+| Receipt sizing and diagnostics | `stage_plan_handoff.py`; `tests/test_stage_plan_handoff.py` | Receipt cap aligned to the maintained producer's 32 MiB cap; external hashes remain required. Retain role/size diagnostics. |
+| Exact retained-source policy | `retained-build-compatibility.mjs`; policy proposal/approved JSON; `tests/production-dependencies.test.mjs` | Missing historical toolchain metadata has an explicit exact-source policy, not a manifest rewrite or runtime acceptance. |
+| Hook-safe package-manager invocation | `materialize-production-dependencies.mjs`; `tests/production-dependencies.test.mjs` | Disable pnpmfile and lifecycle hooks before manager startup; keep frozen production-only deployment and isolated configuration/store. |
+| Exact compiled-CLI permission correction | `compiled-cli-copy-preparation.mjs`; `DEPENDENCY_EXECUTABLE_MODE_POLICY_*.json`; `tests/production-dependencies.test.mjs` | **Field-observed applied:** only the hash-bound copied CLI changed 0644→0755; original inputs reverified PASS. Full dependency preparation then stopped on the separate content gate. |
+| Reviewed handoff and cancellation | `mode_copy_preparation_handoff.py`; `render_mode_copy_review.py`; `run-compiled-cli-preparation.mjs`; `tracked-preparation-runner.mjs`; corresponding Python/Node tests | Old nine-file procedure stays unchanged. New claims are exclusive; live manager groups receive cooperative abort before outer force termination. Mac cancellation remains unqualified. |
+| Read-only drift and content diagnostics | `inspect_dependency_drift.py`; `inspect_dependency_material.py`; their renderers and tests | Return bounded metadata only. Neither diagnostic changes policy, resumes an attempt, nor establishes release acceptance. |
+| Inactive exact-file content copy candidate | `dependency-content-copy.mjs`; `reviewed-dependency-content.mjs`; `DEPENDENCY_CONTENT_POLICY_PROPOSAL.json`; `tests/dependency-content-copy.test.mjs` | Source-only approval recorded. Proposed 13 exact retains / two exact fixture omissions; no wildcard, no original mutation. Production adapter remains hard-blocked on deployment-lock provenance; no native producer/handoff integration or active policy. |
+| Read-only actual-lock comparison | `inspect_dependency_locks.py`; `render_dependency_locks.py`; `tests/test_dependency_locks.py` | **Field-observed:** all three root locks matched their bindings and original Git; the deployment modules lock contains four different targeted versions. All eight deployed pins/manifests match prior public observations. Legacy selection was subsequently reproduced in source fixtures; native assembly remains blocked. |
+| Lock-preserving source replacement | `locked-workspace-plan.mjs`; `tests/locked-workspace-plan.test.mjs`; `LOCKED_WORKSPACE_SOURCE_REPAIR.md` | **Reproduced/source-tested:** pnpm 10.26.1 legacy hoisted deploy resets frozen behavior and selects a newer fixture version without changing source lock bytes. Normal frozen install retains the pin. Replacement plan is source-only and needs full-workspace assembly/content review before native integration. |
+| Source-only workspace assembly | `frozen-workspace-assembly.mjs`; `tests/frozen-workspace-assembly.test.mjs`; extended real-pnpm pipeline; `FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md` | **Implemented/source-tested:** fresh-copy inventory verification preserves internal workspace package links, assets/modes and both locks, and records exact installer-cache omissions. Native entry/CLI refuses; qualified resource projection, content review and target closure remain blocked. |
+
+## Latest retained field finding
+
+See [operator-observation summary](evidence/mode-copy-stopped-observation.json).
+The original uploaded report's byte and semantic hashes are retained there;
+the detailed private receipts remain on the Mac. This is operator-returned
+evidence, **not** independent host attestation.
+
+- Source/build identity and all 13 reviewed procedure hashes matched.
+- The exact compiled CLI transformation was recorded with SHA-256
+  `5a7961a79dd2c24c2abec00a6568216342b25b210ece9869edc2d9bee703179f`.
+- `originalRetainedInputsReverification: PASS`.
+- Corrected preparation stopped with `PRIVATE_KEY_CONTENT_REFUSED`.
+- Its claim/approval is consumed. Do not reuse or rename the output.
+- No accepted dependency candidate, application launch, installation, signing,
+  Keychain access or release readiness was reported.
+
+### Follow-on read-only inspection and public comparison
+
+See [public marker review](PUBLIC_DEPENDENCY_MARKER_REVIEW.md)
+and its [retained metadata](evidence/public-dependency-marker-provenance.json).
+
+- The operator inspected **38,399 files / 340,269,266 bytes**: 15 flagged files,
+  zero unfollowed links, no truncation; receipt bindings matched.
+- Independently downloaded the **eight exact public npm versions**. Verified
+  archive registry SHA-512, and matched **all 15 file hashes/sizes and eight
+  manifest hashes** with the returned metadata.
+- Public text/binary inspection separated **13 documentation/parser/library
+  delimiter matches** from **two escaped PEM-shaped fixture strings**, in Clerk
+  fixture declarations and the ImapFlow TLS test fixture. No key body was
+  printed/retained and no vendor code was executed.
+- **Do not declare all 15 harmless or admit the fixtures.** Public provenance
+  is not credential safety, necessity in production, publisher authentication,
+  original-lockfile verification, or native qualification.
+- No policy was relaxed and no new attempt or removal was authorized.
+
+### Source-only repair candidate and newly identified lock gap
+
+The operator authorized **Prepare repair and tests** only. See
+[source candidate review](DEPENDENCY_CONTENT_SOURCE_REPAIR.md) and
+[retained source/export/lock metadata](evidence/dependency-content-source-review.json).
+The new engine successfully exercised synthetic fresh-copy retention, exact
+fixture omission, immutable transformation creation and drift refusal. The fixed
+production adapter cannot accept arbitrary caller scope or execute from a CLI.
+
+The separate Git source-lock check matched four observed package integrity
+entries but found four observed versions absent: Clerk backend 3.28.0, Google
+Storage 7.22.0, ImapFlow 1.7.8 and jose 6.2.17. This did **not** pass a complete
+lock-provenance check. It is not evidence of tampering or a fresh read of the
+retained Mac lock. The production adapter now hard-refuses pending read-only,
+hash-bound retained/deployment lock reconciliation, even if its exact content
+scope policy were approved. No source policy activation or new Mac operation
+was authorized.
+
+### Returned actual-lock comparison
+
+See [retained lock observation](evidence/dependency-lock-operator-observation.json).
+The comparison completed with receipt/inventory bindings matched, 19 metadata
+files / 5,846,522 bytes read, and no observed metadata changes during reads.
+The returned report is operator evidence, not independent host attestation.
+
+- The retained build, normalized copy and working-source root locks all match
+  the original Git lock: SHA-256 `5474bdf35847b555f1acc338aa45f3b044461b4aa80d74c2f05733d403b4892d`,
+  631,486 bytes each. The observed difference is **not an unexplained change to
+  those three root-lock files**.
+- The optional deployment-root lock was absent. The modules lock was present:
+  SHA-256 `b420f2bd0e24c9f89b8c426caa1c14f07d35ac10f58247452463cd2b03b6fb8f`,
+  186,824 bytes. A deployment/pruned lock need not have the same whole-file hash;
+  the material finding is the following targeted version difference.
+
+| Package | Bound source lock | Current deployment modules lock |
+| --- | --- | --- |
+| `@clerk/backend` | `3.23.1` | `3.28.0` |
+| `@google-cloud/storage` | `7.19.0` | `7.22.0` |
+| `imapflow` | `1.3.1` | `1.7.8` |
+| `jose` | `6.2.4` | `6.2.17` |
+
+All eight targeted deployed versions/integrity entries and current manifest
+hashes match the prior public-package observations. This does not prove the
+complete selected graph, explain the resolution mechanism or establish tampering.
+Deployment metadata remains a current observation, not a historical seal.
+
+The maintained producer requests frozen configuration for `deploy --legacy
+--prod` and checks the working source lock's unchanged hash afterward. The
+reported state shows why those checks alone do not establish that deployed
+versions came from that lock. Reproduce the exact selection behavior in
+disposable source fixtures before proposing a lock-preserving deployment repair.
+Do not infer that pnpm ignored a specific option without that reproduction.
+Keep the existing production block, inactive content policy, retained outputs
+and all consumed grants unchanged. No new preparation is authorized.
+
+### Source reproduction and frozen-install replacement plan
+
+The operator approved preparing the source-only regression and repair. See
+[repair and integration design](LOCKED_WORKSPACE_SOURCE_REPAIR.md) and
+[source reproduction](evidence/locked-workspace-source-reproduction.json).
+The installed pnpm 10.26.1 legacy handler explicitly resets frozen enforcement
+and disables lockfile use for hoisted deployment. A real disposable
+loopback-registry fixture reproduced a newer selection while source lock bytes
+stayed unchanged. A normal frozen production install retained the locked
+version; changed manifests, missing locks and empty offline stores failed.
+
+The new plan rejects the historical command as a lock-preserving operation and
+retains hook/manager/isolation protections. It is **not integrated into the
+historical producer**, is not a portable node_modules bundle, and does not
+authorize a new Mac attempt. The complete-workspace mapping and renewed content
+review are explicit remaining gates, not silently waived source-repair claims.
+
+### Source-only assembly adapter
+
+The operator approved preparing the assembly adapter. See
+[implementation and limits](FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md).
+The generic fresh-copy engine now preserves the reviewed workspace layout and
+bounded internal package links. The extended real-pnpm pipeline assembled the
+actual frozen synthetic workspace, not a manually approximated tree.
+
+The first integration check correctly refused host-absolute installer metadata.
+Besides `.modules.yaml`, normal pnpm installation writes
+`.pnpm-workspace-state-v1.json`. Both exact installer-cache names are now excluded
+with their input hashes/sizes/modes retained in the transformation. No source
+bytes or lockfile were rewritten to bypass the guard. Credential/private-marker
+refusals still apply to those caches before exclusion.
+
+Current byte inventory does not prove qualified install execution, original
+source/build authority or runtime closure. The fixed native adapter and direct
+CLI refuse. No customer resource projection or Mac operation is enabled.
+
+## Open gaps — must remain visible in the final PR
+
+| Gap | Required disposition; no silent waiver |
+| --- | --- |
+| Dependency-content refusal, public paths now identified | All 15 match exact public vendor bytes. Review exact bindings for 13 delimiter/example files separately from the two PEM-shaped fixture strings. Keep the scanner unchanged pending a coherent reviewed repair; public provenance alone never admits private fixture material. |
+| Fixture material appears escaped inside declarations/source | Clerk's fixture declaration and ImapFlow's TLS fixture contain decoded PEM-shaped strings. Do not treat the raw-file diagnostic shape as a clean verdict. Review package exports/imports and selected app use before any exact-file exclusion from a fresh copy. No broad pruning or vendor-byte rewrite. |
+| Field-observed deployment versions differ from the bound source lock | Actual root locks match original Git and their inventories. The modules lock contains the four different versions above. Same-version source fixtures reproduced the legacy selection mechanism and validated normal frozen installation; native assembly and complete graph acceptance remain blocked. Do not mutate Mac locks, rerun native pnpm or relax the production blocker. |
+| Workspace adapter is not a qualified customer Hub resource map | Generic source assembly and bounded link/mode/lock preservation are implemented and tested. Native approval composition, qualified resource/entrypoint mapping, bin/runtime import and ABI acceptance remain blocked. Never pass this layout to the historical node_modules-only copier or weaken its link guard. |
+| Old exact content proposal is bound to re-resolved versions | Correctly locked dependencies can have different bytes, manifests and fixture paths. Preserve the old public evidence/inactive proposal and review the correct output separately; no automatic reuse or blanket package exemption. |
+| Source copy candidate not integrated into a new native producer | Inactive proposal and source tests are not an enabled Mac operation. Future integration must preserve original source/build/tool/Node/policy, hook, manager and before/after integrity gates and requires separate review after lock reconciliation. |
+| Strict refusal lacks a sanitized offending-path summary | Current receipts give the reason only. Retain this diagnostic gap; future changes must be bounded, content-free and separately reviewed rather than rewriting consumed receipts/procedure bytes. |
+| Historical compiled inventory lacks executable modes | Current-retained comparisons are not historical mode attestation. Keep the separate copy transformation; never backfill or relabel old evidence. |
+| Production dependency/import/data/native ABI closure | Successful pnpm or a fixed mode does not establish closure. Complete evidence is still absent. |
+| Full resource assembly and native app acceptance | Dependency outputs alone are not complete Hub resources, licenses, runtime assets or a witnessed application workflow. |
+| Actual native interruption/recovery behavior | Linux child-group tests are source-fixture evidence, not witnessed Mac cleanup/recovery. Forced fallback must retain uncertainty. |
+| Real app/PKG signing and notarization | Existing certificate approvals are not another probe grant. Do not repeat consumed probes or imply signing/Apple notarization/publication occurred. |
+
+## Verification to retain
+
+Recorded focused checks from this preparation work:
+
+- Production/policy suite: **62 passed**, including compiled-artifact fixtures
+  and real offline pnpm deployment in disposable Linux fixtures.
+- Earlier handoff/drift/staging suites: **9 + 8 + 15 passed**.
+- Corrected-handoff suite: **12 passed**.
+- Tracked-runner suite: **5 passed**; compiled deployment was additionally
+  rechecked using the tracked runner.
+- Metadata-only material diagnostic: **10 passed**, covering non-export of
+  synthetic PEM bodies/source snippets, literal-marker versus text-shape
+  categories, nested module-scope package identity, bound receipts, no link
+  following, oversized-file refusal and capped findings. The stopped deployment
+  is not historically sealed by its receipt; returned file hashes are current
+  local observations, never automatic acceptance or a scanner exception.
+
+These are named source-check results at their respective change boundaries,
+not a claim that every project workflow passed or a substitute for target
+qualification. Retain test commands, subsequent changes and any invalidated
+results when preparing the final PR.
+
+Content-repair verification: **44 new source tests passed**. The unchanged
+production/policy suite also passed **62 tests**, including its real offline
+pnpm fixtures. The source-lock comparison remains an explicit unresolved
+finding and is not included among those passing tests.
+
+Read-only lock-comparison verification: **22 source tests passed**, including
+unknown-integrity versus mismatch separation, unsupported YAML/duplicate target
+entries, root/input/receipt bindings, missing optional and required locks, privacy,
+read limits, unsafe parents, links and final metadata-change detection. The same
+targeted parser independently reproduced the four matched/four absent observed
+versions on the pinned Git source lock. This is not the missing actual Mac lock
+comparison and does not resolve or remove the production blocker.
+
+Lock-preserving source replacement: **6 tests passed, zero skipped**, including
+real pnpm 10.26.1 and a loopback-only synthetic registry. The historical builder
+selected 1.1.0 despite a 1.0.0 source pin and unchanged source lock bytes; the
+normal frozen-install plan selected 1.0.0. Exact pnpm failure classes were checked
+for manifest drift, missing lock and empty offline store, including no network
+fallback. These source results do not attest the Mac tool or qualify a native
+assembly. No historical procedure implementation was modified.
+
+Assembly verification: **23 focused tests passed, zero skipped**: 17 assembly
+tests plus six frozen-plan/pipeline tests. The extended pipeline uses actual
+pnpm-generated workspace links after the frozen install, preserving the pinned
+version through assembly. It covers fresh-output exclusivity, before/after
+inventory binding, privacy/content refusals, link targets, read budgets,
+source/output drift, metadata exclusions and receipt hardlink replacement.
+These checks do not verify native source/build/tool authority or customer
+resource/import/ABI closure. No full-project workflow pass is claimed.
+
+## Customer-workspace and installer repairs retained for release review
+
+### Corrected dependency content and native handoff (14 November 2026)
+
+The previous public-content proposal was tied to the **re-resolved** Mac
+deployment versions; it is still NOT_GRANTED and cannot approve the corrected
+frozen graph. Added a separate, bounded, credential-free, read-only public
+registry reviewer (`review_locked_public_content.py`) and four source tests.
+Its retained report (`evidence/corrected-locked-public-content-review.json`)
+binds eight targeted official archive SRI values to the **current workspace
+source lock**, verifies archive hashes and package identities, and records only
+marker-file names, sizes, hashes and coarse classifications. It does not export
+any marker body. The selected native dependency graph, Mac-downloaded archive
+bytes, transitive closure, publisher signature and actual runtime imports were
+**not** verified. The corrected review found marker-bearing public files,
+including PEM-shaped fixture material. Every one remains **DENIED_PENDING_EXACT_
+CONTENT_POLICY_REVIEW**. In particular, neither changed package version nor
+matching public SRI is permission to copy a fixture into a customer package.
+
+Native packaging is **NOT INTEGRATED**: the existing app-only builder consumes
+a separately inventoried `hub-runtime`, but the frozen-workspace assembly still
+has no reviewed projection of compiled entrypoints, data and dependency links
+into that runtime. The generic copy cannot be treated as a customer package.
+The historical deployment lock still reflects newer re-resolved dependencies,
+and all three historical preparation attempts remain consumed. No native
+builder, signing, installer, PKG or installation was run in this Linux workspace.
+
+The operator chose to run reviewed Mac steps personally. Before providing any
+new execution command, transfer a fresh reviewed source revision including
+these repairs, independently verify its pin, complete the exact content policy
+and resource/import/ABI closure, compose the native approval/receipt gates,
+and choose **new** private output paths. Do not replay the 13 historical
+procedures against a consumed attempt or reuse the retained build as though
+it contained the newly changed source. The maintained app-only/PKG verifiers
+and Apple signing-policy validators are still required. The app, Installer PKG
+and notarization have different authorities; the current source contains no
+native signed release. Installed startup and real customer create/reload/
+selection require witnessed Mac/browser acceptance, not mocked tests.
+
+### API, Pi bundle and SBOM (14 November 2026)
+
+Rebuilt the API from current inputs and refreshed the 237-file Sovereign
+delivered inventory. The API input fingerprint and inventory check pass, and
+the three native-delivery hash tests pass. Rebuilt Guardian QS and Grid with
+their required Pi base paths; both frontend provenance identities validate.
+The Pi bundle check then reached the actual bundle builder but its HEAD request
+**timed out after 120 seconds with no bytes** while staging the API runtime.
+The staging path still uses legacy pnpm deploy (known not to enforce frozen
+selection in the hoisted native preparation). A fresh API build or checksum
+refresh alone cannot qualify this bundle. Do not lengthen the timeout and call
+it fixed, bypass the provenance gate, or ship a stale cached bundle. Preserve
+the build log as diagnostic evidence without including credentials in the PR.
+
+The enclave monitor previously used SBOM file mtime as freshness evidence.
+It now checks the document's generation time and validates a bound digest of
+source manifests, source lock and installed direct-dependency manifests.
+Source SBOM generation resolves each workspace's installed dependency rather
+than looking only at root node_modules; it refuses to overwrite a non-source
+SBOM. Added tests for touched old documents, future/malformed documents,
+source drift and changed installed dependency bytes. **21 focused API tests
+passed** (including three delivery tests); API typecheck and build passed.
+A fresh source/direct-dependency SBOM now passes the development freshness
+check, explicitly **not** image qualification; production policy rejects any
+unqualified SBOM freshness pass because subject/provenance is not checked by
+that function. The built-image SBOM
+still needs actual enclave image construction and subject-bound review on an
+appropriate container host. PQC/audit-anchor skips are also not passes.
+
+This is a **PR-ready change register**, not an opened PR. The current checkout
+is on master and has a configured internal source remote; no new review
+branch, signed release, Mac transfer, upload, cloud publish or PR was created.
+Before a PR, review regenerated frontend exports separately from intended
+source changes, rerun invalidated checks, and include only approved public
+evidence. Do not embed Mac customer state or raw logs.
+
+The customer setup guide previously used a browser-local preview profile while
+the package panel independently selected a server-authorized workspace. Setup
+now takes its name and slug from the membership-checked package response. An
+explicit unauthorized workspace URL is denied instead of silently using another
+tenant. The workspace selector updates the setup URL, remounts scope-sensitive
+panels, and waits for owner/workspace progress rehydration before showing inputs.
+Creation/opening now exposes a workspace-bound setup link. Successful creation is
+kept visible when the subsequent details read fails; saving again does not repeat
+the creation request. These changes do not replace or weaken server authorization.
+
+Verification: **9 launch tests and 29 setup tests passed, none skipped**, plus the
+Composer type check. New rendered tests exercise preview-profile rejection,
+unauthorized URL denial and retention of successful creation across refresh
+failure. The preview screenshot verifies the signed-out page only. The signed-in
+browser lifecycle, real customer save/reload and installed Mac lifecycle remain
+separate acceptance checks; mocked responses do not establish database or hardware
+acceptance. No customer records were created for these tests.
+
+Regenerated the shared-runtime checksum inventory for the files currently present:
+**237 delivered files checked**; all **3 native-delivery integrity tests passed**.
+This is checksum reconciliation, **not** a new compiled release, source-freshness
+qualification, signature, or acceptance of the historical Mac dependency graph.
+The earlier whole-project run stopped at those three failures; the entire
+whole-project workflow has not been rerun or represented as passing.
+
+Three synthetic installer fixtures omitted the key-provisioning entrypoint now
+called by the real installer. Added explicit no-op provisioning stubs in the
+argument, repeatability and peer-auth fixtures, consistent with their mocked
+Postgres/package/service boundaries. This avoids running the private key writer
+under inherited cloud credentials. Production provisioning remains unchanged.
+Argument-test failures now retain bounded synthetic diagnostic output. All
+twelve shell suites in the configured offline-installer workflow passed across
+the focused reruns, including **25 argument** and **26 repeatability** checks.
+The workflow's earlier failed status is not a new full-workflow pass.
+
+### Still blocking a working signed release
+
+- The new source repairs must be included in a separately pinned release source;
+  neither the retained build nor an installed Mac silently receives these edits.
+- Correct-version frozen dependencies still need an exact content review,
+  qualified Hub resource/entrypoint projection and composed native producer
+  authority. The inactive content proposal and deployment-lock blocker remain.
+- App/Installer signing, notarization where required, relocation, startup,
+  customer-workspace acceptance and recovery must run on the actual Mac with
+  separately qualified native tools and identities. None occurred here.
+- The Pi-bundle freshness workflow separately reported stale compiled API inputs
+  and a 503 bundle response. Checksum refresh alone does not repair that build.
+- The enclave monitor separately reported an aged SBOM and skipped signing/anchor
+  checks. Neither a timestamp edit nor skipped checks can close those gaps.
+
+No historical procedure, public evidence pin, consumed attempt, working Mac,
+signing identity or cloud publication was changed. These remaining gaps prevent
+calling the current source a signed or customer-ready release.
+
+## Final-PR checklist
+
+- [ ] Include maintained repairs, focused regressions, operator SOP changes and this register.
+- [ ] Link retained sanitized observations; keep private evidence and key bytes out.
+- [ ] State which findings are repaired, field-observed, source-tested, blocked or unqualified.
+- [ ] Reconcile new repairs with the exact reviewed/transferred source; do not alter historical build records.
+- [ ] Re-run checks invalidated by final changes and disclose unrelated/pre-existing failures separately.
+- [ ] Keep native qualification and signing/publication approvals separate from opening/reviewing the PR.
+- [ ] Preserve unresolved gaps explicitly; never convert a diagnostic or skipped gate into a pass.

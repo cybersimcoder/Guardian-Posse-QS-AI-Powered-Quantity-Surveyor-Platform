@@ -1,0 +1,21 @@
+{
+  "schema": "gp.retained-build-dependency-policy.v1",
+  "approval": "NOT_GRANTED",
+  "purpose": "PRODUCTION_DEPENDENCY_CANDIDATE_ONLY",
+  "sourceCommit": "ccbab141b6e1101fefea2924ebe296e42d53d053",
+  "sourceInventorySha256": "d1f59154d4fe7a6d3e2d6fb151aab0a6fd4d4e98cb598ad6acdbd494080352bd",
+  "buildReceiptSha256": "a58a7ae59100f8903fd6ca1247e044149bd5a66f636b93acfd234701fed35075",
+  "buildNode": "26.10.0",
+  "preparationNode": "22.23.5",
+  "pnpmVersion": "10.26.1",
+  "pnpmEntrySha256": "b276da51dc8ca5b0d3ee3371695b50fc8b3244b281b091c63a3f082a88dadeb9",
+  "sourceFiles": {
+    "package.json": "38ced23e232f127903b128d9360a6cc3f7fcd184ac9216e2a73a0e475f7ebb83",
+    "artifacts/api-server/package.json": "d91bc62867326a72c93dbdf35f5d2815474cb06431f5d56a8fa05f2b88c83c58",
+    "artifacts/api-server/build.ts": "024f3cf1c0b9e06fd381399a707aaddb4ff05fa4f235d35780a5432355ed281e",
+    "pnpm-lock.yaml": "5474bdf35847b555f1acc338aa45f3b044461b4aa80d74c2f05733d403b4892d",
+    "pnpm-workspace.yaml": "74e788f48982f9ea6bd84dc79d007a0b63bc46c0576398ba94f1a73d42e14a04"
+  },
+  "nativeCompatibility": "NOT_QUALIFIED",
+  "releaseReady": false
+}

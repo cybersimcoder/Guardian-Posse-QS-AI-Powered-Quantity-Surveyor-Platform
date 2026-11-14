@@ -1,0 +1,56 @@
+{
+  "schema": "gp.dependency-content-source-review.v1",
+  "sourceApproval": "SOURCE_ONLY_REPAIR_AND_REGRESSION_TESTS",
+  "policyApproved": false,
+  "executionAuthorized": false,
+  "sourceCommit": "ccbab141b6e1101fefea2924ebe296e42d53d053",
+  "sourceScope": ["artifacts/api-server", "lib"],
+  "literalFixtureReferenceSearchMatchedPaths": [],
+  "literalSearchIsCompiledOrDynamicUseProof": false,
+  "publicPackageReview": [
+    {
+      "name": "@clerk/backend",
+      "version": "3.28.0",
+      "manifestSha256": "b83318b33c4c8cb75c097e7a5ebebab383e76047abf4f7b0d6ca5cb61f60044e",
+      "main": "./dist/index.js",
+      "exportSubpaths": [".", "./errors", "./internal", "./jwt", "./webhooks", "./proxy", "./package.json"],
+      "fixtureSubpathExported": false,
+      "fixtureFiles": ["dist/fixtures/index.d.ts.map", "dist/fixtures/machine.d.ts.map", "dist/fixtures/index.d.ts", "dist/fixtures/machine.d.ts"],
+      "proposalOmission": "dist/fixtures/index.d.ts",
+      "filesMentioningFixturePathsWithinBoundedSourceScan": []
+    },
+    {
+      "name": "imapflow",
+      "version": "1.7.8",
+      "manifestSha256": "88ce324e5e0558d28eba0e14caad2a2b0a6621a892916d2b005803f0c9e97538",
+      "main": "lib/imap-flow.js",
+      "exports": null,
+      "proposalOmission": "test/fixtures/test-tls.js",
+      "filesMentioningFixturePathsWithinBoundedSourceScan": ["test/imap-flow-proxy-paths-test.js", "test/imap-flow-secure-test.js"]
+    }
+  ],
+  "sourceScanBound": "Regular public package JS/TS files at most 2 MiB each; not evaluation or complete dynamic reachability",
+  "pinnedGitSourceLock": {
+    "sha256": "5474bdf35847b555f1acc338aa45f3b044461b4aa80d74c2f05733d403b4892d",
+    "basis": "IMMUTABLE_GIT_SOURCE_OBJECT_NOT_FRESH_MAC_LOCK_ATTESTATION",
+    "matchedPackageIntegrities": [
+      {"name":"@azure/msal-node","version":"7.1.1"},
+      {"name":"@img/sharp-libvips-darwin-arm64","version":"1.3.4"},
+      {"name":"gtoken","version":"7.1.0"},
+      {"name":"twilio","version":"5.3.2"}
+    ],
+    "observedVersionsNotFound": [
+      {"name":"@clerk/backend","version":"3.28.0"},
+      {"name":"@google-cloud/storage","version":"7.22.0"},
+      {"name":"imapflow","version":"1.7.8"},
+      {"name":"jose","version":"6.2.17"}
+    ]
+  },
+  "preparationBlocker": "DEPLOYMENT_LOCK_BINDING_REVIEW_REQUIRED",
+  "nextEvidenceRequired": "Hash-bound retained-build root lock and stopped deployment lock comparison, preserving all existing files",
+  "absenceFromGitLockEstablishesTampering": false,
+  "fixtureOmissionPerformedOnMac": false,
+  "productionProducerIntegrated": false,
+  "newNativeAttemptEnabled": false,
+  "releaseReady": false
+}
