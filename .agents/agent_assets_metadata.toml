@@ -4246,3 +4246,17 @@ mtime_ms = 1794678344360
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/188ecb65-ecbd-47c0-b6a6-70dcef45fb09/dd29207e-0771-40ee-9b94-b5faa1929c54"
 storage_version_token = "1794678361396460"
 content_type = "text/html"
+
+[[outputs]]
+id = "YzX1e_WLQ8q68H7XLGmfp"
+uri = "file://generated-artifacts/mac-signing/retained-build-readonly.html"
+type = "html"
+title = "Mac build verification — read-only next step"
+description = "Open this guide and use Copy command on the MacBook Pro. It checks the pinned completed build without rebuilding, installing, accessing keys or signing."
+logical_id = "409cf971-1ee8-4795-bcdd-61f705951a0c"
+content_hash = "sha256:d9e0aba094646c967cc7a3f943a81ff4759e1ecf8e900309298b59323ee6ab3c"
+size = 10399
+mtime_ms = 1794679657214
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/409cf971-1ee8-4795-bcdd-61f705951a0c/5dbeb9ad-081b-4ec7-af08-0821f12643c7"
+storage_version_token = "1794679678764259"
+content_type = "text/html"

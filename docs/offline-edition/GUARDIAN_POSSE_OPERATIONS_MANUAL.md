@@ -1921,6 +1921,37 @@ historical builds, keys and consumed certificate probes. No global tool changes.
 **Stop boundary:** no app launch, installer, service change, database/state migration,
 key access, device action, signing, notarization or publication occurs in this step.
 
+## WI-SIGN-27 — Inspect retained compiled bytes before dependency compatibility review
+
+**Host:** the same non-root Apple Silicon Mac and account holding the completed
+build. **Scope:** read-only inspection, not a rebuild or a relaxed release gate.
+
+Use `scripts/offline/core-release/inspect_retained_build.py` with explicit
+`--stage-name`, `--receipt-sha256` and `--source-commit` inputs. The corresponding
+`render_retained_build_readonly.py` renders a self-contained HTML command handoff
+for the exact selected receipt. No repository update on the Mac is required.
+
+The inspector verifies receipt-bound inventory bytes, every listed compiled
+artifact's bytes/size and selected source metadata. It reports differing build
+and qualified preparation Node versions, and root-manifest policy gaps, without
+executing either runtime. It reads no keys or application dependency contents.
+It does not verify all source files, unlisted files, runtime/native/dependency
+closure, publisher signatures or notarization. Operator-pinned hashes and local
+metadata are not independent attestation.
+
+Preserve historical and newer builds. A successful compilation under a different
+Node version is not automatically invalid and is not automatically compatible.
+Do not rewrite manifests, relabel source commits, bypass producer policy or
+repeat consumed signing probes. Plan the exact-source compatibility work from
+the returned result; any materialization, downloads, application execution,
+signing or notarization remains separately authorized.
+
+Source checks:
+
+```sh
+python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_retained_build_readonly.py'
+```
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.
