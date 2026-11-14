@@ -225,6 +225,79 @@ resource/import/ABI closure. No full-project workflow pass is claimed.
 
 ## Customer-workspace and installer repairs retained for release review
 
+### Corrected dependency content and native handoff (14 November 2026)
+
+The previous public-content proposal was tied to the **re-resolved** Mac
+deployment versions; it is still NOT_GRANTED and cannot approve the corrected
+frozen graph. Added a separate, bounded, credential-free, read-only public
+registry reviewer (`review_locked_public_content.py`) and four source tests.
+Its retained report (`evidence/corrected-locked-public-content-review.json`)
+binds eight targeted official archive SRI values to the **current workspace
+source lock**, verifies archive hashes and package identities, and records only
+marker-file names, sizes, hashes and coarse classifications. It does not export
+any marker body. The selected native dependency graph, Mac-downloaded archive
+bytes, transitive closure, publisher signature and actual runtime imports were
+**not** verified. The corrected review found marker-bearing public files,
+including PEM-shaped fixture material. Every one remains **DENIED_PENDING_EXACT_
+CONTENT_POLICY_REVIEW**. In particular, neither changed package version nor
+matching public SRI is permission to copy a fixture into a customer package.
+
+Native packaging is **NOT INTEGRATED**: the existing app-only builder consumes
+a separately inventoried `hub-runtime`, but the frozen-workspace assembly still
+has no reviewed projection of compiled entrypoints, data and dependency links
+into that runtime. The generic copy cannot be treated as a customer package.
+The historical deployment lock still reflects newer re-resolved dependencies,
+and all three historical preparation attempts remain consumed. No native
+builder, signing, installer, PKG or installation was run in this Linux workspace.
+
+The operator chose to run reviewed Mac steps personally. Before providing any
+new execution command, transfer a fresh reviewed source revision including
+these repairs, independently verify its pin, complete the exact content policy
+and resource/import/ABI closure, compose the native approval/receipt gates,
+and choose **new** private output paths. Do not replay the 13 historical
+procedures against a consumed attempt or reuse the retained build as though
+it contained the newly changed source. The maintained app-only/PKG verifiers
+and Apple signing-policy validators are still required. The app, Installer PKG
+and notarization have different authorities; the current source contains no
+native signed release. Installed startup and real customer create/reload/
+selection require witnessed Mac/browser acceptance, not mocked tests.
+
+### API, Pi bundle and SBOM (14 November 2026)
+
+Rebuilt the API from current inputs and refreshed the 237-file Sovereign
+delivered inventory. The API input fingerprint and inventory check pass, and
+the three native-delivery hash tests pass. Rebuilt Guardian QS and Grid with
+their required Pi base paths; both frontend provenance identities validate.
+The Pi bundle check then reached the actual bundle builder but its HEAD request
+**timed out after 120 seconds with no bytes** while staging the API runtime.
+The staging path still uses legacy pnpm deploy (known not to enforce frozen
+selection in the hoisted native preparation). A fresh API build or checksum
+refresh alone cannot qualify this bundle. Do not lengthen the timeout and call
+it fixed, bypass the provenance gate, or ship a stale cached bundle. Preserve
+the build log as diagnostic evidence without including credentials in the PR.
+
+The enclave monitor previously used SBOM file mtime as freshness evidence.
+It now checks the document's generation time and validates a bound digest of
+source manifests, source lock and installed direct-dependency manifests.
+Source SBOM generation resolves each workspace's installed dependency rather
+than looking only at root node_modules; it refuses to overwrite a non-source
+SBOM. Added tests for touched old documents, future/malformed documents,
+source drift and changed installed dependency bytes. **21 focused API tests
+passed** (including three delivery tests); API typecheck and build passed.
+A fresh source/direct-dependency SBOM now passes the development freshness
+check, explicitly **not** image qualification; production policy rejects any
+unqualified SBOM freshness pass because subject/provenance is not checked by
+that function. The built-image SBOM
+still needs actual enclave image construction and subject-bound review on an
+appropriate container host. PQC/audit-anchor skips are also not passes.
+
+This is a **PR-ready change register**, not an opened PR. The current checkout
+is on master and has a configured internal source remote; no new review
+branch, signed release, Mac transfer, upload, cloud publish or PR was created.
+Before a PR, review regenerated frontend exports separately from intended
+source changes, rerun invalidated checks, and include only approved public
+evidence. Do not embed Mac customer state or raw logs.
+
 The customer setup guide previously used a browser-local preview profile while
 the package panel independently selected a server-authorized workspace. Setup
 now takes its name and slug from the membership-checked package response. An

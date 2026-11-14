@@ -3,86 +3,102 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "verification-enclave-source-sbom",
-  "documentNamespace": "urn:kojie:sbom:source:1791914205276",
+  "documentNamespace": "urn:kojie:sbom:source:1794689643712",
   "creationInfo": {
-    "created": "2026-10-13T17:56:45.276Z",
+    "created": "2026-11-14T20:54:03.712Z",
     "creators": [
       "Tool: enclave-source-sbom"
     ],
-    "comment": "SOURCE / dependency SBOM generated from the repo + node_modules. NOT the built-image SBOM — the authoritative production SBOM is produced by deploy/airgap/build-airgap.sh (syft over the Docker image)."
+    "comment": "SOURCE / dependency SBOM generated from the repo + node_modules. Scope: workspace packages and their direct runtime dependencies; not full transitive or native ABI closure. SOURCE_INPUT_SHA256=3b66afd751917b429e81cbc1de39b012f8a7ee10c746c9ad0af293928c134fc3. NOT the built-image SBOM — the authoritative production SBOM is produced by deploy/airgap/build-airgap.sh (syft over the Docker image)."
   },
   "packages": [
     {
       "SPDXID": "SPDXRef-Package--aws-sdk-client-kms-3.1080.0",
       "name": "@aws-sdk/client-kms",
-      "versionInfo": "^3.1080.0",
+      "versionInfo": "3.1080.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--azure-identity-4.14.1",
+      "name": "@azure/identity",
+      "versionInfo": "4.14.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--azure-keyvault-keys-4.10.2",
+      "name": "@azure/keyvault-keys",
+      "versionInfo": "4.10.2",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--clerk-express-2.1.77",
       "name": "@clerk/express",
-      "versionInfo": "^2.1.77",
+      "versionInfo": "2.1.77",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--clerk-react-6.17.7",
       "name": "@clerk/react",
-      "versionInfo": "^6.17.7",
+      "versionInfo": "6.17.7",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--clerk-react-6.7.2",
       "name": "@clerk/react",
-      "versionInfo": "^6.7.2",
+      "versionInfo": "6.7.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--clerk-shared-4.37.1",
       "name": "@clerk/shared",
-      "versionInfo": "^4.37.1",
+      "versionInfo": "4.37.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--clerk-themes-2.4.57",
       "name": "@clerk/themes",
-      "versionInfo": "^2.4.57",
+      "versionInfo": "2.4.57",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--e965-xlsx-0.20.3",
       "name": "@e965/xlsx",
-      "versionInfo": "^0.20.3",
+      "versionInfo": "0.20.3",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--google-cloud-storage-7.19.0",
       "name": "@google-cloud/storage",
-      "versionInfo": "^7.19.0",
+      "versionInfo": "7.19.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--google-genai-2.6.0",
       "name": "@google/genai",
-      "versionInfo": "^2.6.0",
+      "versionInfo": "2.6.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--guardian-posse-nucleus-sdk-1.0.0",
@@ -95,306 +111,306 @@
     {
       "SPDXID": "SPDXRef-Package--hookform-resolvers-3.10.0",
       "name": "@hookform/resolvers",
-      "versionInfo": "^3.10.0",
+      "versionInfo": "3.10.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--noble-post-quantum-0.6.1",
       "name": "@noble/post-quantum",
-      "versionInfo": "^0.6.1",
+      "versionInfo": "0.6.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--paralleldrive-cuid2-3.3.0",
       "name": "@paralleldrive/cuid2",
-      "versionInfo": "^3.3.0",
+      "versionInfo": "3.3.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-accordion-1.2.4",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-accordion-1.2.12",
       "name": "@radix-ui/react-accordion",
-      "versionInfo": "^1.2.4",
+      "versionInfo": "1.2.12",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-alert-dialog-1.1.7",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-alert-dialog-1.1.15",
       "name": "@radix-ui/react-alert-dialog",
-      "versionInfo": "^1.1.7",
+      "versionInfo": "1.1.15",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-aspect-ratio-1.1.3",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-aspect-ratio-1.1.8",
       "name": "@radix-ui/react-aspect-ratio",
-      "versionInfo": "^1.1.3",
+      "versionInfo": "1.1.8",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-avatar-1.1.4",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-avatar-1.1.11",
       "name": "@radix-ui/react-avatar",
-      "versionInfo": "^1.1.4",
+      "versionInfo": "1.1.11",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-checkbox-1.1.5",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-checkbox-1.3.3",
       "name": "@radix-ui/react-checkbox",
-      "versionInfo": "^1.1.5",
+      "versionInfo": "1.3.3",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-collapsible-1.1.4",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-collapsible-1.1.12",
       "name": "@radix-ui/react-collapsible",
-      "versionInfo": "^1.1.4",
+      "versionInfo": "1.1.12",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-context-menu-2.2.7",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-context-menu-2.2.16",
       "name": "@radix-ui/react-context-menu",
-      "versionInfo": "^2.2.7",
+      "versionInfo": "2.2.16",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-dialog-1.1.7",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-dialog-1.1.15",
       "name": "@radix-ui/react-dialog",
-      "versionInfo": "^1.1.7",
+      "versionInfo": "1.1.15",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-dropdown-menu-2.1.7",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-dropdown-menu-2.1.16",
       "name": "@radix-ui/react-dropdown-menu",
-      "versionInfo": "^2.1.7",
+      "versionInfo": "2.1.16",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-hover-card-1.1.7",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-hover-card-1.1.15",
       "name": "@radix-ui/react-hover-card",
-      "versionInfo": "^1.1.7",
+      "versionInfo": "1.1.15",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-label-2.1.3",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-label-2.1.8",
       "name": "@radix-ui/react-label",
-      "versionInfo": "^2.1.3",
+      "versionInfo": "2.1.8",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-menubar-1.1.7",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-menubar-1.1.16",
       "name": "@radix-ui/react-menubar",
-      "versionInfo": "^1.1.7",
+      "versionInfo": "1.1.16",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-navigation-menu-1.2.6",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-navigation-menu-1.2.14",
       "name": "@radix-ui/react-navigation-menu",
-      "versionInfo": "^1.2.6",
+      "versionInfo": "1.2.14",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-popover-1.1.7",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-popover-1.1.15",
       "name": "@radix-ui/react-popover",
-      "versionInfo": "^1.1.7",
+      "versionInfo": "1.1.15",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-progress-1.1.3",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-progress-1.1.8",
       "name": "@radix-ui/react-progress",
-      "versionInfo": "^1.1.3",
+      "versionInfo": "1.1.8",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-radio-group-1.2.4",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-radio-group-1.3.8",
       "name": "@radix-ui/react-radio-group",
-      "versionInfo": "^1.2.4",
+      "versionInfo": "1.3.8",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-scroll-area-1.2.4",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-scroll-area-1.2.10",
       "name": "@radix-ui/react-scroll-area",
-      "versionInfo": "^1.2.4",
+      "versionInfo": "1.2.10",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-select-2.1.7",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-select-2.2.6",
       "name": "@radix-ui/react-select",
-      "versionInfo": "^2.1.7",
+      "versionInfo": "2.2.6",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-separator-1.1.3",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-separator-1.1.8",
       "name": "@radix-ui/react-separator",
-      "versionInfo": "^1.1.3",
+      "versionInfo": "1.1.8",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-slider-1.2.4",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-slider-1.3.6",
       "name": "@radix-ui/react-slider",
-      "versionInfo": "^1.2.4",
+      "versionInfo": "1.3.6",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-slot-1.2.0",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-slot-1.2.4",
       "name": "@radix-ui/react-slot",
-      "versionInfo": "^1.2.0",
+      "versionInfo": "1.2.4",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-switch-1.1.4",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-switch-1.2.6",
       "name": "@radix-ui/react-switch",
-      "versionInfo": "^1.1.4",
+      "versionInfo": "1.2.6",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-tabs-1.1.4",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-tabs-1.1.13",
       "name": "@radix-ui/react-tabs",
-      "versionInfo": "^1.1.4",
+      "versionInfo": "1.1.13",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-toast-1.2.7",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-toast-1.2.15",
       "name": "@radix-ui/react-toast",
-      "versionInfo": "^1.2.7",
+      "versionInfo": "1.2.15",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-toggle-1.1.3",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-toggle-1.1.10",
       "name": "@radix-ui/react-toggle",
-      "versionInfo": "^1.1.3",
+      "versionInfo": "1.1.10",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-toggle-group-1.1.3",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-toggle-group-1.1.11",
       "name": "@radix-ui/react-toggle-group",
-      "versionInfo": "^1.1.3",
+      "versionInfo": "1.1.11",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--radix-ui-react-tooltip-1.2.0",
+      "SPDXID": "SPDXRef-Package--radix-ui-react-tooltip-1.2.8",
       "name": "@radix-ui/react-tooltip",
-      "versionInfo": "^1.2.0",
+      "versionInfo": "1.2.8",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--react-pdf-renderer-4.5.1",
       "name": "@react-pdf/renderer",
-      "versionInfo": "^4.5.1",
+      "versionInfo": "4.5.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--replit-connectors-sdk-0.4.1",
       "name": "@replit/connectors-sdk",
-      "versionInfo": "^0.4.1",
+      "versionInfo": "0.4.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package--tanstack-react-query-catalog-",
+      "SPDXID": "SPDXRef-Package--tanstack-react-query-5.90.21",
       "name": "@tanstack/react-query",
-      "versionInfo": "catalog:",
+      "versionInfo": "5.90.21",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--tensorflow-tfjs-4.22.0",
       "name": "@tensorflow/tfjs",
-      "versionInfo": "^4.22.0",
+      "versionInfo": "4.22.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--types-d3-7.4.3",
       "name": "@types/d3",
-      "versionInfo": "^7.4.3",
+      "versionInfo": "7.4.3",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--types-multer-2.2.0",
       "name": "@types/multer",
-      "versionInfo": "^2.2.0",
+      "versionInfo": "2.2.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--types-nodemailer-7.0.11",
       "name": "@types/nodemailer",
-      "versionInfo": "^7.0.11",
+      "versionInfo": "7.0.11",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--types-pdf-parse-1.1.5",
       "name": "@types/pdf-parse",
-      "versionInfo": "^1.1.5",
+      "versionInfo": "1.1.5",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--types-pdfkit-0.17.6",
@@ -407,82 +423,50 @@
     {
       "SPDXID": "SPDXRef-Package--typescript-eslint-parser-8.62.1",
       "name": "@typescript-eslint/parser",
-      "versionInfo": "^8.62.1",
+      "versionInfo": "8.62.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
-    },
-    {
-      "SPDXID": "SPDXRef-Package--uppy-aws-s3-5.0.0",
-      "name": "@uppy/aws-s3",
-      "versionInfo": "^5.0.0",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--uppy-aws-s3-5.1.0",
       "name": "@uppy/aws-s3",
-      "versionInfo": "^5.1.0",
+      "versionInfo": "5.1.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
-    },
-    {
-      "SPDXID": "SPDXRef-Package--uppy-core-5.0.0",
-      "name": "@uppy/core",
-      "versionInfo": "^5.0.0",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--uppy-core-5.2.0",
       "name": "@uppy/core",
-      "versionInfo": "^5.2.0",
+      "versionInfo": "5.2.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
-    },
-    {
-      "SPDXID": "SPDXRef-Package--uppy-dashboard-5.0.0",
-      "name": "@uppy/dashboard",
-      "versionInfo": "^5.0.0",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--uppy-dashboard-5.1.1",
       "name": "@uppy/dashboard",
-      "versionInfo": "^5.1.1",
+      "versionInfo": "5.1.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
-    },
-    {
-      "SPDXID": "SPDXRef-Package--uppy-react-5.0.0",
-      "name": "@uppy/react",
-      "versionInfo": "^5.0.0",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--uppy-react-5.2.0",
       "name": "@uppy/react",
-      "versionInfo": "^5.2.0",
+      "versionInfo": "5.2.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--whop-sdk-0.0.42",
       "name": "@whop/sdk",
-      "versionInfo": "^0.0.42",
+      "versionInfo": "0.0.42",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--workspace-admin-emails-1.0.0",
@@ -533,24 +517,8 @@
       "comment": "workspace package"
     },
     {
-      "SPDXID": "SPDXRef-Package--workspace-atombeam-grid-0.0.0",
-      "name": "@workspace/atombeam-grid",
-      "versionInfo": "0.0.0",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "comment": "workspace package"
-    },
-    {
       "SPDXID": "SPDXRef-Package--workspace-autospec-0.0.0",
       "name": "@workspace/autospec",
-      "versionInfo": "0.0.0",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "comment": "workspace package"
-    },
-    {
-      "SPDXID": "SPDXRef-Package--workspace-bfs-recruiter-guide-reference-0.0.0",
-      "name": "@workspace/bfs-recruiter-guide-reference",
       "versionInfo": "0.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -605,6 +573,14 @@
       "comment": "workspace package"
     },
     {
+      "SPDXID": "SPDXRef-Package--workspace-governance-documents-1.0.0",
+      "name": "@workspace/governance-documents",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
       "SPDXID": "SPDXRef-Package--workspace-guardian-crm-0.0.0",
       "name": "@workspace/guardian-crm",
       "versionInfo": "0.0.0",
@@ -615,6 +591,14 @@
     {
       "SPDXID": "SPDXRef-Package--workspace-guardian-qs-0.0.0",
       "name": "@workspace/guardian-qs",
+      "versionInfo": "0.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-guardianposse-grid-0.0.0",
+      "name": "@workspace/guardianposse-grid",
       "versionInfo": "0.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -727,354 +711,354 @@
     {
       "SPDXID": "SPDXRef-Package--zazuko-env-3.0.1",
       "name": "@zazuko/env",
-      "versionInfo": "^3.0.1",
+      "versionInfo": "3.0.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-class-variance-authority-catalog-",
+      "SPDXID": "SPDXRef-Package-class-variance-authority-0.7.1",
       "name": "class-variance-authority",
-      "versionInfo": "catalog:",
+      "versionInfo": "0.7.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-clsx-catalog-",
+      "SPDXID": "SPDXRef-Package-clsx-2.1.1",
       "name": "clsx",
-      "versionInfo": "catalog:",
+      "versionInfo": "2.1.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-cmdk-1.1.1",
       "name": "cmdk",
-      "versionInfo": "^1.1.1",
+      "versionInfo": "1.1.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-compression-1.8.2",
       "name": "compression",
-      "versionInfo": "^1.8.2",
+      "versionInfo": "1.8.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-cookie-parser-1.4.7",
       "name": "cookie-parser",
-      "versionInfo": "^1.4.7",
+      "versionInfo": "1.4.7",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-cors-2",
+      "SPDXID": "SPDXRef-Package-cors-2.8.6",
       "name": "cors",
-      "versionInfo": "^2",
+      "versionInfo": "2.8.6",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-d3-7.9.0",
       "name": "d3",
-      "versionInfo": "^7.9.0",
+      "versionInfo": "7.9.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-date-fns-3.6.0",
       "name": "date-fns",
-      "versionInfo": "^3.6.0",
+      "versionInfo": "3.6.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-docx-9.6.1",
       "name": "docx",
-      "versionInfo": "^9.6.1",
+      "versionInfo": "9.6.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-drizzle-orm-catalog-",
+      "SPDXID": "SPDXRef-Package-drizzle-orm-0.45.2",
       "name": "drizzle-orm",
-      "versionInfo": "catalog:",
+      "versionInfo": "0.45.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-drizzle-zod-0.8.3",
       "name": "drizzle-zod",
-      "versionInfo": "^0.8.3",
+      "versionInfo": "0.8.3",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-embla-carousel-react-8.6.0",
       "name": "embla-carousel-react",
-      "versionInfo": "^8.6.0",
+      "versionInfo": "8.6.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-exceljs-4.4.0",
       "name": "exceljs",
-      "versionInfo": "^4.4.0",
+      "versionInfo": "4.4.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-express-4.21.2",
+      "SPDXID": "SPDXRef-Package-express-4.22.2",
       "name": "express",
-      "versionInfo": "^4.21.2",
+      "versionInfo": "4.22.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-express-5",
+      "SPDXID": "SPDXRef-Package-express-5.2.1",
       "name": "express",
-      "versionInfo": "^5",
+      "versionInfo": "5.2.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-express-rate-limit-8.3.2",
       "name": "express-rate-limit",
-      "versionInfo": "^8.3.2",
+      "versionInfo": "8.3.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-framer-motion-catalog-",
+      "SPDXID": "SPDXRef-Package-framer-motion-12.35.1",
       "name": "framer-motion",
-      "versionInfo": "catalog:",
+      "versionInfo": "12.35.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-google-auth-library-10.6.1",
       "name": "google-auth-library",
-      "versionInfo": "^10.6.1",
+      "versionInfo": "10.6.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-helmet-8.1.0",
       "name": "helmet",
-      "versionInfo": "^8.1.0",
+      "versionInfo": "8.1.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-html-to-image-1.11.13",
       "name": "html-to-image",
-      "versionInfo": "^1.11.13",
+      "versionInfo": "1.11.13",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-html2canvas-1.4.1",
       "name": "html2canvas",
-      "versionInfo": "^1.4.1",
+      "versionInfo": "1.4.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-httpxy-0.5.4",
+      "SPDXID": "SPDXRef-Package-httpxy-0.5.5",
       "name": "httpxy",
-      "versionInfo": "^0.5.4",
+      "versionInfo": "0.5.5",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-i18next-26.0.8",
       "name": "i18next",
-      "versionInfo": "^26.0.8",
+      "versionInfo": "26.0.8",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-idb-8.0.3",
       "name": "idb",
-      "versionInfo": "^8.0.3",
+      "versionInfo": "8.0.3",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-imapflow-1.3.1",
       "name": "imapflow",
-      "versionInfo": "^1.3.1",
+      "versionInfo": "1.3.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-input-otp-1.4.2",
       "name": "input-otp",
-      "versionInfo": "^1.4.2",
+      "versionInfo": "1.4.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-jsdom-25.0.1",
+      "name": "jsdom",
+      "versionInfo": "25.0.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-jsonwebtoken-9.0.3",
       "name": "jsonwebtoken",
-      "versionInfo": "^9.0.3",
+      "versionInfo": "9.0.3",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-jspdf-4.2.1",
       "name": "jspdf",
-      "versionInfo": "^4.2.1",
+      "versionInfo": "4.2.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-lucide-react-catalog-",
+      "SPDXID": "SPDXRef-Package-lucide-react-0.545.0",
       "name": "lucide-react",
-      "versionInfo": "catalog:",
+      "versionInfo": "0.545.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-mailparser-3.9.8",
+      "SPDXID": "SPDXRef-Package-mailparser-3.14.2",
       "name": "mailparser",
-      "versionInfo": "^3.9.8",
+      "versionInfo": "3.14.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-mammoth-1.11.0",
       "name": "mammoth",
-      "versionInfo": "^1.11.0",
+      "versionInfo": "1.11.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-mssql-12.2.1",
       "name": "mssql",
-      "versionInfo": "^12.2.1",
+      "versionInfo": "12.2.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-multer-2.3.0",
+      "SPDXID": "SPDXRef-Package-multer-2.5.0",
       "name": "multer",
-      "versionInfo": "^2.3.0",
+      "versionInfo": "2.5.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-mysql2-3.24.2",
       "name": "mysql2",
-      "versionInfo": "^3.24.2",
+      "versionInfo": "3.24.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-n3-2.0.3",
       "name": "n3",
-      "versionInfo": "^2.0.3",
+      "versionInfo": "2.0.3",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-next-themes-0.4.6",
       "name": "next-themes",
-      "versionInfo": "^0.4.6",
+      "versionInfo": "0.4.6",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-nodemailer-10.0.14",
+      "SPDXID": "SPDXRef-Package-nodemailer-10.3.1",
       "name": "nodemailer",
-      "versionInfo": "^10.0.14",
+      "versionInfo": "10.3.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-openai-6.27.0",
-      "name": "openai",
-      "versionInfo": "^6.27.0",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-openai-6.32.0",
       "name": "openai",
-      "versionInfo": "^6.32.0",
+      "versionInfo": "6.32.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-p-limit-7.3.0",
       "name": "p-limit",
-      "versionInfo": "^7.3.0",
+      "versionInfo": "7.3.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-p-retry-7.1.1",
       "name": "p-retry",
-      "versionInfo": "^7.1.1",
+      "versionInfo": "7.1.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-pdf-parse-1.1.1",
       "name": "pdf-parse",
-      "versionInfo": "^1.1.1",
+      "versionInfo": "1.1.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-pdfjs-dist-5.4.296",
       "name": "pdfjs-dist",
-      "versionInfo": "^5.4.296",
+      "versionInfo": "5.4.296",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-pdfkit-0.18.0",
@@ -1085,180 +1069,172 @@
       "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-pg-8.13.0",
-      "name": "pg",
-      "versionInfo": "^8.13.0",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
-    },
-    {
       "SPDXID": "SPDXRef-Package-pg-8.20.0",
       "name": "pg",
-      "versionInfo": "^8.20.0",
+      "versionInfo": "8.20.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-posthog-js-1.404.0",
       "name": "posthog-js",
-      "versionInfo": "^1.404.0",
+      "versionInfo": "1.404.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-pptxgenjs-4.0.1",
       "name": "pptxgenjs",
-      "versionInfo": "^4.0.1",
+      "versionInfo": "4.0.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-rdf-ext-2.6.0",
       "name": "rdf-ext",
-      "versionInfo": "^2.6.0",
+      "versionInfo": "2.6.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-rdf-validate-shacl-0.6.5",
       "name": "rdf-validate-shacl",
-      "versionInfo": "^0.6.5",
+      "versionInfo": "0.6.5",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-react-catalog-",
+      "SPDXID": "SPDXRef-Package-react-19.1.4",
       "name": "react",
-      "versionInfo": "catalog:",
+      "versionInfo": "19.1.4",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-react-day-picker-9.11.1",
+      "SPDXID": "SPDXRef-Package-react-day-picker-9.14.0",
       "name": "react-day-picker",
-      "versionInfo": "^9.11.1",
+      "versionInfo": "9.14.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-react-dom-catalog-",
+      "SPDXID": "SPDXRef-Package-react-dom-19.1.4",
       "name": "react-dom",
-      "versionInfo": "catalog:",
+      "versionInfo": "19.1.4",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-react-dropzone-15.0.0",
       "name": "react-dropzone",
-      "versionInfo": "^15.0.0",
+      "versionInfo": "15.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-react-helmet-async-3.0.0",
       "name": "react-helmet-async",
-      "versionInfo": "^3.0.0",
+      "versionInfo": "3.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-react-hook-form-7.55.0",
+      "SPDXID": "SPDXRef-Package-react-hook-form-7.71.2",
       "name": "react-hook-form",
-      "versionInfo": "^7.55.0",
+      "versionInfo": "7.71.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-react-i18next-17.0.6",
       "name": "react-i18next",
-      "versionInfo": "^17.0.6",
+      "versionInfo": "17.0.6",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-react-icons-5.4.0",
+      "SPDXID": "SPDXRef-Package-react-icons-5.6.0",
       "name": "react-icons",
-      "versionInfo": "^5.4.0",
+      "versionInfo": "5.6.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-react-resizable-panels-2.1.7",
+      "SPDXID": "SPDXRef-Package-react-resizable-panels-2.1.9",
       "name": "react-resizable-panels",
-      "versionInfo": "^2.1.7",
+      "versionInfo": "2.1.9",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-read-excel-file-5.8.6",
+      "SPDXID": "SPDXRef-Package-read-excel-file-5.8.8",
       "name": "read-excel-file",
-      "versionInfo": "^5.8.6",
+      "versionInfo": "5.8.8",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-recharts-2.15.4",
       "name": "recharts",
-      "versionInfo": "^2.15.4",
+      "versionInfo": "2.15.4",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-resend-6.9.4",
       "name": "resend",
-      "versionInfo": "^6.9.4",
+      "versionInfo": "6.9.4",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-sharp-0.35.5",
       "name": "sharp",
-      "versionInfo": "^0.35.5",
+      "versionInfo": "0.35.5",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-sonner-2.0.7",
       "name": "sonner",
-      "versionInfo": "^2.0.7",
+      "versionInfo": "2.0.7",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-tailwind-merge-catalog-",
+      "SPDXID": "SPDXRef-Package-tailwind-merge-3.5.0",
       "name": "tailwind-merge",
-      "versionInfo": "catalog:",
+      "versionInfo": "3.5.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-tw-animate-css-1.4.0",
       "name": "tw-animate-css",
-      "versionInfo": "^1.4.0",
+      "versionInfo": "1.4.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-twilio-5.3.2",
@@ -1266,39 +1242,39 @@
       "versionInfo": "5.3.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-vaul-1.1.2",
       "name": "vaul",
-      "versionInfo": "^1.1.2",
+      "versionInfo": "1.1.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-wouter-3.3.5",
+      "SPDXID": "SPDXRef-Package-wouter-3.9.0",
       "name": "wouter",
-      "versionInfo": "^3.3.5",
+      "versionInfo": "3.9.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-ws-8.21.0",
       "name": "ws",
-      "versionInfo": "^8.21.0",
+      "versionInfo": "8.21.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-zod-catalog-",
+      "SPDXID": "SPDXRef-Package-zod-4.6.7",
       "name": "zod",
-      "versionInfo": "catalog:",
+      "versionInfo": "4.6.7",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     }
   ]
 }

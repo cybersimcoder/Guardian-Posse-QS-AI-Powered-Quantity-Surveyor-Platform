@@ -467,3 +467,14 @@ establish a customer resource projection or authorize native execution.
 locks, and reject unsafe links/private content rather than rewriting them.
 Compose native authority separately and require renewed correct-version content
 and target-runtime review before describing a generic copy as a qualified Hub.
+
+The operator will run reviewed signing and installation steps on the Mac
+personally; the Linux workspace should prepare and validate the handoff, not
+claim to execute Mac signing or native acceptance.
+
+**Why:** The user explicitly selected the Mac-operator route for the release
+after confirming that no verified connected Mac runner is available here.
+
+**How to apply:** Supply commands only after the new source, dependency-content
+policy and runtime-resource closure are independently pinned; use new private
+output locations and return actual Mac receipts for separate acceptance review.

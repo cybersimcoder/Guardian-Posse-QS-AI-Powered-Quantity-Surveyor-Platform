@@ -806,6 +806,27 @@ native signing and installed-system checks remain release gates; do not bypass
 them to make a setup checklist display READY. Preserve retained builds and
 consumed attempts.
 
+**Mac operator hold (14 November 2026):** No signing or installation command
+is issued yet. The current source checkout changed after the retained native
+build. Its corrected-version public registry review covers only eight targeted
+packages; marker-bearing files remain denied, and the native selected graph,
+customer resource map and import/ABI closure are not qualified. Do not run
+`--app-only`, `productsign`, `notarytool submit`, stapling or installation against
+the previous dependency candidate. Do not substitute a source checksum for an
+Apple signature or infer notarization from a timestamped disposable probe.
+
+After a new exact source and resource policy are independently reviewed, the
+operator should use **fresh private staging** and the separately approved
+maintained WI-SIGN-04/app-only and core PKG paths. Retain evidence of: exact
+source/build/toolchain/dependency inventories; app Developer ID Application
+identity, Team ID, hardened runtime, ARM64 architecture and secure timestamp;
+PKG Developer ID Installer identity and checksum; notarization submission
+identity, acceptance and staple verification; then installed service startup,
+reboot recovery and workspace create/reload/switch/denial on the actual target.
+Failures stop the handoff without overwriting historical builds or the working
+installation. A source SBOM can support source review, but only a built-image
+SBOM can satisfy an image-SBOM release claim.
+
 ## WI-SIGN-04 — Prepare an isolated signed app candidate
 
 **Host:** the approved non-root Apple Silicon MacBook signing operator.
