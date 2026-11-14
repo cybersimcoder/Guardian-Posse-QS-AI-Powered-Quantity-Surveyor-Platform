@@ -419,9 +419,11 @@ A public vendor-byte match does not establish use of the selected dependency
 lock. Compare the retained postbuild and actual deployment locks, not just
 unchanged source-lock bytes or original Git lock membership.
 
-**Why:** Source-only content repair review found observed versions missing from
-the pinned Git source lock. The actual retained postbuild/deployment locks were
-not yet observed, so neither locked resolution nor tampering could be concluded.
+**Why:** The returned actual-lock comparison found retained, normalized and
+working source locks unchanged and bound to original Git, while the deployment
+modules lock contained different targeted versions. Unchanged source-lock bytes
+and a requested frozen configuration therefore did not establish selected
+deployment versions. This did not establish tampering or the exact mechanism.
 
 **How to apply:** Keep operational preparation blocked pending hash-bound,
 read-only lock reconciliation. Do not re-resolve dependencies, update locks or

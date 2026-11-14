@@ -24,7 +24,7 @@ logs, raw file maps, key material, credentials or customer state in a PR.
 | Reviewed handoff and cancellation | `mode_copy_preparation_handoff.py`; `render_mode_copy_review.py`; `run-compiled-cli-preparation.mjs`; `tracked-preparation-runner.mjs`; corresponding Python/Node tests | Old nine-file procedure stays unchanged. New claims are exclusive; live manager groups receive cooperative abort before outer force termination. Mac cancellation remains unqualified. |
 | Read-only drift and content diagnostics | `inspect_dependency_drift.py`; `inspect_dependency_material.py`; their renderers and tests | Return bounded metadata only. Neither diagnostic changes policy, resumes an attempt, nor establishes release acceptance. |
 | Inactive exact-file content copy candidate | `dependency-content-copy.mjs`; `reviewed-dependency-content.mjs`; `DEPENDENCY_CONTENT_POLICY_PROPOSAL.json`; `tests/dependency-content-copy.test.mjs` | Source-only approval recorded. Proposed 13 exact retains / two exact fixture omissions; no wildcard, no original mutation. Production adapter remains hard-blocked on deployment-lock provenance; no native producer/handoff integration or active policy. |
-| Read-only actual-lock comparison | `inspect_dependency_locks.py`; `render_dependency_locks.py`; `tests/test_dependency_locks.py` | Bind returned handoff/build/inventory/transformation hashes, then inspect three required root locks, optional deployment locks and eight manifest hashes. Targeted PNPM 9 parsing returns metadata only and never clears the production block. Await actual same-Mac result. |
+| Read-only actual-lock comparison | `inspect_dependency_locks.py`; `render_dependency_locks.py`; `tests/test_dependency_locks.py` | **Field-observed:** all three root locks matched their bindings and original Git; the deployment modules lock contains four different targeted versions. All eight deployed pins/manifests match prior public observations. Cause/lock-preserving deployment remain unresolved; no authority change. |
 
 ## Latest retained field finding
 
@@ -79,13 +79,50 @@ hash-bound retained/deployment lock reconciliation, even if its exact content
 scope policy were approved. No source policy activation or new Mac operation
 was authorized.
 
+### Returned actual-lock comparison
+
+See [retained lock observation](evidence/dependency-lock-operator-observation.json).
+The comparison completed with receipt/inventory bindings matched, 19 metadata
+files / 5,846,522 bytes read, and no observed metadata changes during reads.
+The returned report is operator evidence, not independent host attestation.
+
+- The retained build, normalized copy and working-source root locks all match
+  the original Git lock: SHA-256 `5474bdf35847b555f1acc338aa45f3b044461b4aa80d74c2f05733d403b4892d`,
+  631,486 bytes each. The observed difference is **not an unexplained change to
+  those three root-lock files**.
+- The optional deployment-root lock was absent. The modules lock was present:
+  SHA-256 `b420f2bd0e24c9f89b8c426caa1c14f07d35ac10f58247452463cd2b03b6fb8f`,
+  186,824 bytes. A deployment/pruned lock need not have the same whole-file hash;
+  the material finding is the following targeted version difference.
+
+| Package | Bound source lock | Current deployment modules lock |
+| --- | --- | --- |
+| `@clerk/backend` | `3.23.1` | `3.28.0` |
+| `@google-cloud/storage` | `7.19.0` | `7.22.0` |
+| `imapflow` | `1.3.1` | `1.7.8` |
+| `jose` | `6.2.4` | `6.2.17` |
+
+All eight targeted deployed versions/integrity entries and current manifest
+hashes match the prior public-package observations. This does not prove the
+complete selected graph, explain the resolution mechanism or establish tampering.
+Deployment metadata remains a current observation, not a historical seal.
+
+The maintained producer requests frozen configuration for `deploy --legacy
+--prod` and checks the working source lock's unchanged hash afterward. The
+reported state shows why those checks alone do not establish that deployed
+versions came from that lock. Reproduce the exact selection behavior in
+disposable source fixtures before proposing a lock-preserving deployment repair.
+Do not infer that pnpm ignored a specific option without that reproduction.
+Keep the existing production block, inactive content policy, retained outputs
+and all consumed grants unchanged. No new preparation is authorized.
+
 ## Open gaps — must remain visible in the final PR
 
 | Gap | Required disposition; no silent waiver |
 | --- | --- |
 | Dependency-content refusal, public paths now identified | All 15 match exact public vendor bytes. Review exact bindings for 13 delimiter/example files separately from the two PEM-shaped fixture strings. Keep the scanner unchanged pending a coherent reviewed repair; public provenance alone never admits private fixture material. |
 | Fixture material appears escaped inside declarations/source | Clerk's fixture declaration and ImapFlow's TLS fixture contain decoded PEM-shaped strings. Do not treat the raw-file diagnostic shape as a clean verdict. Review package exports/imports and selected app use before any exact-file exclusion from a fresh copy. No broad pruning or vendor-byte rewrite. |
-| Four observed versions absent from original pinned Git source lock | Original Git lock hash is retained, with four matching package integrities and four unresolved versions. Compare actual retained postbuild and stopped deployment locks against their receipt/inventory hashes. Do not assume compromise, mutate locks, rerun pnpm or relax the production blocker. |
+| Field-observed deployment versions differ from the bound source lock | Actual retained/normalized/working root-lock hashes match original Git and their inventories. The current deployment modules lock contains the four different versions above. Reproduce manager selection and establish a lock-preserving deployment contract with regression tests. Do not assume compromise, mutate Mac locks, rerun native pnpm or relax the production blocker. |
 | Source copy candidate not integrated into a new native producer | Inactive proposal and source tests are not an enabled Mac operation. Future integration must preserve original source/build/tool/Node/policy, hook, manager and before/after integrity gates and requires separate review after lock reconciliation. |
 | Strict refusal lacks a sanitized offending-path summary | Current receipts give the reason only. Retain this diagnostic gap; future changes must be bounded, content-free and separately reviewed rather than rewriting consumed receipts/procedure bytes. |
 | Historical compiled inventory lacks executable modes | Current-retained comparisons are not historical mode attestation. Keep the separate copy transformation; never backfill or relabel old evidence. |

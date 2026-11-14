@@ -2415,6 +2415,16 @@ eight targeted packages and 25 entries per package. Metadata identity is
 rechecked during and after reads, but this is not an atomic filesystem snapshot
 or independent host attestation.
 
+**Returned field finding:** all three required root locks matched the original
+Git hash and their receipt/inventory binding. The deployment modules lock had
+four different targeted versions; all eight deployed pins/manifests matched the
+prior public-package observations. See the final-PR register and
+`evidence/dependency-lock-operator-observation.json` for the exact sanitized
+comparison. This narrows the unresolved gap to deployment version selection,
+not changed root-lock bytes. It does not explain the mechanism, verify the full
+graph or remove the preparation blocker. Do not repeat this inspection merely
+because a historical instruction says actual lock evidence was still pending.
+
 ```sh
 python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_dependency_locks.py'
 ```
