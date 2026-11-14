@@ -10,6 +10,18 @@ regression and hosted-admission contracts, not only workspace smoke tests.
 Preserve canonical-only safeguards and update every assertion affected by an
 explicitly requested behavior change.
 
+For a source refresh, reconcile transitive dependencies and startup registrations,
+not just the most recent workspace commit's changed-file list.
+
+**Why:** A completed workspace feature can depend on earlier workspace changes
+that are still absent from the canonical checkout. Copying only its latest
+changes can omit a panel, a bounded storage contract, or its background startup,
+even when workspace tests pass.
+
+**How to apply:** Compile and test the reconciled canonical candidate, include
+the dependency closure, and preserve qualified canonical controls rather than
+replacing shared files wholesale.
+
 **Why:** Workspace and canonical contracts can differ. A passing workspace subset
 has missed stricter canonical compilation, explicit hosted route admission and
 canonical assertions that still required removed landing content.

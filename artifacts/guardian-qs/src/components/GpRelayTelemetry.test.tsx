@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { GpRelayTelemetry } from "./GpRelayTelemetry";
+import { gpPcmReadiness } from "@/lib/gp-relay-telemetry";
 import { gpGovernanceSchema, gpPcmRegistryIssues, gpReadFresh, gpTelemetrySchema } from "@/lib/gp-relay-telemetry";
 import { HubOperatorReadError } from "@/lib/hub-operator-read";
 
@@ -27,6 +28,24 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 describe("GP receiver telemetry boundaries", () => {
+  it("blocks empty PCM inventory even when the receiver Governor flag is enabled", () => {
+    render(<GpRelayTelemetry />);
+    expect(screen.getByTestId("gp-receiver-assurance").getAttribute("role")).toBe("alert");
+    expect(screen.getByTestId("gp-receiver-assurance").textContent).toContain("BLOCKED");
+    expect(screen.getByTestId("gp-receiver-assurance").textContent).toContain("NOT VERIFIED");
+    expect(screen.getByTestId("gp-chain-marker-scope").textContent).toContain("not an exhaustive search");
+    expect(screen.getByTestId("gp-registry-provenance").textContent).toContain("Not reported");
+  });
+  it("never promotes reconciled counts or stale snapshots to verified readiness", () => {
+    const snapshot = gpTelemetrySchema.parse({
+      ok: true, relay_generated_at: new Date(time).toISOString(), governor: { enabled: true },
+      pcm: { boot_complete: true, total_registered: 2, total_loaded: 2, total_failed: 0,
+        registry_scope: "observed_registrations_and_declared_loaders" },
+    });
+    expect(gpPcmReadiness(snapshot, true)).toBe("COUNTS_RECONCILE_COVERAGE_UNVERIFIED");
+    expect(gpPcmReadiness(snapshot, false)).toBe("UNKNOWN");
+    expect(gpPcmReadiness(undefined, true)).toBe("UNKNOWN");
+  });
   it("shows current counters without treating overall boot as PCM coverage or CRTA acceptance", () => {
     render(<GpRelayTelemetry />);
     expect(screen.getByText("0 / 0")).toBeTruthy();

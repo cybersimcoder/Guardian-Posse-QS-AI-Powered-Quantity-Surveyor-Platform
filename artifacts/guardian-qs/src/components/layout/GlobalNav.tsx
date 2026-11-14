@@ -236,6 +236,7 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
       label: "④ Collect & Export Evidence",
       items: [
         { name: "Evidence Collection Center", path: "/evidence-collection-center",  icon: ClipboardList },
+        { name: "Hub Logs",                   path: "/log-agg?view=native",          icon: ClipboardList },
         { name: "SIEM Receipt Bridge",        path: "/siem-bridge",                 icon: Zap },
       ],
     },
