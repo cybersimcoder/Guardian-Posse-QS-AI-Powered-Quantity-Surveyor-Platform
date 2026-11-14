@@ -361,3 +361,18 @@ can leave it running after the source of its timeout has disappeared.
 and explicitly mark descendant termination unverified after a forced fallback.
 Do not kill untracked processes, auto-retry uncertain output or treat successful
 source-fixture interruption tests as qualification of physical Mac cleanup.
+
+The operator subsequently selected **Approve new preparation only** for the
+unchanged corrected exact-command review. This separately permits one fresh
+mode-aware connected preparation attempt, including its private procedure copy,
+the approved exact CLI-copy permission rule and locked pnpm downloads.
+
+**Why:** This is execution consent distinct from policy-only and review-only
+approval. It does not reuse either consumed attempt or establish a successful run.
+
+**How to apply:** Enable only the unchanged reviewed command; verify its locked
+review before changing the authority marker. Preserve both older attempts and
+refuse an occupied new claim. Await actual native evidence before considering
+the grant consumed or claiming a candidate exists. No app execution, rebuild,
+installation, state/services/devices, key access, signing, notarization or
+publication is included.

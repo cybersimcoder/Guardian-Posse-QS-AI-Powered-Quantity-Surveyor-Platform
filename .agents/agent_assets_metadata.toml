@@ -4386,3 +4386,17 @@ mtime_ms = 1794684017070
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/18c62a7f-d60f-4eed-8a63-46a2a7a86a82/9155f3b5-5b69-4d56-be81-cf9623803d66"
 storage_version_token = "1794684061177082"
 content_type = "text/html"
+
+[[outputs]]
+id = "CsB4ZfevHLoy7TgBjFSIa"
+uri = "file://generated-artifacts/mac-signing/RUN-APPROVED-CORRECTED-MODE-COPY-PREPARATION.html"
+type = "html"
+title = "RUN THIS — Approved corrected dependency preparation"
+description = "Enabled unchanged reviewed command for one fresh attempt on the same MacBook Pro. Requires internet and 20 GiB free space. Preserves prior attempts; no application execution, installation or signing."
+logical_id = "be654168-f861-4ac2-9872-be368f1b0308"
+content_hash = "sha256:c06bbf15ff51a04a37964d640d3ab374e1865fb998d386ba629eaa568bdbfb3b"
+size = 26992
+mtime_ms = 1794684283270
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/be654168-f861-4ac2-9872-be368f1b0308/6093e24e-7c2e-49e6-b515-8fcd97b67ce2"
+storage_version_token = "1794684304862080"
+content_type = "text/html"

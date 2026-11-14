@@ -2227,6 +2227,14 @@ has no enabling option. The embedded command uses `authority: NOT_GRANTED`,
 refuses before Mac input reads/writes/processes, and has a disabled copy button.
 Do not issue an enabled version without separate exact-command consent.
 
+**Separate execution consent now recorded:** the operator selected **Approve
+new preparation only** for the unchanged reviewed command. The enabled handoff
+may differ only in its authority marker and presentation state. This grants
+one new corrected connected-preparation attempt at the fixed claim below,
+not installation or signing. No native execution result has yet been returned
+for this grant. The original review stays locked and both older attempts remain
+consumed; never reuse their approvals or output directories.
+
 The complete review proposes a single exclusively claimed new directory:
 `~/GuardianPosse-production-dependencies-modecopy.ccbab141b6e1`.
 Require **20 GiB free**, not a disk quota. Keep both prior consumed directories
