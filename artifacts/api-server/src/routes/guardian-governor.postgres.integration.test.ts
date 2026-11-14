@@ -285,6 +285,36 @@ afterAll(async () => {
 const integrationSuite = EPHEMERAL_INTEGRATION_REQUESTED ? describe : describe.skip;
 
 integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
+  it("commits compact Nucleus approval, exact execution and terminal denial in the real receipt chain", async () => {
+    const toolId = "nucleus.nc2.roundtrip", action = "verify";
+    expect((await postJson("/tools", { projectId, toolId, actionScopes: [action] })).response.status).toBe(201);
+    const document = { ...ACTIONS, allowedToolActions: { [toolId]: [action] },
+      riskByAction: { verify: "low" }, approvalRequired: { verify: true } };
+    const policy = await postJson("/policies", { projectId, document });
+    expect(policy.response.status).toBe(201);
+    expect((await postJson(`/policies/${policy.body.policy.version}/activate`, { projectId })).response.status).toBe(200);
+    const payload = { sampleId: "gp-nc2-public-probe-v1" };
+    const proposed = await postJson("/proposals", proposalBody("compact-nucleus-real", payload, toolId, action));
+    expect(proposed.response.status).toBe(201);
+    const proposal = proposed.body.proposal;
+    const decision = { projectId, proposalId: proposal.proposalId, decision: "approve",
+      expectedPayloadHash: proposal.payloadHash, expectedPolicyDigest: proposal.policyDigest };
+    expect((await request("POST", "/decisions", { ...decision, expectedPayloadHash: "0".repeat(64) })).status).toBe(409);
+    expect((await request("POST", "/decisions", decision, { actor: "other-owner" })).status).toBe(404);
+    const approval = await postJson("/decisions", decision);
+    expect(approval.response.status).toBe(201);
+    expect(approval.body.receiptId).toBeGreaterThan(0);
+    expect((await postJson("/decisions", decision)).response.status).toBe(200);
+    const execution = await execute(proposal);
+    expect(execution.status).toBe(200);
+    expect((await execution.json()).result).toMatchObject({ exactBytesRestored: true, evidenceScope: "api-host-public-probe" });
+    expect((await execute(proposal)).status).toBe(409);
+    const denied = await postJson("/proposals", proposalBody("compact-nucleus-denied", payload, toolId, action));
+    expect(denied.response.status).toBe(201);
+    expect((await postJson("/decisions", { ...decision, proposalId: denied.body.proposal.proposalId, decision: "deny" })).response.status).toBe(201);
+    expect((await execute(denied.body.proposal)).status).toBe(409);
+    verifyReceiptChain(await receipts());
+  });
   it("retries concurrent identical agent registration without duplicate rows or receipts and never resurrects a revoked identity", async () => {
     const input = { projectId, agentId: "guided-setup-agent", metadata: { logicalIdentityOnly: true } };
     const results = await Promise.all([

@@ -24,4 +24,7 @@ export interface NetworkNucleusRecord {
   sourceSignature: string;
   pcmAcceptance: string;
   measurementScope: string;
+  previousRecordId?: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  previousArtifactSha256?: string;
 }

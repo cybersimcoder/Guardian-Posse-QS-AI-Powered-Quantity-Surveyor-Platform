@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
@@ -22,10 +23,10 @@ vi.mock("../lib/objectStorage.js", () => ({
       if (!entry || (options && String(options.generation) !== entry.generation)) throw new Error("missing generation");
       return [{ size: String(entry.bytes.length), generation: entry.generation }];
     },
-    async *createReadStream() {
+    createReadStream() {
       const entry = state.cloud.get(`${bucket}/${name}`);
       if (!entry || (options && String(options.generation) !== entry.generation)) throw new Error("missing generation");
-      yield entry.bytes;
+      return Readable.from([entry.bytes]);
     },
   }) }) },
 }));

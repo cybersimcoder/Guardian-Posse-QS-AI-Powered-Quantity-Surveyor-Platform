@@ -8,6 +8,274 @@
 import * as zod from 'zod';
 
 
+export const ListAurCustodyResponse = zod.object({
+  "snapshots": zod.array(zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string(),
+  "snapshotDigest": zod.string(),
+  "archiveSha256": zod.string(),
+  "bytes": zod.int(),
+  "receiptCount": zod.int(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "readbackVerified": zod.boolean(),
+  "independentCustodyVerified": zod.boolean()
+})),
+  "truncated": zod.boolean()
+})
+
+
+export const RetainAurCustodyResponse = zod.object({
+  "snapshot": zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string(),
+  "snapshotDigest": zod.string(),
+  "archiveSha256": zod.string(),
+  "bytes": zod.int(),
+  "receiptCount": zod.int(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "readbackVerified": zod.boolean(),
+  "independentCustodyVerified": zod.boolean()
+}),
+  "baseline": zod.record(zod.string(), zod.unknown())
+})
+
+
+export const DownloadAurCustodyParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DownloadAurCustodyResponse = zod.object({
+  "schema": zod.enum(['gp.aur.verification-bundle.v1']),
+  "capturedAt": zod.string(),
+  "snapshotDigest": zod.string(),
+  "scope": zod.string(),
+  "capture": zod.object({
+  "complete": zod.boolean(),
+  "totalCount": zod.int()
+}),
+  "receipts": zod.array(zod.record(zod.string(), zod.unknown())),
+  "events": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+export const GetAurCustodyBaselineParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetAurCustodyBaselineResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const GetAurMonitorResponse = zod.object({
+  "enabled": zod.boolean(),
+  "baselineConfigured": zod.boolean(),
+  "freshness": zod.enum(['not-observed', 'fresh', 'stale']),
+  "lastRun": zod.union([zod.object({
+  "state": zod.enum(['integrity-failure', 'historical-gaps', 'continuity-verified', 'unavailable', 'busy']),
+  "checkedAt": zod.string(),
+  "continuityValid": zod.boolean(),
+  "baselineCount": zod.int(),
+  "currentCount": zod.int(),
+  "addedCount": zod.int(),
+  "wholeHistoryAuthenticated": zod.boolean(),
+  "issues": zod.array(zod.string()),
+  "independentCustodyVerified": zod.boolean(),
+  "recipientDeliveryVerified": zod.boolean()
+}),zod.null()]),
+  "alerts": zod.array(zod.object({
+  "id": zod.string(),
+  "code": zod.string(),
+  "severity": zod.enum(['warning', 'critical']),
+  "firstSeen": zod.string(),
+  "lastSeen": zod.string(),
+  "occurrences": zod.int(),
+  "active": zod.boolean(),
+  "acknowledgedAt": zod.string().nullable(),
+  "acknowledgedBy": zod.string().nullable(),
+  "acknowledgementNote": zod.string().nullable()
+})),
+  "alertsTruncated": zod.boolean(),
+  "limitation": zod.string()
+})
+
+
+export const RunAurMonitorResponse = zod.object({
+  "state": zod.enum(['integrity-failure', 'historical-gaps', 'continuity-verified', 'unavailable', 'busy']),
+  "checkedAt": zod.string(),
+  "continuityValid": zod.boolean(),
+  "baselineCount": zod.int(),
+  "currentCount": zod.int(),
+  "addedCount": zod.int(),
+  "wholeHistoryAuthenticated": zod.boolean(),
+  "issues": zod.array(zod.string()),
+  "independentCustodyVerified": zod.boolean(),
+  "recipientDeliveryVerified": zod.boolean()
+})
+
+
+export const AcknowledgeAurMonitorAlertParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const acknowledgeAurMonitorAlertBodyNoteMin = 10;
+export const acknowledgeAurMonitorAlertBodyNoteMax = 1000;
+
+
+
+export const AcknowledgeAurMonitorAlertBody = zod.object({
+  "note": zod.string().min(acknowledgeAurMonitorAlertBodyNoteMin).max(acknowledgeAurMonitorAlertBodyNoteMax)
+})
+
+export const AcknowledgeAurMonitorAlertResponse = zod.object({
+  "id": zod.string(),
+  "code": zod.string(),
+  "severity": zod.enum(['warning', 'critical']),
+  "firstSeen": zod.string(),
+  "lastSeen": zod.string(),
+  "occurrences": zod.int(),
+  "active": zod.boolean(),
+  "acknowledgedAt": zod.string().nullable(),
+  "acknowledgedBy": zod.string().nullable(),
+  "acknowledgementNote": zod.string().nullable()
+})
+
+
+/**
+ * @summary Verify the installation-wide AUR snapshot with optional independently retained digest
+ */
+export const getAurVerificationQueryExpectedSnapshotDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GetAurVerificationQueryParams = zod.object({
+  "expectedSnapshotDigest": zod.coerce.string().regex(getAurVerificationQueryExpectedSnapshotDigestRegExp).optional()
+})
+
+export const GetAurVerificationResponse = zod.object({
+  "verdict": zod.enum(['invalid', 'empty', 'historical-gaps', 'verified', 'verified-unanchored']),
+  "cryptographicallyValid": zod.boolean(),
+  "completeForPinnedSnapshot": zod.boolean(),
+  "authenticatedSuffixForPinnedSnapshot": zod.boolean(),
+  "count": zod.int(),
+  "verifiedCount": zod.int(),
+  "unsignedCount": zod.int(),
+  "missingKeyCount": zod.int(),
+  "missingSourceCount": zod.int(),
+  "apiBindingsChecked": zod.int(),
+  "declarationOnlyCount": zod.int(),
+  "authenticatedSuffixFromSerial": zod.int().nullable(),
+  "authenticatedSuffixCount": zod.int(),
+  "historicalSnapshotsVerified": zod.int(),
+  "snapshotDigest": zod.string().nullable(),
+  "historyDigest": zod.string().nullable(),
+  "headCommitment": zod.string().nullable(),
+  "pinStatus": zod.enum(['not-supplied', 'matches', 'mismatch']),
+  "snapshotComplete": zod.boolean(),
+  "errors": zod.array(zod.object({
+  "code": zod.string(),
+  "serial": zod.int().nullable()
+})),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Download a complete sensitive administrator-only AUR verification bundle
+ */
+export const GetAurVerificationBundleResponse = zod.object({
+  "schema": zod.enum(['gp.aur.verification-bundle.v1']),
+  "capturedAt": zod.string(),
+  "snapshotDigest": zod.string(),
+  "scope": zod.string(),
+  "capture": zod.object({
+  "complete": zod.boolean(),
+  "totalCount": zod.int()
+}),
+  "receipts": zod.array(zod.record(zod.string(), zod.unknown())),
+  "events": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * Native Apple Silicon Mac, verified local session and direct loopback only. No log writes, database, cloud requests or service changes.
+ * @summary Read a bounded private log tail on the installed Hub computer
+ */
+export const GetNativeHubLogsQueryParams = zod.object({
+  "file": zod.enum(['api-server.log', 'guardian-qs.log', 'launchd-hub.log', 'nucleus-encoder.log', 'nucleus-decoder.log', 'ollama-offline.log', 'update-checker.log', 'guardianposse-grid.log', 'ai-governance-evidence.log', 'sovereign-wl-composer.log', 'guardian-crm.log', 'lsoa-desktop-agent.log', 'forward-plan-engine.log', 'verified-legal-ai.log', 'kojie-talent-scout.log', 'kojie-tools.log', 'autospec.log']).optional()
+})
+
+export const GetNativeHubLogsResponse = zod.object({
+  "directory": zod.string(),
+  "files": zod.array(zod.object({
+  "name": zod.string(),
+  "bytes": zod.int(),
+  "modifiedAt": zod.string()
+})),
+  "selectedFile": zod.string(),
+  "content": zod.string(),
+  "fileAvailable": zod.boolean(),
+  "truncated": zod.boolean(),
+  "checkedAt": zod.string(),
+  "limitation": zod.string(),
+  "auditCollection": zod.object({
+  "scope": zod.enum(['current-api-process']),
+  "startedAt": zod.string(),
+  "attempted": zod.int(),
+  "committed": zod.int(),
+  "failed": zod.int(),
+  "unsigned": zod.int(),
+  "unsignedReceipts": zod.int(),
+  "pending": zod.int(),
+  "lastCommittedAt": zod.string().nullable(),
+  "lastFailureAt": zod.string().nullable(),
+  "state": zod.enum(['attention-required', 'unsigned-records-observed', 'commits-observed', 'not-observed']),
+  "limitation": zod.string()
+}).optional()
+})
+
+
+/**
+ * Admin-only, read-only advisory. No hosted fallback, log mutation, repair execution, or retention of model output.
+ * @summary Explain one retained log using a loopback-only local model
+ */
+export const explainOperationalLogBodyEventIdMax = 2147483647;
+
+
+
+export const ExplainOperationalLogBody = zod.object({
+  "eventId": zod.int().min(1).max(explainOperationalLogBodyEventIdMax)
+})
+
+export const explainOperationalLogResponseSourceSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const explainOperationalLogResponseWhatHappenedMax = 1200;
+
+export const explainOperationalLogResponsePossibleCausesItemMax = 500;
+
+export const explainOperationalLogResponsePossibleCausesMax = 3;
+
+export const explainOperationalLogResponseSuggestedChecksItemMax = 500;
+
+export const explainOperationalLogResponseSuggestedChecksMax = 3;
+
+
+
+export const ExplainOperationalLogResponse = zod.object({
+  "eventId": zod.int(),
+  "sourceTimestamp": zod.string(),
+  "nodeId": zod.string(),
+  "source": zod.string(),
+  "severity": zod.string(),
+  "sourceSha256": zod.string().regex(explainOperationalLogResponseSourceSha256RegExp),
+  "generatedAt": zod.string(),
+  "model": zod.string(),
+  "localOnly": zod.literal(true),
+  "advisoryOnly": zod.literal(true),
+  "inputTruncated": zod.boolean(),
+  "whatHappened": zod.string().min(1).max(explainOperationalLogResponseWhatHappenedMax),
+  "possibleCauses": zod.array(zod.string().min(1).max(explainOperationalLogResponsePossibleCausesItemMax)).max(explainOperationalLogResponsePossibleCausesMax),
+  "suggestedChecks": zod.array(zod.string().min(1).max(explainOperationalLogResponseSuggestedChecksItemMax)).max(explainOperationalLogResponseSuggestedChecksMax),
+  "limitation": zod.string()
+})
+
+
 export const listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMin = 0;
 export const listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMax = 1000000000;
 
@@ -3496,6 +3764,9 @@ export const DeleteCandidatePocketImportResponse = zod.object({
 /**
  * @summary Read the local-account-owned network observation compression path
  */
+export const getNetworkNucleusPathResponseRecordsItemPreviousArtifactSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
 export const GetNetworkNucleusPathResponse = zod.object({
   "available": zod.boolean(),
   "reason": zod.string(),
@@ -3516,7 +3787,9 @@ export const GetNetworkNucleusPathResponse = zod.object({
   "custody": zod.string(),
   "sourceSignature": zod.string(),
   "pcmAcceptance": zod.string(),
-  "measurementScope": zod.string()
+  "measurementScope": zod.string(),
+  "previousRecordId": zod.uuid().optional(),
+  "previousArtifactSha256": zod.string().regex(getNetworkNucleusPathResponseRecordsItemPreviousArtifactSha256RegExp).optional()
 }))
 })
 
@@ -3526,8 +3799,12 @@ export const GetNetworkNucleusPathResponse = zod.object({
  * @summary Collect read-only Hub observations, compress with NC2, verify and retain
  */
 export const CollectNetworkNucleusEvidenceBody = zod.object({
-  "confirmReadOnly": zod.literal(true)
+  "confirmReadOnly": zod.literal(true),
+  "previousRecordId": zod.uuid().optional()
 })
+
+export const collectNetworkNucleusEvidenceResponsePreviousArtifactSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
 
 export const CollectNetworkNucleusEvidenceResponse = zod.object({
   "id": zod.uuid(),
@@ -3546,7 +3823,9 @@ export const CollectNetworkNucleusEvidenceResponse = zod.object({
   "custody": zod.string(),
   "sourceSignature": zod.string(),
   "pcmAcceptance": zod.string(),
-  "measurementScope": zod.string()
+  "measurementScope": zod.string(),
+  "previousRecordId": zod.uuid().optional(),
+  "previousArtifactSha256": zod.string().regex(collectNetworkNucleusEvidenceResponsePreviousArtifactSha256RegExp).optional()
 })
 
 
@@ -3556,6 +3835,9 @@ export const CollectNetworkNucleusEvidenceResponse = zod.object({
 export const GetNetworkNucleusEvidenceParams = zod.object({
   "id": zod.uuid()
 })
+
+export const getNetworkNucleusEvidenceResponseRecordPreviousArtifactSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
 
 export const GetNetworkNucleusEvidenceResponse = zod.object({
   "record": zod.object({
@@ -3575,7 +3857,9 @@ export const GetNetworkNucleusEvidenceResponse = zod.object({
   "custody": zod.string(),
   "sourceSignature": zod.string(),
   "pcmAcceptance": zod.string(),
-  "measurementScope": zod.string()
+  "measurementScope": zod.string(),
+  "previousRecordId": zod.uuid().optional(),
+  "previousArtifactSha256": zod.string().regex(getNetworkNucleusEvidenceResponseRecordPreviousArtifactSha256RegExp).optional()
 }),
   "report": zod.record(zod.string(), zod.unknown())
 })
@@ -9924,6 +10208,7 @@ export const ListGuardianGovernorProposalsQueryParams = zod.object({
 
 export const ListGuardianGovernorProposalsResponse = zod.object({
   "ok": zod.boolean(),
+  "canApprove": zod.boolean().optional(),
   "proposals": zod.array(zod.object({
   "id": zod.int(),
   "projectId": zod.int(),
@@ -10026,6 +10311,34 @@ export const ApproveGuardianGovernorProposalResponse = zod.object({
 }),
   "leaseExpiresAt": zod.date(),
   "replayed": zod.boolean()
+})
+
+
+/**
+ * @summary Record a compact human decision against an exact pending proposal
+ */
+
+export const decideGuardianGovernorProposalBodyProposalIdMax = 120;
+
+export const decideGuardianGovernorProposalBodyExpectedPayloadHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const decideGuardianGovernorProposalBodyExpectedPolicyDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const DecideGuardianGovernorProposalBody = zod.object({
+  "projectId": zod.int().min(1),
+  "proposalId": zod.string().min(1).max(decideGuardianGovernorProposalBodyProposalIdMax),
+  "decision": zod.enum(['approve', 'deny']),
+  "expectedPayloadHash": zod.string().regex(decideGuardianGovernorProposalBodyExpectedPayloadHashRegExp),
+  "expectedPolicyDigest": zod.string().regex(decideGuardianGovernorProposalBodyExpectedPolicyDigestRegExp)
+})
+
+export const DecideGuardianGovernorProposalResponse = zod.object({
+  "ok": zod.boolean(),
+  "decision": zod.enum(['approve', 'deny']),
+  "proposalId": zod.string(),
+  "receiptId": zod.int(),
+  "leaseExpiresAt": zod.date().optional(),
+  "replayed": zod.boolean().optional()
 })
 
 

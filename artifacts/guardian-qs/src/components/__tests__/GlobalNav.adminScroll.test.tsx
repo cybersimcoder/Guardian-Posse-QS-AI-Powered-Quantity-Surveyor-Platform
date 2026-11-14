@@ -6,7 +6,7 @@
  * At 1024 px width (minimum desktop breakpoint) the nav container uses
  * `overflow-x-auto` so every button is reachable by horizontal scroll.
   * This test confirms that all 9 nav entries — "Projects" plus the 8
-  * dropdown menus (Products, Nuclear, Edge Control Center,
+  * dropdown menus (Nuclear, Edge Control Center,
   * Secure Comms, Apps, Sovereignty, Command) —
  * are rendered in the DOM and
  * that the last button ("⌘ Command", admin-only) is focusable and
@@ -95,7 +95,6 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
 
     // Dropdown trigger buttons (all menus including admin-only ones)
     const buttonLabels = [
-      /^Products$/i,
       /Edge Control Center/i,
       /Nuclear/i,
       /Secure Comms/i,
@@ -150,12 +149,12 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     expect(screen.queryByText(/Site Command Center/i)).toBeNull();
   });
 
-  it("Command menu button has the same clickable surface as Products (no clipping sentinel)", () => {
+  it("Command menu button has the same clickable surface as Nuclear (no clipping sentinel)", () => {
     render(<GlobalNav />);
 
     // Both buttons must exist in the same nav scroll container.
     // Absence of either would indicate the button was clipped out of the DOM.
-    const productsBtn = screen.getByRole("button", { name: /^Products$/i });
+    const productsBtn = screen.getByRole("button", { name: /^Nuclear$/i });
     const commandBtn   = screen.getByRole("button", { name: /Command/i });
 
     // Both should be descendants of the same nav element

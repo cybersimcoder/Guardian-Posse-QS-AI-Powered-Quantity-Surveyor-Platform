@@ -10,7 +10,8 @@
     "./Explainer": "./src/Explainer.tsx",
     "./JargonTip": "./src/JargonTip.tsx",
     "./format": "./src/format.ts",
-    "./tokens": "./src/tokens.ts"
+    "./tokens": "./src/tokens.ts",
+    "./nav-theme": "./src/navTheme.ts"
   },
   "peerDependencies": {
     "react": ">=18"

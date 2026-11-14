@@ -7,13 +7,33 @@
 import { Router, type IRouter } from "express";
 import { z } from "zod/v4";
 import { createHash } from "node:crypto";
-import { requireAdmin, getUserEmail } from "../middleware/security.js";
+import { requireAuth, requireAdmin, getUserEmail } from "../middleware/security.js";
+import { GetAurVerificationQueryParams, GetAurVerificationResponse, GetAurVerificationBundleResponse } from "@workspace/api-zod";
+import { captureAurVerificationBundle, verifyStoredAur } from "../services/aurVerification.js";
 import {
   recordAuditEvent,
   getAurChain,
 } from "../services/auditTrailReceipt.js";
+import aurCustodyRoutes from "./aurCustodyRoutes.js";
 
 const router: IRouter = Router();
+router.use(aurCustodyRoutes);
+
+router.get("/verify", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  res.set("Cache-Control", "private, no-store");
+  const query = GetAurVerificationQueryParams.strict().safeParse(req.query);
+  if (!query.success) { res.status(400).json({ error: "Invalid independently retained snapshot digest." }); return; }
+  try { res.json(GetAurVerificationResponse.parse(await verifyStoredAur(query.data.expectedSnapshotDigest))); }
+  catch { res.status(503).json({ error: "A complete consistent receipt snapshot or valid key configuration is unavailable. No partial verification was reported." }); }
+});
+router.get("/verification-bundle", requireAuth, requireAdmin, async (_req, res): Promise<void> => {
+  res.set("Cache-Control", "private, no-store");
+  try {
+    const bundle = GetAurVerificationBundleResponse.parse(await captureAurVerificationBundle());
+    res.setHeader("Content-Disposition", 'attachment; filename="gp-aur-verification-bundle.json"');
+    res.json(bundle);
+  } catch { res.status(503).json({ error: "A complete verification bundle could not be captured. No partial bundle was exported." }); }
+});
 
 const AuditEventSchema = z.object({
   eventType: z.enum(["data_access", "config_change", "model_invocation", "admin_action"]),

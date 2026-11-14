@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiHeaders, getApiBase } from "@/lib/api";
 import { useActiveProject, humanizeCalcSlug } from "@/lib/active-project";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/lib/authContext";
 
 interface PinRow {
   id: number;
@@ -24,14 +25,17 @@ export function CalcPinButton() {
   const active = useActiveProject();
   const { toast } = useToast();
   const qc = useQueryClient();
+  const auth = useAuth();
+  const ready = auth.isSignedIn && auth.apiSessionStatus === "ready";
+  const owner = `${auth.authSource}:${auth.userId}:${auth.apiSessionEpoch ?? 0}`;
 
   // Only show on calc routes
   const isCalcRoute = location.startsWith("/calc/");
   const calcPath = isCalcRoute ? location.replace(/^\/calc/, "") : null;
 
-  const { data: pins } = useQuery<PinRow[]>({
-    queryKey: ["calc-pins", active?.id],
-    enabled: !!active?.id,
+  const { data: pins, isSuccess } = useQuery<PinRow[]>({
+    queryKey: ["calc-pins", active?.id, owner],
+    enabled: isCalcRoute && !!active?.id && ready,
     queryFn: async () => {
       const r = await fetch(`${getApiBase()}/api/projects/${active!.id}/calc-pins`, {
         headers: apiHeaders(),
@@ -45,7 +49,7 @@ export function CalcPinButton() {
 
   const pinMutation = useMutation({
     mutationFn: async (action: "pin" | "unpin") => {
-      if (!active || !calcPath) throw new Error("no active project");
+      if (!active || !calcPath || !ready) throw new Error("current project session required");
       if (action === "pin") {
         const r = await fetch(`${getApiBase()}/api/projects/${active.id}/calc-pins`, {
           method: "POST",
@@ -84,7 +88,7 @@ export function CalcPinButton() {
   }, [pinMutation.isSuccess]);
 
   if (!isCalcRoute) return null;
-  if (!active) return null;
+  if (!active || !ready || !isSuccess) return null;
 
   return (
     <div className="fixed bottom-5 right-5 z-40 flex items-center gap-2">

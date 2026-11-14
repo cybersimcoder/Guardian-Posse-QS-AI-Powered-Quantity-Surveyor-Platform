@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { Menu, X, Zap, ChevronDown, Search } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
 import { CATEGORIES } from "@/lib/navCategories";
+import { navTriggerClass, NAV_PANEL } from "@workspace/brand-tokens/nav-theme";
 
 
 // Blog and MARSSIM Software intentionally moved to the footer (see App.tsx)
@@ -260,11 +261,7 @@ export default function Nav() {
                 <div key={cat.key} className="relative">
                   <button
                     onClick={(e) => toggleCategory(cat.key, e)}
-                    className={`flex items-center gap-0.5 px-1.5 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-colors duration-150 whitespace-nowrap ${
-                      isOpen || isCatActive
-                        ? "text-primary bg-primary/10"
-                        : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"
-                    }`}
+                    className={navTriggerClass(isOpen || isCatActive)}
                   >
                     {cat.label}
                     <ChevronDown className={`w-2.5 h-2.5 transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`} />
@@ -272,7 +269,7 @@ export default function Nav() {
 
                   {isOpen && (
                     <div
-                      className={`fixed rounded-xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl z-[200] ${
+                      className={`fixed ${NAV_PANEL} z-[200] ${
                         cat.twoCol ? "w-[900px]" : "w-80"
                       }`}
                       style={{ top: `${dropdownTop}px`, left: `${dropdownLeft}px` }}

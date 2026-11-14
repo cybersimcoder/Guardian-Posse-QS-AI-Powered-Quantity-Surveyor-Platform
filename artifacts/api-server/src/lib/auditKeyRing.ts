@@ -37,8 +37,9 @@ export function parseKeyRing(raw: string | undefined = process.env.AUDIT_SIGNING
         ring.set(entry.keyId, entry.key);
       }
     }
-  } catch (err: any) {
-    console.error(`[audit-key-ring] CRITICAL: failed to parse AUDIT_SIGNING_KEY_RING — ${err?.message}`);
+  } catch {
+    // JSON parser diagnostics can include secret-bearing source snippets.
+    console.error("[audit-key-ring] CRITICAL: failed to parse AUDIT_SIGNING_KEY_RING — invalid JSON");
   }
   return ring;
 }

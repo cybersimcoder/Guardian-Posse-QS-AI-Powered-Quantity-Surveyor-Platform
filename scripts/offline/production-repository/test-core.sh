@@ -25,9 +25,23 @@ pnpm --filter @workspace/kojie-talent-scout exec vitest run \
   src/lib/session-exchange.test.ts \
   src/components/layout/AppLayout.test.tsx
 pnpm --filter @guardian-posse/nucleus-sdk run build
+pnpm --filter @workspace/guardian-qs exec vitest run \
+  src/lib/apiSessionExchange.test.ts \
+  src/lib/apiHostedIdentity.test.ts \
+  src/lib/authContext.online.test.tsx \
+  src/lib/__tests__/authContext.account-settings.test.tsx \
+  src/components/NucleusCodecPanel.test.tsx \
+  src/components/NetworkNucleusEvidencePanel.test.tsx \
+  src/components/GovernorApprovalAttention.test.tsx \
+  src/components/ScopedActionDialog.test.tsx \
+  src/components/__tests__/GlobalNav \
+  src/components/layout/GlobalNav.test.tsx \
+  src/components/layout/branding.test.ts \
+  src/pages/__tests__/hub.smoke.test.tsx
 pnpm --filter @workspace/api-server exec vitest run \
   src/middleware/adminDashboardAccess.test.ts src/routes/auth.clerk-exchange.test.ts \
-  src/routes/mac-owner-auth.test.ts src/routes/platform-hub-evidence.test.ts
+  src/routes/mac-owner-auth.test.ts src/routes/platform-hub-evidence.test.ts \
+  src/hosted/governor-app.test.ts
 pnpm --filter @guardian-posse/nucleus-sdk run test
 pnpm run test:mac-nucleus-build
 node --test scripts/offline/test-full-hub-links.mjs
@@ -62,6 +76,10 @@ bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
   src/routes/nucleus-proxy.native-egress.test.ts \
   src/routes/nucleus-proxy.operator-capture.test.ts \
   src/routes/guardian-governor.postgres.integration.test.ts \
+  src/routes/guardian-governor.smoke.test.ts \
+  src/routes/network-nucleus.test.ts \
+  src/services/networkNucleusEvidence.test.ts \
+  src/lib/nucleus-governed-probe.test.ts \
   src/services/nucleusFailureReports.test.ts
 # Telemetry setup and CRM failure isolation are also mandatory source gates.
 # Run in their own disposable database so source verification cannot mutate

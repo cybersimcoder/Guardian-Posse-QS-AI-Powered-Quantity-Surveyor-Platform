@@ -1,3 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Raleway:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+/* Keep shared accessibility overrides after Tailwind preflight. */
+@import "@workspace/brand-tokens/a11y.css";
+@import "@workspace/brand-tokens/palette.css";
+@import "tw-animate-css";
+
 @media screen {
   .print-source-integrity {
     display: none;
@@ -19,14 +26,6 @@
     overflow-wrap: anywhere;
   }
 }
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Raleway:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
-@import "tailwindcss";
-/* a11y.css must come AFTER tailwind so its baseline rules win over preflight */
-@import "@workspace/brand-tokens/a11y.css";
-/* Guardian Posse "neon-sign" brand palette (2026-07-02) — shared source of
-   truth for --gp-* custom properties used below and by the CTA gradient. */
-@import "@workspace/brand-tokens/palette.css";
-@import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));

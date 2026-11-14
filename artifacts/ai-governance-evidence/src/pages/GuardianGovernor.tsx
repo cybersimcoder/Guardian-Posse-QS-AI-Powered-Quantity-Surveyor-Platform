@@ -56,6 +56,12 @@ export default function GuardianGovernor() {
   const { data: proposalsData, isLoading: proposalsLoading } = proposalsQ;
   const sourcesLoading = !!(agentsQ.isLoading || toolsQ.isLoading || policiesQ.isLoading || proposalsQ.isLoading);
   const sourcesError = !!(agentsQ.isError || toolsQ.isError || policiesQ.isError || proposalsQ.isError);
+  const failedSources = [
+    ['agents', agentsQ], ['tools', toolsQ], ['policies', policiesQ], ['proposals', proposalsQ],
+  ].flatMap(([name, query]) => {
+    const result = query as typeof agentsQ;
+    return result.isError ? [`${name}: ${result.error?.message ?? 'unavailable'}`] : [];
+  });
   const sourcesFetching = !!(agentsQ.isFetching || toolsQ.isFetching || policiesQ.isFetching || proposalsQ.isFetching);
   const retrySources = () => { void agentsQ.refetch?.(); void toolsQ.refetch?.(); void policiesQ.refetch?.(); void proposalsQ.refetch?.(); };
   const readiness = assessReadiness(agentsData?.agents, toolsData?.tools, policiesData?.policies);
@@ -445,6 +451,7 @@ export default function GuardianGovernor() {
                  <h2 className="text-sm font-semibold mb-4 flex items-center gap-2"><Play className="w-4 h-4 text-primary"/> Compose Proposal</h2>
                  
                  <GovernorReadinessPanel readiness={readiness} loading={sourcesLoading} error={sourcesError}
+                   failedSources={failedSources}
                    onRetry={retrySources} onOpenSetup={() => setSetupOpen(true)} />
 
                  <div className="space-y-4">

@@ -23,6 +23,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent, act } from "@testing-library/react";
 import { GlobalNav } from "../layout/GlobalNav";
+vi.mock("@/components/GovernorApprovalAttention", () => ({ GovernorApprovalAttention: () => null }));
 
 // ── Mock wouter ───────────────────────────────────────────────────────────────
 vi.mock("wouter", () => ({

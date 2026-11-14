@@ -29,6 +29,7 @@ import {
   MoreHorizontal, Usb, Bot, Video, ClipboardCheck, Terminal,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
+import { GovernorApprovalAttention } from "@/components/GovernorApprovalAttention";
 import { canSeeCommandMenu, verifiedLocalNavigationRole } from "@/lib/command-menu-access";
 import { hubConnected, exchangeHubToken } from "@/lib/hubToken";
 import { useUser } from "@clerk/react";
@@ -36,6 +37,7 @@ import { isOfflineMode } from "@/lib/authContext";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import { resolveHubUrl, isOfflineHub } from "@/lib/hubUrl";
 import { getApiBase } from "@/lib/api";
+import { navTriggerClass, NAV_PANEL, NAV_MOBILE_TRIGGER, NAV_MOBILE_ITEM } from "@workspace/brand-tokens/nav-theme";
 import { AccountEmailSettings } from "@/components/AccountEmailSettings";
 
 interface NavItem  { name: string; path: string; icon: React.ElementType; external?: boolean }
@@ -50,27 +52,8 @@ interface DropdownMenuDef {
 
 // ── Menu definitions ─────────────────────────────────────────────────────────
 
-// Customer-facing commercial products and install entry points.
-const PRODUCTS_MENU: DropdownMenuDef = {
-  key: "products",
-  label: "Products",
-  icon: Package,
-  twoCol: true,
-  groups: [
-    {
-      label: "Product Catalogue",
-      items: [
-        { name: "Full Products Catalogue",       path: "/products",                                    icon: Package },
-        { name: "Guardian QS",                  path: "/",                                            icon: LayoutDashboard },
-        { name: "VeriGate",                     path: "/guardianposse-grid/verigate",                icon: ShieldCheck, external: true },
-        { name: "Kojie Nuclear Calculator Suite", path: "/kojie-tools/nuclear-suite",                icon: Radiation,   external: true },
-        { name: "GP-RTOS",                      path: "/guardianposse-grid/gp-rtos",                  icon: Cpu,         external: true },
-        { name: "Pen Testing Pi — Pi 2",        path: "/guardianposse-grid/pen-testing-pi",           icon: Usb,         external: true },
-        { name: "SpiderClaw Standalone",        path: "/guardianposse-grid/spiderclaw-standalone",     icon: Shield,      external: true },
-      ],
-    },
-  ],
-};
+// Products is intentionally not a Guardian QS top-level menu; /products
+// remains routable and Kojie-Tools keeps its own Products link.
 
 const NUCLEAR_MENU: DropdownMenuDef = {
   key: "nuclear",
@@ -250,6 +233,14 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
         { name: "MINT Receipt Verification",  path: "/mint-networking",             icon: Network },
       ],
     },
+    {
+      label: "④ Collect & Export Evidence",
+      items: [
+        { name: "Evidence Collection Center", path: "/evidence-collection-center",  icon: ClipboardList },
+        { name: "Hub Logs",                   path: "/log-agg?view=native",          icon: ClipboardList },
+        { name: "SIEM Receipt Bridge",        path: "/siem-bridge",                 icon: Zap },
+      ],
+    },
   ],
 };
 
@@ -355,7 +346,6 @@ export function GlobalNav() {
     : ECOSYSTEM_MENU;
 
   const menus: DropdownMenuDef[] = [
-    PRODUCTS_MENU,
     NUCLEAR_MENU,
     DEPLOY_MENU,
     SECURE_COMMS_MENU,
@@ -485,7 +475,7 @@ export function GlobalNav() {
         ref={dropdownRef}
         data-governance-navigation="dark"
         style={{ position: "fixed", top: panelAnchor.top, left, width: panelWidth }}
-        className="z-50 max-h-[75vh] overflow-y-auto rounded-xl border border-cyan-500/20 bg-[#060d12] shadow-2xl shadow-black/60"
+        className={cn("z-50 max-h-[75vh] overflow-y-auto", NAV_PANEL)}
       >
         <div className={cn("p-2", isTwoCol && "grid grid-cols-2 gap-x-1")}>
           {menu.groups.map(group => renderGroup(group))}
@@ -505,7 +495,7 @@ export function GlobalNav() {
         ref={dropdownRef}
         data-governance-navigation="dark"
         style={{ position: "fixed", top: panelAnchor.top, left, width: panelWidth }}
-        className="z-50 max-h-[75vh] overflow-y-auto rounded-xl border border-cyan-500/20 bg-[#060d12] shadow-2xl shadow-black/60"
+        className={cn("z-50 max-h-[75vh] overflow-y-auto", NAV_PANEL)}
       >
         <div className="p-2 space-y-3">
           {overflowMenus.map(menu => {
@@ -551,7 +541,7 @@ export function GlobalNav() {
     return (
       <div key={group.label} className="mb-2">
         <div className="px-3 py-1 mb-0.5 flex items-center gap-2">
-          <span className="text-[9px] font-mono text-primary/70 uppercase tracking-widest">
+          <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">
             {group.label}
           </span>
           {isHubLocal && (
@@ -575,14 +565,14 @@ export function GlobalNav() {
           const Icon = item.icon;
           const isActive = !item.external && (location === item.path || location.startsWith(item.path + "/"));
           const linkClass = cn(
-            "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors group",
+            "flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors group border mb-0.5",
             isActive
-              ? "bg-primary/15 text-primary"
-              : "text-foreground/75 hover:bg-cyan-500/8 hover:text-foreground"
+              ? "bg-amber-400/10 border-amber-400/25 text-amber-400"
+              : "border-transparent text-white hover:bg-amber-400/8 hover:border-amber-400/12"
           );
           const iconClass = cn(
             "w-3.5 h-3.5 shrink-0",
-            isActive ? "text-primary" : "text-muted-foreground group-hover:text-cyan-400"
+            isActive ? "text-amber-400" : "text-zinc-400 group-hover:text-amber-400"
           );
           return item.external ? (
             <a
@@ -611,7 +601,7 @@ export function GlobalNav() {
             >
               <Icon className={iconClass} />
               <span className="flex-1 truncate">{item.name}</span>
-              {isActive && <ArrowRight className="w-2.5 h-2.5 text-primary/60 shrink-0" />}
+              {isActive && <ArrowRight className="w-2.5 h-2.5 text-amber-400/60 shrink-0" />}
             </Link>
           );
         })}
@@ -738,7 +728,7 @@ export function GlobalNav() {
         {/* ── Row 2: All nav buttons — wraps to 2 lines on narrower screens ── */}
         <div
           ref={navItemsRef}
-          className="relative hidden md:flex flex-wrap items-center gap-0.5 px-3 pb-1.5 border-t border-cyan-500/10"
+          className="relative hidden md:flex flex-wrap items-center gap-0.5 px-4 sm:px-6 pb-2 border-t border-border/40"
         >
           {/* Projects direct link */}
           <Link
@@ -746,12 +736,7 @@ export function GlobalNav() {
             href="/dashboard"
             title="Start or open a project"
             data-testid="nav-projects"
-            className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0",
-              location === "/dashboard"
-                ? "text-primary bg-primary/15"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-            )}
+className={cn(navTriggerClass(location === "/dashboard"), "gap-1.5")}
           >
             <LayoutDashboard className="w-3.5 h-3.5" />
             <span>Projects</span>
@@ -768,20 +753,17 @@ export function GlobalNav() {
                 data-nav-trigger=""
                 ref={el => { menuButtonRefs.current[i] = el; }}
                 onClick={(e) => toggleMenu(menu.key, e)}
-                className={cn(
-                  "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors select-none shrink-0",
-                  isActive || isOpen
-                    ? "text-primary bg-primary/15"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                )}
+className={cn(navTriggerClass(isActive || isOpen), "gap-1")}
               >
                 {Icon && <Icon className="w-3.5 h-3.5 shrink-0" />}
                 <span>{menu.label}</span>
-                <ChevronDown className={cn("w-3 h-3 transition-transform duration-150", isOpen && "rotate-180")} />
+                <ChevronDown className={cn("w-2.5 h-2.5 transition-transform duration-200 shrink-0", isOpen && "rotate-180")} />
               </button>
             );
           })}
         </div>
+        {auth.authSource === "clerk" && auth.isSignedIn && auth.apiSessionStatus &&
+          <div className="relative px-4 pb-2"><GovernorApprovalAttention /></div>}
       </nav>
 
       {/* ── Desktop dropdown panels — portalled to body to escape nav stacking context ── */}
@@ -824,15 +806,15 @@ export function GlobalNav() {
               const Icon = menu.icon;
               return (
                 <div key={menu.key}>
-                  <div className="flex items-center gap-2 px-1 mb-2">
-                    {Icon && <Icon className="w-3.5 h-3.5 text-primary" />}
-                    <span className="text-[10px] font-mono text-primary uppercase tracking-widest font-bold">
+                  <div className={cn(NAV_MOBILE_TRIGGER, "justify-start gap-2 mb-1", isActiveMenu(menu) ? "text-primary bg-primary/10" : "text-sky-400")}>
+                    {Icon && <Icon className="w-3.5 h-3.5" />}
+                    <span>
                       {menu.label}
                     </span>
                   </div>
                   {menu.groups.map(group => (
                     <div key={group.label} className="mb-3">
-                      <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest px-2 mb-1">
+                      <div className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest px-3 pt-1 pb-0.5 border-b border-amber-400/20 mb-1">
                         {group.label}
                       </div>
                       <div className="space-y-0.5">
@@ -843,7 +825,7 @@ export function GlobalNav() {
                               key={`${item.path}:${item.name}`}
                               href={resolveHubUrl(item.path)}
                               onClick={() => setMobileOpen(false)}
-                              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-primary/10 hover:text-white"
+                              className={cn(NAV_MOBILE_ITEM, "flex items-center gap-3 text-white hover:text-white/70 hover:bg-white/5")}
                             >
                               <ItemIcon className="w-4 h-4 text-slate-400 shrink-0" />
                               <span className="flex-1">{item.name}</span>
@@ -854,7 +836,7 @@ export function GlobalNav() {
                               key={`${item.path}:${item.name}`}
                               href={item.path}
                               onClick={() => setMobileOpen(false)}
-                              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-primary/10 hover:text-white"
+                              className={cn(NAV_MOBILE_ITEM, "flex items-center gap-3 text-white hover:text-white/70 hover:bg-white/5")}
                             >
                               <ItemIcon className="w-4 h-4 text-slate-400 shrink-0" />
                               {item.name}

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AuthProvider, useAuth } from "../authContext";
 
 const state = vi.hoisted(() => ({
-  local: false, loaded: true, signedIn: true,
+  local: false, loaded: true, signedIn: true, sessionUserId: "synthetic-cloud",
   openProfile: vi.fn(), getToken: vi.fn().mockResolvedValue(null),
   clerkHook: vi.fn(), localUser: { id: "synthetic-local", email: "local@example.test", role: "viewer" },
 }));
@@ -18,7 +18,11 @@ vi.mock("@clerk/react", () => ({
     state.clerkHook();
     return { signOut: vi.fn(), openUserProfile: state.openProfile };
   },
-  useAuth: () => ({ getToken: state.getToken }),
+  useAuth: () => ({
+    getToken: state.getToken, isLoaded: state.loaded,
+    userId: state.signedIn ? state.sessionUserId : null,
+    sessionId: state.signedIn ? "synthetic-session" : null,
+  }),
   useUser: () => ({
     isLoaded: state.loaded,
     user: state.signedIn ? { id: "synthetic-cloud", primaryEmailAddress: { emailAddress: "cloud@example.test" } } : null,
@@ -33,7 +37,7 @@ function Consumer() {
 }
 afterEach(() => {
   cleanup(); vi.clearAllMocks();
-  state.local = false; state.loaded = true; state.signedIn = true;
+  state.local = false; state.loaded = true; state.signedIn = true; state.sessionUserId = "synthetic-cloud";
 });
 describe("account settings authority bridge", () => {
   it("delegates an explicit signed-in click to Clerk without an email or role payload", () => {
@@ -50,6 +54,12 @@ describe("account settings authority bridge", () => {
   });
   it("has no profile opener before identity is loaded", () => {
     state.loaded = false;
+    render(<AuthProvider><Consumer /></AuthProvider>);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(state.openProfile).not.toHaveBeenCalled();
+  });
+  it("has no profile opener while the SDK user and session identities disagree", () => {
+    state.sessionUserId = "another-synthetic-cloud";
     render(<AuthProvider><Consumer /></AuthProvider>);
     expect(screen.queryByRole("button")).toBeNull();
     expect(state.openProfile).not.toHaveBeenCalled();

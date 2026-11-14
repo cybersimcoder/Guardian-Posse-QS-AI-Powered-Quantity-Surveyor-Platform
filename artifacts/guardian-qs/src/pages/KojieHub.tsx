@@ -1295,7 +1295,7 @@ type FleetNode = {
 export default function KojieHub() {
   useEffect(() => { document.title = "Guardian Posse Hub — AI Governance & AI Cybersecurity"; }, []);
   const { userEmail, getApiToken } = useAuth();
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn, apiSessionStatus } = useAuth();
   const [, setLoc] = useLocation();
 
   const isKojie = KOJIE_EMAILS.has((userEmail ?? "").toLowerCase());
@@ -1376,13 +1376,14 @@ export default function KojieHub() {
   const loadRecertHistory = useCallback(async () => {
     setRecertHistoryLoading(true);
     try {
-      const token = typeof localStorage !== "undefined" ? (localStorage.getItem("gp_token") ?? "") : "";
-      const authHeaders: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
+      const token = await getApiToken?.();
+      if (!token) return;
+      const authHeaders: HeadersInit = { Authorization: `Bearer ${token}` };
       const r = await fetch(`${API}/api/kojie/pi/recertify/history?limit=20`, { headers: authHeaders });
       const d = await r.json();
       if (d?.ok && Array.isArray(d.receipts)) setRecertReceipts(d.receipts as RecertReceipt[]);
     } catch { /* silent */ } finally { setRecertHistoryLoading(false); }
-  }, []);
+  }, [getApiToken]);
 
   const triggerRecertify = useCallback(async (nodeId: string) => {
     setRecertLoading(prev => ({ ...prev, [nodeId]: true }));
@@ -1483,8 +1484,9 @@ export default function KojieHub() {
   const loadPentestNodes = useCallback(async () => {
     setPentestNodesLoading(true);
     try {
-      const token = typeof localStorage !== "undefined" ? (localStorage.getItem("gp_token") ?? "") : "";
-      const authHeaders: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
+      const token = await getApiToken?.();
+      if (!token) return;
+      const authHeaders: HeadersInit = { Authorization: `Bearer ${token}` };
       const [nodesRes, statusRes, wupRes] = await Promise.all([
         fetch(`${API}/api/kojie/pentest/nodes`, { headers: authHeaders }),
         fetch(`${API}/api/kojie/pentest/status`, { headers: authHeaders }),
@@ -1499,11 +1501,16 @@ export default function KojieHub() {
         if (wd?.nodes) setWupFleet(wd as WupFleetData);
       }
     } catch { /* silent */ } finally { setPentestNodesLoading(false); }
-  }, []);
+  }, [getApiToken]);
 
   useEffect(() => {
-    if (isKojie) { loadStatus(); loadMesh(); loadArcsCert(); loadPentestNodes(); loadRecertHistory(); }
-  }, [isKojie, loadStatus, loadMesh, loadArcsCert, loadPentestNodes, loadRecertHistory]);
+    if (isKojie) { loadStatus(); loadMesh(); loadArcsCert(); }
+  }, [isKojie, loadStatus, loadMesh, loadArcsCert]);
+  useEffect(() => {
+    if (isKojie && isLoaded && isSignedIn && apiSessionStatus === "ready") {
+      void loadPentestNodes(); void loadRecertHistory();
+    }
+  }, [isKojie, isLoaded, isSignedIn, apiSessionStatus, loadPentestNodes, loadRecertHistory]);
 
   // ── Computed install wizard command ─────────────────────────────────────────
   const ptFlags = [

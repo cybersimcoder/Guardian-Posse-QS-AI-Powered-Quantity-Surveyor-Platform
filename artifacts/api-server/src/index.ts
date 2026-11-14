@@ -705,6 +705,10 @@ async function runStartupTasks() {
 
   // Background schedulers — started after seeds. Each is import-guarded so a
   // single missing/throwing module never takes down the others or the server.
+  await step("aurReceiptMonitor", async () => {
+    const { startAurMonitorScheduler } = await import("./services/aurMonitor.js");
+    startAurMonitorScheduler();
+  });
   await step("startRelay", async () => {
     const { startRelay } = await import("./lib/guardianPosseRelay.js");
     startRelay().catch((err) => console.error("[Relay] Start failed (non-fatal):", err));

@@ -108,7 +108,9 @@ describe("GET /api/kojie/desktop/script — Content-Disposition filenames", () =
     expect(agentSource).toContain("node-credential");
     expect(agentSource).toContain("lastChainSeq");
     expect(agentSource).toContain("prevCrtaHash");
-    expect(agentSource).toContain("result.retryable !== false");
+    expect(agentSource).toContain("result.ok === true");
+    expect(agentSource).toContain("MAX_DRAIN_BYTES");
+    expect(agentSource).toContain("no automatic re-enrollment");
     expect(linuxScript).not.toContain("KOJIE_API_KEY");
     expect(linuxScript).toContain("DCSA_ENROLLMENT_TOKEN=");
     expect(linuxResponse.headers.get("cache-control")).toContain("no-store");

@@ -5,6 +5,274 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type AurCustodySnapshotStorageMode = typeof AurCustodySnapshotStorageMode[keyof typeof AurCustodySnapshotStorageMode];
+
+
+export const AurCustodySnapshotStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export interface AurCustodySnapshot {
+  id: string;
+  createdAt: string;
+  snapshotDigest: string;
+  archiveSha256: string;
+  bytes: number;
+  receiptCount: number;
+  storageMode: AurCustodySnapshotStorageMode;
+  readbackVerified: boolean;
+  independentCustodyVerified: boolean;
+}
+
+export interface AurAlertAcknowledgementInput {
+  /**
+     * @minLength 10
+     * @maxLength 1000
+     */
+  note: string;
+}
+
+export type AurMonitorReportState = typeof AurMonitorReportState[keyof typeof AurMonitorReportState];
+
+
+export const AurMonitorReportState = {
+  'integrity-failure': 'integrity-failure',
+  'historical-gaps': 'historical-gaps',
+  'continuity-verified': 'continuity-verified',
+  unavailable: 'unavailable',
+  busy: 'busy',
+} as const;
+
+export interface AurMonitorReport {
+  state: AurMonitorReportState;
+  checkedAt: string;
+  continuityValid: boolean;
+  baselineCount: number;
+  currentCount: number;
+  addedCount: number;
+  wholeHistoryAuthenticated: boolean;
+  issues: string[];
+  independentCustodyVerified: boolean;
+  recipientDeliveryVerified: boolean;
+}
+
+export type AurMonitorAlertSeverity = typeof AurMonitorAlertSeverity[keyof typeof AurMonitorAlertSeverity];
+
+
+export const AurMonitorAlertSeverity = {
+  warning: 'warning',
+  critical: 'critical',
+} as const;
+
+export interface AurMonitorAlert {
+  id: string;
+  code: string;
+  severity: AurMonitorAlertSeverity;
+  firstSeen: string;
+  lastSeen: string;
+  occurrences: number;
+  active: boolean;
+  /** @nullable */
+  acknowledgedAt: string | null;
+  /** @nullable */
+  acknowledgedBy: string | null;
+  /** @nullable */
+  acknowledgementNote: string | null;
+}
+
+export type AurMonitorStateFreshness = typeof AurMonitorStateFreshness[keyof typeof AurMonitorStateFreshness];
+
+
+export const AurMonitorStateFreshness = {
+  'not-observed': 'not-observed',
+  fresh: 'fresh',
+  stale: 'stale',
+} as const;
+
+export interface AurMonitorState {
+  enabled: boolean;
+  baselineConfigured: boolean;
+  freshness: AurMonitorStateFreshness;
+  lastRun: AurMonitorReport | null;
+  alerts: AurMonitorAlert[];
+  alertsTruncated: boolean;
+  limitation: string;
+}
+
+export type AurVerificationBundleSchema = typeof AurVerificationBundleSchema[keyof typeof AurVerificationBundleSchema];
+
+
+export const AurVerificationBundleSchema = {
+  'gpaurverification-bundlev1': 'gp.aur.verification-bundle.v1',
+} as const;
+
+export type AurVerificationBundleCapture = {
+  complete: boolean;
+  totalCount: number;
+};
+
+export type AurVerificationBundleReceiptsItem = { [key: string]: unknown };
+
+export type AurVerificationBundleEventsItem = { [key: string]: unknown };
+
+export interface AurVerificationBundle {
+  schema: AurVerificationBundleSchema;
+  capturedAt: string;
+  snapshotDigest: string;
+  scope: string;
+  capture: AurVerificationBundleCapture;
+  receipts: AurVerificationBundleReceiptsItem[];
+  events: AurVerificationBundleEventsItem[];
+}
+
+export type AurVerificationVerdict = typeof AurVerificationVerdict[keyof typeof AurVerificationVerdict];
+
+
+export const AurVerificationVerdict = {
+  invalid: 'invalid',
+  empty: 'empty',
+  'historical-gaps': 'historical-gaps',
+  verified: 'verified',
+  'verified-unanchored': 'verified-unanchored',
+} as const;
+
+export type AurVerificationPinStatus = typeof AurVerificationPinStatus[keyof typeof AurVerificationPinStatus];
+
+
+export const AurVerificationPinStatus = {
+  'not-supplied': 'not-supplied',
+  matches: 'matches',
+  mismatch: 'mismatch',
+} as const;
+
+export type AurVerificationErrorsItem = {
+  code: string;
+  /** @nullable */
+  serial: number | null;
+};
+
+export interface AurVerification {
+  verdict: AurVerificationVerdict;
+  cryptographicallyValid: boolean;
+  completeForPinnedSnapshot: boolean;
+  authenticatedSuffixForPinnedSnapshot: boolean;
+  count: number;
+  verifiedCount: number;
+  unsignedCount: number;
+  missingKeyCount: number;
+  missingSourceCount: number;
+  apiBindingsChecked: number;
+  declarationOnlyCount: number;
+  /** @nullable */
+  authenticatedSuffixFromSerial: number | null;
+  authenticatedSuffixCount: number;
+  historicalSnapshotsVerified: number;
+  /** @nullable */
+  snapshotDigest: string | null;
+  /** @nullable */
+  historyDigest: string | null;
+  /** @nullable */
+  headCommitment: string | null;
+  pinStatus: AurVerificationPinStatus;
+  snapshotComplete: boolean;
+  errors: AurVerificationErrorsItem[];
+  limitations: string[];
+}
+
+export interface NativeHubLogFile {
+  name: string;
+  bytes: number;
+  modifiedAt: string;
+}
+
+export type AuditCollectionHealthScope = typeof AuditCollectionHealthScope[keyof typeof AuditCollectionHealthScope];
+
+
+export const AuditCollectionHealthScope = {
+  'current-api-process': 'current-api-process',
+} as const;
+
+export type AuditCollectionHealthState = typeof AuditCollectionHealthState[keyof typeof AuditCollectionHealthState];
+
+
+export const AuditCollectionHealthState = {
+  'attention-required': 'attention-required',
+  'unsigned-records-observed': 'unsigned-records-observed',
+  'commits-observed': 'commits-observed',
+  'not-observed': 'not-observed',
+} as const;
+
+export interface AuditCollectionHealth {
+  scope: AuditCollectionHealthScope;
+  startedAt: string;
+  attempted: number;
+  committed: number;
+  failed: number;
+  unsigned: number;
+  unsignedReceipts: number;
+  pending: number;
+  /** @nullable */
+  lastCommittedAt: string | null;
+  /** @nullable */
+  lastFailureAt: string | null;
+  state: AuditCollectionHealthState;
+  limitation: string;
+}
+
+export interface NativeHubLogs {
+  directory: string;
+  files: NativeHubLogFile[];
+  selectedFile: string;
+  content: string;
+  fileAvailable: boolean;
+  truncated: boolean;
+  checkedAt: string;
+  limitation: string;
+  auditCollection?: AuditCollectionHealth;
+}
+
+export interface OperationalLogExplanationInput {
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  eventId: number;
+}
+
+export interface OperationalLogExplanation {
+  eventId: number;
+  sourceTimestamp: string;
+  nodeId: string;
+  source: string;
+  severity: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sourceSha256: string;
+  generatedAt: string;
+  model: string;
+  localOnly: true;
+  advisoryOnly: true;
+  inputTruncated: boolean;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  whatHappened: string;
+  /**
+     * @maxItems 3
+     * @items.minLength 1
+     * @items.maxLength 500
+     */
+  possibleCauses: string[];
+  /**
+     * @maxItems 3
+     * @items.minLength 1
+     * @items.maxLength 500
+     */
+  suggestedChecks: string[];
+  limitation: string;
+}
+
 export type AuditActivityPageEventsItem = {
   id: number;
   eventType: string;
@@ -2371,6 +2639,7 @@ export interface PocketImportRecord {
 
 export interface NetworkNucleusCollectionInput {
   confirmReadOnly: true;
+  previousRecordId?: string;
 }
 
 export interface NetworkNucleusRecord {
@@ -2391,6 +2660,9 @@ export interface NetworkNucleusRecord {
   sourceSignature: string;
   pcmAcceptance: string;
   measurementScope: string;
+  previousRecordId?: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  previousArtifactSha256?: string;
 }
 
 export interface NetworkNucleusPath {
@@ -3816,6 +4088,46 @@ export interface GuardianGovernorProposalInput {
   payload: unknown;
 }
 
+export type GuardianGovernorDecisionInputDecision = typeof GuardianGovernorDecisionInputDecision[keyof typeof GuardianGovernorDecisionInputDecision];
+
+
+export const GuardianGovernorDecisionInputDecision = {
+  approve: 'approve',
+  deny: 'deny',
+} as const;
+
+export interface GuardianGovernorDecisionInput {
+  /** @minimum 1 */
+  projectId: number;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  proposalId: string;
+  decision: GuardianGovernorDecisionInputDecision;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedPayloadHash: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedPolicyDigest: string;
+}
+
+export type GuardianGovernorDecisionEnvelopeDecision = typeof GuardianGovernorDecisionEnvelopeDecision[keyof typeof GuardianGovernorDecisionEnvelopeDecision];
+
+
+export const GuardianGovernorDecisionEnvelopeDecision = {
+  approve: 'approve',
+  deny: 'deny',
+} as const;
+
+export interface GuardianGovernorDecisionEnvelope {
+  ok: boolean;
+  decision: GuardianGovernorDecisionEnvelopeDecision;
+  proposalId: string;
+  receiptId: number;
+  leaseExpiresAt?: string;
+  replayed?: boolean;
+}
+
 export interface GuardianGovernorApprovalInput {
   /** @minimum 1 */
   projectId: number;
@@ -3886,6 +4198,7 @@ export interface GuardianGovernorProposal {
 
 export interface GuardianGovernorProposalList {
   ok: boolean;
+  canApprove?: boolean;
   proposals: GuardianGovernorProposal[];
 }
 
@@ -7723,6 +8036,54 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListAurCustody200 = {
+  snapshots: AurCustodySnapshot[];
+  truncated: boolean;
+};
+
+export type RetainAurCustody201Baseline = { [key: string]: unknown };
+
+export type RetainAurCustody201 = {
+  snapshot: AurCustodySnapshot;
+  baseline: RetainAurCustody201Baseline;
+};
+
+export type GetAurCustodyBaseline200 = { [key: string]: unknown };
+
+export type GetAurVerificationParams = {
+/**
+ * @pattern ^[a-f0-9]{64}$
+ */
+expectedSnapshotDigest?: string;
+};
+
+export type GetNativeHubLogsParams = {
+file?: GetNativeHubLogsFile;
+};
+
+export type GetNativeHubLogsFile = typeof GetNativeHubLogsFile[keyof typeof GetNativeHubLogsFile];
+
+
+export const GetNativeHubLogsFile = {
+  'api-serverlog': 'api-server.log',
+  'guardian-qslog': 'guardian-qs.log',
+  'launchd-hublog': 'launchd-hub.log',
+  'nucleus-encoderlog': 'nucleus-encoder.log',
+  'nucleus-decoderlog': 'nucleus-decoder.log',
+  'ollama-offlinelog': 'ollama-offline.log',
+  'update-checkerlog': 'update-checker.log',
+  'guardianposse-gridlog': 'guardianposse-grid.log',
+  'ai-governance-evidencelog': 'ai-governance-evidence.log',
+  'sovereign-wl-composerlog': 'sovereign-wl-composer.log',
+  'guardian-crmlog': 'guardian-crm.log',
+  'lsoa-desktop-agentlog': 'lsoa-desktop-agent.log',
+  'forward-plan-enginelog': 'forward-plan-engine.log',
+  'verified-legal-ailog': 'verified-legal-ai.log',
+  'kojie-talent-scoutlog': 'kojie-talent-scout.log',
+  'kojie-toolslog': 'kojie-tools.log',
+  autospeclog: 'autospec.log',
+} as const;
 
 export type ListRadiologicalEvidenceRuns200 = {
   runs: RadiologicalEvidenceRun[];

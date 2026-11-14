@@ -88,7 +88,13 @@ test("hosted router selects strict transaction evidence and passes a binding to 
   assert.match(route, /safeAdapter\(locked.toolId, locked.action, parsed.data.payload, hosted\)/);
   assert.match(route, /expectedReceipt\(locked, "approval.create", \(approval as any\)\.receiptId\)/);
   // Current approver checks may revoke an approval, never bypass hosted proof.
-  assert.match(route, /if \(!canApproveAs\(req, parsed\.data\.approverEmail\)\)/);
+  assert.match(route, /const selection = "approverEmail" in parsed\.data \? parsed\.data\.approverEmail : undefined/);
+  assert.match(route, /if \(!canApproveAs\(req, selection\)\)/);
+  assert.match(route, /router\.post\("\/approvals", \(req, res\) => recordHumanDecision\(req, res, false\)\)/);
+  assert.match(route, /router\.post\("\/decisions", \(req, res\) => recordHumanDecision\(req, res, true\)\)/);
+  const requested = route.indexOf('const requested = hosted ? await verifyHostedGovernorReceipt');
+  const denial = route.indexOf('if (decision === "deny")');
+  assert.ok(requested >= 0 && denial > requested, "hosted request proof must be verified before a denial is committed");
   assert.match(route, /if \(!receipt \|\| !isSuperAdminEmail\(receipt\.actor\)\) return rejectLifecycle/);
   assert.match(route, /if \(!approvalReceipt \|\| !isSuperAdminEmail\(approvalReceipt\.actor\)\)/);
   assert.doesNotMatch(route, /if\s*\(\s*isSuperAdminEmail|isSuperAdminEmail\([^)]*\)\s*\|\|/);

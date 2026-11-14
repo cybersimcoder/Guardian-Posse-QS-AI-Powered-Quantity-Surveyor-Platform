@@ -9,5 +9,6 @@ import type { GuardianGovernorProposal } from './guardianGovernorProposal';
 
 export interface GuardianGovernorProposalList {
   ok: boolean;
+  canApprove?: boolean;
   proposals: GuardianGovernorProposal[];
 }
