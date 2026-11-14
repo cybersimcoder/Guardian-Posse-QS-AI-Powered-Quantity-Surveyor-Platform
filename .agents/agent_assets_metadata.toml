@@ -4302,3 +4302,17 @@ mtime_ms = 1794681252724
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1ed923e3-50c7-4422-9902-36626581131a/7b7bf98d-725a-4ad4-8be3-7ae388d143a6"
 storage_version_token = "1794681267499886"
 content_type = "text/html"
+
+[[outputs]]
+id = "l7Na4gPFco6s4IE0cnIN8"
+uri = "file://generated-artifacts/mac-signing/RUN-APPROVED-MAC-PLAN.html"
+type = "html"
+title = "RUN THIS — Approved Mac tool staging and plan"
+description = "Enabled version, not the locked review. Verified against the unchanged approved command. Run once on the MacBook Pro; do not use the earlier review guide."
+logical_id = "c5bb113d-590d-4e51-aaae-68a9b993357c"
+content_hash = "sha256:6758cdbdfc4bc7e53211eeb767c4250f2b9a66fd3be0e3f35becad44b1445fb8"
+size = 113582
+mtime_ms = 1794681306311
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5bb113d-590d-4e51-aaae-68a9b993357c/0c41d3e3-756a-41cb-a9c7-81c363bc8393"
+storage_version_token = "1794681327005142"
+content_type = "text/html"
