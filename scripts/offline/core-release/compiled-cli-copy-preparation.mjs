@@ -239,7 +239,7 @@ export async function prepareCompiledCliCopy(options, { runtime = verifyRuntime,
   }
 }
 
-export async function main(args) {
+export async function main(args, dependencies) {
   const options = {};
   for (let i = 0; i < args.length; i++) {
     if (["--plan", "--materialize"].includes(args[i])) {
@@ -253,7 +253,7 @@ export async function main(args) {
       options[key] = args[++i];
     }
   }
-  return prepareCompiledCliCopy(options);
+  return prepareCompiledCliCopy(options, dependencies);
 }
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   try { console.log(JSON.stringify(await main(process.argv.slice(2)), null, 2)); }

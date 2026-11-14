@@ -2218,6 +2218,58 @@ remain separate and unauthorized by this grant.
 node --test scripts/offline/core-release/tests/production-dependencies.test.mjs
 ```
 
+## WI-SIGN-34 — Locked review of the corrected connected attempt
+
+The operator authorized **preparing a locked command review only**. That is
+not approval to stage files or run Node/pnpm on the Mac. Generate the review
+with `render_mode_copy_review.py --output <review-file>`; that review-only CLI
+has no enabling option. The embedded command uses `authority: NOT_GRANTED`,
+refuses before Mac input reads/writes/processes, and has a disabled copy button.
+Do not issue an enabled version without separate exact-command consent.
+
+The complete review proposes a single exclusively claimed new directory:
+`~/GuardianPosse-production-dependencies-modecopy.ccbab141b6e1`.
+Require **20 GiB free**, not a disk quota. Keep both prior consumed directories
+and the working Hub/LSOA, selected source, retained build, private Node, original
+caches and tools unchanged. An occupied new claim stops; never auto-rename,
+clean or resume it.
+
+1. Before the claim, verify the exact original plan/stopped/build receipts,
+   Node/receipt, and nine historical procedure files. Reuse the already staged
+   pnpm tool input; do not repeat tool staging or signing probes.
+2. After a future approval only, copy the unchanged nine files and the new
+   mode-aware producer, tracked runner, reviewed entry and approved mode-policy
+   document into the fresh claim's `procedure/`. No prior procedure is overwritten.
+3. The entry invokes the mode-aware producer with explicit `--materialize --fetch`,
+   original source/build/policy bindings, exact stopped receipt and output
+   `candidate/`. It normalizes the approved CLI only in
+   `candidate/normalized-build-source/`; the unchanged strict producer runs
+   within `candidate/dependency-candidate/`, using fresh store/cache and
+   hook-disabled, frozen production-only hoisted deployment.
+4. pnpm phases retain the original ten-minute/1 MiB limits and stripped
+   environment. The entry tracks its live package-manager groups and aborts
+   those groups on SIGTERM/SIGINT; the handoff has a 25-minute/2 MiB bound,
+   requests cooperative cleanup first, and labels forced termination as
+   descendant-unverified. Preserve uncertain output and do not retry.
+5. Retain the outer handoff and normalization receipts, input inventory,
+   transformation and downstream evidence. Return only JSON between
+   `GP_MODE_COPY_PREPARATION_BEGIN` and `GP_MODE_COPY_PREPARATION_END`.
+   Private directories, process limits and environment stripping are not an
+   OS filesystem/network sandbox or independent host attestation.
+
+Success still means an unqualified dependency candidate. No application or
+dependency entry point, rebuild, installation, state/services/devices, key
+access, new certificate probe, signing, notarization or publication is included.
+The policy's `executionAuthorized` remains false; execution consent must be for
+this new exact command, never inferred from policy-only or review-only approval.
+
+Source checks:
+
+```sh
+python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_mode_copy_handoff.py'
+node --test scripts/offline/core-release/tests/tracked-preparation-runner.test.mjs
+```
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

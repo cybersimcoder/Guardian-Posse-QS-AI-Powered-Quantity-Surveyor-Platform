@@ -346,3 +346,18 @@ as historical build evidence.
 with any future candidate. A separate exact-command review must precede all new
 Mac staging, manager execution or downloads. Source fixtures, including real
 offline pnpm, are not native acceptance; policy approval grants no execution.
+
+Preparing a locked corrected-command review was separately authorized; it does
+not grant a new Mac attempt. Keep review commands locked before input reads,
+claims and process launches, and preserve all consumed attempt directories.
+
+For future preparation launchers, cooperate with an entry that tracks its live
+package-manager child groups before forcing entry termination.
+
+**Why:** The manager uses detached groups; killing the outer Node entry alone
+can leave it running after the source of its timeout has disappeared.
+
+**How to apply:** Retain bounded per-phase limits, signal cooperative cleanup,
+and explicitly mark descendant termination unverified after a forced fallback.
+Do not kill untracked processes, auto-retry uncertain output or treat successful
+source-fixture interruption tests as qualification of physical Mac cleanup.

@@ -9,6 +9,7 @@ import { materializeDependencies, main, nodeEvidence, pnpmArguments, childEnviro
   runPnpm, deploymentInventory } from "../materialize-production-dependencies.mjs";
 import { hash, read, inventory, inspectTool, toolReview, relative } from "../production-dependency-inputs.mjs";
 import { prepareCompiledCliCopy, main as copyModeMain } from "../compiled-cli-copy-preparation.mjs";
+import { trackedPreparationRunner } from "../tracked-preparation-runner.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const policy = JSON.parse(fs.readFileSync(path.join(HERE, "../NODE_BUILD_EXECUTION_POLICY.json")));
@@ -608,7 +609,7 @@ test("actual pnpm offline compiled CLI copy deployment preserves source and neve
     const f = fixture(t, realTool, false, 0o644, true);
     compiledCopyPolicy(f);
     const before = inventory(f.build);
-    const result = await copyApi(f, { run: runPnpm });
+    const result = await copyApi(f, { run: trackedPreparationRunner().run });
     assert.equal(result.status, "MODE_AWARE_DEPENDENCY_CANDIDATE_NOT_QUALIFIED");
     assert.equal(result.originalRetainedInputsReverification, "PASS");
     assert.equal(result.releaseReady, false);

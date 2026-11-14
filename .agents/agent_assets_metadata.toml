@@ -4372,3 +4372,17 @@ mtime_ms = 1794682492084
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/eb9cbd91-4855-4eaa-85f2-034fbab9c5b6/01962fb0-9989-418f-8c87-f1d92bc4962b"
 storage_version_token = "1794682542866354"
 content_type = "text/html"
+
+[[outputs]]
+id = "YlCIGLX1vuz56ayUIMHma"
+uri = "file://generated-artifacts/mac-signing/REVIEW-CORRECTED-MODE-COPY-PREPARATION-LOCKED.html"
+type = "html"
+title = "REVIEW ONLY — Corrected dependency preparation"
+description = "Execution-locked exact-command review for one fresh attempt. Includes the approved one-file permission rule, 20 GiB disk precheck, preserved prior attempts, bounded process handling and all operation limits. Do not run yet."
+logical_id = "18c62a7f-d60f-4eed-8a63-46a2a7a86a82"
+content_hash = "sha256:9cd372d3812e6086a473b891af850990fe429f91bd9196a1c3a1ccad4fd000ca"
+size = 27055
+mtime_ms = 1794684017070
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/18c62a7f-d60f-4eed-8a63-46a2a7a86a82/9155f3b5-5b69-4d56-be81-cf9623803d66"
+storage_version_token = "1794684061177082"
+content_type = "text/html"
