@@ -52,7 +52,7 @@
 - [Operational convergence evidence boundary](operational-convergence-evidence-boundary.md) — receipts are historical; denial, stop, quarantine, and sandbox are distinct states.
 - [CyberDoc posture mapping boundary](cyberdoc-posture-mapping-boundary.md) — uploaded-document mappings are fingerprint-bound evidence signals, never automatic compliance determinations.
 - [CMMC evidence boundaries](cmmc-evidence-boundaries-index.md) — Level 2 baseline, authoritative sources, policy configuration control, evidence ownership and OTComply custody.
-- [Shared-responsibility evidence review](shared-responsibility-evidence-review.md) — establish exact clauses, cloud offering, objectives and POA&M ownership before assessing inheritance.
+- [Shared-responsibility evidence review](shared-responsibility-evidence-review.md) — DFARS confirmed; review exact scope, responsibilities and objectives; exclude POA&M work.
 - [CUI enclave custody boundary](cui-enclave-custody-boundary.md) — bind mutable custody state to signed receipts; require installed zero-egress and directly verified mTLS, never labels or headers.
 - [Audit chain cross-process serialization](audit-chain-cross-process-serialization.md) — every chained append must hold a transaction-scoped PostgreSQL advisory lock for its stream.
 - [Disposable governance stream key](disposable-governance-stream-key.md) — shared-DB test workers need one stream-only key; never set a global audit key for the suite.
