@@ -16,3 +16,13 @@ states, permissions, document defects, and clearly bounded practice cases.
 Explain why an observation supports one determination but not another. Use
 public authoritative rules to resolve simplified practice material; do not copy
 the supplied question wording, choices, or keyed explanations into the story.
+
+Retain the source material's recognizable technical vocabulary in each original
+scenario instead of substituting generic or poetic labels.
+
+**Why:** The user explicitly requested that words from the actual questions form
+the story's examples, so the reader can recognize the concept being taught.
+
+**How to apply:** Name the actual asset, role, process, principle, and relevant
+rule. Reuse public technical terms, not the multiple-choice format; explain
+historical terminology when current authoritative material uses a different name.

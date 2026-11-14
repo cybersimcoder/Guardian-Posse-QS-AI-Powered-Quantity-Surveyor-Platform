@@ -4582,3 +4582,31 @@ mtime_ms = 1794697407025
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f7bc4d13-bda6-4991-800b-be7aaa25c512/5e6d3615-65e8-44e9-86ba-fda13b20e057"
 storage_version_token = "1794697490655890"
 content_type = "text/html"
+
+[[outputs]]
+id = "77MatZ6etxHxldVxl3iTt"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-complete-study-edition.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — Complete CCP Study Edition"
+description = "61-page reading copy, incorporating all 41 supplied screenshot concepts across 18 chapters in Ruth Danner’s first-person CCP account."
+logical_id = "779004b2-26ab-497d-ae11-8c2140d7291f"
+content_hash = "sha256:d4c546f17154454eb31f79eb13d4e91272a89241bcee0f9affde9e2d4d3972e7"
+size = 443622
+mtime_ms = 1794698056047
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/779004b2-26ab-497d-ae11-8c2140d7291f/34acdddd-e784-4942-8116-f65c05a47e50"
+storage_version_token = "1794698107366116"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "0VKqwylnExwZIPQ8-vGIh"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-complete-study-edition.html"
+type = "html"
+title = "The Last Lock at Alderwake — Browser Reading Copy"
+description = "Self-contained HTML edition with linked chapter contents, recognizable technical terminology, and authoritative source notes."
+logical_id = "4f467c95-ebe9-4831-8e15-49adc4bef352"
+content_hash = "sha256:169587ba6bd8e29d6827036176cb5db25a1bec27a61903750554dca6af33c263"
+size = 137645
+mtime_ms = 1794698026378
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4f467c95-ebe9-4831-8e15-49adc4bef352/e4f2b0fa-7f34-476c-89e1-5c576bb7fb1a"
+storage_version_token = "1794698108297497"
+content_type = "text/html"

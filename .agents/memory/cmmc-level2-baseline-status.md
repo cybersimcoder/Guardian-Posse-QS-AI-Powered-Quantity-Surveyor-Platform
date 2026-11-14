@@ -61,3 +61,14 @@ authorization for every course on NARA CUI or DFARS.
 sources before explaining professional training or assessment communications.
 Keep provisional daily findings separate from reviewed results, and government
 CUI learning resources separate from professional-course approval.
+
+Use the fifteen FAR safeguarding requirements as the current regulatory Level 1
+baseline; do not present a historical seventeen-practice crosswalk as the current
+normative count.
+
+**Why:** 32 CFR 170.14(c)(2), checked on 2026-11-14, expressly identifies FAR
+52.204-21(b)(1)(i) through (xv). Earlier instructional mappings can use different
+practice groupings and numbering.
+
+**How to apply:** Cite the current rule and clause when giving Level 1 counts.
+Keep that count distinct from Level 2's 110 Revision 2 requirements.
