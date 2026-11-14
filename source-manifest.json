@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "0ca2d8c350abed1ea753ef6b50d40b92681c637a",
+  "workspaceCommit": "2cfaf29933e497d711d8922367bf16bd831e7d11",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "15836c99c0ed772452d7763647a9102fd475bdd6d18a42317242482edee293d0",
+  "inventorySha256": "0f03f3d77d8d00b14307f509f4f788fe74c302ff4fefa2a0eb2d96b516280166",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -18179,8 +18179,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/home/StartHere.test.tsx",
       "mode": "100644",
-      "bytes": 4252,
-      "sha256": "1e27b1e1d0055a6e24e26532ebc252d3eededaf1aceb553ab1a6ce55ba11f892"
+      "bytes": 4277,
+      "sha256": "24795d80a99957ec76a2ac13799ba7ce39f3c77f3d502687031785e287c7e234"
     },
     {
       "path": "artifacts/guardian-qs/src/components/home/StartHere.tsx",
@@ -20969,8 +20969,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/hub.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 16599,
-      "sha256": "8394df922e1dd229449ff4c9583fd88c87182dacb9728d91d463d3eba9b21154"
+      "bytes": 16699,
+      "sha256": "c57c7bcbb4865ef5eaa44f27f4df05635d7256ebc3ad45a141b38f9f84b136d8"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/HubAutomations.smoke.test.tsx",
@@ -22781,8 +22781,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/hub.tsx",
       "mode": "100644",
-      "bytes": 80816,
-      "sha256": "e2d56f04b8683423acc3dd4b3c98d5e8820a9b52b19db61812b756d374bdb333"
+      "bytes": 79787,
+      "sha256": "413e354ef4b16cbb7e209cb716c9752143d4f54cafedf7ca58da8f6af1665623"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/HubAutomations.tsx",
@@ -39839,8 +39839,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 227319,
-      "sha256": "1f22091d21f69dae51de443f347c9aaa48715e27d27fac80bd9e65651b772b7e"
+      "bytes": 232286,
+      "sha256": "0c3f6a5127a56e8c5884d893d9ab376eaf97a5b7bdde475feeeb831dfe0a4a74"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -49371,6 +49371,12 @@
       "sha256": "d3b881eb0a5d81a0b5b7a19c0fa6721a43031f75670d5fc45071323c64dd80fe"
     },
     {
+      "path": "scripts/offline/core-release/materialize-production-dependencies.mjs",
+      "mode": "100644",
+      "bytes": 19842,
+      "sha256": "917668095161110ae6126835a4fce961921ba6101e7dd4e1c1d16dd46a1abe74"
+    },
+    {
       "path": "scripts/offline/core-release/NATIVE_APP.md",
       "mode": "100644",
       "bytes": 10370,
@@ -49409,8 +49415,14 @@
     {
       "path": "scripts/offline/core-release/plan-native-bundle.mjs",
       "mode": "100644",
-      "bytes": 8129,
-      "sha256": "2af94ae402e79aef7200db74def980a765b6c06a74ca931a1f7ac675a750fc02"
+      "bytes": 8973,
+      "sha256": "fe0eece7bca4d8c6942602164771c927249a2bdd7a909e4706f63b7bac5d3dd5"
+    },
+    {
+      "path": "scripts/offline/core-release/PNPM_TOOL_REVIEW.json",
+      "mode": "100644",
+      "bytes": 215840,
+      "sha256": "9abee1bfa7a21d1be17271317a2d7469addb5fbb3da404a09563df1482d06510"
     },
     {
       "path": "scripts/offline/core-release/prepare-native-resources.mjs",
@@ -49425,10 +49437,28 @@
       "sha256": "7986519a66e8d8a908e21e1ab9518f203ea6468b5a498f6a82464328f9fadc93"
     },
     {
+      "path": "scripts/offline/core-release/PRIVATE_MAC_BUILD_INPUTS.md",
+      "mode": "100644",
+      "bytes": 6703,
+      "sha256": "afbfa30c29eb54a7da1b7b1b1777419323de9db43c5bf22a4d77934b411d6511"
+    },
+    {
       "path": "scripts/offline/core-release/probe_mac_installer_signing.py",
       "mode": "100644",
       "bytes": 13390,
       "sha256": "e9b0cf73dc1999d2bcfc1edb1ac5242f72e62728c0aa582600b139f5a7827ee9"
+    },
+    {
+      "path": "scripts/offline/core-release/PRODUCTION_DEPENDENCIES.md",
+      "mode": "100644",
+      "bytes": 8476,
+      "sha256": "68f3b3477f058ff0ff4c325a06b2b6d039a38a416fc3f0f519ec7e61b4321e70"
+    },
+    {
+      "path": "scripts/offline/core-release/production-dependency-inputs.mjs",
+      "mode": "100644",
+      "bytes": 5431,
+      "sha256": "7d29c0691437ae2313ef03bf4f54c32f6cfd9fec8287f43f31a2d2d4892c3ca5"
     },
     {
       "path": "scripts/offline/core-release/qualify_mac_build_node.py",
@@ -49529,8 +49559,8 @@
     {
       "path": "scripts/offline/core-release/RESOURCE_PREPARATION.md",
       "mode": "100644",
-      "bytes": 15190,
-      "sha256": "76c81a4888cd654c729107073c3ba32f0eba0f4b0a6a04fb03dd5721dc05d740"
+      "bytes": 15643,
+      "sha256": "23d893f5ddbf6d006274a135a695b4c524e78376a8a56aeeb45dc3ebfee72131"
     },
     {
       "path": "scripts/offline/core-release/review_mac_api_ast.py",
@@ -49575,6 +49605,12 @@
       "sha256": "0fb33c6a8205597666655598945c462215daca3adc5db28b9b16d42f4ae32e13"
     },
     {
+      "path": "scripts/offline/core-release/review-pnpm-archive.py",
+      "mode": "100644",
+      "bytes": 3169,
+      "sha256": "ca2cc3b478edbbb9c4c5a114d6d9ea1b6b879cf8710918194ae724caeb1dc725"
+    },
+    {
       "path": "scripts/offline/core-release/scan_mac_api_imports.py",
       "mode": "100644",
       "bytes": 7673,
@@ -49599,10 +49635,16 @@
       "sha256": "dca8943c5b688191213b9520a90f8cea50d76510988da0dc2ffcd51be94de113"
     },
     {
+      "path": "scripts/offline/core-release/stage-pnpm-build-tool.mjs",
+      "mode": "100644",
+      "bytes": 6123,
+      "sha256": "0ba958400cd892de8f5c3c4af573dd334e4d57720e0508ddef73938ae6302085"
+    },
+    {
       "path": "scripts/offline/core-release/tests/assemble-native-bundle.test.mjs",
       "mode": "100644",
-      "bytes": 14732,
-      "sha256": "372d2ab4b4c199284f3aca059dab4caa4e7c0e37597929efeeb33646607822cd"
+      "bytes": 15849,
+      "sha256": "38afa1aa1acafd7c8c3d4456d2f2bdcf87bfb7ebfa8c0d37146fa759d48f17ab"
     },
     {
       "path": "scripts/offline/core-release/tests/build-native-app.test.mjs",
@@ -49637,8 +49679,8 @@
     {
       "path": "scripts/offline/core-release/tests/plan-native-bundle.test.mjs",
       "mode": "100644",
-      "bytes": 9359,
-      "sha256": "6100cf95853d99215d3a9eae523483097921ab56b6a6691b3ca2ab9cb4bcd129"
+      "bytes": 9724,
+      "sha256": "059a3552f045037b12df5c0f6a40c9a40d33196a37f4be38f75894231231cc5f"
     },
     {
       "path": "scripts/offline/core-release/tests/prepare-native-resources.test.mjs",
@@ -49651,6 +49693,18 @@
       "mode": "100644",
       "bytes": 12913,
       "sha256": "95abc673c34f3863654838e9dcd20fcaad95c9585865a717fa957ef6f6937c8e"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/production-dependencies.test.mjs",
+      "mode": "100644",
+      "bytes": 18449,
+      "sha256": "ffe1a7ca4baef37ea248aa5936dfe4870f3ad1888db933d421a5f385ebb56e16"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/stage-pnpm-build-tool.test.mjs",
+      "mode": "100644",
+      "bytes": 5809,
+      "sha256": "de968244cc0b5dcd1110346818a5541cad7679d0ed7e0c00d16d59dfe3d89b7c"
     },
     {
       "path": "scripts/offline/core-release/tests/test_mac_api_ast.py",

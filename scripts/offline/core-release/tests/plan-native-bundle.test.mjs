@@ -25,7 +25,9 @@ function fixture(t) {
   for (const name of [OWNER, PROTOCOL]) put(source, name, fs.readFileSync(path.join(repo, name)));
   for (const name of ["pnpm-lock.yaml", "pnpm-workspace.yaml", "artifacts/api-server/build.ts",
     "artifacts/api-server/scripts/runtime-import-contract.mjs", "scripts/offline/build-isolated-mac-hub.cjs",
-    "scripts/offline/mac-isolated-build-source.cjs"])
+    "scripts/offline/mac-isolated-build-source.cjs",
+    "scripts/offline/core-release/materialize-production-dependencies.mjs",
+    "scripts/offline/core-release/production-dependency-inputs.mjs"])
     put(source, name, "throw Error('synthetic source must never execute');\n");
   put(source, "package.json", JSON.stringify({ packageManager: "pnpm@10.26.1", engines: { node: "22.x" } }));
   put(source, "artifacts/api-server/package.json", JSON.stringify({
@@ -63,7 +65,9 @@ test("source-only planning enumerates pinned build inputs without producing a bu
   assert.equal(report.status, "ASSEMBLY_PLAN_ONLY_NOT_EXECUTABLE_OR_APPROVED");
   assert.equal(report.resourceDiagnostics, null);
   assert.ok(report.blockers.includes("MATERIALIZED_RESOURCE_CANDIDATE_NOT_SUPPLIED"));
-  assert.equal(report.steps[1].implementation, "scripts/offline/core-release/assemble-native-bundle.mjs");
+  assert.equal(report.steps[1].implementation, "scripts/offline/core-release/materialize-production-dependencies.mjs");
+  assert.equal(report.steps[2].implementation, "scripts/offline/core-release/assemble-native-bundle.mjs");
+  assert.ok(report.blockers.includes("TARGET_BUILD_RUNTIME_AND_DEPENDENCY_FILE_MAP_NOT_SUPPLIED"));
   assert.ok(report.buildInputHashes.every(row => /^[a-f0-9]{64}$/.test(row.sha256)));
   assert.deepEqual(fs.readdirSync(f.root), before);
   assert.equal(git(f.source, "status", "--porcelain"), "");

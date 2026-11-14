@@ -1807,6 +1807,79 @@ startup, installation or publication occurs. Complete materialized dependencies,
 current-source native app construction, GP Developer ID signing, notarization,
 Gatekeeper and actual Mac/Pi acceptance remain separate requirements.
 
+## WI-SIGN-25 — Produce a private production dependency candidate
+
+**Host:** approved non-root Apple Silicon Mac, using the already qualified
+private Node from WI-SIGN-24. **Scope:** implementation is available; source tests
+do not authorize a Mac run or registry downloads. Do not repeat certificate or
+Node probes, change global tools, or alter the working Hub/LSOA/retained stages.
+
+1. Select the clean canonical source commit and an actual completed Mac build
+   of **that same commit**. Retain its receipt and source/artifact inventories.
+   Historical Z5LE81 does not become a newer-source build merely because its
+   private Node and 133 API parses passed.
+2. Separately review the complete existing pnpm 10.26.1 tool package, not just
+   a global shim/entry hash. The producer's `--inspect-pnpm` command is read-only
+   and emits a proposal, never approval. Preserve external tool and successful
+   Node/build receipt hashes.
+3. Follow `scripts/offline/core-release/PRODUCTION_DEPENDENCIES.md` for the exact
+   input contract and read-only `--plan`. Supply actual reviewed paths/pins;
+   stop on missing inputs instead of creating approvals or changing old receipts.
+4. After exact-operation approval, `--materialize` uses a fresh private output,
+   reviewed tool copy and inventoried source/build copy. Its pinned pnpm hoisted
+   deployment includes production workspace/transitive packages and data without
+   flattening old store links. Hooks and project pnpmfiles are disabled before
+   manager startup. Original inputs and lockfile are rechecked.
+5. Offline is explicit and has no network fallback; its new store is empty.
+   Connected preparation additionally requires **`--fetch`**, which authorizes
+   locked registry downloads only into the private working area. No historical
+   package store or cache is written or implicitly reused.
+6. Retain `dependency-bundle-receipt.json`, the unapproved proposal and all new
+   private working files/logs, including on failure. Return only redacted receipt
+   JSON. Stop rather than automatically retrying, deleting, enabling hooks,
+   rewriting links or repairing the working installation.
+
+**PRODUCTION_DEPENDENCIES_STAGED_NOT_QUALIFIED** means only that a regular-file
+dependency candidate was copied and inventoried. It does not establish full
+import/export/peer/data/native closure, secret-content approval, offline startup
+or a signed release. Complete Hub resource assembly and Node licensing are
+separate; `dependencies/node_modules` is not an app or an approved resource tree.
+No app/dependency code, installer, service, signing, Keychain or notarization step
+is invoked. Actual target qualification, independent resource approval and later
+Developer ID/notarization/package acceptance remain mandatory.
+
+## WI-SIGN-26 — Stage reviewed pnpm and build the matching Mac source
+
+**Host:** non-root Apple Silicon Mac with the already approved private Node.
+**Preserve:** working Hub/LSOA, original Node and successful qualification receipt,
+historical builds, keys and consumed certificate probes. No global tool changes.
+
+1. Admit the reviewed changes to canonical master only after its checks pass.
+   Verify and pin the actual retrievable commit before issuing a Mac command.
+   Use a new private checkout, not an update/reset of the working installation.
+2. Follow `scripts/offline/core-release/PRIVATE_MAC_BUILD_INPUTS.md`.
+   The independent pnpm 10.26.1 review binds all **1,068 vendor files** to the
+   previously pinned archive; it is not a renamed target-generated proposal,
+   publisher-signature verification, security audit or native acceptance.
+3. Run the tool-input read-only plan. Separately approved staging copies exact
+   matching cache bytes into a new private tool tree. Only the non-executed
+   top-level Corepack marker is excluded without reading its contents.
+   Missing/changed inputs stop; do not install or repair a manager to bypass this.
+4. Plan the maintained isolated build against that same source commit, then run
+   its explicit connected build using the private tool entry. Frozen downloads
+   and repository compiler scripts are allowed; install hooks remain disabled.
+   Discover and compile every supported frontend plus shared libraries, SDK and API.
+5. Keep the new receipt, source/artifact inventories and private logs. Report only
+   sanitized results and retained receipt hashes. Never substitute the historical
+   successful build's identity for the new source.
+6. Complete the configuration-management checklist in the reference. Dependency
+   closure, actual services/connections, governance adapters, existing Pi roles,
+   supervised SpiderClaw and signed/notarized exact-byte media remain distinct
+   target acceptance checks. Compilation alone never marks them working/ready.
+
+**Stop boundary:** no app launch, installer, service change, database/state migration,
+key access, device action, signing, notarization or publication occurs in this step.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

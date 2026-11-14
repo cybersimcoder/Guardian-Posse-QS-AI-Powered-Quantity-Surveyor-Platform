@@ -6,7 +6,8 @@
 prints a source-bound assembly plan to stdout. It needs no compiled candidate.
 It reads the pinned manifests, discovers every frontend through the maintained
 discovery helper, records selected build-input hashes and describes the existing
-isolated Mac build, the explicit-file-map runtime assembly step and
+isolated Mac build, the implemented production dependency producer, the
+explicit-file-map runtime assembly step and
 later resource inspection. These are descriptive steps, not executable commands
 or permission to run them. It does not fetch, install, compile, copy or write files.
 Only the maintained read-only Git probes run; supplied package scripts,
@@ -27,6 +28,13 @@ a change stops for review. It does not locate, execute or attest a toolchain.
 Its `gp.native-hub-bundle-assembly-plan.v1` output is neither a resource-review
 document nor a build receipt. A plan cannot qualify native media, supply the
 backend's first-install path or change an existing enrolled Hub.
+
+The dependency producer is documented in
+[PRODUCTION_DEPENDENCIES.md](PRODUCTION_DEPENDENCIES.md). Its regular-file
+`dependencies/node_modules` candidate and unapproved, hash-bound dependency
+file map supply only the dependency input to the assembler below.
+They are not an existing complete `hub/` plus `runtime/` candidate,
+do not grant resource approval, and do not satisfy native/data closure alone.
 
 ## Assembling separate build, runtime and dependency inputs
 

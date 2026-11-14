@@ -8,6 +8,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { assembleNativeBundle, main } from "../assemble-native-bundle.mjs";
+import { dependencyFileMap } from "../materialize-production-dependencies.mjs";
 import { inventoryResources, buildNativeApp } from "../build-native-app.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -34,7 +35,9 @@ function fixture(t) {
     put(source, name, fs.readFileSync(path.join(repo, name)));
   for (const name of ["pnpm-lock.yaml", "pnpm-workspace.yaml", "artifacts/api-server/build.ts",
     "artifacts/api-server/scripts/runtime-import-contract.mjs", "scripts/offline/build-isolated-mac-hub.cjs",
-    "scripts/offline/mac-isolated-build-source.cjs"])
+    "scripts/offline/mac-isolated-build-source.cjs",
+    "scripts/offline/core-release/materialize-production-dependencies.mjs",
+    "scripts/offline/core-release/production-dependency-inputs.mjs"])
     put(source, name, "throw Error('source must not execute');\n");
   put(source, "package.json", '{"packageManager":"pnpm@10.26.1","engines":{"node":"22.x"}}');
   put(source, "artifacts/api-server/package.json", '{"name":"@fixture/api","dependencies":{"alpha":"1"}}');
@@ -79,6 +82,23 @@ function fixture(t) {
   save();
   return { root, source, compiled, runtime, packages, output, options, map, put, mapped, save, commit };
 }
+
+test("assembly accepts the dependency producer file-map contract without granting closure or approval", t => {
+  const f = fixture(t);
+  const rows = f.map.files.map(row => {
+    const relative = `alpha/${path.basename(row.input)}`;
+    f.put(f.packages, relative, fs.readFileSync(row.input));
+    return { path: relative, size: row.size, sha256: row.sha256, mode: row.mode };
+  });
+  const map = dependencyFileMap(f.packages, rows, f.options.expectedSource);
+  fs.writeFileSync(f.options.map, JSON.stringify(map), { mode: 0o600 });
+  const report = assembleNativeBundle({ ...f.options,
+    mapSha256: hash(fs.readFileSync(f.options.map)) });
+  assert.equal(report.status, "BUNDLE_ASSEMBLED_FOR_REVIEW_NOT_APPROVED");
+  assert.ok(report.files.some(row =>
+    row.path === "hub/artifacts/api-server/node_modules/alpha/package.json"));
+  assert.equal(report.inputApproval, "NOT_GRANTED");
+});
 
 test("assembly gathers complete outputs, runtime and explicit dependencies without execution or approval", t => {
   const f = fixture(t);

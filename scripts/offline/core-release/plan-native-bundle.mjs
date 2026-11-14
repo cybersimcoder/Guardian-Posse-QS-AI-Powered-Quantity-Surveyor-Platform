@@ -39,7 +39,8 @@ export function planNativeBundle(options) {
   const buildInputs = ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
     `${API}/package.json`, `${API}/build.ts`, `${API}/scripts/runtime-import-contract.mjs`,
     "scripts/offline/build-isolated-mac-hub.cjs", "scripts/offline/mac-isolated-build-source.cjs",
-    OWNER, PROTOCOL];
+    OWNER, PROTOCOL, "scripts/offline/core-release/materialize-production-dependencies.mjs",
+    "scripts/offline/core-release/production-dependency-inputs.mjs"];
   for (const frontend of frontends) {
     row(`artifacts/${frontend.dir}/package.json`);
     row(`artifacts/${frontend.dir}/vite.config.ts`);
@@ -75,6 +76,14 @@ export function planNativeBundle(options) {
         authorization: "SEPARATE_MAC_EXECUTION_APPROVAL_REQUIRED",
         requirements: ["new private stage", "qualified scoped toolchain", "frozen hook-disabled install",
           "shared declarations and SDK", "API and every discovered frontend", "retained build/source inventories"] },
+      { id: "materialize-production-dependencies",
+        implementation: "scripts/offline/core-release/materialize-production-dependencies.mjs",
+        output: "dependencies/node_modules",
+        requirements: ["matching completed Mac build and externally bound records",
+          "reviewed complete pnpm 10.26.1 tool and approved private Node",
+          "fresh hoisted deployment without dereferencing original store links",
+          "disabled hooks before manager startup", "explicit registry-fetch authority or offline stop",
+          "separate runtime/import/data/native closure qualification"] },
       { id: "materialize-runtime", implementation: "scripts/offline/core-release/assemble-native-bundle.mjs",
         authorization: "SEPARATE_ASSEMBLY_EXECUTION_APPROVAL_REQUIRED",
         requirements: ["explicit hash-pinned dependency file mapping and separate compiled/runtime inputs",
@@ -92,7 +101,8 @@ export function planNativeBundle(options) {
       ...[OWNER, PROTOCOL].map(name => ({ destination: `hub/${name}`, scope: "EXACT_PINNED_FILE",
         sha256: row(name).sha256 })),
       { destination: "runtime/bin/node", scope: "EXTERNALLY_VERIFIED_MAC_ARM64_RUNTIME_AND_REVIEWED_CLOSURE" },
-      { destination: "hub", scope: "PRODUCTION_DEPENDENCIES_AND_DATA_REQUIRE_EXPLICIT_FILE_MAPPING" },
+      { destination: `hub/${API}/node_modules`, scope: "SEPARATELY_QUALIFIED_PRODUCTION_DEPENDENCY_CANDIDATE" },
+      { destination: "hub", scope: "OTHER_RUNTIME_DATA_LAYOUT_NOT_YET_REVIEWED" },
     ],
     declaredDependencies,
     dependencyAssessment: "MANIFEST_DECLARATIONS_NOT_STATIC_OR_DYNAMIC_IMPORT_RESOLUTION",
