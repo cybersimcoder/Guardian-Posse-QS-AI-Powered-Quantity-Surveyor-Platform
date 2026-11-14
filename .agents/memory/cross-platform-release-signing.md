@@ -414,3 +414,17 @@ Never allow a whole extension, package tree or vendor on reputation. Keep unknow
 or changed hashes denied, and review exports/imports and app use before any
 separately approved fresh-copy omission. Do not rewrite consumed evidence or
 claim this public comparison verified a publisher signature or original lock pin.
+
+A public vendor-byte match does not establish use of the selected dependency
+lock. Compare the retained postbuild and actual deployment locks, not just
+unchanged source-lock bytes or original Git lock membership.
+
+**Why:** Source-only content repair review found observed versions missing from
+the pinned Git source lock. The actual retained postbuild/deployment locks were
+not yet observed, so neither locked resolution nor tampering could be concluded.
+
+**How to apply:** Keep operational preparation blocked pending hash-bound,
+read-only lock reconciliation. Do not re-resolve dependencies, update locks or
+turn static source/export searches into compiled/dynamic fixture-use proof.
+Approval to prepare source/tests is not policy activation, fresh-copy execution,
+native handoff approval or installed release acceptance.

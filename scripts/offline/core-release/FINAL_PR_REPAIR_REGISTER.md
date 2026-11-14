@@ -23,6 +23,7 @@ logs, raw file maps, key material, credentials or customer state in a PR.
 | Exact compiled-CLI permission correction | `compiled-cli-copy-preparation.mjs`; `DEPENDENCY_EXECUTABLE_MODE_POLICY_*.json`; `tests/production-dependencies.test.mjs` | **Field-observed applied:** only the hash-bound copied CLI changed 0644→0755; original inputs reverified PASS. Full dependency preparation then stopped on the separate content gate. |
 | Reviewed handoff and cancellation | `mode_copy_preparation_handoff.py`; `render_mode_copy_review.py`; `run-compiled-cli-preparation.mjs`; `tracked-preparation-runner.mjs`; corresponding Python/Node tests | Old nine-file procedure stays unchanged. New claims are exclusive; live manager groups receive cooperative abort before outer force termination. Mac cancellation remains unqualified. |
 | Read-only drift and content diagnostics | `inspect_dependency_drift.py`; `inspect_dependency_material.py`; their renderers and tests | Return bounded metadata only. Neither diagnostic changes policy, resumes an attempt, nor establishes release acceptance. |
+| Inactive exact-file content copy candidate | `dependency-content-copy.mjs`; `reviewed-dependency-content.mjs`; `DEPENDENCY_CONTENT_POLICY_PROPOSAL.json`; `tests/dependency-content-copy.test.mjs` | Source-only approval recorded. Proposed 13 exact retains / two exact fixture omissions; no wildcard, no original mutation. Production adapter remains hard-blocked on deployment-lock provenance; no native producer/handoff integration or active policy. |
 
 ## Latest retained field finding
 
@@ -59,12 +60,32 @@ and its [retained metadata](evidence/public-dependency-marker-provenance.json).
   original-lockfile verification, or native qualification.
 - No policy was relaxed and no new attempt or removal was authorized.
 
+### Source-only repair candidate and newly identified lock gap
+
+The operator authorized **Prepare repair and tests** only. See
+[source candidate review](DEPENDENCY_CONTENT_SOURCE_REPAIR.md) and
+[retained source/export/lock metadata](evidence/dependency-content-source-review.json).
+The new engine successfully exercised synthetic fresh-copy retention, exact
+fixture omission, immutable transformation creation and drift refusal. The fixed
+production adapter cannot accept arbitrary caller scope or execute from a CLI.
+
+The separate Git source-lock check matched four observed package integrity
+entries but found four observed versions absent: Clerk backend 3.28.0, Google
+Storage 7.22.0, ImapFlow 1.7.8 and jose 6.2.17. This did **not** pass a complete
+lock-provenance check. It is not evidence of tampering or a fresh read of the
+retained Mac lock. The production adapter now hard-refuses pending read-only,
+hash-bound retained/deployment lock reconciliation, even if its exact content
+scope policy were approved. No source policy activation or new Mac operation
+was authorized.
+
 ## Open gaps — must remain visible in the final PR
 
 | Gap | Required disposition; no silent waiver |
 | --- | --- |
 | Dependency-content refusal, public paths now identified | All 15 match exact public vendor bytes. Review exact bindings for 13 delimiter/example files separately from the two PEM-shaped fixture strings. Keep the scanner unchanged pending a coherent reviewed repair; public provenance alone never admits private fixture material. |
 | Fixture material appears escaped inside declarations/source | Clerk's fixture declaration and ImapFlow's TLS fixture contain decoded PEM-shaped strings. Do not treat the raw-file diagnostic shape as a clean verdict. Review package exports/imports and selected app use before any exact-file exclusion from a fresh copy. No broad pruning or vendor-byte rewrite. |
+| Four observed versions absent from original pinned Git source lock | Original Git lock hash is retained, with four matching package integrities and four unresolved versions. Compare actual retained postbuild and stopped deployment locks against their receipt/inventory hashes. Do not assume compromise, mutate locks, rerun pnpm or relax the production blocker. |
+| Source copy candidate not integrated into a new native producer | Inactive proposal and source tests are not an enabled Mac operation. Future integration must preserve original source/build/tool/Node/policy, hook, manager and before/after integrity gates and requires separate review after lock reconciliation. |
 | Strict refusal lacks a sanitized offending-path summary | Current receipts give the reason only. Retain this diagnostic gap; future changes must be bounded, content-free and separately reviewed rather than rewriting consumed receipts/procedure bytes. |
 | Historical compiled inventory lacks executable modes | Current-retained comparisons are not historical mode attestation. Keep the separate copy transformation; never backfill or relabel old evidence. |
 | Production dependency/import/data/native ABI closure | Successful pnpm or a fixed mode does not establish closure. Complete evidence is still absent. |
@@ -93,6 +114,11 @@ These are named source-check results at their respective change boundaries,
 not a claim that every project workflow passed or a substitute for target
 qualification. Retain test commands, subsequent changes and any invalidated
 results when preparing the final PR.
+
+Content-repair verification: **44 new source tests passed**. The unchanged
+production/policy suite also passed **62 tests**, including its real offline
+pnpm fixtures. The source-lock comparison remains an explicit unresolved
+finding and is not included among those passing tests.
 
 ## Final-PR checklist
 

@@ -2335,6 +2335,44 @@ or declarations. No removal, new Mac attempt, installation or signing was
 authorized by this investigation. Carry its evidence and open repair scope
 into the final PR.
 
+## WI-SIGN-36 — Review the source-only dependency-content repair
+
+**Authority recorded:** the operator approved **Prepare repair and tests** only.
+The policy proposal remains `NOT_GRANTED` / `executionAuthorized: false`.
+No fixture removal on the Mac, another preparation attempt, installation,
+signing, notarization, publication or source/PR promotion was approved.
+
+1. Review `scripts/offline/core-release/DEPENDENCY_CONTENT_SOURCE_REPAIR.md`
+   and `DEPENDENCY_CONTENT_POLICY_PROPOSAL.json`. The fixed adapter proposes
+   retaining 13 exact public delimiter files and omitting only the exact Clerk
+   fixture declaration and ImapFlow TLS fixture from a fresh candidate copy.
+2. No broad vendor, extension or test-folder exception is allowed. Source
+   inputs, working Hub, retained builds and all consumed attempts stay unchanged.
+   The source engine verifies exact bytes/package/manifest/marker scope before
+   copying, then rechecks source/policy/output and records omission evidence.
+3. Public export and bounded static-reference review supports a proposal only.
+   It is not complete compiled/dynamic-use proof, ABI compatibility or release
+   acceptance. The copy stage explicitly does not verify source/build binding.
+4. A new cross-check found four observed versions absent from the original Git
+   source lock. The retained postbuild lock may require separate reconciliation;
+   do not infer tampering. The fixed production adapter refuses with
+   `DEPLOYMENT_LOCK_BINDING_REVIEW_REQUIRED`, even with a policy marked approved.
+5. Preserve the block until the actual retained and stopped deployment locks
+   are compared read-only against their inventory/receipt hashes. Do not
+   update a lock, rerun pnpm, prune a fixture or reuse any consumed grant.
+6. No native CLI or preparation handoff is enabled by this source candidate.
+   Future producer integration and any actual native action need separate
+   review, source/tool/runtime integrity preservation and explicit authority.
+7. Retain the implementation, regression results and unresolved lock gap in
+   the final-PR repair register.
+
+Source verification (disposable synthetic fixtures; no real fixture key bytes):
+
+```sh
+node --test scripts/offline/core-release/tests/dependency-content-copy.test.mjs \
+  scripts/offline/core-release/tests/production-dependencies.test.mjs
+```
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

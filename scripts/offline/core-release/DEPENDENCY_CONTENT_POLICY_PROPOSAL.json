@@ -1,0 +1,16 @@
+{
+  "schema": "gp.reviewed-dependency-content-copy-policy.v1",
+  "approval": "NOT_GRANTED",
+  "executionAuthorized": false,
+  "sourceCommit": "ccbab141b6e1101fefea2924ebe296e42d53d053",
+  "buildReceiptSha256": "a58a7ae59100f8903fd6ca1247e044149bd5a66f636b93acfd234701fed35075",
+  "provenanceEvidenceSha256": "193b3f25045ba80911171b0f9fe467c79b5500b7b95a5e7a9945827aaca0c962",
+  "scopeSha256": "2ccf4781fea400ba705a33b1b48e4bc5dcd465c0edb82f58373b2fcc89ccbc62",
+  "retainedDelimiterFiles": 13,
+  "omittedFixtureFiles": 2,
+  "fixtureOmissionBasis": "PUBLIC_EXPORT_AND_LITERAL_REFERENCE_REVIEW_NOT_RUNTIME_CLOSURE",
+  "preparationBlocker": "DEPLOYMENT_LOCK_BINDING_REVIEW_REQUIRED",
+  "dependencyClosure": "NOT_QUALIFIED",
+  "nativeCompatibility": "NOT_QUALIFIED",
+  "releaseReady": false
+}

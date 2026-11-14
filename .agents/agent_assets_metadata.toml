@@ -4414,3 +4414,17 @@ mtime_ms = 1794684957669
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ed7ba24d-3857-4704-9599-aeed048066d1/7d1ebe03-04cd-42f2-bf1c-a1a8da3f8be3"
 storage_version_token = "1794684979206149"
 content_type = "text/html"
+
+[[outputs]]
+id = "X5Clb-dahTVZoBWKlpZux"
+uri = "file://generated-artifacts/mac-signing/REVIEW-SOURCE-ONLY-DEPENDENCY-CONTENT-REPAIR.html"
+type = "html"
+title = "Source-only dependency-content repair review — still blocked"
+description = "Inactive proposal: retain 13 exact delimiter files and omit two exact fixture copies only. Includes source hashes, test results and the unresolved lock-provenance guard. No executable Mac command."
+logical_id = "f5ff2d84-77ca-46eb-aca1-27a5aabb5762"
+content_hash = "sha256:94238e27eb924d88248072dc750adb88a50a28abe1c2e5adfb67536759968769"
+size = 9569
+mtime_ms = 1794686395142
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5ff2d84-77ca-46eb-aca1-27a5aabb5762/e7bb2f2f-ac6b-4f79-a4a7-51a9c1d45a72"
+storage_version_token = "1794686435095278"
+content_type = "text/html"
