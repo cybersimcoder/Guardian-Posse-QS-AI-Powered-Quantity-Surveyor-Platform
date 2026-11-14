@@ -576,6 +576,50 @@ tombstones and SHA-256 checks are not signed authority or certification.
 
 ## WI-HUB-04 — Review root audit evidence and the existing time reference
 
+### Approved native operational log evidence
+
+**Scope:** Built collector; cloud/source checks are not physical-Mac qualification.
+This subsection authorizes no restart, configuration move or Pi access on its own.
+
+1. On the installed Hub, use the existing device-bound installation-owner session.
+   Open **Audit & Evidence → Approved native Hub logs**. Confirm the installation
+   ID and log directory match this installation's approved configuration record.
+   A cloud login, matching email or ordinary local login does not supply this
+   approval authority. If the existing owner pin is unavailable, preserve that
+   gap and use the established owner recovery process; do not create a new key.
+2. Review each fixed source and approve only the needed operational sources.
+   Collection omits raw messages, credentials, request/model content and free
+   text; retain only operational projections, file identity and byte positions.
+   Missing sources are allowed to remain missing. Do not substitute arbitrary
+   paths, symlinks, rotated backups or remote Pi files.
+3. Select **Collect approved logs once**. Review received batches, stored checksum
+   readback, offsets, remaining bytes and the latest retained coverage manifest.
+   A missing/unsafe source, quota stop, incomplete line or rotation-loss gap is
+   not a successful empty source. A matching checksum is not a source signature.
+4. Create a new evidence archive, verify its stored-file readback, and preserve
+   its gaps. Only the latest 20 batches/attempt manifests are included. Hard
+   bounds are 100 retained batches and 100 attempts per account; at quota, stop
+   for authorized retention review. Do not delete evidence or reset cursors to
+   hide a backlog. Revocation stops future collection but retains prior evidence.
+5. **Separate target acceptance, initially NOT QUALIFIED:** under an independently
+   approved maintenance window, record installation/source pin, owner scope,
+   source file identity, cursor and retained batch digest before an authorized
+   Hub restart. After the actual native runtime restarts, reopen this page,
+   confirm prior batch digest/readback and approval persistence, then collect
+   again. Confirm unchanged files resume without duplicate offsets; replaced
+   files report an explicit gap. Preserve a new archive/readback and the actual
+   before/after target evidence. Do not restart a working Hub merely to satisfy
+   a cloud test. Fresh-module PostgreSQL tests are not this restart witness.
+6. Keep separate dispositions for UI access, consent/revocation, retention,
+   cursor continuity, archive readback and physical restart. Pi file collection,
+   remote transport admission, power-loss survival and complete-history claims
+   remain outside this adapter. Existing Pi-forwarder success does not qualify
+   them here.
+
+Detailed storage and failure semantics: `docs/audit-evidence-storage.md`.
+
+### Existing authoritative time reference
+
 **Host and authority:** the actual installation API host; read-only review by the
 authorized operator. A cloud/API observation does not establish the Mac/Pi state.
 No time-service change, server selection, privileged command, reboot, key creation

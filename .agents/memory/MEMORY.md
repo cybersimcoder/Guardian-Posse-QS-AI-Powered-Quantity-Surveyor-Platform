@@ -82,6 +82,7 @@
 - [C2 Edge innovation bridge](c2-edge-innovation-bridge.md) — API key is transport-only; project tickets and live Ed25519 source state govern Edge admission and ledger projection.
 - [Protected subrouter mounting](protected-subrouter-mounting.md) — unscoped guards in root-mounted child routers can block unrelated later API routes.
 - [Bounded log forwarding](bounded-log-forwarding.md) — cap retries without discarding unsent positions; tie cursors to file identity and stream large batches instead of argv.
+- [Native Hub log evidence](native-hub-log-evidence-boundary.md) — explicit installation consent, message-free projections and atomic cursors never imply physical restart qualification.
 - [Signed Pi fleet enrollment](signed-pi-fleet-enrollment.md) — ticket-bound key and post-redemption receipt prove enrollment; exact-key retries recover lost replies; LAN presence is not identity.
 - [Office monitoring and Pi1 DHCP](office-wifi-passive-monitoring.md) — retain existing Pi1 DHCP for infrastructure review; initial passive-office scope is not a blanket migration instruction.
 - [LAP production session boundary](lap-production-session-boundary.md) — agents use active opaque session tokens, not agent IDs alone; child routes must respect the parent `/api` mount.

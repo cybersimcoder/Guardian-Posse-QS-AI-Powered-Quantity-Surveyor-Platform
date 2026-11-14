@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ overview: vi.fn(), list: vi.fn(), create: vi.fn(), read: vi.fn() }));
 const live = vi.hoisted(() => ({ activity: vi.fn(), receipts: vi.fn(), chains: vi.fn(), verify: vi.fn(), clock: vi.fn(), retain: vi.fn() }));
 const demo = vi.hoisted(() => ({ create: vi.fn(), list: vi.fn(), read: vi.fn() }));
+const native = vi.hoisted(() => ({ state: vi.fn(), approve: vi.fn(), collect: vi.fn() }));
+vi.mock("../services/nativeHubLogEvidence.js", () => ({
+  nativeLogState: native.state, setNativeLogApproval: native.approve, collectNativeLogs: native.collect,
+}));
 vi.mock("../services/radiologicalEvidence.js", () => ({
   createRadiologicalEvidenceRun: demo.create, listRadiologicalEvidenceRuns: demo.list, readRadiologicalEvidenceRun: demo.read,
 }));
@@ -13,6 +17,11 @@ vi.mock("../services/auditEvidenceLive.js", () => ({
 }));
 vi.mock("../services/auditClockEvidence.js", () => ({ auditClockState: live.clock, retainAuditClock: live.retain }));
 vi.mock("../middleware/security.js", () => ({
+  requirePlatformAuth: (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (!req.headers["x-test-native"]) { res.status(403).json({ error: "native only" }); return; }
+    (req as any).macOwner = req.headers["x-test-native"] === "device"; next();
+  },
+  requirePlatformAdmin: (_req: express.Request, _res: express.Response, next: express.NextFunction) => next(),
   getUserEmail: (req: express.Request) => req.headers["x-test-actor"] === "owner" ? "owner@example.test" : null,
   requireAuth: (req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (req.headers["x-test-actor"] !== "owner") { res.status(401).json({ error: "Unauthorized" }); return; } next();
@@ -29,6 +38,9 @@ beforeEach(async () => {
   vi.clearAllMocks();
   mocks.list.mockResolvedValue({ archives: [], truncated: false });
   mocks.read.mockResolvedValue({ record: {}, bytes: Buffer.from("{}") });
+  native.state.mockResolvedValue({ collectionAvailable: true, installationId: "synthetic", directory: "/synthetic/logs",
+    quotaUsed: 0, quotaLimit: 100, sources: [], batches: [], truncated: false, latestCollection: null, gaps: ["Pi files not collected"] });
+  native.approve.mockResolvedValue(undefined); native.collect.mockResolvedValue({ results: [] });
   live.activity.mockResolvedValue({ events: [], nextBeforeId: null, scope: "authenticated-account" });
   live.receipts.mockResolvedValue({ receipts: [], nextBeforeId: null, limitation: "not verified" });
   live.chains.mockResolvedValue({ chains: [], truncated: false });
@@ -40,6 +52,27 @@ beforeEach(async () => {
 });
 afterEach(async () => { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); });
 describe("owner-bound audit archive endpoints", () => {
+  it("requires verified identity to read native coverage and device-owner authority for writes", async () => {
+    expect((await fetch(`${base}/audit-evidence/native-logs`)).status).toBe(401);
+    expect((await fetch(`${base}/audit-evidence/native-logs`, { headers })).status).toBe(200);
+    for (const authority of [undefined, "local-human"]) {
+      const h = { ...headers, "Content-Type": "application/json", ...(authority ? { "x-test-native": authority } : {}) };
+      expect((await fetch(`${base}/audit-evidence/native-logs/approval`, { method: "POST", headers: h,
+        body: JSON.stringify({ source: "api-server", approved: true }) })).status).toBe(403);
+    }
+    expect(native.approve).not.toHaveBeenCalled();
+  });
+  it("rejects arbitrary paths, submitted owners and collector assertions, and uses server owner scope", async () => {
+    const h = { ...headers, "Content-Type": "application/json", "x-test-native": "device" };
+    for (const body of [{ source: "../../secrets", approved: true }, { source: "api-server", approved: true, owner: "other@example.test" }])
+      expect((await fetch(`${base}/audit-evidence/native-logs/approval`, { method: "POST", headers: h, body: JSON.stringify(body) })).status).toBe(400);
+    expect((await fetch(`${base}/audit-evidence/native-logs/approval`, { method: "POST", headers: h,
+      body: JSON.stringify({ source: "api-server", approved: true }) })).status).toBe(200);
+    expect(native.approve).toHaveBeenCalledWith("owner@example.test", "api-server", true);
+    expect((await fetch(`${base}/audit-evidence/native-logs/collect`, { method: "POST", headers: h, body: '{"path":"/tmp/arbitrary"}' })).status).toBe(400);
+    expect((await fetch(`${base}/audit-evidence/native-logs/collect`, { method: "POST", headers: h, body: '{}' })).status).toBe(200);
+    expect(native.collect).toHaveBeenCalledWith("owner@example.test");
+  });
   it("denies anonymous inventory, capture, history, download and verification", async () => {
     for (const [route, method] of [["", "GET"], ["/archives", "GET"], ["/archives", "POST"], [`/archives/${id}/download`, "GET"], [`/archives/${id}/verify`, "GET"],
       ["/activity", "GET"], ["/receipts", "GET"], ["/chains", "GET"], ["/chains/verify?stream=other", "GET"], ["/clock", "GET"], ["/clock/observations", "POST"]]) {

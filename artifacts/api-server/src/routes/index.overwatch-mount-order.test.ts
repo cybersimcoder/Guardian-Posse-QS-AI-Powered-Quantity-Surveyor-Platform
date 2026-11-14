@@ -16,6 +16,7 @@ describe("root route ordering for the public Overwatch catalog", () => {
       ["cybersecurityResponsesRouter", "cybersecurity-responses.ts"],
       ["officeGovernanceDemoRouter", "office-governance-demo.ts"],
       ["radiologicalDemoRouter", "radiological-demo.ts"],
+      ["rtosTelemetryRouter", "rtos-telemetry.ts"],
     ]);
     for (const mount of beforeCatalog.matchAll(/\nrouter\.use\(([^)]+)\);/g)) {
       // Only these reviewed exact-path routers may precede the catalog. Verify

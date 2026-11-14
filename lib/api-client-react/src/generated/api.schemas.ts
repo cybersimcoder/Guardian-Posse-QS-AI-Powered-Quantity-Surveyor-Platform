@@ -273,6 +273,74 @@ export interface OperationalLogExplanation {
   limitation: string;
 }
 
+export type NativeHubLogApprovalSource = typeof NativeHubLogApprovalSource[keyof typeof NativeHubLogApprovalSource];
+
+
+export const NativeHubLogApprovalSource = {
+  'api-server': 'api-server',
+  'guardian-qs': 'guardian-qs',
+  'nucleus-encoder': 'nucleus-encoder',
+  'nucleus-decoder': 'nucleus-decoder',
+  'update-checker': 'update-checker',
+} as const;
+
+export interface NativeHubLogApproval {
+  source: NativeHubLogApprovalSource;
+  approved: boolean;
+}
+
+export type NativeHubLogBatchEvidence = { [key: string]: unknown };
+
+export type NativeHubLogBatchStatus = typeof NativeHubLogBatchStatus[keyof typeof NativeHubLogBatchStatus];
+
+
+export const NativeHubLogBatchStatus = {
+  received: 'received',
+} as const;
+
+export interface NativeHubLogBatch {
+  id: string;
+  installation_id: string;
+  source: string;
+  digest: string;
+  evidence: NativeHubLogBatchEvidence;
+  created_at: string;
+  status: NativeHubLogBatchStatus;
+  checksumVerified: boolean;
+  signatureVerified: false;
+}
+
+/**
+ * @nullable
+ */
+export type NativeHubLogStateLatestCollection = { [key: string]: unknown } | null;
+
+export interface NativeHubLogState {
+  collectionAvailable: boolean;
+  /** @nullable */
+  installationId: string | null;
+  /** @nullable */
+  directory: string | null;
+  quotaUsed: number;
+  quotaLimit: number;
+  sources: NativeHubLogApproval[];
+  batches: NativeHubLogBatch[];
+  truncated: boolean;
+  /** @nullable */
+  latestCollection: NativeHubLogStateLatestCollection;
+  gaps: string[];
+}
+
+export interface NativeHubLogCollectionResult {
+  source: string;
+  status: string;
+  cursorAdvanced: boolean;
+}
+
+export interface NativeHubLogCollection {
+  results: NativeHubLogCollectionResult[];
+}
+
 export type AuditActivityPageEventsItem = {
   id: number;
   eventType: string;

@@ -12,6 +12,7 @@ import { ReceiptLog } from "@/components/audit-evidence/ReceiptLog";
 import { OwnedChains } from "@/components/audit-evidence/OwnedChains";
 import { ClockEvidence } from "@/components/audit-evidence/ClockEvidence";
 import { RadiologicalDemo } from "@/components/audit-evidence/RadiologicalDemo";
+import { NativeHubLogs } from "@/components/audit-evidence/NativeHubLogs";
 
 const STORAGE_LABEL: Record<string, string> = { "hub-local": "Native Hub disk", "hosted-private": "Hosted private App Storage" };
 const STATUS_STYLE: Record<string, string> = {
@@ -26,7 +27,7 @@ const LOCATIONS = [
   ["AUR receipts", "PostgreSQL table audit_trail_receipts"],
   ["Radiological demo runs", "PostgreSQL table gp_radiological_evidence_runs; synthetic inputs, calculated outputs and linked step references"],
   ["Canonical evidence snapshots", "PostgreSQL table gp_evidence_package_snapshots"],
-  ["Native operational logs", "<Hub source>/.nucleus/logs, or GP_LOG_DIR when set"],
+  ["Native operational logs", "Approved fixed Hub sources in GP_LOG_DIR; redacted batches and coverage in gp_native_log_batches / gp_native_log_collections"],
   ["Air monitoring originals", "Separate private air archive (original XLSX bytes stay there)"],
 ] as const;
 
@@ -104,6 +105,7 @@ export default function AuditEvidence() {
       </header>
 
       <RadiologicalDemo key={`rad-${identity}`} identity={identity} />
+      <NativeHubLogs key={`native-${identity}`} identity={identity} />
 
       <section className={panel} data-testid="panel-locations">
         <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-300"><Database className="h-4 w-4 text-[#22D3EE]" /> Where records reside</h2>
@@ -158,7 +160,7 @@ export default function AuditEvidence() {
         <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-300"><Archive className="h-4 w-4 text-[#22D3EE]" /> Create immutable snapshot</h2>
         <div className="mt-2 grid gap-2 text-xs text-slate-400 md:grid-cols-2">
           <ul className="list-disc space-y-1 pl-5">
-            <li>Bounded, owner-attributed audit log projections (metadata and raw runtime logs excluded)</li>
+            <li>Bounded, owner-attributed audit projections and approved redacted native Hub log metadata (raw runtime messages excluded)</li>
             <li>Full owner AUR receipt rows</li>
             <li>Exact retained canonical evidence package JSON snapshots</li>
             <li>Owner project air-file metadata only, not the original XLSX bytes</li>

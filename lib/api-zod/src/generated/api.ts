@@ -579,6 +579,74 @@ export const VerifyOwnedAuditEvidenceChainResponse = zod.object({
 })
 
 
+export const GetNativeHubLogEvidenceResponse = zod.object({
+  "collectionAvailable": zod.boolean(),
+  "installationId": zod.string().nullable(),
+  "directory": zod.string().nullable(),
+  "quotaUsed": zod.int(),
+  "quotaLimit": zod.int(),
+  "sources": zod.array(zod.object({
+  "source": zod.enum(['api-server', 'guardian-qs', 'nucleus-encoder', 'nucleus-decoder', 'update-checker']),
+  "approved": zod.boolean()
+})),
+  "batches": zod.array(zod.object({
+  "id": zod.string(),
+  "installation_id": zod.string(),
+  "source": zod.string(),
+  "digest": zod.string(),
+  "evidence": zod.record(zod.string(), zod.unknown()),
+  "created_at": zod.string(),
+  "status": zod.enum(['received']),
+  "checksumVerified": zod.boolean(),
+  "signatureVerified": zod.literal(false)
+})),
+  "truncated": zod.boolean(),
+  "latestCollection": zod.record(zod.string(), zod.unknown()).nullable(),
+  "gaps": zod.array(zod.string())
+})
+
+
+export const ApproveNativeHubLogsBody = zod.object({
+  "source": zod.enum(['api-server', 'guardian-qs', 'nucleus-encoder', 'nucleus-decoder', 'update-checker']),
+  "approved": zod.boolean()
+})
+
+export const ApproveNativeHubLogsResponse = zod.object({
+  "collectionAvailable": zod.boolean(),
+  "installationId": zod.string().nullable(),
+  "directory": zod.string().nullable(),
+  "quotaUsed": zod.int(),
+  "quotaLimit": zod.int(),
+  "sources": zod.array(zod.object({
+  "source": zod.enum(['api-server', 'guardian-qs', 'nucleus-encoder', 'nucleus-decoder', 'update-checker']),
+  "approved": zod.boolean()
+})),
+  "batches": zod.array(zod.object({
+  "id": zod.string(),
+  "installation_id": zod.string(),
+  "source": zod.string(),
+  "digest": zod.string(),
+  "evidence": zod.record(zod.string(), zod.unknown()),
+  "created_at": zod.string(),
+  "status": zod.enum(['received']),
+  "checksumVerified": zod.boolean(),
+  "signatureVerified": zod.literal(false)
+})),
+  "truncated": zod.boolean(),
+  "latestCollection": zod.record(zod.string(), zod.unknown()).nullable(),
+  "gaps": zod.array(zod.string())
+})
+
+
+export const CollectNativeHubLogsResponse = zod.object({
+  "results": zod.array(zod.object({
+  "source": zod.string(),
+  "status": zod.string(),
+  "cursorAdvanced": zod.boolean()
+}))
+})
+
+
 export const GetAuditEvidenceClockResponse = zod.object({
   "current": zod.object({
   "status": zod.enum(['reported-synchronized', 'not-synchronized', 'unknown', 'unsupported']),

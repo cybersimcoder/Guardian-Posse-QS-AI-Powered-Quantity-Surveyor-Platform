@@ -31,6 +31,17 @@ export const auditKeys = {
 };
 
 export const getAuditOverview = (signal?: AbortSignal) => get<AuditEvidenceOverview>("", "Loading audit sources", signal);
+export type { NativeHubLogState, NativeHubLogApproval, NativeHubLogCollection } from "@workspace/api-client-react";
+import type { NativeHubLogState, NativeHubLogApproval, NativeHubLogCollection } from "@workspace/api-client-react";
+export const getNativeHubLogs = (signal?: AbortSignal) => get<NativeHubLogState>("/native-logs", "Loading native log coverage", signal);
+async function nativePost<T>(path: string, body: unknown): Promise<T> {
+  const r = await fetch(`${root()}/native-logs/${path}`, { method: "POST", credentials: "include",
+    headers: { ...headers(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) await fail(r, "Native log operation");
+  return r.json() as Promise<T>;
+}
+export const approveNativeHubLog = (input: NativeHubLogApproval) => nativePost<NativeHubLogState>("approval", input);
+export const collectNativeHubLogs = () => nativePost<NativeHubLogCollection>("collect", {});
 export const listAuditArchives = (signal?: AbortSignal) => get<AuditEvidenceArchiveList>("/archives", "Loading archive history", signal);
 export const verifyAuditArchive = (id: string) => get<AuditEvidenceVerification>(`/archives/${encodeURIComponent(id)}/verify`, "Verifying stored bytes");
 

@@ -259,6 +259,9 @@ import type {
   MarssimSurvey,
   MarssimSurveyUnit,
   Measurement,
+  NativeHubLogApproval,
+  NativeHubLogCollection,
+  NativeHubLogState,
   NativeHubLogs,
   NetworkNucleusCollectionInput,
   NetworkNucleusEvidence,
@@ -1733,6 +1736,215 @@ export function useVerifyOwnedAuditEvidenceChain<TData = Awaited<ReturnType<type
 
 
 
+
+export const getGetNativeHubLogEvidenceUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/native-logs`
+}
+
+export const getNativeHubLogEvidence = async ( options?: Parameters<typeof customFetch>[1]): Promise<NativeHubLogState> => {
+
+  return customFetch<NativeHubLogState>(getGetNativeHubLogEvidenceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNativeHubLogEvidenceQueryKey = () => {
+    return [
+    `/api/audit-evidence/native-logs`
+    ] as const;
+    }
+
+
+export const getGetNativeHubLogEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof getNativeHubLogEvidence>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNativeHubLogEvidenceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNativeHubLogEvidence>>> = ({ signal }) => getNativeHubLogEvidence({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogEvidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNativeHubLogEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof getNativeHubLogEvidence>>>
+export type GetNativeHubLogEvidenceQueryError = ErrorType<unknown>
+
+
+
+export function useGetNativeHubLogEvidence<TData = Awaited<ReturnType<typeof getNativeHubLogEvidence>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNativeHubLogEvidenceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getApproveNativeHubLogsUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/native-logs/approval`
+}
+
+export const approveNativeHubLogs = async (nativeHubLogApproval: NativeHubLogApproval, options?: Parameters<typeof customFetch>[1]): Promise<NativeHubLogState> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<NativeHubLogState>(getApproveNativeHubLogsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(nativeHubLogApproval)
+  }
+);}
+
+
+
+
+
+export const getApproveNativeHubLogsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveNativeHubLogs>>, TError,ApproveNativeHubLogsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveNativeHubLogs>>, TError,ApproveNativeHubLogsMutationVariables, TContext> => {
+
+const mutationKey = ['approveNativeHubLogs'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveNativeHubLogs>>, ApproveNativeHubLogsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  approveNativeHubLogs(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveNativeHubLogsMutationResult = NonNullable<Awaited<ReturnType<typeof approveNativeHubLogs>>>
+    export type ApproveNativeHubLogsMutationBody = BodyType<NativeHubLogApproval>
+    export type ApproveNativeHubLogsMutationError = ErrorType<unknown>
+    export type ApproveNativeHubLogsMutationVariables = {data: BodyType<NativeHubLogApproval>}
+
+    export const useApproveNativeHubLogs = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveNativeHubLogs>>, TError,ApproveNativeHubLogsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof approveNativeHubLogs>>,
+        TError,
+        ApproveNativeHubLogsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveNativeHubLogsMutationOptions(options));
+    }
+
+export const getCollectNativeHubLogsUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/native-logs/collect`
+}
+
+export const collectNativeHubLogs = async ( options?: Parameters<typeof customFetch>[1]): Promise<NativeHubLogCollection> => {
+
+  return customFetch<NativeHubLogCollection>(getCollectNativeHubLogsUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCollectNativeHubLogsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectNativeHubLogs>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof collectNativeHubLogs>>, TError,void, TContext> => {
+
+const mutationKey = ['collectNativeHubLogs'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof collectNativeHubLogs>>, void> = () => {
+
+
+          return  collectNativeHubLogs(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CollectNativeHubLogsMutationResult = NonNullable<Awaited<ReturnType<typeof collectNativeHubLogs>>>
+
+    export type CollectNativeHubLogsMutationError = ErrorType<unknown>
+
+
+    export const useCollectNativeHubLogs = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectNativeHubLogs>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof collectNativeHubLogs>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCollectNativeHubLogsMutationOptions(options));
+    }
 
 export const getGetAuditEvidenceClockUrl = () => {
 

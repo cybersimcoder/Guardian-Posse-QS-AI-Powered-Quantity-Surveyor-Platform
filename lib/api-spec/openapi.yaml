@@ -356,6 +356,41 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/AuditOwnedChainVerification"}
+  /audit-evidence/native-logs:
+    get:
+      operationId: getNativeHubLogEvidence
+      tags: [projects]
+      responses:
+        "200":
+          description: Owner-bound redacted log history; checksum status is separate from receipt and native qualification
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/NativeHubLogState"}
+  /audit-evidence/native-logs/approval:
+    post:
+      operationId: approveNativeHubLogs
+      tags: [projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/NativeHubLogApproval"}
+      responses:
+        "200":
+          description: Explicit native installation-owner approval or revocation
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/NativeHubLogState"}
+  /audit-evidence/native-logs/collect:
+    post:
+      operationId: collectNativeHubLogs
+      tags: [projects]
+      responses:
+        "200":
+          description: One bounded manual collection; failures never advance source positions
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/NativeHubLogCollection"}
   /audit-evidence/clock:
     get:
       operationId: getAuditEvidenceClock
@@ -6892,6 +6927,58 @@ components:
           maxItems: 3
           items: { type: string, minLength: 1, maxLength: 500 }
         limitation: { type: string }
+    NativeHubLogApproval:
+      type: object
+      additionalProperties: false
+      required: [source, approved]
+      properties:
+        source: {type: string, enum: [api-server, guardian-qs, nucleus-encoder, nucleus-decoder, update-checker]}
+        approved: {type: boolean}
+    NativeHubLogBatch:
+      type: object
+      required: [id, installation_id, source, digest, evidence, created_at, status, checksumVerified, signatureVerified]
+      properties:
+        id: {type: string}
+        installation_id: {type: string}
+        source: {type: string}
+        digest: {type: string}
+        evidence: {type: object, additionalProperties: true}
+        created_at: {type: string}
+        status: {type: string, enum: [received]}
+        checksumVerified: {type: boolean}
+        signatureVerified: {type: boolean, const: false}
+    NativeHubLogState:
+      type: object
+      required: [collectionAvailable, installationId, directory, quotaUsed, quotaLimit, sources, batches, truncated, gaps, latestCollection]
+      properties:
+        collectionAvailable: {type: boolean}
+        installationId: {type: [string, "null"]}
+        directory: {type: [string, "null"]}
+        quotaUsed: {type: integer}
+        quotaLimit: {type: integer}
+        sources:
+          type: array
+          items: {$ref: "#/components/schemas/NativeHubLogApproval"}
+        batches:
+          type: array
+          items: {$ref: "#/components/schemas/NativeHubLogBatch"}
+        truncated: {type: boolean}
+        latestCollection: {type: [object, "null"], additionalProperties: true}
+        gaps: {type: array, items: {type: string}}
+    NativeHubLogCollectionResult:
+      type: object
+      required: [source, status, cursorAdvanced]
+      properties:
+        source: {type: string}
+        status: {type: string}
+        cursorAdvanced: {type: boolean}
+    NativeHubLogCollection:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items: {$ref: "#/components/schemas/NativeHubLogCollectionResult"}
     AuditActivityPage:
       type: object
       required: [events, nextBeforeId, scope]
