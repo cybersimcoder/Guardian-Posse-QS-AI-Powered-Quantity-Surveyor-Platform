@@ -26,3 +26,16 @@ the story's examples, so the reader can recognize the concept being taught.
 **How to apply:** Name the actual asset, role, process, principle, and relevant
 rule. Reuse public technical terms, not the multiple-choice format; explain
 historical terminology when current authoritative material uses a different name.
+
+Put the answers explicitly in spoken dialogue, not only in narrative exposition.
+Develop the story as a realistic fictional assessment: connect observed evidence
+to applicable objectives and have the CCAs state MET or NOT MET where appropriate.
+Do not score vocabulary, legal, or procedural answers as security requirements.
+
+**Why:** The user distinguished answer coverage from question/concept coverage and
+requested a cumulative dialogue pass while continuing to supply screenshots.
+
+**How to apply:** Address every supplied answer in context, including the negation
+in NOT-correct questions. Qualify historical or erroneous keys rather than teaching
+them as authoritative. Preserve Ruth's readiness role and distinguish initial
+findings, readiness repairs, hypothetical counterexamples, and verified closeout.

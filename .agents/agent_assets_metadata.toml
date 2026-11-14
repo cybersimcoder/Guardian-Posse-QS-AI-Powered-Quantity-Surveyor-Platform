@@ -4610,3 +4610,31 @@ mtime_ms = 1794698026378
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4f467c95-ebe9-4831-8e15-49adc4bef352/e4f2b0fa-7f34-476c-89e1-5c576bb7fb1a"
 storage_version_token = "1794698108297497"
 content_type = "text/html"
+
+[[outputs]]
+id = "1oHOHyGklw5-Fu2HF2UBM"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-assessment-dialogue-edition.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — Assessment Dialogue Edition"
+description = "67-page working revision. All 47 supplied answers appear in dialogue, with evidence-based MET and NOT MET findings, six new scenarios, and qualified historical terminology."
+logical_id = "81d00516-202e-47ea-9531-81e863c85a9d"
+content_hash = "sha256:c3669f7c5288f437ef6f7c824c6c629c8bbf570fcef94210f822c1549a78ea2d"
+size = 479767
+mtime_ms = 1794698688047
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/81d00516-202e-47ea-9531-81e863c85a9d/cae22c43-7fa6-4dac-995b-00c7e0232507"
+storage_version_token = "1794698799277949"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "O9iE7dP3MvkuPI-f7U5sF"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-assessment-dialogue-edition.html"
+type = "html"
+title = "Assessment Dialogue Edition — Browser Reading Copy"
+description = "Self-contained reading copy with chapter navigation and source notes. Preserves Ruth’s readiness-CCP role and the independent assessors’ determinations."
+logical_id = "c29cf435-657c-4811-a815-d7296c5e8377"
+content_hash = "sha256:c44a50a5702f4763ed1e14db7f1f2be4ee3aca383e9e3e12329ad7402a49a5c6"
+size = 158040
+mtime_ms = 1794698667595
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c29cf435-657c-4811-a815-d7296c5e8377/94e7aac4-cc69-49dd-8a67-2b2f68887d1a"
+storage_version_token = "1794698799897976"
+content_type = "text/html"
