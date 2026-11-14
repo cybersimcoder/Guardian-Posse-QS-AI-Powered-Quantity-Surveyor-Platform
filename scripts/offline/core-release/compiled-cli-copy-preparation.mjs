@@ -218,7 +218,7 @@ export async function prepareCompiledCliCopy(options, { runtime = verifyRuntime,
     const after = await review(options);
     insist(same(after.rows, rows) && same(after.policy, policy), "ORIGINAL_COPY_MODE_INPUT_DRIFT");
     report.originalRetainedInputsReverification = "PASS";
-    report.status = "MODE_AWARE_DEPENDENCY_CANDIDATE_NOT_QUALIFIED";
+    report.status = "MODE_AWARE_FROZEN_WORKSPACE_REVIEW_REQUIRED";
     record();
     return report;
   } catch (error) {

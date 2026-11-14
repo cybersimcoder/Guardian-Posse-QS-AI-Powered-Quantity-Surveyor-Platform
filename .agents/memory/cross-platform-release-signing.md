@@ -468,6 +468,18 @@ locks, and reject unsafe links/private content rather than rewriting them.
 Compose native authority separately and require renewed correct-version content
 and target-runtime review before describing a generic copy as a qualified Hub.
 
+Keep the historical dependency-selection negative control independent of the
+current producer command.
+
+**Why:** Once the native preparer switched to normal frozen installation, tests
+that obtained their "old" command from that preparer stopped exercising legacy
+drift. The normal installer also chmods some source-declared workspace bins;
+that remains unapproved source drift, not evidence that the copy rule is broad.
+
+**How to apply:** Preserve the exact historical command inside disposable test
+fixtures. Test the repaired producer separately. Never expand the compiled-CLI
+mode policy to other source paths or reuse an old handoff's module inventory.
+
 The operator will run reviewed signing and installation steps on the Mac
 personally; the Linux workspace should prepare and validate the handoff, not
 claim to execute Mac signing or native acceptance.

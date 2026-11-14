@@ -10,6 +10,7 @@ import { isDeepStrictEqual } from "node:util";
 import { hash, insist, within, relative, directory, read, json, inventory,
   copyRows, toolReview, inspectTool } from "./production-dependency-inputs.mjs";
 import { workspacePolicy } from "./retained-build-compatibility.mjs";
+import { lockedWorkspacePlan } from "./locked-workspace-plan.mjs";
 
 const { inspectSource, readInput } = createRequire(import.meta.url)("../mac-isolated-build-source.cjs");
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -119,17 +120,7 @@ function preflight(options) {
 }
 
 export function pnpmArguments(work, apiName, fetch) {
-  return [
-    "--config.ignore-scripts=true", "--config.ignore-pnpmfile=true",
-    "--config.manage-package-manager-versions=false", "--config.frozen-lockfile=true",
-    "--config.node-linker=hoisted", "--config.extend-node-path=false",
-    "--config.prefer-symlinked-executables=false",
-    "--config.registry=https://registry.npmjs.org/", "--config.use-store-server=false",
-    `--config.store-dir=${path.join(work, "store")}`, `--config.cache-dir=${path.join(work, "cache")}`,
-    `--config.state-dir=${path.join(work, "state")}`,
-    `--filter=${apiName}`, "deploy", "--legacy", "--prod", ...(fetch ? [] : ["--offline"]),
-    path.join(work, "deployment"),
-  ];
+  return lockedWorkspacePlan({ work, apiName, fetch: fetch ?? false }).args;
 }
 
 export function childEnvironment(work) {
@@ -219,21 +210,25 @@ export async function materializeDependencies(options, { runtime = verifyRuntime
     sourceCommit: prepared.snapshot.pin, buildReceiptSha256: options.buildReceiptSha256,
     workspacePolicy: prepared.policy,
     producerModules: ["materialize-production-dependencies.mjs", "production-dependency-inputs.mjs",
-      "retained-build-compatibility.mjs"]
+      "retained-build-compatibility.mjs", "locked-workspace-plan.mjs"]
       .map(name => ({ path: name, sha256: read(path.join(HERE, name)).sha256 })),
     pnpmToolReviewSha256: options.pnpmReviewSha256, nodeReceiptSha256: options.nodeReceiptSha256,
-    apiPackage: prepared.apiName, pnpm: "10.26.1", layout: "PNPM_HOISTED_REGULAR_FILES",
+    apiPackage: prepared.apiName, pnpm: "10.26.1", layout: "FROZEN_WORKSPACE_NOT_PORTABLE_DEPLOYMENT",
     networkMode: options.fetch ? "EXPLICIT_REGISTRY_DOWNLOADS" : "OFFLINE_NO_FALLBACK",
     compiledSourceBinding: "PINNED_OPERATOR_BUILD_RECORDS_NOT_INDEPENDENT_ATTESTATION",
     dependencyClosure: "NOT_QUALIFIED", nativeCompatibility: "NOT_TESTED",
     payloadExecuted: false, installHooks: "DISABLED", inputApproval: "NOT_GRANTED",
     sourceInputsModified: false, servicesChanged: false, signingPerformed: false,
     installed: false, published: false, releaseReady: false,
+    customerPayloadProduced: false, selectedDependencyGraphVerified: false,
+    contentPolicyApplied: false, resourceProjectionVerified: false,
+    nextGate: "EXACT_FROZEN_WORKSPACE_CONTENT_AND_RESOURCE_REVIEW",
     limitations: [
-      "A successful pnpm deployment is not a complete static/dynamic import, native ABI or data-asset proof.",
-      "Hoisted deployment is new candidate layout; do not claim identical pnpm-store module identity semantics.",
+      "A successful frozen install is not a complete static/dynamic import, native ABI or data-asset proof.",
+      "The retained workspace includes private installer caches and unreviewed public vendor fixtures; it is not customer media.",
+      "No portable dependency directory or native resource file map is emitted.",
       "All package-manager hooks stay disabled; packages needing generated assets require explicit review.",
-      "Only production dependencies are produced, not the full Hub resources, Node license or signed app.",
+      "Production-only installation is requested; retained source is a review workspace, not approved Hub resources or a signed app.",
       "Operator/tool review hashes are not signatures or independent toolchain attestation.",
       "Private environment and process bounds are not an OS filesystem or network sandbox.",
     ],
@@ -272,7 +267,7 @@ export async function materializeDependencies(options, { runtime = verifyRuntime
     insist((await run(cli, ["--config.ignore-pnpmfile=true",
       "--config.manage-package-manager-versions=false", "--version"], work,
       path.join(output, "pnpm-version.log"))).trim() === "10.26.1", "PNPM_VERSION_MISMATCH");
-    report.phase = "PRODUCTION_DEPLOYMENT"; record();
+    report.phase = "FROZEN_PRODUCTION_WORKSPACE_INSTALL"; record();
     runtime(prepared);
     await run(cli, pnpmArguments(work, prepared.apiName, options.fetch), work,
       path.join(output, "pnpm-deployment.log"));
@@ -286,37 +281,37 @@ export async function materializeDependencies(options, { runtime = verifyRuntime
         insist(item.sha256 === row.sha256 && item.mode === row.mode, "STAGED_SOURCE_DRIFT");
       }
     }
-    const deployed = path.join(work, "deployment", "node_modules");
-    const candidate = deploymentInventory(deployed, work);
-    const target = path.join(output, "dependencies", "node_modules");
-    fs.mkdirSync(target, { recursive: true, mode: 0o700 });
-    copyRows(deployed, target, candidate.files);
-    insist(equal(inventory(target).files, candidate.files), "DEPENDENCY_OUTPUT_DRIFT");
+    // Keep pnpm's complete workspace. Never flatten its links or run the old
+    // portable-deployment copier against a normal-install layout. These two
+    // hashes are metadata observations, NOT graph or content acceptance.
+    const installed = path.join(work, "source", "node_modules");
+    directory(installed);
+    const metadata = ["node_modules/.pnpm/lock.yaml"].map(rel => {
+      const item = read(path.join(work, "source", rel), 16 * 1024 ** 2);
+      return { path: rel, size: item.bytes.length, sha256: item.sha256 };
+    });
     insist(equal(inventory(path.join(work, "tool")).files, prepared.tool.files), "STAGED_TOOL_DRIFT");
     const after = preflight(options);
     insist(equal(after.rows, prepared.rows), "RETAINED_BUILD_DRIFT");
     insist(equal(after.policy, prepared.policy), "RETAINED_COMPATIBILITY_POLICY_DRIFT");
-    insist(equal(deploymentInventory(deployed, work).files, candidate.files), "DEPLOYMENT_DRIFT");
+    for (const row of metadata)
+      insist(read(path.join(work, "source", row.path), 16 * 1024 ** 2).sha256 === row.sha256,
+        "INSTALLED_METADATA_DRIFT");
     runtime(prepared);
     const proposal = {
-      schema: "gp.production-dependency-review-proposal.v1", sourceCommit: prepared.snapshot.pin,
-      files: candidate.files, excludedInstallerMetadata: candidate.metadata,
+      schema: "gp.frozen-production-workspace-review-required.v1", sourceCommit: prepared.snapshot.pin,
+      buildReceiptSha256: options.buildReceiptSha256,
+      rootLockSha256: lockPin, observedInstallerMetadata: metadata,
+      workspaceLocation: "work/source", customerPayloadProduced: false,
+      selectedDependencyGraphVerified: false, contentPolicyApplied: false,
+      resourceProjectionVerified: false, releaseReady: false,
       inputApproval: "NOT_GRANTED", dependencyClosure: "NOT_QUALIFIED",
     };
     const bytes = Buffer.from(JSON.stringify(proposal, null, 2) + "\n");
-    fs.writeFileSync(path.join(output, "dependency-review-proposal.json"), bytes, { flag: "wx", mode: 0o600 });
-    const mapBytes = Buffer.from(JSON.stringify(
-      dependencyFileMap(target, candidate.files, prepared.snapshot.pin), null, 2) + "\n");
-    fs.writeFileSync(path.join(output, "dependency-file-map.json"), mapBytes, { flag: "wx", mode: 0o600 });
-    report.dependencyFileMapSha256 = hash(mapBytes);
-    report.status = "PRODUCTION_DEPENDENCIES_STAGED_NOT_QUALIFIED";
-    report.phase = "FINISHED"; report.fileCount = candidate.files.length;
-    report.packageManifestCount = candidate.files.filter(row =>
-      row.path.endsWith("/package.json")).length;
-    report.resourcePolicyFindings = candidate.files.filter(row =>
-      /\.(?:pem|key|sqlite3?|db)$/i.test(row.path)).map(row => ({
-      path: row.path, sha256: row.sha256, status: "SEPARATE_NATIVE_RESOURCE_REVIEW_REQUIRED",
-    }));
+    fs.writeFileSync(path.join(output, "frozen-workspace-review-required.json"), bytes, { flag: "wx", mode: 0o600 });
+    report.status = "FROZEN_WORKSPACE_INSTALLED_REVIEW_REQUIRED";
+    report.phase = "FINISHED";
+    report.rootLockSha256 = lockPin;
     report.proposalSha256 = hash(bytes); record();
     return report;
   } catch (error) {

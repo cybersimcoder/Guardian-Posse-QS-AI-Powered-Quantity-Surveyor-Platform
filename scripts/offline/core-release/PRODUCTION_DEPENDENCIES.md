@@ -1,7 +1,8 @@
 # Production dependencies — guarded candidate producer
 
-`materialize-production-dependencies.mjs` implements the production dependency
-step. It does **not** assemble the entire Hub resource tree, sign or install an
+`materialize-production-dependencies.mjs` prepares a frozen production workspace
+for a separate content/resource review. It does **not** produce customer media,
+assemble the entire Hub resource tree, sign or install an
 app, approve dependencies, or establish native/application acceptance.
 
 The single operator starting point is
@@ -117,7 +118,7 @@ to its own private working area, then uses the same qualified Node to run pnpm
 version validation and:
 
 ```text
-pnpm --filter=<source-bound API package> deploy --legacy --prod
+pnpm --filter=<source-bound API package>... install --prod --frozen-lockfile
 ```
 
 The actual argv also fixes the isolated store/config/state directories, frozen
@@ -132,45 +133,45 @@ pnpm's maintained hoisted linker creates the new dependency layout. The producer
 does not dereference/flatten the original pnpm store or rewrite package imports.
 It explicitly disables symlink-preferred executables and extended Node paths;
 ordinary pnpm defaults can otherwise produce forbidden `.bin` links.
-Unexpected links, virtual stores and shims pointing into the private build
-directory stop the operation rather than being silently rewritten or dropped.
+The private working workspace is retained as installed. Its links, installer
+caches, vendor fixtures and shims are **not yet approved customer resources**.
+They are not flattened, rewritten or copied into a portable node_modules tree.
+The old `deploymentInventory` helper remains for historical/source regressions,
+but it is no longer called by native dependency preparation.
 
 ## Outputs and later gates
 
 ```text
 new-private-output/
-  dependencies/node_modules/...
   dependency-bundle-receipt.json
-  dependency-review-proposal.json
-  dependency-file-map.json           # private absolute inputs; unapproved assembly data
+  frozen-workspace-review-required.json
   pnpm-version.log
-  pnpm-deployment.log
-  work/...                         # NOT package payload
+  pnpm-deployment.log               # historical name; now a frozen install
+  work/source/...                  # complete workspace; NOT customer payload
+  work/...                         # private tool/store/cache
 ```
 
-Every deployed package file, license and data asset is retained, including nested
-dependencies and bins. Only the exact install metadata `.modules.yaml` and
-`.pnpm/lock.yaml` is excluded from the payload; its hashes remain in the proposal.
-Nothing removes tests/templates merely to pass inspection. Key material, unsafe
-names, case/Unicode collisions, special files, links, excessive sizes and input
-drift cause a stop. Credential-named source npm configuration is refused.
-Original build/source/tool inputs and the frozen lockfile are rechecked.
+The completed status is `FROZEN_WORKSPACE_INSTALLED_REVIEW_REQUIRED`. The review
+document binds the root lock and observed installed `.pnpm/lock.yaml` hashes.
+Those hashes do not prove full selected-graph or private-content admission.
+pnpm may omit `.modules.yaml` with workspace-only dependencies; that cache is
+not required as execution evidence. Nothing removes tests/templates or enables
+hooks. Original source/build/tool bytes and source modes are rechecked. A chmod
+outside a separately approved exact-copy rule still stops preparation.
 
-The candidate is intended for the future resource location
-`hub/artifacts/api-server/node_modules`, **not** as the entire app input.
-The canonical release assembler `assemble-native-bundle.mjs` accepts the emitted
-`gp.native-hub-dependency-file-map.v1` file and the receipt's map SHA-256.
-It contains exact private candidate file paths, delivery paths, sizes, modes and
-hashes. Keep this map private; returning the redacted receipt does not require it.
-Producing/hash-binding a map is not approval to run assembly or ship its contents.
+No `dependencies/` directory or `dependency-file-map.json` is emitted. The old
+portable file-map consumer cannot consume this new output. A complete workspace
+requires an independently reviewed projection preserving package links,
+source-bound compiled entrypoints and required assets. Keep its workspace and
+logs private; they are not input approval or permission to ship their contents.
 Full API/SDK/frontend outputs, owner helper/protocol, Node runtime and license,
 other runtime data and source-to-output binding remain separate assembly inputs.
 `prepare-native-resources.mjs` still requires a complete existing resource tree.
 This dependency proposal is not a `gp.native-hub-resource-review.v1` approval.
-Potentially legitimate vendor `.pem`/database assets are reported for separate
-native-resource review; the producer does not rename them or weaken that scanner.
+Potentially legitimate vendor `.pem`/database assets still require separate
+native-resource review; this install does not rename, admit or deliver them.
 
-Even successful output is `PRODUCTION_DEPENDENCIES_STAGED_NOT_QUALIFIED`.
+Even successful output is `FROZEN_WORKSPACE_INSTALLED_REVIEW_REQUIRED`.
 Hoisted resolution changes layout; version constraints, exports/peers, singleton
 semantics, dynamic imports, disabled-hook generated assets, native ABI/libraries,
 data paths and target runtime behavior still require qualification. Never

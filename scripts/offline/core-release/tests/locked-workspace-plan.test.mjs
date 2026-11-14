@@ -12,6 +12,21 @@ import { pnpmArguments, runPnpm } from "../materialize-production-dependencies.m
 import { reviewFrozenWorkspace, assembleFrozenWorkspace, ASSEMBLY_CONSENT } from "../frozen-workspace-assembly.mjs";
 
 const options = { work: "/private/fresh-fixture", apiName: "@workspace/api-server" };
+// Immutable negative control: do not derive the historical command from the
+// repaired native producer, or the drift reproduction silently stops testing it.
+function historicalPnpmArguments(work, apiName, fetch) {
+  return [
+    "--config.ignore-scripts=true", "--config.ignore-pnpmfile=true",
+    "--config.manage-package-manager-versions=false", "--config.frozen-lockfile=true",
+    "--config.node-linker=hoisted", "--config.extend-node-path=false",
+    "--config.prefer-symlinked-executables=false",
+    "--config.registry=https://registry.npmjs.org/", "--config.use-store-server=false",
+    `--config.store-dir=${path.join(work, "store")}`, `--config.cache-dir=${path.join(work, "cache")}`,
+    `--config.state-dir=${path.join(work, "state")}`,
+    `--filter=${apiName}`, "deploy", "--legacy", "--prod", ...(fetch ? [] : ["--offline"]),
+    path.join(work, "deployment"),
+  ];
+}
 const sha = b => createHash("sha256").update(b).digest("hex");
 const put = (root, rel, value) => {
   const f = path.join(root, rel);
@@ -32,9 +47,10 @@ test("replacement plans a frozen production install, never legacy deploy or exec
   assert.deepEqual(verifyLockedWorkspacePlan(p, options), p);
 });
 test("historical frozen flag does not make legacy deploy an admissible locked command", () => {
-  const old = pnpmArguments(options.work, options.apiName, false);
+  const old = historicalPnpmArguments(options.work, options.apiName, false);
   assert.ok(old.includes("--config.frozen-lockfile=true"));
   assert.throws(() => rejectUnsafeLockedDeployment(old), /LEGACY_DEPLOY_DOES_NOT_ENFORCE_FROZEN_SELECTION/);
+  assert.deepEqual(pnpmArguments(options.work, options.apiName, false), lockedWorkspacePlan(options).args);
 });
 test("no alias for forcing legacy deployment is admitted", () => {
   for (const flag of ["--legacy", "--force-legacy-deploy", "--config.force-legacy-deploy=true"])
@@ -144,7 +160,7 @@ test("real pnpm 10.26.1 reproduces legacy version drift and frozen workspace ins
   { timeout: 180000 }, async t => {
     const f = await registryFixture(t);
     const legacy = f.copy("legacy");
-    const old = pnpmArguments(legacy, options.apiName, true);
+    const old = historicalPnpmArguments(legacy, options.apiName, true);
     await f.run(legacy, old);
     const manifest = JSON.parse(fs.readFileSync(path.join(legacy, "deployment/node_modules/@fixture/value/package.json")));
     assert.equal(manifest.version, "1.1.0");

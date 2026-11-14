@@ -106,7 +106,7 @@ function fixture(t, realTool, retainedMetadata = false, binMode = 0o755, compile
   const run = async (cli, args, work) => {
     calls.push(args);
     if (args.includes("--version")) return "10.26.1\n";
-    const dest = path.join(work, "deployment/node_modules");
+    const dest = path.join(work, "source/node_modules");
     put(dest, "alpha/package.json", { name: "alpha", version: "1.0.0" });
     put(dest, "alpha/index.js", "throw Error('MUST_NEVER_EXECUTE');");
     put(dest, "alpha/data.txt", "ASSET"); put(dest, "alpha/LICENSE", "LICENSE");
@@ -205,7 +205,7 @@ test("explicit compiled CLI copy policy changes only the fresh copy and records 
     assert.equal(read(path.join(args[2], "source/lib/runtime/cli.js")).mode, 0o644);
     return f.run(...args);
   } });
-  assert.equal(result.status, "MODE_AWARE_DEPENDENCY_CANDIDATE_NOT_QUALIFIED");
+  assert.equal(result.status, "MODE_AWARE_FROZEN_WORKSPACE_REVIEW_REQUIRED");
   assert.equal(result.originalRetainedInputsReverification, "PASS");
   assert.equal(result.releaseReady, false);
   assert.equal(result.policyGrantsExecution, false);
@@ -422,31 +422,28 @@ test("native gate refuses Linux before output or package execution", async t => 
 test("fresh staging copies reviewed tool and compiled source, preserves inputs and records unqualified proposal", async t => {
   const f = fixture(t), source = inventory(f.build), tools = inventory(f.tool);
   const report = await api(f);
-  assert.equal(report.status, "PRODUCTION_DEPENDENCIES_STAGED_NOT_QUALIFIED");
+  assert.equal(report.status, "FROZEN_WORKSPACE_INSTALLED_REVIEW_REQUIRED");
   assert.deepEqual(inventory(f.build), source); assert.deepEqual(inventory(f.tool), tools);
   assert.equal(f.calls.length, 2);
   assert.ok(f.calls[1].includes("--offline"));
-  const deps = path.join(f.output, "dependencies/node_modules");
+  const deps = path.join(f.output, "work/source/node_modules");
   assert.equal(fs.readFileSync(path.join(deps, "alpha/data.txt"), "utf8"), "ASSET");
   assert.equal(fs.readFileSync(path.join(deps, "alpha/LICENSE"), "utf8"), "LICENSE");
-  assert.equal(fs.existsSync(path.join(deps, ".modules.yaml")), false);
-  assert.equal(fs.existsSync(path.join(deps, ".pnpm")), false);
-  const proposalFile = path.join(f.output, "dependency-review-proposal.json");
+  assert.equal(fs.existsSync(path.join(deps, ".modules.yaml")), true);
+  assert.equal(fs.existsSync(path.join(deps, ".pnpm/lock.yaml")), true);
+  const proposalFile = path.join(f.output, "frozen-workspace-review-required.json");
   assert.equal(hash(fs.readFileSync(proposalFile)), report.proposalSha256);
   const proposal = JSON.parse(fs.readFileSync(proposalFile));
-  assert.equal(proposal.schema, "gp.production-dependency-review-proposal.v1");
-  assert.equal(proposal.excludedInstallerMetadata.length, 2);
-  const mapBytes = fs.readFileSync(path.join(f.output, "dependency-file-map.json"));
-  assert.equal(hash(mapBytes), report.dependencyFileMapSha256);
-  const fileMap = JSON.parse(mapBytes);
-  assert.equal(fileMap.schema, "gp.native-hub-dependency-file-map.v1");
-  assert.equal(fileMap.sourceCommit, f.options.expectedSource);
-  assert.equal(fileMap.files.length, proposal.files.length);
-  for (const row of fileMap.files) {
-    assert.deepEqual(Object.keys(row).sort(), ["input", "mode", "path", "sha256", "size"]);
-    assert.equal(hash(fs.readFileSync(row.input)), row.sha256);
-    assert.ok(row.path.startsWith("hub/artifacts/api-server/node_modules/"));
-  }
+  assert.equal(proposal.schema, "gp.frozen-production-workspace-review-required.v1");
+  assert.equal(proposal.observedInstallerMetadata.length, 1);
+  assert.equal(proposal.rootLockSha256, hash(fs.readFileSync(path.join(f.build, "pnpm-lock.yaml"))));
+  for (const row of proposal.observedInstallerMetadata)
+    assert.equal(hash(fs.readFileSync(path.join(f.output, "work/source", row.path))), row.sha256);
+  assert.equal(fs.existsSync(path.join(f.output, "dependencies")), false);
+  assert.equal(fs.existsSync(path.join(f.output, "dependency-file-map.json")), false);
+  for (const field of ["customerPayloadProduced", "selectedDependencyGraphVerified",
+    "contentPolicyApplied", "resourceProjectionVerified", "releaseReady"])
+    assert.equal(proposal[field], false);
   for (const flag of ["releaseReady", "payloadExecuted", "installed", "servicesChanged", "published", "signingPerformed"])
     assert.equal(report[flag], false);
   assert.equal(fs.statSync(f.output).mode & 0o777, 0o700);
@@ -494,17 +491,15 @@ test("original compiled build mutation during deployment is detected, not silent
     return value;
   } }), /BUILD_SOURCE_BYTES_CHANGED/);
 });
-test("deployment symlinks and unexpected pnpm virtual stores are refused without flattening", async t => {
+test("historical portable inventory rejects links and unexpected stores, independently of workspace preparation", t => {
   for (const symlink of [true, false]) {
     const f = fixture(t);
-    await assert.rejects(api(f, { run: async (...args) => {
-      const value = await f.run(...args);
-      if (!args[1].includes("--version")) {
-        const dir = path.join(args[2], "deployment/node_modules");
-        if (symlink) fs.symlinkSync("/etc", path.join(dir, "escape"));
-        else put(dir, ".pnpm/unexpected/code.js", "code");
-      } return value;
-    } }), symlink ? /TREE_LINK_REFUSED/ : /UNEXPECTED_VIRTUAL_STORE_LAYOUT/);
+    const dir = path.join(f.root, "historical-deployment");
+    put(dir, "alpha/package.json", {});
+    if (symlink) fs.symlinkSync("/etc", path.join(dir, "escape"));
+    else put(dir, ".pnpm/unexpected/code.js", "code");
+    assert.throws(() => deploymentInventory(dir, f.root),
+      symlink ? /TREE_LINK_REFUSED/ : /UNEXPECTED_VIRTUAL_STORE_LAYOUT/);
   }
 });
 test("absolute build-stage paths in pnpm bin shims are not delivered", t => {
@@ -536,13 +531,18 @@ test("no inherited credentials, preload, proxy or npm settings reach pnpm", t =>
     assert.equal(env.npm_config_prefer_symlinked_executables, "false");
   } finally { if (previous === undefined) delete process.env.NODE_OPTIONS; else process.env.NODE_OPTIONS = previous; }
 });
-test("argv pins production-only hoisted deployment, disables hooks and manager changes, no implicit network fallback", () => {
+test("argv pins production-only frozen workspace install, never legacy deploy or implicit network fallback", () => {
   const args = pnpmArguments("/private/stage", "@workspace/api-server", false);
   for (const flag of ["--config.ignore-scripts=true", "--config.ignore-pnpmfile=true",
     "--config.manage-package-manager-versions=false", "--config.frozen-lockfile=true",
     "--config.node-linker=hoisted", "--config.extend-node-path=false",
-    "--config.prefer-symlinked-executables=false", "--legacy", "--prod", "--offline"])
+    "--config.prefer-symlinked-executables=false", "--config.package-import-method=copy",
+    "--filter=@workspace/api-server...", "install", "--frozen-lockfile", "--prod", "--offline"])
     assert.ok(args.includes(flag), flag);
+  for (const retired of ["deploy", "--legacy", "/private/stage/deployment"])
+    assert.equal(args.includes(retired), false);
+  assert.throws(() => pnpmArguments("/private/stage", "@workspace/api-server", "false"),
+    /EXPLICIT_LOCKED_WORKSPACE_SCOPE_REQUIRED/);
   assert.equal(pnpmArguments("/private/stage", "@workspace/api-server", true).includes("--offline"), false);
 });
 test("CLI refuses unknown actions, duplicate flags and network authority in a read-only plan", async () => {
@@ -570,7 +570,7 @@ try {
   const root = path.dirname(path.dirname(entry));
   if (JSON.parse(fs.readFileSync(path.join(root, "package.json"))).version === "10.26.1") realTool = root;
 } catch {}
-test("actual pnpm offline deploy retains workspace assets/licenses and bins, omits dev deps, executes no hooks or package code",
+test("actual pnpm offline frozen install preserves workspace assets and licenses without executing hooks or code",
   { skip: !realTool, timeout: 120000 }, async t => {
     const f = fixture(t, realTool);
     const before = inventory(f.build);
@@ -581,27 +581,29 @@ test("actual pnpm offline deploy retains workspace assets/licenses and bins, omi
         throw error;
       }
     } });
-    assert.equal(result.status, "PRODUCTION_DEPENDENCIES_STAGED_NOT_QUALIFIED");
+    assert.equal(result.status, "FROZEN_WORKSPACE_INSTALLED_REVIEW_REQUIRED");
     assert.deepEqual(inventory(f.build), before);
-    const payload = path.join(f.output, "dependencies/node_modules");
-    assert.equal(fs.readFileSync(path.join(payload, "@fixture/lib/data.txt"), "utf8"), "REQUIRED_RUNTIME_ASSET");
-    assert.equal(fs.readFileSync(path.join(payload, "@fixture/lib/LICENSE"), "utf8"), "SYNTHETIC_LICENSE_MUST_BE_PRESERVED");
-    assert.equal(fs.existsSync(path.join(payload, "@fixture/dev")), false);
-    assert.ok(inventory(payload).files.some(row => row.path.endsWith("cli.js")));
+    const workspace = path.join(f.output, "work/source");
+    assert.equal(fs.readFileSync(path.join(workspace, "lib/runtime/data.txt"), "utf8"), "REQUIRED_RUNTIME_ASSET");
+    assert.equal(fs.readFileSync(path.join(workspace, "lib/runtime/LICENSE"), "utf8"), "SYNTHETIC_LICENSE_MUST_BE_PRESERVED");
+    assert.equal(hash(fs.readFileSync(path.join(workspace, "pnpm-lock.yaml"))),
+      hash(fs.readFileSync(path.join(f.build, "pnpm-lock.yaml"))));
+    assert.equal(fs.existsSync(path.join(f.output, "dependencies")), false);
+    assert.equal(fs.existsSync(path.join(f.output, "dependency-file-map.json")), false);
     assert.equal(result.releaseReady, false);
   });
 
-test("actual pnpm preserves a copied non-executable workspace bin without running it",
+test("actual pnpm source-bin chmod is refused rather than silently treated as retained source",
   { skip: !realTool, timeout: 120000 }, async t => {
     const f = fixture(t, realTool, false, 0o644);
     const original = read(path.join(f.build, "lib/runtime/cli.js"));
-    const result = await api(f, { run: runPnpm });
+    await assert.rejects(api(f, { run: runPnpm }), /STAGED_SOURCE_DRIFT/);
     const changed = read(path.join(f.output, "work/source/lib/runtime/cli.js"));
     assert.equal(changed.sha256, original.sha256);
     assert.equal(original.mode, 0o644);
-    assert.equal(changed.mode, 0o644);
+    assert.equal(changed.mode, 0o755);
     assert.equal(read(path.join(f.build, "lib/runtime/cli.js")).mode, 0o644);
-    assert.equal(result.status, "PRODUCTION_DEPENDENCIES_STAGED_NOT_QUALIFIED");
+    assert.equal(fs.existsSync(path.join(f.output, "frozen-workspace-review-required.json")), false);
   });
 
 test("actual pnpm offline compiled CLI copy deployment preserves source and never executes compiled code or hooks",
@@ -610,11 +612,11 @@ test("actual pnpm offline compiled CLI copy deployment preserves source and neve
     compiledCopyPolicy(f);
     const before = inventory(f.build);
     const result = await copyApi(f, { run: trackedPreparationRunner().run });
-    assert.equal(result.status, "MODE_AWARE_DEPENDENCY_CANDIDATE_NOT_QUALIFIED");
+    assert.equal(result.status, "MODE_AWARE_FROZEN_WORKSPACE_REVIEW_REQUIRED");
     assert.equal(result.originalRetainedInputsReverification, "PASS");
     assert.equal(result.releaseReady, false);
     const bin = read(path.join(f.output,
-      "dependency-candidate/dependencies/node_modules/@fixture/lib/dist/bin/cli.js"));
+      "dependency-candidate/work/source/lib/runtime/dist/bin/cli.js"));
     assert.equal(bin.mode, 0o755);
     assert.equal(bin.sha256, read(path.join(f.build, COMPILED_BIN)).sha256);
     assert.deepEqual(inventory(f.build), before);

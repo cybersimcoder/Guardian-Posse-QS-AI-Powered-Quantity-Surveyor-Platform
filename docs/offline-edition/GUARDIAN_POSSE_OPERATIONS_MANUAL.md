@@ -2542,6 +2542,42 @@ Expected: **23 passed, zero skipped**, including real pnpm workspace installatio
 and assembly in disposable synthetic fixtures. Carry the adapter, tests,
 installer-cache finding and all remaining gates into the final PR.
 
+## WI-SIGN-40 — Advance the frozen Mac preparation path
+
+**Host:** source review workspace first; no Mac command is issued by this section.
+
+1. The maintained dependency producer now composes the tested normal frozen
+   workspace install instead of legacy deploy. It preserves the existing
+   source/build/tool/Node checks, exact-copy mode policy, stripped environment,
+   hook disabling, private outputs, timeouts and original-input reverification.
+   It does not reuse an old attempt, change a source lock or enable scripts.
+2. Successful preparation now means
+   `FROZEN_WORKSPACE_INSTALLED_REVIEW_REQUIRED`. The complete installed workspace
+   stays under its new private `work/source`; the recorded root and installed
+   lock hashes are metadata observations, not full selected-graph verification.
+   There is no portable dependency payload or file map for the old copier.
+3. A real normal install can chmod a source-declared CLI. That is still a
+   source-drift failure unless covered by a separately approved exact-copy
+   policy. The compiled-CLI rule is not permission to normalize every CLI.
+   No public-marker exception, fixture omission or resource approval was added.
+4. Before a new Mac run, admit and independently pin the repaired source through
+   the canonical protected review process. The current producer also imports
+   `locked-workspace-plan.mjs`; an old 13-file procedure delivery is incomplete
+   for it and must not be edited or replayed. A future reviewed handoff needs
+   its full updated module closure and a separate fresh-attempt decision.
+5. After that source and handoff review, perform one new private preparation
+   only under its exact approved scope. Review the resulting graph, corrected
+   content, links and customer resource projection before app construction.
+   Application signing, Installer signing, notarization and installed/reboot/
+   customer-workspace acceptance follow separately on the Mac.
+
+Source verification uses the production-dependency, locked-workspace-plan and
+frozen-workspace-assembly suites. The legacy drift reproduction is an immutable
+test-local negative control, not a call through the repaired producer.
+Preserve the working installation, three consumed attempts, historical procedure
+bytes and inactive policies. Nothing in this section grants a push, merge,
+download, Mac execution, signing, installation or cloud publish.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

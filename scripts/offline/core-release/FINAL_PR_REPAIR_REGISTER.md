@@ -14,6 +14,40 @@ logs, raw file maps, key material, credentials or customer state in a PR.
 
 ## Repairs to carry
 
+### Mac continuation — frozen preparation command integrated
+
+The maintained `materialize-production-dependencies.mjs` now calls the tested
+normal frozen workspace install instead of legacy deploy. Existing preflight,
+native Node, source/build/tool, exact-copy mode, environment, timeout and
+before/after integrity checks remain. The compiled-CLI wrapper carries the new
+`MODE_AWARE_FROZEN_WORKSPACE_REVIEW_REQUIRED` result. The new final preparation
+status is `FROZEN_WORKSPACE_INSTALLED_REVIEW_REQUIRED`, not a portable candidate.
+The complete private workspace is retained; no old `dependencies/` payload or
+`dependency-file-map.json` is emitted for an incompatible copier. Root and
+installed lock hashes bind metadata observations only; selected-graph, content,
+resource, runtime and release flags remain unqualified.
+
+Source verification: **62 producer tests, 17 assembly tests and 6 lock-plan
+tests passed**, across the combined run and its focused lock-test correction.
+The two initially failing lock tests were incorrectly deriving their historical
+negative control from the newly repaired producer; they now preserve the exact
+old command locally. Real pnpm again reproduced old selection drift and proved
+normal frozen selection preserved the pin. A source-declared non-executable
+CLI became executable under normal install; the strict source gate correctly
+refused it. The compiled exact-copy policy remained narrow and passed.
+Workspace-only installs can omit `.modules.yaml`; the installed lock is bound,
+without inventing that cache or treating it as required proof.
+
+No native operation or new grant was performed. The old 13-file handoffs remain
+historical: the current producer requires the additional locked-plan module and
+must be delivered with its complete fresh module closure. Corrected content and
+customer runtime projection remain the next packaging gates; no policy was
+activated. The canonical repository's protected live `master` was read through
+authenticated GitHub metadata and differs from the local repair source.
+No review branch was pushed, no PR opened and no default branch advanced.
+The next operator handoff must use a reviewed, retrievable source pin rather
+than invent a Mac command against unpublished repairs. See WI-SIGN-40.
+
 | Area | Retained implementation and tests | Evidence / remaining limit |
 | --- | --- | --- |
 | Read-only source inspection | `../mac-isolated-build-source.cjs`; `../test-build-isolated-mac-hub.cjs` | Use index/tree/bytes with optional locks disabled, not Git status/clean filters. Keep the regression tests. |
