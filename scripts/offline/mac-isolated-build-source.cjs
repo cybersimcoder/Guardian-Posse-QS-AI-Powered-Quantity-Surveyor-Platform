@@ -24,7 +24,7 @@ function git(source, args) {
   return execFileSync("git", ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
     "-C", source, ...args], {
     env: { PATH: process.env.PATH, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1",
-      GIT_NO_REPLACE_OBJECTS: "1" },
+      GIT_NO_REPLACE_OBJECTS: "1", GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0" },
     maxBuffer: 16 * 1024 * 1024, timeout: 120000, stdio: ["ignore", "pipe", "pipe"],
   });
 }
@@ -63,8 +63,16 @@ function inspectSource(source, pin, home) {
     throw Error("STOP: checkout root or source pin differs");
   if (git(source, ["ls-files", "-v"]).toString().split("\n").some(x => /^[a-zS] /.test(x)))
     throw Error("STOP: hidden index flags");
-  if (git(source, ["status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"]).length)
+  // Do not use `git status`: refreshing the index or clean filters can have effects.
+  // Read the index as data, hash tracked bytes below, and list visible untracked paths.
+  if (git(source, ["ls-files", "--others", "--exclude-standard", "-z"]).length)
     throw Error("STOP: source checkout is not clean");
+  const indexRows = new Map();
+  for (const record of git(source, ["ls-files", "--stage", "-z"]).toString().split("\0").filter(Boolean)) {
+    const match = /^(\d+) ([a-f0-9]{40}) 0\t(.+)$/.exec(record);
+    if (!match || indexRows.has(match[3])) throw Error("STOP: source checkout is not clean");
+    indexRows.set(match[3], { mode: match[1], blob: match[2] });
+  }
   const rows = [], names = new Map();
   for (const record of git(source, ["ls-tree", "-rlz", "--full-tree", pin]).toString().split("\0").filter(Boolean)) {
     const m = /^(\d+) (\w+) ([a-f0-9]{40}) +(\d+|-)\t(.+)$/.exec(record);
@@ -83,6 +91,9 @@ function inspectSource(source, pin, home) {
       names.set(key, prefix);
     }
     const row = { path: p, mode: m[1], blob: m[3], bytes: Number(m[4]) };
+    const indexed = indexRows.get(p);
+    if (!indexed || indexed.mode !== row.mode || indexed.blob !== row.blob)
+      throw Error("STOP: source checkout is not clean");
     if (!Number.isSafeInteger(row.bytes) || row.bytes > 256 * 1024 * 1024)
       throw Error("STOP: oversized source input");
     const bytes = readInput(source, row);
@@ -92,6 +103,7 @@ function inspectSource(source, pin, home) {
   }
   if (!rows.length || rows.reduce((n, x) => n + x.bytes, 0) > 2 * 1024 ** 3)
     throw Error("STOP: invalid or oversized source inventory");
+  if (indexRows.size !== rows.length) throw Error("STOP: source checkout is not clean");
   return { source, pin, rows };
 }
 function stageSource(snapshot, home) {

@@ -2022,6 +2022,47 @@ Source checks:
 python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_production_input_discovery.py'
 ```
 
+## WI-SIGN-30 — Approve a private tool copy and the maintained read-only plan
+
+**Host:** same MacBook Pro/account. **Selected source:** the dedicated
+`GuardianPosseHub-twelve-ccbab141b6e1-review` checkout, explicitly selected by the
+operator instead of the separate installation-source checkout.
+
+The WI-SIGN-29 return identified matching original source bytes, the private Node
+qualification-receipt hash and all reviewed pnpm cache files. Because that cache
+contains the Corepack marker, it cannot be passed directly as the producer's
+regular-file tool input. Do not alter the cache or strip metadata in place.
+
+1. Review the locked handoff produced by
+   `scripts/offline/core-release/render_stage_plan.py`. Without `--approved`, its
+   runtime refuses before native reads/writes. The review is not execution consent.
+2. Obtain separate explicit approval for one fixed attempt: create
+   `~/GuardianPosse-release-input-plan.ccbab141b6e1`, write the nine hash-bound
+   preparation files, copy the reviewed pnpm vendor files using the maintained
+   stager, then run the maintained dependency producer with `--plan` only.
+3. After approval, render the enabled handoff. It uses the same procedure files
+   and inputs; only the authority marker changes. The private Node and receipts
+   are rechecked before writes. No Node signature/version or certificate probe
+   is repeated. Only the existing private Node runs; pnpm/app entry points do not.
+4. Source inspection reads Git pin/index/untracked metadata and hashes tracked
+   bytes rather than invoking Git status or clean filters. Optional Git locks
+   are disabled. The producer rechecks the complete retained source and compiled
+   artifact inventory. A passing plan is not dependency or runtime qualification.
+5. Preserve the new private folder, logs, copied tools and receipt on success or
+   failure. An occupied attempt folder is a stop, never an automatic new attempt.
+   Return JSON between `GP_TOOL_STAGE_AND_PLAN_BEGIN` and
+   `GP_TOOL_STAGE_AND_PLAN_END`; do not share private logs.
+6. Downloads, dependency materialization, rebuilds, application execution,
+   installation, services/state/device changes, signing, notarization and
+   publication remain outside this operation and require their own authority.
+
+Source checks:
+
+```sh
+node --test scripts/offline/test-build-isolated-mac-hub.cjs scripts/offline/core-release/tests/production-dependencies.test.mjs scripts/offline/core-release/tests/stage-pnpm-build-tool.test.mjs
+python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_stage_plan_handoff.py'
+```
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

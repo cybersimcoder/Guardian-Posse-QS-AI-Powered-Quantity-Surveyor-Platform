@@ -4274,3 +4274,17 @@ mtime_ms = 1794680399903
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/13ce3458-2676-487d-a2c2-7471ed6afccf/ae8be810-01d9-4515-8d32-a0979ce6baa2"
 storage_version_token = "1794680421466191"
 content_type = "text/html"
+
+[[outputs]]
+id = "aHdG6nWSBXjmSkJdQPYqH"
+uri = "file://generated-artifacts/mac-signing/tool-stage-and-plan-review.html"
+type = "html"
+title = "Review: private tool staging and read-only plan"
+description = "Execution-locked review of one proposed Mac attempt. It creates a separate private tool folder and runs the maintained plan; approval is still required."
+logical_id = "85b28423-5f7b-4de3-9e14-c231129e93a8"
+content_hash = "sha256:05b9ce39bdd27a7d503191d667b75455b1753294c36cc28c945884a3daa94b9f"
+size = 113659
+mtime_ms = 1794681026639
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/85b28423-5f7b-4de3-9e14-c231129e93a8/c22132d7-58fa-473f-9e55-154797ea9228"
+storage_version_token = "1794681048816507"
+content_type = "text/html"

@@ -255,3 +255,15 @@ or repeatedly ask for the same source-policy decision.
 **How to apply:** Preserve the proposal and use the separately hash-bound approved
 policy when planning. Obtain independent exact-command consent before a native
 operation with effects; keep runtime compatibility and release acceptance open.
+
+Read-only source qualification must not rely on `git status` to establish
+cleanliness. Read the index/tree and untracked names as metadata, compare pinned
+index entries, hash tracked bytes and disable optional Git locks.
+
+**Why:** Git status may refresh the index or invoke configured clean filters,
+which conflicts with a phase that forbids source changes and repository-code
+execution. An apparently read-only Git command is not sufficient authority.
+
+**How to apply:** Preserve this property when changing source validation or
+packaging handoffs; retain tests for unchanged index metadata and a non-executed
+configured filter. Do not inherit Git/Node configuration from the operator shell.
