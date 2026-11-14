@@ -47,3 +47,17 @@ connection alone does not establish the right scope decision.
 guide. Establish the actual information handled, function, connections,
 security-protection role, and specialized-asset conditions before selecting
 the treatment; do not adopt an abbreviated practice explanation as authority.
+
+For educational explanations, distinguish historical training/process names
+from the current authoritative deliverables and credential arrangements.
+
+**Why:** Older practice material uses “CMMC Findings Brief” and Licensed
+Training Provider. CAP v2.0 names the reviewed out-brief deliverable Assessment
+Results Briefing; current training sources use Approved Training Provider.
+The ISACA CCI page describes approved official curriculum, not blanket
+authorization for every course on NARA CUI or DFARS.
+
+**How to apply:** Recheck the current CAP and CAICO/instructor/provider
+sources before explaining professional training or assessment communications.
+Keep provisional daily findings separate from reviewed results, and government
+CUI learning resources separate from professional-course approval.

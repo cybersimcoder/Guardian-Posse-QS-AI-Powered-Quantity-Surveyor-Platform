@@ -4526,3 +4526,31 @@ mtime_ms = 1794696120423
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6675c652-e37c-4109-9b39-c6490ec23a33/19fd5a40-b0dc-4912-afe1-d61e00cfdd35"
 storage_version_token = "1794696205475729"
 content_type = "text/html"
+
+[[outputs]]
+id = "lJhhzxlQClcsj16K7FAYh"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-expanded.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — Expanded CCP Edition"
+description = "52-page reading edition, approximately 13,700 words. Ruth’s first-person account now integrates all 25 screenshot concepts across 18 chapters while retaining the 110-requirement Level 2 coverage."
+logical_id = "e33d4b0e-a07e-4194-90fb-93a086f14107"
+content_hash = "sha256:67681a59841aa53e2e8fa8fd280f550d7a1fb40d50742d36ac08abaa94943282"
+size = 356802
+mtime_ms = 1794696829348
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e33d4b0e-a07e-4194-90fb-93a086f14107/05d65b59-40aa-464f-ad4a-528a289c04aa"
+storage_version_token = "1794696866463783"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "pPdWueC22MAkCnEqtGok1"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-expanded.html"
+type = "html"
+title = "Expanded CCP Edition — Readable HTML"
+description = "Self-contained reading edition with chapter navigation. Includes the new ethical conflicts, screening, physical-security, evidence, training and mission-focused exercise scenes."
+logical_id = "8210c5b8-2c1b-455a-ad67-bfe7cd3fcc38"
+content_hash = "sha256:e42cfb9fc1483fe7e444f499d0fae09e17cd6e45894643923b13e3ac8f4e6bd2"
+size = 104099
+mtime_ms = 1794696806120
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8210c5b8-2c1b-455a-ad67-bfe7cd3fcc38/dad42877-6d9d-42e9-ad46-75007768fd65"
+storage_version_token = "1794696867148473"
+content_type = "text/html"
