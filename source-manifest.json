@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e0009a5da551e07db837da941ac29f9b38d95e5e",
+  "workspaceCommit": "1b3029275b7c85a9461ae407c826c3690d4a4f75",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e8675d6131787513b951a6db59797c8a2cca4a3f81c1e91187ad900edc619486",
+  "inventorySha256": "fa2c28e0bd998bb9c8ae74592e693cbbeeb77d6af195b9258184024e9d127593",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -49817,8 +49817,8 @@
     {
       "path": "scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md",
       "mode": "100644",
-      "bytes": 32450,
-      "sha256": "5e860c7b908b51521dd279d5de47e07d0f16cacab2108e2a95ea931b6eae38f1"
+      "bytes": 34007,
+      "sha256": "aff2d02742be237fd27a71add62fc69bd8429001fcef1772e42d936f8354bc93"
     },
     {
       "path": "scripts/offline/core-release/FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md",
@@ -50405,8 +50405,8 @@
     {
       "path": "scripts/offline/core-release/tests/locked-workspace-plan.test.mjs",
       "mode": "100644",
-      "bytes": 14525,
-      "sha256": "48bc2ed2ef487de7d9aba32d55259d8d948c6b50647e43a15704245f80d3499d"
+      "bytes": 14354,
+      "sha256": "31ea2e4c4a3299162d0aef67bd509e158c06a01e5f5e80947c8f8a9f95a0b089"
     },
     {
       "path": "scripts/offline/core-release/tests/mac-signing-follow-on.test.mjs",
@@ -50427,6 +50427,24 @@
       "sha256": "19fa2cc9611cae194db3d36ebf3e500d1b1773d2bd89e0b91a63c2051d9d8bfd"
     },
     {
+      "path": "scripts/offline/core-release/tests/pnpm-fixture-tool.mjs",
+      "mode": "100644",
+      "bytes": 1012,
+      "sha256": "9f584306b4d65382015bb982253e815aff4f8a0000078071518ef385e23b50b2"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/pnpm-fixture-tool.test.mjs",
+      "mode": "100644",
+      "bytes": 2046,
+      "sha256": "fbc3f1f32a3f3f7fa9020f9e85f7ff174b3dab919ee9bd51e66ed479d7787bff"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/preparation_fixture_payload.py",
+      "mode": "100644",
+      "bytes": 791,
+      "sha256": "87bbb1b279d6c02e21c9375b8bef54964a43a2832dec421e8807370a4fa76829"
+    },
+    {
       "path": "scripts/offline/core-release/tests/prepare-native-resources.test.mjs",
       "mode": "100644",
       "bytes": 12673,
@@ -50441,8 +50459,8 @@
     {
       "path": "scripts/offline/core-release/tests/production-dependencies.test.mjs",
       "mode": "100644",
-      "bytes": 38563,
-      "sha256": "563adb123bb76ccba480a80feee4182a983794b0ce3ba355478b7134bc5931d0"
+      "bytes": 38480,
+      "sha256": "b2a3645880d5503830646d232688308f4ebfe1307d62731bbb824400e4ce9ae0"
     },
     {
       "path": "scripts/offline/core-release/tests/stage-pnpm-build-tool.test.mjs",
@@ -50471,8 +50489,8 @@
     {
       "path": "scripts/offline/core-release/tests/test_dependency_preparation_handoff.py",
       "mode": "100644",
-      "bytes": 6984,
-      "sha256": "c93c2848225cff841857c593dd277d03bec290c4ee5f83aa8d949bd971728da2"
+      "bytes": 7718,
+      "sha256": "f1b0a4d017117b3972fcaa45b72fe77c624f0f052490a44cca6a5567343a59f3"
     },
     {
       "path": "scripts/offline/core-release/tests/test_locked_public_content.py",
@@ -50483,8 +50501,8 @@
     {
       "path": "scripts/offline/core-release/tests/test_mac_api_ast.py",
       "mode": "100644",
-      "bytes": 11227,
-      "sha256": "6d7f7ffc5cd84b5f14491127ee1da02959b4e00f4633cbbbe19680a11cf19889"
+      "bytes": 11899,
+      "sha256": "8addd84d644e435db4535a2309b8753051091f87ad317ea02921486433701836"
     },
     {
       "path": "scripts/offline/core-release/tests/test_mac_api_imports.py",
@@ -50591,8 +50609,8 @@
     {
       "path": "scripts/offline/core-release/tests/test_mode_copy_handoff.py",
       "mode": "100644",
-      "bytes": 8895,
-      "sha256": "5909274cfa9d98b5744c006e1a28bc5f9e1aca4f62d4752aff07ff78631f32ac"
+      "bytes": 9644,
+      "sha256": "f154032df483eb8503eeece3127fd12262d77a1613f2269c5d4fbc4b7266a663"
     },
     {
       "path": "scripts/offline/core-release/tests/test_packaging.py",

@@ -12,6 +12,31 @@
 
 ## Isolated draft qualification
 
+### Test-blocker repair
+
+The following supersedes the initial failing-test observations below.
+
+- All **267 Node cases passed**, with no failures or skips, in the isolated
+  credential-free source checkout.
+- Python discovery ran **402 cases: 398 passed and four skipped**. Skips are
+  retained explicitly, never counted as evidence of native acceptance.
+- Handoff runner/UI tests now use synthetic private metadata and simulated
+  execution instead of asking the real renderer to regenerate consumed
+  historical procedures. Separate real-renderer tests prove that changed
+  procedure bytes still refuse both locked and requested-enabled handoffs.
+  No historical package, policy, renderer hash or execution grant was changed.
+- Parser fixtures support the declared Acorn distribution in isolated and
+  hoisted pnpm layouts, or an explicit test-only third-party location. Exact
+  parser version, source SHA-256 and license SHA-256 validation remain intact.
+  No package manifest, lock, installed customer runtime or native tool changed.
+- GitHub exposed a regular `setup-pnpm` shell wrapper where local fixtures had
+  a symlink. Test prerequisite discovery now resolves the actual pnpm Node
+  entry in both supported layouts, still requires pnpm 10.26.1 and refuses
+  missing/wrong tools rather than skipping the regression. Four new tests
+  exercise those paths without executing their synthetic wrappers.
+- All protected checks must run against the new head. These local source
+  results do not constitute signing, notarization or installed acceptance.
+
 Reconciled against the verified protected canonical master without deleting its
 native builders, resource assembler, packaging procedures or their tests.
 Preserved canonical proof requirements and all twelve required frontends.

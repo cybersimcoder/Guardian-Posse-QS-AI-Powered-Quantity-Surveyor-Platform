@@ -19,7 +19,18 @@ import review_mac_api_ast as ast_review
 import render_retained_mac_dependencies as handoff
 import test_mac_api_imports as fixtures
 
-PARSER_ROOT = Path(__file__).resolve().parents[4] / "node_modules/.pnpm/acorn@8.16.0/node_modules/acorn"
+WORKSPACE = Path(__file__).resolve().parents[4]
+# The exact distribution is already in the lock. Support both pnpm layouts;
+# tools.assets still verifies version, complete source hash and license hash.
+# An explicit test-only location permits a clean source checkout to use that
+# same verified third-party distribution without importing any project output.
+PARSER_ROOT = (Path(os.environ["GP_TEST_ACORN_ROOT"])
+               if "GP_TEST_ACORN_ROOT" in os.environ else next(
+                   (p for p in (
+                       WORKSPACE / "node_modules/.pnpm/acorn@8.16.0/node_modules/acorn",
+                       WORKSPACE / "node_modules/acorn")
+                    if p.is_dir()),
+                   WORKSPACE / "node_modules/.pnpm/acorn@8.16.0/node_modules/acorn"))
 NIX_NODES = sorted(Path("/nix/store").glob("*-nodejs-22.*/bin/node"))
 NODE = (NIX_NODES[0] if NIX_NODES else Path(shutil.which("node"))).resolve()
 ASSETS = tools.assets(PARSER_ROOT)

@@ -10,6 +10,7 @@ import { lockedWorkspacePlan, verifyLockedWorkspacePlan,
   rejectUnsafeLockedDeployment } from "../locked-workspace-plan.mjs";
 import { pnpmArguments, runPnpm } from "../materialize-production-dependencies.mjs";
 import { reviewFrozenWorkspace, assembleFrozenWorkspace, ASSEMBLY_CONSENT } from "../frozen-workspace-assembly.mjs";
+import { resolvePnpmFixtureTool } from "./pnpm-fixture-tool.mjs";
 
 const options = { work: "/private/fresh-fixture", apiName: "@workspace/api-server" };
 // Immutable negative control: do not derive the historical command from the
@@ -76,11 +77,7 @@ test("invalid scope, paths and implicit fetch choices are refused", () => {
 
 // Required fixture prerequisite, not an optional skipped regression.
 function qualifiedFixtureTool() {
-  const bin = fs.realpathSync(execFileSync("which", ["pnpm"], { encoding: "utf8" }).trim());
-  const root = path.dirname(path.dirname(bin));
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, "package.json"))).version, "10.26.1",
-    "This regression requires existing pnpm 10.26.1; do not silently skip it.");
-  return bin;
+  return resolvePnpmFixtureTool(execFileSync("which", ["pnpm"], { encoding: "utf8" }).trim());
 }
 
 async function registryFixture(t) {

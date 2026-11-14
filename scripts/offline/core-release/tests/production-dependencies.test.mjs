@@ -10,6 +10,7 @@ import { materializeDependencies, main, nodeEvidence, pnpmArguments, childEnviro
 import { hash, read, inventory, inspectTool, toolReview, relative } from "../production-dependency-inputs.mjs";
 import { prepareCompiledCliCopy, main as copyModeMain } from "../compiled-cli-copy-preparation.mjs";
 import { trackedPreparationRunner } from "../tracked-preparation-runner.mjs";
+import { resolvePnpmFixtureTool } from "./pnpm-fixture-tool.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const policy = JSON.parse(fs.readFileSync(path.join(HERE, "../NODE_BUILD_EXECUTION_POLICY.json")));
@@ -564,12 +565,8 @@ test("inventory refuses private names, key content, traversal, special files and
     assert.throws(() => relative(name));
 });
 
-let realTool;
-try {
-  const entry = fs.realpathSync(execFileSync("which", ["pnpm"], { encoding: "utf8" }).trim());
-  const root = path.dirname(path.dirname(entry));
-  if (JSON.parse(fs.readFileSync(path.join(root, "package.json"))).version === "10.26.1") realTool = root;
-} catch {}
+const realTool = path.dirname(path.dirname(resolvePnpmFixtureTool(
+  execFileSync("which", ["pnpm"], { encoding: "utf8" }).trim())));
 test("actual pnpm offline frozen install preserves workspace assets and licenses without executing hooks or code",
   { skip: !realTool, timeout: 120000 }, async t => {
     const f = fixture(t, realTool);

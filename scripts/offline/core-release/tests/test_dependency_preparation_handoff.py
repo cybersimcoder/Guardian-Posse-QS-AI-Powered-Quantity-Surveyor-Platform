@@ -22,6 +22,7 @@ M = load("preparation_handoff", "prepare_dependencies_handoff.py")
 sys.path.insert(0, str(HERE))
 try:
     R = load("preparation_renderer", "render_dependency_preparation.py")
+    from preparation_fixture_payload import fixture_payload
 finally:
     sys.path.pop(0)
 STAGE = "GuardianPosse-release-input-plan.ccbab141b6e1"
@@ -33,7 +34,12 @@ class PreparationTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.home = Path(self.tmp.name).resolve()
-        self.payload = R.payload(True)
+        # Only the runner/UI fixtures use synthetic metadata. The production
+        # renderer's fixed historical hash is exercised separately below.
+        renderer_payload = patch.object(R, "payload", side_effect=fixture_payload)
+        renderer_payload.start()
+        self.addCleanup(renderer_payload.stop)
+        self.payload = fixture_payload(True)
         previous = R.render_stage_plan.payload(False)
         for name, value in previous["files"].items():
             self.put(STAGE + "/procedure/" + name, value["text"].encode())
@@ -135,7 +141,7 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual((self.home / OUTPUT / "partial").read_bytes(), b"KEEP")
         self.assertIsNone(report["packageManagerExecutionAttempted"])
 
-    def test_locked_and_enabled_payloads_differ_only_in_authority(self):
+    def test_synthetic_payload_authority_and_renderer_locked_ui(self):
         before, after = R.payload(False), R.payload(True)
         self.assertEqual(before.pop("authority"), "NOT_GRANTED")
         self.assertEqual(after.pop("authority"), "APPROVED_SINGLE_CONNECTED_DEPENDENCY_PREPARATION")
@@ -145,3 +151,11 @@ class PreparationTests(unittest.TestCase):
         self.assertIn("EXECUTION LOCKED", R.render(False))
         self.assertIn('type="button" disabled', R.render(False))
         self.assertNotIn('type="button" disabled', R.render(True))
+
+
+class HistoricalRendererTests(unittest.TestCase):
+    def test_current_source_cannot_reissue_the_historical_grant(self):
+        for approved in (False, True):
+            with self.subTest(approved=approved):
+                with self.assertRaisesRegex(ValueError, "Previously staged procedure package changed"):
+                    R.payload(approved)
