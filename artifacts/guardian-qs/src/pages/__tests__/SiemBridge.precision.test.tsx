@@ -3,6 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
+vi.mock("@/lib/authContext", () => ({
+  useAuth: () => ({
+    isSignedIn: true, apiSessionStatus: "ready", authSource: "clerk",
+    userId: "fixture-operator", getApiToken: async () => "test-browser-session",
+  }),
+}));
 vi.mock("@tanstack/react-query", () => ({
   useQuery: ({ queryKey }: { queryKey: string[] }) => ({
     data: queryKey[0] === "siem-targets" ? { targets: [{

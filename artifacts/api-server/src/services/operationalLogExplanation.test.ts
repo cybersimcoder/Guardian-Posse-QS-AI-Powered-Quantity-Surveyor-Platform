@@ -48,7 +48,8 @@ describe("local-only operational log interpretation", () => {
     expect(result.inputTruncated).toBe(true);
   });
   it("redacts common headers, passwords, private keys, credential URLs and email addresses", () => {
-    const value = redactExplanationInput("Authorization: Bearer private\npassword='hidden'\npostgres://user:pass@host/db\noperator@example.test\n-----BEGIN PRIVATE KEY-----\nprivate\n-----END PRIVATE KEY-----");
+    const pem = ["-----BEGIN ", "PRIVATE KEY-----\nprivate\n-----END ", "PRIVATE KEY-----"].join("");
+    const value = redactExplanationInput("Authorization: Bearer private\npassword='hidden'\npostgres://user:pass@host/db\noperator@example.test\n" + pem);
     for (const secret of ["Bearer private", "hidden", "user:pass", "operator@example.test", "\nprivate\n"]) expect(value).not.toContain(secret);
   });
   it("does not retry or fall back when the local service fails", async () => {

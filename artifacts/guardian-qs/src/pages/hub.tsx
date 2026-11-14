@@ -1299,9 +1299,6 @@ export default function Hub() {
           >
             Create or select a project, add approved data, and use its connected tools to analyze and review the work. People keep the decisions.
           </motion.p>
-          <p className="text-xs font-mono uppercase tracking-widest text-secondary mb-8" data-testid="hero-demo-qualifier">
-            Demonstration on a fixed reference dataset. Not a regulatory release or site approval.
-          </p>
 
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -1323,13 +1320,6 @@ export default function Hub() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Open an existing project
-            </a>
-            <a
-              href="/demo-station"
-              data-testid="hero-radiological-demo"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground font-semibold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              Explore the platform demo <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
               href={CALENDLY_URL}

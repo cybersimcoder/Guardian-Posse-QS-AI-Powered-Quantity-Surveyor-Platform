@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "71ae9501eb789876966f8db4ef862b1977effc70",
+  "workspaceCommit": "1943eb8d508123ebad13fe1ac281a273f8229436",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "54eec8184d5d98d12687853c1e66cd5a765572c0c8f265ec84559997202204d5",
+  "inventorySha256": "e275e17262af4e4ac2396852381c661d25947de1465692d23e4600e87af11124",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -10631,8 +10631,8 @@
     {
       "path": "artifacts/api-server/src/services/auditEvidenceArchives.test.ts",
       "mode": "100644",
-      "bytes": 9663,
-      "sha256": "5658241311bf8333d419f16e4aee7e5e90e781ab4d2592122f5deb1a16713b7f"
+      "bytes": 9714,
+      "sha256": "2593b6ea214736db0c78f423364a56d31e66dd194afd465709aaea47e8f3d6ea"
     },
     {
       "path": "artifacts/api-server/src/services/auditEvidenceArchives.ts",
@@ -12713,8 +12713,8 @@
     {
       "path": "artifacts/api-server/src/services/operationalLogExplanation.test.ts",
       "mode": "100644",
-      "bytes": 4651,
-      "sha256": "f44c72b81f0ef70b66204398ff691c893000416e26ae590ae56ad14fd4be8734"
+      "bytes": 4696,
+      "sha256": "3fc0149b9285bdeddc705973af23507544b7c3609a6e82f5c32d8ed2686a9973"
     },
     {
       "path": "artifacts/api-server/src/services/operationalLogExplanation.ts",
@@ -21203,8 +21203,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/hub.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 16677,
-      "sha256": "a001abc4acb6db9a78c161bf01f64bfb95f74fc4c5a244c9f7f1ff41f0b9d5ce"
+      "bytes": 16647,
+      "sha256": "854232fcf45d922b5437fd0fcad0759d7e172926d89ef0fee65288279a3d6ba2"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/HubAutomations.smoke.test.tsx",
@@ -21251,8 +21251,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/KojieHub.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 7598,
-      "sha256": "bdc92308174aef92c0a4a032c4ef5b2f31cea8a685ccd674409fb52181d99957"
+      "bytes": 7773,
+      "sha256": "9608186068210bc48b9999aea8de6be14ddaea65e3ea5d28b7304ff7de917314"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/LanNetworkAnalyst.discovery.test.tsx",
@@ -22001,8 +22001,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/SiemBridge.precision.test.tsx",
       "mode": "100644",
-      "bytes": 3227,
-      "sha256": "7c09183fa76155172ea07bf5016a62ca3b4c5769e4bff202509d46ea15b06ad4"
+      "bytes": 3447,
+      "sha256": "a564671ada5610568e3f8a5f47b223c2928b19abb4e85d6bdae975922193280e"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/SiemBridge.session.test.tsx",
@@ -23021,8 +23021,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/hub.tsx",
       "mode": "100644",
-      "bytes": 81085,
-      "sha256": "a643d53c17d5d329af10cce12d0c2b1b086f45671c6471261c1d2f931c0d6965"
+      "bytes": 80304,
+      "sha256": "1eac4d83e58e9372323049257930e93210a9d1df98efb6bae1d0f48067c82dd4"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/HubAutomations.tsx",

@@ -324,7 +324,7 @@ describe("Hub homepage — smoke", () => {
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
       .toBe("Start a Nuclear Waste Management project. Bring your data. On Prem or Cloud available.");
     expect(screen.getByTestId("hero-start-project").getAttribute("href")).toBe("/dashboard?start=project");
-    expect(screen.getByTestId("hero-radiological-demo").getAttribute("href")).toBe("/demo-station");
+    expect(screen.queryByTestId("hero-radiological-demo")).toBeNull();
   });
 
   it("links the VeriGate product to its registered artifact route when the library is open", () => {
