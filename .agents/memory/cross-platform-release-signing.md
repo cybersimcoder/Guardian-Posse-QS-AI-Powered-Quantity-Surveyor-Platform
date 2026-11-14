@@ -317,3 +317,19 @@ pnpm normalization or accepting hash/mode changes would bypass the evidence gate
 validation. Compare retained/working bytes and source modes. Historical compiled
 inventories did not bind modes, so current-retained-mode comparisons must say so.
 Any changed procedure/new materialization attempt needs a separate decision.
+
+The returned native comparison isolated mode-only drift in a compiled,
+source-declared workspace CLI: bytes matched and the retained inputs matched
+their inventories. The working copy became executable relative to the current
+retained artifact; this still does not establish its historical compiled mode.
+
+**Why:** The earlier tracked-source-bin Linux fixture passed, so that fixture
+does not cover the observed compiled-artifact behavior. A passing surrogate
+must not override target evidence or justify accepting arbitrary mode changes.
+
+**How to apply:** Exercise compiled bin artifacts in future regression coverage.
+Any normalization must be an explicitly approved, exact-path/size/hash/manifest
+rule for a fresh private copy, recorded separately from historical evidence.
+Never chmod retained builds or consumed attempts or relax general integrity
+checks. The proposed policy is not yet approved or implemented, and does not
+grant another native preparation attempt.

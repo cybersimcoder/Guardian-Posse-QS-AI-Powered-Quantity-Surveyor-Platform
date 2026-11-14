@@ -2156,6 +2156,25 @@ A disposable Linux real-pnpm test did **not** reproduce the stop merely by
 providing a non-executable workspace bin. Do not infer the Mac's changed file
 or cause from that hypothesis. No producer integrity check has been relaxed.
 
+**Returned Mac comparison:** all 11,373 inventoried retained/working paths were
+compared, with zero retained-input differences and one private working-copy
+difference: `lib/nucleus-sdk/dist/bin/nucleus-field.js` became executable.
+Its 15,164 bytes and SHA-256
+`2cb531d6dea5544cf23d7166aa4745a985d2aa6ca57819a3ad542dda8adec562`
+are identical. This is mode-only drift relative to the current retained file,
+not newly established historical mode attestation. The observed stopped receipt
+SHA-256 is
+`995a285eaf7f00bf6407c6387110674022ba146ae3d8e551206c321c65e25355`.
+
+The source-pinned SDK manifest declares `nucleus-field` at this exact target.
+`DEPENDENCY_EXECUTABLE_MODE_POLICY_PROPOSAL.json` proposes normalizing only
+that hash-bound regular file to `0755` in a **future fresh private copy**, with
+a separately recorded transformation and all other integrity checks retained.
+The policy is `NOT_GRANTED` and `PROPOSED_NOT_IMPLEMENTED`; it is not a command,
+new attempt authorization or a change to either consumed directory. Policy
+approval, implementation/review and exact-command execution consent remain
+distinct. Do not issue another preparation command on this observation alone.
+
 ```sh
 python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_dependency_drift.py'
 node --test scripts/offline/core-release/tests/production-dependencies.test.mjs
