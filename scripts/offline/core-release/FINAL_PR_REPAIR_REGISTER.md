@@ -24,7 +24,8 @@ logs, raw file maps, key material, credentials or customer state in a PR.
 | Reviewed handoff and cancellation | `mode_copy_preparation_handoff.py`; `render_mode_copy_review.py`; `run-compiled-cli-preparation.mjs`; `tracked-preparation-runner.mjs`; corresponding Python/Node tests | Old nine-file procedure stays unchanged. New claims are exclusive; live manager groups receive cooperative abort before outer force termination. Mac cancellation remains unqualified. |
 | Read-only drift and content diagnostics | `inspect_dependency_drift.py`; `inspect_dependency_material.py`; their renderers and tests | Return bounded metadata only. Neither diagnostic changes policy, resumes an attempt, nor establishes release acceptance. |
 | Inactive exact-file content copy candidate | `dependency-content-copy.mjs`; `reviewed-dependency-content.mjs`; `DEPENDENCY_CONTENT_POLICY_PROPOSAL.json`; `tests/dependency-content-copy.test.mjs` | Source-only approval recorded. Proposed 13 exact retains / two exact fixture omissions; no wildcard, no original mutation. Production adapter remains hard-blocked on deployment-lock provenance; no native producer/handoff integration or active policy. |
-| Read-only actual-lock comparison | `inspect_dependency_locks.py`; `render_dependency_locks.py`; `tests/test_dependency_locks.py` | **Field-observed:** all three root locks matched their bindings and original Git; the deployment modules lock contains four different targeted versions. All eight deployed pins/manifests match prior public observations. Cause/lock-preserving deployment remain unresolved; no authority change. |
+| Read-only actual-lock comparison | `inspect_dependency_locks.py`; `render_dependency_locks.py`; `tests/test_dependency_locks.py` | **Field-observed:** all three root locks matched their bindings and original Git; the deployment modules lock contains four different targeted versions. All eight deployed pins/manifests match prior public observations. Legacy selection was subsequently reproduced in source fixtures; native assembly remains blocked. |
+| Lock-preserving source replacement | `locked-workspace-plan.mjs`; `tests/locked-workspace-plan.test.mjs`; `LOCKED_WORKSPACE_SOURCE_REPAIR.md` | **Reproduced/source-tested:** pnpm 10.26.1 legacy hoisted deploy resets frozen behavior and selects a newer fixture version without changing source lock bytes. Normal frozen install retains the pin. Replacement plan is source-only and needs full-workspace assembly/content review before native integration. |
 
 ## Latest retained field finding
 
@@ -116,13 +117,32 @@ Do not infer that pnpm ignored a specific option without that reproduction.
 Keep the existing production block, inactive content policy, retained outputs
 and all consumed grants unchanged. No new preparation is authorized.
 
+### Source reproduction and frozen-install replacement plan
+
+The operator approved preparing the source-only regression and repair. See
+[repair and integration design](LOCKED_WORKSPACE_SOURCE_REPAIR.md) and
+[source reproduction](evidence/locked-workspace-source-reproduction.json).
+The installed pnpm 10.26.1 legacy handler explicitly resets frozen enforcement
+and disables lockfile use for hoisted deployment. A real disposable
+loopback-registry fixture reproduced a newer selection while source lock bytes
+stayed unchanged. A normal frozen production install retained the locked
+version; changed manifests, missing locks and empty offline stores failed.
+
+The new plan rejects the historical command as a lock-preserving operation and
+retains hook/manager/isolation protections. It is **not integrated into the
+historical producer**, is not a portable node_modules bundle, and does not
+authorize a new Mac attempt. The complete-workspace mapping and renewed content
+review are explicit remaining gates, not silently waived source-repair claims.
+
 ## Open gaps — must remain visible in the final PR
 
 | Gap | Required disposition; no silent waiver |
 | --- | --- |
 | Dependency-content refusal, public paths now identified | All 15 match exact public vendor bytes. Review exact bindings for 13 delimiter/example files separately from the two PEM-shaped fixture strings. Keep the scanner unchanged pending a coherent reviewed repair; public provenance alone never admits private fixture material. |
 | Fixture material appears escaped inside declarations/source | Clerk's fixture declaration and ImapFlow's TLS fixture contain decoded PEM-shaped strings. Do not treat the raw-file diagnostic shape as a clean verdict. Review package exports/imports and selected app use before any exact-file exclusion from a fresh copy. No broad pruning or vendor-byte rewrite. |
-| Field-observed deployment versions differ from the bound source lock | Actual retained/normalized/working root-lock hashes match original Git and their inventories. The current deployment modules lock contains the four different versions above. Reproduce manager selection and establish a lock-preserving deployment contract with regression tests. Do not assume compromise, mutate Mac locks, rerun native pnpm or relax the production blocker. |
+| Field-observed deployment versions differ from the bound source lock | Actual root locks match original Git and their inventories. The modules lock contains the four different versions above. Same-version source fixtures reproduced the legacy selection mechanism and validated normal frozen installation; native assembly and complete graph acceptance remain blocked. Do not mutate Mac locks, rerun native pnpm or relax the production blocker. |
+| Frozen replacement leaves a workspace, not the historical portable payload | Source reproduction and the alternative install passed, but full workspace/resource mapping, link/bin handling and native import/ABI acceptance remain unimplemented/unqualified. Never pass the new layout to the historical node_modules-only copier or weaken its link guard. |
+| Old exact content proposal is bound to re-resolved versions | Correctly locked dependencies can have different bytes, manifests and fixture paths. Preserve the old public evidence/inactive proposal and review the correct output separately; no automatic reuse or blanket package exemption. |
 | Source copy candidate not integrated into a new native producer | Inactive proposal and source tests are not an enabled Mac operation. Future integration must preserve original source/build/tool/Node/policy, hook, manager and before/after integrity gates and requires separate review after lock reconciliation. |
 | Strict refusal lacks a sanitized offending-path summary | Current receipts give the reason only. Retain this diagnostic gap; future changes must be bounded, content-free and separately reviewed rather than rewriting consumed receipts/procedure bytes. |
 | Historical compiled inventory lacks executable modes | Current-retained comparisons are not historical mode attestation. Keep the separate copy transformation; never backfill or relabel old evidence. |
@@ -165,6 +185,14 @@ read limits, unsafe parents, links and final metadata-change detection. The same
 targeted parser independently reproduced the four matched/four absent observed
 versions on the pinned Git source lock. This is not the missing actual Mac lock
 comparison and does not resolve or remove the production blocker.
+
+Lock-preserving source replacement: **6 tests passed, zero skipped**, including
+real pnpm 10.26.1 and a loopback-only synthetic registry. The historical builder
+selected 1.1.0 despite a 1.0.0 source pin and unchanged source lock bytes; the
+normal frozen-install plan selected 1.0.0. Exact pnpm failure classes were checked
+for manifest drift, missing lock and empty offline store, including no network
+fallback. These source results do not attest the Mac tool or qualify a native
+assembly. No historical procedure implementation was modified.
 
 ## Final-PR checklist
 

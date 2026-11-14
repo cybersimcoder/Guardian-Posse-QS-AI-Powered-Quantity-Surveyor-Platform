@@ -441,3 +441,17 @@ and source-lock byte identity alone do not identify the deployment's chosen grap
 reports, bind retained root locks to actual inventories, and treat deployment
 locks as current observations. Do not automatically clear preparation authority
 from a successful metadata comparison, even when all eight targeted versions match.
+
+Do not use pnpm legacy hoisted deployment as an implementation of frozen
+dependency selection, even with a frozen option and an unchanged source-lock check.
+
+**Why:** A same-version real-pnpm source fixture reproduced newer selection;
+the legacy handler resets frozen enforcement and disables lockfile use when
+hoisted. Normal frozen installation preserved the pin but left a workspace,
+not the historical portable node_modules layout.
+
+**How to apply:** Keep the historical reviewed procedures immutable. Compose any
+future replacement from the existing native/tool/source/approval gates and a
+separately reviewed frozen-workspace assembly. Do not weaken link/closure guards
+to fit that layout. Correctly locked versions also require renewed exact content
+review; the previous proposal's different-version hashes are not transferable.

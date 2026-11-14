@@ -2429,6 +2429,39 @@ because a historical instruction says actual lock evidence was still pending.
 python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_dependency_locks.py'
 ```
 
+## WI-SIGN-38 — Review the source-only lock-preserving replacement
+
+**Authority:** source regression and repair preparation, not native execution.
+There is no new Mac command. Preserve all historical procedures and consumed
+attempts; keep the working Hub, retained source, content proposal and production
+block unchanged.
+
+The pnpm 10.26.1 legacy deployment handler resets frozen enforcement and, with
+hoisted linking, disables lockfile use. A real disposable synthetic-registry
+fixture reproduced newer dependency selection while source lock bytes stayed
+unchanged. Normal frozen production installation retained the pin and refused
+manifest mismatch, missing lock and an empty offline store without fallback.
+
+Review `LOCKED_WORKSPACE_SOURCE_REPAIR.md`,
+`evidence/locked-workspace-source-reproduction.json` and
+`locked-workspace-plan.mjs` in the release source. The exact plan rejects legacy
+deployment and keeps hook/manager controls, but produces a workspace layout,
+not the old portable deployment. Full resource mapping, link/bin and native
+runtime closure remain separate gates. The old 15-file content proposal is
+bound to different re-resolved versions and cannot automatically cover the
+correctly locked output.
+
+Source verification only, on the approved disposable test runner:
+
+```sh
+node --test scripts/offline/core-release/tests/locked-workspace-plan.test.mjs
+```
+
+Expected: **6 passed, zero skipped** using existing pnpm 10.26.1. This does not
+verify the actual Mac's full graph, authorize a source promotion or consume/create
+a native grant. Carry the implementation, regression and unresolved assembly/
+content-review gaps into the final PR; do not run the candidate as an installer.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

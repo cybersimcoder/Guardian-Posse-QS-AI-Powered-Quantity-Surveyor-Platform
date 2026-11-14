@@ -4442,3 +4442,17 @@ mtime_ms = 1794686921885
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4b5ecd8e-d73f-42cc-a788-a91d9626ed01/43d1b738-c96d-42fc-b515-9372313a1ce1"
 storage_version_token = "1794686948050155"
 content_type = "text/html"
+
+[[outputs]]
+id = "KQjtLsVNahJm0wc4NxbZu"
+uri = "file://generated-artifacts/mac-signing/REVIEW-LOCK-PRESERVING-SOURCE-REPAIR.html"
+type = "html"
+title = "Lock-preserving source repair — native assembly blocked"
+description = "Reproduced pnpm 10.26.1 legacy version drift and tested a normal frozen-install replacement plan. Six focused tests passed without skips. Retains the source repair, final-PR evidence and unresolved workspace assembly/content-review gates; no Mac command."
+logical_id = "426eed02-10fd-416f-8fdd-4270a06ac76f"
+content_hash = "sha256:fdd333d44f553eeefeabd9c9b9f458d2a5da63a76a3a146abfa8646980781882"
+size = 8576
+mtime_ms = 1794687634853
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/426eed02-10fd-416f-8fdd-4270a06ac76f/16eb86ee-c67b-4e24-9bea-1c94695c3b8c"
+storage_version_token = "1794687655524089"
+content_type = "text/html"
