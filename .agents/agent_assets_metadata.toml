@@ -4694,3 +4694,31 @@ mtime_ms = 1794699765823
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2589e7d0-67a1-40b4-a0e6-cdeda6032e0b/2feb2d97-199e-42a1-9b60-9641acca978f"
 storage_version_token = "1794699865414528"
 content_type = "text/html"
+
+[[outputs]]
+id = "gPb6raSMvb32jUEhGVl_9"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ruths-account-extended.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — Updated PDF"
+description = "Ruth Danner’s fictional historical CCP account, continued across 76 pages and eighteen chapters."
+logical_id = "2db9868c-cb3a-424b-a117-1f436528ed10"
+content_hash = "sha256:5a3d74535d6fd5e940c32d0e5e3468877ea1ff9bacca3465674a337a1d652a20"
+size = 476509
+mtime_ms = 1794700461975
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2db9868c-cb3a-424b-a117-1f436528ed10/c18fe298-fe0b-4abd-a8bb-22cb060b29de"
+storage_version_token = "1794700490815554"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "7tduqjanxAooS-NUPDCqo"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ruths-account-extended.html"
+type = "html"
+title = "The Last Lock at Alderwake — Updated Reading Copy"
+description = "Self-contained browser reading copy with chapter navigation and the continued narrative."
+logical_id = "a0783b31-e9f5-4d31-821f-23f8cdc74d63"
+content_hash = "sha256:c9fa4b28f88902fd3bceb317cb3cbe126292a86aa1b540b5f9f0015821fcfd13"
+size = 170918
+mtime_ms = 1794700407576
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a0783b31-e9f5-4d31-821f-23f8cdc74d63/368f6778-86ab-483c-9ea3-a09e09d48f15"
+storage_version_token = "1794700491556202"
+content_type = "text/html"
