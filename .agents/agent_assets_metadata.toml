@@ -4470,3 +4470,31 @@ mtime_ms = 1794688130050
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e7d1bdd7-42b3-4a25-8296-fd9d23daa77e/efca1f5f-4623-47ea-8714-b77f43236063"
 storage_version_token = "1794688162567923"
 content_type = "text/html"
+
+[[outputs]]
+id = "dK8JyNt5NfvE4cjUampHq"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — PDF"
+description = "An original 33-page CMMC Level 2 inspection story: 18 chapters, fictional U.S. characters and organizations, all 110 Revision 2 requirements, scoping, independent roles, findings and verified remediation."
+logical_id = "90163ae4-8f37-41af-867e-f251673e1a51"
+content_hash = "sha256:dde8f3de1eda434ba0162deb2ff6901d319554e91f411ee3f5f3fe53d55086c5"
+size = 256652
+mtime_ms = 1794695422260
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/90163ae4-8f37-41af-867e-f251673e1a51/3ab03699-67b8-4c80-97f8-edf1d8cf8766"
+storage_version_token = "1794695447641322"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "D8KPd7de90ok7b1dTHohk"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake.html"
+type = "html"
+title = "The Last Lock at Alderwake — Reading Edition"
+description = "The complete story in a self-contained, responsive reading edition with linked chapters and authoritative source notes."
+logical_id = "fa1915ff-8767-44f9-920d-6a860c32aa6f"
+content_hash = "sha256:6e1170ef8dcb3434d76c947b25989108229ec44a893f8ac120ef63475f7297c0"
+size = 63140
+mtime_ms = 1794695418670
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fa1915ff-8767-44f9-920d-6a860c32aa6f/00afb08c-c1dc-4e1d-b703-1374e3853ed5"
+storage_version_token = "1794695448349632"
+content_type = "text/html"
