@@ -30,7 +30,7 @@ export function ScopedActionDialog(props: {
     finally { locked.current = false; setBusy(false); }
   }
   return <Dialog open={props.open} onOpenChange={open => { if (!open && !busy) props.onClose(); }}>
-    <DialogContent>
+    <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
       <DialogHeader><DialogTitle>{props.title}</DialogTitle><DialogDescription>{props.description}</DialogDescription></DialogHeader>
       <p className="text-xs text-muted-foreground">One exact action · current permissions still apply · no blanket authorization</p>
       <details className="rounded border border-border p-3 text-xs">

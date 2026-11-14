@@ -68,6 +68,17 @@ generated output. The Mac source gate passed 210 Node checks and 32 UI checks;
 one unavailable UTF-8-locale case remains explicitly skipped. Five grid-header
 navigation contract checks and nine hosted Governor profile checks passed.
 
+Browser qualification found that expanded action details could put decision
+controls outside a mobile viewport. The scoped dialog now has a dynamic
+viewport maximum height and internal scrolling, with one regression test.
+All 42 tests across the dialog and its three direct consumer suites passed
+after that fix. At 390px the browser verified both decision buttons and Close
+are reachable without dispatching a decision. Mocked approval receipt and
+lost-acknowledgement/no-retry journeys, SIEM single-event transport, API-session
+expiry/recovery and the actual public root headline were also exercised.
+Early cold development-page loads were blank before a later successful mount;
+their cause was not established and this is not installed startup acceptance.
+
 Audit-hardening documentation is corrected to distinguish the proposed API
 completion collector and retention design from implemented receipt/custody
 helpers. Collection callbacks are not wired to a completion collector in this

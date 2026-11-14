@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "fa34cc409187f3d0c8df95654332b5e1dd9b5d6e",
+  "workspaceCommit": "77d6f0eba8c97d8c634bae7a8ea9358f87dcd373",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "742c39a9b3a6be204aca6a69daa4815e8fb3dccf41ffe5e9d7cb006ef4c3217c",
+  "inventorySha256": "f420df230ec663b96668baa4844dcd5ebd29893c0de9191b9dadbade56e2e823",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -18863,14 +18863,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/ScopedActionDialog.test.tsx",
       "mode": "100644",
-      "bytes": 1408,
-      "sha256": "759c47821a83d9ef7f8490819719e688da057748c78bece438437e5b311d8358"
+      "bytes": 1828,
+      "sha256": "fe90ea2b3d64e090cf392d21f010e286c6015fcdaaa26138975c1163531501d5"
     },
     {
       "path": "artifacts/guardian-qs/src/components/ScopedActionDialog.tsx",
       "mode": "100644",
-      "bytes": 3305,
-      "sha256": "3cb725f14c478d485b0d87089d7bcb62ab7f69ccb7e8cefc175b051918b13daf"
+      "bytes": 3359,
+      "sha256": "f8bf95f785373688b129ef69261b65b0f0776c5696762b2188f44e061c634887"
     },
     {
       "path": "artifacts/guardian-qs/src/components/SCurvePanel.tsx",
