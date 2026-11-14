@@ -480,6 +480,18 @@ that remains unapproved source drift, not evidence that the copy rule is broad.
 fixtures. Test the repaired producer separately. Never expand the compiled-CLI
 mode policy to other source paths or reuse an old handoff's module inventory.
 
+Positive runner fixtures must not regenerate consumed historical authorization
+packages from current source or refresh a real approval pin to make CI pass.
+
+**Why:** Source changes legitimately invalidate a historical renderer's exact
+package binding. Treating that refusal as a fixture failure to bypass would
+confuse simulated runner coverage with renewed operational authority.
+
+**How to apply:** Give runner/UI tests explicitly synthetic metadata and simulated
+effects, and separately test that the real historical renderer still refuses
+changed source in every authority mode. Keep native checks, immutable pins and
+fresh-attempt consent outside the synthetic fixture's authority.
+
 The operator will run reviewed signing and installation steps on the Mac
 personally; the Linux workspace should prepare and validate the handoff, not
 claim to execute Mac signing or native acceptance.

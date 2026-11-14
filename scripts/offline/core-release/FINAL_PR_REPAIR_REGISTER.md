@@ -4,6 +4,20 @@
 
 ### Private draft review published
 
+**Test repair update:** PR #89 was advanced normally (no force push) to
+`47be617b5b7ab79c2fcb621c68d88caf410acc5b`; its remote tree
+`cbe4ebe42a94399f8b8a1f10fa5af00360c2768c` was independently verified.
+The isolated source now passes all 267 Node cases with no skips, and Python
+discovery passes 398 of 402 cases with four explicit skips. The prior 22 Python
+errors are resolved. Real historical renderers and approval pins are unchanged:
+positive runner tests use synthetic metadata, and separate regressions prove
+that changed source still refuses a reissued historical grant. Exact parser
+source/license pins remain enforced. Test-only pnpm lookup handles both Nix
+symlinks and GitHub's regular setup-pnpm wrapper without skipping the required
+version-drift regression. The refreshed source inventory verifies 9,339 files.
+Fresh CI started on this exact head but was not yet qualified at readback.
+No package/lock/workflow changes, master merge or Mac operation were performed.
+
 Draft PR: https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/89
 
 The isolated `review/mac-frozen-release-20261114` branch was reconciled against
