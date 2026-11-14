@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "6904aedf76819aaebc54bbbcad4abbeba29b617b",
+  "workspaceCommit": "71ae9501eb789876966f8db4ef862b1977effc70",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "1d87d83f52f10b896e3db0587f03d82badae37c3129759304ea435ff8296e391",
+  "inventorySha256": "54eec8184d5d98d12687853c1e66cd5a765572c0c8f265ec84559997202204d5",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -18293,14 +18293,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/GpRelayTelemetry.test.tsx",
       "mode": "100644",
-      "bytes": 7586,
-      "sha256": "e39944a1364a26713c6fe438b56f833a09f8266767fdca1446d7e5b13c13b85b"
+      "bytes": 8875,
+      "sha256": "625a504fef8985a7c6341887d76bc717dbba59cf94582fd3befa2e09ae374225"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GpRelayTelemetry.tsx",
       "mode": "100644",
-      "bytes": 5647,
-      "sha256": "1570bc107a9f661d85be68f4a3dd6293bc2d2371cb7f300868a01b6dab46c62b"
+      "bytes": 7192,
+      "sha256": "1b39e129c88d68ecae55a2721a8df83aef43b05866244c908a14a9e3010248d7"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GpStackModal.tsx",
@@ -20099,8 +20099,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/gp-relay-telemetry.ts",
       "mode": "100644",
-      "bytes": 3193,
-      "sha256": "da4c06c494b6356244898fa22f4478c59252bee73f28ed3bfafc01e217fb4605"
+      "bytes": 3785,
+      "sha256": "74419af89bc374e7294ebd8f35a03d9839908c135abea6a9fb791f2a4cd908d2"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/guardianBridge.ts",

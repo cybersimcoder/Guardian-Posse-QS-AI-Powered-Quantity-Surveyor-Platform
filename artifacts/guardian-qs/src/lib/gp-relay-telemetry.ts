@@ -12,6 +12,9 @@ export const gpTelemetrySchema = z.object({
     total_loaded: count.int().optional(),
     total_registered: count.int().optional(),
     total_failed: count.int().optional(),
+    registry_scope: z.string().max(160).optional(),
+    expected_manifest_coverage: z.string().max(96).optional(),
+    all_action_governance_coverage: z.string().max(96).optional(),
   }).optional(),
   governor: z.object({ enabled: z.boolean().optional() }).optional(),
   telemetry: z.object({
@@ -35,6 +38,15 @@ export function gpPcmRegistryIssues(pcm: z.infer<typeof gpTelemetrySchema>["pcm"
   if (pcm.total_failed === undefined) issues.push("Load-failure count not reported");
   else if (pcm.total_failed > 0) issues.push(`${pcm.total_failed} PCM load failure(s)`);
   return issues;
+}
+
+/** Inventory consistency only. Even a reconciled inventory cannot qualify enforcement. */
+export function gpPcmReadiness(
+  data: z.infer<typeof gpTelemetrySchema> | undefined, fresh: boolean,
+): "UNKNOWN" | "BLOCKED" | "COUNTS_RECONCILE_COVERAGE_UNVERIFIED" {
+  if (!data || !fresh) return "UNKNOWN";
+  return gpPcmRegistryIssues(data.pcm).length
+    ? "BLOCKED" : "COUNTS_RECONCILE_COVERAGE_UNVERIFIED";
 }
 
 /** Last-known data stays historical; browser identity denial always removes it. */

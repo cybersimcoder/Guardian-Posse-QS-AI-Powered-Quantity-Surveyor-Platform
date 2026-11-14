@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useGpRelayTelemetry } from "@/hooks/use-gp-relay-telemetry";
-import { gpPcmRegistryIssues, gpReadDisplayable, gpReadFresh } from "@/lib/gp-relay-telemetry";
+import { gpPcmReadiness, gpPcmRegistryIssues, gpReadDisplayable, gpReadFresh } from "@/lib/gp-relay-telemetry";
 
 const unknown = "Not reported";
 const flag = (value: boolean | undefined) => value === undefined ? unknown : value ? "Yes" : "No";
@@ -30,13 +30,14 @@ export function GpRelayTelemetry() {
         : query.fetchStatus === "paused" ? "Polling paused — not current"
           : "Snapshot stale — not current";
   const registryIssues = data ? gpPcmRegistryIssues(data.pcm) : [];
+  const pcmReadiness = gpPcmReadiness(data, pcmFresh);
   const metrics = [
     ["GP overall boot complete", flag(data?.boot_complete)],
     ["PCM registry boot complete", flag(data?.pcm?.boot_complete)],
     ["PCM registered / loaded", data?.pcm
       ? `${number(data.pcm.total_registered)} / ${number(data.pcm.total_loaded)}` : unknown],
     ["PCM load failures", number(data?.pcm?.total_failed)],
-    ["GP Governor enabled", flag(data?.governor?.enabled)],
+    ["Receiver Governor enabled (reported flag)", flag(data?.governor?.enabled)],
     ["Receiver telemetry raw / compressed bytes", data?.telemetry
       ? `${number(data.telemetry.raw_bytes)} / ${number(data.telemetry.compressed_bytes)}` : unknown],
   ];
@@ -52,6 +53,12 @@ export function GpRelayTelemetry() {
       This is GP receiver data, not proof of Mac/Pi execution or Nucleus NC2 roundtrip.
     </p>
     <p role="status" className="text-xs text-slate-300">PCM feed: {state(t.telemetry, pcmFresh, !!data)}</p>
+    <div data-testid="gp-receiver-assurance" role={pcmReadiness === "BLOCKED" ? "alert" : "status"}
+      className={`rounded border p-3 text-sm ${pcmReadiness === "BLOCKED" ? "border-red-700 bg-red-950/30 text-red-200" : "border-amber-800 text-amber-100"}`}>
+      <p className="font-semibold">Receiver PCM inventory: {pcmReadiness.replaceAll("_", " ")}</p>
+      <p className="mt-1 text-xs">Governor enabled is a reported configuration flag, not proof of loaded PCM modules,
+        action enforcement, receipt custody or certificate issuance. CRTA receiver acceptance: NOT VERIFIED.</p>
+    </div>
     {data && !pcmFresh && <p className="rounded border border-amber-800 p-2 text-xs text-amber-200" data-testid="pcm-historical-snapshot">
       Displaying last-known receiver values, not current telemetry. Last successful read: {new Date(t.telemetry.dataUpdatedAt).toISOString()}.
     </p>}
@@ -70,6 +77,16 @@ export function GpRelayTelemetry() {
     </p>}
     <p className="text-xs">Governance feed: {state(t.governance, chainFresh, !!chain)}.
       {" "}Receiver-reported chain status: {chain?.govround_chain?.integrity_status ?? unknown}.</p>
+    <p className="text-xs text-amber-100" data-testid="gp-chain-marker-scope">
+      This legacy governance feed reports a cached chain-state marker. NO_RECEIPTS is not an exhaustive search
+      of the VeriGate or issued-certificate ledger; INTACT is not independent cryptographic verification.
+      Accepted CRTA evidence requires an exact receipt/digest binding, receiver acknowledgement and retained readback.
+    </p>
+    {data && <p className="text-xs text-slate-400" data-testid="gp-registry-provenance">
+      Registry inventory scope: {data.pcm?.registry_scope ?? "Not reported"}.
+      {!data.pcm?.registry_scope && " The serving receiver build and its observed-registration startup must be checked; this snapshot does not identify them."}
+      {" "}Updating this QS/Hub page does not publish or repair the separate GP receiver.
+    </p>}
     {chain && !chainFresh && <p className="text-xs text-amber-200" data-testid="governance-historical-snapshot">
       Governance chain status is last-known, not current. Snapshot generated: {chain.generated_at}.
     </p>}
