@@ -4554,3 +4554,31 @@ mtime_ms = 1794696806120
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8210c5b8-2c1b-455a-ad67-bfe7cd3fcc38/dad42877-6d9d-42e9-ad46-75007768fd65"
 storage_version_token = "1794696867148473"
 content_type = "text/html"
+
+[[outputs]]
+id = "41GRdYZerN23dVsljNITM"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-study-edition.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — CCP Study Edition"
+description = "56-page revised edition with direct practice scenarios, NARA’s role and marking guidance, and Marcus’s forgotten-notes scene. Retains 18 chapters and 110-requirement coverage; integrates all 31 screenshot concepts."
+logical_id = "03a83a9a-c614-4b06-9eb6-79067ef0ebbc"
+content_hash = "sha256:31db0d191cb266dff4b3fd0d73075efb6ce92589c37386a5eea24bf5a067b401"
+size = 396531
+mtime_ms = 1794697431187
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/03a83a9a-c614-4b06-9eb6-79067ef0ebbc/845196af-3b56-4c2a-a19e-15f0b0b5d532"
+storage_version_token = "1794697489945590"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "eXVCsi3BxYWgKrfgHWgnH"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-study-edition.html"
+type = "html"
+title = "CCP Study Edition — Readable HTML"
+description = "Self-contained reading edition with chapter navigation and authoritative references. Includes the revised marking, designation, readiness, legal-entity, recordkeeping and disposal scenes."
+logical_id = "f7bc4d13-bda6-4991-800b-be7aaa25c512"
+content_hash = "sha256:d6c6acab91db53b328a27a1d63ee7ca309441daa1a4842f04cf8955e49fcbd25"
+size = 121158
+mtime_ms = 1794697407025
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f7bc4d13-bda6-4991-800b-be7aaa25c512/5e6d3615-65e8-44e9-86ba-fda13b20e057"
+storage_version_token = "1794697490655890"
+content_type = "text/html"
