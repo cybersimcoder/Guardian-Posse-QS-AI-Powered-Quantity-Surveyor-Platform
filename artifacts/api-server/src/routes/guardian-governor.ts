@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { observePublicGovernorTransition } from "../services/landingTelemetry.js";
 import { z } from "zod";
 import { and, eq, max, sql } from "drizzle-orm";
@@ -14,8 +14,10 @@ import { appendTransition, appendGovernorReceipt, canonical, evaluateWithTx, saf
 import { taskResourceRulesSchema } from "../lib/guardian-task-scope.js";
 import { engineeringMathRulesSchema } from "../lib/guardian-engineering-math.js";
 import { canApproveAs, isSuperAdminEmail } from "../lib/governance-approvers.js";
+import { ensureGovernorRequestLogger } from "../lib/governorRequestLogger.js";
 
 const router = Router();
+router.use(ensureGovernorRequestLogger);
 /**
  * Every Governor request is scoped before its handler can read or mutate any
  * Governor row.  Authorization is deliberately resolved from the current
@@ -287,14 +289,23 @@ router.get("/proposals", async (req, res): Promise<void> => {
       db.select({ id: guardianGovernorReceiptsTable.id, actor: guardianGovernorReceiptsTable.actor })
         .from(guardianGovernorReceiptsTable).where(eq(guardianGovernorReceiptsTable.projectId, parsed.data.projectId)),
     ]);
-    res.json({ ok: true, proposals: proposals.map((proposal) => ({ ...proposal, approvalGranted: approvals.some((approval) => approval.proposalId === proposal.proposalId && approval.agentId === proposal.agentId && approval.toolId === proposal.toolId && approval.action === proposal.action && approval.payloadHash === proposal.payloadHash && approval.policyVersion === proposal.policyVersion && approval.policyDigest === proposal.policyDigest && receipts.some(receipt => receipt.id === approval.receiptId && isSuperAdminEmail(receipt.actor))) })) });
+    res.json({ ok: true, canApprove: canApproveAs(req, undefined), proposals: proposals.map((proposal) => ({ ...proposal, approvalGranted: approvals.some((approval) => approval.proposalId === proposal.proposalId && approval.agentId === proposal.agentId && approval.toolId === proposal.toolId && approval.action === proposal.action && approval.payloadHash === proposal.payloadHash && approval.policyVersion === proposal.policyVersion && approval.policyDigest === proposal.policyDigest && receipts.some(receipt => receipt.id === approval.receiptId && isSuperAdminEmail(receipt.actor))) })) });
   }
   catch (error) { req.log.error(error, "guardian proposal listing failed"); res.status(503).json({ ok: false, error: "listing unavailable" }); }
 });
 
-router.post("/approvals", async (req, res): Promise<void> => {
-  const parsed = z.object({ projectId, proposalId: id, approverEmail: z.string().email().optional() }).strict().safeParse(req.body); if (!parsed.success) { invalid(res, parsed.error); return; }
-  if (!canApproveAs(req, parsed.data.approverEmail)) {
+const approvalInput = z.object({ projectId, proposalId: id, approverEmail: z.string().email().optional() }).strict();
+const decisionInput = z.object({
+  projectId, proposalId: id, decision: z.enum(["approve", "deny"]),
+  expectedPayloadHash: z.string().regex(/^[a-f0-9]{64}$/),
+  expectedPolicyDigest: z.string().regex(/^[a-f0-9]{64}$/),
+}).strict();
+async function recordHumanDecision(req: Request, res: Response, compact: boolean): Promise<void> {
+  const parsed = (compact ? decisionInput : approvalInput).safeParse(req.body);
+  if (!parsed.success) { invalid(res, parsed.error); return; }
+  const selection = "approverEmail" in parsed.data ? parsed.data.approverEmail : undefined;
+  const decision = "decision" in parsed.data ? parsed.data.decision : "approve";
+  if (!canApproveAs(req, selection)) {
     res.status(403).json({ ok: false, error: "selected_super_admin_must_sign_in" }); return;
   }
   try {
@@ -303,11 +314,27 @@ router.post("/approvals", async (req, res): Promise<void> => {
       const [proposal] = await tx.select().from(guardianProposalsTable).where(and(eq(guardianProposalsTable.projectId, parsed.data.projectId), eq(guardianProposalsTable.proposalId, parsed.data.proposalId)));
       if (!proposal) return rejectLifecycle(tx, req, "approval", undefined, parsed.data.proposalId, "proposal_unavailable", { status: 404 });
       if (proposal.state !== "pending" || !proposal.approvalRequired) return rejectLifecycle(tx, req, "approval", proposal, proposal.proposalId, "approval_not_applicable", { status: 409 });
+      if ("expectedPayloadHash" in parsed.data && (parsed.data.expectedPayloadHash !== proposal.payloadHash ||
+          parsed.data.expectedPolicyDigest !== proposal.policyDigest)) {
+        return rejectLifecycle(tx, req, "approval", proposal, proposal.proposalId, "reviewed_snapshot_changed", { status: 409 });
+      }
       if (proposal.leaseExpiresAt <= new Date()) {
         return rejectLifecycle(tx, req, "approval", proposal, proposal.proposalId, "lease_expired", { outcome: "expired", state: "expired", status: 409 });
       }
       const current = await currentAuthority(tx, proposal);
       if (!current || current.payloadHash !== proposal.payloadHash || current.policy.version !== proposal.policyVersion || current.policy.digest !== proposal.policyDigest) return rejectLifecycle(tx, req, "approval", proposal, proposal.proposalId, "authority_changed", { state: "invalidated", status: 409 });
+      if (decision === "deny") {
+        const decisionReceipt = await appendGovernorReceipt(tx, {
+          projectId: proposal.projectId, eventType: "approval.deny", outcome: "denied",
+          proposalId: proposal.proposalId, agentId: proposal.agentId, toolId: proposal.toolId,
+          action: proposal.action, payloadHash: proposal.payloadHash, policyDigest: proposal.policyDigest,
+          policyVersion: proposal.policyVersion, actor: actor(req),
+          detail: { reason: "explicit_human_denial", leaseId: proposal.leaseId },
+        });
+        await tx.update(guardianProposalsTable).set({ state: "denied" })
+          .where(and(eq(guardianProposalsTable.id, proposal.id), eq(guardianProposalsTable.state, "pending")));
+        return { decisionReceipt, proposalId: proposal.proposalId };
+      }
       const [existing] = await tx.select().from(guardianApprovalsTable).where(and(eq(guardianApprovalsTable.projectId, proposal.projectId), eq(guardianApprovalsTable.proposalId, proposal.proposalId)));
       if (existing) {
         const [receipt] = await tx.select().from(guardianGovernorReceiptsTable).where(eq(guardianGovernorReceiptsTable.id, existing.receiptId));
@@ -322,10 +349,21 @@ router.post("/approvals", async (req, res): Promise<void> => {
       return { approval, refreshed, replayed: false };
     });
     if ("denied" in result) { res.status(result.status).json({ ok: false, error: "approval not applicable", ...result }); return; }
+    if ("decisionReceipt" in result) {
+      res.status(201).json({ ok: true, decision: "deny", proposalId: result.proposalId, receiptId: result.decisionReceipt.id });
+      return;
+    }
     const { approval, refreshed } = result;
+    if (compact) {
+      res.status(result.replayed ? 200 : 201).json({ ok: true, decision: "approve",
+        proposalId: parsed.data.proposalId, receiptId: approval.receiptId, leaseExpiresAt: refreshed, replayed: result.replayed });
+      return;
+    }
     res.status(result.replayed ? 200 : 201).json({ ok: true, approval, leaseExpiresAt: refreshed, replayed: result.replayed });
   } catch (error) { req.log.error(error, "guardian approval failed"); res.status(503).json({ ok: false, error: "approval unavailable" }); }
-});
+}
+router.post("/approvals", (req, res) => recordHumanDecision(req, res, false));
+router.post("/decisions", (req, res) => recordHumanDecision(req, res, true));
 router.post("/execute", async (req, res): Promise<void> => {
   const parsed = z.object({ projectId, proposalId: id, leaseId: id, payload }).strict().safeParse(req.body); if (!parsed.success) { invalid(res, parsed.error); return; }
   try {

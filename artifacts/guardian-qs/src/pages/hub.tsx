@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
-import { LandingTelemetryPanel } from "@/components/branding/LandingTelemetryPanel";
 import { SoftwareFlowGraphic } from "@/components/branding/SoftwareFlowGraphic";
 import DonateButton from "@/components/DonateButton";
 import { useAuth } from "@/lib/authContext";
@@ -1248,7 +1247,7 @@ export default function Hub() {
           <div className="absolute bottom-0 right-0 w-[400px] h-[220px] rounded-full bg-primary/6 blur-3xl" />
         </div>
 
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-10 pb-8 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-10">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-10 pb-8">
           <div className="lg:pt-2">
           {/* ── Main stack: GP on top / BFS AI on bottom ── */}
           <motion.div
@@ -1286,8 +1285,8 @@ export default function Hub() {
               Guardian Posse Ecosystem · AI Governance · AI Compliance
             </p>
             <h1 className="text-4xl sm:text-6xl lg:text-[3.4rem] font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
-              Start a project. Bring your data.{" "}
-              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>Keep control.</span>
+              Start a Nuclear Waste Management project. Bring your data.{" "}
+              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>On Prem or Cloud available.</span>
             </h1>
           </motion.div>
 
@@ -1295,13 +1294,10 @@ export default function Hub() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.22 }}
-            className="text-lg text-muted-foreground max-w-2xl mb-3 leading-relaxed"
+            className="text-lg text-muted-foreground max-w-2xl mb-8 leading-relaxed"
           >
             Create or select a project, add approved data, and use its connected tools to analyze and review the work. People keep the decisions.
           </motion.p>
-          <p className="text-xs font-mono uppercase tracking-widest text-secondary mb-8" data-testid="hero-demo-qualifier">
-            Demonstration on a fixed reference dataset. Not a regulatory release or site approval.
-          </p>
 
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -1323,13 +1319,6 @@ export default function Hub() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Open an existing project
-            </a>
-            <a
-              href="/radiological-survey-demo"
-              data-testid="hero-radiological-demo"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground font-semibold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              Open the survey-to-evidence demo <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
               href={CALENDLY_URL}
@@ -1357,9 +1346,6 @@ export default function Hub() {
           </motion.div>
           </div>
 
-          <div className="relative mt-8 lg:mt-0">
-            <LandingTelemetryPanel />
-          </div>
         </div>
       </section>
 

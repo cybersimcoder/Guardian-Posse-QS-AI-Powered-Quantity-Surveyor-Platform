@@ -68,6 +68,8 @@ describe("GlobalNav — paid operator sovereignty access", () => {
       ["Network → Nucleus Data Path", "/network-nucleus"],
       ["AI Intelligence Router", "/sovereign-ai-router"],
       ["MINT Receipt Verification", "/mint-networking"],
+      ["Evidence Collection Center", "/evidence-collection-center"],
+      ["SIEM Receipt Bridge", "/siem-bridge"],
     ] as const;
 
     const sovereignPaths = expectedLinks.map(([name, path]) => {

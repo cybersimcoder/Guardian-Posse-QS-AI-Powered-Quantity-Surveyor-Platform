@@ -200,6 +200,8 @@ import type {
   GrokDraftResult,
   GuardianGovernorApprovalEnvelope,
   GuardianGovernorApprovalInput,
+  GuardianGovernorDecisionEnvelope,
+  GuardianGovernorDecisionInput,
   GuardianGovernorDenial,
   GuardianGovernorExecutionEnvelope,
   GuardianGovernorExecutionInput,
@@ -23718,6 +23720,84 @@ export const useApproveGuardianGovernorProposal = <TError = ErrorType<void | Gua
         TContext
       > => {
       return useMutation(getApproveGuardianGovernorProposalMutationOptions(options));
+    }
+
+export const getDecideGuardianGovernorProposalUrl = () => {
+
+
+
+
+  return `/api/guardian-governor/decisions`
+}
+
+/**
+ * @summary Record a compact human decision against an exact pending proposal
+ */
+export const decideGuardianGovernorProposal = async (guardianGovernorDecisionInput: GuardianGovernorDecisionInput, options?: Parameters<typeof customFetch>[1]): Promise<GuardianGovernorDecisionEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GuardianGovernorDecisionEnvelope>(getDecideGuardianGovernorProposalUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(guardianGovernorDecisionInput)
+  }
+);}
+
+
+
+
+
+export const getDecideGuardianGovernorProposalMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideGuardianGovernorProposal>>, TError,DecideGuardianGovernorProposalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof decideGuardianGovernorProposal>>, TError,DecideGuardianGovernorProposalMutationVariables, TContext> => {
+
+const mutationKey = ['decideGuardianGovernorProposal'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decideGuardianGovernorProposal>>, DecideGuardianGovernorProposalMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  decideGuardianGovernorProposal(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DecideGuardianGovernorProposalMutationResult = NonNullable<Awaited<ReturnType<typeof decideGuardianGovernorProposal>>>
+    export type DecideGuardianGovernorProposalMutationBody = BodyType<GuardianGovernorDecisionInput>
+    export type DecideGuardianGovernorProposalMutationError = ErrorType<void>
+    export type DecideGuardianGovernorProposalMutationVariables = {data: BodyType<GuardianGovernorDecisionInput>}
+
+    /**
+ * @summary Record a compact human decision against an exact pending proposal
+ */
+export const useDecideGuardianGovernorProposal = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideGuardianGovernorProposal>>, TError,DecideGuardianGovernorProposalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof decideGuardianGovernorProposal>>,
+        TError,
+        DecideGuardianGovernorProposalMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDecideGuardianGovernorProposalMutationOptions(options));
     }
 
 export const getExecuteGuardianGovernorValidationUrl = () => {

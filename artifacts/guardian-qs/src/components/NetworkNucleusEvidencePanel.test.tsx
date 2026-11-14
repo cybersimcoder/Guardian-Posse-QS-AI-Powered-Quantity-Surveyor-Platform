@@ -4,6 +4,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NetworkNucleusEvidencePanel } from "./NetworkNucleusEvidencePanel";
 
 const tok = vi.hoisted(() => ({ v: "owner-token" }));
+const session = vi.hoisted(() => ({ source: "platform" as "platform" | "clerk" }));
+vi.mock("@/lib/authContext", () => ({
+  useAuth: () => ({ authSource: session.source, userId: "fixture-owner", isSignedIn: true,
+    isLoaded: true, apiSessionStatus: "ready", userEmail: "fixture@local.invalid",
+    reconnectApiSession: async () => {}, getApiToken: async () => "fixture-token" }),
+}));
 vi.mock("@/lib/api", () => ({
   getStoredToken: () => tok.v,
   getApiBase: () => "",
@@ -20,7 +26,7 @@ function mount(mode: "evidence" | "setup") {
   const c = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={c}><NetworkNucleusEvidencePanel mode={mode} /></QueryClientProvider>);
 }
-afterEach(() => { tok.v = "owner-token"; cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { tok.v = "owner-token"; session.source = "platform"; cleanup(); vi.unstubAllGlobals(); });
 
 describe("NetworkNucleusEvidencePanel", () => {
   it("shows unavailable and empty states", async () => {
@@ -48,9 +54,9 @@ describe("NetworkNucleusEvidencePanel", () => {
     vi.stubGlobal("fetch", f);
     mount("setup");
     const btn = await screen.findByTestId("button-collect");
-    expect((btn as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByTestId("checkbox-confirm-read-only"));
     fireEvent.click(btn);
+    expect(f.mock.calls.filter(call => call[1]?.method === "POST")).toHaveLength(0);
+    fireEvent.click(await screen.findByRole("button", { name: "Allow once" }));
     await waitFor(() => expect(screen.getByTestId("row-network-nucleus-r2")).toBeTruthy());
     const post = f.mock.calls.find(c => c[1]?.method === "POST")!;
     expect(JSON.parse(post[1]!.body as string)).toEqual({ confirmReadOnly: true });
@@ -75,5 +81,24 @@ describe("NetworkNucleusEvidencePanel", () => {
     vi.stubGlobal("fetch", vi.fn(async () => json({ available: true, reason: "", records: [rec({ savingsPercent: -20.456 })] })));
     mount("evidence");
     expect((await screen.findByTestId("text-savings-r1")).textContent).toContain("-20.46%");
+  });
+  it("links a fresh capture to selected retained context without reopening history", async () => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    const f = vi.fn(async (_url: string, options?: RequestInit) => options?.method === "POST"
+      ? json(rec({ id: "new", previousRecordId: id }))
+      : json({ available: true, reason: "", records: [rec({ id })] }));
+    vi.stubGlobal("fetch", f); mount("setup");
+    fireEvent.click(await screen.findByTestId(`button-restart-${id}`));
+    fireEvent.click(await screen.findByRole("button", { name: "Allow once" }));
+    await waitFor(() => expect(f.mock.calls.some(call => call[1]?.method === "POST")).toBe(true));
+    expect(JSON.parse(f.mock.calls.find(call => call[1]?.method === "POST")![1]!.body as string))
+      .toEqual({ confirmReadOnly: true, previousRecordId: id });
+  });
+  it("cancelling compact confirmation sends no capture request", async () => {
+    const f = vi.fn(async () => json({ available: true, reason: "", records: [] }));
+    vi.stubGlobal("fetch", f); mount("setup");
+    fireEvent.click(await screen.findByTestId("button-collect"));
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel capture" }));
+    expect(f.mock.calls.some(call => (call as unknown as [string, RequestInit])[1]?.method === "POST")).toBe(false);
   });
 });

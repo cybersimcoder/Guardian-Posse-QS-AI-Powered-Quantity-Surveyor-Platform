@@ -62,3 +62,15 @@ the reporting evidence rather than treating all old uploads as disposable.
 Use the single operator manual for the approved before/after checks and keep
 actual Mac service restart/reboot witnessing separate from cloud/Linux
 fresh-process readback or checksum matching.
+
+The user confirmed one workbook per monitor group: six monitors in one workbook and seven in another.
+
+**Why:** The user explicitly chose grouped workbooks for the thirteen-monitor reporting process.
+
+**How to apply:** Preserve the two groups in intake and reporting. Inspect the supplied sheets before mapping locations, channels, exclusions or formulas; do not assume one file per monitor or invent workbook layouts.
+
+ESH&Q describes the purpose and scope of the Kojie tools, not a replacement product brand.
+
+**Why:** The user described all Kojie tools as supporting ESH&Q while retaining Guardian Posse branding.
+
+**How to apply:** Explain environmental, safety, health and quality use cases without renaming Guardian Posse products or implying that tool output independently authorizes a site decision.

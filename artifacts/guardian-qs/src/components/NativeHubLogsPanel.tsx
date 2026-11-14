@@ -14,6 +14,8 @@ export function NativeHubLogsPanel() {
   const logs = useQuery({
     queryKey: ["native-hub-logs", identity, file],
     queryFn: async ({ signal }): Promise<NativeHubLogs> => {
+      if (authSource !== "platform" || apiSessionStatus !== "ready")
+        throw new Error("Native logs require a ready installed-Hub session.");
       const response = await fetch(`${getApiBase()}/api/local/hub-logs?${new URLSearchParams({ file })}`, {
         headers: apiHeaders(), signal, cache: "no-store",
       });
@@ -27,11 +29,12 @@ export function NativeHubLogsPanel() {
         throw new Error("The local log response was invalid.");
       return result;
     },
-    enabled: apiSessionStatus === "ready",
+    enabled: authSource === "platform" && apiSessionStatus === "ready",
     staleTime: 0, refetchOnMount: "always", refetchInterval: refresh ? 5000 : false,
     gcTime: 0, retry: false,
   });
   return <main className="mx-auto min-h-screen max-w-6xl space-y-5 px-5 py-10 text-slate-200">
+    {authSource !== "platform" && <p role="status" className="rounded border border-amber-500/50 p-3 text-amber-200">Native logs are available on the installed Hub computer only. This hosted session does not request local log files.</p>}
     <a href={resolveHubUrl("/")} className="text-sm text-sky-300 underline">Back to landing page</a>
     <header><h1 className="text-3xl font-bold">Hub Logs</h1>
       <p className="mt-2 text-sm text-slate-400">Read the installed Hub’s native log files without internet or a cloud database. Hub computer only.</p>
@@ -52,7 +55,7 @@ export function NativeHubLogsPanel() {
             {logs.data?.files.map(entry => <option key={entry.name} value={entry.name}>{entry.name}</option>)}
           </select>
         </label>
-        <button type="button" onClick={() => void logs.refetch()} disabled={logs.isFetching}
+        <button type="button" onClick={() => void logs.refetch()} disabled={authSource !== "platform" || apiSessionStatus !== "ready" || logs.isFetching}
           className="rounded border border-sky-700 px-3 py-2 text-sm text-sky-200 disabled:opacity-50">Refresh logs</button>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={refresh} onChange={event => setRefresh(event.target.checked)} />Refresh every 5 seconds</label>
       </div>

@@ -10,7 +10,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
 import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
-import { AuthProvider } from "@/lib/authContext";
+import { AuthProvider, useAuth } from "@/lib/authContext";
 import CybersecurityResponses from "@/pages/CybersecurityResponses";
 import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
@@ -752,7 +752,13 @@ function ClerkQueryClientCacheInvalidator() {
 
 function NavLogger() {
   const [location] = useLocation();
-  useEffect(() => { logNav(location, "page_view"); }, [location]);
+  const auth = useAuth();
+  const lastNavigation = useRef<string | null>(null);
+  useEffect(() => {
+    if (!auth.isSignedIn || auth.apiSessionStatus !== "ready") return;
+    const key = JSON.stringify([auth.authSource, auth.userId, auth.apiSessionEpoch, location]);
+    if (lastNavigation.current !== key && logNav(location, "page_view")) lastNavigation.current = key;
+  }, [location, auth.isSignedIn, auth.apiSessionStatus, auth.authSource, auth.userId, auth.apiSessionEpoch]);
   return null;
 }
 

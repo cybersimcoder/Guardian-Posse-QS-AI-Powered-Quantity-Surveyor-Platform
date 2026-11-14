@@ -4176,3 +4176,17 @@ mtime_ms = 1794602880348
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5efdc0c-db8d-430c-a048-c788e92c8a01/5e6c8af9-e018-4bc9-baa8-6ee8d81681db"
 storage_version_token = "1794603493776902"
 content_type = "text/html"
+
+[[outputs]]
+id = "BhidHdGrp5i8OVCjWBnki"
+uri = "file://docs/deployment-design/nucleus-session-approval-navigation-plan.md"
+type = "text"
+title = "Nucleus Session Recovery and Approval Plan"
+description = "Session-first implementation plan, compact approvals, retained-evidence recovery, and requested navigation/branding changes. Runtime authentication and approval controls have not been changed."
+logical_id = "282f419f-c12b-4e03-98ed-c90ee40a13aa"
+content_hash = "sha256:f2932547a80c81cf34083ee890f47b7a73cf1f69da9078a2233235b090c99ad3"
+size = 9097
+mtime_ms = 1794610396000
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/282f419f-c12b-4e03-98ed-c90ee40a13aa/b4b08097-1b1a-4ad5-9ad5-97c765076144"
+storage_version_token = "1794610402548285"
+content_type = "text/markdown"

@@ -3,10 +3,11 @@ import React from "react";
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NativeHubLogsPanel } from "./NativeHubLogsPanel";
 vi.mock("@/lib/api", () => ({ getApiBase: () => "", apiHeaders: () => ({ Authorization: "Bearer fixture" }) }));
-vi.mock("@/lib/authContext", () => ({ useAuth: () => ({ userEmail: "local@example.test", userId: "fixture", authSource: "platform", apiSessionStatus: "ready" }) }));
+const session = vi.hoisted(() => ({ source: "platform" }));
+vi.mock("@/lib/authContext", () => ({ useAuth: () => ({ userEmail: "local@example.test", userId: "fixture", authSource: session.source, apiSessionStatus: "ready" }) }));
 const result = { directory: "/fixture/.nucleus/logs", files: [
   { name: "api-server.log", bytes: 20, modifiedAt: "2026-11-11T12:00:00Z" },
   { name: "guardian-qs.log", bytes: 10, modifiedAt: "2026-11-11T12:00:00Z" },
@@ -18,8 +19,15 @@ function show() {
   clients.push(client);
   return render(<QueryClientProvider client={client}><NativeHubLogsPanel /></QueryClientProvider>);
 }
+beforeEach(() => { session.source = "platform"; });
 afterEach(() => { cleanup(); clients.splice(0).forEach(client => client.clear()); vi.unstubAllGlobals(); });
 describe("offline native Hub logs", () => {
+  it("does not request installed-computer logs from a hosted Clerk session", () => {
+    session.source = "clerk";
+    const request = vi.fn(); vi.stubGlobal("fetch", request); show();
+    expect(screen.getByText(/This hosted session does not request local log files/)).toBeTruthy();
+    expect(request).not.toHaveBeenCalled();
+  });
   it("provides a landing link to the dedicated native view rather than the cloud log search", () => {
     const source = readFileSync("src/pages/hub.tsx", "utf8");
     expect(source).toContain('href={resolveHubUrl("/log-agg?view=native")} data-testid="link-hub-logs"');

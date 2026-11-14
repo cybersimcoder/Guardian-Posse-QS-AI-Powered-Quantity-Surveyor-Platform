@@ -3,6 +3,36 @@ name: Canonical Guardian Posse QS source repository
 description: The original QS repository and its master branch are the user's chosen integration and installation source.
 ---
 
+## Canonical UI qualification
+
+Validate UI and approval behavior against the canonical checkout's compiler,
+regression and hosted-admission contracts, not only workspace smoke tests.
+Preserve canonical-only safeguards and update every assertion affected by an
+explicitly requested behavior change.
+
+**Why:** Workspace and canonical contracts can differ. A passing workspace subset
+has missed stricter canonical compilation, explicit hosted route admission and
+canonical assertions that still required removed landing content.
+
+**How to apply:** Search the canonical tests for affected labels, test IDs and page
+ordering; use fresh canonical CI results for promotion. Never overlay the workspace
+test file wholesale or count a workspace pass as canonical qualification.
+
+## Release freshness requirement
+
+Keep requested release changes available on canonical master after the required
+checks pass, and build the Mac from that exact admitted source rather than a
+historical source pin that omits recent product changes.
+
+**Why:** On 2026-11-13 the user asked to continue matching-source Mac and pnpm
+preparation, “always making our changes available to the master” so the build
+includes the intended services and connections.
+
+**How to apply:** Promote through the existing protected review/check process;
+never bypass failing checks. Bind subsequent Mac instructions and receipts to the
+actual retrievable master commit. Compilation and source promotion do not prove
+that every installed service or external connection works.
+
 Use `cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`
 and its `master` branch as the canonical source-integration target.
 The separate `guardian-posse-hub-nucleus-production` repository's `main`

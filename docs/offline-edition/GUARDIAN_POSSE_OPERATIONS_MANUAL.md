@@ -1845,6 +1845,38 @@ No app/dependency code, installer, service, signing, Keychain or notarization st
 is invoked. Actual target qualification, independent resource approval and later
 Developer ID/notarization/package acceptance remain mandatory.
 
+## WI-SIGN-26 — Stage reviewed pnpm and build the matching Mac source
+
+**Host:** non-root Apple Silicon Mac with the already approved private Node.
+**Preserve:** working Hub/LSOA, original Node and successful qualification receipt,
+historical builds, keys and consumed certificate probes. No global tool changes.
+
+1. Admit the reviewed changes to canonical master only after its checks pass.
+   Verify and pin the actual retrievable commit before issuing a Mac command.
+   Use a new private checkout, not an update/reset of the working installation.
+2. Follow `scripts/offline/core-release/PRIVATE_MAC_BUILD_INPUTS.md`.
+   The independent pnpm 10.26.1 review binds all **1,068 vendor files** to the
+   previously pinned archive; it is not a renamed target-generated proposal,
+   publisher-signature verification, security audit or native acceptance.
+3. Run the tool-input read-only plan. Separately approved staging copies exact
+   matching cache bytes into a new private tool tree. Only the non-executed
+   top-level Corepack marker is excluded without reading its contents.
+   Missing/changed inputs stop; do not install or repair a manager to bypass this.
+4. Plan the maintained isolated build against that same source commit, then run
+   its explicit connected build using the private tool entry. Frozen downloads
+   and repository compiler scripts are allowed; install hooks remain disabled.
+   Discover and compile every supported frontend plus shared libraries, SDK and API.
+5. Keep the new receipt, source/artifact inventories and private logs. Report only
+   sanitized results and retained receipt hashes. Never substitute the historical
+   successful build's identity for the new source.
+6. Complete the configuration-management checklist in the reference. Dependency
+   closure, actual services/connections, governance adapters, existing Pi roles,
+   supervised SpiderClaw and signed/notarized exact-byte media remain distinct
+   target acceptance checks. Compilation alone never marks them working/ready.
+
+**Stop boundary:** no app launch, installer, service change, database/state migration,
+key access, device action, signing, notarization or publication occurs in this step.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

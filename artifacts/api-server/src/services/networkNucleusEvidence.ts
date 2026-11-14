@@ -20,6 +20,7 @@ export type NetworkNucleusRecord = {
   savingsPercent: number; inputSha256: string; compressedSha256: string; artifactSha256: string;
   exactBytesVerified: boolean; custody: string; sourceSignature: string;
   pcmAcceptance: string; measurementScope: string;
+  previousRecordId?: string; previousArtifactSha256?: string;
 };
 type Manifest = { ownerScope: string; record: NetworkNucleusRecord; mac: string; custodyKeyId?: string };
 type Dependencies = {
@@ -160,9 +161,16 @@ export function createNetworkNucleusEvidence(deps: Dependencies = {}) {
     return { record, report, payload };
   };
   return {
-    async capture(owner: string): Promise<NetworkNucleusRecord> {
+    async capture(owner: string, previousRecordId?: string): Promise<NetworkNucleusRecord> {
       // Check custody key before collecting. No work is represented as retained without readback.
       const custodyKey = key(owner);
+      let previous: NetworkNucleusRecord | undefined;
+      if (previousRecordId !== undefined) {
+        if (!uuid.test(previousRecordId)) throw new Error("invalid_previous_evidence_id");
+        const manifest = await find(owner, previousRecordId);
+        if (!manifest) throw new Error("previous_evidence_not_found");
+        previous = (await verify(owner, manifest)).record;
+      }
       const report = await collect();
       if (report.schema !== "gp.hub-pi1.operations-observation.v1" ||
         report.role !== "hub" || report.status !== "OBSERVATION_ONLY" ||
@@ -187,6 +195,7 @@ export function createNetworkNucleusEvidence(deps: Dependencies = {}) {
         exactBytesVerified: true, custody: "encrypted-local-artifact-and-owner-keyed-audit-manifest",
         sourceSignature: "NOT_PROVIDED", pcmAcceptance: "NOT_ESTABLISHED",
         measurementScope: "Observation-payload bytes only; excludes audit manifest and HTTP/TLS. Not LAN bandwidth or field-service acceptance.",
+        ...(previous ? { previousRecordId: previous.id, previousArtifactSha256: previous.artifactSha256 } : {}),
       };
       const folder = join(root, hash(owner));
       for (const dir of [root, folder]) {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 import {
   Activity,
   AlertTriangle,
@@ -106,8 +107,9 @@ function copyText(text: string, label: string, toast: ReturnType<typeof useToast
 }
 
 function authHeaders(): Record<string, string> {
-  const token = localStorage.getItem("gp_token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  const headers = apiHeaders();
+  if (!headers.Authorization) throw new Error("current_api_session_required");
+  return headers;
 }
 
 // ── Event row ─────────────────────────────────────────────────────────────────
@@ -274,6 +276,8 @@ function TargetCard({ target, preview }: { target: Target; preview: PreviewRespo
 // ── Push panel ────────────────────────────────────────────────────────────────
 
 function PushPanel({ targets }: { targets: Target[] }) {
+  const auth = useAuth();
+  const ready = auth.isSignedIn && auth.apiSessionStatus === "ready";
   const { toast } = useToast();
   const [targetId, setTargetId] = useState("datadog");
   const [endpoint, setEndpoint]   = useState("");
@@ -283,10 +287,11 @@ function PushPanel({ targets }: { targets: Target[] }) {
 
   const pushMutation = useMutation({
     mutationFn: async () => {
+      if (!ready) throw new Error("current_api_session_required");
       const r = await fetch(`${getApiBase()}/api/siem/push`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...authHeaders() },
-        credentials: "include",
+        credentials: "omit",
         body: JSON.stringify({ endpoint, auth_header: authHeader || undefined, format,
           limit: format === "json_single" ? 1 : limit }),
       });
@@ -394,7 +399,7 @@ function PushPanel({ targets }: { targets: Target[] }) {
 
       <Button
         onClick={() => pushMutation.mutate()}
-        disabled={!endpoint || pushMutation.isPending}
+        disabled={!ready || !endpoint || pushMutation.isPending}
         className="w-full sm:w-auto"
       >
         {pushMutation.isPending
@@ -425,12 +430,18 @@ function PushPanel({ targets }: { targets: Target[] }) {
 
 export default function SiemBridge() {
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
+  const auth = useAuth();
+  const ready = auth.isSignedIn && auth.apiSessionStatus === "ready";
+  const owner = `${auth.authSource}:${auth.userId}:${auth.apiSessionEpoch ?? 0}`;
 
   const eventsQ = useQuery<EventsResponse>({
-    queryKey: ["siem-events"],
-    queryFn: async () => {
+    queryKey: ["siem-events", owner],
+    enabled: ready,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      if (!ready) throw new Error("current_api_session_required");
       const r = await fetch(`${getApiBase()}/api/siem/events?limit=30`, {
-        credentials: "include",
+        credentials: "omit", cache: "no-store", signal,
         headers: authHeaders(),
       });
       if (!r.ok) throw new Error("events_unavailable");
@@ -441,10 +452,13 @@ export default function SiemBridge() {
   });
 
   const targetsQ = useQuery<TargetsResponse>({
-    queryKey: ["siem-targets"],
-    queryFn: async () => {
+    queryKey: ["siem-targets", owner],
+    enabled: ready,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      if (!ready) throw new Error("current_api_session_required");
       const r = await fetch(`${getApiBase()}/api/siem/targets`, {
-        credentials: "include",
+        credentials: "omit", cache: "no-store", signal,
         headers: authHeaders(),
       });
       if (!r.ok) throw new Error("targets_unavailable");
@@ -454,10 +468,13 @@ export default function SiemBridge() {
   });
 
   const previewQ = useQuery<PreviewResponse>({
-    queryKey: ["siem-preview"],
-    queryFn: async () => {
+    queryKey: ["siem-preview", owner],
+    enabled: ready,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      if (!ready) throw new Error("current_api_session_required");
       const r = await fetch(`${getApiBase()}/api/siem/preview`, {
-        credentials: "include",
+        credentials: "omit", cache: "no-store", signal,
         headers: authHeaders(),
       });
       if (!r.ok) throw new Error("preview_unavailable");
@@ -470,6 +487,7 @@ export default function SiemBridge() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {!ready && <p role="status" className="border-b border-amber-500/30 px-6 py-3 text-sm text-amber-200">Connect your verified API session before loading or sending SIEM receipts.</p>}
       {/* ── Hero ──────────────────────────────────────────────────────────────── */}
       <div className="relative overflow-hidden border-b border-white/8 bg-gradient-to-br from-violet-500/10 to-transparent px-6 py-8">
         <div className="max-w-7xl mx-auto">
@@ -528,6 +546,7 @@ export default function SiemBridge() {
               Live Receipt Stream — click any row to expand CEF / JSON
             </h2>
             <button
+              disabled={!ready || eventsQ.isFetching}
               onClick={() => eventsQ.refetch()}
               className="flex items-center gap-1 text-[10px] text-primary hover:text-primary/80"
             >
@@ -591,7 +610,7 @@ export default function SiemBridge() {
             <h2 className="text-sm font-semibold tracking-widest text-muted-foreground uppercase mb-4">
               Push to Your SIEM
             </h2>
-            <PushPanel targets={targetsQ.data.targets} />
+            <PushPanel key={owner} targets={targetsQ.data.targets} />
           </section>
         )}
 

@@ -91,6 +91,7 @@
 - [Pi-to-Hub document custody](pi-hub-document-custody.md) — the Hub owns generated-document storage; remote Pi paths are metadata until the Hub receives and verifies the bytes.
 - [Pi-to-calculator data boundary](pi-calculator-data-boundary.md) — signed inputs and immutable screening receipts never prove site-basis approval, calibration, or release authority.
 - [Nucleus codebook and Edge placement](nucleus-edge-placement.md) — Hub owns GCQ governance; C2 Edge codec runtime needs measured demand and independent exact-byte qualification.
+- [Nucleus session and approval UX](nucleus-session-approval-ux.md) — prioritize recovery; compact scoped human approval; align Hub navigation with Kojie-Tools styling.
 - [Pi telemetry release boundary](pi-telemetry-release-boundary.md) — only owner-bound signed receipts can support production fleet presence; unsigned legacy ingest remains development-only.
 - [SovereignPi fleet presence boundary](sovereignpi-fleet-presence-boundary.md) — shared-bearer heartbeats prove recent operational presence, not node identity; command authority stays workspace-bound.
 - [Fleet product attribution boundary](fleet-product-attribution-boundary.md) — configured products, signed Pi presence, and separate product receipts are distinct; never infer a complete action chain.

@@ -9,6 +9,7 @@ import { getApiBase, apiHeaders } from "@/lib/api";
 import { useAuth, isOfflineMode } from "@/lib/authContext";
 import { hasNucleusLocalSession } from "@/lib/nucleusLocalSession";
 import { useNucleusOperation } from "@/hooks/useNucleusOperation";
+import { NucleusSessionRecovery } from "./NucleusSessionRecovery";
 import { NucleusLiveRuns } from "./NucleusLiveRuns";
 import { NucleusFailureReports } from "./NucleusFailureReports";
 import { useNucleusFailureReports } from "@/hooks/useNucleusFailureReports";
@@ -182,7 +183,7 @@ export function NucleusCodecPanel() {
       if (live && !hasNucleusLocalSession(auth, isOfflineMode))
         throw new Error("Live Mac capture requires a verified local Hub session.");
       const token = await operation.wait(pending, Promise.resolve(auth.getApiToken?.()));
-      if (!token) throw new Error("A signed-in API session is required.");
+      if (!token) throw new Error("API access could not be established. Use Reconnect API access or sign in again; stopping Nucleus does not sign you out.");
       if (!operation.isCurrent(pending)) return;
       if (pending.controller.signal.aborted) throw new Error("Codec request timed out; execution outcome is unverified.");
       const field = live || profile === "field";
@@ -199,6 +200,7 @@ export function NucleusCodecPanel() {
       }));
       stage = "response";
       httpStatus = res.status;
+      if (res.status === 401) auth.invalidateApiSession?.("session_expired");
       if (!(res.headers.get("content-type") ?? "").includes("application/json")) {
         throw new Error("API returned a page, not codec JSON. Check the same-origin API routing.");
       }
@@ -308,7 +310,7 @@ export function NucleusCodecPanel() {
 
     try {
       const token = await operation.wait(pending, Promise.resolve(auth.getApiToken?.()));
-      if (!token) throw new Error("A signed-in API session is required.");
+      if (!token) throw new Error("API access could not be established. Use Reconnect API access or sign in again; stopping Nucleus does not sign you out.");
       if (!operation.isCurrent(pending)) return;
       if (pending.controller.signal.aborted) throw new Error("Decode request timed out; execution outcome is unverified.");
       startedAt = performance.now(); stage = "transport";
@@ -379,6 +381,7 @@ export function NucleusCodecPanel() {
         </div>
       </div>
 
+      <NucleusSessionRecovery />
       {/* Profiles Banner */}
       <div className="bg-[#030810] border border-slate-800/80 rounded-lg p-3 flex flex-col gap-2.5 text-[10px] font-mono text-slate-400">
          <div className="flex items-center gap-3">

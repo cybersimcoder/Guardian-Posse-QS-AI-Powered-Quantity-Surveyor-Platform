@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -7,6 +7,9 @@ import {
   type NetworkNucleusRecord,
 } from "@workspace/api-client-react";
 import { apiHeaders, getApiBase, getStoredToken } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
+import { NucleusSessionRecovery } from "./NucleusSessionRecovery";
+import { ScopedActionDialog } from "./ScopedActionDialog";
 
 const req = () => ({ credentials: "omit" as const, headers: apiHeaders() });
 // Private session epoch: increments when the stored bearer changes. The token itself never enters a key.
@@ -28,7 +31,7 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function Row({ r }: { r: NetworkNucleusRecord }) {
+function Row({ r, onRestart }: { r: NetworkNucleusRecord; onRestart?: (record: NetworkNucleusRecord) => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [view, setView] = useState<unknown>(null);
   const negative = r.savedBytes < 0 || r.savingsPercent < 0;
@@ -73,7 +76,9 @@ function Row({ r }: { r: NetworkNucleusRecord }) {
         <button className="underline" onClick={() => run("view")} data-testid={`button-view-${r.id}`}>View evidence</button>
         <button className="underline" onClick={() => run("export")} data-testid={`button-export-${r.id}`}>Export JSON (private host data)</button>
         <button className="underline" onClick={() => run("payload")} data-testid={`button-payload-${r.id}`}>Download .nc2</button>
+        {onRestart && <button className="underline" onClick={() => onRestart(r)} data-testid={`button-restart-${r.id}`}>Start a new capture from this context</button>}
       </div>
+      {r.previousRecordId && <p>New capture linked to retained record {r.previousRecordId}. Its previous receipt was not reopened.</p>}
       {msg && <p role="alert" className="text-amber-400">{msg}</p>}
       {view != null && <pre className="max-h-64 overflow-auto rounded bg-muted/30 p-2 text-[10px]">{JSON.stringify(view, null, 2)}</pre>}
     </li>
@@ -82,24 +87,38 @@ function Row({ r }: { r: NetworkNucleusRecord }) {
 
 export function NetworkNucleusEvidencePanel({ mode = "evidence" }: { mode?: "evidence" | "setup" }) {
   const qc = useQueryClient();
+  const auth = useAuth();
   const epoch = currentEpoch();
-  const scopedKey = [...getGetNetworkNucleusPathQueryKey(), epoch] as const;
-  const q = useGetNetworkNucleusPath({ request: req(), query: { queryKey: scopedKey } as never });
+  const ownerKey = `${auth.authSource ?? "none"}:${auth.userId ?? "none"}:${epoch}`;
+  const hosted = auth.authSource === "clerk";
+  const canRead = auth.isLoaded && auth.isSignedIn && auth.authSource === "platform" && auth.apiSessionStatus === "ready";
+  const scopedKey = [...getGetNetworkNucleusPathQueryKey(), ownerKey] as const;
+  const q = useGetNetworkNucleusPath({ request: req(), query: { queryKey: scopedKey,
+    enabled: canRead, retry: false, staleTime: 10000, refetchOnWindowFocus: true } });
   const collect = useCollectNetworkNucleusEvidence({ request: req() });
-  const [confirmed, setConfirmed] = useState(false);
+  const [confirmation, setConfirmation] = useState<{ owner: string; expiresAt: number; previous?: NetworkNucleusRecord } | null>(null);
+  const busy = useRef(false);
   const [err, setErr] = useState<string | null>(null);
-  useEffect(() => { setConfirmed(false); setErr(null); collect.reset(); }, [epoch]); // eslint-disable-line react-hooks/exhaustive-deps
-  const records = q.isError ? [] : q.data?.records ?? [];
+  useEffect(() => { setConfirmation(null); setErr(null); collect.reset(); }, [ownerKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const records = !canRead || q.isError ? [] : q.data?.records ?? [];
 
-  const onCollect = () => {
+  const onCollect = async () => {
+    if (!canRead || busy.current || !confirmation || confirmation.owner !== ownerKey ||
+        confirmation.expiresAt <= Date.now()) throw Error("confirmation_changed");
+    busy.current = true;
+    const requestedSession = getStoredToken();
     setErr(null);
-    collect.mutate({ data: { confirmReadOnly: true } }, {
-      onSuccess: () => { qc.invalidateQueries({ queryKey: scopedKey }); },
-      onError: () => {
-        qc.invalidateQueries({ queryKey: scopedKey });
+    try {
+      await collect.mutateAsync({ data: { confirmReadOnly: true,
+        ...(confirmation.previous ? { previousRecordId: confirmation.previous.id } : {}) } });
+      if (getStoredToken() === requestedSession) await qc.invalidateQueries({ queryKey: scopedKey });
+    } catch {
+      if (getStoredToken() === requestedSession) {
+        void qc.invalidateQueries({ queryKey: scopedKey });
         setErr("Collection did not complete. Retention was not confirmed. Saved records are being refreshed; check them before retrying.");
-      },
-    });
+      }
+      throw Error("capture_outcome_unconfirmed");
+    } finally { busy.current = false; }
   };
 
   return (
@@ -111,6 +130,8 @@ export function NetworkNucleusEvidencePanel({ mode = "evidence" }: { mode?: "evi
           Only the retained network-observation records below are live evidence here; the static compliance mappings on this page are not.
         </p>
       </header>
+      <NucleusSessionRecovery onRecovered={() => { void qc.invalidateQueries({ queryKey: getGetNetworkNucleusPathQueryKey() }); }} />
+      {hosted && <p role="status" className="text-sm text-amber-400">Local Mac Hub required. This hosted session cannot capture or read private local network evidence. Open the installed Hub on its own computer; signing in here will not change that requirement. <Link href="/full-hub-install" className="underline">Local Hub setup and recovery</Link></p>}
 
       {mode === "setup" && (
         <p className="text-xs text-foreground/60" data-testid="text-instructions">
@@ -120,7 +141,7 @@ export function NetworkNucleusEvidencePanel({ mode = "evidence" }: { mode?: "evi
       {q.isLoading && <div className="h-16 animate-pulse rounded bg-muted/30" data-testid="state-loading" />}
       {q.isError && (
         <div role="alert" className="text-xs text-amber-400" data-testid="state-error">
-          Could not read retained records. A verified local Hub session may be required.
+          Could not read retained records. Reconnect the local Hub session above; a hosted login cannot replace local identity or host eligibility.
           <button className="ml-2 underline" onClick={() => q.refetch()} data-testid="button-retry">Retry</button>
         </div>
       )}
@@ -128,28 +149,34 @@ export function NetworkNucleusEvidencePanel({ mode = "evidence" }: { mode?: "evi
         <p className="text-xs text-amber-400" data-testid="state-unavailable">Network → Nucleus capture is unavailable on this Hub. An approved Hub update or configuration (collector and local key) is needed before it can run.</p>
       )}
 
-      {mode === "setup" && !q.isError && q.data?.available && (
+      {canRead && mode === "setup" && !q.isError && q.data?.available && (
         <div className="space-y-2 rounded border border-border/60 p-3">
-          <label className="flex items-start gap-2 text-xs">
-            <input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} data-testid="checkbox-confirm-read-only" />
-            I confirm this is a read-only capture of bounded Mac Hub observations.
-          </label>
           <button
             className="rounded border border-cyan-500/40 px-3 py-1.5 text-xs disabled:opacity-40"
-            disabled={!confirmed || collect.isPending} onClick={onCollect} data-testid="button-collect">
+            disabled={collect.isPending} onClick={() => setConfirmation({ owner: ownerKey, expiresAt: Date.now() + 120000 })} data-testid="button-collect">
             {collect.isPending ? "Capturing, compressing, verifying..." : "Capture, compress, verify and save"}
           </button>
           {err && <p role="alert" className="text-xs text-amber-400" data-testid="state-collect-error">{err}</p>}
         </div>
       )}
 
-      {!q.isError && q.data && records.length === 0 && (
+      {canRead && !q.isError && q.data && records.length === 0 && (
         <p className="text-xs text-foreground/50" data-testid="state-empty">
           No retained records yet.{" "}
           {mode === "evidence" && <Link href="/network-nucleus" className="underline" data-testid="link-setup-empty">Open Network → Nucleus setup</Link>}
         </p>
       )}
-      {records.length > 0 && <ul className="space-y-2">{records.map(r => <Row key={r.id} r={r} />)}</ul>}
+      {records.length > 0 && <ul className="space-y-2">{records.map(r => <Row key={`${ownerKey}:${r.id}`} r={r}
+        onRestart={mode === "setup" && q.data?.available ? previous => setConfirmation({ owner: ownerKey, expiresAt: Date.now() + 120000, previous }) : undefined} />)}</ul>}
+      {canRead && confirmation?.owner === ownerKey && <ScopedActionDialog open onClose={() => setConfirmation(null)}
+        bindingKey={`${ownerKey}:${confirmation.previous?.id ?? "new"}`}
+        title="Allow one read-only Nucleus capture?"
+        description="Collect fresh bounded observations from this Mac, compress and verify exact bytes, then retain encrypted evidence. This does not start a shared service or grant codebook/PCM approval."
+        expiresAt={confirmation.expiresAt} onAllow={onCollect} denyLabel="Cancel capture"
+        details={{ Scope: "This native Mac Hub · current verified local owner", Profile: "NC2-LZ77 v2",
+          Context: confirmation.previous?.id ?? "New observation",
+          "Retained artifact": confirmation.previous?.artifactSha256 ?? "A new artifact will be generated",
+          "History": "A new record is created; closed evidence remains unchanged." }} />}
       {mode === "evidence" && records.length > 0 && (
         <Link href="/network-nucleus" className="text-xs underline" data-testid="link-setup">Back to Network → Nucleus setup</Link>
       )}

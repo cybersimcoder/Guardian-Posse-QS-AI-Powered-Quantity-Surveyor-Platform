@@ -25,6 +25,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiHeaders, getApiBase } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 import { setActiveProject, humanizeCalcSlug } from "@/lib/active-project";
 import { Pin, X as XIcon } from "lucide-react";
 import { useEffect as useEffectActive } from "react";
@@ -104,8 +105,10 @@ interface PinRowDTO {
 }
 function PinnedCalculatorsCard({ projectId }: { projectId: string }) {
   const qc = useQueryClient();
+  const auth = useAuth();
+  const ready = auth.isSignedIn && auth.apiSessionStatus === "ready";
   const { data: pins = [], isLoading } = useQuery<PinRowDTO[]>({
-    queryKey: ["calc-pins", Number(projectId)],
+    queryKey: ["calc-pins", Number(projectId), auth.authSource, auth.userId, auth.apiSessionEpoch ?? 0],
     queryFn: async () => {
       const r = await fetch(`${getApiBase()}/api/projects/${projectId}/calc-pins`, {
         headers: apiHeaders(),
@@ -113,11 +116,12 @@ function PinnedCalculatorsCard({ projectId }: { projectId: string }) {
       if (!r.ok) throw new Error("failed");
       return r.json();
     },
-    enabled: !!projectId,
+    enabled: !!projectId && ready,
   });
 
   const unpinMut = useMutation({
     mutationFn: async (calcPath: string) => {
+      if (!ready) throw new Error("Current API session required");
       const r = await fetch(
         `${getApiBase()}/api/projects/${projectId}/calc-pins?calcPath=${encodeURIComponent(calcPath)}`,
         { method: "DELETE", headers: apiHeaders() },

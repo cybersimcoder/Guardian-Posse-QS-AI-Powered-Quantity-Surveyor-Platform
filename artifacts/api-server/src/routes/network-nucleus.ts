@@ -33,7 +33,8 @@ export function createNetworkNucleusRouter(
   });
   router.post("/platform/network-nucleus", async (req, res) => {
     if (!CollectNetworkNucleusEvidenceBody.safeParse(req.body).success ||
-      !req.body || Object.keys(req.body).length !== 1 || req.body.confirmReadOnly !== true) {
+      !req.body || Object.keys(req.body).some(key => !["confirmReadOnly", "previousRecordId"].includes(key)) ||
+      req.body.confirmReadOnly !== true) {
       res.status(400).json({ error: "explicit_read_only_confirmation_required" }); return;
     }
     const scope = owner(req);
@@ -42,7 +43,8 @@ export function createNetworkNucleusRouter(
     if (!available()) { res.status(503).json({ error: "collector_or_custody_key_unavailable" }); return; }
     busy.add(scope);
     recent.set(scope, Date.now());
-    try { res.json(CollectNetworkNucleusEvidenceResponse.parse(await service.capture(scope))); }
+    try { res.json(CollectNetworkNucleusEvidenceResponse.parse(await (req.body.previousRecordId
+      ? service.capture(scope, req.body.previousRecordId) : service.capture(scope)))); }
     catch { res.status(503).json({ error: "network_evidence_capture_or_retention_failed" }); }
     finally { busy.delete(scope); }
   });

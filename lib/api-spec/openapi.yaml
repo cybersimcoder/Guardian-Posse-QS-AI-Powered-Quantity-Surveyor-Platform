@@ -6489,6 +6489,31 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/GuardianGovernorDenial" }
         "503": { description: Approval transaction unavailable }
+  /guardian-governor/decisions:
+    post:
+      operationId: decideGuardianGovernorProposal
+      summary: Record a compact human decision against an exact pending proposal
+      tags: [guardian-governor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GuardianGovernorDecisionInput" }
+      responses:
+        "201":
+          description: Decision and primary receipt committed; approval is not execution
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GuardianGovernorDecisionEnvelope" }
+        "200":
+          description: Existing approval returned without a second grant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GuardianGovernorDecisionEnvelope" }
+        "403":
+          description: Current verified actor cannot approve
+        "409":
+          description: Proposal expired, changed or no longer pending
   /guardian-governor/execute:
     post:
       operationId: executeGuardianGovernorValidation
@@ -8377,6 +8402,7 @@ components:
       required: [confirmReadOnly]
       properties:
         confirmReadOnly: { type: boolean, enum: [true] }
+        previousRecordId: { type: string, format: uuid }
     NetworkNucleusRecord:
       type: object
       required: [id, observedAt, source, codecProfile, inputBytes, codecBytes, retainedBytes, savedBytes, savingsPercent, inputSha256, compressedSha256, artifactSha256, exactBytesVerified, custody, sourceSignature, pcmAcceptance, measurementScope]
@@ -8398,6 +8424,8 @@ components:
         sourceSignature: { type: string }
         pcmAcceptance: { type: string }
         measurementScope: { type: string }
+        previousRecordId: { type: string, format: uuid }
+        previousArtifactSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
     NetworkNucleusPath:
       type: object
       required: [available, reason, records]
@@ -9260,6 +9288,26 @@ components:
         action: { type: string, enum: [record, hash] }
         payload:
           description: Supplied JSON value; hash.sha256 requires a text string. No executable shell/network payload.
+    GuardianGovernorDecisionInput:
+      type: object
+      additionalProperties: false
+      required: [projectId, proposalId, decision, expectedPayloadHash, expectedPolicyDigest]
+      properties:
+        projectId: { type: integer, minimum: 1 }
+        proposalId: { type: string, minLength: 1, maxLength: 120 }
+        decision: { type: string, enum: [approve, deny] }
+        expectedPayloadHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        expectedPolicyDigest: { type: string, pattern: "^[a-f0-9]{64}$" }
+    GuardianGovernorDecisionEnvelope:
+      type: object
+      required: [ok, decision, proposalId, receiptId]
+      properties:
+        ok: { type: boolean }
+        decision: { type: string, enum: [approve, deny] }
+        proposalId: { type: string }
+        receiptId: { type: integer }
+        leaseExpiresAt: { type: string, format: date-time }
+        replayed: { type: boolean }
     GuardianGovernorApprovalInput:
       type: object
       additionalProperties: false
@@ -9306,6 +9354,7 @@ components:
       required: [ok, proposals]
       properties:
         ok: { type: boolean }
+        canApprove: { type: boolean }
         proposals:
           type: array
           items: { $ref: "#/components/schemas/GuardianGovernorProposal" }
