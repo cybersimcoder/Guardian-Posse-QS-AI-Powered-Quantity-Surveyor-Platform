@@ -1,42 +1,36 @@
 ---
-name: Alderwake instructional style
-description: Project-specific direction for teaching concepts inside the Alderwake CCP story
+name: Alderwake narrative scope and terminology
+description: Source authority, dialogue, and historical scope for Ruth Danner's fictional CCP account
 ---
 
-Use concrete, test-like original scenarios that explicitly state the condition,
-the observed response, and the applicable rule. Do not rely on artistic teaching
-metaphors to make the reader infer the security distinction.
+The supplied answer selections and keys govern this fictional historical CMMC
+story, even where present-day policy or research would differ. Do not research
+new policy to correct, qualify, or replace those answers within this work.
 
-**Why:** On 2026-11-14, the user requested more exact, test-like comparisons in
-this learning story, rather than artistic metaphors. The fictional setting can
-remain, but the instructional point must be explicit.
+**Why:** The user expressly changed the scope: the material reflects a CCP
+perspective from several years earlier, and the supplied answers are to be
+assumed correct for this account. This supersedes the previous instruction to
+resolve differences using present-day authoritative publications.
 
-**How to apply:** When revising explanatory scenes, use actual records, device
-states, permissions, document defects, and clearly bounded practice cases.
-Explain why an observation supports one determination but not another. Use
-public authoritative rules to resolve simplified practice material; do not copy
-the supplied question wording, choices, or keyed explanations into the story.
+**How to apply:** Preserve negation in NOT-correct questions, but otherwise
+integrate each supplied answer affirmatively into the dialogue. Do not insert
+modern-policy corrections, competing deadlines, updated credential names, or
+current-versus-historical comparisons. Keep source tracking private to the
+editorial files, not the reader-facing story.
 
-Retain the source material's recognizable technical vocabulary in each original
-scenario instead of substituting generic or poetic labels.
+Remove references to screenshots, batches, exam preparation, and educational
+editing machinery from the story, its cover, contents, metadata, and footer.
+Keep assessment, examine, examination, security testing, test equipment, actual
+CMMC practices, and required employee/professional training in their proper
+operational meanings.
 
-**Why:** The user explicitly requested that words from the actual questions form
-the story's examples, so the reader can recognize the concept being taught.
+**Why:** The user wants the account to read as a fictional assessment, not as a
+commentary on assembling preparation material.
 
-**How to apply:** Name the actual asset, role, process, principle, and relevant
-rule. Reuse public technical terms, not the multiple-choice format; explain
-historical terminology when current authoritative material uses a different name.
-
-Put the answers explicitly in spoken dialogue, not only in narrative exposition.
-Develop the story as a realistic fictional assessment: connect observed evidence
-to applicable objectives and have the CCAs state MET or NOT MET where appropriate.
-Do not score vocabulary, legal, or procedural answers as security requirements.
-
-**Why:** The user distinguished answer coverage from question/concept coverage and
-requested a cumulative dialogue pass while continuing to supply screenshots.
-They subsequently confirmed continuing that same scope with further batches.
-
-**How to apply:** Address every supplied answer in context, including the negation
-in NOT-correct questions. Qualify historical or erroneous keys rather than teaching
-them as authoritative. Preserve Ruth's readiness role and distinguish initial
-findings, readiness repairs, hypothetical counterexamples, and verified closeout.
+**How to apply:** Use a short fictional-period disclaimer rather than explanations
+about question sources. Retain recognizable technical vocabulary and direct
+dialogue with condition, observed result, and applicable rule. Ruth remains the
+readiness CCP; the CCAs make MET/NOT MET determinations. Connect those decisions
+to evidence and preserve the distinction between preparation, initial findings,
+correction, and follow-up. Future additions should follow the same narrative
+scope, which the user has repeatedly confirmed.
