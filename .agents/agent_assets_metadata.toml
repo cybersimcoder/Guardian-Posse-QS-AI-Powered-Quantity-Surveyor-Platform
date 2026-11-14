@@ -4358,3 +4358,17 @@ mtime_ms = 1794682000467
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/147b38e1-4b19-4474-8003-54a5269a2727/72d6c3bf-1a13-4555-819b-114880d267d5"
 storage_version_token = "1794682019957618"
 content_type = "text/html"
+
+[[outputs]]
+id = "toT0QUwBEaAiEJ-12UphE"
+uri = "file://generated-artifacts/mac-signing/READ-ONLY-DEPENDENCY-DRIFT.html"
+type = "html"
+title = "RUN THIS — Read-only comparison of the stopped preparation"
+description = "Identifies changed relative files, hashes and executable modes without starting Node/pnpm, downloading, writing output, repairing, retrying or signing."
+logical_id = "eb9cbd91-4855-4eaa-85f2-034fbab9c5b6"
+content_hash = "sha256:80e17338566b8ded40f3c0d1555c03b56f457b37b8233d47a66fef5088f179e7"
+size = 8744
+mtime_ms = 1794682492084
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/eb9cbd91-4855-4eaa-85f2-034fbab9c5b6/01962fb0-9989-418f-8c87-f1d92bc4962b"
+storage_version_token = "1794682542866354"
+content_type = "text/html"

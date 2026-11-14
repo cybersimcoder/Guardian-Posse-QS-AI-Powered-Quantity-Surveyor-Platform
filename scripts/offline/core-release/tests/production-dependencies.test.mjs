@@ -19,7 +19,7 @@ const put = (root, name, value, mode = 0o644) => {
 };
 const git = (root, ...args) => execFileSync("git", ["-c", "core.hooksPath=/dev/null",
   "-C", root, ...args], { stdio: ["ignore", "pipe", "pipe"] }).toString().trim();
-function fixture(t, realTool, retainedMetadata = false) {
+function fixture(t, realTool, retainedMetadata = false, binMode = 0o755) {
   const root = fs.mkdtempSync(path.join(os.homedir(), "gp-dependency-test-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.join(root, "source"), build = path.join(root, "build"), records = path.join(root, "records");
@@ -37,7 +37,7 @@ function fixture(t, realTool, retainedMetadata = false) {
     exports: "./index.js", files: ["index.js", "data.txt", "LICENSE", "cli.js"],
     bin: { "fixture-tool": "./cli.js" }, scripts: { prepare: "exit 94", postinstall: "exit 95" } });
   put(source, "lib/runtime/index.js", "throw Error('DEPENDENCY_MUST_NEVER_EXECUTE');");
-  put(source, "lib/runtime/cli.js", "#!/usr/bin/env node\nthrow Error('BIN_MUST_NEVER_EXECUTE');", 0o755);
+  put(source, "lib/runtime/cli.js", "#!/usr/bin/env node\nthrow Error('BIN_MUST_NEVER_EXECUTE');", binMode);
   put(source, "lib/runtime/data.txt", "REQUIRED_RUNTIME_ASSET");
   put(source, "lib/runtime/LICENSE", "SYNTHETIC_LICENSE_MUST_BE_PRESERVED");
   put(source, "lib/dev/package.json", { name: "@fixture/dev", version: "1.0.0" });
@@ -395,6 +395,19 @@ test("actual pnpm offline deploy retains workspace assets/licenses and bins, omi
     assert.equal(fs.existsSync(path.join(payload, "@fixture/dev")), false);
     assert.ok(inventory(payload).files.some(row => row.path.endsWith("cli.js")));
     assert.equal(result.releaseReady, false);
+  });
+
+test("actual pnpm preserves a copied non-executable workspace bin without running it",
+  { skip: !realTool, timeout: 120000 }, async t => {
+    const f = fixture(t, realTool, false, 0o644);
+    const original = read(path.join(f.build, "lib/runtime/cli.js"));
+    const result = await api(f, { run: runPnpm });
+    const changed = read(path.join(f.output, "work/source/lib/runtime/cli.js"));
+    assert.equal(changed.sha256, original.sha256);
+    assert.equal(original.mode, 0o644);
+    assert.equal(changed.mode, 0o644);
+    assert.equal(read(path.join(f.build, "lib/runtime/cli.js")).mode, 0o644);
+    assert.equal(result.status, "PRODUCTION_DEPENDENCIES_STAGED_NOT_QUALIFIED");
   });
 
 test("actual package-manager timeout terminates its private process group and retains a bounded private log",

@@ -303,3 +303,17 @@ or partial output; never rename/delete it to reuse consent or automatically retr
 Do not ask for this same unchanged grant again. It does not authorize application
 execution, rebuilds, installation, state/services/devices, signing-key access,
 real signing, notarization or publication. Consent is not execution evidence.
+
+The operator returned a stopped connected-preparation receipt after pnpm
+execution was attempted: `STAGED_SOURCE_DRIFT` at production deployment.
+The connected-preparation grant is consumed. Preserve the output and caches;
+inspect exact working-file differences read-only before proposing any repair.
+
+**Why:** The stop did not identify its changed path, and a disposable Linux
+non-executable workspace-bin fixture did not reproduce it. Guessing a benign
+pnpm normalization or accepting hash/mode changes would bypass the evidence gate.
+
+**How to apply:** Do not retry the old command, reset its output or weaken
+validation. Compare retained/working bytes and source modes. Historical compiled
+inventories did not bind modes, so current-retained-mode comparisons must say so.
+Any changed procedure/new materialization attempt needs a separate decision.

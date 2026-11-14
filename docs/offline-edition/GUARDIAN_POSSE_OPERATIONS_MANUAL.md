@@ -2127,6 +2127,40 @@ Source check:
 python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_dependency_preparation_handoff.py'
 ```
 
+## WI-SIGN-32 — Inspect stopped dependency preparation without retrying
+
+The operator returned `DEPENDENCY_BUNDLE_STOPPED_PRESERVE_OUTPUT` during
+`PRODUCTION_DEPLOYMENT`, with `pnpmExecutionAttempted: true` and
+`reason: STAGED_SOURCE_DRIFT`. The connected-preparation grant is consumed.
+Preserve `~/GuardianPosse-production-dependencies.ccbab141b6e1`, all private
+logs/store/cache, the earlier tool staging, original source and retained build.
+Do not retry or rename/delete output to reuse consent.
+
+1. Run the self-contained read-only comparison produced by
+   `scripts/offline/core-release/render_dependency_drift.py`. It starts only
+   system Python; no Node, pnpm, network, application, repair, output creation,
+   installation, services or signing.
+2. The comparison checks the stopped receipt against the operator-returned
+   semantic observation and the original build receipt/inventory hashes.
+   It compares all inventoried retained and working files and prints at most
+   40 relative paths with sizes, hashes, types and executable-mode differences.
+   It never prints file contents, manifests or private logs.
+3. Source modes are bound by the source inventory. Compiled-file modes are
+   compared to the **current retained file**: their historical inventory did
+   not record modes. This cannot independently establish historical modes.
+4. Return JSON between `GP_DEPENDENCY_DRIFT_BEGIN` and `GP_DEPENDENCY_DRIFT_END`.
+   Even zero differences now cannot erase the earlier stop, qualify the
+   candidate, authorize changes, or restart the consumed preparation attempt.
+
+A disposable Linux real-pnpm test did **not** reproduce the stop merely by
+providing a non-executable workspace bin. Do not infer the Mac's changed file
+or cause from that hypothesis. No producer integrity check has been relaxed.
+
+```sh
+python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_dependency_drift.py'
+node --test scripts/offline/core-release/tests/production-dependencies.test.mjs
+```
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.
