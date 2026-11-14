@@ -9,6 +9,7 @@ import { spawn } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { hash, insist, within, relative, directory, read, json, inventory,
   copyRows, toolReview, inspectTool } from "./production-dependency-inputs.mjs";
+import { workspacePolicy } from "./retained-build-compatibility.mjs";
 
 const { inspectSource, readInput } = createRequire(import.meta.url)("../mac-isolated-build-source.cjs");
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -20,6 +21,8 @@ const flags = {
   "--build-records": "buildRecords", "--build-receipt-sha256": "buildReceiptSha256",
   "--pnpm-root": "pnpmRoot", "--pnpm-review": "pnpmReview", "--pnpm-review-sha256": "pnpmReviewSha256",
   "--node-receipt": "nodeReceipt", "--node-receipt-sha256": "nodeReceiptSha256", "--output": "output",
+  "--compatibility-policy": "compatibilityPolicy",
+  "--compatibility-policy-sha256": "compatibilityPolicySha256",
 };
 
 function buildInputs(options) {
@@ -81,10 +84,11 @@ function buildInputs(options) {
     "BUILD_SNAPSHOT_LIMIT");
   const api = JSON.parse(read(path.join(source, API, "package.json"), 2 * 1024 ** 2).bytes);
   const root = JSON.parse(read(path.join(source, "package.json"), 2 * 1024 ** 2).bytes);
-  insist(/^@workspace\/[a-z0-9._-]+$/.test(api.name ?? "") &&
-    root.packageManager === "pnpm@10.26.1" && root.engines?.node === "22.x", "PINNED_WORKSPACE_POLICY_REQUIRED");
+  insist(/^@workspace\/[a-z0-9._-]+$/.test(api.name ?? ""), "PINNED_WORKSPACE_POLICY_REQUIRED");
+  const policy = workspacePolicy({ options, snapshot, source, receipt, root,
+    preparationNode: NODE_POLICY.release.slice(1) });
   insist(rows.some(row => row.path === `${API}/dist/index.mjs`), "COMPILED_API_ENTRY_REQUIRED");
-  return { snapshot, source, records, rows, receipt, apiName: api.name };
+  return { snapshot, source, records, rows, receipt, policy, apiName: api.name };
 }
 
 export function nodeEvidence(file, pin) {
@@ -107,6 +111,9 @@ function preflight(options) {
   insist(options.mode !== "plan" || (!options.output && !options.fetch), "PLAN_IS_READ_ONLY");
   const build = buildInputs(options);
   const tool = toolReview(directory(options.pnpmRoot), options.pnpmReview, options.pnpmReviewSha256);
+  if (build.policy.basis === "EXACT_RETAINED_SOURCE_EXTERNAL_POLICY")
+    insist(tool.files.find(row => row.path === tool.entry)?.sha256 === build.policy.pnpmEntrySha256,
+      "RETAINED_PNPM_ENTRY_DIFFERS_FROM_REVIEWED_TOOL");
   const node = nodeEvidence(options.nodeReceipt, options.nodeReceiptSha256);
   return { ...build, tool, node };
 }
@@ -210,7 +217,9 @@ export async function materializeDependencies(options, { runtime = verifyRuntime
   const report = {
     schema: "gp.production-dependency-bundle.v1", status: "DEPENDENCY_PLAN_NOT_EXECUTED",
     sourceCommit: prepared.snapshot.pin, buildReceiptSha256: options.buildReceiptSha256,
-    producerModules: ["materialize-production-dependencies.mjs", "production-dependency-inputs.mjs"]
+    workspacePolicy: prepared.policy,
+    producerModules: ["materialize-production-dependencies.mjs", "production-dependency-inputs.mjs",
+      "retained-build-compatibility.mjs"]
       .map(name => ({ path: name, sha256: read(path.join(HERE, name)).sha256 })),
     pnpmToolReviewSha256: options.pnpmReviewSha256, nodeReceiptSha256: options.nodeReceiptSha256,
     apiPackage: prepared.apiName, pnpm: "10.26.1", layout: "PNPM_HOISTED_REGULAR_FILES",
@@ -238,7 +247,7 @@ export async function materializeDependencies(options, { runtime = verifyRuntime
   for (const input of [prepared.snapshot.source, prepared.source, prepared.records, options.pnpmRoot,
     path.join(os.homedir(), prepared.node.privateRuntimeFolder.slice(2))])
     insist(!within(input, output) && !within(output, input), "SEPARATE_OUTPUT_REQUIRED");
-  for (const file of [options.nodeReceipt, options.pnpmReview])
+  for (const file of [options.nodeReceipt, options.pnpmReview, options.compatibilityPolicy].filter(Boolean))
     insist(!within(output, file), "SEPARATE_OUTPUT_REQUIRED");
   fs.mkdirSync(output, { mode: 0o700 }); // Exclusive; never reuse or remove an earlier attempt.
   const receipt = path.join(output, "dependency-bundle-receipt.json");
@@ -286,6 +295,7 @@ export async function materializeDependencies(options, { runtime = verifyRuntime
     insist(equal(inventory(path.join(work, "tool")).files, prepared.tool.files), "STAGED_TOOL_DRIFT");
     const after = preflight(options);
     insist(equal(after.rows, prepared.rows), "RETAINED_BUILD_DRIFT");
+    insist(equal(after.policy, prepared.policy), "RETAINED_COMPATIBILITY_POLICY_DRIFT");
     insist(equal(deploymentInventory(deployed, work).files, candidate.files), "DEPLOYMENT_DRIFT");
     runtime(prepared);
     const proposal = {

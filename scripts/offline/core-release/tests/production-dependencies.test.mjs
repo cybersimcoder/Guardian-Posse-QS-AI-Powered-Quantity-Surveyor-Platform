@@ -19,12 +19,14 @@ const put = (root, name, value, mode = 0o644) => {
 };
 const git = (root, ...args) => execFileSync("git", ["-c", "core.hooksPath=/dev/null",
   "-C", root, ...args], { stdio: ["ignore", "pipe", "pipe"] }).toString().trim();
-function fixture(t, realTool) {
+function fixture(t, realTool, retainedMetadata = false) {
   const root = fs.mkdtempSync(path.join(os.homedir(), "gp-dependency-test-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.join(root, "source"), build = path.join(root, "build"), records = path.join(root, "records");
   fs.mkdirSync(source, { mode: 0o700 });
-  put(source, "package.json", { private: true, packageManager: "pnpm@10.26.1", engines: { node: "22.x" } });
+  put(source, "package.json", retainedMetadata ? { private: true } :
+    { private: true, packageManager: "pnpm@10.26.1", engines: { node: "22.x" } });
+  put(source, "artifacts/api-server/build.ts", "// fixture compiler metadata; never execute\n");
   put(source, "pnpm-workspace.yaml", "packages:\n - 'artifacts/*'\n - 'lib/*'\n");
   put(source, ".gitignore", "node_modules/\n");
   put(source, ".pnpmfile.cjs", "throw Error('PNPMFILE_MUST_NEVER_EXECUTE');");
@@ -63,6 +65,8 @@ function fixture(t, realTool) {
     schema: "gp.mac-hub.isolated-build.v1", status: "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED",
     sourceCommit: pin, originalSourceReverification: "PASS", installHooks: "DISABLED",
     platform: "darwin", architecture: "arm64", productionReady: false, artifactCount: 1,
+    node: "26.10.0", pnpm: "10.26.1", requiredPnpm: "10.26.1",
+    pnpmEntrySha256: "b".repeat(64), sourceInventorySha256: hash(Buffer.from(JSON.stringify(sourceRows))),
     postbuildSourceInventorySha256: hash(fs.readFileSync(post)),
     artifactInventorySha256: hash(fs.readFileSync(artifacts)), generatedSourceChanges: [],
   }, 0o600);
@@ -71,6 +75,9 @@ function fixture(t, realTool) {
     put(tool, "package.json", { name: "pnpm", version: "10.26.1" });
     put(tool, "bin/pnpm.cjs", "throw Error('FAKE_TOOL_NEVER_RUN');");
   }
+  const buildReceipt = JSON.parse(fs.readFileSync(receipt));
+  buildReceipt.pnpmEntrySha256 = hash(fs.readFileSync(path.join(tool, "bin/pnpm.cjs")));
+  fs.writeFileSync(receipt, JSON.stringify(buildReceipt, null, 2) + "\n");
   const toolFile = put(root, "pnpm-review.json", { schema: "gp.pnpm-tool-review.v1",
     version: "10.26.1", entry: "bin/pnpm.cjs", files: inventory(tool).files }, 0o600);
   const nodeFile = put(root, "node-receipt.json", {
@@ -99,8 +106,109 @@ function fixture(t, realTool) {
   };
   return { root, source, build, records, tool, receipt, options, output, run, calls };
 }
+function retainedPolicy(f, approval = "NOT_GRANTED", patch = {}) {
+  const receipt = JSON.parse(fs.readFileSync(f.receipt));
+  const sourceFiles = Object.fromEntries(["package.json", "artifacts/api-server/package.json",
+    "artifacts/api-server/build.ts", "pnpm-lock.yaml", "pnpm-workspace.yaml"]
+    .map(name => [name, hash(fs.readFileSync(path.join(f.source, name)))]));
+  const file = put(f.root, "compatibility-policy.json", {
+    schema: "gp.retained-build-dependency-policy.v1", approval,
+    purpose: "PRODUCTION_DEPENDENCY_CANDIDATE_ONLY", sourceCommit: f.options.expectedSource,
+    sourceInventorySha256: receipt.sourceInventorySha256,
+    buildReceiptSha256: f.options.buildReceiptSha256, buildNode: receipt.node,
+    preparationNode: "22.23.5", pnpmVersion: "10.26.1", pnpmEntrySha256: receipt.pnpmEntrySha256,
+    sourceFiles, nativeCompatibility: "NOT_QUALIFIED", releaseReady: false, ...patch,
+  }, 0o600);
+  f.options.compatibilityPolicy = file;
+  f.options.compatibilityPolicySha256 = hash(fs.readFileSync(file));
+}
 const api = (f, extra = {}) => materializeDependencies({ ...f.options, mode: "materialize", output: f.output },
   { runtime() {}, run: f.run, ...extra });
+
+test("retained source still refuses without an explicit compatibility policy", async t => {
+  const f = fixture(t, undefined, true);
+  await assert.rejects(materializeDependencies(f.options), /PINNED_WORKSPACE_POLICY_REQUIRED/);
+});
+test("exact retained source proposal permits read-only planning, never materialization", async t => {
+  const f = fixture(t, undefined, true);
+  retainedPolicy(f);
+  const before = fs.readdirSync(f.root);
+  const report = await materializeDependencies(f.options, { run() { assert.fail("executed"); } });
+  assert.equal(report.workspacePolicy.approvalRequired, true);
+  assert.equal(report.workspacePolicy.nativeCompatibility, "NOT_QUALIFIED");
+  assert.equal(report.releaseReady, false);
+  assert.deepEqual(before, fs.readdirSync(f.root));
+  await assert.rejects(api(f), /RETAINED_COMPATIBILITY_SEPARATE_OPERATOR_APPROVAL_REQUIRED/);
+  assert.equal(fs.existsSync(f.output), false);
+  assert.deepEqual(f.calls, []);
+});
+test("separately approved retained policy preserves source and never qualifies native runtime", async t => {
+  const f = fixture(t, undefined, true);
+  retainedPolicy(f, "OPERATOR_APPROVED_DEPENDENCY_PREPARATION_ONLY");
+  const original = fs.readFileSync(path.join(f.build, "package.json"));
+  const report = await api(f);
+  assert.equal(report.workspacePolicy.approvalRequired, false);
+  assert.equal(report.workspacePolicy.nativeCompatibility, "NOT_QUALIFIED");
+  assert.equal(report.dependencyClosure, "NOT_QUALIFIED");
+  assert.equal(report.releaseReady, false);
+  assert.deepEqual(fs.readFileSync(path.join(f.build, "package.json")), original);
+});
+for (const [label, patch, reason] of [
+  ["wrong source", { sourceCommit: "c".repeat(40) }, /IDENTITY_MISMATCH/],
+  ["wrong receipt", { buildReceiptSha256: "c".repeat(64) }, /IDENTITY_MISMATCH/],
+  ["wrong Node", { preparationNode: "26.10.0" }, /IDENTITY_MISMATCH/],
+  ["wrong pnpm", { pnpmVersion: "10.27.0" }, /IDENTITY_MISMATCH/],
+  ["wrong entry", { pnpmEntrySha256: "d".repeat(64) }, /IDENTITY_MISMATCH/],
+  ["missing files", { sourceFiles: {} }, /EXACT_COMPATIBILITY_SOURCE_FILES_REQUIRED/],
+  ["forged readiness", { releaseReady: true }, /EXPLICIT_RETAINED_COMPATIBILITY_POLICY_REQUIRED/],
+  ["unknown authority", { approval: "APPROVED" }, /EXPLICIT_RETAINED_COMPATIBILITY_POLICY_REQUIRED/],
+]) test(`retained compatibility policy refuses ${label}`, async t => {
+  const f = fixture(t, undefined, true);
+  retainedPolicy(f, "NOT_GRANTED", patch);
+  await assert.rejects(materializeDependencies(f.options), reason);
+  assert.deepEqual(f.calls, []);
+  assert.equal(fs.existsSync(f.output), false);
+});
+test("retained policy is not an override for source with declared toolchain metadata", async t => {
+  const f = fixture(t);
+  retainedPolicy(f);
+  await assert.rejects(materializeDependencies(f.options), /ONLY_FOR_MISSING_SOURCE_METADATA/);
+});
+test("retained policy refuses tampered policy bytes even with approval unchanged", async t => {
+  const f = fixture(t, undefined, true);
+  retainedPolicy(f);
+  fs.appendFileSync(f.options.compatibilityPolicy, "\n");
+  await assert.rejects(materializeDependencies(f.options), /INPUT_HASH_MISMATCH/);
+});
+test("retained policy refuses a wrong source-file digest", async t => {
+  const f = fixture(t, undefined, true);
+  retainedPolicy(f);
+  const policy = JSON.parse(fs.readFileSync(f.options.compatibilityPolicy));
+  policy.sourceFiles["package.json"] = "e".repeat(64);
+  retainedPolicy(f, "NOT_GRANTED", { sourceFiles: policy.sourceFiles });
+  await assert.rejects(materializeDependencies(f.options), /COMPATIBILITY_SOURCE_BYTES_MISMATCH/);
+});
+test("retained policy requires the build pnpm entry to match the reviewed full tool", async t => {
+  const f = fixture(t, undefined, true);
+  const receipt = JSON.parse(fs.readFileSync(f.receipt));
+  receipt.pnpmEntrySha256 = "9".repeat(64);
+  fs.writeFileSync(f.receipt, JSON.stringify(receipt));
+  f.options.buildReceiptSha256 = hash(fs.readFileSync(f.receipt));
+  retainedPolicy(f);
+  await assert.rejects(materializeDependencies(f.options), /RETAINED_PNPM_ENTRY_DIFFERS_FROM_REVIEWED_TOOL/);
+});
+test("retained policy drift during deployment stops and preserves failed output", async t => {
+  const f = fixture(t, undefined, true);
+  retainedPolicy(f, "OPERATOR_APPROVED_DEPENDENCY_PREPARATION_ONLY");
+  const original = f.run;
+  await assert.rejects(api(f, { run: async (...args) => {
+    const result = await original(...args);
+    if (!args[1].includes("--version")) fs.appendFileSync(f.options.compatibilityPolicy, "\n");
+    return result;
+  } }), /INPUT_HASH_MISMATCH/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(f.output,
+    "dependency-bundle-receipt.json"))).status, "DEPENDENCY_BUNDLE_STOPPED_PRESERVE_OUTPUT");
+});
 
 test("plan is read-only and never starts a package manager or creates output", async t => {
   const f = fixture(t), before = fs.readdirSync(f.root);

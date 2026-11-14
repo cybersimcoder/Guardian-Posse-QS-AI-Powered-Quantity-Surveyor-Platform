@@ -1952,6 +1952,37 @@ Source checks:
 python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_retained_build_readonly.py'
 ```
 
+## WI-SIGN-28 — Review an exact retained-source dependency policy
+
+**Host for review:** source-review workspace; no target changes.
+**Purpose:** preserve a completed historical build while explicitly resolving
+missing root toolchain declarations. Do not rewrite or relabel retained source.
+
+1. Retain the WI-SIGN-27 report and its limits. Matching compiled bytes do not
+   establish runtime compatibility, publisher authenticity or signing authority.
+2. Review `RETAINED_BUILD_DEPENDENCY_POLICY_PROPOSAL.json` under
+   `scripts/offline/core-release/`. Its proposal binds one exact source, receipt,
+   source inventory, actual compiler Node, preparation Node and pnpm identity,
+   plus independently reviewed hashes of the root/API manifests, compiler,
+   lockfile and workspace configuration. It is not a new build receipt.
+3. Obtain explicit operator approval for **that exact source-policy alternative**
+   before creating an approved policy. The committed proposal remains NOT_GRANTED.
+   Do not request the already-approved GP signer identities again.
+4. The maintained producer's optional `--compatibility-policy` and
+   `--compatibility-policy-sha256` arguments may use the proposal for `--plan`.
+   Unknown paths, wrong source/tool bytes and missing approvals stop. The original
+   clean-source, complete staged-source/artifact and full-tool checks still apply.
+5. After policy approval, deliver one exact, verified Mac planning command with
+   known private paths. Do not invent source/tool paths or update a working Hub.
+6. Downloads/copying and package-manager execution require separate approval of
+   the actual preparation command. Even an approved compatibility policy is not
+   permission to launch applications, install, alter services, sign, notarize or
+   publish. Keep runtime/native acceptance and exact-byte release gates separate.
+
+Reference and source checks: `PRODUCTION_DEPENDENCIES.md` and its focused test
+command. No change to installed Node or a repeat of certificate probes is needed
+to review this alternative.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

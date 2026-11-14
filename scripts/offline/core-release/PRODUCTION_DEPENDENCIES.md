@@ -62,6 +62,37 @@ Do not execute with unknown paths, pins or unreviewed tools.
 
 ## Explicit materialization
 
+### Exact retained builds without root toolchain metadata
+
+The default source-declared Node/pnpm gate is unchanged. A completed retained
+build lacking **both** root `packageManager` and `engines` may instead use an
+explicit reviewed policy with `--compatibility-policy <file>` and
+`--compatibility-policy-sha256 <external-hash>`. See WI-SIGN-28 in the manual.
+This is not a generic allow flag or authority to update source manifests.
+
+The `gp.retained-build-dependency-policy.v1` document binds one source commit,
+original source-inventory hash, build-receipt hash, actual build Node, preparation
+Node, pnpm version/entry, and exact hashes of the root/API package manifests,
+API compiler, frozen lockfile and workspace file. Each file must match both the
+independently pinned canonical source and retained source. The historical pnpm
+entry must also match the independently reviewed full tool. All other original
+source/build/tool/runtime checks remain in force.
+
+`RETAINED_BUILD_DEPENDENCY_POLICY_PROPOSAL.json` is **NOT_GRANTED** and permits
+only planning. It does not approve the recorded Node 26 runtime, execute pnpm,
+download packages or authorize a deployment. Only separate explicit operator
+approval may yield an `OPERATOR_APPROVED_DEPENDENCY_PREPARATION_ONLY` document,
+with a newly retained external hash. Never merely relabel a proposal to make a
+blocked operation pass. A policy delivered with its own hash is not independent
+attestation, and this local CLI cannot authenticate the operator's identity.
+
+The compatibility document is reverified after preparation. A changed hash,
+wrong source/receipt/Node/manager/file, additional policy field or incomplete
+approval stops the operation. Candidate dependencies remain unqualified even
+after an approved preparation; Node syntax/import/native ABI/data behavior and
+full resource assembly remain separate gates. Do not execute this reference
+with unknown private paths or treat source tests as a successful Mac plan.
+
 After separate approval for that exact Mac operation, use the same reviewed
 inputs with `--materialize --output "$NEW_PRIVATE_OUTPUT"`.
 By default the manager runs **offline with no fallback**, in a fresh empty
