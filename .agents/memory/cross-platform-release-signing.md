@@ -331,5 +331,18 @@ must not override target evidence or justify accepting arbitrary mode changes.
 Any normalization must be an explicitly approved, exact-path/size/hash/manifest
 rule for a fresh private copy, recorded separately from historical evidence.
 Never chmod retained builds or consumed attempts or relax general integrity
-checks. The proposed policy is not yet approved or implemented, and does not
-grant another native preparation attempt.
+checks. The operator has now approved **permission policy only**, allowing its
+source implementation/tests, not another native preparation attempt.
+
+Use a separately recorded, fresh normalized input copy and the unchanged strict
+producer rather than adding general mode exceptions to historical procedure bytes.
+
+**Why:** This preserves the previously reviewed procedure and all its strict
+source-mode checks while making the one intentional copy transformation explicit.
+It avoids altering retained artifacts or treating newly normalized permissions
+as historical build evidence.
+
+**How to apply:** Carry the copy transformation and original-input reverification
+with any future candidate. A separate exact-command review must precede all new
+Mac staging, manager execution or downloads. Source fixtures, including real
+offline pnpm, are not native acceptance; policy approval grants no execution.

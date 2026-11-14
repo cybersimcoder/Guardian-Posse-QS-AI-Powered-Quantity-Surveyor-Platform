@@ -185,6 +185,51 @@ changed. No app is launched, installed, signed, notarized, published or marked r
 
 ## Source verification
 
+### Exact compiled-CLI copy-mode policy
+
+The operator approved **permission policy only** for the observed
+`lib/nucleus-sdk/dist/bin/nucleus-field.js` executable-bit change.
+`DEPENDENCY_EXECUTABLE_MODE_POLICY_PROPOSAL.json` is preserved unchanged.
+The separate approved document is
+`DEPENDENCY_EXECUTABLE_MODE_POLICY_APPROVED.json`, SHA-256:
+`114ea642b994627d1f2ac1cb20cb973b3fa6018dbdf7485a65c161396d6a763f`.
+Its `executionAuthorized` remains **false**. Approval of that document does not
+grant another Mac command, download, application launch or signing operation.
+
+`compiled-cli-copy-preparation.mjs` implements this as a **new producer**, not a
+change to the previously delivered nine-file procedure or the strict producer:
+
+1. Reuse the original producer's read-only plan to verify clean canonical source,
+   exact retained source/compiled inventories, tool review, Node receipt and
+   compatibility policy. Verify the exact stopped receipt and external mode-policy
+   hashes, source-pinned bin manifest, and compiled artifact path/size/hash.
+2. A proposal can only plan. Materialization additionally requires the separately
+   approved mode-policy marker and an explicitly selected new operation. The
+   source CLI does not authenticate an operator or supply execution consent.
+3. Only after a future exact-command approval and qualified runtime check, claim
+   a fresh, disjoint private output. Never reuse or nest under the consumed output.
+   Copy inventoried retained inputs to `normalized-build-source/`, preserving
+   every byte and other mode. Require a new owned, single-link regular file for
+   the exact CLI; verify descriptor-bound bytes, set only its copied mode to
+   `0755`, and verify identity/bytes/modes afterward.
+4. Retain `copy-input-inventory.json` and immutable
+   `compiled-cli-copy-transformation.json`, hash-bound in
+   `copy-mode-preparation-receipt.json`. They record the **current retained copy**
+   mode, not historical compiled-mode attestation.
+5. Invoke the **unchanged** strict producer using that explicitly normalized
+   input copy, original byte-bound build records, and a new sibling
+   `dependency-candidate/`. Its staged-source integrity checks remain enabled.
+   Reverify original retained inputs, manifest, policy and stopped receipt after
+   deployment. Failure preserves the new claim and all partial evidence.
+
+Successful source execution is only
+`MODE_AWARE_DEPENDENCY_CANDIDATE_NOT_QUALIFIED`, never native acceptance, signing
+or release readiness. Keep the outer transformation/receipt with the downstream
+dependency evidence; never present the normalized copy as an untouched historical
+build. A future command must account for both the normalized input copy and the
+strict producer's own working copy and dependency store. No such command has
+been approved or run on the Mac under the policy-only grant.
+
 ```sh
 node --test scripts/offline/core-release/tests/production-dependencies.test.mjs
 ```

@@ -2180,6 +2180,44 @@ python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_d
 node --test scripts/offline/core-release/tests/production-dependencies.test.mjs
 ```
 
+## WI-SIGN-33 — Approved compiled-CLI permission policy, no execution grant
+
+The operator selected **Approve permission policy only**. The original proposal
+remains `NOT_GRANTED`; the separate
+`DEPENDENCY_EXECUTABLE_MODE_POLICY_APPROVED.json` records the exact-file policy
+approval with `executionAuthorized: false`. Approved document SHA-256:
+`114ea642b994627d1f2ac1cb20cb973b3fa6018dbdf7485a65c161396d6a763f`.
+
+**Implemented, source-tested, not Mac-qualified:** the new
+`compiled-cli-copy-preparation.mjs` verifies the declared bin manifest, source,
+build/stopped receipts and the one compiled CLI's path, size and hash. In a
+future separately authorized operation it will create a new private input copy,
+set only this copied CLI to `0755`, record its input inventory/transformation
+and pass that normalized copy to the **unchanged** strict dependency producer.
+It never chmods the original build, selected source or either consumed attempt.
+
+All other byte/mode/runtime/tool/policy checks remain active. The original
+nine-file procedure and delivered commands are unchanged; do not rerun them.
+The compiled mode basis remains current-retained-file comparison, not
+historical mode attestation. Keep the outer transformation receipt alongside
+the future dependency evidence; a normalized copy is not the historical build.
+
+Source verification covers a compiled (not merely tracked-source) CLI, policy
+and metadata mismatches, unrelated drift, preserved failures, original-input
+reverification, and actual offline pnpm deployment with code/hook sentinels.
+Linux fixtures with injected runtime checks do not qualify a Mac execution.
+
+**No enabled Mac command has been issued for this new producer.** A future
+handoff must receive its own exact-command approval and stage the new module
+and approved policy in a fresh location, without overwriting old procedure
+bytes. Native dependency/import/data/ABI acceptance, resource assembly,
+application execution, installation, keys/signing/notarization and publication
+remain separate and unauthorized by this grant.
+
+```sh
+node --test scripts/offline/core-release/tests/production-dependencies.test.mjs
+```
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

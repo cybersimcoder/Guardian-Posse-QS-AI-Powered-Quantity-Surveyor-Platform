@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { materializeDependencies, main, nodeEvidence, pnpmArguments, childEnvironment,
   runPnpm, deploymentInventory } from "../materialize-production-dependencies.mjs";
 import { hash, read, inventory, inspectTool, toolReview, relative } from "../production-dependency-inputs.mjs";
+import { prepareCompiledCliCopy, main as copyModeMain } from "../compiled-cli-copy-preparation.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const policy = JSON.parse(fs.readFileSync(path.join(HERE, "../NODE_BUILD_EXECUTION_POLICY.json")));
@@ -19,7 +20,7 @@ const put = (root, name, value, mode = 0o644) => {
 };
 const git = (root, ...args) => execFileSync("git", ["-c", "core.hooksPath=/dev/null",
   "-C", root, ...args], { stdio: ["ignore", "pipe", "pipe"] }).toString().trim();
-function fixture(t, realTool, retainedMetadata = false, binMode = 0o755) {
+function fixture(t, realTool, retainedMetadata = false, binMode = 0o755, compiledBin = false) {
   const root = fs.mkdtempSync(path.join(os.homedir(), "gp-dependency-test-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.join(root, "source"), build = path.join(root, "build"), records = path.join(root, "records");
@@ -34,8 +35,9 @@ function fixture(t, realTool, retainedMetadata = false, binMode = 0o755) {
     dependencies: { "@fixture/lib": "workspace:*" }, devDependencies: { "@fixture/dev": "workspace:*" },
     scripts: { prepack: "exit 91", prepare: "exit 92", postinstall: "exit 93" } });
   put(source, "lib/runtime/package.json", { name: "@fixture/lib", version: "1.0.0",
-    exports: "./index.js", files: ["index.js", "data.txt", "LICENSE", "cli.js"],
-    bin: { "fixture-tool": "./cli.js" }, scripts: { prepare: "exit 94", postinstall: "exit 95" } });
+    exports: "./index.js", files: ["index.js", "data.txt", "LICENSE", compiledBin ? "dist" : "cli.js"],
+    bin: { "fixture-tool": compiledBin ? "dist/bin/cli.js" : "./cli.js" },
+    scripts: { prepare: "exit 94", postinstall: "exit 95" } });
   put(source, "lib/runtime/index.js", "throw Error('DEPENDENCY_MUST_NEVER_EXECUTE');");
   put(source, "lib/runtime/cli.js", "#!/usr/bin/env node\nthrow Error('BIN_MUST_NEVER_EXECUTE');", binMode);
   put(source, "lib/runtime/data.txt", "REQUIRED_RUNTIME_ASSET");
@@ -59,12 +61,19 @@ function fixture(t, realTool, retainedMetadata = false, binMode = 0o755) {
   const compiled = put(build, "artifacts/api-server/dist/index.mjs", "throw Error('API_MUST_NEVER_EXECUTE');");
   const artifact = { path: "artifacts/api-server/dist/index.mjs", bytes: fs.statSync(compiled).size,
     sha256: hash(fs.readFileSync(compiled)) };
+  const artifactRows = [artifact];
+  if (compiledBin) {
+    const bin = put(build, "lib/runtime/dist/bin/cli.js",
+      "#!/usr/bin/env node\nthrow Error('COMPILED_BIN_MUST_NEVER_EXECUTE');", 0o644);
+    artifactRows.push({ path: "lib/runtime/dist/bin/cli.js", bytes: fs.statSync(bin).size,
+      sha256: hash(fs.readFileSync(bin)) });
+  }
   const post = put(records, "postbuild-source-inventory.json", sourceRows, 0o600);
-  const artifacts = put(records, "build-artifact-inventory.json", [artifact], 0o600);
+  const artifacts = put(records, "build-artifact-inventory.json", artifactRows, 0o600);
   const receipt = put(records, "build-receipt.json", {
     schema: "gp.mac-hub.isolated-build.v1", status: "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED",
     sourceCommit: pin, originalSourceReverification: "PASS", installHooks: "DISABLED",
-    platform: "darwin", architecture: "arm64", productionReady: false, artifactCount: 1,
+    platform: "darwin", architecture: "arm64", productionReady: false, artifactCount: artifactRows.length,
     node: "26.10.0", pnpm: "10.26.1", requiredPnpm: "10.26.1",
     pnpmEntrySha256: "b".repeat(64), sourceInventorySha256: hash(Buffer.from(JSON.stringify(sourceRows))),
     postbuildSourceInventorySha256: hash(fs.readFileSync(post)),
@@ -124,6 +133,190 @@ function retainedPolicy(f, approval = "NOT_GRANTED", patch = {}) {
 }
 const api = (f, extra = {}) => materializeDependencies({ ...f.options, mode: "materialize", output: f.output },
   { runtime() {}, run: f.run, ...extra });
+
+const COPY_APPROVED = "OPERATOR_APPROVED_EXACT_COMPILED_CLI_COPY_MODE";
+const COMPILED_BIN = "lib/runtime/dist/bin/cli.js";
+function compiledCopyPolicy(f, approval = COPY_APPROVED, mutate = () => {}) {
+  const template = JSON.parse(fs.readFileSync(path.join(HERE, "../DEPENDENCY_EXECUTABLE_MODE_POLICY_PROPOSAL.json")));
+  const stopped = put(f.root, "consumed/dependency-bundle-receipt.json", {
+    schema: "gp.production-dependency-bundle.v1", status: "DEPENDENCY_BUNDLE_STOPPED_PRESERVE_OUTPUT",
+    phase: "PRODUCTION_DEPLOYMENT", reason: "STAGED_SOURCE_DRIFT", pnpmExecutionAttempted: true,
+    payloadExecuted: false, releaseReady: false, sourceCommit: f.options.expectedSource,
+    buildReceiptSha256: f.options.buildReceiptSha256,
+  }, 0o600);
+  const item = read(path.join(f.build, COMPILED_BIN));
+  const policy = { ...template, approval, producerSupport: "IMPLEMENTED_NOT_NATIVE_QUALIFIED",
+    sourceCommit: f.options.expectedSource, buildReceiptSha256: f.options.buildReceiptSha256,
+    stoppedDependencyReceiptSha256: hash(fs.readFileSync(stopped)),
+    declaredBin: { manifest: "lib/runtime/package.json",
+      manifestSha256: read(path.join(f.source, "lib/runtime/package.json")).sha256,
+      command: "fixture-tool", target: "dist/bin/cli.js" },
+    rule: { ...template.rule, path: COMPILED_BIN, bytes: item.bytes.length, sha256: item.sha256 } };
+  mutate(policy);
+  const file = put(f.root, "copy-mode-policy.json", policy, 0o600);
+  Object.assign(f.options, { copyModePolicy: file, copyModePolicySha256: hash(fs.readFileSync(file)),
+    stoppedReceipt: stopped });
+}
+const copyApi = (f, extra = {}) => prepareCompiledCliCopy({
+  ...f.options, mode: "materialize", output: f.output }, { runtime() {}, run: f.run, ...extra });
+
+test("approved compiled CLI copy document preserves the proposal except consent and implementation status", () => {
+  const proposal = JSON.parse(fs.readFileSync(path.join(HERE, "../DEPENDENCY_EXECUTABLE_MODE_POLICY_PROPOSAL.json")));
+  const approved = JSON.parse(fs.readFileSync(path.join(HERE, "../DEPENDENCY_EXECUTABLE_MODE_POLICY_APPROVED.json")));
+  assert.equal(proposal.approval, "NOT_GRANTED");
+  assert.equal(approved.approval, COPY_APPROVED);
+  assert.equal(approved.producerSupport, "IMPLEMENTED_NOT_NATIVE_QUALIFIED");
+  approved.approval = proposal.approval; approved.producerSupport = proposal.producerSupport;
+  assert.deepEqual(approved, proposal);
+  assert.equal(approved.executionAuthorized, false);
+});
+test("compiled CLI copy proposal is read-only and cannot authorize preparation", async t => {
+  const f = fixture(t, undefined, false, 0o644, true);
+  compiledCopyPolicy(f, "NOT_GRANTED");
+  const before = inventory(f.build), names = fs.readdirSync(f.root);
+  const result = await prepareCompiledCliCopy(f.options, { run() { assert.fail("package manager executed"); } });
+  assert.equal(result.approvalRequired, true);
+  assert.equal(result.status, "COMPILED_CLI_COPY_PLAN_NOT_EXECUTED");
+  assert.equal(result.policyGrantsExecution, false);
+  assert.deepEqual(inventory(f.build), before);
+  assert.deepEqual(fs.readdirSync(f.root), names);
+  await assert.rejects(copyApi(f), /SEPARATE_EXACT_COPY_MODE_POLICY_APPROVAL_REQUIRED/);
+  assert.equal(fs.existsSync(f.output), false);
+  assert.equal(f.calls.length, 0);
+});
+test("compiled CLI copy native gate refuses before claiming output or executing pnpm", async t => {
+  const f = fixture(t, undefined, false, 0o644, true);
+  compiledCopyPolicy(f);
+  await assert.rejects(prepareCompiledCliCopy({ ...f.options, mode: "materialize", output: f.output }),
+    /QUALIFIED_ARM64_MAC_REQUIRED/);
+  assert.equal(fs.existsSync(f.output), false);
+  assert.equal(f.calls.length, 0);
+});
+test("explicit compiled CLI copy policy changes only the fresh copy and records the transformation", async t => {
+  const f = fixture(t, undefined, false, 0o644, true);
+  compiledCopyPolicy(f);
+  const sourceBefore = inventory(f.build);
+  const stoppedBefore = fs.readFileSync(f.options.stoppedReceipt);
+  const result = await copyApi(f, { run: async (...args) => {
+    const staged = path.join(args[2], "source", COMPILED_BIN);
+    assert.equal(read(staged).mode, 0o755);
+    assert.equal(read(path.join(f.build, COMPILED_BIN)).mode, 0o644);
+    assert.equal(read(path.join(args[2], "source/lib/runtime/cli.js")).mode, 0o644);
+    return f.run(...args);
+  } });
+  assert.equal(result.status, "MODE_AWARE_DEPENDENCY_CANDIDATE_NOT_QUALIFIED");
+  assert.equal(result.originalRetainedInputsReverification, "PASS");
+  assert.equal(result.releaseReady, false);
+  assert.equal(result.policyGrantsExecution, false);
+  assert.equal(result.transformations.length, 1);
+  const transition = result.transformations[0];
+  assert.equal(transition.path, COMPILED_BIN);
+  assert.equal(transition.fromCurrentRetainedCopyMode, "0644");
+  assert.equal(transition.toPrivateCopyMode, "0755");
+  assert.equal(transition.historicalCompiledModeAttested, false);
+  assert.equal(result.copyTransformationSha256,
+    hash(fs.readFileSync(path.join(f.output, "compiled-cli-copy-transformation.json"))));
+  assert.deepEqual(inventory(f.build), sourceBefore);
+  assert.deepEqual(fs.readFileSync(f.options.stoppedReceipt), stoppedBefore);
+});
+for (const [label, mutate, reason] of [
+  ["source", p => { p.sourceCommit = "0".repeat(40); }, /POLICY_IDENTITY_MISMATCH/],
+  ["build receipt", p => { p.buildReceiptSha256 = "0".repeat(64); }, /POLICY_IDENTITY_MISMATCH/],
+  ["artifact hash", p => { p.rule.sha256 = "0".repeat(64); }, /EXACT_COMPILED_ARTIFACT_REQUIRED/],
+  ["artifact size", p => { p.rule.bytes++; }, /EXACT_COMPILED_ARTIFACT_REQUIRED/],
+  ["broadened mode", p => { p.rule.futurePrivateCopyMode = "0777"; }, /EXACT_COMPILED_COPY_MODE_RULE_REQUIRED/],
+  ["historical attestation", p => { p.rule.historicalCompiledModeAttested = true; }, /EXACT_COMPILED_COPY_MODE_RULE_REQUIRED/],
+  ["execution grant", p => { p.executionAuthorized = true; }, /EXACT_COPY_MODE_POLICY_REQUIRED/],
+  ["manifest hash", p => { p.declaredBin.manifestSha256 = "0".repeat(64); }, /MANIFEST_SOURCE_MISMATCH/],
+  ["undeclared command", p => { p.declaredBin.command = "other"; }, /DECLARED_COMPILED_BIN_MISMATCH/],
+  ["different target", p => { p.rule.path = "lib/runtime/dist/bin/other.js"; }, /EXACT_DECLARED_BIN_REQUIRED/],
+  ["unknown rule", p => { p.rule.allowOthers = true; }, /EXACT_COMPILED_COPY_MODE_RULE_REQUIRED/],
+  ["stopped receipt hash", p => { p.stoppedDependencyReceiptSha256 = "0".repeat(64); }, /INPUT_HASH_MISMATCH/],
+  ["tracked source instead of compiled artifact", p => {
+    p.declaredBin.target = "cli.js"; p.rule.path = "lib/runtime/cli.js";
+  }, /EXACT_COMPILED_ARTIFACT_REQUIRED/],
+]) test(`compiled CLI copy rejects ${label} before output or execution`, async t => {
+  const f = fixture(t, undefined, false, 0o644, true);
+  compiledCopyPolicy(f, COPY_APPROVED, mutate);
+  const before = inventory(f.build);
+  await assert.rejects(copyApi(f), reason);
+  assert.equal(fs.existsSync(f.output), false);
+  assert.equal(f.calls.length, 0);
+  assert.deepEqual(inventory(f.build), before);
+});
+test("compiled CLI copy does not reuse an occupied output or consumed input directory", async t => {
+  const f = fixture(t, undefined, false, 0o644, true);
+  compiledCopyPolicy(f);
+  put(f.output, "keep", "KEEP");
+  await assert.rejects(copyApi(f), /EEXIST/);
+  assert.equal(fs.readFileSync(path.join(f.output, "keep"), "utf8"), "KEEP");
+  await assert.rejects(prepareCompiledCliCopy({ ...f.options, mode: "materialize",
+    output: path.join(path.dirname(f.options.stoppedReceipt), "new-child") }, { runtime() {}, run: f.run }),
+    /SEPARATE_OUTPUT_REQUIRED/);
+  assert.equal(f.calls.length, 0);
+});
+test("compiled CLI copy preserves output without retry when deployment fails", async t => {
+  const f = fixture(t, undefined, false, 0o644, true);
+  compiledCopyPolicy(f);
+  let deployments = 0;
+  await assert.rejects(copyApi(f, { run: async (...args) => {
+    if (args[1].includes("--version")) return f.run(...args);
+    deployments++; throw Error("FIXTURE_DEPLOYMENT_FAILURE");
+  } }), /FIXTURE_DEPLOYMENT_FAILURE/);
+  assert.equal(deployments, 1);
+  const receipt = JSON.parse(fs.readFileSync(path.join(f.output, "copy-mode-preparation-receipt.json")));
+  assert.equal(receipt.status, "COMPILED_CLI_COPY_STOPPED_PRESERVE_OUTPUT");
+  assert.equal(receipt.originalRetainedInputsReverification, "PASS");
+  assert.equal(read(path.join(f.build, COMPILED_BIN)).mode, 0o644);
+  assert.ok(fs.existsSync(path.join(f.output, "compiled-cli-copy-transformation.json")));
+});
+test("compiled CLI copy still rejects unrelated content or mode drift in its downstream working source", async t => {
+  for (const kind of ["bytes", "mode"]) {
+    const f = fixture(t, undefined, false, 0o644, true);
+    compiledCopyPolicy(f);
+    await assert.rejects(copyApi(f, { run: async (...args) => {
+      const value = await f.run(...args);
+      if (!args[1].includes("--version")) {
+        const file = path.join(args[2], "source/lib/runtime/cli.js");
+        if (kind === "bytes") fs.appendFileSync(file, "\nCHANGED");
+        else fs.chmodSync(file, 0o755);
+      }
+      return value;
+    } }), /STAGED_SOURCE_DRIFT/);
+    assert.equal(read(path.join(f.build, COMPILED_BIN)).mode, 0o644);
+  }
+});
+test("compiled CLI copy detects retained-input, policy or stopped-receipt drift during manager execution", async t => {
+  for (const kind of ["retained", "policy", "stopped"]) {
+    const f = fixture(t, undefined, false, 0o644, true);
+    compiledCopyPolicy(f);
+    await assert.rejects(copyApi(f, { run: async (...args) => {
+      const value = await f.run(...args);
+      if (!args[1].includes("--version")) {
+        if (kind === "retained") fs.appendFileSync(path.join(f.build, COMPILED_BIN), "\nCHANGED");
+        else fs.appendFileSync(kind === "policy" ? f.options.copyModePolicy : f.options.stoppedReceipt, "\n");
+      }
+      return value;
+    } }), kind === "retained" ? /COMPILED_ARTIFACT_CHANGED/ : /INPUT_HASH_MISMATCH/);
+    const receipt = JSON.parse(fs.readFileSync(path.join(f.output, "copy-mode-preparation-receipt.json")));
+    assert.equal(receipt.status, "COMPILED_CLI_COPY_STOPPED_PRESERVE_OUTPUT");
+    assert.notEqual(receipt.originalRetainedInputsReverification, "PASS");
+  }
+});
+test("compiled CLI copy CLI refuses unknown or duplicate authority flags and networked plans", async () => {
+  await assert.rejects(copyModeMain(["--approve"]), /INVALID_ARGUMENT/);
+  await assert.rejects(copyModeMain(["--plan", "--materialize"]), /DUPLICATE_MODE/);
+  await assert.rejects(copyModeMain(["--plan", "--fetch"]), /PLAN_IS_READ_ONLY/);
+});
+test("unchanged strict producer still rejects compiled-bin mode drift without the new copy policy", async t => {
+  const f = fixture(t, undefined, false, 0o644, true);
+  await assert.rejects(api(f, { run: async (...args) => {
+    const value = await f.run(...args);
+    if (!args[1].includes("--version")) fs.chmodSync(path.join(args[2], "source", COMPILED_BIN), 0o755);
+    return value;
+  } }), /STAGED_SOURCE_DRIFT/);
+  assert.equal(read(path.join(f.build, COMPILED_BIN)).mode, 0o644);
+});
 
 test("retained source still refuses without an explicit compatibility policy", async t => {
   const f = fixture(t, undefined, true);
@@ -408,6 +601,23 @@ test("actual pnpm preserves a copied non-executable workspace bin without runnin
     assert.equal(changed.mode, 0o644);
     assert.equal(read(path.join(f.build, "lib/runtime/cli.js")).mode, 0o644);
     assert.equal(result.status, "PRODUCTION_DEPENDENCIES_STAGED_NOT_QUALIFIED");
+  });
+
+test("actual pnpm offline compiled CLI copy deployment preserves source and never executes compiled code or hooks",
+  { skip: !realTool, timeout: 120000 }, async t => {
+    const f = fixture(t, realTool, false, 0o644, true);
+    compiledCopyPolicy(f);
+    const before = inventory(f.build);
+    const result = await copyApi(f, { run: runPnpm });
+    assert.equal(result.status, "MODE_AWARE_DEPENDENCY_CANDIDATE_NOT_QUALIFIED");
+    assert.equal(result.originalRetainedInputsReverification, "PASS");
+    assert.equal(result.releaseReady, false);
+    const bin = read(path.join(f.output,
+      "dependency-candidate/dependencies/node_modules/@fixture/lib/dist/bin/cli.js"));
+    assert.equal(bin.mode, 0o755);
+    assert.equal(bin.sha256, read(path.join(f.build, COMPILED_BIN)).sha256);
+    assert.deepEqual(inventory(f.build), before);
+    assert.equal(read(path.join(f.build, COMPILED_BIN)).mode, 0o644);
   });
 
 test("actual package-manager timeout terminates its private process group and retains a bounded private log",
