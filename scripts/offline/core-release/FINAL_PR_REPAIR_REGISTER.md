@@ -2,6 +2,32 @@
 
 ## Standing delivery requirement
 
+### Private draft review published
+
+Draft PR: https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/89
+
+The isolated `review/mac-frozen-release-20261114` branch was reconciled against
+protected canonical master, not copied as a workspace overlay. Published head
+`1b3029275b7c85a9461ae407c826c3690d4a4f75` and tree
+`cd887368739bf3d073f7859fdbf19f0b3a6a3965` were independently read back.
+The PR is open/draft and master remains
+`e0009a5da551e07db837da941ac29f9b38d95e5e`.
+
+The draft preserves canonical native builders and stricter proof/twelve-app
+requirements, excludes unrelated apps, uploads, generated media and lock/workflow
+overlays, and carries its own source inventory. Node discovery initially had
+259/263 passes; the four stale rejection-message assertions were corrected and
+passed a focused rerun in the isolated source. Python discovery had 22 errors
+and four skips: 21 historical-package fixture mismatches and one missing local
+parser dependency. These are explicitly recorded blockers, not passes.
+Protected CI started but was not qualified at publication. No master merge,
+Mac operation, signing, notarization or app publish was initiated.
+
+The eight-package public report is bound to the recorded workspace lock, not
+the different canonical branch lock. Its scope must not be silently transferred.
+The branch's register records its isolated qualification and pending native
+content/resource, exact handoff, signing and installed-acceptance gates.
+
 The user requires repairs, discovered gaps, evidence and verification results
 to be retained for a **final PR**, not lost between field attempts or chats.
 Update this register as work progresses. Keep repaired, source-tested,
