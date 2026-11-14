@@ -229,3 +229,16 @@ executables and extended Node paths; reject unexpected links or non-relocatable
 shims rather than patching them. Fetch requires explicit authority; never reuse
 or write historical stores implicitly. Preserve failed stages and leave actual
 Mac/native/resource/signing acceptance separate from source-fixture success.
+
+A retained successful build can predate the current dependency producer's source
+policy. Treat that as a compatibility-review boundary, not a failed compilation
+or automatic permission to rebuild.
+
+**Why:** A completed-build summary can identify real retained outputs while their
+pinned source lacks metadata required by newer preparation tools. Relabeling
+source or editing retained manifests would break custody.
+
+**How to apply:** Preserve the receipt, source and artifact inventories. Inspect
+the complete build/toolchain record before preparing a reviewed compatibility
+path. Do not bypass gates, silently substitute newer source, or reinterpret
+Node/static-analysis success as a completed application build.
