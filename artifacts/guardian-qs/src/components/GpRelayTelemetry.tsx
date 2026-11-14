@@ -32,7 +32,7 @@ export function GpRelayTelemetry() {
   const registryIssues = data ? gpPcmRegistryIssues(data.pcm) : [];
   const pcmReadiness = gpPcmReadiness(data, pcmFresh);
   const metrics = [
-    ["GP overall boot complete", flag(data?.boot_complete)],
+    ["Receiver initialization flag (reported)", flag(data?.boot_complete)],
     ["PCM registry boot complete", flag(data?.pcm?.boot_complete)],
     ["PCM registered / loaded", data?.pcm
       ? `${number(data.pcm.total_registered)} / ${number(data.pcm.total_loaded)}` : unknown],
@@ -70,7 +70,7 @@ export function GpRelayTelemetry() {
     {registryIssues.length > 0 &&
       <p className="rounded border border-amber-800 bg-amber-950/30 p-2 text-xs text-amber-200">
         PCM registry requires review{!pcmFresh ? " in the last-known snapshot" : ""}: {registryIssues.join("; ")}.
-        {" "}Overall boot and Governor enabled do not prove all-action PCM coverage.
+        {" "}Initialization and Governor enablement flags do not prove all-action PCM coverage.
       </p>}
     {data && registryIssues.length === 0 && <p className="text-xs text-slate-400">
       Reported registry counts reconcile. This does not prove all-action PCM coverage.

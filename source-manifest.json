@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "1943eb8d508123ebad13fe1ac281a273f8229436",
+  "workspaceCommit": "9edec442b3ee2c570de9b0e3d45142170aed77f4",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e275e17262af4e4ac2396852381c661d25947de1465692d23e4600e87af11124",
+  "inventorySha256": "a2b983f288736bfaa3df952830d5febec014defefa46a870515bb9ee1276c40d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -18299,8 +18299,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/GpRelayTelemetry.tsx",
       "mode": "100644",
-      "bytes": 7192,
-      "sha256": "1b39e129c88d68ecae55a2721a8df83aef43b05866244c908a14a9e3010248d7"
+      "bytes": 7218,
+      "sha256": "064f8257563471fccd739fdf23768a91eecb1e786c7a2faf0aa9ecbbc74fccbe"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GpStackModal.tsx",
