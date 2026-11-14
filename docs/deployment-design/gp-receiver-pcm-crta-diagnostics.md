@@ -151,6 +151,32 @@ redeploy an unbound service, or treat the tag match as proof of imported code.
 No deployment, module activation, receipt submission or certificate issuance
 was performed during this inspection.
 
+### Operator-confirmed project and startup-error lead
+
+The user confirmed that the current Cloud Run project, `cpwe-ai-pcaas`, routes
+`gpcybersecurity.com`. This establishes operator-supplied investigation scope;
+it does not replace the outstanding independent routing or worker-import proof.
+
+A read-only console inspection of revision `guardian-posse-00064-bmn` found
+historical Cloud SQL instance-lookup errors and initialization traces through
+`initialize_heavy_services` and `_init_database_and_models`.
+The reviewed receiver source runs database/model initialization before bulk
+blueprint registration and `_platform_pcm.boot(app)`. Database initialization
+failure is therefore a concrete startup lead, not a proven explanation of the
+current public PCM response. The inspected exception handler already marks
+initialization failed and `APP_READY` false; do not invent a patch claiming that
+it unconditionally marks a failed initialization ready.
+
+The browser connection closed before the PCM-completion and build-provenance
+checks completed. One bounded fresh-session recovery reached Google sign-in;
+prior authentication was not restored or transferred. Further inspection
+requires secure user sign-in, not changes to database credentials, IAM,
+initialization order or readiness gates.
+
+The recovered-session sign-in handoff timed out. Console inspection was paused;
+no further authenticated observations were made after recovery. The Cloud SQL
+startup-error lead remains historical and unproven as the current PCM cause.
+
 ### Receiver-owner handoff
 
 Use the receiver's existing authorized Google Cloud environment and checkout.

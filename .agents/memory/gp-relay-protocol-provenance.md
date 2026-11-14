@@ -91,3 +91,13 @@ not resolve whether that candidate served the public domain.
 **How to apply:** Retain a confirmed domain/load-balancer route or a witnessed
 request bound to the serving revision. Treat unavailable metadata and missing
 log-query matches as UNKNOWN, not proof that a service or route is absent.
+
+The user confirmed that `gpcybersecurity.com` routes through the current
+Cloud Run project, `cpwe-ai-pcaas`.
+
+**Why:** The user explicitly identified this project after the console's
+standard domain-mapping and load-balancer views did not establish routing.
+
+**How to apply:** Continue receiver investigation in that project without asking
+the user to identify it again. Keep operator-supplied scope distinct from
+independently witnessed routing, image provenance and worker-import evidence.
