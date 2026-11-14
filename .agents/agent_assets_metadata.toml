@@ -4232,3 +4232,17 @@ mtime_ms = 1794677049440
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e511aeb9-d667-4f65-8b7d-feadbd4a9285/e641bd0f-4b71-416c-afa6-395b1e809817"
 storage_version_token = "1794677070488930"
 content_type = "text/csv"
+
+[[outputs]]
+id = "eq4H6J7FyDp08mhYUkgQJ"
+uri = "file://docs/compliance/google-cloud-readonly-suitability-review.html"
+type = "html"
+title = "Google Cloud read-only suitability findings"
+description = "Observed organization, billing, IAM and policy status; API/billing-gated inventories and remaining unknowns. No cloud settings were changed."
+logical_id = "188ecb65-ecbd-47c0-b6a6-70dcef45fb09"
+content_hash = "sha256:6b17c81789b34650e5dd784fb4c7fbf9da502feca6c411ec527acc43676f3f15"
+size = 10879
+mtime_ms = 1794678344360
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/188ecb65-ecbd-47c0-b6a6-70dcef45fb09/dd29207e-0771-40ee-9b94-b5faa1929c54"
+storage_version_token = "1794678361396460"
+content_type = "text/html"
