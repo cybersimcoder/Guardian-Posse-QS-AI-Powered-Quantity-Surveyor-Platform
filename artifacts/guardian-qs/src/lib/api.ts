@@ -55,11 +55,15 @@ export function apiHeaders(extra?: Record<string, string>): Record<string, strin
   return { ...base, ...(extra ?? {}) };
 }
 
-export function logNav(page: string, action = "page_view"): void {
+export function logNav(page: string, action = "page_view"): boolean {
+  const token = getStoredToken();
+  if (!token) return false; // Authenticated navigation is emitted by NavLogger after session readiness.
   const base = getApiBase();
   fetch(`${base}/api/audit/nav`, {
     method: "POST",
-    headers: apiHeaders(),
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    credentials: "omit",
     body: JSON.stringify({ page, action }),
   }).catch(() => {});
+  return true;
 }

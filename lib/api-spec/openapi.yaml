@@ -48,6 +48,226 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /audittrail/custody:
+    get:
+      operationId: listAurCustody
+      tags: [operational-logs]
+      responses:
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "503": { description: Private custody unavailable }
+        "200":
+          description: Administrator account's private retained snapshots
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [snapshots, truncated]
+                properties:
+                  snapshots: { type: array, items: { $ref: "#/components/schemas/AurCustodySnapshot" } }
+                  truncated: { type: boolean }
+    post:
+      operationId: retainAurCustody
+      tags: [operational-logs]
+      responses:
+        "400": { description: Client-supplied custody scope refused }
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "409": { description: Empty chain cannot establish a baseline }
+        "413": { description: Capture exceeds its safe limit }
+        "422": { description: Private file or readback integrity failure }
+        "503": { description: Private custody unavailable or incomplete }
+        "201":
+          description: Readback-verified private bundle and protected-baseline configuration manifest
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [snapshot, baseline]
+                properties:
+                  snapshot: { $ref: "#/components/schemas/AurCustodySnapshot" }
+                  baseline: { type: object, additionalProperties: true }
+  /audittrail/custody/{id}/bundle:
+    get:
+      operationId: downloadAurCustody
+      tags: [operational-logs]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "400": { description: Invalid snapshot ID }
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "404": { description: Not found in this account }
+        "422": { description: Private file or readback integrity failure }
+        "503": { description: Private custody unavailable }
+        "200":
+          description: Exact private retained bundle, owner-scoped
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AurVerificationBundle" }
+  /audittrail/custody/{id}/baseline:
+    get:
+      operationId: getAurCustodyBaseline
+      tags: [operational-logs]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "400": { description: Invalid snapshot ID }
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "404": { description: Not found in this account }
+        "422": { description: Private file or readback integrity failure }
+        "503": { description: Private custody unavailable }
+        "200":
+          description: Owner-bound readback-verified configuration manifest; not automatic trust admission
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+  /audittrail/monitor:
+    get:
+      operationId: getAurMonitor
+      tags: [operational-logs]
+      responses:
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "503": { description: Monitor observations unavailable }
+        "200":
+          description: Durable monitor observations and acknowledgement status, not delivery certification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AurMonitorState" }
+  /audittrail/monitor/run:
+    post:
+      operationId: runAurMonitor
+      tags: [operational-logs]
+      responses:
+        "400": { description: Requests cannot replace the protected baseline }
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "503": { description: Verification and durable alert storage unavailable }
+        "200":
+          description: Read-only verification and durable alert recording
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AurMonitorReport" }
+  /audittrail/monitor/alerts/{id}/acknowledge:
+    post:
+      operationId: acknowledgeAurMonitorAlert
+      tags: [operational-logs]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AurAlertAcknowledgementInput" }
+      responses:
+        "400": { description: Invalid alert ID or acknowledgement note }
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "404": { description: Alert not found }
+        "503": { description: Acknowledgement storage unavailable }
+        "200":
+          description: First acknowledgement retained; acknowledging never resolves an active fault
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AurMonitorAlert" }
+  /audittrail/verify:
+    get:
+      operationId: getAurVerification
+      tags: [operational-logs]
+      summary: Verify the installation-wide AUR snapshot with optional independently retained digest
+      parameters:
+        - in: query
+          name: expectedSnapshotDigest
+          schema: { type: string, pattern: "^[a-f0-9]{64}$" }
+      responses:
+        "200":
+          description: Separate cryptographic, historical-gap and pinned-snapshot results; never certification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AurVerification" }
+        "400": { description: Invalid snapshot pin }
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "503": { description: Complete consistent snapshot or key configuration unavailable }
+  /audittrail/verification-bundle:
+    get:
+      operationId: getAurVerificationBundle
+      tags: [operational-logs]
+      summary: Download a complete sensitive administrator-only AUR verification bundle
+      responses:
+        "200":
+          description: Full snapshot; includes account identities and source preimages but never keys
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AurVerificationBundle" }
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "503": { description: A complete bounded snapshot could not be obtained }
+  /local/hub-logs:
+    get:
+      operationId: getNativeHubLogs
+      tags: [operational-logs]
+      summary: Read a bounded private log tail on the installed Hub computer
+      description: Native Apple Silicon Mac, verified local session and direct loopback only. No log writes, database, cloud requests or service changes.
+      parameters:
+        - in: query
+          name: file
+          schema:
+            type: string
+            enum: [api-server.log, guardian-qs.log, launchd-hub.log, nucleus-encoder.log, nucleus-decoder.log, ollama-offline.log, update-checker.log, guardianposse-grid.log, ai-governance-evidence.log, sovereign-wl-composer.log, guardian-crm.log, lsoa-desktop-agent.log, forward-plan-engine.log, verified-legal-ai.log, kojie-talent-scout.log, kojie-tools.log, autospec.log]
+      responses:
+        "200":
+          description: Actual local file observations, not an assertion that every service is running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NativeHubLogs"
+        "400": { description: Unsupported log name or query }
+        "401": { description: Verified local session required }
+        "403": { description: Direct access from the installed Hub computer required }
+        "503": { description: Log directory or file could not be safely read }
+  /log-agg/explain:
+    post:
+      operationId: explainOperationalLog
+      tags: [operational-logs]
+      summary: Explain one retained log using a loopback-only local model
+      description: Admin-only, read-only advisory. No hosted fallback, log mutation, repair execution, or retention of model output.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OperationalLogExplanationInput"
+      responses:
+        "200":
+          description: Advisory interpretation alongside its original source reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OperationalLogExplanation"
+        "400":
+          description: Invalid log identifier
+        "401":
+          description: Authentication required
+        "403":
+          description: Administrator access required
+        "404":
+          description: Log entry not found
+        "429":
+          description: Explanation request limit reached
+        "503":
+          description: Local model or retained logs unavailable
   /audit-evidence/radiological-demo:
     get:
       operationId: listRadiologicalEvidenceRuns
@@ -6492,6 +6712,186 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    AurCustodySnapshot:
+      type: object
+      required: [id, createdAt, snapshotDigest, archiveSha256, bytes, receiptCount, storageMode, readbackVerified, independentCustodyVerified]
+      properties:
+        id: { type: string }
+        createdAt: { type: string }
+        snapshotDigest: { type: string }
+        archiveSha256: { type: string }
+        bytes: { type: integer }
+        receiptCount: { type: integer }
+        storageMode: { type: string, enum: [hub-local, hosted-private] }
+        readbackVerified: { type: boolean }
+        independentCustodyVerified: { type: boolean }
+    AurAlertAcknowledgementInput:
+      type: object
+      required: [note]
+      properties:
+        note: { type: string, minLength: 10, maxLength: 1000 }
+    AurMonitorReport:
+      type: object
+      required: [state, checkedAt, continuityValid, baselineCount, currentCount, addedCount, wholeHistoryAuthenticated, issues, independentCustodyVerified, recipientDeliveryVerified]
+      properties:
+        state: { type: string, enum: [integrity-failure, historical-gaps, continuity-verified, unavailable, busy] }
+        checkedAt: { type: string }
+        continuityValid: { type: boolean }
+        baselineCount: { type: integer }
+        currentCount: { type: integer }
+        addedCount: { type: integer }
+        wholeHistoryAuthenticated: { type: boolean }
+        issues: { type: array, items: { type: string } }
+        independentCustodyVerified: { type: boolean }
+        recipientDeliveryVerified: { type: boolean }
+    AurMonitorAlert:
+      type: object
+      required: [id, code, severity, firstSeen, lastSeen, occurrences, active, acknowledgedAt, acknowledgedBy, acknowledgementNote]
+      properties:
+        id: { type: string }
+        code: { type: string }
+        severity: { type: string, enum: [warning, critical] }
+        firstSeen: { type: string }
+        lastSeen: { type: string }
+        occurrences: { type: integer }
+        active: { type: boolean }
+        acknowledgedAt: { type: [string, "null"] }
+        acknowledgedBy: { type: [string, "null"] }
+        acknowledgementNote: { type: [string, "null"] }
+    AurMonitorState:
+      type: object
+      required: [enabled, baselineConfigured, freshness, lastRun, alerts, alertsTruncated, limitation]
+      properties:
+        enabled: { type: boolean }
+        baselineConfigured: { type: boolean }
+        freshness: { type: string, enum: [not-observed, fresh, stale] }
+        lastRun: { anyOf: [{ $ref: "#/components/schemas/AurMonitorReport" }, { type: "null" }] }
+        alerts: { type: array, items: { $ref: "#/components/schemas/AurMonitorAlert" } }
+        alertsTruncated: { type: boolean }
+        limitation: { type: string }
+    AurVerificationBundle:
+      type: object
+      required: [schema, capturedAt, scope, snapshotDigest, capture, receipts, events]
+      properties:
+        schema: { type: string, enum: [gp.aur.verification-bundle.v1] }
+        capturedAt: { type: string }
+        snapshotDigest: { type: string }
+        scope: { type: string }
+        capture:
+          type: object
+          required: [complete, totalCount]
+          properties:
+            complete: { type: boolean }
+            totalCount: { type: integer }
+        receipts:
+          type: array
+          items: { type: object, additionalProperties: true }
+        events:
+          type: array
+          items: { type: object, additionalProperties: true }
+    AurVerification:
+      type: object
+      required: [verdict, cryptographicallyValid, completeForPinnedSnapshot, authenticatedSuffixForPinnedSnapshot, count, verifiedCount, unsignedCount, missingKeyCount, missingSourceCount, apiBindingsChecked, declarationOnlyCount, authenticatedSuffixFromSerial, authenticatedSuffixCount, historicalSnapshotsVerified, snapshotDigest, historyDigest, headCommitment, pinStatus, snapshotComplete, errors, limitations]
+      properties:
+        verdict: { type: string, enum: [invalid, empty, historical-gaps, verified, verified-unanchored] }
+        cryptographicallyValid: { type: boolean }
+        completeForPinnedSnapshot: { type: boolean }
+        authenticatedSuffixForPinnedSnapshot: { type: boolean }
+        count: { type: integer }
+        verifiedCount: { type: integer }
+        unsignedCount: { type: integer }
+        missingKeyCount: { type: integer }
+        missingSourceCount: { type: integer }
+        apiBindingsChecked: { type: integer }
+        declarationOnlyCount: { type: integer }
+        authenticatedSuffixFromSerial: { type: [integer, "null"] }
+        authenticatedSuffixCount: { type: integer }
+        historicalSnapshotsVerified: { type: integer }
+        snapshotDigest: { type: [string, "null"] }
+        historyDigest: { type: [string, "null"] }
+        headCommitment: { type: [string, "null"] }
+        pinStatus: { type: string, enum: [not-supplied, matches, mismatch] }
+        snapshotComplete: { type: boolean }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [code, serial]
+            properties:
+              code: { type: string }
+              serial: { type: [integer, "null"] }
+        limitations: { type: array, items: { type: string } }
+    NativeHubLogFile:
+      type: object
+      required: [name, bytes, modifiedAt]
+      properties:
+        name: { type: string }
+        bytes: { type: integer }
+        modifiedAt: { type: string }
+    NativeHubLogs:
+      type: object
+      required: [directory, files, selectedFile, content, fileAvailable, truncated, checkedAt, limitation]
+      properties:
+        directory: { type: string }
+        files:
+          type: array
+          items: { $ref: "#/components/schemas/NativeHubLogFile" }
+        selectedFile: { type: string }
+        content: { type: string }
+        fileAvailable: { type: boolean }
+        truncated: { type: boolean }
+        checkedAt: { type: string }
+        limitation: { type: string }
+        auditCollection:
+          $ref: "#/components/schemas/AuditCollectionHealth"
+    AuditCollectionHealth:
+      type: object
+      required: [scope, startedAt, attempted, committed, failed, unsigned, unsignedReceipts, pending, lastCommittedAt, lastFailureAt, state, limitation]
+      properties:
+        scope: { type: string, enum: [current-api-process] }
+        startedAt: { type: string }
+        attempted: { type: integer }
+        committed: { type: integer }
+        failed: { type: integer }
+        unsigned: { type: integer }
+        unsignedReceipts: { type: integer }
+        pending: { type: integer }
+        lastCommittedAt: { type: [string, "null"] }
+        lastFailureAt: { type: [string, "null"] }
+        state: { type: string, enum: [attention-required, unsigned-records-observed, commits-observed, not-observed] }
+        limitation: { type: string }
+    OperationalLogExplanationInput:
+      type: object
+      additionalProperties: false
+      required: [eventId]
+      properties:
+        eventId: { type: integer, minimum: 1, maximum: 2147483647 }
+    OperationalLogExplanation:
+      type: object
+      additionalProperties: false
+      required: [eventId, sourceTimestamp, nodeId, source, severity, sourceSha256, generatedAt, model, localOnly, advisoryOnly, inputTruncated, whatHappened, possibleCauses, suggestedChecks, limitation]
+      properties:
+        eventId: { type: integer }
+        sourceTimestamp: { type: string }
+        nodeId: { type: string }
+        source: { type: string }
+        severity: { type: string }
+        sourceSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        generatedAt: { type: string }
+        model: { type: string }
+        localOnly: { type: boolean, enum: [true] }
+        advisoryOnly: { type: boolean, enum: [true] }
+        inputTruncated: { type: boolean }
+        whatHappened: { type: string, minLength: 1, maxLength: 1200 }
+        possibleCauses:
+          type: array
+          maxItems: 3
+          items: { type: string, minLength: 1, maxLength: 500 }
+        suggestedChecks:
+          type: array
+          maxItems: 3
+          items: { type: string, minLength: 1, maxLength: 500 }
+        limitation: { type: string }
     AuditActivityPage:
       type: object
       required: [events, nextBeforeId, scope]

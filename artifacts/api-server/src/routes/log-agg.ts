@@ -4,6 +4,9 @@ import { pool } from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { buildInstallationReadinessReceipt } from "../lib/installationReadiness.js";
+import rateLimit from "express-rate-limit";
+import { ExplainOperationalLogBody, ExplainOperationalLogResponse } from "@workspace/api-zod";
+import { explainOperationalLog, EXPLANATION_UNAVAILABLE, type ExplanationLog } from "../services/operationalLogExplanation.js";
 
 // ── Public router — only endpoints that MUST be reachable without a session ──
 // Currently: POST /api/log-agg/ingest (Pi devices POST receipts without a browser session)
@@ -754,6 +757,27 @@ router.get("/search",
 // { question: string, from?: ISO, to?: ISO, nodeId?: string, maxEvents?: number }
 // Natural language Q&A over the log corpus
 // ─────────────────────────────────────────────────────────────────────────────
+router.post("/explain", rateLimit({ windowMs: 60_000, limit: 6, standardHeaders: true, legacyHeaders: false }), async (req: Request, res: Response): Promise<void> => {
+  res.setHeader("Cache-Control", "no-store");
+  const input = ExplainOperationalLogBody.strict().safeParse(req.body);
+  if (!input.success || Object.keys(req.query).length) {
+    res.status(400).json({ error: "Choose one retained log entry to explain." }); return;
+  }
+  try {
+    // Read only existing custody. Explanation never bootstraps or changes tables.
+    const { rows } = await pool.query<ExplanationLog>(
+      "SELECT id, ts, node_id, source, severity, event_type, message FROM log_agg_events WHERE id = $1 LIMIT 1",
+      [input.data.eventId],
+    );
+    if (!rows.length) { res.status(404).json({ error: "The selected log entry is no longer available." }); return; }
+    const explanation = await explainOperationalLog(rows[0]);
+    res.json(ExplainOperationalLogResponse.parse(explanation));
+  } catch {
+    req.log.warn("Local operational-log explanation unavailable");
+    res.status(503).json({ error: EXPLANATION_UNAVAILABLE });
+  }
+});
+
 router.post("/query", async (req: Request, res: Response) => {
   try {
     await ensureTables();

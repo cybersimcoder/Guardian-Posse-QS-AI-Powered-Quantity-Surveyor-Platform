@@ -5,12 +5,13 @@ interface Props {
   readiness: Readiness;
   loading: boolean;
   error: boolean;
+  failedSources?: string[];
   onRetry: () => void;
   onOpenSetup: () => void;
 }
 
 /** Current readiness first, then the single next explicit action. Loading/failure is distinct from "missing". */
-export function GovernorReadinessPanel({ readiness, loading, error, onRetry, onOpenSetup }: Props) {
+export function GovernorReadinessPanel({ readiness, loading, error, failedSources, onRetry, onOpenSetup }: Props) {
   if (loading) {
     return (
       <div className="mb-4 space-y-2" aria-busy="true" data-testid="governor-readiness-loading">
@@ -21,7 +22,8 @@ export function GovernorReadinessPanel({ readiness, loading, error, onRetry, onO
   if (error) {
     return (
       <div className="mb-4 p-3 border border-red-500/30 bg-red-500/5 rounded-lg text-xs space-y-1.5" data-testid="governor-readiness-error">
-        <p className="text-red-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" /> Could not load the registry or policy for this project, so readiness is unknown.</p>
+        <p className="text-red-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" /> {failedSources?.length ? 'Could not load all required Governor records for this project, so readiness is unknown.' : 'Could not load the registry or policy for this project, so readiness is unknown.'}</p>
+        {failedSources?.length ? <p role="alert">Unavailable: {failedSources.join('; ')}. Retry after restoring the API session or service. No readiness or authority was inferred.</p> : null}
         <button type="button" onClick={onRetry} className="inline-flex items-center gap-1 underline" data-testid="button-retry-governor-sources"><RefreshCw className="w-3 h-3" /> Retry</button>
       </div>
     );

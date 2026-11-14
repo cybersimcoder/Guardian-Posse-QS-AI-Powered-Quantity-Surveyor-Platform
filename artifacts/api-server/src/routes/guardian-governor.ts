@@ -16,6 +16,7 @@ import { assertVerifiedCodecBinding, type VerifiedCodecBinding } from "../hosted
 import { taskResourceRulesSchema } from "../lib/guardian-task-scope.js";
 import { engineeringMathRulesSchema } from "../lib/guardian-engineering-math.js";
 import { canApproveAs, isSuperAdminEmail } from "../lib/governance-approvers.js";
+import { ensureGovernorRequestLogger } from "../lib/governorRequestLogger.js";
 
 export function createGuardianGovernorRouter(hosted?: VerifiedCodecBinding) {
 if (hosted !== undefined) assertVerifiedCodecBinding(hosted);
@@ -37,6 +38,8 @@ function expectedReceipt(proposal: any, eventType: string, receiptId?: number) {
     approvalRequired: proposal.approvalRequired, eventType, receiptId,
   };
 }
+
+router.use(ensureGovernorRequestLogger);
 /**
  * Every Governor request is scoped before its handler can read or mutate any
  * Governor row.  Authorization is deliberately resolved from the current

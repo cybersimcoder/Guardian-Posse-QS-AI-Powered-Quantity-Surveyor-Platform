@@ -65,12 +65,13 @@ describe("StartHere project-first entry", () => {
 });
 
 describe("hub hero ordering", () => {
-  it("hero offers Start a project before the demo, and StartHere follows the hero", () => {
+  it("hero prioritizes real projects without the removed demo, and StartHere follows the hero", () => {
     const src = readFileSync(path.resolve(__dirname, "../../pages/hub.tsx"), "utf8");
     const start = src.indexOf('data-testid="hero-start-project"');
     expect(start).toBeGreaterThan(-1);
     expect(start).toBeLessThan(src.indexOf('data-testid="hero-open-project"'));
-    expect(src.indexOf('data-testid="hero-open-project"')).toBeLessThan(src.indexOf('data-testid="hero-radiological-demo"'));
+    expect(src).not.toContain('data-testid="hero-radiological-demo"');
+    expect(src).not.toContain('data-testid="hero-demo-qualifier"');
     expect(src.indexOf("<StartHere")).toBeGreaterThan(src.indexOf('data-testid="landing-hero"'));
     expect(src.indexOf("<StartHere")).toBeLessThan(src.indexOf('data-testid="home-pillars"'));
   });

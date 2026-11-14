@@ -314,6 +314,8 @@ router.use(platformAuthRouter);
 // Exact handlers authenticate local accounts themselves, before the Clerk wall.
 import localGovernorRouter from "./local-governor.js";
 router.use(localGovernorRouter);
+import nativeHubLogsRouter from "./native-hub-logs.js";
+router.use(nativeHubLogsRouter);
 import macHubNetworkRouter from "./mac-hub-network.js";
 router.use(macHubNetworkRouter);
 import networkNucleusRouter from "./network-nucleus.js";

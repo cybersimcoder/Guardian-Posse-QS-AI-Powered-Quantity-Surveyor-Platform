@@ -42,6 +42,12 @@ import type {
   AuditOwnedChainVerification,
   AuditReceiptPage,
   AuditRetainedClock,
+  AurAlertAcknowledgementInput,
+  AurMonitorAlert,
+  AurMonitorReport,
+  AurMonitorState,
+  AurVerification,
+  AurVerificationBundle,
   BadRequestResponse,
   BoqItem,
   CalendlyMeetingPage,
@@ -155,6 +161,8 @@ import type {
   GeospatialGovernanceEventPage,
   GeospatialGovernanceEventRecord,
   GeospatialGovernanceReceipt,
+  GetAurCustodyBaseline200,
+  GetAurVerificationParams,
   GetCrmAuditTrailParams,
   GetCrmCandidateRelationshipParams,
   GetCybersecuritySourcesParams,
@@ -165,6 +173,7 @@ import type {
   GetLocalHubLearningTargets200,
   GetLocalHubLearningTrials200,
   GetNativeBridgeResults200,
+  GetNativeHubLogsParams,
   GetOTComplyReadObservationParams,
   GetObserverReceiptFeedParams,
   GetObserverRevisionFeedParams,
@@ -217,6 +226,7 @@ import type {
   ListAirUploadsParams,
   ListAuditEvidenceActivityParams,
   ListAuditEvidenceReceiptsParams,
+  ListAurCustody200,
   ListCalendlyMeetingsParams,
   ListCandidatePocketImports200,
   ListCnAuditParams,
@@ -249,6 +259,7 @@ import type {
   MarssimSurvey,
   MarssimSurveyUnit,
   Measurement,
+  NativeHubLogs,
   NetworkNucleusCollectionInput,
   NetworkNucleusEvidence,
   NetworkNucleusPath,
@@ -279,6 +290,8 @@ import type {
   ObserverRevisionSource,
   OfficeGovernanceDemoRun,
   OfficeGovernanceEvidenceExport,
+  OperationalLogExplanation,
+  OperationalLogExplanationInput,
   PentestPiAiReviewInput,
   PfDetail,
   PfFileInput,
@@ -318,6 +331,7 @@ import type {
   RecruitingMoodBoardDetail,
   RegisterPhotoRequest,
   RegulationsReference,
+  RetainAurCustody201,
   ReviewLocalHubLearningCandidate200,
   RtosEvidenceInput,
   RtosTelemetryRun,
@@ -386,6 +400,820 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListAurCustodyUrl = () => {
+
+
+
+
+  return `/api/audittrail/custody`
+}
+
+export const listAurCustody = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListAurCustody200> => {
+
+  return customFetch<ListAurCustody200>(getListAurCustodyUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAurCustodyQueryKey = () => {
+    return [
+    `/api/audittrail/custody`
+    ] as const;
+    }
+
+
+export const getListAurCustodyQueryOptions = <TData = Awaited<ReturnType<typeof listAurCustody>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAurCustody>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAurCustodyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAurCustody>>> = ({ signal }) => listAurCustody({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAurCustody>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAurCustodyQueryResult = NonNullable<Awaited<ReturnType<typeof listAurCustody>>>
+export type ListAurCustodyQueryError = ErrorType<void>
+
+
+
+export function useListAurCustody<TData = Awaited<ReturnType<typeof listAurCustody>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAurCustody>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAurCustodyQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRetainAurCustodyUrl = () => {
+
+
+
+
+  return `/api/audittrail/custody`
+}
+
+export const retainAurCustody = async ( options?: Parameters<typeof customFetch>[1]): Promise<RetainAurCustody201> => {
+
+  return customFetch<RetainAurCustody201>(getRetainAurCustodyUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRetainAurCustodyMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retainAurCustody>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retainAurCustody>>, TError,void, TContext> => {
+
+const mutationKey = ['retainAurCustody'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retainAurCustody>>, void> = () => {
+
+
+          return  retainAurCustody(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetainAurCustodyMutationResult = NonNullable<Awaited<ReturnType<typeof retainAurCustody>>>
+
+    export type RetainAurCustodyMutationError = ErrorType<void>
+
+
+    export const useRetainAurCustody = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retainAurCustody>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof retainAurCustody>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRetainAurCustodyMutationOptions(options));
+    }
+
+export const getDownloadAurCustodyUrl = (id: string,) => {
+
+
+
+
+  return `/api/audittrail/custody/${id}/bundle`
+}
+
+export const downloadAurCustody = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<AurVerificationBundle> => {
+
+  return customFetch<AurVerificationBundle>(getDownloadAurCustodyUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadAurCustodyQueryKey = (id: string,) => {
+    return [
+    `/api/audittrail/custody/${id}/bundle`
+    ] as const;
+    }
+
+
+export const getDownloadAurCustodyQueryOptions = <TData = Awaited<ReturnType<typeof downloadAurCustody>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadAurCustody>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadAurCustodyQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadAurCustody>>> = ({ signal }) => downloadAurCustody(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadAurCustody>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadAurCustodyQueryResult = NonNullable<Awaited<ReturnType<typeof downloadAurCustody>>>
+export type DownloadAurCustodyQueryError = ErrorType<void>
+
+
+
+export function useDownloadAurCustody<TData = Awaited<ReturnType<typeof downloadAurCustody>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadAurCustody>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadAurCustodyQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAurCustodyBaselineUrl = (id: string,) => {
+
+
+
+
+  return `/api/audittrail/custody/${id}/baseline`
+}
+
+export const getAurCustodyBaseline = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<GetAurCustodyBaseline200> => {
+
+  return customFetch<GetAurCustodyBaseline200>(getGetAurCustodyBaselineUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAurCustodyBaselineQueryKey = (id: string,) => {
+    return [
+    `/api/audittrail/custody/${id}/baseline`
+    ] as const;
+    }
+
+
+export const getGetAurCustodyBaselineQueryOptions = <TData = Awaited<ReturnType<typeof getAurCustodyBaseline>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurCustodyBaseline>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAurCustodyBaselineQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAurCustodyBaseline>>> = ({ signal }) => getAurCustodyBaseline(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAurCustodyBaseline>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAurCustodyBaselineQueryResult = NonNullable<Awaited<ReturnType<typeof getAurCustodyBaseline>>>
+export type GetAurCustodyBaselineQueryError = ErrorType<void>
+
+
+
+export function useGetAurCustodyBaseline<TData = Awaited<ReturnType<typeof getAurCustodyBaseline>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurCustodyBaseline>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAurCustodyBaselineQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAurMonitorUrl = () => {
+
+
+
+
+  return `/api/audittrail/monitor`
+}
+
+export const getAurMonitor = async ( options?: Parameters<typeof customFetch>[1]): Promise<AurMonitorState> => {
+
+  return customFetch<AurMonitorState>(getGetAurMonitorUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAurMonitorQueryKey = () => {
+    return [
+    `/api/audittrail/monitor`
+    ] as const;
+    }
+
+
+export const getGetAurMonitorQueryOptions = <TData = Awaited<ReturnType<typeof getAurMonitor>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurMonitor>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAurMonitorQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAurMonitor>>> = ({ signal }) => getAurMonitor({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAurMonitor>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAurMonitorQueryResult = NonNullable<Awaited<ReturnType<typeof getAurMonitor>>>
+export type GetAurMonitorQueryError = ErrorType<void>
+
+
+
+export function useGetAurMonitor<TData = Awaited<ReturnType<typeof getAurMonitor>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurMonitor>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAurMonitorQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRunAurMonitorUrl = () => {
+
+
+
+
+  return `/api/audittrail/monitor/run`
+}
+
+export const runAurMonitor = async ( options?: Parameters<typeof customFetch>[1]): Promise<AurMonitorReport> => {
+
+  return customFetch<AurMonitorReport>(getRunAurMonitorUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunAurMonitorMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAurMonitor>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runAurMonitor>>, TError,void, TContext> => {
+
+const mutationKey = ['runAurMonitor'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runAurMonitor>>, void> = () => {
+
+
+          return  runAurMonitor(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunAurMonitorMutationResult = NonNullable<Awaited<ReturnType<typeof runAurMonitor>>>
+
+    export type RunAurMonitorMutationError = ErrorType<void>
+
+
+    export const useRunAurMonitor = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAurMonitor>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof runAurMonitor>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRunAurMonitorMutationOptions(options));
+    }
+
+export const getAcknowledgeAurMonitorAlertUrl = (id: string,) => {
+
+
+
+
+  return `/api/audittrail/monitor/alerts/${id}/acknowledge`
+}
+
+export const acknowledgeAurMonitorAlert = async (id: string,
+    aurAlertAcknowledgementInput: AurAlertAcknowledgementInput, options?: Parameters<typeof customFetch>[1]): Promise<AurMonitorAlert> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<AurMonitorAlert>(getAcknowledgeAurMonitorAlertUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(aurAlertAcknowledgementInput)
+  }
+);}
+
+
+
+
+
+export const getAcknowledgeAurMonitorAlertMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acknowledgeAurMonitorAlert>>, TError,AcknowledgeAurMonitorAlertMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof acknowledgeAurMonitorAlert>>, TError,AcknowledgeAurMonitorAlertMutationVariables, TContext> => {
+
+const mutationKey = ['acknowledgeAurMonitorAlert'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acknowledgeAurMonitorAlert>>, AcknowledgeAurMonitorAlertMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  acknowledgeAurMonitorAlert(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcknowledgeAurMonitorAlertMutationResult = NonNullable<Awaited<ReturnType<typeof acknowledgeAurMonitorAlert>>>
+    export type AcknowledgeAurMonitorAlertMutationBody = BodyType<AurAlertAcknowledgementInput>
+    export type AcknowledgeAurMonitorAlertMutationError = ErrorType<void>
+    export type AcknowledgeAurMonitorAlertMutationVariables = {id: string;data: BodyType<AurAlertAcknowledgementInput>}
+
+    export const useAcknowledgeAurMonitorAlert = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acknowledgeAurMonitorAlert>>, TError,AcknowledgeAurMonitorAlertMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof acknowledgeAurMonitorAlert>>,
+        TError,
+        AcknowledgeAurMonitorAlertMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAcknowledgeAurMonitorAlertMutationOptions(options));
+    }
+
+export const getGetAurVerificationUrl = (params?: GetAurVerificationParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/audittrail/verify?${stringifiedParams}` : `/api/audittrail/verify`
+}
+
+/**
+ * @summary Verify the installation-wide AUR snapshot with optional independently retained digest
+ */
+export const getAurVerification = async (params?: GetAurVerificationParams, options?: Parameters<typeof customFetch>[1]): Promise<AurVerification> => {
+
+  return customFetch<AurVerification>(getGetAurVerificationUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAurVerificationQueryKey = (params?: GetAurVerificationParams,) => {
+    return [
+    `/api/audittrail/verify`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAurVerificationQueryOptions = <TData = Awaited<ReturnType<typeof getAurVerification>>, TError = ErrorType<void>>(params?: GetAurVerificationParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurVerification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAurVerificationQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAurVerification>>> = ({ signal }) => getAurVerification(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAurVerification>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAurVerificationQueryResult = NonNullable<Awaited<ReturnType<typeof getAurVerification>>>
+export type GetAurVerificationQueryError = ErrorType<void>
+
+
+/**
+ * @summary Verify the installation-wide AUR snapshot with optional independently retained digest
+ */
+
+export function useGetAurVerification<TData = Awaited<ReturnType<typeof getAurVerification>>, TError = ErrorType<void>>(
+ params?: GetAurVerificationParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurVerification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAurVerificationQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAurVerificationBundleUrl = () => {
+
+
+
+
+  return `/api/audittrail/verification-bundle`
+}
+
+/**
+ * @summary Download a complete sensitive administrator-only AUR verification bundle
+ */
+export const getAurVerificationBundle = async ( options?: Parameters<typeof customFetch>[1]): Promise<AurVerificationBundle> => {
+
+  return customFetch<AurVerificationBundle>(getGetAurVerificationBundleUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAurVerificationBundleQueryKey = () => {
+    return [
+    `/api/audittrail/verification-bundle`
+    ] as const;
+    }
+
+
+export const getGetAurVerificationBundleQueryOptions = <TData = Awaited<ReturnType<typeof getAurVerificationBundle>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurVerificationBundle>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAurVerificationBundleQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAurVerificationBundle>>> = ({ signal }) => getAurVerificationBundle({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAurVerificationBundle>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAurVerificationBundleQueryResult = NonNullable<Awaited<ReturnType<typeof getAurVerificationBundle>>>
+export type GetAurVerificationBundleQueryError = ErrorType<void>
+
+
+/**
+ * @summary Download a complete sensitive administrator-only AUR verification bundle
+ */
+
+export function useGetAurVerificationBundle<TData = Awaited<ReturnType<typeof getAurVerificationBundle>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAurVerificationBundle>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAurVerificationBundleQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetNativeHubLogsUrl = (params?: GetNativeHubLogsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/local/hub-logs?${stringifiedParams}` : `/api/local/hub-logs`
+}
+
+/**
+ * Native Apple Silicon Mac, verified local session and direct loopback only. No log writes, database, cloud requests or service changes.
+ * @summary Read a bounded private log tail on the installed Hub computer
+ */
+export const getNativeHubLogs = async (params?: GetNativeHubLogsParams, options?: Parameters<typeof customFetch>[1]): Promise<NativeHubLogs> => {
+
+  return customFetch<NativeHubLogs>(getGetNativeHubLogsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNativeHubLogsQueryKey = (params?: GetNativeHubLogsParams,) => {
+    return [
+    `/api/local/hub-logs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetNativeHubLogsQueryOptions = <TData = Awaited<ReturnType<typeof getNativeHubLogs>>, TError = ErrorType<void>>(params?: GetNativeHubLogsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNativeHubLogsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNativeHubLogs>>> = ({ signal }) => getNativeHubLogs(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogs>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNativeHubLogsQueryResult = NonNullable<Awaited<ReturnType<typeof getNativeHubLogs>>>
+export type GetNativeHubLogsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read a bounded private log tail on the installed Hub computer
+ */
+
+export function useGetNativeHubLogs<TData = Awaited<ReturnType<typeof getNativeHubLogs>>, TError = ErrorType<void>>(
+ params?: GetNativeHubLogsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNativeHubLogsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getExplainOperationalLogUrl = () => {
+
+
+
+
+  return `/api/log-agg/explain`
+}
+
+/**
+ * Admin-only, read-only advisory. No hosted fallback, log mutation, repair execution, or retention of model output.
+ * @summary Explain one retained log using a loopback-only local model
+ */
+export const explainOperationalLog = async (operationalLogExplanationInput: OperationalLogExplanationInput, options?: Parameters<typeof customFetch>[1]): Promise<OperationalLogExplanation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<OperationalLogExplanation>(getExplainOperationalLogUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(operationalLogExplanationInput)
+  }
+);}
+
+
+
+
+
+export const getExplainOperationalLogMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof explainOperationalLog>>, TError,ExplainOperationalLogMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof explainOperationalLog>>, TError,ExplainOperationalLogMutationVariables, TContext> => {
+
+const mutationKey = ['explainOperationalLog'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof explainOperationalLog>>, ExplainOperationalLogMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  explainOperationalLog(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExplainOperationalLogMutationResult = NonNullable<Awaited<ReturnType<typeof explainOperationalLog>>>
+    export type ExplainOperationalLogMutationBody = BodyType<OperationalLogExplanationInput>
+    export type ExplainOperationalLogMutationError = ErrorType<void>
+    export type ExplainOperationalLogMutationVariables = {data: BodyType<OperationalLogExplanationInput>}
+
+    /**
+ * @summary Explain one retained log using a loopback-only local model
+ */
+export const useExplainOperationalLog = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof explainOperationalLog>>, TError,ExplainOperationalLogMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof explainOperationalLog>>,
+        TError,
+        ExplainOperationalLogMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExplainOperationalLogMutationOptions(options));
+    }
 
 export const getListRadiologicalEvidenceRunsUrl = () => {
 

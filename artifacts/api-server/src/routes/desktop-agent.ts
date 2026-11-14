@@ -305,7 +305,7 @@ async function storeAcceptedDesktopPayload(options: {
 // CommonJS only — no transpilation needed; works on node ≥14 on all platforms.
 // No backticks or ${} template literals in this string so TypeScript template
 // interpolation is safe.
-const AGENT_JS = `#!/usr/bin/env node
+export const AGENT_JS = `#!/usr/bin/env node
 // Guardian Posse(TM) Desktop Cybersecurity Sovereign Agent
 // FAM-DCSA - GP-#1428-#1437 - PCM^RTOS Receipt-Chained Desktop Security
 // https://guardianposse.com
@@ -330,6 +330,10 @@ const ENROLLMENT_TOKEN = process.env.DCSA_ENROLLMENT_TOKEN || '';
 const QUEUE_FILE = path.join(INSTALL_DIR, 'offline-queue.json');
 const PLATFORM    = os.platform();
 const BOOT_ONLY   = process.argv.includes('--boot-only');
+const MAX_DRAIN_BYTES = 1900 * 1024; // Keep the receiver's 2 MiB limit unchanged.
+const MAX_QUEUE_BYTES = 64 * 1024 * 1024;
+let transportBlocked = false;
+let sending = false;
 
 let prevHash = typeof savedConfig.prevCrtaHash === 'string' ? savedConfig.prevCrtaHash : 'GENESIS';
 let seq = Number.isSafeInteger(savedConfig.lastChainSeq) && savedConfig.lastChainSeq >= 0
@@ -433,10 +437,9 @@ function buildPayload(type) {
   var fw   = (type === 'full') ? firewallState() : null;
   var adm  = (type === 'full') ? adminInfo()     : null;
   var proc = (type === 'full') ? procBaseline()  : null;
-  var origSize    = JSON.stringify({ sys: sys, net: net, fw: fw, adm: adm, proc: proc }).length;
-  var compRatio   = parseFloat((0.08 + Math.random() * 0.07).toFixed(3));
+  var origSize    = Buffer.byteLength(JSON.stringify({ sys: sys, net: net, fw: fw, adm: adm, proc: proc }));
   var compression = { invention: 'DCSATC', gp: 1432, origBytes: origSize,
-                      compressedBytes: Math.round(origSize * compRatio), ratio: compRatio, engine: 'Nucleus-PCM^RTOS' };
+                      compressedBytes: null, ratio: null, engine: 'not_measured', status: 'not_measured' };
   var payload = { nodeId: NODE_ID, ts: ts, seq: lseq, type: type,
                   sys: sys, net: net, fw: fw, adm: adm, proc: proc, compression: compression };
   var hash    = sha256(JSON.stringify(payload));
@@ -489,25 +492,80 @@ async function ensureEnrolled() {
   console.log('[DCSA] Node-specific credential enrolled for ' + NODE_ID);
 }
 
-function loadQ() { try { return JSON.parse(fs.readFileSync(QUEUE_FILE, 'utf8')); } catch(_) { return []; } }
-function saveQ(q) { fs.mkdirSync(path.dirname(QUEUE_FILE), { recursive: true }); fs.writeFileSync(QUEUE_FILE, JSON.stringify(q)); }
+function loadQ() {
+  try {
+    if (fs.statSync(QUEUE_FILE).size > MAX_QUEUE_BYTES) throw new Error('offline queue requires operator review: exceeds bounded reader size; original file retained');
+    var q = JSON.parse(fs.readFileSync(QUEUE_FILE, 'utf8'));
+    if (!Array.isArray(q)) throw new Error('offline queue is not an array; original file retained');
+    return q;
+  } catch(e) {
+    if (e.code === 'ENOENT') return [];
+    throw e; // Never replace corrupt or oversized retained evidence with an empty queue.
+  }
+}
+function saveQ(q) {
+  fs.mkdirSync(path.dirname(QUEUE_FILE), { recursive: true, mode: 448 });
+  var temporary = QUEUE_FILE + '.tmp-' + process.pid;
+  var fd = fs.openSync(temporary, 'w', 384);
+  try { fs.writeFileSync(fd, JSON.stringify(q)); fs.fsyncSync(fd); }
+  finally { fs.closeSync(fd); }
+  fs.renameSync(temporary, QUEUE_FILE);
+}
+function pauseTransport(reason) {
+  transportBlocked = true;
+  console.log('[DCSA] Sync paused: ' + reason + '. Retained queue was not discarded. Reconcile the enrolled node/credential or rejected records with the operator before restarting; no automatic re-enrollment.');
+}
+async function drainQueue(retainTail) {
+  var q = loadQ();
+  var maxItems = 128;
+  for (var attempt = 0; attempt < 8 && q.length > retainTail; attempt++) {
+    var batch = [];
+    var size = Buffer.byteLength(JSON.stringify({ items: [] }));
+    for (var i = 0; i < Math.min(q.length - retainTail, maxItems); i++) {
+      var added = Buffer.byteLength(JSON.stringify(q[i])) + (batch.length ? 1 : 0);
+      if (size + added > MAX_DRAIN_BYTES) break;
+      batch.push(q[i]); size += added;
+    }
+    if (!batch.length) { pauseTransport('one queued signed record exceeds the request budget'); return false; }
+    try {
+      var response = await postJson(GP_BASE + '/api/desktop/agent/offline-drain', { items: batch });
+      if (response.status === 401 || response.status === 403) {
+        pauseTransport('Hub rejected the node credential (HTTP ' + response.status + ')'); return false;
+      }
+      if (response.status === 413) {
+        if (batch.length === 1) { pauseTransport('Hub rejected one oversized signed record'); return false; }
+        maxItems = Math.max(1, Math.floor(batch.length / 2)); continue;
+      }
+      if (response.status !== 200 && response.status !== 201) return false;
+      var result = JSON.parse(response.body);
+      if (result.ok !== true || !Array.isArray(result.results) || result.results.length !== batch.length) return false;
+      var indexes = new Set();
+      if (!result.results.every(function(entry) {
+        if (!Number.isInteger(entry.idx) || entry.idx < 0 || entry.idx >= batch.length ||
+            indexes.has(entry.idx) || typeof entry.ok !== 'boolean') return false;
+        indexes.add(entry.idx); return true;
+      })) return false;
+      var accepted = new Set(result.results.filter(function(result) { return result.ok === true; })
+        .map(function(entry) { return entry.idx; }));
+      q = q.filter(function(_, index) { return index >= batch.length || !accepted.has(index); });
+      if (accepted.size) saveQ(q);
+      if (result.results.some(function(entry) { return !entry.ok; })) {
+        if (result.results.some(function(entry) { return !entry.ok && entry.retryable === false; }))
+          pauseTransport('Hub rejected a queued record; receiver reconciliation required');
+        return false;
+      }
+    } catch(_) { return false; } // No acknowledgement: keep every unconfirmed record.
+  }
+  return q.length === retainTail;
+}
 
 async function send(payload) {
-  // Drain offline queue first via the batch endpoint (no /api-server/ prefix)
   var q = loadQ();
-  if (q.length > 0) {
-    try {
-      var r0 = await postJson(GP_BASE + '/api/desktop/agent/offline-drain', { items: q });
-      if (r0.status === 200 || r0.status === 201) {
-        var drainResult = JSON.parse(r0.body);
-        var failedIndexes = new Set(
-          (drainResult.results || [])
-            .filter(function(result) { return !result.ok && result.retryable !== false; })
-            .map(function(result) { return result.idx; })
-        );
-        saveQ(q.filter(function(_, index) { return failedIndexes.has(index); }));
-      }
-    } catch(_) { /* keep queue intact, will retry next cycle */ }
+  q.push(payload); saveQ(q); // Stage the exact signed bytes before any network effect.
+  if (transportBlocked) return;
+  if (q.length > 1 && !(await drainQueue(1))) return;
+  if (Buffer.byteLength(JSON.stringify(payload)) > MAX_DRAIN_BYTES) {
+    pauseTransport('one new signed record exceeds the request budget'); return;
   }
   // Route boot payloads to the dedicated boot endpoint; everything else to telemetry.
   // Never include /api-server/ in the path — routes are served at /api/... directly.
@@ -518,11 +576,13 @@ async function send(payload) {
     var r = await postJson(endpoint, payload);
     if (r.status === 200 || r.status === 201) {
       var resp = JSON.parse(r.body);
+      if (resp.ok !== true) throw new Error('receiver acknowledgement missing');
+      saveQ([]);
       console.log('[DCSA] ' + payload.ts + ' type=' + payload.type + ' ok=true invention=' + (resp.invention||'DCSA') + ' gp=' + (resp.gp||1428) + ' seq=' + payload.seq);
     } else if (r.status === 401 || r.status === 403) {
-      console.log('[DCSA] Hub rejected the node credential (HTTP ' + r.status + ')');
-      console.log('[DCSA] Receipt queued locally (DCSAOF). Re-enrollment is required before sync.');
-      var q2 = loadQ(); q2.push(payload); saveQ(q2);
+      pauseTransport('Hub rejected the node credential (HTTP ' + r.status + ')');
+    } else if (r.status === 413) {
+      pauseTransport('Hub rejected one oversized signed record');
     } else { throw new Error('HTTP ' + r.status + ': ' + r.body.slice(0, 200)); }
   } catch(e) {
     if (e.message && (e.message.indexOf('ECONNREFUSED') !== -1 || e.message.indexOf('ENOTFOUND') !== -1 || e.message.indexOf('timeout') !== -1)) {
@@ -530,17 +590,24 @@ async function send(payload) {
     } else {
       console.log('[DCSA] Send error — queuing seq=' + payload.seq + ' (' + e.message + ')');
     }
-    var q3 = loadQ(); q3.push(payload); saveQ(q3);
+    // Already staged once; retries must never append a duplicate.
   }
 }
 
+async function runCycle(type) {
+  if (transportBlocked || sending) return;
+  sending = true;
+  try { loadQ(); await send(buildPayload(type)); }
+  catch(e) { pauseTransport('local queue or collection failure; operator review required'); }
+  finally { sending = false; }
+}
 async function main() {
   console.log('[DCSA] Guardian Posse Desktop Cybersecurity Sovereign Agent');
   console.log('[DCSA] FAM-DCSA GP-#1428-#1437 · Node: ' + NODE_ID + ' · ' + PLATFORM);
   await ensureEnrolled();
-  await send(buildPayload('boot'));
-  if (BOOT_ONLY) { console.log('[DCSA] Boot-only mode -- exiting'); process.exit(0); }
-  setInterval(function() { send(buildPayload('full')); }, 5 * 60 * 1000);
+  await runCycle('boot');
+  if (BOOT_ONLY) { console.log('[DCSA] Boot-only mode -- exiting'); process.exit(transportBlocked ? 1 : 0); }
+  setInterval(function() { void runCycle('full'); }, 5 * 60 * 1000);
 }
 main().catch(function(e) { console.error('[DCSA] Fatal:', e.message); });
 `;

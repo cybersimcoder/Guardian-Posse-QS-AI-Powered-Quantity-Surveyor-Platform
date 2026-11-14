@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getApiBase, apiHeaders } from '@/lib/api';
+import { useSessionScope } from '@/lib/cyberSourcesApi';
 import type { GuardianGovernorApproval, GuardianGovernorProposal } from '@workspace/api-client-react';
 
 const basePath = '/api/guardian-governor';
@@ -48,9 +49,11 @@ export type GuardianProposal = GuardianGovernorProposal;
 export type GuardianApproval = GuardianGovernorApproval;
 
 async function fetchApi(path: string, options?: RequestInit) {
+  const headers = apiHeaders(options?.headers as Record<string, string>);
+  if (!headers.Authorization) throw new Error('Connect your verified API session before loading Governor records.');
   const res = await fetch(`${getApiBase()}${basePath}${path}`, {
     ...options,
-    headers: apiHeaders(options?.headers as Record<string, string>),
+    credentials: 'omit', cache: 'no-store', headers,
   });
   if (!res.ok) {
     let err = 'An error occurred';
@@ -58,17 +61,18 @@ async function fetchApi(path: string, options?: RequestInit) {
       const data = await res.json();
       err = data.error || err;
     } catch {}
-    throw new Error(err);
+    throw new Error(`${err} (HTTP ${res.status})`);
   }
   return res.json();
 }
 
 // Agents
 export function useGuardianAgents(projectId: number) {
+  const scope = useSessionScope();
   return useQuery<{ ok: boolean; agents: GuardianAgent[] }>({
-    queryKey: ['guardian-governor', 'agents', projectId],
-    queryFn: () => fetchApi(`/agents?projectId=${projectId}`),
-    enabled: !!projectId,
+    queryKey: ['guardian-governor', 'agents', projectId, scope],
+    queryFn: ({ signal }) => fetchApi(`/agents?projectId=${projectId}`, { signal }),
+    enabled: !!projectId && scope !== 'anonymous',
     staleTime: 0,
     refetchInterval: 15000,
   });
@@ -108,10 +112,11 @@ export function useRevokeGuardianAgent() {
 
 // Tools
 export function useGuardianTools(projectId: number) {
+  const scope = useSessionScope();
   return useQuery<{ ok: boolean; tools: GuardianTool[] }>({
-    queryKey: ['guardian-governor', 'tools', projectId],
-    queryFn: () => fetchApi(`/tools?projectId=${projectId}`),
-    enabled: !!projectId,
+    queryKey: ['guardian-governor', 'tools', projectId, scope],
+    queryFn: ({ signal }) => fetchApi(`/tools?projectId=${projectId}`, { signal }),
+    enabled: !!projectId && scope !== 'anonymous',
     staleTime: 0,
     refetchInterval: 15000,
   });
@@ -151,10 +156,11 @@ export function useRevokeGuardianTool() {
 
 // Policies
 export function useGuardianPolicies(projectId: number) {
+  const scope = useSessionScope();
   return useQuery<{ ok: boolean; policies: GuardianPolicy[] }>({
-    queryKey: ['guardian-governor', 'policies', projectId],
-    queryFn: () => fetchApi(`/policies?projectId=${projectId}`),
-    enabled: !!projectId,
+    queryKey: ['guardian-governor', 'policies', projectId, scope],
+    queryFn: ({ signal }) => fetchApi(`/policies?projectId=${projectId}`, { signal }),
+    enabled: !!projectId && scope !== 'anonymous',
     staleTime: 0,
     refetchInterval: 15000,
   });
@@ -269,10 +275,11 @@ export function useExportGuardianEvidence() {
 }
 
 export function useGuardianProposals(projectId: number) {
+  const scope = useSessionScope();
   return useQuery<{ ok: boolean; proposals: GuardianProposal[] }>({
-    queryKey: ['guardian-governor', 'proposals', projectId],
-    queryFn: () => fetchApi(`/proposals?projectId=${projectId}`),
-    enabled: !!projectId,
+    queryKey: ['guardian-governor', 'proposals', projectId, scope],
+    queryFn: ({ signal }) => fetchApi(`/proposals?projectId=${projectId}`, { signal }),
+    enabled: !!projectId && scope !== 'anonymous',
     staleTime: 0,
     refetchInterval: 10000,
   });

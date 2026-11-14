@@ -39,18 +39,39 @@ export interface AuditFileRef {
   mode: AuditArchiveMode; objectPath: string; generation: string | null;
   ownerScope: string; id: string; bytes: number; sha256: string;
 }
-export async function readAuditArchiveFile(ref: AuditFileRef): Promise<Buffer> {
+function captureLimit(maximum: number) {
+  if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > 64 * 1024 * 1024)
+    throw new AuditArchiveError(422, "Invalid private archive capture limit.");
+  return maximum;
+}
+async function archiveMetadata(file: ReturnType<typeof fileFor>) {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([file.getMetadata(), new Promise<never>((_, reject) => {
+      timeout = setTimeout(() => reject(new AuditArchiveError(503, "Private archive metadata read timed out.")), 15000);
+      timeout.unref();
+    })]);
+  } finally { if (timeout) clearTimeout(timeout); }
+}
+async function privateDirectory(directory: string) {
+  const stat = await fs.lstat(directory);
+  if (!stat.isDirectory() || stat.isSymbolicLink() || stat.uid !== process.getuid?.() || (stat.mode & 0o077) !== 0)
+    throw new AuditArchiveError(503, "Archive directory must already be owner-private; no permissions were changed.");
+}
+export async function readAuditArchiveFile(ref: AuditFileRef, maximumBytes = MAX_AUDIT_ARCHIVE_BYTES): Promise<Buffer> {
   validateRef(ref.ownerScope, ref.id);
   if (ref.mode !== auditArchiveMode()) throw new AuditArchiveError(503, "Archive belongs to a different storage mode; no migration or copying was attempted.");
-  if (!Number.isSafeInteger(ref.bytes) || ref.bytes < 1 || ref.bytes > MAX_AUDIT_ARCHIVE_BYTES) throw new AuditArchiveError(422, "Invalid archive size.");
+  if (!Number.isSafeInteger(ref.bytes) || ref.bytes < 1 || ref.bytes > captureLimit(maximumBytes)) throw new AuditArchiveError(422, "Invalid archive size.");
   const expectedPath = `/objects/audit-evidence/${ref.ownerScope}/${ref.id}.json`;
   if (ref.objectPath !== expectedPath) throw new AuditArchiveError(422, "Archive index scope does not match its object path.");
   let bytes: Buffer;
   if (ref.mode === "hub-local") {
-    const handle = await fs.open(path.join(root(), ref.ownerScope, `${ref.id}.json`), constants.O_RDONLY | constants.O_NOFOLLOW);
+    await privateDirectory(root()); await privateDirectory(path.join(root(), ref.ownerScope));
+    const handle = await fs.open(path.join(root(), ref.ownerScope, `${ref.id}.json`), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     try {
       const stat = await handle.stat();
-      if (!stat.isFile() || stat.size !== ref.bytes) throw new AuditArchiveError(422, "Archive file size changed.");
+      if (!stat.isFile() || stat.size !== ref.bytes || stat.nlink !== 1 || stat.uid !== process.getuid?.() || (stat.mode & 0o077) !== 0)
+        throw new AuditArchiveError(422, "Archive file is not an unchanged owner-private regular file.");
       bytes = Buffer.alloc(ref.bytes); let offset = 0;
       while (offset < bytes.length) {
         const r = await handle.read(bytes, offset, bytes.length - offset, offset);
@@ -61,41 +82,45 @@ export async function readAuditArchiveFile(ref: AuditFileRef): Promise<Buffer> {
   } else {
     if (!ref.generation) throw new AuditArchiveError(422, "Archive generation is missing.");
     const file = fileFor(ref.objectPath, ref.generation);
-    const [meta] = await file.getMetadata();
+    const [meta] = await archiveMetadata(file);
     if (Number(meta.size) !== ref.bytes || String(meta.generation) !== ref.generation) throw new AuditArchiveError(422, "Archive object metadata changed.");
     const chunks: Buffer[] = []; let total = 0;
-    for await (const chunk of file.createReadStream()) {
-      const b = Buffer.from(chunk); total += b.length;
-      if (total > ref.bytes) throw new AuditArchiveError(422, "Archive exceeds recorded size.");
-      chunks.push(b);
-    }
+    const stream = file.createReadStream();
+    const timeout = setTimeout(() => stream.destroy(new AuditArchiveError(503, "Private archive read timed out.")), 30000);
+    timeout.unref();
+    try {
+      for await (const chunk of stream) {
+        const b = Buffer.from(chunk); total += b.length;
+        if (total > ref.bytes) throw new AuditArchiveError(422, "Archive exceeds recorded size.");
+        chunks.push(b);
+      }
+    } finally { clearTimeout(timeout); stream.destroy(); }
     bytes = Buffer.concat(chunks);
   }
   if (bytes.length !== ref.bytes || archiveHash(bytes) !== ref.sha256) throw new AuditArchiveError(422, "Archive SHA-256 verification failed. No file was released.");
   return bytes;
 }
-export async function storeAuditArchiveFile(scope: string, id: string, bytes: Buffer): Promise<AuditFileRef> {
+export async function storeAuditArchiveFile(scope: string, id: string, bytes: Buffer, maximumBytes = MAX_AUDIT_ARCHIVE_BYTES): Promise<AuditFileRef> {
   validateRef(scope, id);
-  if (!bytes.length || bytes.length > MAX_AUDIT_ARCHIVE_BYTES) throw new AuditArchiveError(413, "Archive exceeds the 8 MB capture limit. No truncated file was saved.");
+  if (!bytes.length || bytes.length > captureLimit(maximumBytes)) throw new AuditArchiveError(413, "Archive exceeds its capture limit. No truncated file was saved.");
   const mode = auditArchiveMode(), objectPath = `/objects/audit-evidence/${scope}/${id}.json`;
   let generation: string | null = null;
   if (mode === "hub-local") {
     const directory = path.join(root(), scope);
+    await fs.mkdir(root(), { recursive: true, mode: 0o700 });
+    await privateDirectory(root());
     await fs.mkdir(directory, { recursive: true, mode: 0o700 });
-    for (const dir of [root(), directory]) {
-      const stat = await fs.lstat(dir);
-      if (!stat.isDirectory() || stat.isSymbolicLink()) throw new AuditArchiveError(503, "Audit archive directory is not a regular directory.");
-    }
+    for (const dir of [root(), directory]) await privateDirectory(dir);
     const handle = await fs.open(path.join(directory, `${id}.json`), constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
     try { await handle.writeFile(bytes); await handle.sync(); } finally { await handle.close(); }
   } else {
     const file = fileFor(objectPath);
     await file.save(bytes, { resumable: false, preconditionOpts: { ifGenerationMatch: 0 },
       metadata: { contentType: "application/json", cacheControl: "private, no-store" } });
-    const [meta] = await file.getMetadata(); generation = String(meta.generation ?? "");
+    const [meta] = await archiveMetadata(file); generation = String(meta.generation ?? "");
     if (!/^\d+$/.test(generation)) throw new AuditArchiveError(503, "Archive object generation could not be pinned.");
   }
   const ref = { mode, objectPath, generation, ownerScope: scope, id, bytes: bytes.length, sha256: archiveHash(bytes) };
-  await readAuditArchiveFile(ref);
+  await readAuditArchiveFile(ref, maximumBytes);
   return ref;
 }
