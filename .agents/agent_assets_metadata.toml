@@ -4204,3 +4204,31 @@ mtime_ms = 1794629374570
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a434b763-7c63-4eb3-b560-b2320bdbfa4b/0730ceb7-a7fb-442e-bf51-3491be3ba7ad"
 storage_version_token = "1794629418877406"
 content_type = "text/html"
+
+[[outputs]]
+id = "jC5x7-Gmx0OYda9Se8c9I"
+uri = "file://docs/compliance/google-cloud-architecture-responsibility-draft.html"
+type = "html"
+title = "Google Cloud architecture and responsibility draft"
+description = "Phone-readable proposal covering the FedRAMP High boundary, deployment design, DFARS duties, evidence requirements and approval gates. Not adopted or assessed."
+logical_id = "98a28be4-1d77-47ac-a090-e56bb46fc542"
+content_hash = "sha256:82a016f06319278a4fb9f647c7276375e39729cf9241461da4be0b2e76316798"
+size = 34653
+mtime_ms = 1794677049447
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/98a28be4-1d77-47ac-a090-e56bb46fc542/2202d439-b28e-4fa5-a529-8a81b5657a2c"
+storage_version_token = "1794677069318698"
+content_type = "text/html"
+
+[[outputs]]
+id = "CeBcPtBpZs34d9Uy5AyJy"
+uri = "file://docs/compliance/google-cloud-responsibility-matrix-draft.csv"
+type = "table"
+title = "Google Cloud responsibility matrix — editable CSV"
+description = "110 requirements and 320 objective identifiers: 317 unassessed objectives and three identifier-only exclusions. Proposed family-level allocations, not verified inheritance."
+logical_id = "e511aeb9-d667-4f65-8b7d-feadbd4a9285"
+content_hash = "sha256:ca44e68e313e3623c62ed9b4d18a8fde3492197417cfdcf1684e0b9471a40d0f"
+size = 399308
+mtime_ms = 1794677049440
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e511aeb9-d667-4f65-8b7d-feadbd4a9285/e641bd0f-4b71-416c-afa6-395b1e809817"
+storage_version_token = "1794677070488930"
+content_type = "text/csv"

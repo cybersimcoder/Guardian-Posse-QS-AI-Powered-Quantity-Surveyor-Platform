@@ -1,0 +1,20 @@
+{
+  "document_id": "GP-GCP-SRM-DRAFT",
+  "revision": "0.1",
+  "date": "2026-11-14",
+  "status": "DRAFT_NOT_ADOPTED_NOT_ASSESSED",
+  "guide_url": "https://dodcio.defense.gov/Portals/0/Documents/CMMC/AssessmentGuideL2v2.pdf",
+  "guide_revision": "v2.13 September 2024",
+  "guide_extracted_text_sha256": "b7bb53ec9b3e5f8bcf37acac67f6f295e4fd4bdf841b9aa193ff328990c21ce8",
+  "requirement_csv_url": "https://csrc.nist.gov/files/pubs/sp/800/171/a/final/docs/sp800-171a-assessment-procedures.csv",
+  "requirement_csv_sha256": "adbdcb46836ea581fe8d7c1f768d8fdb6a13e14da465c60b897d9743ee31c51c",
+  "normative_nist_procedures_pdf": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171a.pdf",
+  "source_note": "Guide text extracted by web fetch; whitespace/markdown normalized. Verify quotations against the government PDF before adoption. NIST marks its 2018 publication withdrawn; it is used only for the Rev.2-aligned baseline, not as the latest general NIST standard.",
+  "baseline_requirements": 110,
+  "baseline_objectives": 320,
+  "not_assessed_objectives": 317,
+  "excluded_objectives": 3,
+  "exclusion": "3.12.2 identifiers only; engagement excludes POA&M work, not the requirement's potential applicability.",
+  "matrix_sha256": "ca44e68e313e3623c62ed9b4d18a8fde3492197417cfdcf1684e0b9471a40d0f",
+  "integrity_note": "Checksums identify these bytes; they are not signatures, source authenticity proofs, or compliance evidence."
+}
