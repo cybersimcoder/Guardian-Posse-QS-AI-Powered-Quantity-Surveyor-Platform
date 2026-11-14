@@ -428,3 +428,14 @@ read-only lock reconciliation. Do not re-resolve dependencies, update locks or
 turn static source/export searches into compiled/dynamic fixture-use proof.
 Approval to prepare source/tests is not policy activation, fresh-copy execution,
 native handoff approval or installed release acceptance.
+
+Targeted lock package membership is not selected dependency-graph proof.
+Unsupported or missing integrity is unknown, not an integrity mismatch or a pass.
+
+**Why:** A lock can retain unused or multiple versions, while copied manifests
+and source-lock byte identity alone do not identify the deployment's chosen graph.
+
+**How to apply:** Keep missing/unsupported states explicit in read-only lock
+reports, bind retained root locks to actual inventories, and treat deployment
+locks as current observations. Do not automatically clear preparation authority
+from a successful metadata comparison, even when all eight targeted versions match.

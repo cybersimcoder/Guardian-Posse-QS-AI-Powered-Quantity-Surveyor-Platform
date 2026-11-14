@@ -2373,6 +2373,52 @@ node --test scripts/offline/core-release/tests/dependency-content-copy.test.mjs 
   scripts/offline/core-release/tests/production-dependencies.test.mjs
 ```
 
+## WI-SIGN-37 — Compare retained and deployed lock metadata read-only
+
+**Authority:** prepare the read-only comparison only. The operator runs the
+delivered command on the same Mac/account; no remote execution is implied.
+All consumed attempts, retained build and working installation remain untouched.
+
+1. Use the handoff from `render_dependency_locks.py`. Existing system Python
+   performs bounded reads only. No Node, pnpm, Git, external YAML parser, network,
+   copying, repair, application, service, installation or signing runs.
+2. Bind the stopped handoff to its exact hash returned by the previous metadata
+   observation, then compare the handoff/producer/downstream receipt graph and
+   transformation. Verify the retained build receipt and its postbuild inventory;
+   verify the transformation-bound copy-input inventory.
+3. Require a unique unchanged root-lock row shared by both inventories. Compare
+   the retained build, normalized copy and working-source root locks against
+   that byte/size binding. This is not a fresh verification of all source files.
+4. Inspect the stopped deployment root lock and `node_modules/.pnpm/lock.yaml`
+   if present. Their hashes are current observations, not historical seals.
+   Missing optional locks are explicit; missing required locks or unsafe,
+   changed, linked, unbound metadata stops the comparison.
+5. Report only the eight known packages' sanitized version membership and
+   public-integrity-match booleans, known role-relative paths, hashes and sizes.
+   Check current deployed manifest hashes against their previous public
+   observations. Never export lock contents, URLs, auth fields, arbitrary
+   package fields, key material or private logs.
+6. The PNPM 9 packages-map reader is deliberately limited and never evaluates
+   YAML tags, merges, aliases, plugins or constructors. Unsupported formats,
+   duplicate/unparsed target entries and unknown integrity shapes are explicit.
+   A version in a packages map does not prove graph selection. No result
+   automatically clears `DEPLOYMENT_LOCK_BINDING_REVIEW_REQUIRED`.
+7. Return JSON only between `GP_DEPENDENCY_LOCKS_BEGIN` and
+   `GP_DEPENDENCY_LOCKS_END`. Preserve all output if it refuses; do not update
+   locks, prune fixtures, retry preparation or reuse any consumed grant.
+8. Retain the comparison source, regressions and eventual sanitized observations
+   in the final-PR repair register. Source checks are not a native lock read.
+
+Bounds: 32 MiB per receipt/inventory/lock, 2 MiB per deployed manifest, 256 MiB
+and 64 completed reads total; 500,000 lines and 65,536 characters per line;
+eight targeted packages and 25 entries per package. Metadata identity is
+rechecked during and after reads, but this is not an atomic filesystem snapshot
+or independent host attestation.
+
+```sh
+python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_dependency_locks.py'
+```
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

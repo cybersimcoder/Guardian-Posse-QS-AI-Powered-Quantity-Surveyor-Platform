@@ -4428,3 +4428,17 @@ mtime_ms = 1794686395142
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5ff2d84-77ca-46eb-aca1-27a5aabb5762/e7bb2f2f-ac6b-4f79-a4a7-51a9c1d45a72"
 storage_version_token = "1794686435095278"
 content_type = "text/html"
+
+[[outputs]]
+id = "E3od60jn0QOO4k81kJHLp"
+uri = "file://generated-artifacts/mac-signing/READ-ONLY-RETAINED-DEPLOYED-LOCK-COMPARISON.html"
+type = "html"
+title = "Read-only retained and deployed lock comparison"
+description = "Same-Mac metadata-only command. Checks receipt and inventory bindings, compares retained/copy/deployment locks and eight manifest hashes. No Node, pnpm, network, writes, repairs or signing; preparation remains blocked."
+logical_id = "4b5ecd8e-d73f-42cc-a788-a91d9626ed01"
+content_hash = "sha256:316a8e4e15728b5c861ff1f72be967fc0d1573aa52fd0f82ab0bb04db108efbc"
+size = 15467
+mtime_ms = 1794686921885
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4b5ecd8e-d73f-42cc-a788-a91d9626ed01/43d1b738-c96d-42fc-b515-9372313a1ce1"
+storage_version_token = "1794686948050155"
+content_type = "text/html"

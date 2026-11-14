@@ -24,6 +24,7 @@ logs, raw file maps, key material, credentials or customer state in a PR.
 | Reviewed handoff and cancellation | `mode_copy_preparation_handoff.py`; `render_mode_copy_review.py`; `run-compiled-cli-preparation.mjs`; `tracked-preparation-runner.mjs`; corresponding Python/Node tests | Old nine-file procedure stays unchanged. New claims are exclusive; live manager groups receive cooperative abort before outer force termination. Mac cancellation remains unqualified. |
 | Read-only drift and content diagnostics | `inspect_dependency_drift.py`; `inspect_dependency_material.py`; their renderers and tests | Return bounded metadata only. Neither diagnostic changes policy, resumes an attempt, nor establishes release acceptance. |
 | Inactive exact-file content copy candidate | `dependency-content-copy.mjs`; `reviewed-dependency-content.mjs`; `DEPENDENCY_CONTENT_POLICY_PROPOSAL.json`; `tests/dependency-content-copy.test.mjs` | Source-only approval recorded. Proposed 13 exact retains / two exact fixture omissions; no wildcard, no original mutation. Production adapter remains hard-blocked on deployment-lock provenance; no native producer/handoff integration or active policy. |
+| Read-only actual-lock comparison | `inspect_dependency_locks.py`; `render_dependency_locks.py`; `tests/test_dependency_locks.py` | Bind returned handoff/build/inventory/transformation hashes, then inspect three required root locks, optional deployment locks and eight manifest hashes. Targeted PNPM 9 parsing returns metadata only and never clears the production block. Await actual same-Mac result. |
 
 ## Latest retained field finding
 
@@ -119,6 +120,14 @@ Content-repair verification: **44 new source tests passed**. The unchanged
 production/policy suite also passed **62 tests**, including its real offline
 pnpm fixtures. The source-lock comparison remains an explicit unresolved
 finding and is not included among those passing tests.
+
+Read-only lock-comparison verification: **22 source tests passed**, including
+unknown-integrity versus mismatch separation, unsupported YAML/duplicate target
+entries, root/input/receipt bindings, missing optional and required locks, privacy,
+read limits, unsafe parents, links and final metadata-change detection. The same
+targeted parser independently reproduced the four matched/four absent observed
+versions on the pinned Git source lock. This is not the missing actual Mac lock
+comparison and does not resolve or remove the production blocker.
 
 ## Final-PR checklist
 
