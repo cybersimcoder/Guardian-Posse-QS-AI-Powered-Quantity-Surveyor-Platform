@@ -455,3 +455,15 @@ future replacement from the existing native/tool/source/approval gates and a
 separately reviewed frozen-workspace assembly. Do not weaken link/closure guards
 to fit that layout. Correctly locked versions also require renewed exact content
 review; the previous proposal's different-version hashes are not transferable.
+
+A frozen-workspace copy inventory proves current byte/link identity, not the
+installation's execution or native source/build/approval chain.
+
+**Why:** The real-pnpm assembly fixture also exposed machine-absolute installer
+caches distinct from dependency locks. Copying the layout safely did not
+establish a customer resource projection or authorize native execution.
+
+**How to apply:** Keep cache exclusions exact and recorded, preserve dependency
+locks, and reject unsafe links/private content rather than rewriting them.
+Compose native authority separately and require renewed correct-version content
+and target-runtime review before describing a generic copy as a qualified Hub.

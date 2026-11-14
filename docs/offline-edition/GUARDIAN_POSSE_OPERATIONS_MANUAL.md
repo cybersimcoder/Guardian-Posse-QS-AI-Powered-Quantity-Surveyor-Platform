@@ -2462,6 +2462,38 @@ verify the actual Mac's full graph, authorize a source promotion or consume/crea
 a native grant. Carry the implementation, regression and unresolved assembly/
 content-review gaps into the final PR; do not run the candidate as an installer.
 
+## WI-SIGN-39 — Review the source-only workspace assembly adapter
+
+**Authority:** source adapter preparation only. There is no new Mac command,
+native integration, policy activation or signing grant.
+
+Review `FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md` and
+`frozen-workspace-assembly.mjs`. The generic engine copies an externally pinned,
+already installed workspace into a fresh private output, preserving both locks,
+assets, normalized executable modes and bounded internal workspace package links.
+It excludes only the two recorded pnpm installer-cache names, not lockfiles,
+and applies private-content and supported credential refusals before exclusion.
+It rechecks input/review/output bytes, records exact transformations, refuses
+unsafe links and occupied output, and retains failures without automatic retry.
+
+The fixed native entry always refuses. Inventory hashes/copy consent do not
+prove frozen installation, source/build/tool authority or native approval.
+Customer resource projection, correct-version content review and physical
+runtime/import/ABI acceptance remain blocked. Preserve the old procedures,
+inactive content policy and consumed attempts; never use the old node_modules
+copier against the new workspace layout.
+
+Source-runner verification only:
+
+```sh
+node --test scripts/offline/core-release/tests/frozen-workspace-assembly.test.mjs \
+  scripts/offline/core-release/tests/locked-workspace-plan.test.mjs
+```
+
+Expected: **23 passed, zero skipped**, including real pnpm workspace installation
+and assembly in disposable synthetic fixtures. Carry the adapter, tests,
+installer-cache finding and all remaining gates into the final PR.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

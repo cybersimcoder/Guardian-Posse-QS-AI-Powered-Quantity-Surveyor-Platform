@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { lockedWorkspacePlan, verifyLockedWorkspacePlan,
   rejectUnsafeLockedDeployment } from "../locked-workspace-plan.mjs";
 import { pnpmArguments, runPnpm } from "../materialize-production-dependencies.mjs";
+import { reviewFrozenWorkspace, assembleFrozenWorkspace, ASSEMBLY_CONSENT } from "../frozen-workspace-assembly.mjs";
 
 const options = { work: "/private/fresh-fixture", apiName: "@workspace/api-server" };
 const sha = b => createHash("sha256").update(b).digest("hex");
@@ -165,6 +166,25 @@ test("real pnpm 10.26.1 reproduces legacy version drift and frozen workspace ins
     assert.match(fs.readFileSync(path.join(fixed, "source/node_modules/.pnpm/lock.yaml"), "utf8"),
       /'@fixture\/value@1\.0\.0'/);
     t.diagnostic("REPAIRED FIXTURE: normal frozen production install selected 1.0.0 despite registry availability of 1.1.0; hooks/package code did not execute.");
+    const workspaceInput = path.join(fixed, "source");
+    const reviewed = reviewFrozenWorkspace({ inputRoot: workspaceInput, expectedRootLockSha256: sha(f.lock) });
+    assert.ok(reviewed.links.length > 0, "Real workspace links must be exercised, not replaced with mock files.");
+    assert.ok(reviewed.excludedInstallerMetadata.some(v => v.path === "node_modules/.pnpm-workspace-state-v1.json"));
+    const inventoryFile = put(f.root, "real-frozen-workspace-review.json", reviewed);
+    const assembled = path.join(f.root, "assembled-frozen-workspace");
+    const assembledReport = assembleFrozenWorkspace({ inputRoot: workspaceInput, inventoryFile,
+      inventorySha256: sha(fs.readFileSync(inventoryFile)), output: assembled, executionConsent: ASSEMBLY_CONSENT });
+    assert.equal(assembledReport.status, "SOURCE_WORKSPACE_COPY_VERIFIED_NOT_QUALIFIED");
+    assert.equal(JSON.parse(fs.readFileSync(path.join(assembled, "workspace/node_modules/@fixture/value/package.json"))).version, "1.0.0");
+    for (const link of reviewed.links) {
+      const copied = path.join(assembled, "workspace", link.path);
+      assert.equal(fs.readlinkSync(copied), link.target);
+      assert.ok(fs.realpathSync(copied).startsWith(path.join(assembled, "workspace") + path.sep));
+    }
+    assert.equal(sha(fs.readFileSync(path.join(assembled, "workspace/pnpm-lock.yaml"))), sha(f.lock));
+    assert.equal(fs.existsSync(path.join(assembled, "workspace/node_modules/.modules.yaml")), false);
+    assert.equal(fs.existsSync(path.join(assembled, "workspace/node_modules/.pnpm-workspace-state-v1.json")), false);
+    t.diagnostic("ASSEMBLED FIXTURE: preserved the real frozen workspace, internal package links and locked 1.0.0 files without running payload code.");
     const bad = f.copy("manifest-drift");
     const file = path.join(bad, "source/artifacts/api-server/package.json");
     const changed = JSON.parse(fs.readFileSync(file)); changed.dependencies["@fixture/value"] = "^2.0.0";

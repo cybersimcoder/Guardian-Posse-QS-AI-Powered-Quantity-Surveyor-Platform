@@ -4456,3 +4456,17 @@ mtime_ms = 1794687634853
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/426eed02-10fd-416f-8fdd-4270a06ac76f/16eb86ee-c67b-4e24-9bea-1c94695c3b8c"
 storage_version_token = "1794687655524089"
 content_type = "text/html"
+
+[[outputs]]
+id = "cay1ExJ1VgV519GR5osmN"
+uri = "file://generated-artifacts/mac-signing/REVIEW-FROZEN-WORKSPACE-ASSEMBLY-SOURCE.html"
+type = "html"
+title = "Frozen-workspace assembly adapter — source review"
+description = "Implemented source-only fresh-copy adapter with real-pnpm workspace integration. Preserves internal package links, locks, assets and modes; rejects unsafe content/drift and records exact installer-cache omissions. 23 focused tests passed, none skipped. Native entry remains disabled."
+logical_id = "e7d1bdd7-42b3-4a25-8296-fd9d23daa77e"
+content_hash = "sha256:ca0c28d296d4aec262331243580b517c76386dd0771ccd2311d95cdfc17ce9c1"
+size = 7958
+mtime_ms = 1794688130050
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e7d1bdd7-42b3-4a25-8296-fd9d23daa77e/efca1f5f-4623-47ea-8714-b77f43236063"
+storage_version_token = "1794688162567923"
+content_type = "text/html"
