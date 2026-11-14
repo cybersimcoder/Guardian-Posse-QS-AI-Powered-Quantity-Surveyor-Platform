@@ -4260,3 +4260,17 @@ mtime_ms = 1794679657214
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/409cf971-1ee8-4795-bcdd-61f705951a0c/5dbeb9ad-081b-4ec7-af08-0821f12643c7"
 storage_version_token = "1794679678764259"
 content_type = "text/html"
+
+[[outputs]]
+id = "R_VrADFC79QxX517kfJCy"
+uri = "file://generated-artifacts/mac-signing/production-input-discovery.html"
+type = "html"
+title = "Mac preparation inputs — read-only check"
+description = "Use Copy command on the MacBook Pro to locate and verify source, private Node and pnpm inputs. It does not run those tools, download, rebuild, install or sign."
+logical_id = "13ce3458-2676-487d-a2c2-7471ed6afccf"
+content_hash = "sha256:83b21c4f4fa127438a655fe0c79e1f8eb309cfd7516094e8956b061e0427fac0"
+size = 92082
+mtime_ms = 1794680399903
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/13ce3458-2676-487d-a2c2-7471ed6afccf/ae8be810-01d9-4515-8d32-a0979ce6baa2"
+storage_version_token = "1794680421466191"
+content_type = "text/html"

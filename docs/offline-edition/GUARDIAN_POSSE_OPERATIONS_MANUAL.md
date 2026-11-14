@@ -1987,6 +1987,41 @@ Reference and source checks: `PRODUCTION_DEPENDENCIES.md` and its focused test
 command. No change to installed Node or a repeat of certificate probes is needed
 to review this alternative.
 
+## WI-SIGN-29 — Discover Mac preparation inputs without executing tools
+
+**Host:** same non-root Apple Silicon Mac and user account as the retained build.
+**Scope:** bounded file reads only; no Node, Git, pnpm, app or signing execution.
+
+1. Use the handoff rendered by
+   `scripts/offline/core-release/render_production_inputs.py`. It embeds the
+   reviewed inspector, approved source policy, Node qualification policy and
+   independently pinned complete pnpm vendor review. No source checkout update
+   or file installation on the Mac is required to run the inspector.
+2. Run the copied command with existing system Python in isolated/no-bytecode
+   mode, without sudo. Keep the Mac idle; do not modify the retained inputs.
+3. The check reads the receipt-bound original source inventory. It looks in
+   HOME children and one extra level under GP/source/review folders for matching
+   Git HEAD metadata, then verifies every inventoried source file of a matching
+   candidate. Known working Hub and retained-build roots are excluded from source
+   discovery. Git cleanliness, hidden flags and linked worktrees remain unchecked.
+4. It locates successful private Node records, checks their recorded policy and
+   hashes the runtime without starting it. It verifies all reviewed pnpm vendor
+   files in the known cache and any safely parsed retained-wrapper location;
+   the exact top-level Corepack marker is inspected but never read or copied.
+5. Return only the JSON between `GP_PRODUCTION_INPUT_DISCOVERY_BEGIN` and
+   `GP_PRODUCTION_INPUT_DISCOVERY_END`. Missing/refused/ambiguous inputs remain
+   explicit blockers; do not repair, download or rebuild to bypass them.
+6. Results inform the later maintained producer plan; they are not that full
+   plan, proof of dependency/native compatibility or new execution authority.
+   Preparation, copying/downloads and signing still require separate exact-command
+   consent. No previous signer approval or consumed probe needs repeating.
+
+Source checks:
+
+```sh
+python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_production_input_discovery.py'
+```
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.
