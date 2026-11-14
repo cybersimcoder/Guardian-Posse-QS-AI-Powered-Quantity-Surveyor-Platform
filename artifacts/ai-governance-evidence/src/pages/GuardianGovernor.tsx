@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useUser } from '@clerk/react';
 import {
   ShieldCheck, Database, Key, CheckCircle2, AlertTriangle, Lock, Plus, Link as LinkIcon, RefreshCw, Eye, X, Activity, Play, Check, ShieldAlert, Download, FileJson, FileText, CheckSquare, Clock
@@ -12,6 +12,8 @@ import { GovernorReadinessPanel } from '@/components/governor/GovernorReadinessP
 import { assessReadiness, toolSpec } from '@/lib/governorSetup';
 import { SourceChainPanel } from '@/components/governance/SourceChainPanel';
 import { TaskScopePolicyFields, TaskResourcePolicySummary } from '@/components/governor/TaskScopePolicyFields';
+import { GovernorPayloadEditor } from '@/components/governor/GovernorPayloadEditor';
+import { payloadByteLength } from '@/lib/governorPayload';
 
 import {
   useGuardianAgents,
@@ -184,7 +186,11 @@ export default function GuardianGovernor() {
   };
 
   // Execution flow state
-  const [proposalPayloadStr, setProposalPayloadStr] = useState('{"message": "Hello World"}');
+  const payloadScope = govCtx.scope === 'anonymous' ? 'anonymous' : `${govCtx.scope}:${authUserId ?? 'nonclerk'}`;
+  const payloadOwner = `${payloadScope}:${projectId ?? 'none'}`;
+  const [payloadDraft, setPayloadDraft] = useState({ owner: '', value: '' });
+  const proposalPayloadStr = payloadDraft.owner === payloadOwner ? payloadDraft.value : '';
+  const setProposalPayloadStr = useCallback((value: string) => setPayloadDraft({ owner: payloadOwner, value }), [payloadOwner]);
   const [selectedAgent, setSelectedAgent] = useState('');
   const [selectedTool, setSelectedTool] = useState('');
   
@@ -219,7 +225,6 @@ export default function GuardianGovernor() {
     setExecutionResult(null);
     setSelectedAgent('');
     setSelectedTool('');
-    setProposalPayloadStr('{"message": "Hello World"}');
     setNewAgentId('');
     setNewToolId('');
     setTaskScopeEnabled(false);
@@ -236,8 +241,6 @@ export default function GuardianGovernor() {
   const handleSetupReady = (agentId: string, toolId: string) => {
     setSelectedAgent(agentId);
     setSelectedTool(toolId);
-    const spec = toolSpec(toolId);
-    if (spec) setProposalPayloadStr(spec.template);
     setActionError(null);
     setActionNotice(`Ready: ${agentId} can propose ${toolId}. Review the payload template, then propose.`);
   };
@@ -474,7 +477,7 @@ export default function GuardianGovernor() {
                       <label className="text-xs font-semibold mb-1 block">Select Tool Scope</label>
                       <select 
                         value={selectedTool} 
-                        onChange={e => { setSelectedTool(e.target.value); const spec = toolSpec(e.target.value); if (spec) setProposalPayloadStr(spec.template); }}
+                        onChange={e => setSelectedTool(e.target.value)}
                         disabled={!!activeProposal}
                         className="w-full px-3 py-2 rounded-lg bg-background border border-border outline-none text-sm disabled:opacity-50"
                       >
@@ -485,25 +488,16 @@ export default function GuardianGovernor() {
                       </select>
                     </div>
 
-                    <div>
-                      <label className="text-xs font-semibold mb-1 block flex justify-between">
-                        <span>Payload Data</span>
-                        {activeProposal && <span className="text-amber-400 font-mono flex items-center gap-1"><Lock className="w-3 h-3"/> Locked for execution</span>}
-                      </label>
-                      <textarea
-                        value={proposalPayloadStr}
-                        onChange={e => setProposalPayloadStr(e.target.value)}
-                        disabled={!!activeProposal}
-                        className="w-full h-32 px-3 py-2 rounded-lg bg-background border border-border outline-none font-mono text-sm resize-none disabled:opacity-50 disabled:bg-muted/10"
-                        placeholder="Enter JSON or text payload..."
-                      />
-                      {toolSpec(selectedTool) && !activeProposal && <p className="text-[11px] text-muted-foreground mt-1" data-testid="payload-template-note">Template for {selectedTool}: {toolSpec(selectedTool)!.templateNote} Review before proposing; the exact payload hash is what gets approved.</p>}
-                    </div>
+                    <GovernorPayloadEditor key={payloadOwner} project={projectScope.project}
+                      scope={payloadScope} agentId={selectedAgent} toolId={selectedTool}
+                      policy={readiness.activePolicy} value={proposalPayloadStr}
+                      locked={!!activeProposal} onChange={setProposalPayloadStr} />
 
                     {!activeProposal ? (
                       <button 
                         onClick={handlePropose}
-                        disabled={proposeAction.isPending || !selectedAgent || !selectedTool || !proposalPayloadStr || !(policiesData?.policies.some(p => p.enabled))}
+                        disabled={proposeAction.isPending || !selectedAgent || !selectedTool || !proposalPayloadStr || !(policiesData?.policies.some(p => p.enabled)) ||
+                          (!!readiness.activePolicy && payloadByteLength(proposalPayloadStr) > readiness.activePolicy.document.maxPayloadBytes)}
                         className="w-full py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
                       >
                         Propose Execution

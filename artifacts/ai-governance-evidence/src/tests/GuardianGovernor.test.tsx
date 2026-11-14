@@ -9,7 +9,7 @@ const { mockPolicyData, mockProposalsData, mockExecuteAsync, mockToolData, mockA
     mockPolicyData: {
       policies: [{
         id: 1, projectId: 123, version: 1, digest: 'test-digest', createdAt: '2023-01-01',
-        document: { allowedAgentIds: ['test-agent'], allowedToolActions: { 'echo.record': ['record'] }, riskByAction: { record: 'medium' }, approvalRequired: { record: true }, maxPayloadBytes: 1024 },
+        document: { allowedAgentIds: ['test-agent'], allowedToolActions: { 'echo.record': ['record'] }, riskByAction: { record: 'medium' }, approvalRequired: { record: true }, maxPayloadBytes: 1048576 },
         enabled: true
       }]
     },
@@ -132,6 +132,41 @@ function renderWithClient(ui: React.ReactElement) {
 }
 
 describe('GuardianGovernor UI', () => {
+  it('replaces project-specific manual drafts when switching authorized projects', async () => {
+    renderWithClient(<GuardianGovernor />);
+    await waitFor(() => expect((screen.getByLabelText('Payload Data') as HTMLTextAreaElement).value).toContain('Test Project'));
+    fireEvent.change(screen.getByLabelText('Payload Data'), { target: { value: '{"private":"project-one-manual-input"}' } });
+    fireEvent.change(screen.getByTestId('select-governance-project'), { target: { value: '456' } });
+    await waitFor(() => expect((screen.getByLabelText('Payload Data') as HTMLTextAreaElement).value).toContain('Other Project'));
+    expect((screen.getByLabelText('Payload Data') as HTMLTextAreaElement).value).not.toContain('project-one-manual-input');
+  });
+
+  it('does not retain manual payload text after authenticated identity changes', async () => {
+    const original = mockAuthUser.user;
+    try {
+      const { rerender, queryClient } = renderWithClient(<GuardianGovernor />);
+      await waitFor(() => expect((screen.getByLabelText('Payload Data') as HTMLTextAreaElement).value).toContain('projectInputs'));
+      fireEvent.change(screen.getByLabelText('Payload Data'), { target: { value: '{"private":"actor-one-manual-input"}' } });
+      mockAuthUser.user = { id: 'another-payload-actor' };
+      rerender(<QueryClientProvider client={queryClient}><GuardianGovernor /></QueryClientProvider>);
+      expect((screen.getByLabelText('Payload Data') as HTMLTextAreaElement).value).not.toContain('actor-one-manual-input');
+    } finally { mockAuthUser.user = original; }
+  });
+
+  it('blocks oversized drafts without truncating project inputs', async () => {
+    const original = mockPolicyData.policies[0].document.maxPayloadBytes;
+    try {
+      mockPolicyData.policies[0].document.maxPayloadBytes = 16;
+      renderWithClient(<GuardianGovernor />);
+      const selects = workCombos();
+      fireEvent.change(selects[0], { target: { value: 'test-agent' } });
+      fireEvent.change(selects[1], { target: { value: 'echo.record' } });
+      await waitFor(() => expect(screen.getByText(/Payload exceeds the active policy limit/)).toBeDefined());
+      expect((screen.getByRole('button', { name: 'Propose Execution' }) as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByLabelText('Payload Data') as HTMLTextAreaElement).value).toContain('humanReviewChecklist');
+    } finally { mockPolicyData.policies[0].document.maxPayloadBytes = original; }
+  });
+
   it('defaults to the first authorized project by name and ID, without raw ID entry', () => {
     renderWithClient(<GuardianGovernor />);
     expect(screen.queryByPlaceholderText('Project ID')).toBeNull();
@@ -164,7 +199,7 @@ describe('GuardianGovernor UI', () => {
     // Set Tool
     fireEvent.change(selects[1], { target: { value: 'echo.record' } });
 
-    const payloadTextarea = screen.getByPlaceholderText('Enter JSON or text payload...');
+    const payloadTextarea = screen.getByLabelText('Payload Data');
     fireEvent.change(payloadTextarea, { target: { value: '{"test": true}' } });
 
     // Click propose
