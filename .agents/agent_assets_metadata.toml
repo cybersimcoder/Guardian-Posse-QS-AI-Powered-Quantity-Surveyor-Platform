@@ -4638,3 +4638,31 @@ mtime_ms = 1794698667595
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c29cf435-657c-4811-a815-d7296c5e8377/94e7aac4-cc69-49dd-8a67-2b2f68887d1a"
 storage_version_token = "1794698799897976"
 content_type = "text/html"
+
+[[outputs]]
+id = "KNqeIQJaTfk3ZwDCC4MlF"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-assessment-dialogue-expanded.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — Expanded Assessment Dialogue Edition"
+description = "73-page working edition incorporating all 66 screenshots across six batches. All answers are addressed in dialogue, with evidence-based findings and explicit qualifications for historical or misleading wording."
+logical_id = "968a6545-d0c2-4f5a-be4e-c9e467afb6dd"
+content_hash = "sha256:6fa586fe9ec433fda202a55a3fc91648db47a50118f42d3368899e9d32934519"
+size = 507733
+mtime_ms = 1794699236203
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/968a6545-d0c2-4f5a-be4e-c9e467afb6dd/a26dac86-4038-462d-b728-74969dc1d0d4"
+storage_version_token = "1794699256431701"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "wiFWC84qMiCCXVNoKoWj_"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-assessment-dialogue-expanded.html"
+type = "html"
+title = "Expanded Assessment Dialogue — Browser Reading Copy"
+description = "Self-contained reading edition with chapter navigation and authoritative source notes. Preserves the previous 47 answer dialogues and adds the 19 new scenarios."
+logical_id = "525905f5-2cbc-435f-a374-73899579cf96"
+content_hash = "sha256:bd1c6d83608ee3255d18ca0d7dfaff3e1eadcd3056e77286548ab9168443296b"
+size = 173813
+mtime_ms = 1794699211394
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/525905f5-2cbc-435f-a374-73899579cf96/6fc6d271-45f1-429b-bdcc-40756f7f7d6d"
+storage_version_token = "1794699257141523"
+content_type = "text/html"

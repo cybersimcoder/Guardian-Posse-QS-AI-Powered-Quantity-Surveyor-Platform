@@ -34,6 +34,7 @@ Do not score vocabulary, legal, or procedural answers as security requirements.
 
 **Why:** The user distinguished answer coverage from question/concept coverage and
 requested a cumulative dialogue pass while continuing to supply screenshots.
+They subsequently confirmed continuing that same scope with further batches.
 
 **How to apply:** Address every supplied answer in context, including the negation
 in NOT-correct questions. Qualify historical or erroneous keys rather than teaching
