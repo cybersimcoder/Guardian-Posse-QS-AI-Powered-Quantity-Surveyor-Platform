@@ -4330,3 +4330,17 @@ mtime_ms = 1794681465873
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a5813a08-bbcd-4179-9d8f-3f6f4f4a754d/388784ab-d990-4aa2-a165-f5c3299887e1"
 storage_version_token = "1794681484575581"
 content_type = "text/html"
+
+[[outputs]]
+id = "2WwBkZptr5Ha4wD0RzSLU"
+uri = "file://generated-artifacts/mac-signing/REVIEW-DEPENDENCY-PREPARATION-LOCKED.html"
+type = "html"
+title = "Review only — connected dependency preparation"
+description = "Execution-locked review of the next proposed operation: run reviewed pnpm with locked downloads into a new private candidate folder. Separate approval is required."
+logical_id = "dc2c140f-a021-43f9-a1f1-c4abd4102d8d"
+content_hash = "sha256:44f1587c264c0b4c0119ffa13217fa14c69caff492a8f7872fd4e936afce1cd2"
+size = 12839
+mtime_ms = 1794681906567
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dc2c140f-a021-43f9-a1f1-c4abd4102d8d/a4aa841f-c4bf-4912-9050-3bf49cf5a10c"
+storage_version_token = "1794681926661256"
+content_type = "text/html"

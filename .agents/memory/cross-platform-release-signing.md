@@ -279,7 +279,12 @@ from the earlier source-policy approval and does not authorize executing pnpm,
 materializing/downloading dependencies, application execution, installation,
 services, real signing, notarization or publication.
 
-**How to apply:** Deliver only the reviewed enabled handoff for its fixed attempt.
-Check its durable folder/receipt before considering any replay; never delete or
-rename a claim to reuse consent, or ask for this same grant again absent a changed
-operation. Approval is not native execution evidence.
+The operator subsequently returned successful Mac tool-staging and read-only
+plan evidence. That single staging/plan consent is consumed; retain its directory
+as an input. The plan's `DEPENDENCY_PLAN_NOT_EXECUTED` status is intentional
+dry-run behavior, not a failed staging result.
+
+**How to apply:** Do not rerun staging or delete/rename its claim. Connected
+dependency materialization is a new operation requiring explicit consent for
+pnpm execution and locked downloads; source-policy or plan approval cannot be
+reused for it. Native completion is operator-reported, not independent attestation.
