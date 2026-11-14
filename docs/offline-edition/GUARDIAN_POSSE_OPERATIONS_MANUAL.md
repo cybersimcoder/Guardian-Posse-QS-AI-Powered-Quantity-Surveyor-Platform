@@ -2318,6 +2318,23 @@ signing or release readiness was reported.
 python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_dependency_material.py'
 ```
 
+**Follow-on finding:** the returned inspection completed 38,399 files /
+340,269,266 bytes, with 15 flagged files, no skipped links and no truncation.
+Public registry/archive comparison matched all 15 file hashes/sizes and all
+eight package manifests. Thirteen files carry documentation, parser or native
+library delimiter matches; **Clerk fixture declarations and the ImapFlow TLS
+fixture also contain escaped PEM-shaped private-key strings**. The raw-file
+text-shape category does not exclude those decoded fixture strings.
+
+See `scripts/offline/core-release/PUBLIC_DEPENDENCY_MARKER_REVIEW.md` and its
+metadata-only provenance record. Public package identity is not production
+admission, independent publisher authentication, original-lockfile verification
+or a claim that the deployment is secret-free. Keep the two fixtures blocked
+pending separate use/exclusion review; never broadly exempt vendor directories
+or declarations. No removal, new Mac attempt, installation or signing was
+authorized by this investigation. Carry its evidence and open repair scope
+into the final PR.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

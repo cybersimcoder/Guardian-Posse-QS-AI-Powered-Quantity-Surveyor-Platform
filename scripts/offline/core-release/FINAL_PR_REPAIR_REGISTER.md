@@ -40,11 +40,31 @@ evidence, **not** independent host attestation.
 - No accepted dependency candidate, application launch, installation, signing,
   Keychain access or release readiness was reported.
 
+### Follow-on read-only inspection and public comparison
+
+See [public marker review](PUBLIC_DEPENDENCY_MARKER_REVIEW.md)
+and its [retained metadata](evidence/public-dependency-marker-provenance.json).
+
+- The operator inspected **38,399 files / 340,269,266 bytes**: 15 flagged files,
+  zero unfollowed links, no truncation; receipt bindings matched.
+- Independently downloaded the **eight exact public npm versions**. Verified
+  archive registry SHA-512, and matched **all 15 file hashes/sizes and eight
+  manifest hashes** with the returned metadata.
+- Public text/binary inspection separated **13 documentation/parser/library
+  delimiter matches** from **two escaped PEM-shaped fixture strings**, in Clerk
+  fixture declarations and the ImapFlow TLS test fixture. No key body was
+  printed/retained and no vendor code was executed.
+- **Do not declare all 15 harmless or admit the fixtures.** Public provenance
+  is not credential safety, necessity in production, publisher authentication,
+  original-lockfile verification, or native qualification.
+- No policy was relaxed and no new attempt or removal was authorized.
+
 ## Open gaps — must remain visible in the final PR
 
 | Gap | Required disposition; no silent waiver |
 | --- | --- |
-| Dependency-content refusal, offending path not yet known | Read only the stopped tree locally; report path/hash/size/package/text-shape metadata, never key bodies. Determine whether the match is code text, fixture material or a credential before any separately reviewed repair. Keep the strict scanner unchanged until then. |
+| Dependency-content refusal, public paths now identified | All 15 match exact public vendor bytes. Review exact bindings for 13 delimiter/example files separately from the two PEM-shaped fixture strings. Keep the scanner unchanged pending a coherent reviewed repair; public provenance alone never admits private fixture material. |
+| Fixture material appears escaped inside declarations/source | Clerk's fixture declaration and ImapFlow's TLS fixture contain decoded PEM-shaped strings. Do not treat the raw-file diagnostic shape as a clean verdict. Review package exports/imports and selected app use before any exact-file exclusion from a fresh copy. No broad pruning or vendor-byte rewrite. |
 | Strict refusal lacks a sanitized offending-path summary | Current receipts give the reason only. Retain this diagnostic gap; future changes must be bounded, content-free and separately reviewed rather than rewriting consumed receipts/procedure bytes. |
 | Historical compiled inventory lacks executable modes | Current-retained comparisons are not historical mode attestation. Keep the separate copy transformation; never backfill or relabel old evidence. |
 | Production dependency/import/data/native ABI closure | Successful pnpm or a fixed mode does not establish closure. Complete evidence is still absent. |

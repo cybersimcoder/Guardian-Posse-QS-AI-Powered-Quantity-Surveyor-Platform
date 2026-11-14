@@ -399,3 +399,18 @@ dependency content, native compatibility, application or release acceptance.
 deployed paths with bounded, content-free local metadata only. Marker matches
 alone do not establish an exposed credential or a harmless fixture; do not
 export material, whitelist files or relax the producer on that assumption.
+
+Public vendor provenance and a delimiter-only match must be separated from
+escaped fixture material. Type declarations can contain full PEM-shaped
+strings; the raw-file diagnostic's non-PEM-body category does not rule that out.
+
+**Why:** Public-byte review distinguished ordinary documentation/parser/binary
+delimiters from escaped PEM-shaped strings in both Clerk and ImapFlow fixture
+files. Matching a published package proves neither production necessity nor
+permission to include its fixture material.
+
+**How to apply:** Retain the exact public-byte/provenance review for the final PR.
+Never allow a whole extension, package tree or vendor on reputation. Keep unknown
+or changed hashes denied, and review exports/imports and app use before any
+separately approved fresh-copy omission. Do not rewrite consumed evidence or
+claim this public comparison verified a publisher signature or original lock pin.
