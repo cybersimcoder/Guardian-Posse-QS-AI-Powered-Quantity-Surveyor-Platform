@@ -4190,3 +4190,17 @@ mtime_ms = 1794610396000
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/282f419f-c12b-4e03-98ed-c90ee40a13aa/b4b08097-1b1a-4ad5-9ad5-97c765076144"
 storage_version_token = "1794610402548285"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "oFxEnIBNv4oyiXfj3d9G3"
+uri = "file://docs/compliance/shared-responsibility-initial-review.html"
+type = "html"
+title = "Initial Shared Responsibility & POA&M Review"
+description = "Phone-readable preliminary review: existing draft gaps, official sources, responsibility and evidence fields, and the documentation package to complete after scope confirmation. No control assessment or POA&M closure is claimed."
+logical_id = "a434b763-7c63-4eb3-b560-b2320bdbfa4b"
+content_hash = "sha256:ac182149e586dd5a92c76bf45ba9831d0733d955b895930dc35f7471188b5b97"
+size = 11626
+mtime_ms = 1794629374570
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a434b763-7c63-4eb3-b560-b2320bdbfa4b/0730ceb7-a7fb-442e-bf51-3491be3ba7ad"
+storage_version_token = "1794629418877406"
+content_type = "text/html"
