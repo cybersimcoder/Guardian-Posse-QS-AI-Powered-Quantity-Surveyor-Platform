@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "b51669d658fd230d45921c78e0fce8648be39c36",
+  "workspaceCommit": "c6df1c4f5dd609e1d1b224f3e549a9c20bdb074b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "66e12e9ebb993777ca89fc0d31c971b314a00d663df2a12d66ddb081a1c576ab",
+  "inventorySha256": "88330245eef1e60a460d052598539f21d9ebe34e4f12377f34d8c03011937735",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -19415,8 +19415,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/__tests__/authContext.account-settings.test.tsx",
       "mode": "100644",
-      "bytes": 3282,
-      "sha256": "8559b02f67f47b9bc74e9b59f45dcea7017f9cc9bcf2071f8c2f72182a12ab89"
+      "bytes": 3815,
+      "sha256": "efebbf6e3a701564a5c7f4817881036969092a04b0b4a1b16e55f4f7e5220edd"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/__tests__/authContext.smoke.test.ts",
@@ -51341,8 +51341,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 5088,
-      "sha256": "0694b92871579c658bef583bf1bc3c3119cb2d4ba2fbbd38afbff64bf4e8248b"
+      "bytes": 5148,
+      "sha256": "92f5eed6fcc59fbc776e0193d17939ed57452390756c5f38ae3384c0445e8b45"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",

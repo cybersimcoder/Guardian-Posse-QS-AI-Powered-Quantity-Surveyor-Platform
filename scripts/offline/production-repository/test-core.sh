@@ -29,6 +29,7 @@ pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/apiSessionExchange.test.ts \
   src/lib/apiHostedIdentity.test.ts \
   src/lib/authContext.online.test.tsx \
+  src/lib/__tests__/authContext.account-settings.test.tsx \
   src/components/NucleusCodecPanel.test.tsx \
   src/components/NetworkNucleusEvidencePanel.test.tsx \
   src/components/GovernorApprovalAttention.test.tsx \
