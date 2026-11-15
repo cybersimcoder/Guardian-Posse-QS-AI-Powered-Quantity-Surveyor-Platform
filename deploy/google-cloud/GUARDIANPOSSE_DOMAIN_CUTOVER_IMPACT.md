@@ -1,7 +1,37 @@
 # guardianposse.com — potential Google Cloud cutover effects
 
-**Assessment only. No domain, DNS, registrar, certificate, identity-provider
-or cloud-network setting was inspected or changed for this note.**
+**Read-only assessment. The initial advice preceded inspection; the subsequent
+public observations below are limited DNS/HTTPS and deployment-metadata checks.
+No domain, DNS, registrar, certificate, identity-provider or cloud-network
+settings were changed.**
+
+## Subsequent read-only public observations
+
+On 2026-11-15 the operator reported creating `sales.guardianposse.com`.
+Its purpose/destination was not yet specified. A subsequent public check found:
+
+- Replit deployment metadata lists `guardianposse.com` as an additional URL of
+  the existing public autoscale deployment, with primary URL `https://kojieai.com`.
+  It does not list `sales.guardianposse.com`.
+- The apex returned HTTP 200 without an HTTP redirect to another hostname.
+  Its TLS certificate validated for `guardianposse.com`, with reported expiry
+  January 15, 2027. This is point-in-time endpoint evidence, not all-app or
+  sign-in acceptance.
+- Google Public DNS returned apex A `34.111.179.208`, MX
+  `1 smtp.google.com.`, and Name.com-branded NS records; returned record TTLs
+  were 300 seconds. No apex AAAA or CAA answer was returned.
+- The same resolver returned NXDOMAIN for sales A/AAAA/CNAME queries.
+  Local HTTPS/TLS probes could not resolve the sales hostname. This does not
+  disprove its creation in a control panel or private zone, and is not proof
+  that every resolver has the same view.
+
+If the sales record was created in a separate DNS service without delegation,
+it will not automatically appear through the apex's current authoritative
+nameservers. Resolver caching/propagation and the actual authoritative zone
+configuration must be distinguished. No registrar/DNS control panel, complete
+zone export, production identity-provider settings or external callback
+registrations were inspected. No records were changed. These observations
+are an interim inventory, not a complete cutover dependency audit.
 
 ## What “disconnect” would do
 

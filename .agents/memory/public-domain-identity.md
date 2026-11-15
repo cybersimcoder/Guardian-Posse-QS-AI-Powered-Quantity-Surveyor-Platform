@@ -23,3 +23,13 @@ the operator explicitly chose guardianposse.com for authentication.
 **How to apply:** Align the existing Clerk instance and its verified DNS/key
 configuration with this domain after disclosing cutover effects. Do not create
 a replacement identity store, merge owners by email, or change unrelated domains.
+
+The operator reported creating `sales.guardianposse.com` on 2026-11-15.
+Its intended application/hosting destination was not yet specified.
+
+**Why:** This is a possible separate hostname, not permission to disconnect
+the main Guardian Posse domain or move its identity store.
+
+**How to apply:** Clarify the subdomain's purpose before proposing routing,
+authentication or hosting changes. Treat reported creation separately from
+public DNS resolution, HTTPS qualification and application admission.
