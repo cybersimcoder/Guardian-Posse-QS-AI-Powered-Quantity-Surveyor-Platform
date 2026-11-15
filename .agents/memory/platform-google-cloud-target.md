@@ -45,3 +45,15 @@ confirmed an existing organization is available. Neither fact proves an empty
 project, current billing, compliance eligibility, IAM effectiveness or a deployed
 application. `us-central1` was a prior region candidate, not a blanket residency
 guarantee or independently approved new infrastructure location.
+
+Browser sign-in may not survive a worker notebook reset. A successful handback
+was followed by authenticated project/billing observations, then a later reset
+lost authentication before KMS activation.
+
+**Why:** Repeated sign-in is not reliable progress when browser state is lost
+between authorized steps.
+
+**How to apply:** Freshly verify authentication before mutations; never treat
+an earlier signed-in observation as current authority. Stop repeated handoff
+loops and use a stable operator-controlled Cloud Console/Cloud Shell session
+for signing if this recurs. Never transfer its credentials into this workspace.

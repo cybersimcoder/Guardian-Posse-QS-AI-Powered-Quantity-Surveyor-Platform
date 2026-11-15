@@ -57,9 +57,15 @@ Planned dedicated release-key resource:
 - One active version; do not create additional versions or automatic rotation
   under the single-version cost approval.
 
-**No key creation has been verified.** The browser setup stopped at sign-in and
-the handoff timed out. Do not substitute a locally generated key, an application
-secret, an Apple identity, or a governance/evidence key.
+**No key creation has been verified.** On 2026-11-14 a successful sign-in handoff
+allowed a read-only console observation of Guardian Posse Platform
+(`creatorvault-467515`) and linked paid billing. The KMS page redirected to the
+API library with an Enable button; no key inventory was accessible. The browser
+session then reset before API activation, losing authentication. No API was
+enabled, key created, or IAM changed. Linked paid billing does not independently
+establish the billing account's open state or effective signing permissions.
+Do not substitute a locally generated key, an application secret, an Apple
+identity, or a governance/evidence key.
 
 Google currently lists approximately $2.50 per active HSM elliptic-curve version
 per month plus operation charges. A billing budget alert is not a hard spending
