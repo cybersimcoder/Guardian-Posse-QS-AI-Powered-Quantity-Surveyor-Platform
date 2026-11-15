@@ -224,7 +224,22 @@ diagnostics, inspects a stalled process's wait channel, and changes no persisten
 accounts or service configuration. The minimal controls deliberately vary
 sandbox properties but never execute application code or perform networking.
 Every service exit is reported independently; overall diagnostic completion is
-not a network-enforcement verdict. Target results are pending.
+not a network-enforcement verdict.
+
+The operator returned successful minimal, dynamic-user-only and local-UID full
+sandbox controls. Only the dynamic-user full sandbox timed out before execution;
+its sampled wait channel was `do_sys_poll`. This narrows the failure to an
+interaction, not DynamicUser alone, and does not identify NSS or any particular
+restriction as the cause. The script's `split` mode now compares DynamicUser with
+only the IP deny/allow policy against DynamicUser with the remaining restrictions.
+Both controls still execute only `/usr/bin/true`; neither tests network enforcement
+nor changes permanent configuration. Split target results are pending.
+
+The same attachment included output from a separate network helper reporting
+`blocked` during read-only preflight because a proposed egress CIDR overlapped an
+existing subnet, with `completed_steps: []`. That report does not justify changing
+CIDRs or rerunning the helper. Its contents and actual resource state have not
+been independently inspected here; preserve the existing pilot network.
 
 This qualification is still pending on the VM. Even a successful probe would
 prove only that temporary unit's tested restrictions, not that the eventual API

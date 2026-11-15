@@ -3,6 +3,8 @@
 set -euo pipefail
 [[ "$(id -u)" == 0 ]] || { echo "STOP: root is required" >&2; exit 1; }
 [[ "$(hostname)" == gp-cloud-pilot-1 ]] || { echo "STOP: wrong target host" >&2; exit 1; }
+MODE="${1:-baseline}"
+[[ "$MODE" == baseline || "$MODE" == split ]] || { echo "STOP: expected baseline or split" >&2; exit 1; }
 printf '\n=== SYSTEMD VERSION ===\n'
 systemd --version
 printf '\n=== ACCOUNT LOOKUP CONFIGURATION ===\n'
@@ -42,6 +44,16 @@ SANDBOX=(
   --property=IPAddressAllow=localhost
   '--property=RestrictAddressFamilies=AF_UNIX AF_INET'
 )
+if [[ "$MODE" == split ]]; then
+  control dynamic-ip-policy --property=DynamicUser=yes \
+    --property=IPAddressDeny=any --property=IPAddressAllow=localhost
+  control dynamic-other-restrictions --property=DynamicUser=yes \
+    --property=NoNewPrivileges=yes --property=PrivateTmp=yes \
+    --property=ProtectSystem=strict --property=ProtectHome=yes \
+    '--property=RestrictAddressFamilies=AF_UNIX AF_INET'
+  echo "DIAGNOSTICS_ONLY: split startup controls completed; no network-enforcement verdict; application remains stopped."
+  exit 0
+fi
 control minimal
 control dynamic-user --property=DynamicUser=yes
 control dynamic-sandbox --property=DynamicUser=yes "${SANDBOX[@]}"
