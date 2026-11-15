@@ -2601,6 +2601,17 @@ unreviewed bytes and unsafe links. All readiness and activation flags stay false
 Review its input schemas, synthetic test evidence and unresolved consumer/alias
 constraints in `FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md`; this is source-runner
 engineering evidence, not a new Mac procedure or permission to copy a full repo.
+The separately approved source-only `project-source-alias.mjs` helper can now
+produce a fresh private projection after binding the exact known public alias,
+complete pinned source assets and retained build/artifact records. It omits only
+that source alias plus the documented installer caches, keeps built assets and
+package links, and requires the ordinary strict output review before emitting
+mapper-compatible review bytes. Its special input review is not a normal
+workspace approval; direct CLI/native execution remains refused. Missing/extra
+assets, changed targets, drift and occupied outputs stop rather than relax gates.
+This was exercised with synthetic fixtures only, not an actual retained Mac
+build or installed customer payload. Follow the existing engineering reference
+for the exact data/consent contract; no new Mac command is issued here.
 Preserve the working installation, three consumed attempts, historical procedure
 bytes and inactive policies. Nothing in this section grants a push, merge,
 download, Mac execution, signing, installation or cloud publish.
