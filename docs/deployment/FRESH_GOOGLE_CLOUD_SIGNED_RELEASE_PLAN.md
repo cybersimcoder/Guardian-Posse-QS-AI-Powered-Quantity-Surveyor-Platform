@@ -16,18 +16,20 @@ independently verifiable software release. They join at a synthetic-data pilot.
 The Alderwake fiction's historical reference convention does not apply to this
 real deployment.
 
-## Decisions needed before implementation
+## Confirmed scope and remaining decisions
 
-1. First release: cloud-hosted GP platform, native Hub/Pi installers, or both?
-2. Data: synthetic-only pilot, ordinary live business data, or defense-contract
-   CUI? Earlier requirements included DFARS, FedRAMP, at least one year of
-   audit-log retention, and no POA&M work; confirm their applicability here.
-3. Isolation: new dedicated billing and projects within an approved managed
-   organization, or a separate organization/identity administration as well?
-4. Approve a monthly operating-cost ceiling, service/support costs, recovery
+The user confirmed the **cloud-hosted GP platform**, **synthetic data first**,
+and **a separate organization as well as new billing and projects**.
+Native installer binaries and live/CUI data are excluded from the first pilot.
+Earlier DFARS/FedRAMP and retention requirements still need a separately approved
+real-data boundary before any future CUI admission.
+
+1. Confirm a suitable domain and independently administered Google Workspace or
+   Cloud Identity account for the new organization.
+2. Approve a monthly operating-cost ceiling, service/support costs, recovery
    objectives, administrator identities, and the controlled source repository.
 
-Until resolved: synthetic data only; no billable provisioning or real-data
+Until the remaining approvals are resolved: synthetic data only; no billable provisioning or real-data
 transfer. A new account is not evidence of compliance or operational readiness.
 
 ## Track A — establish the cloud foundation
@@ -182,7 +184,21 @@ not establish an externally trusted publisher signature, new cloud portability,
 independent release approval, or target acceptance. Separate existing signing
 paths must be assessed against the selected release rather than assumed complete.
 
-## Immediate work after the two primary scope decisions
+## Software preparation advanced after scope confirmation
+
+The selected API and ten cloud frontends now have an explicit preparation
+profile at `deploy/google-cloud/fresh-cloud-profile.json`.
+`scripts/cloud/fresh-cloud-preflight.mjs` provides a read-only source-preparation
+audit, with focused tests covering boundary changes, old-project reuse,
+component paths, legacy packaging coverage and false caller-supplied approval.
+
+The initial run found five selected frontends absent from the legacy web image,
+mutable build tools/base images, an unqualified PDF/OCR runtime, and a legacy
+Cloud Run deployment that must not be reused unchanged for the private VM pilot.
+No live deployment configuration was modified. This audit does not verify
+signatures, enforce a live cloud boundary, or grant deployment admission.
+
+## Next implementation work
 
 1. Produce the release-specific dependency and portability gap register.
 2. Prepare the landing-zone infrastructure plan and cost estimate.

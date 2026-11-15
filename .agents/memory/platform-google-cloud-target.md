@@ -7,17 +7,22 @@ Prepare the next signed software deployment for a **fresh Google Cloud setup**,
 not the previous cloud environment. Do not reuse the former platform project
 `creatorvault-467515` or the GP receiver's `cpwe-ai-pcaas` project. New
 organization, billing, and project identities have not yet been selected.
+The user confirmed the first release is the **cloud-hosted GP platform**, uses
+**synthetic data first**, and requires a **separate organization as well as
+new billing and projects**. Native installer binaries are not in this first
+release.
 
 **Why:** On 2026-11-14, after pausing the Alderwake story, the user explicitly
 requested a fresh Google Cloud subscription and setup from scratch, distinct
 from the cloud previously being worked on. This supersedes the earlier project
 selection below.
 
-**How to apply:** Plan the new foundation and signed software release in
-parallel. Preserve the existing clouds and data. Confirm whether “fresh” includes
-separate organization/identity administration as well as new billing/projects;
-do not invent project IDs, provision billable resources, import credentials, or
-transfer data before the destination and scope are approved.
+**How to apply:** Prepare the new foundation and signed software release in
+parallel. Preserve the existing clouds and data. Establish the independently
+administered Workspace/Cloud Identity domain and new organization; do not settle
+for another project under the previous organization. Obtain destination and
+budget approval before billable provisioning. Do not invent project IDs, import
+credentials, or transfer real data; synthetic-only scope is not CUI admission.
 
 The earlier selection of **Guardian Posse Platform**, immutable project ID
 `creatorvault-467515`, is retained below as history only.
