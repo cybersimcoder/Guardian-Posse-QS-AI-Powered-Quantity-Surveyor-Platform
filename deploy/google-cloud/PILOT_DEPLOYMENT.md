@@ -647,6 +647,14 @@ remained blocked. This completes the scoped Node/Sharp synthetic compatibility
 check only; authentication, schema and actual application acceptance still
 require separate qualification.
 
+### Authentication/database configuration — draft prepared, target inspection pending
+
+The scoped preparation contract and read-only target preflight are documented
+in [PILOT_APPLICATION_CONFIGURATION.md](PILOT_APPLICATION_CONFIGURATION.md).
+This creates no credentials, users, schema, environment file or service
+configuration. Authentication mode is not selected, workspace Clerk keys are
+not copied, and outbound policy and API activation remain unchanged.
+
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
 workspace-authenticated queries.
