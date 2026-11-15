@@ -5,6 +5,18 @@ description: The original QS repository and its master branch are the user's cho
 
 ## Canonical UI qualification
 
+Cloud packages paired with a canonical PR must be rebuilt from its reconciled
+reviewed source, not represented by an older divergent workspace candidate.
+Preserve newer canonical authentication safeguards while integrating the
+necessary packaging and startup dependencies.
+
+**Why:** The user explicitly chose canonical-source reconciliation over releasing
+a workspace package whose complete tree did not match its governance PR.
+
+**How to apply:** Keep the package's immutable source observation tied to the
+reviewed canonical branch. Distinguish source/build qualification, protected
+merge approval, publisher signing and actual Google target acceptance.
+
 Validate UI and approval behavior against the canonical checkout's compiler,
 regression and hosted-admission contracts, not only workspace smoke tests.
 Preserve canonical-only safeguards and update every assertion affected by an

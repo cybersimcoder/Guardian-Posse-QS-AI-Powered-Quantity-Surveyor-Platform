@@ -4820,3 +4820,45 @@ mtime_ms = 1794771620726
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4a5bef7e-0900-4a82-966b-a13c41370199/29bc753e-e581-4b44-a324-895b73f94bda"
 storage_version_token = "1794771695003371"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "DBhm9g0YhmUQrpix-V66l"
+uri = "file://generated-artifacts/gp-cloud-canonical-20261115-UNSIGNED-API.zip"
+type = "unspecified"
+title = "Unsigned cloud package — API"
+description = "Part 1 of 2. Download both API and web archives and extract into the same folder. Exact canonical build with qualification report; not signed or authorized for deployment."
+logical_id = "52ae2b1d-a459-4260-b223-a839d94e4535"
+content_hash = "sha256:5e2a7f16244b5cb582555ce5991809aaf8ce3641b6b05afd941fc1e2961f4334"
+size = 80319406
+mtime_ms = 1794781698894
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/52ae2b1d-a459-4260-b223-a839d94e4535/b34577c1-20ea-43c6-aecd-6acfce55e166"
+storage_version_token = "1794781708742933"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "NW26yE1wkHKzd9p-nvF29"
+uri = "file://generated-artifacts/gp-cloud-canonical-20261115-UNSIGNED-WEB.zip"
+type = "unspecified"
+title = "Unsigned cloud package — ten web apps"
+description = "Part 2 of 2. Extract alongside the API archive. Shared metadata is identical; all original manifest-bound bytes are preserved."
+logical_id = "b0335360-1608-46db-9fa9-34915e68debd"
+content_hash = "sha256:db032abbce05f2688a7edc6d1fb15f5ea28f6018e7dd5eb9e88dadd310b07e94"
+size = 49437497
+mtime_ms = 1794781700418
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b0335360-1608-46db-9fa9-34915e68debd/5cfb206e-7901-46e7-9dc1-cdf96dfde8b2"
+storage_version_token = "1794781710189510"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "8mDe0M4gzTHQenroFDXD3"
+uri = "file://generated-artifacts/gp-cloud-canonical-signing-handoff-20261115.zip"
+type = "unspecified"
+title = "Cloud Shell signing kit"
+description = "Small public-input kit for the exact manifest. No application payloads, credentials, private keys or existing signature."
+logical_id = "58101674-9c3e-4ede-bd73-2bbbc9477c95"
+content_hash = "sha256:b3910f86414f815c0cd9220b6122a10cb91e162a3ff06463a62551d6063d53a0"
+size = 13412
+mtime_ms = 1794781644942
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58101674-9c3e-4ede-bd73-2bbbc9477c95/29fea495-2a10-4966-8913-f8d393a09412"
+storage_version_token = "1794781710814588"
+content_type = "application/octet-stream"
