@@ -58,6 +58,21 @@ the script does not format a disk, start the application or initialize a databas
 The hash was read from https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt;
 the installation URL uses the explicit version, not the floating latest path.
 
+The operator returned `GUEST_TOOLS_PREPARED` with a successful Node archive
+checksum, Node 24.22.3, Poppler 22.12.0, Tesseract 5.3.0 with the English check
+passed, PostgreSQL client 15.20, and nginx masked/inactive. The nginx package's
+preset warning was followed by successful package installation and the explicit
+inactive-state check; it does not call for unmasking the gateway.
+
+Next: `scripts/cloud/initialize-pilot-database.sh` formats only the new
+50-GiB disk by its stable Google device ID, after refusing any signatures,
+partitions, mounts, wrong sizes or existing cluster state. It mounts by UUID,
+suppresses the default root-disk PostgreSQL cluster, creates a data-checksummed
+`gppilot` cluster on the data volume, and starts it on loopback only with
+peer/SCRAM authentication. It creates no application credentials or schema.
+This step has not yet run on the target. Guard tests are synthetic checks, not
+evidence of successful formatting, database startup, backup or recovery.
+
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
 workspace-authenticated queries.
