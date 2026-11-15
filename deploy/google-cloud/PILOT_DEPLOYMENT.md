@@ -459,10 +459,11 @@ and `serviceGateWired: false`. The installed binding verifier's SHA-256 is
 Verification took 12.465 seconds and installation took 38.931 seconds in this
 observation; these are not worst-case bounds or startup acceptance results.
 Do not repeat binding merely to reconfirm this successful output.
-Permanent service-startup enforcement, native compatibility, authentication,
-application schema and whole-application acceptance remain outstanding.
+At that binding-only stage, permanent service-startup enforcement, native
+compatibility, authentication, application schema and whole-application
+acceptance remained outstanding. Service-control qualification is recorded below.
 
-### Service startup enforcement — installed guards observed, control qualification pending
+### Service startup enforcement — operator-reported VM controls passed, API not activated
 
 `scripts/cloud/connect-pilot-startup.py` installs the root-owned, read-only
 `gp-cloud-pilot-api.service` definition and its independent pre-start helper.
@@ -545,6 +546,21 @@ old helper and remove the candidate; unrelated source/backup files are never
 overwritten. A failure after replacement can leave the corrected helper
 installed, but cannot enable or start the API. The archive verifier, binding
 verifier, signed payloads, database and API unit bytes are not changed.
+
+The subsequent operator-supplied VM result reported
+`PILOT_STARTUP_ENFORCEMENT_INSTALLED_NOT_ACTIVATED`, with
+`knownPreviousHelperRepaired: true`, both `bindingSuccessControlPassed` and
+`activationDenialControlPassed` true, and `serviceGateWired: true`.
+The reported installed helper SHA-256 was
+`10a79c89b3767130094f2820b35e909716070e3139f03e63582ea90b62aa874c`,
+matching the independently checked launcher pin.
+The final service state was `inactive`, with `serviceEnabled: false`,
+`applicationStarted: false` and `activationBlocked: true`.
+This completes the scoped service-startup connection and harmless-control
+qualification, based on operator output rather than direct workspace access.
+Native Node/Sharp compatibility, authentication, application schema and actual
+application/whole-platform acceptance remain unqualified; do not enable/start
+the API or admit live data on the strength of this control result.
 
 Download `scripts/cloud/connect-pilot-startup.py` from workspace Files and
 upload that single readable helper to Cloud Shell home. The checksum-checked

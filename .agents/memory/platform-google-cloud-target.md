@@ -65,9 +65,14 @@ Keep subsequent operator commands self-contained.
 **Why:** Repeated terminal-menu instructions did not resolve the upload blocker;
 the editor route produced a usable home-directory ZIP and successful IAP transfer.
 An attachment to this chat is not an upload to Cloud Shell.
+Later uploads retained the older basename and saved the corrected helper with
+a ` (1)` suffix; using that exact hash-matched path resolved the mismatch.
 
 **How to apply:** Locate the uploaded path before copying and check its exact
-digest at both ends. Accept a ZIP wrapper of the same signed candidate rather
+digest at both ends. If a checksum fails, list nearby helper copies and their
+hashes before requesting another upload; never assume the basename was replaced.
+Use the verified path explicitly without deleting the older copy.
+Accept a ZIP wrapper of the same signed candidate rather
 than force another large TAR download; independently verify inner authority
 and files before staging. Wrapper hashes never replace publisher signatures.
 
