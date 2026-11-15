@@ -2,6 +2,10 @@
 
 **DESIGN ONLY — NOT IMPLEMENTED OR QUALIFIED.**
 
+Isolated [approval/transaction fixtures](../../scripts/cloud/enrollment-fixtures/README.md)
+now exercise selected design invariants. They do not implement the enrollment
+ceremony, integrate the validator with a privileged helper, or qualify the VM.
+
 This document specifies a possible future enrollment procedure. It creates no
 account, approval capability, credential, schema, key or VM process. Neither
 identity mode is selected. The retained signed release and its unconditional

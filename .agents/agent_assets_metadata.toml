@@ -4750,3 +4750,31 @@ mtime_ms = 1794763332074
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8d75502d-f7e6-4f72-9c9f-9c092ef7e43f/cc9b3ea0-de4c-413a-81af-983b9e7b3c40"
 storage_version_token = "1794763368510772"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "l1uBDjG6SZFxXegYgNJ0v"
+uri = "file://scripts/cloud/enrollment-fixtures/README.md"
+type = "text"
+title = "Enrollment fixture results and limits"
+description = "37 passing isolated tests; fixture protocol and transaction model only—not live enrollment or target acceptance."
+logical_id = "50214856-acfc-4e4d-9be5-de1616dbc1be"
+content_hash = "sha256:39eb507c3f15850816283204ce819fd84327720128ef1a2315a767e1e175ee7b"
+size = 4466
+mtime_ms = 1794764197074
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/50214856-acfc-4e4d-9be5-de1616dbc1be/1b75996c-8603-40eb-ae14-ec1c32ee2d28"
+storage_version_token = "1794764218348263"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "_yLdlJ_5kJEDlMj6Aa-g1"
+uri = "file://deploy/google-cloud/GUARDIANPOSSE_DOMAIN_CUTOVER_IMPACT.md"
+type = "text"
+title = "guardianposse.com cutover effects"
+description = "Website, API, sign-in, mail, TLS and data risks, with a subdomain-first recommendation. No DNS changes made."
+logical_id = "a1bf5d58-6687-4bf1-a18c-08d70a35f0b3"
+content_hash = "sha256:f49c8a1dd45ad6977fe10f5d96c339a3a633331cd280a3a79ee0be1565633fad"
+size = 4500
+mtime_ms = 1794764198738
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a1bf5d58-6687-4bf1-a18c-08d70a35f0b3/ca74add9-e36e-412e-ae8e-5f7e7702d6aa"
+storage_version_token = "1794764218970361"
+content_type = "text/markdown"
