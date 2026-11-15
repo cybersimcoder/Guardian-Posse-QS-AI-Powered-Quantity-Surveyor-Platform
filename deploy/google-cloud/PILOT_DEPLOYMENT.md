@@ -658,6 +658,9 @@ The operator's target report matched the preparation helper and draft contract:
 PostgreSQL 15.20 retained the expected loopback/checksum/SCRAM foundation,
 the proposed database and roles were absent, and no scoped metadata-review
 flags were raised. This is not schema, sign-in or application acceptance.
+The [signed-release readiness review](PILOT_SIGNED_RELEASE_READINESS_REVIEW.md)
+statically inventories the authenticated API's identity paths, startup schema
+work and schedulers; it does not activate the VM service.
 
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct

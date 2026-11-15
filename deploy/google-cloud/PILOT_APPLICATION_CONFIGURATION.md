@@ -131,3 +131,8 @@ The API remained disabled and had not started; activation remained blocked.
 After this draft, separately qualify identity, exact-release schema and
 least-privilege grants, secure credential delivery, port binding and all
 startup/background effects. Activation and live-data admission stay separate.
+
+The authenticated-release static assessment is recorded separately in
+[PILOT_SIGNED_RELEASE_READINESS_REVIEW.md](PILOT_SIGNED_RELEASE_READINESS_REVIEW.md).
+It identifies first-admin enrollment, startup DDL, and background effects as
+specific blockers; this configuration draft did not resolve them.
