@@ -85,7 +85,33 @@ permissions and the ext4 mount were reported as expected. Initialization now
 supplies literal quotes and parses configuration before service startup.
 `scripts/cloud/repair-pilot-postgres-quoting.sh` backs up the existing config,
 corrects only the known listener/encryption values, checks parsing, then starts
-and verifies the existing cluster. Target execution of this repair is pending.
+and verifies the existing cluster. The operator returned successful repair
+output: PostgreSQL is accepting connections on `127.0.0.1:5432`, cluster
+`15/gppilot` is online, its data directory is on the mounted data volume,
+checksums are on and password encryption is `scram-sha-256`. Existing data was
+preserved. This is database-cluster readiness, not application-schema,
+application-login, backup/restore or production acceptance.
+
+### Signed application transfer
+
+The unchanged candidate was reverified with the external publisher registry.
+An outer transfer archive was prepared as
+`generated-artifacts/gp-cloud-signed-2f429c2a97f4.tar`:
+
+- Size: 129679360 bytes.
+- SHA-256: `7cea12eb1583d3f432b5268f067e6c5cbdd0da68982fbc91b6fb9127286891ac`.
+- Sixteen regular files were read back from the archive and verified against the
+  signed inventory plus the unchanged manifest and signature envelope.
+- The outer tar is a transport wrapper, not a new publisher-signed release.
+  Its inner publisher signature remains the application authority.
+- The archive is generated output excluded from Git and deployment exports.
+  It contains release payloads, not credentials or a customer database.
+
+Download the archive using the workspace Files menu, upload it to the operator's
+Cloud Shell home directory, check the outer digest, transfer through IAP to the
+VM's operator home directory, and check that digest again. Do not unpack inner
+payloads or execute the application until target signature verification, safe
+extraction and pre-start admission are in place. Transfer is not activation.
 
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct

@@ -10,6 +10,8 @@ single quotes needed by values such as an IPv4 address or a hyphenated string.
 **Why:** A pilot cluster initialized successfully but could not start because an
 unquoted loopback address was parsed as invalid numeric syntax. Data-directory
 and systemd PID-file errors were secondary symptoms, not a reason to recreate it.
+Correcting the literal string quotes was sufficient; cluster reinitialization
+was unnecessary.
 
 **How to apply:** Supply literal configuration quotes inside the shell argument
 for string options. Parse the full resulting configuration as the postgres user
