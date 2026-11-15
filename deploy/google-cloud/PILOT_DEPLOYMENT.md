@@ -462,6 +462,67 @@ Do not repeat binding merely to reconfirm this successful output.
 Permanent service-startup enforcement, native compatibility, authentication,
 application schema and whole-application acceptance remain outstanding.
 
+### Service startup enforcement — prepared, target installation pending
+
+`scripts/cloud/connect-pilot-startup.py` installs the root-owned, read-only
+`gp-cloud-pilot-api.service` definition and its independent pre-start helper.
+It authenticates the installed binding verifier against its pinned hash, then
+invokes the verifier in a fresh isolated interpreter before touching the unit.
+The dedicated local account must still match qualified UID 999 / GID 994, have
+a locked password, no login shell and no extra local groups. No accounts are
+created or modified.
+
+The real API unit uses the qualified static identity and full IP/family,
+filesystem, home, temporary-directory and no-new-privileges restrictions.
+Its first `ExecStartPre` runs the pinned binding check as root, using systemd's
+`+` command prefix so the root-owned archive/tree can be verified and private
+metadata written under `/run`. The application command remains unprivileged.
+A second root pre-start command always returns exit status 78 and
+`PILOT_ACTIVATION_BLOCKED`: native-runtime, authentication and application
+database qualification are not complete. No file, environment variable or
+CLI flag bypasses this barrier. Future activation requires a separately
+qualified, explicitly admitted promotion, not simply enabling the unit.
+
+The application command is the exact installed Node binary and bound
+`api-server/dist/index.mjs`; that command is never executed by the installer.
+The service stays disabled/inactive with restart disabled. Its 300-second
+start timeout allows margin above the measured binding check but is not a
+worst-case execution claim. No database environment file or credential is
+created and no application state directory is opened for writing.
+
+The installer uses the existing private root-only lock directory, refuses
+different existing helper/unit files and does not stop or modify a running
+or enabled API unit. Identical disabled/inactive installations are rechecked.
+It validates the unit files with the target's `systemd-analyze verify`,
+reloads systemd configuration, then checks the loaded source, absence of
+drop-ins, both non-ignored pre-start commands, numeric identity, network
+deny/allow sets, address families, filesystem restrictions and timeout.
+
+Two uniquely named runtime control units mirror the service's pre-start
+commands and restrictions, but execute only `/usr/bin/echo` as oneshot
+controls. One must finish binding verification and reach harmless ExecStart.
+The second must finish binding verification, hit the activation barrier,
+return failure and retain a zero main-start timestamp with no ExecStart
+marker. This is service-manager control evidence, not API startup acceptance.
+Only those control units are started/stopped or reset; their files are cleaned
+up afterwards and systemd configuration reloaded. No enable/start/restart/stop
+is issued against the real API service. Permanent files stay for review if
+later qualification fails; an interruption can leave inert control units
+requiring scoped review.
+
+Expected output is `PILOT_STARTUP_ENFORCEMENT_INSTALLED_NOT_ACTIVATED`,
+`serviceGateWired: true`, `serviceEnabled: false`, `activationBlocked: true`
+and `applicationStarted: false`, with both harmless controls passed.
+Twenty-one policy, rendering and installation fixtures plus four exact-launcher
+tests passed locally. The workspace cannot run a real systemd manager, so
+target syntax, loaded-property and control-unit results remain pending.
+
+Download `scripts/cloud/connect-pilot-startup.py` from workspace Files and
+upload that single readable helper to Cloud Shell home. The checksum-checked
+launcher is `scripts/cloud/run-pilot-startup-from-cloudshell.sh`. It targets
+only `creatorvault-467515`, leaves signed payloads/verifiers unchanged and
+allows up to 20 minutes for bounded checks and control cleanup.
+
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
 workspace-authenticated queries.

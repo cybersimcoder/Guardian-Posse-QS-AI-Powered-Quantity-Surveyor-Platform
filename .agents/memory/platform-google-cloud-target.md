@@ -122,6 +122,18 @@ only a cached local inventory would permit that evidence boundary to disappear.
 from authenticated original payloads. Keep successful binding separate from
 native compatibility, service-startup enforcement and application activation.
 
+Connecting a service's startup checks is not authorization to activate the
+pilot application while its native runtime, authentication or application
+database remain unqualified.
+
+**Why:** The signed API initializes background schedulers; a disabled unit alone
+does not prevent an accidental manual start, and missing credentials do not
+provide the approved isolation boundary.
+
+**How to apply:** Keep the connected service disabled with an explicit
+non-bypassable activation barrier until a separately admitted promotion.
+Use inert controls to qualify the pre-start connection without running the API.
+
 Linux's shared lock directory may legitimately be sticky and writable. Do not
 change its system-wide permissions to satisfy a private verifier's trust check.
 
