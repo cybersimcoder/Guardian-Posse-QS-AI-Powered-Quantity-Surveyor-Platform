@@ -437,6 +437,17 @@ settings are rejected, not changed. Regression fixtures cover a shared 1777
 lock directory, idempotent private creation, unsafe parents and conflicting
 file/symlink/directory entries. Corrected-helper target execution is pending.
 
+The operator's subsequent checksum readback identified the exact original
+binding helper still in Cloud Shell home; the corrected launcher safely refused
+it without contacting the VM. `scripts/cloud/upgrade-pilot-binding-from-cloudshell.sh`
+now offers a readable, checksum-guarded alternative to another upload. It
+recognizes only the exact original or corrected helper, applies the narrow
+private-lock change when needed, verifies that the result is byte-identical to
+the corrected workspace helper, atomically updates the Cloud Shell copy and
+streams those verified bytes to the approved VM. Unknown inputs are neither
+modified nor sent. Four exact-upgrade tests passed locally. No target upgrade
+or successful runtime binding is inferred from those tests.
+
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
 workspace-authenticated queries.
