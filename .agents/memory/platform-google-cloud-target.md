@@ -58,6 +58,19 @@ an earlier signed-in observation as current authority. Stop repeated handoff
 loops and use a stable operator-controlled Cloud Console/Cloud Shell session
 for signing if this recurs. Never transfer its credentials into this workspace.
 
+If the operator cannot find the Cloud Shell terminal's Upload control, use
+**Open Editor → Explorer → right-click the home folder → Upload Files**.
+Keep subsequent operator commands self-contained.
+
+**Why:** Repeated terminal-menu instructions did not resolve the upload blocker;
+the editor route produced a usable home-directory ZIP and successful IAP transfer.
+An attachment to this chat is not an upload to Cloud Shell.
+
+**How to apply:** Locate the uploaded path before copying and check its exact
+digest at both ends. Accept a ZIP wrapper of the same signed candidate rather
+than force another large TAR download; independently verify inner authority
+and files before staging. Wrapper hashes never replace publisher signatures.
+
 The operator approved a separate USD 100/month synthetic pilot operating target,
 including signing, for one private 2-vCPU/8-GiB VM in us-central1, fresh local
 PostgreSQL, bounded NAT, storage and backups. This is not a hard billing cap.

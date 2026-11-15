@@ -74,8 +74,8 @@ The operator returned output showing the blank-disk guard passed, ext4 formattin
 completed, and PostgreSQL 15.20 initialized the checksummed `gppilot` cluster on
 the data volume. The subsequent systemd start failed with "the service did not
 take the steps required by its unit configuration"; the script stopped before
-its readiness assertions. The database is NOT_READY, and service logs are needed
-before selecting a fix. Do not rerun initialization, reformat, remove the cluster,
+its readiness assertions. At that point database startup was NOT_READY, and logs
+were needed to select a fix. Do not rerun initialization, reformat, remove the cluster,
 or infer that this is a password or data-corruption problem. Guard tests are
 synthetic checks, not evidence of database startup, backup or recovery.
 
@@ -127,6 +127,42 @@ Chat attachment upload is not Cloud Shell upload or VM transfer. Use the same
 verified ZIP file, confirm its outer digest in Cloud Shell, transfer through IAP,
 and confirm that digest on the VM. Do not require the operator to download the
 TAR again merely to change the transport format.
+
+The operator subsequently returned both successful ZIP checksum checks and
+`TRANSFER_COMPLETE`: the ZIP reached the VM as `~/gp-cloud-signed-candidate.zip`
+through IAP. This confirms transport of the previously inspected wrapper, not
+target signature verification or application activation.
+
+### Target signature verification and staging
+
+`scripts/cloud/stage-pilot-release.py` is an operator-admitted first-install
+helper, not another publisher authority. It embeds the existing product
+signature verifier verbatim, with a drift test, and the independently pinned
+public-key registry. It does not load trust from the ZIP.
+
+The helper takes a private snapshot, checks the exact outer size/hash, verifies
+the pinned manifest and HSM signature, checks the exact ZIP inventory and file
+hashes, and writes only regular release files into a new root-owned directory:
+`/srv/guardian-posse/cloud-releases/` followed by the full manifest digest.
+The application tarballs remain compressed and unexecuted. Staging is serialized,
+existing releases are never replaced, and invalid input is cleaned up.
+
+Eighteen local tests passed, including real P-256 fixture signatures, signature
+and payload tampering, wrong pins, revocation, duplicate/traversing/link entries,
+missing files, symlink input, unsafe permissions, no-overwrite behavior, and
+rejection of inherited Node preload settings. The operator command uses isolated
+Python mode; the verifier receives a minimal environment.
+A separate local rehearsal with the operator's exact ZIP verified 16 files and
+11 components. Neither is target evidence. Target execution is pending.
+
+The generated one-paste Cloud Shell command contains a compressed copy of that
+helper and checks its SHA-256 before execution:
+`a8b787c42b58df3afc03fc46a183569b6bb9413d76c72e7e145cc0f1a9bb44b3`.
+This checksum detects helper corruption; it is not a publisher signature.
+The decoded helper and a tampered-checksum rejection were checked locally.
+The helper only reports `PILOT_RELEASE_STAGED_NOT_ACTIVATED`; it neither installs
+a permanent pre-start gate nor creates credentials/schema, starts services,
+opens ports, or admits live data. Those deployment gates remain outstanding.
 
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
