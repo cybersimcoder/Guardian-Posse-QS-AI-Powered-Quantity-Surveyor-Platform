@@ -109,3 +109,15 @@ boundary. This observation does not establish the underlying systemd/NSS cause.
 **How to apply:** Preserve all tested network restrictions when changing the
 identity. Treat account creation and a temporary probe as preparation, not
 permanent service installation or release activation.
+
+For cloud admission, a signed archive is not itself evidence that extracted
+executable paths still match it. A locally generated binding index must never
+become an independent authority for its own correctness.
+
+**Why:** The publisher authorizes the original archive bytes, while extraction
+creates a separate mutable filesystem with a dependency-link graph. Trusting
+only a cached local inventory would permit that evidence boundary to disappear.
+
+**How to apply:** Derive expected extracted contents and safe link relationships
+from authenticated original payloads. Keep successful binding separate from
+native compatibility, service-startup enforcement and application activation.

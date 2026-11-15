@@ -363,6 +363,68 @@ the signed payloads; invoking this archive-only check alone would be incomplete.
 Application startup, safe extraction, native-module compatibility and all other
 acceptance gates remain outstanding.
 
+### Extracted-runtime binding — prepared, target installation pending
+
+`scripts/cloud/bind-pilot-runtime.py` first checks the installed archive verifier
+against its independent SHA-256 pin, then uses it to authenticate the original
+publisher signature and archive inventory. It never imports application code.
+The existing signature verifier and staged release remain unchanged.
+
+The binding helper derives a complete typed file/directory/link plan from each
+hash-checked archive. It bounds member counts and sizes; rejects traversal,
+duplicates, hardlinks, special devices, sparse entries and special permission
+bits; and disallows writing through link or file parents. Relative symlinks are
+resolved through the complete planned link graph, with dangling, escaping and
+cyclic targets rejected. It creates real directories and regular files first,
+then internal links, without calling `tar.extractall`.
+
+New output is staged privately under `/srv/guardian-posse/cloud-runtimes/`, checked
+against the derived plans, then published at that directory plus the pinned
+manifest digest using Linux no-replace rename. Files become root-owned
+read-only (0444, or 0555 where the archive has executable bits); directories
+become 0555. This intentionally normalizes write permissions and ownership,
+without modifying file contents or relative link targets. Application write
+paths must be configured separately outside this tree.
+
+The local `runtime-binding.json` index is derived metadata, not a new signature
+authority. Every installed verifier invocation authenticates the signed archives
+again and reconstructs expected file hashes, sizes, executable flags, paths and
+link targets; it does not trust the saved index to declare itself correct.
+Extra files, missing files, writable or incorrectly owned entries, hardlinks,
+changed contents and changed links all fail verification.
+
+The helper installs its own read-only verification command outside the runtime,
+then checks the published tree using that installed command in a fresh isolated
+Python process. Expected target success is `PILOT_RUNTIME_BOUND_NOT_ACTIVATED`
+with `extractedRuntimeVerified: true`, `applicationStarted: false` and
+`serviceGateWired: false`. It creates no service, database credential/schema,
+firewall change or external integration activity.
+
+Existing runtime directories are verified, never overwritten or repaired.
+Ordinary failed preparations clean up only their newly created private stage.
+A process kill or host crash can leave an orphan stage or a published tree that
+fails rechecking; neither is permission to activate or silently repair it.
+No crash-durability, recovery or power-loss acceptance is claimed.
+An installed-copy verification failure preserves published output for review.
+
+Twenty-seven engine, signed-fixture and installation tests plus four exact
+launcher tests passed locally. A full local rehearsal authenticated and bound
+the real 11-component release: 41,123 regular files and 1,550 internal symlinks.
+A deliberate change to the extracted API entrypoint was rejected. That rehearsal
+took about 113 seconds before the additional tamper/cleanup steps; its outer
+120-second command limit expired during cleanup after success and tamper
+rejection had printed. Remaining rehearsal files were subsequently removed.
+This is local evidence, not VM ownership, compatibility or startup evidence.
+
+Download `scripts/cloud/bind-pilot-runtime.py` from workspace Files and upload it
+to Cloud Shell home using the working Editor route. The checksum-checked
+launcher is `scripts/cloud/run-pilot-binding-from-cloudshell.sh`; it targets
+only `creatorvault-467515` and allows up to 15 minutes for preparation and the
+fresh installed-copy check. Progress phases go to stderr. Verification timings
+are reported for later service-timeout planning, not as a worst-case guarantee.
+Do not re-upload the ZIP or rerun staging/signature installation.
+Target binding/readback remains pending; no application startup is authorized.
+
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
 workspace-authenticated queries.
