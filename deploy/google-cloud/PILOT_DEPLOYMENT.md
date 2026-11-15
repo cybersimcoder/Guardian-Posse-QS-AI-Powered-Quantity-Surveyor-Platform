@@ -407,7 +407,7 @@ fails rechecking; neither is permission to activate or silently repair it.
 No crash-durability, recovery or power-loss acceptance is claimed.
 An installed-copy verification failure preserves published output for review.
 
-Twenty-seven engine, signed-fixture and installation tests plus four exact
+Thirty-one engine, signed-fixture and installation tests plus four exact
 launcher tests passed locally. A full local rehearsal authenticated and bound
 the real 11-component release: 41,123 regular files and 1,550 internal symlinks.
 A deliberate change to the extracted API entrypoint was rejected. That rehearsal
@@ -424,6 +424,18 @@ fresh installed-copy check. Progress phases go to stderr. Verification timings
 are reported for later service-timeout planning, not as a worst-case guarantee.
 Do not re-upload the ZIP or rerun staging/signature installation.
 Target binding/readback remains pending; no application startup is authorized.
+
+The first operator binding attempt verified the helper checksum but stopped
+at `unsafe trusted path: /run/lock`, before archive planning, extraction,
+lock-file creation or binding-verifier installation. A system-wide lock directory
+can intentionally be shared/sticky; requiring that shared directory to satisfy
+the private trusted-path rule was an installer assumption error. Do not chmod
+or replace `/run/lock`. The corrected helper creates or rechecks its own
+root-owned 0700 directory `/run/guardian-posse-cloud` under the already trusted
+`/run`, and places `binding.lock` there. Existing conflicting private-directory
+settings are rejected, not changed. Regression fixtures cover a shared 1777
+lock directory, idempotent private creation, unsafe parents and conflicting
+file/symlink/directory entries. Corrected-helper target execution is pending.
 
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct

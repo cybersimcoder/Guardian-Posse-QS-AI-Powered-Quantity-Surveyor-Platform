@@ -394,12 +394,14 @@ class InstallationTests(unittest.TestCase):
                      "publish_verifier": unittest.mock.Mock()}
         original_open = os.open
         def opened(path, *args, **kwargs):
-            if str(path) == "/run/lock/gp-cloud-runtime-binding.lock":
+            if Path(path).name == "binding.lock":
                 path = self.lock
             return original_open(path, *args, **kwargs)
         with ExitStack() as stack:
             stack.enter_context(patch.object(binding, "load_archive_verifier", return_value=self.gate))
             stack.enter_context(patch.object(binding, "secure_path"))
+            stack.enter_context(patch.object(binding, "private_lock_directory",
+                                             return_value=Path(self.temp.name)))
             stack.enter_context(patch.object(os, "open", side_effect=opened))
             stack.enter_context(patch.object(os, "fstat", return_value=SimpleNamespace(
                 st_mode=0o100600, st_uid=lock_uid, st_nlink=1)))
@@ -446,6 +448,51 @@ class InstallationTests(unittest.TestCase):
             self.install(lock_uid=1000)
         self.build.assert_not_called()
         self.prepare.assert_not_called()
+
+
+class PrivateLockDirectoryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name)
+        self.directory = self.base / "guardian-posse-cloud"
+
+    def prepare(self):
+        return binding.private_lock_directory(self.directory, owner=os.geteuid(), anchor=self.base)
+
+    def test_shared_sticky_lock_directory_does_not_block_private_lock_creation(self):
+        shared = self.base / "lock"
+        shared.mkdir()
+        shared.chmod(0o1777)
+        before = shared.stat()
+        self.assertEqual(self.prepare(), self.directory)
+        self.assertEqual(self.directory.stat().st_mode & 0o7777, 0o700)
+        self.assertEqual(shared.stat().st_ino, before.st_ino)
+        self.assertEqual(shared.stat().st_mode & 0o7777, 0o1777)
+        self.assertEqual(self.prepare(), self.directory)
+
+    def test_existing_nonprivate_directory_is_rejected_without_chmod(self):
+        self.directory.mkdir(mode=0o755)
+        with self.assertRaisesRegex(RuntimeError, "mode 0700"):
+            self.prepare()
+        self.assertEqual(self.directory.stat().st_mode & 0o777, 0o755)
+
+    def test_symlink_or_file_at_private_lock_path_is_rejected(self):
+        self.directory.symlink_to(self.base, target_is_directory=True)
+        with self.assertRaisesRegex(RuntimeError, "unsafe trusted"):
+            self.prepare()
+        self.directory.unlink()
+        self.directory.write_bytes(b"preserve")
+        with self.assertRaisesRegex(RuntimeError, "unsafe trusted"):
+            self.prepare()
+        self.assertEqual(self.directory.read_bytes(), b"preserve")
+
+    def test_untrusted_parent_is_rejected_before_creation(self):
+        self.base.chmod(0o777)
+        with self.assertRaisesRegex(RuntimeError, "unsafe trusted"):
+            self.prepare()
+        self.assertFalse(self.directory.exists())
+        self.base.chmod(0o700)
 
 
 if __name__ == "__main__":

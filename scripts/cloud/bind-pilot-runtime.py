@@ -57,6 +57,21 @@ def secure_path(path, *, owner=0, anchor=Path("/"), directory=False):
             require(s.st_nlink == 1, "hardlinked trusted file")
 
 
+def private_lock_directory(path=Path("/run/guardian-posse-cloud"), *, owner=0,
+                           anchor=Path("/")):
+    """Never require the system-wide shared /run/lock directory to be private."""
+    path = Path(path)
+    secure_path(path.parent, owner=owner, anchor=anchor, directory=True)
+    try:
+        path.mkdir(mode=0o700)
+    except FileExistsError:
+        pass
+    secure_path(path, owner=owner, anchor=anchor, directory=True)
+    require(stat.S_IMODE(path.lstat().st_mode) == 0o700,
+            "private binding lock directory must have mode 0700")
+    return path
+
+
 def load_archive_verifier():
     secure_path(ARCHIVE_VERIFIER)
     fd = os.open(ARCHIVE_VERIFIER, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
@@ -380,8 +395,8 @@ def install_from_source(source):
     require(isinstance(source, bytes) and 0 < len(source) <= 65536, "invalid binding helper source")
     gate = load_archive_verifier()
     gate["require_target"]()
-    secure_path(Path("/run/lock"), directory=True)
-    fd = os.open("/run/lock/gp-cloud-runtime-binding.lock",
+    lock_directory = private_lock_directory()
+    fd = os.open(lock_directory / "binding.lock",
                  os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
     with os.fdopen(fd, "r+b") as lock:
         s = os.fstat(lock.fileno())

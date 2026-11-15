@@ -121,3 +121,14 @@ only a cached local inventory would permit that evidence boundary to disappear.
 **How to apply:** Derive expected extracted contents and safe link relationships
 from authenticated original payloads. Keep successful binding separate from
 native compatibility, service-startup enforcement and application activation.
+
+Linux's shared lock directory may legitimately be sticky and writable. Do not
+change its system-wide permissions to satisfy a private verifier's trust check.
+
+**Why:** The Debian pilot rejected an installer assumption that the shared lock
+directory would be private; changing that global directory could affect other
+services and would not establish product-owned lock custody.
+
+**How to apply:** Put privileged installation locks in a dedicated, root-owned
+0700 directory beneath the trusted runtime directory. Reject conflicting
+ownership, links or permissions instead of repairing shared host paths.

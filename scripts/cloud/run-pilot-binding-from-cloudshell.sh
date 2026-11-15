@@ -11,7 +11,7 @@ helper = Path.home() / "bind-pilot-runtime.py"
 if not helper.is_file():
     raise SystemExit("STOP: upload bind-pilot-runtime.py to Cloud Shell home first.")
 source = helper.read_bytes()
-expected = "92c12b1092d8981230573d41f462514bfeaacb88846b6b387333947288bef1b7"
+expected = "1580ae556161c1c973eccb072cafc1a8d4d4283d9ad63afc59da7dd0f0cc3be7"
 if hashlib.sha256(source).hexdigest() != expected:
     raise SystemExit("STOP: binding helper checksum mismatch; nothing sent to the VM.")
 print("Binding helper checksum: OK", flush=True)
