@@ -233,7 +233,16 @@ interaction, not DynamicUser alone, and does not identify NSS or any particular
 restriction as the cause. The script's `split` mode now compares DynamicUser with
 only the IP deny/allow policy against DynamicUser with the remaining restrictions.
 Both controls still execute only `/usr/bin/true`; neither tests network enforcement
-nor changes permanent configuration. Split target results are pending.
+nor changes permanent configuration.
+
+The operator returned a pre-execution timeout for `dynamic-ip-policy` and success
+for `dynamic-other-restrictions` (107 ms runtime). This isolates the observed
+startup failure to DynamicUser combined with the IP deny/allow settings, not the
+other explicitly tested restrictions. It does not establish the underlying
+cause or an enforcement verdict. The next diagnostic retains the complete
+sandbox and probes networking under the existing local numeric UID/GID 65534,
+whose full-sandbox startup already passed. That identity is a transient
+diagnostic control only, not the chosen production application account.
 
 The same attachment included output from a separate network helper reporting
 `blocked` during read-only preflight because a proposed egress CIDR overlapped an
@@ -252,6 +261,13 @@ delete the reported resources. First obtain read-only pilot-side peering,
 firewall and VM-tag readback and review the discrepancy with the operator.
 This attachment repeated the original four startup-control results, not the new
 split controls; no new startup or isolation qualification follows from it.
+
+Subsequent operator-supplied pilot-side readback confirmed ACTIVE cross-project
+peering, the enabled ingress rule and its attached VM tag, with no external VM IP
+shown. The operator explicitly approved disabling only `gp-postgres-from-run`
+and returned successful update/readback with `disabled: true`. Peering and tags
+remain; rule disablement does not prove complete network isolation. No change
+to the last-verified loopback-only PostgreSQL listener was requested.
 
 This qualification is still pending on the VM. Even a successful probe would
 prove only that temporary unit's tested restrictions, not that the eventual API
