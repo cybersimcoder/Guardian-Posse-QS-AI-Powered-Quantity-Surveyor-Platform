@@ -86,6 +86,12 @@ cloud promotion; a configuration comment is not proof that a trigger is active.
 
 ## Next software work
 
+The cloud candidate builder, external-trust verifier and managed-KMS signing
+adapter are now implemented. See [SIGNING.md](SIGNING.md) for the build command,
+operator-approved signing-key scope, trust requirements, limitations and tests.
+Key activation and a genuine Google KMS signature remain unverified; no test
+signature is used as a production signature.
+
 1. Prepare a separate, reviewed build-only cloud release path covering the
    selected components and runtime dependencies, including PDF/OCR tooling.
    Reuse maintained build/staging logic where appropriate; do not alter live

@@ -5,6 +5,20 @@ description: Distinct signing authorities and acceptance boundaries for Windows,
 
 Treat operating-system transport trust, payload integrity, and customer-evidence authenticity as separate layers. Windows uses a Microsoft-recognized timestamped Authenticode identity for the bootstrap; macOS uses Developer ID Installer plus notarization and stapling for PKG media; portable payload manifests use a separately pinned Guardian Posse Ed25519 release key; customer evidence uses another organizational Ed25519 authority.
 
+For the cloud-hosted GP platform, the user selected Google Cloud managed release
+signing and approved up to **USD 3 per month** for one shared Cloud HSM
+P-256/SHA-256 key version plus bounded manual usage. Preserve the existing
+Ed25519 authorities for their own release/evidence scopes.
+
+**Why:** On 2026-11-14 the user delegated the choice to what can be activated on
+Google Cloud and then explicitly approved the disclosed single-key cost ceiling.
+
+**How to apply:** Keep production private material in Google Cloud KMS; use
+independently approved public trust pins. The approval does not cover dedicated
+HSM clusters, multiple active versions, unbounded operations, IAM expansion or
+application infrastructure costs. Verify actual key creation and signatures
+rather than treating budget approval or fixture signatures as activation.
+
 **Why:** A hash is not a signature, Apple transport signing does not establish the payload signer used by offline verification, and a bundle-provided public key permits self-trusting forgeries. Reusing one key across release and evidence functions also enlarges compromise scope and obscures revocation.
 
 **How to apply:** Keep private keys in customer-controlled HSM/KMS or non-exportable signing hardware where possible. Require external key IDs, fingerprints, trust registries, timestamp/notarization evidence, explicit rotation/revocation, and native-host release acceptance before customer delivery. Never bundle private material.
