@@ -33,6 +33,7 @@ test("reverifies signed release and emits a fail-closed authorization assessment
     assert.equal(report.routes.find(route => route.path === "/platform/setup").handlerArguments, 1);
     assert.equal(report.routes.find(route => route.path === "/platform/users").handlerArguments, 3);
     assert.equal(report.observations.ownerAuthorizationEstablished, false);
+    assert.equal(report.observations.publicSetupBypassIndependentOfLocalMode, true);
     assert.equal(report.observations.otherRoutesAuthorizationQualified, false);
     assert.equal(report.applicationStarted, false);
     assert.equal(report.schemaChanged, false);

@@ -49,6 +49,10 @@ its setup route has no route-level middleware slot. Its handler checks an
 empty users table, takes a transaction advisory lock, inserts a `superAdmin`,
 and rejects subsequent setup once any user exists. The lock prevents two
 parallel first accounts, **not** an unapproved caller claiming the first one.
+The bypass appears in both Clerk middleware passes regardless of local-mode
+selection. Hosted mode alone does not make the existing local setup route
+safe; [the signed-path comparison](PILOT_IDENTITY_PATH_COMPARISON.md) treats
+closing that route as a shared prerequisite.
 Middleware slots on other routes are only syntax observations: their minified
 implementations, parent-router guards, browser callers and server-side role
 decisions must be traced/tested separately. `GP_AUTH_MODE=local` skips Clerk

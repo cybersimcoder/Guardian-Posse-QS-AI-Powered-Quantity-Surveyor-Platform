@@ -64,6 +64,7 @@ export function assess(inventory, app) {
       !setup.includes('role:"superAdmin"') ||
       !setup.includes("setup_already_complete") ||
       !text.includes("setup-status|setup|login|accept-invite") ||
+      text.split('||tze.test(t.originalUrl.split("?")[0])||rze.test(').length !== 3 ||
       !text.includes('function bl(){return process.env.GP_AUTH_MODE?.trim()==="local"}') ||
       !text.includes('function AG(t,e,r){return bl()?(r(),!0):!1}')) {
     throw new Error("First-admin or identity-mode source shape differs");
@@ -75,6 +76,7 @@ export function assess(inventory, app) {
     routes,
     observations: {
       publicSetupBypassListed: true,
+      publicSetupBypassIndependentOfLocalMode: true,
       setupHasNoRouteMiddleware: true,
       firstAdminRoleInHandler: "superAdmin",
       concurrencyLockPresent: true,

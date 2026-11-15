@@ -131,6 +131,9 @@ and network policy before any separately approved application-start test.
 The first-admin evidence and negative/positive admission matrix are prepared
 in [PILOT_FIRST_ADMIN_AUTH_QUALIFICATION.md](PILOT_FIRST_ADMIN_AUTH_QUALIFICATION.md).
 They do not modify or qualify the installed signed release.
+The [signed browser/API identity-path comparison](PILOT_IDENTITY_PATH_COMPARISON.md)
+shows the public setup exposure is shared by local and hosted modes; neither
+path was selected or activated.
 
 1. Resolve identity ownership and first-admin admission without moving
    workspace credentials into the VM or expanding outbound access.
