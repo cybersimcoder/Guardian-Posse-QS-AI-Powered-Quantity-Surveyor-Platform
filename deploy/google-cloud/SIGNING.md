@@ -7,7 +7,8 @@ separate production-only API dependency tree using the maintained production
 staging checks. It does not replace native Mac/Pi release signing, runtime
 governance signatures, or the existing delivered-file inventory.
 
-The application candidate is **not a signed or accepted production deployment**.
+The application candidate has a **verified publisher signature and listed file
+hashes**, but is **not a production-qualified or authorized deployment**.
 Its build observation records the actual source commit, dirty-worktree state and
 builder platform. A dirty checkout is not an independently approved source pin.
 The payload inventory is not a dependency-complete SBOM or signed SLSA provenance.
@@ -71,8 +72,17 @@ The supplied PEM was independently parsed as P-256 and its fingerprint matched.
 This is operator-supplied provider output, not a direct authenticated workspace
 observation. The public trust entry is retained outside the candidate in
 `deploy/google-cloud/publisher-trust.json`; retain an independent operator copy
-as well. No genuine release signature has yet been returned or verified.
-Fresh metadata and fingerprint checks must precede signing.
+as well. The operator then returned a genuine signature envelope from Cloud Shell.
+Workspace verification against the pinned public key succeeded for the unchanged
+manifest SHA-256
+`2f429c2a97f4e36c5934f8ae5a4f927959db12590d9c8c9c7e403c9bd177919c`
+and all fourteen listed files across eleven components. The detached envelope is
+retained in the candidate as `release-signature.json`.
+The verifier returned `PUBLISHER_SIGNATURE_AND_FILES_VERIFIED`,
+`productionQualified: false`, and `deploymentAuthorized: false`.
+This independently verifies the signature and bytes; provider HSM metadata and
+signing execution remain operator-observed rather than a workspace cloud audit.
+Fresh metadata and fingerprint checks must precede any future signing.
 Do not substitute a locally generated key, an application secret, an Apple
 identity, or a governance/evidence key.
 
