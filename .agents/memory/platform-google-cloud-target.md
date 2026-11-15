@@ -57,3 +57,15 @@ between authorized steps.
 an earlier signed-in observation as current authority. Stop repeated handoff
 loops and use a stable operator-controlled Cloud Console/Cloud Shell session
 for signing if this recurs. Never transfer its credentials into this workspace.
+
+The operator approved a separate USD 100/month synthetic pilot operating target,
+including signing, for one private 2-vCPU/8-GiB VM in us-central1, fresh local
+PostgreSQL, bounded NAT, storage and backups. This is not a hard billing cap.
+
+**Why:** The earlier USD 3/month approval covered only signing; the operator
+subsequently explicitly selected “Approve $100 monthly” for the scoped pilot.
+
+**How to apply:** Do not ask for the same budget approval again. Reconfirm the
+provider estimate and existing resource inventory before creating resources.
+No additional VMs, managed Cloud SQL, public customer launch, IAM expansion,
+project move or real-data admission is included in this approval.

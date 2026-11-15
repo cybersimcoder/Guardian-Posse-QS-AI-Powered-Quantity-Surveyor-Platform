@@ -1,12 +1,13 @@
 # Signed cloud candidate — proposed first deployment
 
-## Decision required before provisioning
+## Approved scope; provider checks still required
 
 The operator requested deployment after the publisher signature was verified.
-The existing USD 3/month approval covers signing only. The proposal below needs
-separate approval for an operating target of USD 100/month, including the existing
-signing key. This is an estimate and operating authorization, not a provider hard
-cap or permission for unbounded usage. No resources are provisioned by this file.
+The operator explicitly approved the separate USD 100/month pilot operating
+target, including the existing signing key, through the budget confirmation.
+The approved scope is the topology below in `us-central1`.
+This is an estimate and operating authorization, not a provider hard cap or
+permission for unbounded usage. No resources are provisioned by this file.
 
 Use only `creatorvault-467515`. Preserve existing resources, billing and IAM.
 Exclude `cpwe-ai-pcaas`. Do not run the legacy Cloud Build deployment: it targets
@@ -71,7 +72,7 @@ expansion is included.
 
 ## Execution gates
 
-1. Obtain approval for this incremental scope, region and budget. Freshly inspect
+1. Scope, region and budget approval is recorded above. Freshly inspect
    enabled APIs, relevant existing names, networks, VMs/disks, identities,
    triggers and billing without treating denied/disabled inventories as empty.
 2. Review exact source/build observations, missing runtime assets, compatible
