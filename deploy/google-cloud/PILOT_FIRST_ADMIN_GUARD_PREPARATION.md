@@ -72,6 +72,10 @@ It does not establish an approved administrator, first-admin authority,
 session revocation, route coverage, schema readiness, scheduler inhibition
 or application readiness. Neither local nor hosted identity was selected.
 
+The subsequent [owner-authorized enrollment design](PILOT_OWNER_AUTHORIZED_ENROLLMENT_DESIGN.md)
+specifies a separate one-shot installation path and recovery requirements.
+It is a proposal only and does not add an exception to the compiled HTTP guard.
+
 ## Before promotion
 
 Review this source change; build a new complete candidate, independently

@@ -4736,3 +4736,17 @@ mtime_ms = 1794762389547
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/bc4e12fb-f927-4e8d-9a2b-77da63ca3a6f/4d36ca45-468b-4542-b554-a0698013ea0c"
 storage_version_token = "1794762494976421"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "bKYJjPL66B7gVjb2onWgl"
+uri = "file://deploy/google-cloud/PILOT_OWNER_AUTHORIZED_ENROLLMENT_DESIGN.md"
+type = "text"
+title = "Owner-authorized first-admin enrollment design"
+description = "Proposed target-bound approval, disabled-account preparation, owner acknowledgement, replay handling and recovery gates. Design only—not implemented or activated."
+logical_id = "8d75502d-f7e6-4f72-9c9f-9c092ef7e43f"
+content_hash = "sha256:66485b90e46fdb9770eac33b61eedc885e935e5d371cdc27b8e9ad367e9e34c3"
+size = 14592
+mtime_ms = 1794763332074
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8d75502d-f7e6-4f72-9c9f-9c092ef7e43f/cc9b3ea0-de4c-413a-81af-983b9e7b3c40"
+storage_version_token = "1794763368510772"
+content_type = "text/markdown"
