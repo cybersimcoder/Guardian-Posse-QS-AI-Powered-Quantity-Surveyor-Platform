@@ -57,8 +57,8 @@ if (bootPolicy.schema !== "gp.cloud-boot-policy.v1" || bootPolicy.cloudPilotBuil
   throw new Error("Cloud candidate must suppress automatic migration/seed, worker and relay startup.");
 }
 // Only regenerate the authoritative delivered inventory after all selected builds.
-run("node", ["scripts/generate-sovereign-package-integrity.mjs"]);
-run("node", ["scripts/generate-sovereign-package-integrity.mjs", "--check"]);
+run("node", ["scripts/generate-sovereign-package-integrity.mjs", "--cloud-only"]);
+run("node", ["scripts/generate-sovereign-package-integrity.mjs", "--cloud-only", "--check"]);
 // These snapshots must follow the final delivered-file regeneration, not the
 // earlier API compilation. They describe delivery, not canonical source custody.
 for (const name of ["sovereign-package-manifest.json", "sovereign-package-shared-runtime-integrity.json"]) {

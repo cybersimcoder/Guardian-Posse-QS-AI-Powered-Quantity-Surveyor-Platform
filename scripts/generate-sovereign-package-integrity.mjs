@@ -7,6 +7,9 @@ import { sha256File } from "./lib/file-digest.mjs";
 const root = path.resolve(import.meta.dirname, "..");
 const manifestPath = path.join(root, "artifacts/api-server/src/data/sovereign-package-manifest.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+// Cloud packages explicitly exclude native archives. This mode must never be
+// counted as the full native delivery check performed by the default command.
+const cloudOnly = process.argv.includes("--cloud-only");
 const integrityPath = path.resolve(root, manifest.sharedRuntimeDeliveryIntegrityPath);
 
 function sha256(file) {
@@ -77,7 +80,7 @@ const artifacts = [
   })),
 ].sort((a, b) => a.path.localeCompare(b.path));
 
-for (const component of manifest.components) {
+for (const component of cloudOnly ? [] : manifest.components) {
   for (const artifact of component.deliveryIntegrity.artifacts) {
     const absolute = path.resolve(root, artifact.path);
     if (!absolute.startsWith(`${root}${path.sep}`) || !fs.existsSync(absolute)) {
@@ -92,6 +95,7 @@ for (const component of manifest.components) {
 
 const integrity = {
   integrityScope: "delivered-artifact",
+  ...(cloudOnly ? { deliveryScope: "cloud-shared-runtime-only", nativeArtifactsChecked: false } : {}),
   componentIds: [
     "verigate",
     "nucleus-codebooks",

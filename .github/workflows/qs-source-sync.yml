@@ -49,7 +49,7 @@ jobs:
         run: |
           node --test scripts/cloud/test-cloud-release.mjs scripts/cloud/test-cloud-boot-policy.mjs \
             scripts/cloud/test-fresh-cloud-preflight.mjs scripts/cloud/test-kms-sign-manifest.mjs \
-            scripts/cloud/test-signing-handoff.mjs scripts/cloud/test-source-routing.mjs
+            scripts/cloud/test-signing-handoff.mjs scripts/cloud/test-source-routing.mjs scripts/cloud/test-cloud-inventory.mjs
       - name: Shared declarations
         # Source-only fixtures. Never substitutes for actual Mac signing/notarization.
         run: pnpm run typecheck:libs

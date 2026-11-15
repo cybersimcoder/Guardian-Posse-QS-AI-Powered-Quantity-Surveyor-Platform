@@ -32,7 +32,8 @@ Checks cover:
 - identity persistence after a real API process restart;
 - unchanged public relation/column snapshot and known seed-table row counts;
 - absence of the observed import-time DDL errors and automatic FPE/EIA seeds;
-- existing native canonical-source delivery regression tests.
+- explicit cloud-only scope; native delivery acceptance is not run and is not
+  claimed by this fixture.
 
 This is not exhaustive coverage of every product endpoint, tenant boundary,
 external service, browser interaction or background scheduler. The immutable
@@ -80,3 +81,9 @@ Native delivery still checks the explicitly approved canonical root.
 Prepare a signing handoff only after the exact intended candidate passes.
 Older handoffs do not acquire newer source fixes and must not be described as
 containing them.
+
+Clean source checkouts do not need retained frontend output: the builder reads
+each reviewed artifact's previewPath and checks that the generated asset base
+matches it. Its shared-runtime inventory uses explicit `--cloud-only` mode;
+native archive hashes remain outside that check. The default inventory command
+still requires and verifies all declared native archives.

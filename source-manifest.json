@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "3d44b7fa93a18c412e7020fe5806e3773e3beddc",
+  "workspaceCommit": "118931c863a9b26e9ec69c1fa85dfaaab4d27d8e",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "45e9e38c99d63de684a8e631dca7abad3f6aa601ed65b7e771b5e497a36d13c8",
+  "inventorySha256": "3ea57f5367718418ca8912d83bb9ec53dcf3469e3552f76847bac1eea358baf0",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1625,14 +1625,14 @@
     {
       "path": "artifacts/api-server/qualification/cloudColdBoot.qualification.ts",
       "mode": "100644",
-      "bytes": 5398,
-      "sha256": "7dfcdf558c2352f71541187970978a0eee93926242030609296e1d4574fd4ae4"
+      "bytes": 5462,
+      "sha256": "d9bf69ef07543fdc6a033ea43fbcd93621bab189af0fcb2c6922990b3fe6bfc7"
     },
     {
       "path": "artifacts/api-server/qualification/vitest.cloud.config.ts",
       "mode": "100644",
-      "bytes": 292,
-      "sha256": "832ce7352ce903daa6b82a0f70aad676499d9d73beaf67781b92dd73a5ff91c5"
+      "bytes": 388,
+      "sha256": "17f2a786e3ff769ffd0ab87711145975fd75632302ecb77fe0f878d9114b130f"
     },
     {
       "path": "artifacts/api-server/scripts/api-build-input-digest.ts",
@@ -39521,8 +39521,8 @@
     {
       "path": "deploy/google-cloud/CLOUD_BOOT_QUALIFICATION.md",
       "mode": "100644",
-      "bytes": 3743,
-      "sha256": "57cd497939598e1ca976a3438ca1b308b27acb18ac16d45458790bdf5a74bacf"
+      "bytes": 4157,
+      "sha256": "15d5e9629d719a6a1d803710bbf1634c6e62a26841a842f1621d1fc9ef4bd4f2"
     },
     {
       "path": "deploy/google-cloud/fresh-cloud-profile.json",
@@ -39539,8 +39539,8 @@
     {
       "path": "deploy/google-cloud/README.md",
       "mode": "100644",
-      "bytes": 7935,
-      "sha256": "a4495087442b44b876a6a3ff0b5ae953f272c3351625f72e137c39000ac5b097"
+      "bytes": 8083,
+      "sha256": "a77fc559ac16a7e6cbd063642f78a9296323e10832818bac7863f54944a35641"
     },
     {
       "path": "deploy/google-cloud/SIGNING.md",
@@ -48893,8 +48893,8 @@
     {
       "path": "scripts/cloud/build-cloud-release.mjs",
       "mode": "100644",
-      "bytes": 5321,
-      "sha256": "7c9f2f25d779f5f9ba087b909202b4f8e916c0fc487befdafe817b7880f82372"
+      "bytes": 5353,
+      "sha256": "455293431c603ddc910b7c9aee64109b56133ad67453db0ab471c9eae2679420"
     },
     {
       "path": "scripts/cloud/cloud-release.mjs",
@@ -48931,6 +48931,12 @@
       "mode": "100644",
       "bytes": 9604,
       "sha256": "f5ddbe58478405519907428a62bc63af16648b3554a33a468d62925dba13ee3b"
+    },
+    {
+      "path": "scripts/cloud/test-cloud-inventory.mjs",
+      "mode": "100644",
+      "bytes": 2013,
+      "sha256": "e0794014c7085f032d291443540ef2b5ada6dde1d29a3992cfd5286fa03cb4a8"
     },
     {
       "path": "scripts/cloud/test-cloud-release.mjs",
@@ -49205,8 +49211,8 @@
     {
       "path": "scripts/generate-sovereign-package-integrity.mjs",
       "mode": "100644",
-      "bytes": 4812,
-      "sha256": "5c1b922db121e6979d7e6635e85fc30f88e330c4de02678273e2a3c464e8366d"
+      "bytes": 5146,
+      "sha256": "e7ba8fa7157949399f94c3f0bfc461b6b6ae943151e31a947e84bd6474b65a5b"
     },
     {
       "path": "scripts/generate-wrs-independent-oracle.py",
