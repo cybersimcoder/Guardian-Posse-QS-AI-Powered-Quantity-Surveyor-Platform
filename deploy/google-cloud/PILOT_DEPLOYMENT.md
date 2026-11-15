@@ -647,13 +647,17 @@ remained blocked. This completes the scoped Node/Sharp synthetic compatibility
 check only; authentication, schema and actual application acceptance still
 require separate qualification.
 
-### Authentication/database configuration — draft prepared, target inspection pending
+### Authentication/database configuration — target draft validated, nothing applied
 
 The scoped preparation contract and read-only target preflight are documented
 in [PILOT_APPLICATION_CONFIGURATION.md](PILOT_APPLICATION_CONFIGURATION.md).
 This creates no credentials, users, schema, environment file or service
 configuration. Authentication mode is not selected, workspace Clerk keys are
 not copied, and outbound policy and API activation remain unchanged.
+The operator's target report matched the preparation helper and draft contract:
+PostgreSQL 15.20 retained the expected loopback/checksum/SCRAM foundation,
+the proposed database and roles were absent, and no scoped metadata-review
+flags were raised. This is not schema, sign-in or application acceptance.
 
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct

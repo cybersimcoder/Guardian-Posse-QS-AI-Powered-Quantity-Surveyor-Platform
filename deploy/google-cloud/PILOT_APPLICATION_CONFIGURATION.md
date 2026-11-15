@@ -105,6 +105,29 @@ Twenty local control/launcher fixtures cover invalid foundations, signed-bundle
 inspection bounds, read-only SQL, existing-name preservation and exact-byte
 delivery. A simulated query is not a target database acceptance result.
 
+## Operator-reported target result
+
+The operator supplied
+`PILOT_AUTH_DATABASE_CONFIGURATION_DRAFT_NOT_APPLIED` with helper SHA-256
+`019c6a27d68d3dcef5c0afa514641b7f5b8d507dd033500a13ff4a9e17803032`.
+Local validation matched the helper, manifest, foundation checks and complete
+draft-result contract. This validates operator-supplied evidence; it is not
+direct workspace access to the VM.
+
+The result reported PostgreSQL `15.20` (`serverVersionNum: 150020`) at the
+expected data directory and loopback port, data checksums enabled,
+SCRAM-SHA-256 password encryption and zero HBA parse errors. No non-template
+database other than `postgres` was found; the proposed synthetic database and
+all three proposed role names were absent. The `postgres` public-schema table
+count was zero, and the draft's manual-review list was empty. These observations
+do not establish that every possible role or database object was inventoried.
+
+The static scan reported the expected 144 signed JavaScript files and
+12,695,281 bytes, configuration-name hints and DDL strings, without qualifying
+authentication coverage or schema completeness. No authentication mode,
+credentials, application account, environment file or schema was applied.
+The API remained disabled and had not started; activation remained blocked.
+
 After this draft, separately qualify identity, exact-release schema and
 least-privilege grants, secure credential delivery, port binding and all
 startup/background effects. Activation and live-data admission stay separate.
