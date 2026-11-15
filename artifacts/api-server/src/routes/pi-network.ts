@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * Pi Network Sovereignty API
  * GP-#1889 PILW-CR  Pi Local Wizard (network info / scan / firewall bridge)
@@ -33,7 +34,7 @@ const router = Router();
 
 // ── Bootstrap DB ─────────────────────────────────────────────────────────────
 
-void db.execute(sql`
+if (!CLOUD_PILOT_BUILD) void db.execute(sql`
   CREATE TABLE IF NOT EXISTS pi_network_devices (
     id           TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     node_id      TEXT NOT NULL,
@@ -47,7 +48,7 @@ void db.execute(sql`
   )
 `).catch(() => {});
 
-void db.execute(sql`
+if (!CLOUD_PILOT_BUILD) void db.execute(sql`
   CREATE TABLE IF NOT EXISTS pi_firewall_rules (
     id          TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     node_id     TEXT NOT NULL,

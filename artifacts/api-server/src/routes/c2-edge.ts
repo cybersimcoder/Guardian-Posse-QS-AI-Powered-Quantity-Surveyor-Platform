@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * GP FAM-C2E — C2 Edge Sovereignty Suite (Hub-side API)
  *
@@ -42,7 +43,7 @@ function isPrivateIp(ip: string): boolean {
 }
 
 // ── Runtime table bootstrap ───────────────────────────────────────────────────
-export const c2eTableReady: Promise<void> = (async () => {
+export const c2eTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await ensurePiCommandTablesReady();
     await db.execute(sql`

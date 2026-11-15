@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-CSP — Cloud Security Posture (GP-#2775–#2784) · GP-NP-184
  *
@@ -37,7 +38,7 @@ const CIS_BENCHMARKS = [
 const CLOUD_PROVIDERS = ["AWS","Azure","GCP","Oracle","IBM"] as const;
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-cspReady = (async () => {
+cspReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS csp_assets (
       asset_id    TEXT PRIMARY KEY DEFAULT 'CSP-A-' || substr(gen_random_uuid()::TEXT,1,8),

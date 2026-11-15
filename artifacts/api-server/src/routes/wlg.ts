@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 // wlg.ts — White Label Governance (FAM-WLG) + Sovereign Composer (FAM-SCO) API
 //
 // WLG endpoints:
@@ -31,7 +32,7 @@ const AGREEMENT_HASH = createHash("sha256")
   .digest("hex");
 
 // ── Bootstrap: wlg_change_orders ─────────────────────────────────────────────
-db.execute(sql`
+if (!CLOUD_PILOT_BUILD) db.execute(sql`
   CREATE TABLE IF NOT EXISTS wlg_change_orders (
     id                  SERIAL PRIMARY KEY,
     co_number           TEXT NOT NULL,
@@ -67,7 +68,7 @@ db.execute(sql`
 });
 
 // ── Bootstrap: sco_agreement_acks ────────────────────────────────────────────
-db.execute(sql`
+if (!CLOUD_PILOT_BUILD) db.execute(sql`
   CREATE TABLE IF NOT EXISTS sco_agreement_acks (
     id                  SERIAL PRIMARY KEY,
     partner_email       TEXT NOT NULL,

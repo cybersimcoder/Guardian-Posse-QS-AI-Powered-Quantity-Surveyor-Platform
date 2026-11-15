@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * Hub Integrity API — Source Protection & Tamper Monitoring
  * GP-#1886 HUBS-CR  Hub Source Protection Receipt
@@ -32,7 +33,7 @@ const router = Router();
 
 // ── Bootstrap DB tables ──────────────────────────────────────────────────────
 
-void db.execute(sql`
+if (!CLOUD_PILOT_BUILD) void db.execute(sql`
   CREATE TABLE IF NOT EXISTS hub_seal_records (
     id          TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     sealed_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -47,7 +48,7 @@ void db.execute(sql`
   )
 `).catch(() => {});
 
-void db.execute(sql`
+if (!CLOUD_PILOT_BUILD) void db.execute(sql`
   CREATE TABLE IF NOT EXISTS hub_tamper_events (
     id          TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     reported_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

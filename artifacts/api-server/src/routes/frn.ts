@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-FRN — Forensics & Response Node  (GP-#2895–#2904, GP-NP-196)
  * FRNA Artifact Collector · FRNB Memory Forensics · FRNC Disk Image Analyzer
@@ -15,7 +16,7 @@ function crta(payload: object): string {
   return crypto.createHash("sha256").update(JSON.stringify(payload) + Date.now()).digest("hex");
 }
 
-export const frnReady: Promise<void> = (async () => {
+export const frnReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS frn_cases (
       id           SERIAL PRIMARY KEY,

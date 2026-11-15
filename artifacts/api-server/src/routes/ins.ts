@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-INS — Insider Threat Surveillance  GP-#2485–#2494 · GP-NP-155
  * ─────────────────────────────────────────────────────────────────────────────
@@ -57,7 +58,7 @@ const SIGNAL_WEIGHTS: Record<string, number> = {
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const insTableReady: Promise<void> = (async () => {
+export const insTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS ins_users (

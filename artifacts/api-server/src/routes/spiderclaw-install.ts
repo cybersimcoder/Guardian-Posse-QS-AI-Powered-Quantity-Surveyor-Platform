@@ -18,6 +18,7 @@
  */
 
 import { Router } from "express";
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
@@ -68,7 +69,7 @@ async function ensureTable() {
     db.release();
   }
 }
-ensureTable().catch(e => console.error("[spiderclaw-install] table init error:", e));
+if (!CLOUD_PILOT_BUILD) ensureTable().catch(e => console.error("[spiderclaw-install] table init error:", e));
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 

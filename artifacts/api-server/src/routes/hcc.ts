@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-HCC — Hub Cluster Command (GP-#2945–#2954 · GP-NP-201)
  * Guardian Posse, LLC — MacBook Pro Hub sovereign cluster control
@@ -40,7 +41,7 @@ export const hccRouter = Router();
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-const hccTableReady: Promise<void> = (async () => {
+const hccTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   const client = await pool.connect();
   try {
     await client.query(`

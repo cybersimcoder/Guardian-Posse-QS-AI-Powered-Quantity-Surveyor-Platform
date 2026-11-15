@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SCR — Security Compliance Reporting  GP-#2605–#2614 · GP-NP-167
  * ─────────────────────────────────────────────────────────────────────────────
@@ -66,7 +67,7 @@ const SEEDED_CONTROLS: { id: string; name: string; framework: string; family: st
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const scrTableReady: Promise<void> = (async () => {
+export const scrTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS scr_controls (

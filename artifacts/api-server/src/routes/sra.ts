@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SRA — Security Risk Assessment  GP-#2635–#2644 · GP-NP-170
  * ─────────────────────────────────────────────────────────────────────────────
@@ -61,7 +62,7 @@ const THREAT_SCENARIOS: { id: string; name: string; category: string; threat_sou
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const sraTableReady: Promise<void> = (async () => {
+export const sraTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS sra_scopes (

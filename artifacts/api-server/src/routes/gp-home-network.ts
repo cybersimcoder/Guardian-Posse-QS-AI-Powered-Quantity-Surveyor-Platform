@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * GP-#2100–#2109 FAM-GHN — GP Home Network API Routes
  * Provides the cloud-side companion for deployed home network Pi devices:
@@ -20,7 +21,7 @@ const router = Router();
 // ── Runtime-bootstrapped table ────────────────────────────────────────────────
 // gp_home_devices is not in the drizzle schema (see ssc-table-bootstrap.md pattern)
 let tableReady = false;
-export const gpHomeTableReady = (async () => {
+export const gpHomeTableReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS gp_home_devices (

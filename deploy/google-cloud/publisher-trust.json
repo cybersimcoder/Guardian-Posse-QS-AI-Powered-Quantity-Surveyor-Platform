@@ -1,0 +1,11 @@
+{
+  "keys": [
+    {
+      "keyId": "projects/creatorvault-467515/locations/us-central1/keyRings/gp-cloud-release-signing/cryptoKeys/gp-cloud-platform/cryptoKeyVersions/1",
+      "algorithm": "ECDSA_P256_SHA256",
+      "status": "active",
+      "spkiSha256": "cc4fcf1d85eb1eb27739f780389b280723e92b38418dfcf5ba8d67673474b7b5",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEeCR8duLrT5hzO0CM7isGAIHgllvG\nZkjmGlJcpNIZ2dEf7YJgNGmfGsMCKR1rxek8vq/Tu+pfYUiTkoC6K1dj4g==\n-----END PUBLIC KEY-----\n"
+    }
+  ]
+}

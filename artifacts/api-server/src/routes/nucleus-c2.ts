@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * Nucleus C2 — Reference Toben Endpoint
  *
@@ -305,7 +306,7 @@ function initSession(): { sessionId: string; sessionKey: string; epochMs: number
   return { sessionId, sessionKey, epochMs: sessionEpochMs };
 }
 // Boot-time default session
-initSession();
+if (!CLOUD_PILOT_BUILD) initSession();
 
 function pcmEncode(
   frame: C2FrameRecord,

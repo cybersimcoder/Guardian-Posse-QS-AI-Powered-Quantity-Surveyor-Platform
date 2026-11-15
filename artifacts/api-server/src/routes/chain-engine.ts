@@ -21,6 +21,7 @@
  */
 
 import { Router } from "express";
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { pool } from "@workspace/db";
 import { requireAuth } from "../middleware/security.js";
 import { chat, type ChatMessage } from "../lib/aiClient.js";
@@ -60,7 +61,7 @@ async function ensureTables() {
   `);
 }
 
-ensureTables().catch(err => console.warn("[chain-engine] table init failed:", err?.message));
+if (!CLOUD_PILOT_BUILD) ensureTables().catch(err => console.warn("[chain-engine] table init failed:", err?.message));
 
 // ── Step execution engine ──────────────────────────────────────────────────────
 type StepResult = { output: any; log: string };

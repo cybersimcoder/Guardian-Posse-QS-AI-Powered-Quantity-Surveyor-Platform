@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-VPR — Vulnerability Prioritization & Remediation  GP-#2455–#2464 · GP-NP-152
  * ─────────────────────────────────────────────────────────────────────────────
@@ -81,7 +82,7 @@ function remediationDeadlineDays(priorityScore: number, isKev: boolean): number 
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const vprTableReady: Promise<void> = (async () => {
+export const vprTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS vpr_vulnerabilities (

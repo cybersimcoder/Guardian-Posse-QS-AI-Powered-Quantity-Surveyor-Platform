@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-PQR — Post-Quantum Key Rotation Suite
  * GP-#2150–#2159 · Patent GP-NP-126 (preparing)
@@ -63,7 +64,7 @@ const INVENTIONS = [
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 let tablesReady = false;
 
-export const pqrTablesReady = (async () => {
+export const pqrTablesReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS pqr_key_epochs (

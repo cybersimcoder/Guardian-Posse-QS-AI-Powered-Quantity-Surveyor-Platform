@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-PAM — Privileged Access Management  (GP-#2835–#2844, GP-NP-190)
  * PAMA Vault Checkout · PAMB Session Recording · PAMC JIT Provisioning
@@ -17,7 +18,7 @@ function crta(payload: object): string {
     .digest("hex");
 }
 
-export const pamReady: Promise<void> = (async () => {
+export const pamReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS pam_vault (
       id              SERIAL PRIMARY KEY,

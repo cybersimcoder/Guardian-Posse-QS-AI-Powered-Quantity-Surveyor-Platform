@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SPN — Sovereign Platform Network API
  * GP-#1633–#1642
@@ -47,7 +48,7 @@ async function ensureTables() {
     )
   `);
 }
-ensureTables().catch(console.error);
+if (!CLOUD_PILOT_BUILD) ensureTables().catch(console.error);
 
 function sha256(data: string): string {
   return crypto.createHash("sha256").update(data).digest("hex");

@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-GPCR — Gov^rnd Chain Relay
  * GP-#2190–#2199 · GP-NP-130 (preparing)
@@ -194,7 +195,7 @@ async function ensureSchema() {
 }
 
 // Wait for STA + SCM tables first, then bootstrap GPCR
-Promise.all([staTableReady, scmTableReady])
+if (!CLOUD_PILOT_BUILD) Promise.all([staTableReady, scmTableReady])
   .then(() => ensureSchema())
   .catch(console.error);
 

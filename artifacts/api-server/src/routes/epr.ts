@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-EPR — Endpoint Protection & Response  GP-#2665–#2674 · GP-NP-173
  * ─────────────────────────────────────────────────────────────────────────────
@@ -77,7 +78,7 @@ const HUNT_QUERIES: { id: string; name: string; platform: string; query_desc: st
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const eprTableReady: Promise<void> = (async () => {
+export const eprTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS epr_endpoints (

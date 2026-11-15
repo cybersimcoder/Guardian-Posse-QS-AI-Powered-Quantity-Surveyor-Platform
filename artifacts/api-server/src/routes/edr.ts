@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-EDR — Endpoint Detection & Response (GP-#2795–#2804) · GP-NP-186
  *
@@ -42,7 +43,7 @@ const MITRE_TECHNIQUES = [
 ];
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-edrReady = (async () => {
+edrReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS edr_endpoints (
       endpoint_id TEXT PRIMARY KEY DEFAULT 'EDR-E-' || substr(gen_random_uuid()::TEXT,1,8),

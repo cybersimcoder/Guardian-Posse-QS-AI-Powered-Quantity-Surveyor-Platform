@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { createHash } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 import {
@@ -16,7 +17,7 @@ import { appendCrmAuditLogInTransaction } from "../services/crmAuditLog.js";
 
 export const crmClientsRouter = Router();
 
-const invoiceTableReady = process.env.NODE_ENV === "test" && process.env.EPHEMERAL_DATABASE_TESTS !== "1"
+const invoiceTableReady = CLOUD_PILOT_BUILD || (process.env.NODE_ENV === "test" && process.env.EPHEMERAL_DATABASE_TESTS !== "1")
   ? Promise.resolve()
   : pool.query(`
   CREATE TABLE IF NOT EXISTS crm_invoices (

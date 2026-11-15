@@ -1,5 +1,6 @@
 import http from "node:http";
 import { transientDatabaseRejection } from "./lib/transientDatabaseRejection.js";
+import { CLOUD_PILOT_BUILD, runAutomaticBootWork } from "./lib/cloudPilotBootPolicy.js";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // BIND THE PORT FIRST, BEFORE EVALUATING THE HEAVY MODULE GRAPH.
@@ -237,7 +238,7 @@ async function loadApp() {
     const { default: app } = await import("./app.js");
 
     bootStage = "runtime-relay-setup";
-    if (process.env.SOVEREIGN_RUNTIME_LANE !== "1") {
+    if (!CLOUD_PILOT_BUILD && process.env.SOVEREIGN_RUNTIME_LANE !== "1") {
       const [{ default: fs }, { default: path }, { default: net }] = await Promise.all([
         import("node:fs"), import("node:path"), import("node:net"),
       ]);
@@ -290,15 +291,14 @@ async function loadApp() {
     console.log("App fully loaded; serving real routes.");
 
     // Heavy, DB-dependent initialization runs non-fatally in the background.
-    void runStartupTasks();
+    runAutomaticBootWork(() => { void runStartupTasks(); }, () => {
     // Explicitly opt-in only. The worker itself refuses non-Apple-Silicon hosts
     // and an absent/invalid MLX capability probe, so this cannot simulate MLX on
     // the API deployment host.
-    if (process.env.GOVERNED_TRAINING_WORKER === "1") {
       void import("./services/governedTrainingWorker.js")
         .then(({ startGovernedTrainingWorker }) => startGovernedTrainingWorker())
         .catch(err => console.error("[governed-training] worker unavailable:", err));
-    }
+    }, process.env.GOVERNED_TRAINING_WORKER === "1");
   } catch (err) {
     // Keep the port open (so the failure is observable over HTTP) but report the
     // service as unhealthy so the deploy fails loudly with this logged error

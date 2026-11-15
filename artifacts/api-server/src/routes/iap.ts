@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-IAP — Insider Threat & Anomaly Platform (GP-#2805–#2814) · GP-NP-187
  *
@@ -37,7 +38,7 @@ const RISK_FACTORS = [
 ];
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-iapReady = (async () => {
+iapReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS iap_users (
       user_id     TEXT PRIMARY KEY DEFAULT 'IAP-U-' || substr(gen_random_uuid()::TEXT,1,8),

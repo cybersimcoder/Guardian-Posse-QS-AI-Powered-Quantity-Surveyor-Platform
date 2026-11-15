@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-DPR — Data Privacy & Rights Engine  GP-#2695–#2704 · GP-NP-176
  * ─────────────────────────────────────────────────────────────────────────────
@@ -81,7 +82,7 @@ const RETENTION_POLICIES: { id: string; name: string; category: string; duration
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const dprTableReady: Promise<void> = (async () => {
+export const dprTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS dpr_data_inventory (

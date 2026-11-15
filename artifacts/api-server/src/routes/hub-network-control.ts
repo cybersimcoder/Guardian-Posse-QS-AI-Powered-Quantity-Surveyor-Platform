@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-HNC — Hub Network Control Suite
  * GP-#2140–#2149 · Patent GP-NP-125 (preparing)
@@ -84,7 +85,7 @@ const FIREWALL_PROFILES: Record<string, { rules: string[]; description: string }
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 let tablesReady = false;
 
-export const hncTablesReady = (async () => {
+export const hncTablesReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS hnc_network_policies (

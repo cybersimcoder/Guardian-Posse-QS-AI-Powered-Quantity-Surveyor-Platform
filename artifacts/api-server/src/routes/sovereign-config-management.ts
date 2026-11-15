@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SCM — Sovereign Configuration Management
  * GP-#2180–#2189 · GP-NP-129 (preparing)
@@ -117,7 +118,7 @@ async function ensureSchema() {
   _readyResolve();
 }
 
-ensureSchema().catch(console.error);
+if (!CLOUD_PILOT_BUILD) ensureSchema().catch(console.error);
 
 function ensureTable(res: Response): boolean {
   if (!_ready) { res.status(503).json({ error: "SCM tables initializing — retry in 2s" }); return false; }

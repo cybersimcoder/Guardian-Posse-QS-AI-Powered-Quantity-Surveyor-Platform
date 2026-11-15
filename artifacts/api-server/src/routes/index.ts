@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { Router, type IRouter } from "express";
 import { auditMiddleware, requireAuth, optionalAuth, requireApiKey, requireParentOrigin } from "../middleware/security.js";
 import agentsRouter from "./agents";
@@ -967,7 +968,7 @@ protectedRouter.use(atsProtectedRouter);
 // FAM-CAC — Compliance Automation & Control Suite (GP-#2335–#2344)
 import cacRouter, { cacTableReady } from "./cac.js";
 router.use(cacRouter);   // public endpoints (trigger/fire, gate/evaluate, connections, relay/ingest)
-cacTableReady().catch(e => console.error("[DB] CAC bootstrap error:", e.message));
+if (!CLOUD_PILOT_BUILD) cacTableReady().catch(e => console.error("[DB] CAC bootstrap error:", e.message));
 
 // FAM-IOP — Inside/Outside Posture Convergence Suite (GP-#2345–#2354)
 import iopRouter, { iopTableReady } from "./iop.js";
@@ -975,7 +976,7 @@ router.use(iopRouter);   // public spec/published broadcast; posture reads and w
 
 import sveRouter from "./sve.js";
 router.use("/api/sve", sveRouter);   // public: /api/sve/encode, /api/sve/modes, /api/sve/spec
-iopTableReady().catch(e => console.error("[DB] IOP bootstrap error:", e.message));
+if (!CLOUD_PILOT_BUILD) iopTableReady().catch(e => console.error("[DB] IOP bootstrap error:", e.message));
 
 protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);

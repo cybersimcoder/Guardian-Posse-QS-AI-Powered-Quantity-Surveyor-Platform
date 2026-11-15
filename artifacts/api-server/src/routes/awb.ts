@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-AWB — Agent Watchback Suite
  * GP-#2360–#2369 · Patent Pending GP-NP-145 · Filed 2026-08-15
@@ -34,7 +35,7 @@ function crta(payload: string): string {
 }
 
 // ── Bootstrap tables ────────────────────────────────────────────────────────
-export const awbTableReady = (async () => {
+export const awbTableReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS awb_agent_registry (
       id            TEXT PRIMARY KEY,
