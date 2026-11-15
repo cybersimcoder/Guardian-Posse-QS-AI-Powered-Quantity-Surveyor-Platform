@@ -286,7 +286,22 @@ UID/GID with an empty supplementary-group setting for the unchanged full sandbox
 The mode creates only the account/group when absent, not a permanent application
 service. If a later check fails, the account remains for review; there is no
 automatic account deletion. Eight account fixtures and nine network-probe
-fixtures passed locally; dedicated-account target evidence remains pending.
+fixtures passed locally.
+
+The operator returned `DEDICATED_ACCOUNT_CHECKED`, numeric UID 999 / GID 994,
+exit code 0, all three network markers and
+`DEDICATED_ACCOUNT_TRANSIENT_PROBE_PASSED` from the dedicated-account unit.
+Its reported runtime was 51 ms. The dedicated identity's temporary sandbox is
+therefore qualified for those specific checks by operator-returned evidence.
+The permanent application service has not been installed or started.
+
+Local read-only inventory of the exact pinned manifest and hash-matched payloads
+found 40,282 API regular files, 5,475 API directories and 1,550 API symlinks;
+the ten web payloads contained no links. The API includes the native Sharp module.
+This inventory opened archives without extraction or application execution.
+The API's relative dependency links must be preserved by a safe extractor;
+rejecting all links would break this signed runtime. Inventory-level lexical
+checks are not complete symlink-chain validation or target extraction evidence.
 The successful probe does not establish that the eventual API service has
 these restrictions installed or that background timers are disabled. Permanent
 pre-start verification, credentials/schema, authentication, compatible native
