@@ -269,9 +269,16 @@ and returned successful update/readback with `disabled: true`. Peering and tags
 remain; rule disablement does not prove complete network isolation. No change
 to the last-verified loopback-only PostgreSQL listener was requested.
 
-This qualification is still pending on the VM. Even a successful probe would
-prove only that temporary unit's tested restrictions, not that the eventual API
-service has them installed or that background timers are disabled. Permanent
+The operator subsequently returned exit code 0 and all three required markers
+from the full-sandbox local-UID probe: PostgreSQL loopback connection allowed,
+external IPv4 UDP send explicitly denied by policy, and IPv6 socket unavailable.
+The transient unit reported successful completion in 48 ms. This is
+operator-witnessed qualification of those tested restrictions under local
+UID/GID 65534, not a DynamicUser fix or approval to run the application as that
+shared account. The application remains stopped. A dedicated non-login service
+account must be qualified separately before permanent service admission.
+The successful probe does not establish that the eventual API service has
+these restrictions installed or that background timers are disabled. Permanent
 pre-start verification, credentials/schema, authentication, compatible native
 modules, routing, restart/restore, and whole-application acceptance remain open.
 The signed runtime contains a native Sharp module; Node 24 target compatibility
