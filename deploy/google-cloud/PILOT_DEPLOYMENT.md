@@ -14,6 +14,17 @@ Exclude `cpwe-ai-pcaas`. Do not run the legacy Cloud Build deployment: it target
 another project by default, does not package the selected scope, and enables
 public access.
 
+### Latest operator-returned provider checks
+
+The operator returned Cloud Shell metadata showing the intended project ACTIVE
+and `billingEnabled: true`. The enabled-service list includes Cloud KMS, Storage,
+Logging, Monitoring and Cloud Asset Inventory, but not Compute Engine, IAP or
+Cloud Build. Compute resources and build triggers remain unverified, not empty.
+The next authorized step is activation of Compute Engine and IAP followed by
+metadata-only Compute inventory. Cloud Build is not needed for archive delivery
+and is not included in that activation. These observations are operator-supplied
+provider output rather than direct workspace-authenticated queries.
+
 ## Proposed acceptance topology
 
 - Region: `us-central1`, subject to operator approval and capacity checks.
