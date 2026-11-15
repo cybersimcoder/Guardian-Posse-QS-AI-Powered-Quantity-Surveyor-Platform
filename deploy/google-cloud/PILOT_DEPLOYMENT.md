@@ -70,8 +70,14 @@ partitions, mounts, wrong sizes or existing cluster state. It mounts by UUID,
 suppresses the default root-disk PostgreSQL cluster, creates a data-checksummed
 `gppilot` cluster on the data volume, and starts it on loopback only with
 peer/SCRAM authentication. It creates no application credentials or schema.
-This step has not yet run on the target. Guard tests are synthetic checks, not
-evidence of successful formatting, database startup, backup or recovery.
+The operator returned output showing the blank-disk guard passed, ext4 formatting
+completed, and PostgreSQL 15.20 initialized the checksummed `gppilot` cluster on
+the data volume. The subsequent systemd start failed with "the service did not
+take the steps required by its unit configuration"; the script stopped before
+its readiness assertions. The database is NOT_READY, and service logs are needed
+before selecting a fix. Do not rerun initialization, reformat, remove the cluster,
+or infer that this is a password or data-corruption problem. Guard tests are
+synthetic checks, not evidence of database startup, backup or recovery.
 
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
