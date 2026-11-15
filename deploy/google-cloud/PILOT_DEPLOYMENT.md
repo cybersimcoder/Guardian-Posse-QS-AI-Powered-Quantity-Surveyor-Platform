@@ -113,6 +113,21 @@ VM's operator home directory, and check that digest again. Do not unpack inner
 payloads or execute the application until target signature verification, safe
 extraction and pre-start admission are in place. Transfer is not activation.
 
+The operator supplied a ZIP of the same candidate instead of the TAR wrapper.
+It was inspected without extraction: the pinned publisher signature and all
+sixteen regular files matched, with only the expected root and payload-directory
+entries. This exact ZIP is also an acceptable transfer wrapper:
+
+- Size: 129343955 bytes.
+- SHA-256: `48dd602c01a56a80bba7d365d6d7d4fd42e62791ef85bc7c395bb6735eea44f1`.
+- Internal prefix: `gp-cloud-signing-candidate-20261114/`.
+- Proposed normalized name on the VM: `gp-cloud-signed-candidate.zip`.
+
+Chat attachment upload is not Cloud Shell upload or VM transfer. Use the same
+verified ZIP file, confirm its outer digest in Cloud Shell, transfer through IAP,
+and confirm that digest on the VM. Do not require the operator to download the
+TAR again merely to change the transport format.
+
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
 workspace-authenticated queries.
