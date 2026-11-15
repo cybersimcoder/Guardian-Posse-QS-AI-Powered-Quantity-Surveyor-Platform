@@ -1,5 +1,25 @@
 # Mac release preparation — retained repairs and gaps for the final PR
 
+## Source-only mapped-bundle staging follow-up
+
+The separately approved staging entry in `stage-mapped-bundle.mjs` now consumes
+an externally pinned map only after exact recomputation against the unchanged
+mapper and its independently pinned input reviews. Fresh private candidates
+preserve selected bytes, normalized modes and reviewed package-link geometry;
+source/input pins and every delivered entry are checked before a verified
+source-only receipt is returned. The candidate inventory is a distinct proposal,
+not the existing native resource-approval schema.
+
+Synthetic tests cover exact projection → mapping → staging composition,
+deterministic fresh-candidate receipts, forged maps, omissions, unsafe/occupied
+outputs, input/source drift, extra or changed delivered entries, package identity,
+receipt hardlinks, partial-copy errors, short writes, flush failures and corrupted
+records. Native file-only assembly, resource-link refusals and entrypoint gates
+are unchanged. No actual Mac input was staged, compiled, executed or signed.
+Dependency closure, content/native resource admission, runtime provenance and
+physical-host/customer acceptance remain unqualified. See the engineering
+reference and WI-SIGN-40; no new operator command or production authority exists.
+
 > **Draft PR scope:** This register retains workspace and earlier operator
 > observations, not qualification of this reconciled branch. Canonical native
 > AppKit/assembly files and the stricter twelve-frontend/proof requirements are

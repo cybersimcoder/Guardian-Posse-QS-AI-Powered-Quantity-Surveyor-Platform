@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 import { mapFrozenRuntime, main } from "../map-frozen-runtime.mjs";
 import { reviewFrozenWorkspace, assembleReviewedMacWorkspace } from "../frozen-workspace-assembly.mjs";
 import { hash, inventory, LIMIT } from "../production-dependency-inputs.mjs";
+import { stageMappedBundle, STAGING_CONSENT } from "../stage-mapped-bundle.mjs";
+import { inspectResources } from "../build-native-app.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const git = (root, ...args) => execFileSync("git", ["-C", root, ...args],
@@ -242,4 +244,256 @@ test("CLI accepts read-only inputs only; mapping never enables the native assemb
   assert.ok(!child.stderr.includes(f.root));
   assert.equal(fs.existsSync(path.join(f.root, "out")), false);
   assert.throws(() => assembleReviewedMacWorkspace({ map: mapFrozenRuntime(f.options) }), /INTEGRATION_NOT_REVIEWED/);
+});
+
+function stagingFixture(t) {
+  const f = fixture(t), mapped = mapFrozenRuntime(f.options);
+  const mapFile = f.put(f.root, "mapped.json", mapped);
+  const { mode, ...inputs } = f.options;
+  return { ...f, mapped, staging: { ...inputs, mapFile, mapSha256: hash(fs.readFileSync(mapFile)),
+    output: path.join(f.root, "candidate"), executionConsent: STAGING_CONSENT } };
+}
+
+test("mapped staging delivers exact files, modes and package links without executing payloads", t => {
+  const f = stagingFixture(t), result = stageMappedBundle(f.staging);
+  assert.equal(result.status, "MAPPED_BUNDLE_STAGED_VERIFIED_NOT_QUALIFIED");
+  assert.equal(result.copiedFileCount, f.mapped.files.length);
+  assert.equal(result.copiedLinkCount, f.mapped.links.length);
+  assert.equal(result.originalInputReverification, "PASS");
+  assert.equal(result.deliveredInventoryVerification, "PASS");
+  for (const item of f.mapped.files) {
+    const full = path.join(f.staging.output, "resources", item.path);
+    assert.equal(hash(fs.readFileSync(full)), item.sha256);
+    assert.equal(fs.statSync(full).mode & 0o777, item.mode);
+  }
+  for (const link of f.mapped.links)
+    assert.equal(fs.readlinkSync(path.join(f.staging.output, "resources", link.path)), link.target);
+  const bytes = fs.readFileSync(path.join(f.staging.output, "candidate-inventory.json"));
+  assert.equal(hash(bytes), result.candidateInventorySha256);
+  assert.equal(JSON.parse(bytes).schema, "gp.source-only.mapped-bundle-candidate.v1");
+  assert.equal(fs.statSync(f.staging.output).mode & 0o777, 0o700);
+  assert.equal(fs.statSync(path.join(f.staging.output, "staging-receipt.json")).mode & 0o777, 0o600);
+  assert.equal(fs.existsSync(path.join(f.staging.output, "resources/hub/README.md")), false);
+  assert.equal(fs.existsSync(path.join(f.staging.output, "resources/hub/node_modules/.modules.yaml")), false);
+  assert.equal(fs.existsSync(path.join(f.source, "MUST_NOT_EXIST")), false);
+  assert.ok(!JSON.stringify(result).includes(f.root));
+  assert.deepEqual(result.blockers, f.mapped.blockers);
+  for (const key of ["sourceBuildBindingVerified", "frozenInstallExecutionVerified", "selectedDependencyGraphVerified",
+    "nativeProductionIntegrationEnabled", "payloadExecuted", "packageManagerExecuted", "buildPerformed",
+    "signingPerformed", "servicesChanged", "installed", "published", "releaseReady"])
+    assert.equal(result[key], false);
+  assert.equal(result.inputApproval, "NOT_GRANTED");
+  assert.throws(() => inspectResources(path.join(f.staging.output, "resources"), f.source), /RESOURCE_LINK_REFUSED/);
+  assert.throws(() => assembleReviewedMacWorkspace(result), /INTEGRATION_NOT_REVIEWED/);
+});
+test("staging requires independent exact consent and rejects approval or execution options", t => {
+  for (const patch of [{ executionConsent: undefined }, { executionConsent: "APPROVED" },
+    { releaseReady: true }, { execute: true }, { mode: "assemble" }]) {
+    const f = stagingFixture(t);
+    assert.throws(() => stageMappedBundle({ ...f.staging, ...patch }), /CONSENT_REQUIRED/);
+    assert.equal(fs.existsSync(f.staging.output), false);
+  }
+});
+test("a repinned map cannot forge paths, omissions, content, link targets or approval", t => {
+  for (const edit of [
+    m => { m.files[0].path = "../outside"; },
+    m => { m.files.pop(); },
+    m => { m.files[0].sha256 = "0".repeat(64); },
+    m => { m.files[0].input = "../outside"; },
+    m => { m.links[0].target = "/outside"; },
+    m => { m.links[0].targetManifestSha256 = "0".repeat(64); },
+    m => { m.releaseReady = true; },
+  ]) {
+    const f = stagingFixture(t); edit(f.mapped);
+    f.put(f.root, "mapped.json", f.mapped); f.staging.mapSha256 = hash(fs.readFileSync(f.staging.mapFile));
+    assert.throws(() => stageMappedBundle(f.staging), /PINNED_MAP_DIFFERS/);
+    assert.equal(fs.existsSync(f.staging.output), false);
+  }
+});
+test("changed or missing externally pinned map refuses before creating a candidate", t => {
+  for (const change of ["hash", "missing", "link"]) {
+    const f = stagingFixture(t);
+    if (change === "hash") fs.appendFileSync(f.staging.mapFile, "\n");
+    else {
+      fs.unlinkSync(f.staging.mapFile);
+      if (change === "link") fs.symlinkSync(f.options.selectionFile, f.staging.mapFile);
+    }
+    assert.throws(() => stageMappedBundle(f.staging));
+    assert.equal(fs.existsSync(f.staging.output), false);
+  }
+});
+test("changed input bytes or link geometry cannot reuse an older map", t => {
+  for (const change of ["workspace", "runtime", "link"]) {
+    const f = stagingFixture(t);
+    if (change === "workspace") f.put(f.workspace, "node_modules/vendor/data.txt", "CHANGED");
+    if (change === "runtime") f.put(f.runtime, "LICENSE", "CHANGED");
+    if (change === "link") { fs.unlinkSync(f.link); fs.symlinkSync("/outside", f.link); }
+    assert.throws(() => stageMappedBundle(f.staging));
+    assert.equal(fs.existsSync(f.staging.output), false);
+  }
+});
+test("occupied files, directories and symbolic outputs are preserved without resume", t => {
+  for (const kind of ["file", "directory", "link"]) {
+    const f = stagingFixture(t);
+    if (kind === "file") f.put(f.root, "candidate", "PRESERVE");
+    if (kind === "directory") f.put(f.staging.output, "sentinel", "PRESERVE");
+    if (kind === "link") fs.symlinkSync(f.workspace, f.staging.output);
+    assert.throws(() => stageMappedBundle(f.staging), /OUTPUT_OCCUPIED/);
+    if (kind === "link") assert.equal(fs.readlinkSync(f.staging.output), f.workspace);
+    else assert.equal(fs.readFileSync(kind === "file" ? f.staging.output :
+      path.join(f.staging.output, "sentinel"), "utf8"), "PRESERVE");
+  }
+});
+test("overlapping roots, review destinations and linked parents refuse", t => {
+  for (const location of ["source", "workspace", "runtime", "review", "parent"]) {
+    const f = stagingFixture(t);
+    if (location === "review") f.staging.output = f.staging.mapFile;
+    else if (location === "parent") {
+      fs.symlinkSync(f.root, path.join(f.root, "linked-parent"));
+      f.staging.output = path.join(f.root, "linked-parent/candidate");
+    } else f.staging.output = path.join(f[location], "candidate");
+    assert.throws(() => stageMappedBundle(f.staging), /SEPARATE_MAPPED_OUTPUT|UNSAFE_DIRECTORY/);
+    assert.equal(fs.existsSync(path.join(f.workspace, "candidate")), false);
+  }
+});
+test("input, review, map and source drift stop with retained failure receipts", t => {
+  for (const change of ["workspace", "runtime", "selection", "map", "source"]) {
+    const f = stagingFixture(t);
+    assert.throws(() => stageMappedBundle(f.staging, { beforeReverify: () => {
+      if (change === "workspace") f.put(f.workspace, "node_modules/vendor/data.txt", "CHANGED");
+      if (change === "runtime") f.put(f.runtime, "LICENSE", "CHANGED");
+      if (change === "selection") fs.appendFileSync(f.options.selectionFile, "\n");
+      if (change === "map") fs.appendFileSync(f.staging.mapFile, "\n");
+      if (change === "source") f.put(f.source, OWNER, "CHANGED");
+    } }));
+    const receipt = JSON.parse(fs.readFileSync(path.join(f.staging.output, "staging-receipt.json")));
+    assert.equal(receipt.status, "MAPPED_STAGING_STOPPED_PRESERVE_OUTPUT");
+    assert.equal(receipt.deliveredInventoryVerification, "NOT_COMPLETED");
+    assert.equal(receipt.releaseReady, false);
+    assert.equal(fs.existsSync(path.join(f.staging.output, "candidate-inventory.json")), false);
+  }
+});
+test("changed delivered bytes, modes, links, manifests and missing or extra entries refuse", t => {
+  for (const change of ["bytes", "mode", "link", "manifest", "missing", "extra", "empty", "linked-directory", "hardlink"]) {
+    const f = stagingFixture(t);
+    assert.throws(() => stageMappedBundle(f.staging, { beforeReverify: () => {
+      const resources = path.join(f.staging.output, "resources"), hub = path.join(resources, "hub");
+      const file = path.join(hub, "node_modules/vendor/data.txt");
+      if (change === "bytes") fs.writeFileSync(file, "CHANGED");
+      if (change === "mode") fs.chmodSync(file, 0o600);
+      if (change === "link") {
+        const link = path.join(resources, f.mapped.links[0].path);
+        fs.unlinkSync(link); fs.symlinkSync("/outside", link);
+      }
+      if (change === "manifest") f.put(hub, "lib/nucleus-sdk/package.json", { name: "wrong" });
+      if (change === "missing") fs.unlinkSync(file);
+      if (change === "extra") f.put(hub, "extra.txt", "UNMAPPED");
+      if (change === "empty") fs.mkdirSync(path.join(resources, "empty"));
+      if (change === "linked-directory") {
+        const dir = path.join(hub, "node_modules/vendor");
+        fs.renameSync(dir, path.join(f.root, "moved-vendor")); fs.symlinkSync(path.join(f.root, "moved-vendor"), dir);
+      }
+      if (change === "hardlink") {
+        fs.unlinkSync(file); fs.linkSync(path.join(f.workspace, "node_modules/vendor/data.txt"), file);
+      }
+    } }));
+    const receipt = JSON.parse(fs.readFileSync(path.join(f.staging.output, "staging-receipt.json")));
+    assert.equal(receipt.status, "MAPPED_STAGING_STOPPED_PRESERVE_OUTPUT");
+    assert.equal(receipt.deliveredInventoryVerification, "NOT_COMPLETED");
+  }
+});
+test("receipt hardlink replacement cannot overwrite an original input", t => {
+  const f = stagingFixture(t), original = path.join(f.workspace, "node_modules/vendor/data.txt");
+  const before = fs.readFileSync(original);
+  assert.throws(() => stageMappedBundle(f.staging, { beforeReverify: () => {
+    const receipt = path.join(f.staging.output, "staging-receipt.json");
+    fs.unlinkSync(receipt); fs.linkSync(original, receipt);
+  } }), /RECEIPT_WRITE_FAILED_PRESERVE_OUTPUT/);
+  assert.deepEqual(fs.readFileSync(original), before);
+});
+test("an occupied candidate inventory is never overwritten", t => {
+  const f = stagingFixture(t);
+  assert.throws(() => stageMappedBundle(f.staging, { beforeReverify: () =>
+    f.put(f.staging.output, "candidate-inventory.json", "PRESERVE") }), /UNEXPECTED_MAPPED_STAGING_RECORD/);
+  assert.equal(fs.readFileSync(path.join(f.staging.output, "candidate-inventory.json"), "utf8"), "PRESERVE");
+});
+test("direct staging CLI never stages, executes or enables native packaging", t => {
+  const f = stagingFixture(t);
+  const child = spawnSync(process.execPath, [path.join(repo, "scripts/offline/core-release/stage-mapped-bundle.mjs"),
+    "--assemble", "--output", f.staging.output], { encoding: "utf8" });
+  assert.equal(child.status, 1);
+  assert.equal(child.stderr.trim(), "SOURCE_ONLY_MAPPED_STAGING_NO_NATIVE_CLI");
+  assert.equal(fs.existsSync(f.staging.output), false);
+});
+
+test("copy failure preserves a stopped candidate and accurate completed-file count", t => {
+  const f = stagingFixture(t), original = fs.writeFileSync;
+  let copies = 0;
+  t.mock.method(fs, "writeFileSync", function (file, ...args) {
+    if (String(file).startsWith(path.join(f.staging.output, "resources") + path.sep) && ++copies === 3)
+      throw Object.assign(Error("SYNTHETIC_COPY_FAILURE"), { code: "EIO" });
+    return original.call(this, file, ...args);
+  });
+  assert.throws(() => stageMappedBundle(f.staging), /SYNTHETIC_COPY_FAILURE/);
+  const receipt = JSON.parse(fs.readFileSync(path.join(f.staging.output, "staging-receipt.json")));
+  assert.equal(receipt.status, "MAPPED_STAGING_STOPPED_PRESERVE_OUTPUT");
+  assert.equal(receipt.copiedFileCount, 2);
+  assert.equal(receipt.releaseReady, false);
+  assert.equal(fs.existsSync(path.join(f.staging.output, "candidate-inventory.json")), false);
+});
+test("receipt short writes and flush failures never return verified success", t => {
+  for (const operation of ["writeSync", "fsyncSync"]) {
+    const f = stagingFixture(t), original = fs[operation];
+    let first = true;
+    const mock = t.mock.method(fs, operation, function (...args) {
+      if (first) {
+        first = false;
+        if (operation === "writeSync") return 0;
+        throw Error("SYNTHETIC_FLUSH_FAILURE");
+      }
+      return original.apply(this, args);
+    });
+    assert.throws(() => stageMappedBundle(f.staging), /SHORT_WRITE|SYNTHETIC_FLUSH_FAILURE/);
+    mock.mock.restore();
+    const receipt = JSON.parse(fs.readFileSync(path.join(f.staging.output, "staging-receipt.json")));
+    assert.equal(receipt.status, "MAPPED_STAGING_STOPPED_PRESERVE_OUTPUT");
+    assert.equal(receipt.deliveredInventoryVerification, "NOT_COMPLETED");
+  }
+});
+test("candidate record write failure cannot produce a verified staging receipt", t => {
+  const f = stagingFixture(t), original = fs.writeFileSync;
+  t.mock.method(fs, "writeFileSync", function (file, ...args) {
+    if (file === path.join(f.staging.output, "candidate-inventory.json")) throw Error("SYNTHETIC_RECORD_FAILURE");
+    return original.call(this, file, ...args);
+  });
+  assert.throws(() => stageMappedBundle(f.staging), /SYNTHETIC_RECORD_FAILURE/);
+  const receipt = JSON.parse(fs.readFileSync(path.join(f.staging.output, "staging-receipt.json")));
+  assert.equal(receipt.status, "MAPPED_STAGING_STOPPED_PRESERVE_OUTPUT");
+  assert.equal(receipt.deliveredInventoryVerification, "NOT_COMPLETED");
+});
+test("two fresh candidates from identical pins have identical inventory bytes and receipts", t => {
+  const f = stagingFixture(t), first = stageMappedBundle(f.staging);
+  const secondOutput = path.join(f.root, "second-candidate");
+  const second = stageMappedBundle({ ...f.staging, output: secondOutput });
+  assert.deepEqual(second, first);
+  assert.deepEqual(fs.readFileSync(path.join(secondOutput, "candidate-inventory.json")),
+    fs.readFileSync(path.join(f.staging.output, "candidate-inventory.json")));
+});
+test("unmapped staging sidecars and replaced private output roots never qualify", t => {
+  const f = stagingFixture(t);
+  assert.throws(() => stageMappedBundle(f.staging, { beforeReverify: () =>
+    f.put(f.staging.output, "extra.txt", "UNMAPPED") }), /UNEXPECTED_MAPPED_STAGING_RECORD/);
+  const other = stagingFixture(t);
+  assert.throws(() => stageMappedBundle(other.staging, { beforeReverify: () =>
+    fs.chmodSync(other.staging.output, 0o755) }), /RECEIPT_WRITE_FAILED_PRESERVE_OUTPUT/);
+});
+test("a corrupted candidate record cannot produce a verified staging receipt", t => {
+  const f = stagingFixture(t), original = fs.writeFileSync;
+  t.mock.method(fs, "writeFileSync", function (file, bytes, ...args) {
+    return original.call(this, file, file === path.join(f.staging.output, "candidate-inventory.json") ?
+      Buffer.from("CORRUPTED") : bytes, ...args);
+  });
+  assert.throws(() => stageMappedBundle(f.staging), /MAPPED_CANDIDATE_RECORD_CHANGED/);
+  const receipt = JSON.parse(fs.readFileSync(path.join(f.staging.output, "staging-receipt.json")));
+  assert.equal(receipt.status, "MAPPED_STAGING_STOPPED_PRESERVE_OUTPUT");
 });
