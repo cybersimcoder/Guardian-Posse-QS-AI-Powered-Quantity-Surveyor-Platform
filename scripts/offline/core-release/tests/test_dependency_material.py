@@ -12,6 +12,10 @@ spec = importlib.util.spec_from_file_location("material", HERE / "inspect_depend
 M = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(M)
 
+# Construct synthetic delimiters at runtime; never commit a contiguous PEM header.
+PRIVATE_HEADER = b"-----BEGIN " + b"PRIVATE KEY-----"
+RSA_PRIVATE_HEADER = b"-----BEGIN " + b"RSA PRIVATE KEY-----"
+
 
 class MaterialTests(unittest.TestCase):
     def setUp(self):
@@ -48,7 +52,7 @@ class MaterialTests(unittest.TestCase):
                 for p in self.home.rglob("*") if stat.S_ISREG(p.lstat().st_mode)}
 
     def test_literal_marker_is_reported_without_exporting_contents_or_changing_policy(self):
-        source = b'export const PRIVATE_HEADER = "-----BEGIN PRIVATE KEY-----";\n'
+        source = b'export const PRIVATE_HEADER = "' + PRIVATE_HEADER + b'";\n'
         pin = self.put(M.ROOT + "/example/header.js", source)
         before = self.snapshot()
         result = self.inspect()
@@ -71,7 +75,7 @@ class MaterialTests(unittest.TestCase):
     def test_synthetic_pem_shape_is_not_a_credential_verdict_and_body_never_leaves_report(self):
         body = b"RklYVFVSRV9PTkxZX05PVF9BX0tFWQ=="
         self.put(M.ROOT + "/example/fixture.pem",
-                 b"-----BEGIN RSA PRIVATE KEY-----\n" + body + b"\n-----END RSA PRIVATE KEY-----\n")
+                 RSA_PRIVATE_HEADER + b"\n" + body + b"\n-----END RSA PRIVATE KEY-----\n")
         result = self.inspect()
         self.assertEqual(result["findings"][0]["shape"], "PEM_SHAPED_TEXT_NOT_CREDENTIAL_VALIDATION")
         self.assertNotIn(body.decode(), json.dumps(result))
@@ -79,13 +83,13 @@ class MaterialTests(unittest.TestCase):
 
     def test_nested_module_type_scope_does_not_hide_the_owning_package_identity(self):
         self.put(M.ROOT + "/example/dist/package.json", {"type": "module"})
-        self.put(M.ROOT + "/example/dist/key-format.js", b'const marker="-----BEGIN PRIVATE KEY-----";')
+        self.put(M.ROOT + "/example/dist/key-format.js", b'const marker="' + PRIVATE_HEADER + b'";')
         result = self.inspect()
         self.assertEqual(result["findings"][0]["package"]["name"], "@fixture/example")
         self.assertFalse(result["deploymentBytesBoundToHistoricalInventory"])
 
     def test_header_footer_literals_are_not_classified_as_pem_body(self):
-        self.put(M.ROOT + "/example/format.js", b'const begin="-----BEGIN PRIVATE KEY-----";\n'
+        self.put(M.ROOT + "/example/format.js", b'const begin="' + PRIVATE_HEADER + b'";\n'
                  b'function format(x){return x;}\nconst end="-----END PRIVATE KEY-----";')
         self.assertEqual(self.inspect()["findings"][0]["shape"], "HEADER_AND_FOOTER_WITHOUT_PEM_SHAPED_BODY")
 
@@ -100,7 +104,7 @@ class MaterialTests(unittest.TestCase):
         self.assertEqual(self.inspect()["scannedFiles"], 0)
 
     def test_links_are_counted_not_followed_and_no_false_clean_acceptance_is_emitted(self):
-        self.put("outside/private.pem", b"-----BEGIN PRIVATE KEY-----\nDO_NOT_READ_OUTSIDE")
+        self.put("outside/private.pem", PRIVATE_HEADER + b"\nDO_NOT_READ_OUTSIDE")
         (self.home / M.ROOT / "example/link.pem").symlink_to(self.home / "outside/private.pem")
         result = self.inspect()
         self.assertEqual(result["unfollowedLinks"], 1)
@@ -118,7 +122,7 @@ class MaterialTests(unittest.TestCase):
 
     def test_findings_are_bounded_but_all_flagged_files_are_counted(self):
         for i in range(41):
-            self.put(M.ROOT + f"/example/marker-{i}.js", b'const marker="-----BEGIN PRIVATE KEY-----";')
+            self.put(M.ROOT + f"/example/marker-{i}.js", b'const marker="' + PRIVATE_HEADER + b'";')
         result = self.inspect()
         self.assertEqual(result["flaggedFiles"], 41)
         self.assertEqual(len(result["findings"]), 40)

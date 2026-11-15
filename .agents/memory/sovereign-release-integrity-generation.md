@@ -18,3 +18,16 @@ skipping its build while later release steps continue with old outputs.
 `pnpm --fail-if-no-match --filter <package> run build` in release chains.
 Do not generate the shared inventory concurrently with any build that clears
 or rewrites its inputs.
+
+After a rebase, accepting an incoming generated inventory does not establish
+that this workspace's retained build outputs match it. Revalidate the merged
+source and local output graph before reusing any pre-rebase delivery result.
+
+**Why:** Concurrent repairs can supply a newer, valid source inventory while
+the local API and Pi frontends still contain outputs compiled from the older
+tree. Hand-merging hashes or copying freshness markers would hide that mismatch.
+
+**How to apply:** Preserve incoming generated evidence during conflict
+resolution, rebuild affected outputs from the merged inputs, and regenerate
+checksums only after their producing builds finish. Retain unchanged generated
+document companions rather than regenerating them merely to change timestamps.

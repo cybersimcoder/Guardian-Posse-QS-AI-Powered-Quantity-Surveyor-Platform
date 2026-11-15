@@ -83,8 +83,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/test-port-preflight-fixture.sh"
 gp_test_install_port_probe_fixture "$FAKE_ROOT" "$MOCK_BIN"
 # This fixture qualifies repeatable argument/env handling, not key provisioning.
 # Keep the private key writer out of the cloud credential environment.
-printf '"use strict"; process.exit(0);\n' \
-  > "$FAKE_ROOT/scripts/offline/provision-nucleus-chain-key.cjs"
+source "$(dirname "${BASH_SOURCE[0]}")/test-credential-provisioning-fixture.sh"
+gp_test_install_credential_fixture "$FAKE_ROOT"
 cp "$(dirname "${BASH_SOURCE[0]}")/installation-receipt.mjs" \
    "$FAKE_ROOT/scripts/offline/installation-receipt.mjs"
 printf 'lockfileVersion: fixture\n' > "$FAKE_ROOT/pnpm-lock.yaml"

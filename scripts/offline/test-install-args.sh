@@ -80,8 +80,8 @@ cp "$(dirname "${BASH_SOURCE[0]}")/installation-receipt.mjs" \
 printf 'lockfileVersion: fixture\n' > "$FAKE_ROOT/pnpm-lock.yaml"
 # Argument parsing is independent of private key provisioning. Never run the
 # real key writer under the cloud process's inherited credential environment.
-printf '"use strict"; process.exit(0);\n' \
-  > "$FAKE_ROOT/scripts/offline/provision-nucleus-chain-key.cjs"
+source "$(dirname "${BASH_SOURCE[0]}")/test-credential-provisioning-fixture.sh"
+gp_test_install_credential_fixture "$FAKE_ROOT"
 
 export MOCK_STATE_DIR="$STATE_DIR"
 
@@ -273,6 +273,8 @@ else
 fi
 assert_file_contains "$ENV_FILE" "$TEST_DB_URL" \
   "D1: --db-url <url> (space form) written to .env.offline"
+assert_file_contains "$FAKE_ROOT/.fixture-chain-env-path" "$ENV_FILE" \
+  "D1: credential provisioning was isolated and received the fixture env path"
 
 # D2  equals form: --db-url=<url>
 rm -f "$ENV_FILE"
