@@ -5813,6 +5813,37 @@ export const ListPi2EvidenceOwnerCandidatesResponse = zod.object({
 
 
 /**
+ * Requires current verified workspace superuser authority, rechecked transactionally. Does not approve configuration or grant execution authority.
+ * @summary Append an administrative governance note to the saved workspace audit
+ */
+export const AddWhiteLabelGovernanceNoteParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const addWhiteLabelGovernanceNoteBodyNoteMax = 2000;
+
+
+
+export const AddWhiteLabelGovernanceNoteBody = zod.object({
+  "note": zod.string().min(1).max(addWhiteLabelGovernanceNoteBodyNoteMax)
+})
+
+export const AddWhiteLabelGovernanceNoteResponse = zod.object({
+  "receipt": zod.object({
+  "id": zod.int(),
+  "action": zod.literal("governance_note_added"),
+  "target": zod.string(),
+  "details": zod.object({
+  "note": zod.string(),
+  "scope": zod.literal("administrative-note"),
+  "approvalGranted": zod.literal(false)
+}),
+  "createdAt": zod.date()
+})
+})
+
+
+/**
  * @summary Read the full source manifest with a verified workspace binding and SpiderClaw settings
  */
 export const GetWorkspacePackageManifestParams = zod.object({

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createCustomerApi, useCustomerSession, type WorkspaceDetail } from '@/lib/customer-api';
-import { readableOn, workspaceSlugFromSearch } from '@/lib/launch-logic';
+import { composerPath, readableOn, workspaceSlugFromSearch } from '@/lib/launch-logic';
 import { WorkspaceEvidence } from './workspace-evidence';
+import { GovernanceActivity } from './governance-activity';
 
 const shell = 'min-h-[100dvh] flex items-center justify-center p-6 bg-[#f4f3ef] text-[#1b1f21]';
 function Neutral({ title, body, action, testid }: { title: string; body: string; action?: { label: string; run: () => void }; testid: string }) {
@@ -40,7 +41,7 @@ function RuntimeSession({ slug }: { slug: string }) {
       <div className="mx-auto max-w-5xl"><p className="font-mono text-[11px] uppercase tracking-[.2em] opacity-80">{w.status === 'active' ? 'Active workspace' : 'Onboarding'} / {w.role}</p>
         <h1 className="mt-3 text-3xl font-semibold md:text-5xl" data-testid="text-runtime-name">{w.name}</h1>
         {w.tagline && <p className="mt-3 max-w-xl opacity-90" data-testid="text-runtime-tagline">{w.tagline}</p>}
-        <div className="mt-6 flex gap-3"><span className="h-1.5 w-16 rounded" style={{ background: w.secondaryColor }} /><button type="button" onClick={() => void session.signOut()} data-testid="button-runtime-signout" className="text-xs underline">Sign out</button></div></div>
+        <div className="mt-6 flex flex-wrap items-center gap-3"><span className="h-1.5 w-16 rounded" style={{ background: w.secondaryColor }} /><a href={composerPath('governance', slug)} data-testid="link-runtime-governance" className="rounded border border-current px-3 py-2 text-sm">Governance dashboard</a><button type="button" onClick={() => void session.signOut()} data-testid="button-runtime-signout" className="text-xs underline">Sign out</button></div></div>
     </header>
     <main className="mx-auto max-w-5xl space-y-6 px-6 py-8 md:px-12">
       <section className="rounded-xl border border-black/10 bg-white/70 p-5 text-[#1b1f21]"><h2 className="text-lg font-semibold">Licensed modules</h2>
@@ -50,6 +51,9 @@ function RuntimeSession({ slug }: { slug: string }) {
         <p className="mt-1 text-sm" data-testid="status-runtime-approval">{state.d.launchApprovalMatchesCurrentConfiguration === true ? 'The recorded launch approval matches the current configuration.' : 'No launch approval matches the current configuration; branding or licensing has changed or was never approved. An administrator must launch again.'}</p></section>
       <p className="text-xs opacity-70" data-testid="text-runtime-products">Cloud workspace view. <a href="/products" className="underline">Open the product catalogue for GP_RTOS and separately licensed capabilities.</a></p>
       <WorkspaceEvidence api={api} slug={slug} governance={state.d.governance ?? []} limitations={state.d.limitations ?? []} accent={w.secondaryColor} />
+      <section className="rounded-xl border border-black/10 bg-white/70 p-5 text-[#1b1f21]">
+        <GovernanceActivity api={api} slug={slug} role={w.role} />
+      </section>
     </main>
   </div>;
 }

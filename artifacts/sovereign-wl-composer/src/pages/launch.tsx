@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { createCustomerApi, useCustomerSession, type CustomerMe, type GovernanceRecord, type LaunchResult, type Workspace } from '@/lib/customer-api';
-import { isSuperuser, readableOn, safeLaunchUrl, validateBranding, type BrandingForm } from '@/lib/launch-logic';
+import { isSuperuser, readableOn, safeLaunchUrl, validateBranding, workspaceSlugFromSearch, type BrandingForm } from '@/lib/launch-logic';
 import { WorkspaceEvidence } from '@/components/launch/workspace-evidence';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : 'The request could not be completed.');
@@ -44,6 +44,10 @@ function LaunchSession() {
     try { setMe(await api.me()); } catch (e) { setMe(null); setLoadError(errText(e)); } finally { setLoading(false); }
   }, [api]);
   useEffect(() => { void loadMe(); }, [loadMe]);
+  useEffect(() => {
+    const slug = workspaceSlugFromSearch(window.location.search);
+    if (slug) void open(slug);
+  }, [api]);
 
   async function open(slug: string) {
     const id = ++seq.current;
@@ -117,7 +121,10 @@ function LaunchSession() {
     <div className="flex flex-wrap items-start justify-between gap-4"><div>
       <p className="mb-2 font-mono text-[11px] uppercase tracking-[.2em] text-accent">Create and launch / customer front door</p>
       <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Your branded workspace</h1>
-      {ws && <Link href={`/setup?workspace=${encodeURIComponent(ws.slug)}`} className="mt-3 inline-block rounded-md border px-4 py-2 text-sm" data-testid="workspace-setup-link">Set up {ws.name}</Link>}
+      {ws && <div className="mt-3 flex flex-wrap gap-2">
+        <Link href={`/governance?workspace=${encodeURIComponent(ws.slug)}`} className="inline-block rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground" data-testid="workspace-governance-link">Open governance dashboard</Link>
+        <Link href={`/setup?workspace=${encodeURIComponent(ws.slug)}`} className="inline-block rounded-md border px-4 py-2 text-sm" data-testid="workspace-setup-link">Set up {ws.name}</Link>
+      </div>}
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Name it, choose colors, save it, then launch it as a separate step. Name, tagline and colors may appear in the public partner directory; telemetry and private receipts stay access-controlled. Each account can own up to five self-service workspaces.</p></div>
       <button type="button" onClick={() => void session.signOut()} data-testid="button-launch-sign-out" className="text-sm text-muted-foreground underline">Sign out</button></div>
 

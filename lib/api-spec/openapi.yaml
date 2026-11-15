@@ -3406,6 +3406,52 @@ paths:
                         activeNodes: { type: integer }
         "403":
           description: Global superadmin access required.
+  /white-label-customers/{slug}/governance-notes:
+    post:
+      operationId: addWhiteLabelGovernanceNote
+      tags: [white-label]
+      summary: Append an administrative governance note to the saved workspace audit
+      description: Requires current verified workspace superuser authority, rechecked transactionally. Does not approve configuration or grant execution authority.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WhiteLabelGovernanceNoteInput" }
+      responses:
+        "201":
+          description: Note committed to the workspace audit
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [receipt]
+                properties:
+                  receipt:
+                    type: object
+                    required: [id, action, target, details, createdAt]
+                    properties:
+                      id: { type: integer }
+                      action: { type: string, const: governance_note_added }
+                      target: { type: string }
+                      details:
+                        type: object
+                        required: [note, scope, approvalGranted]
+                        properties:
+                          note: { type: string }
+                          scope: { type: string, const: administrative-note }
+                          approvalGranted: { type: boolean, const: false }
+                      createdAt: { type: string, format: date-time }
+        "400": { description: Note must contain 1 to 2000 characters with no additional fields }
+        "401": { description: Verified identity required }
+        "403": { description: Current active workspace superuser required }
+        "429": { description: Too many workspace changes }
+        "500": { description: Note could not be saved }
   /white-label-customers/{slug}/package-manifest:
     get:
       operationId: getWorkspacePackageManifest
@@ -10569,6 +10615,12 @@ components:
           type: object
           additionalProperties: true
 
+    WhiteLabelGovernanceNoteInput:
+      type: object
+      additionalProperties: false
+      required: [note]
+      properties:
+        note: { type: string, minLength: 1, maxLength: 2000 }
     WhiteLabelWorkspaceBrand:
       type: object
       properties:

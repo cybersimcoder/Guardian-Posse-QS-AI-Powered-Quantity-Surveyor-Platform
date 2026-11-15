@@ -5575,6 +5575,14 @@ export interface GovernanceReportPostureImportInput {
   rawSnapshot: GovernanceReportPostureImportInputRawSnapshot;
 }
 
+export interface WhiteLabelGovernanceNoteInput {
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  note: string;
+}
+
 export interface WhiteLabelWorkspaceBrand {
   slug: string;
   name: string;
@@ -8677,6 +8685,24 @@ export type ListPi2EvidenceOwnerCandidates200OwnersItem = {
 export type ListPi2EvidenceOwnerCandidates200 = {
   ok: true;
   owners: ListPi2EvidenceOwnerCandidates200OwnersItem[];
+};
+
+export type AddWhiteLabelGovernanceNote201ReceiptDetails = {
+  note: string;
+  scope: 'administrative-note';
+  approvalGranted: false;
+};
+
+export type AddWhiteLabelGovernanceNote201Receipt = {
+  id: number;
+  action: 'governance_note_added';
+  target: string;
+  details: AddWhiteLabelGovernanceNote201ReceiptDetails;
+  createdAt: string;
+};
+
+export type AddWhiteLabelGovernanceNote201 = {
+  receipt: AddWhiteLabelGovernanceNote201Receipt;
 };
 
 export type GetWhiteLabelWorkspaceTelemetryParams = {

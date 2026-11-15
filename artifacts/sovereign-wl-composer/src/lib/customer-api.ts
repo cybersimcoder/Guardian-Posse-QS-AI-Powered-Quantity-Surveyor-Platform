@@ -576,6 +576,8 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
       request(endpoint(slug, `/api-keys/${id}`), { method: 'DELETE' }),
     audit: (slug: string, beforeId?: number): Promise<{ events: AuditEvent[]; nextBeforeId: number | null }> =>
       request(endpoint(slug, `/audit${beforeId ? `?beforeId=${beforeId}` : ''}`)),
+    addGovernanceNote: (slug: string, note: string): Promise<{ receipt: GovernanceRecord }> =>
+      request(endpoint(slug, '/governance-notes'), { method: 'POST', body: JSON.stringify({ note }) }),
     installationReceipts: (slug: string): Promise<InstallationReceiptFeed> =>
       request(`/white-label-workspaces/${encodeURIComponent(slug)}/installation-receipts`),
     installationTargetOptions: (slug: string): Promise<InstallationTargetOptions> =>

@@ -1,5 +1,6 @@
 /** Only server-backed customer operations belong in this control plane. */
 export const CUSTOMER_WORKSPACE_NAV = [
+  { href: '/governance', label: 'Governance dashboard' },
   { href: '/launch', label: 'Customer workspaces' },
   { href: '/customer-access', label: 'Membership & access' },
   { href: '/brand', label: 'Saved customer logos' },

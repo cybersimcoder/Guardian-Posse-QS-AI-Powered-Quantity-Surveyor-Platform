@@ -48,3 +48,14 @@ creating a workspace and continuing its setup.
 **How to apply:** Qualify create, persisted reload, workspace selection and setup
 as a connected path. Keep source tests, cloud acceptance and installed Mac
 acceptance distinct; repairs in the workspace do not update retained build bytes.
+
+Centralize returning-customer governance around persistent workspace operations,
+saved logs and continued access after creation, rather than a one-time creation
+screen.
+
+**Why:** The user explicitly requested a centralized governance dashboard with
+active persistence and access to the workspace after creation.
+
+**How to apply:** Use the existing database-backed workspace and scoped audit
+authority. Distinguish automatic operation logging from unsaved note drafts;
+administrative notes do not approve configurations or constitute signed evidence.
