@@ -134,6 +134,18 @@ provide the approved isolation boundary.
 non-bypassable activation barrier until a separately admitted promotion.
 Use inert controls to qualify the pre-start connection without running the API.
 
+Systemd readback qualification must preserve repeated command-property rows,
+including their order; do not assume every `systemctl show` property appears once.
+
+**Why:** Upstream systemd prints each pre-start command on a separate row with
+the same property name. Collapsing those rows into a dictionary can falsely
+report that the first binding guard is missing while retaining only the
+activation guard.
+
+**How to apply:** Test the raw command output, not only preassembled property
+dictionaries. Read the target's loaded commands before changing installed
+security gates in response to this class of readback failure.
+
 Linux's shared lock directory may legitimately be sticky and writable. Do not
 change its system-wide permissions to satisfy a private verifier's trust check.
 
