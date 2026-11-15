@@ -309,7 +309,7 @@ modules, routing, restart/restore, and whole-application acceptance remain open.
 The signed runtime contains a native Sharp module; Node 24 target compatibility
 is not established by its successful Node 20 build.
 
-### Durable offline signature verifier — prepared, target installation pending
+### Durable offline signature verifier — installed, service wiring pending
 
 `scripts/cloud/verify-pilot-release.py` embeds the already approved public
 publisher key, SPKI fingerprint and exact manifest digest independently of the
@@ -345,7 +345,16 @@ tooling is preserved for review, not automatically removed.
 Twenty-two verifier/installation fixtures and four exact-launcher tests passed
 locally. A separate local rehearsal reverified the real publisher signature,
 16 files and 11 components; it did not qualify VM ownership or permissions.
-Target installation/readback is pending.
+The operator subsequently returned a successful helper checksum and
+`PILOT_SIGNATURE_VERIFIER_INSTALLED_NOT_WIRED` from the VM. The installed verifier
+rechecked the pinned publisher signature, all 16 files and 11 components.
+Its reported path is `/usr/local/libexec/guardian-posse-cloud/verify-pilot-release.py`
+and its SHA-256 is
+`accf2049200ff20175f37000e048ba39343b37aab7cd0f22ac66e1dd9acedd5b`.
+The output explicitly retained `applicationStarted: false`,
+`extractedRuntimeVerified: false` and `serviceGateWired: false`.
+This is operator-returned installation and installed-copy verification evidence;
+do not reinstall merely to repeat an already successful check.
 
 This is durable verification of signed **archives**, not extracted executable
 bytes. No application service or `ExecStartPre` is installed or enabled here.
