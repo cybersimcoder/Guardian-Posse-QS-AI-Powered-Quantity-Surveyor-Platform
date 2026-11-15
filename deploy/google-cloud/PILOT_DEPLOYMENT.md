@@ -153,7 +153,7 @@ missing files, symlink input, unsafe permissions, no-overwrite behavior, and
 rejection of inherited Node preload settings. The operator command uses isolated
 Python mode; the verifier receives a minimal environment.
 A separate local rehearsal with the operator's exact ZIP verified 16 files and
-11 components. Neither is target evidence. Target execution is pending.
+11 components. Neither is target evidence.
 
 The staging helper's SHA-256 is:
 `a8b787c42b58df3afc03fc46a183569b6bb9413d76c72e7e145cc0f1a9bb44b3`.
@@ -175,6 +175,38 @@ refusal of missing/truncated helpers.
 The helper only reports `PILOT_RELEASE_STAGED_NOT_ACTIVATED`; it neither installs
 a permanent pre-start gate nor creates credentials/schema, starts services,
 opens ports, or admits live data. Those deployment gates remain outstanding.
+
+The operator then returned `release signature verified` and
+`PILOT_RELEASE_STAGED_NOT_ACTIVATED` from the VM with the expected full-digest
+directory, `filesVerified: 16`, `components: 11` and `applicationStarted: false`.
+Target staging is now witnessed by operator-returned output. Do not rerun the
+stager or overwrite the existing directory.
+
+### Before activating the signed runtime
+
+Inspection of the signed API entrypoint, not only the current workspace source,
+found automatic startup of recruiting, mail, regulatory, and relay schedulers.
+The governed-training worker has an explicit opt-in; those scheduler calls do
+not share that gate.
+Absent integration credentials are not a network-enforcement boundary.
+
+`scripts/cloud/check-pilot-egress.sh` prepares a transient, dynamic-user systemd
+probe using `IPAddressDeny=any`, loopback allowance, and Unix/IPv4-only address
+families. It requires a successful TCP connection to local PostgreSQL, explicit
+EPERM/EACCES denial for a zero-payload IPv4 UDP send to an RFC 5737 test address,
+and inability to open an IPv6 socket. The send probes address-level enforcement
+without relying on TCP retransmission behavior. A timeout or absent route never
+counts as a pass. Its runtime is capped at 20 seconds. The unit is collected
+afterwards and neither executes the application nor
+modifies database contents or persistent service configuration.
+
+This qualification is still pending on the VM. Even a successful probe would
+prove only that temporary unit's tested restrictions, not that the eventual API
+service has them installed or that background timers are disabled. Permanent
+pre-start verification, credentials/schema, authentication, compatible native
+modules, routing, restart/restore, and whole-application acceptance remain open.
+The signed runtime contains a native Sharp module; Node 24 target compatibility
+is not established by its successful Node 20 build.
 
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct

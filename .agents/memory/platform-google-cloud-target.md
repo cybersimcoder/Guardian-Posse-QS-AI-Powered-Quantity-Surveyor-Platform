@@ -77,6 +77,8 @@ launchers, not compressed/base64 blocks in chat.
 **Why:** A locally valid generated wrapper did not prevent a truncated final
 chat block from being sent; remote decompression failed before staging. Testing
 a generated file is not validation of manually retranscribed encoded content.
+The readable helper plus exact-byte IAP stdin delivery was subsequently
+confirmed working by the operator on the VM.
 
 **How to apply:** Use the working Editor upload route for the small helper,
 verify the exact file bytes once, and stream that in-memory copy through IAP to
