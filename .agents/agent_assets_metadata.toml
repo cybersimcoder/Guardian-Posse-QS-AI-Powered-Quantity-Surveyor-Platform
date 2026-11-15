@@ -4904,3 +4904,17 @@ mtime_ms = 1794782674670
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/96ebd9ae-9fe2-4317-ac06-1c4d45a6252f/a1e483e4-3c53-4ab3-888e-d3eaae47e321"
 storage_version_token = "1794782778084705"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "n25HNX6txCDLncNMuX6zu"
+uri = "file://generated-artifacts/gp-cloud-canonical-vm-transfer-20261115.zip"
+type = "unspecified"
+title = "Transfer the signed release to the existing VM"
+description = "Small verified transfer kit. Uses the previously delivered SIGNED API and WEB ZIPs, transfers over existing IAP access, and independently verifies/stages the new release without rebuilding or changing the old service."
+logical_id = "1835ac1b-676d-4406-b25d-2dda2fb2bf38"
+content_hash = "sha256:3dcbbb57dcb75314959f798913c1db55fd5a137d198497969a4481cb1e4171ef"
+size = 8807
+mtime_ms = 1794783290206
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1835ac1b-676d-4406-b25d-2dda2fb2bf38/9c40044f-2289-4a1a-9146-848efbba7e9b"
+storage_version_token = "1794783325542920"
+content_type = "application/octet-stream"
