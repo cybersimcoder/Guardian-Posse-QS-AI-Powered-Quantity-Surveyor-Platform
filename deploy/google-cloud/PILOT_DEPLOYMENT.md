@@ -277,6 +277,16 @@ operator-witnessed qualification of those tested restrictions under local
 UID/GID 65534, not a DynamicUser fix or approval to run the application as that
 shared account. The application remains stopped. A dedicated non-login service
 account must be qualified separately before permanent service admission.
+`scripts/cloud/check-pilot-egress.sh --prepare-dedicated-account` now prepares
+`gp-cloud-runtime` as a locked system account with a dedicated group,
+`/usr/sbin/nologin`, no created home and no extra local group memberships.
+It refuses conflicting configurations instead of modifying them, serializes
+preparation, rechecks local identity properties and uses the resulting numeric
+UID/GID with an empty supplementary-group setting for the unchanged full sandbox.
+The mode creates only the account/group when absent, not a permanent application
+service. If a later check fails, the account remains for review; there is no
+automatic account deletion. Eight account fixtures and nine network-probe
+fixtures passed locally; dedicated-account target evidence remains pending.
 The successful probe does not establish that the eventual API service has
 these restrictions installed or that background timers are disabled. Permanent
 pre-start verification, credentials/schema, authentication, compatible native

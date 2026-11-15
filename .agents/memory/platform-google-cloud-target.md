@@ -96,3 +96,16 @@ subsequently explicitly selected “Approve $100 monthly” for the scoped pilot
 provider estimate and existing resource inventory before creating resources.
 No additional VMs, managed Cloud SQL, public customer launch, IAM expansion,
 project move or real-data admission is included in this approval.
+
+Keep outbound isolation mandatory when selecting the cloud runtime identity.
+A shared nobody UID is diagnostic-only; use a dedicated locked, non-login
+identity and qualify its actual sandbox before application admission.
+
+**Why:** Target controls showed a pre-execution timeout for DynamicUser with
+IP filtering while the complete sandbox under a local UID passed real network
+checks. Removing the IP policy to restore startup would lose the required
+boundary. This observation does not establish the underlying systemd/NSS cause.
+
+**How to apply:** Preserve all tested network restrictions when changing the
+identity. Treat account creation and a temporary probe as preparation, not
+permanent service installation or release activation.
