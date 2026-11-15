@@ -23,6 +23,7 @@ import CustomerAccessPage from '@/pages/customer-access';
 import PiFleetPage from '@/pages/pi-fleet';
 import LaunchPage from '@/pages/launch';
 import { resolveComposerPublishableKey } from '@/lib/hosted-auth-config';
+import GovernancePage from '@/pages/governance';
 import { RETIRED_COMPOSER_ROUTES } from '@/lib/production-navigation';
 
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ function Router() {
         <Switch>
           <Route path="/"><Redirect to="/launch" replace /></Route>
           <Route path="/launch" component={LaunchPage} />
+          <Route path="/governance" component={GovernancePage} />
           <Route path="/setup" component={SetupPage} />
           <Route path="/brand" component={BrandPage} />
           <Route path="/customer-access" component={CustomerAccessPage} />

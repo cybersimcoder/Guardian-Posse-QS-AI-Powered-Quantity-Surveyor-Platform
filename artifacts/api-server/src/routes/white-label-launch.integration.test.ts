@@ -121,10 +121,42 @@ withDisposableDb("white-label self-service launch with real PostgreSQL", () => {
     expect(again.status).toBe(200);
     expect((await (await call(`/white-label-customers/${slug}/workspace`)).json()).launchApprovalMatchesCurrentConfiguration).toBe(true);
   });
+  it("saves append-only governance notes and reloads actor-bound audit history without changing approval", async () => {
+    const path = `/white-label-customers/${slug}/governance-notes`;
+    expect((await call(path, null, "POST", { note: "Denied" })).status).toBe(401);
+    expect((await call(path, other, "POST", { note: "Denied" })).status).toBe(403);
+    expect((await call(path, `${prefix}-viewer`, "POST", { note: "Denied" })).status).toBe(403);
+    for (const body of [{ note: " " }, { note: "x".repeat(2001) }, { note: 123 }, { note: "Valid", actor: "forged" }]) {
+      expect((await call(path, owner, "POST", body)).status).toBe(400);
+    }
+    const saved = await call(path, owner, "POST", { note: "  Reviewed the current configuration.  " });
+    expect(saved.status).toBe(201);
+    const { receipt } = await saved.json();
+    expect(receipt).toMatchObject({ action: "governance_note_added", target: slug,
+      details: { note: "Reviewed the current configuration.", scope: "administrative-note", approvalGranted: false } });
+    expect(Number.isFinite(Date.parse(receipt.createdAt))).toBe(true);
+    const auditResponse = await call(`/white-label-customers/${slug}/audit?limit=1`);
+    expect(auditResponse.headers.get("cache-control")).toContain("no-store");
+    const audit = await auditResponse.json();
+    expect(audit.events[0]).toMatchObject({ id: receipt.id, actor: `${owner}@example.invalid`, details: receipt.details });
+    expect(audit.nextBeforeId).toBe(receipt.id);
+    const older = await (await call(`/white-label-customers/${slug}/audit?beforeId=${receipt.id}`)).json();
+    expect(older.events.some((event: { id: number }) => event.id === receipt.id)).toBe(false);
+    expect(older.events.some((event: { action: string }) => event.action === "workspace_self_created")).toBe(true);
+    expect((await call(`/white-label-customers/${slug}/audit`, other)).status).toBe(403);
+    expect((await call(`/white-label-customers/${slug}/audit`, `${prefix}-viewer`)).status).toBe(403);
+    const reload = await (await call(`/white-label-customers/${slug}/workspace`)).json();
+    expect(reload.launchApprovalMatchesCurrentConfiguration).toBe(true);
+    const rows = await pool.query("SELECT actor_email,details FROM white_label_customer_audit WHERE id=$1 AND partner_slug=$2", [receipt.id, slug]);
+    expect(rows.rows[0]).toMatchObject({ actor_email: `${owner}@example.invalid`, details: receipt.details });
+    expect((await call(path, owner, "POST", { note: "界".repeat(2000) })).status).toBe(201);
+  });
   it("fails closed after membership is disabled and preserves prior governance records", async () => {
     await pool.query("UPDATE white_label_workspace_members SET status='disabled' WHERE partner_slug=$1 AND clerk_user_id=$2", [slug, owner]);
     expect((await call(`/white-label-customers/${slug}/launch`, owner, "POST", { confirmLaunch: true })).status).toBe(403);
     expect((await call(`/white-label-customers/${slug}/workspace`, owner, "PATCH", { name: "Denied" })).status).toBe(403);
+    expect((await call(`/white-label-customers/${slug}/governance-notes`, owner, "POST", { note: "Denied" })).status).toBe(403);
+    expect((await call(`/white-label-customers/${slug}/audit`, owner)).status).toBe(403);
     const receipts = await pool.query("SELECT count(*) AS n FROM white_label_customer_audit WHERE partner_slug=$1 AND action='workspace_launch_approved'", [slug]);
     expect(Number(receipts.rows[0].n)).toBe(2);
   });

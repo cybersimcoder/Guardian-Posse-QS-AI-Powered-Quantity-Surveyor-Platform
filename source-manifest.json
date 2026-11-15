@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "774e704a66016924cddf67f761421d899ca0da9d",
+  "workspaceCommit": "14c2ebd4b8f2b24016d3d866c44647b049e43be5",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "cc87e63e16c5fa85d65647c046b7c0793779c1ac27a35f285b784b162106f6aa",
+  "inventorySha256": "c3baa9f0f136e0027f7dad46037f515ac87c6b5238c9d0855b185ff7945a2bc9",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -10079,14 +10079,14 @@
     {
       "path": "artifacts/api-server/src/routes/white-label-launch.integration.test.ts",
       "mode": "100644",
-      "bytes": 9995,
-      "sha256": "cba0f94e1f59efe04e9943770db88a520fbfd1412843b257f4637f42dd911265"
+      "bytes": 12743,
+      "sha256": "f88df9bc9a2d761b3c940c4b01e636003da950f9b74c2afb7ba614e02f33072e"
     },
     {
       "path": "artifacts/api-server/src/routes/white-label-launch.ts",
       "mode": "100644",
-      "bytes": 11485,
-      "sha256": "3ef1e41e39b9a1c1d2d04d7682b9b6ecb48a778f0c05df87b70e57369025ca64"
+      "bytes": 13515,
+      "sha256": "0cc19047e2af051fe29a55d0812eea910ee82bd433a05dd972649965bda54205"
     },
     {
       "path": "artifacts/api-server/src/routes/white-label-package.test.ts",
@@ -37853,8 +37853,8 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/App.tsx",
       "mode": "100644",
-      "bytes": 3539,
-      "sha256": "41665a3172b31aa88f4d8191c2ce27201700e362c989e40d73d083d5bc477e4f"
+      "bytes": 3654,
+      "sha256": "00d447eb292abb770c508056a1c8057abd580dd4537a78a5082e6b389ce1720d"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/components/customer-setup/installation-receipts.render.test.ts",
@@ -37929,6 +37929,12 @@
       "sha256": "c1ea4d88be8cd206a46bd87f19edf025b2504a70a2b65cd9c438e4a0e62dafe0"
     },
     {
+      "path": "artifacts/sovereign-wl-composer/src/components/launch/governance-activity.tsx",
+      "mode": "100644",
+      "bytes": 13804,
+      "sha256": "ad1206aa081201dca3e46ac5c06632ef8b19b1d8f0e377384bfc4e19c4dbcd00"
+    },
+    {
       "path": "artifacts/sovereign-wl-composer/src/components/launch/local-operations.tsx",
       "mode": "100644",
       "bytes": 6190,
@@ -37943,8 +37949,8 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/components/launch/workspace-runtime.tsx",
       "mode": "100644",
-      "bytes": 6563,
-      "sha256": "cfb4aff51a68affe70205ea54e83459614ff878940aaa5e48032ca2acf5053b8"
+      "bytes": 7002,
+      "sha256": "46e463152dca2a4de43c8813644ee7c88ee3b8712399033dc61c5932be3bfda3"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/components/layout/shell.tsx",
@@ -37955,8 +37961,8 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/components/layout/sidebar.tsx",
       "mode": "100644",
-      "bytes": 3509,
-      "sha256": "4ffd774f3ca8bdd0def52790a8193e034fa6313c3d2296f606f7175b9a210d87"
+      "bytes": 3558,
+      "sha256": "e3801d371ff8299fdd7ce1d600264d4d2a795a4a2430fc2519f5a8a91c000cb8"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/components/ui/accordion.tsx",
@@ -38333,8 +38339,8 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/lib/customer-api.ts",
       "mode": "100644",
-      "bytes": 32965,
-      "sha256": "44e661a482645f2201de573cac93907573c23b88c19d0bece44f8c0750735e4d"
+      "bytes": 33164,
+      "sha256": "97a90a100e3ab091a669979f200afc1b373e98395b10ace2a9dce9e4da8e7db1"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/lib/customer-setup/index.test.ts",
@@ -38369,8 +38375,8 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/lib/launch-logic.ts",
       "mode": "100644",
-      "bytes": 2772,
-      "sha256": "5a0b7d3764f8c86a50203dcb86354d09fa59fc14dc2febbce30d91b4d2776e00"
+      "bytes": 2787,
+      "sha256": "30a7f765938dc9471f1414c7d77eab3e3105a83bcb4f89b1a273ecee6bbc8aa0"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/lib/native-receipt-url.ts",
@@ -38399,14 +38405,14 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/lib/production-navigation.test.ts",
       "mode": "100644",
-      "bytes": 1824,
-      "sha256": "017862f1af1922bcc33f19b80968338c0f86ff8eaf06193bb33dcbb3f4c64f44"
+      "bytes": 1850,
+      "sha256": "7ed0974ec8dab8b939e89597fd047fd711411b6331c00b4bc0342f7e772e97ea"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/lib/production-navigation.ts",
       "mode": "100644",
-      "bytes": 745,
-      "sha256": "3e5e3010d833c8d216a8661f80c452961b3d410cdcfcde608b8fc0a6d10a99a0"
+      "bytes": 803,
+      "sha256": "5b8f752744e8aee4c4c220cbc1167326862f494f23feb702c71047162eb58c57"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/lib/receipt-context.test.ts",
@@ -38487,10 +38493,16 @@
       "sha256": "8edd04da72203d4235d5b2283f6ba2d5473d753a7d87c77bc4b7c529af008dc5"
     },
     {
+      "path": "artifacts/sovereign-wl-composer/src/pages/__tests__/governance.render.test.ts",
+      "mode": "100644",
+      "bytes": 7770,
+      "sha256": "ef0f44abebf5143d2f12fd8411ab41437a51c9c52438ec1e7141fd9c96b6c525"
+    },
+    {
       "path": "artifacts/sovereign-wl-composer/src/pages/__tests__/launch.render.test.ts",
       "mode": "100644",
-      "bytes": 15140,
-      "sha256": "57f0193ed1775db208cce9c0821a997fef9a6d4d3f5e2517751eee4c258aebb1"
+      "bytes": 15424,
+      "sha256": "f650bcaf6d9c203c7cd431db5d41f0a64f165d9ba58048e33dfa0b6c05b043ba"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/pages/customer-access.tsx",
@@ -38505,10 +38517,16 @@
       "sha256": "d2b430655c11f29f707ce486ead06e8fa4587052d90fb8f6eb8bd37db64f703c"
     },
     {
+      "path": "artifacts/sovereign-wl-composer/src/pages/governance.tsx",
+      "mode": "100644",
+      "bytes": 13394,
+      "sha256": "06dde466a98568ef95c6323eefdce7c2830cf626bab153b078d1f7dd83f3e27a"
+    },
+    {
       "path": "artifacts/sovereign-wl-composer/src/pages/launch.tsx",
       "mode": "100644",
-      "bytes": 16814,
-      "sha256": "23e3b839a6d5bf05c249155e2b48232fec50686b817f29707e9e668e9e2b184e"
+      "bytes": 17500,
+      "sha256": "4cad44934dc91ebeec522827e01f77becc893e27b4ba65c23ed54749c8bf0c0f"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/pages/not-found.tsx",
@@ -40703,14 +40721,14 @@
     {
       "path": "lib/api-client-react/src/generated/api.schemas.ts",
       "mode": "100644",
-      "bytes": 228166,
-      "sha256": "37c953e39a78ec8cc4c45325a2403bf385f10fa37f75f4324adfb41fd9517d95"
+      "bytes": 228734,
+      "sha256": "5ccfbe7e97d226bfe5d67b343247167c79f51e5d06ded902939da39a230f4e37"
     },
     {
       "path": "lib/api-client-react/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 834653,
-      "sha256": "31065157aa850b23d0c08d840a47f1c7bf3ddd9d253bd4881660e82fb548a40e"
+      "bytes": 838161,
+      "sha256": "2eaf2a46206b1f79fc07a7050c9e79fd35a8ef8e32ae22bba256077d60653374"
     },
     {
       "path": "lib/api-client-react/src/index.ts",
@@ -40757,8 +40775,8 @@
     {
       "path": "lib/api-spec/openapi.yaml",
       "mode": "100644",
-      "bytes": 483075,
-      "sha256": "0381a45c23bc980e382c3fe2894ef12ce5730dc9ef94d10d1876485535d5ef66"
+      "bytes": 485348,
+      "sha256": "2b40ea63e2c16fa0b93b9f88ce8bb3080c6aad4f9ca846171827bf4f7c430330"
     },
     {
       "path": "lib/api-spec/orval.config.ts",
@@ -40781,8 +40799,26 @@
     {
       "path": "lib/api-zod/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 408603,
-      "sha256": "145a7101eebb4f6568ace3c1e7b5b206aec4dc357ac44a2fb2b85707ea359059"
+      "bytes": 409498,
+      "sha256": "8bd15b5aefe7fd51aab941f569780e04d7cf9d0aa4597e5468dd0c3993acd27f"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/addWhiteLabelGovernanceNote201.ts",
+      "mode": "100644",
+      "bytes": 366,
+      "sha256": "d01121fb70a4fb40b7ca6eb9efe91e73de6c95666f6110be0cb102e1df121379"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/addWhiteLabelGovernanceNote201Receipt.ts",
+      "mode": "100644",
+      "bytes": 480,
+      "sha256": "2e8e53dbe9c63eb218990c7f9e43fdece034052728963c82585f81106cb004d7"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/addWhiteLabelGovernanceNote201ReceiptDetails.ts",
+      "mode": "100644",
+      "bytes": 302,
+      "sha256": "b2ba487400be317355dd44c516e62bb39dd53eab850ccc1d0111319248ca5e80"
     },
     {
       "path": "lib/api-zod/src/generated/types/agentResult.ts",
@@ -43667,8 +43703,8 @@
     {
       "path": "lib/api-zod/src/generated/types/index.ts",
       "mode": "100644",
-      "bytes": 42330,
-      "sha256": "e7df5615a34ae5627fdc63b014d652b47b74c9ef7cbdff9865180f3a3ecdb8fb"
+      "bytes": 42550,
+      "sha256": "616c047d8d31529ee13d37586578cfd53b94e0c13ae9e2519930270359326de3"
     },
     {
       "path": "lib/api-zod/src/generated/types/intakeRecruitingReceivedApplication200.ts",
@@ -46003,6 +46039,12 @@
       "mode": "100644",
       "bytes": 437,
       "sha256": "5af52ee51e63fde78a54eb1696fd3d009dab61e4d677de01de1b48b5726d8a19"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/whiteLabelGovernanceNoteInput.ts",
+      "mode": "100644",
+      "bytes": 288,
+      "sha256": "efab90185369eda80dcd2cc5da271db06cdebd7f8bab60286c44feb9a7d10b51"
     },
     {
       "path": "lib/api-zod/src/generated/types/whiteLabelWorkspaceBrand.ts",
