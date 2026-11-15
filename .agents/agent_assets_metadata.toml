@@ -4778,3 +4778,31 @@ mtime_ms = 1794764198738
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a1bf5d58-6687-4bf1-a18c-08d70a35f0b3/ca74add9-e36e-412e-ae8e-5f7e7702d6aa"
 storage_version_token = "1794764218970361"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "ZsF3iSFqf1bh4wbm1bab7"
+uri = "file://generated-artifacts/gp-cloud-signing-handoff-20261115.zip"
+type = "unspecified"
+title = "GP cloud signing kit — API + ten apps"
+description = "13 KB public-input handoff for the existing Google Cloud Shell and approved KMS key. Not a signed release or installer."
+logical_id = "1a485fd7-6b40-4dc4-bd3f-2f90272a26cf"
+content_hash = "sha256:1b0cbfef1c8e8948dfae64f107222bb17920c3d466783948f7ded6fa213d44fb"
+size = 13437
+mtime_ms = 1794766474137
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1a485fd7-6b40-4dc4-bd3f-2f90272a26cf/4b5f69c8-8814-4118-bddd-191bf58065bf"
+storage_version_token = "1794766557930517"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "KDbTmq3gytgbK2d33b9So"
+uri = "file://generated-artifacts/GP_CLOUD_SIGNING_NEXT_STEP_20261115.md"
+type = "text"
+title = "Cloud signing — exact next step"
+description = "Checksum-gated Cloud Shell command, signature return instructions, package check results and remaining runtime acceptance limits."
+logical_id = "bc602cb7-c589-4fc6-a514-19d2cecc526a"
+content_hash = "sha256:3fad430a13cd457aeaaddbfc2c824d930a5dea2464ff6d96432b5023223892ab"
+size = 3224
+mtime_ms = 1794766474167
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/bc602cb7-c589-4fc6-a514-19d2cecc526a/95779a76-0d2d-428d-b174-1e28ef023ed7"
+storage_version_token = "1794766559142666"
+content_type = "text/markdown"

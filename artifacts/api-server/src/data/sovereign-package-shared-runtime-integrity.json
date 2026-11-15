@@ -93,7 +93,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/build-inputs.sha256",
-      "sha256": "cd073b38a151879c3792b4ff0f04f1f3291eaf43a6c1a08357264e33a8218b60",
+      "sha256": "5fb42c1bcf2d2b1c5517224168fd4b59d2bc9f72fec3e6f014813b71fb7ec5e4",
       "signature": {
         "status": "unsigned"
       }
@@ -716,6 +716,14 @@
     },
     {
       "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-MKCLBMVU.mjs",
+      "sha256": "34f23244857d2863cc039b290e0618aa86c6f577a02f7d8deb2a51006a7d9af5",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-MTJQZBNH.mjs",
       "sha256": "470d021f796541c8b0e9d3226e14c996a39a53d46f924d77d512baf3343d5a5e",
       "signature": {
@@ -902,14 +910,6 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-RJZP4WDQ.mjs",
       "sha256": "1b5881291a1bd57374670c404ed7029c25d29bbcfa622f3e6649c575afe7ad84",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-RQL3OHEU.mjs",
-      "sha256": "9cc872520d82d8501a645c72cc00a38e94e568aacc61488c7b224825e282744b",
       "signature": {
         "status": "unsigned"
       }
@@ -1236,6 +1236,14 @@
     },
     {
       "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/cloud-first-admin-policy.json",
+      "sha256": "ffd926220df4a22d32e6a4a6de69dda9c1899288af06c5ba4a22ba2c7deafda6",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/edge-hosted-presence.cjs",
       "sha256": "9a8be897af4a3c875223fecef9e7656335d24ad5592eb23f94f05ae2165a6754",
       "signature": {
@@ -1245,7 +1253,7 @@
     {
       "kind": "api-bootstrap",
       "path": "artifacts/api-server/dist/index.mjs",
-      "sha256": "0302e6c867ac92250be4a01d468499b3aa62195d9e74780eaa5e923b2ca614f1",
+      "sha256": "80ec5ae51ff886bef308db7238712a5924ad042c049721e350c12387f0db1cf0",
       "signature": {
         "status": "unsigned"
       }

@@ -176,3 +176,16 @@ misidentified the requested task and prolonged the setup loop.
 when the chosen domain is already claimed. Do not select a forgotten-password
 issue unless the operator actually reports it. Do not assume a new subdomain
 avoids existing tenant/domain conflicts or grants access to the existing project.
+
+The operator subsequently deferred Cloud Identity/domain onboarding and
+reasserted the priority: “get a signed package with api and everything working
+on google cloud. Let's not get distracted from the goal.”
+
+**Why:** Identity troubleshooting had displaced delivery of the existing
+project's signed cloud platform.
+
+**How to apply:** Prioritize complete API/frontend packaging, publisher signing
+and actual Google target acceptance in `creatorvault-467515`. Do not make a new
+organization, domain move or Cloud Identity signup a prerequisite for using
+already-authorized project/KMS access. Preserve existing security boundaries;
+do not equate a successful build or signature with a working deployment.
