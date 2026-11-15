@@ -2,6 +2,10 @@
 
 **Status: NOT QUALIFIED; no enrollment, credential handling or API start.**
 
+A cloud-only deny guard is now [prepared in source](PILOT_FIRST_ADMIN_GUARD_PREPARATION.md)
+for a future newly signed candidate. The observations below still describe
+the retained older signed release, not a promoted or modified installation.
+
 This is an admission checklist for the exact signed candidate with manifest
 `2f429c2a97f4e36c5934f8ae5a4f927959db12590d9c8c9c7e403c9bd177919c`,
 not an instruction to turn on local mode or open a sign-in endpoint on the

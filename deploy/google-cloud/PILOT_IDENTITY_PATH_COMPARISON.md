@@ -6,6 +6,11 @@ activation-blocked.** This compares the retained publisher-signed candidate
 without selecting an authentication mode, moving keys, contacting an identity
 provider, running the API, or changing Google Cloud resources.
 
+The shared [deny-only cloud guard](PILOT_FIRST_ADMIN_GUARD_PREPARATION.md)
+has subsequently been prepared in source. It has not been built into a new
+complete release, signed or installed; the comparison below remains about
+the retained signed candidate.
+
 ## Evidence and limits
 
 `scripts/cloud/compare-pilot-auth-frontends.py` rechecks the publisher signature

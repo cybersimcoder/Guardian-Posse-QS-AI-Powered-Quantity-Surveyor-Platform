@@ -15,6 +15,10 @@ async function fixture(t, algorithm = "Ed25519") {
   fs.mkdirSync(path.join(runtime, "dist"), { recursive: true });
   fs.mkdirSync(path.join(runtime, "node_modules"));
   fs.writeFileSync(path.join(runtime, "dist/index.mjs"), "// fixture only\n");
+  fs.writeFileSync(path.join(runtime, "dist/cloud-first-admin-policy.json"), JSON.stringify({
+    schema: "gp.cloud-first-admin-policy.v1", publicSetupDenied: true,
+    runtimeOverride: false, enrollmentImplemented: false,
+  }));
   for (const c of profile.components.filter(c => c.kind === "web")) {
     const dir = path.join(root, c.directory, "dist/public");
     fs.mkdirSync(path.join(dir, "assets"), { recursive: true });
@@ -51,6 +55,24 @@ test("all 11 selected components are assembled, with every metadata file hash-bo
   f.sign();
   assert.deepEqual(await f.verify(), { status: "PUBLISHER_SIGNATURE_AND_FILES_VERIFIED", components: 11,
     productionQualified: false, deploymentAuthorized: false });
+});
+
+test("new cloud assembly refuses missing or reopened first-admin build policy", async t => {
+  const f = await fixture(t);
+  const policy = path.join(f.runtime, "dist/cloud-first-admin-policy.json");
+  fs.unlinkSync(policy);
+  await assert.rejects(assembleCandidate({
+    root: f.root, runtime: f.runtime, output: path.join(f.root, "generated-artifacts/missing"),
+    profile, provenance: { fixture: true },
+  }), /first-admin deny build policy/);
+  fs.writeFileSync(policy, JSON.stringify({
+    schema: "gp.cloud-first-admin-policy.v1", publicSetupDenied: false,
+    runtimeOverride: false, enrollmentImplemented: false,
+  }));
+  await assert.rejects(assembleCandidate({
+    root: f.root, runtime: f.runtime, output: path.join(f.root, "generated-artifacts/reopened"),
+    profile, provenance: { fixture: true },
+  }), /closed first-admin build/);
 });
 
 test("the existing verifier accepts HSM-compatible P-256 signatures without losing Ed25519 support", async t => {

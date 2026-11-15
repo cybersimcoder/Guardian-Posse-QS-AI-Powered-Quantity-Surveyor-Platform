@@ -152,11 +152,20 @@ async function buildAll() {
     },
     define: {
       "process.env.NODE_ENV": '"production"',
+      "__GP_CLOUD_FIRST_ADMIN_DENIED__": process.argv.includes("--cloud-pilot") ? "true" : "false",
     },
     minify: true,
     external: [...externals, ...alwaysExternal],
     logLevel: "info",
   });
+  // An ignored build artifact, signed inside the API payload when assembled.
+  // This describes the build only; the compiled guard never reads this file.
+  await writeFile(path.join(distDir, "cloud-first-admin-policy.json"), JSON.stringify({
+    schema: "gp.cloud-first-admin-policy.v1",
+    publicSetupDenied: process.argv.includes("--cloud-pilot"),
+    runtimeOverride: false,
+    enrollmentImplemented: false,
+  }) + "\n");
   assertRuntimeImportContract(result.metafile!, pkg);
   const piAssetDir = path.join(distDir, "pi-telemetry-kit");
   await mkdir(piAssetDir, { recursive: true });

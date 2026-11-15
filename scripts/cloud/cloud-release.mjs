@@ -69,6 +69,19 @@ export async function assembleCandidate({ root, runtime, output, profile, proven
       const source = component.kind === "api" ? runtime : path.join(root, component.directory, "dist/public");
       if (component.kind === "api" && (!fs.existsSync(path.join(source, "dist/index.mjs")) ||
           !fs.existsSync(path.join(source, "node_modules")))) throw new Error("Isolated production API runtime is missing.");
+      if (component.kind === "api") {
+        const policyPath = path.join(source, "dist/cloud-first-admin-policy.json");
+        if (!fs.existsSync(policyPath) || !fs.lstatSync(policyPath).isFile() ||
+            fs.lstatSync(policyPath).size > 2048) {
+          throw new Error("Cloud API first-admin deny build policy is missing or unsafe.");
+        }
+        const policy = JSON.parse(fs.readFileSync(policyPath, "utf8"));
+        if (policy.schema !== "gp.cloud-first-admin-policy.v1" ||
+            policy.publicSetupDenied !== true || policy.runtimeOverride !== false ||
+            policy.enrollmentImplemented !== false) {
+          throw new Error("Cloud API must use the closed first-admin build.");
+        }
+      }
       const regularFiles = inspectPayload(source);
       const basePath = component.kind === "web" ? frontendBase(fs.readFileSync(path.join(source, "index.html"), "utf8")) : "/api";
       const payload = `payloads/${slug}.tar.gz`;

@@ -1,18 +1,20 @@
 import express from "express";
 import type { Server } from "node:http";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Deliberately isolated in-memory single-account store: no real Hub identities
 // or workspace database records are read, changed, seeded, or deleted.
 const store = vi.hoisted(() => ({
   users: [] as Record<string, any>[], sequence: 0,
   serial: Promise.resolve() as Promise<unknown>, locks: 0,
+  reads: 0,
 }));
 vi.mock("@workspace/db", () => {
   const table = { id: "id", email: "email", name: "name", role: "role", active: "active",
     createdAt: "createdAt", lastLoginAt: "lastLoginAt" };
   const db: any = {
     select(fields?: any) {
+      store.reads++;
       const query: any = { from: () => query, where: () => query, limit: () => query,
         then: (resolve: any) => Promise.resolve(fields?.n ? [{ n: store.users.length }] : store.users).then(resolve) };
       return query;
@@ -66,9 +68,34 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 });
 afterAll(async () => { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); });
-beforeEach(() => { store.users = []; store.sequence = 0; store.locks = 0; store.serial = Promise.resolve(); });
+beforeEach(() => { store.users = []; store.sequence = 0; store.locks = 0; store.reads = 0; store.serial = Promise.resolve(); });
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe("local human account HTTP lifecycle (synthetic isolated store)", () => {
+  it.each(["local", "hosted", ""])("cloud setup denies before any DB access in auth mode %s", async mode => {
+    vi.stubGlobal("__GP_CLOUD_FIRST_ADMIN_DENIED__", true);
+    vi.stubEnv("GP_AUTH_MODE", mode);
+    const response = await post("setup", {
+      email: "unapproved@example.test", name: "Unapproved", password,
+      cloudFirstAdminDenied: false, approved: true,
+    }, "synthetic-installation");
+    expect(response.status).toBe(403);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect((await response.json()).error).toBe("cloud_first_admin_enrollment_closed");
+    expect(store.reads).toBe(0);
+    expect(store.locks).toBe(0);
+    expect(store.users).toHaveLength(0);
+  });
+  it("cloud denial survives an emptied user table and does not expose existing identities", async () => {
+    vi.stubGlobal("__GP_CLOUD_FIRST_ADMIN_DENIED__", true);
+    store.users.push({ id: "preserved", active: false, role: "superAdmin" });
+    expect((await post("setup", {})).status).toBe(403);
+    expect(store.users).toHaveLength(1);
+    store.users = [];
+    expect((await post("setup", {})).status).toBe(403);
+    expect(store.reads).toBe(0);
+    expect(store.users).toHaveLength(0);
+  });
   it("sets up, reads back the actual superAdmin, logs in and changes only the own password", async () => {
     const created = await post("setup", { email: "human@example.test", name: "Synthetic human", password });
     expect(created.status).toBe(200);

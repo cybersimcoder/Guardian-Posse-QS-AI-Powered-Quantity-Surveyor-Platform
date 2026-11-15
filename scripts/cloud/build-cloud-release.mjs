@@ -33,7 +33,17 @@ const build = component => {
 run("pnpm", ["--fail-if-no-match", "--filter", "@guardian-posse/nucleus-sdk", "run", "build"]);
 web.sort((a, b) => Number(b.directory.endsWith("/ai-governance-evidence")) - Number(a.directory.endsWith("/ai-governance-evidence")));
 for (const component of web) build(component);
-build(profile.components.find(c => c.kind === "api"));
+const api = profile.components.find(c => c.kind === "api");
+const apiPackage = JSON.parse(fs.readFileSync(path.join(root, api.directory, "package.json"), "utf8"));
+run("pnpm", ["--fail-if-no-match", "--filter", apiPackage.name, "run", "build", "--cloud-pilot"],
+  { NODE_ENV: "production", PORT: "5173", BASE_PATH: "/" });
+const firstAdminPolicy = JSON.parse(fs.readFileSync(
+  path.join(root, api.directory, "dist/cloud-first-admin-policy.json"), "utf8"));
+if (firstAdminPolicy.schema !== "gp.cloud-first-admin-policy.v1" ||
+    firstAdminPolicy.publicSetupDenied !== true || firstAdminPolicy.runtimeOverride !== false ||
+    firstAdminPolicy.enrollmentImplemented !== false) {
+  throw new Error("Cloud candidate build must close public first-admin enrollment.");
+}
 // Only regenerate the authoritative delivered inventory after all selected builds.
 run("node", ["scripts/generate-sovereign-package-integrity.mjs"]);
 run("node", ["scripts/generate-sovereign-package-integrity.mjs", "--check"]);
