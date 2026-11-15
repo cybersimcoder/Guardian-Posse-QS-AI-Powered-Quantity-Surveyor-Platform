@@ -11,7 +11,7 @@ helper = Path.home() / "connect-pilot-startup.py"
 if not helper.is_file():
     raise SystemExit("STOP: upload connect-pilot-startup.py to Cloud Shell home first.")
 source = helper.read_bytes()
-expected = "424b4b846407637fa8c2605edb1a52f7309a6d805f635e96aff1efa790691f40"
+expected = "10a79c89b3767130094f2820b35e909716070e3139f03e63582ea90b62aa874c"
 if hashlib.sha256(source).hexdigest() != expected:
     raise SystemExit("STOP: startup helper checksum mismatch; nothing sent to the VM.")
 print("Startup helper checksum: OK", flush=True)

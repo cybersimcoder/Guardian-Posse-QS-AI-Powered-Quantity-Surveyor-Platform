@@ -462,7 +462,7 @@ Do not repeat binding merely to reconfirm this successful output.
 Permanent service-startup enforcement, native compatibility, authentication,
 application schema and whole-application acceptance remain outstanding.
 
-### Service startup enforcement — prepared, target installation pending
+### Service startup enforcement — installed guards observed, control qualification pending
 
 `scripts/cloud/connect-pilot-startup.py` installs the root-owned, read-only
 `gp-cloud-pilot-api.service` definition and its independent pre-start helper.
@@ -491,7 +491,7 @@ worst-case execution claim. No database environment file or credential is
 created and no application state directory is opened for writing.
 
 The installer uses the existing private root-only lock directory, refuses
-different existing helper/unit files and does not stop or modify a running
+unknown existing helper/unit files and does not stop or modify a running
 or enabled API unit. Identical disabled/inactive installations are rechecked.
 It validates the unit files with the target's `systemd-analyze verify`,
 reloads systemd configuration, then checks the loaded source, absence of
@@ -513,9 +513,38 @@ requiring scoped review.
 Expected output is `PILOT_STARTUP_ENFORCEMENT_INSTALLED_NOT_ACTIVATED`,
 `serviceGateWired: true`, `serviceEnabled: false`, `activationBlocked: true`
 and `applicationStarted: false`, with both harmless controls passed.
-Twenty-one policy, rendering and installation fixtures plus four exact-launcher
-tests passed locally. The workspace cannot run a real systemd manager, so
-target syntax, loaded-property and control-unit results remain pending.
+Thirty-six policy, raw-readback, bounded-repair and installation fixtures plus
+four exact-launcher tests passed locally. The workspace cannot run a real
+systemd manager, so these are not VM control-unit results.
+
+The operator's initial attempt installed the permanent helper and unit, passed
+the initial independent binding check and target unit syntax check, then failed
+during loaded-property readback before either control was started. A read-only
+operator check subsequently showed both ordered pre-start commands, each
+non-ignored and privileged, with zero PIDs/no execution timestamps. It also
+showed the expected unit fragment, no drop-ins and an inactive API. This did
+not yet prove the two controls or application startup acceptance.
+
+The failure was in the installer parser: systemd emits one `ExecStartPre=`
+row per command, and a dictionary comprehension had silently discarded all
+but the last row. The corrected parser preserves repeated command rows in
+order, rejects duplicate scalar properties and explicitly requests empty
+properties. If the API's `UnitFileState` is absent, it must independently
+obtain `disabled` with the expected exit status from `systemctl is-enabled`;
+absence is never taken to mean disabled.
+
+The corrected helper permits one tightly bounded predecessor replacement:
+only the previously admitted startup helper with SHA-256
+`424b4b846407637fa8c2605edb1a52f7309a6d805f635e96aff1efa790691f40`
+may be upgraded. Its root-owned bytes are reread and retained in a read-only
+`.previous-<old-sha256>` sibling, and the new helper is published through the
+existing trusted publisher into a unique sibling before atomic replacement
+and directory fsync. The identical unit and disabled/inactive loaded service
+are rechecked before replacement. Failed pre-replacement checks retain the
+old helper and remove the candidate; unrelated source/backup files are never
+overwritten. A failure after replacement can leave the corrected helper
+installed, but cannot enable or start the API. The archive verifier, binding
+verifier, signed payloads, database and API unit bytes are not changed.
 
 Download `scripts/cloud/connect-pilot-startup.py` from workspace Files and
 upload that single readable helper to Cloud Shell home. The checksum-checked

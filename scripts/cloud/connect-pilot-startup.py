@@ -25,6 +25,7 @@ BOUND = "PILOT_STARTUP_BINDING_VERIFIED"
 BLOCKED = "PILOT_ACTIVATION_BLOCKED"
 EXECUTED = "GP_HARMLESS_EXEC_REACHED"
 FORBIDDEN = "GP_DENIED_EXEC_MUST_NOT_RUN"
+PREVIOUS_STARTUP_SHA256 = "424b4b846407637fa8c2605edb1a52f7309a6d805f635e96aff1efa790691f40"
 
 
 def require(condition, message):
@@ -139,7 +140,7 @@ def validate_account():
 
 
 def state(unit):
-    result = run(["/usr/bin/systemctl", "show", unit, "--no-pager",
+    result = run(["/usr/bin/systemctl", "show", unit, "--no-pager", "--all",
                   "-p", "LoadState", "-p", "ActiveState", "-p", "UnitFileState",
                   "-p", "FragmentPath", "-p", "DropInPaths", "-p", "NeedDaemonReload",
                   "-p", "User", "-p", "Group", "-p", "DynamicUser",
@@ -150,9 +151,27 @@ def state(unit):
                   "-p", "Type", "-p", "TimeoutStartUSec",
                   "-p", "Result", "-p", "ExecMainStartTimestampMonotonic",
                   "-p", "ExecMainStatus"], check=False)
-    values = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+    values = {}
+    for line in result.stdout.splitlines():
+        if "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        if key in values:
+            require(key in ("ExecStartPre", "ExecStart"), "duplicate scalar service property: " + key)
+            values[key] += "\n" + value
+        else:
+            values[key] = value
     require(values.get("LoadState") in ("loaded", "not-found"),
             "cannot establish service state: " + result.stderr[-1000:])
+    require(result.returncode == 0 or values.get("LoadState") == "not-found",
+            "service readback command failed: " + result.stderr[-1000:])
+    if unit == SERVICE and values["LoadState"] == "loaded" and not values.get("UnitFileState"):
+        # Some show readbacks omit this property; absence never implies disabled.
+        enabled = run(["/usr/bin/systemctl", "is-enabled", unit], check=False)
+        require(enabled.returncode == 1 and enabled.stdout.strip() == "disabled",
+                "cannot independently confirm API unit is disabled: " +
+                (enabled.stdout + enabled.stderr)[-1000:])
+        values["UnitFileState"] = "disabled"
     return values
 
 
@@ -218,6 +237,50 @@ def require_existing_matches(archive, path, expected):
         require(actual == expected, "different existing file; nothing overwritten: " + str(path))
 
 
+def existing_startup_source(archive, source):
+    if not os.path.lexists(INSTALL):
+        return None
+    archive["secure_chain"](INSTALL)
+    _, _, previous = archive["read_checked"](INSTALL, 0, 65536, True)
+    require(previous == source or hashlib.sha256(previous).hexdigest() == PREVIOUS_STARTUP_SHA256,
+            "unknown existing startup helper; nothing overwritten")
+    return previous
+
+
+def publish_startup_source(archive, source, previous):
+    if previous is None or previous == source:
+        archive["publish_verifier"](source, destination=INSTALL)
+        return False
+    require(hashlib.sha256(previous).hexdigest() == PREVIOUS_STARTUP_SHA256,
+            "startup repair predecessor does not match its independent pin")
+    require_existing_matches(archive, UNIT_FILE, render_unit())
+    require(os.path.lexists(UNIT_FILE), "startup repair requires the existing identical API unit")
+    check_loaded(SERVICE, UNIT_FILE, production=True)
+    require_existing_matches(archive, INSTALL, previous)
+    backup = INSTALL.with_name(INSTALL.name + ".previous-" + PREVIOUS_STARTUP_SHA256)
+    archive["publish_verifier"](previous, destination=backup)
+    candidate = INSTALL.with_name(".startup-repair-" + str(os.getpid()) + "-" +
+                                  str(time.monotonic_ns()) + ".py")
+    require(not os.path.lexists(candidate), "startup repair candidate collision")
+    archive["publish_verifier"](source, destination=candidate)
+    try:
+        require_existing_matches(archive, INSTALL, previous)
+        require_existing_matches(archive, candidate, source)
+        check_loaded(SERVICE, UNIT_FILE, production=True)
+        os.replace(candidate, INSTALL)
+        directory_fd = os.open(INSTALL.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+    finally:
+        if os.path.lexists(candidate):
+            require_existing_matches(archive, candidate, source)
+            candidate.unlink()
+    print("STARTUP_WIRING_STEP=known_previous_helper_repaired", file=sys.stderr, flush=True)
+    return True
+
+
 def install_from_source(source):
     require(isinstance(source, bytes) and 0 < len(source) <= 65536, "invalid startup helper source")
     binding, archive = context()
@@ -236,11 +299,11 @@ def install_from_source(source):
                     and before.get("UnitFileState") == "disabled"),
                 "existing API unit is active, enabled or conflicting; nothing stopped")
         permanent = render_unit()
-        require_existing_matches(archive, INSTALL, source)
+        previous = existing_startup_source(archive, source)
         require_existing_matches(archive, UNIT_FILE, permanent)
         print("STARTUP_WIRING_STEP=verify_existing_binding", file=sys.stderr, flush=True)
         verify_binding()
-        archive["publish_verifier"](source, destination=INSTALL)
+        repaired = publish_startup_source(archive, source, previous)
         archive["publish_verifier"](permanent, destination=UNIT_FILE)
         # Only these uniquely named inert controls may be started or stopped.
         suffix = str(os.getpid()) + "-" + str(time.monotonic_ns())
@@ -281,6 +344,7 @@ def install_from_source(source):
             "activeState": observed["ActiveState"],
             "startupGateSha256": hashlib.sha256(source).hexdigest(),
             "startupGatePath": str(INSTALL),
+            "knownPreviousHelperRepaired": repaired,
         }, indent=2))
 
 

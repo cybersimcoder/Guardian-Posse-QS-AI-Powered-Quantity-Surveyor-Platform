@@ -48,6 +48,22 @@ def loaded_values(*, production=True, activation=True, path=None):
             "Type": "exec" if production else "oneshot", "TimeoutStartUSec": "5min"}
 
 
+def raw_loaded_values(*, omit_file_state=False, missing_binding=False, ignored_binding=False):
+    values = loaded_values()
+    values.pop("ExecStartPre")
+    if omit_file_state:
+        values.pop("UnitFileState")
+    text = "\n".join(key + "=" + value for key, value in values.items()) + "\n"
+    # Match the operator's systemctl output: each command repeats the key.
+    for flag in (["--activation-blocked"] if missing_binding else
+                 ["--verify-binding", "--activation-blocked"]):
+        ignore = "yes" if ignored_binding and flag == "--verify-binding" else "no"
+        text += ("ExecStartPre={ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -I " +
+                 str(startup.INSTALL) + " " + flag + " ; ignore_errors=" + ignore +
+                 " ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }\n")
+    return text
+
+
 class GateTests(unittest.TestCase):
     def test_binding_dependency_pin_matches_the_previously_qualified_helper(self):
         raw = (HERE / "bind-pilot-runtime.py").read_bytes()
@@ -124,6 +140,8 @@ class UnitTests(unittest.TestCase):
                       "TimeoutStartSec=300s", "Restart=no"]:
             self.assertIn(value + "\n", text)
         self.assertNotIn("DynamicUser=yes", text)
+        self.assertEqual(hashlib.sha256(startup.render_unit()).hexdigest(),
+                         "afa2f6faab8019321fa0a81876b2886138d854959d9f629752710338e057a8cb")
 
     def test_probes_can_only_execute_echo_and_keep_the_same_restrictions(self):
         for activation in [True, False]:
@@ -189,6 +207,152 @@ class UnitTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "cannot establish"):
                 startup.state(startup.SERVICE)
 
+    def test_operator_readback_retains_both_prestart_rows_in_order(self):
+        result = subprocess.CompletedProcess([], 0, raw_loaded_values(), "")
+        with patch.object(startup, "run", return_value=result):
+            checked = startup.check_loaded(startup.SERVICE, startup.UNIT_FILE, production=True)
+        pre = checked["ExecStartPre"]
+        self.assertEqual(len(pre.splitlines()), 2)
+        self.assertLess(pre.index("--verify-binding"), pre.index("--activation-blocked"))
+
+    def test_raw_missing_or_ignored_binding_is_still_rejected(self):
+        for kwargs, message in [({"missing_binding": True}, "binding startup check"),
+                                ({"ignored_binding": True}, "failure is not enforced")]:
+            result = subprocess.CompletedProcess([], 0, raw_loaded_values(**kwargs), "")
+            with self.subTest(kwargs=kwargs), patch.object(startup, "run", return_value=result):
+                with self.assertRaisesRegex(RuntimeError, message):
+                    startup.check_loaded(startup.SERVICE, startup.UNIT_FILE, production=True)
+
+    def test_duplicate_scalar_properties_are_rejected_not_overwritten(self):
+        result = subprocess.CompletedProcess([], 0, raw_loaded_values() + "User=0\n", "")
+        with patch.object(startup, "run", return_value=result):
+            with self.assertRaisesRegex(RuntimeError, "duplicate scalar service property: User"):
+                startup.state(startup.SERVICE)
+
+    def test_nonzero_readback_is_rejected_even_with_loaded_output(self):
+        result = subprocess.CompletedProcess([], 1, raw_loaded_values(), "readback failed")
+        with patch.object(startup, "run", return_value=result):
+            with self.assertRaisesRegex(RuntimeError, "readback command failed"):
+                startup.state(startup.SERVICE)
+
+    def test_missing_file_state_requires_independent_disabled_readback(self):
+        result = subprocess.CompletedProcess([], 0, raw_loaded_values(omit_file_state=True), "")
+        disabled = subprocess.CompletedProcess([], 1, "disabled\n", "")
+        with patch.object(startup, "run", side_effect=[result, disabled]) as run:
+            checked = startup.check_loaded(startup.SERVICE, startup.UNIT_FILE, production=True)
+        self.assertEqual(checked["UnitFileState"], "disabled")
+        self.assertEqual(run.call_args.args[0],
+                         ["/usr/bin/systemctl", "is-enabled", startup.SERVICE])
+
+    def test_absent_file_state_is_not_permission_to_assume_disabled(self):
+        result = subprocess.CompletedProcess([], 0, raw_loaded_values(omit_file_state=True), "")
+        for code, output in [(0, "enabled\n"), (1, ""), (1, "masked\n"), (0, "disabled\n")]:
+            with self.subTest(code=code, output=output), patch.object(startup, "run", side_effect=[
+                    result, subprocess.CompletedProcess([], code, output, "fixture")]):
+                with self.assertRaisesRegex(RuntimeError, "independently confirm"):
+                    startup.state(startup.SERVICE)
+
+
+class RepairTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name)
+        self.path = self.base / "connect-pilot-startup.py"
+        self.unit = self.base / "gp-cloud-pilot-api.service"
+        self.old = b"pinned old startup helper\n"
+        self.new = b"corrected startup helper\n"
+        self.pin = hashlib.sha256(self.old).hexdigest()
+        self.backup = self.path.with_name(self.path.name + ".previous-" + self.pin)
+        self.path.write_bytes(self.old)
+        def publish(source, destination):
+            path = Path(destination)
+            if path.exists():
+                if path.read_bytes() != source:
+                    raise RuntimeError("different existing backup")
+                return
+            path.write_bytes(source)
+            path.chmod(0o444)
+        self.archive = {"secure_chain": Mock(),
+                        "read_checked": lambda path, *args: (0, "", Path(path).read_bytes()),
+                        "publish_verifier": Mock(side_effect=publish)}
+        self.stack = ExitStack()
+        self.addCleanup(self.stack.close)
+        self.stack.enter_context(patch.object(startup, "INSTALL", self.path))
+        self.stack.enter_context(patch.object(startup, "UNIT_FILE", self.unit))
+        self.stack.enter_context(patch.object(startup, "PREVIOUS_STARTUP_SHA256", self.pin))
+        self.unit.write_bytes(startup.render_unit())
+        self.checked = self.stack.enter_context(patch.object(startup, "check_loaded"))
+        self.stack.enter_context(redirect_stderr(io.StringIO()))
+
+    def test_only_known_predecessor_is_backed_up_and_atomically_repaired(self):
+        previous = startup.existing_startup_source(self.archive, self.new)
+        self.assertEqual(previous, self.old)
+        with patch.object(os, "replace", wraps=os.replace) as replace:
+            self.assertTrue(startup.publish_startup_source(self.archive, self.new, previous))
+        self.assertEqual(self.path.read_bytes(), self.new)
+        self.assertEqual(self.path.stat().st_mode & 0o777, 0o444)
+        self.assertEqual(self.backup.read_bytes(), self.old)
+        self.assertEqual(self.unit.read_bytes(), startup.render_unit())
+        replace.assert_called_once()
+        self.assertEqual(len(self.checked.call_args_list), 2)
+        self.assertEqual(list(self.base.glob(".startup-repair-*")), [])
+
+    def test_unknown_existing_source_is_rejected_before_any_publication(self):
+        self.path.write_bytes(b"unknown helper")
+        with self.assertRaisesRegex(RuntimeError, "unknown existing startup helper"):
+            startup.existing_startup_source(self.archive, self.new)
+        self.archive["publish_verifier"].assert_not_called()
+        self.assertEqual(self.path.read_bytes(), b"unknown helper")
+
+    def test_conflicting_unit_or_missing_unit_prevents_repair(self):
+        for missing in (False, True):
+            with self.subTest(missing=missing):
+                if missing:
+                    self.unit.unlink()
+                else:
+                    self.unit.write_bytes(b"unrelated service")
+                with self.assertRaises(RuntimeError):
+                    startup.publish_startup_source(self.archive, self.new, self.old)
+                self.assertEqual(self.path.read_bytes(), self.old)
+        self.archive["publish_verifier"].assert_not_called()
+
+    def test_changed_helper_is_not_replaced(self):
+        self.path.write_bytes(b"changed during verification")
+        with self.assertRaisesRegex(RuntimeError, "nothing overwritten"):
+            startup.publish_startup_source(self.archive, self.new, self.old)
+        self.assertEqual(self.path.read_bytes(), b"changed during verification")
+        self.archive["publish_verifier"].assert_not_called()
+
+    def test_conflicting_backup_is_preserved_and_prevents_repair(self):
+        self.backup.write_bytes(b"unrelated backup")
+        with self.assertRaisesRegex(RuntimeError, "different existing backup"):
+            startup.publish_startup_source(self.archive, self.new, self.old)
+        self.assertEqual(self.path.read_bytes(), self.old)
+        self.assertEqual(self.backup.read_bytes(), b"unrelated backup")
+
+    def test_failed_atomic_replace_keeps_old_helper_and_removes_candidate(self):
+        with patch.object(os, "replace", side_effect=OSError("fixture replace failed")):
+            with self.assertRaisesRegex(OSError, "fixture replace failed"):
+                startup.publish_startup_source(self.archive, self.new, self.old)
+        self.assertEqual(self.path.read_bytes(), self.old)
+        self.assertEqual(self.backup.read_bytes(), self.old)
+        self.assertEqual(list(self.base.glob(".startup-repair-*")), [])
+
+    def test_service_becoming_active_prevents_atomic_replace(self):
+        self.checked.side_effect = [None, RuntimeError("API must remain disabled and inactive")]
+        with self.assertRaisesRegex(RuntimeError, "must remain disabled"):
+            startup.publish_startup_source(self.archive, self.new, self.old)
+        self.assertEqual(self.path.read_bytes(), self.old)
+        self.assertEqual(list(self.base.glob(".startup-repair-*")), [])
+
+    def test_identical_current_helper_is_idempotent(self):
+        self.path.write_bytes(self.new)
+        previous = startup.existing_startup_source(self.archive, self.new)
+        self.assertFalse(startup.publish_startup_source(self.archive, self.new, previous))
+        self.assertFalse(self.backup.exists())
+        self.checked.assert_not_called()
+
 
 class AccountTests(unittest.TestCase):
     def validate(self, user="", group="", shadow="!"):
@@ -219,7 +383,7 @@ class InstallationTests(unittest.TestCase):
         self.source = b"startup fixture"
 
     def install(self, *, binding_failure=False, probe_failure=False, conflict=False,
-                existing=False, active=False):
+                existing=False, active=False, unknown_helper=False):
         self.published, self.commands, self.controls = {}, [], []
         archive = {"secure_chain": Mock()}
         def publish(source, destination):
@@ -240,6 +404,8 @@ class InstallationTests(unittest.TestCase):
             self.published[startup.UNIT_FILE] = b"unrelated service"
         if existing:
             self.published.update({startup.UNIT_FILE: startup.render_unit(), startup.INSTALL: self.source})
+        if unknown_helper:
+            self.published[startup.INSTALL] = b"unknown helper"
         with ExitStack() as stack:
             stack.enter_context(patch.object(startup, "context", return_value=(binding, archive)))
             stack.enter_context(patch.object(os, "fstat", return_value=SimpleNamespace(
@@ -307,6 +473,12 @@ class InstallationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "nothing stopped"):
             self.install(active=True)
         self.assertEqual(self.published, {})
+        self.assertEqual(self.commands, [])
+
+    def test_unknown_installed_helper_is_not_overwritten(self):
+        with self.assertRaisesRegex(RuntimeError, "unknown existing startup helper"):
+            self.install(unknown_helper=True)
+        self.assertEqual(self.published, {startup.INSTALL: b"unknown helper"})
         self.assertEqual(self.commands, [])
 
 
