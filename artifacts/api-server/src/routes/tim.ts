@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-TIM — Threat Intelligence Marketplace (GP-#2785–#2794) · GP-NP-185
  *
@@ -45,7 +46,7 @@ const IOC_TYPES = ["IP","DOMAIN","URL","SHA256","MD5","EMAIL","CVE","ASN","CIDR"
 const THREAT_TYPES = ["malware_c2","phishing","ransomware","malware_dl","spearphish","exploitation","scanner","APT_C2","botnet","cryptominer"];
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-timReady = (async () => {
+timReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS tim_feeds (
       feed_id     TEXT PRIMARY KEY DEFAULT 'TIM-FD-' || substr(gen_random_uuid()::TEXT,1,8),

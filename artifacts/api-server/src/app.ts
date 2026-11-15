@@ -33,6 +33,7 @@ import { guardianFabricManifest } from "./lib/guardianFabric.js";
 import { isAllowedCorsOrigin } from "./lib/corsOrigin.js";
 import { mountFullHubDelivery } from "./routes/full-hub-delivery.js";
 import { publicTelemetryBoundary } from "./middleware/publicTelemetryBoundary.js";
+import { CLOUD_PILOT_BUILD } from "./lib/cloudPilotBootPolicy.js";
 
 const app: Express = express();
 app.use(publicTelemetryBoundary);
@@ -196,7 +197,7 @@ app.get("/api/health/runtime-identity", runtimeIdentityHandler);
 const runtimeActiveFile = process.env.SOVEREIGN_RUNTIME_ACTIVE_FILE
   ?? path.resolve(process.env.SOVEREIGN_RUNTIME_STATE_DIR ?? ".guardian-posse/runtime-supervisor", "active.json");
 app.use((req: Request, res: Response, next: NextFunction) => {
-  if (process.env.SOVEREIGN_RUNTIME_LANE === "1"
+  if (CLOUD_PILOT_BUILD || process.env.SOVEREIGN_RUNTIME_LANE === "1"
     || req.path.startsWith("/health")
     || req.path.startsWith("/api/health")
     || req.path.startsWith("/api-server/api/health")

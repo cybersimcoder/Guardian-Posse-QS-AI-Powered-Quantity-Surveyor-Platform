@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-TVM — Third-Party Vendor Monitor  GP-#2565–#2574 · GP-NP-163
  * ─────────────────────────────────────────────────────────────────────────────
@@ -67,7 +68,7 @@ const SQ_QUESTIONS: { id: string; text: string; weight: number; category: string
 const MAX_SQ_SCORE = SQ_QUESTIONS.reduce((s, q) => s + q.weight, 0); // 124
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const tvmTableReady: Promise<void> = (async () => {
+export const tvmTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS tvm_vendors (

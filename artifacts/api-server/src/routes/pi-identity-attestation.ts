@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-PIA — Pi Identity Attestation Suite
  * GP-#2120–#2129 · Patent GP-NP-123 (preparing)
@@ -50,7 +51,7 @@ const INVENTIONS = [
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 let tablesReady = false;
 
-export const piaTablesReady = (async () => {
+export const piaTablesReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS pi_attestation_challenges (

@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-AIR — AI Risk Governance  (GP-#2875–#2884, GP-NP-194)
  * AIRA Model Inventory · AIRB Bias Audit Engine · AIRC Explainability Gate
@@ -15,7 +16,7 @@ function crta(payload: object): string {
   return crypto.createHash("sha256").update(JSON.stringify(payload) + Date.now()).digest("hex");
 }
 
-export const airReady: Promise<void> = (async () => {
+export const airReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS air_models (
       id              SERIAL PRIMARY KEY,

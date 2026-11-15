@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 // ssc.ts — Sovereign Site Composer download-access gate
 // POST /ssc/bundle-access-request  — submit a request (public)
 // GET  /ssc/bundle-access-check    — check current user's status (auth)
@@ -243,7 +244,7 @@ async function requireApprovedBundleAccess(req: Request, res: Response): Promise
 //
 // sscTableReady is exported so tests can await it in beforeAll before seeding.
 let sscBootstrapError: unknown;
-export const sscTableReady: Promise<void> = db.execute(sql`
+export const sscTableReady: Promise<void> = CLOUD_PILOT_BUILD ? Promise.resolve() : db.execute(sql`
   CREATE TABLE IF NOT EXISTS ssc_bundle_access_requests (
     id          SERIAL PRIMARY KEY,
     email       TEXT NOT NULL,

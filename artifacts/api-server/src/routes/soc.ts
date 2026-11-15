@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SOC — Sovereign Operations Center  GP-#2445–#2454 · GP-NP-151
  * ─────────────────────────────────────────────────────────────────────────────
@@ -60,7 +61,7 @@ const ESCALATION_RULES = [
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const socTableReady: Promise<void> = (async () => {
+export const socTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS soc_alerts (

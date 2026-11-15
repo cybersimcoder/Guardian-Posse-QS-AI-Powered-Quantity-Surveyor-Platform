@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { Router } from 'express';
 import { db, leadsTable, userSessionsTable, otpCodesTable } from '@workspace/db';
 import { eq, desc, sql } from 'drizzle-orm';
@@ -38,7 +39,7 @@ const MAX_ATTEMPTS = 5;
 // Purge expired codes every 5 minutes so the table can't grow unbounded.
 // Lazy expiry on read already prevents stale codes from being accepted; this
 // is just housekeeping.
-setInterval(() => {
+if (!CLOUD_PILOT_BUILD) setInterval(() => {
   db.delete(otpCodesTable).where(sql`${otpCodesTable.expiresAt} < NOW()`)
     .catch(err => console.error('OTP purge failed (non-fatal):', err));
 }, 5 * 60 * 1000).unref();

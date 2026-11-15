@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-DCE — Data Center & Environment Security  (GP-#2845–#2854, GP-NP-191)
  * DCEA Physical Access Log · DCEB Rack Asset Tracker · DCEC HVAC/UPS Sensors
@@ -17,7 +18,7 @@ function crta(payload: object): string {
     .digest("hex");
 }
 
-export const dceReady: Promise<void> = (async () => {
+export const dceReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS dce_access_log (
       id           SERIAL PRIMARY KEY,

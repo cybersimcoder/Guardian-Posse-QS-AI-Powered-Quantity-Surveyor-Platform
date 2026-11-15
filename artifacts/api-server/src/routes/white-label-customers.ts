@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { Router, type Request, type Response } from "express";
 import { createHash, randomBytes } from "node:crypto";
 import rateLimit from "express-rate-limit";
@@ -25,7 +26,7 @@ const logoUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize:
 export type Identity = { email: string; provider: "clerk"; clerkUserId: string };
 export type Member = { id: number; role: string; status: string; last_seen: Date | string | null; email: string };
 
-const ready = recoverableReadiness(async () => {
+const ready = recoverableReadiness(async () => { if (CLOUD_PILOT_BUILD) return;
   await whiteLabelRegistryReady;
   await pool.query(`
   CREATE TABLE IF NOT EXISTS white_label_workspace_members (

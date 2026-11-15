@@ -3,6 +3,7 @@ name: Engineering hazards
 description: Focused runtime, dependency, serialization and source-validation lessons.
 ---
 
+- [Packaged cloud API qualification](cloud-api-cold-start-boundary.md) — test outside the workspace; isolated namespace quirks and metadata versus canonical-source custody.
 - [JSON calendar dates](json-calendar-date-validation.md) — generated Date validators can reject valid JSON date strings; normalize strictly and test the HTTP boundary.
 - [Generated API declarations](generated-api-declaration-refresh.md) — this workspace's codegen does not build declarations; refresh libs before leaf typechecks.
 - [Drizzle table-filter enum safety](drizzle-table-filter-enums.md) — reduced-schema pushes can target unrelated global enums and exit zero after a database error.

@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SAW — Security Awareness & Training  (GP-#2905–#2914, GP-NP-197)
  * SAWA Campaign Manager · SAWB Phishing Simulation Engine · SAWC Training Module Library
@@ -15,7 +16,7 @@ function crta(payload: object): string {
   return crypto.createHash("sha256").update(JSON.stringify(payload) + Date.now()).digest("hex");
 }
 
-export const sawReady: Promise<void> = (async () => {
+export const sawReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS saw_campaigns (
       id           SERIAL PRIMARY KEY,

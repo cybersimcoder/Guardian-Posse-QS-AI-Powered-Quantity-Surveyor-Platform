@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SCM — Supply Chain Security Monitor  GP-#2515–#2524 · GP-NP-158
  * ─────────────────────────────────────────────────────────────────────────────
@@ -49,7 +50,7 @@ function assignTier(score: number, isCritical: boolean): 1 | 2 | 3 {
 }
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const scmTableReady: Promise<void> = (async () => {
+export const scmTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS scm_vendors (

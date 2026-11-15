@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-ACM — Access Control Management  GP-#2535–#2544 · GP-NP-160
  * ─────────────────────────────────────────────────────────────────────────────
@@ -53,7 +54,7 @@ const SOD_CONFLICTS: [string, string, string][] = [
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const acmTableReady: Promise<void> = (async () => {
+export const acmTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS acm_roles (

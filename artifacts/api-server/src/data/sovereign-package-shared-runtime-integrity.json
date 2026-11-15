@@ -93,7 +93,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/build-inputs.sha256",
-      "sha256": "5fb42c1bcf2d2b1c5517224168fd4b59d2bc9f72fec3e6f014813b71fb7ec5e4",
+      "sha256": "a1dab6da6a42e6e677d9f01006c6eb2159c72910c40ce9c20651eb75b714e8c4",
       "signature": {
         "status": "unsigned"
       }
@@ -310,6 +310,14 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-7A3MU7MS.mjs",
       "sha256": "fa8f64a8122b797c334d95912dee0651b19483a5eb3deca8bb5f639f62d31e3d",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-7DICM2EV.mjs",
+      "sha256": "cda0939411b443ef2b418608cfa6235011ca4879aa9ab2da9214e3bdaf862594",
       "signature": {
         "status": "unsigned"
       }
@@ -716,14 +724,6 @@
     },
     {
       "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-MKCLBMVU.mjs",
-      "sha256": "34f23244857d2863cc039b290e0618aa86c6f577a02f7d8deb2a51006a7d9af5",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-MTJQZBNH.mjs",
       "sha256": "470d021f796541c8b0e9d3226e14c996a39a53d46f924d77d512baf3343d5a5e",
       "signature": {
@@ -958,6 +958,14 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-S5B5N2G7.mjs",
       "sha256": "6f7556efb6d8fac2bbc9279b8483c37123ff7824b7bf32cc81e5c55aa2714f2d",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-SIH45Q5Y.mjs",
+      "sha256": "d17e15293f85a306078a49db11d5cc6ae438000d45db3b8ea7a33ecb7a747c3a",
       "signature": {
         "status": "unsigned"
       }
@@ -1236,6 +1244,14 @@
     },
     {
       "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/cloud-boot-policy.json",
+      "sha256": "4c25c09cfca1262070fa2554d9a53f0efe5d7218aaf033c93b283530f75127d0",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/cloud-first-admin-policy.json",
       "sha256": "ffd926220df4a22d32e6a4a6de69dda9c1899288af06c5ba4a22ba2c7deafda6",
       "signature": {
@@ -1253,7 +1269,7 @@
     {
       "kind": "api-bootstrap",
       "path": "artifacts/api-server/dist/index.mjs",
-      "sha256": "80ec5ae51ff886bef308db7238712a5924ad042c049721e350c12387f0db1cf0",
+      "sha256": "31b510c0d09f5f74ee35fea442d1d25cbd0c7ab89375b2b9b9f706353338dde3",
       "signature": {
         "status": "unsigned"
       }

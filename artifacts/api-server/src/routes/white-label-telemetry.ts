@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { Router, type Request, type Response } from "express";
 import { clerkClient } from "@clerk/express";
 import { getCloudSession as getAuth } from "../lib/cloudSession.js";
@@ -131,7 +132,7 @@ interface WorkspaceEvent {
   payload: Record<string, unknown>;
 }
 
-const membershipReady = recoverableReadiness(async () => {
+const membershipReady = recoverableReadiness(async () => { if (CLOUD_PILOT_BUILD) return;
   await whiteLabelRegistryReady;
   await pool.query(`
   CREATE TABLE IF NOT EXISTS white_label_workspace_members (

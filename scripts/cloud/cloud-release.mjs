@@ -81,6 +81,17 @@ export async function assembleCandidate({ root, runtime, output, profile, proven
             policy.enrollmentImplemented !== false) {
           throw new Error("Cloud API must use the closed first-admin build.");
         }
+        const bootPath = path.join(source, "dist/cloud-boot-policy.json");
+        if (!fs.existsSync(bootPath) || !fs.lstatSync(bootPath).isFile() || fs.statSync(bootPath).size > 2048) {
+          throw new Error("Cloud boot policy is missing or unsafe.");
+        }
+        const boot = JSON.parse(fs.readFileSync(bootPath, "utf8"));
+        if (boot.schema !== "gp.cloud-boot-policy.v1" || boot.cloudPilotBuild !== true ||
+            boot.automaticStartupTasksAllowed !== false || boot.governedTrainingWorkerAllowed !== false ||
+            boot.mutableRuntimeRelayAllowed !== false || boot.runtimeOverride !== false ||
+            boot.allImportEffectsQualified !== false) {
+          throw new Error("Cloud boot policy must suppress automatic migration/seed, workers and mutable relay.");
+        }
       }
       const regularFiles = inspectPayload(source);
       const basePath = component.kind === "web" ? frontendBase(fs.readFileSync(path.join(source, "index.html"), "utf8")) : "/api";

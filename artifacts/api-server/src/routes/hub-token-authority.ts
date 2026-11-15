@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-HTA — Hub Token Authority Suite
  * GP-#2110–#2119 · Patent GP-NP-122 (preparing)
@@ -39,7 +40,7 @@ const INVENTIONS = [
 // ── Table bootstrap (runtime — not in drizzle schema) ────────────────────────
 let tablesReady = false;
 
-export const htaTablesReady = (async () => {
+export const htaTablesReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS hub_pi_registrations (

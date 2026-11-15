@@ -153,6 +153,7 @@ async function buildAll() {
     define: {
       "process.env.NODE_ENV": '"production"',
       "__GP_CLOUD_FIRST_ADMIN_DENIED__": process.argv.includes("--cloud-pilot") ? "true" : "false",
+      "__GP_CLOUD_PILOT__": process.argv.includes("--cloud-pilot") ? "true" : "false",
     },
     minify: true,
     external: [...externals, ...alwaysExternal],
@@ -166,6 +167,20 @@ async function buildAll() {
     runtimeOverride: false,
     enrollmentImplemented: false,
   }) + "\n");
+  await writeFile(path.join(distDir, "cloud-boot-policy.json"), JSON.stringify({
+    schema: "gp.cloud-boot-policy.v1",
+    cloudPilotBuild: process.argv.includes("--cloud-pilot"),
+    automaticStartupTasksAllowed: !process.argv.includes("--cloud-pilot"),
+    governedTrainingWorkerAllowed: !process.argv.includes("--cloud-pilot"),
+    mutableRuntimeRelayAllowed: !process.argv.includes("--cloud-pilot"),
+    runtimeOverride: false,
+    allImportEffectsQualified: false,
+  }) + "\n");
+  await mkdir(path.join(distDir, "data"), { recursive: true });
+  for (const name of ["sovereign-package-manifest.json", "sovereign-package-shared-runtime-integrity.json"]) {
+    await writeFile(path.join(distDir, "data", name),
+      await readFile(path.join(__dirname, "src/data", name)));
+  }
   assertRuntimeImportContract(result.metafile!, pkg);
   const piAssetDir = path.join(distDir, "pi-telemetry-kit");
   await mkdir(piAssetDir, { recursive: true });

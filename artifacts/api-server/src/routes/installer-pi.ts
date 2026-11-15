@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * InstallerPi Enclave — sovereign bootstrapper route
  *
@@ -426,7 +427,7 @@ async function ensureTables() {
     );
   `);
 }
-ensureTables().catch(() => {});
+if (!CLOUD_PILOT_BUILD) ensureTables().catch(() => {});
 
 // ── Contact gate — short-lived tokens ────────────────────────────────────────
 // Non-admin callers must POST /contact first. The returned token is good for

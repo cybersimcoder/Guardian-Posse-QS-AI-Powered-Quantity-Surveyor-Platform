@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * White Label Registry — /api/white-label-registry
  *
@@ -19,7 +20,7 @@ export const wlrProtectedRouter = Router();
 wlrProtectedRouter.use(requireAdmin);
 
 // ── Bootstrap table ──────────────────────────────────────────────────────────
-export const whiteLabelRegistryReady = recoverableReadiness(async () => {
+export const whiteLabelRegistryReady = recoverableReadiness(async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
   CREATE TABLE IF NOT EXISTS white_label_partners (
     id                  SERIAL PRIMARY KEY,

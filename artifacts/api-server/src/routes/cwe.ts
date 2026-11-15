@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-CWE — Codeword Encryption & Verification Suite API
  * GP-#1663–#1672 · Guardian Posse IP
@@ -37,7 +38,7 @@ async function ensureTables() {
     )
   `);
 }
-ensureTables().catch(console.error);
+if (!CLOUD_PILOT_BUILD) ensureTables().catch(console.error);
 
 const sha256 = (d: string) => crypto.createHash("sha256").update(d).digest("hex");
 const hmac   = (k: string, d: string) => crypto.createHmac("sha256", k).update(d).digest("hex");

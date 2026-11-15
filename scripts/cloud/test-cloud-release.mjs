@@ -19,6 +19,11 @@ async function fixture(t, algorithm = "Ed25519") {
     schema: "gp.cloud-first-admin-policy.v1", publicSetupDenied: true,
     runtimeOverride: false, enrollmentImplemented: false,
   }));
+  fs.writeFileSync(path.join(runtime, "dist/cloud-boot-policy.json"), JSON.stringify({
+    schema: "gp.cloud-boot-policy.v1", cloudPilotBuild: true,
+    automaticStartupTasksAllowed: false, governedTrainingWorkerAllowed: false,
+    mutableRuntimeRelayAllowed: false, runtimeOverride: false, allImportEffectsQualified: false,
+  }));
   for (const c of profile.components.filter(c => c.kind === "web")) {
     const dir = path.join(root, c.directory, "dist/public");
     fs.mkdirSync(path.join(dir, "assets"), { recursive: true });
@@ -73,6 +78,20 @@ test("new cloud assembly refuses missing or reopened first-admin build policy", 
     root: f.root, runtime: f.runtime, output: path.join(f.root, "generated-artifacts/reopened"),
     profile, provenance: { fixture: true },
   }), /closed first-admin build/);
+});
+
+test("missing or permissive cloud startup policy cannot be packaged", async t => {
+  const f = await fixture(t);
+  const policy = path.join(f.runtime, "dist/cloud-boot-policy.json");
+  const original = fs.readFileSync(policy, "utf8");
+  for (const field of ["automaticStartupTasksAllowed", "governedTrainingWorkerAllowed", "mutableRuntimeRelayAllowed", "runtimeOverride"]) {
+    fs.writeFileSync(policy, JSON.stringify({ ...JSON.parse(original), [field]: true }));
+    await assert.rejects(() => assembleCandidate({ root: f.root, runtime: f.runtime,
+      output: path.join(f.root, "generated-artifacts", "permissive-" + field), profile, provenance: {} }), /boot policy/);
+  }
+  fs.unlinkSync(policy);
+  await assert.rejects(() => assembleCandidate({ root: f.root, runtime: f.runtime,
+    output: path.join(f.root, "generated-artifacts", "missing-boot-policy"), profile, provenance: {} }), /boot policy/);
 });
 
 test("the existing verifier accepts HSM-compatible P-256 signatures without losing Ed25519 support", async t => {

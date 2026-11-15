@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-ORM2 — Operational Risk Management 2.0  (GP-#2915–#2924, GP-NP-198)
  * ORM2A Risk Appetite Framework · ORM2B Loss Event Tracker · ORM2C Control Effectiveness
@@ -15,7 +16,7 @@ function crta(payload: object): string {
   return crypto.createHash("sha256").update(JSON.stringify(payload) + Date.now()).digest("hex");
 }
 
-export const orm2Ready: Promise<void> = (async () => {
+export const orm2Ready: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS orm2_risk_appetite (
       id           SERIAL PRIMARY KEY,

@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-CMG — Compliance Management Gateway (GP-#2755–#2764) · GP-NP-182
  *
@@ -50,7 +51,7 @@ const SEED_CONTROLS = [
 ];
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-cmgReady = (async () => {
+cmgReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS cmg_controls (
       control_id  TEXT PRIMARY KEY DEFAULT 'CMG-C-' || substr(gen_random_uuid()::TEXT,1,8),

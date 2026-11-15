@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-WUP — White Label Update Protocol
  * GP-#1683–#1692
@@ -43,7 +44,7 @@ const router = Router();
 
 // ── Bootstrap DB ─────────────────────────────────────────────────────────────
 
-void db.execute(sql`
+if (!CLOUD_PILOT_BUILD) void db.execute(sql`
   CREATE TABLE IF NOT EXISTS wup_releases (
     id              TEXT PRIMARY KEY,
     version         TEXT NOT NULL,
@@ -64,7 +65,7 @@ void db.execute(sql`
   )
 `).catch(() => {});
 
-void db.execute(sql`
+if (!CLOUD_PILOT_BUILD) void db.execute(sql`
   CREATE TABLE IF NOT EXISTS wup_node_states (
     node_id         TEXT PRIMARY KEY,
     wl_id           TEXT NOT NULL DEFAULT '',
@@ -88,7 +89,7 @@ void db.execute(sql`
 // Idempotent column addition for existing installations that were created before
 // arc_hmac_secret was added to the schema.  PostgreSQL ADD COLUMN IF NOT EXISTS
 // is safe to call multiple times and is a no-op when the column already exists.
-void db.execute(sql`
+if (!CLOUD_PILOT_BUILD) void db.execute(sql`
   ALTER TABLE wup_node_states ADD COLUMN IF NOT EXISTS arc_hmac_secret TEXT
 `).catch(() => {});
 

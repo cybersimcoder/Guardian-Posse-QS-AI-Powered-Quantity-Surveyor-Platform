@@ -30,6 +30,7 @@
  */
 
 import { Router, type Request, type Response } from "express";
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
 import { sendMail } from "../lib/mailer.js";
@@ -62,7 +63,7 @@ function projectNext(values: number[]): number {
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const eiaTableReady: Promise<void> = (async () => {
+export const eiaTableReady: Promise<void> = CLOUD_PILOT_BUILD ? Promise.resolve() : (async () => {
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS eia_digests (
@@ -349,7 +350,7 @@ async function seedRegAlerts() {
   console.log(`[EIA] seeded ${KNOWN_REG_ALERTS.length} regulatory alerts`);
 }
 
-eiaTableReady.then(() => seedRegAlerts()).catch(() => {});
+if (!CLOUD_PILOT_BUILD) eiaTableReady.then(() => seedRegAlerts()).catch(() => {});
 
 // ── Core digest builder ───────────────────────────────────────────────────────
 
@@ -587,7 +588,7 @@ async function checkSchedule() {
   } catch { /* non-fatal */ }
 }
 
-eiaTableReady.then(() => {
+if (!CLOUD_PILOT_BUILD) eiaTableReady.then(() => {
   setInterval(() => { checkSchedule().catch(() => {}); }, 60_000);
 }).catch(() => {});
 

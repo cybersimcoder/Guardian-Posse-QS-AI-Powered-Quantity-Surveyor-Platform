@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-OTW — Operator Threat Watch  GP-#2395–#2404 · GP-NP-146
  * ─────────────────────────────────────────────────────────────────────────────
@@ -70,7 +71,7 @@ function computeWatchScore(threats: Array<{ severity: number; created_at: string
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const otwTableReady: Promise<void> = (async () => {
+export const otwTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS otw_threat_records (

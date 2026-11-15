@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-HAZ — Hub Automation Zapier Bridge (GP-#2955–#2964)
  * FAM-HTV — Hub Timesheet Vision  (GP-#2965–#2974)
@@ -191,7 +192,7 @@ async function runOfflineCheck() {
 }
 
 // Start the watcher (2-min cadence, 30-sec initial delay)
-setTimeout(() => {
+if (!CLOUD_PILOT_BUILD) setTimeout(() => {
   runOfflineCheck();
   setInterval(runOfflineCheck, 2 * 60 * 1000);
 }, 30_000);

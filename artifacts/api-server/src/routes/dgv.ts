@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-DGV — Data Governance & Classification  GP-#2615–#2624 · GP-NP-168
  * ─────────────────────────────────────────────────────────────────────────────
@@ -70,7 +71,7 @@ const GOVERNANCE_POLICIES: { id: string; name: string; category: string; require
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const dgvTableReady: Promise<void> = (async () => {
+export const dgvTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS dgv_assets (

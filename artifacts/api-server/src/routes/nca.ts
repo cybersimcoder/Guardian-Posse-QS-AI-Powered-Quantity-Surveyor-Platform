@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-NCA — Nucleus Codec Attestation Suite (GP-#1673–#1682)
  *
@@ -12,7 +13,7 @@ import { sql } from "drizzle-orm";
 const router = Router();
 
 // ── DB bootstrap ──────────────────────────────────────────────────────────────
-void db.execute(sql`
+if (!CLOUD_PILOT_BUILD) void db.execute(sql`
   CREATE TABLE IF NOT EXISTS nca_sessions (
     id            SERIAL PRIMARY KEY,
     session_id    TEXT NOT NULL UNIQUE,

@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-NCM — Network Configuration Monitor  GP-#2545–#2554 · GP-NP-161
  * ─────────────────────────────────────────────────────────────────────────────
@@ -75,7 +76,7 @@ const RULE_RISKS: { pattern: RegExp; label: string; severity: string }[] = [
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const ncmTableReady: Promise<void> = (async () => {
+export const ncmTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS ncm_devices (

@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-ORM — Operational Risk Management  GP-#2595–#2604 · GP-NP-166
  * ─────────────────────────────────────────────────────────────────────────────
@@ -65,7 +66,7 @@ const KRI_DEFAULTS = [
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const ormTableReady: Promise<void> = (async () => {
+export const ormTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS orm_risks (

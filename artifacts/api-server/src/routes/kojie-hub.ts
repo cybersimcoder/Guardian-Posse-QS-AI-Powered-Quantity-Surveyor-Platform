@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * KOJIE HUB — Personal Command Center
  * Super-admin tier gated to James "Kojie" Collins' three email addresses.
@@ -8196,7 +8197,7 @@ async function ensureFleetTables() {
     );
   `);
 }
-ensureFleetTables().catch(() => {/* non-critical on boot — tables created on first request if absent */});
+if (!CLOUD_PILOT_BUILD) ensureFleetTables().catch(() => {/* non-critical on boot — tables created on first request if absent */});
 
 // ── Helper: extract verified Kojie identity from JWT ─────────────────────────
 function requireKojieEmail(req: Request, res: Response): string | null {

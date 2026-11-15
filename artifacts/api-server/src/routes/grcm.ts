@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-GRC-M — Governance Risk & Compliance Management Hub (GP-#2815–#2824) · GP-NP-188
  *
@@ -49,7 +50,7 @@ const FRAMEWORKS = [
 ];
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-grcmReady = (async () => {
+grcmReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS grcm_policies (
       policy_id   TEXT PRIMARY KEY DEFAULT 'GRC-P-' || substr(gen_random_uuid()::TEXT,1,8),

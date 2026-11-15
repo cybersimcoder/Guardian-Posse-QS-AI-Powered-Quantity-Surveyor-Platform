@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-FCC — Fleet Command Cryptography Suite
  * GP-#2130–#2139 · Patent GP-NP-124 (preparing)
@@ -68,7 +69,7 @@ export type CommandType = typeof COMMAND_TYPES[number];
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 let tablesReady = false;
 
-export const fccTablesReady = (async () => {
+export const fccTablesReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS fleet_commands (

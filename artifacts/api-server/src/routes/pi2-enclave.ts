@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-PTP — Pi2 Pen Testing Enclave  GP-#1766–#1775
  *
@@ -71,7 +72,7 @@ const router = Router();
 
 // ── DB table bootstrap ────────────────────────────────────────────────────────
 let tableReady = false;
-export const pi2TableReady = (async () => {
+export const pi2TableReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS pi2_sessions (

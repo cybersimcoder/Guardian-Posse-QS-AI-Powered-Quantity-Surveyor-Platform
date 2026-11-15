@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SCT — Supply Chain & Third-Party Risk  (GP-#2935–#2944, GP-NP-200)
  * SCTA Vendor Risk Registry · SCTB Supplier Questionnaire Engine · SCTC Contract Compliance Gate
@@ -14,7 +15,7 @@ function crta(payload: object): string {
   return crypto.createHash("sha256").update(JSON.stringify(payload) + Date.now()).digest("hex");
 }
 
-export const sctReady: Promise<void> = (async () => {
+export const sctReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS sct_vendors (
       id             SERIAL PRIMARY KEY,

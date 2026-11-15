@@ -32,7 +32,13 @@ function filesBelow(relativeDirectory) {
   return found.sort();
 }
 
-const apiFiles = filesBelow("artifacts/api-server/dist");
+// These delivery snapshots contain this inventory's own digest. Including them
+// would create a self-hash cycle; the outer publisher-signed archive binds them.
+const snapshots = new Set([
+  "artifacts/api-server/dist/data/sovereign-package-manifest.json",
+  "artifacts/api-server/dist/data/sovereign-package-shared-runtime-integrity.json",
+]);
+const apiFiles = filesBelow("artifacts/api-server/dist").filter(file => !snapshots.has(file));
 const webFiles = filesBelow("artifacts/ai-governance-evidence/dist/public");
 const sdkFiles = filesBelow("lib/nucleus-sdk/dist").filter((file) => file.endsWith(".js"));
 

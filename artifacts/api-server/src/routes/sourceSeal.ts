@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SCS: Sovereign Code Seal
  * GP-#2355 — SCSM: Merkle-tree source-code manifest + CRTA chain seal
@@ -48,7 +49,7 @@ CREATE INDEX IF NOT EXISTS source_code_seals_sealed_at_idx
   ON source_code_seals (sealed_at DESC);
 `;
 
-pool.query(BOOTSTRAP_SQL)
+if (!CLOUD_PILOT_BUILD) pool.query(BOOTSTRAP_SQL)
   .then(() => console.log("[SCS] source_code_seals table ready"))
   .catch((e: Error) => console.error("[SCS] bootstrap error:", e.message));
 

@@ -44,9 +44,24 @@ if (firstAdminPolicy.schema !== "gp.cloud-first-admin-policy.v1" ||
     firstAdminPolicy.enrollmentImplemented !== false) {
   throw new Error("Cloud candidate build must close public first-admin enrollment.");
 }
+const bootPolicy = JSON.parse(fs.readFileSync(
+  path.join(root, api.directory, "dist/cloud-boot-policy.json"), "utf8"));
+if (bootPolicy.schema !== "gp.cloud-boot-policy.v1" || bootPolicy.cloudPilotBuild !== true ||
+    bootPolicy.automaticStartupTasksAllowed !== false ||
+    bootPolicy.governedTrainingWorkerAllowed !== false || bootPolicy.mutableRuntimeRelayAllowed !== false ||
+    bootPolicy.runtimeOverride !== false || bootPolicy.allImportEffectsQualified !== false) {
+  throw new Error("Cloud candidate must suppress automatic migration/seed, worker and relay startup.");
+}
 // Only regenerate the authoritative delivered inventory after all selected builds.
 run("node", ["scripts/generate-sovereign-package-integrity.mjs"]);
 run("node", ["scripts/generate-sovereign-package-integrity.mjs", "--check"]);
+// These snapshots must follow the final delivered-file regeneration, not the
+// earlier API compilation. They describe delivery, not canonical source custody.
+for (const name of ["sovereign-package-manifest.json", "sovereign-package-shared-runtime-integrity.json"]) {
+  fs.mkdirSync(path.join(root, api.directory, "dist/data"), { recursive: true });
+  fs.copyFileSync(path.join(root, api.directory, "src/data", name),
+    path.join(root, api.directory, "dist/data", name));
+}
 const generated = path.join(root, "generated-artifacts");
 fs.mkdirSync(generated, { recursive: true });
 const runtime = fs.mkdtempSync(path.join(generated, ".cloud-api-runtime-"));

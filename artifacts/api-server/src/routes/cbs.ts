@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-CBS — Codebook Sovereignty Suite API
  * GP-#1653–#1662 · Guardian Posse IP
@@ -124,7 +125,7 @@ async function ensureTables() {
       ON cbs_corpus_profiles (approval_status, expires_at, retention_until)
   `);
 }
-ensureTables().catch(console.error);
+if (!CLOUD_PILOT_BUILD) ensureTables().catch(console.error);
 
 const hmac   = (k: string, d: string) => crypto.createHmac("sha256", k).update(d).digest("hex");
 const stateDirectory = () => path.resolve(

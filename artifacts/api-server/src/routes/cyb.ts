@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-CYB — Cybersecurity Operations Center  (GP-#2855–#2864, GP-NP-192)
  * CYBA Alert Triage Engine · CYBB Analyst Workbench · CYBC Playbook Executor
@@ -15,7 +16,7 @@ function crta(payload: object): string {
   return crypto.createHash("sha256").update(JSON.stringify(payload) + Date.now()).digest("hex");
 }
 
-export const cybReady: Promise<void> = (async () => {
+export const cybReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS cyb_alerts (
       id            SERIAL PRIMARY KEY,

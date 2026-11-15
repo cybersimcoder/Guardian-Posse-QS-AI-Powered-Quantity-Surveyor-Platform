@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-AVM — Asset & Vulnerability Manager  GP-#2555–#2564 · GP-NP-162
  * ─────────────────────────────────────────────────────────────────────────────
@@ -51,7 +52,7 @@ const PATCH_SLA: Record<string, number> = {
 };
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const avmTableReady: Promise<void> = (async () => {
+export const avmTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS avm_assets (

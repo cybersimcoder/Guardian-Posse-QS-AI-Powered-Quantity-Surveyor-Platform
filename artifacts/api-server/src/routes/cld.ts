@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-CLD — Cloud Security Posture  GP-#2675–#2684 · GP-NP-174
  * ─────────────────────────────────────────────────────────────────────────────
@@ -85,7 +86,7 @@ const FRAMEWORK_MAP: Record<string, string[]> = {
 };
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const cldTableReady: Promise<void> = (async () => {
+export const cldTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS cld_assets (

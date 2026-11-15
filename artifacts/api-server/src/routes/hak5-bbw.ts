@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-BBW — Bash Bunny Wizard  GP-#2385–#2394  (cpweaeo)
  * ─────────────────────────────────────────────────────────────────────────────
@@ -119,7 +120,7 @@ const LOOT_CONTROL_MAP: Record<string, { cmmc: string[]; nist: string[] }> = {
 
 // ── DB schema bootstrap (BBWA-BBWI) ──────────────────────────────────────────
 
-export const bbwTableReady = (async () => {
+export const bbwTableReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS bbw_device_sessions (

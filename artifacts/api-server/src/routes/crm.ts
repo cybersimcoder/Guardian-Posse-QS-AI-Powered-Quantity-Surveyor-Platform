@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { Readable } from "node:stream";
 import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
@@ -53,7 +54,7 @@ crmRouter.use("/offline-recruiting", offlineRecruitingRouter);
 crmRouter.use(crmClientsRouter);
 
 // ── Runtime column bootstrap for deal-close sealing ──────────────────────────
-if (process.env.NODE_ENV !== "test" || process.env.EPHEMERAL_DATABASE_TESTS === "1") {
+if (!CLOUD_PILOT_BUILD && (process.env.NODE_ENV !== "test" || process.env.EPHEMERAL_DATABASE_TESTS === "1")) {
   pool.query(`
   ALTER TABLE crm_deals
     ADD COLUMN IF NOT EXISTS owner_email TEXT,

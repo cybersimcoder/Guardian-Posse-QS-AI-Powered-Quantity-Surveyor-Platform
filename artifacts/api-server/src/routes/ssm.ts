@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SSM — Supply Chain Security Monitor (GP-#2715–#2724) · GP-NP-178
  *
@@ -36,7 +37,7 @@ const SEED_VENDORS = [
 ];
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-ssmReady = (async () => {
+ssmReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS ssm_vendors (
       vendor_id   TEXT PRIMARY KEY DEFAULT 'SSM-V-' || substr(gen_random_uuid()::TEXT,1,8),

@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-STC — Sovereign Threat Classifier  GP-#2425–#2434 · GP-NP-149
  * ─────────────────────────────────────────────────────────────────────────────
@@ -329,7 +330,7 @@ function autoTriage(severity: number, confidence: number, killChainIndex: number
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const stcTableReady: Promise<void> = (async () => {
+export const stcTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS stc_classifications (
