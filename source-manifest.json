@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "118931c863a9b26e9ec69c1fa85dfaaab4d27d8e",
+  "workspaceCommit": "6f7a96a91dfd44332c431a4bc0ba690dde8fee14",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "3ea57f5367718418ca8912d83bb9ec53dcf3469e3552f76847bac1eea358baf0",
+  "inventorySha256": "7a3880fb6e53badbc0696cd9b3685ff1a6590f78cc92d8903246a389ce30eba8",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -39521,8 +39521,8 @@
     {
       "path": "deploy/google-cloud/CLOUD_BOOT_QUALIFICATION.md",
       "mode": "100644",
-      "bytes": 4157,
-      "sha256": "15d5e9629d719a6a1d803710bbf1634c6e62a26841a842f1621d1fc9ef4bd4f2"
+      "bytes": 4419,
+      "sha256": "c7bcd3ff4a86ba2394f428e002fa0bc1f7552089f946a40a2955edf1b75e88a4"
     },
     {
       "path": "deploy/google-cloud/fresh-cloud-profile.json",
@@ -48893,8 +48893,8 @@
     {
       "path": "scripts/cloud/build-cloud-release.mjs",
       "mode": "100644",
-      "bytes": 5353,
-      "sha256": "455293431c603ddc910b7c9aee64109b56133ad67453db0ab471c9eae2679420"
+      "bytes": 5640,
+      "sha256": "cec9043d2d6c502187afc3e8da98d0411524bd938d118a79e799db2592d8c4e3"
     },
     {
       "path": "scripts/cloud/cloud-release.mjs",

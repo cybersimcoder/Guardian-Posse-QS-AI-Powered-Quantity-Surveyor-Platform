@@ -87,3 +87,8 @@ each reviewed artifact's previewPath and checks that the generated asset base
 matches it. Its shared-runtime inventory uses explicit `--cloud-only` mode;
 native archive hashes remain outside that check. The default inventory command
 still requires and verifies all declared native archives.
+
+Before staging dependencies, the cloud builder prepares the canonical portable
+PDF/OCR build-host tools and runs the existing real text/scanned-resume tests
+with its restricted PATH. This does not qualify the Google target's separately
+installed PDF/OCR tools.

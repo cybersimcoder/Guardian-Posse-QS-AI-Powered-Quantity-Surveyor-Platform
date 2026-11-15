@@ -30,6 +30,10 @@ const build = component => {
   run("pnpm", ["--fail-if-no-match", "--filter", pkg.name, "run", "build"],
     { NODE_ENV: "production", PORT: "5173", BASE_PATH: component.base || "/" });
 };
+// Canonical dependency staging deliberately tests OCR without the Nix PATH.
+// Prepare its maintained portable build-host tools rather than bypassing that
+// test. Target PDF/OCR prerequisites still require independent acceptance.
+run("node", ["scripts/prepare-deploy-pdf-tools.mjs"]);
 run("pnpm", ["--fail-if-no-match", "--filter", "@guardian-posse/nucleus-sdk", "run", "build"]);
 web.sort((a, b) => Number(b.directory.endsWith("/ai-governance-evidence")) - Number(a.directory.endsWith("/ai-governance-evidence")));
 for (const component of web) build(component);
