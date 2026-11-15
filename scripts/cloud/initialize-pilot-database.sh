@@ -66,9 +66,20 @@ install -d -o postgres -g postgres -m 0700 "$MOUNT/postgresql"
 install -d -o postgres -g postgres -m 0700 "$MOUNT/postgresql/15"
 pg_createcluster 15 gppilot --datadir="$MOUNT/postgresql/15/gppilot" \
   --port=5432 --locale=C.UTF-8 --start-conf=auto \
-  --pgoption=listen_addresses=127.0.0.1 \
-  --pgoption=password_encryption=scram-sha-256 \
+  --pgoption="listen_addresses='127.0.0.1'" \
+  --pgoption="password_encryption='scram-sha-256'" \
   -- --data-checksums --auth-local=peer --auth-host=scram-sha-256
+
+# pg_createcluster preserves literal option tokens; parse before daemon startup.
+cd /tmp
+[[ "$(runuser -u postgres -- /usr/lib/postgresql/15/bin/postgres \
+  -D "$MOUNT/postgresql/15/gppilot" \
+  -c config_file=/etc/postgresql/15/gppilot/postgresql.conf \
+  -C listen_addresses)" == 127.0.0.1 ]]
+[[ "$(runuser -u postgres -- /usr/lib/postgresql/15/bin/postgres \
+  -D "$MOUNT/postgresql/15/gppilot" \
+  -c config_file=/etc/postgresql/15/gppilot/postgresql.conf \
+  -C password_encryption)" == scram-sha-256 ]]
 
 install -d -m 0755 /etc/systemd/system/postgresql@15-gppilot.service.d
 printf '[Unit]\nRequiresMountsFor=/srv/guardian-posse\n' \

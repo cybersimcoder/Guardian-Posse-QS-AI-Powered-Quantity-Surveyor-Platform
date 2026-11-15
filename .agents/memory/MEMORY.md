@@ -1,6 +1,6 @@
 - [Canonical QS source repository](canonical-qs-source-repository.md) — use the original Guardian Posse QS repository's master, not the separate production repository's main.
 - [Alderwake narrative scope](alderwake-instructional-style.md) — supplied historical answers govern; keep source tracking and preparation framing out of Ruth's story.
-- [Guardian Posse Google Cloud target](platform-google-cloud-target.md) — reuse creatorvault-467515; preserve billing/IAM; synthetic-first cloud release; keep receiver separate.
+- [Government cloud deployments](government-cloud-deployments-index.md) — Google target and pilot budget, Azure CUI scope, and PostgreSQL host configuration lessons.
 - [Capability marketing scope](capability-marketing-scope.md) — market custom application development and calculators, not project controls services.
 - [Zo and governed GP integration](zo-governed-integration-boundary.md) — Zo initiates; synthetic pairing is separate from source admission and never grants device authority or raw-data custody.
 - [Secure-comms enrollment authority](secure-comms-enrollment-authority.md) — both admin groups stay workspace-separated; pending registration never supplies enclave membership or tenant admission.
@@ -155,5 +155,4 @@
 - [Project-first customer entry](project-first-customer-entry.md) — start with the customer's project and approved inputs; connected tools and human review, not automatic ingestion everywhere.
 - [Nuclear air-monitoring workflow](nuclear-air-monitoring-workflow.md) — 13 continuous iCAMs; weekly downloads become location-based daily averages and charts, with a Hub sandbox.
 - [Shared verifier CLI entrypoints](shared-verifier-cli-entrypoints.md) — bundled ESM imports must not mistake API startup for an offline verifier invocation.
-- [Azure DoD CUI scope](azure-dod-cui-scope.md) — migration targets defense-contract CUI; Azure Government remains a proposed path, not compliance or transfer approval.
 - [Hub and Pi log explanations](hub-pi-log-explanation-boundary.md) — local-only advisory explanations stay separate from original logs, cloud Q&A, repair authority and GitHub CI.

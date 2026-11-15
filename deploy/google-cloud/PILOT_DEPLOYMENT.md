@@ -79,6 +79,14 @@ before selecting a fix. Do not rerun initialization, reformat, remove the cluste
 or infer that this is a password or data-corruption problem. Guard tests are
 synthetic checks, not evidence of database startup, backup or recovery.
 
+The returned diagnostics identify a configuration parse error near `.0` and
+show `listen_addresses = 127.0.0.1` without PostgreSQL string quotes. Directory
+permissions and the ext4 mount were reported as expected. Initialization now
+supplies literal quotes and parses configuration before service startup.
+`scripts/cloud/repair-pilot-postgres-quoting.sh` backs up the existing config,
+corrects only the known listener/encryption values, checks parsing, then starts
+and verifies the existing cluster. Target execution of this repair is pending.
+
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
 workspace-authenticated queries.
