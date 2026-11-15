@@ -209,8 +209,22 @@ The diagnostic version keeps the same restrictions, logs startup/phase markers
 to the journal instead of SSH-attached pipes, uses direct numeric IPv4 sockets,
 and adds an eight-second Python traceback watchdog. It limits exec startup to
 ten seconds, retains the twenty-second runtime cap, prints the selected unit's
-journal even on failure, and preserves the failed exit status. Its target
-execution is pending; local mocked checks are not cgroup/BPF evidence.
+journal even on failure, and preserves the failed exit status.
+
+The operator returned a second timeout: `start operation timed out` with
+Type=exec and no `PROBE_PYTHON_STARTED` marker. This points to pre-execution
+service setup, not a demonstrated network-policy failure. Stop rerunning the
+same network check without narrowing the startup problem.
+
+`scripts/cloud/diagnose-pilot-service-startup.sh` compares bounded `/usr/bin/true`
+controls: minimal, dynamic-user-only, full dynamic-user sandbox, and the same
+sandbox under local numeric UID/GID 65534 if those are present in the local
+account files. It reads only the account-lookup configuration and service
+diagnostics, inspects a stalled process's wait channel, and changes no persistent
+accounts or service configuration. The minimal controls deliberately vary
+sandbox properties but never execute application code or perform networking.
+Every service exit is reported independently; overall diagnostic completion is
+not a network-enforcement verdict. Target results are pending.
 
 This qualification is still pending on the VM. Even a successful probe would
 prove only that temporary unit's tested restrictions, not that the eventual API
