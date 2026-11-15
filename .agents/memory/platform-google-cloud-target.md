@@ -86,6 +86,19 @@ exercise the real binding report against its actual startup consumer, reject
 older-generation counts, and verify the emitted phase-report identity before
 asking an operator to run the handoff.
 
+The operator selected **VM-local accounts** for the private Google pilot.
+Keep that identity store separate from hosted accounts and do not copy the
+workspace's hosted authentication credentials.
+
+**Why:** The selected pilot must retain the existing no-egress boundary;
+local identities avoid making hosted identity connectivity a prerequisite.
+
+**How to apply:** Qualify both the API identity mode and every delivered
+browser build. A server's local-auth setting cannot reconfigure a frozen
+browser bundle compiled for hosted sign-in. Check the actual signed browser
+entrypoints before signing or calling a deployment usable; local-account
+password login is not permission to enable login-free Hub access.
+
 If the operator cannot find the Cloud Shell terminal's Upload control, use
 **Open Editor → Explorer → right-click the home folder → Upload Files**.
 Keep subsequent operator commands self-contained.
