@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "8f22c00de1dd5372a0229ad267146af326a80c0f",
+  "workspaceCommit": "2cd04dc376de5cd549214bd1a589892201f343dd",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "adc3f0620f332954908888b213208dc9271f133de8e663fb0393e526c438a59b",
+  "inventorySha256": "d87881a15258d2cc6fa71a9e8c5e848ce6f8eb26583e13350bea9065fb4dc6d0",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40085,8 +40085,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 276837,
-      "sha256": "f20c02e1391098536d9f28ceb66b36228e62b3012c16180ff9a53a33f08b5b4d"
+      "bytes": 277693,
+      "sha256": "196cba0901c1957eda61637aa04cb3c40a85e971ae049cf8b06eb66a4e011efc"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -49817,20 +49817,20 @@
     {
       "path": "scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md",
       "mode": "100644",
-      "bytes": 37810,
-      "sha256": "8ee5eec7ba153e8ca06f518166476908251c689d0a4e4dce016be54e88a53c8c"
+      "bytes": 39618,
+      "sha256": "ca886a8561377e7da5c88a74ac5ebdf50ecbce5b1c229dbef504dddbaecb4672"
     },
     {
       "path": "scripts/offline/core-release/FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md",
       "mode": "100644",
-      "bytes": 9924,
-      "sha256": "9d82144f146e8fb508f5995ee9081ec0dce434db3a66968f87192cbe946b00a1"
+      "bytes": 14355,
+      "sha256": "1c672c79b3b0759ade698ab00b2eabcc39d1ffef10f6ee73e63d3939a46fd3c9"
     },
     {
       "path": "scripts/offline/core-release/frozen-workspace-assembly.mjs",
       "mode": "100644",
-      "bytes": 11523,
-      "sha256": "9acdb0257b6068879afb9f8874f812fc55e71af629ed262949db97f5ee8ce975"
+      "bytes": 13192,
+      "sha256": "b2901cffbf2e93db48f4c4e8fabb8b7581601c262ce6cff4925deb6022fe7885"
     },
     {
       "path": "scripts/offline/core-release/import_mac_installer_certificate.py",
@@ -50077,6 +50077,12 @@
       "mode": "100644",
       "bytes": 5431,
       "sha256": "7d29c0691437ae2313ef03bf4f54c32f6cfd9fec8287f43f31a2d2d4892c3ca5"
+    },
+    {
+      "path": "scripts/offline/core-release/project-source-alias.mjs",
+      "mode": "100644",
+      "bytes": 11771,
+      "sha256": "001854bb13b00b67158c52b7c6de1abe179acb9592a9f03aafe7ba0fe729ac45"
     },
     {
       "path": "scripts/offline/core-release/PUBLIC_DEPENDENCY_MARKER_REVIEW.md",
@@ -50473,6 +50479,12 @@
       "mode": "100644",
       "bytes": 38480,
       "sha256": "b2a3645880d5503830646d232688308f4ebfe1307d62731bbb824400e4ce9ae0"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/source-alias-projection.test.mjs",
+      "mode": "100644",
+      "bytes": 17481,
+      "sha256": "2516a715c0d6665759104bcc010020ca3645410a2eb776925223402790d8cd16"
     },
     {
       "path": "scripts/offline/core-release/tests/stage-pnpm-build-tool.test.mjs",

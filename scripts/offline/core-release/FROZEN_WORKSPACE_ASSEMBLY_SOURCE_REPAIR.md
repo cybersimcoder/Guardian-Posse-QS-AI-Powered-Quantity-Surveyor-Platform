@@ -143,9 +143,9 @@ approval and activation flag remains false or `NOT_GRANTED`.
 The strict workspace scanner also refuses non-package source aliases, even if
 they are unselected. The repository's `artifacts/guardian-qs/public/kojie-tools`
 source alias is not a node_modules package link. A complete raw workspace with
-that alias cannot be admitted unchanged; any future preprocessing/projection
-needs separate review. No alias removal, flattening or guard relaxation is
-implemented here.
+that alias cannot be admitted unchanged. The mapper does not remove or flatten
+it; the separately scoped source-only projection below handles one exact
+transformation without changing the ordinary scanner's acceptance contract.
 
 Source-runner verification:
 
@@ -158,3 +158,75 @@ runtime bytes and inventories. They exercise exact mapping, all frontend
 discovery, required entries, assets/dependency completeness, relative links,
 unreviewed inputs, pins, privacy, architecture headers, post-scan drift and CLI
 refusals. They do not qualify the real Mac, installed graph or customer release.
+
+## Source-only public-alias projection
+
+`project-source-alias.mjs` provides `planSourceAliasProjection` (read-only) and
+`projectSourceAlias` (explicit-consent, fresh private source-fixture output).
+Direct CLI execution refuses; no native handoff or producer is enabled.
+
+The separate `reviewSourceAliasProjectionInput` inventory entry recognizes only
+`artifacts/guardian-qs/public/kojie-tools` with the exact relative target
+`../../kojie-tools/public`. It records that omission explicitly in a distinct
+`gp.source-only.alias-projection-input.v1` schema. It rejects a missing link,
+directory replacement, changed target, linked target ancestry or any other
+non-package link. Ordinary `reviewFrozenWorkspace` still has no exclusion
+option and rejects the raw input. The generic assembler rejects this new input
+schema. Existing native entries and resource-link guards remain enforced.
+
+Before any output, the projector requires a clean externally pinned source,
+separate input/record roots, an externally hash-pinned exact projection-input
+review and an externally hash-pinned retained build receipt. The receipt must
+declare matching source, completed-but-not-accepted ARM64 Mac builds, disabled
+hooks and unchanged original source. Its hash-bound complete artifact inventory
+must have unique safe rows whose bytes are present in the input. These are
+**operator-pinned declarations and bytes, not independent build attestation**.
+
+The public target's complete tracked regular-file set must exactly match both
+the input target directory and the built Guardian QS `dist/public/kojie-tools`
+tree. Each asset's size, SHA-256 and normalized 0644 mode must match pinned
+source; built bytes must also appear in the retained artifact inventory. Missing,
+extra, changed or linked assets refuse. No fixed count of 89 is hardcoded:
+89 was the reviewed baseline's asset count, and a disposable installed-Vite
+public-copy fixture matched all 89 byte-for-byte. That fixture was not a full
+customer build.
+
+Projection needs separate `EXPLICIT_FRESH_SOURCE_ALIAS_PROJECTION` consent.
+It claims a new private output exclusively and copies regular input files,
+directories and reviewed workspace-package links without executing them.
+Only the exact source alias and the already documented two installer-cache
+metadata classes are omitted. The source, original frozen input, alias, lock
+and build records remain untouched. No arbitrary omission list, link following,
+flattening, content exception, manager action or fallback is accepted.
+
+After copying, recheck original inputs, source and record pins, then run the
+**ordinary unmodified acceptance rules** on the projected workspace. Compare
+its complete review against the expected transformation. The output contains
+`workspace-review.json`, `alias-transformation.json` and a guarded
+`projection-receipt.json`, binding source/input/build/artifact/output hashes,
+matched assets, the exact omitted alias, excluded installer metadata and retained
+package links. This review composes with the unchanged PR90 mapper.
+Failures retain stopped output; occupied paths/records are not overwritten.
+Receipt replacement or hardlink attempts cannot redirect writes to input files.
+`copyAttempted` and `copyCompleted` distinguish copy activity from verification.
+This assumes an idle trusted host; it is not an OS sandbox or crash/power-loss
+recovery protocol and does not defeat a malicious same-user process.
+
+Source-only verification:
+
+```sh
+node --test scripts/offline/core-release/tests/source-alias-projection.test.mjs
+```
+
+Fifteen focused synthetic tests pass without skips, covering plans, exact copying,
+ordinary scanner/assembler refusal, altered/missing/lookalike aliases, missing/
+changed/extra assets, record/source/hash bindings, unexpected links/private
+content, separate consent, output containment, drift, occupied records, receipt
+hardlinks, mapper composition and CLI refusal.
+
+No actual retained Mac build or installed Hub was projected in this work.
+The new helper is not wired into a native producer. Existing private-content
+matches still fail, and full selected import/export/peer/data/native ABI
+qualification is still missing. All approval and release flags remain
+`NOT_GRANTED` or false. A successful source-fixture projection is not permission
+to replay a consumed procedure, access keys, sign, notarize, install or publish.

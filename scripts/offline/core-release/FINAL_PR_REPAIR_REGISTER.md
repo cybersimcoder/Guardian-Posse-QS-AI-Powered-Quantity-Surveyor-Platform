@@ -508,6 +508,34 @@ unchanged. This follow-up does not sign, notarize, install, publish or mark
 anything release-ready. See `FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md` for the
 data contract; WI-SIGN-40 remains the single operator reference.
 
+## Source-only public-alias projection follow-up
+
+The approved follow-up adds a separate exact public-alias input-review schema and
+`project-source-alias.mjs`. Normal frozen review still rejects the raw alias and
+accepts no exclusion option; the generic/fixed native entries do not gain a
+bypass. The projector binds the exact alias, clean pinned source, full public
+asset set, externally pinned raw review and retained build/artifact records.
+It requires all recorded artifacts in the input and exact source/input/built
+asset equality before any output. Receipt declarations are not independently
+attested native builds.
+
+With explicit separate source-projection consent, the helper creates a new
+private view, preserving files/package-link geometry while omitting only the
+known source alias and existing installer-cache exclusions. It rechecks original
+inputs and runs normal strict review on output, then emits hash-bound review,
+transformation and guarded terminal receipt files. Original source, input alias,
+records and working Hub are not edited. Direct CLI execution refuses.
+
+**15 focused synthetic tests passed, zero skipped**, including mapper composition,
+ordinary-entry refusal, missing/changed/extra assets, altered aliases, unsafe
+links, pin/count/record mismatches, output containment, drift, occupied records
+and receipt hardlink protection. A separate disposable installed-Vite copy
+fixture matched all 89 baseline public assets; it was not a customer build.
+No actual Mac build was projected. The helper did not execute product payloads,
+run a dependency install or access keys. Native producer/tool/authority composition, fresh content
+review, full graph/ABI acceptance, signatures and target acceptance remain
+unqualified. Historical procedures and consumed attempts remain immutable.
+
 ## Final-PR checklist
 
 - [ ] Include maintained repairs, focused regressions, operator SOP changes and this register.

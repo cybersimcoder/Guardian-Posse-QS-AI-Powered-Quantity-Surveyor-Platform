@@ -10,12 +10,14 @@ const SCHEMA = "gp.frozen-workspace.assembly-review.v1";
 const privateHeader = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/;
 const installerMetadata = rel => /(?:^|\/)node_modules\/(?:\.modules\.yaml|\.pnpm-workspace-state-v1\.json)$/.test(rel);
 const validPin = s => /^[a-f0-9]{64}$/.test(s ?? "");
+const SOURCE_ALIAS = "artifacts/guardian-qs/public/kojie-tools";
+const SOURCE_ALIAS_TARGET = "../../kojie-tools/public";
 
-function scan(root, expectedRootLockSha256) {
+function scan(root, expectedRootLockSha256, sourceAliasProjection = false) {
   directory(root);
   insist(validPin(expectedRootLockSha256), "EXTERNAL_ROOT_LOCK_HASH_REQUIRED");
   const files = [], directories = [], links = [], excludedInstallerMetadata = [], names = new Set();
-  let bytes = 0, entries = 0;
+  let bytes = 0, entries = 0, omittedSourceAlias;
   function walk(parent, prefix = "") {
     for (const name of fs.readdirSync(parent).sort()) {
       const rel = relative(prefix + name), file = path.join(root, rel);
@@ -25,6 +27,18 @@ function scan(root, expectedRootLockSha256) {
       insist(!rel.split("/").some(p => /^(?:\.git|\.ssh|\.aws|\.gnupg|\.env(?:\..*)?)$/i.test(p)) &&
         !/\.(?:p12|pfx|keychain(?:-db)?)$/i.test(rel), "PRIVATE_TREE_INPUT_REFUSED");
       const st = fs.lstatSync(file);
+      if (sourceAliasProjection && rel === SOURCE_ALIAS) {
+        insist(st.isSymbolicLink() && [0, process.getuid()].includes(st.uid) &&
+          fs.readlinkSync(file) === SOURCE_ALIAS_TARGET, "EXACT_SOURCE_ALIAS_REQUIRED");
+        directory(path.join(root, "artifacts/kojie-tools/public"));
+        const after = fs.lstatSync(file);
+        insist(after.isSymbolicLink() && after.ino === st.ino && after.dev === st.dev &&
+          after.mtimeMs === st.mtimeMs && after.ctimeMs === st.ctimeMs &&
+          fs.readlinkSync(file) === SOURCE_ALIAS_TARGET, "SOURCE_ALIAS_CHANGED");
+        omittedSourceAlias = { path: rel, target: SOURCE_ALIAS_TARGET,
+          sha256: hash(Buffer.from(SOURCE_ALIAS_TARGET)) };
+        continue;
+      }
       if (st.isSymbolicLink()) {
         insist([0, process.getuid()].includes(st.uid), "UNSAFE_WORKSPACE_LINK_OWNER");
         const match = /(?:^|\/)node_modules\/((?:@[a-z0-9._-]+\/)?[a-z0-9._-]+)$/.exec(rel);
@@ -75,7 +89,9 @@ function scan(root, expectedRootLockSha256) {
   insist(links.every(link => paths.has(
     path.relative(root, path.resolve(path.dirname(path.join(root, link.path)), link.target, "package.json")))),
   "WORKSPACE_LINK_MANIFEST_NOT_IN_INVENTORY");
-  return { files, directories, links, excludedInstallerMetadata };
+  if (sourceAliasProjection) insist(omittedSourceAlias, "EXACT_SOURCE_ALIAS_REQUIRED");
+  return { files, directories, links, excludedInstallerMetadata,
+    ...(sourceAliasProjection ? { omittedSourceAlias } : {}) };
 }
 
 function reviewOptions(options) {
@@ -90,8 +106,23 @@ export function reviewFrozenWorkspace(options) {
   catch (error) { throw Error(/^[A-Z0-9_]+$/.test(error.message) ? error.message : "WORKSPACE_REVIEW_FAILED"); }
 }
 
+export function reviewSourceAliasProjectionInput(options) {
+  try {
+    insist(options && Object.keys(options).every(k => ["inputRoot", "expectedRootLockSha256"].includes(k)),
+      "UNSUPPORTED_PROJECTION_REVIEW_OPTION");
+    return { ...reviewResult(options, scan(directory(options.inputRoot), options.expectedRootLockSha256, true)),
+      schema: "gp.source-only.alias-projection-input.v1" };
+  } catch (error) {
+    throw Error(/^[A-Z0-9_]+$/.test(error.message) ? error.message : "ALIAS_PROJECTION_REVIEW_FAILED");
+  }
+}
+
 function review(options) {
   const { tree } = reviewOptions(options);
+  return reviewResult(options, tree);
+}
+
+function reviewResult(options, tree) {
   return {
     schema: SCHEMA, expectedRootLockSha256: options.expectedRootLockSha256, ...tree,
     evidenceBasis: "CURRENT_EXACT_BYTE_INVENTORY_NOT_INSTALL_EXECUTION_OR_AUTHORIZATION",
