@@ -4,6 +4,7 @@ description: Focused runtime, dependency, serialization and source-validation le
 ---
 
 - [Packaged cloud API qualification](cloud-api-cold-start-boundary.md) — test outside the workspace; isolated namespace quirks and metadata versus canonical-source custody.
+- [Package-manager runtimes](package-manager-runtime-selection.md) — a fixed pnpm shebang can differ from the Node runtime selected for child builds.
 - [JSON calendar dates](json-calendar-date-validation.md) — generated Date validators can reject valid JSON date strings; normalize strictly and test the HTTP boundary.
 - [Generated API declarations](generated-api-declaration-refresh.md) — this workspace's codegen does not build declarations; refresh libs before leaf typechecks.
 - [Drizzle table-filter enum safety](drizzle-table-filter-enums.md) — reduced-schema pushes can target unrelated global enums and exit zero after a database error.
