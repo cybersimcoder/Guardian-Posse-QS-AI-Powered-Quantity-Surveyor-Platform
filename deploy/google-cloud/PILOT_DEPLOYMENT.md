@@ -568,6 +568,61 @@ launcher is `scripts/cloud/run-pilot-startup-from-cloudshell.sh`. It targets
 only `creatorvault-467515`, leaves signed payloads/verifiers unchanged and
 allows up to 20 minutes for bounded checks and control cleanup.
 
+### Node/Sharp synthetic native compatibility — prepared, VM result pending
+
+`scripts/cloud/check-pilot-native-compatibility.py` is a separate readable,
+operator-admitted diagnostic, not an API entrypoint or an activation mechanism.
+Its launcher is `scripts/cloud/run-pilot-native-from-cloudshell.sh`.
+Upload only the Python helper to Cloud Shell home. The launcher accepts only
+the exact checksum-matching bytes among up to 32 matching home-directory
+filenames, including numbered upload copies. It streams those bytes through
+IAP only to `creatorvault-467515` / `us-central1-a` / `gp-cloud-pilot-1`;
+it does not install packages, rebuild, re-sign, restage or alter the API unit.
+
+The helper independently pins the already qualified startup-control source,
+which pins the binding verifier and archive verifier. It validates the locked
+runtime account, takes the existing private startup lock, and requires the
+real API unit to remain disabled/inactive with its complete qualified policy.
+The observed root-owned Node executable digest is read before and after the
+probe; it is reported as an observation, not as a publisher signature or an
+independently authorized new runtime identity.
+
+A uniquely named temporary oneshot control is derived from the qualified
+harmless binding-control template, changing only its ExecStart from echo to
+the installed Node binary and a root-owned read-only diagnostic script.
+The control retains UID 999 / GID 994, no extra groups, all prior sandbox/IP
+restrictions and the privileged binding-verification pre-start command.
+The diagnostic-only control does not carry the API activation-denial command;
+the real API unit retains that command unchanged. The loaded temporary unit
+must match the qualified restrictions and exact diagnostic command before
+it is started. No API enable/start/restart/stop is issued.
+
+The JavaScript asserts the target Node version, Linux/x64 platform, executable,
+working directory and runtime identity. It resolves Sharp from the bound API
+component without importing `dist/index.mjs`, requires Sharp's resolved code
+and loaded native-addon paths to stay within that component, then performs
+an in-memory 2x2 RGBA PNG roundtrip with exact pixel equality and a 1x1 resize.
+It reports actual Node ABI/N-API, Sharp and libvips versions. No customer
+image, network request, database access, credential file or application
+scheduler is used. A 30-second JavaScript deadline and existing bounded unit
+start/stop limits apply; this is not a worst-case timing qualification.
+
+The helper requires both successful systemd execution and a fresh binding
+marker plus exactly one validated native-result record. It stops/removes only
+its own temporary unit and script, then rechecks the Node digest, complete
+extracted binding and inactive/disabled API. Modified cleanup files are
+preserved rather than blindly deleted; interruption can leave scoped
+diagnostic artifacts for review.
+
+Expected success is `PILOT_NODE_SHARP_SYNTHETIC_PASSED_NOT_ACTIVATED`,
+with `bindingReverifiedAfterProbe: true`, `temporaryControlCleaned: true`,
+`serviceEnabled: false`, `applicationStarted: false`, and
+`activationBlocked: true`. Twenty-six local tests exercise policy/report rejection,
+cleanup, launcher selection and the exact image-operation sequence with the
+workspace's Sharp library. They do not establish Node 24 compatibility on the
+VM; the workspace uses Node 20. Authentication, application schema, other
+application behaviors and live-data admission remain outside this probe.
+
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
 workspace-authenticated queries.
