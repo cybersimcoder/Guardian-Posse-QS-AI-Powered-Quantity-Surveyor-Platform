@@ -128,6 +128,10 @@ and network policy before any separately approved application-start test.
 
 ## Next controlled sequence
 
+The first-admin evidence and negative/positive admission matrix are prepared
+in [PILOT_FIRST_ADMIN_AUTH_QUALIFICATION.md](PILOT_FIRST_ADMIN_AUTH_QUALIFICATION.md).
+They do not modify or qualify the installed signed release.
+
 1. Resolve identity ownership and first-admin admission without moving
    workspace credentials into the VM or expanding outbound access.
 2. Extract a complete exact-release schema/privilege plan and rehearse it
