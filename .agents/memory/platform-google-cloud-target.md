@@ -14,7 +14,8 @@ Guardian Posse project we were working on.” This supersedes the earlier reques
 for a new organization, billing account, and projects.
 
 **How to apply:** Preserve existing organization, billing linkage, permissions,
-resources, and data. Do not ask for a new identity domain or recreate the account.
+resources, and data. Do not infer permission to recreate or migrate the existing
+project from a request to establish its managed identity.
 Freshly verify project identity, billing state, effective permissions and
 inventory read-only before proposing incremental infrastructure changes.
 The user's billing/IAM statements are reports, not independently witnessed
@@ -161,3 +162,17 @@ services and would not establish product-owned lock custody.
 **How to apply:** Put privileged installation locks in a dedicated, root-owned
 0700 directory beneath the trusted runtime directory. Reject conflicting
 ownership, links or permissions instead of repairing shared host paths.
+
+For Cloud Identity onboarding, the operator explicitly clarified:
+“I'm not trying to recover an account I'm trying to create one that works
+with cloud identity that's it.” This clarification governs the identity
+onboarding request without authorizing project/billing/resource replacement.
+
+**Why:** Steering a domain-in-use signup problem into password recovery
+misidentified the requested task and prolonged the setup loop.
+
+**How to apply:** Use the Cloud Identity creation path and Google's
+[domain-in-use signup assistance](https://support.google.com/a/contact/domain_in_use)
+when the chosen domain is already claimed. Do not select a forgotten-password
+issue unless the operator actually reports it. Do not assume a new subdomain
+avoids existing tenant/domain conflicts or grants access to the existing project.
