@@ -40,10 +40,23 @@ with no external IP. The resolved image was
 `debian-12-bookworm-v20261109`. The script reached `FOUNDATION_CREATED` after
 its private-address/service-account/Secure-Boot assertions. This is
 operator-returned evidence, not a direct workspace cloud readback.
-VM, disk and NAT billing can now accrue. Budget alerts, guest IAP access,
-guest filesystem sizing, backup configuration, application installation and
-database initialization are not yet verified or completed. A boot-disk size
-warning requires inspecting the guest filesystem, not automatic repartitioning.
+VM, disk and NAT billing can now accrue. The operator then returned successful
+IAP SSH output: Debian 12 x86_64, a 30-GiB mounted root filesystem with 26 GiB
+available, a separate 50-GiB disk with no filesystem shown, and 7.8 GiB RAM.
+The root filesystem already expanded; do not repartition or resize it.
+SSH-key generation and the optional NumPy warning did not block access.
+Budget alerts, backup configuration, application installation and database
+initialization remain incomplete.
+
+Next guest prerequisite script: `scripts/cloud/prepare-pilot-guest.sh`.
+It installs PDF/OCR tools, the PostgreSQL client (not a server/cluster),
+and Node 24.22.3 at an absolute, root-owned runtime path, checking the upstream
+Linux-x64 archive against its reviewed SHA-256. Node 24 is a target runtime
+candidate, not a claim that the Node-20-built API is already qualified on it.
+No signed payload bytes are modified. Nginx is masked before package installation;
+the script does not format a disk, start the application or initialize a database.
+The hash was read from https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt;
+the installation URL uses the explicit version, not the floating latest path.
 
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
