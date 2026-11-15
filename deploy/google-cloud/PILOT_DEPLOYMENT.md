@@ -309,6 +309,51 @@ modules, routing, restart/restore, and whole-application acceptance remain open.
 The signed runtime contains a native Sharp module; Node 24 target compatibility
 is not established by its successful Node 20 build.
 
+### Durable offline signature verifier — prepared, target installation pending
+
+`scripts/cloud/verify-pilot-release.py` embeds the already approved public
+publisher key, SPKI fingerprint and exact manifest digest independently of the
+release. Its cryptographic verifier matches the existing product verifier
+verbatim. It does not contact KMS, read a private key, or re-sign anything.
+The static approved key pin is not a live revocation-status check.
+
+The installed CLI takes no path or trust arguments and requires root on
+`gp-cloud-pilot-1` with the data volume mounted. It checks root ownership,
+non-writable-by-group/other ancestors, no symlinks or hardlinked release files,
+the existing P-256 signature, all listed hashes and sizes, exact inventory and
+file stability across verification. Temporary verifier metadata is kept under
+the trusted `/run` directory, not an inherited `TMPDIR`; Node receives a minimal
+environment with no inherited preload options. Only the embedded signature
+verifier runs; application archives stay compressed.
+
+`scripts/cloud/run-pilot-signature-install-from-cloudshell.sh` reads one uploaded
+helper into memory, verifies its exact SHA-256, and streams those same bytes
+through IAP to isolated root Python in `creatorvault-467515`. The helper is
+operator-admitted installation tooling, not a new publisher-signed release.
+Its checksum is a transport-integrity check, not another signature authority.
+Download `scripts/cloud/verify-pilot-release.py` from workspace Files and upload
+it to Cloud Shell home through the working Editor route; the existing ZIP and
+staged release must not be transferred or staged again.
+
+Installation first verifies the existing release, then installs read-only bytes
+at `/usr/local/libexec/guardian-posse-cloud/verify-pilot-release.py` without
+overwriting a different existing file. Exact-file retries are idempotent.
+It runs the installed file in a fresh isolated Python process before reporting
+`PILOT_SIGNATURE_VERIFIER_INSTALLED_NOT_WIRED`. If a later check fails, installed
+tooling is preserved for review, not automatically removed.
+
+Twenty-two verifier/installation fixtures and four exact-launcher tests passed
+locally. A separate local rehearsal reverified the real publisher signature,
+16 files and 11 components; it did not qualify VM ownership or permissions.
+Target installation/readback is pending.
+
+This is durable verification of signed **archives**, not extracted executable
+bytes. No application service or `ExecStartPre` is installed or enabled here.
+The eventual pre-start admission must also bind the safely extracted runtime to
+the signed payloads; invoking this archive-only check alone would be incomplete.
+Application startup, safe extraction, native-module compatibility and all other
+acceptance gates remain outstanding.
+
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
 workspace-authenticated queries.
