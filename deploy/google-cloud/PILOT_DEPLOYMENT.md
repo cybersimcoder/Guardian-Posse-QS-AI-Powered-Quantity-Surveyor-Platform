@@ -241,6 +241,18 @@ existing subnet, with `completed_steps: []`. That report does not justify changi
 CIDRs or rerunning the helper. Its contents and actual resource state have not
 been independently inspected here; preserve the existing pilot network.
 
+A later operator attachment superseded that helper's blocked-only status: it
+reported an applied cross-project network, subnet and bidirectional peering
+between `cpwe-ai-pcaas` and this pilot, plus a VM target tag and ingress rule
+allowing TCP 5432 from `10.91.0.0/26` to `10.90.0.2/32`. Both peerings were reported
+ACTIVE; database connectivity and application readiness were explicitly untested.
+This conflicts with the approved single-project scope. Do not treat it as approved
+expansion, rerun the helper, change PostgreSQL's loopback listener, or automatically
+delete the reported resources. First obtain read-only pilot-side peering,
+firewall and VM-tag readback and review the discrepancy with the operator.
+This attachment repeated the original four startup-control results, not the new
+split controls; no new startup or isolation qualification follows from it.
+
 This qualification is still pending on the VM. Even a successful probe would
 prove only that temporary unit's tested restrictions, not that the eventual API
 service has them installed or that background timers are disabled. Permanent
