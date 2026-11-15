@@ -1,0 +1,117 @@
+# Signed cloud candidate — proposed first deployment
+
+## Decision required before provisioning
+
+The operator requested deployment after the publisher signature was verified.
+The existing USD 3/month approval covers signing only. The proposal below needs
+separate approval for an operating target of USD 100/month, including the existing
+signing key. This is an estimate and operating authorization, not a provider hard
+cap or permission for unbounded usage. No resources are provisioned by this file.
+
+Use only `creatorvault-467515`. Preserve existing resources, billing and IAM.
+Exclude `cpwe-ai-pcaas`. Do not run the legacy Cloud Build deployment: it targets
+another project by default, does not package the selected scope, and enables
+public access.
+
+## Proposed acceptance topology
+
+- Region: `us-central1`, subject to operator approval and capacity checks.
+- One Linux x86-64 Compute Engine `e2-standard-2` VM, 2 vCPU / 8 GiB RAM.
+- No external VM IP; private subnet and narrowly scoped firewall rules.
+- Operator access using IAP and existing authorized identities. No public SSH,
+  public application ports, downloaded service-account keys, or broad IAM grants.
+  If required access is absent, stop and request a scoped decision.
+- Public Cloud NAT for bounded installation/update egress; NAT is not an egress
+  allowlist. Define and test actual outbound policy separately.
+- Approximately 80 GiB total balanced persistent disk, with a separate data disk
+  where practical. Do not attach or modify existing application/data disks.
+- Native Node runtime, systemd services, nginx, and required PDF/OCR utilities.
+  No dependency on development servers or Replit workspace proxying.
+- API and all ten signed frontend payloads, preserving their manifest base paths.
+- Fresh, local-only PostgreSQL database on this VM for synthetic acceptance.
+  This is not approval to migrate or copy an existing database.
+- Controlled backup storage, database dumps and an actual restore exercise.
+  Disk snapshots alone are not proof of application-consistent recovery.
+- No automatic external AI, recruiting, email, voice, payments or relay traffic.
+  Inventory worker defaults and enforce disabled outbound effects before startup.
+
+This single-VM design has a single failure domain. It has no production HA/SLA
+claim and is not the final live-data database design. The initial operator-only
+access path is not a public customer launch.
+
+## Monthly planning estimate
+
+Assumptions: approximately 730 running hours, one VM, one NAT IP, 80 GiB balanced
+disk, small synthetic backups, low traffic, bounded log retention, no paid support
+or commitments. USD estimates exclude taxes and currency conversion.
+
+| Item | Planning allowance |
+| --- | ---: |
+| E2 VM compute | $50 |
+| Balanced persistent disk | $8 |
+| Public NAT hourly charge and one NAT IP, excluding traffic | $5 |
+| Backup and release storage | $5 |
+| Logging and network traffic contingency | $15 |
+| Existing shared-HSM signing version and bounded operations | $3 |
+| Remaining estimate contingency | $14 |
+| Proposed monthly operating target | $100 |
+
+Public NAT for one VM is not the flat 32-plus-VM gateway maximum: the current
+published gateway rate is $0.0014 per VM-hour plus $0.005 per NAT-IP-hour,
+plus $0.045/GiB processing and applicable data transfer charges.
+Reconfirm regional VM pricing in the authenticated provider estimate before
+creation; the $50 line is a planning allowance, not a locked provider quote.
+
+Budget notifications at 50%, 80% and 100% are proposed, not configured.
+Alerts are not spend caps. No destructive auto-shutdown or deletion is authorized.
+Stop before provisioning if the reviewed estimate exceeds the approved amount.
+No managed Cloud SQL, load balancer, additional active signing versions,
+additional VMs, committed-use contract, paid support, organization move or IAM
+expansion is included.
+
+## Execution gates
+
+1. Obtain approval for this incremental scope, region and budget. Freshly inspect
+   enabled APIs, relevant existing names, networks, VMs/disks, identities,
+   triggers and billing without treating denied/disabled inventories as empty.
+2. Review exact source/build observations, missing runtime assets, compatible
+   Node/native dependencies, production authentication configuration and schema
+   bootstrap against an empty database. Do not change signed candidate bytes.
+   Fixes requiring changed payloads require a new candidate and signature.
+3. Prepare and test a safe installer, independent pre-start signature verifier,
+   route configuration and bounded worker settings before running the workload.
+   Archive checksums alone do not establish safe extraction.
+4. Present exact proposed resource names and changes, then provision only
+   approved resources through the operator's stable Cloud Shell session.
+   Stop on collisions or missing permissions; never replace existing resources.
+5. Verify the external trust pin, signature, listed files and safe extraction
+   before execution. Keep publisher trust outside application-controlled storage.
+6. Exercise login, tenant boundaries, all selected routes/assets, synthetic
+   save/reload, subprocess/PDF utilities and controlled integration failures.
+7. Demonstrate restart, tamper rejection, backup restoration and rollback.
+   Capture real results rather than prefilled acceptance claims.
+8. Separately review final service boundary, managed-data/HA requirements,
+   responsibilities, production domain/TLS and explicit live-data admission.
+
+The current signed manifest remains
+`2f429c2a97f4e36c5934f8ae5a4f927959db12590d9c8c9c7e403c9bd177919c`.
+Signing succeeded; production qualification and deployment admission remain open.
+Do not flip the preparation profile's live-data flags to bypass these gates.
+
+## Compliance boundary
+
+Use of Google services does not authorize the GP application or establish an
+approved FedRAMP boundary. The last observed project parent was No organization.
+Assess the exact current service scope and organizational prerequisites before
+real-data admission; do not move the project or infer a compliant folder exists.
+Google currently lists the FedRAMP Moderate Assured Workloads offering in its
+free service tier, but service usage still costs money. Higher control packages
+can carry premiums and require separate approval.
+
+## Provider references
+
+- https://cloud.google.com/products/compute/pricing/general-purpose
+- https://cloud.google.com/compute/disks-image-pricing
+- https://cloud.google.com/nat/pricing
+- https://cloud.google.com/assured-workloads/pricing
+- https://docs.cloud.google.com/assured-workloads/docs/overview
