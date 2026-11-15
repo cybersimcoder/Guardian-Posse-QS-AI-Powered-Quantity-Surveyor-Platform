@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "774e704a66016924cddf67f761421d899ca0da9d",
+  "workspaceCommit": "14c2ebd4b8f2b24016d3d866c44647b049e43be5",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "cc87e63e16c5fa85d65647c046b7c0793779c1ac27a35f285b784b162106f6aa",
+  "inventorySha256": "37e756fa6300b32cd531db9b07668711542f41b1dda121800c73656509d9fccc",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2719,6 +2719,12 @@
       "mode": "100644",
       "bytes": 9990,
       "sha256": "c2c249b747a40a3fe8627f0d04a88938b89d9b8329e62c34354f5bc90992ba3c"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/expressTypes.test.ts",
+      "mode": "100644",
+      "bytes": 2678,
+      "sha256": "fdb225e471152bfb9da632029beb82e988081136ff62fb287ce39c097a5e5c77"
     },
     {
       "path": "artifacts/api-server/src/lib/fastCodec.test.ts",
@@ -48581,14 +48587,14 @@
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 626345,
-      "sha256": "42710ae78273c3f88272da325797d6cfe7b4511581488e189dc5bc8959b0dabc"
+      "bytes": 626485,
+      "sha256": "c5073c197271ba7a8fa25c9cfa1a84b22db32a73ccb2899c1f287ce4d23d063b"
     },
     {
       "path": "pnpm-workspace.yaml",
       "mode": "100644",
-      "bytes": 4702,
-      "sha256": "a50aaa6c7e6771e7842ba80b45397d3136f793c2aa1978c859348d33bdef4d57"
+      "bytes": 5029,
+      "sha256": "bd237da58d56e686551e0f0087306ae649c6e4c8950f240e3d86e8d0bd832c19"
     },
     {
       "path": "scripts/arc/certify-pi-node.sh",

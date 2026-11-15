@@ -126,6 +126,8 @@ overrides:
   fflate@>=0.7.0 <0.7.5: 0.7.5
   fflate@>=0.8.0 <0.8.3: 0.8.3
 
+packageExtensionsChecksum: sha256-SF4UBb72KqHtAJgvPd4bKVp4Uc86XR6wE9HYRdkNJGE=
+
 importers:
 
   .:
@@ -10545,6 +10547,7 @@ snapshots:
     dependencies:
       '@clerk/backend': 3.23.1(react-dom@19.1.4(react@19.1.4))(react@19.1.4)
       '@clerk/shared': 4.39.1(react-dom@19.1.4(react@19.1.4))(react@19.1.4)
+      '@types/express': 5.0.6
       express: 5.2.1
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -14708,6 +14711,7 @@ snapshots:
 
   express-rate-limit@8.3.2(express@5.2.1):
     dependencies:
+      '@types/express': 5.0.6
       express: 5.2.1
       ip-address: 10.7.4
 
