@@ -4862,3 +4862,45 @@ mtime_ms = 1794781644942
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58101674-9c3e-4ede-bd73-2bbbc9477c95/b38545ae-05d8-4156-9494-1e3b49be3805"
 storage_version_token = "1794782385462077"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "UFV-7W3GjGhcczIDKPaZt"
+uri = "file://generated-artifacts/gp-cloud-canonical-20261115-SIGNED-API.zip"
+type = "unspecified"
+title = "SIGNED cloud release — API"
+description = "Publisher signature and release files verified. Part 1 of 2; extract with the signed web archive into the same folder. No payload rebuild occurred."
+logical_id = "a4fa7b38-cc9f-4c7b-b009-9fbe017c81ac"
+content_hash = "sha256:872e2b56380a6ad6d4cc96a41476c482c43691dba14b4bb937062b322cbd9414"
+size = 80320056
+mtime_ms = 1794782748014
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a4fa7b38-cc9f-4c7b-b009-9fbe017c81ac/8461e8d4-4491-4cdb-9cc3-2bb8707da083"
+storage_version_token = "1794782775572324"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "QGfJvVtvxPsOjlrRT01MM"
+uri = "file://generated-artifacts/gp-cloud-canonical-20261115-SIGNED-WEB.zip"
+type = "unspecified"
+title = "SIGNED cloud release — ten web apps"
+description = "Part 2 of 2. Includes the identical verified signature, original manifest and qualification reports. Google target acceptance remains separate."
+logical_id = "27442605-1bb4-48ff-8e91-c74c264af0e6"
+content_hash = "sha256:b1064aee13d5c26e4faf36e508c73b44f3c2ced743a1b34195c66a2efa560ded"
+size = 49438147
+mtime_ms = 1794782749578
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/27442605-1bb4-48ff-8e91-c74c264af0e6/3d459959-10fb-4a5f-8d4b-6ace35c77e47"
+storage_version_token = "1794782776893276"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "sTxu6U4YL673cnokoHIji"
+uri = "file://generated-artifacts/workspace-governance-pr/generated-artifacts/gp-cloud-canonical-governance-20261115/release-signature.json"
+type = "unspecified"
+title = "Verified public release signature"
+description = "Only this small file is needed to sign the already-transferred exact canonical package. It applies only to manifest 25af4e9c02c1…; it is not a credential or private key."
+logical_id = "96ebd9ae-9fe2-4317-ac06-1c4d45a6252f"
+content_hash = "sha256:73c2ee3a161f883ffcf5e0e99a4a4033fd22b071c0d13e67be300bbbe617a4f8"
+size = 350
+mtime_ms = 1794782674670
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/96ebd9ae-9fe2-4317-ac06-1c4d45a6252f/a1e483e4-3c53-4ab3-888e-d3eaae47e321"
+storage_version_token = "1794782778084705"
+content_type = "application/octet-stream"
