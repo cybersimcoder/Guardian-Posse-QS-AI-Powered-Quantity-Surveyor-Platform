@@ -17,13 +17,31 @@ public access.
 ### Latest operator-returned provider checks
 
 The operator returned Cloud Shell metadata showing the intended project ACTIVE
-and `billingEnabled: true`. The enabled-service list includes Cloud KMS, Storage,
-Logging, Monitoring and Cloud Asset Inventory, but not Compute Engine, IAP or
-Cloud Build. Compute resources and build triggers remain unverified, not empty.
-The next authorized step is activation of Compute Engine and IAP followed by
-metadata-only Compute inventory. Cloud Build is not needed for archive delivery
-and is not included in that activation. These observations are operator-supplied
-provider output rather than direct workspace-authenticated queries.
+and `billingEnabled: true`, followed by successful API activation and Compute
+inventory. The returned lists contain no VMs, disks, routers or reserved
+addresses. A `default` auto-mode network and 42 default subnets exist, with
+internet-wide SSH/RDP rules scoped to that default network. Preserve them rather
+than changing unrelated infrastructure. The returned regional quota is UP with
+24 E2 CPUs available and 4096 GiB disk quota available. Quota is not zonal
+capacity or deployment acceptance.
+
+Use a separate custom network `gp-cloud-pilot`, subnet
+`gp-cloud-pilot-central1` (`10.90.0.0/24`), router `gp-cloud-pilot-router`,
+NAT `gp-cloud-pilot-nat`, and VM `gp-cloud-pilot-1` in `us-central1-a`.
+Recheck names, CIDR overlap, billing and quota immediately before creation.
+The proposed foundation has a 30-GiB boot disk and a retained 50-GiB data disk.
+The application is not started by the foundation script. Initial HTTP/HTTPS
+installation egress is not a domain allowlist or permission to run integrations.
+
+Cloud Build is not needed for archive delivery and remains excluded. These
+observations are operator-supplied provider output rather than direct
+workspace-authenticated queries.
+
+Foundation implementation: `scripts/cloud/provision-pilot-foundation.sh`.
+It requires `--apply`, refuses existing pilot-prefixed resources, stops on
+permission failures, pins the resolved Debian image for creation, and never
+grants IAM roles or automatically deletes partial resources. The command tests
+use a simulated provider; they do not prove actual cloud creation or IAP access.
 
 ## Proposed acceptance topology
 
