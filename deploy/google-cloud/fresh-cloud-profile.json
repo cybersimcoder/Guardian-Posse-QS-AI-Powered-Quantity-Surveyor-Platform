@@ -2,18 +2,23 @@
   "schema": "gp.fresh-cloud.preparation.v1",
   "scope": "cloud-hosted-gp-platform",
   "dataPolicy": "synthetic-only",
-  "organization": "new-separate",
-  "billing": "new-separate",
-  "reuseExistingProjects": false,
+  "organization": "existing-preserve",
+  "billing": "existing-link-preserve",
+  "reuseExistingProjects": true,
   "includeNativeInstallers": false,
   "allowLiveData": false,
   "allowProductionPromotion": false,
   "runtimeCandidate": "private-compute-engine",
-  "excludedProjectIds": ["creatorvault-467515", "cpwe-ai-pcaas"],
+  "excludedProjectIds": ["cpwe-ai-pcaas"],
   "destination": {
     "organizationId": null,
     "billingAccountId": null,
-    "projectIds": []
+    "projectIds": ["creatorvault-467515"],
+    "verification": {
+      "projectIdentity": "pending-live-check",
+      "billing": "user-reported-enabled",
+      "iam": "user-reported-configured"
+    }
   },
   "components": [
     {"directory": "artifacts/api-server", "kind": "api"},

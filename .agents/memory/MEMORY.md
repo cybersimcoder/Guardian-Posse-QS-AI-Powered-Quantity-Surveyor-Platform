@@ -1,6 +1,6 @@
 - [Canonical QS source repository](canonical-qs-source-repository.md) — use the original Guardian Posse QS repository's master, not the separate production repository's main.
 - [Alderwake narrative scope](alderwake-instructional-style.md) — supplied historical answers govern; keep source tracking and preparation framing out of Ruth's story.
-- [Fresh Google Cloud target](platform-google-cloud-target.md) — cloud-hosted GP, synthetic-first, separate organization/billing/projects; preserve the previous clouds.
+- [Guardian Posse Google Cloud target](platform-google-cloud-target.md) — reuse creatorvault-467515; preserve billing/IAM; synthetic-first cloud release; keep receiver separate.
 - [Capability marketing scope](capability-marketing-scope.md) — market custom application development and calculators, not project controls services.
 - [Zo and governed GP integration](zo-governed-integration-boundary.md) — Zo initiates; synthetic pairing is separate from source admission and never grants device authority or raw-data custody.
 - [Secure-comms enrollment authority](secure-comms-enrollment-authority.md) — both admin groups stay workspace-separated; pending registration never supplies enclave membership or tenant admission.

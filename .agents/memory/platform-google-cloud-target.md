@@ -1,51 +1,47 @@
 ---
-name: Platform Google Cloud target
-description: The separate Google Cloud project selected for this Replit platform, distinct from the GP receiver.
+name: Guardian Posse Google Cloud target
+description: Approved existing project, preservation rules, and synthetic-first signed cloud release scope
 ---
 
-Prepare the next signed software deployment for a **fresh Google Cloud setup**,
-not the previous cloud environment. Do not reuse the former platform project
-`creatorvault-467515` or the GP receiver's `cpwe-ai-pcaas` project. New
-organization, billing, and project identities have not yet been selected.
-The user confirmed the first release is the **cloud-hosted GP platform**, uses
-**synthetic data first**, and requires a **separate organization as well as
-new billing and projects**. Native installer binaries are not in this first
-release.
+Use the existing **Guardian Posse Platform** Google Cloud project,
+immutable project ID **`creatorvault-467515`**, for the cloud-hosted GP release.
+Keep the separate GP receiver project **`cpwe-ai-pcaas`** excluded.
 
-**Why:** On 2026-11-14, after pausing the Alderwake story, the user explicitly
-requested a fresh Google Cloud subscription and setup from scratch, distinct
-from the cloud previously being worked on. This supersedes the earlier project
-selection below.
+**Why:** On 2026-11-14, the user explicitly reversed the separate-organization
+plan: “we will use the account that we were working on I have added billing
+account to it. I've already set many permissions for this account so let's use
+Guardian Posse project we were working on.” This supersedes the earlier request
+for a new organization, billing account, and projects.
 
-**How to apply:** Prepare the new foundation and signed software release in
-parallel. Preserve the existing clouds and data. Establish the independently
-administered Workspace/Cloud Identity domain and new organization; do not settle
-for another project under the previous organization. Obtain destination and
-budget approval before billable provisioning. Do not invent project IDs, import
-credentials, or transfer real data; synthetic-only scope is not CUI admission.
+**How to apply:** Preserve existing organization, billing linkage, permissions,
+resources, and data. Do not ask for a new identity domain or recreate the account.
+Freshly verify project identity, billing state, effective permissions and
+inventory read-only before proposing incremental infrastructure changes.
+The user's billing/IAM statements are reports, not independently witnessed
+provider state or blanket permission to grant roles or deploy billable resources.
 
-The earlier selection of **Guardian Posse Platform**, immutable project ID
-`creatorvault-467515`, is retained below as history only.
+The approved first software scope remains the **cloud-hosted GP platform**,
+**synthetic data first**, excluding native installer binaries. The intended end
+state is **live data and a fully working platform in a FedRAMP Moderate-or-above
+cloud service boundary**, not a permanent synthetic demo. No real-data/CUI
+admission, production signing, or operational readiness follows from project
+selection. Prepare build/sign/verify qualification independently of cloud setup.
 
-**Why:** The user clarified that this platform was not the GP receiver inspected
-earlier, chose a separate cloud project, then authorized reusing BartrBarn when
-the account's project-creation limit blocked a new one. Its display name was
-changed to Guardian Posse Platform and verified after reload; the project ID
-did not change.
+**Why:** Those initial software/data selections were confirmed before the
+destination change. The user subsequently emphasized live operation and said
+an RTOS governance-receipt error may have been the original motivation.
 
-**Historical boundary:** The name change did not deploy an application, migrate data,
-link billing, change IAM or establish that the project is empty. Inventory and
-deployment permission remain separate. Use `us-central1` for the proposed
-regional deployment at that time; a Google Cloud project itself is global.
+**How to apply:** Keep the release scope and synthetic-only safeguards. Retain
+independent publisher trust, exact-byte qualification and target acceptance.
+Treat the synthetic restriction as staging, define the live cutover explicitly,
+and diagnose the actual receipt failure rather than assume cloud migration
+fixes it. Do not copy unrelated credentials or reset permissions to make
+deployment work. A blocked cloud-console sign-in does not disprove the user's
+billing or permission report.
 
-The user confirmed an existing Google Cloud organization is available.
-Its identity, accessible administrators and suitability as the platform's parent
-have not been established.
-
-**Why:** On 2026-11-14 the user answered “Yes” when asked whether they already
-have a Google Cloud organization.
-
-**How to apply:** The existing organization's existence does not select it for
-the new clean-start setup. Confirm the intended organization and administrators.
-Confirmation of existence does not approve a destination, project move, IAM
-change or billing linkage.
+The project was historically renamed from BartrBarn after a project-creation
+limit prevented a new project. Its immutable ID did not change. The user also
+confirmed an existing organization is available. Neither fact proves an empty
+project, current billing, compliance eligibility, IAM effectiveness or a deployed
+application. `us-central1` was a prior region candidate, not a blanket residency
+guarantee or independently approved new infrastructure location.

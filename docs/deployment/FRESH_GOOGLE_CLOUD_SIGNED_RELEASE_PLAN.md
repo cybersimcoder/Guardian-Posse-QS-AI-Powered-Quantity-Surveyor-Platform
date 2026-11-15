@@ -1,4 +1,4 @@
-# Fresh Google Cloud foundation and signed software release
+# Guardian Posse Google Cloud and signed software release
 
 ## Status and authority
 
@@ -6,12 +6,24 @@ Planning draft, prepared 2026-11-14. No cloud resources, billing, IAM, keys,
 databases, deployments, or existing installation state have been changed.
 No new signed release has been produced.
 
-The user requires a fresh Google Cloud setup, not reuse of the previous cloud.
-Do not deploy into `creatorvault-467515` or the separate receiver project
-`cpwe-ai-pcaas`, move their resources, inherit their credentials, or import their
-data. The new organization/billing/project identities are not yet approved.
+The user now explicitly selected the existing **Guardian Posse Platform**
+project, immutable ID **`creatorvault-467515`**, after reporting that billing
+was added and many permissions configured. This supersedes the earlier
+separate-organization/new-project direction.
 
-Two tracks proceed together: establish the cloud foundation and prepare an
+Preserve the existing organization, billing linkage, permissions, resources and
+data. The separate GP receiver project `cpwe-ai-pcaas` remains excluded.
+The read-only console review confirmed the project identity and that Resource
+Manager currently lists it under **No organization**, with no folder.
+A paid billing account and an Owner (Legacy) role were visible; project billing
+linkage and effective permissions remain unverified. The browser connection
+closed before the final billing check. Do not reset or broaden permissions,
+assume the project is empty, or infer deployment readiness. Assess the existing
+organization and any necessary project move against the chosen service boundary
+before proposing changes; do not assume every Moderate implementation requires
+the same organization or Assured Workloads setup as High.
+
+Two tracks proceed together: review and extend the approved cloud foundation and prepare an
 independently verifiable software release. They join at a synthetic-data pilot.
 The Alderwake fiction's historical reference convention does not apply to this
 real deployment.
@@ -19,13 +31,20 @@ real deployment.
 ## Confirmed scope and remaining decisions
 
 The user confirmed the **cloud-hosted GP platform**, **synthetic data first**,
-and **a separate organization as well as new billing and projects**.
+and now **reuse of the existing Guardian Posse project and configured account**.
 Native installer binaries and live/CUI data are excluded from the first pilot.
 Earlier DFARS/FedRAMP and retention requirements still need a separately approved
 real-data boundary before any future CUI admission.
 
-1. Confirm a suitable domain and independently administered Google Workspace or
-   Cloud Identity account for the new organization.
+**Intended end state:** a fully operational platform using live, authorized
+data on applicable FedRAMP Moderate-or-higher authorized Google Cloud services.
+Synthetic-only is a temporary acceptance stage, not the product's permanent
+operating scope. The user identified an RTOS governance-receipt error as a
+possible original motivation; the exact failure has not yet been identified.
+Cloud relocation alone must not be represented as a receipt repair.
+
+1. Verify the selected project's identity, billing link, effective permissions
+   and existing resources read-only. A new organization/domain is not required.
 2. Approve a monthly operating-cost ceiling, service/support costs, recovery
    objectives, administrator identities, and the controlled source repository.
 
@@ -36,8 +55,9 @@ transfer. A new account is not evidence of compliance or operational readiness.
 
 ### A1. Approve the account and security boundary
 
-- Select organization, dedicated billing arrangement, administrators, MFA,
-  recovery access, and separation of operational and security administration.
+- Inventory the selected organization, billing arrangement, administrators,
+  effective roles, MFA, recovery access and separation of security administration.
+  Preserve the user's existing configuration; propose only necessary additions.
 - Select approved regions and supported services from actual contract and data
   requirements. Do not assume a U.S. region constrains every service or data path.
 - If defense CUI remains in scope, evaluate the appropriate Assured Workloads
@@ -49,14 +69,17 @@ transfer. A new account is not evidence of compliance or operational readiness.
 - Produce the boundary diagram, responsibility allocation, service allowlist,
   cost estimate, and acceptance criteria.
 
-**Gate:** approved destination and costed architecture, without using old projects.
+**Gate:** verified Guardian Posse destination, reviewed existing state, and a
+costed incremental architecture that leaves the receiver untouched.
 
-### A2. Create a repeatable landing zone
+### A2. Prepare reviewed incremental infrastructure
 
 - Prepare reviewed infrastructure-as-code with pinned dependencies and protected
-  state, showing exactly what a later apply would create.
+  state, showing exactly what a later apply would add or change. Do not
+  automatically adopt, overwrite, import, move or destroy existing resources.
 - Separate production, nonproduction, and security/log custody. Isolate release
   and key administration according to the approved threat model.
+  Creating additional projects or moving existing resources requires approval.
 - Configure least-privilege human and workload identities, MFA, audit coverage,
   workload authentication without downloaded long-lived service-account keys,
   and budget/quota monitoring.
@@ -64,13 +87,16 @@ transfer. A new account is not evidence of compliance or operational readiness.
   restricted egress, explicit DNS/TLS ownership, and protected secrets.
 - Establish approved log retention, alerts, incident preservation, and backups.
   Do not apply irreversible retention locks without separate informed approval.
-- Do not carry old cloud credentials or unreviewed integration access into the
-  new foundation.
+- Reuse only explicitly reviewed existing identities and permissions. Do not
+  borrow unrelated credentials or carry unreviewed integration access forward.
 
 **Gate:** reviewed infrastructure plan, then explicitly approved provisioning;
 evidence that the resulting controls operate, not merely configuration labels.
 
 ### A3. Deploy the synthetic-data pilot
+
+- Use an isolated synthetic workload and database in the approved project.
+  Never empty or migrate an existing database merely to obtain a clean pilot.
 
 - Start with a private, always-on Compute Engine pilot as a candidate. The
   earlier runtime review identified background schedulers, filesystem use, and
@@ -157,7 +183,7 @@ accepted production installation.
 
 ## Join gate — staging acceptance before real workloads
 
-Demonstrate on the new target:
+Demonstrate on the isolated pilot in the approved project:
 
 1. Correct signer and artifact digest, with tamper rejection.
 2. Fresh installation and schema initialization from an empty state.
@@ -172,6 +198,34 @@ Demonstrate on the new target:
 Keep the release **NOT_READY** for production while any mandatory gate is open.
 No active security testing, hardware changes, destructive migrations, publishing,
 or irreversible policy changes are authorized by this planning document.
+
+## Defined live-data cutover
+
+The current preparation checker is not the production-mode switch: it
+deliberately rejects live-data or production-promotion flags and never grants
+admission. Implement and test the actual controlled promotion/cutover path after
+the selected release is qualified; do not merely bypass that checker.
+
+1. Identify and reproduce the exact RTOS governance-receipt failure. Determine
+   whether the failure concerns production, authentication, signing, verification,
+   persistence, receiver acknowledgement or UI readback before changing it.
+2. Prove the repaired workflow on the intended target: an authorized event
+   produces the expected receipt, it verifies and persists, and the intended
+   receiver and UI read it back. Native Hub/device evidence remains separately
+   scoped; moving the cloud does not prove hardware timing or local receipt
+   custody.
+3. Verify the actual Google service boundary and required configuration for
+   FedRAMP Moderate or above, plus applicable customer and contract obligations.
+   A billed project, region name or signed GP binary is not itself a FedRAMP
+   authorization.
+4. Approve the real data sources, identities, retention and migration scope.
+   Recheck backup/restore and rollback against the actual candidate and schema.
+5. Promote the verified immutable release, enable approved live data sources
+   through the reviewed production configuration, and run controlled real-data
+   acceptance. Preserve customer data and the ability to stop or roll back safely.
+
+Completion means the selected production workflows operate end to end; it does
+not mean every catalogued integration or native device is automatically accepted.
 
 ## Current read-only software check
 
@@ -189,7 +243,7 @@ paths must be assessed against the selected release rather than assumed complete
 The selected API and ten cloud frontends now have an explicit preparation
 profile at `deploy/google-cloud/fresh-cloud-profile.json`.
 `scripts/cloud/fresh-cloud-preflight.mjs` provides a read-only source-preparation
-audit, with focused tests covering boundary changes, old-project reuse,
+audit, with focused tests covering boundary changes, exact approved-project selection,
 component paths, legacy packaging coverage and false caller-supplied approval.
 
 The initial run found five selected frontends absent from the legacy web image,

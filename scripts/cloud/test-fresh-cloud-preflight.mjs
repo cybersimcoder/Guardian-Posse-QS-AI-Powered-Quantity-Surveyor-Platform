@@ -3,21 +3,23 @@ import test from "node:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {auditPreparation, inspectLegacyPackaging, validateProfile} from "./fresh-cloud-preflight.mjs";
+import {APPROVED_PROJECT_ID, auditPreparation, inspectLegacyPackaging, validateProfile} from "./fresh-cloud-preflight.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const profile = JSON.parse(fs.readFileSync(path.join(root, "deploy/google-cloud/fresh-cloud-profile.json"), "utf8"));
 const clone = () => structuredClone(profile);
 
-test("selected preparation boundary is cloud-only, synthetic, separate organization and billing", () => {
+test("selected boundary preserves the approved existing project, organization and billing", () => {
   assert.deepEqual(validateProfile(profile), []);
+  assert.deepEqual(profile.destination.projectIds, [APPROVED_PROJECT_ID]);
+  assert.equal(profile.reuseExistingProjects, true);
   assert.equal(profile.components.length, 11);
   assert.equal(profile.components.filter(c => c.kind === "web").length, 10);
 });
 
 for (const [field, value] of [
-  ["dataPolicy", "cui"], ["organization", "reuse-existing"], ["billing", "reuse-existing"],
-  ["reuseExistingProjects", true], ["includeNativeInstallers", true],
+  ["dataPolicy", "cui"], ["organization", "new-separate"], ["billing", "new-separate"],
+  ["reuseExistingProjects", false], ["includeNativeInstallers", true],
   ["allowLiveData", true], ["allowProductionPromotion", true],
   ["runtimeCandidate", "cloud-run"],
 ]) {
@@ -27,11 +29,26 @@ for (const [field, value] of [
   });
 }
 
-test("rejects both old project IDs even when the exclusion list is manipulated", () => {
-  for (const id of ["creatorvault-467515", "cpwe-ai-pcaas"]) {
+test("rejects the receiver and unrelated projects even when exclusions are manipulated", () => {
+  for (const id of ["cpwe-ai-pcaas", "unapproved-cloud-project"]) {
     const p = clone(); p.destination.projectIds = [id]; p.excludedProjectIds = [];
     assert.notEqual(validateProfile(p).length, 0);
   }
+});
+
+test("rejects an empty destination rather than silently selecting another project", () => {
+  const p = clone(); p.destination.projectIds = [];
+  assert.notEqual(validateProfile(p).length, 0);
+});
+
+test("rejects an exclusion list that still denies the newly approved target", () => {
+  const p = clone(); p.excludedProjectIds.push(APPROVED_PROJECT_ID);
+  assert.notEqual(validateProfile(p).length, 0);
+});
+
+test("malformed exclusion metadata is rejected without throwing", () => {
+  const p = clone(); p.excludedProjectIds = {};
+  assert.notEqual(validateProfile(p).length, 0);
 });
 
 test("rejects unsafe, duplicate or untyped component declarations", () => {
@@ -78,7 +95,7 @@ test("even complete local fixtures and supplied qualification labels do not gran
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fresh-cloud-test-"));
   t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
   const p = clone();
-  p.destination = {organizationId: "1234567890", billingAccountId: "test-only", projectIds: ["fresh-test-project"]};
+  p.destination = {organizationId: "1234567890", billingAccountId: "test-only", projectIds: [APPROVED_PROJECT_ID]};
   p.qualification = {immutableSourcePin: "caller-claim", approvedSigningAuthority: "caller-claim",
     verifiedCloudReleaseDigest: "caller-claim", syntheticTargetAcceptanceReceipt: "caller-claim"};
   for (const c of p.components) {

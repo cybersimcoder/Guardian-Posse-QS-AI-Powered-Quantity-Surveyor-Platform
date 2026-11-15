@@ -9,7 +9,8 @@ import crypto from "node:crypto";
 import { pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
-export const EXCLUDED_PROJECTS = ["creatorvault-467515", "cpwe-ai-pcaas"];
+export const APPROVED_PROJECT_ID = "creatorvault-467515";
+export const EXCLUDED_PROJECTS = ["cpwe-ai-pcaas"];
 const PROFILE_PATH = "deploy/google-cloud/fresh-cloud-profile.json";
 
 export function validateProfile(profile) {
@@ -21,9 +22,9 @@ export function validateProfile(profile) {
     schema: "gp.fresh-cloud.preparation.v1",
     scope: "cloud-hosted-gp-platform",
     dataPolicy: "synthetic-only",
-    organization: "new-separate",
-    billing: "new-separate",
-    reuseExistingProjects: false,
+    organization: "existing-preserve",
+    billing: "existing-link-preserve",
+    reuseExistingProjects: true,
     includeNativeInstallers: false,
     allowLiveData: false,
     allowProductionPromotion: false,
@@ -34,7 +35,10 @@ export function validateProfile(profile) {
   }
   if (!Array.isArray(profile.excludedProjectIds) ||
       EXCLUDED_PROJECTS.some(id => !profile.excludedProjectIds.includes(id))) {
-    errors.push("Both previously used Google Cloud projects must remain excluded.");
+    errors.push("The separate GP receiver project must remain excluded.");
+  }
+  if (Array.isArray(profile.excludedProjectIds) && profile.excludedProjectIds.includes(APPROVED_PROJECT_ID)) {
+    errors.push("The approved Guardian Posse project cannot also be excluded.");
   }
   const destination = profile.destination;
   if (!destination || !Array.isArray(destination.projectIds)) {
@@ -46,6 +50,9 @@ export function validateProfile(profile) {
     }
     if (new Set(destination.projectIds).size !== destination.projectIds.length) {
       errors.push("Destination project IDs must be distinct.");
+    }
+    if (destination.projectIds.length !== 1 || destination.projectIds[0] !== APPROVED_PROJECT_ID) {
+      errors.push("The destination must be exactly the user-approved Guardian Posse project.");
     }
   }
   const components = profile.components;
@@ -163,7 +170,7 @@ export function auditPreparation(root, profile) {
     gaps.push({code: "legacy-packaging-unavailable", message: "Legacy packaging could not be safely inspected."});
   }
   gaps.push(
-    {code: "cloud-destination-not-verified", message: "New organization, billing, projects, administration and enforced boundaries require independent verification; supplied identifiers alone are not acceptance."},
+    {code: "cloud-destination-not-verified", message: "The approved Guardian Posse project's billing link, effective permissions, resource inventory and enforced boundaries require independent verification; user reports and identifiers alone are not acceptance."},
     {code: "signed-cloud-candidate-not-qualified", message: "An independently trusted, source-pinned, signed cloud release, SBOM and provenance have not been qualified by this audit."},
     {code: "cold-install-and-recovery-not-witnessed", message: "Fresh database installation, selected routes, startup, restart, restore and synthetic workflow acceptance on the new target remain unverified."},
   );
@@ -173,7 +180,8 @@ export function auditPreparation(root, profile) {
     profileValid: true,
     profileSha256: crypto.createHash("sha256").update(JSON.stringify(profile)).digest("hex"),
     selection: {scope: profile.scope, dataPolicy: profile.dataPolicy,
-      organization: profile.organization, billing: profile.billing},
+      organization: profile.organization, billing: profile.billing,
+      projectIds: [...profile.destination.projectIds]},
     inventory, gaps,
     deploymentAuthorized: false, signatureVerified: false,
     limitation: "Entrypoint presence is not source freshness, runtime qualification or a signature. This audit never grants deployment admission and does not replace the existing delivered-file integrity pipeline.",
