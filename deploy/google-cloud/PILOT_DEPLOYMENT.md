@@ -558,9 +558,10 @@ The final service state was `inactive`, with `serviceEnabled: false`,
 `applicationStarted: false` and `activationBlocked: true`.
 This completes the scoped service-startup connection and harmless-control
 qualification, based on operator output rather than direct workspace access.
-Native Node/Sharp compatibility, authentication, application schema and actual
-application/whole-platform acceptance remain unqualified; do not enable/start
-the API or admit live data on the strength of this control result.
+At that milestone, native Node/Sharp compatibility, authentication, application
+schema and actual application/whole-platform acceptance remained unqualified.
+The subsequent scoped native result is recorded below; neither control result
+authorizes enabling/starting the API or admitting live data.
 
 Download `scripts/cloud/connect-pilot-startup.py` from workspace Files and
 upload that single readable helper to Cloud Shell home. The checksum-checked
@@ -568,7 +569,7 @@ launcher is `scripts/cloud/run-pilot-startup-from-cloudshell.sh`. It targets
 only `creatorvault-467515`, leaves signed payloads/verifiers unchanged and
 allows up to 20 minutes for bounded checks and control cleanup.
 
-### Node/Sharp synthetic native compatibility — prepared, VM result pending
+### Node/Sharp synthetic native compatibility — operator-reported VM check passed
 
 `scripts/cloud/check-pilot-native-compatibility.py` is a separate readable,
 operator-admitted diagnostic, not an API entrypoint or an activation mechanism.
@@ -622,6 +623,29 @@ cleanup, launcher selection and the exact image-operation sequence with the
 workspace's Sharp library. They do not establish Node 24 compatibility on the
 VM; the workspace uses Node 20. Authentication, application schema, other
 application behaviors and live-data admission remain outside this probe.
+
+The operator subsequently supplied a VM report with status
+`PILOT_NODE_SHARP_SYNTHETIC_PASSED_NOT_ACTIVATED`. Local validation of the
+supplied report confirmed its helper hash, generated script hash, manifest
+binding and strict result fields against the prepared control code. This is
+validation of operator-supplied evidence, not direct workspace access to the VM.
+The result reported Linux/x64, Node `v24.22.3` (module ABI `137`, N-API `10`),
+Sharp `0.35.5` and libvips `8.18.7`, executing as UID `999` / GID `994`.
+The resolved Sharp entry and loaded native addon were within the signed API
+component. The exact-pixel PNG roundtrip and resize both passed.
+
+The reported helper SHA-256 was
+`cef3d2b482f08d0546ebc9810426f5b2052f0581195efe2cfbea1db03b27127c`;
+the generated diagnostic script SHA-256 was
+`b72d46f0e13cb59162c57440dd122f5997e231bbca1035a86f3abd9731f9289e`.
+The observed Node executable digest was
+`a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01`;
+it remains an observed digest, not a new independent signing authority.
+Binding re-verification and temporary-control cleanup were reported true.
+The service remained disabled, the application had not started, and activation
+remained blocked. This completes the scoped Node/Sharp synthetic compatibility
+check only; authentication, schema and actual application acceptance still
+require separate qualification.
 
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
