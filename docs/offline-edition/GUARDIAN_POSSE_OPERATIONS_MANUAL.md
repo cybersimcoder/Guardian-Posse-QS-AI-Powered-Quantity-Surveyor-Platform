@@ -2592,6 +2592,15 @@ installer-cache finding and all remaining gates into the final PR.
 Source verification uses the production-dependency, locked-workspace-plan and
 frozen-workspace-assembly suites. The legacy drift reproduction is an immutable
 test-local negative control, not a call through the repaired producer.
+The source-only `map-frozen-runtime.mjs` successor now binds explicit reviewed
+file selections to unchanged `hub/` and `runtime/` paths and preserves admitted
+package-link geometry. Its distinct proposal format is not accepted by the
+existing native packager and cannot grant approval. It requires complete
+inventoried API/SDK/frontend/dependency trees and refuses missing entries,
+unreviewed bytes and unsafe links. All readiness and activation flags stay false.
+Review its input schemas, synthetic test evidence and unresolved consumer/alias
+constraints in `FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md`; this is source-runner
+engineering evidence, not a new Mac procedure or permission to copy a full repo.
 Preserve the working installation, three consumed attempts, historical procedure
 bytes and inactive policies. Nothing in this section grants a push, merge,
 download, Mac execution, signing, installation or cloud publish.

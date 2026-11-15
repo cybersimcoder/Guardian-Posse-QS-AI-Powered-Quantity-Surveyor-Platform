@@ -482,6 +482,32 @@ No historical procedure, public evidence pin, consumed attempt, working Mac,
 signing identity or cloud publication was changed. These remaining gaps prevent
 calling the current source a signed or customer-ready release.
 
+## Source-only frozen runtime mapping follow-up
+
+The approved follow-up implements `map-frozen-runtime.mjs`, a read-only exact-file
+mapper, not a materializer or native wrapper. Three external hash-bound review/
+selection documents and a clean source commit bind the proposed destinations,
+input byte hashes, modes and relative package links. It requires the API worker,
+SDK and every discovered frontend, owner/protocol metadata, complete inventoried
+compiled/dependency trees, selected link target manifests and runtime Node/license.
+Missing or unreviewed resources, unsafe links, private paths, changed inputs,
+wrong pins and structural Node-header failures refuse.
+
+**15 focused synthetic tests passed, zero skipped.** No application, package,
+native tool or service ran. The proposal schema is intentionally incompatible
+with existing native consumers; their link guards and always-refusing fixed
+entry are unchanged. The Node header fixture is deliberately not a real runtime.
+Full import/export/peer/data/ABI closure, correct-version content review, frozen
+install/build attestation, resource approval and target startup remain unqualified.
+The full raw workspace's non-package frontend source alias still fails the
+existing strict scanner; no preprocessing or exception is authorized here.
+
+Historical procedures, consumed attempts, retained builds, installed Hub,
+signing identities, source authorization pins and production settings are
+unchanged. This follow-up does not sign, notarize, install, publish or mark
+anything release-ready. See `FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md` for the
+data contract; WI-SIGN-40 remains the single operator reference.
+
 ## Final-PR checklist
 
 - [ ] Include maintained repairs, focused regressions, operator SOP changes and this register.
