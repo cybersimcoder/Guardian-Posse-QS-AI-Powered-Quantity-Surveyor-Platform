@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * ZeroClaw Compliance Chain Status + Training Hub + Platform Registry
  *
@@ -125,10 +126,10 @@ function seedBaseline() {
     docHash,
   });
 }
-seedBaseline();
+if (!CLOUD_PILOT_BUILD) seedBaseline();
 
 // ── DB sync on startup: load coverage + chain head into in-memory Maps ────────
-(async () => {
+if (!CLOUD_PILOT_BUILD) (async () => {
   try {
     const covRes = await pool.query<{ vertical: string; category: string }>(
       `SELECT vertical, category FROM zc_training_coverage`,

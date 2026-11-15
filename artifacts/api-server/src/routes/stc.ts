@@ -419,7 +419,7 @@ async function runCorrelation(): Promise<void> {
 }
 
 // Run correlation every 10 minutes
-stcTableReady.then(() => {
+if (!CLOUD_PILOT_BUILD) stcTableReady.then(() => {
   setInterval(() => { runCorrelation().catch(() => {}); }, 10 * 60_000);
 }).catch(() => {});
 

@@ -222,7 +222,7 @@ async function reEvaluateSessions() {
   } catch { /* non-fatal */ }
 }
 
-ztnTableReady.then(() => {
+if (!CLOUD_PILOT_BUILD) ztnTableReady.then(() => {
   setInterval(() => { reEvaluateSessions().catch(() => {}); }, 5 * 60_000);
 }).catch(() => {});
 

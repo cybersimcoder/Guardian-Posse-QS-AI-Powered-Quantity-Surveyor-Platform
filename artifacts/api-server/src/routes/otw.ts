@@ -282,7 +282,7 @@ async function runOtwSweep(): Promise<SweepResult> {
 // ── Background sweep scheduler (OTWH) ────────────────────────────────────────
 // Run once at startup, then every 5 minutes.
 let otwSweepInterval: ReturnType<typeof setInterval> | null = null;
-otwTableReady.then(() => {
+if (!CLOUD_PILOT_BUILD) otwTableReady.then(() => {
   runOtwSweep().catch(() => {});
   otwSweepInterval = setInterval(() => { runOtwSweep().catch(() => {}); }, 5 * 60 * 1000);
 }).catch(() => {});

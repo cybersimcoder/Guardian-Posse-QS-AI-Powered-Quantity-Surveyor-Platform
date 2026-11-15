@@ -228,7 +228,7 @@ async function snapshotAndDetectDrift(): Promise<PostureSnapshotResult | null> {
   }
 }
 
-cpmTableReady.then(() => {
+if (!CLOUD_PILOT_BUILD) cpmTableReady.then(() => {
   snapshotAndDetectDrift().catch(() => {});
   setInterval(() => { snapshotAndDetectDrift().catch(() => {}); }, 30 * 60_000);
 }).catch(() => {});

@@ -140,6 +140,20 @@ provide the approved isolation boundary.
 non-bypassable activation barrier until a separately admitted promotion.
 Use inert controls to qualify the pre-start connection without running the API.
 
+Static startup scans are supporting evidence, not cloud runtime qualification.
+An exact delivered archive must also boot and restart with a restricted database
+role and no outbound route before preparing its signing handoff.
+
+**Why:** A passing source scan missed aliased table initializers and readiness
+promise callbacks that still performed DDL or scheduled work after the guarded
+schema bootstrap returned. Successful route loading alone did not expose this.
+
+**How to apply:** Bind the passing report to the candidate manifest digest;
+exercise real login/role checks and preserve schema/seed snapshots. Keep local
+fixture success, publisher signing and Google target admission distinct,
+including any PostgreSQL version difference. Do not sign an older candidate
+on the strength of a newer source fix.
+
 Systemd readback qualification must preserve repeated command-property rows,
 including their order; do not assume every `systemctl show` property appears once.
 

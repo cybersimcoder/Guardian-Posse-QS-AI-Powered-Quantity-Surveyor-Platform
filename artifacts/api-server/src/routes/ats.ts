@@ -226,7 +226,7 @@ async function appendAts(event: string, taskId: number | null, actor: string, de
 }
 
 // On startup: restore chain head from latest audit row
-atsTableReady.then(async () => {
+if (!CLOUD_PILOT_BUILD) atsTableReady.then(async () => {
   try {
     const { rows } = await pool.query<{ crta_tag: string }>(
       `SELECT crta_tag FROM ats_audit ORDER BY id DESC LIMIT 1`

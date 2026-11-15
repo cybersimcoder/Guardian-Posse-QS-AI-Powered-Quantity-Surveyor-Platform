@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-ZEB — Zapier Evidence Bridge
  * GP-#2200–#2209 · GP-NP-131
@@ -59,7 +60,7 @@ async function ensureSchema() {
   `);
 }
 
-export const zebTableReady: Promise<void> = ensureSchema().catch((e) =>
+export const zebTableReady: Promise<void> = CLOUD_PILOT_BUILD ? Promise.resolve() : ensureSchema().catch((e) =>
   console.error("[ZEB] schema bootstrap failed:", e),
 );
 

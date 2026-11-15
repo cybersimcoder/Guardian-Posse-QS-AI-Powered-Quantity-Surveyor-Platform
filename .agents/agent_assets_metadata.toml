@@ -4806,3 +4806,17 @@ mtime_ms = 1794766474167
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/bc602cb7-c589-4fc6-a514-19d2cecc526a/95779a76-0d2d-428d-b174-1e28ef023ed7"
 storage_version_token = "1794766559142666"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "3ZAOzWP0WjUMAfhsuFcm_"
+uri = "file://generated-artifacts/gp-cloud-signing-handoff-20261115-guarded-startup.zip"
+type = "unspecified"
+title = "Google Cloud signing handoff"
+description = "14 KB public signing kit for the exact eleven-component candidate that passed isolated cold-start and restart tests. Contains no credentials or application payloads. Requires your authorized Cloud Shell session; the candidate is still unsigned."
+logical_id = "4a5bef7e-0900-4a82-966b-a13c41370199"
+content_hash = "sha256:2a66175e42d77a8c17d5da569cf0e32233a5cae4342e4384180306b175e03a37"
+size = 13840
+mtime_ms = 1794771620726
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4a5bef7e-0900-4a82-966b-a13c41370199/29bc753e-e581-4b44-a324-895b73f94bda"
+storage_version_token = "1794771695003371"
+content_type = "application/octet-stream"

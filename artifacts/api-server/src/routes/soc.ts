@@ -208,7 +208,7 @@ async function aggregateAlerts(): Promise<number> {
 }
 
 // Run aggregation every 2 minutes
-socTableReady.then(() => {
+if (!CLOUD_PILOT_BUILD) socTableReady.then(() => {
   aggregateAlerts().catch(() => {});
   setInterval(() => { aggregateAlerts().catch(() => {}); }, 2 * 60_000);
 }).catch(() => {});
@@ -235,7 +235,7 @@ async function checkEscalations() {
   } catch { /* non-fatal */ }
 }
 
-socTableReady.then(() => {
+if (!CLOUD_PILOT_BUILD) socTableReady.then(() => {
   setInterval(() => { checkEscalations().catch(() => {}); }, 5 * 60_000);
 }).catch(() => {});
 
