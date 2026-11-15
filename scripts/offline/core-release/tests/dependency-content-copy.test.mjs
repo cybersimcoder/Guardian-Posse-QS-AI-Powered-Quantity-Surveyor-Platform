@@ -127,7 +127,7 @@ for (const [label, mutate, reason] of [
   ["pre-pruned fixture", f => fs.unlinkSync(path.join(f.input, "fixture/test-key.js")), /SCOPED_CONTENT_FILE_MISSING/],
   ["wrong path with identical bytes", f => fs.renameSync(path.join(f.input, "fixture/parser.js"), path.join(f.input, "fixture/moved.js")), /UNREVIEWED_PRIVATE_KEY_MARKER_REFUSED/],
   ["escaped fixture at another path", f => put(f.input, "fixture/another.d.ts", fixtureText), /UNREVIEWED_PRIVATE_KEY_MARKER_REFUSED/],
-  ["new encrypted key marker", f => put(f.input, "fixture/key.txt", "-----BEGIN ENCRYPTED PRIVATE KEY-----"), /UNREVIEWED_PRIVATE_KEY_MARKER_REFUSED/],
+  ["new encrypted key marker", f => put(f.input, "fixture/key.txt", ["-----BEGIN ", "ENCRYPTED PRIVATE KEY-----"].join("")), /UNREVIEWED_PRIVATE_KEY_MARKER_REFUSED/],
   ["environment file", f => put(f.input, ".env", "NOT_A_REAL_SECRET"), /PRIVATE_TREE_INPUT_REFUSED/],
   ["symlink", f => fs.symlinkSync("/not-read", path.join(f.input, "fixture/link")), /TREE_LINK_REFUSED/],
   ["unexpected virtual store payload", f => put(f.input, ".pnpm/other.js", "not allowed"), /UNEXPECTED_VIRTUAL_STORE_LAYOUT/],

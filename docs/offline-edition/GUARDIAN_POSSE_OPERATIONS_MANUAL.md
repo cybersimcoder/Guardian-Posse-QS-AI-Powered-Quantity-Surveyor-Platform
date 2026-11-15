@@ -392,10 +392,11 @@ model downloads, key changes or active Pi 2 scans.
 
 Follow this only under the existing approved site/change authority. Preparation
 does not authorize key generation, service activation, Pi enrollment or downtime.
-The maintained work instruction is [audit signing qualification](AUDIT_SIGNING_QUALIFICATION.md);
-the assembled offline manual includes its full numbered procedure below.
-
-{{AUDIT_SIGNING_QUALIFICATION}}
+WI-HUB-04 below covers the existing audit-evidence review; WI-SIGN-01 and its
+follow-ons cover the separately scoped release-signing observations.
+A complete audit-signing qualification procedure is not included in this source
+candidate. Its reviewed procedure and actual target evidence remain required;
+neither source tests nor this manual grant audit-signing execution authority.
 
 ## How to use a work instruction
 

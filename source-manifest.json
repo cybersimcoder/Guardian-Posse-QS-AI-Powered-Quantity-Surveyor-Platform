@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "1b3029275b7c85a9461ae407c826c3690d4a4f75",
+  "workspaceCommit": "47be617b5b7ab79c2fcb621c68d88caf410acc5b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "fa2c28e0bd998bb9c8ae74592e693cbbeeb77d6af195b9258184024e9d127593",
+  "inventorySha256": "dd94310eb1e6afd98e78afca1a0f5d07146851154aec121fb801bf555de824e7",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40085,8 +40085,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 275950,
-      "sha256": "b1dcc705bf5445553ee6db00463092a049a770df72993a8f2026f91c2de7861a"
+      "bytes": 276129,
+      "sha256": "04f16c902b7cb480724dae91dd3c04c1e22ff16b500fa12d0646c84dd6232081"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -49817,8 +49817,8 @@
     {
       "path": "scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md",
       "mode": "100644",
-      "bytes": 34007,
-      "sha256": "aff2d02742be237fd27a71add62fc69bd8429001fcef1772e42d936f8354bc93"
+      "bytes": 36140,
+      "sha256": "526ee6c23841ada26c7227f84541d10cce2c655e9257b19a0e1fec98f4aea2eb"
     },
     {
       "path": "scripts/offline/core-release/FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md",
@@ -50387,8 +50387,8 @@
     {
       "path": "scripts/offline/core-release/tests/dependency-content-copy.test.mjs",
       "mode": "100644",
-      "bytes": 15639,
-      "sha256": "f4015ccd6a1a7fea26a6f54dad8c49a35947aca0abd2c7c17e451782d7347d44"
+      "bytes": 15654,
+      "sha256": "3fea99753af62e709890d225e2cb8b6fe99ddace8215bbed24b7a39d3506574e"
     },
     {
       "path": "scripts/offline/core-release/tests/frozen-workspace-assembly.test.mjs",
@@ -50483,8 +50483,8 @@
     {
       "path": "scripts/offline/core-release/tests/test_dependency_material.py",
       "mode": "100644",
-      "bytes": 6973,
-      "sha256": "4626186c35dde2173be7915158dcb9fc376311f59c8d6c1a1e1670e613180423"
+      "bytes": 6959,
+      "sha256": "5cb64688a6ba5e181516b56ff600e70deb957f4a195995b9c5f3e24629fd8878"
     },
     {
       "path": "scripts/offline/core-release/tests/test_dependency_preparation_handoff.py",
@@ -50495,8 +50495,8 @@
     {
       "path": "scripts/offline/core-release/tests/test_locked_public_content.py",
       "mode": "100644",
-      "bytes": 2738,
-      "sha256": "b8f31e14f20a7f6315daae75f0f94c7453251c6cb0d1b946b314e70d730dbd5a"
+      "bytes": 2744,
+      "sha256": "e0e9b58dcec4a1dd899fdff76121fb267eb72126802ed674b5caa7834d17cbaf"
     },
     {
       "path": "scripts/offline/core-release/tests/test_mac_api_ast.py",
@@ -53663,8 +53663,8 @@
     {
       "path": "scripts/offline/test-operator-manual.py",
       "mode": "100644",
-      "bytes": 38128,
-      "sha256": "79b4c83c592cee743433c41ae7056f001b20c3829f71aa171c0427a472585a04"
+      "bytes": 38749,
+      "sha256": "669a6f011b37123b0d67a54ca9338f42a9662a33a9985dc9329030283f5c2614"
     },
     {
       "path": "scripts/offline/test-package-cmmc-hub-acceptance.py",

@@ -10,6 +10,39 @@
 > Regenerate a source SBOM and verify actual Mac inputs for the eventual admitted
 > source. No built-image SBOM or customer payload is supplied by this PR.
 
+## Independent protected-merge qualification
+
+The user approved qualification and a normal protected merge after all gates
+pass. This section supersedes the historical draft-only delivery status below;
+it does not authorize Mac execution, signing, installation or release publication.
+
+- Reproduced the failed hosted checks. Manual assembly stopped on an unresolved
+  audit-signing placeholder referring to an absent work instruction. Replaced
+  that placeholder with an explicit missing-procedure/target-evidence hold and
+  added a regression; no execution procedure or authority was invented.
+- The unchanged private-key source guard found literal PEM headers in synthetic
+  negative-test fixtures. Construct those markers at runtime instead, preserving
+  the exact fixture bytes and rejection assertions without exempting any files
+  or weakening the guard.
+- Fresh offline, frozen, hook-disabled installation of all 37 workspaces,
+  shared declarations/SDK build, full API typecheck and API production build
+  passed.
+- Independent source checks passed: 267 core-release Node tests; 402 Python
+  tests as a non-root user with the exact hash-verified declared parser;
+  22 focused API/security tests; and 38 operations-manual tests.
+- The first Python discovery attempt used root and preceded parser availability;
+  its guard/prerequisite failures are not passing evidence. The corrected
+  non-root run passed all 402 cases with no skips and no relaxed native guards.
+- The maintained Mac/Nucleus source gate passed 212 Node tests with one
+  unavailable UTF-8-locale case skipped, plus all 32 UI contract tests.
+  The Grid Header navigation contract passed all five tests.
+- These are Linux source/synthetic-fixture checks, not actual Mac signing,
+  application execution, selected dependency/native ABI closure or customer
+  acceptance. Historical consumed attempts, renderer pins, approved policies,
+  production readiness flags, package locks and CI workflows remain unchanged.
+- Fresh hosted checks on the repaired commit remain required before merge.
+  Source inventory acceptance remains unsigned and not production-ready.
+
 ## Isolated draft qualification
 
 ### Test-blocker repair

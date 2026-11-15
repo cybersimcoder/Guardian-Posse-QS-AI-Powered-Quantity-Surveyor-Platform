@@ -234,6 +234,16 @@ class OperatorManualTests(unittest.TestCase):
     def setUpClass(cls):
         cls.text = manual.assemble()
 
+    def test_missing_audit_signing_procedure_is_an_explicit_hold_not_a_placeholder(self):
+        section = self.text.split(
+            "## Audit signing qualification — targeted CMMC work instruction", 1
+        )[1].split("## How to use a work instruction", 1)[0]
+        self.assertIn("qualification procedure is not included", section)
+        self.assertIn("actual target evidence remain required", section)
+        self.assertIn("neither source tests nor this manual grant", section)
+        self.assertNotIn("AUDIT_SIGNING_QUALIFICATION.md", section)
+        self.assertNotRegex(self.text, r"\{\{[A-Z_]+\}\}")
+
     def test_refreshed_native_build_preparation_keeps_execution_on_hold(self):
         section = self.text.split(
             "### Refreshed native Mac build preparation — preparation only", 1
