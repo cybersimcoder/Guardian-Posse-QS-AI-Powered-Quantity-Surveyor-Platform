@@ -4932,3 +4932,17 @@ mtime_ms = 1794783844542
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/198fd181-8b49-42e8-af39-9ccd7c555a73/68847c52-b08b-41a5-aa42-69000587f9c3"
 storage_version_token = "1794784213443850"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "ojohl3o0FrB3oBT1LydtN"
+uri = "file://generated-artifacts/gp-cloud-canonical-runtime-resume-20261115.zip"
+type = "unspecified"
+title = "Resume the verified runtime installation"
+description = "Corrects the startup checker’s old inventory counts and report identity. Reuses the signed archives and extracted runtime already on the VM; resumes startup controls and Node/Sharp checks without rebuilding, re-signing, or extracting again."
+logical_id = "5f1b250c-ce47-4edc-a790-c36110e2ab01"
+content_hash = "sha256:90f3e2aac4fc27693c25368fc5d9314c2a48cd54202c2daa2e119bbfc2913c12"
+size = 49521
+mtime_ms = 1794784661957
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5f1b250c-ce47-4edc-a790-c36110e2ab01/f34986eb-bd93-4cbe-a5e6-10a4dac5cfe0"
+storage_version_token = "1794784883817796"
+content_type = "application/octet-stream"

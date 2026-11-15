@@ -73,6 +73,19 @@ basis.
 separate read-only directory, and qualify the new generation before an explicit
 application promotion. Preserve the old service and immutable release.
 
+Release rebasing must cover the full producer/consumer report contract, not
+only top-level manifest and helper pins. Release-specific inventory counts can
+also occur inside a checker's function body.
+
+**Why:** A checker and its inherited fixtures can agree on an older inventory
+while rejecting a correctly verified newer runtime. A successful producer may
+also omit an identity field that its controller requires.
+
+**How to apply:** Derive expected inventories from publisher-verified archives,
+exercise the real binding report against its actual startup consumer, reject
+older-generation counts, and verify the emitted phase-report identity before
+asking an operator to run the handoff.
+
 If the operator cannot find the Cloud Shell terminal's Upload control, use
 **Open Editor → Explorer → right-click the home folder → Upload Files**.
 Keep subsequent operator commands self-contained.
