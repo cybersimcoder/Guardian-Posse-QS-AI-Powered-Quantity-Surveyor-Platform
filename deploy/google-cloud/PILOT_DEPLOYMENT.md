@@ -363,7 +363,7 @@ the signed payloads; invoking this archive-only check alone would be incomplete.
 Application startup, safe extraction, native-module compatibility and all other
 acceptance gates remain outstanding.
 
-### Extracted-runtime binding — prepared, target installation pending
+### Extracted-runtime binding — verified on target, not activated
 
 `scripts/cloud/bind-pilot-runtime.py` first checks the installed archive verifier
 against its independent SHA-256 pin, then uses it to authenticate the original
@@ -423,7 +423,7 @@ only `creatorvault-467515` and allows up to 15 minutes for preparation and the
 fresh installed-copy check. Progress phases go to stderr. Verification timings
 are reported for later service-timeout planning, not as a worst-case guarantee.
 Do not re-upload the ZIP or rerun staging/signature installation.
-Target binding/readback remains pending; no application startup is authorized.
+The initial handoff required operator readback and did not authorize application startup.
 
 The first operator binding attempt verified the helper checksum but stopped
 at `unsafe trusted path: /run/lock`, before archive planning, extraction,
@@ -435,7 +435,7 @@ root-owned 0700 directory `/run/guardian-posse-cloud` under the already trusted
 `/run`, and places `binding.lock` there. Existing conflicting private-directory
 settings are rejected, not changed. Regression fixtures cover a shared 1777
 lock directory, idempotent private creation, unsafe parents and conflicting
-file/symlink/directory entries. Corrected-helper target execution is pending.
+file/symlink/directory entries. Corrected-helper execution was required for acceptance.
 
 The operator's subsequent checksum readback identified the exact original
 binding helper still in Cloud Shell home; the corrected launcher safely refused
@@ -447,6 +447,20 @@ the corrected workspace helper, atomically updates the Cloud Shell copy and
 streams those verified bytes to the approved VM. Unknown inputs are neither
 modified nor sent. Four exact-upgrade tests passed locally. No target upgrade
 or successful runtime binding is inferred from those tests.
+
+The operator subsequently returned `Corrected binding helper checksum: OK`,
+all three binding phases and `PILOT_RUNTIME_BOUND_NOT_ACTIVATED`.
+The fresh installed binding verifier authenticated the publisher signature and
+verified 11 components, 41,123 regular files and 1,550 symlinks at
+`/srv/guardian-posse/cloud-runtimes/` plus the full pinned manifest digest.
+It reported `extractedRuntimeVerified: true`, `applicationStarted: false`
+and `serviceGateWired: false`. The installed binding verifier's SHA-256 is
+`1580ae556161c1c973eccb072cafc1a8d4d4283d9ad63afc59da7dd0f0cc3be7`.
+Verification took 12.465 seconds and installation took 38.931 seconds in this
+observation; these are not worst-case bounds or startup acceptance results.
+Do not repeat binding merely to reconfirm this successful output.
+Permanent service-startup enforcement, native compatibility, authentication,
+application schema and whole-application acceptance remain outstanding.
 
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
