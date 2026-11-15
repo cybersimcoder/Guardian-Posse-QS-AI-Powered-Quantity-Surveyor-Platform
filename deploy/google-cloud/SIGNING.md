@@ -57,13 +57,22 @@ Planned dedicated release-key resource:
 - One active version; do not create additional versions or automatic rotation
   under the single-version cost approval.
 
-**No key creation has been verified.** On 2026-11-14 a successful sign-in handoff
+An initial successful sign-in handoff
 allowed a read-only console observation of Guardian Posse Platform
 (`creatorvault-467515`) and linked paid billing. The KMS page redirected to the
 API library with an Enable button; no key inventory was accessible. The browser
 session then reset before API activation, losing authentication. No API was
 enabled, key created, or IAM changed. Linked paid billing does not independently
 establish the billing account's open state or effective signing permissions.
+The operator subsequently returned successful Cloud Shell setup output identifying
+version `1` of the intended key, with public key and SPKI SHA-256 fingerprint
+`cc4fcf1d85eb1eb27739f780389b280723e92b38418dfcf5ba8d67673474b7b5`.
+The supplied PEM was independently parsed as P-256 and its fingerprint matched.
+This is operator-supplied provider output, not a direct authenticated workspace
+observation. The public trust entry is retained outside the candidate in
+`deploy/google-cloud/publisher-trust.json`; retain an independent operator copy
+as well. No genuine release signature has yet been returned or verified.
+Fresh metadata and fingerprint checks must precede signing.
 Do not substitute a locally generated key, an application secret, an Apple
 identity, or a governance/evidence key.
 
