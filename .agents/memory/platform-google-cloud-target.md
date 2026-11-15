@@ -59,6 +59,20 @@ an earlier signed-in observation as current authority. Stop repeated handoff
 loops and use a stable operator-controlled Cloud Console/Cloud Shell session
 for signing if this recurs. Never transfer its credentials into this workspace.
 
+For a newly signed cloud release, keep its archive verifier, runtime binder and
+startup-control chain versioned alongside the older chain. Do not retarget the
+older global pins or treat its native compatibility result as acceptance of
+new payloads.
+
+**Why:** The installed service can still point to an older signed generation
+after a newer package is delivered. Replacing shared control pins would mix
+release identities and remove the older installation's independent rollback
+basis.
+
+**How to apply:** Admit the exact new control sources, bind the new tree in a
+separate read-only directory, and qualify the new generation before an explicit
+application promotion. Preserve the old service and immutable release.
+
 If the operator cannot find the Cloud Shell terminal's Upload control, use
 **Open Editor → Explorer → right-click the home folder → Upload Files**.
 Keep subsequent operator commands self-contained.

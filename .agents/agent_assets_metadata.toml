@@ -4918,3 +4918,17 @@ mtime_ms = 1794783290206
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1835ac1b-676d-4406-b25d-2dda2fb2bf38/9c40044f-2289-4a1a-9146-848efbba7e9b"
 storage_version_token = "1794783325542920"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "fB2r2vsQ2enXAnBHn0vM7"
+uri = "file://generated-artifacts/gp-cloud-canonical-runtime-20261115.zip"
+type = "unspecified"
+title = "Install and check the staged signed runtime"
+description = "49 KB handoff for the release already on your VM. Binds the read-only runtime, qualifies guarded startup and Node/Sharp, and reports database metadata. No application rebuild, large upload, or API activation."
+logical_id = "198fd181-8b49-42e8-af39-9ccd7c555a73"
+content_hash = "sha256:cea87dd13e90539f2268a7c681f1ea29b37eaafb4d7fab498e83d82e47793301"
+size = 49163
+mtime_ms = 1794783844542
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/198fd181-8b49-42e8-af39-9ccd7c555a73/68847c52-b08b-41a5-aa42-69000587f9c3"
+storage_version_token = "1794784213443850"
+content_type = "application/octet-stream"
