@@ -200,6 +200,18 @@ counts as a pass. Its runtime is capped at 20 seconds. The unit is collected
 afterwards and neither executes the application nor
 modifies database contents or persistent service configuration.
 
+The first target probe returned `Finished with result: timeout` after 20.202
+seconds with no printed test markers. This is NOT_READY, not evidence of either
+successful filtering or a particular failure cause. The application remains
+stopped. No result for the individual network checks was observed.
+
+The diagnostic version keeps the same restrictions, logs startup/phase markers
+to the journal instead of SSH-attached pipes, uses direct numeric IPv4 sockets,
+and adds an eight-second Python traceback watchdog. It limits exec startup to
+ten seconds, retains the twenty-second runtime cap, prints the selected unit's
+journal even on failure, and preserves the failed exit status. Its target
+execution is pending; local mocked checks are not cgroup/BPF evidence.
+
 This qualification is still pending on the VM. Even a successful probe would
 prove only that temporary unit's tested restrictions, not that the eventual API
 service has them installed or that background timers are disabled. Permanent

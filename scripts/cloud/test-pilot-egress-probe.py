@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check exact operator probe logic without any real network access."""
 import errno
+import faulthandler
 import io
 from pathlib import Path
 import socket
@@ -15,22 +16,29 @@ body = source.split("/usr/bin/python3 -I -c '\n", 1)[1].rsplit("\n'", 1)[0]
 class ProbeTests(unittest.TestCase):
     def run_probe(self, external, ipv6=None, loopback=None):
         database = MagicMock()
-        connect = MagicMock(side_effect=loopback) if loopback else MagicMock(return_value=database)
+        database.__enter__.return_value = database
+        database.connect.side_effect = loopback
         outgoing = MagicMock()
         outgoing.__enter__.return_value = outgoing
         outgoing.sendto.side_effect = external if isinstance(external, BaseException) else None
-        family = MagicMock(side_effect=[outgoing, ipv6 or OSError(errno.EAFNOSUPPORT, "family denied")])
-        with patch.object(socket, "create_connection", connect), \
-                patch.object(socket, "socket", family), redirect_stdout(io.StringIO()) as output:
+        family = MagicMock(side_effect=[database, outgoing, ipv6 or OSError(errno.EAFNOSUPPORT, "family denied")])
+        with patch.object(socket, "socket", family), \
+                patch.object(faulthandler, "enable"), \
+                patch.object(faulthandler, "dump_traceback_later"), \
+                patch.object(faulthandler, "cancel_dump_traceback_later"), \
+                redirect_stdout(io.StringIO()) as output:
             exec(compile(body, "operator-network-probe", "exec"), {})
-        return output.getvalue(), connect, family, outgoing
+        return output.getvalue(), database, family, outgoing
 
     def test_requires_loopback_and_explicit_policy_denial(self):
-        output, connect, family, outgoing = self.run_probe(OSError(errno.EPERM, "policy denied"))
+        output, database, family, outgoing = self.run_probe(OSError(errno.EPERM, "policy denied"))
         self.assertIn("PILOT_TRANSIENT_EGRESS_PROBE_PASSED", output)
-        connect.assert_called_once_with(("127.0.0.1", 5432), timeout=3)
-        self.assertEqual(family.call_args_list[0].args, (socket.AF_INET, socket.SOCK_DGRAM))
-        self.assertEqual(family.call_args_list[1].args, (socket.AF_INET6, socket.SOCK_STREAM))
+        database.settimeout.assert_called_once_with(3)
+        database.connect.assert_called_once_with(("127.0.0.1", 5432))
+        self.assertEqual(family.call_args_list[0].args, (socket.AF_INET, socket.SOCK_STREAM))
+        self.assertEqual(family.call_args_list[1].args, (socket.AF_INET, socket.SOCK_DGRAM))
+        self.assertEqual(family.call_args_list[2].args, (socket.AF_INET6, socket.SOCK_STREAM))
+        outgoing.settimeout.assert_called_once_with(3)
         outgoing.sendto.assert_called_once_with(b"", ("203.0.113.1", 443))
 
     def test_accepts_eacces_as_explicit_policy_denial(self):
@@ -58,14 +66,26 @@ class ProbeTests(unittest.TestCase):
             self.run_probe(OSError(errno.EPERM, "policy denied"), ipv6=MagicMock())
 
     def test_transient_unit_contains_required_isolation_and_cleanup(self):
-        for token in ["--pipe --wait --collect", "--property=DynamicUser=yes",
+        for token in ["--wait --collect --service-type=exec", "--property=DynamicUser=yes",
+                      "--property=TimeoutStartSec=10s", "--property=StandardOutput=journal",
+                      "--property=StandardError=journal",
                       "--property=RuntimeMaxSec=20s",
                       "--property=IPAddressDeny=any", "--property=IPAddressAllow=localhost",
                       "--property='RestrictAddressFamilies=AF_UNIX AF_INET'",
                       "--property=NoNewPrivileges=yes", "/usr/bin/python3 -I"]:
             self.assertIn(token, source)
+        self.assertNotIn("--pipe", source)
+        self.assertIn('journalctl --unit="$UNIT"', source)
+        self.assertIn('exit "$RESULT"', source)
         for prohibited in ["systemctl start", "systemctl enable", "psql", "apt-get", "mkfs"]:
             self.assertNotIn(prohibited, source)
+
+    def test_watchdog_and_step_markers_precede_socket_operations(self):
+        self.assertLess(body.index('print("PROBE_PYTHON_STARTED"'), body.index("import socket"))
+        self.assertLess(body.index("dump_traceback_later(8, exit=True)"), body.index("import socket"))
+        self.assertLess(body.index('PROBE_STEP=loopback_connect'), body.index("database.connect"))
+        self.assertLess(body.index('PROBE_STEP=external_send'), body.index("outgoing.sendto"))
+        self.assertLess(body.index('PROBE_STEP=ipv6_socket'), body.index("socket.AF_INET6"))
 
 
 if __name__ == "__main__":

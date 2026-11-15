@@ -3,10 +3,14 @@
 set -euo pipefail
 [[ "$(id -u)" == 0 ]] || { echo "STOP: root is required" >&2; exit 1; }
 [[ "$(hostname)" == gp-cloud-pilot-1 ]] || { echo "STOP: wrong target host" >&2; exit 1; }
-systemd-run \
-  --unit="gp-cloud-egress-check-$(date +%s)-$$" \
-  --pipe --wait --collect \
+UNIT="gp-cloud-egress-check-$(date +%s)-$$"
+if systemd-run \
+  --unit="$UNIT" \
+  --wait --collect --service-type=exec \
+  --property=TimeoutStartSec=10s \
   --property=RuntimeMaxSec=20s \
+  --property=StandardOutput=journal \
+  --property=StandardError=journal \
   --property=DynamicUser=yes \
   --property=NoNewPrivileges=yes \
   --property=PrivateTmp=yes \
@@ -16,14 +20,24 @@ systemd-run \
   --property=IPAddressAllow=localhost \
   --property='RestrictAddressFamilies=AF_UNIX AF_INET' \
   /usr/bin/python3 -I -c '
+print("PROBE_PYTHON_STARTED", flush=True)
+import faulthandler
+faulthandler.enable()
+faulthandler.dump_traceback_later(8, exit=True)
 import errno
+print("PROBE_STEP=socket_import", flush=True)
 import socket
 
-with socket.create_connection(("127.0.0.1", 5432), timeout=3):
+print("PROBE_STEP=loopback_connect", flush=True)
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as database:
+    database.settimeout(3)
+    database.connect(("127.0.0.1", 5432))
     print("LOOPBACK_DATABASE_CONNECT_ALLOWED", flush=True)
 
+print("PROBE_STEP=external_send", flush=True)
 try:
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as outgoing:
+        outgoing.settimeout(3)
         outgoing.sendto(b"", ("203.0.113.1", 443))
 except OSError as error:
     if error.errno not in (errno.EACCES, errno.EPERM):
@@ -32,6 +46,7 @@ except OSError as error:
 else:
     raise SystemExit("FAIL: external IPv4 send was allowed")
 
+print("PROBE_STEP=ipv6_socket", flush=True)
 try:
     with socket.socket(socket.AF_INET6, socket.SOCK_STREAM):
         pass
@@ -42,5 +57,14 @@ except OSError as error:
 else:
     raise SystemExit("FAIL: IPv6 sockets remain available outside the intended family restriction")
 
+faulthandler.cancel_dump_traceback_later()
 print("PILOT_TRANSIENT_EGRESS_PROBE_PASSED: application remains stopped; no permanent gate installed.", flush=True)
 '
+then
+  RESULT=0
+else
+  RESULT=$?
+fi
+printf '\n=== PROBE JOURNAL: %s ===\n' "$UNIT"
+journalctl --unit="$UNIT" --no-pager --lines=80 --output=cat
+exit "$RESULT"
