@@ -71,6 +71,18 @@ digest at both ends. Accept a ZIP wrapper of the same signed candidate rather
 than force another large TAR download; independently verify inner authority
 and files before staging. Wrapper hashes never replace publisher signatures.
 
+Deliver privileged cloud helpers as readable files with short checksum-checking
+launchers, not compressed/base64 blocks in chat.
+
+**Why:** A locally valid generated wrapper did not prevent a truncated final
+chat block from being sent; remote decompression failed before staging. Testing
+a generated file is not validation of manually retranscribed encoded content.
+
+**How to apply:** Use the working Editor upload route for the small helper,
+verify the exact file bytes once, and stream that in-memory copy through IAP to
+isolated Python. Do not re-upload an already verified large application ZIP
+or attribute assistant-truncated commands to operator error.
+
 The operator approved a separate USD 100/month synthetic pilot operating target,
 including signing, for one private 2-vCPU/8-GiB VM in us-central1, fresh local
 PostgreSQL, bounded NAT, storage and backups. This is not a hard billing cap.

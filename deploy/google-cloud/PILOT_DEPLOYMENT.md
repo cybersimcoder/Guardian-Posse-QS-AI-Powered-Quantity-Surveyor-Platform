@@ -155,11 +155,23 @@ Python mode; the verifier receives a minimal environment.
 A separate local rehearsal with the operator's exact ZIP verified 16 files and
 11 components. Neither is target evidence. Target execution is pending.
 
-The generated one-paste Cloud Shell command contains a compressed copy of that
-helper and checks its SHA-256 before execution:
+The staging helper's SHA-256 is:
 `a8b787c42b58df3afc03fc46a183569b6bb9413d76c72e7e145cc0f1a9bb44b3`.
 This checksum detects helper corruption; it is not a publisher signature.
-The decoded helper and a tampered-checksum rejection were checked locally.
+
+The actual chat-delivered compressed block was truncated despite a correct local
+generated wrapper. The operator returned `gzip` EOF before the decoded helper
+could execute. Do not repeat encoded-code delivery or treat that attempt as
+target staging evidence.
+
+Instead, download the readable `scripts/cloud/stage-pilot-release.py` from the
+workspace Files tool and upload that small file to Cloud Shell home using the
+working Editor upload route. `scripts/cloud/run-pilot-stage-from-cloudshell.sh`
+reads the helper once, checks its exact digest, then sends those same bytes
+through IAP to isolated root Python on the VM. The existing ZIP stays in place.
+The short launcher is tested without cloud access for exact-byte delivery and
+refusal of missing/truncated helpers.
+
 The helper only reports `PILOT_RELEASE_STAGED_NOT_ACTIVATED`; it neither installs
 a permanent pre-start gate nor creates credentials/schema, starts services,
 opens ports, or admits live data. Those deployment gates remain outstanding.
