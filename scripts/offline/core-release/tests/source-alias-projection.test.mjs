@@ -9,6 +9,7 @@ import { planSourceAliasProjection, projectSourceAlias, PROJECTION_CONSENT } fro
 import { reviewFrozenWorkspace, reviewSourceAliasProjectionInput, assembleFrozenWorkspace,
   assembleReviewedMacWorkspace, ASSEMBLY_CONSENT } from "../frozen-workspace-assembly.mjs";
 import { mapFrozenRuntime } from "../map-frozen-runtime.mjs";
+import { stageMappedBundle, STAGING_CONSENT } from "../stage-mapped-bundle.mjs";
 import { hash, inventory, LIMIT } from "../production-dependency-inputs.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -227,7 +228,7 @@ test("occupied transformation records refuse instead of overwriting", t => {
     f.put(f.options.output, "alias-transformation.json", "DO_NOT_OVERWRITE") }), /OUTPUT_OCCUPIED/);
   assert.equal(fs.readFileSync(path.join(f.options.output, "alias-transformation.json"), "utf8"), "DO_NOT_OVERWRITE");
 });
-test("projected review composes with the unmodified mapper without native approval", t => {
+test("projected review composes with the unmodified mapper and source-only staging without native approval", t => {
   const f = fixture(t), result = projectSourceAlias(f.options), workspace = path.join(f.options.output, "workspace");
   const reviewed = JSON.parse(fs.readFileSync(path.join(f.options.output, "workspace-review.json")));
   const runtime = path.join(f.root, "runtime"), node = Buffer.alloc(32);
@@ -237,10 +238,21 @@ test("projected review composes with the unmodified mapper without native approv
   const selection = f.put(f.root, "selection.json", { schema: "gp.source-only.frozen-runtime-selection.v1",
     sourceCommit: f.options.expectedSource, workspaceFiles: reviewed.files.map(row => row.path),
     workspaceLinks: reviewed.links.map(row => row.path), runtimeFiles: ["bin/node", "LICENSE"] });
-  const mapped = mapFrozenRuntime({ mode: "plan", source: f.source, expectedSource: f.options.expectedSource,
+  const mapping = { source: f.source, expectedSource: f.options.expectedSource,
     workspaceRoot: workspace, workspaceReviewFile: path.join(f.options.output, "workspace-review.json"),
     workspaceReviewSha256: result.outputReviewSha256, runtimeRoot: runtime, runtimeReviewFile: rr,
-    runtimeReviewSha256: hash(fs.readFileSync(rr)), selectionFile: selection, selectionSha256: hash(fs.readFileSync(selection)) });
+    runtimeReviewSha256: hash(fs.readFileSync(rr)), selectionFile: selection, selectionSha256: hash(fs.readFileSync(selection)) };
+  const mapped = mapFrozenRuntime({ mode: "plan", ...mapping });
+  const mapFile = f.put(f.root, "mapped.json", mapped);
+  const output = path.join(f.root, "candidate");
+  const staged = stageMappedBundle({ ...mapping, mapFile, mapSha256: hash(fs.readFileSync(mapFile)),
+    output, executionConsent: STAGING_CONSENT });
+  assert.equal(staged.status, "MAPPED_BUNDLE_STAGED_VERIFIED_NOT_QUALIFIED");
+  assert.equal(staged.releaseReady, false);
+  assert.equal(staged.inputApproval, "NOT_GRANTED");
+  assert.equal(fs.readFileSync(path.join(output, "resources/hub", BUILT, "image.png"), "utf8"),
+    fs.readFileSync(path.join(workspace, BUILT, "image.png"), "utf8"));
+  assert.equal(fs.existsSync(path.join(output, "resources/hub", ALIAS)), false);
   assert.ok(mapped.files.some(row => row.path === "hub/" + BUILT + "image.png"));
   assert.ok(!mapped.links.some(row => row.path === "hub/" + ALIAS));
   assert.equal(mapped.releaseReady, false); assert.equal(mapped.inputApproval, "NOT_GRANTED");

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "2cd04dc376de5cd549214bd1a589892201f343dd",
+  "workspaceCommit": "774e704a66016924cddf67f761421d899ca0da9d",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "d87881a15258d2cc6fa71a9e8c5e848ce6f8eb26583e13350bea9065fb4dc6d0",
+  "inventorySha256": "cc87e63e16c5fa85d65647c046b7c0793779c1ac27a35f285b784b162106f6aa",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40085,8 +40085,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 277693,
-      "sha256": "196cba0901c1957eda61637aa04cb3c40a85e971ae049cf8b06eb66a4e011efc"
+      "bytes": 278478,
+      "sha256": "0128cb432e5bf8fa898fe4eb6fe613525ba0f89decfdeb23408db43d6607249e"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -49817,14 +49817,14 @@
     {
       "path": "scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md",
       "mode": "100644",
-      "bytes": 39618,
-      "sha256": "ca886a8561377e7da5c88a74ac5ebdf50ecbce5b1c229dbef504dddbaecb4672"
+      "bytes": 40898,
+      "sha256": "7fd399cb71b55ba72236ef7c612f6952e9e0505d96bfada3db231f0340f82756"
     },
     {
       "path": "scripts/offline/core-release/FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md",
       "mode": "100644",
-      "bytes": 14355,
-      "sha256": "1c672c79b3b0759ade698ab00b2eabcc39d1ffef10f6ee73e63d3939a46fd3c9"
+      "bytes": 17922,
+      "sha256": "c94d35041607c1d32c0b9362a7794090ce5bcb6c658fdf35a1a3961a05058a7f"
     },
     {
       "path": "scripts/offline/core-release/frozen-workspace-assembly.mjs",
@@ -50373,6 +50373,12 @@
       "sha256": "f8d199a97a823cb1ba54b42b0eebb154d5a417b1d252144f1e4d8dc9b0551466"
     },
     {
+      "path": "scripts/offline/core-release/stage-mapped-bundle.mjs",
+      "mode": "100644",
+      "bytes": 9621,
+      "sha256": "d7e6ddc330f37ad9872ca3389ee08982a0f7119117259544e0e834835c1a1c56"
+    },
+    {
       "path": "scripts/offline/core-release/stage-pnpm-build-tool.mjs",
       "mode": "100644",
       "bytes": 6123,
@@ -50405,8 +50411,8 @@
     {
       "path": "scripts/offline/core-release/tests/frozen-runtime-map.test.mjs",
       "mode": "100644",
-      "bytes": 15851,
-      "sha256": "7dee347f663f07e484b28a05d66540aa468e845d25fc7ccf233f6f8ded64b50e"
+      "bytes": 30690,
+      "sha256": "0e43b21a0c7b22eb970f0a8cd667f7f4ef6015528f75f8a3286957463782f4b4"
     },
     {
       "path": "scripts/offline/core-release/tests/frozen-workspace-assembly.test.mjs",
@@ -50483,8 +50489,8 @@
     {
       "path": "scripts/offline/core-release/tests/source-alias-projection.test.mjs",
       "mode": "100644",
-      "bytes": 17481,
-      "sha256": "2516a715c0d6665759104bcc010020ca3645410a2eb776925223402790d8cd16"
+      "bytes": 18300,
+      "sha256": "22f5813c5328827f3cfb549423da85e634589983a7dc739041b32ebcc4bf0222"
     },
     {
       "path": "scripts/offline/core-release/tests/stage-pnpm-build-tool.test.mjs",

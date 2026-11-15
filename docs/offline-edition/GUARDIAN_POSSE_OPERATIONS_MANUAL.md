@@ -2612,6 +2612,16 @@ assets, changed targets, drift and occupied outputs stop rather than relax gates
 This was exercised with synthetic fixtures only, not an actual retained Mac
 build or installed customer payload. Follow the existing engineering reference
 for the exact data/consent contract; no new Mac command is issued here.
+The separately approved source-only `stage-mapped-bundle.mjs` successor can
+stage that verified map into a new private review candidate, preserving selected
+files, modes and package links. It recomputes the map from independently pinned
+input reviews and rechecks original inputs plus exact delivered bytes/link
+targets before issuing a source-only staging receipt. Its distinct candidate
+inventory is not a native resource approval; the existing native inspector and
+workspace entry still refuse. Synthetic composition and refusal tests do not
+qualify dependency closure, runtime trust, Mac execution or signing. Review the
+engineering reference for the library-only consent contract; no actual retained
+Mac input was staged and no new Mac command or production permission is issued.
 Preserve the working installation, three consumed attempts, historical procedure
 bytes and inactive policies. Nothing in this section grants a push, merge,
 download, Mac execution, signing, installation or cloud publish.

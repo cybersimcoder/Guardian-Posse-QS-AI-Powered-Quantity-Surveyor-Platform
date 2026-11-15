@@ -230,3 +230,60 @@ matches still fail, and full selected import/export/peer/data/native ABI
 qualification is still missing. All approval and release flags remain
 `NOT_GRANTED` or false. A successful source-fixture projection is not permission
 to replay a consumed procedure, access keys, sign, notarize, install or publish.
+
+## Source-only mapped-bundle staging
+
+`stage-mapped-bundle.mjs` bridges the mapper's explicit `files` and package
+`links` to a new private candidate. It does not change the native file-only
+assembler, resource inspector or production producer. This separate data-only
+entry is necessary because silently flattening package links or relabeling the
+map as a native approval would discard reviewed layout and authority boundaries.
+
+The library function `stageMappedBundle` accepts the mapper's ten input
+properties (without `mode`), an external `mapFile` and `mapSha256`, a canonical
+absolute fresh `output`, and `executionConsent` equal to exported
+`STAGING_CONSENT` (`EXPLICIT_FRESH_SOURCE_ONLY_MAPPED_BUNDLE`). The pinned map
+must exactly equal a fresh `mapFrozenRuntime` result from those same inputs.
+A caller-supplied map alone, even with a matching checksum, is insufficient.
+Unknown options, including approval or execution flags, refuse. Direct CLI
+execution refuses; this is not a new Mac operator command.
+
+The helper exclusively creates an owned mode-0700 output, copies only mapped
+regular files to unchanged `resources/hub/` and `resources/runtime/` geometry
+with normalized 0644/0755 modes, then recreates only reviewed relative package
+links. Original source, workspace, runtime and externally pinned review/map
+inputs are reverified. A bounded, no-follow delivered-tree check requires exact
+files, directories, link text, target package name and manifest hash. Missing,
+extra, changed or shared-hardlink files, altered modes/links, unexpected sidecars
+and replaced private output roots fail. No unselected source, installer-cache
+metadata, package manager or application code is executed or copied implicitly.
+
+The output contains `candidate-inventory.json` with the distinct
+`gp.source-only.mapped-bundle-candidate.v1` schema and a guarded
+`staging-receipt.json`. The receipt binds source and all input-review/map hashes,
+counts completed copies, and hashes the reread candidate inventory. Only final
+input and delivered-byte verification produces
+`MAPPED_BUNDLE_STAGED_VERIFIED_NOT_QUALIFIED`. Failure retains partial output and
+a stopped receipt where it can safely write one. Receipt replacement, hardlink,
+short-write or flush errors never return verified success. Occupied destinations
+are never resumed, replaced or removed.
+
+The synthetic suites exercise the complete exact-alias projection → mapper →
+staging chain, repeat staging into two fresh destinations with identical
+inventory bytes/receipts, and inject input/output/record/copy failures. These
+are source-runner observations, not repeatability evidence for a native
+application, runtime dependency graph, OS filesystem failure or physical Mac.
+
+```sh
+node --test scripts/offline/core-release/tests/frozen-runtime-map.test.mjs scripts/offline/core-release/tests/source-alias-projection.test.mjs
+```
+
+The original native resource inspector still rejects these links and the native
+workspace entry still refuses. `inputApproval` remains `NOT_GRANTED`; graph,
+build/install binding, native integration, execution, signing, installation,
+publication and release-ready flags stay false. Full import/export/peer/data/
+native ABI qualification, independent content/resource approval, runtime trust,
+Mac signing/notarization and installed/reboot/customer acceptance remain open.
+This assumes an idle trusted host, not an OS sandbox, hostile same-user defense,
+atomic power-loss recovery or permission to operate on a retained Mac input.
+WI-SIGN-40 remains the sole operator starting point.
