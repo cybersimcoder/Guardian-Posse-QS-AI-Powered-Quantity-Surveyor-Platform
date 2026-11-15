@@ -132,6 +132,25 @@ test("hidden index flags and working Hub destinations are refused", t => {
   const live = path.join(f.home, "GuardianPosseHub"); fs.mkdirSync(live);
   assert.throws(() => inspectSource(live, f.pin, f.home), /working Hub/);
 });
+test("read-only source inspection preserves index bytes and does not invoke configured filters", t => {
+  const f = fixture(t);
+  const marker = path.join(f.root, "filter-must-not-run");
+  f.git("config", "filter.probe.clean", `touch '${marker}'; cat`);
+  fs.writeFileSync(path.join(f.source, ".git/info/attributes"), "package.json filter=probe\n");
+  const index = path.join(f.source, ".git/index");
+  const before = fs.readFileSync(index), metadata = fs.statSync(index);
+  assert.equal(f.snapshot().pin, f.pin);
+  assert.deepEqual(fs.readFileSync(index), before);
+  assert.equal(fs.statSync(index).mtimeMs, metadata.mtimeMs);
+  assert.equal(fs.existsSync(marker), false);
+});
+test("staged and unstaged source changes are refused without git status", t => {
+  const f = fixture(t);
+  fs.appendFileSync(path.join(f.source, "package.json"), "\n");
+  assert.throws(f.snapshot, /differ/);
+  f.git("add", "package.json");
+  assert.throws(f.snapshot, /not clean/);
+});
 test("source drift during copying retains a private failed stage and never installs", t => {
   const f = fixture(t), snapshot = f.snapshot();
   fs.writeFileSync(path.join(f.source, "package.json"), '{"drift":true}');

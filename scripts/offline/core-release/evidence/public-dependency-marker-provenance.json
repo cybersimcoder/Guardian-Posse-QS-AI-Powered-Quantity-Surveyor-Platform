@@ -1,0 +1,107 @@
+{
+  "schema": "gp.public-dependency-marker-provenance.v1",
+  "operatorUpload": "attached_assets/Pasted-GP-DEPENDENCY-MATERIAL-BEGIN-schema-gp-mac-hub-read-onl_1794685075159.txt",
+  "operatorUploadSha256": "e20a3a6f129690f16a38cc18a9e52917d852eb9a3c0084022fe2f1222b16296c",
+  "operatorReportSemanticSha256": "0b294aa24c0e29db159018c4a4a5b29f02b3ff53aea6f0ab3b93aa7ec47d1437",
+  "basis": "PUBLIC_NPM_REGISTRY_METADATA_AND_TARBALL_BYTES_NOT_PUBLISHER_SIGNATURE_OR_HOST_ATTESTATION",
+  "operatorObservation": {
+    "status": "READ_ONLY_MATERIAL_INSPECTION_COMPLETED_NO_POLICY_CHANGE",
+    "scannedFiles": 38399,
+    "scannedBytes": 340269266,
+    "entriesInspected": 42725,
+    "flaggedFiles": 15,
+    "unfollowedLinks": 0,
+    "findingsTruncated": false,
+    "receiptBindingsMatched": true,
+    "observedHandoffReceiptSha256": "1158d3fba4076f9c5f6706548eb2df13783b177459a5bca9c853b4d047185eaf",
+    "deploymentBytesBoundToHistoricalInventory": false,
+    "priorOriginalInputReverification": "PASS",
+    "priorReverificationIsFreshlyRepeated": false
+  },
+  "allEightPublicArchivesMatchedRegistrySha512": true,
+  "allEightPublicManifestsMatchedOperatorHashes": true,
+  "allFifteenFlaggedFilesMatchedPublicBytes": true,
+  "publicFilesWithDecodedPemShapedFixtureStrings": 2,
+  "credentialValidityTested": false,
+  "reviewedPackageCodeExecuted": false,
+  "keyBodiesOrFileContentsRetained": false,
+  "packages": [
+    {
+      "name": "@azure/msal-node", "version": "7.1.1",
+      "tarball": "https://registry.npmjs.org/@azure/msal-node/-/msal-node-7.1.1.tgz",
+      "registryIntegrity": "sha512-zHXTJB38XVrsNaXrPBCMqEUjeyQysFfgmKtUHRDsEKTRjNIPckJ/w6fE5wBXrmJXBim1D3C7O7LOag0msPTrgw==",
+      "archiveSha256": "bcba668eb45c220f647e44e07dd200c4f8ed9472ae205d678d42d15aa909e45c",
+      "manifestSha256": "c1dbba16c004a1a222ee5135a563b3a8a35821ea7fad66a1774c3931a0b3d322"
+    },
+    {
+      "name": "@clerk/backend", "version": "3.28.0",
+      "tarball": "https://registry.npmjs.org/@clerk/backend/-/backend-3.28.0.tgz",
+      "registryIntegrity": "sha512-7GTG4QJdcww4nznhY5JAPUFOtxt4u+KhXoHU6qqQ8JBLWDqWi7gk2ewJzXf4R5VlvrqRHlEtUuPJgbK2RjYecg==",
+      "archiveSha256": "3abca757cfff575dde84c9e52c73fefffc038a092691607e981ff7273678f606",
+      "manifestSha256": "b83318b33c4c8cb75c097e7a5ebebab383e76047abf4f7b0d6ca5cb61f60044e"
+    },
+    {
+      "name": "@google-cloud/storage", "version": "7.22.0",
+      "tarball": "https://registry.npmjs.org/@google-cloud/storage/-/storage-7.22.0.tgz",
+      "registryIntegrity": "sha512-W98gTQOAntEeEQ7/pZxSQXxfUO5CiQcXJRsxBpUa6UU25n8YN/VtogPBi0H+MAmUrn/6bY/sBhFansoWEsr2/g==",
+      "archiveSha256": "a087fb78c7eca1cd550372ab2b76e596954a279f718861e84c2210011afe5b99",
+      "manifestSha256": "64ef68922944dbaa74fc6e43bc6ce8024eaa3f6abdf9e9ca799eb6c397573538"
+    },
+    {
+      "name": "@img/sharp-libvips-darwin-arm64", "version": "1.3.4",
+      "tarball": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.3.4.tgz",
+      "registryIntegrity": "sha512-5R89nBYiRdUlSWJxPhO+GVtaXzXSxKnRu/xqMn3KTA3L9EB9Oy/P+Nn2f2vlhPuUdy/Zusb2DarbyTpGCfEDuw==",
+      "archiveSha256": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f",
+      "manifestSha256": "394ecfe4e823ebf6ddc9f9b7155046aad1f0492300920323ddfb84cae85dbac0"
+    },
+    {
+      "name": "gtoken", "version": "7.1.0",
+      "tarball": "https://registry.npmjs.org/gtoken/-/gtoken-7.1.0.tgz",
+      "registryIntegrity": "sha512-pCcEwRi+TKpMlxAQObHDQ56KawURgyAf6jtIY046fJ5tIv3zDe/LEIubckAO8fj6JnAxLdmWkUfNyulQ2iKdEw==",
+      "archiveSha256": "a42d2d3b361a42a7610baaca3f554024e8792dfb3362ea0869c47f995d09e34f",
+      "manifestSha256": "0925167cc590953b07575b64f80ec0ff5407631bbdd016f279fceb612b4c8de7"
+    },
+    {
+      "name": "imapflow", "version": "1.7.8",
+      "tarball": "https://registry.npmjs.org/imapflow/-/imapflow-1.7.8.tgz",
+      "registryIntegrity": "sha512-dJoCIdZOJh26Rn2PdwEzwj0bRDgGBxxX38pio534FagIHVuR2l0SAfLr6sJo32YfuJHiSs/U2ntNDHnMg3/Hlg==",
+      "archiveSha256": "e07c5b2b4847e50850f99e8a8ce66c9ddf5ebfc0eb608d24ce9a7f4287615049",
+      "manifestSha256": "88ce324e5e0558d28eba0e14caad2a2b0a6621a892916d2b005803f0c9e97538"
+    },
+    {
+      "name": "jose", "version": "6.2.17",
+      "tarball": "https://registry.npmjs.org/jose/-/jose-6.2.17.tgz",
+      "registryIntegrity": "sha512-wOuK9V1yujQFH5S0ZWmLcDZN7+IKh9bUCC2ZPCf2HDlol3WWHy+PPyNjEI75FXRLMp3vDKQcupP59xhVU95hcg==",
+      "archiveSha256": "367aaae5b1529eeac73c77999283dd095f7d866afbd492e36634b8c7e93f06fc",
+      "manifestSha256": "8be1492307148d327523d8ec2458d87b0219a1dadfc1ec2cebbadcecd948a13e"
+    },
+    {
+      "name": "twilio", "version": "5.3.2",
+      "tarball": "https://registry.npmjs.org/twilio/-/twilio-5.3.2.tgz",
+      "registryIntegrity": "sha512-d9qdZBB4ozlBcZz4vqvMq461OfUrhZPLwdGBHlwiPzLPL82gmVwQFkhD7/KGxy9B1j18LfJkL1whI3KmKtWM6w==",
+      "archiveSha256": "d62f3ad5d109f42b0dd0b977aeb82042e1ea39e772f409f92672ef8647daefca",
+      "manifestSha256": "16fe265c50c5c6d0e8201f5d362ea7acfeb0e728230d8543bbe26cab0167ff2a"
+    }
+  ],
+  "files": [
+    {"relativePath":"@azure/msal-node/src/config/Configuration.ts","bytes":8888,"sha256":"6a0d99d1677a35922bce0cb97b23fc0787b454f1ef2f1562a6836e80762ea104","markerCount":1,"reviewCategory":"COMMENT_EXAMPLE_NO_PEM_SHAPED_BLOCK"},
+    {"relativePath":"@azure/msal-node/types/config/Configuration.d.ts","bytes":5981,"sha256":"0d9b0b2b9b82e97786f86efc07cf62b74dc46bfcb4d90387cd306cd0aa2516ed","markerCount":1,"reviewCategory":"COMMENT_EXAMPLE_NO_PEM_SHAPED_BLOCK"},
+    {"relativePath":"@clerk/backend/dist/fixtures/index.d.ts","bytes":9069,"sha256":"e8f8e927db157c5f35f184c9d977233b60f22ce2ee48cc60836f140acb64866a","markerCount":1,"reviewCategory":"PUBLIC_FIXTURE_DECODED_PRIVATE_PEM_SHAPED_STRING"},
+    {"relativePath":"@google-cloud/storage/build/cjs/src/storage.d.ts","bytes":27046,"sha256":"d90b7e433245817ff6432383b21fcc994c122a0c05594197ac2854352935e811","markerCount":1,"reviewCategory":"COMMENT_EXAMPLE_NO_PEM_SHAPED_BLOCK"},
+    {"relativePath":"@google-cloud/storage/build/cjs/src/storage.js","bytes":47308,"sha256":"d6f84f6f3ee2fd451faa07f4df297c54e1603c89c85440aac240b870de726e45","markerCount":1,"reviewCategory":"COMMENT_EXAMPLE_NO_PEM_SHAPED_BLOCK"},
+    {"relativePath":"@google-cloud/storage/build/esm/src/storage.d.ts","bytes":27046,"sha256":"d90b7e433245817ff6432383b21fcc994c122a0c05594197ac2854352935e811","markerCount":1,"reviewCategory":"COMMENT_EXAMPLE_NO_PEM_SHAPED_BLOCK"},
+    {"relativePath":"@google-cloud/storage/build/esm/src/storage.js","bytes":46395,"sha256":"9e96ffa93fa87716af4acf291be86ff8feed951c17b0a1c171da2fa2b4ee7267","markerCount":1,"reviewCategory":"COMMENT_EXAMPLE_NO_PEM_SHAPED_BLOCK"},
+    {"relativePath":"@img/sharp-libvips-darwin-arm64/lib/libvips-cpp.8.18.7.dylib","bytes":18231688,"sha256":"c1a5b5633b21aeb8a229abf7d062e07e4d778c0b44ed43cd1f93362bda58c322","markerCount":1,"reviewCategory":"MACH_O_NUL_TERMINATED_HEADER_DELIMITER_ONLY"},
+    {"relativePath":"gtoken/README.md","bytes":5527,"sha256":"9fa01d5857ddf1c44e258d456f8898a49262330cba90c983c07e428696f66957","markerCount":1,"reviewCategory":"DOCUMENTATION_MARKER_NO_COMPLETE_PEM_SHAPED_BLOCK"},
+    {"relativePath":"imapflow/test/fixtures/test-tls.js","bytes":3101,"sha256":"9a095c41c0d35377ff264001bd70540ff76f45ee74aea09e1a927089667dd1b7","markerCount":1,"reviewCategory":"PUBLIC_FIXTURE_DECODED_PRIVATE_PEM_SHAPED_STRING"},
+    {"relativePath":"jose/dist/webapi/key/import.js","bytes":2279,"sha256":"ab2f57a9db99e8d48451a8d0a8adf75379381f65b0e3e28ba6c02aa5bb3ee5fa","markerCount":1,"reviewCategory":"PARSER_STRING_LITERAL_HEADER_DELIMITER_ONLY"},
+    {"relativePath":"twilio/lib/rest/chat/v1/credential.d.ts","bytes":13650,"sha256":"22f2330239f6181a71695084f320e4e565d8b94f43976b0f57fb0f80ddfcfba1","markerCount":2,"reviewCategory":"COMMENT_EXAMPLE_NO_PEM_SHAPED_BLOCK"},
+    {"relativePath":"twilio/lib/rest/chat/v2/credential.d.ts","bytes":13571,"sha256":"e4ea825f5d7e8b96fcc9d46ce8ef1f7885f6b6b2aaa12451272dde9569cdec7b","markerCount":2,"reviewCategory":"COMMENT_EXAMPLE_NO_PEM_SHAPED_BLOCK"},
+    {"relativePath":"twilio/lib/rest/conversations/v1/credential.d.ts","bytes":13457,"sha256":"ec4d3cba1093aa99ee9721880ca0ade04730244629e7ed42f9a4f3d36f3838a3","markerCount":2,"reviewCategory":"COMMENT_EXAMPLE_NO_PEM_SHAPED_BLOCK"},
+    {"relativePath":"twilio/lib/rest/notify/v1/credential.d.ts","bytes":13681,"sha256":"87f719002581d1d0f5dc42f20fd6464f9516a6fa52f5f417668cedc7dc32eede","markerCount":2,"reviewCategory":"COMMENT_EXAMPLE_NO_PEM_SHAPED_BLOCK"}
+  ],
+  "releaseReady": false,
+  "policyChanged": false,
+  "nativePreparationRetried": false,
+  "fixtureRemovalAuthorized": false
+}

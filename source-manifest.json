@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "77d6f0eba8c97d8c634bae7a8ea9358f87dcd373",
+  "workspaceCommit": "47be617b5b7ab79c2fcb621c68d88caf410acc5b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "f420df230ec663b96668baa4844dcd5ebd29893c0de9191b9dadbade56e2e823",
+  "inventorySha256": "dd94310eb1e6afd98e78afca1a0f5d07146851154aec121fb801bf555de824e7",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2207,14 +2207,14 @@
     {
       "path": "artifacts/api-server/src/enclave/monitor.test.ts",
       "mode": "100644",
-      "bytes": 3342,
-      "sha256": "6701a616df583ad5a4529184433a18efb448137bccd8d97954e68f0671847954"
+      "bytes": 4044,
+      "sha256": "a3d75479d62a08f975150a361ecc51a124335b9f59b809f71653d682455e3745"
     },
     {
       "path": "artifacts/api-server/src/enclave/monitor.ts",
       "mode": "100644",
-      "bytes": 9816,
-      "sha256": "91941b3a64724be711676018349bae0b28b99f498aec2653d834a54035eb2e4c"
+      "bytes": 11561,
+      "sha256": "15799f5d701907d32a6487b31dd35bd050e5d75aefcabb33f3f363093f98d592"
     },
     {
       "path": "artifacts/api-server/src/enclave/posture.test.ts",
@@ -2243,14 +2243,20 @@
     {
       "path": "artifacts/api-server/src/enclave/sbom.test.ts",
       "mode": "100644",
-      "bytes": 1447,
-      "sha256": "18f2285449e0e6badd0ee59b0168631c04bc94772bd6ef8ec755e87510e49304"
+      "bytes": 2778,
+      "sha256": "274f1b8db09ec82f701b4146a955d24ca6c1999dca56cef73f510d2915e9cf69"
     },
     {
       "path": "artifacts/api-server/src/enclave/sbom.ts",
       "mode": "100644",
-      "bytes": 5773,
-      "sha256": "69f3d3f544ae89d3a8a2d2536e5cebea5c88a5ff9d0410b68c6c3af9a95a7c7f"
+      "bytes": 7696,
+      "sha256": "af19e6879b0440fd760cccad2aad38e1b4f1b9812d8b7129b920c492fbe11247"
+    },
+    {
+      "path": "artifacts/api-server/src/enclave/sbomFreshness.test.ts",
+      "mode": "100644",
+      "bytes": 3238,
+      "sha256": "85d362c4663aa4d65e2393d62016277a771019cd800c2593e65d2cfad4b69a96"
     },
     {
       "path": "artifacts/api-server/src/enclave/securityEvents.smoke.test.ts",
@@ -40079,8 +40085,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 232286,
-      "sha256": "0c3f6a5127a56e8c5884d893d9ab376eaf97a5b7bdde475feeeb831dfe0a4a74"
+      "bytes": 276129,
+      "sha256": "04f16c902b7cb480724dae91dd3c04c1e22ff16b500fa12d0646c84dd6232081"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -49731,16 +49737,124 @@
       "sha256": "709122e53b6ea055f551110c4e172979523bb4d52ef4972badef88d0fc48e493"
     },
     {
+      "path": "scripts/offline/core-release/compiled-cli-copy-preparation.mjs",
+      "mode": "100644",
+      "bytes": 15870,
+      "sha256": "44f11f7d6db69b8e9d3ccc5fa6a09f3756a19d2475c3e0bfac7c057513943a4f"
+    },
+    {
       "path": "scripts/offline/core-release/core-release.mjs",
       "mode": "100644",
       "bytes": 11547,
       "sha256": "1aef5f4c799729c52177fa49bf3fb5707071c18d1c03bb9cc22e7ade8b3e0631"
     },
     {
+      "path": "scripts/offline/core-release/DEPENDENCY_CONTENT_POLICY_PROPOSAL.json",
+      "mode": "100644",
+      "bytes": 788,
+      "sha256": "5d92fc4edbe0d3ad6a3bd14eced529000584d278775e5db28c9512a709093c6f"
+    },
+    {
+      "path": "scripts/offline/core-release/DEPENDENCY_CONTENT_SOURCE_REPAIR.md",
+      "mode": "100644",
+      "bytes": 5645,
+      "sha256": "dd7c3456e55d9470813d8d564dceeede9fcd084bdd6970b21d68d59a71264c45"
+    },
+    {
+      "path": "scripts/offline/core-release/DEPENDENCY_EXECUTABLE_MODE_POLICY_APPROVED.json",
+      "mode": "100644",
+      "bytes": 2209,
+      "sha256": "114ea642b994627d1f2ac1cb20cb973b3fa6018dbdf7485a65c161396d6a763f"
+    },
+    {
+      "path": "scripts/offline/core-release/DEPENDENCY_EXECUTABLE_MODE_POLICY_PROPOSAL.json",
+      "mode": "100644",
+      "bytes": 2166,
+      "sha256": "30580019ba1ae9250e2148607df1f3982f17e1b09a659220bbab8ca4e141fb6a"
+    },
+    {
+      "path": "scripts/offline/core-release/dependency-content-copy.mjs",
+      "mode": "100644",
+      "bytes": 12269,
+      "sha256": "1f168128c757bfa31123471375ad561a8c955ab5aec0ca313c0ba81a07766c3e"
+    },
+    {
+      "path": "scripts/offline/core-release/evidence/corrected-locked-public-content-review.json",
+      "mode": "100644",
+      "bytes": 9185,
+      "sha256": "c7304aafc4094850ab017a88d0f631da996bca34bafd300f95ad827232b6ab68"
+    },
+    {
+      "path": "scripts/offline/core-release/evidence/dependency-content-source-review.json",
+      "mode": "100644",
+      "bytes": 2635,
+      "sha256": "cedaaf3bd7ffc7dda2311bd225ccc77d8ed98acb86bc5c38f781fc725edf2a53"
+    },
+    {
+      "path": "scripts/offline/core-release/evidence/dependency-lock-operator-observation.json",
+      "mode": "100644",
+      "bytes": 2163,
+      "sha256": "f4ebec0fb05ed7f34b4ef7b28bdb80a71300db2ab70bc28e062a417e10aadaff"
+    },
+    {
+      "path": "scripts/offline/core-release/evidence/locked-workspace-source-reproduction.json",
+      "mode": "100644",
+      "bytes": 2224,
+      "sha256": "16d1cbdbe4fe55b2fe8a41bf0bd0d5ad80cc2c9c5c1102a43bfca36780bd3a7b"
+    },
+    {
+      "path": "scripts/offline/core-release/evidence/mode-copy-stopped-observation.json",
+      "mode": "100644",
+      "bytes": 1558,
+      "sha256": "defa55d3ca156f95e99fd14b342968ab0dfe0cf89bd51eb00485a3753f4fec79"
+    },
+    {
+      "path": "scripts/offline/core-release/evidence/public-dependency-marker-provenance.json",
+      "mode": "100644",
+      "bytes": 8672,
+      "sha256": "193b3f25045ba80911171b0f9fe467c79b5500b7b95a5e7a9945827aaca0c962"
+    },
+    {
+      "path": "scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md",
+      "mode": "100644",
+      "bytes": 36140,
+      "sha256": "526ee6c23841ada26c7227f84541d10cce2c655e9257b19a0e1fec98f4aea2eb"
+    },
+    {
+      "path": "scripts/offline/core-release/FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md",
+      "mode": "100644",
+      "bytes": 5560,
+      "sha256": "d91e0d4351c27841cc19ce880852ce76edcc27c69d2051d4e1b24c3969b02180"
+    },
+    {
+      "path": "scripts/offline/core-release/frozen-workspace-assembly.mjs",
+      "mode": "100644",
+      "bytes": 11523,
+      "sha256": "9acdb0257b6068879afb9f8874f812fc55e71af629ed262949db97f5ee8ce975"
+    },
+    {
       "path": "scripts/offline/core-release/import_mac_installer_certificate.py",
       "mode": "100644",
       "bytes": 11840,
       "sha256": "0f83c928b8be5e34c9c3c827d55fb198b27f60b96d9da95994edc2a22b175271"
+    },
+    {
+      "path": "scripts/offline/core-release/inspect_dependency_drift.py",
+      "mode": "100644",
+      "bytes": 8081,
+      "sha256": "b207e139cc5f88ccad7cb24fc16b071fe7a7f116099415ffe2243468bcf9dac4"
+    },
+    {
+      "path": "scripts/offline/core-release/inspect_dependency_locks.py",
+      "mode": "100644",
+      "bytes": 15583,
+      "sha256": "4145c47dd8ec0922230052bec508c48a1182fd7b8e11fab89960c82c9368018b"
+    },
+    {
+      "path": "scripts/offline/core-release/inspect_dependency_material.py",
+      "mode": "100644",
+      "bytes": 9421,
+      "sha256": "6b0aaed67c8b7421907c63b7276da4038a86d2fb2d30c0f4e80fc4eb6005b3b8"
     },
     {
       "path": "scripts/offline/core-release/inspect_mac_node_archive.py",
@@ -49761,10 +49875,34 @@
       "sha256": "c223ec3ca9d560a7563620414c347da6bc5005d976603959a9e6261bccaee95b"
     },
     {
+      "path": "scripts/offline/core-release/inspect_production_inputs.py",
+      "mode": "100644",
+      "bytes": 18203,
+      "sha256": "3b4f331fb15d5afb2474d65941ba8617cc7b93118f70d8df5da0f519b8b0aae8"
+    },
+    {
+      "path": "scripts/offline/core-release/inspect_retained_build.py",
+      "mode": "100644",
+      "bytes": 11198,
+      "sha256": "b81eea17227a9a9b1a7c13b9e6842a07435944b63e648c810e2db9dbd1fc0c7b"
+    },
+    {
       "path": "scripts/offline/core-release/locate_mac_node_alternatives.py",
       "mode": "100644",
       "bytes": 8562,
       "sha256": "9eac9b877539d8a64087b3b15527daccd119bb395a3165e285ce7e33f766de95"
+    },
+    {
+      "path": "scripts/offline/core-release/LOCKED_WORKSPACE_SOURCE_REPAIR.md",
+      "mode": "100644",
+      "bytes": 5666,
+      "sha256": "567b091c772bdd5380f7d45d2d5c98532a7733aa3f07ebd3e913084d2338ff8e"
+    },
+    {
+      "path": "scripts/offline/core-release/locked-workspace-plan.mjs",
+      "mode": "100644",
+      "bytes": 3135,
+      "sha256": "2e741b4e63a9fa59425e83c38ad721f619041eb9fbd8bcf3a9408ab00e24696d"
     },
     {
       "path": "scripts/offline/core-release/mac_api_ast_driver.mjs",
@@ -49835,8 +49973,14 @@
     {
       "path": "scripts/offline/core-release/materialize-production-dependencies.mjs",
       "mode": "100644",
-      "bytes": 19842,
-      "sha256": "917668095161110ae6126835a4fce961921ba6101e7dd4e1c1d16dd46a1abe74"
+      "bytes": 20220,
+      "sha256": "b71e08639969d9d8610c620f8b00442cb45b29eba23f3edfb08b283bd849aa06"
+    },
+    {
+      "path": "scripts/offline/core-release/mode_copy_preparation_handoff.py",
+      "mode": "100644",
+      "bytes": 12226,
+      "sha256": "b6638aaa690e7f6d18c6f4cea48234240bcbc4a548993011be6fdab646fc8464"
     },
     {
       "path": "scripts/offline/core-release/NATIVE_APP.md",
@@ -49887,6 +50031,12 @@
       "sha256": "9abee1bfa7a21d1be17271317a2d7469addb5fbb3da404a09563df1482d06510"
     },
     {
+      "path": "scripts/offline/core-release/prepare_dependencies_handoff.py",
+      "mode": "100644",
+      "bytes": 9295,
+      "sha256": "68001c99f4744149b2f896782afcd3d20da4126bccc105c9366d458b1a979391"
+    },
+    {
       "path": "scripts/offline/core-release/prepare-native-resources.mjs",
       "mode": "100644",
       "bytes": 9685,
@@ -49901,8 +50051,8 @@
     {
       "path": "scripts/offline/core-release/PRIVATE_MAC_BUILD_INPUTS.md",
       "mode": "100644",
-      "bytes": 6703,
-      "sha256": "afbfa30c29eb54a7da1b7b1b1777419323de9db43c5bf22a4d77934b411d6511"
+      "bytes": 7100,
+      "sha256": "6c234a641be5174790fdfa05a72165bf85388e0cd7382c50a1e71c2777de47c7"
     },
     {
       "path": "scripts/offline/core-release/probe_mac_installer_signing.py",
@@ -49913,14 +50063,20 @@
     {
       "path": "scripts/offline/core-release/PRODUCTION_DEPENDENCIES.md",
       "mode": "100644",
-      "bytes": 8476,
-      "sha256": "68f3b3477f058ff0ff4c325a06b2b6d039a38a416fc3f0f519ec7e61b4321e70"
+      "bytes": 14151,
+      "sha256": "3cd2148e7f364d84f1feb3556987d71d0db32e7fd273d653438515f760abdc8e"
     },
     {
       "path": "scripts/offline/core-release/production-dependency-inputs.mjs",
       "mode": "100644",
       "bytes": 5431,
       "sha256": "7d29c0691437ae2313ef03bf4f54c32f6cfd9fec8287f43f31a2d2d4892c3ca5"
+    },
+    {
+      "path": "scripts/offline/core-release/PUBLIC_DEPENDENCY_MARKER_REVIEW.md",
+      "mode": "100644",
+      "bytes": 4443,
+      "sha256": "b61a598c4dfab2695d8002dd784b972dd16ac01dd27e228a0c2ea9dd1b5135e9"
     },
     {
       "path": "scripts/offline/core-release/qualify_mac_build_node.py",
@@ -49931,8 +50087,44 @@
     {
       "path": "scripts/offline/core-release/README.md",
       "mode": "100644",
-      "bytes": 7127,
-      "sha256": "05cd3ee1ee59a5cf474a626b244e1db49d0e7d87a532d16c7148be1a39ec916f"
+      "bytes": 7890,
+      "sha256": "5dc438c815f087a5e3365e2c9b3b841b3e4cc0d5d1ac0d7309701d059443a51d"
+    },
+    {
+      "path": "scripts/offline/core-release/render_dependency_content_source_review.py",
+      "mode": "100644",
+      "bytes": 6566,
+      "sha256": "bc56d95bd1e8e125e65fbab01b766408598a2c6e4a111a4bffe33c97af34bf91"
+    },
+    {
+      "path": "scripts/offline/core-release/render_dependency_drift.py",
+      "mode": "100644",
+      "bytes": 4991,
+      "sha256": "ec82d82b54f7c07cddcfb8747b26c528575928dc0ebfe0e4dfc6ee2f048d09a6"
+    },
+    {
+      "path": "scripts/offline/core-release/render_dependency_locks.py",
+      "mode": "100644",
+      "bytes": 6685,
+      "sha256": "7aa75193e2204769e2128e0a0e60bcd1e079ff25a06702d638ad86ce39682819"
+    },
+    {
+      "path": "scripts/offline/core-release/render_dependency_material.py",
+      "mode": "100644",
+      "bytes": 5510,
+      "sha256": "50a54640bd2d6336d3261c1e6de70334510b41876d975dd25f72509bc5da4d46"
+    },
+    {
+      "path": "scripts/offline/core-release/render_dependency_preparation.py",
+      "mode": "100644",
+      "bytes": 7904,
+      "sha256": "b7706abd2c310ff4782ca77b1143ba2bc64e20aff98b465049c66e5dcbeee6d9"
+    },
+    {
+      "path": "scripts/offline/core-release/render_locked_workspace_source_review.py",
+      "mode": "100644",
+      "bytes": 3517,
+      "sha256": "d9dac4e0523d63f2d375c5c8f07d4e9c84cf88b117a3601971b9815a93a60ad2"
     },
     {
       "path": "scripts/offline/core-release/render_mac_app_review.py",
@@ -50013,16 +50205,70 @@
       "sha256": "94dee0a71cfdc9b20ff6110147458e3c40ce5e767bee2de3ca9791119af6e335"
     },
     {
+      "path": "scripts/offline/core-release/render_mode_copy_review.py",
+      "mode": "100644",
+      "bytes": 10587,
+      "sha256": "f1f109535d7f7d62b90112cf39800d930c7d4e0235c09817229d7a87b5d8f988"
+    },
+    {
+      "path": "scripts/offline/core-release/render_production_inputs.py",
+      "mode": "100644",
+      "bytes": 6997,
+      "sha256": "bc4892e154bcd705cf67717ca7c89496aa4cac46f4a9e2806700d9530cd9f7b1"
+    },
+    {
+      "path": "scripts/offline/core-release/render_retained_build_readonly.py",
+      "mode": "100644",
+      "bytes": 6421,
+      "sha256": "a5823bcb49db654eb011391473cfd51afa900846eaa1a49f323322f0611b3f8e"
+    },
+    {
       "path": "scripts/offline/core-release/render_retained_mac_dependencies.py",
       "mode": "100644",
       "bytes": 16218,
       "sha256": "1839e177b034338ca17183b42021810a49dacf217935657e60315a6f5ba43122"
     },
     {
+      "path": "scripts/offline/core-release/render_stage_plan.py",
+      "mode": "100644",
+      "bytes": 9265,
+      "sha256": "f0e930d27ca335567f17b5443ff24ecab8a3b92103e3e82f4bfabaa04d30a914"
+    },
+    {
+      "path": "scripts/offline/core-release/render_workspace_assembly_source_review.py",
+      "mode": "100644",
+      "bytes": 2819,
+      "sha256": "864f47af5d705dd301de333443b26c109798c450fecd2b69bef593d500502dfa"
+    },
+    {
       "path": "scripts/offline/core-release/RESOURCE_PREPARATION.md",
       "mode": "100644",
       "bytes": 15643,
       "sha256": "23d893f5ddbf6d006274a135a695b4c524e78376a8a56aeeb45dc3ebfee72131"
+    },
+    {
+      "path": "scripts/offline/core-release/RETAINED_BUILD_DEPENDENCY_POLICY_APPROVED.json",
+      "mode": "100644",
+      "bytes": 1174,
+      "sha256": "ddc31e02b03b6d6c559518884695a2ed715d6464f0ebd2b0c1d59ef9c86bcf4b"
+    },
+    {
+      "path": "scripts/offline/core-release/RETAINED_BUILD_DEPENDENCY_POLICY_PROPOSAL.json",
+      "mode": "100644",
+      "bytes": 1140,
+      "sha256": "0e2dbde1998bc8412b5becebf328fce89d4f314781ed5c1fba60d72662759a18"
+    },
+    {
+      "path": "scripts/offline/core-release/retained-build-compatibility.mjs",
+      "mode": "100644",
+      "bytes": 3604,
+      "sha256": "6aef31377574b837b60e75a800f03adbd559aaac3f9c6d26bf318b8a1b352966"
+    },
+    {
+      "path": "scripts/offline/core-release/review_locked_public_content.py",
+      "mode": "100644",
+      "bytes": 7534,
+      "sha256": "134bf1c299a19f24aeef7e11febcb8a576df14f46ceb326d758425bb3f0f59e2"
     },
     {
       "path": "scripts/offline/core-release/review_mac_api_ast.py",
@@ -50073,6 +50319,18 @@
       "sha256": "ca2cc3b478edbbb9c4c5a114d6d9ea1b6b879cf8710918194ae724caeb1dc725"
     },
     {
+      "path": "scripts/offline/core-release/reviewed-dependency-content.mjs",
+      "mode": "100644",
+      "bytes": 2137,
+      "sha256": "1bee2652e026820886d9c06fa590c980bc7b273230a3cbdef36d32b897b69516"
+    },
+    {
+      "path": "scripts/offline/core-release/run-compiled-cli-preparation.mjs",
+      "mode": "100644",
+      "bytes": 1080,
+      "sha256": "eb22747d245c665e752e80f4654279cbb45eb1b1e5e9abf378d815d5c68be944"
+    },
+    {
       "path": "scripts/offline/core-release/scan_mac_api_imports.py",
       "mode": "100644",
       "bytes": 7673,
@@ -50097,6 +50355,12 @@
       "sha256": "dca8943c5b688191213b9520a90f8cea50d76510988da0dc2ffcd51be94de113"
     },
     {
+      "path": "scripts/offline/core-release/stage_plan_handoff.py",
+      "mode": "100644",
+      "bytes": 10275,
+      "sha256": "f8d199a97a823cb1ba54b42b0eebb154d5a417b1d252144f1e4d8dc9b0551466"
+    },
+    {
       "path": "scripts/offline/core-release/stage-pnpm-build-tool.mjs",
       "mode": "100644",
       "bytes": 6123,
@@ -50105,14 +50369,14 @@
     {
       "path": "scripts/offline/core-release/tests/assemble-native-bundle.test.mjs",
       "mode": "100644",
-      "bytes": 15849,
-      "sha256": "38afa1aa1acafd7c8c3d4456d2f2bdcf87bfb7ebfa8c0d37146fa759d48f17ab"
+      "bytes": 15875,
+      "sha256": "7322054513c4778ffc9ffb222f63410b0040da6c8d64e2251bb0596e15856002"
     },
     {
       "path": "scripts/offline/core-release/tests/build-native-app.test.mjs",
       "mode": "100644",
-      "bytes": 13317,
-      "sha256": "93190037b2d433201a2f92f55e380d1d61ff4f43e582527f423daa6a78813d5c"
+      "bytes": 13343,
+      "sha256": "29400857377e10a65c054936129a280a5ffeb545f3aba9240ce5b0e853027c8a"
     },
     {
       "path": "scripts/offline/core-release/tests/core-release.test.mjs",
@@ -50121,10 +50385,28 @@
       "sha256": "bcfe1c7a0be3e6b005d6b17ab0d0871ca95ee62a119814424b583348f1cd2020"
     },
     {
+      "path": "scripts/offline/core-release/tests/dependency-content-copy.test.mjs",
+      "mode": "100644",
+      "bytes": 15654,
+      "sha256": "3fea99753af62e709890d225e2cb8b6fe99ddace8215bbed24b7a39d3506574e"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/frozen-workspace-assembly.test.mjs",
+      "mode": "100644",
+      "bytes": 11256,
+      "sha256": "bee517af9313c2d6e1afad54a4bf555c392cc768cdf50481b728b4500195c477"
+    },
+    {
       "path": "scripts/offline/core-release/tests/installation-dry-run.test.mjs",
       "mode": "100644",
       "bytes": 2446,
       "sha256": "19796da7db53c3e89f76eefd6a3d69862d11c1b2e0e574c1c71093a225fa727b"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/locked-workspace-plan.test.mjs",
+      "mode": "100644",
+      "bytes": 14354,
+      "sha256": "31ea2e4c4a3299162d0aef67bd509e158c06a01e5f5e80947c8f8a9f95a0b089"
     },
     {
       "path": "scripts/offline/core-release/tests/mac-signing-follow-on.test.mjs",
@@ -50141,14 +50423,32 @@
     {
       "path": "scripts/offline/core-release/tests/plan-native-bundle.test.mjs",
       "mode": "100644",
-      "bytes": 9724,
-      "sha256": "059a3552f045037b12df5c0f6a40c9a40d33196a37f4be38f75894231231cc5f"
+      "bytes": 9750,
+      "sha256": "19fa2cc9611cae194db3d36ebf3e500d1b1773d2bd89e0b91a63c2051d9d8bfd"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/pnpm-fixture-tool.mjs",
+      "mode": "100644",
+      "bytes": 1012,
+      "sha256": "9f584306b4d65382015bb982253e815aff4f8a0000078071518ef385e23b50b2"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/pnpm-fixture-tool.test.mjs",
+      "mode": "100644",
+      "bytes": 2046,
+      "sha256": "fbc3f1f32a3f3f7fa9020f9e85f7ff174b3dab919ee9bd51e66ed479d7787bff"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/preparation_fixture_payload.py",
+      "mode": "100644",
+      "bytes": 791,
+      "sha256": "87bbb1b279d6c02e21c9375b8bef54964a43a2832dec421e8807370a4fa76829"
     },
     {
       "path": "scripts/offline/core-release/tests/prepare-native-resources.test.mjs",
       "mode": "100644",
-      "bytes": 12647,
-      "sha256": "7afaa13e4c5b9e0a50dde7466bf2da9b5c29b1342e2a09a8b8213e4c9edb4bb6"
+      "bytes": 12673,
+      "sha256": "fecee7010730683a098c9b01b47edf37f5d4820e82120a956a1fd000805e3a23"
     },
     {
       "path": "scripts/offline/core-release/tests/prepare-packages.test.mjs",
@@ -50159,8 +50459,8 @@
     {
       "path": "scripts/offline/core-release/tests/production-dependencies.test.mjs",
       "mode": "100644",
-      "bytes": 18449,
-      "sha256": "ffe1a7ca4baef37ea248aa5936dfe4870f3ad1888db933d421a5f385ebb56e16"
+      "bytes": 38480,
+      "sha256": "b2a3645880d5503830646d232688308f4ebfe1307d62731bbb824400e4ce9ae0"
     },
     {
       "path": "scripts/offline/core-release/tests/stage-pnpm-build-tool.test.mjs",
@@ -50169,10 +50469,40 @@
       "sha256": "de968244cc0b5dcd1110346818a5541cad7679d0ed7e0c00d16d59dfe3d89b7c"
     },
     {
+      "path": "scripts/offline/core-release/tests/test_dependency_drift.py",
+      "mode": "100644",
+      "bytes": 6425,
+      "sha256": "50560196a9ecd564e1656c76aec05a0c85fc22e467fcd5389b8f22b50d560495"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_dependency_locks.py",
+      "mode": "100644",
+      "bytes": 11949,
+      "sha256": "0723cfccb78ebc9632fa8e64118d457c25867d36dc3d409d982d20669b20c564"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_dependency_material.py",
+      "mode": "100644",
+      "bytes": 6959,
+      "sha256": "5cb64688a6ba5e181516b56ff600e70deb957f4a195995b9c5f3e24629fd8878"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_dependency_preparation_handoff.py",
+      "mode": "100644",
+      "bytes": 7718,
+      "sha256": "f1b0a4d017117b3972fcaa45b72fe77c624f0f052490a44cca6a5567343a59f3"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_locked_public_content.py",
+      "mode": "100644",
+      "bytes": 2744,
+      "sha256": "e0e9b58dcec4a1dd899fdff76121fb267eb72126802ed674b5caa7834d17cbaf"
+    },
+    {
       "path": "scripts/offline/core-release/tests/test_mac_api_ast.py",
       "mode": "100644",
-      "bytes": 11227,
-      "sha256": "6d7f7ffc5cd84b5f14491127ee1da02959b4e00f4633cbbbe19680a11cf19889"
+      "bytes": 11899,
+      "sha256": "8addd84d644e435db4535a2309b8753051091f87ad317ea02921486433701836"
     },
     {
       "path": "scripts/offline/core-release/tests/test_mac_api_imports.py",
@@ -50277,16 +50607,52 @@
       "sha256": "d9e97eafdf0073457b7882df81ed92f4f6b617feadbff8daa3c3c2504d4ba05f"
     },
     {
+      "path": "scripts/offline/core-release/tests/test_mode_copy_handoff.py",
+      "mode": "100644",
+      "bytes": 9644,
+      "sha256": "f154032df483eb8503eeece3127fd12262d77a1613f2269c5d4fbc4b7266a663"
+    },
+    {
       "path": "scripts/offline/core-release/tests/test_packaging.py",
       "mode": "100644",
       "bytes": 22328,
       "sha256": "8f9d15223346efdc69c8c26e898b974dab033d7b34e3e6847145a228e91c5076"
     },
     {
+      "path": "scripts/offline/core-release/tests/test_production_input_discovery.py",
+      "mode": "100644",
+      "bytes": 11726,
+      "sha256": "22446ccbeb63e5fa7becfa2514363042b7f41ddccd59acde5ce39b2b4efa8499"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_retained_build_readonly.py",
+      "mode": "100644",
+      "bytes": 9398,
+      "sha256": "7ce47a6c724fe8ba966e9ddbc230e6305bba87298faf3e13fcefd49a0f85357d"
+    },
+    {
       "path": "scripts/offline/core-release/tests/test_retained_mac_dependencies.py",
       "mode": "100644",
       "bytes": 9041,
       "sha256": "51643b1e9364f13b2be4200ac3e1318d3343a5749d2ff4d33defb92d6750e252"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/test_stage_plan_handoff.py",
+      "mode": "100644",
+      "bytes": 9482,
+      "sha256": "c7a46aa69e19a87f2a420cb094bf264c8b1f788e7733d830fce8f676ae8f421b"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/tracked-preparation-runner.test.mjs",
+      "mode": "100644",
+      "bytes": 3722,
+      "sha256": "5ec0246fbfb9d97910e8654e89eb60ec4af8eb9da7457cec6be95c50e299dad7"
+    },
+    {
+      "path": "scripts/offline/core-release/tracked-preparation-runner.mjs",
+      "mode": "100644",
+      "bytes": 2414,
+      "sha256": "03e5aa779a9add06d2d8160b275131fdd5a9752bcc56cd6d97f68120e5dbdd12"
     },
     {
       "path": "scripts/offline/core-release/verify-release.mjs",
@@ -51203,8 +51569,8 @@
     {
       "path": "scripts/offline/mac-isolated-build-source.cjs",
       "mode": "100644",
-      "bytes": 7618,
-      "sha256": "78b7ce6da6776978bf3d2e8a31ca6e8508546dcf3f31f40129eaaf843005479f"
+      "bytes": 8445,
+      "sha256": "8d0f4f29fddc8669f70d303a557189ed612cfdd801620ab9c511311254c3a6ab"
     },
     {
       "path": "scripts/offline/mac-listener-identity-readonly.cjs",
@@ -52205,8 +52571,8 @@
     {
       "path": "scripts/offline/test-build-isolated-mac-hub.cjs",
       "mode": "100644",
-      "bytes": 23913,
-      "sha256": "bd8307795cc37e73ade12f2cb9bc39c4ac0d9256aea5d725bc833ccfa2e2d087"
+      "bytes": 24877,
+      "sha256": "c135c333d87284b6a2fa7290b94cf9493c21c1c2d29aa1e95b64c9955fb9c4dc"
     },
     {
       "path": "scripts/offline/test-build-mac-owner-native-command.cjs",
@@ -53297,8 +53663,8 @@
     {
       "path": "scripts/offline/test-operator-manual.py",
       "mode": "100644",
-      "bytes": 38128,
-      "sha256": "79b4c83c592cee743433c41ae7056f001b20c3829f71aa171c0427a472585a04"
+      "bytes": 38749,
+      "sha256": "669a6f011b37123b0d67a54ca9338f42a9662a33a9985dc9329030283f5c2614"
     },
     {
       "path": "scripts/offline/test-package-cmmc-hub-acceptance.py",

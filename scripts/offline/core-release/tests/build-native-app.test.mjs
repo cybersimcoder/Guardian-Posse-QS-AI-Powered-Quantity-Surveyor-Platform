@@ -80,7 +80,7 @@ test("unknown review hash and source commit are refused", t => {
 test("dirty pinned source cannot compile a substituted native launcher", t => {
   const f = fixture(t);
   fs.appendFileSync(path.join(f.source, SOURCE), "\n// tampered\n");
-  assert.throws(() => buildNativeApp(f.options), /not clean/);
+  assert.throws(() => buildNativeApp(f.options), /source bytes differ from pinned Git/);
 });
 
 test("resources cannot replace the maintained owner helper even with a new review hash", t => {
