@@ -33,6 +33,18 @@ The proposed foundation has a 30-GiB boot disk and a retained 50-GiB data disk.
 The application is not started by the foundation script. Initial HTTP/HTTPS
 installation egress is not a domain allowlist or permission to run integrations.
 
+The operator subsequently returned successful foundation creation output:
+custom network/subnet, three scoped firewall rules, router and NAT were created;
+`gp-cloud-pilot-1` is RUNNING in `us-central1-a` at private address `10.90.0.2`
+with no external IP. The resolved image was
+`debian-12-bookworm-v20261109`. The script reached `FOUNDATION_CREATED` after
+its private-address/service-account/Secure-Boot assertions. This is
+operator-returned evidence, not a direct workspace cloud readback.
+VM, disk and NAT billing can now accrue. Budget alerts, guest IAP access,
+guest filesystem sizing, backup configuration, application installation and
+database initialization are not yet verified or completed. A boot-disk size
+warning requires inspecting the guest filesystem, not automatic repartitioning.
+
 Cloud Build is not needed for archive delivery and remains excluded. These
 observations are operator-supplied provider output rather than direct
 workspace-authenticated queries.
