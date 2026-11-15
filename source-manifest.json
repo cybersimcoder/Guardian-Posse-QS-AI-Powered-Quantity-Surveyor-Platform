@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "47be617b5b7ab79c2fcb621c68d88caf410acc5b",
+  "workspaceCommit": "8f22c00de1dd5372a0229ad267146af326a80c0f",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "dd94310eb1e6afd98e78afca1a0f5d07146851154aec121fb801bf555de824e7",
+  "inventorySha256": "adc3f0620f332954908888b213208dc9271f133de8e663fb0393e526c438a59b",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40085,8 +40085,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 276129,
-      "sha256": "04f16c902b7cb480724dae91dd3c04c1e22ff16b500fa12d0646c84dd6232081"
+      "bytes": 276837,
+      "sha256": "f20c02e1391098536d9f28ceb66b36228e62b3012c16180ff9a53a33f08b5b4d"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -49817,14 +49817,14 @@
     {
       "path": "scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md",
       "mode": "100644",
-      "bytes": 36140,
-      "sha256": "526ee6c23841ada26c7227f84541d10cce2c655e9257b19a0e1fec98f4aea2eb"
+      "bytes": 37810,
+      "sha256": "8ee5eec7ba153e8ca06f518166476908251c689d0a4e4dce016be54e88a53c8c"
     },
     {
       "path": "scripts/offline/core-release/FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md",
       "mode": "100644",
-      "bytes": 5560,
-      "sha256": "d91e0d4351c27841cc19ce880852ce76edcc27c69d2051d4e1b24c3969b02180"
+      "bytes": 9924,
+      "sha256": "9d82144f146e8fb508f5995ee9081ec0dce434db3a66968f87192cbe946b00a1"
     },
     {
       "path": "scripts/offline/core-release/frozen-workspace-assembly.mjs",
@@ -49969,6 +49969,12 @@
       "mode": "100644",
       "bytes": 4426,
       "sha256": "d3b881eb0a5d81a0b5b7a19c0fa6721a43031f75670d5fc45071323c64dd80fe"
+    },
+    {
+      "path": "scripts/offline/core-release/map-frozen-runtime.mjs",
+      "mode": "100644",
+      "bytes": 10485,
+      "sha256": "44151bfbb13ec19ae38a94343b79a449cbb37d0e236d02f4620249a91a7c71b3"
     },
     {
       "path": "scripts/offline/core-release/materialize-production-dependencies.mjs",
@@ -50389,6 +50395,12 @@
       "mode": "100644",
       "bytes": 15654,
       "sha256": "3fea99753af62e709890d225e2cb8b6fe99ddace8215bbed24b7a39d3506574e"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/frozen-runtime-map.test.mjs",
+      "mode": "100644",
+      "bytes": 15851,
+      "sha256": "7dee347f663f07e484b28a05d66540aa468e845d25fc7ccf233f6f8ded64b50e"
     },
     {
       "path": "scripts/offline/core-release/tests/frozen-workspace-assembly.test.mjs",

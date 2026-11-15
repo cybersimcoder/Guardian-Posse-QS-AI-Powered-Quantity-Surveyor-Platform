@@ -1,8 +1,9 @@
 # Source-only frozen-workspace assembly adapter
 
 **Implemented and source-tested; no native producer/CLI integration or execution
-grant. Customer resource projection, fresh content review and native acceptance
-remain blocked. Preserve all retained builds and consumed attempts.**
+grant. A source-only exact-file mapping proposal is now available; qualified
+customer projection, fresh content review and native acceptance remain blocked.
+Preserve all retained builds and consumed attempts.**
 
 The operator approved preparing this source-only assembly adapter. It does not
 authorize another Mac preparation, installation, source promotion or signing.
@@ -72,10 +73,10 @@ claim that every project workflow or a native acceptance gate passed.
    retained build, compiled-mode policy, private Node, pnpm qualification,
    single-use approval, process-group cancellation and receipt gates. The generic
    inventory cannot self-grant any of these. Existing 13 procedures stay unchanged.
-2. Define a qualified Hub resource projection and entrypoint map. The adapter
-   copies its entire reviewed input; it does not determine which monorepo source,
-   frontend resources or runtime files a customer should receive. Do not ship an
-   unreviewed full repository or treat a hoisted filter as minimal closure.
+2. Qualify the Hub resource projection and entrypoint map. The adapter copies its
+   entire reviewed input. The separate read-only mapper below binds an explicit
+   selection, but neither component determines or approves runtime closure.
+   Do not ship an unreviewed full repository or treat a hoisted filter as minimal closure.
 3. Generate and independently review the correct-version content inventory.
    Known marker matches still fail; old vendor-file hashes/fixture omissions
    cannot authorize different correctly locked package versions.
@@ -86,4 +87,74 @@ claim that every project workflow or a native acceptance gate passed.
    working Hub and all consumed attempts unchanged. No new Mac command is supplied.
 
 Implementation, regressions, the installer-cache finding and unresolved gates
-are retained in `FINAL_PR_REPAIR_REGISTER.md`; no PR was opened or pushed.
+are retained in `FINAL_PR_REPAIR_REGISTER.md`. The adapter's original source-only
+work did not open or push a PR; subsequent protected source reviews do not grant
+native authority.
+
+## Source-only exact runtime mapper
+
+`map-frozen-runtime.mjs` accepts only `--plan`. It reads a clean commit-pinned
+source, a separate frozen workspace, a separate runtime and three externally
+SHA-256-pinned JSON documents. It writes no files and executes no payload,
+package manager or native tool. Its Git commands inspect source only.
+
+- The workspace review must exactly equal the complete fresh
+  `reviewFrozenWorkspace` result, including links, directories and installer
+  metadata omissions. The root lock must also match the pinned source bytes.
+- The runtime review has exactly `schema` =
+  `gp.source-only.runtime-input-inventory.v1` and `files` equal to the safe
+  regular-file inventory. This is a byte inventory, not publisher trust.
+- The selection has exactly `schema` =
+  `gp.source-only.frozen-runtime-selection.v1`, `sourceCommit`,
+  `workspaceFiles`, `workspaceLinks` and `runtimeFiles`. Each list contains exact
+  relative paths, not globs, directory shortcuts, absolute paths or approvals.
+  Selection is explicit data review, **not execution or resource approval**.
+- All selected workspace paths map unchanged beneath `hub/`; selected runtime
+  paths map unchanged beneath `runtime/`. Hashes, sizes and modes bind the input
+  and destination of every regular file. Package links retain their original
+  relative text and must have their reviewed target package manifest selected.
+- Require nonempty API index/worker, SDK index, every frontend index discovered
+  from pinned source, owner/protocol helpers, root lock/package/workspace
+  metadata and API/SDK package manifests. Require every inventoried file in the
+  compiled API, SDK and frontend trees, plus every dependency file and package
+  link throughout node_modules. No automatic pruning or silent asset omission.
+  Source-tracked selected files must match their pinned Git bytes and modes.
+- Require `runtime/bin/node` and `runtime/LICENSE`. Node's executable mode and
+  thin ARM64 Mach-O executable header are structural checks only. A synthetic
+  32-byte header fixture passes that check without being a runnable Node binary;
+  this is deliberately not provenance, signature, notarization or ABI evidence.
+- Recheck workspace/runtime inventories, review bytes and pinned source after
+  mapping. Refuse unknown paths, changed inventories, unsafe links, private
+  delivery names, case/NFC collisions, bad pins and bounded scan/map overflows.
+  No content exceptions, linked-ancestor exceptions or new credentials are added.
+
+The returned schema is `gp.source-only.frozen-runtime-map.v1`, deliberately
+**not** the native assembler's dependency-file-map schema. Existing native
+builders reject links; the fixed frozen-workspace native entry still refuses.
+Do not feed this proposal to either consumer as an approval or flatten links to
+make it fit. Native wrapper and link-aware consumer integration remain unqualified.
+
+This mapper does not derive a package import graph, resolve exports/peers,
+select native/data assets, prove compilation or frozen installation, or infer
+the SDK's runtime consumers. Explicit selection of a file does not prove it is
+needed or sufficient. Unselected file counts are reported. Every readiness,
+approval and activation flag remains false or `NOT_GRANTED`.
+
+The strict workspace scanner also refuses non-package source aliases, even if
+they are unselected. The repository's `artifacts/guardian-qs/public/kojie-tools`
+source alias is not a node_modules package link. A complete raw workspace with
+that alias cannot be admitted unchanged; any future preprocessing/projection
+needs separate review. No alias removal, flattening or guard relaxation is
+implemented here.
+
+Source-runner verification:
+
+```sh
+node --test scripts/offline/core-release/tests/frozen-runtime-map.test.mjs
+```
+
+Fifteen focused tests pass without skips, using disposable synthetic sources,
+runtime bytes and inventories. They exercise exact mapping, all frontend
+discovery, required entries, assets/dependency completeness, relative links,
+unreviewed inputs, pins, privacy, architecture headers, post-scan drift and CLI
+refusals. They do not qualify the real Mac, installed graph or customer release.
