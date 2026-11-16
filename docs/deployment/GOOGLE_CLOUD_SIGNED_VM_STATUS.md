@@ -33,16 +33,50 @@ An early empty viewport resolved without changing any files or services. Do not
 diagnose an early screenshot alone as a broken application: corroborate with
 mount state, module status, and console evidence.
 
-The VM-local-login handoff timed out. A subsequent read-only observation still
-showed the sign-in form, not an authenticated session. No credentials were
-retrieved, reset, entered by the agent, or copied between environments.
+After a browser-session reset, Google transport authentication was restored.
+Guardian QS then remained blank after bounded loading checks. The smaller
+installed Customer Workspaces app rendered the same VM-local sign-in gate.
+The operator signed in there, and after a normal reload the app's own
+`/api/platform/me` request reported HTTP 200 and the verified account gate
+remained visible. That result establishes the Customer Workspaces VM-local
+gate/session reload only; it does not establish complete QS or workspace
+functionality. The status was observed through browser resource timing and the
+rendered verified gate; no credentials, bearer values, or response bodies were
+extracted.
+
+A separate cookie-only diagnostic request returned HTTP 401, as expected.
+That was not an authenticated application request and was not evidence of a
+UI/server identity disagreement.
+
+The Customer Workspaces main panel still rejects workspace creation through
+its unavailable hosted-identity path. That restriction was not weakened.
+
+### Unresolved Guardian QS browser delivery
+
+The signed main module `/assets/main-DaYGjuDn.js` contains 18,064,730 bytes and
+has SHA-256
+`ea049d35a4c2461d4419b6e5ef24413a95907c436efcda2a6d04e1778c689dc5`.
+Read-only HTTP checks on both the VM loopback and existing Cloud Shell tunnel
+returned that exact digest.
+
+Browser-side probes reported different lengths and digests, while the QS root
+remained empty. A final unique-query/no-store request was aborted at its
+45-second bound without a verified body result. No cause was established:
+proxy, cache, encoding, or browser-instrumentation effects remain unresolved.
+Do not label this tampering, change signed files speculatively, or substitute
+server-only checks for browser acceptance.
+
+Further probe retries stopped. The authenticated Customer Workspaces session,
+existing tunnel, services, and signed release were preserved. No live project
+data was copied, and host boot remains disabled.
 
 ## Not yet production acceptance
 
 The installed correction is **not yet production-qualified**. Still required:
 
-1. Existing VM-local account login, authenticated session readback, reload,
-   cross-application navigation, and sign-out through the actual proxy.
+1. Resolve QS browser startup/delivery, then verify authenticated QS navigation,
+   cross-application use, and sign-out. Customer Workspaces VM-local session
+   readback/reload has passed; the complete product paths have not.
 2. Session-exposure reconciliation before live data admission.
 3. Source/target schema, dependency, and local-ownership checks before the
    authorized one-time QS project transfer. Hosted accounts and authority remain
@@ -52,6 +86,8 @@ The installed correction is **not yet production-qualified**. Still required:
 5. Applicable service-boundary and information-handling acceptance. Neither
    publisher signing nor Google project selection establishes FedRAMP/CUI
    authorization.
+6. Resolve or explicitly scope hosted-only workspace creation without treating
+   VM-local account authentication as hosted customer-identity admission.
 
 Preserve the existing VM, database, credentials, IAM, receiver isolation, and
 immutable older releases. Do not rerun first-install account/database provisioning.

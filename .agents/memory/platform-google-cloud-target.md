@@ -96,6 +96,19 @@ Deliver changes as a separately signed candidate; a fixture pass does not
 establish live Google proxy acceptance. Never retain authentication redirect
 URLs or their state parameters in project files.
 
+When checking a VM-local browser session, observe the application's own
+authenticated session request and verified gate after reload. A manually issued
+cookie-only request is not equivalent.
+
+**Why:** A live app retained its verified VM-local account while a bare diagnostic
+request returned 401. The app's own session readback returned 200 after reload;
+the unauthenticated diagnostic had initially been mistaken for an identity
+disagreement.
+
+**How to apply:** Record request paths/status and rendered verified state without
+extracting bearer tokens. Keep account-gate acceptance separate from any inner
+product feature that still requires hosted identity.
+
 For a browser-only correction with an unchanged signed API archive, preserve
 the existing running API and database instead of repeating initial activation.
 
