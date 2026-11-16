@@ -200,6 +200,7 @@ import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
 import SiteIntelligenceBrief from "@/pages/site-intelligence";
 import KnowledgeGraph from "@/pages/knowledge-graph";
+import ProjectToolLauncher from "@/pages/ProjectToolLauncher";
 import GovernanceOperations from "@/pages/GovernanceOperations";
 import AdminPanel from "@/pages/admin";
 import DatabaseIntelligence from "@/pages/DatabaseIntelligence";
@@ -878,6 +879,9 @@ function GatedRouter() {
             <Route path="/community" component={Community} />
             <Route path="/site-intelligence" component={SiteIntelligenceBrief} />
             <Route path="/knowledge-graph" component={KnowledgeGraph} />
+            <Route path="/nuclear-project-tools/:tool">
+              {params => <ProjectToolLauncher tool={params.tool} />}
+            </Route>
             <Route path="/database-intelligence" component={DatabaseIntelligence} />
             <Route path="/schedule-snapshot" component={ScheduleSnapshot} />
             <Route path="/reg-assist" component={RegAssist} />

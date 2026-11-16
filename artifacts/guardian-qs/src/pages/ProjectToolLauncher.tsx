@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { PROJECT_NUCLEAR_TOOLS } from "@/lib/project-nuclear-tools";
 import { Radiation, ClipboardList, Activity, FileCheck2, BarChart3, FolderOpen, PlusCircle, ChevronRight, Loader2 } from "lucide-react";
 
 const API_BASE = getApiBase();
@@ -59,8 +60,23 @@ interface ProjectToolLauncherProps {
 }
 
 export default function ProjectToolLauncher({ tool }: ProjectToolLauncherProps) {
+  const selected = PROJECT_NUCLEAR_TOOLS.find(item => item.suffix === `/${tool}`);
+  if (!selected) {
+    return <div role="alert">Unknown nuclear workflow. Choose a tool from the Nuclear menu.</div>;
+  }
+  return <ProjectToolLauncherContent tool={tool} />;
+}
+
+function ProjectToolLauncherContent({ tool }: ProjectToolLauncherProps) {
   const [, navigate] = useLocation();
-  const meta = TOOL_META[tool];
+  const selected = PROJECT_NUCLEAR_TOOLS.find(item => item.suffix === `/${tool}`)!;
+  const meta = TOOL_META[tool] ?? {
+    title: selected.name,
+    icon: selected.icon,
+    desc: `Open ${selected.name} for the project you select. Existing project records remain in their original project.`,
+    reg: "Project-scoped nuclear workflow",
+    color: "#f59e0b",
+  };
   const ToolIcon = meta.icon;
 
   const { data: projects, isLoading, error } = useQuery<Project[]>({

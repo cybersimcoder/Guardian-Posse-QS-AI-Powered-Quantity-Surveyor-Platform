@@ -21,10 +21,13 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent, act } from "@testing-library/react";
 import { GlobalNav } from "../layout/GlobalNav";
+import { PROJECT_NUCLEAR_TOOLS } from "@/lib/project-nuclear-tools";
+
+let navLocation = "/dashboard";
 
 // ── Mock wouter ───────────────────────────────────────────────────────────────
 vi.mock("wouter", () => ({
-  useLocation: () => ["/dashboard", vi.fn()],
+  useLocation: () => [navLocation, vi.fn()],
   Link: ({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) =>
     React.createElement("a", { href, ...rest }, children),
 }));
@@ -84,7 +87,40 @@ afterEach(() => {
 
 describe("GlobalNav — 1024 px viewport, admin user", () => {
   beforeEach(() => {
+    navLocation = "/dashboard";
     setViewportWidth(1024);
+  });
+
+  it("offers every moved radiological tool in Nuclear with the current project preserved", () => {
+    navLocation = "/projects/project-1/risk";
+    render(<GlobalNav />);
+    fireEvent.click(screen.getByRole("button", { name: /^Nuclear$/i }));
+    for (const tool of PROJECT_NUCLEAR_TOOLS) {
+      expect(screen.getByRole("link", { name: tool.name, exact: true }).getAttribute("href"))
+        .toBe(`/projects/project-1${tool.suffix}`);
+    }
+    expect(screen.getByRole("link", { name: "PSDAR Builder" })).toBeTruthy();
+  });
+
+  it("offers project-picker links for all moved tools outside a project", () => {
+    render(<GlobalNav />);
+    fireEvent.click(screen.getByRole("button", { name: /^Nuclear$/i }));
+    for (const tool of PROJECT_NUCLEAR_TOOLS) {
+      expect(screen.getByRole("link", { name: tool.name, exact: true }).getAttribute("href"))
+        .toBe(`/nuclear-project-tools${tool.suffix}`);
+    }
+  });
+
+  it("includes the moved nuclear links in mobile navigation", () => {
+    setViewportWidth(375);
+    navLocation = "/projects/mobile-project";
+    render(<GlobalNav />);
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    for (const tool of PROJECT_NUCLEAR_TOOLS) {
+      expect(screen.getByRole("link", { name: tool.name, exact: true }).getAttribute("href"))
+        .toBe(`/projects/mobile-project${tool.suffix}`);
+    }
+    expect(screen.queryByRole("link", { name: "Knowledge Graph" })).toBeNull();
   });
 
   it("renders the curated desktop nav buttons without the retired menus", () => {

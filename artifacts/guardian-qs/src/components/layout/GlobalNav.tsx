@@ -4,7 +4,7 @@
  * Layout:  [GP logo]  [nav dropdowns…]  flex-1  [user controls]
  * Dropdowns use fixed-position panels anchored below each trigger button,
  * so they always render above the VerificationBar.
- * No calculator entries — those live at /calc/* via CalcPinButton.
+ * Nuclear calculators and project-scoped radiological workflows live in Nuclear.
  *
  * Overflow behaviour: a ResizeObserver watches the nav-items container. When
  * the rightmost menus would overflow, they are collapsed into a "More →"
@@ -37,6 +37,7 @@ import { isOfflineMode } from "@/lib/authContext";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import { resolveHubUrl, isOfflineHub } from "@/lib/hubUrl";
 import { getApiBase } from "@/lib/api";
+import { PROJECT_NUCLEAR_TOOLS, projectNuclearToolPath } from "@/lib/project-nuclear-tools";
 import { navTriggerClass, NAV_PANEL, NAV_MOBILE_TRIGGER, NAV_MOBILE_ITEM } from "@workspace/brand-tokens/nav-theme";
 
 interface NavItem  { name: string; path: string; icon: React.ElementType; external?: boolean }
@@ -345,7 +346,20 @@ export function GlobalNav() {
     : ECOSYSTEM_MENU;
 
   const menus: DropdownMenuDef[] = [
-    NUCLEAR_MENU,
+    {
+      ...NUCLEAR_MENU,
+      groups: [
+        ...NUCLEAR_MENU.groups,
+        {
+          label: "Project Radiological Workflows",
+          items: PROJECT_NUCLEAR_TOOLS.map(item => ({
+            name: item.name,
+            path: projectNuclearToolPath(item.suffix, location),
+            icon: item.icon,
+          })),
+        },
+      ],
+    },
     DEPLOY_MENU,
     SECURE_COMMS_MENU,
     appsMenu,

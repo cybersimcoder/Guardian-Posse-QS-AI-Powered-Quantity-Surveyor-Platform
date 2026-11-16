@@ -156,3 +156,4 @@
 - [Nuclear air-monitoring workflow](nuclear-air-monitoring-workflow.md) — 13 continuous iCAMs; weekly downloads become location-based daily averages and charts, with a Hub sandbox.
 - [Shared verifier CLI entrypoints](shared-verifier-cli-entrypoints.md) — bundled ESM imports must not mistake API startup for an offline verifier invocation.
 - [Hub and Pi log explanations](hub-pi-log-explanation-boundary.md) — local-only advisory explanations stay separate from original logs, cloud Q&A, repair authority and GitHub CI.
+- [QS Projects navigation](qs-projects-navigation-scope.md) — focus Projects on delivery; nuclear tools belong under Nuclear, retaining project ownership; remove Knowledge Graph navigation.

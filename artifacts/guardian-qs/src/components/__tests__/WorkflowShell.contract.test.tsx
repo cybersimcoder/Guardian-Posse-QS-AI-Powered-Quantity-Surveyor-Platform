@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   PROJECT_WORKFLOW_ROUTE_TEMPLATES,
+  PROJECT_WORKFLOW_GROUPS,
   ProjectShell,
 } from "../layout/ProjectShell";
 import {
@@ -11,6 +12,7 @@ import {
   WORKFLOW_PATHS,
   WorkflowShell,
 } from "../layout/WorkflowShell";
+import { PROJECT_NUCLEAR_TOOLS, projectNuclearToolPath } from "@/lib/project-nuclear-tools";
 
 let location = "/projects/project-1/risk";
 
@@ -44,7 +46,23 @@ function renderProjectShell() {
 }
 
 describe("workflow navigation route contracts", () => {
-  it("keeps every registered project workflow route in project navigation", async () => {
+  it("moves radiological links out of Projects without removing their registered routes", () => {
+    const projectPaths = PROJECT_WORKFLOW_GROUPS.flatMap(group => group.items.map(item => item.suffix));
+    for (const tool of PROJECT_NUCLEAR_TOOLS) {
+      expect(projectPaths).not.toContain(tool.suffix);
+      expect(PROJECT_WORKFLOW_ROUTE_TEMPLATES).toContain(`/projects/:id${tool.suffix}`);
+      expect(projectNuclearToolPath(tool.suffix, "/projects/project-1/risk")).toBe(`/projects/project-1${tool.suffix}`);
+      expect(projectNuclearToolPath(tool.suffix, "/dashboard")).toBe(`/nuclear-project-tools${tool.suffix}`);
+    }
+  });
+
+  it("removes Knowledge Graph and duplicated nuclear documents from portfolio navigation", () => {
+    expect(WORKFLOW_PATHS.has("/knowledge-graph")).toBe(false);
+    expect(WORKFLOW_PATHS.has("/psdar-builder")).toBe(false);
+    expect(WORKFLOW_PATHS.has("/ltp-builder")).toBe(false);
+  });
+
+  it("keeps every registered project route reachable through Projects or Nuclear", async () => {
     const appSource = await import("../../App.tsx?raw").then(module => module.default);
     const registeredRoutes = [...appSource.matchAll(/path="(\/projects\/:id[^"]*)"/g)]
       .map(match => match[1])
@@ -81,6 +99,9 @@ describe.each([
       link.getAttribute("aria-current") === "page"
     )).toBe(true);
     expect(screen.getByLabelText("Authenticated project content")).toBeTruthy();
+    for (const tool of PROJECT_NUCLEAR_TOOLS) {
+      expect(screen.queryByRole("link", { name: tool.name, exact: true })).toBeNull();
+    }
     expect(container.querySelector("main")).toBeNull();
 
     fireEvent.click(screen.getByText("Browse project workflows"));
