@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "2da34fbc77632e7ea67172d83b492153eeb22832",
+  "workspaceCommit": "d04dcd216159f62db9a7e33f9df6e669e9305b71",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "dd734ce1ba52798f48a3993d459c01cc6e74d50ff204d21fbbc9324b4058352b",
+  "inventorySha256": "fa9579fcd627cb0fe512d9729484d3e22bf463e8c870e34d7f74c32146b756d8",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1907,8 +1907,8 @@
     {
       "path": "artifacts/api-server/scripts/test-guardian-governor-postgres.sh",
       "mode": "100644",
-      "bytes": 2246,
-      "sha256": "9ad8779a86fdf661d30a5c1c339defcb64bf73403e9a48818430e8acbcc0c762"
+      "bytes": 2281,
+      "sha256": "b05991b14b7b75157b9e08e4c7d98aba793ffa66827ff0854dfbc4ec7c53a849"
     },
     {
       "path": "artifacts/api-server/scripts/test-local-governor-postgres.sh",
@@ -1979,8 +1979,8 @@
     {
       "path": "artifacts/api-server/src/app.ts",
       "mode": "100644",
-      "bytes": 53144,
-      "sha256": "86d1780a2ca2bf75f76fbffa51cce58a5a4e75d7042fb38f23923351663b281d"
+      "bytes": 53204,
+      "sha256": "e16177b43923a0647a89dd49d528d398c8ebe527c6c2773bc39dbf6080473963"
     },
     {
       "path": "artifacts/api-server/src/assets/edge-hosted-presence.cjs",
@@ -2507,8 +2507,8 @@
     {
       "path": "artifacts/api-server/src/lib/audit-chain.ts",
       "mode": "100644",
-      "bytes": 10957,
-      "sha256": "d4809b223aec10533aaa7f238d00c9e0db487819a3bc27461f62137c666069ae"
+      "bytes": 10905,
+      "sha256": "7aa2c8af64c724b2e8137349b91fc75ebc4e337961bc37747998709f35ef8c5d"
     },
     {
       "path": "artifacts/api-server/src/lib/audit-integrity.test.ts",
@@ -2617,6 +2617,12 @@
       "mode": "100644",
       "bytes": 633,
       "sha256": "b2e6ace2feda10d6e5e2061b9cb47c2158a41ad0dd0d5e128d431bde455533b6"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/cm-governance.ts",
+      "mode": "100644",
+      "bytes": 6776,
+      "sha256": "3d6632fa5b9baf0b49760a3317c4e9009880bac01fd846cea1fd7ddff7711d71"
     },
     {
       "path": "artifacts/api-server/src/lib/cobraParser.smoke.test.ts",
@@ -2795,8 +2801,8 @@
     {
       "path": "artifacts/api-server/src/lib/governance-action.ts",
       "mode": "100644",
-      "bytes": 15404,
-      "sha256": "a0977325a584ecdaeb5cc23c31c93a88514ae2d06537ca5a7329fdffd4b4e79a"
+      "bytes": 15970,
+      "sha256": "3f8fb4a1bbab7166045e26ae776d3587d7c51742572af1143d5d5ed32040c432"
     },
     {
       "path": "artifacts/api-server/src/lib/governance-approvers.test.ts",
@@ -4937,8 +4943,14 @@
     {
       "path": "artifacts/api-server/src/routes/cm.governed.test.ts",
       "mode": "100644",
-      "bytes": 8608,
-      "sha256": "b02a070e49cd173b966aa6339ca5236a0511a69d741b9b0a9a3543687b748ec0"
+      "bytes": 4880,
+      "sha256": "e5edbb0f6e8d79827966266b95891f2985a065fa2f5e939edcdc3ff11df98241"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/cm.postgres.test.ts",
+      "mode": "100644",
+      "bytes": 18940,
+      "sha256": "8512ca264c9c7a831e95938e960c863ae2b925c58113aae2546a51a3477a5f30"
     },
     {
       "path": "artifacts/api-server/src/routes/cm.smoke.test.ts",
@@ -4949,8 +4961,8 @@
     {
       "path": "artifacts/api-server/src/routes/cm.ts",
       "mode": "100644",
-      "bytes": 56129,
-      "sha256": "fef2ddb94a2a378c9865d7a2de6a62e44f369faee3811f4abb5bba7b01b3733c"
+      "bytes": 52483,
+      "sha256": "21530d59b221a3eac8d805b881028695fe27dd8ec224b514d9382b4db67caa73"
     },
     {
       "path": "artifacts/api-server/src/routes/cmg.ts",
@@ -40235,8 +40247,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 297490,
-      "sha256": "c1cff29b2fcb99105f75e6c6ef76d4329178cfd0482c6679a4a3e7e6f4df74b3"
+      "bytes": 303537,
+      "sha256": "1e65a9b5445728bab081b4a8fd83cd80f3c798e99934fff9efbc34581f9ac8b2"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -56456,5 +56468,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
+  "changeScope": "CM operation identity and transaction-coupled primary governance receipts; unsigned source candidate"
 }
