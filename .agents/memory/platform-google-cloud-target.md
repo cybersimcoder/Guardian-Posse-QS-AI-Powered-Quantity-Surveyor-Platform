@@ -3,6 +3,19 @@ name: Guardian Posse Google Cloud target
 description: Approved existing project, preservation rules, and synthetic-first signed cloud release scope
 ---
 
+The operator requires automated cloud checks and execution rather than further
+piecemeal requests to run non-mutating readiness commands.
+
+**Why:** After successful no-download manifest preparation, the operator
+explicitly said: “I'm not running any more checks that say It does not sign,
+install, restart, or change the VM.. Automate these checks and do them yourself.”
+
+**How to apply:** Use an authorized integration or operator-authenticated browser
+session for the checks, signing and bounded installation workflow. Ask the
+operator only for authentication/MFA or genuinely missing authority. Do not
+ask for credentials in chat, invent access, repeat sign-in loops, or weaken
+the signed-release, isolation and source-preservation boundaries.
+
 Do not rely on a Library card or embedded HTML download button as the only
 operator handoff for cloud signing metadata.
 
