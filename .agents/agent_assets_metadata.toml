@@ -4946,3 +4946,17 @@ mtime_ms = 1794784661957
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5f1b250c-ce47-4edc-a790-c36110e2ab01/f34986eb-bd93-4cbe-a5e6-10a4dac5cfe0"
 storage_version_token = "1794784883817796"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "tediL2ZBF9YmuDlfrnAsB"
+uri = "file://generated-artifacts/gp-cloud-password-signing-ready-20261116.zip"
+type = "unspecified"
+title = "Sign the corrected VM-local browser release"
+description = "Small signing-only kit for your existing Cloud Shell and existing Google KMS publisher key. Ten corrected browser apps; API archive unchanged. Does not activate the VM or include credentials."
+logical_id = "a499ef4e-5462-4446-bf89-79b82416c8cf"
+content_hash = "sha256:cd9a688fc5b1aff275e3e445ac146778b2a3d4a7ed50b7fe1a16fd812c87c4ca"
+size = 13950
+mtime_ms = 1794788798389
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a499ef4e-5462-4446-bf89-79b82416c8cf/b3eb172e-208b-433b-9c27-2d2a28c83a87"
+storage_version_token = "1794788852411047"
+content_type = "application/octet-stream"

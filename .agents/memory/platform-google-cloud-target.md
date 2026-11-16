@@ -99,6 +99,22 @@ browser bundle compiled for hosted sign-in. Check the actual signed browser
 entrypoints before signing or calling a deployment usable; local-account
 password login is not permission to enable login-free Hub access.
 
+Qualify the compiled browser's actual sign-in and sign-out interactions, not
+just the presence of an authenticated account banner. Preserve a reachable
+shared account control across applications with independently fixed headers.
+
+**Why:** A real browser found that the existing brand header intercepted the
+new VM sign-out button even though authentication unit checks passed.
+
+**How to apply:** Exercise real pointer interaction, reload and cross-app
+navigation against delivered assets before preparing the signing handoff.
+Inspect each application's body after login and reject configuration-failure
+screens even when the shared account banner is present. Correct the build
+environment rather than weakening canonical hosted-admission safeguards.
+Explicitly label synthetic protocol fixtures as frontend qualification, never
+as actual VM/API/database acceptance. If the documented testing worker is not
+available, use installed browser tooling without changing that evidence scope.
+
 If the operator cannot find the Cloud Shell terminal's Upload control, use
 **Open Editor → Explorer → right-click the home folder → Upload Files**.
 Keep subsequent operator commands self-contained.
