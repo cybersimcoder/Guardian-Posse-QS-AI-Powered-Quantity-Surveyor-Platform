@@ -715,7 +715,17 @@ async function runStartupTasks() {
   });
   await step("guardianGovernorRecovery", async () => {
     const { recoverStaleExecuting } = await import("./lib/guardian-governor.js");
-    const run = () => recoverStaleExecuting().catch((err) => console.error("[Governor] recovery failed (non-fatal):", err));
+    let recoveryRunning = false;
+    const run = async () => {
+      if (recoveryRunning) return;
+      recoveryRunning = true;
+      try {
+        const report = await recoverStaleExecuting();
+        if (report.scanFailed || report.failed) console.error("[Governor] recovery incomplete (non-fatal):", report);
+        else if (report.recovered) console.warn("[Governor] unresolved executions retained; no automatic retry:", report);
+      } catch { console.error("[Governor] recovery unavailable (non-fatal)"); }
+      finally { recoveryRunning = false; }
+    };
     run();
     setInterval(run, 60_000).unref();
   });

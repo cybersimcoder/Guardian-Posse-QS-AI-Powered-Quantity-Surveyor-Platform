@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e82da7bc0344547ee2c8ecd272fcd2bf1de444ec",
+  "workspaceCommit": "3bb0ea06bf290160673ec60c66980216bebda9b4",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "271db041e36951c8c62ac89583fb7c1bdfa75ad36c2ba4cd989ac126ab122ef1",
+  "inventorySha256": "93301cf7505b40809497cbf28ab2de02de0d261b509280d480c45c6bcddc8d6a",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1943,8 +1943,8 @@
     {
       "path": "artifacts/api-server/scripts/verify-guardian-governor-offline.mjs",
       "mode": "100644",
-      "bytes": 3817,
-      "sha256": "09a6b5c7f2117b8953e0a747df2f19024a8c264374b46123898ee3b22ba05918"
+      "bytes": 4349,
+      "sha256": "1b1d905224fa65745d2970ab041a6331f20fde7eb26a0879f8cd2d8a9d584844"
     },
     {
       "path": "artifacts/api-server/scripts/verify-meza-offline.mjs",
@@ -2405,8 +2405,8 @@
     {
       "path": "artifacts/api-server/src/index.ts",
       "mode": "100644",
-      "bytes": 35672,
-      "sha256": "4fbe85f86214f5a6c8521c78e1c5b7d3440c099f85cc88795a343a20330e6f63"
+      "bytes": 36112,
+      "sha256": "9ec61ea0cff00e3d8d20d9bfb01f74ed3a9fcf7353218745f5a63e63db387508"
     },
     {
       "path": "artifacts/api-server/src/lib/agentRegistry.smoke.test.ts",
@@ -2867,8 +2867,8 @@
     {
       "path": "artifacts/api-server/src/lib/guardian-governor-offline.test.ts",
       "mode": "100644",
-      "bytes": 3139,
-      "sha256": "4ea96290111c2018907429c7c85c5e3b41fa69a9c5f2edde0129ba217501f68e"
+      "bytes": 3151,
+      "sha256": "434f08136e1a78d2693c89ebbb073f7547409cadbece2efd1c088e08882b3e48"
     },
     {
       "path": "artifacts/api-server/src/lib/guardian-governor-test-isolation.test.ts",
@@ -2885,8 +2885,8 @@
     {
       "path": "artifacts/api-server/src/lib/guardian-governor.ts",
       "mode": "100644",
-      "bytes": 14502,
-      "sha256": "c092f4112f7103794ac44bf8a4fd3e986c4be435ca703fa2e83e7de07a242e70"
+      "bytes": 15682,
+      "sha256": "d504e087d9de99cf20362f77d2bdc8c06f56c8fdf9da8b98ca8eefdc4a574c09"
     },
     {
       "path": "artifacts/api-server/src/lib/guardian-task-scope.test.ts",
@@ -6311,14 +6311,14 @@
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.postgres.integration.test.ts",
       "mode": "100644",
-      "bytes": 53807,
-      "sha256": "2c4359944fb98dcb78dd9ec0245dd50d352609c1102324c27c7d10bbd40d28ef"
+      "bytes": 61537,
+      "sha256": "61bb0d52f8afea1ded219cdb0fa5758f4f0f76b054817c5df73acbec6f9fbde2"
     },
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.README.md",
       "mode": "100644",
-      "bytes": 10706,
-      "sha256": "c18b9f10aba5bdd166bc69933c44c842b0026650d291090d71bc44be6c8caf38"
+      "bytes": 14227,
+      "sha256": "0b50413cf85979fd22cf46631264295d539bbd8faf5b7135c61dc53b7839e885"
     },
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.retention.postgres.test.ts",
@@ -11951,8 +11951,8 @@
     {
       "path": "artifacts/api-server/src/services/guardianGovernorOfflineVerifierCli.smoke.test.ts",
       "mode": "100644",
-      "bytes": 6222,
-      "sha256": "f11a7849530780f619c7b164e2d511cbd3d818f9d88f5886f52f8981f2667f12"
+      "bytes": 8442,
+      "sha256": "48889d43e57aadc7032ef2b37cc9f89b3ac0f23072f3c386bfd7f0fd477239da"
     },
     {
       "path": "artifacts/api-server/src/services/guardianNativeBridge/bridge.test.ts",
@@ -20255,14 +20255,14 @@
     {
       "path": "artifacts/guardian-qs/src/lib/hub-governance-telemetry.test.ts",
       "mode": "100644",
-      "bytes": 6453,
-      "sha256": "89be9100d74349e38fc5cad24d78696192078a532cd22613dedbc76093585f67"
+      "bytes": 7002,
+      "sha256": "85d80c556b327b8a776326d36cff6189a9fac0d448f374f868bb5c404b3d7ece"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/hub-governance-telemetry.ts",
       "mode": "100644",
-      "bytes": 8708,
-      "sha256": "c2225b627f9f6f1e96726a2c4784750f70b15046608c4fd3299e2b0c94836a69"
+      "bytes": 8754,
+      "sha256": "03e5c2aee6b73538271ff2a1fddd90257d5f54c5906c928e7b9b0fc52b4bc05d"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/hub-operator-auth-source.test.ts",

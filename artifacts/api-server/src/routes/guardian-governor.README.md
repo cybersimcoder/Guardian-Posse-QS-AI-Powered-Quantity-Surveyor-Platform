@@ -17,6 +17,59 @@ returns the exact supplied payload, and `hash.sha256` hashes a supplied text
 string. They do not perform general execution or network/filesystem/shell
 side effects.
 
+## Interrupted execution and legacy recovery
+
+The current execution handler keeps its `executing` claim, deterministic
+adapter, terminal receipt and final proposal state in one transaction. A
+rollback does not leave a committed claim from that handler. A lost HTTP reply
+after commit is not permission to run again: read the owner-scoped proposal
+and its exact-bound receipt. Terminal proposals remain non-executable.
+
+The existing startup/minute recovery task handles older or otherwise stranded
+persisted `executing` claims. Age is not proof of an adapter failure. After
+15 minutes, recovery retains state/outcome `unknown` with a primary
+`execution.recovery` receipt, reason `stale_execution_unresolved`, the original
+lease and execution timestamp, and `automaticRetry: false`. The proposal links
+the exact receipt ID/hash in the same transaction. It never invokes an adapter,
+reopens a lease, marks the action completed/failed, or rewrites existing receipts.
+`unknown` is a retained uncertainty disposition, not confirmed completion.
+
+Each pass selects at most 100 candidates, takes the existing project lock, then
+locks and rereads each current row before checking age/state. Refreshed or
+terminalized rows are skipped. Receipt/storage errors roll back that candidate
+without discarding earlier commits or preventing later candidates from being
+examined. Scan/statement waits are bounded to five seconds per statement;
+candidate lock waits are bounded to one second. These are not a whole-pass
+deadline, a hardware interruption test, or a guarantee of recovery availability.
+Missing execution timestamps are not invented and are not selected for recovery.
+
+The result reports `selected`, `recovered`, `skipped`, `failed` and `scanFailed`.
+`recovered` means an unresolved disposition was confirmed committed, not that
+an action was recovered or retried. `failed` counts recovery-transaction errors,
+not adapter failures. A failed scan remains explicit even when selected is zero.
+The scheduler logs incomplete passes and retained unknown outcomes without raw
+database errors, and does not overlap its own passes. Other API instances still
+serialize through PostgreSQL. Console reports are not an independent durable
+alert collector or a complete inventory of historical execution attempts.
+
+The offline verifier now requires exact receipt linkage for `failed` and
+`unknown`, as well as `executed`. Unknown requires an unresolved recovery
+receipt; an adapter failure requires an execution receipt with failed outcome.
+Older incomplete failure exports are rejected rather than silently repaired
+or retroactively accepted. Historical receipt bytes remain unchanged.
+An older verifier that does not recognize `unknown` cannot verify new recovery
+exports; use this source-matched verifier rather than modifying an old archive.
+The telemetry summary includes unknown outcomes and unreceipted failures in its
+missing-confirmed-terminal count; they do not become successful executions.
+
+For an unresolved claim, retain the owner-scoped proposal, primary receipt
+chain and available target observations. Do not edit history, retry the old
+lease or infer an external effect from this database. A separately reviewed
+reconciliation/compensation plan is required; no such action endpoint is added.
+The qualification-only native bridge keeps its separate signed journal,
+unknown-on-interruption and no-retry boundary. This source change grants no
+native dispatch, database migration, signing or operational activation authority.
+
 Primary receipts are committed in the project-scoped Governor hash chain with
 state changes. Valid known-actor proposal denials and execution/approval
 rejections retain reason-coded receipts; expiry terminalizes a pending lease.

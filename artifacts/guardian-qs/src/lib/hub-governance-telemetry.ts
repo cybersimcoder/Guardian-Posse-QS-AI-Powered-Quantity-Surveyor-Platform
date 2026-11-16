@@ -116,9 +116,10 @@ export function summarizeGovernance(data: GovernanceEvidence, now = Date.now()) 
     expired: data.proposals.filter((p) => p.state === "expired" ||
       (["pending", "executing"].includes(p.state) && Date.parse(p.leaseExpiresAt) <= now)).length,
     missingTerminal: data.proposals.filter((p) =>
+      p.state === "unknown" ||
       (p.state === "executing" && Date.parse(p.leaseExpiresAt) <= now) ||
-      (p.state === "executed" && !terminalReceipts.some((r) =>
-        r.proposalId === p.proposalId && r.receiptHash === p.executionReceiptHash && r.outcome === "executed"))).length,
+      (["executed", "failed"].includes(p.state) && !terminalReceipts.some((r) =>
+        r.proposalId === p.proposalId && r.receiptHash === p.executionReceiptHash && r.outcome === p.state))).length,
     latest, evidenceFreshness: ageMs === null ? "empty" : ageMs < 0 ? "clock-gap" : ageMs > 300000 ? "historical" : "recent",
   };
 }
