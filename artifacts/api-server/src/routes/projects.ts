@@ -15,6 +15,12 @@ import {
   issueLogTable,
   submittalsTable,
   rfisTable,
+  guardianGovernorReceiptsTable,
+  guardianProposalsTable,
+  guardianApprovalsTable,
+  guardianPoliciesTable,
+  guardianAgentsTable,
+  guardianToolsTable,
 } from "@workspace/db";
 import {
   marssimSurveysTable,
@@ -240,14 +246,28 @@ router.post("/projects", async (req, res) => {
 
 router.delete("/projects/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const p = await checkProjectAccess(id, req);
-  if (!p) {
-    const userEmail = getUserEmail(req);
-    if (!userEmail) return res.status(401).json({ error: "auth_required" });
-    return res.status(404).json({ error: "not_found", message: "Project not found" });
-  }
+  const userEmail = getUserEmail(req);
+  if (!userEmail) return res.status(401).json({ error: "auth_required" });
   try {
-    await db.delete(projectsTable).where(eq(projectsTable.id, id));
+    const deletion = await db.transaction(async tx => {
+      // Parent FOR UPDATE conflicts with child-FK KEY SHARE locks, closing the check/delete race.
+      const [project] = await tx.select().from(projectsTable).where(eq(projectsTable.id, id)).for("update");
+      if (!project || (!isAdmin(userEmail) && project.ownerEmail !== userEmail)) return "not_found";
+      for (const table of [
+        guardianGovernorReceiptsTable, guardianProposalsTable, guardianApprovalsTable,
+        guardianPoliciesTable, guardianAgentsTable, guardianToolsTable,
+      ]) {
+        const [history] = await tx.select({ id: table.id }).from(table).where(eq(table.projectId, id)).limit(1);
+        if (history) return "retained";
+      }
+      await tx.delete(projectsTable).where(eq(projectsTable.id, id));
+      return "deleted";
+    });
+    if (deletion === "not_found") return res.status(404).json({ error: "not_found", message: "Project not found" });
+    if (deletion === "retained") return res.status(409).json({
+      error: "governance_retention_required",
+      message: "This project has Governor history and cannot be deleted. Retain the project and its evidence pending an approved retention process; no records were deleted.",
+    });
   } catch (error) {
     const wrapper = error as { cause?: unknown };
     const failure = (wrapper.cause ?? error) as { code?: string; table?: string };

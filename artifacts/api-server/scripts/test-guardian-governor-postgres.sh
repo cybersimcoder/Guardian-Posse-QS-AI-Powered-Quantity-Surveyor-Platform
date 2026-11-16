@@ -39,6 +39,8 @@ pnpm exec tsx scripts/guardian-governor-test-isolation.ts
 pnpm --filter @workspace/db run push-force
 echo "[governor-postgres] running isolated Governor regression groups"
 pnpm exec vitest run \
+  src/routes/projects.retention.postgres.test.ts \
+  src/routes/projects.retention.test.ts \
   src/routes/guardian-governor.postgres.integration.test.ts \
   src/routes/guardian-governor.smoke.test.ts \
   src/lib/guardian-governor.test.ts \

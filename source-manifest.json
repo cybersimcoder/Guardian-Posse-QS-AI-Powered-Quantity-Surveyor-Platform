@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "19f7b74c290107d52f73c16992315a2810009cd0",
+  "workspaceCommit": "af954ea4569c5ee53aecb00e4269fa1bd0f58437",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "b5c6470815d59bbd85783a47260361cf9d38d6fac17b35d2cfeab2d0766c3ee1",
+  "inventorySha256": "97ddb427c975a3136cbc6e880b624062e7b5a940013cda29fed6a845c70310b8",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1895,8 +1895,8 @@
     {
       "path": "artifacts/api-server/scripts/test-guardian-governor-postgres.sh",
       "mode": "100644",
-      "bytes": 2093,
-      "sha256": "58d18e295c4ebb45194cca5c744157aceb46abf602e3eeb785ec63a45926c387"
+      "bytes": 2186,
+      "sha256": "1ea505b5a04d06fdacd64ec553cd7d489af9f64fdc4cfe83e6095d295304e65a"
     },
     {
       "path": "artifacts/api-server/scripts/test-local-governor-postgres.sh",
@@ -6305,8 +6305,8 @@
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.README.md",
       "mode": "100644",
-      "bytes": 7706,
-      "sha256": "f8b7b412269f2957979093095fbac306b8a7d35b5a028d0ea0aa58039d8e3002"
+      "bytes": 9095,
+      "sha256": "94097bd0be79e6d99a77c325813a182d1e02cce126c975b2b348ec9251c4ed38"
     },
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.smoke.test.ts",
@@ -8313,6 +8313,18 @@
       "sha256": "8b9eb5ce77510347492fa217a1dfda6abc3f10a2add022c68a885070629dd2a6"
     },
     {
+      "path": "artifacts/api-server/src/routes/projects.retention.postgres.test.ts",
+      "mode": "100644",
+      "bytes": 4978,
+      "sha256": "5ef0fd731c86cd5343ea7d3671344fc1f5f46de2fc8c3fa488041054d1d1eef6"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/projects.retention.test.ts",
+      "mode": "100644",
+      "bytes": 7073,
+      "sha256": "0a85771d6eb914934f223b65f599359f9d7f596c80e772f943b3642e4c10ce2d"
+    },
+    {
       "path": "artifacts/api-server/src/routes/projects.smoke.test.ts",
       "mode": "100644",
       "bytes": 1908,
@@ -8321,8 +8333,8 @@
     {
       "path": "artifacts/api-server/src/routes/projects.ts",
       "mode": "100644",
-      "bytes": 78900,
-      "sha256": "47257caa1ece169ee02a92c9a4e2a282bf17c0d2cb5c533c7c36009c8ecd8be5"
+      "bytes": 80068,
+      "sha256": "e5684f9e649a126bb44f206777ef6aedbec914263210b75a3793d872593061c2"
     },
     {
       "path": "artifacts/api-server/src/routes/projectsPaymentStructure.zeroCV.test.ts",
