@@ -34,3 +34,13 @@ readiness CCP; the CCAs make MET/NOT MET determinations. Connect those decisions
 to evidence and preserve the distinction between preparation, initial findings,
 correction, and follow-up. Future additions should follow the same narrative
 scope, which the user has repeatedly confirmed.
+
+Favor compact dialogue centered on the characters' questions and direct answers,
+with brief scene transitions rather than extended narration.
+
+**Why:** The user explicitly requested condensing the continuing book around its
+questions and answers and restructuring it into ten chapters.
+
+**How to apply:** Treat the ten-chapter structure as the continuation baseline
+unless the user changes it. Preserve Ruth's first-person account, the initial
+findings, and the distinction between corrective work and independent verification.

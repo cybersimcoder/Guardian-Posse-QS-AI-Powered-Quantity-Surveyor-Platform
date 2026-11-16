@@ -5044,3 +5044,31 @@ mtime_ms = 1794853256086
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6959c5c7-23b8-49cb-80a9-07896ffe8ea3/6b9fec7d-3a4e-4606-ba4d-e05803be754a"
 storage_version_token = "1794853276217757"
 content_type = "text/html"
+
+[[outputs]]
+id = "H9XuKHW0imNTEhaWRMVce"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ten-chapters.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — PDF"
+description = "Ten chapters, approximately 6,000 words, 34 pages. Condensed question-and-answer dialogue with all seven new scenarios, clickable contents, and chapter bookmarks."
+logical_id = "fc037833-0abd-48eb-b736-f0fb49671c56"
+content_hash = "sha256:5da6321cd958a206e42492f4ee692d93d4ae1dc9660edd06ce8a3d6374416e1c"
+size = 226109
+mtime_ms = 1794858143022
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fc037833-0abd-48eb-b736-f0fb49671c56/00208e21-e081-4400-a484-3f21828026f6"
+storage_version_token = "1794858157205487"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "HRiqoCGzWsABE-ZzpP6xK"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ten-chapters.docx"
+type = "word_document"
+title = "The Last Lock at Alderwake — Editable Word"
+description = "Editable ten-chapter manuscript with a cover, contents, chapter headings, and the seven new technical scenarios woven into Ruth’s account."
+logical_id = "e06cea55-1196-42dd-9852-8684297a8035"
+content_hash = "sha256:c4c2ae567d3bf2227e771ebe9e03a3eaf7c8886aa6d8b554343df2e0d4f3710b"
+size = 54510
+mtime_ms = 1794858143098
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e06cea55-1196-42dd-9852-8684297a8035/aab9d5ef-608b-4432-a472-9aedf75559b8"
+storage_version_token = "1794858158290041"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
