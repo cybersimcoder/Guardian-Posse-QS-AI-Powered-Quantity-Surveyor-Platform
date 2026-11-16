@@ -126,11 +126,14 @@ export function CloudLocalAccountGate({ apiUrl = "/api", appName, queryClient, c
     h("p", null, "Password identity cannot be combined with a Hub login-free grant. No access was granted."));
   if (state.checking) return h("main", { role: "status", style: { padding: 32 } }, "Verifying your VM session…");
   if (state.user) return h(Fragment, null,
-    h("aside", { "aria-label": "Private VM account", style: {
+    h("aside", { "aria-label": "Private VM account",
+      title: "API permissions and cloud-owned records remain separately scoped.", style: {
       display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between",
-      padding: "10px 20px", background: "#10283c", color: "#f8fafc", font: "14px system-ui",
+      position: "fixed", bottom: 12, right: 12, zIndex: 2147483000,
+      maxWidth: "calc(100vw - 24px)", overflowWrap: "anywhere",
+      padding: "10px 16px", borderRadius: 8, background: "#10283c", color: "#f8fafc", font: "14px system-ui",
     } },
-    h("span", null, `Private VM · ${state.user.name} · ${state.user.role}. API permissions and cloud-owned records remain separately scoped.`),
+    h("span", null, `Private VM · ${state.user.name} · ${state.user.role}`),
     h("button", { type: "button", onClick: () => { void signOut(); } }, "Sign out")),
     h(Fragment, { key: `${state.user.id}:${state.user.role}` }, children));
 
