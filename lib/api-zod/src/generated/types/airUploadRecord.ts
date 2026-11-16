@@ -16,4 +16,10 @@ export interface AirUploadRecord {
   storageMode: AirUploadRecordStorageMode;
   createdAt: string;
   status: AirUploadRecordStatus;
+  monitorId?: string;
+  building?: string;
+  location?: string;
+  instrumentSerial?: string;
+  startDate?: string;
+  endDate?: string;
 }

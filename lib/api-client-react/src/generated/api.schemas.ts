@@ -642,7 +642,7 @@ export interface AirUploadInput {
   filename: string;
   /**
      * @minimum 1
-     * @maximum 12000000
+     * @maximum 50000000
      */
   bytes: number;
   /** @pattern ^[a-f0-9]{64}$ */
@@ -681,6 +681,12 @@ export interface AirUploadRecord {
   storageMode: AirUploadRecordStorageMode;
   createdAt: string;
   status: AirUploadRecordStatus;
+  monitorId?: string;
+  building?: string;
+  location?: string;
+  instrumentSerial?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export type AirUploadReservationStorageMode = typeof AirUploadReservationStorageMode[keyof typeof AirUploadReservationStorageMode];

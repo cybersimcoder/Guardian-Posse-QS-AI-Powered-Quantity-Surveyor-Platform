@@ -11,6 +11,7 @@ export default function IcamWorkbookIntake({ onApply, onStart, fileToOpen, proje
   const [alphaField, setAlphaField] = useState<"" | "ctAlpha" | "ltAlpha">("");
   const [monitorId, setMonitorId] = useState(AIR_MONITORS[0]);
   const [location, setLocation] = useState("");
+  const [building, setBuilding] = useState("");
   const [startDate, setStartDate] = useState(""), [endDate, setEndDate] = useState("");
   const [attested, setAttested] = useState(false);
   const worker = useRef<Worker | null>(null), generation = useRef(0);
@@ -19,7 +20,7 @@ export default function IcamWorkbookIntake({ onApply, onStart, fileToOpen, proje
   const reset = () => {
     if (timer.current) clearTimeout(timer.current);
     generation.current++; worker.current?.terminate(); worker.current = null;
-    setBusy(false); setWorkbook(null); setError(""); setAttested(false); setAlphaField(""); setLocation("");
+    setBusy(false); setWorkbook(null); setError(""); setAttested(false); setAlphaField(""); setLocation(""); setBuilding("");
   };
   useEffect(() => () => { generation.current++; worker.current?.terminate(); if (timer.current) clearTimeout(timer.current); }, []);
   const load = async (file: File | undefined) => {
@@ -28,7 +29,7 @@ export default function IcamWorkbookIntake({ onApply, onStart, fileToOpen, proje
     const sequence = generation.current;
     try {
       if (!/\.xlsx$/i.test(file.name)) throw new Error("Select an .xlsx iCAM export.");
-      if (file.size > ICAM_XLSX_LIMIT) throw new Error("iCAM XLSX intake limit is 12 MB. No fallback data was loaded.");
+      if (file.size > ICAM_XLSX_LIMIT) throw new Error("iCAM XLSX intake limit is 50 MB per monitor download. No fallback data was loaded.");
       const bytes = await file.arrayBuffer();
       const digest = await crypto.subtle.digest("SHA-256", bytes);
       if (sequence !== generation.current) return;
@@ -66,7 +67,7 @@ export default function IcamWorkbookIntake({ onApply, onStart, fileToOpen, proje
   const apply = () => {
     try {
       if (!workbook || !alphaField) throw new Error("Select the alpha reporting channel explicitly.");
-      const assignment: IcamAssignment = { monitorId, location, startDate, endDate, alphaField, locationAttested: attested };
+      const assignment: IcamAssignment = { monitorId, ...(building.trim() ? { building: building.trim() } : {}), location, startDate, endDate, alphaField, locationAttested: attested };
       const readings = assignIcamSamples(workbook, assignment);
       onApply({ workbook, assignment, readings, file: sourceFile.current ?? undefined }); setError("");
     } catch (e) { setError(e instanceof Error ? e.message : "Assignment rejected."); }
@@ -78,7 +79,7 @@ export default function IcamWorkbookIntake({ onApply, onStart, fileToOpen, proje
       <p className="mt-2 text-sm text-slate-300">Open one original export at a time. Preview all records, then assign the selected dates to a location and sandbox alias.
         {projectMode ? "Raw bytes stay in this browser until you explicitly save the original with its calculation draft. Reopened saved files must be re-assigned." : "Raw bytes stay in this browser; no instrument connection or project storage is created."}</p>
       <div className="mt-3 flex flex-wrap gap-3 items-center">
-        <label className="text-sm">iCAM .xlsx file (up to 12 MB)
+        <label className="text-sm">Individual iCAM .xlsx download (up to 50 MB each)
           <input data-testid="icam-xlsx-file" className={input} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={e => { void load(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
         <button type="button" className="rounded border border-cyan-800 px-3 py-2 text-sm" onClick={reset}>Discard preview / cancel</button>
@@ -95,7 +96,8 @@ export default function IcamWorkbookIntake({ onApply, onStart, fileToOpen, proje
           <label className="text-sm">Alpha reporting field<select className={input} value={alphaField} onChange={e => { setAlphaField(e.target.value as typeof alphaField); setAttested(false); }} data-testid="icam-alpha-field">
             <option value="">Choose explicitly</option><option value="ctAlpha">CT Alpha Reading</option><option value="ltAlpha">LT Alpha Reading</option>
           </select></label>
-          <label className="text-sm">Sandbox monitor alias<select className={input} value={monitorId} onChange={e => { setMonitorId(e.target.value); setAttested(false); }}>{AIR_MONITORS.map(id => <option key={id}>{id}</option>)}</select></label>
+          <label className="text-sm">{projectMode ? "Project monitor alias" : "Sandbox monitor alias"}<select data-testid="icam-monitor" className={input} value={monitorId} onChange={e => { setMonitorId(e.target.value); setAttested(false); }}>{AIR_MONITORS.map(id => <option key={id}>{id}</option>)}</select></label>
+          <label className="text-sm">Building (optional)<input data-testid="icam-building" maxLength={120} className={input} value={building} onChange={e => { setBuilding(e.target.value); setAttested(false); }} placeholder="Enter building; never inferred from monitor number" /></label>
           <label className="text-sm">Location for these dates<input data-testid="icam-location" maxLength={120} className={input} value={location} onChange={e => { setLocation(e.target.value); setAttested(false); }} placeholder="Enter location; never inferred from serial" /></label>
           <label className="text-sm">First date<input data-testid="icam-start" className={input} type="date" value={startDate} onChange={e => { setStartDate(e.target.value); setAttested(false); }} /></label>
           <label className="text-sm">Last date<input data-testid="icam-end" className={input} type="date" value={endDate} onChange={e => { setEndDate(e.target.value); setAttested(false); }} /></label>

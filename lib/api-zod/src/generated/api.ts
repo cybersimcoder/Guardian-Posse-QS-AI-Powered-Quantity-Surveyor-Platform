@@ -805,7 +805,13 @@ export const ListAirUploadsResponse = zod.object({
   "sha256": zod.string(),
   "storageMode": zod.enum(['hub-local', 'hosted-private']),
   "createdAt": zod.string(),
-  "status": zod.enum(['retained-draft'])
+  "status": zod.enum(['retained-draft']),
+  "monitorId": zod.string().optional(),
+  "building": zod.string().optional(),
+  "location": zod.string().optional(),
+  "instrumentSerial": zod.string().optional(),
+  "startDate": zod.string().optional(),
+  "endDate": zod.string().optional()
 })),
   "hasMore": zod.boolean(),
   "storageMode": zod.enum(['hub-local', 'hosted-private'])
@@ -823,7 +829,7 @@ export const createAirUploadBodyFilenameMax = 180;
 
 
 export const createAirUploadBodyFilenameRegExp = new RegExp('^[^/\\\\]+\\.([xX][lL][sS][xX])$');
-export const createAirUploadBodyBytesMax = 12000000;
+export const createAirUploadBodyBytesMax = 50000000;
 
 export const createAirUploadBodySha256RegExp = new RegExp('^[a-f0-9]{64}$');
 
@@ -887,7 +893,13 @@ export const CompleteAirUploadResponse = zod.object({
   "sha256": zod.string(),
   "storageMode": zod.enum(['hub-local', 'hosted-private']),
   "createdAt": zod.string(),
-  "status": zod.enum(['retained-draft'])
+  "status": zod.enum(['retained-draft']),
+  "monitorId": zod.string().optional(),
+  "building": zod.string().optional(),
+  "location": zod.string().optional(),
+  "instrumentSerial": zod.string().optional(),
+  "startDate": zod.string().optional(),
+  "endDate": zod.string().optional()
 })
 
 

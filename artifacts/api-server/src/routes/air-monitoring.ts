@@ -51,7 +51,7 @@ router.get(`${root}/:uploadId/calculation`, async (req, res): Promise<void> => {
 router.use(root, (error: unknown, req: Request, res: Response, _next: NextFunction) => {
   if (error instanceof AirUploadError) { res.status(error.status).json({ error: error.message }); return; }
   if (error instanceof z.ZodError) { res.status(400).json({ error: "Invalid air-monitoring request." }); return; }
-  if ((error as { type?: string })?.type === "entity.too.large") { res.status(413).json({ error: "Raw workbook exceeds 12 MB." }); return; }
+  if ((error as { type?: string })?.type === "entity.too.large") { res.status(413).json({ error: "Raw workbook exceeds 50 MB per monitor download." }); return; }
   req.log?.error({ component: "air-monitoring", operation: req.method }, "Private project upload operation failed");
   res.status(503).json({ error: "Private project storage is unavailable. No completed save is confirmed; retry when storage is ready." });
 });

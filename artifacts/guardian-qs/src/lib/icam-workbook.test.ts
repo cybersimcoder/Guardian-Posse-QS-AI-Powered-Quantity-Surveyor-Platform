@@ -87,9 +87,9 @@ describe("raw iCAM workbook adapter", () => {
   });
   it("bounds compressed and declared expanded workbook sizes before parsing", () => {
     expect(() => preflightIcamXlsx(new ArrayBuffer(0))).toThrow();
-    expect(() => preflightIcamXlsx(new ArrayBuffer(12_000_001))).toThrow(/12 MB/);
+    expect(() => preflightIcamXlsx(new ArrayBuffer(50_000_001))).toThrow(/50 MB/);
     const b = new ArrayBuffer(68), v = new DataView(b);
-    v.setUint32(0, 0x02014b50, true); v.setUint32(24, 65_000_000, true);
+    v.setUint32(0, 0x02014b50, true); v.setUint32(24, 256_000_001, true);
     v.setUint32(46, 0x06054b50, true); v.setUint16(54, 1, true); v.setUint16(56, 1, true);
     expect(() => preflightIcamXlsx(b)).toThrow(/expanded/);
   });

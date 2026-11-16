@@ -1,9 +1,10 @@
 import { apiHeaders, getApiBase } from "@/lib/api";
+import { ICAM_XLSX_LIMIT } from "./icam-workbook";
 
 import type { AirUploadList, AirUploadRecord } from "@workspace/api-client-react";
 export type { AirUploadList, AirUploadRecord };
 export type AirStorageMode = AirUploadRecord["storageMode"];
-export const AIR_XLSX_MAX = 12_000_000;
+export const AIR_XLSX_MAX = ICAM_XLSX_LIMIT;
 export const AIR_PAGE = 50;
 
 const root = (projectId: number) => `${getApiBase()}/api/projects/${projectId}/air-monitoring/uploads`;
@@ -64,7 +65,7 @@ export async function readVerifiedOriginal(projectId: number, rec: AirUploadReco
   const r = await fetch(`${root(projectId)}/${encodeURIComponent(rec.id)}/bytes`, { headers: authHeaders(), credentials: "include" });
   if (!r.ok) await failure(r, "Reading original workbook");
   const bytes = await r.arrayBuffer();
-  if (bytes.byteLength > AIR_XLSX_MAX) throw new Error(`Retained file exceeds the 12 MB limit (${bytes.byteLength.toLocaleString()} bytes). Not opened.`);
+  if (bytes.byteLength > AIR_XLSX_MAX) throw new Error(`Retained file exceeds the 50 MB limit (${bytes.byteLength.toLocaleString()} bytes). Not opened.`);
   if (bytes.byteLength !== rec.bytes) throw new Error(`Byte length mismatch: read ${bytes.byteLength.toLocaleString()}, record says ${rec.bytes.toLocaleString()}. Not opened.`);
   const hash = await sha256Hex(bytes);
   if (hash !== rec.sha256) throw new Error(`Integrity check failed: retained bytes hash to ${hash.slice(0, 12)}…, record says ${rec.sha256.slice(0, 12)}…. Not opened.`);

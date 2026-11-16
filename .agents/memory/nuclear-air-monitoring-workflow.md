@@ -3,7 +3,7 @@ name: Nuclear air-monitoring workflow
 description: User's 13-iCAM weekly reporting process and nuclear customer positioning.
 ---
 
-The user operates 13 remote air monitors collecting continuously, 24 hours a day. The stated workflow downloads data weekly from one iCAM, parses location-based daily averages, and produces a chart. Guardian Posse Hub projects should support this workflow with a clear landing link and a sandbox, and the brand should focus on nuclear customers.
+The user operates 13 remote air monitors collecting continuously, 24 hours a day. The reporting workflow downloads each iCAM separately, parses location-based daily averages, and produces charts. Guardian Posse Hub projects should support this workflow with a clear landing link and a sandbox, and the brand should focus on nuclear customers.
 
 Radiological-engineering demonstrations should show calculated engineering
 outputs together with the actual retained logs and receipts, not just a polished
@@ -63,11 +63,18 @@ Use the single operator manual for the approved before/after checks and keep
 actual Mac service restart/reboot witnessing separate from cloud/Linux
 fresh-process readback or checksum matching.
 
-The user confirmed one workbook per monitor group: six monitors in one workbook and seven in another.
+Each of the 13 monitors is downloaded separately and supplies an individual
+spreadsheet. All 13 belong in one project. The user clarified on 2026-11-16
+that “1–6 was per building not per spreadsheet”; prior grouped-workbook
+interpretations were incorrect. Individual exports can be 20 MB or larger.
 
-**Why:** The user explicitly chose grouped workbooks for the thirteen-monitor reporting process.
+**Why:** The user explicitly corrected the grouped-workbook assumption and
+described the operator's actual individual-download workflow.
 
-**How to apply:** Preserve the two groups in intake and reporting. Inspect the supplied sheets before mapping locations, channels, exclusions or formulas; do not assume one file per monitor or invent workbook layouts.
+**How to apply:** Keep monitor alias, source serial, building, location and dates
+distinct on each saved original. Preserve all downloads under the same project
+without replacing earlier monitors or guessing building assignments from their
+numbers. Do not infer a combined reporting basis from merely storing 13 files.
 
 Project iCAM intake must use the operator-provided XLSX after project creation,
 not require CSV conversion or load fallback data. The operator reported a

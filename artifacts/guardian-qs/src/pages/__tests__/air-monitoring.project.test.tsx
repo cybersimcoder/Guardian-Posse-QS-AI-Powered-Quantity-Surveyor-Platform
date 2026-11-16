@@ -53,13 +53,18 @@ beforeEach(() => {
     calls.push({ url, init });
     const m = init?.method ?? "GET";
     if (m === "GET" && /uploads\?offset=/.test(url)) return res(200, { uploads: [...saved].reverse(), hasMore: false, storageMode: "hub-local" });
-    if (m === "POST" && /uploads$/.test(url)) return res(201, { id: "u1", uploadUrl: "/api/projects/42/air-monitoring/uploads/u1/bytes", storageMode: "hub-local" });
+    if (m === "POST" && /uploads$/.test(url)) {
+      const id = `u${saved.length + 1}`;
+      return res(201, { id, uploadUrl: `/api/projects/42/air-monitoring/uploads/${id}/bytes`, storageMode: "hub-local" });
+    }
     if (m === "PUT") return res(204, {});
     if (m === "POST" && /complete$/.test(url)) {
       if (failComplete) return res(500, { error: "storage offline" });
       const body = JSON.parse(String(init?.body));
       const draft = JSON.parse(body.draftJson);
-      const r = rec("u1", draft.sourceSha256); saved.push(r); return res(200, r);
+      const r = { ...rec(`u${saved.length + 1}`, draft.sourceSha256),
+        ...draft.rawContext?.assignment, instrumentSerial: draft.rawContext?.serial };
+      saved.push(r); return res(200, r);
     }
     return res(404, {});
   }));
@@ -107,17 +112,52 @@ describe("air monitoring project mode", () => {
     expect(screen.queryByTestId("panel-source")).toBeNull();
   });
 
-  it("rejects workbooks over 12 MB without parsing, saving or loading fallback readings", async () => {
+  it("rejects workbooks over 50 MB without parsing, saving or loading fallback readings", async () => {
     mount();
     const arrayBuffer = vi.fn();
     fireEvent.change(screen.getByTestId("icam-xlsx-file"), {
-      target: { files: [{ name: "too-large.xlsx", size: 12_000_001, arrayBuffer }] },
+      target: { files: [{ name: "too-large.xlsx", size: 50_000_001, arrayBuffer }] },
     });
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("12 MB"));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("50 MB"));
     expect(arrayBuffer).not.toHaveBeenCalled();
     expect(screen.queryByTestId("panel-source")).toBeNull();
     expect(screen.getByTestId("button-save-draft")).toBeDisabled();
     expect(calls.every(c => (c.init?.method ?? "GET") === "GET")).toBe(true);
+  });
+
+  it("saves thirteen separate monitor downloads in one project and keeps them after remount", async () => {
+    mount();
+    for (let i = 1; i <= 13; i++) {
+      await admitWorkbook();
+      const id = `ICAM-${String(i).padStart(2, "0")}`;
+      fireEvent.change(screen.getByTestId("icam-monitor"), { target: { value: id } });
+      fireEvent.change(screen.getByTestId("icam-building"), { target: { value: i <= 6 ? "Building A" : "Building B" } });
+      fireEvent.click(screen.getByTestId("icam-attestation"));
+      fireEvent.click(screen.getByTestId("icam-apply"));
+      fireEvent.click(screen.getByTestId("button-save-draft"));
+      await waitFor(() => expect(screen.getByTestId(`row-air-upload-u${i}`)).toBeTruthy());
+    }
+    expect(saved).toHaveLength(13);
+    expect(calls.filter(c => c.init?.method === "POST" && /uploads$/.test(c.url))).toHaveLength(13);
+    expect(calls.filter(c => c.init?.method === "POST" && /uploads$/.test(c.url)).every(c => c.url.includes("/projects/42/"))).toBe(true);
+    cleanup(); mount();
+    await waitFor(() => expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent("13 of 13"));
+    expect(screen.getByTestId("monitor-card-ICAM-01")).toHaveTextContent("Building A");
+    expect(screen.getByTestId("monitor-card-ICAM-13")).toHaveTextContent("Building B");
+    fireEvent.click(screen.getByTestId("monitor-card-ICAM-13"));
+    expect(screen.getByTestId("row-air-upload-u13")).toBeTruthy();
+    expect(screen.queryByTestId("row-air-upload-u1")).toBeNull();
+    fireEvent.click(screen.getByTestId("button-all-monitors"));
+    expect(screen.getByTestId("row-air-upload-u1")).toBeTruthy();
+  });
+
+  it("accepts an individual workbook over 20 MB", async () => {
+    mount();
+    await admitWorkbook(25_000_000);
+    expect(screen.getByTestId("button-save-draft")).toBeEnabled();
+    fireEvent.click(screen.getByTestId("button-save-draft"));
+    await waitFor(() => expect(screen.getByTestId("text-save-success")).toBeTruthy());
+    expect((calls.find(c => c.init?.method === "PUT")!.init!.body as File).size).toBe(25_000_000);
   });
 
   it("reports save failure without claiming saved, then succeeds and reloads history", async () => {

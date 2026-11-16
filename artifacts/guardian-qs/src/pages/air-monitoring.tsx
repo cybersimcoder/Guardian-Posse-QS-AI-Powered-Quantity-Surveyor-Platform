@@ -142,7 +142,7 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
     if (sequence !== intakeSequence.current) return;
     setBusy(true); setError(null); setDrill(null); setAck(null); setReadings([]); setSource(null); setRawContext(null); setRawEpoch(v => v + 1);
     try {
-      if (bytes.byteLength > ICAM_XLSX_LIMIT) throw new Error("iCAM intake limit is 12 MB.");
+      if (bytes.byteLength > ICAM_XLSX_LIMIT) throw new Error("iCAM intake limit is 50 MB per file.");
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
       const hash = await sha256(bytes);
       const rows = parseAirCsv(text);
@@ -166,7 +166,7 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
     const sequence = ++intakeSequence.current;
     setBusy(true); setAck(null); setDrill(null); setReadings([]); setSource(null); setError(null); setRawContext(null); setRawEpoch(v => v + 1);
     try {
-      if (f.size > ICAM_XLSX_LIMIT) throw new Error("iCAM intake limit is 12 MB.");
+      if (f.size > ICAM_XLSX_LIMIT) throw new Error("iCAM intake limit is 50 MB per file.");
       if (!/\.csv$/i.test(f.name)) throw new Error("Select an original .xlsx workbook or a normalized .csv file.");
       await ingest(f.name, "imported", await f.arrayBuffer(), sequence);
     } catch (e) {
@@ -360,6 +360,11 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
         </div>
 
         {projectMode && (
+          <p className="rounded border border-cyan-800 bg-[#071827] p-3 text-sm text-slate-300" data-testid="text-monitor-workflow">
+            One project, 13 individual monitors. Open each monitor’s separate XLSX download (up to 50 MB per file), assign its monitor alias, building and location, then save its original + calculation draft before opening the next. Building groups do not combine spreadsheets. Saved records remain together in this project; another download adds a record rather than replacing prior files. Charts show the currently assigned download, not a combined 13-monitor report.
+          </p>
+        )}
+        {projectMode && (
           <ol className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:items-stretch" data-testid="workflow-steps">
             {steps.map((st, i) => <li key={st.label} className="contents">
               <div className={`rounded-lg border p-3 ${st.done ? "border-[#22D3EE]/60 bg-[#22D3EE]/5" : "border-[#16324a] bg-[#071827]/80"}`} data-testid={`step-${i + 1}`}>
@@ -386,7 +391,7 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
               <button className={btn} onClick={() => { startRawImport(); setOpenFile(null); setReopened(null); setRawEpoch(v => v + 1); }} data-testid="button-clear"><Trash2 className="h-4 w-4" /> Clear</button>
               {!projectMode && <button className={btn} onClick={() => download("icam-normalized-template.csv", `${AIR_HEADERS}\r\nICAM-01,Training north perimeter,2026-11-02T00:00:00-05:00,60,0.012,0.04,DAC-h,valid\r\n`, "text/csv")} data-testid="button-template"><Download className="h-4 w-4" /> CSV template</button>}
             </div>
-            {projectMode ? <p className="mt-2 text-xs text-slate-400">Required: your original iCAM .xlsx workbook, up to 12 MB, through the raw intake above. No CSV conversion or fallback data. A successful Save original + calculation draft retains the original and snapshot in project history across reloads; unsaved previews and later changes are not retained.</p> : <p className="mt-2 break-words text-xs text-slate-400">Original .xlsx or normalized .csv · max 12 MB. CSV header: <code className="break-all font-mono">{AIR_HEADERS}</code> · 50,000 CSV rows · unit DAC-h only. Sandbox previews are not saved; use a project workspace for persistent work.</p>}
+            {projectMode ? <p className="mt-2 text-xs text-slate-400">Required: your original iCAM .xlsx workbook, up to 50 MB per monitor download, through the raw intake above. No CSV conversion or fallback data. A successful Save original + calculation draft retains the original and snapshot in project history across reloads; unsaved previews and later changes are not retained.</p> : <p className="mt-2 break-words text-xs text-slate-400">Original .xlsx or normalized .csv · max 50 MB per file. CSV header: <code className="break-all font-mono">{AIR_HEADERS}</code> · 50,000 CSV rows · unit DAC-h only. Sandbox previews are not saved; use a project workspace for persistent work.</p>}
             {error && <div role="alert" data-testid="text-error" className="mt-3 rounded border border-red-500/60 bg-red-500/10 p-2 text-sm text-red-300">Rejected: {error} No fallback data was loaded.</div>}
             {source ? (
               <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm" data-testid="panel-source">
