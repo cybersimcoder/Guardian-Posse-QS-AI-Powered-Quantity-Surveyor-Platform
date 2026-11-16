@@ -69,6 +69,8 @@ import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+import { CloudLocalAccountGate } from "@workspace/api-client-react";
+
 const configuredClerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 const deviceOperator = isLocalOperatorAccessEnabled();
 const clerkPubKey = !deviceOperator && hasClerkProviderConfig(configuredClerkKey) && configuredClerkKey
@@ -966,4 +968,6 @@ function App() {
   );
 }
 
-export default App;
+export default function CloudReadyApp() {
+  return <CloudLocalAccountGate appName="AI Governance Evidence" queryClient={queryClient}><App /></CloudLocalAccountGate>;
+}

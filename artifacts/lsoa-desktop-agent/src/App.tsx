@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { CloudLocalAccountGate } from '@workspace/api-client-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -50,4 +51,6 @@ function App() {
   );
 }
 
-export default App;
+export default function CloudReadyApp() {
+  return <CloudLocalAccountGate appName="Sovereign Desktop Agent" queryClient={queryClient}><App /></CloudLocalAccountGate>;
+}

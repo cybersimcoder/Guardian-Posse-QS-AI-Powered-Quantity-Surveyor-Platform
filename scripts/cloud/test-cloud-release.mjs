@@ -48,6 +48,28 @@ async function fixture(t, algorithm = "Ed25519") {
   return { root, output, runtime, result, registryPath, sign, verify };
 }
 
+test("web-only rebuilding preserves the previously admitted API archive exactly", async t => {
+  const f = await fixture(t);
+  f.sign();
+  const manifest = JSON.parse(fs.readFileSync(path.join(f.output, "release-manifest.json"), "utf8"));
+  const api = manifest.components.find(c => c.kind === "api");
+  fs.writeFileSync(path.join(f.runtime, "dist/index.mjs"), "// must not be rebuilt or packaged\n");
+  const output = path.join(f.root, "generated-artifacts", "web-only");
+  await assembleCandidate({ root: f.root, output, profile, provenance: { fixture: true },
+    frozenApi: { release: f.output, manifestSha256: await fileDigest(path.join(f.output, "release-manifest.json")) } });
+  assert.equal(await fileDigest(path.join(output, api.payload)), await fileDigest(path.join(f.output, api.payload)));
+});
+
+test("web-only rebuilding rejects a changed previously admitted API archive", async t => {
+  const f = await fixture(t);
+  f.sign();
+  const digest = await fileDigest(path.join(f.output, "release-manifest.json"));
+  const manifest = JSON.parse(fs.readFileSync(path.join(f.output, "release-manifest.json"), "utf8"));
+  fs.appendFileSync(path.join(f.output, manifest.components.find(c => c.kind === "api").payload), "tampered");
+  await assert.rejects(assembleCandidate({ root: f.root,
+    output: path.join(f.root, "generated-artifacts", "web-only"), profile, provenance: { fixture: true },
+    frozenApi: { release: f.output, manifestSha256: digest } }), /archive differs/);
+});
 test("all 11 selected components are assembled, with every metadata file hash-bound", async t => {
   const f = await fixture(t);
   const m = JSON.parse(fs.readFileSync(path.join(f.output, "release-manifest.json")));

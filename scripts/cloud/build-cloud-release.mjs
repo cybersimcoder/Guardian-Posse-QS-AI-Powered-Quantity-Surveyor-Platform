@@ -4,6 +4,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { assembleCandidate, frontendBase, frontendSourceBase } from "./cloud-release.mjs";
 import { validateProfile } from "./fresh-cloud-preflight.mjs";
+import { cloudBrowserEnvironment, writeCloudBrowserPolicy } from "./cloud-browser-auth.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const output = process.argv[2];
@@ -28,7 +29,8 @@ const web = profile.components.filter(c => c.kind === "web").map(c => ({
 const build = component => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, component.directory, "package.json"), "utf8"));
   run("pnpm", ["--fail-if-no-match", "--filter", pkg.name, "run", "build"],
-    { NODE_ENV: "production", PORT: "5173", BASE_PATH: component.base || "/" });
+    { NODE_ENV: "production", PORT: "5173", BASE_PATH: component.base || "/", ...cloudBrowserEnvironment });
+  writeCloudBrowserPolicy(path.join(root, component.directory, "dist/public"));
 };
 // Canonical dependency staging deliberately tests OCR without the Nix PATH.
 // Prepare its maintained portable build-host tools rather than bypassing that

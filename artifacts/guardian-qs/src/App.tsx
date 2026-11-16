@@ -12,7 +12,7 @@ import { OllamaBanner } from "@/components/OllamaBanner";
 import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
 import { AuthProvider, useAuth } from "@/lib/authContext";
 import CybersecurityResponses from "@/pages/CybersecurityResponses";
-import { LocalOperatorGate } from "@workspace/api-client-react";
+import { LocalOperatorGate, CloudLocalAccountGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
 import { resolveHostedClerkConfig } from "@/lib/hosted-clerk-config";
 import { resolveMultiAppProductionConfig } from "@/lib/multi-app-production-config";
@@ -1354,4 +1354,6 @@ function App() {
   );
 }
 
-export default App;
+export default function CloudReadyApp() {
+  return <CloudLocalAccountGate appName="Guardian QS" queryClient={queryClient}><App /></CloudLocalAccountGate>;
+}

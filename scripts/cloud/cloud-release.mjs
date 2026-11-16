@@ -57,7 +57,7 @@ export function frontendBase(html) {
   return [...bases][0];
 }
 
-export async function assembleCandidate({ root, runtime, output, profile, provenance }) {
+export async function assembleCandidate({ root, runtime, output, profile, provenance, frozenApi }) {
   const errors = validateProfile(profile);
   if (errors.length) throw new Error(errors.join("\n"));
   const generated = path.resolve(root, "generated-artifacts");
@@ -74,6 +74,23 @@ export async function assembleCandidate({ root, runtime, output, profile, proven
     const components = [];
     for (const component of profile.components) {
       const slug = path.basename(component.directory);
+      if (component.kind === "api" && frozenApi) {
+        if (!/^[a-f0-9]{64}$/.test(frozenApi.manifestSha256) ||
+            await fileDigest(path.join(frozenApi.release, "release-manifest.json")) !== frozenApi.manifestSha256) {
+          throw new Error("Previously admitted API release manifest differs.");
+        }
+        const { manifest, expected } = verifyCandidateFiles(frozenApi.release);
+        const matches = manifest.components.filter(c => c.kind === "api");
+        if (matches.length !== 1 || matches[0].directory !== component.directory) throw new Error("Frozen API identity differs.");
+        const previous = matches[0], entry = expected.get(previous.payload);
+        const archive = path.join(frozenApi.release, previous.payload);
+        if (!entry || fs.statSync(archive).size !== entry.size || await fileDigest(archive) !== entry.sha256) {
+          throw new Error("Previously admitted API archive differs.");
+        }
+        fs.copyFileSync(archive, path.join(stage, previous.payload), fs.constants.COPYFILE_EXCL);
+        components.push(previous);
+        continue;
+      }
       const source = component.kind === "api" ? runtime : path.join(root, component.directory, "dist/public");
       if (component.kind === "api" && (!fs.existsSync(path.join(source, "dist/index.mjs")) ||
           !fs.existsSync(path.join(source, "node_modules")))) throw new Error("Isolated production API runtime is missing.");

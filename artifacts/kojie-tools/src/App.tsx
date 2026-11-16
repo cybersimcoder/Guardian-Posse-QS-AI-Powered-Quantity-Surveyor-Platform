@@ -2,7 +2,7 @@ import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { ShieldCheck, Lock, LogIn, UserPlus } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
+import { LocalOperatorGate, isLocalOperatorAccessEnabled, CloudLocalAccountGate } from "@workspace/api-client-react";
 import { ClerkProvider, useUser, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { initPostHog, identifyUser } from "@/lib/analytics";
@@ -1037,4 +1037,6 @@ function App() {
   );
 }
 
-export default App;
+export default function CloudReadyApp() {
+  return <CloudLocalAccountGate appName="Kojie Tools"><App /></CloudLocalAccountGate>;
+}
