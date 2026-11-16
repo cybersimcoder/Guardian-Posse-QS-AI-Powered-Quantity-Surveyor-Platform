@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { assembleCandidate, fileDigest, frontendBase, frontendSourceBase, verifyCandidateFiles } from "./cloud-release.mjs";
-import { cloudBrowserEnvironment, writeCloudBrowserPolicy } from "./cloud-browser-auth.mjs";
+import { cloudBrowserBuildEnvironment, writeCloudBrowserPolicy } from "./cloud-browser-auth.mjs";
 import { validateProfile } from "./fresh-cloud-preflight.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
@@ -44,7 +44,7 @@ for (const component of web) {
   const pkg = JSON.parse(fs.readFileSync(path.join(directory, "package.json"), "utf8"));
   execFileSync("pnpm", ["--fail-if-no-match", "--filter", pkg.name, "run", "build"], {
     cwd: root, stdio: "inherit",
-    env: { ...process.env, NODE_ENV: "production", PORT: "5173", BASE_PATH: basePath || "/", ...cloudBrowserEnvironment },
+    env: cloudBrowserBuildEnvironment(process.env, { NODE_ENV: "production", PORT: "5173", BASE_PATH: basePath || "/" }),
   });
   const publicDirectory = path.join(directory, "dist/public");
   if (frontendBase(fs.readFileSync(path.join(publicDirectory, "index.html"), "utf8")) !== basePath) throw new Error("Built browser routing differs: " + component.directory);

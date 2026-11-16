@@ -8,13 +8,20 @@ export const cloudBrowserEnvironment = Object.freeze({
   VITE_GP_LOCAL_OPERATOR_ACCESS: "",
   VITE_GP_CUSTOMER_WORKSPACE: "0",
   VITE_GP_MULTI_APP_PRODUCTION_AUTH: "0",
-  VITE_GP_MULTI_APP_ORIGIN: "",
-  VITE_GP_MULTI_APP_CLERK_ISSUER: "",
   VITE_CLERK_PUBLISHABLE_KEY: "",
   VITE_CLERK_PROXY_URL: "",
   VITE_GP_CLERK_TRANSPORT: "",
   VITE_POSTHOG_KEY: "",
 });
+
+export function cloudBrowserBuildEnvironment(inherited = process.env, extra = {}) {
+  const env = { ...inherited, ...extra, ...cloudBrowserEnvironment };
+  // The canonical production selector distinguishes absent fields from empty
+  // strings. Empty hosted selectors are invalid, not a way to disable them.
+  delete env.VITE_GP_MULTI_APP_ORIGIN;
+  delete env.VITE_GP_MULTI_APP_CLERK_ISSUER;
+  return env;
+}
 
 export function writeCloudBrowserPolicy(directory) {
   fs.writeFileSync(path.join(directory, "cloud-browser-auth-policy.json"), JSON.stringify({

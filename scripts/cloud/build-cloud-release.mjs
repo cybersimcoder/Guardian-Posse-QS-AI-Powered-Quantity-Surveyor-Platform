@@ -4,7 +4,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { assembleCandidate, frontendBase, frontendSourceBase } from "./cloud-release.mjs";
 import { validateProfile } from "./fresh-cloud-preflight.mjs";
-import { cloudBrowserEnvironment, writeCloudBrowserPolicy } from "./cloud-browser-auth.mjs";
+import { cloudBrowserBuildEnvironment, writeCloudBrowserPolicy } from "./cloud-browser-auth.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const output = process.argv[2];
@@ -14,8 +14,8 @@ const errors = validateProfile(profile);
 if (errors.length) throw new Error(errors.join("\n"));
 const destination = path.resolve(root, output);
 if (path.dirname(destination) !== path.join(root, "generated-artifacts") || fs.existsSync(destination)) throw new Error("Choose a new direct child of generated-artifacts.");
-const run = (command, args, env = {}) => execFileSync(command, args, {
-  cwd: root, stdio: "inherit", env: { ...process.env, ...env },
+const run = (command, args, env = {}, completeEnvironment = false) => execFileSync(command, args, {
+  cwd: root, stdio: "inherit", env: completeEnvironment ? env : { ...process.env, ...env },
 });
 const observation = {
   commit: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
@@ -29,7 +29,7 @@ const web = profile.components.filter(c => c.kind === "web").map(c => ({
 const build = component => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, component.directory, "package.json"), "utf8"));
   run("pnpm", ["--fail-if-no-match", "--filter", pkg.name, "run", "build"],
-    { NODE_ENV: "production", PORT: "5173", BASE_PATH: component.base || "/", ...cloudBrowserEnvironment });
+    cloudBrowserBuildEnvironment(process.env, { NODE_ENV: "production", PORT: "5173", BASE_PATH: component.base || "/" }), true);
   writeCloudBrowserPolicy(path.join(root, component.directory, "dist/public"));
 };
 // Canonical dependency staging deliberately tests OCR without the Nix PATH.
