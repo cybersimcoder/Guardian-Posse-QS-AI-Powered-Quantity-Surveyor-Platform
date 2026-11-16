@@ -4583,9 +4583,33 @@ database migration, journal enablement, replay, service restart or release signi
 These process-local counters reset on restart and do not cover all writers,
 other processes, pre-admission losses or every application action. Journal metadata
 is host-wide and remains restricted to the verified local operator. Independent
-alert delivery, consistent Governor export snapshots, external chain-head custody,
+alert delivery, external chain-head custody,
 backup/restore, native-runtime closure and signed-media acceptance remain separate
 qualification gates. No installed capability is established by source tests alone.
+
+## WI-AUD-EXPORT — Retain a consistent Governor evidence export
+
+Use the existing authenticated Governor evidence download for the selected owned
+project, or the existing explicitly authorized administrator path. The API rechecks
+project ownership inside the same read-only repeatable-read transaction used for
+agents, tools, policies, proposals, approvals and primary receipts. The v1 format,
+receipt order, approval receipt references and chain-head calculation are unchanged.
+
+1. Retain the complete downloaded bytes and verify them with the source-matched
+   offline Governor verifier. A successful HTTP response is not proof that the
+   operator's browser saved a usable file.
+2. Concurrent committed changes after the database snapshot begins appear only
+   in a later export. Preserve each export unchanged; do not combine arrays from
+   different downloads or treat an earlier export as the latest live authority.
+3. A project unavailable to the actor returns 404. A snapshot/query failure or
+   lock wait beyond one second returns 503 without a partial evidence document.
+   Statements are limited to five seconds each; this is not a whole-request
+   deadline or a pagination limit. Retry the read after investigating availability,
+   never retry an action merely because its export failed.
+4. A consistent database view is not a signature, an independent chain-head
+   anchor, a trusted-clock observation, complete action capture, a cross-store
+   snapshot or evidence of WORM/backup acceptance. Installed behavior still
+   requires deployment and target-host qualification.
 
 # Appendix — Existing-Mac preservation-first plan
 
