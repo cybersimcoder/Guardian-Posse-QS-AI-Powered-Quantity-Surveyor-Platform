@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { inspectPackageLink, verifyPackageLinks } from "./reviewed-package-links.mjs";
 
 const { products } = createRequire(import.meta.url)("../mac-isolated-build-source.cjs");
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -60,9 +61,9 @@ function exactKeys(value, keys) {
   "UNEXPECTED_REVIEW_FIELDS");
 }
 
-export function inspectPackageInputs(input) {
-  const root = realDirectory(input), files = [], names = new Set();
-  let total = 0, entries = 0;
+export function inspectPackageInputs(input, reviewedLinks) {
+  const root = realDirectory(input), files = [], links = [], names = new Set();
+  let total = 0, linkReads = 0, entries = 0;
   insist(JSON.stringify(fs.readdirSync(root).sort()) === JSON.stringify(["mac", "pi-fleet-agent"]),
     "EXACT_MAC_AND_PI_INPUT_ROOTS_REQUIRED");
   realDirectory(path.join(root, "mac"));
@@ -81,8 +82,12 @@ export function inspectPackageInputs(input) {
     insist(!parts.some((part, index) => part.endsWith(".app") &&
       parts.slice(0, index + 1).join("/") !== APP), "UNEXPECTED_APP_BUNDLE");
     const full = path.join(root, relative), stat = fs.lstatSync(full);
-    insist(!stat.isSymbolicLink(), "LINKED_INPUT_REFUSED");
-    if (stat.isDirectory()) {
+    if (stat.isSymbolicLink()) {
+      insist(reviewedLinks !== undefined, "LINKED_INPUT_REFUSED");
+      const link = inspectPackageLink(root, relative, HUB);
+      links.push(link.row); linkReads += link.manifestBytes;
+      insist(total + linkReads <= 2 * 1024 ** 3, "INPUT_BYTE_LIMIT");
+    } else if (stat.isDirectory()) {
       insist(stat.uid === process.getuid() && !(stat.mode & 0o7022), "UNSAFE_INPUT_DIRECTORY");
       const children = fs.readdirSync(full).sort();
       insist(children.length > 0, "EMPTY_INPUT_DIRECTORY");
@@ -90,12 +95,13 @@ export function inspectPackageInputs(input) {
     } else {
       const { bytes, mode } = readRegular(full, 512 * 1024 * 1024);
       total += bytes.length;
-      insist(total <= 2 * 1024 ** 3, "INPUT_BYTE_LIMIT");
+      insist(total + linkReads <= 2 * 1024 ** 3, "INPUT_BYTE_LIMIT");
       files.push({ path: relative, size: bytes.length, sha256: sha256(bytes), mode });
     }
   }
   for (const name of ["mac", "pi-fleet-agent"]) walk(name);
   files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+  if (reviewedLinks !== undefined) verifyPackageLinks(root, links, reviewedLinks, files);
   const required = [LAUNCHER, MAC_NODE, `${APP}/Contents/Info.plist`,
     `${HUB}/artifacts/api-server/dist/index.mjs`, `${HUB}/lib/nucleus-sdk/dist/index.js`,
     "pi-fleet-agent/pi-fleet-agent.mjs", "pi-fleet-agent/install-pi-fleet-agent.sh", PI_NODE,
@@ -115,7 +121,7 @@ export function inspectPackageInputs(input) {
     elf.subarray(0, 6).equals(Buffer.from([0x7f, 0x45, 0x4c, 0x46, 2, 1])) &&
     [2, 3].includes(elf.readUInt16LE(16)) && elf.readUInt16LE(18) === 183,
   "AARCH64_LITTLE_ENDIAN_ELF_RUNTIME_REQUIRED");
-  return { root, files, bytes: total };
+  return { root, files, bytes: total, links };
 }
 
 function reviewedInputs({ input, review, reviewSha256, expectedSource }) {
@@ -126,8 +132,10 @@ function reviewedInputs({ input, review, reviewSha256, expectedSource }) {
   const { bytes } = readRegular(reviewPath, 32 * 1024 * 1024);
   insist(sha256(bytes) === reviewSha256, "REVIEW_HASH_MISMATCH");
   const declared = JSON.parse(bytes);
-  exactKeys(declared, ["schema", "sourceCommit", "version", "runtimeRequirements", "files"]);
-  insist(declared.schema === "gp.core-package-input-review.v1" &&
+  const linked = declared.schema === "gp.core-package-linked-input-review.v1";
+  exactKeys(declared, ["schema", "sourceCommit", "version", "runtimeRequirements", "files",
+    ...(linked ? ["links"] : [])]);
+  insist((linked || declared.schema === "gp.core-package-input-review.v1") &&
     declared.sourceCommit === expectedSource && /^\d+\.\d+\.\d+$/.test(declared.version),
   "REVIEW_SOURCE_VERSION_OR_SCHEMA_MISMATCH");
   exactKeys(declared.runtimeRequirements, ["macOS", "linuxArm64"]);
@@ -142,13 +150,13 @@ function reviewedInputs({ input, review, reviewSha256, expectedSource }) {
       /^[0-9a-f]{64}$/.test(file.sha256) && [0o644, 0o755].includes(file.mode),
     "INVALID_REVIEW_FILE");
   }
-  const inspected = inspectPackageInputs(input);
+  const inspected = inspectPackageInputs(input, linked ? declared.links : undefined);
   insist(!within(inspected.root, reviewPath), "REVIEW_MUST_BE_OUTSIDE_PAYLOAD");
   const normalized = declared.files.map(({ path: name, size, sha256: hash, mode }) =>
     ({ path: name, size, sha256: hash, mode }));
   insist(JSON.stringify(inspected.files) === JSON.stringify(normalized),
     "EXACT_REVIEWED_FILE_SET_MISMATCH");
-  return { ...inspected, declared };
+  return { ...inspected, declared, linked };
 }
 
 export function preparePackages(options, run = (file, args) => execFileSync(file, args, {
@@ -168,6 +176,7 @@ export function preparePackages(options, run = (file, args) => execFileSync(file
     sourceBinding: "REVIEW_DECLARATION_NOT_BUILD_ATTESTATION",
     signingPerformed: false, appExecuted: false, servicesChanged: false,
     installed: false, published: false, releaseReady: false,
+    ...(inspected.linked ? { resourceLinkCount: inspected.links.length } : {}),
   };
   if (options.mode === "plan") return report;
   insist(typeof options.output === "string", "FRESH_OUTPUT_REQUIRED");
@@ -192,7 +201,13 @@ export function preparePackages(options, run = (file, args) => execFileSync(file
       fs.writeFileSync(destination, bytes, { flag: "wx", mode: file.mode });
       fs.chmodSync(destination, file.mode);
     }
-    insist(JSON.stringify(inspectPackageInputs(payload).files) === JSON.stringify(inspected.files),
+    for (const link of inspected.links) {
+      const destination = path.join(payload, link.path);
+      fs.mkdirSync(path.dirname(destination), { recursive: true, mode: 0o755 });
+      fs.symlinkSync(link.target, destination);
+    }
+    const links = inspected.linked ? inspected.declared.links : undefined;
+    insist(JSON.stringify(inspectPackageInputs(payload, links).files) === JSON.stringify(inspected.files),
       "STAGED_FILE_SET_MISMATCH");
     const pi = path.join(output, "pi-fleet-agent-linux-arm64.tar.gz");
     run("/usr/bin/tar", ["-czf", pi, "-C", payload, "pi-fleet-agent"]);
@@ -213,9 +228,11 @@ export function preparePackages(options, run = (file, args) => execFileSync(file
         "--install-location", "/Applications", mac]);
       artifacts.push({ file: path.basename(mac), ...artifact(mac) });
     }
-    insist(JSON.stringify(inspectPackageInputs(inspected.root).files) === JSON.stringify(inspected.files) &&
-      JSON.stringify(inspectPackageInputs(payload).files) === JSON.stringify(inspected.files),
+    insist(JSON.stringify(inspectPackageInputs(inspected.root, links).files) === JSON.stringify(inspected.files) &&
+      JSON.stringify(inspectPackageInputs(payload, links).files) === JSON.stringify(inspected.files),
     "INPUT_OR_STAGE_CHANGED_DURING_PACKAGING");
+    insist(sha256(readRegular(path.resolve(options.review), 32 * 1024 * 1024).bytes) === options.reviewSha256,
+      "PACKAGE_REVIEW_DRIFT");
     report.status = options.mode === "package"
       ? "UNSIGNED_CORE_PACKAGES_CREATED_NOT_RELEASE_READY"
       : "CORE_INPUTS_STAGED_PI_ARCHIVED_MAC_PACKAGE_NOT_BUILT";

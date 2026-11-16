@@ -1,5 +1,34 @@
 # Mac release preparation — retained repairs and gaps for the final PR
 
+## Reviewed linked-resource consumer integration
+
+The approved source-only follow-up connects mapped candidates to the existing
+native app builder using a distinct externally pinned linked-resource review.
+Candidate bytes/source/files/links must match exactly; the proposal's own
+non-approval state is preserved. The existing app and core package builders now
+copy reviewed files and recreate only canonical internal Hub workspace-package
+links, rechecking actual package identity, target manifest, complete file/link
+inventories, source and review bytes. Core packaging requires its own distinct
+input review and keeps native app-signature verification before pkgbuild.
+Default/file-only consumers, the fixed native workspace entry, historical
+procedures and Python alternatives retain their refusals.
+
+Source fixtures cover the full public-alias projection → mapper → source-only
+staging → separately reviewed app construction → independently reviewed core
+package chain. Apple compiler/signature/pkgbuild calls and native binaries are
+synthetic; only ordinary file operations and the fixture Pi tar are real.
+This is not a real Mac build, signed media or evidence of runtime closure.
+Negative tests cover independent review/candidate requirements, byte/source
+drift, wrong identity, unsafe links/ancestors, package-manifest hardlinks,
+reviewed-set mismatch and stopped-stage preservation.
+
+No retained Mac input, identity, service, operational database or historical
+signed artifact changed. Existing installation/supervision, native producer
+authority, fresh content/import/data/ABI review, Mac/Pi acceptance, signing,
+notarization and publication remain separate gates. All readiness flags stay
+false. WI-SIGN-40 remains the single operator starting point; no new Mac
+command or execution approval is issued here.
+
 ## Source-only mapped-bundle staging follow-up
 
 The separately approved staging entry in `stage-mapped-bundle.mjs` now consumes

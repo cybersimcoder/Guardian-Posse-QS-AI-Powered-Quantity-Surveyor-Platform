@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { execFileSync, spawnSync } from "node:child_process";
 import { inspectPackageInputs, preparePackages, main } from "../prepare-packages.mjs";
+import { inspectPackageLink } from "../reviewed-package-links.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const { products } = createRequire(import.meta.url)("../../mac-isolated-build-source.cjs");
@@ -60,6 +61,68 @@ function fixture(t) {
   save();
   return { root, input, put, declared, save, options };
 }
+
+function linkedFixture(t) {
+  const f = fixture(t);
+  f.put(`${hub}/lib/nucleus-sdk/package.json`, '{"name":"@fixture/sdk"}');
+  const name = `${hub}/node_modules/@fixture/sdk`;
+  fs.mkdirSync(path.dirname(path.join(f.input, name)), { recursive: true });
+  fs.symlinkSync("../../lib/nucleus-sdk", path.join(f.input, name));
+  f.declared.schema = "gp.core-package-linked-input-review.v1";
+  f.declared.links = [inspectPackageLink(f.input, name, hub).row];
+  f.declared.files = inspectPackageInputs(f.input, f.declared.links).files;
+  f.save();
+  return { ...f, name };
+}
+
+test("core linked packaging needs its own external exact-input review; legacy inspection refuses", t => {
+  const f = linkedFixture(t), before = fs.readdirSync(f.root);
+  assert.equal(preparePackages(f.options).resourceLinkCount, 1);
+  assert.equal(preparePackages(f.options).bytes, f.declared.files.reduce((sum, file) => sum + file.size, 0));
+  assert.deepEqual(fs.readdirSync(f.root), before);
+  assert.throws(() => inspectPackageInputs(f.input), /LINKED_INPUT_REFUSED/);
+  f.declared.links[0].targetManifestSha256 = "0".repeat(64); f.save();
+  assert.throws(() => preparePackages(f.options), /EXACT_REVIEWED_PACKAGE_LINKS/);
+});
+
+test("linked app package staging preserves links without executing the app", t => {
+  const f = linkedFixture(t), output = path.join(f.root, "linked-stage");
+  const calls = [];
+  const result = preparePackages({ ...f.options, mode: "stage", output }, (command, args) => {
+    calls.push(command);
+    assert.equal(command, "/usr/bin/tar");
+    fs.writeFileSync(args[1], "SYNTHETIC_ARCHIVE_NOT_NATIVE_MEDIA");
+  });
+  assert.equal(fs.readlinkSync(path.join(output, "payload", f.name)), "../../lib/nucleus-sdk");
+  assert.equal(result.resourceLinkCount, 1);
+  assert.equal(result.releaseReady, false); assert.equal(result.signingPerformed, false);
+  assert.deepEqual(calls, ["/usr/bin/tar"]);
+});
+
+test("package links never extend to Pi, runtime Node or arbitrary aliases", t => {
+  for (const name of ["pi-fleet-agent/package-link", `${app}/Contents/Resources/runtime/alias`, `${hub}/alias`]) {
+    const f = linkedFixture(t);
+    fs.symlinkSync("does-not-matter", path.join(f.input, name));
+    assert.throws(() => preparePackages(f.options), /ONLY_REVIEWED_HUB_PACKAGE_LINKS/);
+  }
+});
+
+test("linked package-stage mutation and review drift cannot produce a completed receipt", t => {
+  for (const kind of ["link", "review"]) {
+    const f = linkedFixture(t), output = path.join(f.root, "drift-" + kind);
+    assert.throws(() => preparePackages({ ...f.options, mode: "stage", output }, (_, args) => {
+      fs.writeFileSync(args[1], "SYNTHETIC_ARCHIVE");
+      if (kind === "review") fs.appendFileSync(f.options.review, " ");
+      else {
+        const link = path.join(output, "payload", f.name);
+        fs.unlinkSync(link); fs.symlinkSync("../../missing", link);
+      }
+    }));
+    const receipt = JSON.parse(fs.readFileSync(path.join(output, "preparation-receipt.json")));
+    assert.equal(receipt.status, "PACKAGING_STOPPED_PRESERVE_OUTPUT");
+    assert.equal(receipt.releaseReady, false);
+  }
+});
 
 test("read-only plan binds external review hash and complete inventory without executing payloads", t => {
   const f = fixture(t);

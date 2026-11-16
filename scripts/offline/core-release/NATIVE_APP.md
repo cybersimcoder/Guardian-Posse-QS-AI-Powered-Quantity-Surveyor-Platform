@@ -73,13 +73,13 @@ resources/
 
 Resources are data until a later approved native app execution. Input scanning
 never imports or runs Node, API code, SDK, frontends or the owner helper.
-Links (including linked parents), nested apps, special files, empty directories,
+By default links (including linked parents), nested apps, special files, empty directories,
 case/Unicode collisions, foreign ownership, group/other writes and obvious
 credential/installed-state paths are refused. This is a filename heuristic,
 **not a content secret scanner or dependency-closure proof**. Operators must
-review all bytes. A pnpm symlink tree is not an acceptable resource tree;
-use a separately reviewed materialized deployment closure, never flatten
-arbitrary linked trees or drop dependencies to make checks pass.
+review all bytes. An arbitrary pnpm symlink tree is not an acceptable resource
+tree. The distinct reviewed-link path below admits only exact internal workspace
+package links; never flatten arbitrary trees or drop dependencies to pass checks.
 
 The separate review JSON has exactly these fields:
 
@@ -112,6 +112,40 @@ Bounds are100,000 tree entries, depth64,512MiB per resource file,2GiB total,
 32MiB review and240seconds per native tool command. Inputs must not change
 concurrently. Checks detect observed drift, not a malicious same-user process;
 this is not an OS sandbox or compiler/toolchain attestation.
+
+## Separately reviewed mapped candidates
+
+The source-only mapper/stager's proposal is still **not** an approval. A reviewer
+can independently prepare a distinct `gp.native-hub-linked-resource-review.v1`
+document with the same `sourceCommit`, `version`, `macOSRequirements` and sorted
+`files` as above, plus `candidateInventorySha256` and sorted `links`. The external
+review hash is still required. This is an external review declaration, not an
+attestation of frozen installation, compilation, publisher identity or closure.
+
+The `candidate` API option (`--candidate` when separately authorized) supplies the
+unchanged external `candidate-inventory.json` emitted by `stage-mapped-bundle`.
+Its exact bytes must match the review's candidate hash; source, every file and
+every link must match actual resources and the separate review. Candidate schema,
+non-approval flags and map hash are checked. It cannot approve itself, and merely
+changing its schema does not supply the distinct resource review. Worker and
+runtime LICENSE are required. The candidate and review must remain outside the
+resource payload and any new output.
+
+Each link has exactly `path`, `target`, `sha256`, `packageName` and
+`targetManifestSha256`. Only canonical relative package-directory links beneath
+`hub/**/node_modules/` are supported, with real owned workspace targets inside
+`hub/` and outside every node_modules tree. Target manifest bytes/name must
+match, be inventoried, and remain unchanged. Escapes, file/store links, cycles,
+linked ancestors, arbitrary source aliases and unreviewed links are refused.
+All normal file, ownership, privacy, architecture and source gates still apply.
+
+Plan remains read-only. A separately approved build copies exact regular files,
+recreates only the reviewed relative links, and rechecks input/output link and
+file inventories plus review/candidate bytes. It does not execute resources.
+The source-only integration fixture uses synthetic runtimes and mocked Apple
+commands; no retained Mac candidate, native dependency graph, signing or target
+startup was qualified. The old frozen-workspace native entry still refuses.
+Future Mac execution requires its own reviewed source/tool closure and consent.
 
 ## Two modes; future Mac operations require separate approval
 

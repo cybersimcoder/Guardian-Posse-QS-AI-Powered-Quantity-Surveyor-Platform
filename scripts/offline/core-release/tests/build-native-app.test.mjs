@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { buildNativeApp, inspectResources, main } from "../build-native-app.mjs";
+import { inspectPackageLink } from "../reviewed-package-links.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const SOURCE = "scripts/offline/core-release/native-app/GuardianPosseHub.swift";
@@ -238,4 +239,139 @@ test("CLI refuses ambiguous/unknown modes without echoing input values", () => {
     "--review", "SYNTHETIC_SENSITIVE_INPUT"], { encoding: "utf8" });
   assert.equal(result.status, 1);
   assert.doesNotMatch(result.stderr + result.stdout, /SYNTHETIC_SENSITIVE_INPUT/);
+});
+
+function linkedFixture(t) {
+  const f = fixture(t);
+  f.put(f.input, "hub/lib/nucleus-sdk/package.json", '{"name":"@fixture/sdk"}');
+  f.put(f.input, "hub/artifacts/api-server/dist/aiEscapeSimulationWorker.mjs", "DO_NOT_EXECUTE_WORKER");
+  f.put(f.input, "runtime/LICENSE", "SYNTHETIC_LICENSE");
+  const name = "hub/node_modules/@fixture/sdk";
+  fs.mkdirSync(path.dirname(path.join(f.input, name)), { recursive: true });
+  fs.symlinkSync("../../lib/nucleus-sdk", path.join(f.input, name));
+  const links = [inspectPackageLink(f.input, name, "hub").row];
+  f.declared.schema = "gp.native-hub-linked-resource-review.v1";
+  f.declared.links = links;
+  f.declared.files = inspectResources(f.input, f.source, links).files;
+  f.options.candidate = path.join(f.root, "candidate.json");
+  f.candidate = {
+    schema: "gp.source-only.mapped-bundle-candidate.v1", sourceCommit: f.options.expectedSource,
+    mapSha256: "a".repeat(64), files: f.declared.files, links,
+    qualification: "EXACT_SOURCE_ONLY_COPY_NOT_NATIVE_RESOURCE_APPROVAL",
+    nativeProductionIntegrationEnabled: false, inputApproval: "NOT_GRANTED", releaseReady: false,
+  };
+  f.saveCandidate = () => {
+    const bytes = JSON.stringify(f.candidate) + "\n";
+    fs.writeFileSync(f.options.candidate, bytes, { mode: 0o600 });
+    f.declared.candidateInventorySha256 = hash(bytes); f.save();
+  };
+  f.saveCandidate();
+  return { ...f, link: path.join(f.input, name) };
+}
+
+test("linked plan requires separate resource review and exact candidate without running or writing", t => {
+  const f = linkedFixture(t), before = fs.readdirSync(f.root);
+  const result = buildNativeApp(f.options, () => assert.fail("native execution during plan"));
+  assert.equal(result.resourceLinkCount, 1);
+  assert.equal(result.candidateInventorySha256, f.declared.candidateInventorySha256);
+  assert.equal(inspectResources(f.input, f.source, f.declared.links).bytes,
+    f.declared.files.reduce((sum, file) => sum + file.size, 0));
+  assert.equal(result.releaseReady, false);
+  assert.deepEqual(fs.readdirSync(f.root), before);
+  assert.throws(() => inspectResources(f.input, f.source), /RESOURCE_LINK_REFUSED/);
+  assert.throws(() => buildNativeApp({ ...f.options, candidate: undefined }), /SEPARATE_MAPPED_CANDIDATE/);
+  assert.throws(() => buildNativeApp({ ...f.options, review: f.options.candidate,
+    reviewSha256: f.declared.candidateInventorySha256 }), /INVALID_RESOURCE_REVIEW/);
+});
+
+test("candidate bytes, source, inventory and non-approval state cannot substitute for native review", t => {
+  for (const change of [
+    c => { c.sourceCommit = "b".repeat(40); },
+    c => { c.nativeProductionIntegrationEnabled = true; },
+    c => { c.inputApproval = "APPROVED"; },
+    c => { c.releaseReady = true; },
+    c => { c.files = c.files.slice(1); },
+    c => { c.links = []; },
+    c => { c.mapSha256 = "not-a-pin"; },
+    c => { c.extraAuthority = "unreviewed"; },
+  ]) {
+    const f = linkedFixture(t);
+    change(f.candidate); f.saveCandidate();
+    assert.throws(() => buildNativeApp(f.options), /MAPPED_CANDIDATE_SOURCE_OR_INVENTORY/);
+  }
+  const f = linkedFixture(t);
+  fs.appendFileSync(f.options.candidate, " ");
+  assert.throws(() => buildNativeApp(f.options), /MAPPED_CANDIDATE_HASH/);
+});
+
+test("linked resources require worker and runtime license even with a renewed synthetic candidate", t => {
+  for (const name of ["hub/artifacts/api-server/dist/aiEscapeSimulationWorker.mjs", "runtime/LICENSE"]) {
+    const f = linkedFixture(t);
+    fs.unlinkSync(path.join(f.input, name));
+    f.declared.files = inspectResources(f.input, f.source, f.declared.links).files;
+    f.candidate.files = f.declared.files; f.saveCandidate();
+    assert.throws(() => buildNativeApp(f.options), /MAPPED_WORKER_AND_RUNTIME_LICENSE/);
+  }
+});
+
+test("external or store targets, cycles and non-package links never gain admission", t => {
+  for (const target of ["/tmp", "../../../outside", "../sdk", "../../node_modules/@fixture/sdk"]) {
+    const f = linkedFixture(t);
+    fs.unlinkSync(f.link); fs.symlinkSync(target, f.link);
+    assert.throws(() => buildNativeApp(f.options), /PACKAGE_LINK|UNSAFE_DIRECTORY/);
+  }
+  const f = linkedFixture(t);
+  fs.symlinkSync("lib/nucleus-sdk", path.join(f.input, "hub/source-alias"));
+  assert.throws(() => buildNativeApp(f.options), /ONLY_REVIEWED_HUB_PACKAGE_LINKS/);
+});
+
+test("link identity, text, target hash and exact reviewed set are all enforced", t => {
+  for (const field of ["packageName", "targetManifestSha256", "sha256", "target"]) {
+    const f = linkedFixture(t);
+    f.declared.links = f.declared.links.map(row => ({ ...row, [field]: "synthetic-wrong-value" }));
+    f.save();
+    assert.throws(() => buildNativeApp(f.options), /EXACT_REVIEWED_PACKAGE_LINKS/);
+  }
+  const f = linkedFixture(t);
+  f.put(f.input, "hub/lib/nucleus-sdk/package.json", '{"name":"@fixture/not-sdk"}');
+  assert.throws(() => buildNativeApp(f.options), /PACKAGE_LINK_IDENTITY/);
+});
+
+test("linked targets cannot use linked ancestors or hardlinked package manifests", t => {
+  const f = linkedFixture(t), library = path.join(f.input, "hub/lib");
+  fs.renameSync(library, path.join(f.root, "moved-library"));
+  fs.symlinkSync(path.join(f.root, "moved-library"), library);
+  assert.throws(() => buildNativeApp(f.options), /RESOURCE_LINK_REFUSED|ONLY_REVIEWED_HUB_PACKAGE_LINKS|UNSAFE_DIRECTORY/);
+  const g = linkedFixture(t);
+  fs.linkSync(path.join(g.input, "hub/lib/nucleus-sdk/package.json"), path.join(g.root, "manifest-hardlink"));
+  assert.throws(() => buildNativeApp(g.options), /PACKAGE_LINK_IDENTITY/);
+});
+
+test("mock native build preserves reviewed package geometry and never upgrades readiness", t => {
+  const f = linkedFixture(t), output = path.join(f.root, "linked-app"), calls = [];
+  const result = buildNativeApp({ ...f.options, mode: "build", output }, compilerFixture(calls), mac);
+  const resources = path.join(output, "mac/GuardianPosseHub.app/Contents/Resources");
+  assert.equal(fs.readlinkSync(path.join(resources, "hub/node_modules/@fixture/sdk")), "../../lib/nucleus-sdk");
+  assert.deepEqual(inspectResources(resources, f.source, f.declared.links).files, f.declared.files);
+  assert.equal(result.resourceLinkCount, 1); assert.equal(result.releaseReady, false);
+  assert.equal(result.appExecuted, false); assert.equal(result.developerIdSigningPerformed, false);
+  assert.equal(calls.length, 2);
+});
+
+test("compiler-time candidate, review and copied-link drift retain stopped output", t => {
+  for (const kind of ["candidate", "review", "link"]) {
+    const f = linkedFixture(t), output = path.join(f.root, "failed-" + kind);
+    const mutate = () => {
+      if (kind !== "link") fs.appendFileSync(kind === "candidate" ? f.options.candidate : f.options.review, " ");
+      else {
+        const link = path.join(output, "mac/GuardianPosseHub.app/Contents/Resources/hub/node_modules/@fixture/sdk");
+        fs.unlinkSync(link); fs.symlinkSync("../../missing", link);
+      }
+    };
+    assert.throws(() => buildNativeApp({ ...f.options, mode: "build", output },
+      compilerFixture([], mutate), mac));
+    const receipt = JSON.parse(fs.readFileSync(path.join(output, "native-app-build-receipt.json")));
+    assert.equal(receipt.status, "NATIVE_APP_BUILD_STOPPED_PRESERVE_OUTPUT");
+    assert.equal(receipt.releaseReady, false);
+  }
 });

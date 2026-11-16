@@ -5,14 +5,20 @@ import path from "node:path";
 import os from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { planSourceAliasProjection, projectSourceAlias, PROJECTION_CONSENT } from "../project-source-alias.mjs";
 import { reviewFrozenWorkspace, reviewSourceAliasProjectionInput, assembleFrozenWorkspace,
   assembleReviewedMacWorkspace, ASSEMBLY_CONSENT } from "../frozen-workspace-assembly.mjs";
 import { mapFrozenRuntime } from "../map-frozen-runtime.mjs";
 import { stageMappedBundle, STAGING_CONSENT } from "../stage-mapped-bundle.mjs";
 import { hash, inventory, LIMIT } from "../production-dependency-inputs.mjs";
+import { buildNativeApp } from "../build-native-app.mjs";
+import { inspectPackageInputs, preparePackages } from "../prepare-packages.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
+const { products } = createRequire(import.meta.url)("../../mac-isolated-build-source.cjs");
+const frontends = [...new Set(["guardian-qs", "kojie-tools",
+  ...products(repo).map(product => product.output.split("/")[1])])];
 const ALIAS = "artifacts/guardian-qs/public/kojie-tools";
 const TARGET = "artifacts/kojie-tools/public/";
 const BUILT = "artifacts/guardian-qs/dist/public/kojie-tools/";
@@ -40,7 +46,9 @@ function fixture(t) {
     [TARGET + "image.png"]: "SYNTHETIC_IMAGE_BYTES",
     [TARGET + "nested/icon.svg"]: "SYNTHETIC_ICON_BYTES",
   };
-  for (const app of ["guardian-qs", "kojie-tools"]) {
+  metadata["scripts/offline/core-release/native-app/GuardianPosseHub.swift"] =
+    fs.readFileSync(path.join(repo, "scripts/offline/core-release/native-app/GuardianPosseHub.swift"), "utf8");
+  for (const app of frontends) {
     metadata[`artifacts/${app}/package.json`] = { name: `@fixture/${app}`, scripts: { build: "DO_NOT_RUN" } };
     metadata[`artifacts/${app}/vite.config.ts`] = "throw Error('DO_NOT_IMPORT_CONFIG');";
   }
@@ -53,8 +61,8 @@ function fixture(t) {
   fs.cpSync(source, inputRoot, { recursive: true, verbatimSymlinks: true,
     filter: file => path.basename(file) !== ".git" });
   for (const name of ["artifacts/api-server/dist/index.mjs", "artifacts/api-server/dist/aiEscapeSimulationWorker.mjs",
-    "lib/nucleus-sdk/dist/index.js", "artifacts/guardian-qs/dist/public/index.html",
-    "artifacts/kojie-tools/dist/public/index.html"]) put(inputRoot, name, "throw Error('DO_NOT_EXECUTE_PAYLOAD');");
+    "lib/nucleus-sdk/dist/index.js", ...frontends.map(app => `artifacts/${app}/dist/public/index.html`)])
+    put(inputRoot, name, "throw Error('DO_NOT_EXECUTE_PAYLOAD');");
   for (const name of ["image.png", "nested/icon.svg"]) put(inputRoot, BUILT + name, fs.readFileSync(path.join(source, TARGET + name)));
   put(inputRoot, "node_modules/.pnpm/lock.yaml", "INSTALLED_LOCK");
   put(inputRoot, "node_modules/.modules.yaml", `storeDir: ${inputRoot}/private-store`);
@@ -228,7 +236,7 @@ test("occupied transformation records refuse instead of overwriting", t => {
     f.put(f.options.output, "alias-transformation.json", "DO_NOT_OVERWRITE") }), /OUTPUT_OCCUPIED/);
   assert.equal(fs.readFileSync(path.join(f.options.output, "alias-transformation.json"), "utf8"), "DO_NOT_OVERWRITE");
 });
-test("projected review composes with the unmodified mapper and source-only staging without native approval", t => {
+test("projection and mapping compose through separately reviewed native resources and mocked core packaging", t => {
   const f = fixture(t), result = projectSourceAlias(f.options), workspace = path.join(f.options.output, "workspace");
   const reviewed = JSON.parse(fs.readFileSync(path.join(f.options.output, "workspace-review.json")));
   const runtime = path.join(f.root, "runtime"), node = Buffer.alloc(32);
@@ -256,6 +264,63 @@ test("projected review composes with the unmodified mapper and source-only stagi
   assert.ok(mapped.files.some(row => row.path === "hub/" + BUILT + "image.png"));
   assert.ok(!mapped.links.some(row => row.path === "hub/" + ALIAS));
   assert.equal(mapped.releaseReady, false); assert.equal(mapped.inputApproval, "NOT_GRANTED");
+  const candidate = path.join(output, "candidate-inventory.json"), candidateBytes = fs.readFileSync(candidate);
+  const declared = JSON.parse(candidateBytes);
+  const review = f.put(f.root, "native-resource-review.json", {
+    schema: "gp.native-hub-linked-resource-review.v1", sourceCommit: f.options.expectedSource,
+    candidateInventorySha256: hash(candidateBytes), version: "1.0.0",
+    macOSRequirements: ["SYNTHETIC_REVIEW_NOT_TARGET_QUALIFICATION"],
+    files: declared.files, links: declared.links,
+  });
+  const appOutput = path.join(f.root, "native-app");
+  const native = buildNativeApp({
+    source: f.source, expectedSource: f.options.expectedSource, input: path.join(output, "resources"),
+    review, reviewSha256: hash(fs.readFileSync(review)), candidate, mode: "build", output: appOutput,
+  }, (command, args) => {
+    assert.ok(["/usr/bin/xcrun", "/usr/bin/plutil"].includes(command));
+    if (command === "/usr/bin/xcrun") f.put(path.dirname(args.at(-1)), path.basename(args.at(-1)), node, 0o755);
+    return Buffer.from("");
+  }, { platform: "darwin", arch: "arm64", uid: 501 });
+  assert.equal(native.resourceLinkCount, declared.links.length);
+  assert.equal(native.appExecuted, false); assert.equal(native.releaseReady, false);
+  const packageInput = path.join(f.root, "package-input"), app = "mac/GuardianPosseHub.app";
+  fs.cpSync(path.join(appOutput, app), path.join(packageInput, app), { recursive: true, verbatimSymlinks: true });
+  const elf = Buffer.alloc(64);
+  Buffer.from([0x7f, 0x45, 0x4c, 0x46, 2, 1]).copy(elf);
+  elf.writeUInt16LE(3, 16); elf.writeUInt16LE(183, 18);
+  f.put(packageInput, "pi-fleet-agent/runtime/bin/node", elf, 0o755);
+  f.put(packageInput, "pi-fleet-agent/pi-fleet-agent.mjs", "throw Error('DO_NOT_RUN_PI');");
+  f.put(packageInput, "pi-fleet-agent/install-pi-fleet-agent.sh", "DO_NOT_RUN_INSTALLER", 0o755);
+  const packageLinks = declared.links.map(row => ({ ...row, path: `${app}/Contents/Resources/${row.path}` }));
+  const packageReview = f.put(f.root, "core-input-review.json", {
+    schema: "gp.core-package-linked-input-review.v1", sourceCommit: f.options.expectedSource, version: "1.0.0",
+    runtimeRequirements: { macOS: ["SYNTHETIC_MAC_REQUIREMENTS"], linuxArm64: ["SYNTHETIC_PI_REQUIREMENTS"] },
+    files: inspectPackageInputs(packageInput, packageLinks).files, links: packageLinks,
+  });
+  const packageOutput = path.join(f.root, "core-package"), calls = [];
+  const packaged = preparePackages({
+    mode: "package", input: packageInput, review: packageReview,
+    reviewSha256: hash(fs.readFileSync(packageReview)), expectedSource: f.options.expectedSource,
+    output: packageOutput,
+  }, (command, args) => {
+    calls.push(command);
+    if (command === "/usr/bin/tar") return execFileSync(command, args);
+    if (command === "/usr/bin/plutil") return Buffer.from({
+      CFBundleExecutable: "GuardianPosseHub", CFBundleIdentifier: "com.guardianposse.hub",
+      CFBundlePackageType: "APPL", CFBundleShortVersionString: "1.0.0",
+    }[args[1]]);
+    if (command === "/usr/bin/codesign") { assert.deepEqual(args.slice(0, 3), ["--verify", "--deep", "--strict"]); return ""; }
+    assert.equal(command, "/usr/bin/pkgbuild");
+    fs.writeFileSync(args.at(-1), "SYNTHETIC_PKG_NOT_NATIVE_OR_INSTALLABLE");
+    return "";
+  }, { platform: "darwin", arch: "arm64", uid: 501 });
+  for (const link of packageLinks)
+    assert.equal(fs.readlinkSync(path.join(packageOutput, "payload", link.path)), link.target);
+  assert.equal(packaged.releaseReady, false); assert.equal(packaged.signingPerformed, false);
+  assert.ok(calls.indexOf("/usr/bin/codesign") < calls.indexOf("/usr/bin/pkgbuild"));
+  assert.deepEqual(fs.readFileSync(candidate), candidateBytes);
+  assert.deepEqual(packaged.artifacts.map(item => item.file),
+    ["pi-fleet-agent-linux-arm64.tar.gz", "mac-hub-arm64.pkg"]);
 });
 test("bounded review and direct CLI refuse without producing an output", t => {
   const f = fixture(t), old = LIMIT.entries;

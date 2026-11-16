@@ -129,10 +129,12 @@ package manager or native tool. Its Git commands inspect source only.
   No content exceptions, linked-ancestor exceptions or new credentials are added.
 
 The returned schema is `gp.source-only.frozen-runtime-map.v1`, deliberately
-**not** the native assembler's dependency-file-map schema. Existing native
-builders reject links; the fixed frozen-workspace native entry still refuses.
-Do not feed this proposal to either consumer as an approval or flatten links to
-make it fit. Native wrapper and link-aware consumer integration remain unqualified.
+**not** the native assembler's dependency-file-map schema. Default native
+resource and package inspection still reject links; the fixed frozen-workspace
+native entry still refuses. The opt-in resource and core-package review schemas
+in NATIVE_APP.md/PACKAGING.md now support exact reviewed package links in source
+tests. Neither schema accepts this mapping proposal as approval. Native wrapper,
+runtime closure and target execution remain unqualified; do not flatten links.
 
 This mapper does not derive a package import graph, resolve exports/peers,
 select native/data assets, prove compilation or frozen installation, or infer
@@ -278,8 +280,12 @@ application, runtime dependency graph, OS filesystem failure or physical Mac.
 node --test scripts/offline/core-release/tests/frozen-runtime-map.test.mjs scripts/offline/core-release/tests/source-alias-projection.test.mjs
 ```
 
-The original native resource inspector still rejects these links and the native
-workspace entry still refuses. `inputApproval` remains `NOT_GRANTED`; graph,
+The default native resource inspector still rejects these links and the native
+workspace entry still refuses. The separately reviewed candidate/resource and
+core-package paths described in NATIVE_APP.md/PACKAGING.md now preserve exact
+internal package geometry through source-tested construction. They require
+distinct externally pinned reviews; no proposal is automatically promoted.
+`inputApproval` remains `NOT_GRANTED` in the source-only candidate; graph,
 build/install binding, native integration, execution, signing, installation,
 publication and release-ready flags stay false. Full import/export/peer/data/
 native ABI qualification, independent content/resource approval, runtime trust,
