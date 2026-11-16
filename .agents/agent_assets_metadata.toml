@@ -5016,3 +5016,17 @@ mtime_ms = 1794800430644
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3a888c0c-abad-421d-bf96-aac8782b276d/cf8e9c43-9767-44b3-b229-e017955cc7c6"
 storage_version_token = "1794800525964950"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "2lt0G5a6RjjYU21vC75CP"
+uri = "file://generated-artifacts/gp-application-auth-manifest-ecb1419c8427.json"
+type = "unspecified"
+title = "Application authentication correction — signing manifest"
+description = "Exact release manifest for signing with the existing Google KMS publisher key. Unsigned; does not install or modify the VM."
+logical_id = "802fc8b7-4c26-46a1-bdf4-380918150a0f"
+content_hash = "sha256:ecb1419c84273580d815031fbb2c0372794f53d334b04a9d0b79edbc44416072"
+size = 4965
+mtime_ms = 1794851655964
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/802fc8b7-4c26-46a1-bdf4-380918150a0f/98a185e2-9b9c-447e-afe2-f5f13bfd0846"
+storage_version_token = "1794851671477171"
+content_type = "application/octet-stream"

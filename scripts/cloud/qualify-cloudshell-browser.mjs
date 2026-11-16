@@ -10,11 +10,17 @@ import { execFileSync } from "node:child_process";
 import { chromium } from "../../node_modules/.pnpm/playwright@1.61.1/node_modules/playwright/index.mjs";
 
 const release = path.resolve(process.argv[2] || "");
-const negative = process.argv.includes("--expect-missing-cookie");
+const missingCookie = process.argv.includes("--expect-missing-cookie");
+const proxyAuthorization = process.argv.includes("--application-auth-proxy");
+const gatewayTransport = process.argv.includes("--with-gateway-transport");
+const authorizationNegative = proxyAuthorization && !gatewayTransport;
+const negative = missingCookie || authorizationNegative;
 const manifestBytes = fs.readFileSync(path.join(release, "release-manifest.json"));
 const manifest = JSON.parse(manifestBytes);
 const digest = raw => createHash("sha256").update(raw).digest("hex");
-const output = path.resolve("generated-artifacts/cloudshell-browser-qa", negative ? "old-release-negative-control" : "candidate");
+const output = path.resolve("generated-artifacts/cloudshell-browser-qa",
+  proxyAuthorization ? (authorizationNegative ? "application-auth-negative-control" : "application-auth-candidate")
+    : negative ? "old-release-negative-control" : "candidate");
 fs.mkdirSync(output, { recursive: true });
 const extracted = fs.mkdtempSync(path.join(os.tmpdir(), "gp-browser-transport-"));
 let components = manifest.components.filter(component => component.kind === "web");
@@ -30,6 +36,14 @@ for (const component of components) {
   execFileSync("python3", ["-c",
     "import sys,tarfile\nwith tarfile.open(sys.argv[1]) as a:a.extractall(sys.argv[2],filter='data')",
     archive, component.fixtureRoot]);
+  if (gatewayTransport) {
+    const template = path.join(release, "controls/cloudshell-gateway-template.py");
+    const entry = manifest.files.find(file => file.path === "controls/cloudshell-gateway-template.py");
+    assert.equal(digest(fs.readFileSync(template)), entry.sha256);
+    component.fixtureHtml = execFileSync("python3", ["-c",
+      "import importlib.util,sys,pathlib\ns=importlib.util.spec_from_file_location('gateway',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\nsys.stdout.buffer.write(m.browser_html(pathlib.Path(sys.argv[2]).read_bytes()))",
+      template, path.join(component.fixtureRoot, "index.html")]);
+  }
 }
 const origin = "https://8080-cs-909785144938-default.cs-us-central1-pits.cloudshell.dev";
 const user = { id: "synthetic-vm-user", email: "operator@example.test",
@@ -42,6 +56,8 @@ const browser = await chromium.launch({ headless: true,
 const context = await browser.newContext({ viewport: { width: 1200, height: 850 } });
 const errors = [], external = [], results = [];
 let proxyCookieRejections = 0;
+let proxyAuthorizationRejections = 0;
+let applicationHeaderReadbacks = 0;
 await context.addCookies([{ name: "gp_cloudshell_synthetic_transport",
   value: "fixture-only", url: origin, secure: true, httpOnly: true, sameSite: "Lax" }]);
 context.on("page", page => page.on("pageerror", error => errors.push(error.message)));
@@ -58,6 +74,11 @@ await context.route("**/*", async route => {
       await route.fulfill({ status: 302, headers: { location: "https://ssh.cloud.google.com/cloudshell/jwt" } });
       return;
     }
+    if (proxyAuthorization && request.headers().authorization) {
+      proxyAuthorizationRejections++;
+      await route.fulfill({ status: 302, headers: { location: "https://ssh.cloud.google.com/cloudshell/jwt" } });
+      return;
+    }
     const json = (body, status = 200) => route.fulfill({
       status, contentType: "application/json", body: JSON.stringify(body),
     });
@@ -66,7 +87,10 @@ await context.route("**/*", async route => {
       const accepted = body.email === user.email && body.password === password;
       await json(accepted ? { token } : { error: "invalid_credentials" }, accepted ? 200 : 401);
     } else if (url.pathname === "/api/platform/me") {
-      const accepted = request.headers().authorization === `Bearer ${token}`;
+      const applicationAuthorization = gatewayTransport
+        ? request.headers()["x-gp-application-authorization"] : request.headers().authorization;
+      const accepted = applicationAuthorization === `Bearer ${token}`;
+      if (gatewayTransport && accepted) applicationHeaderReadbacks++;
       await json(accepted ? { user } : { error: "auth_required" }, accepted ? 200 : 401);
     } else {
       await json({ error: "Outside synthetic browser fixture" }, 404);
@@ -85,7 +109,9 @@ await context.route("**/*", async route => {
   }
   const contentType = file.endsWith(".js") ? "application/javascript"
     : file.endsWith(".css") ? "text/css" : file.endsWith(".html") ? "text/html" : "application/octet-stream";
-  await route.fulfill({ status: 200, contentType, body: fs.readFileSync(file) });
+  await route.fulfill({ status: 200, contentType,
+    body: gatewayTransport && request.resourceType() === "document"
+      ? component.fixtureHtml : fs.readFileSync(file) });
 });
 try {
   const page = await context.newPage();
@@ -97,9 +123,10 @@ try {
   await page.getByRole("alert").waitFor();
   assert.equal(await page.locator('[aria-label="Private VM account"]').count(), 0);
   if (negative) {
-    assert.ok(proxyCookieRejections > 0, "Old bundle must reproduce the missing transport cookie failure.");
+    assert.ok(authorizationNegative ? proxyAuthorizationRejections > 0 : proxyCookieRejections > 0,
+      "Negative control must reproduce the modeled proxy failure.");
     const report = { status: "EXPECTED_FAILURE_REPRODUCED",
-      candidateManifestSha256: digest(manifestBytes), proxyCookieRejections,
+      candidateManifestSha256: digest(manifestBytes), proxyCookieRejections, proxyAuthorizationRejections,
       scope: "old signed compiled QS bundle, synthetic cookie-protected proxy; no live Google or VM access" };
     fs.writeFileSync(path.join(output, "browser-report.json"), JSON.stringify(report, null, 2) + "\n");
     console.log(JSON.stringify(report));
@@ -131,11 +158,17 @@ try {
     await page.screenshot({ path: path.join(output, "mobile-login.png") });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     assert.equal(proxyCookieRejections, 0);
+    if (proxyAuthorization) {
+      assert.equal(proxyAuthorizationRejections, 0);
+      assert.ok(applicationHeaderReadbacks >= 10);
+    }
     assert.equal(errors.length, 0, JSON.stringify(errors));
     assert.ok(!external.some(host => host.includes("clerk")));
     assert.equal(results.length, 10);
     const report = { status: "PASS", candidateManifestSha256: digest(manifestBytes),
       scope: "compiled archives with synthetic cookie-protected proxy and VM account protocol; not live VM acceptance",
+      proxyAuthorizationConflictModeled: proxyAuthorization,
+      proxyAuthorizationRejections, applicationHeaderReadbacks,
       apps: results, wrongPasswordDenied: true, proxyCookieRejections,
       crossAppSession: true, reloadVerified: true, signOutVerified: true,
       cachedProfileDenied: true, mobileOverflow: false, pageErrors: errors,
