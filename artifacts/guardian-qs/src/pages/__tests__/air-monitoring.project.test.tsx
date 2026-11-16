@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { webcrypto } from "node:crypto";
+import { Buffer } from "node:buffer";
 import AirMonitoringPage from "../air-monitoring";
 import { parseIcamRows } from "@/lib/icam-workbook";
 import { AuthContext } from "@/lib/authContext";
@@ -65,8 +66,8 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-async function admitWorkbook() {
-  const file = { name: "raw-trial.xlsx", size: 10, arrayBuffer: async () => new TextEncoder().encode("trial-data").buffer };
+async function admitWorkbook(bytes = 10) {
+  const file = { name: "raw-trial.xlsx", size: bytes, arrayBuffer: async () => Buffer.alloc(bytes).buffer };
   fireEvent.change(screen.getByTestId("icam-xlsx-file"), { target: { files: [file] } });
   await waitFor(() => expect(screen.getByTestId("icam-workbook-preview")).toBeTruthy());
   fireEvent.change(screen.getByTestId("icam-alpha-field"), { target: { value: "ctAlpha" } });
@@ -83,8 +84,38 @@ describe("air monitoring project mode", () => {
     expect(screen.queryByTestId("panel-source")).toBeNull();
     expect(screen.queryByTestId("button-synthetic")).toBeNull();
     expect(screen.queryByTestId("button-upload")).toBeNull();
+    expect(screen.queryByTestId("input-file")).toBeNull();
+    expect(screen.getByTestId("icam-xlsx-file").getAttribute("accept")).toContain(".xlsx");
     expect(screen.getByTestId("status-project").textContent).toContain("PROJECT DRAFT");
     expect(screen.getByTestId("text-project-disclosure").textContent).toContain("unvalidated equal-per-sample trial method");
+    expect(screen.getByTestId("button-save-draft")).toBeDisabled();
+    expect(calls.every(c => (c.init?.method ?? "GET") === "GET")).toBe(true);
+  });
+
+  it("accepts a 6.85 MB XLSX and saves its actual original bytes with the project draft", async () => {
+    mount();
+    await admitWorkbook(6_850_000);
+    await waitFor(() => expect(screen.getByTestId("button-save-draft")).toBeEnabled());
+    fireEvent.click(screen.getByTestId("button-save-draft"));
+    await waitFor(() => expect(screen.getByTestId("text-save-success")).toBeTruthy());
+    const put = calls.find(c => c.init?.method === "PUT")!;
+    expect((put.init!.body as File).size).toBe(6_850_000);
+    expect((await (put.init!.body as File).arrayBuffer()).byteLength).toBe(6_850_000);
+    cleanup();
+    mount();
+    await waitFor(() => expect(screen.getByTestId("row-air-upload-u1")).toBeTruthy());
+    expect(screen.queryByTestId("panel-source")).toBeNull();
+  });
+
+  it("rejects workbooks over 12 MB without parsing, saving or loading fallback readings", async () => {
+    mount();
+    const arrayBuffer = vi.fn();
+    fireEvent.change(screen.getByTestId("icam-xlsx-file"), {
+      target: { files: [{ name: "too-large.xlsx", size: 12_000_001, arrayBuffer }] },
+    });
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("12 MB"));
+    expect(arrayBuffer).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("panel-source")).toBeNull();
     expect(screen.getByTestId("button-save-draft")).toBeDisabled();
     expect(calls.every(c => (c.init?.method ?? "GET") === "GET")).toBe(true);
   });

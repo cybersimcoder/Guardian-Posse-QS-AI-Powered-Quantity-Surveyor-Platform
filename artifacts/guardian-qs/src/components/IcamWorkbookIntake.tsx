@@ -28,7 +28,7 @@ export default function IcamWorkbookIntake({ onApply, onStart, fileToOpen, proje
     const sequence = generation.current;
     try {
       if (!/\.xlsx$/i.test(file.name)) throw new Error("Select an .xlsx iCAM export.");
-      if (file.size > ICAM_XLSX_LIMIT) throw new Error("Raw XLSX sandbox limit is 12 MB.");
+      if (file.size > ICAM_XLSX_LIMIT) throw new Error("iCAM XLSX intake limit is 12 MB. No fallback data was loaded.");
       const bytes = await file.arrayBuffer();
       const digest = await crypto.subtle.digest("SHA-256", bytes);
       if (sequence !== generation.current) return;
@@ -79,7 +79,7 @@ export default function IcamWorkbookIntake({ onApply, onStart, fileToOpen, proje
         {projectMode ? "Raw bytes stay in this browser until you explicitly save the original with its calculation draft. Reopened saved files must be re-assigned." : "Raw bytes stay in this browser; no instrument connection or project storage is created."}</p>
       <div className="mt-3 flex flex-wrap gap-3 items-center">
         <label className="text-sm">iCAM .xlsx file (up to 12 MB)
-          <input data-testid="icam-xlsx-file" className={input} type="file" accept=".xlsx" onChange={e => { void load(e.target.files?.[0]); e.target.value = ""; }} />
+          <input data-testid="icam-xlsx-file" className={input} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={e => { void load(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
         <button type="button" className="rounded border border-cyan-800 px-3 py-2 text-sm" onClick={reset}>Discard preview / cancel</button>
         {busy && <span role="status" className="text-sm text-cyan-200">Parsing workbook locally…</span>}

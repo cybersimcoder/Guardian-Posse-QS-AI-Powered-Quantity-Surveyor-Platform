@@ -11,6 +11,7 @@ import {
 import SiteMeta from "@/components/SiteMeta";
 import { airChartPng, downloadAirChartBlob } from "@/lib/air-chart-download";
 import IcamWorkbookIntake, { type IcamApplied } from "@/components/IcamWorkbookIntake";
+import { ICAM_XLSX_LIMIT } from "@/lib/icam-workbook";
 
 const CONFIG_KEY = "gp-air-sandbox-config";
 const ZONES = ["America/New_York", "America/Chicago", "UTC"];
@@ -141,7 +142,7 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
     if (sequence !== intakeSequence.current) return;
     setBusy(true); setError(null); setDrill(null); setAck(null); setReadings([]); setSource(null); setRawContext(null); setRawEpoch(v => v + 1);
     try {
-      if (bytes.byteLength > 5_000_000) throw new Error("Sandbox intake limit is 5 MB.");
+      if (bytes.byteLength > ICAM_XLSX_LIMIT) throw new Error("iCAM intake limit is 12 MB.");
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
       const hash = await sha256(bytes);
       const rows = parseAirCsv(text);
@@ -157,10 +158,16 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
+    if (/\.xlsx$/i.test(f.name)) {
+      startRawImport(); setOpenFile(f);
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
     const sequence = ++intakeSequence.current;
     setBusy(true); setAck(null); setDrill(null); setReadings([]); setSource(null); setError(null); setRawContext(null); setRawEpoch(v => v + 1);
     try {
-      if (f.size > 5_000_000) throw new Error("Sandbox intake limit is 5 MB.");
+      if (f.size > ICAM_XLSX_LIMIT) throw new Error("iCAM intake limit is 12 MB.");
+      if (!/\.csv$/i.test(f.name)) throw new Error("Select an original .xlsx workbook or a normalized .csv file.");
       await ingest(f.name, "imported", await f.arrayBuffer(), sequence);
     } catch (e) {
       if (sequence === intakeSequence.current) setError(e instanceof Error ? e.message : "Could not read file.");
@@ -373,13 +380,13 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
           <div className={card}>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Source intake</h2>
             <div className="mt-3 flex flex-wrap gap-2">
-              <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" id="air-file" data-testid="input-file" onChange={e => onFile(e.target.files?.[0])} />
-              {!projectMode && <button className={btn} disabled={busy} onClick={() => fileRef.current?.click()} data-testid="button-upload"><FileUp className="h-4 w-4" /> Upload normalized CSV</button>}
+              {!projectMode && <input ref={fileRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv" className="hidden" id="air-file" data-testid="input-file" onChange={e => onFile(e.target.files?.[0])} />}
+              {!projectMode && <button className={btn} disabled={busy} onClick={() => fileRef.current?.click()} data-testid="button-upload"><FileUp className="h-4 w-4" /> Open XLSX / normalized CSV</button>}
               {!projectMode && <button className={btn} disabled={busy} onClick={loadSynthetic} data-testid="button-synthetic"><RotateCcw className="h-4 w-4" /> Reset to synthetic fixture</button>}
               <button className={btn} onClick={() => { startRawImport(); setOpenFile(null); setReopened(null); setRawEpoch(v => v + 1); }} data-testid="button-clear"><Trash2 className="h-4 w-4" /> Clear</button>
               {!projectMode && <button className={btn} onClick={() => download("icam-normalized-template.csv", `${AIR_HEADERS}\r\nICAM-01,Training north perimeter,2026-11-02T00:00:00-05:00,60,0.012,0.04,DAC-h,valid\r\n`, "text/csv")} data-testid="button-template"><Download className="h-4 w-4" /> CSV template</button>}
             </div>
-            {projectMode ? <p className="mt-2 text-xs text-slate-400">Project mode accepts original iCAM .xlsx workbooks through the raw intake above.</p> : <p className="mt-2 break-words text-xs text-slate-400">Header: <code className="break-all font-mono">{AIR_HEADERS}</code> · max 5 MB, 50,000 rows · unit DAC-h only</p>}
+            {projectMode ? <p className="mt-2 text-xs text-slate-400">Required: your original iCAM .xlsx workbook, up to 12 MB, through the raw intake above. No CSV conversion or fallback data. A successful Save original + calculation draft retains the original and snapshot in project history across reloads; unsaved previews and later changes are not retained.</p> : <p className="mt-2 break-words text-xs text-slate-400">Original .xlsx or normalized .csv · max 12 MB. CSV header: <code className="break-all font-mono">{AIR_HEADERS}</code> · 50,000 CSV rows · unit DAC-h only. Sandbox previews are not saved; use a project workspace for persistent work.</p>}
             {error && <div role="alert" data-testid="text-error" className="mt-3 rounded border border-red-500/60 bg-red-500/10 p-2 text-sm text-red-300">Rejected: {error} No fallback data was loaded.</div>}
             {source ? (
               <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm" data-testid="panel-source">

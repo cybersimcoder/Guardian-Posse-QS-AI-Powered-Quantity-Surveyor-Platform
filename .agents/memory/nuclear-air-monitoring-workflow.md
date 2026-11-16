@@ -69,6 +69,17 @@ The user confirmed one workbook per monitor group: six monitors in one workbook 
 
 **How to apply:** Preserve the two groups in intake and reporting. Inspect the supplied sheets before mapping locations, channels, exclusions or formulas; do not assume one file per monitor or invent workbook layouts.
 
+Project iCAM intake must use the operator-provided XLSX after project creation,
+not require CSV conversion or load fallback data. The operator reported a
+6.85 MB production workbook being blocked by a 5 MB limit.
+
+**Why:** The user explicitly required spreadsheet-first project intake and asked
+whether saved project work survives leaving the page.
+
+**How to apply:** Preserve empty, original-workbook-only project intake and
+distinguish a successful durable save from an unsaved browser preview. Verify
+the complete intake/save size path rather than raising only a displayed limit.
+
 ESH&Q describes the purpose and scope of the Kojie tools, not a replacement product brand.
 
 **Why:** The user described all Kojie tools as supporting ESH&Q while retaining Guardian Posse branding.
