@@ -5030,3 +5030,17 @@ mtime_ms = 1794851655964
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/802fc8b7-4c26-46a1-bdf4-380918150a0f/98a185e2-9b9c-447e-afe2-f5f13bfd0846"
 storage_version_token = "1794851671477171"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "-yDoz-RkgTT01LQe7xzbM"
+uri = "file://generated-artifacts/download-google-cloud-signing-manifest.html"
+type = "html"
+title = "Download the signing manifest"
+description = "Open this page and click “Download manifest JSON.” This is the input file; the signature is created later in Cloud Shell."
+logical_id = "6959c5c7-23b8-49cb-80a9-07896ffe8ea3"
+content_hash = "sha256:2c841afd85dff35d61e47905d6d9822d001d3dd6310c72b7bf13f4905a981994"
+size = 8585
+mtime_ms = 1794853256086
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6959c5c7-23b8-49cb-80a9-07896ffe8ea3/6b9fec7d-3a4e-4606-ba4d-e05803be754a"
+storage_version_token = "1794853276217757"
+content_type = "text/html"
