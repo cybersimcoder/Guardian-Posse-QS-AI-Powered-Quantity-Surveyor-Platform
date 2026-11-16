@@ -5,11 +5,16 @@ import crypto from "node:crypto";
 import { pathToFileURL } from "node:url";
 
 const root = path.resolve("generated-artifacts/workspace-governance-pr");
-const release = path.join(root, "generated-artifacts/gp-cloud-cloudshell-transport-candidate");
-const expectedManifest = "ce4ef360f5756246b97bf07b22483c510728cfa5a09159db7616b5c92fa5ad4c";
+const applicationAuth = process.argv[2] === "--application-auth";
+const release = applicationAuth
+  ? path.resolve("generated-artifacts/gp-cloud-application-auth-candidate")
+  : path.join(root, "generated-artifacts/gp-cloud-cloudshell-transport-candidate");
+const expectedManifest = applicationAuth
+  ? "ecb1419c84273580d815031fbb2c0372794f53d334b04a9d0b79edbc44416072"
+  : "ce4ef360f5756246b97bf07b22483c510728cfa5a09159db7616b5c92fa5ad4c";
 const expectedSpki = "cc4fcf1d85eb1eb27739f780389b280723e92b38418dfcf5ba8d67673474b7b5";
 const keyId = "projects/creatorvault-467515/locations/us-central1/keyRings/gp-cloud-release-signing/cryptoKeys/gp-cloud-platform/cryptoKeyVersions/1";
-const envelopeFile = process.argv[2];
+const envelopeFile = process.argv[applicationAuth ? 3 : 2];
 if (!envelopeFile) throw new Error("Provide the public signature envelope.");
 const sha = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const raw = fs.readFileSync(path.join(release, "release-manifest.json"));
@@ -46,5 +51,8 @@ const result = await verifyCloudRelease(release, registryPath, keyId);
 const report = { ...result, manifestSha256: expectedManifest, spkiSha256: expectedSpki,
   signatureEnvelopeSha256: sha(envelopeRaw), alteredManifestRejected: true,
   vmChanged: false, targetAcceptancePending: true };
-fs.writeFileSync("generated-artifacts/cloudshell-browser-qa/publisher-verification.json", JSON.stringify(report, null, 2) + "\n");
+fs.writeFileSync(applicationAuth
+  ? "generated-artifacts/cloudshell-browser-qa/application-auth-publisher-verification.json"
+  : "generated-artifacts/cloudshell-browser-qa/publisher-verification.json",
+JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));

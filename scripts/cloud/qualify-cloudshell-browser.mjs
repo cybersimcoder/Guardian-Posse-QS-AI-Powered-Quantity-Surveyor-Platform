@@ -40,7 +40,7 @@ for (const component of components) {
     const template = path.join(release, "controls/cloudshell-gateway-template.py");
     const entry = manifest.files.find(file => file.path === "controls/cloudshell-gateway-template.py");
     assert.equal(digest(fs.readFileSync(template)), entry.sha256);
-    component.fixtureHtml = execFileSync("python3", ["-c",
+    component.fixtureHtml = execFileSync("python3", ["-B", "-c",
       "import importlib.util,sys,pathlib\ns=importlib.util.spec_from_file_location('gateway',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\nsys.stdout.buffer.write(m.browser_html(pathlib.Path(sys.argv[2]).read_bytes()))",
       template, path.join(component.fixtureRoot, "index.html")]);
   }

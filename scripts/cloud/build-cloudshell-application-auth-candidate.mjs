@@ -69,6 +69,6 @@ const report = {
   priorPublisherSignatureVerified: true, signed: false, vmChanged: false,
   realGoogleProxyAcceptance: false, liveDataTransferred: false,
 };
-fs.writeFileSync(path.join(output, "preparation-report.json"),
+fs.writeFileSync(path.join(root, "generated-artifacts/gp-cloud-application-auth-preparation-report.json"),
   JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
 console.log(JSON.stringify({ ...report, directory: path.relative(root, output) }, null, 2));

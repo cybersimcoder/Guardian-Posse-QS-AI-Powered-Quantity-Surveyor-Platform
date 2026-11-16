@@ -54,7 +54,7 @@ class UpdateTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 update.gateway_bytes({"read_checked": lambda *args: (1, "wrong", b"x")})
 
-    def exercise_apply(self, *, fail_stop=False, fail_start=False, reject_new=False):
+    def exercise_apply(self, *, fail_stop=False, fail_start=False, reject_new=False, successor=False):
         calls = []
         source = "def install_from_source(raw): pass\n"
         sources = {name: source for name in ("verify-canonical-release.py", "bind-canonical-runtime.py")}
@@ -73,7 +73,7 @@ class UpdateTests(unittest.TestCase):
             def state(unit):
                 if unit == "old-api":
                     return {"ActiveState": "active", "UnitFileState": "disabled"}
-                if unit == "old-web":
+                if unit in ("old-web", "previous-web"):
                     return {"ActiveState": "active", "UnitFileState": "disabled"}
                 return {"LoadState": "loaded" if reject_new else "not-found"}
 
@@ -92,6 +92,9 @@ class UpdateTests(unittest.TestCase):
             patches = [
                 patch.object(update, "SOURCE_PINS", pins),
                 patch.object(update, "existing", return_value=(old, {"state": state}, binding, archive)),
+                patch.object(update, "previous_web", return_value=(
+                    "previous-web" if successor else "old-web",
+                    "b" * 64 if successor else update.OLD_MANIFEST)),
                 patch.object(update, "api_identity", return_value=b"same-api-process"),
                 patch.object(update, "await_web"),
                 patch.object(update, "verify"),
@@ -134,6 +137,36 @@ class UpdateTests(unittest.TestCase):
     def test_existing_new_unit_is_refused_without_stopping_anything(self):
         calls, _ = self.exercise_apply(reject_new=True)
         self.assertEqual(calls, [])
+
+    def test_successor_stops_the_current_web_not_the_original_web(self):
+        calls, output = self.exercise_apply(successor=True)
+        self.assertEqual(calls, [("stop", "previous-web"), ("start", update.UNIT)])
+        self.assertIn('"previousWebManifestSha256": "' + "b" * 64 + '"', output)
+
+    def test_successor_failure_restores_the_current_web_not_the_original_web(self):
+        calls, output = self.exercise_apply(successor=True, fail_start=True)
+        self.assertEqual(calls[-2:], [("stop", update.UNIT), ("start", "previous-web")])
+        self.assertNotIn(("start", "old-web"), calls)
+        self.assertIn("OLD_WEB_RESTORED", output)
+
+    def test_previous_web_requires_exact_controller_and_release_identities(self):
+        previous = "b" * 64
+        source = (
+            f'MANIFEST="{previous}"\n'
+            f'OLD_MANIFEST="{update.OLD_MANIFEST}"\n'
+            f'UNIT="gp-cloud-browser-{previous[:12]}.service"\n'
+            'def verify(): pass\n'
+        ).encode()
+        with patch.object(update, "PREVIOUS_WEB_MANIFEST", previous), \
+             patch.object(update, "PREVIOUS_WEB_CONTROLLER_SHA", hashlib.sha256(source).hexdigest()), \
+             patch.object(update, "trusted", return_value=source) as trusted:
+            self.assertEqual(update.previous_web({}), (
+                "gp-cloud-browser-" + previous[:12] + ".service", previous))
+            self.assertEqual(trusted.call_args.args[1], hashlib.sha256(source).hexdigest())
+            with patch.object(update, "trusted", return_value=source.replace(
+                    previous.encode(), ("c" * 64).encode())):
+                with self.assertRaises(RuntimeError):
+                    update.previous_web({})
 
 
 if __name__ == "__main__":

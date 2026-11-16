@@ -16,6 +16,8 @@ import urllib.request
 OLD_MANIFEST = "BUILDER_BINDS_OLD_MANIFEST"
 MANIFEST = "BUILDER_BINDS_NEW_MANIFEST"
 OLD_ACTIVATION_SHA = "BUILDER_BINDS_OLD_ACTIVATION"
+PREVIOUS_WEB_MANIFEST = None
+PREVIOUS_WEB_CONTROLLER_SHA = None
 SOURCE_PINS = {}
 ROOT = Path("/usr/local/libexec/guardian-posse-cloud/releases") / MANIFEST
 INSTALL = ROOT / "update-private-web.py"
@@ -68,6 +70,31 @@ def modules():
     return result
 
 
+def previous_web(old):
+    """Keep the API's base release distinct from its current web successor."""
+    if PREVIOUS_WEB_MANIFEST is None:
+        require(PREVIOUS_WEB_CONTROLLER_SHA is None, "unexpected previous web pin")
+        return old["WEB"], OLD_MANIFEST
+    require(isinstance(PREVIOUS_WEB_MANIFEST, str)
+            and len(PREVIOUS_WEB_MANIFEST) == 64
+            and all(char in "0123456789abcdef" for char in PREVIOUS_WEB_MANIFEST)
+            and PREVIOUS_WEB_MANIFEST not in (MANIFEST, OLD_MANIFEST),
+            "invalid previous web release identity")
+    require(isinstance(PREVIOUS_WEB_CONTROLLER_SHA, str)
+            and len(PREVIOUS_WEB_CONTROLLER_SHA) == 64,
+            "missing previous web controller pin")
+    path = Path("/usr/local/libexec/guardian-posse-cloud/releases") / PREVIOUS_WEB_MANIFEST / "update-private-web.py"
+    scope = {"__name__": "verified_previous_private_web"}
+    exec(compile(trusted(path, PREVIOUS_WEB_CONTROLLER_SHA), str(path), "exec"), scope)
+    require(scope["MANIFEST"] == PREVIOUS_WEB_MANIFEST
+            and scope["OLD_MANIFEST"] == OLD_MANIFEST,
+            "previous web and preserved API identities differ")
+    require(scope["UNIT"] == "gp-cloud-browser-" + PREVIOUS_WEB_MANIFEST[:12] + ".service",
+            "unexpected previous web service")
+    scope["verify"]()
+    return scope["UNIT"], PREVIOUS_WEB_MANIFEST
+
+
 def gateway_bytes(archive):
     release = Path("/srv/guardian-posse/cloud-releases") / MANIFEST
     _, actual, raw = archive["read_checked"](release / "release-manifest.json", 0, 65536, True)
@@ -111,6 +138,9 @@ def verify():
     require(admission["manifestSha256"] == MANIFEST
             and admission["preservedApiManifestSha256"] == OLD_MANIFEST,
             "web admission identity differs")
+    if PREVIOUS_WEB_MANIFEST is not None:
+        require(admission.get("previousWebManifestSha256") == PREVIOUS_WEB_MANIFEST,
+                "previous web admission identity differs")
     trusted(INSTALL, admission["controllerSha256"])
     observed = controls["state"](UNIT)
     require(not observed.get("DropInPaths") and observed.get("NeedDaemonReload") == "no",
@@ -172,12 +202,13 @@ def apply(sources, controller):
                 and stat.S_IMODE(info.st_mode) == 0o600, "unsafe activation lock")
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         before_api = api_identity(old)
-        previous = controls["state"](old["WEB"])
+        previous_unit, previous_manifest = previous_web(old)
+        previous = controls["state"](previous_unit)
         require(previous.get("UnitFileState") == "disabled"
                 and previous.get("ActiveState") == "active", "existing web is not active and disabled")
         current = controls["state"](UNIT)
         require(current.get("LoadState") == "not-found", "new web unit already exists; do not overwrite or repeat")
-        await_web(OLD_MANIFEST)
+        await_web(previous_manifest)
         for name in ("verify-canonical-release.py", "bind-canonical-runtime.py"):
             print("WEB_UPDATE_STEP=" + name, flush=True)
             module = {"__name__": "operator_admitted_browser_control"}
@@ -189,6 +220,7 @@ def apply(sources, controller):
                                     destination=Path("/etc/systemd/system") / UNIT)
         old["write_private"](ADMISSION, json.dumps({
             "manifestSha256": MANIFEST, "preservedApiManifestSha256": OLD_MANIFEST,
+            "previousWebManifestSha256": previous_manifest,
             "controllerSha256": sha(controller.encode()),
         }, sort_keys=True).encode())
         old["command"](["/usr/bin/systemd-analyze", "verify", "/etc/systemd/system/" + UNIT],
@@ -199,7 +231,7 @@ def apply(sources, controller):
         try:
             print("WEB_UPDATE_STEP=switch_private_web_only", flush=True)
             stopped_old = True
-            old["systemctl"]("stop", old["WEB"])
+            old["systemctl"]("stop", previous_unit)
             old["systemctl"]("start", UNIT)
             await_web(MANIFEST)
             verify()
@@ -218,8 +250,8 @@ def apply(sources, controller):
             try:
                 old["systemctl"]("stop", UNIT)
                 if stopped_old:
-                    old["systemctl"]("start", old["WEB"])
-                    await_web(OLD_MANIFEST)
+                    old["systemctl"]("start", previous_unit)
+                    await_web(previous_manifest)
                 print("WEB_UPDATE_ROLLBACK=OLD_WEB_RESTORED", flush=True)
             except Exception:
                 print("WEB_UPDATE_ROLLBACK=RESTORATION_NOT_VERIFIED", flush=True)
@@ -227,6 +259,7 @@ def apply(sources, controller):
         print(json.dumps({
             "status": "SIGNED_PRIVATE_WEB_UPDATED_BROWSER_LOGIN_PENDING",
             "manifestSha256": MANIFEST, "apiManifestSha256": OLD_MANIFEST,
+            "previousWebManifestSha256": previous_manifest,
             "apiProcessUnchanged": True, "accountsUnchanged": True, "databaseUnchanged": True,
             "oldInstalledControlsUnchanged": True, "hostBootEnabled": False,
             "browserLoginVerified": False, "projectDataImported": False,
