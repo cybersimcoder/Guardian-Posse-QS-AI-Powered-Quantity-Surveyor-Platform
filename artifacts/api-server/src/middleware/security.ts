@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
-import { db } from "@workspace/db";
-import { auditLogsTable } from "@workspace/db";
-import { recordCompletedApiOperation } from "../services/apiOperationEvidence.js";
+import { randomUUID } from "node:crypto";
+import { beginApiOperation, retainApiOperation, deliverApiOperation } from "../services/apiOperationJournal.js";
+import { recordApiOperation } from "../services/apiOperationEvidence.js";
 import { isAdminEmail, isSuperAdminEmail } from "@workspace/admin-emails";
 import { validMacOwnerClaims } from "../lib/macOwnerAccess.js";
 import jwt from "jsonwebtoken";
@@ -458,34 +458,57 @@ export function requireParentOrigin(req: Request, res: Response, next: NextFunct
 
 // ── Audit middleware ──────────────────────────────────────────────────────────
 
+let auditRequestsInFlight = 0;
 export function auditMiddleware(req: Request, res: Response, next: NextFunction): void {
   const start = Date.now();
+  const path = req.path.split("?")[0]!.split("#")[0]!;
+  if (path === "/health" || path === "/api/health") return next();
+  const requestId = randomUUID();
+  const warn = (phase: string) => {
+    const warning = { component: "audit-evidence", phase, requestId };
+    if (req.log) req.log.error(warning, "API audit capture is not confirmed; review the request journal");
+    else process.emitWarning(JSON.stringify({ ...warning, collectionConfirmed: false }), { code: "GP_AUDIT_COLLECTION_FAILED" });
+  };
+  if (auditRequestsInFlight >= 128) {
+    warn("capacity");
+    return next();
+  }
+  auditRequestsInFlight++;
   const ip =
     ((req.headers["x-forwarded-for"] as string) ?? "")
       .split(",")[0]
       .trim() || req.socket?.remoteAddress || null;
 
-  res.on("finish", () => {
+  const observation = { requestId, method: req.method, path, ipAddress: ip,
+    userAgent: (req.headers["user-agent"] as string) ?? null, startedAt: new Date(start) };
+  // Enabling the durable path requires separately provisioning its declared schema.
+  const journalEnabled = process.env.GP_API_AUDIT_JOURNAL_ENABLED === "1";
+  const admitted = journalEnabled
+    ? beginApiOperation(observation).catch(() => { warn("admission"); })
+    : Promise.resolve();
+  let observed = false;
+  const terminal = (completion: "completed" | "interrupted") => {
+    if (observed) return;
+    observed = true;
+    res.removeListener("finish", finished);
+    res.removeListener("close", interrupted);
+    req.removeListener("aborted", interrupted);
     // Resolve after endpoint authentication, not before optionalAuth has populated identity.
     const userEmail = getUserEmail(req);
-    const latencyMs = Date.now() - start;
-    const path = req.path;
-
-    if (path === "/health" || path === "/api/health") return;
-
-    void recordCompletedApiOperation({
-        userEmail,
-        ipAddress: ip,
-        userAgent: (req.headers["user-agent"] as string) ?? null,
-        method: req.method,
-        path,
-        statusCode: res.statusCode,
-        latencyMs,
-      })
-      .catch(() => {
-        if (req.log) req.log.error({ component: "audit-evidence", collection: "api-response-completed" }, "API completion audit and receipt could not be retained");
-        else process.emitWarning("API completion audit and receipt could not be retained; collection is not confirmed.", { code: "GP_AUDIT_COLLECTION_FAILED" });
-      });
+    const latencyMs = Math.max(0, Date.now() - start);
+    const input = { ...observation, userEmail, terminalAt: new Date(), completion,
+      statusCode: completion === "completed" ? res.statusCode : null, latencyMs };
+    void admitted.then(async () => {
+      if (!journalEnabled) {
+        try { await recordApiOperation(input); }
+        catch { warn("non-durable-delivery"); }
+        return;
+      }
+      try { await retainApiOperation(input); }
+      catch { warn("terminal"); return; }
+      try { await deliverApiOperation(observation.requestId); }
+      catch { warn("delivery-pending"); }
+    }).finally(() => { auditRequestsInFlight--; });
 
     if (res.statusCode >= 400) {
       const level = res.statusCode >= 500 ? "SERVER_ERROR" : "CLIENT_ERROR";
@@ -502,7 +525,11 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
         })
       );
     }
-  });
-
+  };
+  const finished = () => terminal("completed");
+  const interrupted = () => terminal("interrupted");
+  res.once("finish", finished);
+  res.once("close", interrupted);
+  req.once("aborted", interrupted);
   next();
 }
