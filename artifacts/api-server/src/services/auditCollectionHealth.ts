@@ -1,3 +1,5 @@
+import { retainCollectorWarning } from "./auditWarningCustody.js";
+
 const startedAt = new Date().toISOString();
 let attempted = 0, committed = 0, failed = 0, skipped = 0, unsigned = 0, unsignedReceipts = 0;
 let lastCommittedAt: string | null = null, lastFailureAt: string | null = null;
@@ -8,11 +10,16 @@ const capture: Record<CapturePhase, number> = {
 export type GovernorRecoveryReport = { selected: number; recovered: number; skipped: number; failed: number; scanFailed: boolean };
 let recovery: { observedAt: string | null; lastPass: GovernorRecoveryReport | null; failedPasses: number; unknownRetained: number } =
   { observedAt: null, lastPass: null, failedPasses: 0, unknownRetained: 0 };
-export function observeAuditCapture(phase: CapturePhase) {
+export function observeAuditCapture(phase: CapturePhase, requestId?: string) {
   capture[phase]++;
-  if (!["started", "completed", "interrupted"].includes(phase)) lastFailureAt = new Date().toISOString();
+  if (phase !== "started" && phase !== "completed" && phase !== "interrupted") {
+    lastFailureAt = new Date().toISOString();
+    void retainCollectorWarning(`capture-${phase}`, requestId);
+  }
 }
 export function observeGovernorRecovery(report: GovernorRecoveryReport) {
+  if (report.scanFailed || report.failed > 0) void retainCollectorWarning("recovery-failed");
+  if (report.recovered > 0) void retainCollectorWarning("recovery-unknown");
   if (report.scanFailed || report.failed > 0) lastFailureAt = new Date().toISOString();
   recovery = { observedAt: new Date().toISOString(), lastPass: { ...report },
     failedPasses: recovery.failedPasses + Number(report.scanFailed || report.failed > 0),
@@ -34,12 +41,14 @@ export function auditCollectionCommitted(keyed: boolean, receiptKeyed: boolean |
   committed++; lastCommittedAt = new Date().toISOString();
   if (receiptKeyed === false) {
     unsignedReceipts++;
+    void retainCollectorWarning("unsigned-receipt");
     if (unsignedReceipts === 1) process.emitWarning(
       "A retained AUR receipt is explicitly unkeyed; event-chain authentication does not authenticate the separate receipt chain.",
       { code: "GP_AUDIT_RECEIPT_UNSIGNED" });
   }
   if (!keyed) {
     unsigned++;
+    void retainCollectorWarning("unsigned-event");
     if (unsigned === 1) process.emitWarning(JSON.stringify({
       event: "audit.authentication.unavailable", scope: "api-process", control: "AU.L2-3.3.8",
       reason: "A retained audit record was explicitly unsigned. Provision and qualify signing authority; no fallback key was generated.",
@@ -48,6 +57,7 @@ export function auditCollectionCommitted(keyed: boolean, receiptKeyed: boolean |
 }
 export function auditCollectionFailed(requestId: string) {
   failed++; lastFailureAt = new Date().toISOString();
+  void retainCollectorWarning("delivery-unconfirmed", requestId);
   // Independent stderr path: never try to report a failed DB write back through that DB.
   // The normal native launcher captures stderr in its bounded private service log.
   process.emitWarning(JSON.stringify({
