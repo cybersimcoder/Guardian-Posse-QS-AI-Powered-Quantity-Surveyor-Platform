@@ -10,6 +10,12 @@ const NO_BODY_STATUS = new Set([204, 205, 304]);
 const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 const CRM_API_PATH = /^\/api\/crm(?:\/|$)/;
 let crmSessionTokenProvider: (() => string | null) | null = null;
+let cloudPlatformSessionTokenProvider: (() => string | null) | null = null;
+
+/** Explicit password-verified VM mode only; never forwards tokens off origin. */
+export function setCloudPlatformSessionTokenProvider(provider: (() => string | null) | null): void {
+  cloudPlatformSessionTokenProvider = provider;
+}
 
 /**
  * Optional, app-scoped provider. Credentials are only attached to same-origin
@@ -309,6 +315,13 @@ export async function customFetch<T = unknown>(
 
   const requestInfo = { method, url: resolveUrl(input) };
   const origin = typeof window === "undefined" ? undefined : window.location.origin;
+  if (cloudPlatformSessionTokenProvider && origin && !headers.has("authorization")) {
+    const url = new URL(requestInfo.url, origin);
+    if (url.origin === origin && /^\/api(?:\/|$)/.test(url.pathname)) {
+      const token = cloudPlatformSessionTokenProvider();
+      if (token) headers.set("authorization", `Bearer ${token}`);
+    }
+  }
   if (crmSessionTokenProvider && origin) {
     const url = new URL(requestInfo.url, origin);
     if (url.origin === origin && CRM_API_PATH.test(url.pathname)) {

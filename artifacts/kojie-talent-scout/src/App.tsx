@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
+import { CloudLocalAccountGate, isCloudLocalAccountBuild } from "@workspace/api-client-react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { deviceOperator } from "@/lib/device-mode";
 import { DeviceAccountNotice } from "@/components/DeviceAccountNotice";
@@ -460,7 +461,7 @@ export function DeviceApp() {
 }
 
 function App() {
-  if (deviceOperator) return <DeviceApp />;
+  if (deviceOperator || isCloudLocalAccountBuild()) return <DeviceApp />;
   if (!clerkPubKey) return <main className="mx-auto max-w-xl space-y-4 p-8" role="status">
     <h1 className="text-2xl font-semibold">Talent Scout needs cloud login</h1>
     <p>Recruiting accounts and protected records require a configured Clerk identity.
@@ -476,4 +477,6 @@ function App() {
   );
 }
 
-export default App;
+export default function CloudReadyApp() {
+  return <CloudLocalAccountGate appName="Kojie Talent Scout" queryClient={queryClient}><App /></CloudLocalAccountGate>;
+}

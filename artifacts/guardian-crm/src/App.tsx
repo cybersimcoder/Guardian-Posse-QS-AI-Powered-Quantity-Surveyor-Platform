@@ -10,7 +10,7 @@ import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout/Layout";
 import { CrmDataRoute } from "@/components/CrmDataRoute";
 import { getGpSessionToken, isConfirmedClerkActorChange, setClerkAuthMode, setClerkIdentityLoaded } from "@/lib/gp-auth";
-import { setCrmSessionTokenProvider, LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
+import { setCrmSessionTokenProvider, LocalOperatorGate, isLocalOperatorAccessEnabled, CloudLocalAccountGate } from "@workspace/api-client-react";
 
 import Dashboard from "@/pages/Dashboard";
 import ContactList from "@/pages/ContactList";
@@ -161,4 +161,6 @@ function App() {
   );
 }
 
-export default App;
+export default function CloudReadyApp() {
+  return <CloudLocalAccountGate appName="Guardian CRM" queryClient={queryClient}><App /></CloudLocalAccountGate>;
+}

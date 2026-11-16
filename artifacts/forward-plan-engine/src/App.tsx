@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { LocalOperatorGate } from '@workspace/api-client-react';
+import { LocalOperatorGate, CloudLocalAccountGate } from '@workspace/api-client-react';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
@@ -80,4 +80,6 @@ function App() {
   );
 }
 
-export default App;
+export default function CloudReadyApp() {
+  return <CloudLocalAccountGate appName="Forward Plan Engine" queryClient={queryClient}><App /></CloudLocalAccountGate>;
+}

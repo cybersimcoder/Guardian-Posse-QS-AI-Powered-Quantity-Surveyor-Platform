@@ -13,6 +13,7 @@
 import { useState, useCallback } from "react";
 import { useUser } from "@clerk/react";
 import { deviceOperator } from "@/lib/device-mode";
+import { isCloudLocalAccountBuild } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import {
   ArrowLeft,
@@ -292,7 +293,7 @@ function MutationCard({ m, index }: { m: MutationResult; index: number }) {
 export default function MutationAnalysis() {
   // Constant per page load: the Clerk hook is only used when hosted.
   // eslint-disable-next-line react-hooks/rules-of-hooks
-  const isSignedIn = deviceOperator ? false : useUser().isSignedIn;
+  const isSignedIn = deviceOperator || isCloudLocalAccountBuild() ? false : useUser().isSignedIn;
 
   const [question, setQuestion] = useState("");
   const [jurisdiction, setJurisdiction] = useState("");

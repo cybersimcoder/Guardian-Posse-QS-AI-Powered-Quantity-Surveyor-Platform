@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "4f2a22e52632b42a788b3578d5236573cac96d3b",
+  "workspaceCommit": "58066c69ee020eb3c8ea5635ab9a05b9087d8c62",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "8e69ec7276a0076123c49624478f69eb3ec25eadfb9b9360d4a08b8a14375433",
+  "inventorySha256": "d635c9804234beda4acb6a8140daa8f72f77a5729fc23ddabba1dbb9b5a301bd",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -95,8 +95,8 @@
     {
       "path": "artifacts/ai-governance-evidence/src/App.tsx",
       "mode": "100644",
-      "bytes": 43998,
-      "sha256": "b850b5adc250cb1d4b685f5ff4e430415a448dd0a1ecb1aa389c531f18917cca"
+      "bytes": 44216,
+      "sha256": "0a209025fc71f8db66f2d379d125f8eef0e551cd05259326debf7e3f9a39ba38"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/CatalogAuthorityRecovery.test.tsx",
@@ -15089,8 +15089,8 @@
     {
       "path": "artifacts/forward-plan-engine/src/App.tsx",
       "mode": "100644",
-      "bytes": 3808,
-      "sha256": "fc7d57b403363068c7dccf590ae0f370485baed4876a4d21e2a04ea3b77927be"
+      "bytes": 3976,
+      "sha256": "3422091b8262faa5744b490cea139e6e07fa8d67bdec36c5fc257db5dbe46537"
     },
     {
       "path": "artifacts/forward-plan-engine/src/components/fpe/backup-warnings.test.tsx",
@@ -15905,8 +15905,8 @@
     {
       "path": "artifacts/guardian-crm/src/App.tsx",
       "mode": "100644",
-      "bytes": 8804,
-      "sha256": "2b76c008108d07fd0df719f7802084269334b5290da6e6907d60ffcf47695cf8"
+      "bytes": 8965,
+      "sha256": "7b02036130a8113c27f202053c2ee9958509b6a3735307b34c77612c343ba989"
     },
     {
       "path": "artifacts/guardian-crm/src/components/__tests__/CalendlySchedule.test.tsx",
@@ -17343,10 +17343,16 @@
       "sha256": "3c5bd9eef9f173e56c98c6f8b128c05bff3a819d9e969e0177488fc9f53fae05"
     },
     {
+      "path": "artifacts/guardian-qs/src/__tests__/cloud-local-account-gate.test.tsx",
+      "mode": "100644",
+      "bytes": 8506,
+      "sha256": "0fc10b9ff318d1dbc20f9c460bf03cf63681bacfaf095b1d0019cbe3b56a9366"
+    },
+    {
       "path": "artifacts/guardian-qs/src/App.tsx",
       "mode": "100644",
-      "bytes": 72107,
-      "sha256": "f14ec3184823124cc7679e375b6d9daaacd6278a7baa39e847642eaa488893cc"
+      "bytes": 72267,
+      "sha256": "4efb26af8f814ed537a6644a2ba9531fc8260eb7d725fea913f9d2441c346d2e"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/AccountEmailSettings.test.tsx",
@@ -24623,8 +24629,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/App.tsx",
       "mode": "100644",
-      "bytes": 72311,
-      "sha256": "2a06149e5561ff72a3ba3fadb234e694311a8465e5d5c0db21a26b8e13dff2e2"
+      "bytes": 72437,
+      "sha256": "bb164452c0dd6021845324c95390ba7c4285af6876fc5eac966894a8db47e784"
     },
     {
       "path": "artifacts/guardianposse-grid/src/App.welcome.test.tsx",
@@ -30245,8 +30251,8 @@
     {
       "path": "artifacts/kojie-talent-scout/src/App.tsx",
       "mode": "100644",
-      "bytes": 20436,
-      "sha256": "681a817a5bd9782cb558bbce4cb7e28cc04192efb02a2a2d3ddd245b0d86d79a"
+      "bytes": 20705,
+      "sha256": "4fecb98979486b6b48620c41a8458c43c4736535865c9e1c954458f9a0434fd6"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/ApplicationEditor.test.tsx",
@@ -32039,8 +32045,8 @@
     {
       "path": "artifacts/kojie-tools/src/App.tsx",
       "mode": "100644",
-      "bytes": 63561,
-      "sha256": "783839a8376204f97bf2ad0a85d904fce561a069d5a8405b13381f1491628d75"
+      "bytes": 63695,
+      "sha256": "33f9a62ca265625cee07226d86dda980c7e07d94ae9e018e57a9297139d1521f"
     },
     {
       "path": "artifacts/kojie-tools/src/components/__tests__/MarssimEvidence.test.tsx",
@@ -37415,8 +37421,8 @@
     {
       "path": "artifacts/lsoa-desktop-agent/src/App.tsx",
       "mode": "100644",
-      "bytes": 1473,
-      "sha256": "db66a989d0ae4e138d7ab0f8a2a2311e8d093c3cee1bcbeaae31518f2f49b8da"
+      "bytes": 1691,
+      "sha256": "8aeff50f08b3d74d9f0a773971eb61f01200551c4261fd13b4e112f5df51ae22"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/src/components/error-boundary.tsx",
@@ -37889,8 +37895,8 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/App.tsx",
       "mode": "100644",
-      "bytes": 3654,
-      "sha256": "00d447eb292abb770c508056a1c8057abd580dd4537a78a5082e6b389ce1720d"
+      "bytes": 3837,
+      "sha256": "4a37b03d827003454b42fdfbe901f2bc4877dc3c60af12132f4977a9bfb95987"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/components/customer-setup/installation-receipts.render.test.ts",
@@ -38687,8 +38693,8 @@
     {
       "path": "artifacts/verified-legal-ai/src/App.tsx",
       "mode": "100644",
-      "bytes": 11134,
-      "sha256": "82c4bb9431879aaec9deb525336e8fa9768bc18fe926a3ed5ee90cbd944695a9"
+      "bytes": 11402,
+      "sha256": "54435111304cc6b325c7565a10cf4b47f99d66ef5721dd3702d3950215370741"
     },
     {
       "path": "artifacts/verified-legal-ai/src/components/AiGovernerShield.tsx",
@@ -38735,8 +38741,8 @@
     {
       "path": "artifacts/verified-legal-ai/src/components/Header.tsx",
       "mode": "100644",
-      "bytes": 8344,
-      "sha256": "89186d5f9056c832c5870ed4d327f5a54280f43ba4a2c61cd25e272cf2409cb9"
+      "bytes": 8446,
+      "sha256": "f50a6e2ecb048662add33850f85fb7688bc03283cf3a8aaf519474bfe0988afb"
     },
     {
       "path": "artifacts/verified-legal-ai/src/components/Hero.tsx",
@@ -39389,8 +39395,8 @@
     {
       "path": "artifacts/verified-legal-ai/src/pages/MutationAnalysis.tsx",
       "mode": "100644",
-      "bytes": 28583,
-      "sha256": "f9da858fb81aaab93c9489b063351466727321d99da1e4a635c130b36d45247d"
+      "bytes": 28685,
+      "sha256": "54dc37c64facb3ca4eb326698e7724ee37e2d4b881d2cc7ec6d527034cc157d4"
     },
     {
       "path": "artifacts/verified-legal-ai/src/pages/not-found.tsx",
@@ -40779,10 +40785,16 @@
       "sha256": "8173d6918b15170e4f29cde4f45d2c4882f183b4d045eee264e91ce7d6490fb5"
     },
     {
+      "path": "lib/api-client-react/src/cloud-local-account-gate.ts",
+      "mode": "100644",
+      "bytes": 9489,
+      "sha256": "1e8ac02c5871c1488dc811c6ce4329df8f0508d9b4a29a2c9aca90dce9bcb6fc"
+    },
+    {
       "path": "lib/api-client-react/src/custom-fetch.ts",
       "mode": "100644",
-      "bytes": 9933,
-      "sha256": "60c25170a5e7066da49abada5c0adbd96e37da81b0d33f94e09ca1183ba76075"
+      "bytes": 10584,
+      "sha256": "c48866703eb151367a869a5366e8dac32543e1ad403018d52d7b02707f68e11a"
     },
     {
       "path": "lib/api-client-react/src/generated/api.schemas.ts",
@@ -40799,8 +40811,8 @@
     {
       "path": "lib/api-client-react/src/index.ts",
       "mode": "100644",
-      "bytes": 333,
-      "sha256": "c4bea5234ae7876e284d4d6f27970856fc24b9cc91cf194ab07673eb9ea5c174"
+      "bytes": 415,
+      "sha256": "c546429184cd38022671a3757aefe8d9b16f2e83d40217394d154a5b385b134c"
     },
     {
       "path": "lib/api-client-react/src/local-account-recovery.ts",
@@ -48899,14 +48911,20 @@
     {
       "path": "scripts/cloud/build-cloud-release.mjs",
       "mode": "100644",
-      "bytes": 5640,
-      "sha256": "cec9043d2d6c502187afc3e8da98d0411524bd938d118a79e799db2592d8c4e3"
+      "bytes": 5924,
+      "sha256": "42100ca8404e4abaa4f0ba6bce9c273e74dae4b97ec9ab86628d1bd700841710"
+    },
+    {
+      "path": "scripts/cloud/cloud-browser-auth.mjs",
+      "mode": "100644",
+      "bytes": 1369,
+      "sha256": "87f59c3d45386667e3903100e7b7abff96176e53385271075f40e4637f2a6805"
     },
     {
       "path": "scripts/cloud/cloud-release.mjs",
       "mode": "100644",
-      "bytes": 11742,
-      "sha256": "92ad0943ae55ba905e22e46399f3bbea2544d217e0227d50db307425de6550b8"
+      "bytes": 12861,
+      "sha256": "4e80855deefc3de2330c32262db024d4d2b37024e64227a78d45c48056c8c43b"
     },
     {
       "path": "scripts/cloud/fresh-cloud-preflight.mjs",
@@ -48933,10 +48951,22 @@
       "sha256": "7c52152956a6f8f781c6ca40132fb9cf3c15546cb959882551220507362020b4"
     },
     {
+      "path": "scripts/cloud/rebuild-cloud-web.mjs",
+      "mode": "100644",
+      "bytes": 4249,
+      "sha256": "c186847361f3c5a970f68c29c307059f5b918240d602ff6440b715dfb8fb11ba"
+    },
+    {
       "path": "scripts/cloud/test-cloud-boot-policy.mjs",
       "mode": "100644",
       "bytes": 9604,
       "sha256": "f5ddbe58478405519907428a62bc63af16648b3554a33a468d62925dba13ee3b"
+    },
+    {
+      "path": "scripts/cloud/test-cloud-browser-auth.mjs",
+      "mode": "100644",
+      "bytes": 1073,
+      "sha256": "ca84ea2bb15b29598c357b499f5c0e00a2adbbef1a72c56592b9d8b8043f8847"
     },
     {
       "path": "scripts/cloud/test-cloud-inventory.mjs",
@@ -48947,8 +48977,8 @@
     {
       "path": "scripts/cloud/test-cloud-release.mjs",
       "mode": "100644",
-      "bytes": 11075,
-      "sha256": "b339e752bd0f7c50017c9d18d1a3c9cedf3aec562d667a24455ca3ff26bb73b8"
+      "bytes": 12561,
+      "sha256": "a5e209b745ab52dbe69c721b49cb645658be50d55d592111750960a107041e10"
     },
     {
       "path": "scripts/cloud/test-cold-api-isolation.py",
