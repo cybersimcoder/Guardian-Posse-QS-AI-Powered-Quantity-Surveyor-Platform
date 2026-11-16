@@ -14,7 +14,7 @@ async function submit() {
   await screen.findByLabelText("Email");
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: user.email } });
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Public-fixture-password-123!" } });
-  fireEvent.click(screen.getByRole("button", { name: "Sign in", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: /^Sign in$/ }));
 }
 
 beforeEach(() => {
@@ -70,7 +70,7 @@ describe("private VM password identity", () => {
     vi.stubGlobal("fetch", vi.fn(async () => response({ user })));
     gate(); await screen.findByText("Protected fixture");
     const before = cache.clear.mock.calls.length;
-    fireEvent.click(screen.getByRole("button", { name: "Sign out", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Sign out$/ }));
     await screen.findByLabelText("Email");
     expect(localStorage.getItem("platform_token")).toBeNull();
     expect(cache.clear.mock.calls.length).toBeGreaterThan(before);
@@ -132,5 +132,27 @@ describe("private VM password identity", () => {
     expect(new Headers(fetch.mock.calls[2][1]?.headers).has("authorization")).toBe(false);
     await customFetch("/api/projects", { headers: { Authorization: "Bearer explicitly-scoped-fixture" } });
     expect(new Headers(fetch.mock.calls[3][1]?.headers).get("authorization")).toBe("Bearer explicitly-scoped-fixture");
+  });
+
+  it("rejects an external identity endpoint before sending a password or token", async () => {
+    const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
+    render(<CloudLocalAccountGate apiUrl="https://outside.example.test/api" appName="External fixture"><p>Protected fixture</p></CloudLocalAccountGate>);
+    await submit();
+    await screen.findByRole("alert");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(localStorage.getItem("platform_token")).toBeNull();
+  });
+
+  it("does not restore a pending sign-in after another tab signs out", async () => {
+    let complete!: (response: Response) => void;
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.endsWith("/login")
+      ? new Promise<Response>(resolve => { complete = resolve; }) : response({ user })));
+    gate(); await submit();
+    await waitFor(() => expect(complete).toBeDefined());
+    window.dispatchEvent(new StorageEvent("storage", { key: "platform_token", newValue: null }));
+    complete(response({ token }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Sign in$/ }).hasAttribute("disabled")).toBe(false));
+    expect(localStorage.getItem("platform_token")).toBeNull();
+    expect(screen.queryByText("Protected fixture")).toBeNull();
   });
 });

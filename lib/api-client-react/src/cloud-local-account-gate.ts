@@ -28,10 +28,14 @@ export function checkedCloudLocalUser(data: unknown): User {
 }
 
 async function api(base: string, route: string, token?: string, body?: unknown) {
+  const url = `${base.replace(/\/$/, "")}/platform/${route}`;
+  if (new URL(url, window.location.origin).origin !== window.location.origin) {
+    throw new Error("The VM identity service must use the same origin.");
+  }
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), 12_000);
   try {
-    const reply = await fetch(`${base.replace(/\/$/, "")}/platform/${route}`, {
+    const reply = await fetch(url, {
       method: body === undefined ? "GET" : "POST",
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       credentials: "omit", cache: "no-store", redirect: "error", signal: abort.signal,
@@ -73,8 +77,8 @@ export function CloudLocalAccountGate({ apiUrl = "/api", appName, queryClient, c
     setState(next);
   }, [queryClient]);
 
-  const verify = useCallback(async () => {
-    if (submitting.current) return;
+  const verify = useCallback(async (force = false) => {
+    if (submitting.current && !force) return;
     const generation = ++revision.current;
     try {
       const token = localStorage.getItem(TOKEN);
@@ -99,7 +103,7 @@ export function CloudLocalAccountGate({ apiUrl = "/api", appName, queryClient, c
     // Every generated/shared request uses only the current VM platform token.
     setCloudPlatformSessionTokenProvider(() => localStorage.getItem(TOKEN));
     void verify();
-    const onStorage = (event: StorageEvent) => { if (event.key === TOKEN || event.key === null) void verify(); };
+    const onStorage = (event: StorageEvent) => { if (event.key === TOKEN || event.key === null) void verify(true); };
     const onFocus = () => { void verify(); };
     const onSignOut = () => { void signOut(); };
     window.addEventListener("storage", onStorage);
