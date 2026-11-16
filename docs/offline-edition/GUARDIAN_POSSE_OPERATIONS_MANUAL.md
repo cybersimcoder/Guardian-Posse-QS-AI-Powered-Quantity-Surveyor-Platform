@@ -4550,6 +4550,43 @@ sanitized error, terminal outcome and reviewer. Retain original evidence private
 Use Part II's fault procedure and the approved recovery plan; no generic wipe,
 key reset, unrestricted shell or reinstall command is authorized here.
 
+## WI-AUD-HEALTH — Read collector observations without activating recovery
+
+**Host and authority:** the installed Hub computer, through its verified local
+operator session. This work instruction authorizes observation only, not a
+database migration, journal enablement, replay, service restart or release signing.
+
+1. Open **Hub Logs** and retain the source/release identity, process start time and
+   observation time under the approved evidence-custody procedure.
+2. Read HTTP capture-stage counts separately from audit delivery counts.
+   Completed/interrupted responses are transport observations, not business
+   action outcomes. Capacity/admission/terminal-storage warnings can occur before
+   a delivery is attempted. Multiple stage warnings are not unique failed actions.
+3. Delivery commits mean the current process received transaction acknowledgement.
+   Failed/unconfirmed deliveries include uncertain commit acknowledgement, not
+   proven rollback. Skipped deliveries wrote no event in that attempt; an earlier
+   attempt or another worker may have committed it. Do not retry a governed action
+   on the basis of these counters.
+4. Journal readback is **disabled**, **observed**, or **unavailable**, never inferred
+   from service uptime. Disabled/unavailable counts are unknown, not zero.
+   Readback uses a bounded read-only snapshot of at most 100 oldest undelivered
+   records. If limited, counts are lower bounds. An empty observed sample does
+   not prove complete event capture. Admission-only entries retain unknown outcomes.
+5. Review the latest Governor recovery observation and sticky failed-pass/retained-
+   unknown totals. A later successful pass does not establish that earlier unknown
+   executions were resolved. Follow the separately approved reconciliation procedure;
+   this page performs no recovery and invokes no action adapter.
+6. Treat unkeyed event/receipt labels as lack of demonstrated authentication, not
+   chain verification. Preserve warnings and escalate missing or unavailable
+   observations through the site's incident process.
+
+These process-local counters reset on restart and do not cover all writers,
+other processes, pre-admission losses or every application action. Journal metadata
+is host-wide and remains restricted to the verified local operator. Independent
+alert delivery, consistent Governor export snapshots, external chain-head custody,
+backup/restore, native-runtime closure and signed-media acceptance remain separate
+qualification gates. No installed capability is established by source tests alone.
+
 # Appendix — Existing-Mac preservation-first plan
 
 {{MAC_PRESERVATION_PLAN}}

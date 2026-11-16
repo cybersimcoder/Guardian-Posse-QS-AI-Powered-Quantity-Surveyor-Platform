@@ -5,6 +5,9 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+import type { AuditCollectionHealthCapture } from './auditCollectionHealthCapture';
+import type { AuditCollectionHealthJournal } from './auditCollectionHealthJournal';
+import type { AuditCollectionHealthRecovery } from './auditCollectionHealthRecovery';
 import type { AuditCollectionHealthScope } from './auditCollectionHealthScope';
 import type { AuditCollectionHealthState } from './auditCollectionHealthState';
 
@@ -14,6 +17,10 @@ export interface AuditCollectionHealth {
   attempted: number;
   committed: number;
   failed: number;
+  skipped?: number;
+  capture?: AuditCollectionHealthCapture;
+  recovery?: AuditCollectionHealthRecovery;
+  journal?: AuditCollectionHealthJournal;
   unsigned: number;
   unsignedReceipts: number;
   pending: number;

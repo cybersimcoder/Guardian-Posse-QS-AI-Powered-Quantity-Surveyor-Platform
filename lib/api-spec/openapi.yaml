@@ -6899,6 +6899,36 @@ components:
         attempted: { type: integer }
         committed: { type: integer }
         failed: { type: integer }
+        skipped: { type: integer }
+        capture:
+          type: object
+          additionalProperties: { type: integer }
+        recovery:
+          type: object
+          required: [observedAt, lastPass, failedPasses, unknownRetained]
+          properties:
+            observedAt: { type: [string, "null"] }
+            failedPasses: { type: integer }
+            unknownRetained: { type: integer }
+            lastPass:
+              type: [object, "null"]
+              required: [selected, recovered, skipped, failed, scanFailed]
+              properties:
+                selected: { type: integer }
+                recovered: { type: integer }
+                skipped: { type: integer }
+                failed: { type: integer }
+                scanFailed: { type: boolean }
+        journal:
+          type: object
+          required: [state, observedAt, terminalPending, unfinished, limited, oldestStartedAt]
+          properties:
+            state: { type: string, enum: [disabled, observed, unavailable] }
+            observedAt: { type: [string, "null"] }
+            terminalPending: { type: [integer, "null"] }
+            unfinished: { type: [integer, "null"] }
+            limited: { type: boolean }
+            oldestStartedAt: { type: [string, "null"] }
         unsigned: { type: integer }
         unsignedReceipts: { type: integer }
         pending: { type: integer }

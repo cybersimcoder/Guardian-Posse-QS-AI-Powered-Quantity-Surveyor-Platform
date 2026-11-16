@@ -9,6 +9,7 @@ vi.mock("../services/apiOperationJournal.js", () => ({
 }));
 vi.mock("../services/apiOperationEvidence.js", () => ({ recordApiOperation: stores.direct }));
 const { auditMiddleware } = await import("./security.js");
+const { readAuditCollectionHealth } = await import("../services/auditCollectionHealth.js");
 
 function request(path = "/api/fixture?private=excluded") {
   const req = Object.assign(new EventEmitter(), {
@@ -30,6 +31,19 @@ beforeEach(() => {
 afterEach(async () => { await settled(); vi.unstubAllEnvs(); });
 
 describe("HTTP audit lifecycle capture", () => {
+  it("exposes capture lifecycle and admission failures independently of delivery counters", async () => {
+    const before = readAuditCollectionHealth() as any;
+    stores.begin.mockRejectedValueOnce(new Error("private admission detail"));
+    const { res } = request();
+    res.emit("finish"); res.emit("close");
+    await settled();
+    const after = readAuditCollectionHealth() as any;
+    expect((after.capture?.started ?? 0) - (before.capture?.started ?? 0)).toBe(1);
+    expect((after.capture?.completed ?? 0) - (before.capture?.completed ?? 0)).toBe(1);
+    expect((after.capture?.admission ?? 0) - (before.capture?.admission ?? 0)).toBe(1);
+    expect(after.state).toBe("attention-required");
+    expect(JSON.stringify(after)).not.toContain("private admission detail");
+  });
   it("continues routing without waiting for admission, resolves actor after auth, and records finish only once", async () => {
     let release!: () => void;
     stores.begin.mockReturnValueOnce(new Promise<void>(resolve => { release = resolve; }));

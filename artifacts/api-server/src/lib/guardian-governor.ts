@@ -1,3 +1,4 @@
+import { observeGovernorRecovery } from "../services/auditCollectionHealth.js";
 import { createHash, randomUUID } from "node:crypto";
 import { and, eq, isNull, gt, desc, sql } from "drizzle-orm";
 import { db, guardianAgentsTable, guardianToolsTable, guardianPoliciesTable, guardianApprovalsTable, guardianProposalsTable, guardianGovernorReceiptsTable } from "@workspace/db";
@@ -175,6 +176,7 @@ export async function recoverStaleExecuting(maxAgeMs = 15 * 60_000) {
     });
   } catch {
     report.scanFailed = true;
+    observeGovernorRecovery(report);
     return report;
   }
   report.selected = candidates.length;
@@ -205,6 +207,7 @@ export async function recoverStaleExecuting(maxAgeMs = 15 * 60_000) {
       else report.skipped++;
     } catch { report.failed++; }
   }
+  observeGovernorRecovery(report);
   return report;
 }
 export function validateAdapterInput(toolId: string, action: string, payload: unknown): void {

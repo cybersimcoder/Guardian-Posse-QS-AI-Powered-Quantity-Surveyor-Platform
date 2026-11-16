@@ -27,9 +27,25 @@ export async function readNativeHubLogs(selectedFile = "api-server.log", directo
     auditCollection: readAuditCollectionHealth(),
     limitation: "The offline launcher enables bounded private file logging automatically. File observations do not prove a service is currently running. This viewer reads existing logs only; it never enables services, restarts them, or sends log content to AI or the cloud.",
   };
+  let journal;
+  if (process.env.GP_API_AUDIT_JOURNAL_ENABLED !== "1") {
+    journal = { state: "disabled" as const, observedAt: null, terminalPending: null, unfinished: null, limited: false, oldestStartedAt: null };
+  } else {
+    try {
+      const { readApiOperationJournalHealth } = await import("./apiOperationJournal.js");
+      journal = await readApiOperationJournalHealth();
+    } catch {
+      journal = { state: "unavailable" as const, observedAt: new Date().toISOString(), terminalPending: null,
+        unfinished: null, limited: false, oldestStartedAt: null };
+    }
+  }
+  const auditCollection = { ...result.auditCollection, journal };
+  if (journal.state === "unavailable" || (journal.terminalPending ?? 0) > 0 || (journal.unfinished ?? 0) > 0)
+    auditCollection.state = "attention-required";
+  auditCollection.limitation += ` Journal readback: ${journal.state}; terminal pending ${journal.terminalPending ?? "unknown"}, unfinished ${journal.unfinished ?? "unknown"}. At most 100 oldest undelivered entries are summarized; counts are lower bounds when limited=${journal.limited}. This host-wide metadata is for the verified local operator only; no replay, DDL or activation is performed. Governor recovery: last observed ${auditCollection.recovery.observedAt ?? "not observed"}, failed passes ${auditCollection.recovery.failedPasses}, unknowns retained ${auditCollection.recovery.unknownRetained}. Neither service uptime nor an empty observed backlog proves complete audit capture.`;
   let dirStat;
   try { dirStat = await fs.lstat(directory); }
-  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return result; throw error; }
+  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return { ...result, auditCollection }; throw error; }
   if (!dirStat.isDirectory() || dirStat.isSymbolicLink() || !privateOwned(dirStat)) throw new Error("UNSAFE_LOG_DIRECTORY");
   const canonicalDirectory = await fs.realpath(directory);
   for (const name of NATIVE_HUB_LOG_FILES) {
@@ -41,7 +57,7 @@ export async function readNativeHubLogs(selectedFile = "api-server.log", directo
   let before;
   const filename = path.join(canonicalDirectory, selectedFile);
   try { before = await fs.lstat(filename); }
-  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return result; throw error; }
+  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return { ...result, auditCollection }; throw error; }
   if (!safeFile(before)) throw new Error("UNSAFE_LOG_FILE");
   const handle = await fs.open(filename, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
@@ -63,6 +79,6 @@ export async function readNativeHubLogs(selectedFile = "api-server.log", directo
     result.truncated = start > 0 || lines.length > MAX_LINES;
     result.content = lines.slice(-MAX_LINES).join("\n");
     result.fileAvailable = true;
-    return result;
+    return { ...result, auditCollection };
   } finally { await handle.close(); }
 }

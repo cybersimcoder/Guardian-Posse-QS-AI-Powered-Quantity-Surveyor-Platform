@@ -77,12 +77,16 @@ export function NativeHubLogsPanel() {
       <p className="mt-2">Observed state: <strong>{logs.data.auditCollection.state}</strong></p>
       <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div><dt>Committed events</dt><dd>{logs.data.auditCollection.committed}</dd></div>
-        <div><dt>Failed collections</dt><dd>{logs.data.auditCollection.failed}</dd></div>
-        <div><dt>Pending collections</dt><dd>{logs.data.auditCollection.pending}</dd></div>
+        <div><dt>Failed / unconfirmed deliveries</dt><dd>{logs.data.auditCollection.failed}</dd></div>
+        <div><dt>Pending deliveries</dt><dd>{logs.data.auditCollection.pending}</dd></div>
         <div><dt>Unsigned audit events</dt><dd>{logs.data.auditCollection.unsigned}</dd></div>
         <div><dt>Unsigned AUR receipts</dt><dd>{logs.data.auditCollection.unsignedReceipts}</dd></div>
       </dl>
-      {(logs.data.auditCollection.failed > 0 || logs.data.auditCollection.unsigned > 0 || logs.data.auditCollection.unsignedReceipts > 0) &&
+      {logs.data.auditCollection.capture && <p className="mt-3">
+        HTTP capture starts: {logs.data.auditCollection.capture.started ?? 0}; completed responses: {logs.data.auditCollection.capture.completed ?? 0}; interrupted responses: {logs.data.auditCollection.capture.interrupted ?? 0}.
+        {" "}Stage warnings — capacity: {logs.data.auditCollection.capture.capacity ?? 0}; admission: {logs.data.auditCollection.capture.admission ?? 0}; terminal storage: {logs.data.auditCollection.capture.terminal ?? 0}; journal delivery: {logs.data.auditCollection.capture["delivery-pending"] ?? 0}; direct delivery: {logs.data.auditCollection.capture["non-durable-delivery"] ?? 0}.
+      </p>}
+      {(logs.data.auditCollection.state === "attention-required" || logs.data.auditCollection.failed > 0 || logs.data.auditCollection.unsigned > 0 || logs.data.auditCollection.unsignedReceipts > 0) &&
         <p role="alert" className="mt-3 text-amber-300">Audit evidence needs attention. Successful later writes do not clear earlier failures. Retained unsigned records are not authenticated receipts.</p>}
       <p className="mt-3 text-xs text-slate-400">Process started: {logs.data.auditCollection.startedAt}. Last commit: {logs.data.auditCollection.lastCommittedAt ?? "not observed"}. Last failure: {logs.data.auditCollection.lastFailureAt ?? "not observed"}.</p>
       <p className="mt-3 text-xs text-slate-400">{logs.data.auditCollection.limitation}</p>
