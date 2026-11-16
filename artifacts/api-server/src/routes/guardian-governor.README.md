@@ -39,6 +39,25 @@ results from current server data rather than local approval flags.
 Deployments must provision the tables with
 `pnpm --filter @workspace/db run push` (no startup DDL is performed).
 
+## Project deletion and retained history
+
+`DELETE /api/projects/:id` refuses deletion with HTTP 409
+`governance_retention_required` when any Governor receipt, proposal, approval,
+policy, agent or tool remains. Revoked and inactive records still count.
+Authorization, the history checks and deletion share a transaction. The parent
+project is locked `FOR UPDATE` before the checks: an in-flight foreign-key
+writer must finish first, and a later writer cannot race the final deletion.
+Unavailable history storage prevents deletion; it is never treated as empty.
+The existing air-monitoring retention conflict remains unchanged.
+
+Retain the project and its evidence pending a separately approved retention
+process. This change does not create an archive, tombstone, purge exception or
+administrator bypass. It does not alter database constraints, apply a migration
+or protect against direct SQL, privileged deletion or other database writers
+outside this API. Existing cascading foreign keys still require a separately
+reviewed database-retention change before installation-wide retention can be
+claimed. API protection is not WORM storage or signed-release acceptance.
+
 Future adapters require an explicit allowlisted implementation, deterministic
 input/output contract, resource limits, tests, and a receipt-backed rollback
 or failure model; arbitrary shell, network, email, payment, and delete
@@ -110,6 +129,9 @@ exit. It does not provision or mutate the application's normal database.
 The integration suite uses two HTTP instances and independent PostgreSQL
 sessions. Controlled adapter barriers and observed PostgreSQL lock waiters
 verify execution/replay, agent/tool revocation, and policy replacement ordering.
+The project-retention suite verifies exact receipt preservation, history-free
+deletion and a parent-lock wait behind an uncommitted Governor foreign-key
+writer, followed by refusal to cascade the newly committed history.
 It also verifies concurrent first approvals and approval retries, canonical
 JSON and JSON-null persistence, payload/lease rejection, expiry, receipt-chain
 consistency, and receipt-insertion failure rollback.
