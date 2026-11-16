@@ -51,6 +51,20 @@ Deliver changes as a separately signed candidate; a fixture pass does not
 establish live Google proxy acceptance. Never retain authentication redirect
 URLs or their state parameters in project files.
 
+For a browser-only correction with an unchanged signed API archive, preserve
+the existing running API and database instead of repeating initial activation.
+
+**Why:** The first-install controller creates release-specific secrets and
+provisions the database and administrator. Reusing it for an established pilot
+would conflict with the explicit requirement to preserve working credentials,
+data and immutable controls.
+
+**How to apply:** Admit a separately versioned web service, derive its gateway
+from authenticated signed bytes, retain the qualified sandbox, and serialize
+the web switch with the existing activation lock. Keep the old web service as
+the rollback target and report failed restoration explicitly. API, identity,
+schema and host-boot changes require their own scope and acceptance.
+
 Use the existing **Guardian Posse Platform** Google Cloud project,
 immutable project ID **`creatorvault-467515`**, for the cloud-hosted GP release.
 Keep the separate GP receiver project **`cpwe-ai-pcaas`** excluded.

@@ -5002,3 +5002,17 @@ mtime_ms = 1794799536157
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a63db3ae-7e8f-4e5d-a8e5-d589b557be66/e9663660-bab3-4937-be9e-291941133b06"
 storage_version_token = "1794799678041087"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "HyrNc3UBTSXuDOx5fLkCa"
+uri = "file://generated-artifacts/gp-cloud-web-only-update.zip"
+type = "unspecified"
+title = "Signed VM browser correction — web-only update"
+description = "Verified 49.5 MB update for gp-cloud-pilot-1. Reuses the existing API archive; no database initialization, account prompts or API restart."
+logical_id = "3a888c0c-abad-421d-bf96-aac8782b276d"
+content_hash = "sha256:0cbe540923d7040e037a50328d0a8adbcdb2a299a5e2360c9ce8408962a4f1c1"
+size = 49488426
+mtime_ms = 1794800430644
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3a888c0c-abad-421d-bf96-aac8782b276d/cf8e9c43-9767-44b3-b229-e017955cc7c6"
+storage_version_token = "1794800525964950"
+content_type = "application/octet-stream"
