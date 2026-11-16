@@ -52,11 +52,29 @@ The existing air-monitoring retention conflict remains unchanged.
 
 Retain the project and its evidence pending a separately approved retention
 process. This change does not create an archive, tombstone, purge exception or
-administrator bypass. It does not alter database constraints, apply a migration
-or protect against direct SQL, privileged deletion or other database writers
-outside this API. Existing cascading foreign keys still require a separately
-reviewed database-retention change before installation-wide retention can be
-claimed. API protection is not WORM storage or signed-release acceptance.
+administrator bypass.
+
+The six Governor project foreign keys now declare `ON DELETE RESTRICT`.
+In a schema with those constraints installed, direct SQL project deletion also
+fails with a PostgreSQL integrity violation whenever any of these records remains, including
+revoked registrations and inactive policies. An entire multi-project deletion
+rolls back if any selected project is retained. History-free projects can still
+be deleted. PostgreSQL serializes competing parent deletions and child inserts;
+this does not depend on using the HTTP route.
+
+Existing databases require a **separately approved schema deployment**; merging
+source does not replace installed constraints. The reviewed migration is
+`lib/db/scripts/retain-governor-project-history.sql`. Its prerequisites,
+locking, verification and recovery boundaries are documented in
+`lib/db/scripts/retain-governor-project-history.md`. Do not execute it on startup
+or silently apply it through an installer. Until deployed constraints have been
+independently read back, database-level protection remains unverified.
+
+This prevents cascading project deletion, not direct deletion or modification
+of Governor rows, `TRUNCATE ... CASCADE`, disabled triggers/constraints, or
+schema-owner/superuser tampering. It is not append-only/WORM storage, an approved
+retention duration, a purge workflow, backup/recovery acceptance or signed-release
+readiness. Separate role/privilege and evidence-custody controls remain necessary.
 
 Future adapters require an explicit allowlisted implementation, deterministic
 input/output contract, resource limits, tests, and a receipt-backed rollback
@@ -132,6 +150,13 @@ verify execution/replay, agent/tool revocation, and policy replacement ordering.
 The project-retention suite verifies exact receipt preservation, history-free
 deletion and a parent-lock wait behind an uncommitted Governor foreign-key
 writer, followed by refusal to cascade the newly committed history.
+The database-retention suite tests all six actual schema constraints using direct
+SQL, both concurrent ordering outcomes and atomic multi-project denial. It also
+executes the delivered migration in private fixture schemas: legacy cascades
+reproduce the loss before rollback, migration preserves evidence and is repeatable,
+and missing/drifted structures roll back the entire migration. Fixture cleanup
+explicitly deletes only its own Governor rows before removing its projects;
+it is not a production purge procedure.
 It also verifies concurrent first approvals and approval retries, canonical
 JSON and JSON-null persistence, payload/lease rejection, expiry, receipt-chain
 consistency, and receipt-insertion failure rollback.

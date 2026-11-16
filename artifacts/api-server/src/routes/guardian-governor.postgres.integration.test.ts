@@ -278,7 +278,13 @@ afterAll(async () => {
   for (const listener of listeners) {
     await new Promise<void>((resolve, reject) => listener.server.close((error) => error ? reject(error) : resolve()));
   }
-  if (projectIds.length) await pool.query("DELETE FROM qs_projects WHERE id = ANY($1::int[])", [projectIds]);
+  if (projectIds.length) {
+    for (const table of [
+      "guardian_governor_receipts", "guardian_governor_approvals", "guardian_governor_proposals",
+      "guardian_governor_policies", "guardian_governor_agents", "guardian_governor_tools",
+    ]) await pool.query(`DELETE FROM ${table} WHERE project_id = ANY($1::int[])`, [projectIds]);
+    await pool.query("DELETE FROM qs_projects WHERE id = ANY($1::int[])", [projectIds]);
+  }
   await pool.end();
 }, 20_000);
 

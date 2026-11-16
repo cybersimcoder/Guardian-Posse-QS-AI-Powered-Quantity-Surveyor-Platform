@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "af954ea4569c5ee53aecb00e4269fa1bd0f58437",
+  "workspaceCommit": "d12302a4eb5a3386e79cd10887e654837dec34a4",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "97ddb427c975a3136cbc6e880b624062e7b5a940013cda29fed6a845c70310b8",
+  "inventorySha256": "43c77dc0671bcacbe72cd3296067da55c47523167696daee689bf79480083098",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1895,8 +1895,8 @@
     {
       "path": "artifacts/api-server/scripts/test-guardian-governor-postgres.sh",
       "mode": "100644",
-      "bytes": 2186,
-      "sha256": "1ea505b5a04d06fdacd64ec553cd7d489af9f64fdc4cfe83e6095d295304e65a"
+      "bytes": 2246,
+      "sha256": "9ad8779a86fdf661d30a5c1c339defcb64bf73403e9a48818430e8acbcc0c762"
     },
     {
       "path": "artifacts/api-server/scripts/test-local-governor-postgres.sh",
@@ -6299,14 +6299,20 @@
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.postgres.integration.test.ts",
       "mode": "100644",
-      "bytes": 53485,
-      "sha256": "69b1957b740442b7de5db1494148335b13d27ca59022b7b8973c1591f2d5674e"
+      "bytes": 53807,
+      "sha256": "2c4359944fb98dcb78dd9ec0245dd50d352609c1102324c27c7d10bbd40d28ef"
     },
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.README.md",
       "mode": "100644",
-      "bytes": 9095,
-      "sha256": "94097bd0be79e6d99a77c325813a182d1e02cce126c975b2b348ec9251c4ed38"
+      "bytes": 10706,
+      "sha256": "c18b9f10aba5bdd166bc69933c44c842b0026650d291090d71bc44be6c8caf38"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/guardian-governor.retention.postgres.test.ts",
+      "mode": "100644",
+      "bytes": 11083,
+      "sha256": "ace618939499e38a862abc97da6c7612beab544a3e3436feb2244afd212827f8"
     },
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.smoke.test.ts",
@@ -8315,8 +8321,8 @@
     {
       "path": "artifacts/api-server/src/routes/projects.retention.postgres.test.ts",
       "mode": "100644",
-      "bytes": 4978,
-      "sha256": "5ef0fd731c86cd5343ea7d3671344fc1f5f46de2fc8c3fa488041054d1d1eef6"
+      "bytes": 5200,
+      "sha256": "c68b5e8096cd482506537c78c95bff5c1f85761440b7c3a8b219daa9cc781ac4"
     },
     {
       "path": "artifacts/api-server/src/routes/projects.retention.test.ts",
@@ -46461,6 +46467,18 @@
       "sha256": "6db292855e2e1407c6b3e42eac432c6a5ea7f486c5c1c37f6370d896f62e9493"
     },
     {
+      "path": "lib/db/scripts/retain-governor-project-history.md",
+      "mode": "100644",
+      "bytes": 3989,
+      "sha256": "35a421febb015d73d25ce77f6e8301b6a45e611790860bbe59efd8558b2a2ec6"
+    },
+    {
+      "path": "lib/db/scripts/retain-governor-project-history.sql",
+      "mode": "100644",
+      "bytes": 2273,
+      "sha256": "0f3c0b0887f5169b38fe71ee33fc8214575615b4e41ffdc4f81149c54a698541"
+    },
+    {
       "path": "lib/db/src/index.ts",
       "mode": "100644",
       "bytes": 2561,
@@ -46595,8 +46613,8 @@
     {
       "path": "lib/db/src/schema/guardian-governor.ts",
       "mode": "100644",
-      "bytes": 6005,
-      "sha256": "e19ebf062a5d9bbf7ab73c9bc73982c6a0f8cd0cc1155d8c86eb8e8731afd3cf"
+      "bytes": 6011,
+      "sha256": "6d39047b9b6b8437e40a350e3fa91f27b904cc58fd777106fec99265651a31ee"
     },
     {
       "path": "lib/db/src/schema/index.ts",
