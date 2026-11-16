@@ -3,6 +3,19 @@ name: Guardian Posse Google Cloud target
 description: Approved existing project, preservation rules, and synthetic-first signed cloud release scope
 ---
 
+Do not rely on a Library card or embedded HTML download button as the only
+operator handoff for cloud signing metadata.
+
+**Why:** The operator reported no usable manifest download, then reported that
+the replacement HTML button did not work. Standalone Chromium successfully
+downloaded the embedded file, which did not establish download availability
+inside the operator's actual Library/preview.
+
+**How to apply:** Offer a readable no-download Cloud Shell path for small
+metadata when possible, binding both existing and reconstructed bytes to
+independently reviewed digests. This is not permission to reconstruct
+executables, bypass publisher signing or edit an installed release.
+
 Qualify the complete browser login-to-session sequence through the actual
 Cloud Shell proxy, including application bearer authorization.
 
