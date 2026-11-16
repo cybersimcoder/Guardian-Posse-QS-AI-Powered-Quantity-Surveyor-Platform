@@ -40,7 +40,7 @@ vi.mock("../lib/guardian-governor.js", async (importOriginal) => {
   };
 });
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   db, pool, guardianAgentsTable, guardianToolsTable, guardianPoliciesTable,
   guardianApprovalsTable, guardianProposalsTable, guardianGovernorReceiptsTable,
@@ -498,6 +498,99 @@ integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
     expect(registered).toHaveLength(1);
     expect((await request("POST", `/tools/${input.toolId}/revoke`, { projectId })).status).toBe(200);
     expect((await postJson("/tools", input)).response.status).toBe(409);
+  });
+
+  it("exports one read-only repeatable snapshot while a concurrent revocation commits", async () => {
+    const proposal = await createProposal("snapshot-revocation");
+    await approve(proposal.proposalId);
+    const before = await receipts();
+    const runTransaction = db.transaction.bind(db);
+    let writerCommitted = false;
+    const snapshot = vi.spyOn(db, "transaction").mockImplementationOnce((work, config) =>
+      runTransaction(async tx => {
+        const settings = await tx.execute(sql`SELECT current_setting('transaction_isolation') AS isolation,
+          current_setting('transaction_read_only') AS read_only`);
+        expect(settings.rows[0]).toEqual({ isolation: "repeatable read", read_only: "on" });
+        expect((await request("POST", "/agents/agent-a/revoke", { projectId }, { instance: secondListener })).status).toBe(200);
+        writerCommitted = true;
+        return work(tx);
+      }, config));
+    try {
+      const response = await request("GET", `/evidence?projectId=${projectId}`);
+      expect(response.status).toBe(200);
+      const document = await response.json();
+      expect(writerCommitted).toBe(true);
+      expect(document.agents.find((agent: any) => agent.agentId === "agent-a").status).toBe("active");
+      expect(document.proposals.find((row: any) => row.proposalId === proposal.proposalId).state).toBe("pending");
+      expect(document.receiptIds).toEqual(document.approvals.map((row: any) => row.receiptId));
+      expect(document.receipts.map((row: any) => row.receiptHash)).toEqual(before.map(row => row.receiptHash));
+      expect(document.chainHead).toBe(before.at(-1)!.receiptHash);
+      verifyReceiptChain(document.receipts);
+    } finally { snapshot.mockRestore(); }
+    const current = await (await request("GET", `/evidence?projectId=${projectId}`)).json();
+    expect(current.agents.find((agent: any) => agent.agentId === "agent-a").status).toBe("revoked");
+    expect(current.proposals.find((row: any) => row.proposalId === proposal.proposalId).state).toBe("invalidated");
+    expect(current.receipts.at(-1).eventType).toBe("agent.revoke");
+    expect(current.chainHead).not.toBe(before.at(-1)!.receiptHash);
+    verifyReceiptChain(current.receipts);
+  });
+
+  it("rechecks export ownership inside the evidence snapshot after the outer guard", async () => {
+    const runTransaction = db.transaction.bind(db);
+    const snapshot = vi.spyOn(db, "transaction").mockImplementationOnce(async (work, config) => {
+      await db.update(projectsTable).set({ ownerEmail: OTHER_OWNER }).where(eq(projectsTable.id, projectId));
+      return runTransaction(work, config);
+    });
+    try {
+      const response = await request("GET", `/evidence?projectId=${projectId}`);
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ ok: false, error: "project unavailable" });
+    } finally { snapshot.mockRestore(); }
+    expect((await request("GET", `/evidence?projectId=${projectId}`, undefined, { actor: "other-owner" })).status).toBe(200);
+    expect((await request("GET", `/evidence?projectId=${projectId}`, undefined, { actor: "admin" })).status).toBe(200);
+  });
+
+  it("fails closed on snapshot query failure and releases the transaction for later exports", async () => {
+    const runTransaction = db.transaction.bind(db);
+    const snapshot = vi.spyOn(db, "transaction").mockImplementationOnce((work, config) =>
+      runTransaction(async tx => {
+        await tx.execute(sql`SELECT 1 / 0`);
+        return work(tx);
+      }, config));
+    try {
+      const response = await request("GET", `/evidence?projectId=${projectId}`);
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ ok: false, error: "evidence unavailable" });
+    } finally { snapshot.mockRestore(); }
+    expect((await request("GET", `/evidence?projectId=${projectId}`)).status).toBe(200);
+  });
+
+  it("bounds a blocked export read without sending partial evidence or blocking later exports", async () => {
+    const blocker = await pool.connect();
+    try {
+      await blocker.query("BEGIN");
+      await blocker.query("LOCK TABLE guardian_governor_tools IN ACCESS EXCLUSIVE MODE");
+      const response = await request("GET", `/evidence?projectId=${projectId}`);
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ ok: false, error: "evidence unavailable" });
+    } finally {
+      await blocker.query("ROLLBACK");
+      blocker.release();
+    }
+    expect((await request("GET", `/evidence?projectId=${projectId}`)).status).toBe(200);
+  });
+
+  it("exports an owned project with no Governor history as the unchanged empty v1 document", async () => {
+    const [empty] = await db.insert(projectsTable).values({
+      name: "Empty export snapshot fixture", ownerEmail: OWNER, status: "active",
+    }).returning({ id: projectsTable.id });
+    projectIds.push(empty.id);
+    const response = await request("GET", `/evidence?projectId=${empty.id}`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      exportFormat: "guardian-governor-v1", projectId: empty.id, agents: [], tools: [],
+      policies: [], proposals: [], approvals: [], receipts: [], receiptIds: [], chainHead: GOVERNOR_GENESIS_HASH,
+    });
   });
 
   it("takes an empty project through explicit setup, approval, execution and evidence export", async () => {

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c188fb7a95129267b54f32e92729ba28cb52bfaa",
+  "workspaceCommit": "e1114c0a6daa78e317d16d4dd204abbd6482f5c9",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "d004e5d3efb0ea13d5ac55853404ddcab03a2eef88eb1c15777e55a1df11eec5",
+  "inventorySha256": "d8635fef3a20a28673e1a76c2f80384c64683988a23e73defc4d7e90a69610ae",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -6311,8 +6311,8 @@
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.postgres.integration.test.ts",
       "mode": "100644",
-      "bytes": 62012,
-      "sha256": "f5dd97669b85da5f8e71f2f8e341a12d260eb92b24ad7f334d75779caecde6da"
+      "bytes": 67293,
+      "sha256": "7d306c44e1885d437cb005a50e5b8a2ecc475087e42b8e00a7bcb9eeb98bf7a0"
     },
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.README.md",
@@ -6335,8 +6335,8 @@
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.ts",
       "mode": "100644",
-      "bytes": 45123,
-      "sha256": "1c7622896867edd5d893a5d901110282968eb3f9d15b3c8063dd55c18cc3f6c2"
+      "bytes": 45817,
+      "sha256": "54993f46f24bf8460bb5867f58b4d7e14e9a875e36128c066f7118c31b053b45"
     },
     {
       "path": "artifacts/api-server/src/routes/hak5-bbw.smoke.test.ts",
@@ -40217,8 +40217,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 281657,
-      "sha256": "c6a35c27535ef7914e8905a42272bbfc8e05c10c66016bf857e5ff63d7ab56a8"
+      "bytes": 283207,
+      "sha256": "5a6e788fa07decb744dd5d69a1c8680ac93e234c698f9660367fc268c6c836a7"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
