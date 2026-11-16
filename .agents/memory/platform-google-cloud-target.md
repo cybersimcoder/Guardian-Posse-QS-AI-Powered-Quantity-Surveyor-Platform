@@ -20,6 +20,21 @@ provisioning or signing. Keep service/entrypoint readiness distinct from fresh
 interactive browser-login acceptance, full product qualification, and host-boot
 enablement; successful resume alone establishes none of those.
 
+Validate browser authentication through the actual access proxy, not only
+loopback HTTP probes or a protocol fixture.
+
+**Why:** After service readiness succeeded, the operator reported a browser
+login fetch failure. The retained browser implementation omitted cookies from
+same-origin requests, while the retained API policy rejected Cloud Shell
+preview origins. These are access-path compatibility risks; confirm the
+operator's actual browser hostname before attributing a specific failure.
+
+**How to apply:** Distinguish a proxy's transport-authentication cookies from
+the application's VM-local account authority. Preserve token-verified local
+identity and the existing signed release. Never solve proxy compatibility by
+opening public ports, permitting arbitrary origins, bypassing login, resetting
+accounts or editing installed immutable release files.
+
 Use the existing **Guardian Posse Platform** Google Cloud project,
 immutable project ID **`creatorvault-467515`**, for the cloud-hosted GP release.
 Keep the separate GP receiver project **`cpwe-ai-pcaas`** excluded.
