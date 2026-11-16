@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "d12302a4eb5a3386e79cd10887e654837dec34a4",
+  "workspaceCommit": "e82da7bc0344547ee2c8ecd272fcd2bf1de444ec",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "43c77dc0671bcacbe72cd3296067da55c47523167696daee689bf79480083098",
+  "inventorySha256": "271db041e36951c8c62ac89583fb7c1bdfa75ad36c2ba4cd989ac126ab122ef1",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1849,6 +1849,12 @@
       "mode": "100644",
       "bytes": 2129,
       "sha256": "31ee9f56e76761b9a120fef799e93b336de3b5a2709dca0cff2df52efca6c7ce"
+    },
+    {
+      "path": "artifacts/api-server/scripts/replay-api-operation-audit.ts",
+      "mode": "100644",
+      "bytes": 895,
+      "sha256": "75c36f24eb46155a5d0d26af61978c3fa7af01b40e98e266dff946e46e8457d6"
     },
     {
       "path": "artifacts/api-server/scripts/runtime-import-contract.mjs",
@@ -3873,6 +3879,12 @@
       "sha256": "88c40ac74b378fa0c241312618a71f471f30ca2fbd8530013516a80e68b0bd94"
     },
     {
+      "path": "artifacts/api-server/src/middleware/security.audit.test.ts",
+      "mode": "100644",
+      "bytes": 6801,
+      "sha256": "022bfea2e63364dd4969a36bbc3f9abc678248b8e25ce94283222693b53070a4"
+    },
+    {
       "path": "artifacts/api-server/src/middleware/security.optionalAuth.test.ts",
       "mode": "100644",
       "bytes": 3719,
@@ -3881,8 +3893,8 @@
     {
       "path": "artifacts/api-server/src/middleware/security.ts",
       "mode": "100644",
-      "bytes": 22496,
-      "sha256": "eb103a41445132489ff051a2abc7eed38d746c5e8674e4ae60e2b9140be63842"
+      "bytes": 24024,
+      "sha256": "54e6a091cb005539ffa9be04ae1d07686c19551255c9a924c444f018f5e548bb"
     },
     {
       "path": "artifacts/api-server/src/middleware/spiderclawLocalRuntime.test.ts",
@@ -10601,8 +10613,20 @@
     {
       "path": "artifacts/api-server/src/services/apiOperationEvidence.ts",
       "mode": "100644",
-      "bytes": 1672,
-      "sha256": "b9ec1ba0a5750b862901c9b13970a50f75d814413ab33ab0aa838e83888e7c85"
+      "bytes": 2899,
+      "sha256": "e4e7ea6ec149b0a8ac6b8f8c2102c4ab36510bf478ca80267f79f46cf18aec24"
+    },
+    {
+      "path": "artifacts/api-server/src/services/apiOperationJournal.postgres.test.ts",
+      "mode": "100644",
+      "bytes": 10017,
+      "sha256": "b4d2e5144246b5493c37261bfbd37294a1d386a882299b310fe4739180c883b3"
+    },
+    {
+      "path": "artifacts/api-server/src/services/apiOperationJournal.ts",
+      "mode": "100644",
+      "bytes": 3467,
+      "sha256": "40f2ce00ed7fa352bbe276415a1e407c3a63645639ccd2e117573d3f8803f21b"
     },
     {
       "path": "artifacts/api-server/src/services/apolloQueryBuilder.smoke.test.ts",
@@ -10733,8 +10757,8 @@
     {
       "path": "artifacts/api-server/src/services/auditEvidenceSources.ts",
       "mode": "100644",
-      "bytes": 7782,
-      "sha256": "8a0518a310c118114943aa7c4edc5b0f46557462f952190546adc557a9a9d096"
+      "bytes": 7998,
+      "sha256": "367f84702309b008a7f031866fd3babd4664ae7da6864300658ab174b017e51f"
     },
     {
       "path": "artifacts/api-server/src/services/auditTrailReceipt.smoke.test.ts",
@@ -46461,6 +46485,18 @@
       "sha256": "42f25488a3f1c9931b43d53ac2b3d4741d13b0e8cdc9c289d71726a291e8980b"
     },
     {
+      "path": "lib/db/scripts/create-api-operation-journal.md",
+      "mode": "100644",
+      "bytes": 6167,
+      "sha256": "0f8cccd39c8f975648d2aec472710abb5872fa39d6fbfcff5f9eb1f7c920c55e"
+    },
+    {
+      "path": "lib/db/scripts/create-api-operation-journal.sql",
+      "mode": "100644",
+      "bytes": 916,
+      "sha256": "7c223b360e532fd86665ab1bccbb9f1fdf490cccd8556251f50000d2b50bd064"
+    },
+    {
       "path": "lib/db/scripts/migrate-loot-artifacts.ts",
       "mode": "100644",
       "bytes": 911,
@@ -46507,6 +46543,12 @@
       "mode": "100644",
       "bytes": 1673,
       "sha256": "eb264f8f1d45e484bae1902d05ac660e2568088f1062012c2b2e65333feea844"
+    },
+    {
+      "path": "lib/db/src/schema/api-operation-journal.ts",
+      "mode": "100644",
+      "bytes": 1275,
+      "sha256": "5af7ab44383f3e855d15fbf96d9dac482e135a242eb0beee827ac26876e2f177"
     },
     {
       "path": "lib/db/src/schema/audit-clock-observations.ts",
@@ -46619,8 +46661,8 @@
     {
       "path": "lib/db/src/schema/index.ts",
       "mode": "100644",
-      "bytes": 2084,
-      "sha256": "37418e0ba9466fd21deeb85e2caa3e7348ff469f388874f5f5b3d7da5112932b"
+      "bytes": 2125,
+      "sha256": "639460dc3b6b33601334493f3f1603a58cd599722cd16ae46bcfb5fa8069e5a7"
     },
     {
       "path": "lib/db/src/schema/installer-pi.ts",
@@ -46847,8 +46889,8 @@
     {
       "path": "lib/governance-documents/aur-integrity.mjs",
       "mode": "100644",
-      "bytes": 14952,
-      "sha256": "c146f5184f6646a104e2ebd46f7bdf6b8dfd5f7a5b14461d163f9c73d5b800f0"
+      "bytes": 15735,
+      "sha256": "b37d5e7b96ee5473923ddcca215206a668e135565012bd06f9f5f1e56c44d233"
     },
     {
       "path": "lib/governance-documents/package.json",
@@ -52859,8 +52901,8 @@
     {
       "path": "scripts/offline/test-aur-integrity.mjs",
       "mode": "100644",
-      "bytes": 10979,
-      "sha256": "d473a481604fbbbbb42e1813cad0ec26b1375245e554401bf3337a9fd19cb34e"
+      "bytes": 12827,
+      "sha256": "f2283993aac2377db1b76cae0e29eec03df7fc2f201ba2ab4e38397f936ae028"
     },
     {
       "path": "scripts/offline/test-build-isolated-mac-hub.cjs",

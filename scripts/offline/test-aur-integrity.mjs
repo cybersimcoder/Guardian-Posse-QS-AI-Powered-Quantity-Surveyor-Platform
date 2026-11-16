@@ -129,6 +129,31 @@ describe("portable full AUR verification", () => {
     input.events = []; assert.equal(verifyAurBundle(input, config()).missingSourceCount, 1);
   });
   it("does not treat an empty archive as verification", () => { assert.equal(verify([]).verdict, "empty"); });
+  it("verifies v3 interrupted observations only as partial, null-status source bindings", () => {
+    const check = change => {
+      const details = { schema: "gp.api-audit.v3", requestId: "interruption", method: "POST", resource: "/fixture",
+        statusCode: null, latencyMs: 1, outcome: "partial", completion: "interrupted",
+        startedAt: "2026-11-16T12:00:00Z", terminalAt: "2026-11-16T12:00:00.001Z", ...change };
+      const rows = [];
+      const receipt = append(rows, { resourceId: "api-audit:1", actionSummaryHash: sha256(canonical(details)) });
+      receipt.outcome = details.outcome; receipt.aurTag = receiptMac(receipt, A);
+      const input = bundle(rows);
+      input.events = [{ id: 1, userEmail: receipt.actor, method: details.method, path: details.resource,
+        statusCode: details.statusCode, latencyMs: details.latencyMs,
+        metadata: { requestId: details.requestId, collection: details.completion === "interrupted"
+          ? "api-response-interrupted" : "api-response-completed", audit: details, receiptPreimage: details } }];
+      return verifyAurBundle(input, config());
+    };
+    assert.equal(check({}).apiBindingsChecked, 1);
+    for (const change of [{ outcome: "success" }, { statusCode: 200 }, { completion: "other" },
+      { startedAt: "unobserved" }, { terminalAt: null }, { latencyMs: -1 }, { latencyMs: 1.5 },
+      { completion: "completed", outcome: "success" }]) {
+      assert.equal(check(change).verdict, "invalid", JSON.stringify(change));
+    }
+    assert.equal(check({ completion: "completed", outcome: "success", statusCode: 204 }).apiBindingsChecked, 1);
+    assert.equal(check({ completion: "completed", outcome: "failure", statusCode: 503 }).apiBindingsChecked, 1);
+    assert.equal(check({ completion: "completed", outcome: "success", statusCode: 99 }).verdict, "invalid");
+  });
 });
 
 describe("offline command", () => {
