@@ -4960,3 +4960,17 @@ mtime_ms = 1794788798389
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a499ef4e-5462-4446-bf89-79b82416c8cf/b3eb172e-208b-433b-9c27-2d2a28c83a87"
 storage_version_token = "1794788852411047"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "sdR4LlhJ4OvdPL4IEm3E3"
+uri = "file://generated-artifacts/gp-cloud-private-browser-update-20261116.zip"
+type = "unspecified"
+title = "Verified browser update and private VM activation"
+description = "About 50 MB. Uses the newly verified publisher signature and reuses the exact API archive already on the existing VM. Includes versioned admission, target checks, and synthetic database/login/restart activation. No credentials included; target execution remains pending."
+logical_id = "e1cc412b-3be1-4bc2-a83b-9407ba4bf112"
+content_hash = "sha256:50b9996e34a6a21aefef3cbae160e4b1771a1c6bba4ce52d20e385a2d4966b71"
+size = 49847082
+mtime_ms = 1794791529396
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e1cc412b-3be1-4bc2-a83b-9407ba4bf112/ba6c2611-514f-4d46-90d9-581f09a11163"
+storage_version_token = "1794791671109926"
+content_type = "application/octet-stream"
