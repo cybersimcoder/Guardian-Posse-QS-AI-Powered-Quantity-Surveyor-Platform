@@ -17,3 +17,4 @@ startup are separate evidence stages; treating them as equivalent misdiagnoses f
 - [Pre-launch failure](autoscale-prelaunch-failure.md) — service creation can fail before the application starts.
 - [Shared API cold-start isolation](shared-api-database-cold-start-isolation.md) — optional route bootstrap failure must not terminate unrelated products.
 - [Publish schema introspection](publish-schema-constraint-introspection.md) — inspect generated migration SQL rather than assuming schema parity.
+- [Publishing footprint evidence](publishing-footprint-evidence.md) — prove final-image exclusions; preserve workspace release authority separately.

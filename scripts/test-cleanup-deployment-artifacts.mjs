@@ -68,8 +68,10 @@ for (const stageStatus of [0, 47]) {
     const dependency = path.join(root, "artifacts/api-server/node_modules/fixture/index.js");
     const buildDependency = path.join(root, "node_modules/build-only/index.js");
     const archive = path.join(root, "desktop/lsoa-agent/release/fixture.pkg");
+    const candidate = path.join(root, "generated-artifacts/old-review/node_modules/fixture/index.js");
+    const manifest = path.join(root, "generated-artifacts/signed-release/release-manifest.json");
     try {
-      for (const file of [marker, dependency, buildDependency, archive]) {
+      for (const file of [marker, dependency, buildDependency, archive, candidate, manifest]) {
         mkdirSync(path.dirname(file), { recursive: true });
         writeFileSync(file, "fixture");
       }
@@ -89,6 +91,10 @@ for (const stageStatus of [0, 47]) {
       assert.equal(existsSync(buildDependency), stageStatus !== 0,
         "Root build dependencies are removed only after successful production staging");
       assert.equal(existsSync(archive), true, "Final native media must survive cleanup");
+      assert.equal(existsSync(candidate), stageStatus !== 0,
+        "Disposable candidate dependencies must not remain in the published image");
+      assert.equal(existsSync(manifest), stageStatus !== 0,
+        "Workspace-only release staging is removed from the image only after successful production staging");
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
 }

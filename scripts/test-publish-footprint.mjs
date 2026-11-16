@@ -21,6 +21,7 @@ try {
   write("node_modules/pkg/index.js", "dependency");
   write("screenshots/approved.png", "data");
   write(".cache/tool.bin", "cache");
+  write("generated-artifacts/review/nested/dependency.js", "workspace-only build copy");
   write("coverage/root-level.bin", "root coverage");
   write(".replitignore", `${PUBLISH_IGNORE_RULES.join("\n")}\n`);
 
@@ -28,6 +29,7 @@ try {
   assert.ok(report.publishPayload.bytes >= 0);
   assert.ok(report.policy.publishIgnoreRules.includes("desktop/lsoa-agent/release/mac-arm64"));
   assert.equal(report.policy.ignoreFileVerified, true);
+  assert.ok(report.policy.publishIgnoreRules.includes("/generated-artifacts/"));
   assert.equal(report.policy.compressionRoots.includes("screenshots"), true);
   assert.equal(report.publishPayload.byCategory["release-staging"].files, 1);
   assert.equal(report.excludedFromPublish.byCategory["release-staging"].files, 1);

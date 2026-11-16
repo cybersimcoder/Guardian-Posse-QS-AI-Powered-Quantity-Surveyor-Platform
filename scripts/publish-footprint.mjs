@@ -39,6 +39,7 @@ export const PUBLISH_IGNORE_RULES = [
   "node_modules",
   ".pythonlibs",
   ".venv",
+  "/generated-artifacts/",
   "desktop/lsoa-agent/release/mac-arm64",
   "desktop/lsoa-agent/release/linux-unpacked",
   "desktop/lsoa-agent/release/linux-arm64-unpacked",
