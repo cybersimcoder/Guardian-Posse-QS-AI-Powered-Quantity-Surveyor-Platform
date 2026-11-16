@@ -70,6 +70,35 @@ Further probe retries stopped. The authenticated Customer Workspaces session,
 existing tunnel, services, and signed release were preserved. No live project
 data was copied, and host boot remains disabled.
 
+### Subsequent execution checkpoint
+
+The operator approved proceeding through correction and full qualification.
+A new independent local check served the exact pinned QS archive through the
+signed Python gateway over real loopback HTTP, rather than fulfilling JavaScript
+requests through a browser mock. Chromium rendered the VM-local login form in
+2,751 ms, fetched all 18,064,730 module bytes with the expected SHA-256, and
+reported no page errors. External requests were blocked by the local harness.
+This establishes a local startup/delivery baseline, not Google-path or
+authenticated API acceptance.
+
+Reproduce that local check with:
+
+```sh
+node scripts/cloud/qualify-cloudshell-http-delivery.mjs \
+  generated-artifacts/gp-cloud-application-auth-candidate \
+  ecb1419c84273580d815031fbb2c0372794f53d334b04a9d0b79edbc44416072
+```
+
+The remote browser notebook subsequently reported that its session had expired.
+The prior Google, Cloud Shell, and VM-local browser sessions are no longer
+available to the automation; this does not establish any change to the VM.
+The planned independent browser-file download was **not performed**.
+One freshly prepared Google sign-in handoff timed out. A read-only follow-up
+still showed Google's empty identifier page, not an authenticated Console.
+No additional handoff was opened automatically and no remote commands or
+mutations followed. Google authentication must be restored before remote
+qualification, signing, installation, or data transfer can continue.
+
 ## Not yet production acceptance
 
 The installed correction is **not yet production-qualified**. Still required:
@@ -104,5 +133,9 @@ Do not rerun the successful launcher to resolve a browser sign-in problem.
 - Local tests:
   `python3 scripts/cloud/test-stage-web-successor.py` and
   `python3 scripts/cloud/test-web-only-update.py` — 21 passing tests.
+- Independent real-HTTP local startup evidence:
+  `generated-artifacts/cloudshell-browser-qa/http-delivery/ecb1419c84273580d815031fbb2c0372794f53d334b04a9d0b79edbc44416072/report.json`.
+- HTTP-delivery harness rejection tests:
+  `node --test scripts/cloud/test-cloudshell-http-delivery.mjs`.
 
 The observations report is not itself a signed acceptance receipt.
