@@ -17,7 +17,8 @@ vi.mock("@workspace/db", async importOriginal => {
   return { ...original, pool, db: drizzle(pool) };
 });
 import { pool } from "@workspace/db";
-import { beginApiOperation, retainApiOperation, deliverApiOperation, replayApiOperations } from "./apiOperationJournal.js";
+import { beginApiOperation, retainApiOperation, deliverApiOperation, replayApiOperations, readApiOperationJournalHealth } from "./apiOperationJournal.js";
+import { readAuditCollectionHealth } from "./auditCollectionHealth.js";
 import { ensureAuditEvidenceSchema } from "./auditEvidenceSchema.js";
 import { verifyStoredAur } from "./aurVerification.js";
 
@@ -61,12 +62,17 @@ describe.runIf(enabled)("durable API journal in a verified disposable PostgreSQL
     expect((await pool.query("SELECT * FROM qs_audit_logs")).rows).toHaveLength(0);
   });
   it("commits the log, bound keyed receipt and delivery marker atomically", async () => {
+    const before = readAuditCollectionHealth();
     const input = fixture(); await beginApiOperation(input); await retainApiOperation(input);
     expect(await deliverApiOperation(input.requestId)).toBe(true);
     const [row] = (await pool.query("SELECT * FROM gp_api_operation_journal")).rows;
     expect(row.delivered_at).toBeInstanceOf(Date); expect(row.audit_event_id).toBeGreaterThan(0);
     expect(JSON.stringify(row)).not.toContain("not-retained");
     expect(await verifyStoredAur()).toMatchObject({ errors: [], apiBindingsChecked: 1, verifiedCount: 1 });
+    const after = readAuditCollectionHealth();
+    expect(after.committed - before.committed).toBe(1);
+    expect(after.unsigned - before.unsigned).toBe(1);
+    expect(after.unsignedReceipts - before.unsignedReceipts).toBe(0);
   });
   it("binds an interruption to a partial receipt, never an invented 200 or 499", async () => {
     const input = { ...fixture(), completion: "interrupted" as const, statusCode: null };
@@ -87,6 +93,7 @@ describe.runIf(enabled)("durable API journal in a verified disposable PostgreSQL
     expect(await verifyStoredAur()).toMatchObject({ errors: [], apiBindingsChecked: 1 });
   });
   it("rolls back a log when receipt storage fails, then replays the retained terminal observation", async () => {
+    const before = readAuditCollectionHealth();
     const input = fixture(); await retainApiOperation(input);
     await pool.query(`CREATE FUNCTION reject_fixture_receipt() RETURNS trigger LANGUAGE plpgsql AS
       $$ BEGIN RAISE EXCEPTION 'synthetic receipt failure'; END $$;
@@ -94,6 +101,8 @@ describe.runIf(enabled)("durable API journal in a verified disposable PostgreSQL
       FOR EACH ROW EXECUTE FUNCTION reject_fixture_receipt()`);
     await expect(deliverApiOperation(input.requestId)).rejects.toThrow();
     expect((await pool.query("SELECT * FROM qs_audit_logs")).rows).toHaveLength(0);
+    expect(readAuditCollectionHealth().committed).toBe(before.committed);
+    expect(readAuditCollectionHealth().failed - before.failed).toBe(1);
     expect((await pool.query("SELECT delivered_at FROM gp_api_operation_journal")).rows[0].delivered_at).toBeNull();
     expect(await replayApiOperations()).toMatchObject({ failed: 1, delivered: 0 });
     await pool.query("DROP FUNCTION reject_fixture_receipt() CASCADE");
@@ -101,12 +110,31 @@ describe.runIf(enabled)("durable API journal in a verified disposable PostgreSQL
     expect(await verifyStoredAur()).toMatchObject({ errors: [], apiBindingsChecked: 1 });
   });
   it("does not duplicate a committed event on retry or concurrent replay", async () => {
+    const before = readAuditCollectionHealth();
     const input = fixture(); await retainApiOperation(input);
     const results = await Promise.all([deliverApiOperation(input.requestId), deliverApiOperation(input.requestId)]);
     expect(results.filter(Boolean)).toHaveLength(1);
     expect(await deliverApiOperation(input.requestId)).toBe(false);
     expect((await pool.query("SELECT * FROM qs_audit_logs")).rows).toHaveLength(1);
     expect((await pool.query("SELECT * FROM audit_trail_receipts")).rows).toHaveLength(1);
+    expect(readAuditCollectionHealth().committed - before.committed).toBe(1);
+    expect(readAuditCollectionHealth().skipped - before.skipped).toBe(2);
+  });
+  it("reads at most 100 oldest undelivered entries without mutating or exposing request content", async () => {
+    const first = fixture(); await beginApiOperation(first);
+    const terminal = { ...fixture(), startedAt: new Date("2026-11-16T12:00:01Z") };
+    await retainApiOperation(terminal);
+    const before = (await pool.query("SELECT * FROM gp_api_operation_journal ORDER BY request_id")).rows;
+    const result = await readApiOperationJournalHealth();
+    expect(result).toMatchObject({ state: "observed", terminalPending: 1, unfinished: 1, limited: false });
+    expect(result.oldestStartedAt).toBe(first.startedAt.toISOString());
+    expect((await pool.query("SELECT * FROM gp_api_operation_journal ORDER BY request_id")).rows).toEqual(before);
+    expect(JSON.stringify(result)).not.toContain(first.requestId);
+    expect(JSON.stringify(result)).not.toContain(terminal.userEmail);
+    for (let i = 0; i < 100; i++) await beginApiOperation(fixture());
+    const capped = await readApiOperationJournalHealth();
+    expect(capped.limited).toBe(true);
+    expect(capped.terminalPending + capped.unfinished).toBe(100);
   });
   it("replays committed journal bytes from a genuinely fresh CLI process", async () => {
     const input = fixture(); await retainApiOperation(input);

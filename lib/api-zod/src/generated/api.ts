@@ -221,6 +221,28 @@ export const GetNativeHubLogsResponse = zod.object({
   "attempted": zod.int(),
   "committed": zod.int(),
   "failed": zod.int(),
+  "skipped": zod.int().optional(),
+  "capture": zod.record(zod.string(), zod.int()).optional(),
+  "recovery": zod.object({
+  "observedAt": zod.string().nullable(),
+  "failedPasses": zod.int(),
+  "unknownRetained": zod.int(),
+  "lastPass": zod.object({
+  "selected": zod.int(),
+  "recovered": zod.int(),
+  "skipped": zod.int(),
+  "failed": zod.int(),
+  "scanFailed": zod.boolean()
+}).nullable()
+}).optional(),
+  "journal": zod.object({
+  "state": zod.enum(['disabled', 'observed', 'unavailable']),
+  "observedAt": zod.string().nullable(),
+  "terminalPending": zod.int().nullable(),
+  "unfinished": zod.int().nullable(),
+  "limited": zod.boolean(),
+  "oldestStartedAt": zod.string().nullable()
+}).optional(),
   "unsigned": zod.int(),
   "unsignedReceipts": zod.int(),
   "pending": zod.int(),

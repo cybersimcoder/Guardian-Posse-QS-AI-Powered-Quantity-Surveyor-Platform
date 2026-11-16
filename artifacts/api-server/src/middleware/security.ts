@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { randomUUID } from "node:crypto";
 import { beginApiOperation, retainApiOperation, deliverApiOperation } from "../services/apiOperationJournal.js";
 import { recordApiOperation } from "../services/apiOperationEvidence.js";
+import { observeAuditCapture } from "../services/auditCollectionHealth.js";
 import { isAdminEmail, isSuperAdminEmail } from "@workspace/admin-emails";
 import { validMacOwnerClaims } from "../lib/macOwnerAccess.js";
 import jwt from "jsonwebtoken";
@@ -463,8 +464,10 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
   const start = Date.now();
   const path = req.path.split("?")[0]!.split("#")[0]!;
   if (path === "/health" || path === "/api/health") return next();
+  observeAuditCapture("started");
   const requestId = randomUUID();
-  const warn = (phase: string) => {
+  const warn = (phase: "capacity" | "admission" | "terminal" | "delivery-pending" | "non-durable-delivery") => {
+    observeAuditCapture(phase);
     const warning = { component: "audit-evidence", phase, requestId };
     if (req.log) req.log.error(warning, "API audit capture is not confirmed; review the request journal");
     else process.emitWarning(JSON.stringify({ ...warning, collectionConfirmed: false }), { code: "GP_AUDIT_COLLECTION_FAILED" });
@@ -490,6 +493,7 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
   const terminal = (completion: "completed" | "interrupted") => {
     if (observed) return;
     observed = true;
+    observeAuditCapture(completion);
     res.removeListener("finish", finished);
     res.removeListener("close", interrupted);
     req.removeListener("aborted", interrupted);

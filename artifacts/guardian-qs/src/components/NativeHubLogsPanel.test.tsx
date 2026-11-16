@@ -81,10 +81,23 @@ describe("offline native Hub logs", () => {
     } }))));
     show();
     expect(await screen.findByRole("region", { name: "CMMC audit collection" })).toBeTruthy();
-    expect(screen.getByText("Failed collections")).toBeTruthy();
+    expect(screen.getByText("Failed / unconfirmed deliveries")).toBeTruthy();
     expect(screen.getByText("Unsigned AUR receipts")).toBeTruthy();
     expect(screen.getByText(/Successful later writes do not clear earlier failures/)).toBeTruthy();
     expect(screen.getByText(/not a MET determination/)).toBeTruthy();
     expect(screen.getByText("minimum one year")).toBeTruthy();
+  });
+  it("warns on capture-stage gaps even when no delivery was attempted", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ...result, auditCollection: {
+      scope: "current-api-process", startedAt: result.checkedAt, attempted: 0, committed: 0, failed: 0,
+      pending: 0, unsigned: 0, unsignedReceipts: 0, lastCommittedAt: null, lastFailureAt: result.checkedAt,
+      capture: { started: 1, capacity: 1 }, state: "attention-required",
+      limitation: "Journal readback: unavailable; terminal pending unknown. No replay or activation.",
+    } }))));
+    show();
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByText(/HTTP capture starts: 1/)).toBeTruthy();
+    expect(screen.getByText(/capacity: 1/)).toBeTruthy();
+    expect(screen.getByText(/Journal readback: unavailable/)).toBeTruthy();
   });
 });

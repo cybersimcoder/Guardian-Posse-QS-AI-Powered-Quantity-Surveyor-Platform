@@ -3,6 +3,7 @@ import { db, auditLogsTable } from "@workspace/db";
 import { ensureAuditEvidenceSchema } from "./auditEvidenceSchema.js";
 import { recordAuditEventInTransaction } from "./auditTrailReceipt.js";
 import { canonicalEvidenceJson, evidenceSha256 } from "./evidencePackageIntegrity.js";
+import { observeAuditDelivery } from "./auditCollectionHealth.js";
 export interface ApiOperationEvidence {
   userEmail: string | null; ipAddress: string | null; userAgent: string | null;
   method: string; path: string; statusCode: number | null; latencyMs: number;
@@ -25,8 +26,9 @@ export async function recordApiOperationInTransaction(
     userEmail: input.userEmail, ipAddress: input.ipAddress, userAgent: input.userAgent,
     method: input.method, path, statusCode: input.statusCode, latencyMs: input.latencyMs,
     eventType: "api_request", metadata,
-  }).returning({ id: auditLogsTable.id });
+  }).returning({ id: auditLogsTable.id, metadata: auditLogsTable.metadata });
   if (!event) throw new Error("API operation audit event was not stored");
+  let receiptKeyed: boolean | null = null;
   // Anonymous requests remain operational logs, never account-bound receipts.
   if (input.userEmail && !input.userEmail.startsWith("unverified:")) {
     const receipt = await recordAuditEventInTransaction(tx, {
@@ -34,8 +36,10 @@ export async function recordApiOperationInTransaction(
       actionSummaryHash: evidenceSha256(canonicalEvidenceJson(audit)), outcome,
     });
     if (!receipt) throw new Error("API operation audit receipt was not stored");
+    receiptKeyed = receipt.keyed;
   }
-  return event.id;
+  const stored = event.metadata as { integrity?: { keyed?: unknown } } | null;
+  return { id: event.id, keyed: stored?.integrity?.keyed === true, receiptKeyed };
 }
 export async function recordCompletedApiOperation(input: ApiOperationEvidence & { statusCode: number }) {
   const now = new Date();
@@ -44,6 +48,9 @@ export async function recordCompletedApiOperation(input: ApiOperationEvidence & 
   });
 }
 export async function recordApiOperation(input: ApiOperationObservation) {
-  await ensureAuditEvidenceSchema();
-  return db.transaction(tx => recordApiOperationInTransaction(tx, input));
+  const result = await observeAuditDelivery(input.requestId, async () => {
+    await ensureAuditEvidenceSchema();
+    return db.transaction(tx => recordApiOperationInTransaction(tx, input));
+  });
+  return result!.id;
 }

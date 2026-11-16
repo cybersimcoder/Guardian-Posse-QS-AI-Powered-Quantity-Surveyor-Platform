@@ -48,6 +48,7 @@ import {
 } from "@workspace/db";
 import guardianGovernorRouter from "./guardian-governor.js";
 import { appendGovernanceAction } from "../lib/governance-action.js";
+import { readAuditCollectionHealth } from "../services/auditCollectionHealth.js";
 import {
   canonical, GOVERNOR_GENESIS_HASH, governorReceiptPreimage, recoverStaleExecuting, safeAdapter, sha256,
 } from "../lib/guardian-governor.js";
@@ -300,7 +301,11 @@ integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
 
   it("reconciles a legacy claim as linked unknown evidence without invoking or retrying an adapter", async () => {
     const proposal = await legacyClaim("recovery-unknown");
+    const beforeRecovery = readAuditCollectionHealth().recovery;
     expect(await recoverStaleExecuting()).toEqual({ selected: 1, recovered: 1, skipped: 0, failed: 0, scanFailed: false });
+    expect(readAuditCollectionHealth().recovery).toMatchObject({
+      unknownRetained: beforeRecovery.unknownRetained + 1, lastPass: { selected: 1, recovered: 1, scanFailed: false },
+    });
     const row = await storedProposal(proposal.proposalId);
     const receipt = (await receipts()).find(r => r.id === row?.executionReceiptId)!;
     expect(row).toMatchObject({ state: "unknown", executionReceiptHash: receipt.receiptHash });
@@ -402,6 +407,7 @@ integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
     const transaction = vi.spyOn(db, "transaction").mockRejectedValueOnce(new Error("synthetic unavailable storage"));
     try {
       expect(await recoverStaleExecuting()).toEqual({ selected: 0, recovered: 0, skipped: 0, failed: 0, scanFailed: true });
+      expect(readAuditCollectionHealth()).toMatchObject({ state: "attention-required", recovery: { lastPass: { scanFailed: true } } });
       await expect(recoverStaleExecuting(-1)).rejects.toThrow("INVALID_RECOVERY_AGE");
       expect(transaction).toHaveBeenCalledTimes(1);
     } finally { transaction.mockRestore(); }
