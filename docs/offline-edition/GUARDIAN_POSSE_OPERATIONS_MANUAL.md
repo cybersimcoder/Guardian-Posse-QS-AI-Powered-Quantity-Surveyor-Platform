@@ -4662,11 +4662,17 @@ Merging source neither provisions storage nor enables this option.
    grouping labels, not authenticated node identity.
 4. The sink permits at most 32 pending observations and 1,024 record files,
    each at most 1,024 bytes. It serializes its queue and uses an exclusive
-   `.writer.lock` across processes. A busy/stale lock, full queue/directory,
+   `.writer.lock` across processes. Before staging any bytes, an existing lock
+   permits at most four acquisition attempts with 15/30/45 ms waits (90 ms
+   scheduled waiting total, not an I/O deadline). This reduces transient
+   contention loss; it never steals or removes another writer's lock.
+   A persistently busy/stale lock, full queue/directory,
    unsafe entry or I/O failure reports
    `GP_AUDIT_WARNING_CUSTODY_UNCONFIRMED` to stderr. It does not delete, rotate,
-   overwrite, automatically retry, replay or acknowledge old records to make
-   room. Operators must monitor stderr as well as storage capacity.
+   overwrite, retry uncertain writes, replay or acknowledge old records to
+   make room. Only pre-write lock `EEXIST` is retried; permission, write,
+   publication and synchronization failures are not. Operators must monitor
+   stderr as well as storage capacity.
 5. A record is exclusively staged as `.pending-ID`, file-synchronized, published
    without replacement, and directory-synchronized. A successful writer result
    follows publication and lock-removal directory synchronization. Partial or
@@ -4695,6 +4701,18 @@ Merging source neither provisions storage nor enables this option.
    When full/unavailable, preserve the whole directory and stderr for review;
    switching to a fresh private directory requires separate configuration
    approval. Never delete old records merely to resume admission.
+7. If full readback is blocked, the same CLI accepts `--status` instead of the
+   numeric limit. This read-only diagnostic makes no database connection and
+   reads no record/lock contents. It returns bounded metadata counts for
+   record-shaped files, pending candidates, unsafe entries and lock presence.
+   At most 1,026 entries receive per-entry metadata checks; an overflow
+   filename marks a larger scan incomplete without inspecting its contents.
+   A record-shaped filename is **not** a validated record. Lock presence does
+   not establish whether its owner is alive or stale. Queue occupancy in
+   another process is explicitly not observable, never reported as zero.
+   An empty safe directory reports `metadata-only`, not healthy/complete.
+   Diagnostic success never overrides failed strict readback or authorizes
+   deleting a file, clearing a lock, replaying an action or enabling the sink.
 
 **Interpretation:** readback has `authenticated: false`. SHA-256 values describe
 the bytes read, not signatures, original writer acknowledgements, trusted
@@ -4714,6 +4732,56 @@ Independent alert delivery, external anchoring, WORM retention, restore/reboot
 qualification and complete action-boundary coverage remain separate release
 gates. Current Hub health counters still reset on process restart and do not
 automatically import this spool.
+
+## WI-AUD-COVERAGE — Source review of governance action coverage
+
+**Review baseline:** `2da34fbc77632e7ea67172d83b492153eeb22832`.
+This is a bounded source audit, not installed-system qualification or permission
+to change action authority. Warning-spool hardening does not fix the business
+mutation gaps below. No operational database, native agent or external action
+was exercised for this review.
+
+An AST inventory found **29 direct mutation route definitions in six selected
+router files**, not 29 proven governed workflows or a complete platform count.
+The primary trace covered Governor (10 definitions), CM (11), agent execution
+(1) and the shared-feed approval route (1). Local Governor project creation (1)
+and project-file governance (5) were inventoried as separate evidence lanes;
+their producer/receiver completeness is not qualified by this review. Other
+routers, background jobs, installed binaries and bypass paths remain outside
+this denominator. Route availability and deployment configuration were not
+independently witnessed.
+
+| Boundary | Source observation | Remaining coverage gate |
+|---|---|---|
+| Governor register/revoke, policy create/activate, proposals, decisions and deterministic execution | Successful mutations and primary receipt appends share database transactions and project locks in `routes/guardian-governor.ts`. Execution rejects stale leases, payload changes and replay before its bounded adapter. | Primary receipt coverage is not every attempted request. Registry conflicts, missing revocation targets, missing policy versions, invalid input, ownership denials and the pre-handler selected-super-admin denial can return without a primary denial receipt. Decide a privacy-preserving known-actor denial contract; do not broaden anonymous logging or reveal other tenants. |
+| Governor execution and recovery | Current adapter claim/result/receipt are transaction-bound. Legacy stale execution recovery preserves `unknown`; it does not retry external effects. | The v1 deterministic transaction is not a network/host-effect lifecycle. Native actions still need durable pre-effect admission, exact scope, terminal/unknown recovery and independent target evidence. A database outage before admission cannot produce a committed database receipt. |
+| CM configuration-item and repository deletion | `routes/cm.ts` deletes the row, then calls `audit()`. That helper catches and discards audit insertion failures. These two handlers do not call the shared governance request/completion helpers. | **High-priority coverage gap:** deletion can succeed without a retained primary governance terminal record. Add action-bound, transaction-coupled evidence and failure-injection tests before claiming complete CM coverage. A generic HTTP audit is not that terminal record. |
+| Other nine CM mutation definitions | Shared request/authorization calls precede the mutation; completion/evidence calls follow it. `appendGovernanceAction()` returns `rowId: null` for some append failures, and CM does not check that result. The appender opens its own transaction rather than joining the CM mutation. | **High-priority coverage gap:** missing admission can go unnoticed; a committed mutation can lack terminal evidence or be followed by an error response. Introduce an explicit same-transaction CM protocol/outbox and acknowledged-result handling, preserving existing committed facts. Do not simply add a post-commit exception or global outage gate. |
+| CM action identity | `requestCmGovernance()` derives its action/request IDs from the actor, project, action and a redacted/bucketed input. Config-item create excludes the item number/title; update hashes field names/count rather than their new values. | **High-priority coverage gap:** distinct mutations can share an action identity and replay earlier receipts. For example, two distinct item creates with the same type/classification/field-count bucket derive the same input identity. Use an explicit stable per-operation ID plus exact private-input digest; do not rewrite old receipts or export raw configuration. |
+| Agent shell execution | `routes/agents.ts` requires a committed execution claim before `runShell()`, refuses a replayed claim, and reports uncommitted terminal receipts rather than successful receipt completion. | Host effects and terminal append are separate. Death or storage failure after dispatch can leave an allowed claim without a terminal outcome. Governor's stale-proposal recovery is not recovery of this separate shell stream. Qualify supervised reconciliation and actual process-group stop/outcome evidence; never automatically repeat a possibly executed command. Terminal timestamps currently use completion time for several lifecycle fields and do not independently witness the real start time. |
+| Shared governance approval | `routes/governance-actions.ts` checks pending scope and requires a non-null committed approval row; optional local-authority bindings are checked. | An approval receipt is not an execution receipt. Its presence does not prove that downstream producers check null returns, exact payload identity or native effects. Qualify each consuming action separately. |
+| Generic HTTP collection | `middleware/security.ts` records request transport completion/interruption asynchronously, with a 128-request in-flight bound and a separately enabled journal. | HTTP status/transport interruption is not business action success/cancellation. Pre-admission failure, in-flight capacity loss, unverified identities and process death remain explicit omissions. Warning files retain warning observations, not missing business facts or all endpoints. |
+| Shared chain/export and operator health | A serialized append chain, a consistent Governor export, signed labels, process counters and unsigned local warning files each serve different purposes. | None establishes an externally anchored head, independent archive/restore, full writer inventory, complete action coverage, target hardware acceptance or readiness to sign. Source checks and inventory hashes remain unsigned qualification evidence. |
+
+**Evidence locations:** `artifacts/api-server/src/routes/guardian-governor.ts`
+(guards and registration conflicts at 47–67/124–150; revoke/activation
+misses at 158–176/213–231/249–265; decisions at 323–398; execution at 399–489);
+`routes/cm.ts` under the same source directory (helpers 62–113, best-effort
+audit 198–216, item create/update/delete 285–357, repository delete 774–787);
+`routes/agents.ts` (claim 349–390, shell/result 396–484);
+`routes/governance-actions.ts` (approval 96–160);
+`lib/governance-action.ts` (append/replay/null result 329–363);
+`lib/audit-chain.ts` (separate append transaction 81–136).
+Line references apply to the pinned baseline and the unchanged audited files,
+not to an arbitrary future release.
+
+**Promotion plan:** first qualify CM unique operation identity and transactional
+admission/terminal evidence with real database rollback, concurrency and lost-
+acknowledgement tests. Separately define known-actor denial coverage and native
+effect reconciliation. Extend the route/worker inventory only with explicit
+actor, resource, policy, start/terminal, storage-failure and export-verification
+evidence for each lane. Keep old evidence immutable. These audit findings are
+open; this warning-storage PR does not remediate or silently approve them.
 
 ## Appendix — Critical-stack first-install checklist
 
