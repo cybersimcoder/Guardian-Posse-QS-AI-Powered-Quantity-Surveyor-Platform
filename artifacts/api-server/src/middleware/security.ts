@@ -467,7 +467,7 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
   observeAuditCapture("started");
   const requestId = randomUUID();
   const warn = (phase: "capacity" | "admission" | "terminal" | "delivery-pending" | "non-durable-delivery") => {
-    observeAuditCapture(phase);
+    observeAuditCapture(phase, requestId);
     const warning = { component: "audit-evidence", phase, requestId };
     if (req.log) req.log.error(warning, "API audit capture is not confirmed; review the request journal");
     else process.emitWarning(JSON.stringify({ ...warning, collectionConfirmed: false }), { code: "GP_AUDIT_COLLECTION_FAILED" });

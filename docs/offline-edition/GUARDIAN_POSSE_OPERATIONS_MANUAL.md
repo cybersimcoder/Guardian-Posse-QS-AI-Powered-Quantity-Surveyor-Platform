@@ -4632,6 +4632,89 @@ Supporting source references are for the maintainer, not extra operator guides:
 - `scripts/offline/provision-nucleus-credentials.mjs` — non-rotating provisioning implementation.
 - `artifacts/api-server/src/routes/pentest-pi.ts` — campaign/receipt API contract.
 
+## WI-AUD-WARN — Retain collector warning observations locally
+
+**Scope: built source, separately enabled and qualified per installation.** This
+optional spool is independent of PostgreSQL so a failed audit database write
+does not need that same database to retain its warning. Existing stderr warnings
+and current-process health counters remain; the spool does not replace them.
+Merging source neither provisions storage nor enables this option.
+
+1. Obtain separate site approval for the storage location, capacity monitoring,
+   access, retention/backup and recovery procedure. The operator must provide an
+   existing, same-UID, private directory: no group/other permissions, no symlinked
+   path components, and a canonical absolute path. Ancestors must belong to
+   root/the service UID and must not be group/other writable without the sticky
+   bit (a conventional root-owned sticky temporary parent is accepted).
+   Nothing creates or repairs this directory automatically. Do not choose application source, a customer
+   archive, a network share, or an occupied unrelated directory. Do not change
+   working service configuration as part of source qualification.
+2. Only after that approval, the optional runtime setting is
+   `GP_AUDIT_WARNING_CUSTODY_DIR`. An absent/empty setting leaves this sink
+   disabled. This is distinct from `GP_API_AUDIT_JOURNAL_ENABLED`; no journal
+   table, database flag, DDL, remote endpoint or replay is added here.
+3. When enabled, capture gaps, unconfirmed deliveries, unsigned-event/receipt
+   observations and Governor recovery failures/unknowns enqueue small records.
+   Only schema, random observation/process-session IDs, observation time,
+   enumerated warning kind and a valid UUID correlation ID (otherwise null)
+   are retained. No actor, email, IP, route, request body, headers, exception,
+   signing key or arbitrary caller string is stored. Process-session IDs are
+   grouping labels, not authenticated node identity.
+4. The sink permits at most 32 pending observations and 1,024 record files,
+   each at most 1,024 bytes. It serializes its queue and uses an exclusive
+   `.writer.lock` across processes. A busy/stale lock, full queue/directory,
+   unsafe entry or I/O failure reports
+   `GP_AUDIT_WARNING_CUSTODY_UNCONFIRMED` to stderr. It does not delete, rotate,
+   overwrite, automatically retry, replay or acknowledge old records to make
+   room. Operators must monitor stderr as well as storage capacity.
+5. A record is exclusively staged as `.pending-ID`, file-synchronized, published
+   without replacement, and directory-synchronized. A successful writer result
+   follows publication and lock-removal directory synchronization. Partial or
+   unconfirmed bytes may remain after failure; a directory-sync failure may
+   leave a readable final record despite an unconfirmed writer result.
+   Never relabel this as proven rollback. Preserve candidates and locks for
+   separately approved inspection; do not automatically erase a stale lock or
+   reuse an uncertain spool after a crash.
+6. In the reviewed source workspace, using the qualified Node/pnpm pair, the
+   read-only source CLI is:
+
+   ```sh
+   pnpm --config.ignore-pnpmfile=true --filter @workspace/api-server exec tsx scripts/read-audit-warning-custody.ts ABSOLUTE_PRIVATE_DIRECTORY 100
+   ```
+
+   Supply the actual approved canonical directory, not the argument label.
+   The reader validates ownership, permissions, file identity/link count,
+   record shape and bounded sizes before returning any JSON. Unexpected,
+   partial or locked storage fails without a partial successful report.
+   Output remains private operational metadata; retaining it elsewhere needs
+   its own approved custody procedure. The CLI makes no database connection,
+   sends nothing remotely and does not delete/acknowledge/replay warnings.
+   The default limit is 100; an explicit limit up to 1,024 can inspect every
+   listed record in a full spool. Selection is UUID filename order, not a
+   verified timeline. A limited result is not the complete observation set.
+   When full/unavailable, preserve the whole directory and stderr for review;
+   switching to a fresh private directory requires separate configuration
+   approval. Never delete old records merely to resume admission.
+
+**Interpretation:** readback has `authenticated: false`. SHA-256 values describe
+the bytes read, not signatures, original writer acknowledgements, trusted
+timestamps or power-loss qualification. The listing is not an atomic directory
+snapshot; concurrent new files may be absent. Separate warnings can refer to
+the same action. Missing warnings, an empty directory or fresh health counters
+do not establish complete capture, action success or absence of failures.
+
+The action does not wait for warning custody. Process death before file
+synchronization, queue overflow, a blocked filesystem or full/unavailable
+storage can still lose observations. Filesystem I/O has no new wall-clock
+deadline. Tests cover actual process exit/readback and synthetic write/sync/
+publication failures, not physical power loss, native Mac filesystems, network
+storage or reboot acceptance. The same OS account can alter these unsigned
+files; this is not a malicious-same-user sandbox or tamper-proof archive.
+Independent alert delivery, external anchoring, WORM retention, restore/reboot
+qualification and complete action-boundary coverage remain separate release
+gates. Current Hub health counters still reset on process restart and do not
+automatically import this spool.
+
 ## Appendix — Critical-stack first-install checklist
 
 {{FIRST_INSTALL_CRITICAL_STACK}}

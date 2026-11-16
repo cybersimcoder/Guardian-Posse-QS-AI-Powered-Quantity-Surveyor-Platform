@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e1114c0a6daa78e317d16d4dd204abbd6482f5c9",
+  "workspaceCommit": "7ae853c4384d6607ae9e8ebbf16f3204b29e9b76",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "d8635fef3a20a28673e1a76c2f80384c64683988a23e73defc4d7e90a69610ae",
+  "inventorySha256": "adb69e0640e659b88798477bb3158a6d2c5c8a96e1ce6ee900f6a2f61f5614bb",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1849,6 +1849,12 @@
       "mode": "100644",
       "bytes": 2129,
       "sha256": "31ee9f56e76761b9a120fef799e93b336de3b5a2709dca0cff2df52efca6c7ce"
+    },
+    {
+      "path": "artifacts/api-server/scripts/read-audit-warning-custody.ts",
+      "mode": "100644",
+      "bytes": 601,
+      "sha256": "f960fb1ad7004490b2fdc30473ffb61fceca4639cb3ad1e59f489aa498f6d3e2"
     },
     {
       "path": "artifacts/api-server/scripts/replay-api-operation-audit.ts",
@@ -3893,8 +3899,8 @@
     {
       "path": "artifacts/api-server/src/middleware/security.ts",
       "mode": "100644",
-      "bytes": 24280,
-      "sha256": "046adc774a8febe5830367a7af16394a5c323cef9315220764f90a0e356e9de9"
+      "bytes": 24291,
+      "sha256": "682c838bc2224e22db6f6f8e13b178eb4b3f5f424ed98c8f5b7dce6c6bd736ea"
     },
     {
       "path": "artifacts/api-server/src/middleware/spiderclawLocalRuntime.test.ts",
@@ -10703,8 +10709,8 @@
     {
       "path": "artifacts/api-server/src/services/auditCollectionHealth.ts",
       "mode": "100644",
-      "bytes": 4924,
-      "sha256": "dc09f3123bf8f9bdddb507b02b7f720187592fc9593e0426063b4350fb087b45"
+      "bytes": 5442,
+      "sha256": "56f21d16fe9e276ccda3312b85687283bfba50f7a5a107807d9fcd20ceca5530"
     },
     {
       "path": "artifacts/api-server/src/services/auditEvidenceArchives.live.test.ts",
@@ -10771,6 +10777,18 @@
       "mode": "100644",
       "bytes": 7209,
       "sha256": "46dec64914a6391c5f68ced7e83fccfd8fa2c6fb1199d4d790d1bffa51e7a967"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditWarningCustody.test.ts",
+      "mode": "100644",
+      "bytes": 12751,
+      "sha256": "80c8b89d39b322d80eaeb5120f966e70859e96211e1aa041f5befee79058c198"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditWarningCustody.ts",
+      "mode": "100644",
+      "bytes": 8099,
+      "sha256": "63ce3cb392982a59a7ead082b816cc8970a63661dc09ad143710100bd76a5742"
     },
     {
       "path": "artifacts/api-server/src/services/aurCustody.test.ts",
@@ -40217,8 +40235,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 283207,
-      "sha256": "5a6e788fa07decb744dd5d69a1c8680ac93e234c698f9660367fc268c6c836a7"
+      "bytes": 288751,
+      "sha256": "647dfa4dc49970596aa6a44c2c9d776d5f3f9a70bf450abfb7a7947aa2865924"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
