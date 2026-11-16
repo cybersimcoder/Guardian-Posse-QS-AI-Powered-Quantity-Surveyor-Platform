@@ -4974,3 +4974,17 @@ mtime_ms = 1794791529396
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e1cc412b-3be1-4bc2-a83b-9407ba4bf112/ba6c2611-514f-4d46-90d9-581f09a11163"
 storage_version_token = "1794791671109926"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "XQS08mdl7KwdPw2xDbju2"
+uri = "file://generated-artifacts/gp-cloud-private-web-resume-20261116.zip"
+type = "unspecified"
+title = "Resume the existing private web service"
+description = "About 5 KB. Reuses the installed signed release, initialized database and existing VM-local account. Adds bounded web readiness checks and sanitized service diagnostics. No application upload, password entry, re-signing or database provisioning."
+logical_id = "27dba02b-ac14-4163-96fb-1480f5ef8c18"
+content_hash = "sha256:16d2cefff0288b11bb5d83f9903d9b0988cb4473d9666fb64fe82f46b05a31c3"
+size = 5387
+mtime_ms = 1794793099140
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/27dba02b-ac14-4163-96fb-1480f5ef8c18/82e969b9-f1a3-4b84-80be-e86f77ee87f8"
+storage_version_token = "1794793205446613"
+content_type = "application/octet-stream"

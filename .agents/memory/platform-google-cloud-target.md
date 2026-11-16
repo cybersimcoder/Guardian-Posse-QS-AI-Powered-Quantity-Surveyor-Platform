@@ -3,6 +3,20 @@ name: Guardian Posse Google Cloud target
 description: Approved existing project, preservation rules, and synthetic-first signed cloud release scope
 ---
 
+Use bounded HTTP readiness checks after starting the private web service. A
+successful systemd execution acknowledgment is not a ready listener.
+
+**Why:** An operator run passed signed runtime/native checks and both API
+login/restart cycles, then received connection refusal on its first web health
+request. That observation alone cannot distinguish delayed startup from a
+crashing web process.
+
+**How to apply:** Preserve the initialized database and immutable installed
+controls. Resume already admitted services with bounded readiness polling and
+sanitized service-state diagnostics rather than repeat staging, account
+provisioning or signing. Do not claim a startup-timing cause until the resumed
+target confirms it.
+
 Use the existing **Guardian Posse Platform** Google Cloud project,
 immutable project ID **`creatorvault-467515`**, for the cloud-hosted GP release.
 Keep the separate GP receiver project **`cpwe-ai-pcaas`** excluded.
