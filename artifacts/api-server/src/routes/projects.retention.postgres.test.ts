@@ -44,7 +44,11 @@ describe.runIf(enabled)("project history retention in verified disposable Postgr
   });
   afterAll(async () => {
     if (server) await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-    if (ids.length) await pool.query("DELETE FROM qs_projects WHERE id=ANY($1::int[])", [ids]);
+    if (ids.length) {
+      await pool.query("DELETE FROM guardian_governor_receipts WHERE project_id=ANY($1::int[])", [ids]);
+      await pool.query("DELETE FROM guardian_governor_agents WHERE project_id=ANY($1::int[])", [ids]);
+      await pool.query("DELETE FROM qs_projects WHERE id=ANY($1::int[])", [ids]);
+    }
     await pool.end();
   });
   const remove = (actor = "owner@example.invalid") => fetch(`${base}/projects/${projectId}`, {

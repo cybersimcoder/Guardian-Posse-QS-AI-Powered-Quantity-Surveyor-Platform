@@ -4,22 +4,22 @@ import { z } from "zod/v4";
 import { projectsTable } from "./projects";
 
 export const guardianAgentsTable = pgTable("guardian_governor_agents", {
-  id: serial("id").primaryKey(), projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  id: serial("id").primaryKey(), projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "restrict" }),
   agentId: text("agent_id").notNull(), status: text("status").notNull().default("active"), metadata: jsonb("metadata"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(), revokedAt: timestamp("revoked_at", { withTimezone: true }),
 }, (t) => ({ scopeId: uniqueIndex("guardian_agent_scope_id").on(t.projectId, t.agentId) }));
 export const guardianToolsTable = pgTable("guardian_governor_tools", {
-  id: serial("id").primaryKey(), projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  id: serial("id").primaryKey(), projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "restrict" }),
   toolId: text("tool_id").notNull(), actionScopes: text("action_scopes").array().notNull(), status: text("status").notNull().default("active"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(), revokedAt: timestamp("revoked_at", { withTimezone: true }),
 }, (t) => ({ scopeId: uniqueIndex("guardian_tool_scope_id").on(t.projectId, t.toolId) }));
 export const guardianPoliciesTable = pgTable("guardian_governor_policies", {
-  id: serial("id").primaryKey(), projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  id: serial("id").primaryKey(), projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "restrict" }),
   version: integer("version").notNull(), digest: text("digest").notNull(), document: jsonb("document").notNull(), enabled: boolean("enabled").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => ({ scopeVersion: uniqueIndex("guardian_policy_scope_version").on(t.projectId, t.version), projectIdx: index("guardian_policy_project_idx").on(t.projectId) }));
 export const guardianProposalsTable = pgTable("guardian_governor_proposals", {
-  id: serial("id").primaryKey(), projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  id: serial("id").primaryKey(), projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "restrict" }),
   proposalId: text("proposal_id").notNull(), agentId: text("agent_id").notNull(), toolId: text("tool_id").notNull(), action: text("action").notNull(),
   payload: jsonb("payload").notNull(), payloadHash: text("payload_hash").notNull(), policyDigest: text("policy_digest").notNull(), policyVersion: integer("policy_version").notNull(),
   approvalRequired: boolean("approval_required").notNull(), state: text("state").notNull().default("pending"), resultJson: jsonb("result_json"),
@@ -28,7 +28,7 @@ export const guardianProposalsTable = pgTable("guardian_governor_proposals", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => ({ proposalUnique: uniqueIndex("guardian_proposal_scope_id").on(t.projectId, t.proposalId), projectIdx: index("guardian_proposal_project_idx").on(t.projectId) }));
 export const guardianApprovalsTable = pgTable("guardian_governor_approvals", {
-  id: serial("id").primaryKey(), projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  id: serial("id").primaryKey(), projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "restrict" }),
   proposalId: text("proposal_id").notNull(), agentId: text("agent_id").notNull(), toolId: text("tool_id").notNull(), action: text("action").notNull(),
   payloadHash: text("payload_hash").notNull(), policyDigest: text("policy_digest").notNull(), policyVersion: integer("policy_version").notNull(), receiptId: integer("receipt_id").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -40,7 +40,7 @@ export const guardianApprovalsTable = pgTable("guardian_governor_approvals", {
  */
 export const guardianGovernorReceiptsTable = pgTable("guardian_governor_receipts", {
   id: serial("id").primaryKey(),
-  projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "restrict" }),
   sequence: integer("sequence").notNull(),
   eventType: text("event_type").notNull(),
   outcome: text("outcome").notNull(),
