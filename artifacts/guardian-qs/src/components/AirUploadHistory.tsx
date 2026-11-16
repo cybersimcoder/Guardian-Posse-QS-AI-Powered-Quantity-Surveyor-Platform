@@ -28,8 +28,9 @@ export default function AirUploadHistory({ projectId, onOpen, reloadToken = 0 }:
   const [working, setWorking] = useState<string | null>(null);
   const [viewing, setViewing] = useState<{ id: string; snap: SavedAirSnapshot } | null>(null);
   const [monitorFilter, setMonitorFilter] = useState("");
+  const [buildingFilter, setBuildingFilter] = useState("");
   const scope = useRef(0);
-  useEffect(() => { scope.current++; setViewing(null); setRowError(null); setWorking(null); setMonitorFilter(""); }, [identity, projectId]);
+  useEffect(() => { scope.current++; setViewing(null); setRowError(null); setWorking(null); setMonitorFilter(""); setBuildingFilter(""); }, [identity, projectId]);
   useEffect(() => () => { scope.current++; }, []);
   const q = useInfiniteQuery({
     queryKey: airUploadsKey(identity, projectId),
@@ -44,8 +45,10 @@ export default function AirUploadHistory({ projectId, onOpen, reloadToken = 0 }:
   useEffect(() => { if (reloadToken) void refetchRef.current(); }, [reloadToken]);
   const rows = [...new Map((q.data?.pages.flatMap(p => p.uploads) ?? []).map(r => [r.id, r])).values()];
   const mode = q.data?.pages[0]?.storageMode;
-  const visibleRows = monitorFilter ? rows.filter(r => r.monitorId === monitorFilter) : rows;
-  const assignedMonitors = AIR_MONITORS.filter(id => rows.some(r => r.monitorId === id));
+  const buildings = [...new Set(rows.map(r => r.building).filter((v): v is string => !!v))].sort();
+  const groupedRows = buildingFilter ? rows.filter(r => buildingFilter === "unassigned" ? !r.building : `building:${r.building}` === buildingFilter) : rows;
+  const visibleRows = monitorFilter ? groupedRows.filter(r => r.monitorId === monitorFilter) : groupedRows;
+  const assignedMonitors = AIR_MONITORS.filter(id => groupedRows.some(r => r.monitorId === id));
 
   const run = async <T,>(rec: AirUploadRecord, kind: string, fetcher: () => Promise<T>, use: (v: T) => void) => {
     const mine = ++scope.current;
@@ -73,11 +76,19 @@ export default function AirUploadHistory({ projectId, onOpen, reloadToken = 0 }:
       </div>
 
       {!q.isLoading && !q.isError && <div className="mt-4" data-testid="monitor-roster">
-        <h3 className="text-sm font-semibold">13 individual monitors · one project</h3>
-        <p className="mt-1 text-xs text-slate-400" data-testid="text-monitor-coverage">{assignedMonitors.length} of 13 monitor aliases have saved downloads in loaded history. This is not reporting-period completeness or instrument verification. Building assignments are entered individually, never inferred from monitor numbers.{q.hasNextPage && " Older records remain: load older history to include them."}</p>
+        <h3 className="text-sm font-semibold">This project’s monitors and buildings</h3>
+        <p className="mt-1 text-xs text-slate-400" data-testid="text-monitor-coverage">{assignedMonitors.length} monitor aliases represented by {groupedRows.length} saved downloads in loaded history{buildingFilter ? " for this building filter" : ""}. There is no required project monitor count: use 3, 4, 6, 7, all 13, or another subset. Building count is separate from monitor count. This is not reporting-period completeness or instrument verification.{q.hasNextPage && " Older records remain: load older history to include them."}</p>
+        <label className="mt-3 block text-xs text-slate-300">Filter by building
+          <select data-testid="select-history-building" className="ml-2 max-w-full rounded border border-[#1f4a6a] bg-[#0b2236] p-2" value={buildingFilter}
+            onChange={e => { setBuildingFilter(e.target.value); setMonitorFilter(""); }}>
+            <option value="">All buildings / groups</option>
+            {buildings.map(building => <option key={building} value={`building:${building}`}>{building}</option>)}
+            {rows.some(r => !r.building) && <option value="unassigned">Building not recorded</option>}
+          </select>
+        </label>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-          {AIR_MONITORS.map(id => {
-            const records = rows.filter(r => r.monitorId === id);
+          {assignedMonitors.map(id => {
+            const records = groupedRows.filter(r => r.monitorId === id);
             const latest = records[0];
             return <button key={id} type="button" data-testid={`monitor-card-${id}`}
               aria-pressed={monitorFilter === id} onClick={() => setMonitorFilter(monitorFilter === id ? "" : id)}
@@ -89,7 +100,7 @@ export default function AirUploadHistory({ projectId, onOpen, reloadToken = 0 }:
           })}
         </div>
         <div className="mt-2 flex flex-wrap gap-2 items-center">
-          <button type="button" className={btn} onClick={() => setMonitorFilter("")} data-testid="button-all-monitors">Show all downloads ({rows.length})</button>
+          <button type="button" className={btn} onClick={() => { setMonitorFilter(""); setBuildingFilter(""); }} data-testid="button-all-monitors">Show all project downloads ({rows.length})</button>
           {monitorFilter && <span className="text-xs text-slate-300">Showing {monitorFilter} only</span>}
         </div>
         {rows.some(r => !AIR_MONITORS.includes(r.monitorId ?? "")) && <p className="mt-2 text-xs text-amber-200">Some older records have no recognized monitor assignment. They remain in all downloads; no identity was guessed.</p>}
@@ -135,6 +146,7 @@ export default function AirUploadHistory({ projectId, onOpen, reloadToken = 0 }:
           ))}
         </ul>
       )}
+      {!rows.length && !q.isLoading && !q.isError && <p className="mt-3 text-xs text-slate-400">The roster grows as you save individual monitor downloads. Unused monitors are not treated as missing.</p>}
       {monitorFilter && !visibleRows.length && <p className="mt-3 text-sm text-slate-400">No saved downloads for {monitorFilter} in loaded history. Assign and save this monitor’s individual workbook above.</p>}
       {q.hasNextPage && <button className={`${btn} mt-3`} disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()} data-testid="button-load-older">{q.isFetchingNextPage ? "Loading…" : "Load older"}</button>}
     </section>

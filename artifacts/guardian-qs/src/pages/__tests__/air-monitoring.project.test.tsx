@@ -35,9 +35,9 @@ let calls: Call[] = [];
 let saved: ReturnType<typeof rec>[] = [];
 let failComplete = false;
 
-function mount() {
+function mount(projectId = 42) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}><AirMonitoringPage projectId={42} /></QueryClientProvider>);
+  return render(<QueryClientProvider client={qc}><AirMonitoringPage projectId={projectId} /></QueryClientProvider>);
 }
 
 beforeEach(() => {
@@ -141,7 +141,7 @@ describe("air monitoring project mode", () => {
     expect(calls.filter(c => c.init?.method === "POST" && /uploads$/.test(c.url))).toHaveLength(13);
     expect(calls.filter(c => c.init?.method === "POST" && /uploads$/.test(c.url)).every(c => c.url.includes("/projects/42/"))).toBe(true);
     cleanup(); mount();
-    await waitFor(() => expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent("13 of 13"));
+    await waitFor(() => expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent("13 monitor aliases represented by 13 saved downloads"));
     expect(screen.getByTestId("monitor-card-ICAM-01")).toHaveTextContent("Building A");
     expect(screen.getByTestId("monitor-card-ICAM-13")).toHaveTextContent("Building B");
     fireEvent.click(screen.getByTestId("monitor-card-ICAM-13"));
@@ -149,6 +149,51 @@ describe("air monitoring project mode", () => {
     expect(screen.queryByTestId("row-air-upload-u1")).toBeNull();
     fireEvent.click(screen.getByTestId("button-all-monitors"));
     expect(screen.getByTestId("row-air-upload-u1")).toBeTruthy();
+  });
+
+  it.each([3, 4])("builds a %i-monitor project without treating unused fleet monitors as missing", async count => {
+    saved = Array.from({ length: count }, (_, i) => ({ ...rec(`u${i + 1}`, "a".repeat(64)),
+      monitorId: `ICAM-${String(i + 1).padStart(2, "0")}`, building: i < 2 ? "North" : "South" }));
+    mount();
+    await waitFor(() => expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent(`${count} monitor aliases represented by ${count} saved downloads`));
+    expect(screen.getByTestId("monitor-roster").querySelectorAll("[data-testid^='monitor-card-']").length).toBe(count);
+    expect(screen.queryByTestId("monitor-card-ICAM-13")).toBeNull();
+    expect(screen.queryByText("ABSENT")).toBeNull();
+    fireEvent.change(screen.getByTestId("select-history-building"), { target: { value: "building:North" } });
+    expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent("2 monitor aliases represented by 2 saved downloads");
+    expect(screen.queryByTestId("row-air-upload-u3")).toBeNull();
+    fireEvent.click(screen.getByTestId("button-all-monitors"));
+    expect(screen.getByTestId("row-air-upload-u3")).toBeTruthy();
+    cleanup(); mount();
+    await waitFor(() => expect(screen.getByTestId("row-air-upload-u3")).toBeTruthy());
+    expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent(`${count} monitor aliases`);
+  });
+
+  it("keeps a six-building project separate from a seven-building project", async () => {
+    const group = (start: number, count: number) => Array.from({ length: count }, (_, i) => ({
+      ...rec(`u${start + i}`, "a".repeat(64)), monitorId: `ICAM-${String(start + i).padStart(2, "0")}`,
+      building: `Building ${start + i}`,
+    }));
+    const groups: Record<number, ReturnType<typeof group>> = { 42: group(1, 6), 43: group(7, 7) };
+    vi.mocked(fetch).mockImplementation(async (url) => {
+      const project = Number(String(url).match(/projects\/(\d+)/)?.[1]);
+      return res(200, { uploads: groups[project] ?? [], hasMore: false, storageMode: "hub-local" }) as Response;
+    });
+    mount(42);
+    await waitFor(() => expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent("6 monitor aliases"));
+    expect(screen.queryByTestId("row-air-upload-u7")).toBeNull();
+    cleanup(); mount(43);
+    await waitFor(() => expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent("7 monitor aliases"));
+    expect(screen.queryByTestId("row-air-upload-u1")).toBeNull();
+    expect(screen.getByTestId("row-air-upload-u13")).toBeTruthy();
+  });
+
+  it("shows only the current assigned monitor in the source roster, without full-fleet absence warnings", async () => {
+    mount();
+    await admitWorkbook();
+    expect(screen.getByTestId("button-monitor-ICAM-01")).toBeTruthy();
+    expect(screen.queryByTestId("button-monitor-ICAM-02")).toBeNull();
+    expect(screen.queryByText(/monitors absent from source/)).toBeNull();
   });
 
   it("accepts an individual workbook over 20 MB", async () => {

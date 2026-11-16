@@ -64,7 +64,7 @@ actual Mac service restart/reboot witnessing separate from cloud/Linux
 fresh-process readback or checksum matching.
 
 Each of the 13 monitors is downloaded separately and supplies an individual
-spreadsheet. All 13 belong in one project. The user clarified on 2026-11-16
+spreadsheet. Projects may contain any subset, not necessarily all 13. The user clarified on 2026-11-16
 that “1–6 was per building not per spreadsheet”; prior grouped-workbook
 interpretations were incorrect. Individual exports can be 20 MB or larger.
 
@@ -72,9 +72,13 @@ interpretations were incorrect. Individual exports can be 20 MB or larger.
 described the operator's actual individual-download workflow.
 
 **How to apply:** Keep monitor alias, source serial, building, location and dates
-distinct on each saved original. Preserve all downloads under the same project
-without replacing earlier monitors or guessing building assignments from their
-numbers. Do not infer a combined reporting basis from merely storing 13 files.
+distinct on each saved original. The user requires agile grouping: some projects
+have 3 or 4 monitors; a six-building scope and a seven-building scope can be
+separate projects. Do not confuse building counts with monitor counts, impose
+a 13-monitor completion requirement, or infer building membership from numbers.
+Preserve individual downloads and project ownership without replacing other
+monitors or moving records implicitly. Do not infer a combined reporting basis
+from storing several files.
 
 Project iCAM intake must use the operator-provided XLSX after project creation,
 not require CSV conversion or load fallback data. The operator reported a

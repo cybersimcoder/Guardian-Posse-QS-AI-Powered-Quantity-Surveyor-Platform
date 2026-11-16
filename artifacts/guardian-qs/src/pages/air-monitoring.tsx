@@ -209,7 +209,7 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
     return { date, alpha: r?.alpha ?? null, beta: r?.beta ?? null };
   }), [dates, daily, activeLoc]);
 
-  const roster = useMemo(() => AIR_MONITORS.map(id => {
+  const roster = useMemo(() => (projectMode ? AIR_MONITORS.filter(id => readings.some(r => r.monitorId === id)) : AIR_MONITORS).map(id => {
     const rows = readings.filter(r => r.monitorId === id).sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
     const segs: { location: string; from: string; to: string; rows: number }[] = [];
     for (const r of rows) {
@@ -218,7 +218,8 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
       else segs.push({ location: r.location, from: r.timestamp, to: r.timestamp, rows: 1 });
     }
     return { id, rows, segs, excluded: rows.filter(r => r.quality === "excluded").length };
-  }), [readings]);
+  }), [readings, projectMode]);
+  const activeMonitor = roster.some(r => r.id === monitor) ? monitor : roster[0]?.id ?? monitor;
 
   const observations = useMemo(() => {
     const o: { level: "warn" | "info"; text: string }[] = [];
@@ -228,7 +229,7 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
       o.push({ level: "info", text: "Duration and coverage are unknown for point samples. Logging cadence is not measurement duration." });
     }
     const absent = roster.filter(r => !r.rows.length).map(r => r.id);
-    if (absent.length) o.push({ level: "warn", text: `${absent.length} of 13 monitors absent from source: ${absent.join(", ")}.` });
+    if (!projectMode && absent.length) o.push({ level: "warn", text: `${absent.length} of ${roster.length} monitors absent from source: ${absent.join(", ")}.` });
     for (const r of roster) if (r.segs.length > 1) o.push({ level: "warn", text: `${r.id} relocated ${r.segs.length - 1} time(s): ${r.segs.map(s => s.location).join(" to ")}. Each location is summarized separately.` });
     for (const l of locations) {
       const have = new Set(daily.filter(d => d.location === l).map(d => d.date));
@@ -243,7 +244,7 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
     const above = daily.filter(d => d.flags.some(f => f.startsWith("Above"))).length; if (above) o.push({ level: "warn", text: `${above} daily mean(s) exceed the configured unapproved reference; review required, not a compliance finding.` });
     if (!o.length && readings.length) o.push({ level: "info", text: "No rule-based observations for this selection." });
     return o;
-  }, [roster, locations, daily, dates, readings.length, rawContext, config.startDate, config.endDate]);
+  }, [roster, locations, daily, dates, readings.length, rawContext, config.startDate, config.endDate, projectMode]);
 
   const ackValid = ack !== null && ack === fingerprint;
   const reviewState = ackValid ? { status: "local-acknowledgement", note, approved: false, identityVerified: false } : { status: "none", approved: false, identityVerified: false };
@@ -361,7 +362,7 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
 
         {projectMode && (
           <p className="rounded border border-cyan-800 bg-[#071827] p-3 text-sm text-slate-300" data-testid="text-monitor-workflow">
-            One project, 13 individual monitors. Open each monitor’s separate XLSX download (up to 50 MB per file), assign its monitor alias, building and location, then save its original + calculation draft before opening the next. Building groups do not combine spreadsheets. Saved records remain together in this project; another download adds a record rather than replacing prior files. Charts show the currently assigned download, not a combined 13-monitor report.
+            Organize this project around any subset of monitors and buildings: a 3–4 monitor job, one building group, separate projects for 6 and 7 buildings, or the full fleet. Buildings and monitors are separate labels; one building may have multiple monitors. Open each monitor’s separate XLSX download (up to 50 MB per file), assign its monitor alias, building and location, then save its original + calculation draft before opening the next. The saved roster grows from this project’s files, with no required count. Charts show the currently assigned download, not a combined project report.
           </p>
         )}
         {projectMode && (
@@ -422,11 +423,11 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
         </section>
 
         <section className={card}>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Monitor roster (13 iCAMs)</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">{projectMode ? "Monitors in the current download" : "Monitor roster (13 iCAMs)"}</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
             {roster.map(r => (
               <button key={r.id} onClick={() => setMonitor(r.id)} data-testid={`button-monitor-${r.id}`}
-                className={`rounded-md border p-2 text-left text-xs ${monitor === r.id ? "border-[#22D3EE] bg-[#22D3EE]/10" : "border-[#16324a]"}`}>
+                className={`rounded-md border p-2 text-left text-xs ${activeMonitor === r.id ? "border-[#22D3EE] bg-[#22D3EE]/10" : "border-[#16324a]"}`}>
                 <div className="font-mono font-bold">{r.id}</div>
                 <div className={r.rows.length ? "text-slate-400" : "text-red-300"}>{r.rows.length ? `${r.rows.length} rows` : "ABSENT"}</div>
                 {r.segs.length > 1 && <div className="text-[#F2A900]">{r.segs.length - 1} relocation</div>}
@@ -435,9 +436,9 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
           </div>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm" data-testid="table-history">
-              <thead><tr><th className="p-2 text-left">{monitor} location</th><th className="p-2 text-left">First interval</th><th className="p-2 text-left">Last interval</th><th className="p-2 text-right">Rows</th></tr></thead>
-              <tbody>{roster.find(r => r.id === monitor)!.segs.map((s, i) => <tr key={i}><td className="p-2">{s.location}</td><td className="p-2 font-mono text-xs">{s.from}</td><td className="p-2 font-mono text-xs">{s.to}</td><td className="p-2 text-right font-mono">{s.rows}</td></tr>)}
-                {!roster.find(r => r.id === monitor)!.segs.length && <tr><td colSpan={4} className="p-3 text-slate-500">No rows for this monitor in the current source.</td></tr>}</tbody>
+              <thead><tr><th className="p-2 text-left">{activeMonitor} location</th><th className="p-2 text-left">First interval</th><th className="p-2 text-left">Last interval</th><th className="p-2 text-right">Rows</th></tr></thead>
+              <tbody>{roster.find(r => r.id === activeMonitor)?.segs.map((s, i) => <tr key={i}><td className="p-2">{s.location}</td><td className="p-2 font-mono text-xs">{s.from}</td><td className="p-2 font-mono text-xs">{s.to}</td><td className="p-2 text-right font-mono">{s.rows}</td></tr>)}
+                {!roster.find(r => r.id === activeMonitor)?.segs.length && <tr><td colSpan={4} className="p-3 text-slate-500">No rows for this monitor in the current source.</td></tr>}</tbody>
             </table>
           </div>
         </section>
