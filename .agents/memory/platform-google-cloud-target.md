@@ -72,6 +72,18 @@ fixes it. Do not copy unrelated credentials or reset permissions to make
 deployment work. A blocked cloud-console sign-in does not disprove the user's
 billing or permission report.
 
+The operator identified
+`guardian-posse-quantity-surveyor-platform.replit.app` as the live-data source
+for the existing Google VM.
+
+**Why:** When asked which live data should reach the VM, the operator supplied
+this hosted QS application rather than a device or third-party feed.
+
+**How to apply:** Verify the current deployment and inventory production data
+read-only. Establish the selected records and one-time versus continuous
+transfer before exporting; the hostname alone does not authorize moving all
+tenants, hosted identities, secrets, or CUI, or weakening the VM's isolation.
+
 The project was historically renamed from BartrBarn after a project-creation
 limit prevented a new project. Its immutable ID did not change. The user also
 confirmed an existing organization is available. Neither fact proves an empty
