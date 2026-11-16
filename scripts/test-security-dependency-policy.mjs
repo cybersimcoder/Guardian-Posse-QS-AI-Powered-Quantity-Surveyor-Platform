@@ -6,6 +6,7 @@ import { mkdtemp, mkdir, writeFile, readFile, symlink, rm } from "node:fs/promis
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const fromWorkspace = (relative) => createRequire(join(root, relative, "package.json"));
@@ -26,6 +27,52 @@ function dependency(from, name) {
 }
 
 const api = fromWorkspace("artifacts/api-server");
+const storage = () => dependency(api, "@google-cloud/storage");
+
+test("the storage XML parser and both override policies pin the patched release", () => {
+  const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  assert.equal(manifest.pnpm.overrides["fast-xml-parser"], "5.12.0");
+  assert.match(readFileSync(join(root, "pnpm-workspace.yaml"), "utf8"), /^  fast-xml-parser: 5\.12\.0$/m);
+  const lockedVersions = [...readFileSync(join(root, "pnpm-lock.yaml"), "utf8")
+    .matchAll(/^  fast-xml-parser@([^:]+):$/gm)].map(match => match[1]);
+  assert.deepEqual([...new Set(lockedVersions)], ["5.12.0"]);
+  assert.equal(dependency(storage().require, "fast-xml-parser").manifest.version, "5.12.0");
+});
+
+test("the patched storage parser preserves multipart upload XML contracts", () => {
+  assert.equal(typeof api("@google-cloud/storage").TransferManager, "function");
+  const { XMLParser, XMLBuilder } = storage().require("fast-xml-parser");
+  const parser = new XMLParser();
+  const upload = parser.parse(
+    '<InitiateMultipartUploadResult xmlns="http://doc.s3.amazonaws.com/2006-03-01">' +
+    "<Bucket>fixture-bucket</Bucket><Key>report.xml</Key><UploadId>fixture-id</UploadId>" +
+    "</InitiateMultipartUploadResult>",
+  );
+  assert.equal(upload.InitiateMultipartUploadResult.UploadId, "fixture-id");
+  const parts = [{ PartNumber: 1, ETag: '"fixture-one"' }, { PartNumber: 2, ETag: '"fixture-two"' }];
+  const xml = "<CompleteMultipartUpload>" +
+    new XMLBuilder({ arrayNodeName: "Part" }).build(parts) + "</CompleteMultipartUpload>";
+  assert.deepEqual(parser.parse(xml).CompleteMultipartUpload.Part, parts);
+  assert.equal(new XMLParser({ stopNodes: ["stop"] }).parse("<stop><a>opaque</a></stop>").stop, "<a>opaque</a>");
+});
+
+test("unterminated stop-node tags fail within an isolated bounded process", { timeout: 6000 }, () => {
+  const result = spawnSync(process.execPath, ["-e", `
+    const { XMLParser } = require(process.argv[1]);
+    try {
+      new XMLParser({ stopNodes: ["stop"] }).parse("<stop>" + "<a ".repeat(100_000));
+      process.exitCode = 2;
+    } catch (error) {
+      if (!/Unexpected end/.test(error.message)) throw error;
+    }
+  `, storage().require.resolve("fast-xml-parser")], {
+    env: {}, timeout: 4000, killSignal: "SIGKILL", maxBuffer: 64 * 1024,
+  });
+  assert.equal(result.error, undefined);
+  assert.equal(result.signal, null);
+  assert.equal(result.status, 0, result.stderr.toString());
+});
+
 test("runtime security pins resolve to the reviewed versions", () => {
   for (const [name, version] of [
     ["nodemailer", "10.3.1"],
