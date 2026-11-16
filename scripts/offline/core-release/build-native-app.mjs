@@ -6,6 +6,8 @@ import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
+import { inspectPackageLink, verifyPackageLinks } from "./reviewed-package-links.mjs";
 
 const { inspectSource, readInput, products } = createRequire(import.meta.url)("../mac-isolated-build-source.cjs");
 const SOURCE = "scripts/offline/core-release/native-app/GuardianPosseHub.swift";
@@ -48,9 +50,9 @@ function arm64(bytes) {
     bytes.readUInt32LE(4) === 0x0100000c && bytes.readUInt32LE(12) === 2;
 }
 
-export function inventoryResources(input) {
-  const root = directory(input), files = [], names = new Set();
-  let total = 0, count = 0;
+export function inventoryResources(input, reviewedLinks) {
+  const root = directory(input), files = [], links = [], names = new Set();
+  let total = 0, linkReads = 0, count = 0;
   insist(JSON.stringify(fs.readdirSync(root).sort()) === JSON.stringify(["hub", "runtime"]),
     "EXACT_HUB_AND_RUNTIME_RESOURCES_REQUIRED");
   function walk(relative) {
@@ -62,21 +64,26 @@ export function inventoryResources(input) {
       p.endsWith(".app")) && !/\.(?:key|pem|p12|pfx|keychain(?:-db)?|sqlite(?:3)?|db)$/i.test(relative),
     "PRIVATE_RESOURCE_REFUSED");
     const file = path.join(root, relative), stat = fs.lstatSync(file);
-    insist(!stat.isSymbolicLink(), "RESOURCE_LINK_REFUSED");
-    if (stat.isDirectory()) {
+    if (stat.isSymbolicLink()) {
+      insist(reviewedLinks !== undefined, "RESOURCE_LINK_REFUSED");
+      const link = inspectPackageLink(root, relative, "hub");
+      links.push(link.row); linkReads += link.manifestBytes;
+      insist(total + linkReads <= 2 * 1024 ** 3, "RESOURCE_BYTE_LIMIT");
+    } else if (stat.isDirectory()) {
       directory(file);
       const children = fs.readdirSync(file).sort();
       insist(children.length, "EMPTY_RESOURCE_DIRECTORY");
       for (const child of children) walk(`${relative}/${child}`);
     } else {
       const { bytes, mode } = read(file); total += bytes.length;
-      insist(total <= 2 * 1024 ** 3, "RESOURCE_BYTE_LIMIT");
+      insist(total + linkReads <= 2 * 1024 ** 3, "RESOURCE_BYTE_LIMIT");
       files.push({ path: relative, size: bytes.length, sha256: digest(bytes), mode });
     }
   }
   for (const name of ["hub", "runtime"]) walk(name);
   files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-  return { root, files, bytes: total };
+  if (reviewedLinks !== undefined) verifyPackageLinks(root, links, reviewedLinks, files);
+  return { root, files, bytes: total, links };
 }
 
 export function requiredResources(source) {
@@ -85,8 +92,8 @@ export function requiredResources(source) {
     ...products(source).map(p => `hub/${p.output}/index.html`)];
 }
 
-export function inspectResources(input, source) {
-  const inspected = inventoryResources(input);
+export function inspectResources(input, source, reviewedLinks) {
+  const inspected = inventoryResources(input, reviewedLinks);
   for (const name of requiredResources(source))
     insist(inspected.files.some(f => f.path === name && f.size > 0), "REQUIRED_RESOURCE_MISSING");
   const node = read(path.join(inspected.root, "runtime/bin/node"));
@@ -109,21 +116,48 @@ function reviewInputs(options) {
   const bytes = read(reviewPath, 32 * 1024 * 1024).bytes;
   insist(digest(bytes) === options.reviewSha256, "RESOURCE_REVIEW_HASH_MISMATCH");
   const review = JSON.parse(bytes);
-  insist(Object.keys(review).sort().join(",") === "files,macOSRequirements,schema,sourceCommit,version" &&
-    review.schema === "gp.native-hub-resource-review.v1" && review.sourceCommit === snapshot.pin &&
+  const linked = review.schema === "gp.native-hub-linked-resource-review.v1";
+  insist(Object.keys(review).sort().join(",") === (linked
+    ? "candidateInventorySha256,files,links,macOSRequirements,schema,sourceCommit,version"
+    : "files,macOSRequirements,schema,sourceCommit,version") &&
+    (linked || review.schema === "gp.native-hub-resource-review.v1") && review.sourceCommit === snapshot.pin &&
     /^\d+\.\d+\.\d+$/.test(review.version) && review.version.length < 40 &&
     Array.isArray(review.macOSRequirements) && review.macOSRequirements.length > 0 &&
     review.macOSRequirements.length <= 64 && review.macOSRequirements.every(
       v => typeof v === "string" && v.length > 0 && v.length <= 512 && !/[\x00-\x1f\x7f]/.test(v)) &&
     Array.isArray(review.files) && review.files.length <= 100000, "INVALID_RESOURCE_REVIEW");
-  const inspected = inspectResources(options.input, snapshot.source);
+  insist(linked ? typeof options.candidate === "string" : options.candidate === undefined,
+    "SEPARATE_MAPPED_CANDIDATE_REQUIRED");
+  const inspected = inspectResources(options.input, snapshot.source, linked ? review.links : undefined);
   insist(!within(inspected.root, reviewPath) && JSON.stringify(review.files.map(f => {
     insist(f && Object.keys(f).sort().join(",") === "mode,path,sha256,size", "INVALID_REVIEW_FILE");
     return { path: f.path, size: f.size, sha256: f.sha256, mode: f.mode };
   })) === JSON.stringify(inspected.files), "EXACT_RESOURCE_REVIEW_MISMATCH");
+  let candidateBytes;
+  if (linked) {
+    const candidatePath = path.resolve(options.candidate);
+    directory(path.dirname(candidatePath));
+    insist(!within(inspected.root, candidatePath), "CANDIDATE_MUST_BE_OUTSIDE_RESOURCES");
+    candidateBytes = read(candidatePath, 32 * 1024 * 1024).bytes;
+    insist(/^[a-f0-9]{64}$/.test(review.candidateInventorySha256 ?? "") &&
+      digest(candidateBytes) === review.candidateInventorySha256, "MAPPED_CANDIDATE_HASH_MISMATCH");
+    const candidate = JSON.parse(candidateBytes);
+    insist(Object.keys(candidate).sort().join(",") ===
+      "files,inputApproval,links,mapSha256,nativeProductionIntegrationEnabled,qualification,releaseReady,schema,sourceCommit" &&
+      candidate.schema === "gp.source-only.mapped-bundle-candidate.v1" &&
+      candidate.sourceCommit === snapshot.pin && /^[a-f0-9]{64}$/.test(candidate.mapSha256 ?? "") &&
+      candidate.qualification === "EXACT_SOURCE_ONLY_COPY_NOT_NATIVE_RESOURCE_APPROVAL" &&
+      candidate.nativeProductionIntegrationEnabled === false &&
+      candidate.inputApproval === "NOT_GRANTED" && candidate.releaseReady === false &&
+      isDeepStrictEqual(candidate.files, inspected.files) && isDeepStrictEqual(candidate.links, inspected.links),
+    "MAPPED_CANDIDATE_SOURCE_OR_INVENTORY_MISMATCH");
+    insist(["hub/artifacts/api-server/dist/aiEscapeSimulationWorker.mjs", "runtime/LICENSE"]
+      .every(name => inspected.files.some(file => file.path === name && file.size > 0)),
+    "MAPPED_WORKER_AND_RUNTIME_LICENSE_REQUIRED");
+  }
   insist(read(path.join(inspected.root, "hub", OWNER)).bytes.equals(owner) &&
     read(path.join(inspected.root, "hub", PROTOCOL)).bytes.equals(protocol), "OWNER_HELPER_SOURCE_MISMATCH");
-  return { snapshot, swift, review, inspected };
+  return { snapshot, swift, review, inspected, candidateBytes };
 }
 
 const runNative = (file, args) => execFileSync(file, args, {
@@ -137,7 +171,8 @@ export function buildNativeApp(options, run = runNative,
   if (options.mode === "build")
     insist(host.platform === "darwin" && host.arch === "arm64" && host.uid > 0,
       "ARM64_MAC_NON_ROOT_BUILD_REQUIRED");
-  const { snapshot, swift, review, inspected } = reviewInputs(options);
+  const { snapshot, swift, review, inspected, candidateBytes } = reviewInputs(options);
+  const linked = candidateBytes !== undefined;
   const report = {
     schema: "gp.native-hub-app-build.v1", status: "NATIVE_APP_PLAN_ONLY_NOT_BUILT",
     sourceCommit: snapshot.pin, launcherSourceSha256: digest(swift),
@@ -147,11 +182,14 @@ export function buildNativeApp(options, run = runNative,
     developerIdSigningPerformed: false, notarizationPerformed: false,
     appExecuted: false, servicesChanged: false,
     installed: false, published: false, releaseReady: false,
+    ...(linked ? { resourceLinkCount: inspected.links.length,
+      candidateInventorySha256: review.candidateInventorySha256 } : {}),
   };
   if (options.mode === "plan") return report;
   insist(typeof options.output === "string", "FRESH_NATIVE_OUTPUT_REQUIRED");
   const output = path.resolve(options.output), reviewPath = path.resolve(options.review);
-  insist(![snapshot.source, inspected.root, reviewPath].some(p => within(p, output) || within(output, p)),
+  insist(![snapshot.source, inspected.root, reviewPath, ...(linked ? [path.resolve(options.candidate)] : [])]
+    .some(p => within(p, output) || within(output, p)),
     "SEPARATE_NATIVE_OUTPUT_REQUIRED");
   directory(path.dirname(output));
   fs.mkdirSync(output, { mode: 0o700 });
@@ -171,6 +209,11 @@ export function buildNativeApp(options, run = runNative,
       fs.mkdirSync(path.dirname(destination), { recursive: true, mode: 0o755 });
       fs.writeFileSync(destination, current.bytes, { flag: "wx", mode: file.mode });
       fs.chmodSync(destination, file.mode);
+    }
+    for (const link of inspected.links) {
+      const destination = path.join(resources, link.path);
+      fs.mkdirSync(path.dirname(destination), { recursive: true, mode: 0o755 });
+      fs.symlinkSync(link.target, destination);
     }
     const plist = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -194,9 +237,12 @@ export function buildNativeApp(options, run = runNative,
     insist(compiled.mode === 0o755 && arm64(compiled.bytes), "ARM64_LAUNCHER_BUILD_REQUIRED");
     insist(read(path.join(build, "GuardianPosseHub.swift")).bytes.equals(swift), "STAGED_LAUNCHER_SOURCE_DRIFT");
     run("/usr/bin/plutil", ["-lint", path.join(contents, "Info.plist")]);
-    insist(JSON.stringify(inspectResources(resources, snapshot.source).files) === JSON.stringify(inspected.files) &&
-      JSON.stringify(inspectResources(inspected.root, snapshot.source).files) === JSON.stringify(inspected.files),
+    insist(JSON.stringify(inspectResources(resources, snapshot.source, linked ? review.links : undefined).files) === JSON.stringify(inspected.files) &&
+      JSON.stringify(inspectResources(inspected.root, snapshot.source, linked ? review.links : undefined).files) === JSON.stringify(inspected.files),
     "RESOURCE_DRIFT_DURING_BUILD");
+    insist(digest(read(reviewPath, 32 * 1024 * 1024).bytes) === options.reviewSha256, "RESOURCE_REVIEW_DRIFT");
+    if (linked) insist(read(path.resolve(options.candidate), 32 * 1024 * 1024).bytes.equals(candidateBytes),
+      "MAPPED_CANDIDATE_DRIFT");
     inspectSource(snapshot.source, snapshot.pin, os.homedir());
     report.status = "NATIVE_APP_BUILT_DEVELOPER_ID_UNSIGNED_NOT_EXECUTED";
     report.launcherSha256 = digest(compiled.bytes);
@@ -209,7 +255,8 @@ export function buildNativeApp(options, run = runNative,
 
 export function main(args) {
   const options = {}, flags = { "--source": "source", "--input": "input", "--review": "review",
-    "--review-sha256": "reviewSha256", "--expected-source": "expectedSource", "--output": "output" };
+    "--review-sha256": "reviewSha256", "--expected-source": "expectedSource", "--output": "output",
+    "--candidate": "candidate" };
   for (let i = 0; i < args.length; i++) {
     if (["--plan", "--build"].includes(args[i])) {
       insist(!options.mode, "DUPLICATE_MODE"); options.mode = args[i].slice(2);

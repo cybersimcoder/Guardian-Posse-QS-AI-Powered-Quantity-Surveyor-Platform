@@ -17,7 +17,7 @@ and separate app signing; it does not create Node or the Pi runtime closure.
 ## Input layout
 
 Use a new, canonical, operator-owned input directory. The complete input tree
-must have no links, special files, extra app bundles, case/Unicode collisions,
+must by default have no links, special files, extra app bundles, case/Unicode collisions,
 group/other-write permissions, set-id/sticky modes or operational/key material.
 Private-name exclusions are a heuristic, not a secret scanner; review every
 input before distribution. Do not point this at a working Hub, retained
@@ -108,6 +108,32 @@ Bounds: 100,000 tree entries, depth 64, 512 MiB per input file, 2 GiB total,
 output parents must be owner-controlled canonical paths. Do not modify inputs
 concurrently. Before/after byte checks detect observed drift but do not provide
 an OS sandbox or protection against a malicious concurrent same-user process.
+
+## Separately reviewed internal Hub package links
+
+The distinct `gp.core-package-linked-input-review.v1` schema retains all fields
+and independent review/source requirements above and adds sorted `links`. Each
+link has exactly `path`, `target`, `sha256`, `packageName` and
+`targetManifestSha256`. Paths are rooted at the complete package input, not at
+the app's Resources directory.
+
+Only exact canonical relative workspace-package directory links beneath
+`mac/GuardianPosseHub.app/Contents/Resources/hub/**/node_modules/` are admitted.
+Targets must be real owned directories inside that same Hub, outside every
+node_modules tree, with the exact inventoried package manifest and matching
+package name. No Pi/runtime links, source aliases, file links, linked ancestors,
+store targets, cycles or escapes are supported. Inspection without this distinct
+review continues to reject all links. The native resource review/candidate is
+not a core package input review and cannot bypass this boundary.
+
+Staging recreates only these independently reviewed links and verifies them in
+both original and copied inputs. Review-byte drift also prevents completion.
+Native metadata/signature verification remains mandatory before pkgbuild.
+No signing, installer hooks, services, activation or READY transition is added.
+Python alternative builders and the original flat dependency-file assembler
+remain unchanged; this does not authorize replay of their historical procedures.
+Source fixtures exercise this path with mocked Apple commands, not real native
+media, signature validation, hardware or runtime acceptance.
 
 ## Three explicit modes
 

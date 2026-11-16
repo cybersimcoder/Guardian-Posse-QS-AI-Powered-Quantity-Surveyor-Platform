@@ -2617,8 +2617,16 @@ stage that verified map into a new private review candidate, preserving selected
 files, modes and package links. It recomputes the map from independently pinned
 input reviews and rechecks original inputs plus exact delivered bytes/link
 targets before issuing a source-only staging receipt. Its distinct candidate
-inventory is not a native resource approval; the existing native inspector and
-workspace entry still refuse. Synthetic composition and refusal tests do not
+inventory is not a native resource approval; default native inspection and the
+fixed workspace entry still refuse. The separately reviewed linked-resource and
+core-package schemas in NATIVE_APP.md/PACKAGING.md now preserve the exact internal
+Hub package links through source-tested app/package construction. They require
+distinct externally pinned reviews, including the exact mapped candidate hash
+for resource review; a proposal cannot approve itself. Escapes, arbitrary aliases,
+store/file links, linked ancestors and changed targets still refuse. The shared
+reviewed-package-links.mjs helper must travel with both builders in any future
+reviewed source/tool closure. No historical procedure is edited or replayed.
+Synthetic composition and refusal tests do not
 qualify dependency closure, runtime trust, Mac execution or signing. Review the
 engineering reference for the library-only consent contract; no actual retained
 Mac input was staged and no new Mac command or production permission is issued.
