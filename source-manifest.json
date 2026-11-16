@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "7ae853c4384d6607ae9e8ebbf16f3204b29e9b76",
+  "workspaceCommit": "2da34fbc77632e7ea67172d83b492153eeb22832",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "adb69e0640e659b88798477bb3158a6d2c5c8a96e1ce6ee900f6a2f61f5614bb",
+  "inventorySha256": "dd734ce1ba52798f48a3993d459c01cc6e74d50ff204d21fbbc9324b4058352b",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1853,8 +1853,8 @@
     {
       "path": "artifacts/api-server/scripts/read-audit-warning-custody.ts",
       "mode": "100644",
-      "bytes": 601,
-      "sha256": "f960fb1ad7004490b2fdc30473ffb61fceca4639cb3ad1e59f489aa498f6d3e2"
+      "bytes": 749,
+      "sha256": "772a756d8b71f49cfe2298f4d94997419696856f860f238c5b01c0a1cc4a05dd"
     },
     {
       "path": "artifacts/api-server/scripts/replay-api-operation-audit.ts",
@@ -10781,14 +10781,14 @@
     {
       "path": "artifacts/api-server/src/services/auditWarningCustody.test.ts",
       "mode": "100644",
-      "bytes": 12751,
-      "sha256": "80c8b89d39b322d80eaeb5120f966e70859e96211e1aa041f5befee79058c198"
+      "bytes": 17136,
+      "sha256": "7f9662ae00ead38e5e1b9b824bc5e99b4642d758d55137025da86b4b0fcac071"
     },
     {
       "path": "artifacts/api-server/src/services/auditWarningCustody.ts",
       "mode": "100644",
-      "bytes": 8099,
-      "sha256": "63ce3cb392982a59a7ead082b816cc8970a63661dc09ad143710100bd76a5742"
+      "bytes": 10281,
+      "sha256": "d3e44c6f266a3f0ae840734b343b8db6bd39d9b2febec796f14fbddd9815e0b4"
     },
     {
       "path": "artifacts/api-server/src/services/aurCustody.test.ts",
@@ -40235,8 +40235,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 288751,
-      "sha256": "647dfa4dc49970596aa6a44c2c9d776d5f3f9a70bf450abfb7a7947aa2865924"
+      "bytes": 297490,
+      "sha256": "c1cff29b2fcb99105f75e6c6ef76d4329178cfd0482c6679a4a3e7e6f4df74b3"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",

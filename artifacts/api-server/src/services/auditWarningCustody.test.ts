@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readCollectorWarningCustody, retainCollectorWarning } from "./auditWarningCustody.js";
+import { inspectCollectorWarningCustody, readCollectorWarningCustody, retainCollectorWarning } from "./auditWarningCustody.js";
 
 const exec = promisify(execFile);
 let directory = "";
@@ -68,13 +68,84 @@ describe("opt-in collector warning custody", () => {
     expect(await retainCollectorWarning("delivery-unconfirmed")).toBe(false);
     expect((await fs.readdir(directory)).sort()).toEqual(names.sort());
     expect(await fs.readFile(path.join(directory, names[0]!), "utf8")).toBe("{}\n");
+    expect(await inspectCollectorWarningCustody(directory)).toMatchObject({
+      state: "capacity-reached", recordFiles: 1024, scanLimited: false,
+    });
   });
   it("fails visibly on an occupied writer lock and never removes that lock", async () => {
     const lock = path.join(directory, ".writer.lock");
     await fs.writeFile(lock, "retained-stale-lock", { mode: 0o600 });
+    const open = vi.spyOn(fs, "open");
     expect(await retainCollectorWarning("delivery-unconfirmed")).toBe(false);
+    expect(open.mock.calls.filter(args => String(args[0]).endsWith(".writer.lock"))).toHaveLength(4);
     expect(await fs.readFile(lock, "utf8")).toBe("retained-stale-lock");
     await expect(readCollectorWarningCustody(directory)).rejects.toThrow();
+  });
+  it("retries only transient pre-write lock contention without duplicating records", async () => {
+    const open = fs.open.bind(fs);
+    let attempts = 0;
+    vi.spyOn(fs, "open").mockImplementation(async (...args) => {
+      if (String(args[0]).endsWith(".writer.lock") && ++attempts < 3)
+        throw Object.assign(Error("synthetic contention"), { code: "EEXIST" });
+      return open(...args);
+    });
+    expect(await retainCollectorWarning("capture-terminal")).toBe(true);
+    expect(attempts).toBe(3);
+    expect((await readCollectorWarningCustody(directory)).listedRecords).toBe(1);
+    expect(process.emitWarning).not.toHaveBeenCalled();
+  });
+  it("does not retry non-contention lock failures or uncertain publication", async () => {
+    const open = fs.open.bind(fs);
+    let attempts = 0;
+    const opening = vi.spyOn(fs, "open").mockImplementation(async (...args) => {
+      if (String(args[0]).endsWith(".writer.lock")) {
+        attempts++;
+        throw Object.assign(Error("private synthetic denial"), { code: "EACCES" });
+      }
+      return open(...args);
+    });
+    expect(await retainCollectorWarning("capture-terminal")).toBe(false);
+    expect(attempts).toBe(1);
+    opening.mockRestore();
+    const link = vi.spyOn(fs, "link").mockRejectedValueOnce(Object.assign(Error("uncertain"), { code: "EIO" }));
+    expect(await retainCollectorWarning("capture-terminal")).toBe(false);
+    expect(link).toHaveBeenCalledTimes(1);
+    expect(await inspectCollectorWarningCustody(directory)).toMatchObject({
+      state: "inspection-required", recordFiles: 0, pendingFiles: 1, writerLockPresent: false,
+    });
+  });
+  it("inspects blocked storage without reading or changing retained private bytes", async () => {
+    await fs.writeFile(path.join(directory, ".writer.lock"), "private owner detail", { mode: 0o600 });
+    await fs.writeFile(path.join(directory, `.pending-${randomUUID()}`), "private partial payload", { mode: 0o600 });
+    await fs.writeFile(path.join(directory, `${randomUUID()}.json`), "invalid private record", { mode: 0o600 });
+    await fs.symlink("/unread/private/target", path.join(directory, "private-name"));
+    const before = await fs.readdir(directory);
+    const result = await inspectCollectorWarningCustody(directory);
+    expect(result).toMatchObject({ state: "inspection-required", writerLockPresent: true,
+      pendingFiles: 1, recordFiles: 1, unsafeEntries: 1, authenticated: false,
+      queueState: "not-observable-from-this-reader" });
+    expect(JSON.stringify(result)).not.toMatch(/private owner|private partial|private record|private-name|unread/);
+    const cli = await exec(process.execPath, ["--import", "tsx", "scripts/read-audit-warning-custody.ts", directory, "--status"],
+      { cwd: process.cwd(), env: { PATH: process.env.PATH, HOME: os.tmpdir() }, timeout: 10000 });
+    expect(JSON.parse(cli.stdout)).toEqual(result);
+    expect(await fs.readdir(directory)).toEqual(before);
+    expect(await fs.readFile(path.join(directory, ".writer.lock"), "utf8")).toBe("private owner detail");
+    await expect(readCollectorWarningCustody(directory)).rejects.toThrow();
+  });
+  it("bounds metadata inspection without promoting incomplete counts to availability", async () => {
+    for (let n = 0; n < 1028; n++) await fs.writeFile(path.join(directory, `unrecognized-${n}`), "", { mode: 0o600 });
+    expect(await inspectCollectorWarningCustody(directory)).toMatchObject({
+      state: "inspection-required", inspectedEntries: 1026, scanLimited: true,
+    });
+    expect(await fs.readdir(directory)).toHaveLength(1028);
+  });
+  it("does not enable storage or accept unsafe directories through diagnostic mode", async () => {
+    expect(await inspectCollectorWarningCustody(directory)).toMatchObject({
+      state: "metadata-only", recordFiles: 0, authenticated: false,
+    });
+    await fs.chmod(directory, 0o755);
+    await expect(inspectCollectorWarningCustody(directory)).rejects.toThrow();
+    await expect(inspectCollectorWarningCustody(path.join(directory, "missing"))).rejects.toThrow();
   });
   it("rejects symlink directories and permissive directories", async () => {
     const link = `${directory}-link`;
