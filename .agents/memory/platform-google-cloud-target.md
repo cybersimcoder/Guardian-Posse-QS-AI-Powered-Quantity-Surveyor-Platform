@@ -84,6 +84,16 @@ read-only. Establish the selected records and one-time versus continuous
 transfer before exporting; the hostname alone does not authorize moving all
 tenants, hosted identities, secrets, or CUI, or weakening the VM's isolation.
 
+The operator subsequently selected a one-time copy of all QS projects, not
+continuous synchronization. Keep that project-data selection distinct from
+permission to migrate hosted accounts, active capabilities, or restricted data.
+
+**Why:** The explicit transfer-mode and project-scope answers narrowed the
+otherwise ambiguous request for live data.
+
+**How to apply:** Preserve the hosted source and VM-local identity store;
+scope dependencies and classify restricted content before transfer.
+
 The project was historically renamed from BartrBarn after a project-creation
 limit prevented a new project. Its immutable ID did not change. The user also
 confirmed an existing organization is available. Neither fact proves an empty
