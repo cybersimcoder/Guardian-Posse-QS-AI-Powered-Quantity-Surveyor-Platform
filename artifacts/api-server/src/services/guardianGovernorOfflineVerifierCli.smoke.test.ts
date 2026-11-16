@@ -134,6 +134,54 @@ function rehashFirstReceipt(document: ReturnType<typeof executedExport>) {
 const resolveVerifier = fileURLToPath(new URL("../../scripts/verify-guardian-governor-offline.mjs", import.meta.url));
 
 describe("Guardian Governor offline verifier CLI", () => {
+  function terminalExport(state: "failed" | "unknown") {
+    const document = executedExport();
+    document.proposals[0].state = state;
+    document.receipts[0].outcome = state;
+    document.receipts[0].eventType = state === "unknown" ? "execution.recovery" : "execution";
+    document.receipts[0].detail = state === "unknown"
+      ? { reasonCode: "stale_execution_unresolved", automaticRetry: false,
+        leaseId: "synthetic-lease", executingAt: "2026-10-04T00:00:00.000Z" }
+      : { reasonCode: "adapter_failed" };
+    Object.assign(document.proposals[0], { leaseId: "synthetic-lease", executingAt: "2026-10-04T00:00:00.000Z" });
+    rehashFirstReceipt(document);
+    return document;
+  }
+
+  it.each(["failed", "unknown"] as const)("requires exact terminal linkage for %s proposals", state => {
+    const document = terminalExport(state);
+    expect(verifyDocument(document).status).toBe(0);
+    document.proposals[0].executionReceiptId = 9999;
+    expect(verifyDocument(document).status).toBe(1);
+  });
+
+  it.each(["failed", "unknown"] as const)("rejects a %s proposal without any terminal evidence", state => {
+    const document = terminalExport(state);
+    document.receipts = [];
+    document.chainHead = "0".repeat(64);
+    expect(verifyDocument(document).status).toBe(1);
+  });
+
+  it("rejects unknown recovery with changed lease, execution timestamp or retry claims", () => {
+    for (const patch of [{ leaseId: "other" }, { executingAt: "2026-10-05T00:00:00.000Z" }, { automaticRetry: true }]) {
+      const document = terminalExport("unknown");
+      Object.assign(document.receipts[0].detail, patch);
+      rehashFirstReceipt(document);
+      expect(verifyDocument(document).status).toBe(1);
+    }
+  });
+
+  it.each(["failed", "unknown"] as const)("rejects a mismatched %s outcome or recovery event even after rehashing", state => {
+    const document = terminalExport(state);
+    document.receipts[0].outcome = "executed";
+    rehashFirstReceipt(document);
+    expect(verifyDocument(document).status).toBe(1);
+    document.receipts[0].outcome = state;
+    document.receipts[0].eventType = "approval.create";
+    rehashFirstReceipt(document);
+    expect(verifyDocument(document).status).toBe(1);
+  });
+
   it("accepts the fixed valid receipt chain", () => {
     expect(verify("guardian-governor-valid-v1.json").status).toBe(0);
   });

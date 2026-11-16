@@ -28,7 +28,7 @@ describe("Guardian Governor offline evidence contract", () => {
   it("terminalizes expired approvals, preserves replay state, and recovers stale execution", () => {
     expect(approvalDecision(new Date(0), new Date(1)).state).toBe("expired");
     expect(executionReplayDecision("executed")).toMatchObject({ preserveState: true, reasonCode: "replay_terminal" });
-    expect(staleExecutionDecision("executing", new Date(0), new Date(15 * 60_000))).toMatchObject({ state: "failed", reasonCode: "stale_executing" });
+    expect(staleExecutionDecision("executing", new Date(0), new Date(15 * 60_000))).toMatchObject({ state: "unknown", reasonCode: "stale_execution_unresolved" });
   });
   it("acquires the project lock before proposal lock/checks", () => {
     expect(governorLockOrder(7, "p")).toEqual(["project:7", "proposal:p"]);

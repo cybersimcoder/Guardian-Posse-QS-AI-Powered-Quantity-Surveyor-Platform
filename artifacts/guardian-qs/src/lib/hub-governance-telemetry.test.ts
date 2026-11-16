@@ -75,6 +75,16 @@ describe("Hub governance telemetry evidence boundaries", () => {
     expect(summarizeGovernance(data, now).expired).toBe(1);
     expect(summarizeGovernance(data, now).missingTerminal).toBe(1);
   });
+  it("keeps recovered unknown outcomes and unreceipted failures visible as unresolved", () => {
+    const data = parseGovernanceEvidence(exportFixture(), 7);
+    data.proposals[0].state = "unknown";
+    expect(summarizeGovernance(data, now).missingTerminal).toBe(1);
+    expect(summarizeGovernance(data, now).failed).toBe(0);
+    data.proposals[0].state = "failed";
+    expect(summarizeGovernance(data, now).missingTerminal).toBe(1);
+    data.receipts[0].outcome = "failed";
+    expect(summarizeGovernance(data, now).missingTerminal).toBe(0);
+  });
   it("counts pending approval only for unexpired approval-required proposals", () => {
     const data = parseGovernanceEvidence(exportFixture(), 7); data.proposals[0].state = "pending";
     expect(summarizeGovernance(data, now).awaitingApproval).toBe(1);

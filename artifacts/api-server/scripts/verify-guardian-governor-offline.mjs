@@ -25,7 +25,7 @@ for (const key of ["agents", "tools", "policies", "proposals", "approvals"]) {
 }
 const proposals = new Map();
 for (const p of doc.proposals) {
-  if (!p || !["pending","executing","executed","denied","expired","invalidated","failed"].includes(p.state) ||
+  if (!p || !["pending","executing","executed","denied","expired","invalidated","failed","unknown"].includes(p.state) ||
       typeof p.payloadHash !== "string" || !hex.test(p.payloadHash) ||
       crypto.createHash("sha256").update(canonical(p.payload)).digest("hex") !== p.payloadHash) process.exit(1);
   proposals.set(p.proposalId, p);
@@ -59,14 +59,19 @@ for (const r of doc.receipts) {
   if (receipts.has(r.id)) process.exit(1);
   receipts.set(r.id, r);
 }
-for (const p of doc.proposals) if (p.state === "executed") {
+for (const p of doc.proposals) if (["executed", "failed", "unknown"].includes(p.state)) {
   const r = receipts.get(p.executionReceiptId);
   if (!r || p.executionReceiptHash !== r.receiptHash || r.projectId !== p.projectId ||
       r.proposalId !== p.proposalId || r.agentId !== p.agentId || r.toolId !== p.toolId ||
       r.action !== p.action || r.payloadHash !== p.payloadHash || r.policyVersion !== p.policyVersion ||
-      r.policyDigest !== p.policyDigest || r.outcome !== "executed" ||
-      !Object.prototype.hasOwnProperty.call(p, "resultJson") ||
+      r.policyDigest !== p.policyDigest || r.outcome !== p.state ||
+      r.eventType !== (p.state === "unknown" ? "execution.recovery" : "execution")) process.exit(1);
+  if (p.state === "executed" && (!Object.prototype.hasOwnProperty.call(p, "resultJson") ||
       !r.detail || !Object.prototype.hasOwnProperty.call(r.detail, "result") ||
-      canonical(p.resultJson) !== canonical(r.detail.result)) process.exit(1);
+      canonical(p.resultJson) !== canonical(r.detail.result))) process.exit(1);
+  if (p.state === "unknown" && (r.detail?.reasonCode !== "stale_execution_unresolved" ||
+      r.detail.automaticRetry !== false || typeof p.leaseId !== "string" || !p.leaseId ||
+      r.detail.leaseId !== p.leaseId || typeof p.executingAt !== "string" ||
+      !Number.isFinite(Date.parse(p.executingAt)) || r.detail.executingAt !== p.executingAt)) process.exit(1);
 }
 process.exit(0);
