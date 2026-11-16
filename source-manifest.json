@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "a97cbdb54bb71e92157b6dbf1ab9458817e3ded1",
+  "workspaceCommit": "359e4b9da7b93d8c8c8f3bf665021099521990e2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "d635c9804234beda4acb6a8140daa8f72f77a5729fc23ddabba1dbb9b5a301bd",
+  "inventorySha256": "c01fc40196889f2c7a4200fb19b5482d7fa94089fa845bf32c205f151b40eb0c",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -48695,20 +48695,20 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 8711,
-      "sha256": "1daad00374dfc777676e0f8852f121088752b7aab65b3ac0e33719d57ab1fabd"
+      "bytes": 8709,
+      "sha256": "ec5b109d50f1cbe420d5cb8e7193503f3aecdb863d4c9edccc3d8478b165b24e"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 626485,
-      "sha256": "c5073c197271ba7a8fa25c9cfa1a84b22db32a73ccb2899c1f287ce4d23d063b"
+      "bytes": 626706,
+      "sha256": "31aaf02ae335f8ede60e91b45144011fada1c949628467b0463e23b247768739"
     },
     {
       "path": "pnpm-workspace.yaml",
       "mode": "100644",
-      "bytes": 5029,
-      "sha256": "bd237da58d56e686551e0f0087306ae649c6e4c8950f240e3d86e8d0bd832c19"
+      "bytes": 5030,
+      "sha256": "7fca5cb6863b3cdb6fd213cc1e9be69a857b289aac3f6d6a6c9610946c571e21"
     },
     {
       "path": "scripts/arc/certify-pi-node.sh",
@@ -55901,8 +55901,8 @@
     {
       "path": "scripts/test-security-dependency-policy.mjs",
       "mode": "100644",
-      "bytes": 6346,
-      "sha256": "e51296cfefafb897023db360b2de0ff32d04d89d0cc83eee75801a2ba0a090a9"
+      "bytes": 8855,
+      "sha256": "3d06cc4bff916bf6b6251edbe0d8ad2c818c19cc664c381874263e1e7bf38ff1"
     },
     {
       "path": "scripts/test-stage-api-production-runtime.mjs",
