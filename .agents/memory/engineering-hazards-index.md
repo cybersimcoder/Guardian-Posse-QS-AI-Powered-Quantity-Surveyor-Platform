@@ -34,3 +34,10 @@ description: Focused runtime, dependency, serialization and source-validation le
 - [Excel leading-equals text](excel-leading-equals-text.md) — force string type for explanatory text starting with an equals sign.
 - [Native staging capacity tests](native-staging-capacity-tests.md) — temporary and workspace filesystems have independent space budgets; preserve installation capacity checks.
 - [Browser verification boundary](browser-verification-boundary.md) — do not rely on tree shaking to isolate native signature verification from web clients.
+- [Protected subrouter mounting](protected-subrouter-mounting.md) — unscoped guards in root-mounted child routers can block unrelated later API routes.
+- [Bounded log forwarding](bounded-log-forwarding.md) — cap retries without discarding unsent positions; tie cursors to file identity and stream large batches instead of argv.
+- [Native field bundle execution](native-node-stdin-entrypoints.md) — preserve library/CLI boundaries; test real OS lookups and symlinked temporary-path launches through delivered bytes.
+- [Trigger dependency publication](trigger-dependency-publication.md) — installed triggers need history tables in the actual dev schema before Publish; disposable-schema tests are insufficient.
+- [Artifact namespace migration](artifact-namespace-migration.md) — preserve immutable registry IDs; stop the old managed listener before moving its directory.
+- [Shared verifier CLI entrypoints](shared-verifier-cli-entrypoints.md) — bundled ESM imports must not mistake API startup for an offline verifier invocation.
+- [SQL export result encoding](sql-export-result-format.md) — JSON query values can arrive inside CSV; decode before parsing and log counts, not customer records.

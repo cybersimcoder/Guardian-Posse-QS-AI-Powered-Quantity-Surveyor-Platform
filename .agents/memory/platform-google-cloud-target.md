@@ -35,6 +35,22 @@ identity and the existing signed release. Never solve proxy compatibility by
 opening public ports, permitting arbitrary origins, bypassing login, resetting
 accounts or editing installed immutable release files.
 
+The operator's browser error subsequently showed the platform login fetch
+redirecting to Google's Cloud Shell JWT endpoint. The old compiled browser
+also reproduced missing-cookie denial in an isolated Chromium proxy fixture.
+
+**Why:** A same-origin request can still require the access proxy's cookie even
+when application authorization correctly uses an independent bearer token.
+Loopback-only or cookie-free mocked API checks do not exercise this boundary.
+
+**How to apply:** Use same-origin credentials only after enforcing the request
+origin, continue rejecting redirects, and retain platform-JWT verification.
+Any gateway normalization must bind one explicitly reviewed preview origin,
+strip proxy cookies before the API, and leave other origins to API denial.
+Deliver changes as a separately signed candidate; a fixture pass does not
+establish live Google proxy acceptance. Never retain authentication redirect
+URLs or their state parameters in project files.
+
 Use the existing **Guardian Posse Platform** Google Cloud project,
 immutable project ID **`creatorvault-467515`**, for the cloud-hosted GP release.
 Keep the separate GP receiver project **`cpwe-ai-pcaas`** excluded.
@@ -93,6 +109,17 @@ otherwise ambiguous request for live data.
 
 **How to apply:** Preserve the hosted source and VM-local identity store;
 scope dependencies and classify restricted content before transfer.
+
+The operator classified the selected QS project data as containing no CUI or
+restricted data. Treat this as operator-supplied classification, not an
+independent content audit or authorization to move unrelated product data.
+
+**Why:** The pilot's initial synthetic scope required a distinct live-data
+selection and classification before a project-data transfer could be prepared.
+
+**How to apply:** Retain provenance, exclude credentials and operational
+authority, preserve the source, and independently qualify target-schema
+compatibility, local ownership and application readback before claiming import.
 
 The project was historically renamed from BartrBarn after a project-creation
 limit prevented a new project. Its immutable ID did not change. The user also

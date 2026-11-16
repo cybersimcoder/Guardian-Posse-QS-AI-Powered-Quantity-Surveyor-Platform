@@ -4988,3 +4988,17 @@ mtime_ms = 1794793099140
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/27dba02b-ac14-4163-96fb-1480f5ef8c18/82e969b9-f1a3-4b84-80be-e86f77ee87f8"
 storage_version_token = "1794793205446613"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "GlT6m_2qmnNQJRwFw6trL"
+uri = "file://generated-artifacts/gp-cloud-cloudshell-signing-kit.zip"
+type = "unspecified"
+title = "Cloud Shell login correction — signing kit"
+description = "14 KB signing-only package for the existing Google KMS publisher key. Does not install software or change the VM."
+logical_id = "a63db3ae-7e8f-4e5d-a8e5-d589b557be66"
+content_hash = "sha256:34413ee8295ce47630656a30ab27d605f6c7f1d062fbd5bbafbcc14742060865"
+size = 14316
+mtime_ms = 1794799536157
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a63db3ae-7e8f-4e5d-a8e5-d589b557be66/e9663660-bab3-4937-be9e-291941133b06"
+storage_version_token = "1794799678041087"
+content_type = "application/octet-stream"
