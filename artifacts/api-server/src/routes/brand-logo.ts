@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * Brand Logo Token Store
  *
@@ -24,7 +25,7 @@ const TTL_DAYS = 7;
 
 // ── Bootstrap DB table ────────────────────────────────────────────────────────
 
-void db.execute(sql`
+if (!CLOUD_PILOT_BUILD) void db.execute(sql`
   CREATE TABLE IF NOT EXISTS brand_logo_tokens (
     token       TEXT PRIMARY KEY,
     data_url    TEXT NOT NULL,

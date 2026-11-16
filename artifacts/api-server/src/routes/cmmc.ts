@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { db, auditLogsTable } from "@workspace/db";
 import {
@@ -13,7 +14,7 @@ const router = Router();
 // ── Startup table init ────────────────────────────────────────────────────────
 // Drizzle schema is the source of truth; these CREATE TABLE IF NOT EXISTS calls
 // ensure the tables exist on first boot without a manual migration step.
-Promise.all([
+if (!CLOUD_PILOT_BUILD) Promise.all([
   db.execute(`
     CREATE TABLE IF NOT EXISTS human_oversight_receipts (
       id SERIAL PRIMARY KEY,

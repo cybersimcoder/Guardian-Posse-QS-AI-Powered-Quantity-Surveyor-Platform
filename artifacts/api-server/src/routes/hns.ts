@@ -9,6 +9,7 @@
 //   POST /hns/grandma-lockdown    — emergency lockdown; issues HNSGM-CR + notifies guardian
 //   GET  /hns/deployments         — super admin: list all home deployments
 
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
@@ -64,7 +65,7 @@ function ensureHnsTables(): Promise<void> {
   return hnsTablesReady;
 }
 
-void ensureHnsTables().catch((e: unknown) => {
+if (!CLOUD_PILOT_BUILD) void ensureHnsTables().catch((e: unknown) => {
   console.error("[DB] hns setup failed:", e);
 });
 

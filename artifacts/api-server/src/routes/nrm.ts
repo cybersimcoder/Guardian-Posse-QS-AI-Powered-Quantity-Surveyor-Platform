@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-NRM — Network Risk Monitor (GP-#2735–#2744) · GP-NP-180
  *
@@ -41,7 +42,7 @@ const SEED_FIREWALL_RULES = [
 ];
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-nrmReady = (async () => {
+nrmReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS nrm_devices (
       device_id   TEXT PRIMARY KEY DEFAULT 'NRM-D-' || substr(gen_random_uuid()::TEXT,1,8),

@@ -7,6 +7,9 @@ import { sha256File } from "./lib/file-digest.mjs";
 const root = path.resolve(import.meta.dirname, "..");
 const manifestPath = path.join(root, "artifacts/api-server/src/data/sovereign-package-manifest.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+// Cloud packages explicitly exclude native archives. This mode must never be
+// counted as the full native delivery check performed by the default command.
+const cloudOnly = process.argv.includes("--cloud-only");
 const integrityPath = path.resolve(root, manifest.sharedRuntimeDeliveryIntegrityPath);
 
 function sha256(file) {
@@ -32,7 +35,13 @@ function filesBelow(relativeDirectory) {
   return found.sort();
 }
 
-const apiFiles = filesBelow("artifacts/api-server/dist");
+// These delivery snapshots contain this inventory's own digest. Including them
+// would create a self-hash cycle; the outer publisher-signed archive binds them.
+const snapshots = new Set([
+  "artifacts/api-server/dist/data/sovereign-package-manifest.json",
+  "artifacts/api-server/dist/data/sovereign-package-shared-runtime-integrity.json",
+]);
+const apiFiles = filesBelow("artifacts/api-server/dist").filter(file => !snapshots.has(file));
 const webFiles = filesBelow("artifacts/ai-governance-evidence/dist/public");
 const sdkFiles = filesBelow("lib/nucleus-sdk/dist").filter((file) => file.endsWith(".js"));
 
@@ -71,7 +80,7 @@ const artifacts = [
   })),
 ].sort((a, b) => a.path.localeCompare(b.path));
 
-for (const component of manifest.components) {
+for (const component of cloudOnly ? [] : manifest.components) {
   for (const artifact of component.deliveryIntegrity.artifacts) {
     const absolute = path.resolve(root, artifact.path);
     if (!absolute.startsWith(`${root}${path.sep}`) || !fs.existsSync(absolute)) {
@@ -86,6 +95,7 @@ for (const component of manifest.components) {
 
 const integrity = {
   integrityScope: "delivered-artifact",
+  ...(cloudOnly ? { deliveryScope: "cloud-shared-runtime-only", nativeArtifactsChecked: false } : {}),
   componentIds: [
     "verigate",
     "nucleus-codebooks",

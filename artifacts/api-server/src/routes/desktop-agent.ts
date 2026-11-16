@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-DCSA — Desktop Cybersecurity Sovereign Agent
  * GP-#1428–#1437 · PCM^RTOS Receipt-Chained Desktop Security
@@ -93,7 +94,7 @@ export async function ensureDesktopTelemetryTables() {
       WHERE chain_seq IS NOT NULL;
   `);
 }
-ensureDesktopTelemetryTables().catch(e => console.error("[DCSA] DB init failed:", e.message));
+if (!CLOUD_PILOT_BUILD) ensureDesktopTelemetryTables().catch(e => console.error("[DCSA] DB init failed:", e.message));
 
 // ── Patents ───────────────────────────────────────────────────────────────────
 const FAM_DCSA_PATENTS = [

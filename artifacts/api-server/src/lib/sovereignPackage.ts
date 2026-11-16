@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import type manifestShape from "../data/sovereign-package-manifest.json";
 import { runCriticalInstallDemo } from "../../../../lib/gp-meza-critical-demo/index.mjs";
 
@@ -101,6 +102,7 @@ const manifestPath = [
   resolve(process.cwd(), "src/data/sovereign-package-manifest.json"),
   resolve(process.cwd(), "artifacts/api-server/src/data/sovereign-package-manifest.json"),
   resolve(process.cwd(), "../../artifacts/api-server/src/data/sovereign-package-manifest.json"),
+  fileURLToPath(new URL("./data/sovereign-package-manifest.json", import.meta.url)),
 ].find(existsSync);
 if (!manifestPath) throw new Error("Sovereign Package manifest is unavailable");
 function approvedCanonicalWorkspaceRoot(): string {
@@ -122,6 +124,7 @@ const sharedIntegrityPath = [
   resolve(process.cwd(), manifest.sharedRuntimeDeliveryIntegrityPath),
   resolve(process.cwd(), "..", manifest.sharedRuntimeDeliveryIntegrityPath),
   resolve(process.cwd(), "../..", manifest.sharedRuntimeDeliveryIntegrityPath),
+  fileURLToPath(new URL("./data/sovereign-package-shared-runtime-integrity.json", import.meta.url)),
 ].find(existsSync);
 if (sharedIntegrityPath) {
   const sharedBytes = readFileSync(sharedIntegrityPath);

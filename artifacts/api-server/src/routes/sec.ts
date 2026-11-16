@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SEC — Security Event Correlation  GP-#2685–#2694 · GP-NP-175
  * ─────────────────────────────────────────────────────────────────────────────
@@ -71,7 +72,7 @@ const TI_FEEDS: { id: string; name: string; type: string; indicators: string[]; 
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const secTableReady: Promise<void> = (async () => {
+export const secTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS sec_events (

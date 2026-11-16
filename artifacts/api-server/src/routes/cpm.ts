@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-CPM — Continuous Compliance Posture Monitor  GP-#2465–#2474 · GP-NP-153
  * ─────────────────────────────────────────────────────────────────────────────
@@ -74,7 +75,7 @@ function calcCompositeScore(controls: Array<{ status: string; weight: number }>)
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const cpmTableReady: Promise<void> = (async () => {
+export const cpmTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS cpm_controls (
@@ -227,7 +228,7 @@ async function snapshotAndDetectDrift(): Promise<PostureSnapshotResult | null> {
   }
 }
 
-cpmTableReady.then(() => {
+if (!CLOUD_PILOT_BUILD) cpmTableReady.then(() => {
   snapshotAndDetectDrift().catch(() => {});
   setInterval(() => { snapshotAndDetectDrift().catch(() => {}); }, 30 * 60_000);
 }).catch(() => {});

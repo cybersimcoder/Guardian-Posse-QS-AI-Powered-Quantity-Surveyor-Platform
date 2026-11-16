@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-PHM — PHI/PII Privacy & Health Monitor  GP-#2585–#2594 · GP-NP-165
  * ─────────────────────────────────────────────────────────────────────────────
@@ -67,7 +68,7 @@ const PII_CATALOG: { id: string; name: string; sensitivity: string; regulation: 
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const phmTableReady: Promise<void> = (async () => {
+export const phmTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS phm_subjects (

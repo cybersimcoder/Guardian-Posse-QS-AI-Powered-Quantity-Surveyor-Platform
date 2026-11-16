@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * Evidence Chain Custody Ledger (ECCL) — GP Invention
  *
@@ -20,7 +21,7 @@ export const ecclRouter = Router();
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const ecclTableReady: Promise<void> = (async () => {
+export const ecclTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS evidence_chain_custody_ledger (
       id              SERIAL       PRIMARY KEY,

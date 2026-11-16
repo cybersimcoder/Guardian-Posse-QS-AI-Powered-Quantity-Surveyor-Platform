@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { LSOA_SESSION_UPGRADE_SQL, LSOA_CONNECTION_CHECK_SQL, isLsoaStorageFailure } from "../services/lsoaSessionSchema.js";
 
 /**
@@ -142,7 +143,7 @@ function isLoopbackRequest(req: Request): boolean {
 // ── Table bootstrap ──────────────────────────────────────────────────────────
 // Run once at startup. All tables use IF NOT EXISTS so it is safe to re-run.
 
-const lsoaTableReady: Promise<void> = (async () => {
+const lsoaTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS lsoa_early_access (

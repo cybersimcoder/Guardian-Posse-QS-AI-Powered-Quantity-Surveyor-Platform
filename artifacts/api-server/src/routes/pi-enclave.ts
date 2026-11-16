@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-PIE — Pi Installer Enclave  GP-#2220–#2229  GP-NP-133
  * "The One Pi to Rule Them All"
@@ -142,7 +143,7 @@ function isEnclave(req: Request): boolean {
 
 // ── DB table bootstrap (PIEE-CR audit chain) ─────────────────────────────────
 let tableReady = false;
-const tableReadyPromise = (async () => {
+const tableReadyPromise = (async () => { if (CLOUD_PILOT_BUILD) return;
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS pi_enclave_sessions (
       id          SERIAL PRIMARY KEY,

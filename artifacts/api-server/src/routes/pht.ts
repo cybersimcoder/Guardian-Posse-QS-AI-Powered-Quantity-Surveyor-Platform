@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-PHT — Phishing & Human Threat Engine (GP-#2725–#2734) · GP-NP-179
  *
@@ -48,7 +49,7 @@ const INSIDER_SIGNAL_TYPES = [
 ];
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-phtReady = (async () => {
+phtReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS pht_campaigns (
       campaign_id TEXT PRIMARY KEY DEFAULT 'PHT-C-' || substr(gen_random_uuid()::TEXT,1,8),

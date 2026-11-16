@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-BCR — Business Continuity & Recovery  (GP-#2925–#2934, GP-NP-199)
  * BCRA Business Impact Analysis · BCRB RTO/RPO Tracker · BCRC Plan Version Control
@@ -15,7 +16,7 @@ function crta(payload: object): string {
   return crypto.createHash("sha256").update(JSON.stringify(payload) + Date.now()).digest("hex");
 }
 
-export const bcrReady: Promise<void> = (async () => {
+export const bcrReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS bcr_bia_processes (
       id            SERIAL PRIMARY KEY,

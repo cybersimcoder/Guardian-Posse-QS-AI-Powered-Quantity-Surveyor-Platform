@@ -12,7 +12,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { API_BASE, LOCAL_HUB_MODE } from "@/lib/api";
 import { GridClerkContext } from "@/lib/GridClerkContext";
-import { LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
+import { LocalOperatorGate, isLocalOperatorAccessEnabled, CloudLocalAccountGate } from "@workspace/api-client-react";
 
 // ── Lazy page imports — each loads only when its route is visited ─────────────
 const NotFound                           = lazy(() => import("@/pages/not-found"));
@@ -1025,7 +1025,7 @@ function AppWithClerk() {
 export default function App() {
   return (
     <HelmetProvider>
-      <AppWithClerk />
+      <CloudLocalAccountGate appName="Guardian Posse Grid" queryClient={queryClient}><AppWithClerk /></CloudLocalAccountGate>
     </HelmetProvider>
   );
 }

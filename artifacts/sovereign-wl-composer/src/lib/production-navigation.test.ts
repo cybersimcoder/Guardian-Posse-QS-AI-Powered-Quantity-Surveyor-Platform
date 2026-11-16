@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { CUSTOMER_WORKSPACE_NAV, RETIRED_COMPOSER_ROUTES } from './production-navigation';
 
-test('production navigation exposes only five operational customer paths', () => {
-  assert.deepEqual(CUSTOMER_WORKSPACE_NAV.map(item => item.href), ['/launch', '/customer-access', '/brand', '/pi-fleet', '/setup']);
+test('production navigation exposes governance alongside operational customer paths', () => {
+  assert.deepEqual(CUSTOMER_WORKSPACE_NAV.map(item => item.href), ['/governance', '/launch', '/customer-access', '/brand', '/pi-fleet', '/setup']);
   assert.equal(CUSTOMER_WORKSPACE_NAV.some(item => /preview|automations|SOC 2/i.test(item.label)), false);
 });
 test('retired pages redirect to working customer paths, rather than losing bookmarks', () => {

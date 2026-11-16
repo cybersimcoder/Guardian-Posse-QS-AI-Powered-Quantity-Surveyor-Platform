@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-SRM — Security Risk Metrics  (GP-#2825–#2834, GP-NP-189)
  * SRMA KRI Engine · SRMB MTTD/MTTR · SRMC Risk Velocity · SRMD Heatmap
@@ -16,7 +17,7 @@ function crta(payload: object): string {
     .digest("hex");
 }
 
-export const srmReady: Promise<void> = (async () => {
+export const srmReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS srm_kris (
       id          SERIAL PRIMARY KEY,

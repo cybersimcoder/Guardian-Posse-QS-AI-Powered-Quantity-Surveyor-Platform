@@ -1,9 +1,9 @@
-import { Palette, Server, Package, Radio, Users, ListChecks, Rocket } from 'lucide-react';
+import { Palette, Server, Package, Radio, Users, ListChecks, Rocket, LayoutDashboard } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { cn } from '@/lib/utils';
 import { CUSTOMER_WORKSPACE_NAV } from '@/lib/production-navigation';
 
-const ICONS = { '/launch': Rocket, '/customer-access': Users, '/brand': Palette, '/pi-fleet': Server, '/setup': ListChecks };
+const ICONS = { '/governance': LayoutDashboard, '/launch': Rocket, '/customer-access': Users, '/brand': Palette, '/pi-fleet': Server, '/setup': ListChecks };
 const NAV_ITEMS = CUSTOMER_WORKSPACE_NAV.map(item => ({ ...item, icon: ICONS[item.href] }));
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {

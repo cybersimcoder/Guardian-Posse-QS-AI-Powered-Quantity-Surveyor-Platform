@@ -14,9 +14,12 @@ const session = (uid = 'u1', cur: () => string | null = () => uid): CustomerSess
 async function harness(routes: (m: string, u: string) => { status?: number; body: unknown }, el: any) {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' });
   const calls: string[] = [];
-  Object.assign(globalThis, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, HTMLInputElement: dom.window.HTMLInputElement, Node: dom.window.Node, Element: dom.window.Element, Event: dom.window.Event, IS_REACT_ACT_ENVIRONMENT: true });
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document, location: dom.window.location,
+    history: dom.window.history, addEventListener: dom.window.addEventListener.bind(dom.window),
+    removeEventListener: dom.window.removeEventListener.bind(dom.window),
+    HTMLElement: dom.window.HTMLElement, HTMLInputElement: dom.window.HTMLInputElement, Node: dom.window.Node, Element: dom.window.Element, Event: dom.window.Event, IS_REACT_ACT_ENVIRONMENT: true });
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: dom.window.navigator });
-  globalThis.fetch = (async (u: any, init: any) => { const m = init?.method ?? 'GET'; calls.push(`${m} ${String(u).replace(/^.*api/, '')}`); const r = routes(m, String(u)); return new Response(JSON.stringify(r.body), { status: r.status ?? 200 }); }) as any;
+  globalThis.fetch = (async (u: any, init: any) => { const m = init?.method ?? 'GET'; calls.push(`${m} ${String(u).replace(/^.*api/, '')}`); const r = String(u).endsWith('/audit') ? { body: { events: [], nextBeforeId: null } } : routes(m, String(u)); return new Response(JSON.stringify(r.body), { status: r.status ?? 200 }); }) as any;
   const { createRoot } = await import('react-dom/client');
   const root = createRoot(dom.window.document.getElementById('root') ?? dom.window.document.body.appendChild(dom.window.document.createElement('div')));
   await act(async () => { root.render(el); });

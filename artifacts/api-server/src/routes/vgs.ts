@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 // vgs.ts — FAM-VGS VeriGate Sovereign Composer Bridge (GP-#1623–#1632)
 //
 // "Blockchain on blockchain with codewords."
@@ -23,7 +24,7 @@ import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 const router = Router();
 
 // ── Bootstrap ────────────────────────────────────────────────────────────────
-db.execute(sql`
+if (!CLOUD_PILOT_BUILD) db.execute(sql`
   CREATE TABLE IF NOT EXISTS vgs_meta_chains (
     id               SERIAL PRIMARY KEY,
     chain_id         TEXT NOT NULL UNIQUE,

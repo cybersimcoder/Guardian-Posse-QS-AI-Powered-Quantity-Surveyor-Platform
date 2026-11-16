@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-CTP — Continuous Threat Protection  GP-#2575–#2584 · GP-NP-164
  * ─────────────────────────────────────────────────────────────────────────────
@@ -57,7 +58,7 @@ const BEHAVIORAL_PATTERNS: { id: string; name: string; severity: string; indicat
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const ctpTableReady: Promise<void> = (async () => {
+export const ctpTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS ctp_events (

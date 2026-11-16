@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.2.0
  */
 
+export * from './addWhiteLabelGovernanceNote201';
+export * from './addWhiteLabelGovernanceNote201Receipt';
+export * from './addWhiteLabelGovernanceNote201ReceiptDetails';
 export * from './agentResult';
 export * from './aiAssistRequest';
 export * from './aiAssistRequestCurrentData';
@@ -875,6 +878,7 @@ export * from './verigateOperationalEvidence';
 export * from './verigateOperationalEvidenceDigestIntegrity';
 export * from './verigateOperationalEvidenceRetentionState';
 export * from './verigateOperationalEvidenceScope';
+export * from './whiteLabelGovernanceNoteInput';
 export * from './whiteLabelWorkspaceBrand';
 export * from './whiteLabelWorkspaceEvent';
 export * from './whiteLabelWorkspaceEventPayload';

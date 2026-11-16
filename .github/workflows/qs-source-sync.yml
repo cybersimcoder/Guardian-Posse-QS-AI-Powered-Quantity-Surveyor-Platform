@@ -45,6 +45,12 @@ jobs:
           node --test scripts/offline/test-cmmc-knowledge-pilot.mjs
           node --test scripts/offline/production-repository/export-source.test.mjs scripts/offline/production-repository/verify-source.test.mjs scripts/offline/production-repository/build-inventory.test.mjs scripts/offline/production-repository/release-workflow.test.mjs scripts/offline/production-repository/refresh-source-inventory.test.mjs
           node scripts/offline/production-repository/verify-source.mjs .
+      - name: Cloud package, immutable startup policy and publisher trust contracts
+        run: |
+          node --test scripts/cloud/test-cloud-release.mjs scripts/cloud/test-cloud-boot-policy.mjs \
+            scripts/cloud/test-fresh-cloud-preflight.mjs scripts/cloud/test-kms-sign-manifest.mjs \
+            scripts/cloud/test-signing-handoff.mjs scripts/cloud/test-source-routing.mjs scripts/cloud/test-cloud-inventory.mjs \
+            scripts/cloud/test-cloud-browser-auth.mjs
       - name: Shared declarations
         # Source-only fixtures. Never substitutes for actual Mac signing/notarization.
         run: pnpm run typecheck:libs

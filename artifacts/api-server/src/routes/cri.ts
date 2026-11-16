@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-CRI — Cyber Risk Intelligence  GP-#2505–#2514 · GP-NP-157
  * ─────────────────────────────────────────────────────────────────────────────
@@ -67,7 +68,7 @@ function riskZone(score: number): string {
 }
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const criTableReady: Promise<void> = (async () => {
+export const criTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS cri_risks (

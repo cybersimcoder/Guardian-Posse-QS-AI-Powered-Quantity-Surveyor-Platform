@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-ATS — AI Task Scheduler (GP-#2325–#2334)
  * Patent GP-NP-141 · "Sovereign AI Workload Scheduler — Priority-Queue Task Dispatch
@@ -77,7 +78,7 @@ const ATS_SPEC = {
 };
 
 // ── Bootstrap tables ──────────────────────────────────────────────────────────
-export const atsTableReady: Promise<void> = (async () => {
+export const atsTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS ats_task_types (
@@ -225,7 +226,7 @@ async function appendAts(event: string, taskId: number | null, actor: string, de
 }
 
 // On startup: restore chain head from latest audit row
-atsTableReady.then(async () => {
+if (!CLOUD_PILOT_BUILD) atsTableReady.then(async () => {
   try {
     const { rows } = await pool.query<{ crta_tag: string }>(
       `SELECT crta_tag FROM ats_audit ORDER BY id DESC LIMIT 1`

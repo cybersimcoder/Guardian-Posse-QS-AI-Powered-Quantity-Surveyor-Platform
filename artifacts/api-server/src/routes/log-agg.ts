@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { Router, type Request, type Response, type NextFunction } from "express";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
@@ -1336,7 +1337,7 @@ router.get("/compliance-archive/:id",
 
 // ── Auto-snapshot: runs every 24 h — satisfies FedRAMP AU-11 continuous archival ──
 // Snapshots cover each receipt type separately so auditors can pull Pi/Hub/Edge in isolation.
-(function scheduleAutoSnapshot() {
+if (!CLOUD_PILOT_BUILD) (function scheduleAutoSnapshot() {
   const INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
   async function runAutoSnapshot() {
     try {

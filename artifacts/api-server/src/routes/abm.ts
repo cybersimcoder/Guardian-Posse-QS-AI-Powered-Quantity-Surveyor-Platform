@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-ABM — Adversarial Behavior Monitor  GP-#2625–#2634 · GP-NP-169
  * ─────────────────────────────────────────────────────────────────────────────
@@ -81,7 +82,7 @@ const DETECTION_RULES: { rule_id: string; name: string; technique_id: string; se
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const abmTableReady: Promise<void> = (async () => {
+export const abmTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS abm_emulation_plans (

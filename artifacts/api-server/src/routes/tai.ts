@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-TAI — Threat Actor Intelligence  GP-#2475–#2484 · GP-NP-154
  * ─────────────────────────────────────────────────────────────────────────────
@@ -119,7 +120,7 @@ async function calcOrgThreatScore(): Promise<number> {
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const taiTableReady: Promise<void> = (async () => {
+export const taiTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS tai_actors (

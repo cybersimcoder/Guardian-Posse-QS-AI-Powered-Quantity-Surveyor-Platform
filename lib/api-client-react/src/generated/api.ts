@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AddWhiteLabelGovernanceNote201,
   AiAssistRequest,
   AiAssistResponse,
   AirCalculationInput,
@@ -364,6 +365,7 @@ import type {
   VerifyOwnedAuditEvidenceChainParams,
   VerigateNativeEvidence,
   VerigateOperationalEvidence,
+  WhiteLabelGovernanceNoteInput,
   WhiteLabelWorkspaceTelemetry,
   WorkspacePackageManifest,
   ZoConnection,
@@ -13463,6 +13465,86 @@ export function useListPi2EvidenceOwnerCandidates<TData = Awaited<ReturnType<typ
 
 
 
+
+export const getAddWhiteLabelGovernanceNoteUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/governance-notes`
+}
+
+/**
+ * Requires current verified workspace superuser authority, rechecked transactionally. Does not approve configuration or grant execution authority.
+ * @summary Append an administrative governance note to the saved workspace audit
+ */
+export const addWhiteLabelGovernanceNote = async (slug: string,
+    whiteLabelGovernanceNoteInput: WhiteLabelGovernanceNoteInput, options?: Parameters<typeof customFetch>[1]): Promise<AddWhiteLabelGovernanceNote201> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<AddWhiteLabelGovernanceNote201>(getAddWhiteLabelGovernanceNoteUrl(slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(whiteLabelGovernanceNoteInput)
+  }
+);}
+
+
+
+
+
+export const getAddWhiteLabelGovernanceNoteMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addWhiteLabelGovernanceNote>>, TError,AddWhiteLabelGovernanceNoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addWhiteLabelGovernanceNote>>, TError,AddWhiteLabelGovernanceNoteMutationVariables, TContext> => {
+
+const mutationKey = ['addWhiteLabelGovernanceNote'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addWhiteLabelGovernanceNote>>, AddWhiteLabelGovernanceNoteMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  addWhiteLabelGovernanceNote(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddWhiteLabelGovernanceNoteMutationResult = NonNullable<Awaited<ReturnType<typeof addWhiteLabelGovernanceNote>>>
+    export type AddWhiteLabelGovernanceNoteMutationBody = BodyType<WhiteLabelGovernanceNoteInput>
+    export type AddWhiteLabelGovernanceNoteMutationError = ErrorType<void>
+    export type AddWhiteLabelGovernanceNoteMutationVariables = {slug: string;data: BodyType<WhiteLabelGovernanceNoteInput>}
+
+    /**
+ * @summary Append an administrative governance note to the saved workspace audit
+ */
+export const useAddWhiteLabelGovernanceNote = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addWhiteLabelGovernanceNote>>, TError,AddWhiteLabelGovernanceNoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addWhiteLabelGovernanceNote>>,
+        TError,
+        AddWhiteLabelGovernanceNoteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddWhiteLabelGovernanceNoteMutationOptions(options));
+    }
 
 export const getGetWorkspacePackageManifestUrl = (slug: string,) => {
 

@@ -1,0 +1,42 @@
+{
+  "schema": "gp.fresh-cloud.preparation.v1",
+  "scope": "cloud-hosted-gp-platform",
+  "dataPolicy": "synthetic-only",
+  "organization": "existing-preserve",
+  "billing": "existing-link-preserve",
+  "reuseExistingProjects": true,
+  "includeNativeInstallers": false,
+  "allowLiveData": false,
+  "allowProductionPromotion": false,
+  "runtimeCandidate": "private-compute-engine",
+  "excludedProjectIds": ["cpwe-ai-pcaas"],
+  "destination": {
+    "organizationId": null,
+    "billingAccountId": null,
+    "projectIds": ["creatorvault-467515"],
+    "verification": {
+      "projectIdentity": "pending-live-check",
+      "billing": "user-reported-enabled",
+      "iam": "user-reported-configured"
+    }
+  },
+  "components": [
+    {"directory": "artifacts/api-server", "kind": "api"},
+    {"directory": "artifacts/guardian-qs", "kind": "web"},
+    {"directory": "artifacts/guardianposse-grid", "kind": "web"},
+    {"directory": "artifacts/ai-governance-evidence", "kind": "web"},
+    {"directory": "artifacts/guardian-crm", "kind": "web"},
+    {"directory": "artifacts/verified-legal-ai", "kind": "web"},
+    {"directory": "artifacts/sovereign-wl-composer", "kind": "web"},
+    {"directory": "artifacts/kojie-talent-scout", "kind": "web"},
+    {"directory": "artifacts/kojie-tools", "kind": "web"},
+    {"directory": "artifacts/lsoa-desktop-agent", "kind": "web"},
+    {"directory": "artifacts/forward-plan-engine", "kind": "web"}
+  ],
+  "qualification": {
+    "immutableSourcePin": null,
+    "approvedSigningAuthority": null,
+    "verifiedCloudReleaseDigest": null,
+    "syntheticTargetAcceptanceReceipt": null
+  }
+}

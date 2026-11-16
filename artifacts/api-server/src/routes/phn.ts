@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 // phn.ts — FAM-PHN Personal Hub Networking Stack (GP-#2010–#2019)
 //
 // Your own hardware on the Pi Chain. Every network interface, WireGuard tunnel,
@@ -20,7 +21,7 @@ import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 const router = Router();
 
 // ── Bootstrap ─────────────────────────────────────────────────────────────────
-db.execute(sql`
+if (!CLOUD_PILOT_BUILD) db.execute(sql`
   CREATE TABLE IF NOT EXISTS phn_posture (
     id                  SERIAL PRIMARY KEY,
     hub_id              TEXT NOT NULL,

@@ -41,7 +41,7 @@ export function workspaceSlugFromSearch(search: string): string | null {
 export const isSuperuser = (role: unknown): boolean => role === 'superuser';
 
 /** Composer deep link carrying only a validated slug. */
-export function composerPath(page: 'setup' | 'customer-access', slug: string): string {
+export function composerPath(page: 'setup' | 'customer-access' | 'governance', slug: string): string {
   if (!SLUG_RE.test(slug)) return `${base().replace(/\/?$/, '/')}${page}`;
   return `${base().replace(/\/?$/, '/')}${page}?workspace=${encodeURIComponent(slug)}`;
 }

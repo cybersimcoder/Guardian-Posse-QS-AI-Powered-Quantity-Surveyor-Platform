@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from "express";
 import rateLimit from "express-rate-limit";
 import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
+import { z } from "zod";
 import type { Identity, Member } from "./white-label-customers.js";
 
 type Context = {
@@ -21,10 +22,11 @@ const fields = `slug,name,tagline,primary_color AS "primaryColor",
 const brandKeys = ["name", "tagline", "primaryColor", "secondaryColor", "backgroundColor"];
 const defaults = { tagline: "", primaryColor: "#1A6FD6", secondaryColor: "#C0CEDD", backgroundColor: "#050D1A" };
 const limiter = rateLimit({ windowMs: 60_000, limit: 15, standardHeaders: true, legacyHeaders: false });
-function bodyFor(req: Request): Record<string, unknown> | null {
+const governanceNoteInput = z.object({ note: z.string().trim().min(1).max(2000) }).strict();
+function bodyFor(req: Request, maxBytes = 4096): Record<string, unknown> | null {
   const body = req.body;
   return body && typeof body === "object" && !Array.isArray(body) &&
-    Buffer.byteLength(JSON.stringify(body), "utf8") <= 4096 ? body : null;
+    Buffer.byteLength(JSON.stringify(body), "utf8") <= maxBytes ? body : null;
 }
 function validBrand(body: Record<string, unknown>, partial = false): boolean {
   if (!partial && (typeof body.name !== "string" || !body.name.trim())) return false;
@@ -128,6 +130,38 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
       req.log?.error({ err: error }, "customer workspace read failed");
       res.status(500).json({ error: "workspace_read_failed" });
     }
+  });
+
+  // Notes are append-only administrative records, not approval or execution authority.
+  router.post("/white-label-customers/:slug/governance-notes", limiter, async (req, res): Promise<void> => {
+    res.setHeader("Cache-Control", "private, no-store");
+    const slug = String(req.params.slug);
+    const access = await context.authenticatedMember(req, res, slug);
+    if (!access || !context.requireSuperuser(res, access.member)) return;
+    const input = governanceNoteInput.safeParse(bodyFor(req, 16_384));
+    if (!input.success) { res.status(400).json({ error: "invalid_governance_note" }); return; }
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const member = await client.query(
+        `SELECT id FROM white_label_workspace_members WHERE partner_slug=$1 AND clerk_user_id=$2
+         AND LOWER(email)=$3 AND role='superuser' AND status='active' FOR UPDATE`,
+        [slug, access.identity.clerkUserId, access.identity.email],
+      );
+      if (!member.rows.length) { await client.query("ROLLBACK"); res.status(403).json({ error: "workspace_authority_changed" }); return; }
+      const receipt = await client.query(
+        `INSERT INTO white_label_customer_audit(partner_slug,actor_email,action,target,details)
+         VALUES($1,$2,'governance_note_added',$1,$3::jsonb)
+         RETURNING id,action,target,details,created_at AS "createdAt"`,
+        [slug, access.identity.email, JSON.stringify({ note: input.data.note, scope: "administrative-note", approvalGranted: false })],
+      );
+      await client.query("COMMIT");
+      res.status(201).json({ receipt: receipt.rows[0] });
+    } catch (error) {
+      await client.query("ROLLBACK");
+      req.log?.error({ err: error }, "workspace governance note save failed");
+      res.status(500).json({ error: "governance_note_save_failed" });
+    } finally { client.release(); }
   });
 
   for (const operation of ["brand", "launch"] as const) {

@@ -27,6 +27,7 @@
  */
 
 import { Router } from "express";
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import { createHash } from "crypto";
 import { pool } from "@workspace/db";
 
@@ -81,7 +82,7 @@ async function ensureTables(): Promise<void> {
   `);
 }
 
-ensureTables().catch((e) =>
+if (!CLOUD_PILOT_BUILD) ensureTables().catch((e) =>
   console.error("[verigate-nuclear] table init error:", e),
 );
 

@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-ZTN — Zero Trust Network  GP-#2435–#2444 · GP-NP-150
  * ─────────────────────────────────────────────────────────────────────────────
@@ -147,7 +148,7 @@ const DEFAULT_SEGMENTS = [
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const ztnTableReady: Promise<void> = (async () => {
+export const ztnTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS ztn_pdp_log (
@@ -221,7 +222,7 @@ async function reEvaluateSessions() {
   } catch { /* non-fatal */ }
 }
 
-ztnTableReady.then(() => {
+if (!CLOUD_PILOT_BUILD) ztnTableReady.then(() => {
   setInterval(() => { reEvaluateSessions().catch(() => {}); }, 5 * 60_000);
 }).catch(() => {});
 

@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-BCM — Business Continuity Management (GP-#2705–#2714) · GP-NP-177
  *
@@ -50,7 +51,7 @@ const RECOVERY_SITES = [
 ];
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-bcmReady = (async () => {
+bcmReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS bcm_processes (
       process_id  TEXT PRIMARY KEY DEFAULT 'BCM-P-' || substr(gen_random_uuid()::TEXT,1,8),

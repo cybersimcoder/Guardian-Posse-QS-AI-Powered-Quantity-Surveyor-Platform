@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * fda-corpus.ts — FAM-FDA Free Model Domain Adaptation
  * GP-#2376–#2379 · Patent Pending FDA-CR · Filed 2026-08-15
@@ -24,7 +25,7 @@ const router = Router();
 // ── Bootstrap: fda_corpus_chunks table ──────────────────────────────────────
 // Uses text similarity (pg_trgm) rather than pgvector to avoid extension dependency.
 // pgvector can be added later; trigram search is effective for domain retrieval.
-pool.query(`
+if (!CLOUD_PILOT_BUILD) pool.query(`
   CREATE EXTENSION IF NOT EXISTS pg_trgm;
   CREATE TABLE IF NOT EXISTS fda_corpus_chunks (
     id                SERIAL PRIMARY KEY,

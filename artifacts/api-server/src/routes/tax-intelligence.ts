@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-TAX — Tax Intelligence Chain
  * GP-#2230–#2239 · Patent GP-NP-134 (preparing)
@@ -78,7 +79,7 @@ const CURRENT_FY = new Date().getFullYear();
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 let tablesReady = false;
 
-export const taxTablesReady = (async () => {
+export const taxTablesReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     // Split into individual pool.query() calls — drizzle db.execute with ${param}
     // creates a prepared statement that cannot run multiple commands at once.

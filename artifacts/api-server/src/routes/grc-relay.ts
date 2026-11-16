@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * grc-relay.ts — FAM-GRC Cross-Site Relay + Compliance Brief Endpoints
  * GP-#2370–#2372 · Patent Pending GRC-CR · Filed 2026-08-15
@@ -21,7 +22,7 @@ import { nc2Encode } from "../lib/embeddedCodec.js";
 const router = Router();
 
 // ── Bootstrap: grc_relay_log table ──────────────────────────────────────────
-pool.query(`
+if (!CLOUD_PILOT_BUILD) pool.query(`
   CREATE TABLE IF NOT EXISTS grc_relay_log (
     id              SERIAL PRIMARY KEY,
     direction       TEXT NOT NULL CHECK (direction IN ('inbound','outbound')),

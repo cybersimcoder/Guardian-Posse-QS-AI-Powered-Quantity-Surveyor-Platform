@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-NSM — Network Security Monitoring  (GP-#2885–#2894, GP-NP-195)
  * NSMA Flow Collector · NSMB Signature Engine · NSMC NetFlow Analyzer
@@ -15,7 +16,7 @@ function crta(payload: object): string {
   return crypto.createHash("sha256").update(JSON.stringify(payload) + Date.now()).digest("hex");
 }
 
-export const nsmReady: Promise<void> = (async () => {
+export const nsmReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS nsm_flows (
       id            SERIAL PRIMARY KEY,

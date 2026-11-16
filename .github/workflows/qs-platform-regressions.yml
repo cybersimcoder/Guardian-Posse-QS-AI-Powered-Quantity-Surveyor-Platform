@@ -135,3 +135,11 @@ jobs:
           pnpm --filter @workspace/guardianposse-grid exec vitest run
       - name: Evidence download and local navigation regressions
         run: pnpm --filter @workspace/ai-governance-evidence exec vitest run src/lib/evidencePackDownload.test.tsx src/pages/Collect.test.tsx src/components/EvidenceChainStatus.navigation.test.ts
+      - name: Persistent workspace governance and hosted sign-in regressions
+        run: |
+          pnpm --filter @workspace/sovereign-wl-composer run typecheck
+          pnpm --filter @workspace/api-server exec tsx --tsconfig ../sovereign-wl-composer/tsconfig.json --test \
+            ../sovereign-wl-composer/src/pages/__tests__/governance.render.test.ts \
+            ../sovereign-wl-composer/src/pages/__tests__/launch.render.test.ts \
+            ../sovereign-wl-composer/src/lib/production-navigation.test.ts \
+            ../sovereign-wl-composer/src/lib/hosted-auth-config.test.ts

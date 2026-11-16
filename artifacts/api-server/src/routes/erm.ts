@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-ERM — Enterprise Risk Management  GP-#2655–#2664 · GP-NP-172
  * ─────────────────────────────────────────────────────────────────────────────
@@ -104,7 +105,7 @@ const KRI_CATALOG: { id: string; name: string; category: string; unit: string; g
 ];
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const ermTableReady: Promise<void> = (async () => {
+export const ermTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS erm_risk_register (

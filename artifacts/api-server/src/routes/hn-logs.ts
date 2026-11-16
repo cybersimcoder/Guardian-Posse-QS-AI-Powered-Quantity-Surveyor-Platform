@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-HNL — Home Network Log Intelligence (GP-#2380–#2384)
  *
@@ -28,7 +29,7 @@ const protectedRouter = Router(); // mount inside protectedRouter
 
 // ── Bootstrap ──────────────────────────────────────────────────────────────
 
-export const hnlTableReady: Promise<void> = (async () => {
+export const hnlTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS lsoa_hn_log_entries (

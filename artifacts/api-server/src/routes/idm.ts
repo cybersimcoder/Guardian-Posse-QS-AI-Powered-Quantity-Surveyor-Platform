@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-IDM — Identity & Access Governance (GP-#2765–#2774) · GP-NP-183
  *
@@ -42,7 +43,7 @@ const SOD_CONFLICTS = [
 ];
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-idmReady = (async () => {
+idmReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS idm_roles (
       role_id     TEXT PRIMARY KEY DEFAULT 'IDM-R-' || substr(gen_random_uuid()::TEXT,1,8),

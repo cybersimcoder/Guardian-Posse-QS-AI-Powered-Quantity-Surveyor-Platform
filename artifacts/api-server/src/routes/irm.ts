@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-IRM — Incident Response Management  GP-#2525–#2534 · GP-NP-159
  * ─────────────────────────────────────────────────────────────────────────────
@@ -93,7 +94,7 @@ const PLAYBOOKS: Record<string, { name: string; steps: string[] }> = {
 };
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
-export const irmTableReady: Promise<void> = (async () => {
+export const irmTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS irm_incidents (

@@ -7,6 +7,7 @@
  */
 
 import { Router, Request, Response, NextFunction } from "express";
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 import multer from "multer";
 import { isCobraFilename, parseCobraBackup } from "../services/cobraBackup.js";
 import { db } from "@workspace/db";
@@ -24,7 +25,7 @@ import {
 import { eq, and, desc, sql } from "drizzle-orm";
 
 // ── Startup migration: ensure harvest columns exist in any environment ─────────
-(async () => {
+(async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await db.execute(sql`
       ALTER TABLE fpe_activities
@@ -1129,7 +1130,7 @@ async function runForensicsInline(projectId: number) {
 // Creates the Guardian Posse Demo project automatically if no demo project
 // exists yet, so all charts are live the moment the server first starts.
 // Uses setImmediate to defer until after the module is fully evaluated.
-setImmediate(async () => {
+if (!CLOUD_PILOT_BUILD) setImmediate(async () => {
   try {
     const DEMO_NAME = "Guardian Posse Demo";
     const existing = await db.select().from(fpeProjects).limit(50);

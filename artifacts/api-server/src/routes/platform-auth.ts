@@ -27,6 +27,7 @@ import { db } from "@workspace/db";
 import { platformUsersTable, platformInvitesTable } from "@workspace/db";
 import { eq, count, and, gt } from "drizzle-orm";
 import { createMacOwnerRouter } from "./mac-owner-auth.js";
+import { guardCloudFirstAdmin } from "../middleware/cloudFirstAdminGuard.js";
 import {
   generatePlatformToken,
   requirePlatformAuth,
@@ -97,7 +98,7 @@ router.get("/platform/setup-status", async (_req, res) => {
 
 // ── POST /platform/setup ──────────────────────────────────────────────────────
 // Creates the first superAdmin. Locked after any user exists.
-router.post("/platform/setup", async (req, res) => {
+router.post("/platform/setup", guardCloudFirstAdmin, async (req, res) => {
   try {
     const rows = await db.select({ n: count() }).from(platformUsersTable);
     if (Number(rows[0]?.n ?? 0) > 0) {

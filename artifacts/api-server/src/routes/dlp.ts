@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-DLP — Data Loss Prevention Engine (GP-#2745–#2754) · GP-NP-181
  *
@@ -37,7 +38,7 @@ const SEED_POLICIES = [
 const CHANNELS = ["email","cloud","endpoint","web","print","usb"] as const;
 
 // ── table bootstrap ──────────────────────────────────────────────────────────
-dlpReady = (async () => {
+dlpReady = (async () => { if (CLOUD_PILOT_BUILD) return;
   // Each statement must be its own pool.query() call — no multi-statement prepared statements
   await pool.query(`
     CREATE TABLE IF NOT EXISTS dlp_policies (

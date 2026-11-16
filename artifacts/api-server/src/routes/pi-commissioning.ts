@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * SovereignPi fleet commissioning.
  *
@@ -611,14 +612,14 @@ router.get("/pi-commissioning/report", async (req: Request, res: Response) => {
 // Runtime bootstrap and monitoring never participate in API startup. A failed
 // database connection is retried on the next request/interval rather than
 // becoming an unhandled rejection.
-void ensurePiCommissioningTables().catch(() => undefined);
-const monitor = setInterval(() => {
+if (!CLOUD_PILOT_BUILD) void ensurePiCommissioningTables().catch(() => undefined);
+const monitor = CLOUD_PILOT_BUILD ? null : setInterval(() => {
   if (monitorRunning) return;
   monitorRunning = true;
   void runPiCommissioningHealthSweep()
     .catch(() => undefined)
     .finally(() => { monitorRunning = false; });
 }, 30_000);
-monitor.unref();
+monitor?.unref();
 
 export default router;

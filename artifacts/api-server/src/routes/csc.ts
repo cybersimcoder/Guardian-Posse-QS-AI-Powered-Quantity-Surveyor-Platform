@@ -1,3 +1,4 @@
+import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
 /**
  * FAM-CSC — Cyber Situational Compass  GP-#2405–#2414 · GP-NP-147
  * ─────────────────────────────────────────────────────────────────────────────
@@ -54,7 +55,7 @@ function clamp(v: number, lo = 0, hi = 100): number {
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const cscTableReady: Promise<void> = (async () => {
+export const cscTableReady: Promise<void> = (async () => { if (CLOUD_PILOT_BUILD) return;
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS csc_snapshots (
