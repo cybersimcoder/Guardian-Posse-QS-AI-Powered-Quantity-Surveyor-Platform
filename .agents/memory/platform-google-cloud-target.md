@@ -3,6 +3,23 @@ name: Guardian Posse Google Cloud target
 description: Approved existing project, preservation rules, and synthetic-first signed cloud release scope
 ---
 
+Qualify the complete browser login-to-session sequence through the actual
+Cloud Shell proxy, including application bearer authorization.
+
+**Why:** Operator browser evidence showed a successful login HTTP response
+followed by a session-readback network failure; separate browser console
+evidence showed a session request receiving a rejected 302. Meanwhile,
+Cloud Shell loopback checks returned the expected unauthenticated responses.
+The matching retained browser bundle already included same-origin cookies.
+These observations do not establish the redirect issuer or prove a bearer-header
+conflict, but cookie configuration and loopback health alone cannot explain or
+qualify this path.
+
+**How to apply:** Inspect the failing request's redirect destination without
+retaining query strings, cookies or tokens. Distinguish proxy authentication
+from application authority; do not reset accounts, relax redirect rejection,
+or change the signed gateway based solely on a successful login response.
+
 Use bounded HTTP readiness checks after starting the private web service. A
 successful systemd execution acknowledgment is not a ready listener.
 
