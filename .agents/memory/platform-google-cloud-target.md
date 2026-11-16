@@ -11,9 +11,11 @@ followed by a session-readback network failure; separate browser console
 evidence showed a session request receiving a rejected 302. Meanwhile,
 Cloud Shell loopback checks returned the expected unauthenticated responses.
 The matching retained browser bundle already included same-origin cookies.
-These observations do not establish the redirect issuer or prove a bearer-header
-conflict, but cookie configuration and loopback health alone cannot explain or
-qualify this path.
+Subsequent operator response-header evidence identified Google's Cloud Shell
+JWT endpoint as the redirect destination while the session request carried
+application bearer authorization. This strongly motivates testing a proxy
+authorization-header conflict, but is not live acceptance of a correction.
+Cookie configuration and loopback health alone cannot qualify this path.
 
 **How to apply:** Inspect the failing request's redirect destination without
 retaining query strings, cookies or tokens. Distinguish proxy authentication

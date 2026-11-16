@@ -17,6 +17,51 @@ MANIFEST = "__ADMITTED_RELEASE_MANIFEST_SHA256__"
 APPROVED_BROWSER_ORIGIN = "https://8080-cs-909785144938-default.cs-us-central1-pits.cloudshell.dev"
 HOP = {"connection", "transfer-encoding", "keep-alive", "proxy-authenticate",
        "proxy-authorization", "te", "trailer", "upgrade"}
+APP_AUTH_HEADER = "X-GP-Application-Authorization"
+# This source is part of the signed gateway template, not a mutable remote asset.
+# Install before application modules on every served HTML entrypoint.
+BROWSER_TRANSPORT = r"""
+(() => {
+  "use strict";
+  const approved = "__GP_APPROVED_BROWSER_ORIGIN__";
+  if (location.origin !== approved) return;
+  const originalFetch = window.fetch.bind(window);
+  const header = "X-GP-Application-Authorization";
+  window.fetch = function(input, init) {
+    const request = new Request(input, init);
+    const url = new URL(request.url);
+    const api = url.origin === approved &&
+      (url.pathname === "/api" || url.pathname.startsWith("/api/") ||
+       url.pathname.startsWith("/api-server/api/"));
+    if (!api) return originalFetch(input, init);
+    if (request.headers.has(header)) {
+      return Promise.reject(new TypeError("Ambiguous application authorization"));
+    }
+    const authorization = request.headers.get("Authorization");
+    if (!authorization) return originalFetch(input, init);
+    if (!/^Bearer [A-Za-z0-9._~-]+$/.test(authorization) ||
+        request.mode === "no-cors") {
+      return Promise.reject(new TypeError("Unsupported application authorization"));
+    }
+    const headers = new Headers(request.headers);
+    headers.delete("Authorization");
+    headers.set(header, authorization);
+    return originalFetch(new Request(request, {
+      headers, credentials: "same-origin", redirect: "error"
+    }));
+  };
+})();
+"""
+
+
+def browser_html(raw):
+    marker = b"<head>"
+    if raw.count(marker) != 1:
+        raise ValueError("expected one HTML head for private transport")
+    source = BROWSER_TRANSPORT.replace(
+        "__GP_APPROVED_BROWSER_ORIGIN__", APPROVED_BROWSER_ORIGIN)
+    script = b"<script>" + source.encode("utf-8") + b"</script>"
+    return raw.replace(marker, marker + script, 1)
 
 
 def api_headers(headers):
@@ -28,16 +73,38 @@ def api_headers(headers):
     origins = headers.get_all("Origin") or []
     if len(origins) > 1:
         raise ValueError("duplicate origin")
+    authorizations = headers.get_all("Authorization") or []
+    application_authorizations = headers.get_all(APP_AUTH_HEADER) or []
+    if len(authorizations) > 1 or len(application_authorizations) > 1:
+        raise ValueError("duplicate authorization")
+    if any(len(headers.get_all(name) or []) > 1
+           for name in ("Sec-Fetch-Site", "Referer")):
+        raise ValueError("duplicate browser context")
     external_origin = origins[0] if origins else None
     normalized = external_origin == APPROVED_BROWSER_ORIGIN
     if normalized and headers.get("Sec-Fetch-Site") not in (None, "same-origin"):
         raise ValueError("inconsistent fetch origin")
+    application_authorization = None
+    if application_authorizations:
+        referer = urllib.parse.urlsplit(headers.get("Referer", ""))
+        referer_origin = referer.scheme + "://" + referer.netloc
+        if (authorizations or headers.get("Sec-Fetch-Site") != "same-origin"
+                or external_origin not in (None, APPROVED_BROWSER_ORIGIN)
+                or not (normalized or referer_origin == APPROVED_BROWSER_ORIGIN)):
+            raise ValueError("unapproved application authorization transport")
+        application_authorization = application_authorizations[0]
+        if not re.fullmatch(r"Bearer [A-Za-z0-9._~-]{1,16384}", application_authorization):
+            raise ValueError("invalid application authorization transport")
     outgoing = {
         key: value for key, value in headers.items()
         if key.lower() not in HOP | {
             "host", "accept-encoding", "content-length", "cookie",
+            APP_AUTH_HEADER.lower(),
         } and not (normalized and key.lower() == "origin")
     }
+    if application_authorization:
+        # This restores transport only. The unchanged API must verify the JWT.
+        outgoing["Authorization"] = application_authorization
     outgoing["Host"] = "127.0.0.1:3100"
     # Unrecognized Origin is intentionally retained for the frozen API to deny.
     return outgoing
@@ -123,16 +190,20 @@ class Handler(BaseHTTPRequestHandler):
             if not candidate.is_relative_to(root.resolve()) or not candidate.is_file():
                 self.send_error(404)
                 return
+            html = browser_html(candidate.read_bytes()) if candidate.suffix == ".html" else None
             self.send_response(200)
             self.send_header("Content-Type", mimetypes.guess_type(candidate.name)[0] or "application/octet-stream")
-            self.send_header("Content-Length", str(candidate.stat().st_size))
+            self.send_header("Content-Length", str(len(html) if html is not None else candidate.stat().st_size))
             self.send_header("Cache-Control", "no-store" if candidate.suffix == ".html" else "private, max-age=3600")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             if self.command != "HEAD":
-                with candidate.open("rb") as source:
-                    while chunk := source.read(65536):
-                        self.wfile.write(chunk)
+                if html is not None:
+                    self.wfile.write(html)
+                else:
+                    with candidate.open("rb") as source:
+                        while chunk := source.read(65536):
+                            self.wfile.write(chunk)
         except (FileNotFoundError, ValueError):
             self.send_error(400)
         except (BrokenPipeError, ConnectionResetError):

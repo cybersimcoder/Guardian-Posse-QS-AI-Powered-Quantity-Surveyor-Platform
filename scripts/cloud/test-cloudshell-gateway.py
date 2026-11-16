@@ -59,6 +59,55 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             gateway.main()
 
+    def transported(self, origin=True):
+        headers = self.headers(gateway.APPROVED_BROWSER_ORIGIN if origin else None)
+        del headers["Authorization"]
+        headers[gateway.APP_AUTH_HEADER] = "Bearer synthetic-vm-token"
+        headers["Sec-Fetch-Site"] = "same-origin"
+        headers["Referer"] = gateway.APPROVED_BROWSER_ORIGIN + "/"
+        return headers
+
+    def test_application_transport_restores_api_authorization_only(self):
+        for origin in (True, False):
+            result = gateway.api_headers(self.transported(origin))
+            self.assertEqual(result["Authorization"], "Bearer synthetic-vm-token")
+            self.assertNotIn(gateway.APP_AUTH_HEADER, result)
+            self.assertNotIn("Cookie", result)
+
+    def test_application_transport_rejects_ambiguous_or_unapproved_requests(self):
+        for name, value in (
+            ("Authorization", "Bearer conflicting-token"),
+            ("Origin", "https://attacker.example"),
+            ("Sec-Fetch-Site", "cross-site"),
+            (gateway.APP_AUTH_HEADER, "Bearer second-token"),
+        ):
+            headers = self.transported()
+            headers[name] = value
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                gateway.api_headers(headers)
+        headers = self.transported(False)
+        del headers["Referer"]
+        with self.assertRaises(ValueError):
+            gateway.api_headers(headers)
+
+    def test_application_transport_rejects_invalid_and_oversized_values(self):
+        for value in ("Basic invalid", "Bearer a b", "Bearer " + "x" * 16385):
+            headers = self.transported()
+            del headers[gateway.APP_AUTH_HEADER]
+            headers[gateway.APP_AUTH_HEADER] = value
+            with self.assertRaises(ValueError):
+                gateway.api_headers(headers)
+
+    def test_signed_transport_runs_before_application_modules(self):
+        raw = b'<!doctype html><html><head><script type="module" src="/app.js"></script></head></html>'
+        result = gateway.browser_html(raw)
+        self.assertLess(result.index(b"X-GP-Application-Authorization"),
+                        result.index(b'type="module"'))
+        self.assertIn(gateway.APPROVED_BROWSER_ORIGIN.encode(), result)
+        self.assertNotIn(b"__GP_APPROVED_BROWSER_ORIGIN__", result)
+        with self.assertRaises(ValueError):
+            gateway.browser_html(b"<html>no head</html>")
+
 
 if __name__ == "__main__":
     unittest.main()
