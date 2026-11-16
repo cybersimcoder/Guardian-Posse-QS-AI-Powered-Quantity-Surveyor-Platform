@@ -37,6 +37,15 @@ def request(port, path, body=None, token=None):
     return response.status, json.loads(response.read())
 
 
+def require_project_readback(status, data, role):
+    """Identity readback alone does not qualify protected application access."""
+    assert status == 200, (
+        f"Protected project readback failed for {role}: HTTP {status}. "
+        "A successful platform session check does not qualify application access."
+    )
+    assert isinstance(data, list), "Protected project readback returned an invalid list."
+
+
 def configure_private_loopback(parent_namespace_fd):
     # No interface or route of the workspace is modified. Refuse to bring up
     # loopback unless we are in a different namespace with no other interfaces.
@@ -140,12 +149,17 @@ def inner(runtime, parent_namespace_fd):
                         assert user["user"]["id"] == identities[role], "identity changed after restart"
                     status, users = request(port, "/platform/users", token=token)
                     assert status == (200 if role == "superAdmin" else 403), ("role boundary", role, status)
+                    status, projects = request(port, "/projects", token=token)
+                    require_project_readback(status, projects, role)
+                assert request(port, "/projects")[0] in (401, 403), "anonymous project access admitted"
                 assert request(port, "/platform/login", {
                     "email": "inactive@example.test", "password": "Fixture-pass-123!"})[0] == 401
                 assert request(port, "/platform/login", {
                     "email": "superadmin@example.test", "password": "wrong-fixture-password"})[0] == 401
                 results.append({"cycle": cycle + 1, "realRoutesLoaded": True,
-                                "publicSetupDenied": True, "loginAndRolesChecked": True})
+                                "publicSetupDenied": True, "loginAndRolesChecked": True,
+                                "protectedProjectReadbackChecked": True,
+                                "anonymousProjectAccessDenied": True})
             finally:
                 child.terminate()
                 try:

@@ -268,6 +268,18 @@ Explicitly label synthetic protocol fixtures as frontend qualification, never
 as actual VM/API/database acceptance. If the documented testing worker is not
 available, use installed browser tooling without changing that evidence scope.
 
+Require a protected business-operation readback under each selected identity
+type before treating login qualification as application qualification.
+
+**Why:** Live VM-local login and session reload passed, but the ordinary Projects
+request was rejected by a different protected-API authentication contract.
+An empty dashboard counter had initially been mistaken for a loaded empty list.
+
+**How to apply:** Observe the app's completed business request and error state,
+not just its account banner, session endpoint, or counters. Keep local subjects
+distinct from hosted ownership; never repair this mismatch by forging legacy
+tokens in a gateway or joining identities by email.
+
 If the operator cannot find the Cloud Shell terminal's Upload control, use
 **Open Editor → Explorer → right-click the home folder → Upload Files**.
 Keep subsequent operator commands self-contained.

@@ -99,6 +99,46 @@ No additional handoff was opened automatically and no remote commands or
 mutations followed. Google authentication must be restored before remote
 qualification, signing, installation, or data transfer can continue.
 
+### Google access restored and QS authenticated
+
+Following an explicit request to reopen sign-in, a fresh browser completed
+Google authentication. The Console showed the existing project and running VM;
+the actual preview health route again returned the expected web manifest.
+QS subsequently rendered its own VM-local sign-in form. Existing resource timing
+reported approximately 38.7 seconds for the main module transfer and 18,065,680
+encoded/decoded bytes. This is timing evidence, not verification of the
+browser-delivered module against the signed archive.
+
+The operator signed in on **QS itself**, not the Composer fallback. The app's own
+`/api/platform/me` returned HTTP 200 before and after one normal reload.
+The verified account and local role rendered. The initially pending inner
+local-account check subsequently completed without code or account changes.
+Nucleus also returned a later HTTP 200 and showed its account/API session as
+connected. Neither result establishes hardware telemetry or codec qualification.
+
+**Projects has not passed acceptance.** The dashboard's zero counter was not a
+successful inventory. A bounded reload observed the app's own `GET /api/projects`
+returning HTTP 401, with the project-list error remaining visible.
+
+The corresponding signed API archive contains a protected-route verifier that
+requires a Boolean `isAdmin` and rejects a `sub` claim. Platform account tokens
+instead use their separate platform verifier and subject identity. The archived
+verifier policy was found in `dist/chunk-FOWS7ABS.mjs` without executing the
+module. This confirms an API authentication-contract incompatibility consistent
+with the live rejection; request credential values were not extracted.
+
+A corrective release therefore cannot assume the API archive remains frozen:
+protected application access needs explicitly scoped VM-local identity and
+ownership handling. Do not forge a legacy session in the gateway, join hosted
+ownership by email, relax Clerk-only customer admission, or edit the installed
+release. Keep the original API and database as the preserved rollback baseline.
+
+The isolated cold-API qualification now requires an authenticated project-list
+readback for both synthetic roles on both boot cycles and rejects anonymous
+project access. A passing login/users test alone can no longer qualify a future
+candidate. The complete disposable-database qualification was **not rerun**
+against the installed VM or a new candidate in this checkpoint.
+
 ## Not yet production acceptance
 
 The installed correction is **not yet production-qualified**. Still required:
