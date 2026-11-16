@@ -273,6 +273,19 @@ Accept a ZIP wrapper of the same signed candidate rather
 than force another large TAR download; independently verify inner authority
 and files before staging. Wrapper hashes never replace publisher signatures.
 
+For automated execution, the Cloud Shell Upload dialog's file input can accept
+a purpose-built workspace file through the browser's `setInputFiles` action.
+The transfer may start automatically; do not click Upload again blindly.
+
+**Why:** The authenticated browser transferred both a signed gateway and a small
+installation bundle directly from this workspace, with matching Cloud Shell
+checksums. This removed the operator's broken-download/manual-upload dependency.
+
+**How to apply:** Prefer this private route for bounded, nonsecret handoffs;
+check target absence, upload exactly the approved file, and verify its digest.
+Do not publish proprietary source at a temporary public URL or request another
+manual transfer when this authenticated path is available.
+
 Deliver privileged cloud helpers as readable files with short checksum-checking
 launchers, not compressed/base64 blocks in chat.
 

@@ -5,18 +5,24 @@ import hashlib
 import json
 from pathlib import Path
 import pprint
+import sys
 import tempfile
 import zipfile
 
 ROOT = Path.cwd()
 GEN = ROOT / "generated-artifacts"
-RELEASE = GEN / "workspace-governance-pr/generated-artifacts/gp-cloud-cloudshell-transport-candidate"
+assert sys.argv[1:] in ([], ["--application-auth"]), "Unknown build mode"
+APPLICATION_AUTH = sys.argv[1:] == ["--application-auth"]
+RELEASE = (GEN / "gp-cloud-application-auth-candidate" if APPLICATION_AUTH else
+           GEN / "workspace-governance-pr/generated-artifacts/gp-cloud-cloudshell-transport-candidate")
 OLD_KIT = GEN / "gp-cloud-private-browser-update-20261116"
 BASE = GEN / "gp-cloud-canonical-runtime-resume-20261115"
-KIT = GEN / "gp-cloud-web-only-update"
+KIT = GEN / ("gp-cloud-application-auth-update" if APPLICATION_AUTH else "gp-cloud-web-only-update")
 ZIP = GEN / (KIT.name + ".zip")
 OLD = "a9a8f784c155802ba96cf687f01f808d3dbf8efe793b6b24b858304dce94d4e4"
-NEW = "ce4ef360f5756246b97bf07b22483c510728cfa5a09159db7616b5c92fa5ad4c"
+PREVIOUS = "ce4ef360f5756246b97bf07b22483c510728cfa5a09159db7616b5c92fa5ad4c"
+NEW = ("ecb1419c84273580d815031fbb2c0372794f53d334b04a9d0b79edbc44416072"
+       if APPLICATION_AUTH else PREVIOUS)
 INSTALL = "/usr/local/libexec/guardian-posse-cloud/releases/" + NEW
 
 
@@ -51,7 +57,9 @@ def rebase(source, replacements):
 raw = (RELEASE / "release-manifest.json").read_bytes()
 assert sha(raw) == NEW
 manifest = json.loads(raw)
-report = json.loads((GEN / "cloudshell-browser-qa/publisher-verification.json").read_bytes())
+report = json.loads((GEN / "cloudshell-browser-qa" / (
+    "application-auth-publisher-verification.json" if APPLICATION_AUTH else
+    "publisher-verification.json")).read_bytes())
 assert report["status"] == "PUBLISHER_SIGNATURE_AND_FILES_VERIFIED"
 assert report["manifestSha256"] == NEW
 for entry in manifest["files"]:
@@ -77,11 +85,21 @@ binding = rebase((BASE / "bind-canonical-runtime.py").read_text(), {
     "INSTALL": "Path(" + repr(INSTALL + "/bind-canonical-runtime.py") + ")",
 })
 sources = {"verify-canonical-release.py": archive, "bind-canonical-runtime.py": binding}
-controller = rebase((ROOT / "scripts/cloud/update-private-web.py").read_text(), {
+controller_pins = {
     "OLD_MANIFEST": repr(OLD), "MANIFEST": repr(NEW),
     "OLD_ACTIVATION_SHA": repr(sha(old_activation.encode())),
     "SOURCE_PINS": pprint.pformat({name: sha(text.encode()) for name, text in sources.items()}),
-})
+}
+if APPLICATION_AUTH:
+    previous_packet = json.loads((GEN / "gp-cloud-web-only-update/web-update-inputs.json").read_bytes())
+    previous_controller = previous_packet["controller"]
+    assert value(previous_controller, "MANIFEST") == PREVIOUS
+    assert value(previous_controller, "OLD_MANIFEST") == OLD
+    controller_pins.update({
+        "PREVIOUS_WEB_MANIFEST": repr(PREVIOUS),
+        "PREVIOUS_WEB_CONTROLLER_SHA": repr(sha(previous_controller.encode())),
+    })
+controller = rebase((ROOT / "scripts/cloud/update-private-web.py").read_text(), controller_pins)
 KIT.mkdir(mode=0o700, exist_ok=False)
 packet = json.dumps({"controller": controller, "sources": sources},
                     sort_keys=True, separators=(",", ":")).encode()
@@ -104,7 +122,9 @@ def write_zip(destination, selected):
 
 
 update = KIT / "signed-browser-update.zip"
-write_zip(update, [name for name in names if name != api_name])
+delta_names = ["release-manifest.json", "release-signature.json",
+               "controls/cloudshell-gateway-template.py"]
+write_zip(update, delta_names if APPLICATION_AUTH else [name for name in names if name != api_name])
 with tempfile.TemporaryDirectory(prefix="web-update-transport-", dir=GEN) as temporary:
     full = Path(temporary) / "full.zip"
     write_zip(full, names)
@@ -114,16 +134,26 @@ stage_pins = value(stage_source, "PINS")
 stage_pins.update(zipSize=full_size, zipSha256=full_hash,
                   manifestSha256=NEW, prefix="release/", trust=archive_pins["trust"])
 stage_control = rebase(stage_source, {"PINS": pprint.pformat(stage_pins, sort_dicts=False)})
-merge_source = (OLD_KIT / "stage-release.py").read_text()
-old_comparison = "sha(manifest)==" + repr(OLD)
-assert merge_source.count(old_comparison) == 1
-merge_source = merge_source.replace(old_comparison, "sha(manifest)==" + repr(NEW))
-stage = rebase(merge_source, {
-    "UPDATE_SHA": repr(sha(update.read_bytes())), "FULL_SHA": repr(full_hash),
-    "API_NAME": repr(api_name), "API_SIZE": repr(api_entry["size"]), "API_SHA": repr(api_entry["sha256"]),
-    "FROZEN_API": "Path(" + repr("/srv/guardian-posse/cloud-releases/" + OLD + "/" + api_name) + ")",
-    "ARCHIVE_CONTROL": repr(archive), "STAGE_CONTROL": repr(stage_control),
-})
+if APPLICATION_AUTH:
+    previous_archive = previous_packet["sources"]["verify-canonical-release.py"]
+    assert value(previous_archive, "PINS")["manifestSha256"] == PREVIOUS
+    stage = rebase((ROOT / "scripts/cloud/stage-web-successor.py").read_text(), {
+        "MANIFEST": repr(NEW), "PREVIOUS": repr(PREVIOUS),
+        "UPDATE_SHA": repr(sha(update.read_bytes())),
+        "PREVIOUS_CONTROL_SOURCE": repr(previous_archive),
+        "STAGE_CONTROL_SOURCE": repr(stage_control),
+    })
+else:
+    merge_source = (OLD_KIT / "stage-release.py").read_text()
+    old_comparison = "sha(manifest)==" + repr(OLD)
+    assert merge_source.count(old_comparison) == 1
+    merge_source = merge_source.replace(old_comparison, "sha(manifest)==" + repr(NEW))
+    stage = rebase(merge_source, {
+        "UPDATE_SHA": repr(sha(update.read_bytes())), "FULL_SHA": repr(full_hash),
+        "API_NAME": repr(api_name), "API_SIZE": repr(api_entry["size"]), "API_SHA": repr(api_entry["sha256"]),
+        "FROZEN_API": "Path(" + repr("/srv/guardian-posse/cloud-releases/" + OLD + "/" + api_name) + ")",
+        "ARCHIVE_CONTROL": repr(archive), "STAGE_CONTROL": repr(stage_control),
+    })
 (KIT / "stage-release.py").write_text(stage)
 bootstrap = (
     "import sys,json,hashlib;request=json.loads(sys.stdin.buffer.read(1048577));"
@@ -190,9 +220,9 @@ compile(launcher, "<cloudshell-web-update-launcher>", "exec")
     "new cloud resources or Mac Hub changes occur. New services remain disabled "
     "at host boot. If switching fails, the helper attempts to restore the old "
     "web service and explicitly reports whether restoration was verified.\n\n"
-    "After the success report, reload the existing Cloud Shell port-8080 preview "
-    "and sign in with the existing VM-local credentials. API-origin probes are "
-    "not interactive browser acceptance. Four-project data import is separate "
+    "After the success report, acceptance must use the existing Cloud Shell port-8080 preview "
+    "and existing VM-local credentials. API-origin probes are "
+    "not interactive browser acceptance. Project data import is separate "
     "and must follow verified browser login and target-schema/ownership checks. "
     "Do not run the earlier first-install/administrator-provisioning helper.\n"
 )
