@@ -1,6 +1,49 @@
 # Signed Google VM — installation and remaining acceptance
 
-## Installed correction
+## Latest API promotion result
+
+The approved API upgrade ran once on the existing VM and returned
+`UPD_RC=0`. The authenticated Cloud Shell launcher log reported:
+
+- Status: `SIGNED_PRIVATE_API_UPDATED_BROWSER_ACCEPTANCE_PENDING`.
+- New API manifest:
+  `a7338909369d16d916b7cd9c286ba6bc81747646d0afa8de1bc461b3bf2a737a`.
+- Previous API / retained rollback manifest:
+  `a9a8f784c155802ba96cf687f01f808d3dbf8efe793b6b24b858304dce94d4e4`.
+- Preserved browser manifest:
+  `ecb1419c84273580d815031fbb2c0372794f53d334b04a9d0b79edbc44416072`.
+- Rollback rehearsal: `API_UPDATE_ROLLBACK_REHEARSAL=OLD_API_RESTORED`,
+  followed by final new-API promotion. That rehearsal marker is not a report
+  that the old API remained selected.
+- The controller reported unchanged account identity/role and schema
+  snapshots, preserved environment file and browser process, a readable
+  private backup archive, and successful API rollback rehearsal.
+
+The exact controller emits this final success report only after native/runtime
+qualification, new-API-active/old-API-inactive readback, binding verification,
+and the stated preservation checks. This is affirmative target promotion
+evidence. It is not an independently signed acceptance receipt, a database
+restore rehearsal, or complete-product qualification.
+
+The small private download helper successfully fetched the full handoff;
+Cloud Shell independently verified its exact 80,424,994-byte size and SHA-256
+`2e92074a0f7c02961ca387b229c186f48b2aa9f1fa8ac06d7c6f3c7daee64fc0`
+before extraction and execution. No initial account/database provisioning or
+data import ran.
+
+The Cloud Shell connection subsequently expired. Reconnecting recovered the
+successful exit marker, but later independent IAP service queries failed with
+invalid authentication credentials. The final Google sign-in handoff timed
+out. Fresh independent service readback and signed-in Projects verification
+therefore remain pending; do not rerun the successful launcher to fix access.
+Host boot is still disabled, no projects were imported, and the installation
+is not yet production-qualified. The temporary private transport object and
+local grant-bearing helper were removed after the verified download.
+
+Evidence:
+`generated-artifacts/cloudshell-browser-qa/project-api-live-installation.json`.
+
+## Earlier browser-only correction (historical)
 
 The operator-authorized browser session installed the signed application-authorization
 transport correction on the existing `gp-cloud-pilot-1` VM in
@@ -8,7 +51,7 @@ transport correction on the existing `gp-cloud-pilot-1` VM in
 
 - New web release:
   `ecb1419c84273580d815031fbb2c0372794f53d334b04a9d0b79edbc44416072`.
-- Preserved API:
+- Preserved API at that stage:
   `a9a8f784c155802ba96cf687f01f808d3dbf8efe793b6b24b858304dce94d4e4`.
 - Retained web rollback target:
   `ce4ef360f5756246b97bf07b22483c510728cfa5a09159db7616b5c92fa5ad4c`.
@@ -139,13 +182,14 @@ project access. A passing login/users test alone can no longer qualify a future
 candidate. The complete disposable-database qualification was **not rerun**
 against the installed VM or a new candidate in this checkpoint.
 
-### Locally qualified project-API successor
+### Project-API successor and local qualification
 
 An independently prepared API successor has manifest SHA-256:
 `a7338909369d16d916b7cd9c286ba6bc81747646d0afa8de1bc461b3bf2a737a`.
 Its directory is
 `generated-artifacts/gp-cloud-project-audit-api-candidate`.
-It has **not been installed or admitted on the VM**.
+It was subsequently installed through the separately admitted API upgrade
+controller; see the latest promotion result above.
 
 The existing Google KMS publisher key signed this exact manifest once.
 Cloud Shell verified the DER signature using its public key. Independent
@@ -212,9 +256,11 @@ present, and its health route reported installed web manifest
 `ecb1419c84273580d815031fbb2c0372794f53d334b04a9d0b79edbc44416072`.
 No tunnel/service restart or VM modification was needed for that access check.
 
-The new signed successor still needs a separately
-qualified account/database-preserving **API-capable** promotion controller,
-target-runtime checks, rollback qualification, and real browser acceptance.
+At that checkpoint, the signed successor still needed a separately qualified
+account/database-preserving **API-capable** promotion controller, target-runtime
+checks, rollback qualification, and real browser acceptance. The subsequent
+upgrade satisfied its controller/native/promotion checks; independent current
+service and browser acceptance remain pending.
 The existing web-only updater must not be used to imply or perform an API
 upgrade, and first-install provisioning must not be repeated.
 
@@ -223,10 +269,10 @@ The source-only change export is retained at
 worktree. It includes the repair and its tests without unrelated worktree
 changes; it is not a signed installation controller.
 
-### Account-preserving API upgrade handoff prepared
+### Account-preserving API upgrade preparation (historical)
 
-The separate API-capable upgrade controller and exact-byte handoff are now
-prepared locally. They have **not run on the VM**:
+The separate API-capable upgrade controller and exact-byte handoff were prepared
+locally before the later successful run recorded above:
 
 - Handoff: `generated-artifacts/gp-cloud-project-api-live-update.zip`
   (80,424,994 bytes).
@@ -279,9 +325,11 @@ not VM upgrade evidence.
 
 The replacement Google sign-in handoff timed out. The temporary software object
 was subsequently deleted with its exact generation precondition, and the local
-grant-bearing helper was removed. The target backup, native probe, API
-promotion, rollback rehearsal, browser acceptance and project import remain
-unexecuted. Do not retry a timed-out handoff automatically or infer successful
+grant-bearing helper was removed. At that checkpoint, the target backup, native
+probe, API promotion, rollback rehearsal, browser acceptance and project import
+were unexecuted. The later successful promotion above supersedes those target
+execution statuses; browser acceptance and project import remain pending.
+Do not retry a timed-out handoff automatically or infer successful
 sign-in. Restore authorized access before resuming the approved upgrade, and
 prepare a fresh scoped download grant rather than reusing the revoked one.
 

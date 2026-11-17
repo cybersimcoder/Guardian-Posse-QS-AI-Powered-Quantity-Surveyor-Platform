@@ -212,6 +212,19 @@ an earlier signed-in observation as current authority. Stop repeated handoff
 loops and use a stable operator-controlled Cloud Console/Cloud Shell session
 for signing if this recurs. Never transfer its credentials into this workspace.
 
+Cloud Shell connection loss does not establish that an already-started upgrade
+failed or stopped.
+
+**Why:** The terminal disconnected during an upgrade, but its retained log
+reported completed promotion and rollback rehearsal; reconnecting later
+recovered a zero launcher exit code.
+
+**How to apply:** Read the retained sanitized controller output and recover the
+exit marker before retrying any installer. A rollback-rehearsal marker followed
+by final new-release promotion means the rehearsal restored the old API
+temporarily, not that the old API remained selected. Keep controller completion
+separate from a fresh independent service check and browser acceptance.
+
 For a newly signed cloud release, keep its archive verifier, runtime binder and
 startup-control chain versioned alongside the older chain. Do not retarget the
 older global pins or treat its native compatibility result as acceptance of
