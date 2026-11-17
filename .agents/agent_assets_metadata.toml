@@ -5114,3 +5114,17 @@ mtime_ms = 1794931223274
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/26751040-31a0-4c3e-8a64-219d235b815f/3c622d70-9399-4cae-a6d6-872f8851f730"
 storage_version_token = "1794931252134649"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "O1-Kb3nEXtfdLKc-HOt3q"
+uri = "file://generated-artifacts/gp-jacob-kojie-specialist-review/review.html"
+type = "html"
+title = "Jacob and Kojie — GP specialist curriculum for review"
+description = "Private draft review: 16 training examples, four validation examples, eight evaluation prompts and nine pinned sources. Prepared only; no model training or activation has occurred."
+logical_id = "58ffd93b-018e-42b4-b658-dfe60edfd590"
+content_hash = "sha256:b731d23310e16f65189596c868e7c58e61852c169c281de097114da9fe7f2170"
+size = 20951
+mtime_ms = 1794935768273
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58ffd93b-018e-42b4-b658-dfe60edfd590/750f2460-9b89-4754-aefa-bb97accc3325"
+storage_version_token = "1794936033333891"
+content_type = "text/html"

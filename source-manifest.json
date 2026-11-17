@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "6bb4852b313b4b0fec77ee0727b1da260c7cb7c6",
+  "workspaceCommit": "82e6adf8fc562d5cd59a2e30af186cf50dcfb7d3",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "21ae92c4c3a5611095742e50e4c9f000a65f5989e61661239c348c30bc2ff5b0",
+  "inventorySha256": "f74f6d8c14aaf6a84111c4325f9e7eb50502b1b445aaaa95945db4f9bc32a0a6",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -38883,6 +38883,18 @@
       "sha256": "49730c3ba401809ad26d9b2165035254494e03b53a0b6b6d34ef096ffe42e863"
     },
     {
+      "path": "config/gp-specialist-candidate.json",
+      "mode": "100644",
+      "bytes": 7491,
+      "sha256": "2205d514803f4ea550ce38a9e897bac3aea29654abcdeedcc36cf1ba22d941a5"
+    },
+    {
+      "path": "config/gp-specialist-examples.json",
+      "mode": "100644",
+      "bytes": 9566,
+      "sha256": "01317c9ba43fe7d65634c1d73c1452123a7b3cde58415d5155afd1426069a43d"
+    },
+    {
       "path": "config/hub-installation-contract.json",
       "mode": "100644",
       "bytes": 9438,
@@ -55693,6 +55705,24 @@
       "mode": "100755",
       "bytes": 2224,
       "sha256": "73513b445224a4e7e8dc69e1d87e9503e5031af44a7c8d39373659ea5c0dc45f"
+    },
+    {
+      "path": "scripts/training/build-gp-specialist-candidate.mjs",
+      "mode": "100644",
+      "bytes": 14813,
+      "sha256": "281cc2c599feba38597c76b7876269d9e3d2fab2337f57658bd707f63568f893"
+    },
+    {
+      "path": "scripts/training/build-gp-specialist-candidate.test.mjs",
+      "mode": "100644",
+      "bytes": 7941,
+      "sha256": "4cab4521819f93e453fa4275cb59eae274405ab52a2aae9a3f111f9923950aa1"
+    },
+    {
+      "path": "scripts/training/README.md",
+      "mode": "100644",
+      "bytes": 4495,
+      "sha256": "0c70d386ed2b0a6c10409e07da0587f7346899e8f3ad82fd56d2f8c6d531071d"
     },
     {
       "path": "scripts/tsconfig.json",

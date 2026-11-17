@@ -36,3 +36,14 @@ present-day regulatory authority. Keep current operational references and real
 Mac/agent observations separately identified; do not rewrite or modernize the
 story to make a specialist pack. Source selection does not itself establish
 that material was admitted, model weights trained or installed agents updated.
+
+Jacob and Kojie's specialization must include master understanding of Guardian
+Posse itself, not CMMC alone.
+
+**Why:** The user explicitly expanded the requested training scope to GP's
+overall knowledge as well.
+
+**How to apply:** Curate first-party GP product, architecture, operational,
+governance and evidence references alongside assessment teaching. Do not treat
+this broad goal as blanket approval to ingest private memory, customer data,
+credentials or the entire repository, or as proof of complete model mastery.
