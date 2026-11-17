@@ -61,11 +61,48 @@ private preview then rendered the Guardian QS VM-local login gate. Anonymous
 `/api/projects` returned 401, as expected. This is service/access-path evidence,
 not successful authentication or Projects acceptance.
 
-The VM-local login handoff timed out; no credentials were entered by the agent.
-An authenticated project-list request, reload persistence, and workflow
-readback remain unverified. Stage 1 is **awaiting owner sign-in**, not fully
-accepted. No installation rerun, service restart, new user, project-data write,
-project import or boot change was performed during this check.
+The operator subsequently reported that login was flawless and authorized
+continuing. That login is accepted. Independent browser observations also
+showed an app-owned `/api/platform/me` HTTP 200 and the authenticated local
+account gate retained after reload. The earlier handoff timeout is not an
+application login failure.
+
+The tester reported an earlier app-owned `/api/projects` HTTP 200 before and
+after reload, but could not reproduce that request in the final focused reload.
+The Projects navigation correctly points to `/dashboard`; a heading and static
+tool cards do not establish loaded project data. Current findings also include
+`/api/white-label-registry` HTTP 500, `/api/kev/stats` HTTP 500/503 and an earlier
+session-read 503. The final session read returned 200. The error responses
+were not classified as app versus proxy responses, and no root cause is
+established. No speculative installed-file or authentication change was made.
+
+Stage 1 is **login accepted; Projects and recovery acceptance incomplete**.
+No installation rerun, service restart, new user, project-data write, project
+import or boot change was performed during these checks.
+
+### Independent recovery and access preflight
+
+- The root-owned private pre-upgrade archive and receipt are regular,
+  non-symlink files with mode 0600, within a root-owned mode-0700 directory.
+  Independent streaming SHA-256 matched the receipt; its manifest identity
+  matched the new API. `pg_restore --list` returned zero and included the
+  expected account and project tables. This is backup readability/checksum
+  evidence, **not a database restore or off-host recovery rehearsal**.
+- API and web units remain active, persistently boot-disabled, with
+  `Restart=no`. PostgreSQL is active and `enabled-runtime`, not persistently
+  boot-enabled. Automatic application restart recovery is not established.
+- The web listens on `127.0.0.1:8080`. **The API listens on `0.0.0.0:3100`**,
+  independently matched to the current API service's cgroup. It must not be
+  described as a loopback-bound API. Its configured systemd address filter
+  allows loopback and denies other addresses; enforcement was not tested.
+- VM metadata reports no external NAT. The returned effective ingress rules
+  show enabled IAP SSH only, plus a disabled PostgreSQL rule; no returned allow
+  covers 3100, 8080 or 5355. Hierarchical-policy coverage and external
+  reachability were not independently qualified. This is not a completed
+  session/exposure reconciliation.
+
+Evidence:
+`generated-artifacts/cloudshell-browser-qa/owner-stage-one-preflight.json`.
 
 The verified preview origin is:
 `https://8080-cs-909785144938-default.cs-us-central1-pits.cloudshell.dev/`.

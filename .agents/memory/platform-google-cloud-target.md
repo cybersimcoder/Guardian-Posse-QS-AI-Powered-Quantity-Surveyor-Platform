@@ -205,12 +205,16 @@ was followed by authenticated project/billing observations, then a later reset
 lost authentication before KMS activation.
 
 **Why:** Repeated sign-in is not reliable progress when browser state is lost
-between authorized steps.
+between authorized steps. The operator subsequently confirmed that the
+corrected VM-local application login was flawless; losing the automation
+browser's Google session did not invalidate that successful app login.
 
 **How to apply:** Freshly verify authentication before mutations; never treat
 an earlier signed-in observation as current authority. Stop repeated handoff
 loops and use a stable operator-controlled Cloud Console/Cloud Shell session
-for signing if this recurs. Never transfer its credentials into this workspace.
+for signing if this recurs. Preserve operator-confirmed app login separately
+from missing automation authentication and downstream business-operation
+acceptance. Never transfer its credentials into this workspace.
 
 Cloud Shell connection loss does not establish that an already-started upgrade
 failed or stopped.
