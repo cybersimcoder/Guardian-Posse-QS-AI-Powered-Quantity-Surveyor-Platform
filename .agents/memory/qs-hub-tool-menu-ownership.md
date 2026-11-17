@@ -14,3 +14,9 @@ The requested move also covers active Pi 1 and Pi 2 links across the codebases, 
 **Why:** The user explicitly followed up that links which pointed into Kojie-Tools must have the correct pointers after the move.
 
 **How to apply:** Audit launch links and their generators across products. Verify that replacement Hub routes actually exist and preserve authorization; retain compatibility for old bookmarks and never rewrite immutable historical evidence as part of link cleanup.
+
+The user clarified that the remaining unwanted entries are top navigation tabs, not the Regulations Library's subject filters.
+
+**Why:** A separate Cybersecurity filter exists inside the Regulations Library and could otherwise be mistaken for a failed top-navigation move.
+
+**How to apply:** Correct the actual served top navigation while leaving reference-library filters and documents unchanged.
