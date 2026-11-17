@@ -225,6 +225,11 @@ basis.
 **How to apply:** Admit the exact new control sources, bind the new tree in a
 separate read-only directory, and qualify the new generation before an explicit
 application promotion. Preserve the old service and immutable release.
+For API promotion, reuse the established private runtime configuration rather
+than rerunning administrator/database provisioning, and keep the browser's
+release identity independent of the API's. A readable local backup archive and
+a successful API-service rollback are separate from a database restore rehearsal
+and off-host recovery acceptance.
 
 Release rebasing must cover the full producer/consumer report contract, not
 only top-level manifest and helper pins. Release-specific inventory counts can

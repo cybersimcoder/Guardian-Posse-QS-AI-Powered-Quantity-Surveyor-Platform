@@ -19,9 +19,11 @@ PREVIOUS_CONTROL_SOURCE = ""
 STAGE_CONTROL_SOURCE = ""
 NODE = "/opt/guardian-posse/runtime/node-v24.22.3-linux-x64/bin/node"
 RELEASES = Path("/srv/guardian-posse/cloud-releases")
-DELTA_NAMES = {
-    "release/release-manifest.json", "release/release-signature.json",
-    "release/controls/cloudshell-gateway-template.py",
+CHANGED_PAYLOADS = {"controls/cloudshell-gateway-template.py"}
+MAX_DELTA_BYTES = 1024 * 1024
+MAX_ENTRY_BYTES = 65536
+DELTA_NAMES = {"release/release-manifest.json", "release/release-signature.json"} | {
+    "release/" + name for name in CHANGED_PAYLOADS
 }
 
 
@@ -36,7 +38,7 @@ def sha(raw):
 
 def reconstruct(delta, previous, output, expected, reader):
     """No application execution; explicit reader and pins enable fixture tests."""
-    require(isinstance(delta, bytes) and len(delta) <= 1024 * 1024,
+    require(isinstance(delta, bytes) and len(delta) <= MAX_DELTA_BYTES,
             "invalid delta size")
     require(sha(delta) == expected["deltaSha256"], "delta checksum mismatch")
     previous, output = Path(previous), Path(output)
@@ -45,7 +47,7 @@ def reconstruct(delta, previous, output, expected, reader):
         require(len(entries) == len(DELTA_NAMES)
                 and {i.filename for i in entries} == DELTA_NAMES,
                 "unexpected or duplicate delta inventory")
-        require(all(i.file_size <= 65536 and not i.flag_bits & 1
+        require(all(i.file_size <= MAX_ENTRY_BYTES and not i.flag_bits & 1
                     for i in entries), "unsafe delta entry")
         raw = update.read("release/release-manifest.json")
         require(sha(raw) == expected["manifestSha256"], "new manifest pin mismatch")
@@ -71,12 +73,13 @@ def reconstruct(delta, previous, output, expected, reader):
         require(len(expected_files) <= 60, "excessive release files")
         gateway = "controls/cloudshell-gateway-template.py"
         require(gateway in expected_files, "signed gateway missing")
+        require(CHANGED_PAYLOADS <= set(expected_files), "changed payload missing from signed inventory")
         with output.open("xb") as destination:
             with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_STORED) as full:
                 for name in sorted(set(expected_files) | set(metadata)):
                     if name in metadata:
                         content = metadata[name]
-                    elif name == gateway:
+                    elif name in CHANGED_PAYLOADS:
                         content = update.read("release/" + name)
                     else:
                         entry = expected_files[name]
@@ -116,7 +119,7 @@ def main():
     require(stage["PINS"]["manifestSha256"] == MANIFEST, "staging manifest differs")
     incoming = Path(sys.argv[1])
     owner = incoming.lstat().st_uid
-    _, digest, delta = prior["read_checked"](incoming, owner, 1024 * 1024, True)
+    _, digest, delta = prior["read_checked"](incoming, owner, MAX_DELTA_BYTES, True)
     require(digest == UPDATE_SHA, "incoming delta checksum mismatch")
     pins = dict(stage["PINS"], deltaSha256=UPDATE_SHA)
     with tempfile.TemporaryDirectory(prefix=".web-successor-", dir=RELEASES) as temporary:

@@ -223,6 +223,45 @@ The source-only change export is retained at
 worktree. It includes the repair and its tests without unrelated worktree
 changes; it is not a signed installation controller.
 
+### Account-preserving API upgrade handoff prepared
+
+The separate API-capable upgrade controller and exact-byte handoff are now
+prepared locally. They have **not run on the VM**:
+
+- Handoff: `generated-artifacts/gp-cloud-project-api-live-update.zip`
+  (80,424,994 bytes).
+- Handoff SHA-256:
+  `2e92074a0f7c02961ca387b229c186f48b2aa9f1fa8ac06d7c6f3c7daee64fc0`.
+- API candidate remains
+  `a7338909369d16d916b7cd9c286ba6bc81747646d0afa8de1bc461b3bf2a737a`.
+- The existing API and browser release identities remain distinct. The new
+  controller retains the existing environment file, accounts, state, schema,
+  browser process, sandbox and older immutable rollback controls. It does not
+  rerun provisioning or enable host boot.
+- Before an API switch, the controller requires a root-private local database
+  dump with readable archive inventory and a synthetic Node/Sharp check using
+  the exact new runtime on the target. It rehearses old-API restoration before
+  final promotion and attempts restoration on failed switching or post-switch
+  custody checks. Brief API interruptions are expected.
+- Archive readability is **not** database-restore qualification, off-host
+  recovery acceptance or signed audit-chain qualification. Local controller
+  tests are **not** native target execution.
+- 40 local checks passed: 15 controller failure/preservation tests, four exact
+  handoff checks, 11 successor-staging tests, and 10 existing web-updater tests.
+  The exact handoff reconstructed its pinned complete archive from the new API
+  payload and unchanged predecessor archives. Its launcher also passed
+  `--verify-only` without contacting Google.
+- The application release's publisher signature was verified again. The new
+  installation controls are separately checksum-bound and operator-admitted;
+  they are not represented as separately publisher-signed.
+
+The browser notebook lost its earlier Google session before live read-only
+checks. One safe Google sign-in page was prepared, but the subsequent operator
+handoff timed out. No fresh VM baseline, API promotion, target backup, native
+probe, rollback rehearsal, browser acceptance, or project import ran. Do not
+retry a timed-out handoff automatically or infer successful sign-in. Restore
+authorized access before the pending read-only checks and approved upgrade.
+
 ## Not yet production acceptance
 
 The installed correction is **not yet production-qualified**. Still required:
