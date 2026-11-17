@@ -27,9 +27,9 @@
 //     honestly "the standardized ML-DSA-65 algorithm, non-validated
 //     implementation" — the same honesty boundary the local HMAC authority
 //     already draws for itself.
-//   * Verification of the `pqc` field is independent of, and does not gate,
-//     the primary HMAC verification result — a record missing/failing its PQC
-//     overlay is reported as such but the classical result stands on its own.
+//   * Optional PQC verification is reported alongside classical authentication.
+//     AUDIT_REQUIRE_PQC=1 requires both for the record/chain acceptance verdict;
+//     the record policy result retains the separate classical verdict.
 //   * No rotation/ring story exists yet for the PQC key pair — single current
 //     key only, matching the local HMAC authority's pre-ring behavior.
 

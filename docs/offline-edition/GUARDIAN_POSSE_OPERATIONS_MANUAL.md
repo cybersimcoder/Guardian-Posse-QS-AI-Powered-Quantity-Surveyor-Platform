@@ -5204,6 +5204,43 @@ also feeds real HTTP-produced committed/rolled-back/denied projections to a
 fresh process with an empty environment. Neither test is an independent
 production custody or signed-release acceptance result.
 
+## WI-AUD-VERIFY — Required hybrid policy and historical receipt bytes
+
+The server audit verifier checks algorithm/tag agreement before authentication.
+Local SHA-256 retains its bare 64-hex tag, SHA-384 its `1:` prefix and SHA-512
+its `2:` prefix. Existing KMS SHA-384 receipts retain their bare 96-hex tag,
+admitted only for an `aws-kms:` identity and `HMAC-SHA384` label. The KMS
+authority accepts exactly 48 returned MAC bytes. This is format compatibility,
+not proof that a live HSM call or validated deployment has been qualified.
+
+When `AUDIT_REQUIRE_PQC=1` is already selected, `verifyAuditRecord().valid`
+requires both classical authentication and the ML-DSA-65 overlay. Its explicit
+`policy` result records `pqcRequired`, `classicalValid` and `satisfied`.
+Missing, malformed, invalid or wrong-key overlays cannot pass required policy,
+even with a valid HMAC; a valid PQC signature cannot rescue a failed HMAC.
+Chain verification propagates that failure; empty evidence cannot satisfy
+required policy. Without this required setting, the existing classical verdict
+and independently reported optional PQC result retain their prior meanings.
+
+This source change does not enable the setting, provision or rotate keys,
+re-sign records or rewrite historical envelopes. Before an independently
+approved required-policy cutover, retain an inventory of unsigned/legacy
+evidence and the intended historical verification policy. A legacy receipt
+without PQC remains unchanged but fails required hybrid policy; never add a
+new signature to pretend it had that signature when originally captured.
+Old clients that only display the classical verdict must not call that
+required hybrid acceptance.
+
+**Qualification:** the synthetic key tests exercise removed/corrupt/wrong-key/
+wrong-algorithm overlays, classical failure and chain propagation. A mocked SDK
+tests actual KMS receipt serialization, byte preservation, content tampering,
+tag relabeling and malformed responses without a network call. No live KMS,
+production key, customer record or native/signing acceptance is implied.
+Historical KMS key routing, a PQC public-key history/revocation policy,
+independently trusted export keys, approved export custody, external anchors
+and archive/restore acceptance remain separate gaps. The structural CM
+inspector above remains unauthenticated.
+
 ## Appendix — Critical-stack first-install checklist
 
 {{FIRST_INSTALL_CRITICAL_STACK}}

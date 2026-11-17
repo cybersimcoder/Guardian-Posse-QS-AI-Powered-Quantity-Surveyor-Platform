@@ -217,6 +217,22 @@ describe("audit-integrity — hash-agile CNSA 2.0 upgrade (AUDIT_HMAC_ALG)", () 
     expect(result.reason).toMatch(/MAC mismatch/);
   });
 
+  it.each(["sha256", "sha384", "sha512"])("rejects a relabeled %s tag without changing historical bytes", async alg => {
+    process.env.AUDIT_HMAC_ALG = alg;
+    const integrity = await signAuditRecord(record(), KEY, ENV);
+    const original = JSON.stringify(integrity);
+    for (const label of ["HMAC-SHA256", "HMAC-SHA384", "HMAC-SHA512"] as const) {
+      const result = await verifyAuditRecord(record(), { ...integrity, alg: label }, KEY);
+      expect(result.valid).toBe(label === integrity.alg);
+    }
+    expect(JSON.stringify(integrity)).toBe(original);
+  });
+
+  it.each([{ keyId: 1 }, { keyId: "" }, { mac: 123 }, { nonce: {} }, { signedAt: [] }])("refuses malformed envelope fields without throwing: %j", async fields => {
+    const integrity = await signAuditRecord(record(), KEY, ENV);
+    expect((await verifyAuditRecord(record(), Object.assign(integrity, fields), KEY)).valid).toBe(false);
+  });
+
   it("a mixed-algorithm chain (legacy sha256 head, sha384 tail) verifies end to end via verifyAuditChain", async () => {
     const prevKey = process.env.AUDIT_SIGNING_KEY;
     const prevKeyId = process.env.AUDIT_SIGNING_KEY_ID;
@@ -390,5 +406,49 @@ describe("audit-integrity — additive ML-DSA-65 (post-quantum) overlay", () => 
     for (const k of PQC_ENV_KEYS) delete process.env[k];
     process.env.AUDIT_REQUIRE_PQC = "1";
     await expect(signAuditRecord(record(), KEY, ENV)).rejects.toThrow(/ML-DSA-65 signing is unavailable/);
+  });
+
+  it.each(["missing", "corrupt", "wrong-key", "wrong-algorithm", "valid"])("enforces required PQC for %s overlays while retaining the classical verdict", async variant => {
+    const { publicKey, secretKey } = sigGenerateKeyPair();
+    process.env.AUDIT_PQC_SECRET_KEY = toHex(secretKey);
+    process.env.AUDIT_PQC_PUBLIC_KEY = toHex(publicKey);
+    const integrity = await signAuditRecord(record(), KEY, { ...ENV, prevMac: GENESIS_PREV_MAC });
+    if (variant === "missing") delete integrity.pqc;
+    if (variant === "corrupt") integrity.pqc!.sig = "00".repeat(integrity.pqc!.sig.length / 2);
+    if (variant === "wrong-key") integrity.pqc!.keyId = "mldsa65:unknown";
+    if (variant === "wrong-algorithm") Object.assign(integrity.pqc!, { alg: "unknown" });
+    const before = JSON.stringify(integrity);
+    process.env.AUDIT_REQUIRE_PQC = "1";
+    const result = await verifyAuditRecord(record(), integrity, KEY);
+    expect(result.policy).toEqual({ pqcRequired: true, classicalValid: true, satisfied: variant === "valid" });
+    expect(result.valid).toBe(variant === "valid");
+    const chain = await verifyAuditChain([{ id: 1, record: record(), integrity }], KEY);
+    expect(chain.valid).toBe(variant === "valid");
+    if (variant !== "valid") expect(chain.reason).toMatch(/required.*PQC/i);
+    delete process.env.AUDIT_REQUIRE_PQC;
+    expect((await verifyAuditRecord(record(), integrity, KEY)).valid).toBe(true);
+    expect(JSON.stringify(integrity)).toBe(before);
+  });
+
+  it("never lets a valid PQC overlay rescue a failed classical MAC", async () => {
+    const { publicKey, secretKey } = sigGenerateKeyPair();
+    process.env.AUDIT_PQC_SECRET_KEY = toHex(secretKey);
+    process.env.AUDIT_PQC_PUBLIC_KEY = toHex(publicKey);
+    const integrity = await signAuditRecord(record(), KEY, ENV);
+    process.env.AUDIT_REQUIRE_PQC = "1";
+    const result = await verifyAuditRecord(record(), integrity, "wrong-synthetic-key");
+    expect(result.valid).toBe(false);
+    expect(result.pqc?.valid).toBe(true);
+    expect(result.policy).toEqual({ pqcRequired: true, classicalValid: false, satisfied: false });
+  });
+
+  it("reports unsigned and empty evidence as unsatisfied when PQC is required", async () => {
+    process.env.AUDIT_REQUIRE_PQC = "1";
+    expect(await verifyAuditRecord(record(), null, KEY)).toMatchObject({
+      valid: false, policy: { pqcRequired: true, classicalValid: false, satisfied: false },
+    });
+    expect((await verifyAuditChain([], KEY)).valid).toBe(false);
+    delete process.env.AUDIT_REQUIRE_PQC;
+    expect((await verifyAuditChain([], KEY)).valid).toBe(true);
   });
 });
