@@ -33,6 +33,7 @@
 
 import { randomUUID } from "node:crypto";
 import { currentKeyIdentity, signPayload, verifyPayload } from "./auditKeyAuthority.js";
+import { readVerificationRegistry, verificationKeyTrust, type VerificationRegistry, type KeyTrustVerdict } from "./auditVerificationRegistry.js";
 import {
   AUDIT_PQC_ALG,
   auditPqcRequired,
@@ -112,10 +113,15 @@ export interface SignableAuditRecord {
 
 export interface AuditVerifyResult {
   keyed: boolean;
-  /** Classical authentication, and required PQC policy when enabled. */
+  /** Authentication plus required PQC and explicitly configured key trust. */
   valid: boolean;
   reason: string;
   policy?: { pqcRequired: true; classicalValid: boolean; satisfied: boolean };
+  /** Configured key trust is separate from signature validity and optional PQC. */
+  trust?: {
+    configured: true; registrySha256?: string; classicalValid: boolean; satisfied: boolean;
+    classical: KeyTrustVerdict; pqc?: KeyTrustVerdict;
+  };
   /**
    * Independent result of the additive ML-DSA-65 overlay, if the record
    * carries one. Undefined when the record has no `pqc` field. Advisory when
@@ -274,12 +280,13 @@ function verifyPqcField(
   rec: SignableAuditRecord,
   bound: BoundEnvelope,
   integrity: AuditIntegrity,
+  registry: VerificationRegistry,
 ): { present: boolean; valid: boolean; reason: string } | undefined {
   if (!integrity.pqc) return undefined;
   if (integrity.pqc.alg !== AUDIT_PQC_ALG) {
     return { present: true, valid: false, reason: `unexpected pqc algorithm "${integrity.pqc.alg}"` };
   }
-  const outcome = verifyPqcOverlay(serializedPayload(rec, bound), integrity.pqc.sig, integrity.pqc.keyId);
+  const outcome = verifyPqcOverlay(serializedPayload(rec, bound), integrity.pqc.sig, integrity.pqc.keyId, registry);
   return { present: true, valid: outcome.ok, reason: outcome.ok ? "authenticated (ML-DSA-65)" : outcome.reason ?? "invalid" };
 }
 
@@ -295,14 +302,23 @@ export async function verifyAuditRecord(
   explicitKey?: string,
 ): Promise<AuditVerifyResult> {
   const required = auditPqcRequired();
+  const registry = readVerificationRegistry();
   const finish = (result: AuditVerifyResult): AuditVerifyResult => {
-    if (!required) return result;
-    const satisfied = result.valid && result.pqc?.valid === true;
-    return {
-      ...result, valid: satisfied,
-      policy: { pqcRequired: true, classicalValid: result.valid, satisfied },
-      reason: result.valid && !satisfied ? "required PQC authentication missing or invalid" : result.reason,
-    };
+    const classicalValid = result.valid;
+    if (required) {
+      const satisfied = classicalValid && result.pqc?.valid === true;
+      result = { ...result, valid: satisfied, policy: { pqcRequired: true, classicalValid, satisfied },
+        reason: classicalValid && !satisfied ? "required PQC authentication missing or invalid" : result.reason };
+    }
+    if (registry.configured) {
+      const classical = verificationKeyTrust(registry, integrity?.keyId, integrity?.alg, "local", integrity?.signedAt);
+      const pqc = integrity?.pqc ? verificationKeyTrust(registry, integrity.pqc.keyId, integrity.pqc.alg, "pqc", integrity.signedAt) : undefined;
+      const satisfied = classical.trusted && (!required || pqc?.trusted === true);
+      result = { ...result, valid: result.valid && satisfied,
+        trust: { configured: true, registrySha256: registry.valid ? registry.digest : undefined, classicalValid, satisfied, classical, pqc },
+        reason: result.valid && !satisfied ? "verification key trust policy not satisfied" : result.reason };
+    }
+    return result;
   };
   if (!integrity || integrity.keyed === false || !integrity.mac) {
     return finish({
@@ -326,6 +342,9 @@ export async function verifyAuditRecord(
       || typeof integrity.signedAt !== "string" || !integrity.signedAt) {
     return finish({ keyed: true, valid: false, reason: "malformed integrity envelope or algorithm/tag mismatch" });
   }
+  if (registry.configured && integrity.keyId.startsWith("aws-kms:")) {
+    return finish({ keyed: true, valid: false, reason: "historical KMS routing is not supported by this verification registry" });
+  }
   const bound: BoundEnvelope = {
     keyId: integrity.keyId,
     nonce: integrity.nonce,
@@ -333,7 +352,7 @@ export async function verifyAuditRecord(
   };
   if (integrity.prevMac !== undefined) bound.prevMac = integrity.prevMac;
   const outcome = await verifyPayload(serializedPayload(rec, bound), integrity.keyId, integrity.mac, explicitKey);
-  const pqc = verifyPqcField(rec, bound, integrity);
+  const pqc = verifyPqcField(rec, bound, integrity, registry);
   if (!outcome.ok && outcome.reason) {
     return finish({ keyed: true, valid: false, reason: `cannot verify — ${outcome.reason}`, pqc });
   }
@@ -386,6 +405,7 @@ export async function verifyAuditChain(
 ): Promise<ChainVerification> {
   if (entries.length === 0) {
     if (auditPqcRequired()) return { valid: false, count: 0, brokenAt: -1, reason: "required PQC evidence absent — empty chain" };
+    if (readVerificationRegistry().configured) return { valid: false, count: 0, brokenAt: -1, reason: "configured key-trust evidence absent — empty chain" };
     return { valid: true, count: 0, brokenAt: -1, reason: "empty chain" };
   }
   let expectedPrev = GENESIS_PREV_MAC;
