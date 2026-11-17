@@ -130,12 +130,14 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("CM atomic governa
     const commit = (await post(`/repositories/${repo.id}/commits`, { message: "private commit", treeJson: { file: "private tree" } })).commit;
     await post(`/repositories/${repo.id}/branches`, { name: "feature" });
     await post(`/repositories/${repo.id}/tags`, { name: "v1", commitHash: commit.commitHash, baselineId: baseline.id });
-    expect((await http("DELETE", `/config-items/${ci.id}`, undefined, randomUUID())).status).toBe(200);
-    expect((await http("DELETE", `/repositories/${repo.id}`, undefined, randomUUID())).status).toBe(200);
+    const emptyCi = (await post("/config-items", ciBody("EMPTY"))).row;
+    const emptyRepo = (await post("/repositories", { name: "empty repository" })).row;
+    expect((await http("DELETE", `/config-items/${emptyCi.id}`, undefined, randomUUID())).status).toBe(200);
+    expect((await http("DELETE", `/repositories/${emptyRepo.id}`, undefined, randomUUID())).status).toBe(200);
     const rows = await primaryRows();
-    expect(rows).toHaveLength(44);
+    expect(rows).toHaveLength(52);
     const groups = Object.groupBy(rows, r => r.metadata.governance.actionId);
-    expect(Object.keys(groups)).toHaveLength(11);
+    expect(Object.keys(groups)).toHaveLength(13);
     for (const events of Object.values(groups)) {
       expect(events!.map(r => r.metadata.governance.phase)).toEqual(["request", "authorization", "execution", "evidence"]);
       expect(events!.every(r => r.metadata.integrity.keyed === true)).toBe(true);
@@ -145,7 +147,7 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("CM atomic governa
     expect(JSON.stringify({ rows, training })).not.toMatch(/private body|private revision|private input|private tree|private commit|private baseline|private repository|cm-atomic@example/);
     const verified = await verifyGovernanceChain();
     expect(verified.valid).toBe(true);
-    expect(fixture.emit).toHaveBeenCalledTimes(11);
+    expect(fixture.emit).toHaveBeenCalledTimes(13);
   });
 
   it("does not coalesce different creates or equal-field-name updates", async () => {
@@ -250,14 +252,21 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("CM atomic governa
     expect(await primaryRows()).toEqual([]);
   });
 
-  it("rolls back a deletion and its cascades when terminal evidence fails", async () => {
+  it("refuses cascading away revision history even when terminal evidence is unavailable", async () => {
     const ci = (await post("/config-items", ciBody("KEEP"))).row;
     await post(`/config-items/${ci.id}/revisions`, { message: "retained revision" });
     await rejectPhase("evidence");
-    expect((await http("DELETE", `/config-items/${ci.id}`, undefined, randomUUID())).status).toBe(503);
+    expect((await http("DELETE", `/config-items/${ci.id}`, undefined, randomUUID())).status).toBe(409);
     expect((await pool.query("SELECT id FROM qs_cm_config_items WHERE id=$1", [ci.id])).rows).toHaveLength(1);
     expect((await pool.query("SELECT id FROM qs_cm_revisions WHERE ci_id=$1", [ci.id])).rows).toHaveLength(1);
     expect(await primaryRows()).toHaveLength(8);
+  });
+  it("rolls back an unversioned deletion when terminal evidence fails", async () => {
+    const ci = (await post("/config-items", ciBody("EMPTY-KEEP"))).row;
+    await rejectPhase("evidence");
+    expect((await http("DELETE", `/config-items/${ci.id}`, undefined, randomUUID())).status).toBe(503);
+    expect((await pool.query("SELECT id FROM qs_cm_config_items WHERE id=$1", [ci.id])).rows).toHaveLength(1);
+    expect(await primaryRows()).toHaveLength(4);
   });
 
   it("rolls back baseline superseding and approval together with the terminal receipt", async () => {
@@ -333,5 +342,139 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("CM atomic governa
     expect(second.status).toBe(200);
     expect(first.headers.get("x-cm-operation-id")).not.toBe(second.headers.get("x-cm-operation-id"));
     expect(await primaryRows()).toHaveLength(8);
+  });
+  it("keeps the released pointer through a draft, freezes it, and supersedes the correct predecessor", async () => {
+    const ci = (await post("/config-items", ciBody("LIFECYCLE"))).row;
+    const a = (await post(`/config-items/${ci.id}/revisions`, { message: "released A", approve: true })).revision;
+    await post(`/config-items/${ci.id}/revisions`, { message: "draft B", approve: false });
+    const before = (await post("/baselines", { baselineRef: "BEFORE", name: "prior release" })).row;
+    expect(before.snapshot).toMatchObject([{ ciId: ci.id, revId: a.id, contentHash: a.contentHash }]);
+    await post(`/config-items/${ci.id}/revisions`, { message: "released C", approve: true });
+    const after = (await post("/baselines", { baselineRef: "AFTER", name: "new release" })).row;
+    const diff = await (await http("GET", `/baselines/${before.id}/diff/${after.id}`)).json() as any;
+    expect(diff.changed).toHaveLength(1); expect(diff.unchanged).toHaveLength(0);
+    const rows = (await pool.query("SELECT rev_label,status FROM qs_cm_revisions WHERE ci_id=$1 ORDER BY id", [ci.id])).rows;
+    expect(rows).toEqual([{ rev_label: "A", status: "superseded" }, { rev_label: "B", status: "draft" }, { rev_label: "C", status: "released" }]);
+  });
+  it("canonicalizes submitted baseline entries and rejects forged hashes, duplicates and draft revisions", async () => {
+    const ci = (await post("/config-items", ciBody("SNAPSHOT"))).row;
+    const released = (await post(`/config-items/${ci.id}/revisions`, { message: "released", approve: true })).revision;
+    const entry = { ciId: ci.id, revId: released.id, contentHash: released.contentHash, ciNumber: "forged label" };
+    const canonical = (await post("/baselines", { baselineRef: "CANONICAL", name: "snapshot", snapshot: [entry] })).row;
+    expect(canonical.snapshot[0].ciNumber).toBe("SNAPSHOT");
+    const draft = (await post(`/config-items/${ci.id}/revisions`, { message: "not released", approve: false })).revision;
+    for (const snapshot of [
+      [{ ...entry, contentHash: "forged" }], [entry, entry],
+      [{ ...entry, ciId: ci.id + 1000000 }],
+      [{ ciId: ci.id, revId: draft.id, contentHash: draft.contentHash }], {},
+    ]) {
+      const response = await http("POST", "/baselines", { baselineRef: randomUUID(), name: "rejected snapshot", snapshot }, randomUUID());
+      expect(response.status).toBe(400);
+    }
+    expect((await pool.query("SELECT id FROM qs_cm_baselines WHERE project_id=$1", [projectId])).rows).toHaveLength(1);
+  });
+  it("refuses foreign tag links, missing branch sources and fabricated commit parents", async () => {
+    const repo = (await post("/repositories", { name: "reference checks", defaultBranch: "trunk" })).row;
+    const commit = (await post(`/repositories/${repo.id}/commits`, { message: "initial" })).commit;
+    expect(commit.branchName).toBe("trunk");
+    const [foreign] = await db.insert(projectsTable).values({ name: "foreign fixture", ownerEmail: "other@example.invalid" }).returning();
+    const bl = await pool.query("INSERT INTO qs_cm_baselines(project_id,baseline_ref,name) VALUES($1,'FOREIGN','foreign') RETURNING id", [foreign.id]);
+    for (const body of [
+      { name: "missing", commitHash: "a".repeat(40) },
+      { name: "foreign baseline", commitHash: commit.commitHash, baselineId: bl.rows[0].id },
+    ]) expect((await http("POST", `/repositories/${repo.id}/tags`, body, randomUUID())).status).toBe(400);
+    expect((await http("POST", `/repositories/${repo.id}/branches`, { name: "invalid", fromBranch: "missing" }, randomUUID())).status).toBe(400);
+    expect((await http("POST", `/repositories/${repo.id}/commits`, { message: "invalid", parentHashes: ["foreign-hash"] }, randomUUID())).status).toBe(400);
+    expect((await pool.query("SELECT id FROM qs_cm_tags WHERE repository_id=$1", [repo.id])).rows).toHaveLength(0);
+    expect((await http("DELETE", `/repositories/${repo.id}`, undefined, randomUUID())).status).toBe(409);
+    expect((await pool.query("SELECT id FROM qs_cm_commits WHERE repository_id=$1", [repo.id])).rows).toHaveLength(1);
+  });
+  it("exports all five workflow families and exposes primary receipts separately from secondary events", async () => {
+    const ci = (await post("/config-items", ciBody("REPORT"))).row;
+    await post(`/config-items/${ci.id}/revisions`, { message: "released report source", approve: true });
+    const bl = (await post("/baselines", { baselineRef: "REPORT-BL", name: "report baseline" })).row;
+    await post(`/baselines/${bl.id}/approve`, {});
+    const repo = (await post("/repositories", { name: "report repository" })).row;
+    const commit = (await post(`/repositories/${repo.id}/commits`, { message: "report commit" })).commit;
+    await post(`/repositories/${repo.id}/branches`, { name: "report-branch", fromBranch: "main" });
+    await post(`/repositories/${repo.id}/tags`, { name: "report-tag", commitHash: commit.commitHash, baselineId: bl.id });
+    const audit = await (await http("GET", "/audit?limit=200")).json() as any[];
+    expect(audit.filter(r => r.metadata.governance)).toHaveLength(32);
+    expect(audit.some(r => r.eventType === "cm.repo.created")).toBe(true);
+    const response = await http("GET", "/records-export");
+    expect(response.headers.get("content-type")).toContain("text/markdown");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const report = await response.text();
+    for (const value of ["REPORT", "REPORT-BL", "report repository", "report-branch", "report-tag", "primary receipt", "secondary event", "repeatable-read", "Retention schedule"]) expect(report).toContain(value);
+    const preview = await (await http("GET", "/records-export?format=json")).json() as any;
+    expect(preview.counts).toEqual({ cis: 1, baselines: 1, repos: 1, changes: 0 });
+    expect(preview.markdown).toContain(commit.commitHash);
+  });
+  it("does not send a partial report if the snapshot transaction fails", async () => {
+    vi.spyOn(db, "transaction").mockRejectedValueOnce(Error("synthetic snapshot failure"));
+    const response = await http("GET", "/records-export");
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "cm_records_snapshot_unavailable" });
+  });
+  it("does not import another project's children through a corrupt cross-project change-request link", async () => {
+    await post("/config-items", ciBody("OWN-REPORT"));
+    const cr = await pool.query(`INSERT INTO qs_change_log(project_id,change_ref,title,date_submitted)
+      VALUES($1,'LOCAL-CR','local control',CURRENT_DATE) RETURNING id`, [projectId]);
+    const [foreign] = await db.insert(projectsTable).values({ name: "foreign report fixture", ownerEmail: "foreign@example.invalid" }).returning();
+    const ci = await pool.query(`INSERT INTO qs_cm_config_items(project_id,ci_number,ci_type,title)
+      VALUES($1,'FOREIGN-CI','document','foreign source') RETURNING id`, [foreign.id]);
+    await pool.query(`INSERT INTO qs_cm_revisions(ci_id,rev_label,content_hash,change_request_id)
+      VALUES($1,'A','foreign-revision-digest',$2)`, [ci.rows[0].id, cr.rows[0].id]);
+    const repo = await pool.query(`INSERT INTO qs_cm_repositories(project_id,name) VALUES($1,'foreign-repo') RETURNING id`, [foreign.id]);
+    await pool.query(`INSERT INTO qs_cm_commits(repository_id,commit_hash,message,change_request_id)
+      VALUES($1,'foreign-commit-digest','foreign message',$2)`, [repo.rows[0].id, cr.rows[0].id]);
+    const response = await http("GET", "/records-export");
+    expect(response.status).toBe(200);
+    const report = await response.text();
+    expect(report).not.toMatch(/foreign-revision|foreign-commit|foreign-repo|FOREIGN-CI/);
+    expect(report.split("\n").find(line => line.startsWith("| LOCAL-CR |"))).toMatch(/\| 0 \| 0 \| 0 \|$/);
+  });
+  it("does not count EVM bridge entries as unchanged configuration items", async () => {
+    const a = (await post("/baselines", { baselineRef: "EVM-A", name: "before", includeAllReleased: false })).row;
+    const b = (await post("/baselines", { baselineRef: "EVM-B", name: "after", includeAllReleased: false })).row;
+    for (const [id, bac] of [[a.id, 10], [b.id, 20]]) {
+      await pool.query("UPDATE qs_cm_baselines SET snapshot=$1::jsonb WHERE id=$2", [JSON.stringify([{ kind: "evmBridge", evmBaselineId: 1, snapshotBac: bac }]), id]);
+    }
+    const response = await http("GET", `/baselines/${a.id}/diff/${b.id}`);
+    expect(await response.json()).toMatchObject({
+      added: [], removed: [], changed: [], unchanged: [], evmBridge: { changed: true },
+    });
+  });
+  it("keeps one export snapshot while an independent HTTP writer commits between its reads", async () => {
+    const ci = (await post("/config-items", ciBody("SNAPSHOT-SOURCE"))).row;
+    await post(`/config-items/${ci.id}/revisions`, { message: "snapshot revision", approve: true });
+    await pool.query(`CREATE VIEW ${fixture.schema}.qs_cm_revisions AS
+      SELECT r.* FROM public.qs_cm_revisions r CROSS JOIN (SELECT pg_sleep(1.5)) AS bounded_read_pause`);
+    try {
+      const pending = http("GET", "/records-export");
+      await vi.waitFor(async () => {
+        const waiting = await pool.query(`SELECT 1 FROM pg_stat_activity
+          WHERE datname=current_database() AND wait_event='PgSleep' AND query LIKE '%qs_cm_revisions%'`);
+        expect(waiting.rows.length).toBeGreaterThan(0);
+      }, { interval: 10, timeout: 1000 });
+      const writer = await http("PATCH", `/config-items/${ci.id}`, { title: "changed-after-read-start" }, randomUUID(), 1);
+      expect(writer.status).toBe(200);
+      const response = await pending; expect(response.status).toBe(200);
+      const report = await response.text();
+      expect(report).toContain("private SNAPSHOT-SOURCE");
+      expect(report).not.toContain("changed-after-read-start");
+      expect(report).not.toContain("cm.config-item.update");
+      await pool.query(`DROP VIEW ${fixture.schema}.qs_cm_revisions`);
+      const next = await (await http("GET", "/records-export")).text();
+      expect(next).toContain("changed-after-read-start"); expect(next).toContain("cm.config-item.update");
+    } finally {
+      await pool.query(`DROP VIEW IF EXISTS ${fixture.schema}.qs_cm_revisions`);
+    }
+  });
+  it("keeps foreign actors out of all five read families and validates audit limits", async () => {
+    for (const path of ["/config-items", "/baselines", "/repositories", "/records-export", "/audit"]) {
+      expect((await http("GET", path, undefined, undefined, 0, { "x-test-actor": "foreign@example.invalid" })).status).toBe(403);
+    }
+    for (const limit of ["NaN", "-1", "0", "1.5"]) expect((await http("GET", `/audit?limit=${limit}`)).status).toBe(400);
   });
 });

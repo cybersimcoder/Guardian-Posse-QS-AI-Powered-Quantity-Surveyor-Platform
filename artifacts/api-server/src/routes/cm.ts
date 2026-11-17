@@ -6,10 +6,11 @@ import {
   cmRepositoriesTable, cmCommitsTable, cmBranchesTable, cmTagsTable,
   changeLogTable, projectsTable, auditLogsTable, baselinesTable,
 } from "@workspace/db/schema";
-import { eq, and, asc, desc, inArray, like, sql } from "drizzle-orm";
+import { eq, and, or, asc, desc, inArray, like, sql } from "drizzle-orm";
 import { requireAuth } from "../middleware/security.js";
 import { CmOperationError, runCmMutation } from "../lib/cm-governance.js";
 import type { AuditTransaction } from "../lib/audit-chain.js";
+import { GOVERNANCE_STREAM } from "../lib/governance-action.js";
 
 const router = Router();
 
@@ -50,6 +51,7 @@ export const cmGovernanceTestSeam = {
 // scope check.  The actor and tenant are derived exclusively from requireAuth
 // and the authoritative project row, never client headers/body fields.
 router.use("/projects/:projectId/cm", requireAuth, async (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
   try {
     const actor = await authorizeCmMutation(req, res, Number(req.params.projectId));
     if (!actor) return;
@@ -251,6 +253,15 @@ router.delete("/projects/:projectId/cm/config-items/:id", requireAuth, async (re
     if (!(await authorizeCmMutation(req, res, projectId))) return;
     const id = Number(req.params.id);
     await runCmMutation(req, res, projectId, "cm.config-item.delete", async tx => {
+      const [current] = await tx.select({ id: cmConfigItemsTable.id }).from(cmConfigItemsTable)
+        .where(and(eq(cmConfigItemsTable.id, id), eq(cmConfigItemsTable.projectId, projectId))).limit(1).for("update");
+      if (!current) throw new CmOperationError(404, { error: "not_found_in_project" });
+      const [history] = await tx.select({ id: cmRevisionsTable.id }).from(cmRevisionsTable)
+        .where(eq(cmRevisionsTable.ciId, id)).limit(1);
+      const [baseline] = await tx.select({ id: cmBaselinesTable.id }).from(cmBaselinesTable)
+        .where(and(eq(cmBaselinesTable.projectId, projectId),
+          sql`${cmBaselinesTable.snapshot} @> ${JSON.stringify([{ ciId: id }])}::jsonb`)).limit(1);
+      if (history || baseline) throw new CmOperationError(409, { error: "cm_history_retained_delete_refused" });
       const [deleted] = await tx.delete(cmConfigItemsTable)
         .where(and(eq(cmConfigItemsTable.id, id), eq(cmConfigItemsTable.projectId, projectId))).returning({ id: cmConfigItemsTable.id });
       if (!deleted) throw new CmOperationError(404, { error: "not_found_in_project" });
@@ -337,10 +348,10 @@ router.post("/projects/:projectId/cm/config-items/:id/revisions", requireAuth, a
       }).returning();
 
       // Only supersede prior released revision when this new one is itself released.
-      if (approve && latest && latest.status === "released") {
+      if (approve && currentCi.currentRevId) {
         await tx.update(cmRevisionsTable)
           .set({ status: "superseded" })
-          .where(eq(cmRevisionsTable.id, latest.id));
+          .where(and(eq(cmRevisionsTable.id, currentCi.currentRevId), eq(cmRevisionsTable.ciId, ciId)));
       }
 
       // CI's "current" pointer only advances on release; drafts leave the released
@@ -404,14 +415,35 @@ router.post("/projects/:projectId/cm/baselines", requireAuth, async (req, res) =
       const currentCr = await validateChangeRequest(projectId, changeRequestId, tx);
       if (!currentCr.ok) throw new CmOperationError(400, { error: currentCr.error });
       let snapshot: any[] = [];
+      if (providedSnapshot !== undefined && !Array.isArray(providedSnapshot)) {
+        throw new CmOperationError(400, { error: "invalid_baseline_snapshot" });
+      }
       if (Array.isArray(providedSnapshot) && providedSnapshot.length) {
-        snapshot = providedSnapshot;
+        const seen = new Set<number>();
+        for (const entry of providedSnapshot) {
+          if (!entry || !Number.isSafeInteger(entry.ciId) || !Number.isSafeInteger(entry.revId) || seen.has(entry.ciId)) {
+            throw new CmOperationError(400, { error: "invalid_baseline_snapshot" });
+          }
+          const [ci] = await tx.select().from(cmConfigItemsTable)
+            .where(and(eq(cmConfigItemsTable.projectId, projectId), eq(cmConfigItemsTable.id, entry.ciId))).limit(1);
+          const [rev] = await tx.select().from(cmRevisionsTable)
+            .where(and(eq(cmRevisionsTable.ciId, entry.ciId), eq(cmRevisionsTable.id, entry.revId))).limit(1);
+          if (!ci || !rev || !rev.approvedAt || !["released", "superseded"].includes(rev.status) || rev.contentHash !== entry.contentHash) {
+            throw new CmOperationError(400, { error: "baseline_revision_not_released_in_project" });
+          }
+          seen.add(ci.id);
+          snapshot.push({ ciId: ci.id, ciNumber: ci.ciNumber, ciTitle: ci.title,
+            revId: rev.id, revLabel: rev.revLabel, contentHash: rev.contentHash });
+        }
       } else if (includeAllReleased !== false) {
         const cis = await tx.select().from(cmConfigItemsTable)
-          .where(and(eq(cmConfigItemsTable.projectId, projectId), eq(cmConfigItemsTable.status, "released")));
+          .where(and(eq(cmConfigItemsTable.projectId, projectId), sql`${cmConfigItemsTable.currentRevId} IS NOT NULL`));
         for (const ci of cis) {
           if (!ci.currentRevId) continue;
-          const [r] = await tx.select().from(cmRevisionsTable).where(eq(cmRevisionsTable.id, ci.currentRevId)).limit(1);
+          const [r] = await tx.select().from(cmRevisionsTable)
+            .where(and(eq(cmRevisionsTable.id, ci.currentRevId), eq(cmRevisionsTable.ciId, ci.id),
+              eq(cmRevisionsTable.status, "released"))).limit(1);
+          if (!r) throw new CmOperationError(409, { error: "current_revision_requires_review" });
           if (r) snapshot.push({
             ciId: ci.id, ciNumber: ci.ciNumber, ciTitle: ci.title,
             revId: r.id, revLabel: r.revLabel, contentHash: r.contentHash,
@@ -532,8 +564,8 @@ router.get("/projects/:projectId/cm/baselines/:idA/diff/:idB", async (req, res) 
 
     const sA: any[] = (bA.snapshot as any) ?? [];
     const sB: any[] = (bB.snapshot as any) ?? [];
-    const mapA = new Map(sA.map((x: any) => [x.ciId, x]));
-    const mapB = new Map(sB.map((x: any) => [x.ciId, x]));
+    const mapA = new Map(sA.filter(x => Number.isSafeInteger(x?.ciId)).map((x: any) => [x.ciId, x]));
+    const mapB = new Map(sB.filter(x => Number.isSafeInteger(x?.ciId)).map((x: any) => [x.ciId, x]));
     const added: any[] = [], removed: any[] = [], changed: any[] = [], unchanged: any[] = [];
     for (const [ciId, eB] of mapB) {
       const eA = mapA.get(ciId);
@@ -543,7 +575,10 @@ router.get("/projects/:projectId/cm/baselines/:idA/diff/:idB", async (req, res) 
     }
     for (const [ciId, eA] of mapA) if (!mapB.has(ciId)) removed.push(eA);
 
-    res.json({ a: bA, b: bB, added, removed, changed, unchanged });
+    const before = sA.filter(x => x?.kind === "evmBridge");
+    const after = sB.filter(x => x?.kind === "evmBridge");
+    res.json({ a: bA, b: bB, added, removed, changed, unchanged,
+      evmBridge: { before, after, changed: JSON.stringify(before) !== JSON.stringify(after) } });
   } catch (err: any) {
     console.error("[CM BL DIFF]", err?.message);
     res.status(500).json({ error: "internal_error" });
@@ -606,19 +641,23 @@ router.get("/projects/:projectId/cm/change-requests/:crId/impact", async (req, r
 // Surfaces all `cm.*` events for this project from qs_audit_logs, so the
 // status-accounting timeline (CMII Principle 7) is visible without giving
 // the UI the global ADMIN_KEY needed by /admin/audit.
+function cmAuditScope(projectId: number) {
+  return or(and(like(auditLogsTable.eventType, "cm.%"),
+    sql`${auditLogsTable.metadata}->>'projectId' = ${String(projectId)}`),
+  and(sql`${auditLogsTable.metadata}->'chain'->>'stream' = ${GOVERNANCE_STREAM}`,
+    sql`${auditLogsTable.metadata}->'governance'->>'agent' = 'site-command-center.cm'`,
+    sql`${auditLogsTable.metadata}->'governance'->'context'->>'projectId' = ${String(projectId)}`));
+}
+
 router.get("/projects/:projectId/cm/audit", async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
-    const limit = Math.min(Math.max(Number(req.query.limit ?? 100), 1), 500);
-    // Filter in SQL — `event_type LIKE 'cm.%'` AND metadata->>'projectId' =
-    // projectId. Avoids the prior in-memory pre-fetch window that could miss
-    // older project events on busy tenants.
+    const requested = Number(req.query.limit ?? 100);
+    if (!Number.isSafeInteger(requested) || requested < 1) return res.status(400).json({ error: "invalid_audit_limit" });
+    const limit = Math.min(requested, 500);
     const rows = await db.select().from(auditLogsTable)
-      .where(and(
-        like(auditLogsTable.eventType, "cm.%"),
-        sql`${auditLogsTable.metadata}->>'projectId' = ${String(projectId)}`,
-      ))
-      .orderBy(desc(auditLogsTable.createdAt))
+      .where(cmAuditScope(projectId))
+      .orderBy(desc(auditLogsTable.createdAt), desc(auditLogsTable.id))
       .limit(limit);
     res.json(rows);
   } catch (err: any) {
@@ -678,6 +717,14 @@ router.delete("/projects/:projectId/cm/repositories/:id", requireAuth, async (re
     if (!(await authorizeCmMutation(req, res, projectId))) return;
     const id = Number(req.params.id);
     await runCmMutation(req, res, projectId, "cm.repository.delete", async tx => {
+      const [current] = await tx.select({ id: cmRepositoriesTable.id }).from(cmRepositoriesTable)
+        .where(and(eq(cmRepositoriesTable.id, id), eq(cmRepositoriesTable.projectId, projectId))).limit(1).for("update");
+      if (!current) throw new CmOperationError(404, { error: "not_found_in_project" });
+      const [commit] = await tx.select({ id: cmCommitsTable.id }).from(cmCommitsTable)
+        .where(eq(cmCommitsTable.repositoryId, id)).limit(1);
+      const [tag] = await tx.select({ id: cmTagsTable.id }).from(cmTagsTable)
+        .where(eq(cmTagsTable.repositoryId, id)).limit(1);
+      if (commit || tag) throw new CmOperationError(409, { error: "cm_history_retained_delete_refused" });
       const [deleted] = await tx.delete(cmRepositoriesTable)
         .where(and(eq(cmRepositoriesTable.id, id), eq(cmRepositoriesTable.projectId, projectId))).returning({ id: cmRepositoriesTable.id });
       if (!deleted) throw new CmOperationError(404, { error: "not_found_in_project" });
@@ -747,10 +794,9 @@ router.post("/projects/:projectId/cm/repositories/:id/commits", requireAuth, asy
     const repoId = Number(req.params.id);
     const { branch, message, treeJson, parentHashes, changeRequestId, signedOffBy, authorName } = req.body;
     if (!message) return res.status(400).json({ error: "message required" });
-    const branchName = branch ?? "main";
-
     const [repo] = await db.select().from(cmRepositoriesTable)
       .where(and(eq(cmRepositoriesTable.id, repoId), eq(cmRepositoriesTable.projectId, projectId))).limit(1);
+    const branchName = branch ?? repo?.defaultBranch ?? "main";
 
     // Sweep 30 (a): change-authority validation on commits
     const crCheck = await validateChangeRequest(projectId, changeRequestId);
@@ -766,6 +812,15 @@ router.post("/projects/:projectId/cm/repositories/:id/commits", requireAuth, asy
       const parents: string[] = Array.isArray(parentHashes)
         ? parentHashes
         : (br?.headHash ? [br.headHash] : []);
+      if (parentHashes !== undefined && !Array.isArray(parentHashes)) {
+        throw new CmOperationError(400, { error: "invalid_commit_parents" });
+      }
+      for (const hash of parents) {
+        if (typeof hash !== "string") throw new CmOperationError(400, { error: "invalid_commit_parents" });
+        const [parent] = await tx.select({ id: cmCommitsTable.id }).from(cmCommitsTable)
+          .where(and(eq(cmCommitsTable.repositoryId, repoId), eq(cmCommitsTable.commitHash, hash))).limit(1);
+        if (!parent) throw new CmOperationError(400, { error: "commit_parent_not_in_repository" });
+      }
 
       const author = userOf(req);
       const treeStr = JSON.stringify(treeJson ?? {});
@@ -830,7 +885,8 @@ router.post("/projects/:projectId/cm/repositories/:id/branches", requireAuth, as
       if (fromBranch) {
         const [src] = await tx.select().from(cmBranchesTable)
           .where(and(eq(cmBranchesTable.repositoryId, repoId), eq(cmBranchesTable.name, fromBranch))).limit(1);
-        head = src?.headHash ?? null;
+        if (!src) throw new CmOperationError(400, { error: "source_branch_not_found" });
+        head = src.headHash;
       }
       const [created] = await tx.insert(cmBranchesTable).values({
         repositoryId: repoId, name, headHash: head,
@@ -859,6 +915,15 @@ router.post("/projects/:projectId/cm/repositories/:id/tags", requireAuth, async 
       const [currentRepo] = await tx.select({ id: cmRepositoriesTable.id }).from(cmRepositoriesTable)
         .where(and(eq(cmRepositoriesTable.id, repoId), eq(cmRepositoriesTable.projectId, projectId))).limit(1).for("share");
       if (!currentRepo) throw new CmOperationError(404, { error: "not_found_in_project" });
+      const [commit] = await tx.select({ id: cmCommitsTable.id }).from(cmCommitsTable)
+        .where(and(eq(cmCommitsTable.repositoryId, repoId), eq(cmCommitsTable.commitHash, commitHash))).limit(1);
+      if (!commit) throw new CmOperationError(400, { error: "tag_commit_not_in_repository" });
+      if (baselineId != null) {
+        if (!Number.isSafeInteger(baselineId)) throw new CmOperationError(400, { error: "invalid_baseline_id" });
+        const [baseline] = await tx.select({ id: cmBaselinesTable.id }).from(cmBaselinesTable)
+          .where(and(eq(cmBaselinesTable.projectId, projectId), eq(cmBaselinesTable.id, baselineId))).limit(1);
+        if (!baseline) throw new CmOperationError(400, { error: "tag_baseline_not_in_project" });
+      }
       const [created] = await tx.insert(cmTagsTable).values({
         repositoryId: repoId, name, commitHash,
         message: message ?? "",
@@ -883,18 +948,28 @@ router.post("/projects/:projectId/cm/repositories/:id/tags", requireAuth, async 
 router.get("/projects/:projectId/cm/records-export", async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
-    const [proj] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
-    if (!proj) return res.status(404).json({ error: "project_not_found" });
-
-    const cis       = await db.select().from(cmConfigItemsTable).where(eq(cmConfigItemsTable.projectId, projectId)).orderBy(asc(cmConfigItemsTable.ciNumber));
-    const baselines = await db.select().from(cmBaselinesTable).where(eq(cmBaselinesTable.projectId, projectId)).orderBy(asc(cmBaselinesTable.id));
-    const repos     = await db.select().from(cmRepositoriesTable).where(eq(cmRepositoriesTable.projectId, projectId));
-    const changes   = await db.select().from(changeLogTable).where(eq(changeLogTable.projectId, projectId)).orderBy(asc(changeLogTable.id));
-
+    const actor = req as typeof req & { verifiedEmail?: string; verifiedIsAdmin?: boolean };
+    const { proj, cis, baselines, repos, changes, allRevs, allCommits, branches, tags, evidence } = await db.transaction(async tx => {
+      await tx.execute(sql`SET LOCAL statement_timeout = '5s'`);
+      await tx.execute(sql`SET LOCAL lock_timeout = '1s'`);
+      const [proj] = await tx.select().from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
+      if (!proj) throw new CmOperationError(404, { error: "project_not_found" });
+      if (actor.verifiedIsAdmin !== true && proj.ownerEmail !== actor.verifiedEmail) {
+        throw new CmOperationError(403, { error: "project_access_denied" });
+      }
+      const cis = await tx.select().from(cmConfigItemsTable).where(eq(cmConfigItemsTable.projectId, projectId)).orderBy(asc(cmConfigItemsTable.ciNumber));
+      const baselines = await tx.select().from(cmBaselinesTable).where(eq(cmBaselinesTable.projectId, projectId)).orderBy(asc(cmBaselinesTable.id));
+      const repos = await tx.select().from(cmRepositoriesTable).where(eq(cmRepositoriesTable.projectId, projectId)).orderBy(asc(cmRepositoriesTable.id));
+      const changes = await tx.select().from(changeLogTable).where(eq(changeLogTable.projectId, projectId)).orderBy(asc(changeLogTable.id));
+      const ciIds = cis.map(c => c.id), repoIds = repos.map(r => r.id);
+      const allRevs = ciIds.length ? await tx.select().from(cmRevisionsTable).where(inArray(cmRevisionsTable.ciId, ciIds)).orderBy(asc(cmRevisionsTable.ciId), asc(cmRevisionsTable.id)) : [];
+      const allCommits = repoIds.length ? await tx.select().from(cmCommitsTable).where(inArray(cmCommitsTable.repositoryId, repoIds)).orderBy(asc(cmCommitsTable.repositoryId), asc(cmCommitsTable.id)) : [];
+      const branches = repoIds.length ? await tx.select().from(cmBranchesTable).where(inArray(cmBranchesTable.repositoryId, repoIds)).orderBy(asc(cmBranchesTable.id)) : [];
+      const tags = repoIds.length ? await tx.select().from(cmTagsTable).where(inArray(cmTagsTable.repositoryId, repoIds)).orderBy(asc(cmTagsTable.id)) : [];
+      const evidence = await tx.select().from(auditLogsTable).where(cmAuditScope(projectId)).orderBy(asc(auditLogsTable.id));
+      return { proj, cis, baselines, repos, changes, allRevs, allCommits, branches, tags, evidence };
+    }, { isolationLevel: "repeatable read", accessMode: "read only" });
     const ciIds = cis.map(c => c.id);
-    const allRevs = ciIds.length
-      ? await db.select().from(cmRevisionsTable).orderBy(asc(cmRevisionsTable.ciId), asc(cmRevisionsTable.id))
-      : [];
     const revsByCi = new Map<number, any[]>();
     for (const r of allRevs) {
       if (!ciIds.includes(r.ciId)) continue;
@@ -904,9 +979,6 @@ router.get("/projects/:projectId/cm/records-export", async (req, res) => {
     }
 
     const repoIds = repos.map(r => r.id);
-    const allCommits = repoIds.length
-      ? await db.select().from(cmCommitsTable).orderBy(asc(cmCommitsTable.repositoryId), asc(cmCommitsTable.id))
-      : [];
     const commitsByRepo = new Map<number, any[]>();
     for (const c of allCommits) {
       if (!repoIds.includes(c.repositoryId)) continue;
@@ -919,9 +991,10 @@ router.get("/projects/:projectId/cm/records-export", async (req, res) => {
     const esc = (s: any) => String(s ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
 
     let md = `# Records Management Plan Export\n\n`;
-    md += `**Project**: ${proj.name}\n`;
+    md += `**Project**: ${esc(proj.name)}\n`;
     md += `**Generated**: ${now}\n`;
-    md += `**Standard**: CMII (Vince Guess) Principles 1–13 — Configuration Identification, Change Management, Status Accounting, Audits, Releases\n`;
+    md += `**Scope**: Configuration-status report from one read-only repeatable-read database snapshot. Not an adopted records-management policy, complete content backup, signature verification or CMII compliance determination.\n`;
+    md += `**Policy gaps**: Retention schedule, designated records custodian, legal holds, disposition approval, independent archive and restore acceptance require separate approved controls. No record destruction is authorized by this report.\n`;
     md += `**References**: EIA-649C, ASME NQA-1 Req.3, 10 CFR 50.59, DOE O 413.3B\n\n---\n\n`;
 
     md += `## 1 · Configuration Identification (CMII Principle 1)\n\n`;
@@ -967,7 +1040,12 @@ router.get("/projects/:projectId/cm/records-export", async (req, res) => {
         md += `### Repository: \`${repo.name}\` (${repo.kind})\n\n`;
         md += `${repo.description ? esc(repo.description) : "_No description._"}\n\n`;
         md += `**Default branch**: \`${repo.defaultBranch}\` · **HEAD**: \`${(repo.headHash ?? "(empty)").slice(0, 12)}\`\n\n`;
-        const log = (commitsByRepo.get(repo.id) ?? []).slice(-50).reverse();
+        md += `#### Branches\n\n| Branch | Head | Protected flag (not an approval) |\n|---|---|---|\n`;
+        for (const b of branches.filter(b => b.repositoryId === repo.id)) md += `| ${esc(b.name)} | ${esc(b.headHash ?? "(empty)")} | ${b.isProtected} |\n`;
+        md += `\n#### Tags\n\n| Tag | Commit | Linked baseline ID (not an approval) |\n|---|---|---|\n`;
+        for (const t of tags.filter(t => t.repositoryId === repo.id)) md += `| ${esc(t.name)} | ${esc(t.commitHash)} | ${t.baselineId ?? "—"} |\n`;
+        md += `\n`;
+        const log = [...(commitsByRepo.get(repo.id) ?? [])].reverse();
         if (!log.length) { md += `_No commits._\n\n`; continue; }
         md += `| Hash | Branch | Author | Date | CR # | Signed-off | Message |\n|---|---|---|---|---|---|---|\n`;
         for (const c of log) {
@@ -1055,7 +1133,13 @@ router.get("/projects/:projectId/cm/records-export", async (req, res) => {
       }
     }
 
-    md += `\n---\n\n_End of Records Management Plan Export. Total CIs: ${cis.length} · Baselines: ${baselines.length} · Repositories: ${repos.length} · Change Requests: ${changes.length} · EVM Bridges: ${evmBridges.length}._\n`;
+    md += `\n## 7 · Retained CM Audit Records\n\nPrimary transaction receipts and secondary best-effort events are distinct records, not distinct actions. Signatures are not verified by this export. Denied and rolled-back attempts are not retained by the primary CM protocol; missing capture is not proof of no activity.\n\n`;
+    md += `| Record ID | Source | Event / phase | Outcome | Timestamp |\n|---|---|---|---|---|\n`;
+    for (const event of evidence) {
+      const g = (event.metadata as any)?.governance;
+      md += `| ${event.id} | ${g ? "primary receipt" : "secondary event"} | ${esc(g ? `${g.actionType}/${g.phase}` : event.eventType)} | ${esc(g?.outcome ?? "not independently confirmed")} | ${event.createdAt.toISOString()} |\n`;
+    }
+    md += `\n---\n\n_End of Configuration Records Report. Total CIs: ${cis.length} · Baselines: ${baselines.length} · Repositories: ${repos.length} · Change Requests: ${changes.length} · EVM Bridges: ${evmBridges.length} · Audit records: ${evidence.length}._\n`;
 
     if (req.query.format === "json") {
       res.json({
@@ -1069,8 +1153,9 @@ router.get("/projects/:projectId/cm/records-export", async (req, res) => {
       res.send(md);
     }
   } catch (err: any) {
-    console.error("[CM RECORDS EXPORT]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    if (err instanceof CmOperationError) return res.status(err.status).json(err.body);
+    console.warn("[CM RECORDS EXPORT] Snapshot unavailable; no partial report sent.");
+    res.status(503).json({ error: "cm_records_snapshot_unavailable" });
   }
 });
 

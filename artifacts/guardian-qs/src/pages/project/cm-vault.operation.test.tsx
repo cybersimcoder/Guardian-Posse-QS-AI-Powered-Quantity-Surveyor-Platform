@@ -108,4 +108,79 @@ describe("CM Vault client operation wiring", () => {
     expect(sessionStorage.length).toBe(1);
     expect(screen.queryByRole("button", { name: "Create Repo" })).toBeNull();
   });
+  it("shows failed reads as unavailable rather than crashing or reporting an empty register", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "unauthorized" }, { status: 401 })));
+    page();
+    expect((await screen.findByRole("alert")).textContent).toContain("HTTP 401");
+    expect(screen.queryByText("No Configuration Items yet")).toBeNull();
+    expect(screen.getAllByText("Unknown")).toHaveLength(3);
+    expect(screen.queryByText("13/13")).toBeNull();
+  });
+  it("downloads the report using the current bearer and releases its object URL", async () => {
+    const create = vi.fn(() => "blob:synthetic-records");
+    const revoke = vi.fn();
+    const NativeURL = URL;
+    vi.stubGlobal("URL", class extends NativeURL {
+      static createObjectURL = create; static revokeObjectURL = revoke;
+    });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function(this: HTMLAnchorElement) {
+      expect(this.download).toBe("records-mgmt-plan-project-7.md");
+    });
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
+      expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer fixture-only-token");
+      expect(init?.credentials).toBe("same-origin");
+      return String(url).endsWith("records-export")
+        ? new Response("# Synthetic records", { headers: { "content-type": "text/markdown; charset=utf-8" } })
+        : Response.json([]);
+    });
+    vi.stubGlobal("fetch", fetcher); page();
+    fireEvent.click(screen.getByRole("button", { name: "Export Records Plan (.md)" }));
+    await waitFor(() => expect(click).toHaveBeenCalledOnce());
+    expect(create).toHaveBeenCalledOnce(); expect(revoke).toHaveBeenCalledWith("blob:synthetic-records");
+  });
+  it("distinguishes primary receipts from secondary events in the audit tab", async () => {
+    vi.stubGlobal("fetch", vi.fn(async url => Response.json(String(url).includes("/audit?") ? [{
+      id: 1, eventType: "governance.execution", userEmail: null, createdAt: "2026-11-17T00:00:00Z",
+      metadata: { governance: { actor: "synthetic-actor-hash", actionType: "cm.config-item.create", phase: "execution", outcome: "executed" } },
+    }] : [])));
+    page();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /Audit Trail/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /Audit Trail/ }));
+    expect(await screen.findByText(/Primary receipt · executed/)).toBeTruthy();
+    expect(screen.getByRole("note").textContent).toContain("Denied and rolled-back CM attempts");
+  });
+  it("opens repository history with a usable no-baseline tag choice", async () => {
+    vi.stubGlobal("fetch", vi.fn(async url => Response.json(String(url).endsWith("/repositories") ? [{
+      id: 42, name: "readback-repository", kind: "software", defaultBranch: "main", headHash: null,
+    }] : String(url).endsWith("/log") ? [{
+      id: 1, commitHash: "c".repeat(40), message: "stored commit", createdAt: "2026-11-17T00:00:00Z",
+      treeJson: { "procedure.txt": { inline: "synthetic-tree-content" } },
+    }] : String(url).endsWith("/tags") ? [{
+      id: 1, name: "v1-fixture", commitHash: "c".repeat(40), baselineId: 6,
+    }] : [])));
+    page();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /Software Repos/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /Software Repos/ }));
+    fireEvent.click(await screen.findByText("readback-repository"));
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    expect(screen.getByText("None")).toBeTruthy();
+    expect(screen.getByPlaceholderText("v1.0.0")).toBeTruthy();
+    expect(await screen.findByText(/synthetic-tree-content/)).toBeTruthy();
+    expect(await screen.findByText("Baseline #6 (metadata link only)")).toBeTruthy();
+  });
+  it("shows retained revision payload as escaped read-only text", async () => {
+    vi.stubGlobal("fetch", vi.fn(async url => Response.json(String(url).endsWith("/config-items") ? [{
+      id: 7, ciNumber: "READ-CI", ciType: "document", title: "Retained inline text", status: "released",
+      classification: "non-safety", currentRevId: 4, currentRevLabel: "A",
+    }] : String(url).endsWith("/revisions") ? [{
+      id: 4, ciId: 7, revLabel: "A", contentHash: "c".repeat(64), message: "retained fixture",
+      status: "released", createdAt: "2026-11-17T00:00:00Z",
+      payload: { kind: "inline", value: "<script>synthetic-only</script>" },
+    }] : [])));
+    const { container } = page();
+    await screen.findByText("READ-CI");
+    fireEvent.click(screen.getByRole("button", { name: /Revs/ }));
+    expect(await screen.findByText("<script>synthetic-only</script>")).toBeTruthy();
+    expect(container.querySelector("script")).toBeNull();
+  });
 });

@@ -4922,6 +4922,92 @@ qualification, full action/denial coverage or signed-media acceptance.
 No live API/DB/service/custody setting or installed package is changed by this
 source-only procedure.
 
+## WI-CM-RECORDS — Five-tab configuration records workflow
+
+**Purpose and boundary:** Qualify the existing Config Items, Baselines,
+Software Repos, Records Plan and Audit Trail workflow. These tabs are not an
+adopted organizational records-management program. Before release acceptance,
+the accountable records authority must separately approve the record classes,
+retention periods, custodian, legal-hold controls, disposition authorization,
+independent archive and restore procedure. This source change invents none of
+those rules and authorizes no destruction or live deployment.
+
+1. Read records with the current verified account token, without cookie-based
+   API authority or cached-token fallback. CM reads and mutations allow
+   same-origin transport cookies for a protected gateway; cookies do not
+   replace the API's required verified bearer and are not sent cross-origin.
+   A missing token, changed account/session,
+   HTTP error or invalid response shape is an unavailable read, not an empty
+   register. Read caches are account/session scoped. A successful mutation
+   invalidates all active CM views for that project, including report and audit
+   readback; it does not automatically retry an uncertain mutation.
+2. Create a uniquely numbered CI, add a released revision, add a later draft,
+   and inspect history after reload. The current released pointer remains
+   eligible for a baseline while the successor is in review. A later release
+   supersedes that pointed-to revision rather than merely the most recent draft.
+   Open Recorded revision content to read the stored inline value after reload.
+   A displayed content digest is not independent reconstruction or signature
+   verification of the revision.
+3. Freeze a baseline and approve it using the existing authority controls.
+   Submitted CI/revision references must belong to the project, refer to a
+   released or formerly released revision, and match its stored digest.
+   Item labels come from the database, not caller-supplied snapshot metadata.
+   Automatic snapshots reject inconsistent current pointers. Compare CI changes
+   separately from EVM bridge metadata. Existing historical snapshots are not
+   silently rewritten or retroactively qualified by this source change.
+4. Create a repository and commit metadata using its actual default branch.
+   An explicitly supplied parent must exist in that same repository; a named
+   source branch must exist. Tags require a commit in that repository and, if
+   linked, a baseline in that project. A baseline link or protected-branch flag
+   is not independent release approval. This is repository metadata management,
+   not a replacement for a Git server or a complete content repository.
+   Read stored commit trees in repository history. External file references are
+   not fetched or independently reconstructed by these read-only views.
+5. The API refuses deletion of CIs with revisions or baseline references and
+   repositories with commits or tags. Empty-row deletion retains the existing
+   transaction-coupled receipt protocol. These are application guards under
+   project/parent locks, not a retention schedule or new database constraints:
+   direct SQL, project deletion cascades, privileged changes and historic loss
+   require separate controls. Do not claim immutable custody.
+6. Open Records Plan and download the Markdown report. Both preview and
+   download use authenticated requests. The server rechecks ownership inside
+   one read-only repeatable-read transaction and scopes child reads in SQL.
+   The report includes revisions, baselines, repository branches/tags, all
+   selected project commits and retained CM audit records; it no longer
+   silently selects only the last 50 commits. It contains metadata, not all
+   original record payloads or a restorable content backup.
+   Database failures return an unavailable response, never a partial report.
+   Timeouts are 1 s for a lock and 5 s per statement, not a total request deadline.
+7. Audit Trail displays at most the latest 200 records. Distinguish primary
+   transaction receipts from secondary best-effort events; four primary phases
+   and a secondary event are multiple records for one operation, not multiple
+   operations. The view/report do not verify signatures, independently anchor
+   a head or prove completeness. Use the matching offline verification lane
+   and independently retained artifacts where required.
+8. Preserve the WI-CM-CLIENT operation key on an uncertain result. Unversioned
+   deletion, baseline approval and all other maintained mutations continue
+   through the same CM v2 transaction and acknowledgment checks. No new startup
+   task, schema migration, signing authority, warning-spool activation or
+   operational database configuration is introduced here.
+
+**Coverage audit result:** Committed CM mutations retain their existing
+transaction-bound primary phases. Known validation/ownership denials and
+rolled-back attempts still lack a separately committed primary attempt
+receipt; rollback removes primary inserts in that transaction. A transport
+observation or warning file cannot supply the missing business decision.
+Design a distinct attempt/reconciliation lane rather than reuse the v2
+committed-operation identity or claim an ambiguous commit was a failed action.
+Selected Governor denials, shell terminal recovery, cross-store consistency,
+independent anchors/WORM/restore, full-platform coverage and actual native
+closure/signing acceptance remain separate gates.
+
+**Qualification:** Use the guarded disposable PostgreSQL suite for real HTTP
+mutation, retained history, reference rejection, transaction failure, tenant
+isolation and concurrent export/writer tests. Browser qualification may use
+the actual component/router and disposable database with an explicitly
+synthetic identity/training signal; that is not a real Clerk-account test,
+live-records acceptance, power-loss test or customer-installation proof.
+
 ## Appendix — Critical-stack first-install checklist
 
 {{FIRST_INSTALL_CRITICAL_STACK}}
