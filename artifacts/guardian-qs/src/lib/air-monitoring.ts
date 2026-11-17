@@ -8,6 +8,7 @@ export type AirReading = {
   unit: "DAC-h"; quality: "valid" | "excluded" | "unreviewed";
   /** Raw iCAM point sample: wall-clock date, no inferred interval or UTC offset. */
   sampleDate?: string; sourceSheet?: string; instrumentSerial?: string;
+  invalidChannels?: ("alpha" | "beta")[];
 };
 export type AirConfig = {
   projectName: string; timeZone: string; method: "sample" | "duration";

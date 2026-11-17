@@ -5,6 +5,7 @@ export type IcamSample = {
   sourceRow: number; timestamp: string; date: string;
   ctAlpha: number | null; ltAlpha: number | null; ctBeta: number | null;
   ctAlphaStdDev: number | null; ltAlphaStdDev: number | null; ctBetaStdDev: number | null;
+  invalidFields?: ("ctAlpha" | "ltAlpha" | "ctBeta")[];
 };
 export type IcamWorkbook = {
   sheet: string; serial: string; archiveIntervalSeconds: number | null;
@@ -53,7 +54,7 @@ export function preflightIcamXlsx(buffer: ArrayBuffer) {
   if (p > end) throw new Error("Invalid workbook ZIP directory bounds.");
 }
 
-export function parseIcamRows(rows: unknown[][], sheet: string): Omit<IcamWorkbook, "sha256" | "filename" | "bytes"> {
+export function parseIcamRows(rows: unknown[][], sheet: string, { reviewInvalidChannels = false } = {}): Omit<IcamWorkbook, "sha256" | "filename" | "bytes"> {
   if (rows.length < 2 || rows.length > 300001) throw new Error("Expected 1–300,000 raw workbook records; split larger exports into shorter date ranges.");
   const header = rows[0].map(v => String(v ?? "").trim());
   const required = ["Time/Date", "Entry Type", "Units", "CT Alpha Reading", "LT Alpha Reading", "CT Beta Reading",
@@ -85,12 +86,20 @@ export function parseIcamRows(rows: unknown[][], sheet: string): Omit<IcamWorkbo
       if (at(r, "Units") !== "DACh") throw new Error(`Worksheet row ${sourceRow}: expected DACh; no unit conversion is assumed.`);
       if (seen.has(time.timestamp)) duplicateTimestamps++;
       seen.add(time.timestamp);
+      const invalidFields: NonNullable<IcamSample["invalidFields"]> = [];
+      const measurement = (field: typeof invalidFields[number], label: string) => {
+        const value = at(r, label);
+        if (reviewInvalidChannels && value !== null && value !== undefined && value !== "" &&
+          (typeof value !== "number" || !Number.isFinite(value))) { invalidFields.push(field); return null; }
+        return numeric(value, sourceRow);
+      };
       samples.push({
         sourceRow, ...time,
-        ctAlpha: numeric(at(r, "CT Alpha Reading"), sourceRow), ltAlpha: numeric(at(r, "LT Alpha Reading"), sourceRow),
-        ctBeta: numeric(at(r, "CT Beta Reading"), sourceRow),
+        ctAlpha: measurement("ctAlpha", "CT Alpha Reading"), ltAlpha: measurement("ltAlpha", "LT Alpha Reading"),
+        ctBeta: measurement("ctBeta", "CT Beta Reading"),
         ctAlphaStdDev: numeric(at(r, "CT Alpha Std. Dev."), sourceRow), ltAlphaStdDev: numeric(at(r, "LT Alpha Std. Dev."), sourceRow),
         ctBetaStdDev: numeric(at(r, "CT Beta Std. Dev."), sourceRow),
+        ...(invalidFields.length ? { invalidFields } : {}),
       });
     } else {
       // Retain timestamped operational event names only. Never carry parameter
@@ -108,7 +117,7 @@ export function parseIcamRows(rows: unknown[][], sheet: string): Omit<IcamWorkbo
     firstDate: samples[0].date, lastDate: samples[samples.length - 1].date, duplicateTimestamps };
 }
 
-export function assignIcamSamples(workbook: IcamWorkbook, assignment: IcamAssignment): AirReading[] {
+export function assignIcamSamples(workbook: IcamWorkbook, assignment: IcamAssignment, { reviewMissingChannels = false } = {}): AirReading[] {
   if (!AIR_MONITORS.includes(assignment.monitorId)) throw new Error("Choose a sandbox monitor alias.");
   if (!assignment.location.trim() || assignment.location.trim().length > 120) throw new Error("Enter the actual location label (1–120 characters).");
   if (!assignment.locationAttested) throw new Error("Confirm the location applies throughout the selected dates; split the import at moves.");
@@ -120,12 +129,16 @@ export function assignIcamSamples(workbook: IcamWorkbook, assignment: IcamAssign
   const selected = workbook.samples.filter(s => s.date >= assignment.startDate && s.date <= assignment.endDate);
   if (!selected.length) throw new Error("No measurements overlap the selected dates.");
   return selected.map(s => {
-    if (s[assignment.alphaField] === null && s.ctBeta === null) throw new Error(`Worksheet row ${s.sourceRow}: both selected channels are missing.`);
+    if (!reviewMissingChannels && s[assignment.alphaField] === null && s.ctBeta === null) throw new Error(`Worksheet row ${s.sourceRow}: both selected channels are missing.`);
+    const invalidChannels: NonNullable<AirReading["invalidChannels"]> = [];
+    if (s.invalidFields?.includes(assignment.alphaField)) invalidChannels.push("alpha");
+    if (s.invalidFields?.includes("ctBeta")) invalidChannels.push("beta");
     return {
       sourceRow: s.sourceRow, monitorId: assignment.monitorId, location: assignment.location.trim(),
       timestamp: s.timestamp, durationMinutes: 0, alpha: s[assignment.alphaField], beta: s.ctBeta,
       unit: "DAC-h", quality: "unreviewed", sampleDate: s.date,
       sourceSheet: workbook.sheet, instrumentSerial: workbook.serial,
+      ...(invalidChannels.length ? { invalidChannels } : {}),
     };
   });
 }

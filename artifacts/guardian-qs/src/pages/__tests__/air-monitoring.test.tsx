@@ -167,7 +167,14 @@ describe("air-monitoring sandbox operator flow", () => {
     expect(screen.getByTestId("button-export-png")).toBeEnabled();
     expect(downloadAirChartBlob).not.toHaveBeenCalled();
   });
-  it("previews raw Excel and requires explicit channel/location choices before admitting samples", async () => {
+  it.each([
+    ["icam-location", "Changed assignment"],
+    ["icam-monitor", "ICAM-02"],
+    ["icam-building", "New building"],
+    ["icam-alpha-field", "ctAlpha"],
+    ["icam-start", "2026-11-03"],
+    ["icam-end", "2026-11-04"],
+  ])("invalidates the reviewed workflow when %s changes", async (field, value) => {
     const parsed = parseIcamRows([
       ["Time/Date", "Entry Type", "Settings", "Units", "CT Alpha Reading", "CT Alpha Std. Dev.",
         "LT Alpha Reading", "LT Alpha Std. Dev.", "CT Beta Reading", "CT Beta Std. Dev."],
@@ -199,8 +206,37 @@ describe("air-monitoring sandbox operator flow", () => {
     fireEvent.click(screen.getByTestId("row-daily-2026-11-02-Operator test north"));
     expect(screen.getByTestId("panel-drilldown").textContent).toContain("unreviewed");
     expect(screen.getByTestId("panel-drilldown").textContent).toContain("Unknown");
-    fireEvent.change(screen.getByTestId("icam-location"), { target: { value: "Changed assignment" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm seven-day row worksheet" }));
+    fireEvent.click(screen.getByRole("button", { name: "Calculate reviewed daily means" }));
+    fireEvent.click(screen.getByRole("button", { name: "Prepare available draft chart views" }));
+    fireEvent.click(screen.getByRole("button", { name: "Prepare dated Chart Updates copy" }));
+    expect(screen.getByRole("button", { name: "Download prepared copy" })).toBeEnabled();
+    fireEvent.change(screen.getByTestId(field), { target: { value } });
     expect(screen.getByTestId("icam-attestation")).not.toBeChecked();
     expect(screen.getByTestId("icam-apply")).toBeDisabled();
+    expect(screen.queryByTestId("panel-source")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Download prepared copy" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Calculate reviewed daily means" })).toBeDisabled();
+  });
+
+  it("invalidates attachments on report-date and source changes without uploading sandbox files", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    await ready();
+    const complete = () => {
+      for (const name of ["Confirm seven-day row worksheet", "Calculate reviewed daily means", "Prepare available draft chart views",
+        "Prepare dated Chart Updates copy", "Confirm lagged source rows and gaps", "Prepare Johnston Weekly Data copy",
+        "Prepare two attachment sets for review"]) fireEvent.click(screen.getByRole("button", { name }));
+    };
+    complete();
+    expect(screen.getByRole("button", { name: "Download attachment review manifest" })).toBeEnabled();
+    fireEvent.change(screen.getByTestId("input-end"), { target: { value: "2026-11-07" } });
+    expect(screen.queryByRole("button", { name: "Download attachment review manifest" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Calculate reviewed daily means" })).toBeDisabled();
+    complete();
+    upload(data);
+    await waitFor(() => expect(screen.getByTestId("panel-source")).toHaveTextContent("trial.csv"));
+    expect(screen.queryByRole("button", { name: "Download attachment review manifest" })).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
   });
 });

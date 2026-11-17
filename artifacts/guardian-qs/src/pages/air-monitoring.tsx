@@ -12,6 +12,8 @@ import SiteMeta from "@/components/SiteMeta";
 import { airChartPng, downloadAirChartBlob } from "@/lib/air-chart-download";
 import IcamWorkbookIntake, { type IcamApplied } from "@/components/IcamWorkbookIntake";
 import { ICAM_XLSX_LIMIT } from "@/lib/icam-workbook";
+import IcamProcedure from "@/components/IcamProcedure";
+import type { ProcedureSource } from "@/lib/icam-procedure";
 
 const CONFIG_KEY = "gp-air-sandbox-config";
 const ZONES = ["America/New_York", "America/Chicago", "UTC"];
@@ -50,7 +52,7 @@ function loadConfig(key = CONFIG_KEY, defaults: AirConfig = AIR_DEFAULT_CONFIG):
   return defaults;
 }
 
-function buildSvg(o: { mark?: string; dates: string[]; series: { name: string; color: string; values: (number | null)[] }[]; title: string; meta: string[]; ref: number | null }) {
+function buildSvg(o: { mark?: string; units?: string; dates: string[]; series: { name: string; color: string; values: (number | null)[] }[]; title: string; meta: string[]; ref: number | null }) {
   const W = 960, H = 760, L = 90, R = 30, T = 130, B = 320, pw = W - L - R, ph = H - T - B;
   const all = o.series.flatMap(s => s.values).filter((v): v is number => v !== null && Number.isFinite(v));
   if (o.ref !== null) all.push(o.ref);
@@ -81,7 +83,7 @@ function buildSvg(o: { mark?: string; dates: string[]; series: { name: string; c
 <text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="64" fill="#F2A900" opacity="0.07" transform="rotate(-18 ${W / 2} ${H / 2})">${o.mark ?? "SANDBOX DRAFT - UNAPPROVED"}</text>
 <title>${esc(o.title)}</title>
 ${wrap(o.title, 100).map((line, i) => `<text x="${L}" y="${25 + i * 16}" font-size="13" fill="#f8fafc">${esc(line)}</text>`).join("")}
-<text x="${L}" y="86" font-size="12" fill="#F2A900">${o.mark ?? "SANDBOX DRAFT - UNAPPROVED"} - not a compliance record or independent approval - y axis: daily mean, DAC-h</text>
+<text x="${L}" y="86" font-size="12" fill="#F2A900">${o.mark ?? "SANDBOX DRAFT - UNAPPROVED"} - not a compliance record or independent approval - y axis: daily mean, ${esc(o.units ?? "DAC-h")}</text>
 ${parts.join("\n")}
 ${meta}
 </svg>`;
@@ -109,6 +111,9 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
   const [readings, setReadings] = useState<AirReading[]>([]);
   const [rawContext, setRawContext] = useState<RawContext | null>(null);
   const [rawEpoch, setRawEpoch] = useState(0);
+  const [procedureEpoch, resetProcedure] = useState(0);
+  const [weekEnd, setWeekEnd] = useState(config.endDate);
+  const [retainedSources, setRetainedSources] = useState<ProcedureSource[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [chartExporting, setChartExporting] = useState(false);
@@ -148,6 +153,9 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
       const rows = parseAirCsv(text);
       if (sequence !== intakeSequence.current) return;
       setReadings(rows); setSource({ name, provenance, sha256: hash, bytes: bytes.byteLength });
+      setRetainedSources([]);
+      if (provenance === "synthetic") setWeekEnd(AIR_DEFAULT_CONFIG.endDate);
+      resetProcedure(v => v + 1);
     } catch (e) {
       if (sequence !== intakeSequence.current) return;
       setReadings([]); setSource(null); setError(e instanceof Error ? e.message : "Could not read file.");
@@ -180,10 +188,15 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
   const fingerprint = JSON.stringify([config, source?.sha256 ?? null, rawContext?.assignment ?? null]);
   const startRawImport = () => {
     intakeSequence.current++; setBusy(false); setReadings([]); setSource(null); setRawContext(null); setAck(null); setDrill(null); setError(null);
+    resetProcedure(v => v + 1);
     if (saveState.kind !== "saving") setSaveState({ kind: "idle" });
   };
   const applyRaw = ({ workbook, assignment, readings: rows, file }: IcamApplied) => {
     startRawImport();
+    if (!projectMode) {
+      setRetainedSources(saved => saved.filter(s => s.sha256 !== workbook.sha256));
+      if (!retainedSources.length) setWeekEnd(assignment.endDate);
+    }
     setReadings(rows);
     setSource({ name: workbook.filename, provenance: "imported", sha256: workbook.sha256, bytes: workbook.bytes, file });
     setRawContext({
@@ -194,7 +207,26 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
     });
     setConfig(c => ({ ...c, method: "sample", startDate: assignment.startDate, endDate: assignment.endDate }));
   };
-  const updateConfig = (patch: Partial<AirConfig>) => { setConfig(c => ({ ...c, ...patch })); setAck(null); setDrill(null); };
+  const updateConfig = (patch: Partial<AirConfig>) => {
+    setConfig(c => ({ ...c, ...patch })); setAck(null); setDrill(null);
+    if (!projectMode && ("startDate" in patch || "endDate" in patch)) {
+      if (patch.endDate !== undefined) setWeekEnd(patch.endDate);
+      resetProcedure(v => v + 1);
+    }
+  };
+
+  const workingSource = useMemo<ProcedureSource | null>(() => source ? {
+    name: source.name, sha256: source.sha256, provenance: source.provenance, rows: readings,
+    alphaField: rawContext?.alphaField ?? "Normalized CSV alpha",
+    betaField: rawContext?.betaField ?? "Normalized CSV beta",
+    units: rawContext ? "DACh (vendor label; no conversion)" : "DAC-h (normalized CSV label)",
+    clock: rawContext?.clockBasis ?? "Date written in the CSV timestamp (source offset retained)",
+    building: rawContext?.assignment.building,
+  } : null, [source, readings, rawContext]);
+  const procedureSources = useMemo(() => [
+    ...retainedSources.filter(s => s.sha256 !== workingSource?.sha256),
+    ...(workingSource ? [workingSource] : []),
+  ], [retainedSources, workingSource]);
 
   const { daily, summaryError } = useMemo(() => {
     try { return { daily: summarizeAir(readings, config), summaryError: null as string | null }; }
@@ -380,7 +412,14 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
 
         {projectMode && reopened && <p className="rounded border border-[#22D3EE]/40 bg-[#22D3EE]/5 p-2 text-xs text-cyan-100" data-testid="text-reopened">Reopened saved original {reopened.filename} (SHA-256 verified against the record). Re-confirm alpha channel, location and dates below; nothing is admitted automatically.</p>}
 
-        <IcamWorkbookIntake key={rawEpoch} onApply={applyRaw} onStart={startRawImport} fileToOpen={openFile} projectMode={projectMode} />
+        <IcamWorkbookIntake key={rawEpoch} onApply={applyRaw} onStart={startRawImport} fileToOpen={openFile} projectMode={projectMode}
+          onAssignmentChange={projectMode ? undefined : hash => {
+            if (workingSource?.sha256 === hash) startRawImport();
+            if (retainedSources.some(s => s.sha256 === hash)) {
+              setRetainedSources(saved => saved.filter(s => s.sha256 !== hash));
+              resetProcedure(v => v + 1);
+            }
+          }} />
 
         <section className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
           <div className={card}>
@@ -389,7 +428,7 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
               {!projectMode && <input ref={fileRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv" className="hidden" id="air-file" data-testid="input-file" onChange={e => onFile(e.target.files?.[0])} />}
               {!projectMode && <button className={btn} disabled={busy} onClick={() => fileRef.current?.click()} data-testid="button-upload"><FileUp className="h-4 w-4" /> Open XLSX / normalized CSV</button>}
               {!projectMode && <button className={btn} disabled={busy} onClick={loadSynthetic} data-testid="button-synthetic"><RotateCcw className="h-4 w-4" /> Reset to synthetic fixture</button>}
-              <button className={btn} onClick={() => { startRawImport(); setOpenFile(null); setReopened(null); setRawEpoch(v => v + 1); }} data-testid="button-clear"><Trash2 className="h-4 w-4" /> Clear</button>
+              <button className={btn} onClick={() => { startRawImport(); setRetainedSources([]); setOpenFile(null); setReopened(null); setRawEpoch(v => v + 1); }} data-testid="button-clear"><Trash2 className="h-4 w-4" /> Clear</button>
               {!projectMode && <button className={btn} onClick={() => download("icam-normalized-template.csv", `${AIR_HEADERS}\r\nICAM-01,Training north perimeter,2026-11-02T00:00:00-05:00,60,0.012,0.04,DAC-h,valid\r\n`, "text/csv")} data-testid="button-template"><Download className="h-4 w-4" /> CSV template</button>}
             </div>
             {projectMode ? <p className="mt-2 text-xs text-slate-400">Required: your original iCAM .xlsx workbook, up to 50 MB per monitor download, through the raw intake above. No CSV conversion or fallback data. A successful Save original + calculation draft retains the original and snapshot in project history across reloads; unsaved previews and later changes are not retained.</p> : <p className="mt-2 break-words text-xs text-slate-400">Original .xlsx or normalized .csv · max 50 MB per file. CSV header: <code className="break-all font-mono">{AIR_HEADERS}</code> · 50,000 CSV rows · unit DAC-h only. Sandbox previews are not saved; use a project workspace for persistent work.</p>}
@@ -422,6 +461,29 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
           </div>
         </section>
 
+        {!projectMode && <>
+          <section className={card} aria-label="Weekly source list">
+            <h2 className="font-semibold">Weekly source list</h2>
+            <p className="mt-1 text-sm text-slate-300">The active source is included automatically. Keep assigned XLSX sources in this tab to review several monitor downloads together. This does not save or upload the original.</p>
+            {rawContext && workingSource && <button className={`${btn} mt-2`}
+              disabled={retainedSources.length >= 13 || retainedSources.some(s => s.sha256 === workingSource.sha256)}
+              onClick={() => setRetainedSources(saved => [...saved, workingSource])}>Keep this assignment for the next download</button>}
+            {retainedSources.length >= 13 && <p className="mt-1 text-xs text-amber-200">Browser limit: 13 kept workbook assignments. Remove one before keeping another.</p>}
+            {!!retainedSources.length && <ul className="mt-2 space-y-2 text-xs">{retainedSources.map(s =>
+              <li className="flex flex-wrap items-center gap-2 break-all" key={s.sha256}>
+                {s.rows[0]?.monitorId} · {s.name} · {s.rows[0]?.location}
+                <button className={btn} aria-label={`Stop keeping ${s.name}`} onClick={() => {
+                  setRetainedSources(saved => saved.filter(r => r.sha256 !== s.sha256));
+                  resetProcedure(v => v + 1);
+                }}>Stop keeping</button>
+              </li>)}</ul>}
+          </section>
+          <IcamProcedure key={procedureEpoch} sources={procedureSources} end={weekEnd}
+            setEnd={date => { setWeekEnd(date); resetProcedure(v => v + 1); }} busy={busy}
+            renderChart={buildSvg} download={download} />
+          <h2 className="border-t border-[#16324a] pt-4 text-lg font-semibold">Current-source diagnostics</h2>
+          <p className="text-sm text-slate-400">The previews below are exploratory and use the configuration above, not the reviewed worksheet. They do not unlock any reporting step or attachment.</p>
+        </>}
         <section className={card}>
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">{projectMode ? "Monitors in the current download" : "Monitor roster (13 iCAMs)"}</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
