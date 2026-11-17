@@ -935,6 +935,9 @@ importers:
       '@workspace/api-client-react':
         specifier: workspace:*
         version: link:../../lib/api-client-react
+      '@workspace/brand-tokens':
+        specifier: workspace:*
+        version: link:../../lib/brand-tokens
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -2993,6 +2996,9 @@ importers:
       react:
         specifier: 'catalog:'
         version: 19.1.4
+      vite:
+        specifier: 'catalog:'
+        version: 7.3.7(@types/node@25.3.5)(jiti@2.6.1)(lightningcss@1.31.1)(tsx@4.21.0)(yaml@2.9.0)
 
   lib/cmmc-l2-practices: {}
 

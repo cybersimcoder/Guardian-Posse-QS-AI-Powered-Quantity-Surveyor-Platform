@@ -30,10 +30,15 @@ describe("GlobalNav header", () => {
     render(<Router hook={hook}><GlobalNav /></Router>);
     expect(screen.getByRole("button", { name: "Cybersecurity" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Laser & Photonics" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cybersecurity" }));
+    expect(screen.getByRole("link", { name: /Pen Testing Pi — Hak5 Command Center/ }).getAttribute("href")).toBe("/pentest-pi");
+    expect(screen.getByRole("link", { name: /SovereignPi Standalone Demo/ }).getAttribute("href")).toBe("/sovereign-pi-demo");
+    fireEvent.click(screen.getByRole("button", { name: "Cybersecurity" }));
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     expect(screen.getAllByText("Laser & Photonics").length).toBeGreaterThan(1);
     expect(screen.getByRole("link", { name: /Free-Space Optical Governance Hub/ }).getAttribute("href"))
       .toContain("/kojie-tools/laser-photonics");
+    expect(screen.getByRole("link", { name: /Pen Testing Pi — Hak5 Command Center/ }).getAttribute("href")).toBe("/pentest-pi");
   });
   it.each(["admin", "superAdmin", "operator", "viewer"])("keeps Command scoped to the verified installation role: %s", role => {
     session.role = role;

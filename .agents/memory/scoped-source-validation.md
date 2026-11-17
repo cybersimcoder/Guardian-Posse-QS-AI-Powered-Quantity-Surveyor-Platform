@@ -28,3 +28,24 @@ not a successful check.
 **How to apply:** Use the workspace shell or its documented callback for tests.
 For a narrow external source transfer, also compare the transferred file hashes
 with the exact bytes tested; sandbox API success alone does not validate code.
+
+Source-derived inventories must be regenerated with every inventoried product's
+source present, even when the patch itself touches only a few products.
+
+**Why:** A sparse canonical checkout produced a self-consistent catalogue and a
+passing freshness check while silently dropping unrelated destinations from
+omitted products.
+
+**How to apply:** Expand the checkout first, then compare stable inventory IDs
+before and after regeneration. A passing drift check alone does not establish
+complete source coverage.
+
+Read Vite environment variables through direct `import.meta.env.NAME` accesses
+when testing configurable native navigation.
+
+**Why:** Whole-object environment access with a TypeScript cast was transformed
+into static hosted values in this toolchain and ignored `vi.stubEnv` overrides;
+direct property access preserved the intended test behavior.
+
+**How to apply:** Test both launcher configuration and missing-address recovery,
+and distinguish the transform's behavior from an application logic failure.
