@@ -5070,9 +5070,11 @@ schema change. Reads and unrelated routers do not acquire this admission gate.
    Unscoped starts/denials require a separately authorized operator read of
    the underlying stream; a project owner never receives them by guessing
    another actor's attempt UUID.
-   No new offline attempt exporter/verifier is included. The existing v2
-   business-receipt and Governor evidence formats are unchanged; do not
-   interpret those exports as including or verifying this separate stream.
+   The source-only offline **structural inspector** below checks supplied
+   attempt projections without server keys. It does not authenticate their
+   HMAC/PQC envelopes, primary business receipts or complete stream history.
+   The existing v2 business-receipt and Governor evidence formats are unchanged;
+   do not interpret those exports as including this separate stream.
 
 For an independently authorized database operator, the following is a bounded
 readback template, not permission to connect to or change an operational DB.
@@ -5107,6 +5109,100 @@ all eleven denials, four business receipt failures, null acknowledgements,
 scope/privacy isolation, commit/admission/terminal/rollback acknowledgement
 ambiguity, independent attempt-chain verification, and report readback.
 Mocked transaction-API acknowledgement loss is not a physical network fault.
+
+### Offline attempt structure inspection (source-only)
+
+This is an operator tool, not a tenant-facing export endpoint. Separately
+authorize any database read and custody transfer. Never export audit HMAC
+keys, key rings, application credentials or unreviewed records to customers.
+No database connection, network request, signing, business replay or input-file
+write is performed by `scripts/offline/verify-cm-attempts.mjs`.
+
+An independently authorized operator may create a UTF-8 JSON file from a
+**read-only consistent snapshot**, with this shape:
+
+```json
+{"schema":"gp.cm-attempt-export.v1","rows":[]}
+```
+
+Each row must retain exactly the database's `id`, `eventType` (SQL
+`event_type`), `method`, `statusCode` (SQL `status_code`), and full `metadata`.
+Select only `metadata->'chain'->>'stream' = 'cm-attempts'`, order by ascending
+`id`, and retain both start and terminal rows for the approved attempt scope.
+IDs may have gaps because other streams share the table. Do not fabricate,
+renumber, normalize timestamps, discard unmatched starts or repair outcomes.
+Unverified project references require operator authority; never expose the
+unscoped stream as a project-owner download. Use restrictive local file
+permissions and the organization's approved retention/access controls.
+
+For example, within an independently approved operator read transaction, a
+single known attempt can be projected without loading business payloads:
+
+```sql
+BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SET LOCAL statement_timeout = '2s';
+SET LOCAL lock_timeout = '1s';
+SELECT jsonb_build_object('schema', 'gp.cm-attempt-export.v1',
+  'rows', COALESCE(jsonb_agg(to_jsonb(r) ORDER BY r.id), '[]'::jsonb))
+FROM (
+  SELECT id, event_type AS "eventType", method,
+         status_code AS "statusCode", metadata
+  FROM qs_audit_logs
+  WHERE metadata->'chain'->>'stream' = 'cm-attempts'
+    AND metadata->'cmAttempt'->>'attemptId' = '<known-attempt-uuid>'
+  ORDER BY id LIMIT 10001
+) r;
+ROLLBACK;
+```
+
+Retain the scalar JSON output (not a SQL console's table headings) as the
+approved input file. If the safety cap/timeout is reached, stop and review the
+scope; never label that capture complete. Capture SQL is a template, not an
+automated exporter or approval to connect to an operational database.
+
+Have the approved custody process retain SHA-256 of the **exact file bytes**
+separately before transfer. Computing a fresh hash from an untrusted file does
+not establish its provenance or completeness. Invoke the reviewed source tool
+with the separately retained checksum (shell variables below are operator
+inputs, not supplied credentials):
+
+```sh
+node scripts/offline/verify-cm-attempts.mjs "$APPROVED_ATTEMPT_FILE" \
+  --expected-sha256 "$RETAINED_FILE_SHA256"
+```
+
+The inspector accepts at most 16 MiB and 10,000 rows, refuses final-component
+symlinks/non-regular files, and emits only receipt IDs, attempt UUIDs, observed
+outcome labels and gaps—not raw metadata or signing keys. It rejects reordered
+or duplicate IDs/stages, mismatched paired identity/input/action/project-reference
+hashes, malformed stages/timestamps/scope, and inconsistent planned status codes.
+It does not recompute hashes without their intentionally omitted private
+preimages. Signed/unsigned envelope labels are not cryptographic verification.
+
+- Exit **0**, `STRUCTURALLY_CONSISTENT_UNAUTHENTICATED`: supplied projections
+  have consistent paired structure only. This is not a business-success verdict.
+- Exit **2**, `INCOMPLETE_OR_UNKNOWN`: no records, missing start/terminal, or
+  an `unconfirmed` business outcome. A standalone terminal does not prove its
+  omitted admission; a standalone start stays unknown.
+- Exit **1**, `INVALID_OR_UNAVAILABLE`: invalid arguments, unreadable/oversized
+  input, byte-checksum mismatch or inconsistent structure. Private input and
+  filesystem error details are withheld.
+
+All reports explicitly keep `authenticated`, `chainVerified`,
+`primaryBusinessReceiptsVerified`, `streamCompletenessVerified`, and
+`releaseReady` **false**. A checksum can bind reviewed bytes, not prove truth.
+Deleting a whole pair/tail, rewriting both projections, forged integrity labels
+or a malicious operator cannot be ruled out by this tool. `committed`,
+`rolled_back`, `denied` and `prior_commit_observed` are retained server
+observations, not independently witnessed effects, transport delivery or
+reconciliation authority. Never use exit 0 to automatically retry/compensate,
+approve retention/disposition, close a capture gap, or sign a release.
+
+**Qualification:** `node --test scripts/offline/test-cm-attempts.mjs` exercises
+synthetic adversarial structure/file/CLI cases; the guarded CM PostgreSQL suite
+also feeds real HTTP-produced committed/rolled-back/denied projections to a
+fresh process with an empty environment. Neither test is an independent
+production custody or signed-release acceptance result.
 
 ## Appendix — Critical-stack first-install checklist
 

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "0e5bfbc900a4a538f20c49a27dd2b382a07cadc1",
+  "workspaceCommit": "c0bfabfaab8865382bfd4c0983c6c44e50f1a68e",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "135951db024775a8abdcdf7a8d3a33dca032ea2102cc1ad76c0340aa524688af",
+  "inventorySha256": "3d5f63d9c21cfbfdaf177bf7cf2791e2a38461aeaa0a9e7ed2dfc440d912f61f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -4955,8 +4955,8 @@
     {
       "path": "artifacts/api-server/src/routes/cm.postgres.test.ts",
       "mode": "100644",
-      "bytes": 42790,
-      "sha256": "282df420009bed6035a0373217a905a3ca306086f9fc50067e1be0c0e3699b05"
+      "bytes": 44743,
+      "sha256": "fbff8abb5f5ceb3fc5a9fdbb8d47787bb962d336359a226f982d7496635dde07"
     },
     {
       "path": "artifacts/api-server/src/routes/cm.smoke.test.ts",
@@ -40289,8 +40289,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 319977,
-      "sha256": "7329efa32379bb53b341d8cd37f59caf6004f0ed938cbc9e46a5071b4f2dc390"
+      "bytes": 325034,
+      "sha256": "365f0ddec984dae1b1e0e32fd97f939fce712ce3d297db0dbbe9aff5a2e380e7"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -53049,6 +53049,12 @@
       "sha256": "781d97fa256f7d3bc4ea22c2c8bde2e8c232caf050a6167d84903f6f2a3be2c0"
     },
     {
+      "path": "scripts/offline/test-cm-attempts.mjs",
+      "mode": "100644",
+      "bytes": 10212,
+      "sha256": "d00135bc4cc0c9e04db114e38c5667bde524c47967314fdf444049799d1f7c95"
+    },
+    {
       "path": "scripts/offline/test-cmmc-knowledge-pilot.mjs",
       "mode": "100644",
       "bytes": 5820,
@@ -54457,6 +54463,12 @@
       "mode": "100644",
       "bytes": 4291,
       "sha256": "d133980aeded28899bc4c9d2546c7a2ea624335e371980a649151fcb42e3d19d"
+    },
+    {
+      "path": "scripts/offline/verify-cm-attempts.mjs",
+      "mode": "100644",
+      "bytes": 6868,
+      "sha256": "0824d2bcca7cc5ef5a2e493b156e2f79ef62c8e67398acc86d6e57cffbff51f1"
     },
     {
       "path": "scripts/offline/verify-cmmc-hub-exports.mjs",
