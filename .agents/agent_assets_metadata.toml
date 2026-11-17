@@ -5086,3 +5086,31 @@ mtime_ms = 1794928765434
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/67179e68-9482-4155-b1b5-6d1f2d286303/73c8e3af-78bc-4af0-a20d-5be8109b184d"
 storage_version_token = "1794928786056978"
 content_type = "text/html"
+
+[[outputs]]
+id = "JoSqBP7sBZPJ6su7SOvsM"
+uri = "file://generated-artifacts/cmmc-level2-pen-test-ra/Guardian_Posse_CMMC_L2_Penetration_Test_Scope_DRAFT.docx"
+type = "word_document"
+title = "CMMC Level 2 — Draft Pen-Test Scope"
+description = "Editable vendor scope with 12 workstreams, rules of engagement, deliverables, acceptance criteria and unconfirmed authorization fields."
+logical_id = "c927308a-48df-4b99-b4a8-63c6278f7d89"
+content_hash = "sha256:86c26ca4af78cc9db546136609680bf560cb8785217e8609d496d1ca210583a4"
+size = 47400
+mtime_ms = 1794931223202
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c927308a-48df-4b99-b4a8-63c6278f7d89/8cc30e4b-1e0d-4a96-8b03-ac04daf54251"
+storage_version_token = "1794931251163720"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "875HtnwTynW6BFRHrZytc"
+uri = "file://generated-artifacts/cmmc-level2-pen-test-ra/Guardian_Posse_CMMC_L2_RA_Evidence_Checklist_DRAFT.xlsx"
+type = "table"
+title = "CMMC Level 2 — RA Evidence Checklist"
+description = "Six editable tabs covering targets, testing coverage, all nine RA objectives, evidence custody and official sources. No assessment outcomes are prefilled."
+logical_id = "26751040-31a0-4c3e-8a64-219d235b815f"
+content_hash = "sha256:5f80583a402f85cf765aa4d28a1926a450b907a0d476c3182101274ef58456c0"
+size = 23665
+mtime_ms = 1794931223274
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/26751040-31a0-4c3e-8a64-219d235b815f/3c622d70-9399-4cae-a6d6-872f8851f730"
+storage_version_token = "1794931252134649"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
