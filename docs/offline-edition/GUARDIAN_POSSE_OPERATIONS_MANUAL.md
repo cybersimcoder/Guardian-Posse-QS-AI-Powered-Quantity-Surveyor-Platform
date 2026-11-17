@@ -4756,7 +4756,8 @@ independently witnessed.
 | Governor register/revoke, policy create/activate, proposals, decisions and deterministic execution | Successful mutations and primary receipt appends share database transactions and project locks in `routes/guardian-governor.ts`. Execution rejects stale leases, payload changes and replay before its bounded adapter. | Primary receipt coverage is not every attempted request. Registry conflicts, missing revocation targets, missing policy versions, invalid input, ownership denials and the pre-handler selected-super-admin denial can return without a primary denial receipt. Decide a privacy-preserving known-actor denial contract; do not broaden anonymous logging or reveal other tenants. |
 | Governor execution and recovery | Current adapter claim/result/receipt are transaction-bound. Legacy stale execution recovery preserves `unknown`; it does not retry external effects. | The v1 deterministic transaction is not a network/host-effect lifecycle. Native actions still need durable pre-effect admission, exact scope, terminal/unknown recovery and independent target evidence. A database outage before admission cannot produce a committed database receipt. |
 | CM configuration-item and repository deletion | `routes/cm.ts` deletes the row, then calls `audit()`. That helper catches and discards audit insertion failures. These two handlers do not call the shared governance request/completion helpers. | **High-priority coverage gap:** deletion can succeed without a retained primary governance terminal record. Add action-bound, transaction-coupled evidence and failure-injection tests before claiming complete CM coverage. A generic HTTP audit is not that terminal record. |
-| Other nine CM mutation definitions | Shared request/authorization calls precede the mutation; completion/evidence calls follow it. `appendGovernanceAction()` returns `rowId: null` for some append failures, and CM does not check that result. The appender opens its own transaction rather than joining the CM mutation. | **High-priority coverage gap:** missing admission can go unnoticed; a committed mutation can lack terminal evidence or be followed by an error response. Introduce an explicit same-transaction CM protocol/outbox and acknowledged-result handling, preserving existing committed facts. Do not simply add a post-commit exception or global outage gate. |
+| CM repository creation at the reviewed baseline | Follow-up tracing found a third best-effort-only path: repository and default-branch inserts had no shared primary governance request/completion calls. The earlier review incorrectly grouped this with the governed paths. | Correct the coverage denominator: three best-effort-only mutations, eight separately appended mutations, eleven CM mutation definitions total. Repository and initial branch also need one transaction with primary evidence. |
+| Other eight CM mutation definitions | Shared request/authorization calls precede the mutation; completion/evidence calls follow it. `appendGovernanceAction()` returns `rowId: null` for some append failures, and CM does not check that result. The appender opens its own transaction rather than joining the CM mutation. | **High-priority coverage gap:** missing admission can go unnoticed; a committed mutation can lack terminal evidence or be followed by an error response. Introduce an explicit same-transaction CM protocol/outbox and acknowledged-result handling, preserving existing committed facts. Do not simply add a post-commit exception or global outage gate. |
 | CM action identity | `requestCmGovernance()` derives its action/request IDs from the actor, project, action and a redacted/bucketed input. Config-item create excludes the item number/title; update hashes field names/count rather than their new values. | **High-priority coverage gap:** distinct mutations can share an action identity and replay earlier receipts. For example, two distinct item creates with the same type/classification/field-count bucket derive the same input identity. Use an explicit stable per-operation ID plus exact private-input digest; do not rewrite old receipts or export raw configuration. |
 | Agent shell execution | `routes/agents.ts` requires a committed execution claim before `runShell()`, refuses a replayed claim, and reports uncommitted terminal receipts rather than successful receipt completion. | Host effects and terminal append are separate. Death or storage failure after dispatch can leave an allowed claim without a terminal outcome. Governor's stale-proposal recovery is not recovery of this separate shell stream. Qualify supervised reconciliation and actual process-group stop/outcome evidence; never automatically repeat a possibly executed command. Terminal timestamps currently use completion time for several lifecycle fields and do not independently witness the real start time. |
 | Shared governance approval | `routes/governance-actions.ts` checks pending scope and requires a non-null committed approval row; optional local-authority bindings are checked. | An approval receipt is not an execution receipt. Its presence does not prove that downstream producers check null returns, exact payload identity or native effects. Qualify each consuming action separately. |
@@ -4782,6 +4783,85 @@ effect reconciliation. Extend the route/worker inventory only with explicit
 actor, resource, policy, start/terminal, storage-failure and export-verification
 evidence for each lane. Keep old evidence immutable. These audit findings are
 open; this warning-storage PR does not remediate or silently approve them.
+
+## WI-CM-TX — Transaction-bound CM operations and retry interpretation
+
+**Source implementation; not an installed acceptance receipt.** The follow-up
+CM repair uses `cm-transaction/v2` context on the existing `governance-action/v1`
+envelope. It addresses the eleven successful CM mutation definitions identified
+above, not every API, denied attempt, SQL writer or native effect.
+
+1. Existing authentication and project ownership/admin scope remain required.
+   The mutation transaction locks and rechecks the project owner. Resource
+   predicates remain project-bound; revision/commit change-request authority is
+   rechecked under a shared row lock. No new approver or automatic authority is
+   introduced.
+2. For requests that must be recognizable after an uncertain reply, the caller
+   generates and retains a UUID **before the first attempt**, sends it as
+   `Idempotency-Key`, and reuses it only for that same CM operation. The response
+   exposes `X-CM-Operation-Id`. The key is an operation label, not a credential.
+   Calls without a key receive a fresh server UUID; repeating a headerless
+   request is a **new operation** and is not safe lost-reply recovery.
+3. The action identity binds actor, project and operation UUID. The v2 input
+   digest separately binds the action, route parameters and full canonical
+   parsed JSON body, not redacted field names or size buckets. Object-key order
+   is canonicalized; this is not an exact raw HTTP-byte digest. Private input
+   values are hashed before entering the ledger. The output digest binds the
+   returned business value, artifact ID, status and exact item count; JSON date
+   serialization precedes canonical hashing. Hashes are not encryption.
+4. Successful business writes and all four primary phases—request,
+   authorization, execution and evidence—commit in the **same transaction**.
+   Repository creation includes its initial branch; commits include branch/repo
+   heads; revisions include superseding/current pointers; approvals include
+   baseline superseding. Deletions have primary evidence too. A missing insert
+   acknowledgement throws rather than silently accepting a null receipt.
+   These are database-only operations: no uncommitted external/host effect is
+   permitted through this helper.
+5. The mutation stays invisible outside its transaction until primary receipt
+   insertion succeeds. The shared chain advisory lock is acquired after
+   resource reads/writes and held through predecessor read, all primary receipt
+   inserts and commit. Request/authorization timestamps describe the decision
+   before mutation; the four rows become durable together, not as a separately
+   committed pre-effect journal. Existing best-effort append callers keep their
+   prior error contract. Old receipt bytes, keys and v1 identities are not
+   rewritten or retroactively qualified.
+6. A retained operation key with the same actor/project/action/input returns
+   `409 cm_operation_already_committed` with its primary receipt reference,
+   **without rerunning the mutation**. This is a reconciliation response, not
+   another business success body. Key reuse for different input/action returns
+   `409 cm_operation_id_conflict`. Incomplete retained operation evidence
+   requires review; it never authorizes automatic repetition.
+   Recognition depends on retaining the primary v2 request/execution rows.
+   Deleting or pruning those rows removes that protection; this is not an
+   independent immutable idempotency store. Do not automatically repeat an
+   uncertain operation when evidence custody cannot be established.
+7. A transaction/commit acknowledgement error returns
+   `503 cm_operation_unconfirmed`, operation ID and action ID. It is **not**
+   proof of rollback. Retain the original key and reconcile; do not invent a
+   new key to force a repeat. Current authorization/validation can still deny a
+   retry. Known database constraints retain their existing bounded 4xx handling.
+   The primary transaction uses 1 s lock and 5 s per-statement timeouts; these
+   are not a complete request deadline or a guarantee for external key services.
+8. Existing ordinary CM audit rows and training signals are secondary,
+   post-commit observations. A failed training signal is reported separately
+   and does not turn a committed primary outcome into a failed action.
+   Their delivery is not transaction-coupled or automatically recovered.
+9. Qualify source using the disposable PostgreSQL runner. CM tests shadow only
+   their own private audit table; they do not delete or tamper with a shared
+   signed stream. Test each primary-phase failure, a null insert result,
+   multi-row rollback, concurrent keyed requests, dropped HTTP reply,
+   commit-acknowledgement ambiguity, exact-input conflicts, scope denial and
+   secondary delivery failure. Preserve configured audit-key authority;
+   disposable fixture keys are not deployment signing keys.
+
+**Remaining gates:** validation/denial and rolled-back attempts do not gain a
+separately retained primary denial/failure receipt from this repair; primary
+rows in an aborted transaction roll back too. HTTP observations remain a
+different evidence lane. This protocol does not fix arbitrary SQL deletion,
+independent retention/anchors/restore, every referenced CM snapshot/tag resource,
+shell/native execution recovery, full-platform action coverage or signed
+customer-media acceptance. No schema migration, live flag, installed service,
+customer package or historical archive is changed by preparing this source PR.
 
 ## Appendix — Critical-stack first-install checklist
 

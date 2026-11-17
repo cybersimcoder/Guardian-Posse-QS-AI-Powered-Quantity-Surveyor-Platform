@@ -8,7 +8,10 @@
 
 import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
-import { appendChainedAudit, loadAndVerifyChain } from "./audit-chain.js";
+import {
+  appendChainedAudit, appendChainedAuditInTransaction, loadAndVerifyChain,
+  type AuditTransaction, type ChainedAuditInput,
+} from "./audit-chain.js";
 import { verifyAuditRecord, type AuditIntegrity } from "./audit-integrity.js";
 
 export const GOVERNANCE_STREAM = "agent-actions";
@@ -326,17 +329,8 @@ export async function getGovernanceActionByRowId(rowId: number): Promise<Governa
   return record ?? null;
 }
 
-export async function appendGovernanceAction(input: GovernanceActionInput): Promise<{
-  rowId: number | null;
-  envelope: GovernanceActionEnvelope;
-  replayed: boolean;
-}> {
-  const envelope = buildGovernanceEnvelope(input);
-  const prior = await findGovernanceActionByRequestId(envelope.requestId);
-  if (prior) {
-    return { rowId: prior.rowId, envelope: prior.envelope, replayed: true };
-  }
-  const rowId = await appendChainedAudit({
+function governanceAuditInput(envelope: GovernanceActionEnvelope): ChainedAuditInput {
+  return {
     stream: GOVERNANCE_STREAM,
     eventType: `agent_action.${envelope.phase}`,
     userEmail: envelope.actor,
@@ -351,7 +345,27 @@ export async function appendGovernanceAction(input: GovernanceActionInput): Prom
           : 200,
     metadata: { governance: redactGovernancePayload(envelope) as Record<string, unknown> },
     signingKey: governanceTestSigningKey(),
-  });
+  };
+}
+
+export async function appendGovernanceActionInTransaction(tx: AuditTransaction, input: GovernanceActionInput) {
+  const envelope = buildGovernanceEnvelope(input);
+  const rowId = await appendChainedAuditInTransaction(tx, governanceAuditInput(envelope));
+  if (rowId === null) throw Error("AUDIT_APPEND_UNCONFIRMED");
+  return { rowId, envelope };
+}
+
+export async function appendGovernanceAction(input: GovernanceActionInput): Promise<{
+  rowId: number | null;
+  envelope: GovernanceActionEnvelope;
+  replayed: boolean;
+}> {
+  const envelope = buildGovernanceEnvelope(input);
+  const prior = await findGovernanceActionByRequestId(envelope.requestId);
+  if (prior) {
+    return { rowId: prior.rowId, envelope: prior.envelope, replayed: true };
+  }
+  const rowId = await appendChainedAudit(governanceAuditInput(envelope));
   if (rowId === null) {
     const raceWinner = await findGovernanceActionByRequestId(envelope.requestId);
     if (raceWinner) {
