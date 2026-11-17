@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c0bfabfaab8865382bfd4c0983c6c44e50f1a68e",
+  "workspaceCommit": "c4133194dfec1d3bc4731a140e725a1c2f37a6db",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "3d5f63d9c21cfbfdaf177bf7cf2791e2a38461aeaa0a9e7ed2dfc440d912f61f",
+  "inventorySha256": "6d292f145226e5f443ead26085c43e56a3a5d4e3d4269f40f9081473421ec465",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2513,14 +2513,20 @@
     {
       "path": "artifacts/api-server/src/lib/audit-integrity.test.ts",
       "mode": "100644",
-      "bytes": 16644,
-      "sha256": "29b00f6f5b7cd859131e190d4c8d4a5b31c7084ccee5539294ef8ac68e72f660"
+      "bytes": 20158,
+      "sha256": "0eee03b498262b5816623c911571da1618a3fbcad3efd7c69461a2a28fed4838"
     },
     {
       "path": "artifacts/api-server/src/lib/audit-integrity.ts",
       "mode": "100644",
-      "bytes": 16484,
-      "sha256": "df8d17da48c7cd8e79ec41ae751e9b94afb06104eeeda438006689e68c002fc2"
+      "bytes": 17915,
+      "sha256": "79bd858c986ed38efd9884c992e6bd9739e2524fde19ef13ae7696caecfce443"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/audit-kms-receipts.test.ts",
+      "mode": "100644",
+      "bytes": 3774,
+      "sha256": "0bcccce85e0971f13bb7817f1bd371b89c491ed4fc6073862add9df6861bb3ca"
     },
     {
       "path": "artifacts/api-server/src/lib/auditKeyAuthority.test.ts",
@@ -2531,8 +2537,8 @@
     {
       "path": "artifacts/api-server/src/lib/auditKeyAuthority.ts",
       "mode": "100644",
-      "bytes": 11683,
-      "sha256": "21756712c7cde7a7b02869b28a14885f397c0084abcbc6b3dc5dd829118e9b12"
+      "bytes": 11754,
+      "sha256": "884feed924dbf58da4846fa780019bfece900b708905a3f43282a5907347749a"
     },
     {
       "path": "artifacts/api-server/src/lib/auditKeyRing.redaction.test.ts",
@@ -2561,8 +2567,8 @@
     {
       "path": "artifacts/api-server/src/lib/auditPqcOverlay.ts",
       "mode": "100644",
-      "bytes": 7410,
-      "sha256": "9e97cb1af5aade87dae27d54cd2cc618e2c54af86b02999de3e7865a89821838"
+      "bytes": 7408,
+      "sha256": "3e0faaf4e159d35c957e2894056c18da9d309915784b5cb1bd7ca2d688a181f4"
     },
     {
       "path": "artifacts/api-server/src/lib/authentiaad-calibration.smoke.test.ts",
@@ -40289,8 +40295,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 325034,
-      "sha256": "365f0ddec984dae1b1e0e32fd97f939fce712ce3d297db0dbbe9aff5a2e380e7"
+      "bytes": 327377,
+      "sha256": "26e7cf28acfae8eb72c929a57a8d0b5954066fafe7d496724786749073dc2b48"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",

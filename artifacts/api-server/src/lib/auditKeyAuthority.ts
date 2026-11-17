@@ -187,8 +187,8 @@ async function signViaAwsKms(payload: string): Promise<MacOutcome> {
         MacAlgorithm: "HMAC_SHA_384",
       }),
     );
-    if (!out.Mac) return { ok: false, cmvpValidated: false, reason: "AWS KMS GenerateMac returned no Mac" };
-    return { ok: true, mac: Buffer.from(out.Mac).toString("hex"), cmvpValidated: true };
+    if (!out.Mac || out.Mac.length !== 48) return { ok: false, cmvpValidated: false, reason: "AWS KMS GenerateMac returned no valid SHA384 Mac" };
+    return { ok: true, mac: Buffer.from(out.Mac).toString("hex"), cmvpValidated: true, algName: "HMAC-SHA384" };
   } catch (err: any) {
     return { ok: false, cmvpValidated: false, reason: `AWS KMS GenerateMac failed: ${err?.message ?? String(err)}` };
   }
@@ -199,7 +199,7 @@ async function verifyViaAwsKms(payload: string, mac: string): Promise<MacOutcome
   if (!kmsKeyId) {
     return { ok: false, cmvpValidated: false, reason: "AUDIT_KEY_AUTHORITY=aws-kms but AUDIT_KMS_KEY_ID is not set" };
   }
-  if (!/^[0-9a-f]+$/i.test(mac)) return { ok: false, cmvpValidated: false, reason: "malformed mac" };
+  if (!/^[0-9a-f]{96}$/.test(mac)) return { ok: false, cmvpValidated: false, reason: "malformed SHA384 mac" };
   try {
     const { KMSClient, VerifyMacCommand } = await import("@aws-sdk/client-kms");
     const client = new KMSClient({ region: process.env.AWS_REGION });
