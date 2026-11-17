@@ -5072,3 +5072,17 @@ mtime_ms = 1794858143098
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e06cea55-1196-42dd-9852-8684297a8035/aab9d5ef-608b-4432-a472-9aedf75559b8"
 storage_version_token = "1794858158290041"
 content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "AtNB2L7CwttHN8HWDkYWY"
+uri = "file://generated-artifacts/pr95-current-baseline-review.html"
+type = "html"
+title = "PR #95–#108 baseline review"
+description = "Merge ancestry, baseline differences, remaining authorization finding, and 460 passing targeted checks."
+logical_id = "67179e68-9482-4155-b1b5-6d1f2d286303"
+content_hash = "sha256:8b6814d094b34d8b825cc62bcf140bf1c065b92ebea7712e3ebe762ce20405d2"
+size = 8963
+mtime_ms = 1794928765434
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/67179e68-9482-4155-b1b5-6d1f2d286303/73c8e3af-78bc-4af0-a20d-5be8109b184d"
+storage_version_token = "1794928786056978"
+content_type = "text/html"
