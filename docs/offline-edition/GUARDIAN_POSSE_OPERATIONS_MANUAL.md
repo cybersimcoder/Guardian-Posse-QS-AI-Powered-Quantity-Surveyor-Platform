@@ -4862,6 +4862,8 @@ independent retention/anchors/restore, every referenced CM snapshot/tag resource
 shell/native execution recovery, full-platform action coverage or signed
 customer-media acceptance. No schema migration, live flag, installed service,
 customer package or historical archive is changed by preparing this source PR.
+WI-CM-ATTEMPTS below adds a separate attempt lane; it does not turn the v2
+committed-operation phases into denial or rollback receipts.
 
 ## WI-CM-CLIENT — Per-tab operation-key custody
 
@@ -4979,7 +4981,7 @@ those rules and authorizes no destruction or live deployment.
    Database failures return an unavailable response, never a partial report.
    Timeouts are 1 s for a lock and 5 s per statement, not a total request deadline.
 7. Audit Trail displays at most the latest 200 records. Distinguish primary
-   transaction receipts from secondary best-effort events; four primary phases
+   transaction receipts, separate attempt receipts and secondary best-effort events; four primary phases
    and a secondary event are multiple records for one operation, not multiple
    operations. The view/report do not verify signatures, independently anchor
    a head or prove completeness. Use the matching offline verification lane
@@ -4991,12 +4993,10 @@ those rules and authorizes no destruction or live deployment.
    operational database configuration is introduced here.
 
 **Coverage audit result:** Committed CM mutations retain their existing
-transaction-bound primary phases. Known validation/ownership denials and
-rolled-back attempts still lack a separately committed primary attempt
-receipt; rollback removes primary inserts in that transaction. A transport
-observation or warning file cannot supply the missing business decision.
-Design a distinct attempt/reconciliation lane rather than reuse the v2
-committed-operation identity or claim an ambiguous commit was a failed action.
+transaction-bound primary phases. WI-CM-ATTEMPTS now separately captures
+authenticated attempts at these eleven mutation definitions, including known
+denials and acknowledged rollback. Attempt records are not successful v2 phases,
+transport completion, a warning spool or proof of capture outside this boundary.
 Selected Governor denials, shell terminal recovery, cross-store consistency,
 independent anchors/WORM/restore, full-platform coverage and actual native
 closure/signing acceptance remain separate gates.
@@ -5007,6 +5007,106 @@ isolation and concurrent export/writer tests. Browser qualification may use
 the actual component/router and disposable database with an explicitly
 synthetic identity/training signal; that is not a real Clerk-account test,
 live-records acceptance, power-loss test or customer-installation proof.
+
+## WI-CM-ATTEMPTS — Denied and rolled-back CM attempts
+
+This source protocol covers the eleven maintained CM mutation definitions in
+`artifacts/api-server/src/routes/cm.ts`. Deployment is separate approval.
+There is no new table, startup task, replay loop, service, flag or automatic
+schema change. Reads and unrelated routers do not acquire this admission gate.
+
+1. After the existing authentication middleware identifies an actor, the
+   matched mutation must first commit a `cm-attempt/v1` **started** record in
+   the separate `cm-attempts` hash-chain stream in `qs_audit_logs`. The server
+   generates a fresh attempt UUID per HTTP attempt, independently of the
+   client's retained business-operation UUID. This admission record is not
+   authorization to mutate.
+2. Capture stores only a hashed verified actor, canonical action identifier,
+   hash of the exact route/input, hash of the requested project reference,
+   timestamps and bounded outcome metadata. It stores no request body, raw
+   path/query, credentials, IP, user agent, email, messages or record payload.
+   Hashes are not encryption or protection from low-entropy guessing.
+   Admission records do not claim project ownership. Scope failures stay
+   unverified and are excluded from the project owner's CM report/timeline.
+3. Admission error or missing returned row blocks this business dispatch with
+   503 `cm_attempt_capture_unavailable`, `businessDispatched:false` and the
+   attempt UUID. The admission write itself may have committed before a lost
+   acknowledgement; never retry that write or invent a terminal outcome.
+   No existing successful operation is undone by failure of a later attempt.
+4. The existing v2 business transaction, locks, exact-input idempotency and
+   four atomic success phases remain authoritative. A separate terminal
+   attempt record is written **after** the business transaction resolves:
+   `denied` means a known pre-dispatch 4xx; `not_dispatched` means a pre-dispatch
+   non-denial error; `rolled_back` requires the transaction callback error to
+   return unchanged after the pinned Drizzle implementation acknowledges
+   ROLLBACK. It is not inferred from a 4xx/5xx response. A COMMIT error or
+   different/unacknowledged rollback error stays `unconfirmed`.
+5. `committed` requires the business transaction acknowledgement.
+   `prior_commit_observed` identifies exact-input reconciliation against
+   previously retained v2 rows, not a newly executed operation or independent
+   signature verification. The terminal record links the primary action ID
+   when available. No attempt record reopens, retries, compensates or dispatches
+   a business action. A later denied request cannot disprove an earlier commit.
+   Terminal `httpStatus` is the planned response code, not proof the client
+   received it; a start has null `httpStatus`. The common audit-row status
+   default is not an observed transport result or business-outcome classifier.
+6. Terminal capture failure preserves the original business response and any
+   committed primary facts. `X-CM-Attempt-Capture: terminal_unconfirmed` and
+   JSON `cmAttemptCapture` disclose the gap; acknowledged terminals include
+   their returned receipt ID. This JSON field does not rely on CORS exposing
+   custom headers. The CM client does not yet display a dedicated terminal-gap
+   toast: inspect the response and retained attempt trail rather than infer
+   complete capture from its ordinary successful-operation notification.
+7. Both attempt writes use the shared cross-process advisory-lock appender,
+   in independent transactions with 1 s lock and 2 s **per-statement** limits.
+   These are not total deadlines for pool acquisition, signing or HTTP
+   delivery. No automatic retry follows a write error. Configured audit-key
+   authority remains unchanged; without a key the persisted integrity envelope
+   explicitly says unsigned. This is not independent WORM custody or a new
+   signing identity.
+8. Authorized terminal records appear as **attempt receipts** in CM Audit
+   Trail and Records Plan, separately from primary success receipts and
+   secondary best-effort events. The display does not verify signatures.
+   Unscoped starts/denials require a separately authorized operator read of
+   the underlying stream; a project owner never receives them by guessing
+   another actor's attempt UUID.
+   No new offline attempt exporter/verifier is included. The existing v2
+   business-receipt and Governor evidence formats are unchanged; do not
+   interpret those exports as including or verifying this separate stream.
+
+For an independently authorized database operator, the following is a bounded
+readback template, not permission to connect to or change an operational DB.
+Substitute the known UUID returned by that attempt; do not use this as a
+tenant-facing API. A timeout is unavailable evidence, not an empty result.
+
+```sql
+BEGIN READ ONLY;
+SET LOCAL statement_timeout = '2s';
+SELECT id, metadata->'cmAttempt' AS attempt,
+       metadata->'integrity'->>'keyed' AS keyed
+FROM qs_audit_logs
+WHERE metadata->'chain'->>'stream' = 'cm-attempts'
+  AND metadata->'cmAttempt'->>'attemptId' = '<known-attempt-uuid>'
+ORDER BY id LIMIT 10;
+ROLLBACK;
+```
+
+**Unknown is retained:** process death, an interrupted handler, the second
+authentication check, or unavailable terminal storage can leave only a start.
+It is not automatically relabeled rollback, failure or cancellation. A start
+alone cannot reconstruct the business operation; reconciliation requires
+current authority, the retained operation key, exact inputs and primary/record
+readback. No recovery worker guesses the missing outcome.
+Unauthenticated traffic, JSON parsing/size rejection before this router,
+unknown routes, other products, arbitrary SQL and malicious writers remain
+outside this lane. There is no deletion/retention-policy, completeness, physical
+power-loss, native installation, real-account or signing acceptance claim.
+
+**Qualification:** Run the guarded disposable PostgreSQL suite. Cases exercise
+all eleven denials, four business receipt failures, null acknowledgements,
+scope/privacy isolation, commit/admission/terminal/rollback acknowledgement
+ambiguity, independent attempt-chain verification, and report readback.
+Mocked transaction-API acknowledgement loss is not a physical network fault.
 
 ## Appendix — Critical-stack first-install checklist
 

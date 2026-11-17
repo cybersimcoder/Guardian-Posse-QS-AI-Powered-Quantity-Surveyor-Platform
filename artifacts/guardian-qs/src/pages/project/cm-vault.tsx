@@ -1209,9 +1209,10 @@ function AuditTab({ projectId }: { projectId: number }) {
       </div>
 
       <p className="text-xs text-muted-foreground" role="note">
-        Primary transaction receipts and secondary best-effort events are distinct records, not distinct actions.
-        This view does not verify signatures or prove complete capture. Denied and rolled-back CM attempts
-        are not retained by the primary CM protocol yet; an empty view is not evidence that no attempts occurred.
+        Primary transaction receipts, separate attempt receipts and secondary best-effort events are distinct
+        records, not distinct actions. Attempt capture can report denial, acknowledged rollback, commit or
+        uncertainty; unmatched starts and missing capture remain unknown. Unverified project references are
+        excluded here. This view does not verify signatures or prove complete capture.
       </p>
       {/* Counter strip */}
       {events.length > 0 && (
@@ -1251,6 +1252,7 @@ function AuditTab({ projectId }: { projectId: number }) {
             <tbody className="divide-y divide-border/40">
               {events.map((e) => {
                 const governance = e.metadata?.governance;
+                const attempt = e.metadata?.cmAttempt;
                 const cfg = EVENT_CFG[e.eventType] ?? { label: governance ? `${governance.actionType} · ${governance.phase}` : e.eventType, cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300", icon: Activity };
                 const Icon = cfg.icon;
                 const md = e.metadata ?? {};
@@ -1277,10 +1279,11 @@ function AuditTab({ projectId }: { projectId: number }) {
                         <Icon className="w-2.5 h-2.5" /> {cfg.label}
                       </span>
                       <p className="text-[10px] text-muted-foreground mt-1">
-                        {governance ? `Primary receipt · ${governance.outcome} · not verified here` : "Secondary event · best effort"}
+                        {governance ? `Primary receipt · ${governance.outcome} · not verified here`
+                          : attempt ? `Attempt receipt · ${attempt.outcome} · not verified here` : "Secondary event · best effort"}
                       </p>
                     </td>
-                    <td className="px-3 py-2 text-[10px] text-muted-foreground font-mono break-all">{e.userEmail ?? governance?.actor ?? "not recorded"}</td>
+                    <td className="px-3 py-2 text-[10px] text-muted-foreground font-mono break-all">{e.userEmail ?? governance?.actor ?? attempt?.actorHash ?? "not recorded"}</td>
                     <td className="px-3 py-2">
                       <div className="font-mono text-xs">{subject}</div>
                       {bridge && (

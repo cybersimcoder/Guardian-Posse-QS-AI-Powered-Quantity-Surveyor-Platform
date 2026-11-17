@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import express from "express";
 import type { Server } from "node:http";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 const fixture = vi.hoisted(() => ({
   schema: `cm_atomic_${process.pid}_${Date.now()}`,
@@ -66,6 +67,17 @@ async function primaryRows() {
   const { rows } = await pool.query("SELECT id,metadata FROM qs_audit_logs WHERE metadata->'governance' IS NOT NULL ORDER BY id");
   return rows;
 }
+async function attemptRows() {
+  return (await pool.query("SELECT id,metadata FROM qs_audit_logs WHERE metadata->'cmAttempt' IS NOT NULL ORDER BY id")).rows;
+}
+async function rejectAttempt(stage: string, skip = false) {
+  await pool.query(`CREATE FUNCTION ${fixture.schema}.reject_attempt() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN IF NEW.metadata->'cmAttempt'->>'stage' = '${stage}' THEN
+      ${skip ? "RETURN NULL;" : "RAISE EXCEPTION 'synthetic attempt receipt failure';"}
+    END IF; RETURN NEW; END $$;
+    CREATE TRIGGER reject_attempt BEFORE INSERT ON ${fixture.schema}.qs_audit_logs
+      FOR EACH ROW EXECUTE FUNCTION ${fixture.schema}.reject_attempt()`);
+}
 async function rejectPhase(phase: string, skip = false) {
   await pool.query(`CREATE FUNCTION ${fixture.schema}.reject_phase() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN IF NEW.metadata->'governance'->>'phase' = '${phase}' THEN
@@ -106,6 +118,7 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("CM atomic governa
     vi.restoreAllMocks();
     fixture.emit.mockReset().mockResolvedValue({ fixture: true });
     await pool.query(`DROP FUNCTION IF EXISTS ${fixture.schema}.reject_phase() CASCADE;
+      DROP FUNCTION IF EXISTS ${fixture.schema}.reject_attempt() CASCADE;
       TRUNCATE ${fixture.schema}.qs_audit_logs`);
     const [project] = await db.insert(projectsTable).values({ name: "CM disposable qualification", ownerEmail: owner }).returning();
     projectId = project.id;
@@ -148,6 +161,12 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("CM atomic governa
     const verified = await verifyGovernanceChain();
     expect(verified.valid).toBe(true);
     expect(fixture.emit).toHaveBeenCalledTimes(13);
+    const attempts = await attemptRows();
+    expect(attempts).toHaveLength(26);
+    expect(new Set(attempts.map(r => r.metadata.cmAttempt.action)).size).toBe(11);
+    expect(attempts.filter(r => r.metadata.cmAttempt.stage === "terminal")
+      .every(r => r.metadata.cmAttempt.outcome === "committed" && r.metadata.cmAttempt.primaryActionId)).toBe(true);
+    expect(JSON.stringify(attempts)).not.toMatch(/private body|private revision|private input|private tree|cm-atomic@example/);
   });
 
   it("does not coalesce different creates or equal-field-name updates", async () => {
@@ -166,6 +185,7 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("CM atomic governa
     expect((await http("POST", "/config-items", ciBody("FAIL"), key)).status).toBe(503);
     expect((await pool.query("SELECT id FROM qs_cm_config_items WHERE project_id=$1", [projectId])).rows).toEqual([]);
     expect(await primaryRows()).toEqual([]);
+    expect((await attemptRows()).at(-1).metadata.cmAttempt.outcome).toBe("rolled_back");
     expect(fixture.emit).not.toHaveBeenCalled();
     await pool.query(`DROP FUNCTION ${fixture.schema}.reject_phase() CASCADE`);
     await post("/config-items", ciBody("FAIL"), key);
@@ -312,15 +332,195 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("CM atomic governa
   it("does not claim rollback when the transaction API loses the commit acknowledgement", async () => {
     const key = randomUUID();
     const transaction = db.transaction.bind(db);
-    vi.spyOn(db, "transaction").mockImplementationOnce(async (...args: Parameters<typeof db.transaction>) => {
+    vi.spyOn(db, "transaction").mockImplementationOnce(transaction).mockImplementationOnce(async (...args: Parameters<typeof db.transaction>) => {
       await transaction(...args);
       throw Error("synthetic acknowledgement loss after commit");
     });
     const first = await http("POST", "/config-items", ciBody("LOST-ACK"), key);
     expect(first.status).toBe(503);
     expect(await first.json()).toMatchObject({ error: "cm_operation_unconfirmed", operationId: key });
+    expect((await attemptRows()).at(-1).metadata.cmAttempt.outcome).toBe("unconfirmed");
     expect((await http("POST", "/config-items", ciBody("LOST-ACK"), key, 1)).status).toBe(409);
     expect(await primaryRows()).toHaveLength(4);
+    expect((await attemptRows()).at(-1).metadata.cmAttempt.outcome).toBe("prior_commit_observed");
+  });
+
+  it.each([
+    ["POST", "/config-items", {}, 400, "denied"],
+    ["PATCH", "/config-items/9999999", { title: "private" }, 404, "rolled_back"],
+    ["DELETE", "/config-items/9999999", undefined, 404, "rolled_back"],
+    ["POST", "/config-items/9999999/revisions", { message: "private" }, 404, "rolled_back"],
+    ["POST", "/baselines", {}, 400, "denied"],
+    ["POST", "/baselines/9999999/approve", {}, 404, "rolled_back"],
+    ["POST", "/repositories", {}, 400, "denied"],
+    ["DELETE", "/repositories/9999999", undefined, 404, "rolled_back"],
+    ["POST", "/repositories/9999999/commits", {}, 400, "denied"],
+    ["POST", "/repositories/9999999/branches", {}, 400, "denied"],
+    ["POST", "/repositories/9999999/tags", {}, 400, "denied"],
+  ])("captures the denied/rolled-back %s %s attempt", async (method, path, body, status, outcome) => {
+    const response = await http(method as string, path as string, body, randomUUID());
+    expect(response.status).toBe(status);
+    expect(response.headers.get("x-cm-attempt-capture")).toBe("recorded");
+    const attempts = await attemptRows();
+    expect(attempts).toHaveLength(2);
+    expect(attempts[0].metadata.cmAttempt.stage).toBe("started");
+    expect(attempts[0].metadata.projectId).toBeUndefined();
+    expect(attempts[1].metadata).toMatchObject({
+      projectId, cmAttempt: { outcome, httpStatus: status, projectScopeVerified: true },
+    });
+    expect(attempts[0].metadata.cmAttempt.attemptId).toBe(response.headers.get("x-cm-attempt-id"));
+    expect(attempts[1].metadata.cmAttempt.attemptId).toBe(response.headers.get("x-cm-attempt-id"));
+    expect(await primaryRows()).toEqual([]);
+    expect((await pool.query("SELECT id FROM qs_cm_config_items WHERE project_id=$1", [projectId])).rows).toEqual([]);
+  });
+
+  it("captures known-actor scope denials without granting target-project evidence scope", async () => {
+    const denied = await http("POST", "/config-items", ciBody("private scope"), randomUUID(), 0, { "x-test-actor": "foreign@example.invalid" });
+    expect(denied.status).toBe(403);
+    const attempts = await attemptRows();
+    expect(attempts).toHaveLength(2);
+    expect(attempts.at(-1).metadata.cmAttempt).toMatchObject({ outcome: "denied", projectScopeVerified: false });
+    expect(attempts.every(r => r.metadata.projectId === undefined)).toBe(true);
+    expect(JSON.stringify(attempts)).not.toMatch(/private scope|foreign@example|cm-atomic@example/);
+    expect(await (await http("GET", "/audit")).json()).toEqual([]);
+  });
+
+  it("does not record unauthenticated requests or ordinary reads as authenticated mutation attempts", async () => {
+    expect((await http("POST", "/config-items", ciBody("NO-AUTH"), randomUUID(), 0, { "x-test-actor": "" })).status).toBe(401);
+    expect((await http("GET", "/config-items")).status).toBe(200);
+    expect(await attemptRows()).toEqual([]);
+  });
+
+  it("matches Express case-insensitive and optional trailing-slash mutation routes", async () => {
+    for (const path of ["/CONFIG-ITEMS", "/config-items/"]) {
+      const response = await http("POST", path, {}, randomUUID());
+      expect(response.status).toBe(400);
+      expect(response.headers.get("x-cm-attempt-capture")).toBe("recorded");
+    }
+    expect(await attemptRows()).toHaveLength(4);
+    await rejectAttempt("started");
+    const response = await http("POST", "/CONFIG-ITEMS", ciBody("CASE-GATE"), randomUUID());
+    expect(response.status).toBe(503);
+    expect(await primaryRows()).toEqual([]);
+  });
+
+  it("covers every declared CM mutation with authenticated attempt admission, including Express path variants", async () => {
+    const routes = [...readFileSync(new URL("./cm.ts", import.meta.url), "utf8")
+      .matchAll(/router\.(post|patch|delete)\("([^"]+)"/g)];
+    expect(routes).toHaveLength(11);
+    for (const [, method, template] of routes) {
+      const path = template.replace(":projectId", String(projectId)).replace(/:[A-Za-z]+/g, "9999999").toUpperCase() + "/";
+      const response = await fetch(`${endpoints[0]}${path}`, {
+        method: method.toUpperCase(), headers: { "x-test-actor": owner, "content-type": "application/json" },
+        ...(method === "delete" ? {} : { body: JSON.stringify(method === "patch" ? { title: "synthetic missing item" } : {}) }),
+      });
+      expect([400, 404], `${method} ${template}`).toContain(response.status);
+      expect(response.headers.get("x-cm-attempt-capture"), template).toBe("recorded");
+    }
+    expect(await attemptRows()).toHaveLength(22);
+    expect(await primaryRows()).toEqual([]);
+  });
+
+  it.each([false, true])("blocks business dispatch on failed or unacknowledged admission (skip=%s)", async skip => {
+    await rejectAttempt("started", skip);
+    const response = await http("POST", "/config-items", ciBody("ADMISSION"), randomUUID());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ error: "cm_attempt_capture_unavailable", businessDispatched: false });
+    expect(response.headers.get("x-cm-attempt-capture")).toBe("admission_unconfirmed");
+    expect(await attemptRows()).toEqual([]);
+    expect(await primaryRows()).toEqual([]);
+    expect((await pool.query("SELECT id FROM qs_cm_config_items WHERE project_id=$1", [projectId])).rows).toEqual([]);
+  });
+
+  it("discloses a synthetic input-hash preparation failure without dispatching a mutation", async () => {
+    const bridge = await import("../services/governedTrainingBridge.js");
+    vi.spyOn(bridge, "canonical").mockImplementationOnce(() => { throw Error("synthetic hash preparation failure"); });
+    const response = await http("POST", "/config-items", ciBody("HASH-PREPARATION"), randomUUID());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      error: "cm_attempt_capture_unavailable", businessDispatched: false,
+      attemptId: response.headers.get("x-cm-attempt-id"),
+    });
+    expect(await attemptRows()).toEqual([]);
+    expect(await primaryRows()).toEqual([]);
+  });
+
+  it.each([[200, false], [400, false], [503, false], [200, true]] as const)("keeps the original %s business response when terminal capture fails (skip=%s)", async (status, skip) => {
+    await rejectAttempt("terminal", skip);
+    if (status === 503) await rejectPhase("evidence");
+    const response = await http("POST", "/config-items", status === 400 ? {} : ciBody("TERMINAL"), randomUUID());
+    expect(response.status).toBe(status);
+    expect(response.headers.get("x-cm-attempt-capture")).toBe("terminal_unconfirmed");
+    expect(await response.json()).toMatchObject({ cmAttemptCapture: { status: "terminal_unconfirmed" } });
+    expect(await attemptRows()).toHaveLength(1);
+    expect(await primaryRows()).toHaveLength(status === 200 ? 4 : 0);
+    expect((await pool.query("SELECT id FROM qs_cm_config_items WHERE project_id=$1", [projectId])).rows).toHaveLength(status === 200 ? 1 : 0);
+  });
+
+  it("blocks dispatch even when admission commits but its acknowledgement is lost", async () => {
+    const transaction = db.transaction.bind(db);
+    vi.spyOn(db, "transaction").mockImplementationOnce(async (...args: Parameters<typeof db.transaction>) => {
+      await transaction(...args);
+      throw Error("synthetic admission acknowledgement loss");
+    });
+    const response = await http("POST", "/config-items", ciBody("LOST-ADMISSION"), randomUUID());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ businessDispatched: false });
+    expect(await attemptRows()).toHaveLength(1);
+    expect(await primaryRows()).toEqual([]);
+    expect((await pool.query("SELECT id FROM qs_cm_config_items WHERE project_id=$1", [projectId])).rows).toEqual([]);
+  });
+
+  it("does not retry or relabel a terminal write with a lost acknowledgement", async () => {
+    const transaction = db.transaction.bind(db);
+    vi.spyOn(db, "transaction").mockImplementationOnce(transaction).mockImplementationOnce(transaction)
+      .mockImplementationOnce(async (...args: Parameters<typeof db.transaction>) => {
+        await transaction(...args);
+        throw Error("synthetic terminal acknowledgement loss");
+      });
+    const response = await http("POST", "/config-items", ciBody("LOST-TERMINAL"), randomUUID());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ cmAttemptCapture: { status: "terminal_unconfirmed" } });
+    expect(await attemptRows()).toHaveLength(2);
+    expect((await attemptRows()).at(-1).metadata.cmAttempt.outcome).toBe("committed");
+    expect(await primaryRows()).toHaveLength(4);
+  });
+
+  it.each(["invalid", "9999999"])("does not attribute invalid or missing project %s to a verified scope", async id => {
+    const response = await fetch(`${endpoints[0]}/projects/${id}/cm/config-items`, {
+      method: "POST", headers: { "x-test-actor": owner, "content-type": "application/json" }, body: "{}",
+    });
+    expect(response.status).toBe(id === "invalid" ? 400 : 404);
+    const attempts = await attemptRows();
+    expect(attempts).toHaveLength(2);
+    expect(attempts.at(-1).metadata.cmAttempt).toMatchObject({ outcome: "denied", projectScopeVerified: false });
+    expect(attempts.every(r => r.metadata.projectId === undefined)).toBe(true);
+  });
+
+  it("does not promote a lost rollback acknowledgement to confirmed rollback", async () => {
+    const transaction = db.transaction.bind(db);
+    vi.spyOn(db, "transaction").mockImplementationOnce(transaction).mockImplementationOnce(async (...args: Parameters<typeof db.transaction>) => {
+      try { return await transaction(...args); } catch { throw Error("synthetic rollback acknowledgement loss"); }
+    });
+    const response = await http("PATCH", "/config-items/9999999", { title: "private" }, randomUUID());
+    expect(response.status).toBe(503);
+    expect((await attemptRows()).at(-1).metadata.cmAttempt.outcome).toBe("unconfirmed");
+  });
+
+  it("keeps failed primary evidence rollback visible in the independent attempt chain", async () => {
+    await rejectPhase("evidence");
+    expect((await http("POST", "/config-items", ciBody("ROLLBACK"), randomUUID())).status).toBe(503);
+    expect(await primaryRows()).toEqual([]);
+    expect((await attemptRows()).at(-1).metadata.cmAttempt).toMatchObject({ outcome: "rolled_back", httpStatus: 503 });
+    const { loadAndVerifyChain } = await import("../lib/audit-chain.js");
+    const result = await loadAndVerifyChain("cm-attempts", 2000, 200_000, { explicitKey: "isolated-cm-stream-fixture-not-a-deployment-key" });
+    expect(result.valid).toBe(true);
+    const audit = await (await http("GET", "/audit")).json() as any[];
+    expect(audit).toHaveLength(1);
+    expect(audit[0].metadata.cmAttempt.outcome).toBe("rolled_back");
+    const report = await (await http("GET", "/records-export")).text();
+    expect(report).toContain("attempt receipt");
+    expect(report).toContain("rolled_back");
   });
 
   it("preserves committed success when the secondary training signal fails", async () => {
