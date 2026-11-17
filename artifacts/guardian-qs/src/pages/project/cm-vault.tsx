@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from "@/components/ui/dialog";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -19,10 +19,16 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { apiHeaders, getApiBase } from "@/lib/api";
+import { getApiBase } from "@/lib/api";
 import { useCmRequest } from "@/hooks/use-cm-request";
+import { useCmRead } from "@/hooks/use-cm-read";
 
 const API_BASE = getApiBase();
+
+function refreshCm(qc: ReturnType<typeof useQueryClient>, projectId: number) {
+  void qc.invalidateQueries({ predicate: q =>
+    typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith("cm-") && q.queryKey[1] === projectId });
+}
 
 // ── Types ───────────────────────────────────────────────────────────────────
 type ConfigItem = {
@@ -102,20 +108,21 @@ export default function CMVault() {
   const projectId = Number(params?.id ?? 0);
   const qc = useQueryClient();
   const { toast } = useToast();
+  const read = useCmRead();
   const [activeTab, setActiveTab] = useState<"items" | "baselines" | "repos" | "records" | "audit">("items");
 
   // ── Data ─────────────────────────────────────────────────────────────────
   const ciQ = useQuery<ConfigItem[]>({
-    queryKey: ["cm-cis", projectId],
-    queryFn: async () => (await fetch(`${API_BASE}/api/projects/${projectId}/cm/config-items`, { headers: apiHeaders() })).json(),
+    queryKey: ["cm-cis", projectId, read.scope], enabled: read.enabled,
+    queryFn: ({ signal }) => read.json(`${API_BASE}/api/projects/${projectId}/cm/config-items`, "array", signal),
   });
   const blQ = useQuery<Baseline[]>({
-    queryKey: ["cm-baselines", projectId],
-    queryFn: async () => (await fetch(`${API_BASE}/api/projects/${projectId}/cm/baselines`, { headers: apiHeaders() })).json(),
+    queryKey: ["cm-baselines", projectId, read.scope], enabled: read.enabled,
+    queryFn: ({ signal }) => read.json(`${API_BASE}/api/projects/${projectId}/cm/baselines`, "array", signal),
   });
   const repoQ = useQuery<Repository[]>({
-    queryKey: ["cm-repos", projectId],
-    queryFn: async () => (await fetch(`${API_BASE}/api/projects/${projectId}/cm/repositories`, { headers: apiHeaders() })).json(),
+    queryKey: ["cm-repos", projectId, read.scope], enabled: read.enabled,
+    queryFn: ({ signal }) => read.json(`${API_BASE}/api/projects/${projectId}/cm/repositories`, "array", signal),
   });
 
   const cis       = ciQ.data ?? [];
@@ -128,12 +135,14 @@ export default function CMVault() {
     const inReview = cis.filter(c => c.status === "in-review" || c.status === "draft").length;
     const approved = baselines.filter(b => b.status === "approved").length;
     return [
-      { label: "Configuration Items", value: cis.length,       sub: `${released} released · ${inReview} in review`, icon: FileText, cls: "text-primary" },
-      { label: "Baselines",            value: baselines.length, sub: `${approved} approved`,                          icon: Layers,   cls: "text-emerald-400" },
-      { label: "Repositories",         value: repos.length,     sub: "git-style versioning",                          icon: FolderGit2, cls: "text-blue-400" },
-      { label: "CMII Compliance",      value: "13/13",          sub: "principles instrumented",                       icon: ShieldCheck, cls: "text-violet-400" },
+      { label: "Configuration Items", value: ciQ.error ? "Unknown" : ciQ.isLoading ? "…" : cis.length, sub: ciQ.error ? "Read unavailable; not an empty register" : `${released} released · ${inReview} in review`, icon: FileText, cls: "text-primary" },
+      { label: "Baselines", value: blQ.error ? "Unknown" : blQ.isLoading ? "…" : baselines.length, sub: blQ.error ? "Read unavailable" : `${approved} approved`, icon: Layers, cls: "text-emerald-400" },
+      { label: "Repositories", value: repoQ.error ? "Unknown" : repoQ.isLoading ? "…" : repos.length, sub: repoQ.error ? "Read unavailable" : "git-style metadata history", icon: FolderGit2, cls: "text-blue-400" },
+      { label: "Records assurance",    value: "Not assessed",   sub: "workflow evidence is not compliance approval", icon: ShieldCheck, cls: "text-violet-400" },
     ];
-  }, [cis, baselines, repos]);
+  }, [cis, baselines, repos, ciQ.error, blQ.error, repoQ.error, ciQ.isLoading, blQ.isLoading, repoQ.isLoading]);
+
+  if (!read.enabled) return <ReadError error={new Error("CM records require a ready, verified account session.")} />;
 
   return (
     <div className="p-4 sm:p-6 space-y-4 max-w-[1400px] mx-auto">
@@ -145,12 +154,7 @@ export default function CMVault() {
         >
           <ArrowLeft className="w-3 h-3" /> Back to project
         </Link>
-        <a
-          href={`${API_BASE}/api/projects/${projectId}/cm/records-export`}
-          className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono font-bold rounded border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
-        >
-          <Download className="w-3.5 h-3.5" /> Export Records Plan (.md)
-        </a>
+        <RecordsDownload projectId={projectId} label="Export Records Plan (.md)" />
       </div>
 
       {/* Title */}
@@ -160,10 +164,9 @@ export default function CMVault() {
           CMII Configuration Management Vault
         </h1>
         <p className="text-xs text-muted-foreground mt-1 leading-relaxed max-w-3xl">
-          End-to-end configuration management aligned with CMII (Vince Guess, 13 Principles), EIA-649C, ASME NQA-1 Req.3,
-          10 CFR 50.59, and DOE O 413.3B. Identifies and version-controls every configuration item, hash-chains every
-          revision, freezes baselines for release authority, and provides git-style version control for software / firmware /
-          config-as-code artifacts. The Records Management Plan export produces auditable evidence for your physical records.
+          Project configuration items, revision history, baselines and repository metadata support records review.
+          The export is a configuration-status report, not an approved retention schedule, legal hold,
+          disposition authorization, independent signature verification or certification against CMII or regulatory requirements.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           CM submissions retain operation IDs in this tab before sending. After an uncertain response, restore the
@@ -188,7 +191,7 @@ export default function CMVault() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={v => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid grid-cols-5 w-full max-w-3xl">
+        <TabsList className="grid grid-cols-2 sm:grid-cols-5 h-auto gap-1 w-full max-w-3xl">
           <TabsTrigger value="items">    <FileText  className="w-3 h-3 mr-1" /> Config Items </TabsTrigger>
           <TabsTrigger value="baselines"><Layers    className="w-3 h-3 mr-1" /> Baselines    </TabsTrigger>
           <TabsTrigger value="repos">    <FolderGit2 className="w-3 h-3 mr-1" /> Software Repos </TabsTrigger>
@@ -197,13 +200,13 @@ export default function CMVault() {
         </TabsList>
 
         <TabsContent value="items">
-          <ConfigItemsTab projectId={projectId} cis={cis} loading={ciQ.isLoading} qc={qc} toast={toast} />
+          <ConfigItemsTab projectId={projectId} cis={cis} loading={ciQ.isLoading} error={ciQ.error} qc={qc} toast={toast} />
         </TabsContent>
         <TabsContent value="baselines">
-          <BaselinesTab projectId={projectId} baselines={baselines} cis={cis} loading={blQ.isLoading} qc={qc} toast={toast} />
+          <BaselinesTab projectId={projectId} baselines={baselines} cis={cis} loading={blQ.isLoading} error={blQ.error ?? ciQ.error} qc={qc} toast={toast} />
         </TabsContent>
         <TabsContent value="repos">
-          <ReposTab projectId={projectId} repos={repos} loading={repoQ.isLoading} qc={qc} toast={toast} baselines={baselines} />
+          <ReposTab projectId={projectId} repos={repos} loading={repoQ.isLoading} error={repoQ.error} qc={qc} toast={toast} baselines={baselines} />
         </TabsContent>
         <TabsContent value="records">
           <RecordsTab projectId={projectId} />
@@ -219,7 +222,7 @@ export default function CMVault() {
 // ════════════════════════════════════════════════════════════════════════════
 // CONFIG ITEMS TAB
 // ════════════════════════════════════════════════════════════════════════════
-function ConfigItemsTab({ projectId, cis, loading, qc, toast }: any) {
+function ConfigItemsTab({ projectId, cis, loading, error, qc, toast }: any) {
   const cmRequest = useCmRequest();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
@@ -237,7 +240,7 @@ function ConfigItemsTab({ projectId, cis, loading, qc, toast }: any) {
       });
     },
     onSuccess: result => {
-      qc.invalidateQueries({ queryKey: ["cm-cis", projectId] });
+      refreshCm(qc, projectId);
       setShowForm(false);
       setForm({ ciNumber: "", ciType: "document", title: "", description: "", classification: "non-safety", authorityLevel: "project" });
       toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed operation confirmed; records refreshed" : "Configuration item created" });
@@ -254,7 +257,7 @@ function ConfigItemsTab({ projectId, cis, loading, qc, toast }: any) {
       });
     },
     onSuccess: result => {
-      qc.invalidateQueries({ queryKey: ["cm-cis", projectId] });
+      refreshCm(qc, projectId);
       toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed deletion confirmed; records refreshed" : "Configuration item deleted" });
     },
     onError: (e: Error) => toast({ title: "CM deletion needs review", description: e.message, variant: "destructive" }),
@@ -272,7 +275,7 @@ function ConfigItemsTab({ projectId, cis, loading, qc, toast }: any) {
         </Button>
       </div>
 
-      {loading ? (
+      {error ? <ReadError error={error} /> : loading ? (
         <div className="text-sm text-muted-foreground py-6 text-center">Loading…</div>
       ) : cis.length === 0 ? (
         <EmptyState
@@ -339,8 +342,8 @@ function ConfigItemsTab({ projectId, cis, loading, qc, toast }: any) {
 
       {/* Create CI dialog */}
       <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>New Configuration Item</DialogTitle></DialogHeader>
+        <DialogContent className="max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
+          <DialogHeader><DialogTitle>New Configuration Item</DialogTitle><DialogDescription>Register a project item; retain its reviewed content as revisions.</DialogDescription></DialogHeader>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-xs">CI Number *</Label>
@@ -408,11 +411,12 @@ function ConfigItemsTab({ projectId, cis, loading, qc, toast }: any) {
 // ── Revision History Modal ─────────────────────────────────────────────────
 function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
   const cmRequest = useCmRequest();
+  const read = useCmRead();
   const [revForm, setRevForm] = useState({ message: "", payloadText: "", scheme: "alpha", approve: true });
 
   const revQ = useQuery<Revision[]>({
-    queryKey: ["cm-revs", ci.id],
-    queryFn: async () => (await fetch(`${API_BASE}/api/projects/${projectId}/cm/config-items/${ci.id}/revisions`, { headers: apiHeaders() })).json(),
+    queryKey: ["cm-revs", projectId, ci.id, read.scope], enabled: read.enabled,
+    queryFn: ({ signal }) => read.json(`${API_BASE}/api/projects/${projectId}/cm/config-items/${ci.id}/revisions`, "array", signal),
   });
   const newRevMut = useMutation({
     networkMode: "always",
@@ -429,8 +433,7 @@ function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
       });
     },
     onSuccess: result => {
-      qc.invalidateQueries({ queryKey: ["cm-revs", ci.id] });
-      qc.invalidateQueries({ queryKey: ["cm-cis", projectId] });
+      refreshCm(qc, projectId);
       setRevForm({ message: "", payloadText: "", scheme: "alpha", approve: true });
       toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed revision confirmed; records refreshed" : "Revision recorded" });
     },
@@ -446,7 +449,7 @@ function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
           <DialogTitle className="flex items-center gap-2">
             <Hash className="w-4 h-4 text-primary" /> Revision History — <span className="font-mono text-primary">{ci.ciNumber}</span>
           </DialogTitle>
-          <p className="text-xs text-muted-foreground">{ci.title}</p>
+          <DialogDescription>{ci.title}. Inspect retained content below; external references are not fetched.</DialogDescription>
         </DialogHeader>
 
         {/* New revision form */}
@@ -465,7 +468,7 @@ function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
             value={revForm.payloadText}
             onChange={e => setRevForm(f => ({ ...f, payloadText: e.target.value }))}
           />
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Label className="text-[10px]">Scheme:</Label>
             <Select value={revForm.scheme} onValueChange={v => setRevForm(f => ({ ...f, scheme: v }))}>
               <SelectTrigger className="h-7 text-[10px] w-32"><SelectValue /></SelectTrigger>
@@ -487,7 +490,7 @@ function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
         </div>
 
         {/* History */}
-        {revs.length === 0 ? (
+        {revQ.error ? <ReadError error={revQ.error} /> : revQ.isLoading ? <p>Loading revisions…</p> : revs.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6 italic">No revisions yet — record the first revision above.</p>
         ) : (
           <div className="space-y-2">
@@ -500,6 +503,11 @@ function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
                   <span className="text-[10px] text-muted-foreground ml-auto">by {r.authorEmail}</span>
                 </div>
                 {r.message && <p className="text-xs mt-2 text-foreground">{r.message}</p>}
+                <details className="mt-2 text-xs">
+                  <summary className="cursor-pointer text-primary">Recorded revision content</summary>
+                  <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded border border-border/40 p-2">{typeof r.payload?.value === "string" ? r.payload.value : JSON.stringify(r.payload ?? null, null, 2)}</pre>
+                  <p className="text-[10px] text-muted-foreground">Stored readback, not independent content or signature verification.</p>
+                </details>
                 <div className="text-[10px] text-muted-foreground mt-1 font-mono break-all">
                   hash: <span className="text-primary">{r.contentHash.slice(0, 32)}…</span>
                   {r.changeRequestId && <span className="ml-3">CR #{r.changeRequestId}</span>}
@@ -521,7 +529,7 @@ function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
 // ════════════════════════════════════════════════════════════════════════════
 // BASELINES TAB
 // ════════════════════════════════════════════════════════════════════════════
-function BaselinesTab({ projectId, baselines, cis, loading, qc, toast }: any) {
+function BaselinesTab({ projectId, baselines, cis, loading, error, qc, toast }: any) {
   const cmRequest = useCmRequest();
   const [showForm, setShowForm] = useState(false);
   const [diffPair, setDiffPair] = useState<{ a: string; b: string }>({ a: "", b: "" });
@@ -539,7 +547,7 @@ function BaselinesTab({ projectId, baselines, cis, loading, qc, toast }: any) {
       });
     },
     onSuccess: result => {
-      qc.invalidateQueries({ queryKey: ["cm-baselines", projectId] });
+      refreshCm(qc, projectId);
       setShowForm(false);
       setForm({ baselineRef: "", name: "", description: "", baselineType: "functional", notes: "", includeAllReleased: true });
       toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed baseline confirmed; records refreshed" : "Baseline created" });
@@ -556,13 +564,13 @@ function BaselinesTab({ projectId, baselines, cis, loading, qc, toast }: any) {
       });
     },
     onSuccess: result => {
-      qc.invalidateQueries({ queryKey: ["cm-baselines", projectId] });
+      refreshCm(qc, projectId);
       toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed approval confirmed; records refreshed" : "Baseline approved & released" });
     },
     onError: (e: Error) => toast({ title: "CM approval needs review", description: e.message, variant: "destructive" }),
   });
 
-  const releasedCount = cis.filter((c: ConfigItem) => c.status === "released").length;
+  const releasedCount = cis.filter((c: ConfigItem) => c.currentRevId != null).length;
 
   return (
     <div className="space-y-3 mt-4">
@@ -582,13 +590,13 @@ function BaselinesTab({ projectId, baselines, cis, loading, qc, toast }: any) {
         </p>
       )}
 
-      {loading ? (
+      {error ? <ReadError error={error} /> : loading ? (
         <div className="text-sm text-muted-foreground py-6 text-center">Loading…</div>
       ) : baselines.length === 0 ? (
         <EmptyState
           icon={Layers}
           title="No Baselines yet"
-          desc="A Baseline is a frozen, approved snapshot of CIs at specific revisions. Per CMII Principle 6, baselines mark formal release authority — Functional (FBL), Allocated (ABL), Product (PBL), or Operational."
+          desc="Freeze a proposed snapshot of specific CI revisions, then use the existing project approval flow. A snapshot or baseline type alone is not a release authorization or compliance determination."
         />
       ) : (
         <div className="space-y-2">
@@ -660,8 +668,8 @@ function BaselinesTab({ projectId, baselines, cis, loading, qc, toast }: any) {
 
       {/* Create baseline */}
       <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>Freeze New Baseline</DialogTitle></DialogHeader>
+        <DialogContent className="max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
+          <DialogHeader><DialogTitle>Freeze New Baseline</DialogTitle><DialogDescription>Pin released revision references for project baseline review.</DialogDescription></DialogHeader>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-xs">Baseline Ref *</Label>
@@ -712,10 +720,12 @@ function BaselinesTab({ projectId, baselines, cis, loading, qc, toast }: any) {
 }
 
 function DiffPanel({ projectId, a, b }: { projectId: number; a: string; b: string }) {
+  const read = useCmRead();
   const q = useQuery<any>({
-    queryKey: ["cm-diff", projectId, a, b],
-    queryFn: async () => (await fetch(`${API_BASE}/api/projects/${projectId}/cm/baselines/${a}/diff/${b}`, { headers: apiHeaders() })).json(),
+    queryKey: ["cm-diff", projectId, a, b, read.scope], enabled: read.enabled,
+    queryFn: ({ signal }) => read.json(`${API_BASE}/api/projects/${projectId}/cm/baselines/${a}/diff/${b}`, "object", signal),
   });
+  if (q.error) return <ReadError error={q.error} />;
   if (q.isLoading) return <span className="text-[10px] text-muted-foreground ml-2">Computing diff…</span>;
   if (!q.data || q.data.error) return <span className="text-[10px] text-red-300 ml-2">Diff failed</span>;
   const { added = [], removed = [], changed = [], unchanged = [] } = q.data;
@@ -725,6 +735,7 @@ function DiffPanel({ projectId, a, b }: { projectId: number; a: string; b: strin
       <Stat label="Removed"   count={removed.length}   cls="text-red-400" />
       <Stat label="Changed"   count={changed.length}   cls="text-yellow-400" />
       <Stat label="Unchanged" count={unchanged.length} cls="text-muted-foreground" />
+      <p className="col-span-full text-muted-foreground">EVM bridge: {q.data.evmBridge?.changed ? "changed — review pinned bridge entries in the baselines/report" : "unchanged"}. CI counts exclude EVM bridge metadata.</p>
     </div>
   );
 }
@@ -740,7 +751,7 @@ function Stat({ label, count, cls }: { label: string; count: number; cls: string
 // ════════════════════════════════════════════════════════════════════════════
 // REPOS TAB (software CM)
 // ════════════════════════════════════════════════════════════════════════════
-function ReposTab({ projectId, repos, loading, qc, toast, baselines }: any) {
+function ReposTab({ projectId, repos, loading, error, qc, toast, baselines }: any) {
   const cmRequest = useCmRequest();
   const [showForm, setShowForm] = useState(false);
   const [openRepo, setOpenRepo] = useState<Repository | null>(null);
@@ -755,7 +766,7 @@ function ReposTab({ projectId, repos, loading, qc, toast, baselines }: any) {
       });
     },
     onSuccess: result => {
-      qc.invalidateQueries({ queryKey: ["cm-repos", projectId] });
+      refreshCm(qc, projectId);
       setShowForm(false);
       setForm({ name: "", kind: "software", description: "", defaultBranch: "main" });
       toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed repository confirmed; records refreshed" : "Repository created" });
@@ -775,13 +786,13 @@ function ReposTab({ projectId, repos, loading, qc, toast, baselines }: any) {
         </Button>
       </div>
 
-      {loading ? (
+      {error ? <ReadError error={error} /> : loading ? (
         <div className="text-sm text-muted-foreground py-6 text-center">Loading…</div>
       ) : repos.length === 0 ? (
         <EmptyState
           icon={FolderGit2}
           title="No Repositories yet"
-          desc="Software, firmware, or config-as-code that you change often deserves git-style version control. Each repo tracks commits (with parent links), branches, and tags. Tags can pin a commit to a CMII baseline for formal release authority."
+          desc="Track repository metadata, commits with parent links, branches and tags. A tag may link to a project baseline; that link alone is not release approval, a Git service or a complete content backup."
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -811,8 +822,8 @@ function ReposTab({ projectId, repos, loading, qc, toast, baselines }: any) {
 
       {/* Create repo */}
       <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>New Repository</DialogTitle></DialogHeader>
+        <DialogContent className="max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto">
+          <DialogHeader><DialogTitle>New Repository</DialogTitle><DialogDescription>Register repository metadata; this does not provision a Git server.</DialogDescription></DialogHeader>
           <div className="space-y-3">
             <div>
               <Label className="text-xs">Name *</Label>
@@ -857,21 +868,22 @@ function ReposTab({ projectId, repos, loading, qc, toast, baselines }: any) {
 
 function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any) {
   const cmRequest = useCmRequest();
+  const read = useCmRead();
   const [commitForm, setCommitForm] = useState({ branch: repo.defaultBranch, message: "", treeText: "", signedOffBy: "" });
   const [tagForm, setTagForm] = useState({ name: "", commitHash: "", message: "", baselineId: "" });
   const [branchForm, setBranchForm] = useState({ name: "", fromBranch: repo.defaultBranch });
 
   const logQ = useQuery<Commit[]>({
-    queryKey: ["cm-log", repo.id],
-    queryFn: async () => (await fetch(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/log`, { headers: apiHeaders() })).json(),
+    queryKey: ["cm-log", projectId, repo.id, read.scope], enabled: read.enabled,
+    queryFn: ({ signal }) => read.json(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/log`, "array", signal),
   });
   const branchQ = useQuery<Branch[]>({
-    queryKey: ["cm-branches", repo.id],
-    queryFn: async () => (await fetch(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/branches`, { headers: apiHeaders() })).json(),
+    queryKey: ["cm-branches", projectId, repo.id, read.scope], enabled: read.enabled,
+    queryFn: ({ signal }) => read.json(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/branches`, "array", signal),
   });
   const tagQ = useQuery<Tag[]>({
-    queryKey: ["cm-tags", repo.id],
-    queryFn: async () => (await fetch(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/tags`, { headers: apiHeaders() })).json(),
+    queryKey: ["cm-tags", projectId, repo.id, read.scope], enabled: read.enabled,
+    queryFn: ({ signal }) => read.json(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/tags`, "array", signal),
   });
 
   const commitMut = useMutation({
@@ -889,9 +901,7 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
       });
     },
     onSuccess: result => {
-      qc.invalidateQueries({ queryKey: ["cm-log", repo.id] });
-      qc.invalidateQueries({ queryKey: ["cm-branches", repo.id] });
-      qc.invalidateQueries({ queryKey: ["cm-repos", projectId] });
+      refreshCm(qc, projectId);
       setCommitForm({ branch: repo.defaultBranch, message: "", treeText: "", signedOffBy: "" });
       toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed commit confirmed; records refreshed" : "Commit recorded" });
     },
@@ -908,7 +918,7 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
       });
     },
     onSuccess: result => {
-      qc.invalidateQueries({ queryKey: ["cm-branches", repo.id] });
+      refreshCm(qc, projectId);
       setBranchForm({ name: "", fromBranch: repo.defaultBranch });
       toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed branch confirmed; records refreshed" : "Branch created" });
     },
@@ -928,7 +938,7 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
       });
     },
     onSuccess: result => {
-      qc.invalidateQueries({ queryKey: ["cm-tags", repo.id] });
+      refreshCm(qc, projectId);
       setTagForm({ name: "", commitHash: "", message: "", baselineId: "" });
       toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed tag confirmed; records refreshed" : "Tag created" });
     },
@@ -948,9 +958,10 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
             <span className="font-mono">{repo.name}</span>
             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-border bg-muted/20 text-muted-foreground uppercase">{repo.kind}</span>
           </DialogTitle>
-          <p className="text-xs text-muted-foreground">{repo.description || "No description."}</p>
+          <DialogDescription>{repo.description || "Repository metadata history."} Inspect stored trees and baseline links; protected flags do not enforce a branch policy.</DialogDescription>
         </DialogHeader>
 
+        {(logQ.error || branchQ.error || tagQ.error) && <ReadError error={logQ.error ?? branchQ.error ?? tagQ.error} />}
         {/* New Commit */}
         <div className="rounded-lg border border-border/50 bg-muted/10 p-3 space-y-2">
           <p className="text-[10px] font-mono uppercase tracking-wider text-primary font-bold flex items-center gap-1">
@@ -980,7 +991,7 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
           <div className="flex gap-2 items-center">
             <Input
               className="h-8 text-xs flex-1"
-              placeholder="Signed-off-by (CMII Principle 5: independent reviewer email)"
+              placeholder="Reviewer attribution (self-reported, not approval)"
               value={commitForm.signedOffBy}
               onChange={e => setCommitForm(f => ({ ...f, signedOffBy: e.target.value }))}
             />
@@ -1023,11 +1034,11 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
             </p>
             <div className="space-y-1 max-h-32 overflow-y-auto">
               {tags.map(t => (
-                <div key={t.id} className="text-[11px] font-mono flex items-center gap-2">
+                <div key={t.id} className="text-[11px] font-mono flex flex-wrap items-center gap-2 break-all">
                   <TagIcon className="w-2.5 h-2.5 text-yellow-400" />
                   <span className="font-bold text-foreground">{t.name}</span>
                   <span className="text-[10px] text-primary ml-auto">{t.commitHash.slice(0, 10)}</span>
-                  {t.baselineId && <span className="text-[9px] text-violet-400" title="Pinned to baseline">⚓</span>}
+                  {t.baselineId && <span className="text-[9px] text-violet-400">Baseline {baselines.find((b: Baseline) => b.id === t.baselineId)?.baselineRef ?? `#${t.baselineId}`} (metadata link only)</span>}
                 </div>
               ))}
             </div>
@@ -1036,14 +1047,14 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
                 <Input className="h-7 text-[11px] font-mono flex-1" placeholder="v1.0.0" value={tagForm.name} onChange={e => setTagForm(f => ({ ...f, name: e.target.value }))} />
                 <Select value={tagForm.commitHash} onValueChange={v => setTagForm(f => ({ ...f, commitHash: v }))}>
                   <SelectTrigger className="h-7 text-[11px] w-32"><SelectValue placeholder="commit" /></SelectTrigger>
-                  <SelectContent>{log.slice(0, 20).map(c => <SelectItem key={c.id} value={c.commitHash}>{c.commitHash.slice(0, 10)}</SelectItem>)}</SelectContent>
+                  <SelectContent>{log.map(c => <SelectItem key={c.id} value={c.commitHash}>{c.commitHash.slice(0, 10)}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="flex gap-1">
-                <Select value={tagForm.baselineId} onValueChange={v => setTagForm(f => ({ ...f, baselineId: v }))}>
+                <Select value={tagForm.baselineId || "none"} onValueChange={v => setTagForm(f => ({ ...f, baselineId: v === "none" ? "" : v }))}>
                   <SelectTrigger className="h-7 text-[11px] flex-1"><SelectValue placeholder="Pin to baseline (optional)" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
                     {(baselines ?? []).map((b: Baseline) => <SelectItem key={b.id} value={String(b.id)}>{b.baselineRef} {b.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -1072,6 +1083,10 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
                     <span className="text-[10px] text-muted-foreground ml-auto">{new Date(c.createdAt).toLocaleString()}</span>
                   </div>
                   <p className="text-foreground mt-1">{c.message}</p>
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-primary">Recorded commit tree</summary>
+                    <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded border border-border/40 p-2">{JSON.stringify(c.treeJson ?? null, null, 2)}</pre>
+                  </details>
                   <div className="text-[10px] text-muted-foreground mt-1 flex flex-wrap gap-3">
                     <span>by {c.authorEmail}</span>
                     {c.changeRequestId && <span>CR #{c.changeRequestId}</span>}
@@ -1095,9 +1110,10 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
 // RECORDS PLAN TAB
 // ════════════════════════════════════════════════════════════════════════════
 function RecordsTab({ projectId }: { projectId: number }) {
+  const read = useCmRead();
   const previewQ = useQuery<{ markdown: string; counts: any }>({
-    queryKey: ["cm-records-preview", projectId],
-    queryFn: async () => (await fetch(`${API_BASE}/api/projects/${projectId}/cm/records-export?format=json`, { headers: apiHeaders() })).json(),
+    queryKey: ["cm-records-preview", projectId, read.scope], enabled: read.enabled,
+    queryFn: ({ signal }) => read.json(`${API_BASE}/api/projects/${projectId}/cm/records-export?format=json`, "object", signal),
   });
 
   return (
@@ -1107,9 +1123,9 @@ function RecordsTab({ projectId }: { projectId: number }) {
           <ScrollText className="w-4 h-4 text-primary" /> Records Management Plan Export
         </h3>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Auto-generated Markdown report covering CMII Principles 1, 2, 4, 6, 7 — Configuration Identification,
-          Status Accounting, Baselines, Software CM, and Change Authority. Drop the .md into your physical
-          records-management binder, or convert to PDF for archival.
+          Download a coherent project configuration-status report for records review.
+          This report does not adopt a retention schedule, appoint a records custodian, place a legal hold,
+          authorize destruction or prove complete audit capture. Retain it with your separately approved records policy.
         </p>
         {previewQ.data?.counts && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
@@ -1120,19 +1136,14 @@ function RecordsTab({ projectId }: { projectId: number }) {
           </div>
         )}
         <div className="mt-3">
-          <a
-            href={`${API_BASE}/api/projects/${projectId}/cm/records-export`}
-            className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono font-bold rounded border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
-          >
-            <Download className="w-3.5 h-3.5" /> Download .md
-          </a>
+          <RecordsDownload projectId={projectId} label="Download .md" />
         </div>
       </div>
 
       {/* Live preview */}
       <div className="rounded-xl border border-border/50 bg-card/40 p-4">
         <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground font-bold mb-2">Live Preview</p>
-        {previewQ.isLoading ? (
+        {previewQ.error ? <ReadError error={previewQ.error} /> : previewQ.isLoading ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : (
           <pre className="text-[10px] font-mono whitespace-pre-wrap leading-relaxed bg-background/50 p-3 rounded border border-border/40 max-h-[600px] overflow-y-auto">
@@ -1145,9 +1156,7 @@ function RecordsTab({ projectId }: { projectId: number }) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// AUDIT TRAIL TAB — surfaces the cm.* events written by audit() in cm.ts
-// (Sweep 30). Closes CMII Principle 7 (Status Accounting) by giving humans
-// a live UI view of every change-authority decision, not just the .md export.
+// AUDIT TRAIL TAB — retained CM primary receipts and secondary events
 // ════════════════════════════════════════════════════════════════════════════
 type AuditEvent = {
   id: number;
@@ -1165,17 +1174,17 @@ const EVENT_CFG: Record<string, { label: string; cls: string; icon: any }> = {
   "cm.revision.drafted":      { label: "Revision Drafted",     cls: "border-yellow-500/30 bg-yellow-500/10 text-yellow-300", icon: FilePlus2 },
   "cm.baseline.created":      { label: "Baseline Created",     cls: "border-violet-500/30 bg-violet-500/10 text-violet-300", icon: Layers },
   "cm.baseline.approved":     { label: "Baseline Approved",    cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300", icon: ShieldCheck },
-  "cm.repository.created":    { label: "Repository Created",   cls: "border-blue-500/30 bg-blue-500/10 text-blue-300",       icon: FolderGit2 },
+  "cm.repo.created":          { label: "Repository Created",   cls: "border-blue-500/30 bg-blue-500/10 text-blue-300",       icon: FolderGit2 },
   "cm.commit.created":        { label: "Commit Created",       cls: "border-cyan-500/30 bg-cyan-500/10 text-cyan-300",       icon: GitCommit },
   "cm.branch.created":        { label: "Branch Created",       cls: "border-blue-500/30 bg-blue-500/10 text-blue-300",       icon: GitBranch },
   "cm.tag.created":           { label: "Tag Created",          cls: "border-orange-500/30 bg-orange-500/10 text-orange-300", icon: TagIcon },
 };
 
 function AuditTab({ projectId }: { projectId: number }) {
+  const read = useCmRead();
   const auditQ = useQuery<AuditEvent[]>({
-    queryKey: ["cm-audit", projectId],
-    queryFn: async () =>
-      (await fetch(`${API_BASE}/api/projects/${projectId}/cm/audit?limit=200`, { headers: apiHeaders() })).json(),
+    queryKey: ["cm-audit", projectId, read.scope], enabled: read.enabled,
+    queryFn: ({ signal }) => read.json(`${API_BASE}/api/projects/${projectId}/cm/audit?limit=200`, "array", signal),
     refetchInterval: 15000,
   });
   const events = auditQ.data ?? [];
@@ -1195,10 +1204,15 @@ function AuditTab({ projectId }: { projectId: number }) {
           <span className="text-xs text-muted-foreground font-normal">({events.length} events)</span>
         </h3>
         <span className="text-[10px] font-mono text-muted-foreground">
-          CMII Principle 7 · auto-refresh 15s
+          Latest 200 records · auto-refresh 15s
         </span>
       </div>
 
+      <p className="text-xs text-muted-foreground" role="note">
+        Primary transaction receipts and secondary best-effort events are distinct records, not distinct actions.
+        This view does not verify signatures or prove complete capture. Denied and rolled-back CM attempts
+        are not retained by the primary CM protocol yet; an empty view is not evidence that no attempts occurred.
+      </p>
       {/* Counter strip */}
       {events.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -1214,13 +1228,13 @@ function AuditTab({ projectId }: { projectId: number }) {
         </div>
       )}
 
-      {auditQ.isLoading ? (
+      {auditQ.error ? <ReadError error={auditQ.error} /> : auditQ.isLoading ? (
         <div className="text-sm text-muted-foreground py-6 text-center">Loading…</div>
       ) : events.length === 0 ? (
         <EmptyState
           icon={Activity}
           title="No audit events yet"
-          desc="Every CMII action — CI created, revision released, baseline approved, commit pushed — is auto-logged here with author, timestamp, and full metadata. Create a configuration item or release a revision to see the trail populate."
+          desc="No retained records were returned in this read window. Missing, failed or unconfigured capture cannot be inferred to mean no activity."
         />
       ) : (
         <div className="rounded-xl border border-border/50 overflow-x-auto">
@@ -1236,7 +1250,8 @@ function AuditTab({ projectId }: { projectId: number }) {
             </thead>
             <tbody className="divide-y divide-border/40">
               {events.map((e) => {
-                const cfg = EVENT_CFG[e.eventType] ?? { label: e.eventType, cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300", icon: Activity };
+                const governance = e.metadata?.governance;
+                const cfg = EVENT_CFG[e.eventType] ?? { label: governance ? `${governance.actionType} · ${governance.phase}` : e.eventType, cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300", icon: Activity };
                 const Icon = cfg.icon;
                 const md = e.metadata ?? {};
                 // Pull a useful "subject" string from common metadata fields
@@ -1261,8 +1276,11 @@ function AuditTab({ projectId }: { projectId: number }) {
                       <span className={cn("text-[10px] font-mono px-1.5 py-0.5 rounded border inline-flex items-center gap-1", cfg.cls)}>
                         <Icon className="w-2.5 h-2.5" /> {cfg.label}
                       </span>
+                      <p className="text-[10px] text-muted-foreground mt-1">
+                        {governance ? `Primary receipt · ${governance.outcome} · not verified here` : "Secondary event · best effort"}
+                      </p>
                     </td>
-                    <td className="px-3 py-2 text-[10px] text-muted-foreground font-mono">{e.userEmail ?? "system"}</td>
+                    <td className="px-3 py-2 text-[10px] text-muted-foreground font-mono break-all">{e.userEmail ?? governance?.actor ?? "not recorded"}</td>
                     <td className="px-3 py-2">
                       <div className="font-mono text-xs">{subject}</div>
                       {bridge && (
@@ -1292,6 +1310,32 @@ function AuditTab({ projectId }: { projectId: number }) {
 }
 
 // ── Empty state ────────────────────────────────────────────────────────────
+function ReadError({ error }: { error: unknown }) {
+  return <p role="alert" className="text-sm border border-amber-500/40 text-amber-200 p-3 rounded">
+    {error instanceof Error ? error.message : "CM records unavailable. No empty result inferred."}
+  </p>;
+}
+
+function RecordsDownload({ projectId, label }: { projectId: number; label: string }) {
+  const read = useCmRead();
+  const { toast } = useToast();
+  const [busy, setBusy] = useState(false);
+  return <Button size="sm" variant="outline" disabled={busy || !read.enabled} onClick={async () => {
+    setBusy(true);
+    try {
+      const text = await read.markdown(`${API_BASE}/api/projects/${projectId}/cm/records-export`);
+      const url = URL.createObjectURL(new Blob([text], { type: "text/markdown;charset=utf-8" }));
+      try {
+        const link = document.createElement("a");
+        link.href = url; link.download = `records-mgmt-plan-project-${projectId}.md`;
+        document.body.append(link); link.click(); link.remove();
+      } finally { URL.revokeObjectURL(url); }
+    } catch (error) {
+      toast({ title: "Records export unavailable", description: error instanceof Error ? error.message : "No report downloaded.", variant: "destructive" });
+    } finally { setBusy(false); }
+  }}><Download className="w-3.5 h-3.5 mr-2" />{busy ? "Preparing report…" : label}</Button>;
+}
+
 function EmptyState({ icon: Icon, title, desc }: any) {
   return (
     <div className="rounded-xl border border-dashed border-border/60 bg-card/20 p-8 text-center">

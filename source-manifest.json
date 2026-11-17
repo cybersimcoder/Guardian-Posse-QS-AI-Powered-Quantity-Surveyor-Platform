@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "eec757b39a2939552d97c8f73ae0ad6930c1ed19",
+  "workspaceCommit": "604d23e153abd77f8a9c3fa607ccabbf452cad0f",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "92297b636348c4fed5dbf7855b42db78b9556b410816e5e2325258fc031af2fa",
+  "inventorySha256": "398e1f8a8969b54579d0e272df0ace0e1322aade662bb06ec140efaaaf9fa651",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -4949,8 +4949,8 @@
     {
       "path": "artifacts/api-server/src/routes/cm.postgres.test.ts",
       "mode": "100644",
-      "bytes": 18940,
-      "sha256": "8512ca264c9c7a831e95938e960c863ae2b925c58113aae2546a51a3477a5f30"
+      "bytes": 30308,
+      "sha256": "dd4bbd3d3968711023ed9296822e3892a244cb729986aaa1c92e7487bf4c2714"
     },
     {
       "path": "artifacts/api-server/src/routes/cm.smoke.test.ts",
@@ -4961,8 +4961,8 @@
     {
       "path": "artifacts/api-server/src/routes/cm.ts",
       "mode": "100644",
-      "bytes": 52483,
-      "sha256": "21530d59b221a3eac8d805b881028695fe27dd8ec224b514d9382b4db67caa73"
+      "bytes": 60815,
+      "sha256": "c600e767dc4edcc442910d4854b51ff7aac5ed1665980e7e0a43367c4dc56121"
     },
     {
       "path": "artifacts/api-server/src/routes/cmg.ts",
@@ -19491,6 +19491,18 @@
       "sha256": "0cfda36e2825f6ee55902a4eaeeeda8f535191b415665050ecc9404a87352782"
     },
     {
+      "path": "artifacts/guardian-qs/src/hooks/use-cm-read.test.ts",
+      "mode": "100644",
+      "bytes": 3927,
+      "sha256": "44fd1340b568b100958b5d046759c428bc7a477f47954d040446e07702f59938"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/hooks/use-cm-read.ts",
+      "mode": "100644",
+      "bytes": 2236,
+      "sha256": "3a6adf902244bef3b928235c9c85dc24848773af50110f9c57fe0615869eb1ca"
+    },
+    {
       "path": "artifacts/guardian-qs/src/hooks/use-cm-request.ts",
       "mode": "100644",
       "bytes": 1227,
@@ -20063,14 +20075,14 @@
     {
       "path": "artifacts/guardian-qs/src/lib/cm-request.test.ts",
       "mode": "100644",
-      "bytes": 12381,
-      "sha256": "b1118acf486f7f40dd9ed42c8eb6475196e9079136c191ff8126c52da3e46d2b"
+      "bytes": 12388,
+      "sha256": "cba12e55ca94ea5caeaa38614c44b20913b912140f3e0a3437a4dbcd262d24e1"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/cm-request.ts",
       "mode": "100644",
-      "bytes": 5564,
-      "sha256": "2c0c7aca916e8385400e1d023e8ca6556dcfcd53c3817c5aeee8ce464bced8f2"
+      "bytes": 5690,
+      "sha256": "2deccc74eac1efce4568d2ab0ffb3063e7f16de2b2886dab175ef160f1f7d9c1"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/cmmc-scorecard-pdf.tsx",
@@ -23591,14 +23603,14 @@
     {
       "path": "artifacts/guardian-qs/src/pages/project/cm-vault.operation.test.tsx",
       "mode": "100644",
-      "bytes": 6942,
-      "sha256": "dbb75dd48fba41d5275c1c42c612bdc2a476dcd96bd36f06235ce896d13ff344"
+      "bytes": 11682,
+      "sha256": "c1b2e00f497f88055e6fe553c1603944cf75a26bf68d0de529232bbf30f2fc2f"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/project/cm-vault.tsx",
       "mode": "100644",
-      "bytes": 73075,
-      "sha256": "be14a169943004c5d6ed42b7e228f605a78670f49b47e0365bbbbe646e5124ad"
+      "bytes": 77270,
+      "sha256": "089b51f4412cd2a3b1a74c1e374de18cdae7ce3582608d15db3b382089e5aaa2"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/project/compliance-trail.tsx",
@@ -40271,8 +40283,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 307626,
-      "sha256": "f60d119deab000e4d2824dc525306ebdb6f416995d5bcccdf58a12dcd1c331c8"
+      "bytes": 313599,
+      "sha256": "38d82802986aa92d2168c89cdfb47bc05cb9fdf824fa99f39d01ea8817680b5d"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -56492,5 +56504,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "CM client retained operation-key custody, explicit reconciliation and offline no-resume guards"
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }

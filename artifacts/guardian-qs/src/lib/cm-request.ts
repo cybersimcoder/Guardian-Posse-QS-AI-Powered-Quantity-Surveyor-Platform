@@ -66,7 +66,8 @@ export async function sendCmRequest(
     let value: Record<string, unknown>;
     try {
       response = await deps.fetch(url, {
-        ...init, credentials: "omit",
+        // Protected same-origin gateways need their routing cookie; API authority still requires the verified bearer.
+        ...init, credentials: "same-origin",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, "Idempotency-Key": operation.id },
       });
       value = await response.json();

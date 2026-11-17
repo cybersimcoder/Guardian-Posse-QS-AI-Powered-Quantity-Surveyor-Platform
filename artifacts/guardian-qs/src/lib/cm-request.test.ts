@@ -23,7 +23,7 @@ describe("retained CM client operations", () => {
       const id = new Headers(r?.headers).get("Idempotency-Key")!;
       expect(stored()).toContain(id);
       for (const value of ["private-fixture", "fixture-token", actor.actor, actor.identity]) expect(stored()).not.toContain(value);
-      expect(r?.credentials).toBe("omit");
+      expect(r?.credentials).toBe("same-origin");
       return Response.json({ id: 1 }, { headers: { "X-CM-Operation-Id": id } });
     });
     expect(await sendCmRequest(url, init, deps)).toEqual({ reconciled: false, cleanupWarning: false });
