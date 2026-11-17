@@ -139,6 +139,90 @@ project access. A passing login/users test alone can no longer qualify a future
 candidate. The complete disposable-database qualification was **not rerun**
 against the installed VM or a new candidate in this checkpoint.
 
+### Locally qualified project-API successor
+
+An independently prepared API successor has manifest SHA-256:
+`a7338909369d16d916b7cd9c286ba6bc81747646d0afa8de1bc461b3bf2a737a`.
+Its directory is
+`generated-artifacts/gp-cloud-project-audit-api-candidate`.
+It has **not been installed or admitted on the VM**.
+
+The existing Google KMS publisher key signed this exact manifest once.
+Cloud Shell verified the DER signature using its public key. Independent
+workspace verification then checked the pinned public-key fingerprint, the
+signature, all 11 components' manifested files, and rejection of an altered
+manifest. Evidence:
+`generated-artifacts/cloudshell-browser-qa/project-api-publisher-verification.json`.
+This is publisher/file verification, **not** target-runtime qualification or
+application promotion.
+
+The canonical source correction:
+
+- Admits active, currently unchanged VM-local account subjects for a deliberately
+  restricted project adapter; it does not change the legacy token verifier into
+  a universal platform-token verifier.
+- Stores project ownership as `vm-local:<account UUID>`, not the account email.
+  Identical hosted/local email addresses do not join project inventories.
+- Rechecks account activation and role against the database on each admitted
+  project request. Viewers cannot write; operators cannot delete; local roles
+  never become hosted/legacy admin or Clerk identity.
+- Dispatches these operations before unrelated legacy routers' unscoped admin
+  middleware. The first exact-build test caught this second blocker after
+  token-level tests had passed.
+- Removes request-time audit schema creation from the dedicated cloud build.
+  Its runtime role intentionally has no DDL authority. Actual audit/receipt
+  inserts remain mandatory attempts and still report missing-schema/write
+  failures rather than silently claiming collection.
+
+Admission currently covers project list/create, subject-owned project
+read/update/delete, and subject-owned project statistics. Other project
+subresources and unrelated protected operations return an explicit denial
+pending their own ownership/authority review. This is **not** qualification of
+the full QS workflow, Composer workspace creation, or all applications.
+Imported projects will need an explicit approved local-subject mapping.
+
+Verification completed:
+
+- 85 focused API tests passed; API typecheck passed.
+- The replacement cloud API build completed with closed public setup and
+  automatic startup/schema/seed/worker suppression retained.
+- The final exact archive passed two cold-boot cycles with a disposable
+  PostgreSQL instance, a DML-only runtime role, and no external network route.
+  Both roles read their own seeded projects and did not see matching-email
+  hosted projects. Viewer writes and cross-owner read/write/delete were denied.
+  Create/edit/restart/readback/delete and post-delete denial passed.
+- Database schema and known seed counts stayed unchanged. Operational audit
+  rows and local-subject receipts were actually retained. Audit signing was
+  **not** qualified; no fixture signing authority was invented.
+- Six successor-preparation guard tests and seven isolation/readback tests
+  passed. The successor reuses the independently verified prior production
+  dependency tree only after checking dependency declarations are unchanged;
+  all ten browser payloads remain unchanged.
+
+Retained local report:
+`generated-artifacts/workspace-governance-pr/generated-artifacts/cloud-api-cold-boot-report.json`.
+That report is bound to the exact candidate digest. Its local runtime was
+Node `v20.20.0` and PostgreSQL `16.10`; it does **not** qualify the VM's separately
+pinned Node binary or exact PostgreSQL version.
+
+The previous automation browser session had expired. After a new operator
+Google sign-in handoff, the existing project and running VM were freshly
+observed. Cloud Shell reattached, the existing port-8080 listener remained
+present, and its health route reported installed web manifest
+`ecb1419c84273580d815031fbb2c0372794f53d334b04a9d0b79edbc44416072`.
+No tunnel/service restart or VM modification was needed for that access check.
+
+The new signed successor still needs a separately
+qualified account/database-preserving **API-capable** promotion controller,
+target-runtime checks, rollback qualification, and real browser acceptance.
+The existing web-only updater must not be used to imply or perform an API
+upgrade, and first-install provisioning must not be repeated.
+
+The source-only change export is retained at
+`scripts/cloud/project-api-source.patch` for the pinned canonical source
+worktree. It includes the repair and its tests without unrelated worktree
+changes; it is not a signed installation controller.
+
 ## Not yet production acceptance
 
 The installed correction is **not yet production-qualified**. Still required:

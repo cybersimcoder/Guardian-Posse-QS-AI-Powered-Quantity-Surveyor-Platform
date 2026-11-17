@@ -280,6 +280,30 @@ not just its account banner, session endpoint, or counters. Keep local subjects
 distinct from hosted ownership; never repair this mismatch by forging legacy
 tokens in a gateway or joining identities by email.
 
+Route separately admitted VM-local operations through an explicitly bounded
+adapter rather than granting legacy administration to traverse the inherited
+router stack.
+
+**Why:** An exact-build disposable-database check admitted a local project
+identity successfully, but an unrelated router's unscoped admin middleware
+still rejected the request. Token-level tests alone did not detect that
+downstream interception.
+
+**How to apply:** Test the real router graph with both ordinary and elevated
+local roles, keeping unrelated operations denied until their ownership model is
+reviewed. Local role names do not grant hosted identity or legacy authority.
+
+Least-privilege cloud audit collection must not depend on request-time DDL.
+
+**Why:** With the deliberately restricted database role, schema initialization
+inside completion auditing failed before retaining the request or its receipt.
+A successful business request was therefore not evidence of retained auditing.
+
+**How to apply:** Prepare schemas through the independently admitted installation
+path. Runtime collection must attempt real transactional writes and report
+failure explicitly; never repair it by granting schema privileges, skipping
+collection, or treating unsigned fixture receipts as signing qualification.
+
 If the operator cannot find the Cloud Shell terminal's Upload control, use
 **Open Editor → Explorer → right-click the home folder → Upload Files**.
 Keep subsequent operator commands self-contained.
