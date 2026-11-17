@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "82e6adf8fc562d5cd59a2e30af186cf50dcfb7d3",
+  "workspaceCommit": "8914e798a7a005a310e753a48dd1bf36e50cbc75",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "f74f6d8c14aaf6a84111c4325f9e7eb50502b1b445aaaa95945db4f9bc32a0a6",
+  "inventorySha256": "07850ca211e2b7c78510d6ed43a83e3806a1211e38b980d72a3f9b9c972e32ef",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -55719,10 +55719,28 @@
       "sha256": "4cab4521819f93e453fa4275cb59eae274405ab52a2aae9a3f111f9923950aa1"
     },
     {
+      "path": "scripts/training/mac-training-preflight-readonly.cjs",
+      "mode": "100644",
+      "bytes": 10188,
+      "sha256": "88275d101e3d4d108806f03e26aa8134827f91c20bec7de06d5ebf4e4274267f"
+    },
+    {
+      "path": "scripts/training/mac-training-preflight-readonly.test.cjs",
+      "mode": "100644",
+      "bytes": 11927,
+      "sha256": "040762c2c836ccb6e55b8dca70146497fb5c87fb76b0a48b14f725798d05b3e5"
+    },
+    {
       "path": "scripts/training/README.md",
       "mode": "100644",
-      "bytes": 4495,
-      "sha256": "0c70d386ed2b0a6c10409e07da0587f7346899e8f3ad82fd56d2f8c6d531071d"
+      "bytes": 6620,
+      "sha256": "ffa64a1892f6f9656eb0a4ddcb8d3b22d0e5127a33c3217508345ae43fb216fb"
+    },
+    {
+      "path": "scripts/training/render-mac-training-preflight.cjs",
+      "mode": "100644",
+      "bytes": 9454,
+      "sha256": "c4083104215a7bd2a0b09b8fd659a42125c6f8e97326ade5ea3358131042dc37"
     },
     {
       "path": "scripts/tsconfig.json",

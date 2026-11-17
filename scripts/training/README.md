@@ -1,5 +1,43 @@
 # Jacob and Kojie: GP specialist preparation
 
+## Read-only Mac training preflight
+
+`mac-training-preflight-readonly.cjs` is a standalone metadata observer, not a
+trainer, installer, repair or an alternative installation SOP. It requires an
+existing Node executable and does not change the working Hub or agents.
+
+```sh
+node --test scripts/training/mac-training-preflight-readonly.test.cjs
+node scripts/training/render-mac-training-preflight.cjs mac-training-preflight-new-handoff
+```
+
+The generated self-contained `gp-mac-training-preflight.html` contains numbered
+operator instructions, the exact source, its unsigned SHA-256 pin, an optional
+source download and a readable recovery command. The command verifies the
+embedded observer before running it in memory. It reads the explicitly
+downloaded handoff, but does not write another script or execute HTML scripts.
+There is no network-transfer or successful-download claim.
+
+The observer checks native Apple Silicon Node and non-root execution, observes
+memory/free-space metadata and accepts optional explicitly chosen canonical
+model, Python and site-packages paths. It does not search the home directory,
+read application/configuration/model bodies, run Python, import MLX, load the GPU,
+start subprocesses, contact a server, query a database, repair permissions,
+install tools, sign a target or run training. Optional package inspection reads
+at most 2,049 directory entries and returns only selected package metadata.
+Standard weight-file absence is an unknown layout, not proven model corruption.
+
+All outputs remain **NOT_READY**, even with every metadata prerequisite observed.
+Exit code 2 is expected. Exit 64 means stopped. The report is an unsigned local
+observation, not authenticated target admission, an MLX execution test, resource
+qualification, source approval, actual model training or installed-agent
+acceptance. Keep those gates separate. The OS and Node necessarily read their
+own runtime/observer code; the observer does not request application-file reads
+or writes. Downloading the handoff or explicitly saving stdout is the operator's
+separate file-storage action.
+
+## GP curriculum candidate
+
 This prepares **draft training material**, not trained weights or an activated
 assistant. Jacob is the intended LSOA display name; Kojie is the platform agent.
 The working Mac, existing identities, runtime reference pack, credentials and

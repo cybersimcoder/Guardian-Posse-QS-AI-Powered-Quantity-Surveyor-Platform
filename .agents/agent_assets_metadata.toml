@@ -5128,3 +5128,17 @@ mtime_ms = 1794935768273
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58ffd93b-018e-42b4-b658-dfe60edfd590/750f2460-9b89-4754-aefa-bb97accc3325"
 storage_version_token = "1794936033333891"
 content_type = "text/html"
+
+[[outputs]]
+id = "hjAqVBCm_VjR19VBeCzpH"
+uri = "file://generated-artifacts/mac-training-preflight-readonly/gp-mac-training-preflight.html"
+type = "html"
+title = "Read-only Mac training preflight — operator handoff"
+description = "Save as gp-mac-training-preflight.html in Downloads. Includes the exact observer, integrity pin and verified Terminal command. No installs, restarts, model loading or training. Prepared and tested locally, not executed on your Mac."
+logical_id = "27b19521-bebb-4ae5-90a0-bfe17353ed1f"
+content_hash = "sha256:053b8666de6b6b144cdafcaaa65448d4cc3b30e86e275edf2f45266ab6964a6b"
+size = 46537
+mtime_ms = 1794936848417
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/27b19521-bebb-4ae5-90a0-bfe17353ed1f/b18dfa93-b118-4c05-8629-e9f78f28ca56"
+storage_version_token = "1794937002527467"
+content_type = "text/html"
