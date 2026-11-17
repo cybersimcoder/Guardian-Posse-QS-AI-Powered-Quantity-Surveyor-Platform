@@ -32,16 +32,48 @@ before extraction and execution. No initial account/database provisioning or
 data import ran.
 
 The Cloud Shell connection subsequently expired. Reconnecting recovered the
-successful exit marker, but later independent IAP service queries failed with
-invalid authentication credentials. The final Google sign-in handoff timed
-out. Fresh independent service readback and signed-in Projects verification
-therefore remain pending; do not rerun the successful launcher to fix access.
+successful exit marker. Initial independent IAP service queries failed with
+expired credentials, but the later owner-only acceptance check below
+successfully read the actual service states. Signed-in Projects verification
+remains pending; do not rerun the successful launcher to fix access.
 Host boot is still disabled, no projects were imported, and the installation
 is not yet production-qualified. The temporary private transport object and
 local grant-bearing helper were removed after the verified download.
 
 Evidence:
 `generated-artifacts/cloudshell-browser-qa/project-api-live-installation.json`.
+
+## Owner-only launch stage
+
+The operator selected **You only** for the first launch stage. This does not
+admit internal operators or customers, open public access, enable host boot,
+or waive the existing gates before the separately approved project import.
+
+Fresh authenticated IAP readback independently confirmed, in command order:
+
+1. Previous API `gp-cloud-app-a9a8f784c155.service`: **inactive**.
+2. Current API `gp-cloud-app-a7338909369d.service`: **active**.
+3. Browser `gp-cloud-browser-ecb1419c8427.service`: **active**.
+
+A Cloud Shell loopback-only forward returned HTTP 200 from `__gp_health`,
+status `private-web-ready`, with the expected browser manifest. The actual
+private preview then rendered the Guardian QS VM-local login gate. Anonymous
+`/api/projects` returned 401, as expected. This is service/access-path evidence,
+not successful authentication or Projects acceptance.
+
+The VM-local login handoff timed out; no credentials were entered by the agent.
+An authenticated project-list request, reload persistence, and workflow
+readback remain unverified. Stage 1 is **awaiting owner sign-in**, not fully
+accepted. No installation rerun, service restart, new user, project-data write,
+project import or boot change was performed during this check.
+
+The verified preview origin is:
+`https://8080-cs-909785144938-default.cs-us-central1-pits.cloudshell.dev/`.
+It depends on the owner's authenticated Cloud Shell session and private
+forward; it is not a permanent public launch URL.
+
+Evidence:
+`generated-artifacts/cloudshell-browser-qa/owner-stage-one-acceptance.json`.
 
 ## Earlier browser-only correction (historical)
 

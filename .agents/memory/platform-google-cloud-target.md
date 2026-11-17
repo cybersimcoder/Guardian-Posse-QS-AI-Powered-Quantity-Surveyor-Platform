@@ -257,6 +257,17 @@ exercise the real binding report against its actual startup consumer, reject
 older-generation counts, and verify the emitted phase-report identity before
 asking an operator to run the handoff.
 
+The operator selected **You only** for the first staged-launch audience.
+
+**Why:** The explicit launch-audience selection limits initial admission to the
+owner, rather than invited internal operators or a customer pilot.
+
+**How to apply:** Keep the first stage private and owner-only. Do not add users,
+open public access, or treat this selection as acceptance of boot startup,
+recovery readiness, full-product functionality or the pending project import.
+Existing transfer approval remains subject to its schema, ownership, session
+and application-readback gates.
+
 The operator selected **VM-local accounts** for the private Google pilot.
 Keep that identity store separate from hosted accounts and do not copy the
 workspace's hosted authentication credentials.
