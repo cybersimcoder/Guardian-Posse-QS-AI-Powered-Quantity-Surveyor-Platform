@@ -13,6 +13,7 @@ import { auditLogsTable, guardianGovernorReceiptsTable } from "@workspace/db";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { appendHostedGovernorReceipt, verifyHostedGovernorReceipt } from "./hosted-governor-evidence.js";
 import { signAuditRecord, verifyAuditRecord } from "./audit-integrity.js";
+import { sigGenerateKeyPair, toHex } from "./pqcCrypto.js";
 import { canonicalBinding, CODEC_BINDING_SCHEMA, loadCodecArtifactBinding } from "../hosted/codec-artifact-binding.js";
 const sha = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 const input = {
@@ -29,6 +30,8 @@ const expected = {
 };
 let directory: string, binding: ReturnType<typeof loadCodecArtifactBinding>;
 const environmentNames = ["AUDIT_SIGNING_KEY", "AUDIT_REQUIRE_PQC", "AUDIT_HMAC_ALG",
+  "AUDIT_SIGNING_KEY_ID", "AUDIT_SIGNING_KEY_RING", "AUDIT_PQC_SECRET_KEY", "AUDIT_PQC_PUBLIC_KEY",
+  "AUDIT_VERIFY_KEY_REGISTRY", "AUDIT_VERIFY_KEY_REGISTRY_SHA256",
   "EPHEMERAL_DATABASE_TESTS", "GOVERNANCE_TEST_SIGNING_KEY", "AUDIT_KEY_AUTHORITY"];
 let inheritedEnvironment: Map<string, string | undefined>;
 const fixtureKey = randomBytes(48).toString("hex");
@@ -145,6 +148,28 @@ describe("hosted strict evidence (real ephemeral software HMAC, scripted SQL)", 
   it("requires readback authentication rather than returning a successful insertion id", async () => {
     const f = store(); f.hideReadback();
     await expect(appendHostedGovernorReceipt(f.tx, input, binding)).rejects.toThrow(/EVIDENCE_UNAVAILABLE/);
+  });
+  it.each(["revoked", "outside-window"])("rejects a mathematically valid but %s optional PQC projection", async variant => {
+    const pair = sigGenerateKeyPair(), publicKey = toHex(pair.publicKey), fingerprint = sha(Buffer.from(pair.publicKey));
+    vi.stubEnv("AUDIT_PQC_SECRET_KEY", toHex(pair.secretKey));
+    vi.stubEnv("AUDIT_PQC_PUBLIC_KEY", publicKey);
+    const f = store();
+    await appendHostedGovernorReceipt(f.tx, input, binding);
+    const row = f.rows.get(auditLogsTable)![0], integrity = row.metadata.integrity;
+    const issued = Date.parse(integrity.signedAt);
+    const validFrom = new Date(issued - 180_000).toISOString(), validUntil = new Date(issued + 180_000).toISOString();
+    const raw = JSON.stringify({ schema: "gp.audit-verify-key-registry.v1", keys: [
+      { keyId: integrity.keyId, authority: "local", algorithms: [integrity.alg], status: "active", validFrom, validUntil },
+      { keyId: integrity.pqc.keyId, authority: "pqc", algorithms: ["ML-DSA-65"], status: variant === "revoked" ? "revoked" : "retired",
+        validFrom, validUntil: variant === "outside-window" ? new Date(issued - 120_000).toISOString() : validUntil, publicKey, fingerprint },
+    ] });
+    vi.stubEnv("AUDIT_VERIFY_KEY_REGISTRY", raw);
+    vi.stubEnv("AUDIT_VERIFY_KEY_REGISTRY_SHA256", sha(raw));
+    const verification = await verifyAuditRecord(row, integrity);
+    expect(verification.valid).toBe(true);
+    expect(verification.pqc?.valid).toBe(true);
+    expect(verification.trust?.pqc?.trusted).toBe(false);
+    await expect(verifyHostedGovernorReceipt(f.tx, binding, expected)).rejects.toThrow(/EVIDENCE_UNAVAILABLE/);
   });
   it.each(["EPHEMERAL_DATABASE_TESTS", "GOVERNANCE_TEST_SIGNING_KEY", "AUDIT_KEY_AUTHORITY"])(
     "does not adopt the %s test/provider selector", async key => {

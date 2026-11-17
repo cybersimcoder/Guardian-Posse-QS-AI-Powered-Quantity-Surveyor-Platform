@@ -5281,8 +5281,8 @@ Supported authorities in this first registry version are:
 Signing continues to use only the current signing configuration, never the
 registry or retired ring. Historical `active`/`retired` entries may verify
 within their preserved claimed issuance window even after ordinary expiry.
-Revoked entries reject **all** historical receipts, including earlier claimed
-dates. A bound `signedAt` is not an independently witnessed timestamp or proof
+Revoked entries are never trusted, including when a historical receipt claims
+an earlier date. A bound `signedAt` is not an independently witnessed timestamp or proof
 of when compromise began. No original signature, date or identity is rewritten.
 
 When selected, record verification exposes `trust.classicalValid` separately
@@ -5294,6 +5294,9 @@ Final `valid` requires classical authentication and classical trust, plus
 both PQC authentication and PQC trust when required hybrid policy is selected.
 Optional PQC may remain untrusted without overturning valid classical evidence;
 its separate negative result must not be presented as PQC acceptance.
+The existing stricter hosted-evidence checker rejects an untrusted present
+overlay even when optional, just as it already rejects a present invalid
+signature. Its scripted-SQL regressions are not PostgreSQL durability evidence.
 Missing/invalid configured registries fail closed, as does an empty chain.
 Missing registry entries never fall back to today's PQC public key.
 

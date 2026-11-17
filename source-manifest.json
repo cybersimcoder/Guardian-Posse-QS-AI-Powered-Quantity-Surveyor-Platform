@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "dcb15aeeaad2954d664553c500f3f2f7eec2fdd4",
+  "workspaceCommit": "9f6046e5de1fbf6eaa8468cfe732a6e044a4b281",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "c45c524960497118be001a909bc47ae2e3b9ae1d47c6c026e37320eedf7ae920",
+  "inventorySha256": "7cb16e85f5b21dff13fa5c7b62b82093d1f64ae683c92382eed5b0e3b3721bd8",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2975,14 +2975,14 @@
     {
       "path": "artifacts/api-server/src/lib/hosted-governor-evidence.test.ts",
       "mode": "100644",
-      "bytes": 11639,
-      "sha256": "798aa63b19af516a0de1e4f748b0ac5bf5caec4859a59fae0384eb5faa654d84"
+      "bytes": 13507,
+      "sha256": "c09d04f1b08517aa0ac6e79f50189fe9d221a4b9dbd8cf802ba0e7877872f66d"
     },
     {
       "path": "artifacts/api-server/src/lib/hosted-governor-evidence.ts",
       "mode": "100644",
-      "bytes": 13716,
-      "sha256": "a9c234c8a1f1cf16b2658f6806628130f08aa55d76b674f0e64688ca945af9c6"
+      "bytes": 13758,
+      "sha256": "c11b7f648ffd4dbaa0a31f60b148cf9af703fcddd31952c28821aa73cefaf4bd"
     },
     {
       "path": "artifacts/api-server/src/lib/hostedClerkMiddleware.test.ts",
@@ -40307,8 +40307,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 332200,
-      "sha256": "4849a8251d1eceaa6266b329e0116925a46294b7d06381e76446ee42dace73bd"
+      "bytes": 332438,
+      "sha256": "19b66273d33f6f6054f8df0608d4f8940961cf146f6657fad112310d03b71bec"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
