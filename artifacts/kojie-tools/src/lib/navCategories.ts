@@ -1,4 +1,5 @@
-// Navigation categories — extracted from Nav.tsx for React Fast Refresh compatibility
+// Full tool index. Navigation ownership is selected separately below so legacy
+// routes and calculator implementations are not removed when menus move.
 export const CATEGORIES = [
   {
     key: "nuclear",
@@ -426,3 +427,11 @@ export const CATEGORIES = [
     ],
   },
 ];
+
+/** These domains are operated from the Guardian QS Hub, not the Kojie menu. */
+export const HUB_TOOL_CATEGORIES = CATEGORIES.filter(
+  category => category.key === "cybersecurity" || category.key === "laser",
+);
+export const KOJIE_NAV_CATEGORIES = CATEGORIES.filter(
+  category => category.key !== "cybersecurity" && category.key !== "laser",
+);

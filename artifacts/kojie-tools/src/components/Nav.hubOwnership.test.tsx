@@ -1,0 +1,21 @@
+import { afterEach, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Router } from "wouter";
+import { memoryLocation } from "wouter/memory-location";
+import Nav from "./Nav";
+import { CATEGORY_META } from "@/data/categoryMeta";
+
+afterEach(cleanup);
+it("leaves Hub-owned categories out of Kojie's desktop, mobile and calculator menus", () => {
+  const { hook } = memoryLocation({ path: "/" });
+  render(<Router hook={hook}><Nav /></Router>);
+  expect(screen.queryByText("LASER & PHOTONICS")).toBeNull();
+  expect(screen.queryByText("CYBERSECURITY")).toBeNull();
+  expect(CATEGORY_META.some(c => c.key === "laser" || c.key === "cybersecurity")).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+  expect(screen.queryByText("LASER & PHOTONICS")).toBeNull();
+  expect(screen.queryByText("CYBERSECURITY")).toBeNull();
+  const nuclearTriggers = screen.getAllByRole("button", { name: "NUCLEAR", exact: true });
+  expect(nuclearTriggers).toHaveLength(2);
+  for (const trigger of nuclearTriggers) expect(trigger.className).toContain("bg-[#06182b]");
+});

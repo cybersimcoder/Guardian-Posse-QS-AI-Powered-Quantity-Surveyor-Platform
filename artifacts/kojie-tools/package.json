@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./navigation": "./src/lib/navCategories.ts",
     "./pages": {
       "types": "./src/pages-barrel/index.d.ts",
       "default": "./src/pages-barrel/index.ts"
