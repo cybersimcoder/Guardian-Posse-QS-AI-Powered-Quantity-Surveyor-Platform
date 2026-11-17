@@ -8,6 +8,7 @@ import {
   type GovernanceActionInput, type GovernanceActionEnvelope,
 } from "./governance-action.js";
 import { canonical, domainHash, emitGovernedTrainingEvent } from "../services/governedTrainingBridge.js";
+import { observeCmAttempt } from "./cm-attempt.js";
 
 export class CmOperationError extends Error {
   constructor(readonly status: number, readonly body: Record<string, unknown>) {
@@ -47,63 +48,77 @@ export async function runCmMutation<T>(
   const receipt = (phase: GovernanceActionInput["phase"]) =>
     domainHash(`cm/governance/${phase}/v2`, actionId);
 
+  let callbackFailure: { error: unknown } | undefined;
+  let priorCommitObserved = false;
+  observeCmAttempt(res, "unconfirmed", actionId);
   const result = await db.transaction(async tx => {
-    await tx.execute(sql`SET LOCAL lock_timeout = '1s'`);
-    await tx.execute(sql`SET LOCAL statement_timeout = '5s'`);
-    const [project] = await tx.select({ ownerEmail: projectsTable.ownerEmail })
-      .from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1).for("update");
-    if (!project) throw new CmOperationError(404, { error: "project_not_found" });
-    if ((req as Request & { verifiedIsAdmin?: boolean }).verifiedIsAdmin !== true && project.ownerEmail !== actor) {
-      throw new CmOperationError(403, { error: "project_access_denied" });
-    }
-    const prior = await tx.select({ id: auditLogsTable.id, metadata: auditLogsTable.metadata }).from(auditLogsTable)
-      .where(and(
-        sql`${auditLogsTable.metadata}->'chain'->>'stream' = ${GOVERNANCE_STREAM}`,
-        sql`${auditLogsTable.metadata}->'governance'->>'requestId' IN (${receipt("request")}, ${receipt("execution")})`,
-      )).limit(5);
-    if (prior.length) {
-      const envelopes = prior.map(r => (r.metadata as { governance?: GovernanceActionEnvelope })?.governance);
-      const request = envelopes.find(e => e?.phase === "request");
-      const terminal = prior.find(r => (r.metadata as { governance?: GovernanceActionEnvelope })?.governance?.phase === "execution");
-      const sameInput = request?.payloadHashes.input === inputHash && request.actionType === action;
-      throw new CmOperationError(409, {
-        error: !sameInput ? "cm_operation_id_conflict" : terminal ? "cm_operation_already_committed" : "cm_operation_requires_review",
-        operationId, actionId, ...(sameInput && terminal ? { receiptId: terminal.id } : {}),
-      });
-    }
-    const decidedAt = new Date().toISOString();
-    const startedAt = new Date().toISOString();
-    const value = await mutate(tx);
-    const completedAt = new Date().toISOString();
-    // The mutation is still uncommitted. Acquire the shared chain lock last,
-    // so resource reads/writes do not hold up unrelated stream appenders.
-    await appendGovernanceActionInTransaction(tx, {
-      ...base, requestId: receipt("request"), phase: "request", decision: "pending", outcome: "requested",
-      approvalSatisfied: false, approver: null,
-    });
-    await appendGovernanceActionInTransaction(tx, {
-      ...base, requestId: receipt("authorization"), phase: "authorization",
-      decision: "allowed", outcome: "allowed", decidedAt,
-    });
-    const outputHash = domainHash("cm/governance/output/v2", canonical({
-      artifactId: value.artifactId, status: value.status, itemCount: value.itemCount ?? 1,
-      result: JSON.parse(JSON.stringify(value.value)),
-    }));
-    for (const phase of ["execution", "evidence"] as const) {
+    try {
+      await tx.execute(sql`SET LOCAL lock_timeout = '1s'`);
+      await tx.execute(sql`SET LOCAL statement_timeout = '5s'`);
+      const [project] = await tx.select({ ownerEmail: projectsTable.ownerEmail })
+        .from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1).for("update");
+      if (!project) throw new CmOperationError(404, { error: "project_not_found" });
+      if ((req as Request & { verifiedIsAdmin?: boolean }).verifiedIsAdmin !== true && project.ownerEmail !== actor) {
+        throw new CmOperationError(403, { error: "project_access_denied" });
+      }
+      const prior = await tx.select({ id: auditLogsTable.id, metadata: auditLogsTable.metadata }).from(auditLogsTable)
+        .where(and(
+          sql`${auditLogsTable.metadata}->'chain'->>'stream' = ${GOVERNANCE_STREAM}`,
+          sql`${auditLogsTable.metadata}->'governance'->>'requestId' IN (${receipt("request")}, ${receipt("execution")})`,
+        )).limit(5);
+      if (prior.length) {
+        const envelopes = prior.map(r => (r.metadata as { governance?: GovernanceActionEnvelope })?.governance);
+        const request = envelopes.find(e => e?.phase === "request");
+        const terminal = prior.find(r => (r.metadata as { governance?: GovernanceActionEnvelope })?.governance?.phase === "execution");
+        const sameInput = request?.payloadHashes.input === inputHash && request.actionType === action;
+        priorCommitObserved = Boolean(sameInput && terminal);
+        throw new CmOperationError(409, {
+          error: !sameInput ? "cm_operation_id_conflict" : terminal ? "cm_operation_already_committed" : "cm_operation_requires_review",
+          operationId, actionId, ...(sameInput && terminal ? { receiptId: terminal.id } : {}),
+        });
+      }
+      const decidedAt = new Date().toISOString();
+      const startedAt = new Date().toISOString();
+      const value = await mutate(tx);
+      const completedAt = new Date().toISOString();
+      // The mutation is still uncommitted. Acquire the shared chain lock last,
+      // so resource reads/writes do not hold up unrelated stream appenders.
       await appendGovernanceActionInTransaction(tx, {
-        ...base, requestId: receipt(phase), phase, decision: "allowed", outcome: "executed",
-        startedAt, completedAt, evidenceHashes: [outputHash],
-        payloadHashes: { input: inputHash, output: outputHash },
-        context: { ...base.context, artifactId: value.artifactId, status: value.status, itemCountBucket: bucket(value.itemCount ?? 1) },
+        ...base, requestId: receipt("request"), phase: "request", decision: "pending", outcome: "requested",
+        approvalSatisfied: false, approver: null,
       });
+      await appendGovernanceActionInTransaction(tx, {
+        ...base, requestId: receipt("authorization"), phase: "authorization",
+        decision: "allowed", outcome: "allowed", decidedAt,
+      });
+      const outputHash = domainHash("cm/governance/output/v2", canonical({
+        artifactId: value.artifactId, status: value.status, itemCount: value.itemCount ?? 1,
+        result: JSON.parse(JSON.stringify(value.value)),
+      }));
+      for (const phase of ["execution", "evidence"] as const) {
+        await appendGovernanceActionInTransaction(tx, {
+          ...base, requestId: receipt(phase), phase, decision: "allowed", outcome: "executed",
+          startedAt, completedAt, evidenceHashes: [outputHash],
+          payloadHashes: { input: inputHash, output: outputHash },
+          context: { ...base.context, artifactId: value.artifactId, status: value.status, itemCountBucket: bucket(value.itemCount ?? 1) },
+        });
+      }
+      return { ...value, outputHash };
+    } catch (error) {
+      callbackFailure = { error };
+      throw error;
     }
-    return { ...value, outputHash };
   }).catch(error => {
+    // Drizzle rethrows the callback error only after ROLLBACK resolves. A
+    // COMMIT error or a different rollback error cannot prove non-commit.
+    observeCmAttempt(res, priorCommitObserved ? "prior_commit_observed"
+      : callbackFailure?.error === error && callbackFailure ? "rolled_back" : "unconfirmed");
     if (error instanceof CmOperationError) throw error;
     const code = error?.code ?? error?.cause?.code;
     if (["23505", "23514", "23503", "23001"].includes(code)) throw error;
     throw new CmOperationError(503, { error: "cm_operation_unconfirmed", operationId, actionId });
   });
+  observeCmAttempt(res, "committed");
 
   try {
     await emitGovernedTrainingEvent({

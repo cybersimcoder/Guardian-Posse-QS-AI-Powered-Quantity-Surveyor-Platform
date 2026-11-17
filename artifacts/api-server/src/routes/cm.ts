@@ -11,6 +11,7 @@ import { requireAuth } from "../middleware/security.js";
 import { CmOperationError, runCmMutation } from "../lib/cm-governance.js";
 import type { AuditTransaction } from "../lib/audit-chain.js";
 import { GOVERNANCE_STREAM } from "../lib/governance-action.js";
+import { beginCmAttempt, authorizeCmAttempt, replyCmAttempt } from "../lib/cm-attempt.js";
 
 const router = Router();
 
@@ -24,20 +25,21 @@ const userOf = (req: any): string => (req.verifiedEmail as string) ?? "anonymous
  */
 async function authorizeCmMutation(req: any, res: any, projectId: number): Promise<string | null> {
   if (!Number.isSafeInteger(projectId) || projectId < 1) {
-    res.status(400).json({ error: "invalid_project_id" });
+    await replyCmAttempt(req, res, 400, { error: "invalid_project_id" });
     return null;
   }
   const [project] = await db.select({ ownerEmail: projectsTable.ownerEmail })
     .from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
   if (!project) {
-    res.status(404).json({ error: "project_not_found" });
+    await replyCmAttempt(req, res, 404, { error: "project_not_found" });
     return null;
   }
   const actor = req.verifiedEmail as string;
   if (req.verifiedIsAdmin !== true && project.ownerEmail !== actor) {
-    res.status(403).json({ error: "project_access_denied" });
+    await replyCmAttempt(req, res, 403, { error: "project_access_denied" });
     return null;
   }
+  authorizeCmAttempt(res, projectId);
   return actor;
 }
 
@@ -53,12 +55,13 @@ export const cmGovernanceTestSeam = {
 router.use("/projects/:projectId/cm", requireAuth, async (req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   try {
+    if (!(await beginCmAttempt(req, res))) return;
     const actor = await authorizeCmMutation(req, res, Number(req.params.projectId));
     if (!actor) return;
     res.locals.cmProjectScope = { projectId: Number(req.params.projectId), actor };
     next();
   } catch {
-    res.status(500).json({ error: "project_scope_unavailable" });
+    await replyCmAttempt(req, res, 500, { error: "project_scope_unavailable" });
   }
 });
 
@@ -200,7 +203,7 @@ router.post("/projects/:projectId/cm/config-items", requireAuth, async (req, res
     if (!(await authorizeCmMutation(req, res, projectId))) return;
     const { ciNumber, ciType, title, description, classification, authorityLevel, ownerEmail, tags } = req.body;
     if (!ciNumber || !ciType || !title) {
-      return res.status(400).json({ error: "ciNumber, ciType, title required" });
+      return replyCmAttempt(req, res, 400, { error: "ciNumber, ciType, title required" });
     }
     const row = await runCmMutation(req, res, projectId, "cm.config-item.create", async tx => {
       const [created] = await tx.insert(cmConfigItemsTable).values({
@@ -214,12 +217,12 @@ router.post("/projects/:projectId/cm/config-items", requireAuth, async (req, res
       return { value: created, artifactId: created.id, status: "created" };
     });
     await audit(req, "ci.created", { projectId, ciId: row.id, ciNumber, ciType, classification: row.classification });
-    res.json({ ok: true, row });
+    await replyCmAttempt(req, res, 200, { ok: true, row });
   } catch (err: any) {
     const c = pgConstraintError(err);
-    if (c) return res.status(c.status).json(c.body);
+    if (c) return replyCmAttempt(req, res, c.status, c.body);
     console.error("[CM CI POST]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    await replyCmAttempt(req, res, 500, { error: "internal_error" });
   }
 });
 
@@ -238,12 +241,12 @@ router.patch("/projects/:projectId/cm/config-items/:id", requireAuth, async (req
       return { value: updated, artifactId: updated.id, status: "updated", itemCount: Object.keys(update).length };
     });
     await audit(req, "ci.updated", { projectId, ciId: id, fields: Object.keys(update) });
-    res.json({ ok: true, row });
+    await replyCmAttempt(req, res, 200, { ok: true, row });
   } catch (err: any) {
     const c = pgConstraintError(err);
-    if (c) return res.status(c.status).json(c.body);
+    if (c) return replyCmAttempt(req, res, c.status, c.body);
     console.error("[CM CI PATCH]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    await replyCmAttempt(req, res, 500, { error: "internal_error" });
   }
 });
 
@@ -268,12 +271,12 @@ router.delete("/projects/:projectId/cm/config-items/:id", requireAuth, async (re
       return { value: { id }, artifactId: id, status: "deleted" };
     });
     await audit(req, "ci.deleted", { projectId, ciId: id });
-    res.json({ ok: true });
+    await replyCmAttempt(req, res, 200, { ok: true });
   } catch (err: any) {
     const c = pgConstraintError(err);
-    if (c) return res.status(c.status).json(c.body);
+    if (c) return replyCmAttempt(req, res, c.status, c.body);
     console.error("[CM CI DELETE]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    await replyCmAttempt(req, res, 500, { error: "internal_error" });
   }
 });
 
@@ -307,7 +310,7 @@ router.post("/projects/:projectId/cm/config-items/:id/revisions", requireAuth, a
     // approved CR scoped to this project, OR be unattributed. No dangling /
     // cross-project / pending CR references allowed.
     const crCheck = await validateChangeRequest(projectId, changeRequestId);
-    if (!crCheck.ok) return res.status(400).json({ error: crCheck.error });
+    if (!crCheck.ok) return replyCmAttempt(req, res, 400, { error: crCheck.error });
 
     // Use a transaction so prior-rev supersede + CI pointer move are atomic with
     // the new revision insert. Critically, draft revisions DO NOT supersede the
@@ -375,12 +378,12 @@ router.post("/projects/:projectId/cm/config-items/:id/revisions", requireAuth, a
       contentHash: result.contentHash, changeRequestId: changeRequestId ?? null,
       changeRequestRef: crCheck.row?.changeRef ?? null,
     });
-    res.json({ ok: true, revision: result });
+    await replyCmAttempt(req, res, 200, { ok: true, revision: result });
   } catch (err: any) {
     const c = pgConstraintError(err);
-    if (c) return res.status(c.status).json(c.body);
+    if (c) return replyCmAttempt(req, res, c.status, c.body);
     console.error("[CM REV POST]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    await replyCmAttempt(req, res, 500, { error: "internal_error" });
   }
 });
 
@@ -406,11 +409,11 @@ router.post("/projects/:projectId/cm/baselines", requireAuth, async (req, res) =
       baselineRef, name, description, baselineType, changeRequestId, notes,
       includeAllReleased, snapshot: providedSnapshot,
     } = req.body;
-    if (!baselineRef || !name) return res.status(400).json({ error: "baselineRef, name required" });
+    if (!baselineRef || !name) return replyCmAttempt(req, res, 400, { error: "baselineRef, name required" });
 
     // Sweep 30 (a): change-authority validation
     const crCheck = await validateChangeRequest(projectId, changeRequestId);
-    if (!crCheck.ok) return res.status(400).json({ error: crCheck.error });
+    if (!crCheck.ok) return replyCmAttempt(req, res, 400, { error: crCheck.error });
     const row = await runCmMutation(req, res, projectId, "cm.baseline.create", async tx => {
       const currentCr = await validateChangeRequest(projectId, changeRequestId, tx);
       if (!currentCr.ok) throw new CmOperationError(400, { error: currentCr.error });
@@ -496,12 +499,12 @@ router.post("/projects/:projectId/cm/baselines", requireAuth, async (req, res) =
       changeRequestId: changeRequestId ?? null,
       changeRequestRef: crCheck.row?.changeRef ?? null,
     });
-    res.json({ ok: true, row });
+    await replyCmAttempt(req, res, 200, { ok: true, row });
   } catch (err: any) {
     const c = pgConstraintError(err);
-    if (c) return res.status(c.status).json(c.body);
+    if (c) return replyCmAttempt(req, res, c.status, c.body);
     console.error("[CM BL POST]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    await replyCmAttempt(req, res, 500, { error: "internal_error" });
   }
 });
 
@@ -543,12 +546,12 @@ router.post("/projects/:projectId/cm/baselines/:id/approve", requireAuth, async 
       projectId, baselineId: result.id, baselineRef: result.baselineRef,
       baselineType: result.baselineType,
     });
-    res.json({ ok: true, row: result });
+    await replyCmAttempt(req, res, 200, { ok: true, row: result });
   } catch (err: any) {
     const c = pgConstraintError(err);
-    if (c) return res.status(c.status).json(c.body);
+    if (c) return replyCmAttempt(req, res, c.status, c.body);
     console.error("[CM BL APPROVE]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    await replyCmAttempt(req, res, 500, { error: "internal_error" });
   }
 });
 
@@ -685,7 +688,7 @@ router.post("/projects/:projectId/cm/repositories", requireAuth, async (req, res
     const projectId = Number(req.params.projectId);
     if (!(await authorizeCmMutation(req, res, projectId))) return;
     const { name, kind, description, defaultBranch } = req.body;
-    if (!name) return res.status(400).json({ error: "name required" });
+    if (!name) return replyCmAttempt(req, res, 400, { error: "name required" });
     const branch = defaultBranch ?? "main";
     const repo = await runCmMutation(req, res, projectId, "cm.repository.create", async tx => {
       const [created] = await tx.insert(cmRepositoriesTable).values({
@@ -702,12 +705,12 @@ router.post("/projects/:projectId/cm/repositories", requireAuth, async (req, res
       return { value: created, artifactId: created.id, status: "created" };
     });
     await audit(req, "repo.created", { projectId, repoId: repo.id, name: repo.name, kind: repo.kind, defaultBranch: branch });
-    res.json({ ok: true, row: repo });
+    await replyCmAttempt(req, res, 200, { ok: true, row: repo });
   } catch (err: any) {
     const c = pgConstraintError(err);
-    if (c) return res.status(c.status).json(c.body);
+    if (c) return replyCmAttempt(req, res, c.status, c.body);
     console.error("[CM REPO POST]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    await replyCmAttempt(req, res, 500, { error: "internal_error" });
   }
 });
 
@@ -731,12 +734,12 @@ router.delete("/projects/:projectId/cm/repositories/:id", requireAuth, async (re
       return { value: { id }, artifactId: id, status: "deleted" };
     });
     await audit(req, "repo.deleted", { projectId, repoId: id });
-    res.json({ ok: true });
+    await replyCmAttempt(req, res, 200, { ok: true });
   } catch (err: any) {
     const c = pgConstraintError(err);
-    if (c) return res.status(c.status).json(c.body);
+    if (c) return replyCmAttempt(req, res, c.status, c.body);
     console.error("[CM REPO DELETE]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    await replyCmAttempt(req, res, 500, { error: "internal_error" });
   }
 });
 
@@ -793,14 +796,14 @@ router.post("/projects/:projectId/cm/repositories/:id/commits", requireAuth, asy
     if (!(await authorizeCmMutation(req, res, projectId))) return;
     const repoId = Number(req.params.id);
     const { branch, message, treeJson, parentHashes, changeRequestId, signedOffBy, authorName } = req.body;
-    if (!message) return res.status(400).json({ error: "message required" });
+    if (!message) return replyCmAttempt(req, res, 400, { error: "message required" });
     const [repo] = await db.select().from(cmRepositoriesTable)
       .where(and(eq(cmRepositoriesTable.id, repoId), eq(cmRepositoriesTable.projectId, projectId))).limit(1);
     const branchName = branch ?? repo?.defaultBranch ?? "main";
 
     // Sweep 30 (a): change-authority validation on commits
     const crCheck = await validateChangeRequest(projectId, changeRequestId);
-    if (!crCheck.ok) return res.status(400).json({ error: crCheck.error });
+    if (!crCheck.ok) return replyCmAttempt(req, res, 400, { error: crCheck.error });
     const c = await runCmMutation(req, res, projectId, "cm.repository.commit", async tx => {
       const currentCr = await validateChangeRequest(projectId, changeRequestId, tx);
       if (!currentCr.ok) throw new CmOperationError(400, { error: currentCr.error });
@@ -861,12 +864,12 @@ router.post("/projects/:projectId/cm/repositories/:id/commits", requireAuth, asy
       changeRequestRef: crCheck.row?.changeRef ?? null,
       signedOffBy: signedOffBy ?? null,
     });
-    res.json({ ok: true, commit: c });
+    await replyCmAttempt(req, res, 200, { ok: true, commit: c });
   } catch (err: any) {
     const ce = pgConstraintError(err);
-    if (ce) return res.status(ce.status).json(ce.body);
+    if (ce) return replyCmAttempt(req, res, ce.status, ce.body);
     console.error("[CM COMMIT POST]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    await replyCmAttempt(req, res, 500, { error: "internal_error" });
   }
 });
 
@@ -876,7 +879,7 @@ router.post("/projects/:projectId/cm/repositories/:id/branches", requireAuth, as
     if (!(await authorizeCmMutation(req, res, projectId))) return;
     const repoId = Number(req.params.id);
     const { name, fromBranch } = req.body;
-    if (!name) return res.status(400).json({ error: "name required" });
+    if (!name) return replyCmAttempt(req, res, 400, { error: "name required" });
     const b = await runCmMutation(req, res, projectId, "cm.repository.branch", async tx => {
       const [currentRepo] = await tx.select({ id: cmRepositoriesTable.id }).from(cmRepositoriesTable)
         .where(and(eq(cmRepositoriesTable.id, repoId), eq(cmRepositoriesTable.projectId, projectId))).limit(1).for("share");
@@ -895,12 +898,12 @@ router.post("/projects/:projectId/cm/repositories/:id/branches", requireAuth, as
       return { value: created, artifactId: created.id, status: "created" };
     });
     await audit(req, "branch.created", { projectId, repoId, branch: name, fromBranch: fromBranch ?? null });
-    res.json({ ok: true, branch: b });
+    await replyCmAttempt(req, res, 200, { ok: true, branch: b });
   } catch (err: any) {
     const c = pgConstraintError(err);
-    if (c) return res.status(c.status).json(c.body);
+    if (c) return replyCmAttempt(req, res, c.status, c.body);
     console.error("[CM BR POST]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    await replyCmAttempt(req, res, 500, { error: "internal_error" });
   }
 });
 
@@ -910,7 +913,7 @@ router.post("/projects/:projectId/cm/repositories/:id/tags", requireAuth, async 
     if (!(await authorizeCmMutation(req, res, projectId))) return;
     const repoId = Number(req.params.id);
     const { name, commitHash, message, baselineId } = req.body;
-    if (!name || !commitHash) return res.status(400).json({ error: "name, commitHash required" });
+    if (!name || !commitHash) return replyCmAttempt(req, res, 400, { error: "name, commitHash required" });
     const t = await runCmMutation(req, res, projectId, "cm.repository.tag", async tx => {
       const [currentRepo] = await tx.select({ id: cmRepositoriesTable.id }).from(cmRepositoriesTable)
         .where(and(eq(cmRepositoriesTable.id, repoId), eq(cmRepositoriesTable.projectId, projectId))).limit(1).for("share");
@@ -933,12 +936,12 @@ router.post("/projects/:projectId/cm/repositories/:id/tags", requireAuth, async 
       return { value: created, artifactId: created.id, status: "created" };
     });
     await audit(req, "tag.created", { projectId, repoId, tag: name, commitHash, baselineId: baselineId ?? null });
-    res.json({ ok: true, tag: t });
+    await replyCmAttempt(req, res, 200, { ok: true, tag: t });
   } catch (err: any) {
     const c = pgConstraintError(err);
-    if (c) return res.status(c.status).json(c.body);
+    if (c) return replyCmAttempt(req, res, c.status, c.body);
     console.error("[CM TAG POST]", err?.message);
-    res.status(500).json({ error: "internal_error" });
+    await replyCmAttempt(req, res, 500, { error: "internal_error" });
   }
 });
 
@@ -1133,11 +1136,12 @@ router.get("/projects/:projectId/cm/records-export", async (req, res) => {
       }
     }
 
-    md += `\n## 7 · Retained CM Audit Records\n\nPrimary transaction receipts and secondary best-effort events are distinct records, not distinct actions. Signatures are not verified by this export. Denied and rolled-back attempts are not retained by the primary CM protocol; missing capture is not proof of no activity.\n\n`;
+    md += `\n## 7 · Retained CM Audit Records\n\nPrimary transaction receipts, separate attempt receipts and secondary best-effort events are distinct records, not distinct actions. Attempt outcomes distinguish denial, acknowledged rollback, committed or unconfirmed business outcomes. Unmatched starts remain unknown; unverified project references are not included here. Signatures are not verified by this export. Missing capture is not proof of no activity.\n\n`;
     md += `| Record ID | Source | Event / phase | Outcome | Timestamp |\n|---|---|---|---|---|\n`;
     for (const event of evidence) {
       const g = (event.metadata as any)?.governance;
-      md += `| ${event.id} | ${g ? "primary receipt" : "secondary event"} | ${esc(g ? `${g.actionType}/${g.phase}` : event.eventType)} | ${esc(g?.outcome ?? "not independently confirmed")} | ${event.createdAt.toISOString()} |\n`;
+      const attempt = (event.metadata as any)?.cmAttempt;
+      md += `| ${event.id} | ${g ? "primary receipt" : attempt ? "attempt receipt" : "secondary event"} | ${esc(g ? `${g.actionType}/${g.phase}` : event.eventType)} | ${esc(g?.outcome ?? attempt?.outcome ?? "not independently confirmed")} | ${event.createdAt.toISOString()} |\n`;
     }
     md += `\n---\n\n_End of Configuration Records Report. Total CIs: ${cis.length} · Baselines: ${baselines.length} · Repositories: ${repos.length} · Change Requests: ${changes.length} · EVM Bridges: ${evmBridges.length} · Audit records: ${evidence.length}._\n`;
 

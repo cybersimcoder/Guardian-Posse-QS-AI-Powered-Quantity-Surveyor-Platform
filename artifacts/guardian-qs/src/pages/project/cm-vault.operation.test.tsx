@@ -147,7 +147,19 @@ describe("CM Vault client operation wiring", () => {
     fireEvent.mouseDown(screen.getByRole("tab", { name: /Audit Trail/ }));
     fireEvent.click(screen.getByRole("tab", { name: /Audit Trail/ }));
     expect(await screen.findByText(/Primary receipt · executed/)).toBeTruthy();
-    expect(screen.getByRole("note").textContent).toContain("Denied and rolled-back CM attempts");
+    expect(screen.getByRole("note").textContent).toContain("unmatched starts and missing capture remain unknown");
+  });
+  it.each(["denied", "rolled_back", "unconfirmed", "prior_commit_observed"])("labels %s attempt observations separately from primary success and secondary events", async outcome => {
+    vi.stubGlobal("fetch", vi.fn(async url => Response.json(String(url).includes("/audit?") ? [{
+      id: 2, eventType: "cm.attempt.terminal", userEmail: null, createdAt: "2026-11-17T00:00:00Z",
+      metadata: { cmAttempt: { actorHash: "a".repeat(64), outcome } },
+    }] : [])));
+    page();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /Audit Trail/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /Audit Trail/ }));
+    expect(await screen.findByText(`Attempt receipt · ${outcome} · not verified here`)).toBeTruthy();
+    expect(screen.queryByText("Secondary event · best effort")).toBeNull();
+    expect(screen.queryByText(/Primary receipt · executed/)).toBeNull();
   });
   it("opens repository history with a usable no-baseline tag choice", async () => {
     vi.stubGlobal("fetch", vi.fn(async url => Response.json(String(url).endsWith("/repositories") ? [{

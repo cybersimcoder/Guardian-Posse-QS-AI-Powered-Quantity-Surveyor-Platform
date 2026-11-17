@@ -29,6 +29,11 @@ vi.mock("../services/governedTrainingBridge.js", async () => {
   );
   return { ...actual, emitGovernedTrainingEvent: mocks.emit };
 });
+vi.mock("../lib/cm-attempt.js", () => ({
+  beginCmAttempt: async () => true,
+  authorizeCmAttempt: vi.fn(),
+  replyCmAttempt: async (_req: unknown, res: any, status: number, body: unknown) => res.status(status).json(body),
+}));
 
 import { cmGovernanceTestSeam } from "./cm.js";
 const { select, emit } = mocks;
