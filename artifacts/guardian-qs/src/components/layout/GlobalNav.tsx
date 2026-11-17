@@ -38,7 +38,8 @@ import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import { resolveHubUrl, isOfflineHub } from "@/lib/hubUrl";
 import { getApiBase } from "@/lib/api";
 import { PROJECT_NUCLEAR_TOOLS, projectNuclearToolPath } from "@/lib/project-nuclear-tools";
-import { navTriggerClass, NAV_PANEL, NAV_MOBILE_TRIGGER, NAV_MOBILE_ITEM } from "@workspace/brand-tokens/nav-theme";
+import { navTriggerClass, NAV_PANEL, NAV_MOBILE_TRIGGER, NAV_MOBILE_ITEM, NAV_TRIGGER_ACTIVE, NAV_TRIGGER_IDLE } from "@workspace/brand-tokens/nav-theme";
+import { HUB_TOOL_MENUS } from "@/lib/hub-tool-navigation";
 
 interface NavItem  { name: string; path: string; icon: React.ElementType; external?: boolean }
 interface NavGroup { label: string; items: NavItem[] }
@@ -361,6 +362,7 @@ export function GlobalNav() {
       ],
     },
     DEPLOY_MENU,
+    ...HUB_TOOL_MENUS,
     SECURE_COMMS_MENU,
     appsMenu,
     ...(canOperateSovereignty ? [SOVEREIGNTY_MENU] : []),
@@ -814,7 +816,7 @@ className={cn(navTriggerClass(isActive || isOpen), "gap-1")}
               const Icon = menu.icon;
               return (
                 <div key={menu.key}>
-                  <div className={cn(NAV_MOBILE_TRIGGER, "justify-start gap-2 mb-1", isActiveMenu(menu) ? "text-primary bg-primary/10" : "text-sky-400")}>
+                  <div className={cn(NAV_MOBILE_TRIGGER, "justify-start gap-2 mb-1", isActiveMenu(menu) ? NAV_TRIGGER_ACTIVE : NAV_TRIGGER_IDLE)}>
                     {Icon && <Icon className="w-3.5 h-3.5" />}
                     <span>
                       {menu.label}

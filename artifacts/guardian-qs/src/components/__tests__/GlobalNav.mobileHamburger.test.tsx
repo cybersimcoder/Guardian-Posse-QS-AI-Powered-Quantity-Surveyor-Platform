@@ -168,7 +168,8 @@ describe("GlobalNav — 375 px viewport (mobile), admin user", () => {
     });
 
     expect(screen.queryByText(/^SpiderClaw$/i)).toBeNull();
-    expect(screen.queryByText(/^Cybersecurity$/i)).toBeNull();
+    expect(screen.getAllByText(/^Cybersecurity$/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Laser & Photonics$/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/^Robot Governance$/i)).toBeNull();
     expect(screen.getAllByText(/^Sovereignty$/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Command/i).length).toBeGreaterThan(0);

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { GlobalNav } from "./GlobalNav";
@@ -23,6 +23,18 @@ vi.mock("@/lib/api", () => ({ getApiBase: () => "" }));
 afterEach(() => { cleanup(); session.role = "viewer"; });
 
 describe("GlobalNav header", () => {
+  it("exposes Cybersecurity and Laser & Photonics on desktop and in the mobile drawer", () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false }) as never;
+    globalThis.ResizeObserver = class { observe() {} disconnect() {} unobserve() {} } as never;
+    const { hook } = memoryLocation({ path: "/" });
+    render(<Router hook={hook}><GlobalNav /></Router>);
+    expect(screen.getByRole("button", { name: "Cybersecurity" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Laser & Photonics" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(screen.getAllByText("Laser & Photonics").length).toBeGreaterThan(1);
+    expect(screen.getByRole("link", { name: /Free-Space Optical Governance Hub/ }).getAttribute("href"))
+      .toContain("/kojie-tools/laser-photonics");
+  });
   it.each(["admin", "superAdmin", "operator", "viewer"])("keeps Command scoped to the verified installation role: %s", role => {
     session.role = role;
     globalThis.fetch = vi.fn().mockResolvedValue({ ok: false }) as never;
