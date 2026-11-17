@@ -5,6 +5,17 @@ description: The original QS repository and its master branch are the user's cho
 
 ## Canonical UI qualification
 
+Canonical governance fixes brought back into a divergent workspace require scoped
+reconciliation, preserving workspace-specific cloud/local identity and native
+codec safeguards. Do not treat canonical master as a whole-tree replacement.
+
+**Why:** The user authorized governance repairs without changing the installed
+Google VM, accounts, live schema or network. Source reconciliation and target
+deployment remain separate approvals.
+
+**How to apply:** Compare the common baseline and both current trees, reconcile
+shared contracts, and qualify the actual combined source before source promotion.
+
 Cloud packages paired with a canonical PR must be rebuilt from its reconciled
 reviewed source, not represented by an older divergent workspace candidate.
 Preserve newer canonical authentication safeguards while integrating the

@@ -193,6 +193,15 @@ export const AuditCollectionHealthScope = {
   'current-api-process': 'current-api-process',
 } as const;
 
+export type AuditCollectionHealthJournalState = typeof AuditCollectionHealthJournalState[keyof typeof AuditCollectionHealthJournalState];
+
+
+export const AuditCollectionHealthJournalState = {
+  disabled: 'disabled',
+  observed: 'observed',
+  unavailable: 'unavailable',
+} as const;
+
 export type AuditCollectionHealthState = typeof AuditCollectionHealthState[keyof typeof AuditCollectionHealthState];
 
 
@@ -203,12 +212,51 @@ export const AuditCollectionHealthState = {
   'not-observed': 'not-observed',
 } as const;
 
+export type AuditCollectionHealthCapture = {[key: string]: number};
+
+/**
+ * @nullable
+ */
+export type AuditCollectionHealthRecoveryLastPass = {
+  selected: number;
+  recovered: number;
+  skipped: number;
+  failed: number;
+  scanFailed: boolean;
+} | null;
+
+export type AuditCollectionHealthRecovery = {
+  /** @nullable */
+  observedAt: string | null;
+  failedPasses: number;
+  unknownRetained: number;
+  /** @nullable */
+  lastPass: AuditCollectionHealthRecoveryLastPass;
+};
+
+export type AuditCollectionHealthJournal = {
+  state: AuditCollectionHealthJournalState;
+  /** @nullable */
+  observedAt: string | null;
+  /** @nullable */
+  terminalPending: number | null;
+  /** @nullable */
+  unfinished: number | null;
+  limited: boolean;
+  /** @nullable */
+  oldestStartedAt: string | null;
+};
+
 export interface AuditCollectionHealth {
   scope: AuditCollectionHealthScope;
   startedAt: string;
   attempted: number;
   committed: number;
   failed: number;
+  skipped?: number;
+  capture?: AuditCollectionHealthCapture;
+  recovery?: AuditCollectionHealthRecovery;
+  journal?: AuditCollectionHealthJournal;
   unsigned: number;
   unsignedReceipts: number;
   pending: number;

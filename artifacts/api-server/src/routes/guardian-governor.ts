@@ -431,16 +431,23 @@ router.post("/execute", async (req, res): Promise<void> => {
 router.get("/evidence", async (req, res): Promise<void> => {
   const parsed = scope.safeParse(req.query); if (!parsed.success) { invalid(res, parsed.error); return; }
   try {
-    const [agents, tools, policies, proposals, approvals, receipts] = await Promise.all([
-      db.select().from(guardianAgentsTable).where(eq(guardianAgentsTable.projectId, parsed.data.projectId)),
-      db.select().from(guardianToolsTable).where(eq(guardianToolsTable.projectId, parsed.data.projectId)),
-      db.select().from(guardianPoliciesTable).where(eq(guardianPoliciesTable.projectId, parsed.data.projectId)),
-      db.select().from(guardianProposalsTable).where(eq(guardianProposalsTable.projectId, parsed.data.projectId)),
-      db.select().from(guardianApprovalsTable).where(eq(guardianApprovalsTable.projectId, parsed.data.projectId)),
-      db.select().from(guardianGovernorReceiptsTable).where(eq(guardianGovernorReceiptsTable.projectId, parsed.data.projectId)).orderBy(guardianGovernorReceiptsTable.sequence),
-    ]);
-    const chainHead = receipts.at(-1)?.receiptHash ?? "0".repeat(64);
-    res.json({ exportFormat: "guardian-governor-v1", projectId: parsed.data.projectId, agents, tools, policies, proposals, approvals, receipts, chainHead, receiptIds: approvals.map((a) => a.receiptId), disclaimer: "Self-contained hash-chain evidence only; not independent signature, nonrepudiation, certification, or external anchoring." });
+    const evidence = await db.transaction(async tx => {
+      await tx.execute(sql`SET LOCAL statement_timeout = '5s'`);
+      await tx.execute(sql`SET LOCAL lock_timeout = '1s'`);
+      const [project] = await tx.select({ ownerEmail: projectsTable.ownerEmail }).from(projectsTable)
+        .where(eq(projectsTable.id, parsed.data.projectId)).limit(1);
+      if (!project || (project.ownerEmail?.toLowerCase() !== actor(req) && !isAdmin(actor(req)))) return null;
+      const agents = await tx.select().from(guardianAgentsTable).where(eq(guardianAgentsTable.projectId, parsed.data.projectId));
+      const tools = await tx.select().from(guardianToolsTable).where(eq(guardianToolsTable.projectId, parsed.data.projectId));
+      const policies = await tx.select().from(guardianPoliciesTable).where(eq(guardianPoliciesTable.projectId, parsed.data.projectId));
+      const proposals = await tx.select().from(guardianProposalsTable).where(eq(guardianProposalsTable.projectId, parsed.data.projectId));
+      const approvals = await tx.select().from(guardianApprovalsTable).where(eq(guardianApprovalsTable.projectId, parsed.data.projectId));
+      const receipts = await tx.select().from(guardianGovernorReceiptsTable).where(eq(guardianGovernorReceiptsTable.projectId, parsed.data.projectId)).orderBy(guardianGovernorReceiptsTable.sequence);
+      const chainHead = receipts.at(-1)?.receiptHash ?? "0".repeat(64);
+      return { exportFormat: "guardian-governor-v1", projectId: parsed.data.projectId, agents, tools, policies, proposals, approvals, receipts, chainHead, receiptIds: approvals.map(a => a.receiptId), disclaimer: "Self-contained hash-chain evidence only; not independent signature, nonrepudiation, certification, or external anchoring." };
+    }, { isolationLevel: "repeatable read", accessMode: "read only" });
+    if (!evidence) { res.status(404).json({ ok: false, error: "project unavailable" }); return; }
+    res.json(evidence);
   }
   catch (error) { req.log.error(error, "guardian evidence export failed"); res.status(503).json({ ok: false, error: "evidence unavailable" }); }
 });

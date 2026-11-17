@@ -1,3 +1,4 @@
+import { observeGovernorRecovery } from "../services/auditCollectionHealth.js";
 import { createHash, randomUUID } from "node:crypto";
 import { and, eq, isNull, gt, desc, sql } from "drizzle-orm";
 import { db, guardianAgentsTable, guardianToolsTable, guardianPoliciesTable, guardianApprovalsTable, guardianProposalsTable, guardianGovernorReceiptsTable } from "@workspace/db";
@@ -45,7 +46,7 @@ export function executionReplayDecision(state: string) {
 }
 export function staleExecutionDecision(state: string, executingAt: Date | null, now = new Date(), maxAgeMs = 15 * 60_000) {
   return state === "executing" && !!executingAt && now.getTime() - executingAt.getTime() >= maxAgeMs
-    ? { state: "failed" as const, outcome: "failed" as const, reasonCode: "stale_executing" }
+    ? { state: "unknown" as const, outcome: "unknown" as const, reasonCode: "stale_execution_unresolved" }
     : null;
 }
 export function governorLockOrder(projectId: number, proposalId?: string) {
@@ -158,26 +159,55 @@ export async function appendTransition(args: { projectId: number; proposalId: st
   return receipt({ actionId: args.proposalId, requestId: `guardian:${args.projectId}:${args.proposalId}:${args.phase}`, agent: args.agentId, actor: args.actor, actionType: args.action, target: `guardian://${args.projectId}/${args.toolId}`, phase: args.phase, decision: args.outcome === "failed" ? "denied" : args.outcome === "requested" ? "pending" : "allowed", outcome: args.outcome, approvalRequired: args.phase === "authorization", approvalSatisfied: args.phase === "authorization", payloadHashes: { payload: args.payloadHash, policy: args.policyDigest }, context: { projectId: args.projectId, toolId: args.toolId, policyVersion: args.policyVersion, ...args.context } });
 }
 
-/** Reconcile claims stranded by a process crash. Adapters are deterministic and side-effect free in v1. */
-export async function recoverStaleExecuting(maxAgeMs = 15 * 60_000): Promise<number> {
+/** Legacy persisted claims are not proof that an adapter failed or never ran. */
+export async function recoverStaleExecuting(maxAgeMs = 15 * 60_000) {
+  if (!Number.isFinite(maxAgeMs) || maxAgeMs <= 0) throw new Error("INVALID_RECOVERY_AGE");
+  const report = { selected: 0, recovered: 0, skipped: 0, failed: 0, scanFailed: false };
   const cutoff = new Date(Date.now() - maxAgeMs);
+  let candidates;
   try {
-    const candidates = await db.select().from(guardianProposalsTable)
-      .where(and(eq(guardianProposalsTable.state, "executing"), sql`${guardianProposalsTable.executingAt} < ${cutoff}`));
-    let recovered = 0;
-    for (const candidate of candidates) {
-      await db.transaction(async (tx) => {
+    candidates = await db.transaction(async tx => {
+      await tx.execute(sql`SET LOCAL statement_timeout = '5000ms'`);
+      return tx.select({ id: guardianProposalsTable.id, projectId: guardianProposalsTable.projectId })
+        .from(guardianProposalsTable)
+        .where(and(eq(guardianProposalsTable.state, "executing"), sql`${guardianProposalsTable.executingAt} <= ${cutoff}`))
+        .orderBy(guardianProposalsTable.id).limit(100);
+    });
+  } catch {
+    report.scanFailed = true;
+    observeGovernorRecovery(report);
+    return report;
+  }
+  report.selected = candidates.length;
+  for (const candidate of candidates) {
+    try {
+      const recovered = await db.transaction(async (tx) => {
+        await tx.execute(sql`SET LOCAL statement_timeout = '5000ms'`);
+        await tx.execute(sql`SET LOCAL lock_timeout = '1000ms'`);
         await tx.execute(sql`select pg_advisory_xact_lock(${candidate.projectId})`);
-        const [row] = await tx.update(guardianProposalsTable).set({ state: "failed" })
-          .where(and(eq(guardianProposalsTable.id, candidate.id), eq(guardianProposalsTable.state, "executing"))).returning();
-        if (row && staleExecutionDecision(candidate.state, candidate.executingAt, new Date(), maxAgeMs)) {
-          await appendGovernorReceipt(tx, { projectId: row.projectId, eventType: "execution.recovery", outcome: "failed", proposalId: row.proposalId, agentId: row.agentId, toolId: row.toolId, action: row.action, payloadHash: row.payloadHash, policyVersion: row.policyVersion, policyDigest: row.policyDigest, actor: "system:recovery", detail: { reasonCode: "stale_executing", maxAgeMs } });
-          recovered++;
-        }
+        const [row] = await tx.select().from(guardianProposalsTable)
+          .where(and(eq(guardianProposalsTable.id, candidate.id), eq(guardianProposalsTable.projectId, candidate.projectId)))
+          .limit(1).for("update");
+        const decision = row && staleExecutionDecision(row.state, row.executingAt, new Date(), maxAgeMs);
+        if (!decision) return false;
+        const receipt = await appendGovernorReceipt(tx, {
+          projectId: row.projectId, eventType: "execution.recovery", outcome: decision.outcome,
+          proposalId: row.proposalId, agentId: row.agentId, toolId: row.toolId, action: row.action,
+          payloadHash: row.payloadHash, policyVersion: row.policyVersion, policyDigest: row.policyDigest,
+          actor: "system:recovery", detail: { reasonCode: decision.reasonCode, maxAgeMs,
+            leaseId: row.leaseId, executingAt: row.executingAt!.toISOString(), automaticRetry: false },
+        });
+        await tx.update(guardianProposalsTable).set({ state: decision.state,
+          executionReceiptId: receipt.id, executionReceiptHash: receipt.receiptHash })
+          .where(eq(guardianProposalsTable.id, row.id));
+        return true;
       });
-    }
-    return recovered;
-  } catch { return 0; }
+      if (recovered) report.recovered++;
+      else report.skipped++;
+    } catch { report.failed++; }
+  }
+  observeGovernorRecovery(report);
+  return report;
 }
 export function validateAdapterInput(toolId: string, action: string, payload: unknown): void {
   if (toolId === NUCLEUS_PROBE_TOOL && action === NUCLEUS_PROBE_ACTION && isNucleusProbePayload(payload)) return;

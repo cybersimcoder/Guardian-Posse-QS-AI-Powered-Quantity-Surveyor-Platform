@@ -106,15 +106,18 @@ export async function appendChainedAudit(
 }
 
 /** Join an existing transaction: the event and its dependent receipts commit or roll back together. */
+export type AuditTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 export async function appendChainedAuditInTransaction(
-  tx: Parameters<Parameters<typeof db.transaction>[0]>[0], input: ChainedAuditInput,
+  tx: AuditTransaction, input: ChainedAuditInput,
 ): Promise<{ id: number; integrity: AuditIntegrity }> {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${input.stream}, 0))`);
   const prevMac = await headMac(input.stream, tx);
   const baseMetadata = { ...(input.metadata ?? {}), chain: { stream: input.stream, schemaVersion: 1 } };
   const record = {
     eventType: input.eventType, userEmail: input.userEmail ?? null, ipAddress: input.ipAddress ?? null,
-    method: input.method ?? null, path: input.path ?? null, statusCode: input.statusCode ?? 200,
+    method: input.method ?? null, path: input.path ?? null,
+    statusCode: input.statusCode === undefined ? 200 : input.statusCode,
     metadata: baseMetadata,
   };
   const integrity = await signAuditRecord(record, input.signingKey, { prevMac });

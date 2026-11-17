@@ -40,7 +40,7 @@ vi.mock("../lib/guardian-governor.js", async (importOriginal) => {
   };
 });
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   db, pool, guardianAgentsTable, guardianToolsTable, guardianPoliciesTable,
   guardianApprovalsTable, guardianProposalsTable, guardianGovernorReceiptsTable,
@@ -48,8 +48,9 @@ import {
 } from "@workspace/db";
 import guardianGovernorRouter from "./guardian-governor.js";
 import { appendGovernanceAction } from "../lib/governance-action.js";
+import { readAuditCollectionHealth } from "../services/auditCollectionHealth.js";
 import {
-  canonical, GOVERNOR_GENESIS_HASH, governorReceiptPreimage, safeAdapter, sha256,
+  canonical, GOVERNOR_GENESIS_HASH, governorReceiptPreimage, recoverStaleExecuting, safeAdapter, sha256,
 } from "../lib/guardian-governor.js";
 import { assertGovernorTestDatabase } from "../../scripts/guardian-governor-test-isolation.js";
 
@@ -278,13 +279,154 @@ afterAll(async () => {
   for (const listener of listeners) {
     await new Promise<void>((resolve, reject) => listener.server.close((error) => error ? reject(error) : resolve()));
   }
-  if (projectIds.length) await pool.query("DELETE FROM qs_projects WHERE id = ANY($1::int[])", [projectIds]);
+  if (projectIds.length) {
+    for (const table of [
+      "guardian_governor_receipts", "guardian_governor_approvals", "guardian_governor_proposals",
+      "guardian_governor_policies", "guardian_governor_agents", "guardian_governor_tools",
+    ]) await pool.query(`DELETE FROM ${table} WHERE project_id = ANY($1::int[])`, [projectIds]);
+    await pool.query("DELETE FROM qs_projects WHERE id = ANY($1::int[])", [projectIds]);
+  }
   await pool.end();
 }, 20_000);
 
 const integrationSuite = EPHEMERAL_INTEGRATION_REQUESTED ? describe : describe.skip;
 
 integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
+  async function legacyClaim(name: string) {
+    const proposal = await createProposal(name, "synthetic interrupted validation", "hash.sha256", "hash");
+    await db.update(guardianProposalsTable).set({ state: "executing", executingAt: new Date(0) })
+      .where(and(eq(guardianProposalsTable.projectId, projectId), eq(guardianProposalsTable.proposalId, name)));
+    return proposal;
+  }
+
+  it("reconciles a legacy claim as linked unknown evidence without invoking or retrying an adapter", async () => {
+    const proposal = await legacyClaim("recovery-unknown");
+    const beforeRecovery = readAuditCollectionHealth().recovery;
+    expect(await recoverStaleExecuting()).toEqual({ selected: 1, recovered: 1, skipped: 0, failed: 0, scanFailed: false });
+    expect(readAuditCollectionHealth().recovery).toMatchObject({
+      unknownRetained: beforeRecovery.unknownRetained + 1, lastPass: { selected: 1, recovered: 1, scanFailed: false },
+    });
+    const row = await storedProposal(proposal.proposalId);
+    const receipt = (await receipts()).find(r => r.id === row?.executionReceiptId)!;
+    expect(row).toMatchObject({ state: "unknown", executionReceiptHash: receipt.receiptHash });
+    expect(receipt).toMatchObject({ eventType: "execution.recovery", outcome: "unknown",
+      detail: { reasonCode: "stale_execution_unresolved", automaticRetry: false, leaseId: proposal.leaseId } });
+    expect(safeAdapter).not.toHaveBeenCalled();
+    expect(await recoverStaleExecuting()).toMatchObject({ selected: 0, recovered: 0, failed: 0 });
+    expect((await execute(proposal)).status).toBe(409);
+    expect((await storedProposal(proposal.proposalId))?.executionReceiptId).toBe(receipt.id);
+    const document = await (await request("GET", `/evidence?projectId=${projectId}`)).json();
+    const directory = mkdtempSync(join(tmpdir(), "governor-recovery-export-"));
+    try {
+      const file = join(directory, "evidence.json");
+      writeFileSync(file, JSON.stringify(document));
+      expect(() => execFileSync(process.execPath, ["scripts/verify-guardian-governor-offline.mjs", file])).not.toThrow();
+    } finally { rmSync(directory, { recursive: true, force: true }); }
+    verifyReceiptChain(await receipts());
+  });
+
+  it("rechecks the locked row and skips a claim refreshed after the scan", async () => {
+    const proposal = await legacyClaim("recovery-refreshed");
+    const blocker = await pool.connect();
+    let recovering: ReturnType<typeof recoverStaleExecuting> | undefined;
+    try {
+      await blocker.query("BEGIN");
+      await blocker.query("SELECT pg_advisory_xact_lock($1)", [projectId]);
+      recovering = recoverStaleExecuting();
+      await waitForLockWaiters(1);
+      await blocker.query("UPDATE guardian_governor_proposals SET executing_at = now() WHERE project_id=$1 AND proposal_id=$2", [projectId, proposal.proposalId]);
+      await blocker.query("COMMIT");
+      expect(await recovering).toMatchObject({ selected: 1, recovered: 0, skipped: 1, failed: 0 });
+      expect((await storedProposal(proposal.proposalId))?.state).toBe("executing");
+      expect((await receipts()).some(r => r.eventType === "execution.recovery")).toBe(false);
+    } finally {
+      await blocker.query("ROLLBACK");
+      blocker.release();
+      await recovering;
+      await db.update(guardianProposalsTable).set({ state: "invalidated" })
+        .where(eq(guardianProposalsTable.projectId, projectId));
+    }
+  });
+
+  it("serializes concurrent recovery without duplicate receipts", async () => {
+    await legacyClaim("recovery-concurrent");
+    const reports = await Promise.all([recoverStaleExecuting(), recoverStaleExecuting()]);
+    expect(reports.reduce((sum, report) => sum + report.recovered, 0)).toBe(1);
+    expect(reports.reduce((sum, report) => sum + report.failed, 0)).toBe(0);
+    expect((await receipts()).filter(r => r.eventType === "execution.recovery")).toHaveLength(1);
+    verifyReceiptChain(await receipts());
+  });
+
+  it("retains committed progress and rolls back a later recovery receipt failure", async () => {
+    const first = await legacyClaim("recovery-partial-first");
+    const second = await legacyClaim("recovery-partial-second");
+    const third = await legacyClaim("recovery-partial-third");
+    const name = `recovery_reject_${projectId}`;
+    await pool.query(`CREATE FUNCTION ${name}() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF NEW.project_id = TG_ARGV[0]::integer AND NEW.proposal_id = TG_ARGV[1]
+          AND NEW.event_type = 'execution.recovery' THEN RAISE EXCEPTION 'synthetic recovery receipt failure'; END IF;
+        RETURN NEW;
+      END $$`);
+    await pool.query(`CREATE TRIGGER ${name} BEFORE INSERT ON guardian_governor_receipts
+      FOR EACH ROW EXECUTE FUNCTION ${name}('${projectId}', '${second.proposalId}')`);
+    try {
+      expect(await recoverStaleExecuting()).toEqual({ selected: 3, recovered: 2, skipped: 0, failed: 1, scanFailed: false });
+      expect((await storedProposal(first.proposalId))?.state).toBe("unknown");
+      expect((await storedProposal(third.proposalId))?.state).toBe("unknown");
+      expect(await storedProposal(second.proposalId)).toMatchObject({ state: "executing", executionReceiptId: null });
+      expect((await receipts()).filter(r => r.eventType === "execution.recovery")).toHaveLength(2);
+    } finally {
+      await pool.query(`DROP TRIGGER ${name} ON guardian_governor_receipts`);
+      await pool.query(`DROP FUNCTION ${name}()`);
+    }
+    expect(await recoverStaleExecuting()).toMatchObject({ selected: 1, recovered: 1, failed: 0 });
+    expect((await receipts()).filter(r => r.eventType === "execution.recovery")).toHaveLength(3);
+    verifyReceiptChain(await receipts());
+  });
+
+  it("bounds a blocked recovery lock without changing the claim", async () => {
+    const proposal = await legacyClaim("recovery-lock-timeout");
+    const blocker = await pool.connect();
+    try {
+      await blocker.query("BEGIN");
+      await blocker.query("SELECT pg_advisory_xact_lock($1)", [projectId]);
+      const started = Date.now();
+      expect(await recoverStaleExecuting()).toMatchObject({ selected: 1, recovered: 0, failed: 1 });
+      expect(Date.now() - started).toBeLessThan(5000);
+      expect(await storedProposal(proposal.proposalId)).toMatchObject({ state: "executing", executionReceiptId: null });
+      expect((await receipts()).some(r => r.eventType === "execution.recovery")).toBe(false);
+    } finally {
+      await blocker.query("ROLLBACK");
+      blocker.release();
+    }
+    expect(await recoverStaleExecuting()).toMatchObject({ selected: 1, recovered: 1, failed: 0 });
+  });
+
+  it("reports scan outages explicitly and rejects invalid ages without a transaction", async () => {
+    const transaction = vi.spyOn(db, "transaction").mockRejectedValueOnce(new Error("synthetic unavailable storage"));
+    try {
+      expect(await recoverStaleExecuting()).toEqual({ selected: 0, recovered: 0, skipped: 0, failed: 0, scanFailed: true });
+      expect(readAuditCollectionHealth()).toMatchObject({ state: "attention-required", recovery: { lastPass: { scanFailed: true } } });
+      await expect(recoverStaleExecuting(-1)).rejects.toThrow("INVALID_RECOVERY_AGE");
+      expect(transaction).toHaveBeenCalledTimes(1);
+    } finally { transaction.mockRestore(); }
+  });
+
+  it("bounds recovery to 100 claims per pass and preserves the remainder", async () => {
+    const proposal = await legacyClaim("recovery-batch");
+    const template = (await storedProposal(proposal.proposalId))!;
+    const { id: _id, ...values } = template;
+    await db.insert(guardianProposalsTable).values(Array.from({ length: 100 }, (_, i) => ({
+      ...values, proposalId: `recovery-batch-${i}`,
+    })));
+    expect(await recoverStaleExecuting()).toMatchObject({ selected: 100, recovered: 100, failed: 0 });
+    expect(await recoverStaleExecuting()).toMatchObject({ selected: 1, recovered: 1, failed: 0 });
+    expect((await receipts()).filter(r => r.eventType === "execution.recovery")).toHaveLength(101);
+    expect(safeAdapter).not.toHaveBeenCalled();
+    verifyReceiptChain(await receipts());
+  });
+
   it("commits compact Nucleus approval, exact execution and terminal denial in the real receipt chain", async () => {
     const toolId = "nucleus.nc2.roundtrip", action = "verify";
     expect((await postJson("/tools", { projectId, toolId, actionScopes: [action] })).response.status).toBe(201);
@@ -356,6 +498,99 @@ integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
     expect(registered).toHaveLength(1);
     expect((await request("POST", `/tools/${input.toolId}/revoke`, { projectId })).status).toBe(200);
     expect((await postJson("/tools", input)).response.status).toBe(409);
+  });
+
+  it("exports one read-only repeatable snapshot while a concurrent revocation commits", async () => {
+    const proposal = await createProposal("snapshot-revocation");
+    await approve(proposal.proposalId);
+    const before = await receipts();
+    const runTransaction = db.transaction.bind(db);
+    let writerCommitted = false;
+    const snapshot = vi.spyOn(db, "transaction").mockImplementationOnce((work, config) =>
+      runTransaction(async tx => {
+        const settings = await tx.execute(sql`SELECT current_setting('transaction_isolation') AS isolation,
+          current_setting('transaction_read_only') AS read_only`);
+        expect(settings.rows[0]).toEqual({ isolation: "repeatable read", read_only: "on" });
+        expect((await request("POST", "/agents/agent-a/revoke", { projectId }, { instance: secondListener })).status).toBe(200);
+        writerCommitted = true;
+        return work(tx);
+      }, config));
+    try {
+      const response = await request("GET", `/evidence?projectId=${projectId}`);
+      expect(response.status).toBe(200);
+      const document = await response.json();
+      expect(writerCommitted).toBe(true);
+      expect(document.agents.find((agent: any) => agent.agentId === "agent-a").status).toBe("active");
+      expect(document.proposals.find((row: any) => row.proposalId === proposal.proposalId).state).toBe("pending");
+      expect(document.receiptIds).toEqual(document.approvals.map((row: any) => row.receiptId));
+      expect(document.receipts.map((row: any) => row.receiptHash)).toEqual(before.map(row => row.receiptHash));
+      expect(document.chainHead).toBe(before.at(-1)!.receiptHash);
+      verifyReceiptChain(document.receipts);
+    } finally { snapshot.mockRestore(); }
+    const current = await (await request("GET", `/evidence?projectId=${projectId}`)).json();
+    expect(current.agents.find((agent: any) => agent.agentId === "agent-a").status).toBe("revoked");
+    expect(current.proposals.find((row: any) => row.proposalId === proposal.proposalId).state).toBe("invalidated");
+    expect(current.receipts.at(-1).eventType).toBe("agent.revoke");
+    expect(current.chainHead).not.toBe(before.at(-1)!.receiptHash);
+    verifyReceiptChain(current.receipts);
+  });
+
+  it("rechecks export ownership inside the evidence snapshot after the outer guard", async () => {
+    const runTransaction = db.transaction.bind(db);
+    const snapshot = vi.spyOn(db, "transaction").mockImplementationOnce(async (work, config) => {
+      await db.update(projectsTable).set({ ownerEmail: OTHER_OWNER }).where(eq(projectsTable.id, projectId));
+      return runTransaction(work, config);
+    });
+    try {
+      const response = await request("GET", `/evidence?projectId=${projectId}`);
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ ok: false, error: "project unavailable" });
+    } finally { snapshot.mockRestore(); }
+    expect((await request("GET", `/evidence?projectId=${projectId}`, undefined, { actor: "other-owner" })).status).toBe(200);
+    expect((await request("GET", `/evidence?projectId=${projectId}`, undefined, { actor: "admin" })).status).toBe(200);
+  });
+
+  it("fails closed on snapshot query failure and releases the transaction for later exports", async () => {
+    const runTransaction = db.transaction.bind(db);
+    const snapshot = vi.spyOn(db, "transaction").mockImplementationOnce((work, config) =>
+      runTransaction(async tx => {
+        await tx.execute(sql`SELECT 1 / 0`);
+        return work(tx);
+      }, config));
+    try {
+      const response = await request("GET", `/evidence?projectId=${projectId}`);
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ ok: false, error: "evidence unavailable" });
+    } finally { snapshot.mockRestore(); }
+    expect((await request("GET", `/evidence?projectId=${projectId}`)).status).toBe(200);
+  });
+
+  it("bounds a blocked export read without sending partial evidence or blocking later exports", async () => {
+    const blocker = await pool.connect();
+    try {
+      await blocker.query("BEGIN");
+      await blocker.query("LOCK TABLE guardian_governor_tools IN ACCESS EXCLUSIVE MODE");
+      const response = await request("GET", `/evidence?projectId=${projectId}`);
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ ok: false, error: "evidence unavailable" });
+    } finally {
+      await blocker.query("ROLLBACK");
+      blocker.release();
+    }
+    expect((await request("GET", `/evidence?projectId=${projectId}`)).status).toBe(200);
+  });
+
+  it("exports an owned project with no Governor history as the unchanged empty v1 document", async () => {
+    const [empty] = await db.insert(projectsTable).values({
+      name: "Empty export snapshot fixture", ownerEmail: OWNER, status: "active",
+    }).returning({ id: projectsTable.id });
+    projectIds.push(empty.id);
+    const response = await request("GET", `/evidence?projectId=${empty.id}`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      exportFormat: "guardian-governor-v1", projectId: empty.id, agents: [], tools: [],
+      policies: [], proposals: [], approvals: [], receipts: [], receiptIds: [], chainHead: GOVERNOR_GENESIS_HASH,
+    });
   });
 
   it("takes an empty project through explicit setup, approval, execution and evidence export", async () => {

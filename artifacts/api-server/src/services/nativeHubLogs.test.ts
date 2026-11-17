@@ -1,16 +1,51 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+const journalRead = vi.hoisted(() => vi.fn());
+vi.mock("./apiOperationJournal.js", () => ({ readApiOperationJournalHealth: journalRead }));
 import { NATIVE_HUB_LOG_FILES, readNativeHubLogs } from "./nativeHubLogs";
 let directory: string;
 beforeEach(async () => {
+  vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "");
+  journalRead.mockReset();
   directory = await fs.mkdtemp(path.join(os.tmpdir(), "native-hub-logs-"));
   await fs.chmod(directory, 0o700);
 });
-afterEach(async () => { await fs.rm(directory, { recursive: true, force: true }); });
+afterEach(async () => { vi.unstubAllEnvs(); await fs.rm(directory, { recursive: true, force: true }); });
 const write = (name: string, data: string) => fs.writeFile(path.join(directory, name), data, { mode: 0o600 });
 describe("read-only native Hub log tails", () => {
+  it("does not query or activate a disabled journal", async () => {
+    const result = await readNativeHubLogs("api-server.log", directory);
+    expect(result.auditCollection.journal).toMatchObject({ state: "disabled", terminalPending: null, unfinished: null });
+    expect(journalRead).not.toHaveBeenCalled();
+    expect(process.env.GP_API_AUDIT_JOURNAL_ENABLED).toBe("");
+  });
+  it("exposes bounded journal backlog without equating it to service health", async () => {
+    vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "1");
+    journalRead.mockResolvedValue({ state: "observed", observedAt: new Date().toISOString(),
+      terminalPending: 60, unfinished: 40, limited: true, oldestStartedAt: new Date(0).toISOString() });
+    await write("api-server.log", "retained log");
+    const result = await readNativeHubLogs("api-server.log", directory);
+    expect(result).toMatchObject({ content: "retained log", auditCollection: {
+      state: "attention-required", journal: { terminalPending: 60, unfinished: 40, limited: true },
+    } });
+    expect(result.auditCollection.limitation).toContain("counts are lower bounds");
+    expect(result.auditCollection.limitation).toContain("empty observed backlog");
+    expect(journalRead).toHaveBeenCalledOnce();
+    const { GetNativeHubLogsResponse } = await import("@workspace/api-zod");
+    expect(GetNativeHubLogsResponse.parse(result).auditCollection?.journal).toEqual(result.auditCollection.journal);
+  });
+  it("isolates unavailable journal storage from safe log reads and reports unknown counts", async () => {
+    vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "1");
+    journalRead.mockRejectedValue(new Error("private database detail"));
+    await write("api-server.log", "available log");
+    const result = await readNativeHubLogs("api-server.log", directory);
+    expect(result).toMatchObject({ content: "available log", auditCollection: {
+      state: "attention-required", journal: { state: "unavailable", terminalPending: null, unfinished: null },
+    } });
+    expect(JSON.stringify(result)).not.toContain("private database detail");
+  });
   it("lists only supported private logs and reads without modifying their bytes", async () => {
     await write("api-server.log", "first\nsecond\n");
     await write(".env.offline", "never-list-this");

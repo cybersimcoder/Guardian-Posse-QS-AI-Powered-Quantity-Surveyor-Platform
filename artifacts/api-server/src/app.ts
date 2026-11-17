@@ -69,7 +69,8 @@ app.use(cors({
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "x-user-email", "x-admin-key", "x-admin-action-token", "x-gp-local-operator"],
+  allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key", "x-api-key", "x-user-email", "x-admin-key", "x-admin-action-token", "x-gp-local-operator"],
+  exposedHeaders: ["X-CM-Operation-Id"],
 }));
 
 // Read-only installer source downloads. No application/session/device authority.

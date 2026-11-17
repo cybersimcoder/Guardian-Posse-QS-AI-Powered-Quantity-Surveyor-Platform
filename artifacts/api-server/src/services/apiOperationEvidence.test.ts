@@ -9,6 +9,14 @@ vi.mock("../lib/audit-chain.js", () => ({ appendChainedAuditInTransaction: mocks
 vi.mock("./auditTrailReceipt.js", () => ({ recordAuditEventInTransaction: mocks.receipt }));
 vi.mock("./auditCollectionHealth.js", () => ({
   beginAuditCollection: mocks.begin, auditCollectionCommitted: mocks.committed, auditCollectionFailed: mocks.failed,
+  observeAuditDelivery: async (requestId: string, write: () => Promise<{ keyed: boolean; receiptKeyed: boolean | null }>) => {
+    mocks.begin();
+    try {
+      const result = await write();
+      mocks.committed(result.keyed, result.receiptKeyed);
+      return result;
+    } catch (error) { mocks.failed(requestId); throw error; }
+  },
 }));
 import { recordCompletedApiOperation } from "./apiOperationEvidence";
 import { canonicalEvidenceJson, evidenceSha256 } from "./evidencePackageIntegrity";
@@ -35,7 +43,7 @@ describe("CMMC-oriented API completion collection", () => {
     expect(eventTx).toBe(tx); expect(receiptTx).toBe(tx);
     expect(event).toMatchObject({ eventType: "api_request", path: "/api/projects/42", statusCode: 403, latencyMs: 21, userAgent: null });
     expect(event.metadata.audit).toMatchObject({
-      schema: "gp.api-audit.v2", requestId: input.requestId, startedAt: input.startedAt, completedAt: input.completedAt,
+      schema: "gp.api-audit.v3", requestId: input.requestId, startedAt: input.startedAt, completedAt: input.completedAt,
       eventClass: "access-denied", outcome: "failure", sourceAddressBasis: "direct-socket-peer",
       clockBasis: "host-system-clock-not-attested", actor: { kind: "authenticated-account", humanIdentityEstablished: false },
       retention: { minimumPeriod: "P1Y", automaticDisposal: false },

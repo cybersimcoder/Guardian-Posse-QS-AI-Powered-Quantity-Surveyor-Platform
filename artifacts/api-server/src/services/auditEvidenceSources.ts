@@ -31,9 +31,10 @@ const specs = [
     sql: `SELECT id,digest,run,created_at FROM gp_radiological_evidence_runs
       WHERE owner_email=lower($1) AND created_at <= $2 ORDER BY created_at DESC,id DESC LIMIT 21` },
   { id: "runtime-logs", label: "Collected API operational logs", destination: "PostgreSQL · qs_audit_logs (api_request)",
-    limitation: "Latest 1,000 account-attributed API completion events: request ID, route, method, response status and latency. No bodies, credentials, raw server stdout or remote Mac/Pi files are collected. API response completion does not prove audit persistence until the database write succeeds.",
+    limitation: "Latest 1,000 account-attributed API terminal observations: request ID, route, method, response status and latency. Completed, interrupted and historical records are labeled separately. No bodies, credentials, raw server stdout or remote Mac/Pi files are collected. Journal admissions without terminal observations and undelivered entries are not included; this export cannot establish complete collection.",
     sql: `SELECT id,event_type,method,split_part(split_part(path,'?',1),'#',1) AS path,status_code,latency_ms,
-      metadata->>'requestId' AS request_id,created_at FROM qs_audit_logs
+      metadata->>'requestId' AS request_id,metadata->>'collection' AS collection,
+      metadata->'audit'->>'terminalAt' AS observed_at,created_at FROM qs_audit_logs
       WHERE lower(user_email)=lower($1) AND event_type='api_request' AND created_at <= $2
       ORDER BY id DESC LIMIT 1001` },
   { id: "clock-observations", label: "Retained API-host clock observations", destination: "PostgreSQL · gp_audit_clock_observations",

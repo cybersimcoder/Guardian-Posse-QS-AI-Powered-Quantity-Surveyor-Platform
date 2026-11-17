@@ -4523,6 +4523,15 @@ Supporting source references are for the maintainer, not extra operator guides:
 
 {{GOVERNANCE_CUSTOMER_ALPHA}}
 
+### Governance source reconciliation
+
+The current governance source includes project-history retention, transactional
+CM outcomes, independently retained denial/rollback attempts, interruption-aware
+audit capture, optional journal/warning custody, and current CM administrator
+revalidation. See `docs/deployment/GOVERNANCE_BASELINE_RECONCILIATION.md` for
+the preserved local identity boundaries and target-specific migration gates.
+This does not enable journal capture or alter an installed database/release.
+
 No physical acceptance, release signing, source promotion or hosted publication is
 implied by issuing this manual. Installation and service configurations may or may
 not require updates / revision as operational data arrives.

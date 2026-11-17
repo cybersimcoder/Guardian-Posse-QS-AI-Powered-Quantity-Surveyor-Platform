@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
+vi.mock("@workspace/admin-emails", () => ({
+  isAdminEmail: (email: string) => email === "admin@example.invalid",
+}));
 
 const mocks = vi.hoisted(() => ({
   select: vi.fn(),
-  append: vi.fn(async (input: unknown) => ({ rowId: 1, envelope: input, replayed: false })),
   emit: vi.fn(async (input: unknown) => input),
 }));
 vi.mock("@workspace/db", () => ({
@@ -12,8 +14,9 @@ vi.mock("@workspace/db", () => ({
   // isolated boundary test.
   pool: { query: vi.fn(async () => ({ rows: [] })) },
 }));
-vi.mock("../lib/governance-action.js", () => ({ appendGovernanceAction: mocks.append }));
 vi.mock("../middleware/security.js", () => ({
+  verifyPlatformToken: () => null,
+  localOperatorTokenRequestAllowed: () => false,
   // HTTP harness authentication boundary: production's requireAuth sets these
   // verified server-side fields from a bearer JWT; tests use fixed identities
   // without placing an email in any governance payload.
@@ -31,10 +34,14 @@ vi.mock("../services/governedTrainingBridge.js", async () => {
   );
   return { ...actual, emitGovernedTrainingEvent: mocks.emit };
 });
+vi.mock("../lib/cm-attempt.js", () => ({
+  beginCmAttempt: async () => true,
+  authorizeCmAttempt: vi.fn(),
+  replyCmAttempt: async (_req: unknown, res: any, status: number, body: unknown) => res.status(status).json(body),
+}));
 
-import { assertValidGovernedTrainingEvent, SHA256_HEX } from "../services/governedTrainingBridge.js";
 import { cmGovernanceTestSeam } from "./cm.js";
-const { select, append, emit } = mocks;
+const { select, emit } = mocks;
 
 function projectOwner(ownerEmail: string | null) {
   const query = {
@@ -126,75 +133,4 @@ describe("CM governed mutation boundary", () => {
     expect(emit).not.toHaveBeenCalled();
   });
 
-  it("emits hash-only governance and bridge payloads with real bridge-valid idempotency", async () => {
-    const secretConfigText = "database_password=do-not-ledger-this";
-    const secretDiff = "--- production secrets\n+++ changed";
-    const request = await cmGovernanceTestSeam.requestCmGovernance(
-      "owner@example.invalid", 41, "cm.revision.create", {
-        ciId: 9,
-        messageHash: "a".repeat(64),
-        payloadHash: "b".repeat(64),
-        fieldCount: "one",
-        // Deliberately hostile values prove the ledger seam persists its
-        // digest, never the original configuration/body/rationale material.
-        configText: secretConfigText,
-        diff: secretDiff,
-        requestBody: "request body",
-        rationale: "approval rationale",
-        email: "owner@example.invalid",
-      },
-    );
-    await cmGovernanceTestSeam.completeCmGovernance(request, 77, "released", 1);
-
-    expect(append).toHaveBeenCalledTimes(4);
-    const persistedGovernance = append.mock.calls.map(([value]) => value);
-    const event = emit.mock.calls[0][0];
-    expect(event.idempotencyKey).toMatch(SHA256_HEX);
-    expect(() => assertValidGovernedTrainingEvent(event)).not.toThrow();
-
-    const serialized = JSON.stringify({ persistedGovernance, event });
-    for (const forbidden of [
-      secretConfigText, secretDiff, "owner@example.invalid", "request body", "approval rationale",
-    ]) expect(serialized).not.toContain(forbidden);
-    expect(serialized).not.toContain("message:");
-    expect(serialized).not.toContain("payload:");
-    expect(event.actorId).toMatch(SHA256_HEX);
-    expect(event.tenantId).toBe("project:41"); // The bridge, not CM, hashes the authoritative tenant.
-  });
-
-  it("uses deterministic domain-separated digests and emits no event when the durable mutation fails", async () => {
-    const first = await cmGovernanceTestSeam.requestCmGovernance(
-      "owner@example.invalid", 41, "cm.repository.tag", { repoId: 4, tagHash: "c".repeat(64) },
-    );
-    const second = await cmGovernanceTestSeam.requestCmGovernance(
-      "owner@example.invalid", 41, "cm.repository.tag", { repoId: 4, tagHash: "c".repeat(64) },
-    );
-    expect(first.actionId).toBe(second.actionId);
-    expect(first.inputHash).toBe(second.inputHash);
-    expect(first.actionId).not.toContain("owner@example.invalid");
-
-    // Route handlers call completion only after their insert/transaction
-    // resolves. Simulate a rejected durable write: no bridge event is allowed.
-    emit.mockClear();
-    await expect(Promise.reject(new Error("database constraint"))).rejects.toThrow("database constraint");
-    expect(emit).not.toHaveBeenCalled();
-  });
-
-  it("records baseline approval as the final post-commit signal", async () => {
-    const request = await cmGovernanceTestSeam.requestCmGovernance(
-      "owner@example.invalid", 41, "cm.baseline.approve", { baselineId: 12 },
-    );
-    let committed = false;
-    // Represents the successful completion of the route's approval transaction.
-    committed = true;
-    await cmGovernanceTestSeam.completeCmGovernance(request, 12, "approved");
-
-    const authorization = append.mock.calls[1][0] as any;
-    expect(authorization.approvalRequired).toBe(true);
-    expect(authorization.approvalSatisfied).toBe(true);
-    expect(committed).toBe(true);
-    expect(emit.mock.calls[0][0]).toMatchObject({
-      eventClass: "approval.reviewed", outcome: "accepted",
-    });
-  });
 });
