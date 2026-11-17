@@ -348,6 +348,8 @@ import PentestHub from "@/pages/PentestHub";
 import RmfHub from "@/pages/RmfHub";
 import PcapAnalyzer from "@/pages/PcapAnalyzer";
 import MarsameOffline from "@/pages/marsame-offline";
+import HubPiLegacyRedirect from "@/components/HubPiLegacyRedirect";
+import { legacyPiDestination } from "@/lib/hubPiLegacy";
 
 // ── AutoSpec calculators (migrated from standalone artifact) ─────────────────
 import VfdSizer from "@/pages/vfd-sizer";
@@ -1017,6 +1019,10 @@ function AppInner() {
 }
 
 function App() {
+  // Resolve old Pi bookmarks before the sibling's auth shell. The destination
+  // remains protected by the Hub's own gate; credentials are never forwarded.
+  const piDestination = legacyPiDestination(window.location.pathname, import.meta.env.BASE_URL);
+  if (piDestination) return <HubPiLegacyRedirect destination={piDestination} />;
   // Login-free Hub computer: no Clerk provider and no site sign-in wall.
   if (isLocalOperatorAccessEnabled()) {
     return <LocalOperatorGate apiUrl={`${window.location.origin}/api`} appName="Kojie Tools"><AppInner /></LocalOperatorGate>;

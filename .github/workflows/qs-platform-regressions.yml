@@ -130,7 +130,14 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
       - run: pnpm run typecheck:libs
       - name: Full QS and PCM interface regressions
+        # Canonical paths must remain routable before broad UI regressions run.
+        # These checks do not authorize device commands or native installation.
         run: |
+          node scripts/check-hub-pi-navigation.mjs
+          node scripts/regen-calc-routes.mjs --check-pi-pages
+          node scripts/offline/generate-governance-chain-catalogue.mjs --check
+          pnpm --filter @workspace/kojie-tools exec vitest run src/components/Nav.hubOwnership.test.tsx src/lib/hubPiLegacy.test.ts src/pages/__tests__/PiEnclave.native.test.tsx src/pages/__tests__/PiEnclave.smoke.test.tsx src/pages/__tests__/PentestPi.smoke.test.tsx
+          pnpm --filter @workspace/forward-plan-engine exec vitest run src/lib/hubNavigation.test.tsx src/pages/__tests__/dashboard.smoke.test.tsx
           pnpm --filter @workspace/guardian-qs exec vitest run
           pnpm --filter @workspace/guardianposse-grid exec vitest run
       - name: Evidence download and local navigation regressions

@@ -5,6 +5,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./pi-pages": {
+      "types": "./src/pi-pages.d.ts",
+      "default": "./src/pi-pages.ts"
+    },
     "./navigation": "./src/lib/navCategories.ts",
     "./pages": {
       "types": "./src/pages-barrel/index.d.ts",

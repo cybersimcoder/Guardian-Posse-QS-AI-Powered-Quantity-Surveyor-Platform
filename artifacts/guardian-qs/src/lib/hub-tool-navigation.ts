@@ -15,12 +15,13 @@ export const HUB_TOOL_MENUS = HUB_TOOL_CATEGORIES.map(category => {
       if (group.items.length) groups.push(group);
       group = { label: tool.header, items: [] };
     } else if (tool.label && tool.path) {
-      const destination = tool.href ?? `/kojie-tools${tool.path}`;
+      const hubOwned = ["/pentest-pi", "/pentest-hub", "/pi-enclave", "/pi-calculator-bridge", "/pcap-analyzer"];
+      const destination = hubOwned.includes(tool.path) ? tool.path : tool.href ?? `/kojie-tools${tool.path}`;
       group.items.push({
         name: tool.label, path: destination,
         icon: category.key === "cybersecurity" ? ShieldCheck : Zap,
         // Preserve explicit Hub/partner destinations and cross-artifact mounts.
-        external: true,
+        external: !hubOwned.includes(tool.path),
       });
     }
   }

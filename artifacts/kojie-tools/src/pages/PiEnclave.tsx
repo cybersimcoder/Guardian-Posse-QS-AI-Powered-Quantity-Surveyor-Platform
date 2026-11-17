@@ -52,6 +52,10 @@ interface ProgressEvent {
 
 function Pi1Panel() {
   const { user } = useUser();
+  return <Pi1Controls actorId={user?.id} />;
+}
+
+function Pi1Controls({ actorId }: { actorId?: string }) {
   const [token, setToken] = useState("");
   const [sessionId, setSessionId] = useState("");
   const [announcing, setAnnouncing] = useState(false);
@@ -101,7 +105,7 @@ function Pi1Panel() {
   const announce = useCallback(async () => {
     setAnnouncing(true);
     try {
-      const hardwareId = user?.id ?? `pie-${Date.now()}`;
+      const hardwareId = actorId ?? `pie-${Date.now()}`;
       const ceremonyRes = await fetch(`${getApiBase()}/api/pi-enclave/key-ceremony`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -133,7 +137,7 @@ function Pi1Panel() {
       setSessionId(data.sessionId);
       setProgress(prev => [...prev, { step: "announce", status: "complete", result: `Session: ${data.sessionId} — PIEB-CR JWT issued`, ts: new Date().toISOString() }]);
     } finally { setAnnouncing(false); }
-  }, [user]);
+  }, [actorId]);
 
   const runStep = useCallback(async (stepId: Pi1StepId) => {
     if (!token) return;
@@ -375,7 +379,7 @@ function Pi1Panel() {
 
 type Tab = "pi1" | "pi2";
 
-export default function PiEnclave() {
+export default function PiEnclave({ localHub = false }: { localHub?: boolean; params?: unknown } = {}) {
   const [tab, setTab] = useState<Tab>("pi2");
 
   return (
@@ -405,7 +409,13 @@ export default function PiEnclave() {
         </button>
       </div>
 
-      {tab === "pi1" ? <Pi1Panel /> : <Pi2ReadinessPanel />}
+      {tab === "pi1" ? (localHub ? <Pi1Controls /> : <Pi1Panel />) : localHub ? (
+        <section className="space-y-3 rounded-xl border border-border p-5">
+          <h1 className="text-xl font-bold">Pi 2 operational readiness</h1>
+          <p>This readiness view uses Clerk-owned fleet data. A local Hub identity does not authorize that data; no hosted readiness observations have been loaded.</p>
+          <Link href="/pi-telemetry" className="text-cyan-300 underline">Open local Pi telemetry</Link>
+        </section>
+      ) : <Pi2ReadinessPanel />}
     </div>
   );
 }

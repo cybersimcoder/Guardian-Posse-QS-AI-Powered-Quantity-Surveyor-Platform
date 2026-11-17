@@ -121,7 +121,7 @@ describe("Dashboard — data loaded", () => {
     expect(screen.getByTestId("pi2-evidence-latest").textContent).toMatch(/Latest accepted handoff/);
     expect(screen.getByTestId("pi2-evidence-summary").textContent).toMatch(/does not verify physical Packet Squirrel origin/i);
     expect(screen.getByTestId("pi2-evidence-summary").textContent).toMatch(/or project association/i);
-    expect(screen.getByTestId("link-pi2-evidence-command-center").getAttribute("href")).toBe("/kojie-tools/pentest-pi");
+    expect(screen.getByTestId("link-pi2-evidence-command-center").getAttribute("href")).toBe("/pentest-pi");
   });
 
   it("reports zero only for a verified, valid empty owner-scoped response", async () => {
@@ -218,7 +218,7 @@ describe("Dashboard — data loaded", () => {
     render(<Cmp />);
 
     expect(screen.getByTestId("live-demo-connections")).toBeTruthy();
-    expect(screen.getByTestId("button-open-pentest-pi").closest("a")?.getAttribute("href")).toBe("/kojie-tools/pentest-pi");
+    expect(screen.getByTestId("button-open-pentest-pi").closest("a")?.getAttribute("href")).toBe("/pentest-pi");
     expect(screen.getByTestId("button-connect-sovereign-pi").closest("a")?.getAttribute("href")).toBe("/pi-connect");
   });
 
@@ -358,7 +358,7 @@ describe("Dashboard — data loaded", () => {
 
     expect(screen.getByTestId("pi2-signed-presence-status").textContent).toMatch(/Cloud heartbeat fresh · scoped Pi2 identity/);
     expect(screen.getByTestId("pi2-signed-presence-age").textContent).toMatch(/45s ago/);
-    expect(screen.getByTestId("link-pi2-command-center").getAttribute("href")).toBe("/kojie-tools/pentest-pi");
+    expect(screen.getByTestId("link-pi2-command-center").getAttribute("href")).toBe("/pentest-pi");
     expect(screen.getByTestId("pi2-signed-presence").textContent).toMatch(/owner-scoped fleet identity/i);
     expect(screen.getByTestId("pi2-signed-presence").textContent).toMatch(/does not establish local Hub connectivity, tool installation, PCAP capture, or testing authorization/i);
     expect(screen.getByTestId("pi2-signed-presence-status").textContent).not.toMatch(/\bconnected\b/i);
