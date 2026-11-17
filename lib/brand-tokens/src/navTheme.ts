@@ -8,7 +8,8 @@ export const NAV_TRIGGER_BASE =
 export const NAV_TRIGGER_IDLE =
   "border border-[#0aa6f1]/50 bg-[#06182b] text-[#00e5ff] hover:bg-[#0b2943] hover:border-[#00e5ff]";
 export const NAV_TRIGGER_ACTIVE =
-  "border border-[#00e5ff] bg-[#0aa6f1] text-[#06182b]";
+  // The Hub's unlayered hover/focus rule reads this variable, overriding utilities.
+  "border border-[#00e5ff] bg-[#0aa6f1] text-[#06182b] [--gp-link-hover:#06182b]";
 
 export const NAV_PANEL =
   "rounded-xl border border-[#0aa6f1]/50 bg-card text-card-foreground shadow-2xl";

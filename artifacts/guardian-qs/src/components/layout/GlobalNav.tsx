@@ -450,7 +450,8 @@ export function GlobalNav() {
   function toggleMenu(key: string, e: React.MouseEvent<HTMLButtonElement>) {
     if (open === key) { setOpen(null); setAnchor(null); return; }
     const rect = e.currentTarget.getBoundingClientRect();
-    setAnchor({ top: rect.bottom + 2, left: rect.left, width: rect.width });
+    const navBottom = navRef.current?.getBoundingClientRect().bottom ?? rect.bottom;
+    setAnchor({ top: Math.max(navBottom, rect.bottom) + 2, left: rect.left, width: rect.width });
     setOpen(key);
   }
 
@@ -722,6 +723,9 @@ export function GlobalNav() {
             onClick={() => setMobileOpen(v => !v)}
             className="md:hidden ml-2 p-2 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground transition-colors"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-hidden={mobileOpen || undefined}
+            tabIndex={mobileOpen ? -1 : undefined}
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -780,14 +784,15 @@ className={cn(navTriggerClass(isActive || isOpen), "gap-1")}
 
       {/* ── Mobile full-screen menu ─────────────────────────────────────────── */}
       {mobileOpen && (
-        <div data-governance-navigation="dark" className="md:hidden fixed inset-0 z-50 bg-[#050c10]/98 backdrop-blur-md overflow-y-auto">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-border/50">
+        <div data-testid="global-nav-mobile-drawer" data-governance-navigation="dark" className="md:hidden fixed inset-0 z-50 bg-[#050c10] overflow-y-auto">
+          <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 border-b border-border/50 bg-[#050c10]">
             <span className="font-display font-black text-sm tracking-wider">
               <span className="text-primary">GUARDIAN</span>
               <span className="text-white"> POSSE™</span>
             </span>
             <button
               onClick={() => setMobileOpen(false)}
+              aria-label="Close menu"
               className="p-2 rounded-lg border border-border/60 text-muted-foreground"
             >
               <X className="w-5 h-5" />

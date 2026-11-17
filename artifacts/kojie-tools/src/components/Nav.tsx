@@ -113,7 +113,7 @@ export default function Nav() {
     // and remove the bg-background/95 transparency (see docs/component-authoring.md).
     <nav className="sticky top-0 z-50 border-b border-border bg-background print:hidden" ref={navRef}>
       <div className="w-full px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex flex-wrap items-center justify-between min-h-16 gap-y-2 py-2">
 
           {/* Logo — far left, links to Guardian Posse hub */}
           <a href="https://guardianposse.com" className="flex items-center gap-2.5 shrink-0 hover:opacity-80 transition-opacity" title="Guardian Posse Hub — PCMrtos">

@@ -36,6 +36,7 @@ describe("Hub-owned tool navigation", () => {
     expect(NAV_PANEL).not.toMatch(/bg-card\/|backdrop-blur/);
     expect(NAV_TRIGGER_IDLE).toContain("bg-[#06182b]");
     expect(NAV_TRIGGER_ACTIVE).toContain("bg-[#0aa6f1]");
+    expect(NAV_TRIGGER_ACTIVE).toContain("[--gp-link-hover:#06182b]");
     for (const relative of ["src/index.css", "../kojie-tools/src/index.css"]) {
       const css = readFileSync(resolve(process.cwd(), relative), "utf8");
       expect(css).toContain('@source "../../../lib/brand-tokens/src";');
