@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "d04dcd216159f62db9a7e33f9df6e669e9305b71",
+  "workspaceCommit": "eec757b39a2939552d97c8f73ae0ad6930c1ed19",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "fa9579fcd627cb0fe512d9729484d3e22bf463e8c870e34d7f74c32146b756d8",
+  "inventorySha256": "92297b636348c4fed5dbf7855b42db78b9556b410816e5e2325258fc031af2fa",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -19491,6 +19491,12 @@
       "sha256": "0cfda36e2825f6ee55902a4eaeeeda8f535191b415665050ecc9404a87352782"
     },
     {
+      "path": "artifacts/guardian-qs/src/hooks/use-cm-request.ts",
+      "mode": "100644",
+      "bytes": 1227,
+      "sha256": "2243b264c116ea524241a34da59c91d4cdd444638c75c7076173fdfdd4f1917f"
+    },
+    {
       "path": "artifacts/guardian-qs/src/hooks/use-governed-learning.ts",
       "mode": "100644",
       "bytes": 6593,
@@ -20053,6 +20059,18 @@
       "mode": "100644",
       "bytes": 7316,
       "sha256": "37b17c4a2aa2119d981659a277427dc3a5b3f8090998d0d68692607912e135c2"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/cm-request.test.ts",
+      "mode": "100644",
+      "bytes": 12381,
+      "sha256": "b1118acf486f7f40dd9ed42c8eb6475196e9079136c191ff8126c52da3e46d2b"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/cm-request.ts",
+      "mode": "100644",
+      "bytes": 5564,
+      "sha256": "2c0c7aca916e8385400e1d023e8ca6556dcfcd53c3817c5aeee8ce464bced8f2"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/cmmc-scorecard-pdf.tsx",
@@ -23571,10 +23589,16 @@
       "sha256": "3ac41929abf82074c2095a5860ec8633e96378d179717d2394976b8d9d39fc19"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/project/cm-vault.operation.test.tsx",
+      "mode": "100644",
+      "bytes": 6942,
+      "sha256": "dbb75dd48fba41d5275c1c42c612bdc2a476dcd96bd36f06235ce896d13ff344"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/project/cm-vault.tsx",
       "mode": "100644",
-      "bytes": 70872,
-      "sha256": "b58e48cbe1606b4e74aa19b57488de616d3d313893ed7d661df781bb06e5c11d"
+      "bytes": 73075,
+      "sha256": "be14a169943004c5d6ed42b7e228f605a78670f49b47e0365bbbbe646e5124ad"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/project/compliance-trail.tsx",
@@ -40247,8 +40271,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 303537,
-      "sha256": "1e65a9b5445728bab081b4a8fd83cd80f3c798e99934fff9efbc34581f9ac8b2"
+      "bytes": 307626,
+      "sha256": "f60d119deab000e4d2824dc525306ebdb6f416995d5bcccdf58a12dcd1c331c8"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -56468,5 +56492,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "CM operation identity and transaction-coupled primary governance receipts; unsigned source candidate"
+  "changeScope": "CM client retained operation-key custody, explicit reconciliation and offline no-resume guards"
 }

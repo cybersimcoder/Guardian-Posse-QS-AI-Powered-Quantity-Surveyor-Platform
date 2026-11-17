@@ -20,6 +20,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { apiHeaders, getApiBase } from "@/lib/api";
+import { useCmRequest } from "@/hooks/use-cm-request";
 
 const API_BASE = getApiBase();
 
@@ -164,6 +165,11 @@ export default function CMVault() {
           revision, freezes baselines for release authority, and provides git-style version control for software / firmware /
           config-as-code artifacts. The Records Management Plan export produces auditable evidence for your physical records.
         </p>
+        <p className="text-xs text-muted-foreground mt-2">
+          CM submissions retain operation IDs in this tab before sending. After an uncertain response, restore the
+          unchanged inputs and submit explicitly to reconcile. No automatic retry; changing inputs is blocked
+          while that target has an unresolved operation. Closing the tab or clearing browser storage loses this custody.
+        </p>
       </div>
 
       {/* KPI strip */}
@@ -214,6 +220,7 @@ export default function CMVault() {
 // CONFIG ITEMS TAB
 // ════════════════════════════════════════════════════════════════════════════
 function ConfigItemsTab({ projectId, cis, loading, qc, toast }: any) {
+  const cmRequest = useCmRequest();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     ciNumber: "", ciType: "document", title: "", description: "",
@@ -222,30 +229,35 @@ function ConfigItemsTab({ projectId, cis, loading, qc, toast }: any) {
   const [revFor, setRevFor] = useState<ConfigItem | null>(null);
 
   const createMut = useMutation({
+    networkMode: "always",
+    retry: false,
     mutationFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/cm/config-items`, {
-        method: "POST", headers: apiHeaders(), body: JSON.stringify(form),
+      return cmRequest(`${API_BASE}/api/projects/${projectId}/cm/config-items`, {
+        method: "POST", body: JSON.stringify(form),
       });
-      if (!r.ok) throw new Error(await r.text());
-      return r.json();
     },
-    onSuccess: () => {
+    onSuccess: result => {
       qc.invalidateQueries({ queryKey: ["cm-cis", projectId] });
       setShowForm(false);
       setForm({ ciNumber: "", ciType: "document", title: "", description: "", classification: "non-safety", authorityLevel: "project" });
-      toast({ title: "Configuration item created" });
+      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed operation confirmed; records refreshed" : "Configuration item created" });
     },
-    onError: (e: any) => toast({ title: "Create failed", description: e?.message, variant: "destructive" }),
+    onError: (e: any) => toast({ title: "CM creation needs review", description: e?.message, variant: "destructive" }),
   });
 
   const delMut = useMutation({
+    networkMode: "always",
+    retry: false,
     mutationFn: async (id: number) => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/cm/config-items/${id}`, {
-        method: "DELETE", headers: apiHeaders(),
+      return cmRequest(`${API_BASE}/api/projects/${projectId}/cm/config-items/${id}`, {
+        method: "DELETE",
       });
-      if (!r.ok) throw new Error(await r.text());
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["cm-cis", projectId] }),
+    onSuccess: result => {
+      qc.invalidateQueries({ queryKey: ["cm-cis", projectId] });
+      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed deletion confirmed; records refreshed" : "Configuration item deleted" });
+    },
+    onError: (e: Error) => toast({ title: "CM deletion needs review", description: e.message, variant: "destructive" }),
   });
 
   return (
@@ -395,6 +407,7 @@ function ConfigItemsTab({ projectId, cis, loading, qc, toast }: any) {
 
 // ── Revision History Modal ─────────────────────────────────────────────────
 function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
+  const cmRequest = useCmRequest();
   const [revForm, setRevForm] = useState({ message: "", payloadText: "", scheme: "alpha", approve: true });
 
   const revQ = useQuery<Revision[]>({
@@ -402,9 +415,11 @@ function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
     queryFn: async () => (await fetch(`${API_BASE}/api/projects/${projectId}/cm/config-items/${ci.id}/revisions`, { headers: apiHeaders() })).json(),
   });
   const newRevMut = useMutation({
+    networkMode: "always",
+    retry: false,
     mutationFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/cm/config-items/${ci.id}/revisions`, {
-        method: "POST", headers: apiHeaders(),
+      return cmRequest(`${API_BASE}/api/projects/${projectId}/cm/config-items/${ci.id}/revisions`, {
+        method: "POST",
         body: JSON.stringify({
           message: revForm.message,
           payload: { kind: "inline-text", value: revForm.payloadText, byteSize: revForm.payloadText.length },
@@ -412,16 +427,14 @@ function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
           approve: revForm.approve,
         }),
       });
-      if (!r.ok) throw new Error(await r.text());
-      return r.json();
     },
-    onSuccess: () => {
+    onSuccess: result => {
       qc.invalidateQueries({ queryKey: ["cm-revs", ci.id] });
       qc.invalidateQueries({ queryKey: ["cm-cis", projectId] });
       setRevForm({ message: "", payloadText: "", scheme: "alpha", approve: true });
-      toast({ title: "Revision recorded" });
+      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed revision confirmed; records refreshed" : "Revision recorded" });
     },
-    onError: (e: any) => toast({ title: "Revision failed", description: e?.message, variant: "destructive" }),
+    onError: (e: any) => toast({ title: "CM revision needs review", description: e?.message, variant: "destructive" }),
   });
 
   const revs = revQ.data ?? [];
@@ -509,6 +522,7 @@ function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
 // BASELINES TAB
 // ════════════════════════════════════════════════════════════════════════════
 function BaselinesTab({ projectId, baselines, cis, loading, qc, toast }: any) {
+  const cmRequest = useCmRequest();
   const [showForm, setShowForm] = useState(false);
   const [diffPair, setDiffPair] = useState<{ a: string; b: string }>({ a: "", b: "" });
   const [form, setForm] = useState({
@@ -516,35 +530,36 @@ function BaselinesTab({ projectId, baselines, cis, loading, qc, toast }: any) {
   });
 
   const createMut = useMutation({
+    networkMode: "always",
+    retry: false,
     mutationFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/cm/baselines`, {
-        method: "POST", headers: apiHeaders(),
+      return cmRequest(`${API_BASE}/api/projects/${projectId}/cm/baselines`, {
+        method: "POST",
         body: JSON.stringify(form),
       });
-      if (!r.ok) throw new Error(await r.text());
-      return r.json();
     },
-    onSuccess: () => {
+    onSuccess: result => {
       qc.invalidateQueries({ queryKey: ["cm-baselines", projectId] });
       setShowForm(false);
       setForm({ baselineRef: "", name: "", description: "", baselineType: "functional", notes: "", includeAllReleased: true });
-      toast({ title: "Baseline created" });
+      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed baseline confirmed; records refreshed" : "Baseline created" });
     },
-    onError: (e: any) => toast({ title: "Create failed", description: e?.message, variant: "destructive" }),
+    onError: (e: any) => toast({ title: "CM creation needs review", description: e?.message, variant: "destructive" }),
   });
 
   const approveMut = useMutation({
+    networkMode: "always",
+    retry: false,
     mutationFn: async (id: number) => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/cm/baselines/${id}/approve`, {
-        method: "POST", headers: apiHeaders(),
+      return cmRequest(`${API_BASE}/api/projects/${projectId}/cm/baselines/${id}/approve`, {
+        method: "POST",
       });
-      if (!r.ok) throw new Error(await r.text());
-      return r.json();
     },
-    onSuccess: () => {
+    onSuccess: result => {
       qc.invalidateQueries({ queryKey: ["cm-baselines", projectId] });
-      toast({ title: "Baseline approved & released" });
+      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed approval confirmed; records refreshed" : "Baseline approved & released" });
     },
+    onError: (e: Error) => toast({ title: "CM approval needs review", description: e.message, variant: "destructive" }),
   });
 
   const releasedCount = cis.filter((c: ConfigItem) => c.status === "released").length;
@@ -726,25 +741,26 @@ function Stat({ label, count, cls }: { label: string; count: number; cls: string
 // REPOS TAB (software CM)
 // ════════════════════════════════════════════════════════════════════════════
 function ReposTab({ projectId, repos, loading, qc, toast, baselines }: any) {
+  const cmRequest = useCmRequest();
   const [showForm, setShowForm] = useState(false);
   const [openRepo, setOpenRepo] = useState<Repository | null>(null);
   const [form, setForm] = useState({ name: "", kind: "software", description: "", defaultBranch: "main" });
 
   const createMut = useMutation({
+    networkMode: "always",
+    retry: false,
     mutationFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/cm/repositories`, {
-        method: "POST", headers: apiHeaders(), body: JSON.stringify(form),
+      return cmRequest(`${API_BASE}/api/projects/${projectId}/cm/repositories`, {
+        method: "POST", body: JSON.stringify(form),
       });
-      if (!r.ok) throw new Error(await r.text());
-      return r.json();
     },
-    onSuccess: () => {
+    onSuccess: result => {
       qc.invalidateQueries({ queryKey: ["cm-repos", projectId] });
       setShowForm(false);
       setForm({ name: "", kind: "software", description: "", defaultBranch: "main" });
-      toast({ title: "Repository created" });
+      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed repository confirmed; records refreshed" : "Repository created" });
     },
-    onError: (e: any) => toast({ title: "Create failed", description: e?.message, variant: "destructive" }),
+    onError: (e: any) => toast({ title: "CM creation needs review", description: e?.message, variant: "destructive" }),
   });
 
   return (
@@ -840,6 +856,7 @@ function ReposTab({ projectId, repos, loading, qc, toast, baselines }: any) {
 }
 
 function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any) {
+  const cmRequest = useCmRequest();
   const [commitForm, setCommitForm] = useState({ branch: repo.defaultBranch, message: "", treeText: "", signedOffBy: "" });
   const [tagForm, setTagForm] = useState({ name: "", commitHash: "", message: "", baselineId: "" });
   const [branchForm, setBranchForm] = useState({ name: "", fromBranch: repo.defaultBranch });
@@ -858,62 +875,64 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
   });
 
   const commitMut = useMutation({
+    networkMode: "always",
+    retry: false,
     mutationFn: async () => {
       let tree: any = {};
       if (commitForm.treeText.trim()) {
         try { tree = JSON.parse(commitForm.treeText); }
         catch { tree = { "notes.txt": { inline: commitForm.treeText, byteSize: commitForm.treeText.length, mimeType: "text/plain" } }; }
       }
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/commits`, {
-        method: "POST", headers: apiHeaders(),
+      return cmRequest(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/commits`, {
+        method: "POST",
         body: JSON.stringify({ branch: commitForm.branch, message: commitForm.message, treeJson: tree, signedOffBy: commitForm.signedOffBy || null }),
       });
-      if (!r.ok) throw new Error(await r.text());
-      return r.json();
     },
-    onSuccess: () => {
+    onSuccess: result => {
       qc.invalidateQueries({ queryKey: ["cm-log", repo.id] });
       qc.invalidateQueries({ queryKey: ["cm-branches", repo.id] });
       qc.invalidateQueries({ queryKey: ["cm-repos", projectId] });
       setCommitForm({ branch: repo.defaultBranch, message: "", treeText: "", signedOffBy: "" });
-      toast({ title: "Commit recorded" });
+      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed commit confirmed; records refreshed" : "Commit recorded" });
     },
-    onError: (e: any) => toast({ title: "Commit failed", description: e?.message, variant: "destructive" }),
+    onError: (e: any) => toast({ title: "CM commit needs review", description: e?.message, variant: "destructive" }),
   });
 
   const branchMut = useMutation({
+    networkMode: "always",
+    retry: false,
     mutationFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/branches`, {
-        method: "POST", headers: apiHeaders(),
+      return cmRequest(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/branches`, {
+        method: "POST",
         body: JSON.stringify({ name: branchForm.name, fromBranch: branchForm.fromBranch }),
       });
-      if (!r.ok) throw new Error(await r.text());
-      return r.json();
     },
-    onSuccess: () => {
+    onSuccess: result => {
       qc.invalidateQueries({ queryKey: ["cm-branches", repo.id] });
       setBranchForm({ name: "", fromBranch: repo.defaultBranch });
-      toast({ title: "Branch created" });
+      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed branch confirmed; records refreshed" : "Branch created" });
     },
+    onError: (e: Error) => toast({ title: "CM branch needs review", description: e.message, variant: "destructive" }),
   });
 
   const tagMut = useMutation({
+    networkMode: "always",
+    retry: false,
     mutationFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/tags`, {
-        method: "POST", headers: apiHeaders(),
+      return cmRequest(`${API_BASE}/api/projects/${projectId}/cm/repositories/${repo.id}/tags`, {
+        method: "POST",
         body: JSON.stringify({
           name: tagForm.name, commitHash: tagForm.commitHash, message: tagForm.message,
           baselineId: tagForm.baselineId ? Number(tagForm.baselineId) : null,
         }),
       });
-      if (!r.ok) throw new Error(await r.text());
-      return r.json();
     },
-    onSuccess: () => {
+    onSuccess: result => {
       qc.invalidateQueries({ queryKey: ["cm-tags", repo.id] });
       setTagForm({ name: "", commitHash: "", message: "", baselineId: "" });
-      toast({ title: "Tag created" });
+      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed tag confirmed; records refreshed" : "Tag created" });
     },
+    onError: (e: Error) => toast({ title: "CM tag needs review", description: e.message, variant: "destructive" }),
   });
 
   const log      = logQ.data ?? [];
