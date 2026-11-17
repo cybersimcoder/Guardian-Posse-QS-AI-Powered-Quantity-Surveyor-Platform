@@ -4,20 +4,29 @@ import { decideGuardianGovernorProposal, listGuardianGovernorProposals, listProj
   type GuardianGovernorProposal } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/authContext";
 import { ScopedActionDialog } from "./ScopedActionDialog";
+import { useGovernorReminders } from "./useGovernorReminders";
 
 /** A compact front end to the existing project-locked Governor, not a new authority. */
 export function GovernorApprovalAttention() {
   const auth = useAuth();
   const owner = `${auth.authSource}:${auth.userId ?? "none"}:${auth.apiSessionEpoch ?? 0}`;
   const currentOwner = useRef(owner); currentOwner.current = owner;
-  const enabled = auth.authSource === "clerk" && auth.isSignedIn && auth.apiSessionStatus === "ready";
+  const enabled = auth.authSource === "clerk" && !!auth.userId && auth.isSignedIn && auth.apiSessionStatus === "ready";
   const [expanded, setExpanded] = useState(false);
   const [expansionOwner, setExpansionOwner] = useState(owner);
   const [projectId, setProjectId] = useState<number>();
   const [selected, setSelected] = useState<{ proposal: GuardianGovernorProposal; owner: string; projectId: number } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reminderPreference, setReminderPreference] = useState<{ owner: string; on: boolean }>({ owner, on: false });
+  const remindersOptedIn = reminderPreference.owner === owner && reminderPreference.on;
+  const remindersEnabled = remindersOptedIn && enabled;
+  const sessionInvalid = auth.authSource !== "clerk" || !auth.userId ||
+    !auth.isSignedIn || auth.apiSessionStatus === "error";
   const activeProject = useRef(projectId);
   useEffect(() => { setSelected(null); setProjectId(undefined); setNotice(null); setExpanded(false); }, [owner]);
+  // "loading" also means an ordinary token refresh, not a new session.
+  // Pause reminders while verification is pending without losing the opt-in.
+  useEffect(() => { setReminderPreference({ owner, on: false }); }, [sessionInvalid, owner]);
   async function send<T>(operation: (options: RequestInit) => Promise<T>, signal?: AbortSignal): Promise<T> {
     const requestedOwner = owner;
     const controller = new AbortController();
@@ -45,7 +54,16 @@ export function GovernorApprovalAttention() {
     queryFn: ({ signal }) => send(options => listGuardianGovernorProposals({ projectId: effectiveProject! }, options), signal),
     refetchInterval: 15000, staleTime: 5000, retry: false,
   });
-  const pending = (proposals.data?.proposals ?? []).filter(p =>
+  const verified = enabled && projects.isSuccess && !projects.isError && proposals.isSuccess &&
+    !proposals.isError && proposals.data?.ok === true && proposals.data.canApprove === true;
+  const { reminders, dismiss } = useGovernorReminders({
+    account: `${auth.authSource}:${auth.userId ?? "none"}`,
+    scope: `${owner}:${effectiveProject}`, projectId: effectiveProject,
+    enabled: remindersEnabled, verified, updatedAt: proposals.dataUpdatedAt,
+    paused: remindersOptedIn && !sessionInvalid && auth.apiSessionStatus === "loading",
+    proposals: proposals.data?.proposals ?? [],
+  });
+  const pending = (enabled && !proposals.isError ? proposals.data?.proposals ?? [] : []).filter(p =>
     p.state === "pending" && p.approvalRequired && !p.approvalGranted &&
     Date.parse(p.leaseExpiresAt) > Date.now());
   async function decide(decision: "approve" | "deny") {
@@ -76,6 +94,15 @@ export function GovernorApprovalAttention() {
       aria-expanded={expanded} className="rounded border border-amber-400/40 px-3 py-1.5 font-mono text-amber-300">
       {pending.length ? `${proposals.data?.canApprove ? "Needs your approval" : "Awaiting authorized approver"} (${pending.length})` : "Approval attention"}
     </button>
+    {reminders.length > 0 && <div role="status" aria-label="Approval expiry reminders"
+      className="mt-2 max-w-xl rounded border border-amber-400/40 p-3 space-y-2">
+      {reminders.map(p => <div key={`${p.projectId}:${p.proposalId}:${p.leaseId}`}>
+        <p>Approval request {p.proposalId} in project {p.projectId} expires at {new Date(p.leaseExpiresAt).toLocaleTimeString()}.</p>
+        <button type="button" className="mr-3 underline" onClick={() => { setExpansionOwner(owner); setExpanded(true); }}>View approval requests</button>
+        <button type="button" className="underline" onClick={() => dismiss(p)}>Dismiss reminder</button>
+      </div>)}
+      <p>Reminder only. No lease extension or action execution.</p>
+    </div>}
     {expanded && expansionOwner === owner && <div className="mt-2 max-w-xl rounded border border-border bg-card p-3 space-y-3">
       <p>Review exact proposed actions with your verified account. No approver-email form or blanket permission is needed.</p>
       <label className="block">Project
@@ -86,6 +113,13 @@ export function GovernorApprovalAttention() {
           {choices.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </label>
+      <label className="block">
+        <input type="checkbox" checked={remindersOptedIn} disabled={!enabled}
+          onChange={event => setReminderPreference({ owner, on: event.target.checked })} />
+        {" "}Remind me before approval requests expire
+      </label>
+      <p>Optional, in-app only, for this session and selected project. One reminder per request lease in its final two minutes, only when this verified account can approve. No external messages.</p>
+      {remindersEnabled && !verified && <p role="status">Reminders paused until current approval access and request status can be verified.</p>}
       {(projects.isError || proposals.isError) && <p role="alert">Could not read owned project approvals. Check your API session and project access.</p>}
       <button type="button" disabled={!enabled} onClick={() => { void projects.refetch(); if (effectiveProject) void proposals.refetch(); }} className="underline">Refresh approval status</button>
       {!enabled && <p role="status">Connect your API session before reading or reviewing approvals.</p>}

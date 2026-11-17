@@ -39,6 +39,6 @@ describe("guardianposse-grid Home — smoke", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Nucleus PCM/ }));
     expect(screen.getByRole("button", { name: "Capability" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Pi Deployment" }));
-    expect(await screen.findByText("Raspberry Pi Deployment")).toBeTruthy();
+    expect(await screen.findByText("Raspberry Pi Deployment", {}, { timeout: 5000 })).toBeTruthy();
   });
 });

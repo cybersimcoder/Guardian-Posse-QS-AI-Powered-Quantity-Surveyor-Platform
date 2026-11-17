@@ -45,3 +45,30 @@ calculator-menu presentation over the current Hub presentation.
 **How to apply:** Share navigation presentation and definitions where practical,
 while preserving artifact-aware routes, role-specific access and customer brands.
 Do not drop Hub functionality merely to duplicate a calculator menu.
+
+Expiry reminders are advisory attention, never an authority-recovery mechanism.
+Keep reminder opt-in local to the current verified session and explicit project
+context; unavailable or stale authorization must suppress attention rather than
+reuse an earlier permission decision.
+
+**Why:** Reminder convenience must not imply that a historical role, an expired
+lease, or a previous account still authorizes a decision. No reminder may renew
+authority, dispatch an action, or become an external message.
+
+**How to apply:** Reuse the Governor's server-owned eligibility and lifecycle.
+Keep reminder content metadata-only and require a separate, current human review
+for any actual decision.
+
+Routine hosted-token renewal is a temporary verification pause, not a revoked
+session. Preserve reminder opt-in while verification is loading; stop and reset
+it on failed verification, sign-out, or an actual account/session change.
+
+**Why:** The hosted provider re-enters loading when renewing its short-lived
+cached API token. Treating every loading transition as sign-out silently disables
+attention well before a longer proposal lease reaches its reminder window.
+
+**How to apply:** Separate the opt-in preference lifetime from current verified
+read eligibility. During renewal, retain previously visible reminder keys while
+hiding them; otherwise the deduplication ledger prevents their return after
+verification. Exercise renewal both before and inside the reminder window,
+including dismissal and expiry while paused.

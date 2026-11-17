@@ -31,3 +31,14 @@ tree. Hand-merging hashes or copying freshness markers would hide that mismatch.
 resolution, rebuild affected outputs from the merged inputs, and regenerate
 checksums only after their producing builds finish. Retain unchanged generated
 document companions rather than regenerating them merely to change timestamps.
+
+Finish shared-library declaration generation before starting provenance-tracked
+Pi frontend builds. Do not run a library rebuild concurrently with those builds.
+
+**Why:** Frontend provenance includes the shared library tree, including generated
+declarations. A concurrent type-build can change the exact input digest during
+Vite compilation even when no tracked source changed; the guard correctly
+withholds provenance rather than certifying unstable inputs.
+
+**How to apply:** After syncing source, build the shared declarations first,
+then build the Pi frontends against stable inputs, then refresh release integrity.

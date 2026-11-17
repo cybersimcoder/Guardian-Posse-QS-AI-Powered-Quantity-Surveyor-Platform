@@ -208,6 +208,7 @@ _LAST_RC=0
 run_installer_capture() {
   _LAST_OUTPUT="$(bash "$FAKE_ROOT/scripts/offline/install.sh" "$@" 2>&1)" \
     && _LAST_RC=0 || _LAST_RC=$?
+  printf '%s\n' "$_LAST_OUTPUT" > "$WORK_DIR/install-output.log"
 }
 
 assert_exit_code() {
@@ -218,6 +219,7 @@ assert_exit_code() {
     fail "$label"
     printf '       expected exit code : %s\n' "$expected" >&2
     printf '       actual exit code   : %s\n' "$_LAST_RC"  >&2
+    printf '%s\n' "$_LAST_OUTPUT" | grep -E '^(Error: Cannot find module|ERROR:|Require stack:)' >&2 || true
   fi
 }
 
@@ -265,12 +267,8 @@ TEST_DB_URL="postgresql://argtest-host:7777/argtest_db"
 
 # D1  space form: --db-url <url>
 rm -f "$ENV_FILE"
-if bash "$FAKE_ROOT/scripts/offline/install.sh" --db-url "$TEST_DB_URL" \
-     >"$WORK_DIR/install-output.log" 2>&1; then
-  pass "D1: --db-url <url> (space form) — installer exits 0"
-else
-  fail "D1: --db-url <url> (space form) — installer exits 0"
-fi
+run_installer_capture --db-url "$TEST_DB_URL"
+assert_exit_code 0 "D1: --db-url <url> (space form) — installer exits 0"
 assert_file_contains "$ENV_FILE" "$TEST_DB_URL" \
   "D1: --db-url <url> (space form) written to .env.offline"
 assert_file_contains "$FAKE_ROOT/.fixture-chain-env-path" "$ENV_FILE" \
@@ -278,12 +276,8 @@ assert_file_contains "$FAKE_ROOT/.fixture-chain-env-path" "$ENV_FILE" \
 
 # D2  equals form: --db-url=<url>
 rm -f "$ENV_FILE"
-if bash "$FAKE_ROOT/scripts/offline/install.sh" "--db-url=$TEST_DB_URL" \
-     >"$WORK_DIR/install-output.log" 2>&1; then
-  pass "D2: --db-url=<url> (equals form) — installer exits 0"
-else
-  fail "D2: --db-url=<url> (equals form) — installer exits 0"
-fi
+run_installer_capture "--db-url=$TEST_DB_URL"
+assert_exit_code 0 "D2: --db-url=<url> (equals form) — installer exits 0"
 assert_file_contains "$ENV_FILE" "$TEST_DB_URL" \
   "D2: --db-url=<url> (equals form) written to .env.offline"
 
@@ -294,23 +288,15 @@ printf '\n--- P: --port flag parsing ---\n'
 
 # P1  space form: --port <num>
 rm -f "$ENV_FILE"
-if bash "$FAKE_ROOT/scripts/offline/install.sh" --port 9876 \
-     >"$WORK_DIR/install-output.log" 2>&1; then
-  pass "P1: --port <num> (space form) — installer exits 0"
-else
-  fail "P1: --port <num> (space form) — installer exits 0"
-fi
+run_installer_capture --port 9876
+assert_exit_code 0 "P1: --port <num> (space form) — installer exits 0"
 assert_file_contains "$ENV_FILE" "PORT=9876" \
   "P1: --port <num> (space form) written to .env.offline"
 
 # P2  equals form: --port=<num>
 rm -f "$ENV_FILE"
-if bash "$FAKE_ROOT/scripts/offline/install.sh" --port=9876 \
-     >"$WORK_DIR/install-output.log" 2>&1; then
-  pass "P2: --port=<num> (equals form) — installer exits 0"
-else
-  fail "P2: --port=<num> (equals form) — installer exits 0"
-fi
+run_installer_capture --port=9876
+assert_exit_code 0 "P2: --port=<num> (equals form) — installer exits 0"
 assert_file_contains "$ENV_FILE" "PORT=9876" \
   "P2: --port=<num> (equals form) written to .env.offline"
 

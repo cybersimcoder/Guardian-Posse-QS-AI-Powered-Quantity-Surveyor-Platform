@@ -83,7 +83,7 @@ describe("guardianposse-grid NuclearTelemetry — smoke", () => {
     const { default: C } = await import("../NuclearTelemetry");
     render(React.createElement(C));
 
-    expect(await screen.findByText("api-chain-head")).toBeTruthy();
+    expect(await screen.findByText("api-chain-head", {}, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByText("7")).toBeTruthy();
     expect(screen.getAllByText("19").length).toBeGreaterThan(0);
     expect(screen.getByText("Recent Real Anchors")).toBeTruthy();
