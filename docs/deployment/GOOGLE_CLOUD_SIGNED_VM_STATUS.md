@@ -255,12 +255,35 @@ prepared locally. They have **not run on the VM**:
   installation controls are separately checksum-bound and operator-admitted;
   they are not represented as separately publisher-signed.
 
-The browser notebook lost its earlier Google session before live read-only
-checks. One safe Google sign-in page was prepared, but the subsequent operator
-handoff timed out. No fresh VM baseline, API promotion, target backup, native
-probe, rollback rehearsal, browser acceptance, or project import ran. Do not
-retry a timed-out handoff automatically or infer successful sign-in. Restore
-authorized access before the pending read-only checks and approved upgrade.
+The subsequent restore-and-upgrade attempt restored Google sign-in and completed
+a fresh read-only baseline: the expected project was active, existing
+`activate-canonical.py --verify-config` exited zero, target Node was v24.22.3,
+and both existing API/browser services were active, boot-disabled, with no
+drop-ins or pending daemon reload. The new Cloud Shell session had no local
+8080 tunnel; its connection refusal was not a VM failure.
+
+The upgrade did not start. Direct browser attachment rejected the 80 MB ZIP
+at its 50 MiB limit. A subsequent 40 MiB binary-part attachment lost the browser
+connection; bounded same-context recovery failed. No confirmed upload,
+extraction, launcher execution or VM mutation followed.
+
+A replacement private transport was then prepared and locally verified:
+`scripts/cloud/private-handoff-transfer.mts` uses the existing private storage
+and tests anonymous denial with a harmless sibling object before uploading the
+software. Only a roughly 3.5 KB, mode-0600 helper needs browser upload. Its
+short-lived, object-specific download grant is never printed or committed; the
+download checks the exact original ZIP size/checksum before atomic publication.
+Seven downloader fixtures passed, including existing-file preservation,
+corruption, size limits and redirect denial. This is transport preparation,
+not VM upgrade evidence.
+
+The replacement Google sign-in handoff timed out. The temporary software object
+was subsequently deleted with its exact generation precondition, and the local
+grant-bearing helper was removed. The target backup, native probe, API
+promotion, rollback rehearsal, browser acceptance and project import remain
+unexecuted. Do not retry a timed-out handoff automatically or infer successful
+sign-in. Restore authorized access before resuming the approved upgrade, and
+prepare a fresh scoped download grant rather than reusing the revoked one.
 
 ## Not yet production acceptance
 

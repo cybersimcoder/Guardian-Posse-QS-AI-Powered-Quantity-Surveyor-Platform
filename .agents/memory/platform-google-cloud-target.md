@@ -340,6 +340,21 @@ check target absence, upload exactly the approved file, and verify its digest.
 Do not publish proprietary source at a temporary public URL or request another
 manual transfer when this authenticated path is available.
 
+Large browser file attachments are not a reliable release-transport path.
+The upload tool rejected a file above 50 MiB; a later 40 MiB attachment lost the
+browser connection. This does not establish why the connection closed.
+
+**Why:** A successful Google sign-in and healthy VM baseline were followed by
+transport failure before the upgrade could begin. Repeating sign-in without
+changing the transfer method would not address that blocker.
+
+**How to apply:** Keep browser uploads small. A scoped, short-lived download
+grant through existing private storage can carry the exact checksum-bound
+release without publishing source or sharing Google credentials. Establish
+anonymous denial using harmless content before uploading software; keep the
+grant out of logs, chat and tracked files; revoke the exact temporary object
+when an attempt stops. Verify the original complete ZIP before installation.
+
 Deliver privileged cloud helpers as readable files with short checksum-checking
 launchers, not compressed/base64 blocks in chat.
 
