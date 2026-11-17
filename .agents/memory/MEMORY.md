@@ -1,4 +1,5 @@
 - [Canonical QS source repository](canonical-qs-source-repository.md) — use the original Guardian Posse QS repository's master, not the separate production repository's main.
+- [Jacob and Kojie CMMC specialization](jacob-kojie-cmmc-specialization.md) — LSOA is Jacob; preserve collection while developing source-grounded CCP and lead-assessor support.
 - [Alderwake narrative scope](alderwake-instructional-style.md) — supplied historical answers govern; keep source tracking and preparation framing out of Ruth's story.
 - [Government cloud deployments](government-cloud-deployments-index.md) — Google target and pilot budget, Azure CUI scope, and PostgreSQL host configuration lessons.
 - [Capability marketing scope](capability-marketing-scope.md) — market custom application development and calculators, not project controls services.
