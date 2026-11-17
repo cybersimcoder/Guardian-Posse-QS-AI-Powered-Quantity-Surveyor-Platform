@@ -32,6 +32,8 @@ jobs:
         run: node --test scripts/vercel/deployment-profile.test.mjs scripts/vercel/topology.test.mjs scripts/vercel/governor-profile.test.mjs scripts/vercel/build-static-site.test.mjs scripts/vercel/customer-publication.test.mjs
       - name: Resolved dependency security and compatibility contracts
         run: pnpm run test:security-dependency-policy
+      - name: Unactivated picomatch containment prototype in disposable copies
+        run: node --test scripts/qualification/picomatch-prototype/prototype.test.mjs
       - name: Offline AUR source bindings including interrupted API observations
         run: node --test scripts/offline/test-aur-integrity.mjs
       - name: Key-free offline CM attempt structure and ambiguity checks

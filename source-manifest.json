@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c4133194dfec1d3bc4731a140e725a1c2f37a6db",
+  "workspaceCommit": "dcb15aeeaad2954d664553c500f3f2f7eec2fdd4",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "6d292f145226e5f443ead26085c43e56a3a5d4e3d4269f40f9081473421ec465",
+  "inventorySha256": "fbb97b6b8407411faf871af2328243e6b900ac4181d7450f19894a856686bc23",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -55255,6 +55255,24 @@
       "mode": "100644",
       "bytes": 2634,
       "sha256": "a52f1083751d52e31dc6fcfcd92e04c85cbddedda8a04c08ad6d9e6c21ce17ce"
+    },
+    {
+      "path": "scripts/qualification/picomatch-prototype/prototype.test.mjs",
+      "mode": "100644",
+      "bytes": 11240,
+      "sha256": "1cc4fd5cfed8a30aa9f8d34a19e12307e1c2d0efe4a556ef088eef0f5fc930d4"
+    },
+    {
+      "path": "scripts/qualification/picomatch-prototype/README.md",
+      "mode": "100644",
+      "bytes": 3904,
+      "sha256": "148448c98ed4447cb538f1b0aa42a318e0a3e5c2cf00aadff1c102943e3126e8"
+    },
+    {
+      "path": "scripts/qualification/picomatch-prototype/reject-repeated-extglobs.patch.txt",
+      "mode": "100644",
+      "bytes": 480,
+      "sha256": "d98983c0a629eb513dd20373fb36ed2a84a7042f863c8c164d7a53f33732c08c"
     },
     {
       "path": "scripts/qualification/public-telemetry-followups.md",
