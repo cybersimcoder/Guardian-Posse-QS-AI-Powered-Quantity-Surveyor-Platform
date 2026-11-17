@@ -4863,6 +4863,65 @@ shell/native execution recovery, full-platform action coverage or signed
 customer-media acceptance. No schema migration, live flag, installed service,
 customer package or historical archive is changed by preparing this source PR.
 
+## WI-CM-CLIENT — Per-tab operation-key custody
+
+The maintained QS CM Vault now uses retained operation keys for its **nine**
+mutation definitions: CI creation/deletion, revision creation, baseline
+creation/approval, repository creation, commits, branches and tags. CI updates
+and repository deletion have server endpoints but no current Vault UI mutation
+caller; do not describe this as eleven browser flows or platform-wide adoption.
+Deploy this client with the source-matched CM v2 API from WI-CM-TX.
+
+1. Use a secure browser context with Web Crypto (HTTPS or supported loopback)
+   and writable/readable `sessionStorage`. Missing crypto, denied/quota-full
+   storage, a corrupt record or failed write readback blocks the affected
+   mutation before its HTTP request. No keyless fallback is permitted.
+2. Before dispatch, retain a cryptographic UUID plus canonical parsed-input
+   and current server-actor fingerprints under an account-, API-target- and
+   method-bound slot. Do not retain form values, response bodies or tokens in
+   this operation store. Fingerprints are not encryption or independent custody.
+   The verified account namespace is not a local/cloud ownership join.
+3. A lost reply, 5xx, malformed/missing acknowledgement or review/conflict
+   response keeps that key. Explicitly re-enter the same inputs if the form
+   was reloaded, then submit to reconcile. Object key order does not change the
+   fingerprint. Form values themselves are **not** restored across reloads.
+   There is no automatic mutation retry, expiry, eviction or reset button
+   silently discarding an uncertain operation.
+   CM mutations do not pause into React Query's offline queue: the guarded
+   submission runs immediately, and reconnection does not resume it later.
+   Authentication, storage and transport failures remain explicit.
+4. A changed input on an unresolved target is blocked before dispatch.
+   Duplicate in-flight submits in one loaded document are blocked. This is
+   per-tab custody, not cross-tab/process exclusion. Account/session changes
+   during dispatch keep the old record without applying its response to the
+   new account; a changed server-actor binding for the same account is refused.
+   Routine token refresh for the same actor does not rotate the operation key.
+5. A matching `X-CM-Operation-Id` plus successful JSON acknowledgement retires
+   the key. A matching `409 cm_operation_already_committed`, operation UUID
+   and positive receipt reference resolves as **previously committed**, refreshes
+   the affected query and resets the form without inventing the missing business
+   result or rerunning the mutation. New explicitly submitted operations after
+   acknowledged completion get fresh UUIDs, even for equal inputs.
+6. A first-attempt structured 400/401/403/404/422 rejection retires its fresh
+   key so corrected requests can proceed against the matched API. Such a denial
+   during reconciliation never disproves the earlier outcome and keeps the
+   retained key. A key-cleanup failure after acknowledgement warns separately;
+   it never relabels a known committed action as an uncertain server outcome.
+   That warning is the final success notification, not overwritten by a normal
+   creation toast. A failed cleanup after a fresh rejection is also reported
+   explicitly while the rejected record remains retained for review.
+
+**Limits and remaining gates:** closing/clearing the tab, browser profile loss,
+unavailable retained input values, evidence pruning on the server, old/keyless
+clients, unqualified older APIs and direct callers remain outside this custody
+guarantee. Manually review the operation and primary receipts when reconciliation
+cannot establish the outcome; do not clear storage or generate a new key to
+force a repeat. These client fingerprints are not receipt authentication,
+immutable retention, independently anchored/WORM storage, physical crash
+qualification, full action/denial coverage or signed-media acceptance.
+No live API/DB/service/custody setting or installed package is changed by this
+source-only procedure.
+
 ## Appendix — Critical-stack first-install checklist
 
 {{FIRST_INSTALL_CRITICAL_STACK}}
