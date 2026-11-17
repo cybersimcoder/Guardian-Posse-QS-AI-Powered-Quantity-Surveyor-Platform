@@ -5,6 +5,12 @@ description: User's 13-iCAM weekly reporting process and nuclear customer positi
 
 The user operates 13 remote air monitors collecting continuously, 24 hours a day. The reporting workflow downloads each iCAM separately, parses location-based daily averages, and produces charts. Guardian Posse Hub projects should support this workflow with a clear landing link and a sandbox, and the brand should focus on nuclear customers.
 
+The supplied iCAM Analysis Instruction Worksheet governs the sandbox workflow order: seven-day daily row-boundary worksheet; per-monitor daily alpha/beta means; quarterly and individual/multiyear/project-duration charts; dated chart-update copies; a separate weekly report one day behind the other charts; and two email attachment sets.
+
+**Why:** The user supplied the work instruction specifically to organize the sandbox's workflow and logic.
+
+**How to apply:** Preserve the procedure's ordering and its instruction not to overwrite historical chart files. Its calculation workbook uses arithmetic AVERAGE over inclusive source-row ranges, alpha column E and beta column J. These are workbook references, not proof that the vendor raw export uses those same columns or that CT versus LT alpha has been approved. Keep raw channel mapping explicit, and prepare attachment sets without treating the procedure as permission to send email.
+
 Radiological-engineering demonstrations should show calculated engineering
 outputs together with the actual retained logs and receipts, not just a polished
 result screen.

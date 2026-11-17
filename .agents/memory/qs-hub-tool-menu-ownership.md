@@ -8,3 +8,9 @@ Cybersecurity and Laser & Photonics belong in Guardian QS Hub navigation, not Ko
 **Why:** The user explicitly requested these as Hub-level domains while retaining the remaining Kojie engineering tools. The request moved navigation ownership, not calculator implementations or access authority.
 
 **How to apply:** Keep their desktop and mobile entries consistent. Preserve existing destination routes and explicit overrides when reorganizing menus; do not assume every newer tool has a generated Hub calculator mirror.
+
+The requested move also covers active Pi 1 and Pi 2 links across the codebases, not just the category tabs.
+
+**Why:** The user explicitly followed up that links which pointed into Kojie-Tools must have the correct pointers after the move.
+
+**How to apply:** Audit launch links and their generators across products. Verify that replacement Hub routes actually exist and preserve authorization; retain compatibility for old bookmarks and never rewrite immutable historical evidence as part of link cleanup.
