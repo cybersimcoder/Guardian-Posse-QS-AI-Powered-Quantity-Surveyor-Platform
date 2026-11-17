@@ -19,8 +19,10 @@ describe("Hub-owned tool navigation", () => {
         .filter(t => t.label && t.path);
       const items = HUB_TOOL_MENUS.find(m => m.key === category.key)!.groups.flatMap(g => g.items);
       expect(items).toHaveLength(source.length);
-      expect(items.map(i => i.path)).toEqual(source.map(t => t.href ?? `/kojie-tools${t.path}`));
-      expect(items.every(i => i.external)).toBe(true);
+      const hubOwned = ["/pentest-pi", "/pentest-hub", "/pi-enclave", "/pi-calculator-bridge", "/pcap-analyzer"];
+      expect(items.map(i => i.path)).toEqual(source.map(t =>
+        hubOwned.includes(t.path!) ? t.path : t.href ?? `/kojie-tools${t.path}`));
+      expect(items.every(i => i.external === !hubOwned.includes(i.path))).toBe(true);
       expect(items.every(i => !i.path.startsWith("/calc/"))).toBe(true);
     }
   });
@@ -30,6 +32,16 @@ describe("Hub-owned tool navigation", () => {
     for (const item of HUB_TOOL_MENUS.flatMap(m => m.groups.flatMap(g => g.items))) {
       if (item.path.startsWith("/kojie-tools/")) expect(routes.has(item.path.slice("/kojie-tools".length)), item.path).toBe(true);
     }
+  });
+  it("registers both Pi roles and their operational companions behind the Hub gate", () => {
+    const hub = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
+    const gated = hub.slice(hub.indexOf("function GatedRouter()"), hub.indexOf("function Router()"));
+    for (const [path, component] of Object.entries({
+      "/sovereign-pi-demo": "SovereignPiDemo", "/pentest-pi": "PentestPi",
+      "/pentest-hub": "PentestHub", "/pi-enclave": "HubPiEnclave",
+      "/pi-calculator-bridge": "HubPiCalculatorBridge", "/pcap-analyzer": "PcapAnalyzer",
+    })) expect(gated).toContain(`<Route path="${path}" component={${component}} />`);
+    expect(gated).toContain("<ClerkGate>");
   });
   it("uses opaque branded triggers and panels with explicit Tailwind shared-source coverage", () => {
     expect(NAV_PANEL).toContain("bg-card ");

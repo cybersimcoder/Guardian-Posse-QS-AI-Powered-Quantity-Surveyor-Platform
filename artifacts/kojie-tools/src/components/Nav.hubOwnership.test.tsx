@@ -6,8 +6,8 @@ import Nav from "./Nav";
 import { CATEGORY_META } from "@/data/categoryMeta";
 
 afterEach(cleanup);
-it("leaves Hub-owned categories out of Kojie's desktop, mobile and calculator menus", () => {
-  const { hook } = memoryLocation({ path: "/" });
+it.each(["/", "/regulations-library"])("leaves Hub-owned categories out of desktop and mobile top tabs at %s", (path) => {
+  const { hook } = memoryLocation({ path });
   render(<Router hook={hook}><Nav /></Router>);
   expect(screen.queryByText("LASER & PHOTONICS")).toBeNull();
   expect(screen.queryByText("CYBERSECURITY")).toBeNull();

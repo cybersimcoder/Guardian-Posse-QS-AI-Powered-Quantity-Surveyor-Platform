@@ -772,7 +772,7 @@ function InstallationTab({
               curlPrefix="sudo "
             />
             <a
-              href={resolveHubUrl("/kojie-tools/pentest-pi")}
+              href="/pentest-pi"
               className="mt-2 flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-red-800/60 bg-red-950/30 text-red-200 hover:bg-red-900/40 text-xs font-semibold transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1275,7 +1275,7 @@ const SECTIONS_META = [
   { id: "automations",  label: "Automations",                     cats: ["comms"],               kws: ["zapier","gmail","resend","notify","webhook","automation","email"],                                  desc: "Zapier, Gmail, Resend integrations",                             color: "orange" },
   { id: "gp-rtos",      label: "GP_RTOS + PCM Patent Chain",      cats: ["platform"],            kws: ["rtos","patent","freertos","pcm","invention","gp_rtos","harness"],                                  desc: "1437 inventions, FreeRTOS POSIX harness, Raspberry Pi ready",   color: "sky"    },
   { id: "verigate",     label: "VeriGate + AuthentiAAD",          cats: ["security","platform"], kws: ["verigate","authentiaad","compliance","vcg","crta","trade","governance"],                           desc: "VCG Trade Governance, AuthentiAAD Speed, Compliance Hub",       color: "rose"   },
-  { id: "pen-test",     label: "Pen Testing Pi",                  cats: ["security"],            kws: ["pentest","hak5","pcap","nmap","c2","findings","pen","test","exploit"],                             desc: "FAM-PTP — offline Pi pen test node with 10 CRTA receipts",      color: "red",   href: "/kojie-tools/pentest-pi" },
+  { id: "pen-test",     label: "Pen Testing Pi",                  cats: ["security"],            kws: ["pentest","hak5","pcap","nmap","c2","findings","pen","test","exploit"],                             desc: "FAM-PTP — offline Pi pen test node with 10 CRTA receipts",      color: "red",   href: "/pentest-pi" },
 ] as const;
 
 type SectionMeta = typeof SECTIONS_META[number];
@@ -2701,7 +2701,7 @@ export default function KojieHub() {
           {/* CTA row */}
           <div className="flex flex-wrap gap-3">
             <a
-              href={resolveHubUrl("/kojie-tools/pentest-pi")}
+              href="/pentest-pi"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-sm font-semibold transition-colors"
@@ -2898,7 +2898,7 @@ export default function KojieHub() {
 
               {/* Launch to full GUI */}
               <a
-                href={resolveHubUrl("/kojie-tools/pentest-pi")}
+                href="/pentest-pi"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-auto flex items-center justify-center gap-2 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold transition-colors"
@@ -3193,7 +3193,7 @@ export default function KojieHub() {
                 filename="gp-mac-wifi-defense-install.sh"
               />
               <a
-                href={resolveHubUrl("/kojie-tools/pentest-pi")}
+                href="/pentest-pi"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-700/50 bg-slate-900/40 hover:border-blue-700/40 text-slate-400 hover:text-blue-300 text-xs font-semibold transition-colors"
@@ -3225,7 +3225,7 @@ export default function KojieHub() {
               <div className="flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 text-rose-400" />
                 <span className="text-rose-300 font-bold text-sm">8-Tab Command Center</span>
-                <span className="ml-auto text-[10px] text-slate-600 font-mono">/kojie-tools/pentest-pi</span>
+                <span className="ml-auto text-[10px] text-slate-600 font-mono">/pentest-pi</span>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {[
@@ -3248,7 +3248,7 @@ export default function KojieHub() {
                 ))}
               </div>
               <a
-                href={resolveHubUrl("/kojie-tools/pentest-pi")}
+                href="/pentest-pi"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-auto flex items-center justify-center gap-2 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold transition-colors"

@@ -1,3 +1,4 @@
+import { HubToolLink } from '@workspace/brand-tokens/hub-navigation';
 import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { ArrowUpRight, Clock3, Laptop2, RefreshCw, ShieldCheck, RadioTower, Crosshair } from 'lucide-react';
@@ -39,7 +40,7 @@ function RoleCard({ role, observation }: { role: PiRole; observation: RoleObserv
       {observation.nodeId && <span className="max-w-full break-all font-mono text-xs text-muted-foreground">{observation.nodeId}</span>}
     </div>
     <p className="mt-3 text-xs leading-5 text-muted-foreground">{offense ? 'Signed presence does not prove campaign authorization, execution, findings, or Packet Squirrel capture.' : 'Cloud presence does not prove this Mac Hub received the Pi’s traffic or that the local network is covered.'}</p>
-    {offense ? <a href="/kojie-tools/pentest-pi" className="mt-4 inline-flex items-center gap-2 text-xs text-[#e9b46b] hover:underline">Open Pi 2 Center <ArrowUpRight className="h-3.5 w-3.5" /></a> : <Link href="/upgrades" className="mt-4 inline-flex items-center gap-2 text-xs text-[#6ccbd2] hover:underline">Explore Sovereign Pi <ArrowUpRight className="h-3.5 w-3.5" /></Link>}
+    {offense ? <HubToolLink href="/pentest-pi" className="mt-4 inline-flex items-center gap-2 text-xs text-[#e9b46b] hover:underline">Open Pi 2 Center <ArrowUpRight className="h-3.5 w-3.5" /></HubToolLink> : <HubToolLink href="/sovereign-pi-demo" className="mt-4 inline-flex items-center gap-2 text-xs text-[#6ccbd2] hover:underline">Explore Sovereign Pi <ArrowUpRight className="h-3.5 w-3.5" /></HubToolLink>}
   </article>;
 }
 
