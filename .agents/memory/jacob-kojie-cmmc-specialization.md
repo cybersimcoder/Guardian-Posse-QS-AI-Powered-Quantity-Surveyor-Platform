@@ -21,3 +21,12 @@ admitting material. Specialist depth does not grant the AI human credentials,
 C3PAO status, independent assessment authority or certification powers. Keep
 instruction/grounding updates distinct from executed model training, and local
 software tests distinct from witnessed installed-device evidence collection.
+
+Do not substitute `GP_Mastery_Study_Guide_2026.docx` for the intended CCP book.
+
+**Why:** The user explicitly selected a different CCP book when asked which
+source Jacob and Kojie should use.
+
+**How to apply:** Obtain the intended book's file or exact title and edition
+before source admission or book-specific instruction. The presence of another
+study guide in the workspace is not approval to use it instead.
