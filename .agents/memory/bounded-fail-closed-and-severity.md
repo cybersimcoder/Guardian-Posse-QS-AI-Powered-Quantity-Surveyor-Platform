@@ -37,3 +37,15 @@ testing. Counts without a defined population can misstate both risk and readines
 each count; keep dependency-advisory, catalogue and installed-system results
 separate. A generated receipt, approved patch or recorded dispatch cannot replace
 an actual terminal result and accepted post-action evidence.
+
+A confirmed business commit and a failed secondary audit-capture attempt are
+different outcomes. Make the capture gap visible without telling the operator
+the business action failed or asking them to repeat it.
+
+**Why:** Capture can fail after a committed action. Reporting the whole request
+as failed, or preserving a retry requirement solely to repair logging, can cause
+duplicate business effects and misrepresent the retained primary evidence.
+
+**How to apply:** Keep business reconciliation and local key-cleanup warnings
+separate from capture acknowledgement. Missing or inconsistent capture stays
+unknown; never rewrite historical receipts or retry business effects to fill it.

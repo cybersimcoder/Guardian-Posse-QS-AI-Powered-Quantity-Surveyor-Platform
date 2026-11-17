@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { webcrypto } from "node:crypto";
-import { sendCmRequest } from "./cm-request";
+import { cmSuccessNotification, sendCmRequest } from "./cm-request";
 
 const url = "/api-server/api/projects/7/cm/repositories";
 const init = { method: "POST" as const, body: '{"name":"private-fixture","kind":"software"}' };
@@ -17,6 +17,42 @@ function setup() {
 beforeEach(() => { sessionStorage.clear(); vi.restoreAllMocks(); });
 
 describe("retained CM client operations", () => {
+  it.each(["recorded", "terminal_unconfirmed", "missing", "wrong-id", "wrong-receipt", "unsafe-receipt", "wrong-status"])(
+    "keeps the business commit separate from %s attempt acknowledgement", async kind => {
+      const { deps, fetch } = setup();
+      const attemptId = "12345678-1234-4234-8234-123456789abc";
+      fetch.mockImplementationOnce(async (_, request) => {
+        const headers = {
+          "X-CM-Operation-Id": new Headers(request?.headers).get("Idempotency-Key")!,
+          "X-CM-Attempt-Id": kind === "wrong-id" ? "22345678-1234-4234-8234-123456789abc" : attemptId,
+          "X-CM-Attempt-Capture": kind === "wrong-status" ? "terminal_unconfirmed" : "recorded",
+          "X-CM-Attempt-Receipt-Id": kind === "wrong-receipt" ? "20" : "19",
+        };
+        return Response.json({ id: 1, ...(kind === "missing" ? {} : { cmAttemptCapture: {
+          attemptId, status: kind === "terminal_unconfirmed" ? kind : "recorded",
+          receiptId: kind === "unsafe-receipt" ? "19" : 19,
+        } }) }, { headers });
+      });
+      const result = await sendCmRequest(url, init, deps);
+      expect(result.reconciled).toBe(false);
+      expect(result.cleanupWarning).toBe(false);
+      expect(sessionStorage.length).toBe(0);
+      expect(fetch).toHaveBeenCalledTimes(1);
+      if (kind === "recorded") expect(result.attemptCaptureWarning).toBeNull();
+      else expect(result.attemptCaptureWarning).toContain("Do not repeat the business action");
+      if (kind === "wrong-id") expect(result.attemptCaptureWarning).not.toContain(attemptId);
+    });
+  it("does not hide capture or cleanup gaps behind reconciliation or ordinary success", () => {
+    const result = { reconciled: true, cleanupWarning: true, attemptCaptureWarning: "Attempt capture unconfirmed." };
+    expect(cmSuccessNotification(result, "Created", "Reconciled")).toEqual({
+      title: "CM committed; attempt evidence needs review",
+      description: "Attempt capture unconfirmed. Local operation-key cleanup also needs review.",
+    });
+    expect(cmSuccessNotification({ ...result, attemptCaptureWarning: null }, "Created", "Reconciled"))
+      .toEqual({ title: "CM committed; local key cleanup needs review" });
+    expect(cmSuccessNotification({ ...result, cleanupWarning: false, attemptCaptureWarning: null }, "Created", "Reconciled"))
+      .toEqual({ title: "Reconciled" });
+  });
   it("retains an ID before dispatch and never stores body values, actor or token", async () => {
     const { deps, fetch } = setup();
     fetch.mockImplementationOnce(async (_, r) => {
@@ -26,7 +62,8 @@ describe("retained CM client operations", () => {
       expect(r?.credentials).toBe("same-origin");
       return Response.json({ id: 1 }, { headers: { "X-CM-Operation-Id": id } });
     });
-    expect(await sendCmRequest(url, init, deps)).toEqual({ reconciled: false, cleanupWarning: false });
+    expect(await sendCmRequest(url, init, deps)).toEqual({ reconciled: false, cleanupWarning: false,
+      attemptCaptureWarning: expect.stringContaining("acknowledgement is missing") });
     expect(sessionStorage.length).toBe(0);
   });
   it("uses a distinct ID for a new acknowledged identical operation", async () => {
@@ -44,7 +81,8 @@ describe("retained CM client operations", () => {
       { status: 409, headers: { "X-CM-Operation-Id": id } }));
     vi.resetModules();
     const reloaded = (await import("./cm-request")).sendCmRequest;
-    expect(await reloaded(url, init, deps)).toEqual({ reconciled: true, cleanupWarning: false });
+    expect(await reloaded(url, init, deps)).toEqual({ reconciled: true, cleanupWarning: false,
+      attemptCaptureWarning: expect.stringContaining("acknowledgement is missing") });
     expect(new Headers(fetch.mock.calls[1][1]?.headers).get("Idempotency-Key")).toBe(id);
     expect(sessionStorage.length).toBe(0);
   });
@@ -181,7 +219,8 @@ describe("retained CM client operations", () => {
   it("does not relabel acknowledged success when cleanup fails", async () => {
     const { deps } = setup();
     vi.spyOn(Storage.prototype, "removeItem").mockImplementationOnce(() => { throw new Error("unavailable"); });
-    expect(await sendCmRequest(url, init, deps)).toEqual({ reconciled: false, cleanupWarning: true });
+    expect(await sendCmRequest(url, init, deps)).toEqual({ reconciled: false, cleanupWarning: true,
+      attemptCaptureWarning: expect.stringContaining("acknowledgement is missing") });
     expect(sessionStorage.length).toBe(1);
   });
   it("blocks a concurrent duplicate before its token lookup", async () => {

@@ -100,7 +100,7 @@ describe.each([
     )).toBe(true);
     expect(screen.getByLabelText("Authenticated project content")).toBeTruthy();
     for (const tool of PROJECT_NUCLEAR_TOOLS) {
-      expect(screen.queryByRole("link", { name: tool.name, exact: true })).toBeNull();
+      expect(screen.queryByRole("link", { name: tool.name })).toBeNull();
     }
     expect(container.querySelector("main")).toBeNull();
 

@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { getApiBase } from "@/lib/api";
 import { useCmRequest } from "@/hooks/use-cm-request";
 import { useCmRead } from "@/hooks/use-cm-read";
+import { cmSuccessNotification } from "@/lib/cm-request";
 
 const API_BASE = getApiBase();
 
@@ -243,7 +244,7 @@ function ConfigItemsTab({ projectId, cis, loading, error, qc, toast }: any) {
       refreshCm(qc, projectId);
       setShowForm(false);
       setForm({ ciNumber: "", ciType: "document", title: "", description: "", classification: "non-safety", authorityLevel: "project" });
-      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed operation confirmed; records refreshed" : "Configuration item created" });
+      toast(cmSuccessNotification(result, "Configuration item created", "Previously committed operation confirmed; records refreshed"));
     },
     onError: (e: any) => toast({ title: "CM creation needs review", description: e?.message, variant: "destructive" }),
   });
@@ -258,7 +259,7 @@ function ConfigItemsTab({ projectId, cis, loading, error, qc, toast }: any) {
     },
     onSuccess: result => {
       refreshCm(qc, projectId);
-      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed deletion confirmed; records refreshed" : "Configuration item deleted" });
+      toast(cmSuccessNotification(result, "Configuration item deleted", "Previously committed deletion confirmed; records refreshed"));
     },
     onError: (e: Error) => toast({ title: "CM deletion needs review", description: e.message, variant: "destructive" }),
   });
@@ -435,7 +436,7 @@ function RevisionHistoryModal({ projectId, ci, onClose, qc, toast }: any) {
     onSuccess: result => {
       refreshCm(qc, projectId);
       setRevForm({ message: "", payloadText: "", scheme: "alpha", approve: true });
-      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed revision confirmed; records refreshed" : "Revision recorded" });
+      toast(cmSuccessNotification(result, "Revision recorded", "Previously committed revision confirmed; records refreshed"));
     },
     onError: (e: any) => toast({ title: "CM revision needs review", description: e?.message, variant: "destructive" }),
   });
@@ -550,7 +551,7 @@ function BaselinesTab({ projectId, baselines, cis, loading, error, qc, toast }: 
       refreshCm(qc, projectId);
       setShowForm(false);
       setForm({ baselineRef: "", name: "", description: "", baselineType: "functional", notes: "", includeAllReleased: true });
-      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed baseline confirmed; records refreshed" : "Baseline created" });
+      toast(cmSuccessNotification(result, "Baseline created", "Previously committed baseline confirmed; records refreshed"));
     },
     onError: (e: any) => toast({ title: "CM creation needs review", description: e?.message, variant: "destructive" }),
   });
@@ -565,7 +566,7 @@ function BaselinesTab({ projectId, baselines, cis, loading, error, qc, toast }: 
     },
     onSuccess: result => {
       refreshCm(qc, projectId);
-      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed approval confirmed; records refreshed" : "Baseline approved & released" });
+      toast(cmSuccessNotification(result, "Baseline approved & released", "Previously committed approval confirmed; records refreshed"));
     },
     onError: (e: Error) => toast({ title: "CM approval needs review", description: e.message, variant: "destructive" }),
   });
@@ -769,7 +770,7 @@ function ReposTab({ projectId, repos, loading, error, qc, toast, baselines }: an
       refreshCm(qc, projectId);
       setShowForm(false);
       setForm({ name: "", kind: "software", description: "", defaultBranch: "main" });
-      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed repository confirmed; records refreshed" : "Repository created" });
+      toast(cmSuccessNotification(result, "Repository created", "Previously committed repository confirmed; records refreshed"));
     },
     onError: (e: any) => toast({ title: "CM creation needs review", description: e?.message, variant: "destructive" }),
   });
@@ -903,7 +904,7 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
     onSuccess: result => {
       refreshCm(qc, projectId);
       setCommitForm({ branch: repo.defaultBranch, message: "", treeText: "", signedOffBy: "" });
-      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed commit confirmed; records refreshed" : "Commit recorded" });
+      toast(cmSuccessNotification(result, "Commit recorded", "Previously committed commit confirmed; records refreshed"));
     },
     onError: (e: any) => toast({ title: "CM commit needs review", description: e?.message, variant: "destructive" }),
   });
@@ -920,7 +921,7 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
     onSuccess: result => {
       refreshCm(qc, projectId);
       setBranchForm({ name: "", fromBranch: repo.defaultBranch });
-      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed branch confirmed; records refreshed" : "Branch created" });
+      toast(cmSuccessNotification(result, "Branch created", "Previously committed branch confirmed; records refreshed"));
     },
     onError: (e: Error) => toast({ title: "CM branch needs review", description: e.message, variant: "destructive" }),
   });
@@ -940,7 +941,7 @@ function RepoDetailModal({ projectId, repo, onClose, qc, toast, baselines }: any
     onSuccess: result => {
       refreshCm(qc, projectId);
       setTagForm({ name: "", commitHash: "", message: "", baselineId: "" });
-      toast({ title: result.cleanupWarning ? "CM committed; local key cleanup needs review" : result.reconciled ? "Previously committed tag confirmed; records refreshed" : "Tag created" });
+      toast(cmSuccessNotification(result, "Tag created", "Previously committed tag confirmed; records refreshed"));
     },
     onError: (e: Error) => toast({ title: "CM tag needs review", description: e.message, variant: "destructive" }),
   });

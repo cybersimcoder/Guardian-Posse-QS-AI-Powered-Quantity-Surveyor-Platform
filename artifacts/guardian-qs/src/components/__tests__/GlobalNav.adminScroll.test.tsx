@@ -96,7 +96,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     render(<GlobalNav />);
     fireEvent.click(screen.getByRole("button", { name: /^Nuclear$/i }));
     for (const tool of PROJECT_NUCLEAR_TOOLS) {
-      expect(screen.getByRole("link", { name: tool.name, exact: true }).getAttribute("href"))
+      expect(screen.getByRole("link", { name: tool.name }).getAttribute("href"))
         .toBe(`/projects/project-1${tool.suffix}`);
     }
     expect(screen.getByRole("link", { name: "PSDAR Builder" })).toBeTruthy();
@@ -106,7 +106,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     render(<GlobalNav />);
     fireEvent.click(screen.getByRole("button", { name: /^Nuclear$/i }));
     for (const tool of PROJECT_NUCLEAR_TOOLS) {
-      expect(screen.getByRole("link", { name: tool.name, exact: true }).getAttribute("href"))
+      expect(screen.getByRole("link", { name: tool.name }).getAttribute("href"))
         .toBe(`/nuclear-project-tools${tool.suffix}`);
     }
   });
@@ -117,7 +117,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     render(<GlobalNav />);
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     for (const tool of PROJECT_NUCLEAR_TOOLS) {
-      expect(screen.getByRole("link", { name: tool.name, exact: true }).getAttribute("href"))
+      expect(screen.getByRole("link", { name: tool.name }).getAttribute("href"))
         .toBe(`/projects/mobile-project${tool.suffix}`);
     }
     expect(screen.queryByRole("link", { name: "Knowledge Graph" })).toBeNull();

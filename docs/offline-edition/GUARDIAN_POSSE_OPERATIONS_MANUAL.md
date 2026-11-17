@@ -4532,6 +4532,14 @@ revalidation. See `docs/deployment/GOVERNANCE_BASELINE_RECONCILIATION.md` for
 the preserved local identity boundaries and target-specific migration gates.
 This does not enable journal capture or alter an installed database/release.
 
+The separate CM attempt lane now includes a key-free offline structural
+inspector. See `docs/deployment/CM_ATTEMPT_EVIDENCE_INSPECTION.md` for approved
+read-only projection templates, independent checksum custody, exit meanings and
+the explicit unauthenticated/incomplete-evidence boundary. CM admission and
+terminal capture failures also enter the existing private warning spool only
+when that spool is separately qualified and enabled. Neither feature exports
+server keys, enables storage, proves full capture or authorizes replay.
+
 No physical acceptance, release signing, source promotion or hosted publication is
 implied by issuing this manual. Installation and service configurations may or may
 not require updates / revision as operational data arrives.

@@ -36,6 +36,8 @@ const EXTRA = [
   "docs/field-toolkit/verigate-howto.md",
   "docs/defense/ai-escape-reconciliation.md",
   "docs/defense/qualification-manifest.json",
+  "docs/deployment/GOVERNANCE_BASELINE_RECONCILIATION.md",
+  "docs/deployment/CM_ATTEMPT_EVIDENCE_INSPECTION.md",
   "docs/offline-edition/production-source-provenance.json",
   "scripts/offline/production-repository/export-source.mjs",
   "scripts/offline/production-repository/export-source.test.mjs",

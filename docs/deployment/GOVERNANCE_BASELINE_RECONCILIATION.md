@@ -5,6 +5,11 @@
 This workspace incorporates the governance-related source repairs from
 canonical Guardian Posse QS PRs 97–108, inspected at canonical master
 `c0bfabfaab8865382bfd4c0983c6c44e50f1a68e`.
+The follow-on PR 109 inspector and its actual HTTP/PostgreSQL projection test
+were reviewed at canonical master
+`c4133194dfec1d3bc4731a140e725a1c2f37a6db`; see
+`CM_ATTEMPT_EVIDENCE_INSPECTION.md` for its key-free, unauthenticated boundary
+and separately reconciled capture-failure warning custody.
 This is scoped integration, not a claim that the two repositories or their
 complete trees are identical. The XML dependency and native packaging changes
 from PRs 95–96 are outside this governance-only reconciliation.

@@ -4,6 +4,7 @@ import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { appendChainedAuditInTransaction } from "./audit-chain.js";
 import { canonical, domainHash } from "../services/governedTrainingBridge.js";
+import { retainCollectorWarning } from "../services/auditWarningCustody.js";
 
 export const CM_ATTEMPT_STREAM = "cm-attempts";
 type BusinessOutcome = "not_dispatched" | "committed" | "rolled_back" | "unconfirmed" | "prior_commit_observed";
@@ -25,6 +26,16 @@ const actions: [string, RegExp, string][] = [
   ["POST", /^\/repositories\/[^/]+\/branches\/?$/i, "cm.repository.branch"],
   ["POST", /^\/repositories\/[^/]+\/tags\/?$/i, "cm.repository.tag"],
 ];
+
+function warnAttemptCapture(phase: "admission" | "terminal", attemptId: string) {
+  // Keep this independent of the failed database lane. Optional local custody
+  // retains only this server UUID and phase, never actor/body/error contents.
+  void retainCollectorWarning(`cm-attempt-${phase}`, attemptId);
+  console.warn(JSON.stringify({ component: "cm-attempt-evidence", phase, attemptId,
+    captureConfirmed: false, businessOutcomeChanged: false,
+    message: phase === "admission" ? "Admission capture unconfirmed; business dispatch blocked."
+      : "Terminal capture unconfirmed; primary business outcome unchanged." }));
+}
 
 async function appendAttempt(req: Request, attempt: Attempt, stage: "started" | "terminal", httpStatus: number | null) {
   return db.transaction(async tx => {
@@ -71,7 +82,7 @@ export async function beginCmAttempt(req: Request, res: Response): Promise<boole
     res.setHeader("X-CM-Attempt-Capture", "started");
     return true;
   } catch {
-    console.warn("[CM attempt] Admission capture unconfirmed; business dispatch blocked.");
+    warnAttemptCapture("admission", attemptId);
     res.setHeader("X-CM-Attempt-Capture", "admission_unconfirmed");
     res.status(503).json({ error: "cm_attempt_capture_unavailable", businessDispatched: false, attemptId });
     return false;
@@ -103,7 +114,7 @@ export async function replyCmAttempt(req: Request, res: Response, status: number
     } catch {
       capture = { attemptId: attempt.attemptId, status: "terminal_unconfirmed" };
       res.setHeader("X-CM-Attempt-Capture", "terminal_unconfirmed");
-      console.warn("[CM attempt] Terminal capture unconfirmed; primary business outcome unchanged.");
+      warnAttemptCapture("terminal", attempt.attemptId);
     }
   }
   return res.status(status).json(capture ? { ...body as Record<string, unknown>, cmAttemptCapture: capture } : body);

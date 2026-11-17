@@ -15,6 +15,12 @@ const auth = vi.hoisted(() => ({
 const toast = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/authContext", () => ({ useAuth: () => auth }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast }) }));
+function recordedResponse(operationId: string, body: Record<string, unknown>, status = 200) {
+  const attemptId = "12345678-1234-4234-8234-123456789abc";
+  return Response.json({ ...body, cmAttemptCapture: { attemptId, status: "recorded", receiptId: 19 } },
+    { status, headers: { "X-CM-Operation-Id": operationId, "X-CM-Attempt-Id": attemptId,
+      "X-CM-Attempt-Capture": "recorded", "X-CM-Attempt-Receipt-Id": "19" } });
+}
 function page() {
   const location = memoryLocation({ path: "/projects/7/cm-vault" });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -30,8 +36,7 @@ describe("CM Vault client operation wiring", () => {
     expect(source.match(/return cmRequest\(/g)).toHaveLength(9);
     expect(source.match(/retry: false/g)).toHaveLength(9);
     expect(source.match(/networkMode: "always"/g)).toHaveLength(9);
-    expect(source.match(/result\.reconciled/g)).toHaveLength(9);
-    expect(source.match(/result\.cleanupWarning/g)).toHaveLength(9);
+    expect(source.match(/toast\(cmSuccessNotification\(result,/g)).toHaveLength(9);
     expect(source).not.toMatch(/method: "(?:POST|DELETE)", headers: apiHeaders/);
   });
   it("retains across an unmount, blocks edited resubmission and refreshes after a committed 409", async () => {
@@ -43,8 +48,7 @@ describe("CM Vault client operation wiring", () => {
       const id = new Headers(init.headers).get("Idempotency-Key")!;
       if (posts.length === 1) { token = id; throw new TypeError("lost fixture reply"); }
       expect(id).toBe(token);
-      return Response.json({ error: "cm_operation_already_committed", operationId: id, receiptId: 9 },
-        { status: 409, headers: { "X-CM-Operation-Id": id } });
+      return recordedResponse(id, { error: "cm_operation_already_committed", operationId: id, receiptId: 9 }, 409);
     });
     vi.stubGlobal("fetch", send);
     const open = async () => {
@@ -94,9 +98,7 @@ describe("CM Vault client operation wiring", () => {
   });
   it("keeps the known-commit cleanup warning visible instead of replacing it with an ordinary success toast", async () => {
     vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockImplementation(async (_, init) =>
-      init?.method ? Response.json({ id: 1 }, { headers: {
-        "X-CM-Operation-Id": new Headers(init.headers).get("Idempotency-Key")!,
-      } }) : Response.json([])));
+      init?.method ? recordedResponse(new Headers(init.headers).get("Idempotency-Key")!, { id: 1 }) : Response.json([])));
     vi.spyOn(Storage.prototype, "removeItem").mockImplementationOnce(() => { throw new Error("synthetic storage failure"); });
     page();
     fireEvent.mouseDown(screen.getByRole("tab", { name: /Software Repos/ }));
@@ -115,6 +117,30 @@ describe("CM Vault client operation wiring", () => {
     expect(screen.queryByText("No Configuration Items yet")).toBeNull();
     expect(screen.getAllByText("Unknown")).toHaveLength(3);
     expect(screen.queryByText("13/13")).toBeNull();
+  });
+  it.each(["terminal_unconfirmed", "missing"])("keeps a %s capture warning visible after successful creation and refresh", async status => {
+    let mutations = 0;
+    const attemptId = "12345678-1234-4234-8234-123456789abc";
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockImplementation(async (_, init) => {
+      if (!init?.method) return Response.json([]);
+      mutations++;
+      return Response.json({ id: 1, ...(status === "missing" ? {} : { cmAttemptCapture: { attemptId, status } }) },
+        { headers: { "X-CM-Operation-Id": new Headers(init.headers).get("Idempotency-Key")!,
+          "X-CM-Attempt-Id": attemptId, "X-CM-Attempt-Capture": status } });
+    }));
+    page();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /Software Repos/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /Software Repos/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "New Repo" }));
+    fireEvent.change(screen.getByPlaceholderText("d-and-d-control-system"), { target: { value: "capture-fixture" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create Repo" }));
+    await waitFor(() => expect(toast).toHaveBeenLastCalledWith({
+      title: "CM committed; attempt evidence needs review",
+      description: expect.stringContaining("Do not repeat the business action"),
+    }));
+    expect(mutations).toBe(1);
+    expect(sessionStorage.length).toBe(0);
+    expect(screen.queryByRole("button", { name: "Create Repo" })).toBeNull();
   });
   it("downloads the report using the current bearer and releases its object URL", async () => {
     const create = vi.fn(() => "blob:synthetic-records");

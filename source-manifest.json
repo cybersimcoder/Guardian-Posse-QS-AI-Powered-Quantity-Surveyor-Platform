@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "067213140db5cc60a89e0474597b4681d7fb2960",
+  "workspaceCommit": "6bb4852b313b4b0fec77ee0727b1da260c7cb7c6",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "6086ab504b4f4da8a0178107a98ed59a3f665efcfbc6ed7c7a48f7b570583559",
+  "inventorySha256": "21ae92c4c3a5611095742e50e4c9f000a65f5989e61661239c348c30bc2ff5b0",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2423,8 +2423,14 @@
     {
       "path": "artifacts/api-server/src/lib/cm-attempt.ts",
       "mode": "100644",
-      "bytes": 5657,
-      "sha256": "ebd5d12f109f5c3ba945319bc61ac3b4f27a4a5371d64283539c369db0afcb89"
+      "bytes": 6275,
+      "sha256": "d2d18ef36c5e8c0957863a748020b0bcb1df2e7ff81799c5942f048ac492cb85"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/cm-attempt.warning.test.ts",
+      "mode": "100644",
+      "bytes": 5471,
+      "sha256": "c8ae0f51e6b5520587b3731573591ade38c7838cf4380430e836761b9571a588"
     },
     {
       "path": "artifacts/api-server/src/lib/cm-governance.ts",
@@ -4703,8 +4709,8 @@
     {
       "path": "artifacts/api-server/src/routes/cm.postgres.test.ts",
       "mode": "100644",
-      "bytes": 44168,
-      "sha256": "a355db6390bf3208ae639ff22743ff60a183b66901439df7425f4e18afa2917f"
+      "bytes": 46121,
+      "sha256": "3e732060b42fe0de5054ff108a9669bc3dadd605ba691a2eab226c88571beaf6"
     },
     {
       "path": "artifacts/api-server/src/routes/cm.smoke.test.ts",
@@ -10511,8 +10517,8 @@
     {
       "path": "artifacts/api-server/src/services/auditWarningCustody.ts",
       "mode": "100644",
-      "bytes": 10281,
-      "sha256": "d3e44c6f266a3f0ae840734b343b8db6bd39d9b2febec796f14fbddd9815e0b4"
+      "bytes": 10330,
+      "sha256": "b572e14c3f0a933c1a1d006229b8a4c004b82564fd334001703397785212c2bb"
     },
     {
       "path": "artifacts/api-server/src/services/aurCustody.test.ts",
@@ -17141,8 +17147,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.adminScroll.test.tsx",
       "mode": "100644",
-      "bytes": 11068,
-      "sha256": "b624edd0c0bde9f434fd18081de3c1ef30326d6fa05470c8427699e954dbc76e"
+      "bytes": 11029,
+      "sha256": "ca2019af4e2174bb16187992bd656775da136c0f7a6d53fdad47fba5b911c478"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.localCommand.test.tsx",
@@ -17525,8 +17531,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/WorkflowShell.contract.test.tsx",
       "mode": "100644",
-      "bytes": 5175,
-      "sha256": "44d450c9a1dbef9d7cac6422750de71046bbf9037ad09d62e0388f6bba18d09b"
+      "bytes": 5162,
+      "sha256": "a1a7ed8451857d0934bf87b698e935df0b57cd9fb3bf0c346a5f6aaf7e949998"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/ZeroClawComplianceScorecard.smoke.test.tsx",
@@ -19595,14 +19601,14 @@
     {
       "path": "artifacts/guardian-qs/src/lib/cm-request.test.ts",
       "mode": "100644",
-      "bytes": 12388,
-      "sha256": "cba12e55ca94ea5caeaa38614c44b20913b912140f3e0a3437a4dbcd262d24e1"
+      "bytes": 15040,
+      "sha256": "99b7ae8850d5e6f14b8bc2578c5e9c6a569a97e1a882b378f2d10f0e64005f19"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/cm-request.ts",
       "mode": "100644",
-      "bytes": 5690,
-      "sha256": "2deccc74eac1efce4568d2ab0ffb3063e7f16de2b2886dab175ef160f1f7d9c1"
+      "bytes": 7446,
+      "sha256": "1d143f93153312a7ff587ac87c137bbfc961a8321470fd9c96ece4a0d22882fe"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/cmmc-scorecard-pdf.tsx",
@@ -23027,14 +23033,14 @@
     {
       "path": "artifacts/guardian-qs/src/pages/project/cm-vault.operation.test.tsx",
       "mode": "100644",
-      "bytes": 12584,
-      "sha256": "8d2d2e5d4a9e0c4dd6a06429a485911ecb7452906c7723504e97e71c977347a0"
+      "bytes": 14350,
+      "sha256": "4243b846e559f4c4786d0cacfca39e40a40f997e225b7a422b0f1757b3aeb634"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/project/cm-vault.tsx",
       "mode": "100644",
-      "bytes": 77523,
-      "sha256": "af323063f0b04a241eaa8f060578ed45929da957184f1941a6f17cdac4b418a2"
+      "bytes": 76915,
+      "sha256": "5a35de5e4a41391e814443f3ff53ccbc5c326595fedcf78f32d1c2f2556556fe"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/project/compliance-trail.tsx",
@@ -39555,6 +39561,18 @@
       "sha256": "85d1d80610dcf7e99b702e9caff1a1b397f39de42c155737d6b7e72da8e7417c"
     },
     {
+      "path": "docs/deployment/CM_ATTEMPT_EVIDENCE_INSPECTION.md",
+      "mode": "100644",
+      "bytes": 7100,
+      "sha256": "c919868035034b677739f9065256e589bc2f9c455fd5cae71c08de1eef58d522"
+    },
+    {
+      "path": "docs/deployment/GOVERNANCE_BASELINE_RECONCILIATION.md",
+      "mode": "100644",
+      "bytes": 4367,
+      "sha256": "0a338b698e821404d1e3c89bb03de2c07d70995bfb16ad3ef1792b7c98ce1f0c"
+    },
+    {
       "path": "docs/field-toolkit/verigate-howto.md",
       "mode": "100644",
       "bytes": 25119,
@@ -39641,8 +39659,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 275404,
-      "sha256": "bca59e6d7e053173d7ea608ed86f3856a29f7b453dc064ec66835a5d68504cec"
+      "bytes": 275939,
+      "sha256": "5d1f61b664364fe17ec04818b32d834e34b635a9f625752b2be4588109346922"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -52217,14 +52235,14 @@
     {
       "path": "scripts/offline/production-repository/export-source.mjs",
       "mode": "100644",
-      "bytes": 9538,
-      "sha256": "8c08790dbefd3f09c5a3a925cd5174fbbf49dd5f3a46da6ea50c2cd93e609366"
+      "bytes": 9652,
+      "sha256": "15f9e5f7472fdf790b570d28efe14f40bac0af9d3abbd5e14a6a538f612e6bd0"
     },
     {
       "path": "scripts/offline/production-repository/export-source.test.mjs",
       "mode": "100644",
-      "bytes": 8030,
-      "sha256": "74ae8bd44b71f9b9e32c671931d3cd299bbc4a07350fb33a6786265f04ec20c4"
+      "bytes": 9095,
+      "sha256": "facd5f1f2622db6f0ad107db74c233a83284f6800465a0ed875b8d1777ebb149"
     },
     {
       "path": "scripts/offline/production-repository/README.md",
@@ -52259,8 +52277,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 4614,
-      "sha256": "6e53ae60f2e52ffd0158227ef221b7bd285fda9d686c1ca26a4c51eb8b131d6a"
+      "bytes": 5070,
+      "sha256": "74dc5629c32734c650d5f246445de394291df4aeea8db1592b3f7caa2c7a9ef5"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -52735,6 +52753,12 @@
       "mode": "100644",
       "bytes": 2370,
       "sha256": "781d97fa256f7d3bc4ea22c2c8bde2e8c232caf050a6167d84903f6f2a3be2c0"
+    },
+    {
+      "path": "scripts/offline/test-cm-attempts.mjs",
+      "mode": "100644",
+      "bytes": 11361,
+      "sha256": "e27397ef9e4e7204011da0d3c569191112631ec459123cbfa95f30880f9ca3fc"
     },
     {
       "path": "scripts/offline/test-cmmc-knowledge-pilot.mjs",
@@ -54151,6 +54175,12 @@
       "mode": "100644",
       "bytes": 4291,
       "sha256": "d133980aeded28899bc4c9d2546c7a2ea624335e371980a649151fcb42e3d19d"
+    },
+    {
+      "path": "scripts/offline/verify-cm-attempts.mjs",
+      "mode": "100644",
+      "bytes": 7273,
+      "sha256": "5b0e9f5a782596d9740b8fd84a6d89e5d11fe5ed57dafd00a4e9df8d318801a2"
     },
     {
       "path": "scripts/offline/verify-cmmc-hub-exports.mjs",

@@ -3,7 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 node --test artifacts/api-server/scripts/runtime-import-contract.test.mjs scripts/test-stage-api-production-runtime.mjs
-node --test scripts/offline/test-aur-integrity.mjs
+node --test scripts/offline/test-aur-integrity.mjs scripts/offline/test-cm-attempts.mjs
+pnpm --filter @workspace/api-server exec vitest run \
+  src/lib/cm-attempt.warning.test.ts src/services/auditWarningCustody.test.ts
+pnpm --filter @workspace/guardian-qs exec vitest run \
+  src/lib/cm-request.test.ts src/hooks/use-cm-read.test.ts \
+  src/pages/project/cm-vault.operation.test.tsx
+bash artifacts/api-server/scripts/test-guardian-governor-postgres.sh \
+  src/services/apiOperationJournal.postgres.test.ts
 python3 scripts/offline/test-audit-signing-procedure.py
 pnpm --filter @workspace/guardian-qs exec vitest run src/components/AurVerificationPanel.test.tsx
 pnpm --filter @workspace/guardian-qs exec vitest run src/components/AurCustodyMonitorPanel.test.tsx

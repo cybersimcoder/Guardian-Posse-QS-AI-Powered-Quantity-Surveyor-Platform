@@ -14,6 +14,22 @@ test("defense build inputs are explicit source dependencies, not confidential re
   assert.equal(eligible("docs/defense/original-relay-draft.docx"), false);
 });
 
+test("governance guides linked by the delivered manual survive source export without broadening private docs", () => {
+  assert.equal(eligible("docs/deployment/GOVERNANCE_BASELINE_RECONCILIATION.md"), true);
+  assert.equal(eligible("docs/deployment/CM_ATTEMPT_EVIDENCE_INSPECTION.md"), true);
+  assert.equal(eligible("docs/deployment/private-assessment.md"), false);
+  assert.equal(eligible("docs/deployment/private-assessment.pdf"), false);
+});
+
+test("maintained source gates exercise CM capture custody, rendered warnings and isolated PostgreSQL projections", () => {
+  const core = fs.readFileSync(new URL("./test-core.sh", import.meta.url), "utf8");
+  for (const entry of ["scripts/offline/test-cm-attempts.mjs", "src/lib/cm-attempt.warning.test.ts",
+    "src/services/auditWarningCustody.test.ts", "src/lib/cm-request.test.ts",
+    "src/pages/project/cm-vault.operation.test.tsx",
+    "bash artifacts/api-server/scripts/test-guardian-governor-postgres.sh",
+    "src/services/apiOperationJournal.postgres.test.ts"]) assert.ok(core.includes(entry), entry);
+});
+
 test("clean CI builds the SDK before tests that import its compiled entry", () => {
   const template = fs.readFileSync(fileURLToPath(new URL("./source-gates.workflow.yml", import.meta.url)), "utf8");
   const build = template.indexOf("run: pnpm --filter @guardian-posse/nucleus-sdk run build");

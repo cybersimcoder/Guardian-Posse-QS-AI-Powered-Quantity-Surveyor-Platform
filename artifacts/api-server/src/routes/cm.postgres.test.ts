@@ -1,8 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { Server } from "node:http";
-import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 
 const fixture = vi.hoisted(() => ({
   schema: `cm_atomic_${process.pid}_${Date.now()}`,
@@ -170,6 +174,34 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("CM atomic governa
     expect(attempts.filter(r => r.metadata.cmAttempt.stage === "terminal")
       .every(r => r.metadata.cmAttempt.outcome === "committed" && r.metadata.cmAttempt.primaryActionId)).toBe(true);
     expect(JSON.stringify(attempts)).not.toMatch(/private body|private revision|private input|private tree|cm-atomic@example/);
+  });
+
+  it("inspects actual committed, denied and rolled-back HTTP/PG attempt projections in a key-free offline process", async () => {
+    await post("/config-items", ciBody("OFFLINE"));
+    expect((await http("POST", "/config-items", ciBody("OFFLINE"), randomUUID())).status).toBe(409);
+    expect((await http("POST", "/config-items", ciBody("DENIED"), randomUUID(), 0,
+      { "x-test-actor": "other@example.invalid" })).status).toBe(403);
+    const { rows } = await pool.query(`SELECT id, event_type AS "eventType", method, status_code AS "statusCode", metadata
+      FROM qs_audit_logs WHERE metadata->'chain'->>'stream' = 'cm-attempts' ORDER BY id`);
+    const directory = mkdtempSync(join(tmpdir(), "cm-attempt-offline-"));
+    try {
+      const file = join(directory, "attempts.json");
+      writeFileSync(file, JSON.stringify({ schema: "gp.cm-attempt-export.v1", rows }), { mode: 0o600 });
+      const digest = createHash("sha256").update(readFileSync(file)).digest("hex");
+      const run = spawnSync(process.execPath,
+        [fileURLToPath(new URL("../../../../scripts/offline/verify-cm-attempts.mjs", import.meta.url)),
+          file, "--expected-sha256", digest], { env: {}, encoding: "utf8", timeout: 5000 });
+      expect(run.status, run.stderr).toBe(0);
+      const result = JSON.parse(run.stdout);
+      expect(result.authenticated).toBe(false);
+      expect(result.chainVerified).toBe(false);
+      expect(result.primaryBusinessReceiptsVerified).toBe(false);
+      expect(result.rowCount).toBe(6);
+      expect(result.attempts.map((a: { observedOutcome: string }) => a.observedOutcome))
+        .toEqual(["committed", "rolled_back", "denied"]);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   it("does not coalesce different creates or equal-field-name updates", async () => {
