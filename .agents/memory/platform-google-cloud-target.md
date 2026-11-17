@@ -272,6 +272,17 @@ recovery readiness, full-product functionality or the pending project import.
 Existing transfer approval remains subject to its schema, ownership, session
 and application-readback gates.
 
+The operator authorized fixing every observed error during the Google launch,
+not only the previously enumerated gaps.
+
+**Why:** The explicit instruction was: “all errors are in scope to fix if you
+see it fix it.”
+
+**How to apply:** Do not seek another repair approval for a verified defect.
+Preserve data, account authority, private access and immutable release controls;
+this is not permission to bypass authentication, open public access, expand IAM,
+enable host boot or waive project-transfer and recovery acceptance gates.
+
 The operator selected **VM-local accounts** for the private Google pilot.
 Keep that identity store separate from hosted accounts and do not copy the
 workspace's hosted authentication credentials.
@@ -336,6 +347,20 @@ A successful business request was therefore not evidence of retained auditing.
 path. Runtime collection must attempt real transactional writes and report
 failure explicitly; never repair it by granting schema privileges, skipping
 collection, or treating unsigned fixture receipts as signing qualification.
+
+Separately initialized service tables are not implied by a Drizzle-only schema
+export. Repair omissions through explicitly admitted additive schema work, not
+request-time DDL or automatic startup seeds. Preserve historical admission
+records and their frozen baseline instead of rewriting them to approve a fix.
+
+**Why:** The cloud build intentionally suppressed service initialization while
+the initial schema covered only declared application tables; public metadata
+routes still queried absent service tables.
+
+**How to apply:** Inventory service-owned schemas explicitly, keep runtime
+privileges least-privileged, and distinguish operator-admitted schema work from
+a publisher-signed application release. Source/table coverage checks do not
+prove live browser or restore acceptance.
 
 If the operator cannot find the Cloud Shell terminal's Upload control, use
 **Open Editor → Explorer → right-click the home folder → Upload Files**.

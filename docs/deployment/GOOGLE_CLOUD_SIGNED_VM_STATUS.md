@@ -73,8 +73,10 @@ The Projects navigation correctly points to `/dashboard`; a heading and static
 tool cards do not establish loaded project data. Current findings also include
 `/api/white-label-registry` HTTP 500, `/api/kev/stats` HTTP 500/503 and an earlier
 session-read 503. The final session read returned 200. The error responses
-were not classified as app versus proxy responses, and no root cause is
-established. No speculative installed-file or authentication change was made.
+were initially not classified as app versus proxy responses. The subsequent
+consolidated diagnosis below established application/database failures for the
+two public metadata routes. Intermittent 503 causes remain unresolved.
+No speculative installed-file or authentication change was made.
 
 Stage 1 is **login accepted; Projects and recovery acceptance incomplete**.
 No installation rerun, service restart, new user, project-data write, project
@@ -103,6 +105,48 @@ import or boot change was performed during these checks.
 
 Evidence:
 `generated-artifacts/cloudshell-browser-qa/owner-stage-one-preflight.json`.
+
+### Confirmed service-schema omission and tested repair
+
+The operator explicitly authorized fixing all observed errors, not only the
+previously listed gaps. A single read-only diagnostic ran on the VM and returned
+zero. Its retained Cloud Shell output was recovered and strictly parsed; stale
+terminal scrollback was not accepted as evidence.
+
+- Both loopback ports, 3100 and 8080, returned HTTP 500 for the white-label
+  registry and KEV stats routes. The direct KEV error classified as a missing
+  database object, eliminating the access proxy as the cause of those 500s.
+- PostgreSQL confirmed that `white_label_partners`, `kev_catalog` and
+  `kev_control_map` were missing from `public`; the admitted core account,
+  project and schema-admission tables existed and the runtime could read them.
+- Canonical route source queries those service tables, while the original
+  schema exporter explicitly includes only Drizzle-declared tables. Cloud
+  startup deliberately skips separately initialized service DDL. This explains
+  the confirmed public-route failures; it does not explain every observed 503.
+
+The additive repair is `scripts/cloud/owner-stage-catalog-schema.sql`.
+It has **not been applied**. It preserves the historical public-schema
+snapshot and uses an owner-controlled service schema resolved by the existing
+default PostgreSQL search path. It refuses public-name collisions, existing
+service schemas, nondefault runtime search paths and excess runtime privileges.
+It grants SELECT only, inserts no sample/business data, and changes no existing
+account or application record. This is explicitly operator-admitted schema
+work, not a publisher-signed application change.
+
+Seven real disposable-PostgreSQL regressions passed. Eight diagnostic safety
+tests and seven restore-runner safety tests also passed. The restore runner
+takes a fresh private backup, restores only into a uniquely named disposable
+database, and removes only its owned scratch database/role. It has **not run
+on the VM** and does not establish off-host recovery.
+
+The final Google authentication handoff timed out before the repair upload or
+execution. No further state-changing action was attempted. Resume with the
+already tested repair, not a new account, installation or permission request.
+Google authentication is still necessary; the user's successful app login
+must not be repeated or reset.
+
+Detailed operation boundaries and verification:
+`docs/deployment/GOOGLE_CLOUD_OWNER_STAGE_REPAIR.md`.
 
 The verified preview origin is:
 `https://8080-cs-909785144938-default.cs-us-central1-pits.cloudshell.dev/`.
