@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "5b1be27410e2d155a9cdc654c30030a482114e19",
+  "workspaceCommit": "2af93737157a0a4404d2c45bef6087170d7d1de8",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "f39d18f14ca57a09bcb535b18e83597a5142639395d31d6be9019585b8d2d06b",
+  "inventorySha256": "c5ffee53d9702ee5160731b0a5167cd5d240dda637d51864b50f76d9d9cd4985",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -32321,8 +32321,8 @@
     {
       "path": "artifacts/kojie-tools/src/components/HubPcapManifestPanel.tsx",
       "mode": "100644",
-      "bytes": 9416,
-      "sha256": "aebdd185a2e784e16b2b8ac434ffeadd0116f21d19daf82df92d69772d63ca3e"
+      "bytes": 9436,
+      "sha256": "9156d9206d9ce4a7e9280b1cc7aad6a3c16061c509d58940062cbdf91b23073f"
     },
     {
       "path": "artifacts/kojie-tools/src/components/HubPiLegacyRedirect.tsx",
@@ -34511,8 +34511,8 @@
     {
       "path": "artifacts/kojie-tools/src/pages/__tests__/PentestPi.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 32605,
-      "sha256": "06d40fba2be5de34360d6a476c8555d33d7d8d6ab6f025644070c9695b506f9e"
+      "bytes": 33552,
+      "sha256": "ea623d1a46baa8d94d415b43160480d37db1666822a61dada81b0cf47cf65763"
     },
     {
       "path": "artifacts/kojie-tools/src/pages/__tests__/PhysicsInformedAi.smoke.test.tsx",
@@ -36737,8 +36737,8 @@
     {
       "path": "artifacts/kojie-tools/src/pages/PentestPi.tsx",
       "mode": "100644",
-      "bytes": 119829,
-      "sha256": "3036a7b4539432b79f09206dfd5bf05f29bbb1c0d955dce8951bc97ffaa2ffe2"
+      "bytes": 119849,
+      "sha256": "3f6e549b04ce6a8c3a46f406137e14befa2e4745fab0573436c5607b046e279e"
     },
     {
       "path": "artifacts/kojie-tools/src/pages/PhysicsInformedAi.tsx",
