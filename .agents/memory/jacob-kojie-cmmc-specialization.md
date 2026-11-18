@@ -47,3 +47,16 @@ overall knowledge as well.
 governance and evidence references alongside assessment teaching. Do not treat
 this broad goal as blanket approval to ingest private memory, customer data,
 credentials or the entire repository, or as proof of complete model mastery.
+
+Jacob's assessment specialization must cover each of the 110 CMMC Level 2
+requirements with clear answers grounded in assessment guides, applicable
+FAR/DFARS clauses and supplementary guidance, and identified NIST Special
+Publications—not merely a general compliance summary.
+
+**Why:** The user calls this critically important to the application's scope
+and direct ROI in usefulness.
+
+**How to apply:** Require complete requirement/objective coverage, precise
+versioned citations and practical implementation/evidence guidance. Evaluate
+actual local answers separately from preparing reference content; do not force
+clause applicability, infer compliance, or disrupt working collection.
