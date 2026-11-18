@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "790ed2c0fc803aa84c370ddd31172cc8b5400d45",
+  "workspaceCommit": "8af6d01ccc3fd0a3cf77c9499eaca425a0578c58",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "cf443259182d6790ba9d364a07216057aeb71283bc4bd75287c78d13484010e6",
+  "inventorySha256": "b98e65caf897bcf1caadd3fd8eebab5a859a8247deeed7c67e437a1c807543b2",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40385,8 +40385,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 336606,
-      "sha256": "a29bc561a10de8847e52742b0f8c638411fdc3c53b94630935027b6dcfe994c1"
+      "bytes": 339392,
+      "sha256": "6cdf5110e5614d1ff0f895c1f20af644311324c9c0dde2596213fa97a3b7c77b"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -50339,8 +50339,8 @@
     {
       "path": "scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md",
       "mode": "100644",
-      "bytes": 45041,
-      "sha256": "89ca525edcd3ad8081808ef41d6f38ca3aaa832cc50e9f87f8d5445b30d2ce20"
+      "bytes": 46901,
+      "sha256": "6e1307d5c2e04a1595f98329fa3c5e9ef0dc3089ef8929588c513d38db2bcb7e"
     },
     {
       "path": "scripts/offline/core-release/FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md",
@@ -50351,8 +50351,8 @@
     {
       "path": "scripts/offline/core-release/frozen-workspace-assembly.mjs",
       "mode": "100644",
-      "bytes": 13192,
-      "sha256": "b2901cffbf2e93db48f4c4e8fabb8b7581601c262ce6cff4925deb6022fe7885"
+      "bytes": 17352,
+      "sha256": "bec87a25f07fb5c60f0567792a7e6f070fe00c3d7bd81244f000c8186d1d8a1f"
     },
     {
       "path": "scripts/offline/core-release/import_mac_installer_certificate.py",
@@ -50423,8 +50423,8 @@
     {
       "path": "scripts/offline/core-release/locked-workspace-plan.mjs",
       "mode": "100644",
-      "bytes": 3135,
-      "sha256": "2e741b4e63a9fa59425e83c38ad721f619041eb9fbd8bcf3a9408ab00e24696d"
+      "bytes": 4224,
+      "sha256": "d8d59620a2ad730239c7d970d306e269e651b039a3132c82932203eb62b88f2a"
     },
     {
       "path": "scripts/offline/core-release/mac_api_ast_driver.mjs",
@@ -50955,10 +50955,16 @@
       "sha256": "19796da7db53c3e89f76eefd6a3d69862d11c1b2e0e574c1c71093a225fa727b"
     },
     {
+      "path": "scripts/offline/core-release/tests/isolated-workspace-assembly.test.mjs",
+      "mode": "100644",
+      "bytes": 13370,
+      "sha256": "ae0387f6341a97208d3747d3d7f513de27ce8dd8f4c9070c361e8ab9cdba37a8"
+    },
+    {
       "path": "scripts/offline/core-release/tests/locked-workspace-plan.test.mjs",
       "mode": "100644",
-      "bytes": 14354,
-      "sha256": "31ea2e4c4a3299162d0aef67bd509e158c06a01e5f5e80947c8f8a9f95a0b089"
+      "bytes": 19147,
+      "sha256": "d3bc02bc4eaf6e96820d0c60fc6fb8db185adac03fbbb2d718b92b14cd501ea2"
     },
     {
       "path": "scripts/offline/core-release/tests/mac-signing-follow-on.test.mjs",
@@ -51473,8 +51479,8 @@
     {
       "path": "scripts/offline/hub-prebuilt-preflight.mjs",
       "mode": "100644",
-      "bytes": 4218,
-      "sha256": "7ad54c59ea2bfb246eaeaeb3a86dd6b9143e5ce484439f29fafcb35feeff5346"
+      "bytes": 4307,
+      "sha256": "aed70676b53b172213f3aa828ec970ce66dce77bc704e7406fd69d789c3dc1f3"
     },
     {
       "path": "scripts/offline/HUB-START.md",

@@ -55,6 +55,29 @@ export function verifyLockedWorkspacePlan(plan, options) {
   return expected;
 }
 
+export function isolatedWorkspacePlan(options) {
+  insist(options && Object.keys(options).every(k => ["work", "apiName"].includes(k)),
+    "UNSUPPORTED_ISOLATED_WORKSPACE_OPTION");
+  const original = lockedWorkspacePlan({ ...options, fetch: false });
+  const args = original.args.flatMap(arg => {
+    if (arg === "--config.node-linker=hoisted")
+      return ["--config.node-linker=isolated", "--config.hoist=false"];
+    if (arg.startsWith("--filter=")) return arg.replace("--filter=", "--filter-prod=");
+    return arg;
+  });
+  return { ...original, schema: "gp.source-only.isolated-workspace-plan.v1",
+    status: "SOURCE_ONLY_ISOLATED_WORKSPACE_PLAN_NOT_EXECUTED", args,
+    layout: "ISOLATED_WORKSPACE_NOT_NATIVE_RESOURCE_INPUT",
+    preparationBlocker: "ISOLATED_LAYOUT_CONTENT_AND_NATIVE_REVIEW_REQUIRED" };
+}
+
+export function verifyIsolatedWorkspacePlan(plan, options) {
+  rejectUnsafeLockedDeployment(plan?.args);
+  const expected = isolatedWorkspacePlan(options);
+  insist(JSON.stringify(plan) === JSON.stringify(expected), "ISOLATED_WORKSPACE_PLAN_DRIFT");
+  return expected;
+}
+
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   console.error("SOURCE_ONLY_LOCKED_WORKSPACE_NO_NATIVE_EXECUTION");
   process.exitCode = 1;
