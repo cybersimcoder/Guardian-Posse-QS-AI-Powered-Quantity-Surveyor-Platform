@@ -56,7 +56,7 @@ export function evaluateInstallationReadiness(
 const evidenceLinks = [
   { label: "CMMC observations", href: "/cmmc-evidence", id: "CMMC-EVIDENCE" },
   { label: "AI Governor", href: "/govrnd-council", id: "GOVRND-COUNCIL" },
-  { label: "Pi / enclave posture", href: "/kojie-tools/pi-enclave", id: "PI-ENCLAVE", external: true },
+  { label: "Pi / enclave posture", href: "/pi-enclave", id: "PI-ENCLAVE", external: false },
   { label: "OTComply bridge", href: "https://otcomply.com", id: "OTCOMPLY-BRIDGE", external: true },
   { label: "Offline verification", href: "/scripts-directory", id: "OFFLINE-VERIFY" },
 ];

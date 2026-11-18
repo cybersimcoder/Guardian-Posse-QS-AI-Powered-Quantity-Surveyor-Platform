@@ -11,13 +11,15 @@
     "./JargonTip": "./src/JargonTip.tsx",
     "./format": "./src/format.ts",
     "./tokens": "./src/tokens.ts",
-    "./nav-theme": "./src/navTheme.ts"
+    "./nav-theme": "./src/navTheme.ts",
+    "./hub-navigation": "./src/hubNavigation.tsx"
   },
   "peerDependencies": {
     "react": ">=18"
   },
   "devDependencies": {
     "@types/react": "catalog:",
-    "react": "catalog:"
+    "react": "catalog:",
+    "vite": "catalog:"
   }
 }

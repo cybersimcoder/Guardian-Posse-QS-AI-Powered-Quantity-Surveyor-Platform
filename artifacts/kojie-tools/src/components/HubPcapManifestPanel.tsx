@@ -160,7 +160,7 @@ export default function HubPcapManifestPanel({ apiBase }: { apiBase: string }) {
             GP global-superadmin-only metadata for files in this Hub&apos;s local filesystem. The full SHA-256 identifies the stored bytes; it does not verify who captured or uploaded them.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => void refresh()}

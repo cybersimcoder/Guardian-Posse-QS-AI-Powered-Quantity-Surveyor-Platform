@@ -11,6 +11,29 @@
     .map(m => ({ path: m[1], component: m[2] }))
     .filter(r => comp.has(r.component));
   const entries = [...comp.entries()].sort();
+  // Root-mounted Hub operator pages have a separate entry point. Retain them
+  // when refreshing calculator exports; do not invent /calc operational links.
+  const piPages = ["PentestPi", "PentestHub", "PiEnclave", "PiCalculatorBridge", "PcapAnalyzer"];
+  if (process.argv.includes("--check-pi-pages")) {
+    for (const name of piPages) {
+      if (!comp.has(name) || !src.includes(`path="/${{
+        PentestPi: "pentest-pi", PentestHub: "pentest-hub", PiEnclave: "pi-enclave",
+        PiCalculatorBridge: "pi-calculator-bridge", PcapAnalyzer: "pcap-analyzer",
+      }[name]}" component={${name}}`)) throw new Error(`Missing legacy operational route: ${name}`);
+      if (!fs.readFileSync("artifacts/kojie-tools/src/pi-pages.ts", "utf8")
+        .includes(`export { default as ${name} } from "./pages/${comp.get(name)}";`)) {
+        throw new Error(`Operational export drift: ${name}`);
+      }
+    }
+    console.log("Hub Pi operational exports match their legacy implementations");
+    process.exit(0);
+  }
+  fs.writeFileSync("artifacts/kojie-tools/src/pi-pages.ts",
+    '// Stable operational entry point; also maintained by regen-calc-routes.mjs.\n' +
+    piPages.map(name => `export { default as ${name} } from "./pages/${comp.get(name)}";`).join("\n") + "\n");
+  fs.writeFileSync("artifacts/kojie-tools/src/pi-pages.d.ts",
+    'import type { ComponentType } from "react";\n' +
+    piPages.map(name => `export const ${name}: ComponentType<any>;`).join("\n") + "\n");
   fs.writeFileSync('artifacts/kojie-tools/src/pages-barrel/index.ts',
     '// AUTO-GENERATED. Run scripts/regen-calc-routes.mjs to refresh.\n\n' +
     entries.map(([c, f]) => `export { default as ${c} } from "../pages/${f}";`).join('\n') + '\n');

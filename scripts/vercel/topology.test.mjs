@@ -15,8 +15,8 @@ const config = configurationForProfile(MULTI_APP_PROFILE, root);
 const map = readServiceMap();
 const policy = readPublicationPolicy();
 
-function assertQualifiedNode(manifest) {
-  assert.equal(manifest.engines?.node, "22.x", "Vercel must select the qualified Node 22 major");
+function assertQualifiedNode(manifest, expected = "22.x") {
+  assert.equal(manifest.engines?.node, expected, "Vercel must select the qualified Node 22 engine policy");
 }
 function assertQualifiedPnpm(manifest) {
   assert.equal(manifest.packageManager, "pnpm@10.26.1", "qualified pnpm 10.26.1 release required");
@@ -40,7 +40,8 @@ for (const packageManager of [undefined, "pnpm@10", "pnpm@10.28.0", "npm@10.26.1
 }
 test("root and twelve frontend manifests retain Node 22", () => {
   for (const directory of [".", ...map.services.map(service => `artifacts/${service.name}`)]) {
-    assertQualifiedNode(JSON.parse(read(`${directory}/package.json`)));
+    assertQualifiedNode(JSON.parse(read(`${directory}/package.json`)),
+      directory === "." ? ">=22.23.4 <23" : "22.x");
   }
   assert.match(read("scripts/vercel/build-service.mjs"),
     /assert\.equal\(process\.versions\.node\.split\("\."\)\[0\], "22"/);
@@ -48,6 +49,11 @@ test("root and twelve frontend manifests retain Node 22", () => {
 for (const node of [undefined, "26.x", ">=22", "^22", ""]) {
   test(`rejects absent or unqualified Node engine: ${String(node)}`, () => {
     assert.throws(() => assertQualifiedNode({ engines: { node } }), /qualified Node 22/);
+  });
+}
+for (const node of [undefined, "22.x", ">=22", ">=22.23.3 <23", ">=22.23.4", "^22.23.4", ""]) {
+  test(`workspace rejects a relaxed runtime floor or major ceiling: ${String(node)}`, () => {
+    assert.throws(() => assertQualifiedNode({ engines: { node } }, ">=22.23.4 <23"), /qualified Node 22/);
   });
 }
 

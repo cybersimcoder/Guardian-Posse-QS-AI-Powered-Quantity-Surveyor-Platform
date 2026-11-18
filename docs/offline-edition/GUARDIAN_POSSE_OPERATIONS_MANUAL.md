@@ -501,6 +501,13 @@ browser API or a grant of access to another customer's installation.
 
 ### A. Preserve a before-restart baseline
 
+Keep the same authenticated project session throughout the original-workbook
+save. A missing session stops reservation. If the session token changes while a
+step is pending, the browser stops before the next step and reports the save as
+unconfirmed, including when completion may already have committed. Sign back in
+and inspect saved history before retrying; this guard does not undo a dispatched
+write, reconcile an unknown completion, or synchronize local and hosted storage.
+
 1. In the existing project workspace, save a disposable or site-approved workbook
    and its unapproved calculation draft. Confirm its saved history entry.
 2. Obtain its actual project number and upload UUID from that entry's API/history
@@ -5236,10 +5243,89 @@ wrong-algorithm overlays, classical failure and chain propagation. A mocked SDK
 tests actual KMS receipt serialization, byte preservation, content tampering,
 tag relabeling and malformed responses without a network call. No live KMS,
 production key, customer record or native/signing acceptance is implied.
-Historical KMS key routing, a PQC public-key history/revocation policy,
+Historical KMS key routing, adoption/custody of the verification policy below,
 independently trusted export keys, approved export custody, external anchors
 and archive/restore acceptance remain separate gaps. The structural CM
 inspector above remains unauthenticated.
+
+## WI-AUD-KEYS — Verification-only historical key registry
+
+**Source capability, not a production activation instruction.** The optional
+`AUDIT_VERIFY_KEY_REGISTRY` and `AUDIT_VERIFY_KEY_REGISTRY_SHA256` settings
+select an externally approved verification policy. Neither is set by this
+source change. Acquire real receipt preimages and trust configuration only on
+the separately approved local verification host; do not upload them here.
+Keep keys, producer services, installed state and historical envelopes unchanged.
+
+The registry is compact `JSON.stringify` output with schema
+`gp.audit-verify-key-registry.v1` and a `keys` array. Its separately retained
+SHA-256 pins the exact UTF-8 bytes, not a reconstructed object. Maximum size:
+65,536 bytes and 128 entries. Both settings must be present together.
+Duplicate JSON fields, duplicate key IDs, unknown fields, malformed bounds or
+fingerprints, bad checksum and unsupported authorities reject the registry.
+A checksum does not prove approval: someone able to replace both policy and
+its expected checksum can replace trust. Policy distribution, custody and
+anti-rollback acceptance need their own authority; no runtime approval service
+or automatic policy refresh is introduced.
+
+Each entry requires `keyId`, `authority`, `algorithms`, `status`, `validFrom`
+and `validUntil`. Status is exactly `active`, `retired` or `revoked`; bounds
+are exact UTC ISO timestamps with milliseconds, inclusive and ordered.
+Operators must supply adopted bounds, not invent dates to make old evidence pass.
+Supported authorities in this first registry version are:
+
+- `local`: allowed HMAC algorithms explicitly selected from SHA-256/384/512.
+  Secret material stays in existing current/retired protected configuration;
+  the registry rejects a `key` field. HMAC verification still requires a
+  symmetric secret capable of forging MACs, so this is not an independently
+  distributable public verifier or non-repudiation proof.
+- `pqc`: ML-DSA-65 only, with the complete public key and full SHA-256
+  `fingerprint`. The stored legacy `mldsa65:` ID must equal the first 24 hex
+  characters of that fingerprint. Duplicate or colliding shortened IDs
+  reject; no prefix search or guess is permitted. Historical verification
+  needs no retired PQC private key.
+
+Signing continues to use only the current signing configuration, never the
+registry or retired ring. Historical `active`/`retired` entries may verify
+within their preserved claimed issuance window even after ordinary expiry.
+Revoked entries are never trusted, including when a historical receipt claims
+an earlier date. A bound `signedAt` is not an independently witnessed timestamp or proof
+of when compromise began. No original signature, date or identity is rewritten.
+
+When selected, record verification exposes `trust.classicalValid` separately
+from `trust.classical`, optional `trust.pqc`, `trust.satisfied` and the policy
+checksum. `trust.satisfied` describes key-policy predicates, not valid MACs.
+The existing required-PQC `policy.satisfied` describes the hybrid cryptographic
+predicate, not complete key-trust acceptance.
+Final `valid` requires classical authentication and classical trust, plus
+both PQC authentication and PQC trust when required hybrid policy is selected.
+Optional PQC may remain untrusted without overturning valid classical evidence;
+its separate negative result must not be presented as PQC acceptance.
+The existing stricter hosted-evidence checker rejects an untrusted present
+overlay even when optional, just as it already rejects a present invalid
+signature. Its scripted-SQL regressions are not PostgreSQL durability evidence.
+Missing/invalid configured registries fail closed, as does an empty chain.
+Missing registry entries never fall back to today's PQC public key.
+
+The legacy HMAC ring now rejects malformed entries and duplicate IDs rather
+than silently choosing the last value. A conflicting current/retired ID makes
+verification unavailable; staging the identical outgoing pair remains allowed.
+Malformed selected rings also make normal local verification unavailable,
+without changing signing configuration. Review those conditions before any
+deployment; sanitized diagnostics do not echo key material.
+
+This registry deliberately does **not** route KMS identities. With it selected,
+KMS receipts fail unavailable before any SDK verification call. With it absent,
+the existing KMS behavior remains unchanged. Immutable historical KMS routing
+is a separate source change and must never guess a key from a shortened ID.
+
+**Qualification:** synthetic old/new keys exercise rotation, verification
+without retired PQC secrets, unchanged receipt bytes, revocation, issuance
+bounds, unknown/colliding identities, malformed policy and separate
+cryptographic/trust verdicts. Mocked SDK tests confirm no KMS call for this
+registry. These tests do not qualify live keys, trust adoption, custody,
+tenant/source ownership, chain completeness, external anchors, archive/restore,
+physical runtime or signed-release acceptance.
 
 ## Appendix — Critical-stack first-install checklist
 

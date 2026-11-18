@@ -80,6 +80,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+      - run: pnpm run check:runtime
+      - run: node --test scripts/check-workspace-runtime.test.mjs
       - run: pnpm run typecheck:libs
       - run: pnpm --filter @guardian-posse/nucleus-sdk run build
       - name: Signed Nucleus–VeriGate host exchange and safe operator command
@@ -128,13 +130,29 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+      - run: pnpm run check:runtime
+      - run: node --test scripts/check-workspace-runtime.test.mjs
       - run: pnpm run typecheck:libs
       - name: Full QS and PCM interface regressions
+        # Canonical paths must remain routable before broad UI regressions run.
+        # These checks do not authorize device commands or native installation.
         run: |
+          node scripts/check-hub-pi-navigation.mjs
+          node scripts/regen-calc-routes.mjs --check-pi-pages
+          node scripts/offline/generate-governance-chain-catalogue.mjs --check
+          pnpm --filter @workspace/kojie-tools exec vitest run src/components/Nav.hubOwnership.test.tsx src/lib/hubPiLegacy.test.ts src/pages/__tests__/PiEnclave.native.test.tsx src/pages/__tests__/PiEnclave.smoke.test.tsx src/pages/__tests__/PentestPi.smoke.test.tsx
+          pnpm --filter @workspace/forward-plan-engine exec vitest run src/lib/hubNavigation.test.tsx src/pages/__tests__/dashboard.smoke.test.tsx
           pnpm --filter @workspace/guardian-qs exec vitest run
           pnpm --filter @workspace/guardianposse-grid exec vitest run
       - name: Evidence download and local navigation regressions
         run: pnpm --filter @workspace/ai-governance-evidence exec vitest run src/lib/evidencePackDownload.test.tsx src/pages/Collect.test.tsx src/components/EvidenceChainStatus.navigation.test.ts
+      - name: MARSSIM report titles and screening-only report regressions
+        run: |
+          pnpm --filter @workspace/kojie-tools exec vitest run \
+            src/pages/__tests__/marssimReportTitles.test.tsx \
+            src/pages/__tests__/SampleSizeCalculator.smoke.test.tsx \
+            src/pages/__tests__/ScanPlanner.smoke.test.tsx \
+            src/pages/__tests__/DcglCalculator.smoke.test.tsx
       - name: Persistent workspace governance and hosted sign-in regressions
         run: |
           pnpm --filter @workspace/sovereign-wl-composer run typecheck

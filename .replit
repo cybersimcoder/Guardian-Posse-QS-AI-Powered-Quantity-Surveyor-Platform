@@ -1,4 +1,4 @@
-modules = ["python-3.11", "nodejs-20", "postgresql-16"]
+modules = ["python-3.11", "nodejs-22", "postgresql-16"]
 
 [[artifacts]]
 id = "artifacts/api-server"

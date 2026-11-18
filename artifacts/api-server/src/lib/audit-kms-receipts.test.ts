@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signAuditRecord, verifyAuditRecord, verifyAuditChain, GENESIS_PREV_MAC } from "./audit-integrity.js";
 import { signPayload } from "./auditKeyAuthority.js";
@@ -22,6 +22,8 @@ beforeEach(() => {
   vi.stubEnv("AUDIT_REQUIRE_PQC", "");
   vi.stubEnv("AUDIT_PQC_SECRET_KEY", "");
   vi.stubEnv("AUDIT_PQC_PUBLIC_KEY", "");
+  vi.stubEnv("AUDIT_VERIFY_KEY_REGISTRY", "");
+  vi.stubEnv("AUDIT_VERIFY_KEY_REGISTRY_SHA256", "");
   kms.send.mockReset().mockImplementation(async command => {
     const mac = createHmac("sha384", "synthetic-kms-test-only").update(command.input.Message).digest();
     return command.kind === "generate" ? { Mac: mac } : { MacValid: mac.equals(command.input.Mac) };
@@ -60,6 +62,18 @@ describe("KMS receipt wire compatibility — mocked SDK, no network", () => {
   it("does not admit bare SHA384 for a local key identity", async () => {
     const integrity = await signAuditRecord(record);
     expect((await verifyAuditRecord(record, { ...integrity, keyId: "local" })).valid).toBe(false);
+  });
+
+  it("makes no KMS call for the explicitly selected local/PQC-only verification registry", async () => {
+    const integrity = await signAuditRecord(record);
+    const raw = JSON.stringify({ schema: "gp.audit-verify-key-registry.v1", keys: [] });
+    vi.stubEnv("AUDIT_VERIFY_KEY_REGISTRY", raw);
+    vi.stubEnv("AUDIT_VERIFY_KEY_REGISTRY_SHA256", createHash("sha256").update(raw).digest("hex"));
+    kms.send.mockClear();
+    const result = await verifyAuditRecord(record, integrity);
+    expect(result.valid).toBe(false);
+    expect(result.trust?.satisfied).toBe(false);
+    expect(kms.send).not.toHaveBeenCalled();
   });
 
   it.each([0, 32, 47, 49])("rejects a malformed %i-byte KMS response at signing", async length => {

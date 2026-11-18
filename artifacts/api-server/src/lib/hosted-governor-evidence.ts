@@ -50,7 +50,7 @@ async function requireValid(record: any, integrity: any, crypto: CryptoBoundary)
   if (!integrity?.keyed || !integrity.mac || typeof integrity.prevMac !== "string" ||
       !(AUDIT_INTEGRITY_ALGS as readonly string[]).includes(integrity.alg) || !integrity.keyId ||
       !result.keyed || !result.valid ||
-      (result.pqc?.present && !result.pqc.valid) ||
+      (result.pqc?.present && (!result.pqc.valid || result.trust?.pqc?.trusted === false)) ||
       (process.env.AUDIT_REQUIRE_PQC === "1" && (!result.pqc?.present || !result.pqc.valid))) fail();
 }
 function requestId(receipt: any) { return `guardian-hosted:v1:${receipt.projectId}:receipt:${receipt.id}`; }

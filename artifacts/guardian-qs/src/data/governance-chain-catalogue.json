@@ -3029,27 +3029,31 @@
     {
       "id": "kojie-tools:PentestHub",
       "name": "Pentest Hub — Kojie Nuclear Tools",
-      "path": "/kojie-tools/pentest-hub",
-      "aliases": [],
+      "path": "/pentest-hub",
+      "aliases": [
+        "/kojie-tools/pentest-hub"
+      ],
       "routeTemplates": [],
       "component": "PentestHub",
       "source": "artifacts/kojie-tools/src/pages/PentestHub.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
-      "external": true,
+      "external": false,
       "requiresContext": false
     },
     {
       "id": "kojie-tools:PentestPi",
       "name": "Pentest Pi — Kojie Nuclear Tools",
-      "path": "/kojie-tools/pentest-pi",
-      "aliases": [],
+      "path": "/pentest-pi",
+      "aliases": [
+        "/kojie-tools/pentest-pi"
+      ],
       "routeTemplates": [],
       "component": "PentestPi",
       "source": "artifacts/kojie-tools/src/pages/PentestPi.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
-      "external": true,
+      "external": false,
       "requiresContext": false
     },
     {
@@ -3094,14 +3098,16 @@
     {
       "id": "kojie-tools:PiEnclave",
       "name": "Pi Enclave — Kojie Nuclear Tools",
-      "path": "/kojie-tools/pi-enclave",
-      "aliases": [],
+      "path": "/pi-enclave",
+      "aliases": [
+        "/kojie-tools/pi-enclave"
+      ],
       "routeTemplates": [],
       "component": "PiEnclave",
       "source": "artifacts/kojie-tools/src/pages/PiEnclave.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
-      "external": true,
+      "external": false,
       "requiresContext": false
     },
     {

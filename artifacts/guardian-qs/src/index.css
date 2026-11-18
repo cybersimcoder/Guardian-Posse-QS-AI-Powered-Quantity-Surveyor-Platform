@@ -7,6 +7,8 @@
    truth for --gp-* custom properties used below and by the CTA gradient. */
 @import "@workspace/brand-tokens/palette.css";
 @import "tw-animate-css";
+/* Include shared navigation classes after extracting them from app components. */
+@source "../../../lib/brand-tokens/src";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -20,6 +22,8 @@
 
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
   --color-card-border: hsl(var(--card-border));
 
   --color-primary: hsl(var(--primary));
