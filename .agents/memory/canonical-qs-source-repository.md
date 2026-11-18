@@ -112,16 +112,22 @@ Qualify scoped PRs using their own generated contracts and declared dependencies
 do not pull unrelated workspace features merely to resolve copied imports.
 
 An immediate PR metadata readback after a successful push can temporarily show
-the previous head and its completed checks.
+the previous head and its completed checks. PR-triggered workflow listings can
+also lag the accepted branch push by several minutes.
 
 **Why:** The authoritative Git ref advanced, but the first PR query still returned
 the old commit. A later read agreed with the ref and exposed fresh pending CI.
+In another source review, empty exact-head workflow listings preceded the
+automatic PR runs by several minutes; immediate manual dispatch duplicated CI.
 
 **How to apply:** Pin the intended commit. Allow bounded settlement only for the
 known head just replaced by that operation, verify the actual branch ref, and
 wait until metadata and checks belong to the new head. Never count old-head
 success, treat an unknown head as propagation delay, or retry an unexplained
-remote-ref change.
+remote-ref change. For that verified new head, allow a bounded workflow-event
+settlement period before manually dispatching missing checks. If delayed
+automatic runs appear, preserve their qualification and stop only redundant
+manual runs created by the same review.
 
 Inspect both check runs and combined commit statuses before describing a PR as
 fully green. Keep source qualification and external deployment outcomes distinct.
