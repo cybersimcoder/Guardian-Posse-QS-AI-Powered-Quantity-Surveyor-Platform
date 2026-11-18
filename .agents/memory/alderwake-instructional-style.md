@@ -51,3 +51,17 @@ especially assessment level, information handled, ownership, and NOT questions.
 Preserve Ruth's first-person account, the initial findings, and the distinction
 between corrective work and independent verification. An opening expansion does
 not authorize rewriting the later chapters or silently updating agent grounding.
+
+Make the current asset inventory, network diagram, and SSP explicit prerequisites
+before assessment evidence collection begins. The three documents must describe
+the same proposed scope; the Lead Assessor's readiness decision remains distinct
+from subsequent MET/NOT MET determinations.
+
+**Why:** The user specifically requested these prerequisites in the opening
+chapters and asked for quick, interesting pacing throughout all chapters.
+
+**How to apply:** Introduce the documents early, show their reconciliation in
+the scope work, and resolve readiness before conducting the assessment. Keep
+preparation possible before that decision. Pacing revisions may span all ten
+chapters, but retain precise answer conditions, required technical terms,
+correction windows, independent findings, and the established outcome.
