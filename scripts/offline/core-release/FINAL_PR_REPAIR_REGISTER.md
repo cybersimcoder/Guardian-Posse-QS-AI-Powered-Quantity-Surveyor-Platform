@@ -1,5 +1,37 @@
 # Mac release preparation — retained repairs and gaps for the final PR
 
+## Current source admission scope — 18 November 2026
+
+The operator authorized prerequisite-ordered protected source qualification and
+normal merge of the prebuilt-startup and isolated-packaging changes after the
+parent integration landed. Earlier draft/no-merge statements below describe
+historical authorization, not this source-only decision. Required exact-head
+checks remain mandatory. The prebuilt-startup prerequisite was admitted by normal
+protected merge; isolated packaging must qualify against that resulting master
+before its own source merge.
+
+GitHub withdrew GHSA-fc5q-39xc-vjpf on 18 November 2026 at 15:38:56Z.
+The earlier HIGH picomatch audit failure remains historical evidence; withdrawal
+is not a patched package, a blanket safety claim or an exception. Keep the
+existing audit threshold and unactivated experiment unchanged.
+
+Source admission does not authorize customer delivery, installed Hub/Pi
+execution, native virtual-store link admission, content exceptions, signing,
+notarization, deployment or prototype activation. Exact dependency content,
+runtime/asset/ABI closure and physical target acceptance remain separate gates.
+
+The retained isolated-candidate observation remains blocked by 13 private-key
+header findings across six packages. Exact public archive/lock matches establish
+provenance, not content safety or a live credential; no exception is granted.
+The observed 1,064 virtual-store and 14 workspace links are not native admission:
+existing native consumers still reject virtual-store targets, including when
+review rows are supplied. Static resolution of 1,007 literal imports did not
+qualify the computed request, dependency-internal conditional imports, data assets
+or native ABI. These historical observations are not fresh build attestations.
+The separate source-only isolated planner/reviewer/copier remains unintegrated
+with the default producer and fixed native entry; all non-ready fields and strict
+refusals are preserved. Protected source checks cannot close those runtime gaps.
+
 ## Prebuilt startup isolation and current policy binding
 
 The source-only, opt-in prebuilt startup profile uses compiled API/SDK entry
