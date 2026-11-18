@@ -910,6 +910,7 @@ _pnpm_version="not-used-prebuilt-profile"
 if [ "$PREBUILT_ONLY" = 1 ]; then
   _pnpm_required=false
   _pnpm_present=false
+  if command -v pnpm >/dev/null 2>&1; then _pnpm_present=true; fi
 else
   _pnpm_version="$(pnpm -v)"
 fi

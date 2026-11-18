@@ -97,6 +97,16 @@ test("real shell rejects an incomplete candidate before loading local configurat
   assert.equal(run.status, 20); assert.match(run.stderr, /PREBUILT_RUNTIME_REFUSED/);
   assert.equal(fs.existsSync(path.join(f.root, "CONFIG_WAS_SOURCED")), false);
 });
+test("prebuilt receipt observes optional pnpm presence without executing it", () => {
+  const source = fs.readFileSync(path.join(repo, "scripts/offline/start.sh"), "utf8");
+  const block = source.match(/_pnpm_required=true[\s\S]*?\nfi\n/)[0];
+  for (const available of [false, true]) {
+    const probe = `${available ? "pnpm() { echo TOOL_MUST_NOT_EXECUTE; }\n" : ""}PREBUILT_ONLY=1\n${block}\nprintf '%s:%s:%s' \"$_pnpm_required\" \"$_pnpm_present\" \"$_pnpm_version\"`;
+    const run = spawnSync("/bin/bash", ["-c", probe], { env: { PATH: "/no-tools" }, encoding: "utf8", timeout: 5000 });
+    assert.equal(run.status, 0);
+    assert.equal(run.stdout, `false:${available}:not-used-prebuilt-profile`);
+  }
+});
 test("CLI refuses a contaminated tree without executing any fixture application", t => {
   const f = fixture(t); f.put("node_modules/picomatch/package.json", '{"name":"picomatch","version":"4.0.5"}');
   const run = spawnSync(process.execPath, [path.join(repo, "scripts/offline/hub-prebuilt-preflight.mjs"), "--root", f.root],

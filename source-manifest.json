@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "5701730583a8304d2c88a91401dbebbcc1a0cc94",
+  "workspaceCommit": "15562a927ebd5df1dd800af446514e0d82ac9b31",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7fb2aa3886654532155918736b1c59e9de630fd570ed7628f6ac41e390a1ad63",
+  "inventorySha256": "4913e4baa25b6265cc535a6bfa2a214f74dbc51b893bf7e0b75db7452ad76377",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -53111,8 +53111,8 @@
     {
       "path": "scripts/offline/start.sh",
       "mode": "100755",
-      "bytes": 49286,
-      "sha256": "78f9f8179d1d86c4d4a5e0cf9cf921345ff62fd1d7762137c664fa8ad031db34"
+      "bytes": 49352,
+      "sha256": "ff4c9868fd2832207365e3c7c73df3f5af969a4a1b5a9ac35e4c4f1bb3ad1501"
     },
     {
       "path": "scripts/offline/stop.sh",
@@ -54563,8 +54563,8 @@
     {
       "path": "scripts/offline/tests/hub-prebuilt-preflight.test.mjs",
       "mode": "100644",
-      "bytes": 7315,
-      "sha256": "da5521c0ad57aa56dc058da61c8fe26b2e4da33635002644756051c52c31cfdc"
+      "bytes": 8026,
+      "sha256": "3c27d3e2a4ced148d7bcd98185fa1964a792a9fa9edf070f8e4f6cf327fab41a"
     },
     {
       "path": "scripts/offline/uninstall.sh",
