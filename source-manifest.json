@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "95342caa4488df5faa8bd62ce59a665c7ee7bf40",
+  "workspaceCommit": "790ed2c0fc803aa84c370ddd31172cc8b5400d45",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "a09c612d3b188975bc46b7d1f77e5a7f322d73023da0d45d2fa116fc55efe356",
+  "inventorySha256": "cf443259182d6790ba9d364a07216057aeb71283bc4bd75287c78d13484010e6",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40385,8 +40385,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 336344,
-      "sha256": "9325bbfc6adc3919b1cccc12223490c79e34a14836dde468d7b4aefc6d444a88"
+      "bytes": 336606,
+      "sha256": "a29bc561a10de8847e52742b0f8c638411fdc3c53b94630935027b6dcfe994c1"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -50339,8 +50339,8 @@
     {
       "path": "scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md",
       "mode": "100644",
-      "bytes": 43996,
-      "sha256": "170d0a7ca9737b08de38e22faa09f4fcd4a16b85c9ac870087e5cb15f86285fd"
+      "bytes": 45041,
+      "sha256": "89ca525edcd3ad8081808ef41d6f38ca3aaa832cc50e9f87f8d5445b30d2ce20"
     },
     {
       "path": "scripts/offline/core-release/FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md",

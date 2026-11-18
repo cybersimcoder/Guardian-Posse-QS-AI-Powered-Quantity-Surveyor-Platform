@@ -1,5 +1,23 @@
 # Mac release preparation — retained repairs and gaps for the final PR
 
+## Current source admission scope — 18 November 2026
+
+The operator authorized prerequisite-ordered protected source qualification and
+normal merge of the prebuilt-startup and isolated-packaging changes after the
+parent integration landed. Earlier draft/no-merge statements below describe
+historical authorization, not this source-only decision. Required exact-head
+checks remain mandatory; this register does not claim that a merge has occurred.
+
+GitHub withdrew GHSA-fc5q-39xc-vjpf on 18 November 2026 at 15:38:56Z.
+The earlier HIGH picomatch audit failure remains historical evidence; withdrawal
+is not a patched package, a blanket safety claim or an exception. Keep the
+existing audit threshold and unactivated experiment unchanged.
+
+Source admission does not authorize customer delivery, installed Hub/Pi
+execution, native virtual-store link admission, content exceptions, signing,
+notarization, deployment or prototype activation. Exact dependency content,
+runtime/asset/ABI closure and physical target acceptance remain separate gates.
+
 ## Prebuilt startup isolation and current policy binding
 
 The source-only, opt-in prebuilt startup profile uses compiled API/SDK entry

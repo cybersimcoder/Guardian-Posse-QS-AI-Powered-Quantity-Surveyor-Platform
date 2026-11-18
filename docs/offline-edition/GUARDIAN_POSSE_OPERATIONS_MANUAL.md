@@ -2682,8 +2682,12 @@ Neither metadata fixture contained source/build outputs and neither is a
 customer payload. Do not copy either tree or delete files to satisfy the guard.
 The maintained mapper still requires every inventoried dependency file.
 An independently reviewed production dependency layout/content closure is
-unresolved. The picomatch advisory and build/CI audit gate remain blockers;
-no override, waiver or experimental mitigation was activated.
+unresolved. GitHub withdrew picomatch advisory GHSA-fc5q-39xc-vjpf on
+2026-11-18 at 15:38:56Z; the earlier audit failure is historical, not a current
+unpatched-advisory finding. Protected qualification must still pass on the
+exact source head at the unchanged audit threshold. Withdrawal is not a patch
+or approval of untrusted patterns. No override, waiver or experimental
+mitigation was activated.
 
 Native planning now checks the repository's exact `>=22.23.4 <23` Node policy
 with pnpm 10.26.1 rather than the obsolete literal `22.x`. This does not change
