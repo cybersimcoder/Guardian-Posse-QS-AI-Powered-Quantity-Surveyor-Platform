@@ -2720,16 +2720,21 @@ approval. The old hoisted scanner, link consumer and native adapter retain
 their refusals. Copy review of a different lock or package version cannot
 reuse an older fixture exception.
 
-The real Linux install still contains vendor private-key-header matches,
-including a fixture declaration with a complete key-shaped block. This is
-**not evidence of a live private key**, and it is not approved content
-omission. The current strict source copy therefore refuses this candidate;
-it needs independent exact-content provenance, a separately authorized
-projection with complete dependency/asset verification, and a new native
-virtual-store link consumer review. The picomatch HIGH advisory remains in
-the source/build graph and the repository audit gate remains failed;
-excluding it from a proposed runtime tree does not clear that gate. Preserve
-the existing working Hub and historical source, tool, build and Mac evidence.
+The retained Linux observation found 13 vendor private-key-header matches across
+six packages, including a fixture declaration with a complete key-shaped block.
+All 13 compared files matched public npm archive bytes whose integrity matched
+the retained lock. Public provenance is **not evidence of credential safety**,
+does not establish a live private key, and does not authorize content omission.
+The strict source copy still refuses this candidate. Its 1,078 observed links
+include 1,064 virtual-store links and 14 workspace links; existing native
+consumers reject virtual-store links even when supplied review rows.
+These are historical candidate observations, not a new built-candidate attestation.
+Separately authorized exact-content disposition, complete dependency/asset/ABI
+verification and a reviewed native virtual-store consumer remain required.
+GitHub's withdrawal of the picomatch advisory, described above, removes that
+specific historical advisory finding, not these content/native blockers or the
+requirement for fresh protected audit checks. Preserve the existing working Hub
+and historical source, tool, build and Mac evidence.
 No Mac install, signing, Keychain, service or operational database action is
 authorized by this source-only review.
 
