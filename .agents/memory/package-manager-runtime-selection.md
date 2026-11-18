@@ -17,3 +17,15 @@ launcher behavior before assuming PATH selected every process. In isolated
 canonical checkouts, invoke test tooling through the package that actually
 declares it; existing scripts alone do not prove that its binary is available
 to a sibling package.
+
+Replacing the managed workspace Node module can replace both the PATH runtime
+and pnpm's fixed-shebang launcher; inspect both again after the environment
+settles rather than keeping an ad hoc second pnpm installation.
+
+**Why:** In this workspace, selecting the Node 22 module replaced the Node 20
+pnpm launcher as well. A lifecycle check then rejected the old manager even
+with a supported child Node, confirming the two observations are distinct.
+
+**How to apply:** Observe the manager's lifecycle interpreter and the child
+process separately. Retain a stale-manager negative control when changing
+runtime selection; a supported child alone is not qualification.

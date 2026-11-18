@@ -29,6 +29,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+      - run: pnpm run check:runtime
+      - run: node --test scripts/check-workspace-runtime.test.mjs
       - run: pnpm run typecheck:libs
       - run: pnpm --filter @guardian-posse/nucleus-sdk run build
       - name: Compile native controller modules used by integration fixtures
@@ -70,6 +72,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+      - run: pnpm run check:runtime
+      - run: node --test scripts/check-workspace-runtime.test.mjs
       - run: pnpm run typecheck:libs
       - name: Full QS and PCM interface regressions
         # Canonical paths must remain routable before broad UI regressions run.
