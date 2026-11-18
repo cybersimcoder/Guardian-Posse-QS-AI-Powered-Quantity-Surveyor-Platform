@@ -1,5 +1,25 @@
 # Mac release preparation — retained repairs and gaps for the final PR
 
+## Prebuilt startup isolation and current policy binding
+
+The source-only, opt-in prebuilt startup profile uses compiled API/SDK entry
+points and a builtin Node web server instead of development commands. It
+rejects known tooling in module trees and missing outputs without building,
+pruning, authorizing resources or changing the default installed-Hub path.
+Frontend freshness/authentication-marker checks and runtime readiness remain.
+Native planning and retained-build compatibility now require the exact current
+`>=22.23.4 <23` / pnpm 10.26.1 declaration; older broad Node declarations are
+negative controls, not silently grandfathered policies.
+
+The QS lint-config reference moved to development metadata without changing
+package versions. Real offline production-only metadata installs still include
+picomatch in both full-workspace and eleven-workspace hoisted fixtures.
+Dependency-layout/content closure therefore remains unresolved and the new
+startup profile refuses those candidates. No native producer, exact-file mapper
+coverage requirement, approved executable pin, historical procedure or signing
+gate was weakened. See the source-only subsection of WI-SIGN-40 in the canonical
+operations manual for the profile's limits and remaining target acceptance.
+
 ## Reviewed linked-resource consumer integration
 
 The approved source-only follow-up connects mapped candidates to the existing

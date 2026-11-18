@@ -29,7 +29,7 @@ function fixture(t) {
     "scripts/offline/core-release/materialize-production-dependencies.mjs",
     "scripts/offline/core-release/production-dependency-inputs.mjs"])
     put(source, name, "throw Error('synthetic source must never execute');\n");
-  put(source, "package.json", JSON.stringify({ packageManager: "pnpm@10.26.1", engines: { node: "22.x" } }));
+  put(source, "package.json", JSON.stringify({ packageManager: "pnpm@10.26.1", engines: { node: ">=22.23.4 <23" } }));
   put(source, "artifacts/api-server/package.json", JSON.stringify({
     name: "@fixture/api", dependencies: { alpha: "1.0.0" }, optionalDependencies: { optional: "1.0.0" },
   }));

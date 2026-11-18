@@ -36,6 +36,8 @@ jobs:
         run: node --test scripts/offline/test-aur-integrity.mjs
       - name: Key-free offline CM attempt structure and ambiguity checks
         run: node --test scripts/offline/test-cm-attempts.mjs
+      - name: Prebuilt Hub static serving and build-tool exclusion (source fixtures only)
+        run: node --test scripts/offline/tests/hub-built-web.test.mjs scripts/offline/tests/hub-prebuilt-preflight.test.mjs
       - name: Dormant customer API and packaging mocked contracts
         run: node --test artifacts/api-server/src/customer/customer-app.test.mjs artifacts/api-server/src/customer/customer-ingress.test.mjs artifacts/api-server/src/customer/customer-vercel.test.mjs scripts/vercel/customer-function-package.test.mjs scripts/vercel/customer-production-env.test.mjs
       - name: Isolated Composer API contracts (not production activation)

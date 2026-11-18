@@ -2641,6 +2641,57 @@ Preserve the working installation, three consumed attempts, historical procedure
 bytes and inactive policies. Nothing in this section grants a push, merge,
 download, Mac execution, signing, installation or cloud publish.
 
+### Source-only prebuilt startup isolation — not an installer handoff
+
+The opt-in `start.sh` flag `--prebuilt-only` is an engineering profile, not a
+cutover instruction for the installed Hub. Default startup and
+`start-hub-full.sh` are unchanged. Before loading local configuration, this
+profile requires compiled API/worker/SDK entries, all eleven configured web
+outputs and a bounded inspection of module trees. Named build tools including
+picomatch, Vite, Vitest, tsx and TypeScript cause refusal; linked packages are
+inspected, escapes/state links/file links refuse, and no files are pruned.
+The inspector does not execute candidate application code and explicitly leaves
+runtime closure, build binding, native qualification and release readiness false.
+It assumes a trusted idle host, not protection against a malicious local writer.
+
+When admitted, this profile selects `NODE_ENV=production`, compiled Node API/SDK entries and the
+builtin-only `hub-built-web.mjs` loopback server instead of package-manager
+development commands or Vite. Missing/stale frontend build/authentication
+markers refuse rather than build or restamp. Those existing markers are not
+portable build attestations; this does not qualify relocating a source workspace
+or consume a new native resource review. Matching build provenance, dependency
+content and customer projection still require separate review. No new marker,
+credential, signing identity or approval is generated. Existing readiness,
+audit-storage and model gates remain; pnpm is no longer a runtime prerequisite
+only in this explicit profile.
+
+The web server serves built assets and HTML routes, forwards same-origin API
+requests to the selected loopback API without inventing authentication, preserves
+bearer/cookie/status/body semantics, and never retries an uncertain request.
+Forwarding headers are refused, not erased into local-operator authority.
+External Host names, filesystem escapes and hidden files refuse. WebSocket
+upgrades return 501; the API idle timeout is 120 seconds. External reverse-proxy,
+WebSocket and end-to-end installed-product compatibility are not qualified.
+
+The QS lint-config reference is now a development dependency, with only its
+lock importer classification changed. This alone does **not** exclude tooling:
+fresh Linux offline/frozen/hook-disabled production-only installs using either
+all 37 manifests or only the eleven declared API/SDK runtime-workspace manifests
+still physically installed picomatch 4.0.5 under the existing hoisted layout.
+Neither metadata fixture contained source/build outputs and neither is a
+customer payload. Do not copy either tree or delete files to satisfy the guard.
+The maintained mapper still requires every inventoried dependency file.
+An independently reviewed production dependency layout/content closure is
+unresolved. The picomatch advisory and build/CI audit gate remain blockers;
+no override, waiver or experimental mitigation was activated.
+
+Native planning now checks the repository's exact `>=22.23.4 <23` Node policy
+with pnpm 10.26.1 rather than the obsolete literal `22.x`. This does not change
+an externally approved executable hash or authorize a historical Mac attempt.
+The source HTTP/filesystem/CLI tests, frozen installation and build checks are
+engineering evidence only: no installed-Hub activation, Mac execution, signing,
+notarization, installation or release acceptance is granted here.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

@@ -1361,9 +1361,6 @@ importers:
       '@workspace/cmmc-l2-practices':
         specifier: workspace:*
         version: link:../../lib/cmmc-l2-practices
-      '@workspace/eslint-config':
-        specifier: workspace:*
-        version: link:../../lib/eslint-config
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../lib/i18n
@@ -1527,6 +1524,9 @@ importers:
       '@vitest/ui':
         specifier: 4.1.12
         version: 4.1.12(vitest@4.1.12)
+      '@workspace/eslint-config':
+        specifier: workspace:*
+        version: link:../../lib/eslint-config
       eslint:
         specifier: ^9.39.4
         version: 9.39.4(jiti@2.6.1)

@@ -22,7 +22,7 @@ names are not a static/dynamic import graph or proof that each package must be
 shipped: some may already be bundled. Transitive dependencies, conditional
 exports, peers, native libraries and data need separate resolution and review.
 
-The current planner requires the pinned repository's Node22.x/pnpm10.26.1 policy;
+The current planner requires the pinned repository's `>=22.23.4 <23`/pnpm10.26.1 policy;
 a change stops for review. It does not locate, execute or attest a toolchain.
 `--build`, `--prepare`, `--output`, `--approve` and signing flags are refused.
 Its `gp.native-hub-bundle-assembly-plan.v1` output is neither a resource-review

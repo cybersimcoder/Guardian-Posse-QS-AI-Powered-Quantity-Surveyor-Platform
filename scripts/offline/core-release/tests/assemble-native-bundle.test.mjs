@@ -39,7 +39,7 @@ function fixture(t) {
     "scripts/offline/core-release/materialize-production-dependencies.mjs",
     "scripts/offline/core-release/production-dependency-inputs.mjs"])
     put(source, name, "throw Error('source must not execute');\n");
-  put(source, "package.json", '{"packageManager":"pnpm@10.26.1","engines":{"node":"22.x"}}');
+  put(source, "package.json", '{"packageManager":"pnpm@10.26.1","engines":{"node":">=22.23.4 <23"}}');
   put(source, "artifacts/api-server/package.json", '{"name":"@fixture/api","dependencies":{"alpha":"1"}}');
   put(source, "lib/nucleus-sdk/package.json", '{"name":"@fixture/sdk","type":"module"}');
   for (const name of ["toy", "second"]) {
