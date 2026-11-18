@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "aae70a3b783d0127b5b830964457041a8b7a6869",
+  "workspaceCommit": "9226c734403abe7178a0b827baaa6904a68ec113",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7c41770d91bbccfe941e4e30a291799a404a8246b5ffcc9e8586f1c58e5e8db6",
+  "inventorySha256": "8dfd77351a5ace4b6cb69163b6c37e0d4621de21ba4ddc6b884297a82eaa9c24",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -56459,8 +56459,8 @@
     {
       "path": "scripts/vercel/topology.test.mjs",
       "mode": "100644",
-      "bytes": 9739,
-      "sha256": "865408a99ef23bd4c36fb0aefab8a90d465327f0501a310382a9eb4a91ebcc47"
+      "bytes": 10125,
+      "sha256": "5e646cbd98cf1ee092e5ec2ec662f8405d8e8eb78d5df99a3748d87d630f57e6"
     },
     {
       "path": "scripts/verify-radiological-demo-data.mjs",
