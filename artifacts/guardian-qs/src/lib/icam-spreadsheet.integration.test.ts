@@ -98,7 +98,8 @@ describe("actual XLSX input → named channels → reviewed rows → Excel readb
   });
   it("exports the real extra prior day for Johnston across the year boundary without shifting samples", async () => {
     const s = await source();
-    const wb = await reload(await buildIcamExcel({ ...spec([s]), kind: "Johnston Weekly Data", start: "2026-12-25", end: "2026-12-31" }));
+    const png = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aObcAAAAASUVORK5CYII="), c => c.charCodeAt(0)).buffer;
+    const wb = await reload(await buildIcamExcel({ ...spec([s]), kind: "Johnston Weekly Data", start: "2026-12-25", end: "2026-12-31" }, { renderPng: async () => png }));
     const dates: string[] = [];
     wb.getWorksheet("Daily calculations")!.eachRow((r, i) => { if (i > 1) dates.push(String(r.getCell(1).value)); });
     expect(dates).toContain("2026-12-25"); expect(dates).not.toContain("2027-01-01");

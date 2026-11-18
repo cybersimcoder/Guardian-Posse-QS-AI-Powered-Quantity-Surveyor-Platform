@@ -4,6 +4,7 @@ import {
   validRowRange, worksheetCsv, type ProcedureSource, type ReviewedMean, type RowRange,
 } from "@/lib/icam-procedure";
 import { buildIcamExcel, ICAM_EXCEL_MIME, type IcamExcelInput } from "@/lib/icam-excel";
+import { airChartPng } from "@/lib/air-chart-download";
 
 type ChartInput = { title: string; units: string; dates: string[]; series: { name: string; color: string; values: (number | null)[] }[]; meta: string[]; ref: null };
 type FileDraft = { name: string; body: string; coverage: string; excelInput: IcamExcelInput; excel?: { name: string; body: ArrayBuffer } };
@@ -156,7 +157,10 @@ ${groups(entry.rows).map(group => chartFor(group, renderChart, entry.start, to))
     try {
       const input: IcamExcelInput = draft?.excelInput ?? { kind: "Calculations", start, end, sources, selections };
       const name = draft ? draft.name.replace(/\.html$/, ".xlsx") : `iCAM-Calculations_${start}_through_${end}_${crypto.randomUUID()}.xlsx`;
-      const body = draft?.excel?.body ?? await buildIcamExcel(input);
+      const body = draft?.excel?.body ?? await buildIcamExcel(input, {
+        renderPng: async svg => (await airChartPng(svg)).arrayBuffer(),
+        isCancelled: () => token !== exportGeneration.current,
+      });
       if (token !== exportGeneration.current) return;
       if (draft && !draft.excel) {
         const withExcel = { ...draft, excel: { name, body } };
@@ -182,7 +186,7 @@ ${groups(entry.rows).map(group => chartFor(group, renderChart, entry.start, to))
   return <section className="space-y-3" aria-labelledby="icam-procedure-heading">
     <h2 id="icam-procedure-heading" className="text-lg font-semibold">iCAM reporting procedure</h2>
     <p className="text-sm text-slate-300">Follow the worksheet in order. This makes browser-local drafts, never writes to the facility drive, and does not send email. Changes clear dependent work; downloaded copies are not changed.</p>
-    <p className="text-sm text-slate-300">Excel downloads include the reviewed row worksheet, selected-channel inputs, internal alpha/beta formulas, cached results and values-only chart tables. These are new draft workbooks, not facility templates. Download each reporting Excel copy before preparing the attachment manifest to include it in that set.</p>
+    <p className="text-sm text-slate-300">Reporting Excel downloads now follow the supplied Chart Update layout: gray chart panels, pink headings, overview, quarterly, multiyear and individual-monitor pages, plus all calculation and source-row audit sheets. Charts are fresh embedded pictures, not editable Excel charts; regenerate the download after data changes. Existing monitor labels are retained; no NF identity, old history or site limit is assumed. Download each reporting Excel copy before preparing the attachment manifest to include it in that set.</p>
     {excelBusy && <p role="status" className="text-sm">Preparing Excel workbook…</p>}
     {excelError && <p role="alert" className="text-sm text-red-300">{excelError}</p>}
     <ol className="space-y-3">

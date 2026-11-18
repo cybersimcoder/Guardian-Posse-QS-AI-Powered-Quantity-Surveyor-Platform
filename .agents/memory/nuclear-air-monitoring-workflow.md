@@ -24,6 +24,17 @@ replacement as the approved facility reporting basis.
 downloads, and report any unverified Excel desktop behavior, historical chart
 formatting, saved-project session or installed-device path separately.
 
+Matching the supplied Chart Update layout does not approve its X-333/NF
+identities, Horizon attribution or 0.8 limit. The reference contains chart
+pictures, not editable charts or recoverable numeric history.
+
+**Why:** The user approved matching the Excel layout, not adopting the historical
+example's site reporting basis or identifying current sources from picture legends.
+
+**How to apply:** Recreate fresh chart pictures from reviewed results, retain
+current source assignments and explicitly mark missing history. Never reuse an
+old chart picture as a current measurement plot.
+
 Radiological-engineering demonstrations should show calculated engineering
 outputs together with the actual retained logs and receipts, not just a polished
 result screen.

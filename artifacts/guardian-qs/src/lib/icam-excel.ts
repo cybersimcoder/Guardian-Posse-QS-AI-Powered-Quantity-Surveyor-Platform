@@ -2,6 +2,7 @@ import {
   calculateReviewedDays, coverage, overlappingMonitorDays, reviewDays, shiftReportDay, validRowRange,
   type ProcedureSource, type RowRange, type ReviewedMean,
 } from "./icam-procedure";
+import { addIcamChartSheets, icamChartPages, type IcamChartOptions } from "./icam-chart-layout";
 
 export const ICAM_EXCEL_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 // Bound browser-side assembly memory. Never silently omit input measurements.
@@ -14,7 +15,7 @@ export type IcamExcelInput = {
 type Cell = string | number | null | undefined;
 
 /** Formula inputs are copied selected-channel values, never the confidential vendor configuration. */
-export async function buildIcamExcel(input: IcamExcelInput): Promise<ArrayBuffer> {
+export async function buildIcamExcel(input: IcamExcelInput, charts?: IcamChartOptions): Promise<ArrayBuffer> {
   const { start, end, sources, selections } = input;
   if (!start || shiftReportDay(end, -6) !== start) throw new Error("Excel export requires a valid seven-day reviewed period.");
   const days = reviewDays(sources, end).filter(d => d.date >= start);
@@ -27,6 +28,10 @@ export async function buildIcamExcel(input: IcamExcelInput): Promise<ArrayBuffer
   const wb = new ExcelJS.Workbook();
   wb.creator = "Guardian Posse — iCAM sandbox";
   wb.calcProperties.fullCalcOnLoad = true;
+  if (input.kind !== "Calculations") {
+    if (!charts) throw new Error("A local chart renderer is required for the Chart Update-style workbook.");
+    await addIcamChartSheets(wb, icamChartPages(means, start, end, input.kind), charts);
+  }
   const sheet = (name: string, headers: string[]) => {
     const ws = wb.addWorksheet(name);
     ws.addRow(headers);
@@ -46,7 +51,8 @@ export async function buildIcamExcel(input: IcamExcelInput): Promise<ArrayBuffer
     ["Input scope", "Assigned measurement samples only. Original files are not modified or embedded. Configuration, calibration-source data and credentials are omitted."],
     ["Worksheet references", "Calculation inputs E/J contain eligible alpha/beta values. Vendor channel positions may differ; see Sources."],
     ["Formula audit", "Internal absolute AVERAGE references and cached numeric results. Empty channel counts remain blank. Recalculate in Excel after editing."],
-    ["Chart scope", "Values-only chart data sheets, not native Excel charts or facility templates. HTML chart copies remain separate."],
+    ["Chart scope", input.kind === "Calculations" ? "Values-only chart data sheets. HTML chart copies remain separate."
+      : "Chart Update-style pages contain fresh embedded PNG snapshots, like the supplied picture-based reference. Not editable native charts. Regenerate the export after changing any data; images do not recalculate."],
     ["Missing history", "Only the reviewed week is available. Quarterly, multiyear and project histories and facility templates were not supplied."],
     ["Johnston", input.kind === "Johnston Weekly Data" ? "One calendar day behind Chart Updates. Original sample dates are unchanged." : "Johnston uses a separate period one calendar day earlier."],
     ["Facility instruction", "Referenced iCAM Analysis Instruction Worksheet, steps 1–6. No facility drive writes, overwrites or email dispatch."],

@@ -5,6 +5,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import IcamProcedure from "./IcamProcedure";
 import type { ProcedureSource } from "@/lib/icam-procedure";
 import * as excel from "@/lib/icam-excel";
+vi.mock("@/lib/air-chart-download", () => ({
+  airChartPng: vi.fn(async () => ({
+    arrayBuffer: async () => Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aObcAAAAASUVORK5CYII="), c => c.charCodeAt(0)).buffer,
+  })),
+}));
 
 afterEach(cleanup);
 const source: ProcedureSource = {

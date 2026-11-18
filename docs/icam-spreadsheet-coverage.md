@@ -19,7 +19,7 @@ project reporting.
 |---|---|---|
 | 1. Record each day's last/first source rows, newest day first, for seven days and each monitor | Original XLSX intake; named fields; explicit monitor/location/channel assignment; inclusive original row numbers; seven-day row worksheet; multiple independent sources | CSV record numbers are not Excel worksheet numbers. Missing days remain explicit. Location and clock declarations are not instrument authentication. |
 | 2. Arithmetic alpha/beta averages using recorded ranges | Independent numeric counts, zeros and negatives included; blanks/invalids/exclusions omitted; original-row drilldown; Excel formulas with cached results | E/J are the new calculation workbook's input columns. The raw vendor alpha field is explicitly selected (CT or LT), not guessed from E/J. |
-| 3. Values-only data and quarterly, individual, multiyear and project-duration views | Browser draft charts and numeric values-only Excel view tables; per-monitor/location separation; requested/available dates and history gaps | Not an exact reproduction of the facility chart workbooks. No historic values or near-field classification is inferred. Excel downloads contain chart **data**, not native Excel chart objects. |
+| 3. Values-only data and quarterly, individual, multiyear and project-duration views | Browser draft charts and numeric values-only Excel view tables; reporting Excel exports also have reference-style chart picture pages; per-monitor/location separation; requested/available dates and history gaps | Not a historical or pixel-identical facility workbook. No historic values or near-field classification is inferred. Images are snapshots, not native Excel chart objects. |
 | 4. Save a dated Chart Updates copy without changing the previous file | Unique dated HTML chart copy and optional `.xlsx` report download | A new draft, never an overwrite of the supplied Chart Update example or a facility file. |
 | 5. Separate Johnston report one day behind | Actual additional prior-day source review; separate seven-day period and unique HTML/XLSX copies | The original sample dates never move. Missing prior-day source data remains a visible gap. |
 | 6. Two email attachment sets | Separate human-review manifest; successfully generated Excel copies are included in their correct set | No recipient selection, email creation or dispatch. Generating Excel after the manifest invalidates it for renewed review. |
@@ -43,6 +43,20 @@ formulas with cached numeric results, counts and exclusions, and values-only
 chart tables. Empty channel means stay blank, not zero. Original selected-channel
 numeric values are distinguishable from values admitted to the formulas.
 Configuration rows and credentials are not copied into the report.
+
+Reporting workbooks open with **Chart Updates** (or **Johnston Charts**),
+**Alpha-Beta Charts**, **Multiyear**, and individual-monitor chart tabs, followed
+by their retained audit/calculation sheets. They follow the supplied reference's
+picture-based organization: dark gray panels, pink heading strips, scientific
+axes and dated alpha/beta traces. Incompatible unit labels stay on separate
+panels. Missing dates break lines instead of implying continuous measurements.
+
+The source reference contains embedded pictures, not native chart objects.
+The new pictures are regenerated exclusively from reviewed data; none of the
+reference's historical chart pictures are embedded. Its X-333/NF assignments,
+Horizon data-origin label, seasonal annotations and 0.8 limit are not adopted.
+Current source assignments remain visible. Chart snapshots do not update when
+Excel cells are edited; regenerate the export after changing data.
 
 Assembly is limited to 250,000 measurement rows per Excel download to bound
 browser memory. Larger selections fail explicitly; they are never truncated.
