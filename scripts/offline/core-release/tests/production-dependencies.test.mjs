@@ -28,7 +28,7 @@ function fixture(t, realTool, retainedMetadata = false, binMode = 0o755, compile
   const source = path.join(root, "source"), build = path.join(root, "build"), records = path.join(root, "records");
   fs.mkdirSync(source, { mode: 0o700 });
   put(source, "package.json", retainedMetadata ? { private: true } :
-    { private: true, packageManager: "pnpm@10.26.1", engines: { node: "22.x" } });
+    { private: true, packageManager: "pnpm@10.26.1", engines: { node: ">=22.23.4 <23" } });
   put(source, "artifacts/api-server/build.ts", "// fixture compiler metadata; never execute\n");
   put(source, "pnpm-workspace.yaml", "packages:\n - 'artifacts/*'\n - 'lib/*'\n");
   put(source, ".gitignore", "node_modules/\n");

@@ -60,7 +60,6 @@
     "@workspace/cmmc-l2-practices": "workspace:*",
     "@workspace/api-client-react": "workspace:*",
     "@workspace/brand-tokens": "workspace:*",
-    "@workspace/eslint-config": "workspace:*",
     "@workspace/i18n": "workspace:*",
     "@workspace/kojie-tools": "workspace:*",
     "@workspace/nucleus-pcm": "workspace:*",
@@ -102,6 +101,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@workspace/eslint-config": "workspace:*",
     "@replit/vite-plugin-cartographer": "catalog:",
     "@replit/vite-plugin-dev-banner": "catalog:",
     "@replit/vite-plugin-runtime-error-modal": "catalog:",

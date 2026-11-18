@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "6f3bed30261e78c19980081ee7a4eef87a9f34b0",
+  "workspaceCommit": "790ed2c0fc803aa84c370ddd31172cc8b5400d45",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "38dc8c2d3f60194abacd2e6c6a9e0179a403d53946a1cda856dae0beda081a27",
+  "inventorySha256": "cf443259182d6790ba9d364a07216057aeb71283bc4bd75287c78d13484010e6",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -17310,7 +17310,7 @@
       "path": "artifacts/guardian-qs/package.json",
       "mode": "100644",
       "bytes": 4752,
-      "sha256": "0089ad654da3c8ea3c7ea0d8c42b600ad1f0614a6935c555534607e08d4e285e"
+      "sha256": "db0626ce304d379e94be4efb781b0d688d94223c08db5d8b7c050c0015dd0c9a"
     },
     {
       "path": "artifacts/guardian-qs/public/brown-federal-mark.svg",
@@ -40385,8 +40385,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 332918,
-      "sha256": "df7f3cbe7684cb5dc6da4834d1049c3fb7505916fee571d24eab5604d70a905c"
+      "bytes": 336606,
+      "sha256": "a29bc561a10de8847e52742b0f8c638411fdc3c53b94630935027b6dcfe994c1"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -48978,7 +48978,7 @@
       "path": "pnpm-lock.yaml",
       "mode": "100644",
       "bytes": 626957,
-      "sha256": "4e2c37d4e20ad1613f158b1f1ceb8d09ab3f21d39e77780f4f60075f1844d279"
+      "sha256": "dd5fad5b276f5fc8262a25c6e4dad09821ae01b792e90627cc1ac4161c14a919"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -50339,8 +50339,8 @@
     {
       "path": "scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md",
       "mode": "100644",
-      "bytes": 42726,
-      "sha256": "403382a72310cdf1ebcecdb35a225dad88c11c119d13e805662732b10d82b2d2"
+      "bytes": 45041,
+      "sha256": "89ca525edcd3ad8081808ef41d6f38ca3aaa832cc50e9f87f8d5445b30d2ce20"
     },
     {
       "path": "scripts/offline/core-release/FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md",
@@ -50549,8 +50549,8 @@
     {
       "path": "scripts/offline/core-release/plan-native-bundle.mjs",
       "mode": "100644",
-      "bytes": 8973,
-      "sha256": "fe0eece7bca4d8c6942602164771c927249a2bdd7a909e4706f63b7bac5d3dd5"
+      "bytes": 8993,
+      "sha256": "6d7f3bf37f2394a314709a432fcfff01bb57357e4a030eb6309574816c16bdbd"
     },
     {
       "path": "scripts/offline/core-release/PNPM_TOOL_REVIEW.json",
@@ -50777,8 +50777,8 @@
     {
       "path": "scripts/offline/core-release/RESOURCE_PREPARATION.md",
       "mode": "100644",
-      "bytes": 15643,
-      "sha256": "23d893f5ddbf6d006274a135a695b4c524e78376a8a56aeeb45dc3ebfee72131"
+      "bytes": 15650,
+      "sha256": "05fd7f1f599a5a83708d79da8c73f99ebd85d3bdf45fa72b044c78aea8242aaf"
     },
     {
       "path": "scripts/offline/core-release/RETAINED_BUILD_DEPENDENCY_POLICY_APPROVED.json",
@@ -50795,8 +50795,8 @@
     {
       "path": "scripts/offline/core-release/retained-build-compatibility.mjs",
       "mode": "100644",
-      "bytes": 3604,
-      "sha256": "6aef31377574b837b60e75a800f03adbd559aaac3f9c6d26bf318b8a1b352966"
+      "bytes": 3613,
+      "sha256": "7e82555ee4f0c2383b09b56e1376d5146f04855000832d657facae1382938664"
     },
     {
       "path": "scripts/offline/core-release/review_locked_public_content.py",
@@ -50915,8 +50915,8 @@
     {
       "path": "scripts/offline/core-release/tests/assemble-native-bundle.test.mjs",
       "mode": "100644",
-      "bytes": 15875,
-      "sha256": "7322054513c4778ffc9ffb222f63410b0040da6c8d64e2251bb0596e15856002"
+      "bytes": 15884,
+      "sha256": "8eeded83bbaea172ed521e34a09b000c7ef1eeca7f8ec5405d3d5c4e3dbf0caa"
     },
     {
       "path": "scripts/offline/core-release/tests/build-native-app.test.mjs",
@@ -50975,8 +50975,8 @@
     {
       "path": "scripts/offline/core-release/tests/plan-native-bundle.test.mjs",
       "mode": "100644",
-      "bytes": 9750,
-      "sha256": "19fa2cc9611cae194db3d36ebf3e500d1b1773d2bd89e0b91a63c2051d9d8bfd"
+      "bytes": 9759,
+      "sha256": "eb0ede8946cc9d9d6bfa527cc30572c2a705e96582bde367cbfb4b5c217b2ff3"
     },
     {
       "path": "scripts/offline/core-release/tests/pnpm-fixture-tool.mjs",
@@ -51011,8 +51011,8 @@
     {
       "path": "scripts/offline/core-release/tests/production-dependencies.test.mjs",
       "mode": "100644",
-      "bytes": 38480,
-      "sha256": "b2a3645880d5503830646d232688308f4ebfe1307d62731bbb824400e4ce9ae0"
+      "bytes": 38489,
+      "sha256": "5b2b1ad89e1366b742a6b8bf8c53b9f463d965cd2b78831da23bfc9cbd963985"
     },
     {
       "path": "scripts/offline/core-release/tests/source-alias-projection.test.mjs",
@@ -51435,6 +51435,12 @@
       "sha256": "7ba0875d15e0594aa14ff1c92fa15dc66e946951dca814e9f3168386e2a0d2cc"
     },
     {
+      "path": "scripts/offline/hub-built-web.mjs",
+      "mode": "100644",
+      "bytes": 7698,
+      "sha256": "2648f0ab95bd72cc1adc6852b687cc7c246b89dbf7a4c32c5c465c3d99ecac96"
+    },
+    {
       "path": "scripts/offline/hub-governance-monitor-core.mjs",
       "mode": "100644",
       "bytes": 7464,
@@ -51463,6 +51469,12 @@
       "mode": "100755",
       "bytes": 13386,
       "sha256": "07b4dfe20f3b33a070c459279940eb93b157b00975402e1ce5f8a190ebf9ab1f"
+    },
+    {
+      "path": "scripts/offline/hub-prebuilt-preflight.mjs",
+      "mode": "100644",
+      "bytes": 4218,
+      "sha256": "7ad54c59ea2bfb246eaeaeb3a86dd6b9143e5ce484439f29fafcb35feeff5346"
     },
     {
       "path": "scripts/offline/HUB-START.md",
@@ -53099,8 +53111,8 @@
     {
       "path": "scripts/offline/start.sh",
       "mode": "100755",
-      "bytes": 47162,
-      "sha256": "7b4eb89b3d072df91802e4fe65e4262b9310da39ea8ac40a0ea2cf5ce9dc3519"
+      "bytes": 49352,
+      "sha256": "ff4c9868fd2832207365e3c7c73df3f5af969a4a1b5a9ac35e4c4f1bb3ad1501"
     },
     {
       "path": "scripts/offline/stop.sh",
@@ -54541,6 +54553,18 @@
       "mode": "100644",
       "bytes": 20334,
       "sha256": "48c397f1f5acf8357f1250b87c5cdd6fbada3f121cf7b3774f5184b3e495cde1"
+    },
+    {
+      "path": "scripts/offline/tests/hub-built-web.test.mjs",
+      "mode": "100644",
+      "bytes": 10125,
+      "sha256": "efd0b636540940fa0fb5b9096c7c6679a57935fa9fb411db5ed8cbe00377f054"
+    },
+    {
+      "path": "scripts/offline/tests/hub-prebuilt-preflight.test.mjs",
+      "mode": "100644",
+      "bytes": 8026,
+      "sha256": "3c27d3e2a4ced148d7bcd98185fa1964a792a9fa9edf070f8e4f6cf327fab41a"
     },
     {
       "path": "scripts/offline/uninstall.sh",

@@ -33,7 +33,7 @@ export function planNativeBundle(options) {
     return value;
   }
   const root = manifest("package.json"), api = manifest(`${API}/package.json`);
-  insist(root.packageManager === "pnpm@10.26.1" && root.engines?.node === "22.x",
+  insist(root.packageManager === "pnpm@10.26.1" && root.engines?.node === ">=22.23.4 <23",
     "REVIEW_CHANGED_TOOLCHAIN_POLICY");
   const frontends = products(snapshot.source);
   const buildInputs = ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
@@ -68,7 +68,7 @@ export function planNativeBundle(options) {
     status: "ASSEMBLY_PLAN_ONLY_NOT_EXECUTABLE_OR_APPROVED",
     sourceCommit: snapshot.pin,
     buildInputHashes: buildInputs.map(name => ({ path: name, sha256: row(name).sha256 })),
-    target: { platform: "darwin", architecture: "arm64", nodePolicy: "22.x",
+    target: { platform: "darwin", architecture: "arm64", nodePolicy: root.engines.node,
       pnpm: "10.26.1", selectedNodeProvenance: "NOT_SUPPLIED",
       nativeLibrariesAndMinimumMacOS: "NOT_REVIEWED" },
     steps: [
