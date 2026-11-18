@@ -3,13 +3,13 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "verification-enclave-source-sbom",
-  "documentNamespace": "urn:kojie:sbom:source:1794963805489",
+  "documentNamespace": "urn:kojie:sbom:source:1795032396600",
   "creationInfo": {
-    "created": "2026-11-18T01:03:25.489Z",
+    "created": "2026-11-18T20:06:36.600Z",
     "creators": [
       "Tool: enclave-source-sbom"
     ],
-    "comment": "SOURCE / dependency SBOM generated from the repo + node_modules. Scope: workspace packages and their direct runtime dependencies; not full transitive or native ABI closure. SOURCE_INPUT_SHA256=5f247aebccf93f60374b84abe43036de79774517d78c3af9b82fa38748e812ee. NOT the built-image SBOM — the authoritative production SBOM is produced by deploy/airgap/build-airgap.sh (syft over the Docker image)."
+    "comment": "SOURCE / dependency SBOM generated from the repo + node_modules. Scope: workspace packages and their direct runtime dependencies; not full transitive or native ABI closure. SOURCE_INPUT_SHA256=2d39485807810797edf3b3920387d481d8da5645ccb1307360679995e9bb465d. NOT the built-image SBOM — the authoritative production SBOM is produced by deploy/airgap/build-airgap.sh (syft over the Docker image)."
   },
   "packages": [
     {

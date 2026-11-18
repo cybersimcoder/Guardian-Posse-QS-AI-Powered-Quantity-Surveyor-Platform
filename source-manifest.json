@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "8914e798a7a005a310e753a48dd1bf36e50cbc75",
+  "workspaceCommit": "2a199f8e57e88767a29584ffea141ab806817f63",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "07850ca211e2b7c78510d6ed43a83e3806a1211e38b980d72a3f9b9c972e32ef",
+  "inventorySha256": "d7b85643fbea30dad7571b673c470bf8dd5db22f85ec52615590dfecf5a8d03c",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2010,13 +2010,13 @@
       "path": "artifacts/api-server/src/data/sovereign-package-manifest.json",
       "mode": "100644",
       "bytes": 58454,
-      "sha256": "d2885c7d79209fdd3da3ee5603143a0fceb5cc9cdcfb6bd079e58e85274e5e3d"
+      "sha256": "9870d620de29a43e25c7d45e634680a9c0cdaeabcfab19c9e7ec3a36e66ba4d4"
     },
     {
       "path": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
       "mode": "100644",
-      "bytes": 62309,
-      "sha256": "28c337718e72a50ff2549b10a2a54222dfd6f63cde19e21bc93be4c5252649e7"
+      "bytes": 63047,
+      "sha256": "2ff72027e76d29664e141a96d86e992e3327a0ba43eb1f737fd76d2419beb461"
     },
     {
       "path": "artifacts/api-server/src/emailService.ts",
@@ -14693,8 +14693,8 @@
     {
       "path": "artifacts/forward-plan-engine/package.json",
       "mode": "100644",
-      "bytes": 2957,
-      "sha256": "38f0215c9faedfb74556690b41127ad92eadabf427e16d9e0dfa16c688c487ec"
+      "bytes": 3003,
+      "sha256": "940f9c66d906d4a83d21be0cd757c1ad12f934d6135fe635ec8cec0ba001408b"
     },
     {
       "path": "artifacts/forward-plan-engine/public/favicon.svg",
@@ -15165,6 +15165,12 @@
       "sha256": "cac6e3fa5fba65cebe4f3d869242e85a48068a856506ad11c4b3e68d3982a21f"
     },
     {
+      "path": "artifacts/forward-plan-engine/src/lib/hubNavigation.test.tsx",
+      "mode": "100644",
+      "bytes": 2539,
+      "sha256": "fbead134f03ad4753fd734228aaccf7b85c224dc625ef101dd40b3cfce8a151f"
+    },
+    {
       "path": "artifacts/forward-plan-engine/src/lib/owner-session.test.tsx",
       "mode": "100644",
       "bytes": 3093,
@@ -15215,8 +15221,8 @@
     {
       "path": "artifacts/forward-plan-engine/src/pages/__tests__/dashboard.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 20561,
-      "sha256": "0a6b43469046892cea303a6a956f462ce9efd521fd10101b2e0ea9e5827ecf09"
+      "bytes": 20525,
+      "sha256": "13fa566e44a87bbf6856edf4bd8179c28d03361716000c63cc45e71e1c080228"
     },
     {
       "path": "artifacts/forward-plan-engine/src/pages/__tests__/export-center.smoke.test.tsx",
@@ -15353,8 +15359,8 @@
     {
       "path": "artifacts/forward-plan-engine/src/pages/dashboard.tsx",
       "mode": "100644",
-      "bytes": 27885,
-      "sha256": "59c6c989a549e5381a5f435f6306e2c3543291fb497f57a3c7f989e318b43ea4"
+      "bytes": 27995,
+      "sha256": "f03ab7ea3681390ee98acf81774e973173dacef39cd3730b3d3cdd6a2c1205cc"
     },
     {
       "path": "artifacts/forward-plan-engine/src/pages/export-center.tsx",
@@ -15407,8 +15413,8 @@
     {
       "path": "artifacts/forward-plan-engine/src/pages/pi-fleet.tsx",
       "mode": "100644",
-      "bytes": 16961,
-      "sha256": "4ecb0102f95e93eac0bb0da41f76013972f63bdb3cf81acf07dca7366a658046"
+      "bytes": 17062,
+      "sha256": "2e5896dbbb8b0b068035be27d0d45ec175fd9b26c359d56043e4dc9c3f66a594"
     },
     {
       "path": "artifacts/forward-plan-engine/src/pages/product-revenue.tsx",
@@ -16829,8 +16835,8 @@
     {
       "path": "artifacts/guardian-qs/package.json",
       "mode": "100644",
-      "bytes": 4719,
-      "sha256": "0278f9a82c77755582fb8df2d3fa779dae55b6242d1d104f3a95c95d5f74904a"
+      "bytes": 4743,
+      "sha256": "d8dbbd3c743d834a0b99cde0cf4ba4fa56d4c1c0d1f1e8460b22f6008a531746"
     },
     {
       "path": "artifacts/guardian-qs/public/brown-federal-mark.svg",
@@ -16961,8 +16967,8 @@
     {
       "path": "artifacts/guardian-qs/src/App.tsx",
       "mode": "100644",
-      "bytes": 69918,
-      "sha256": "3d433abefa961e45b4f4e9967fc83b85f9a608e218bd50c4ee5d1af957345e03"
+      "bytes": 70427,
+      "sha256": "dd1521c6549d0e6f1a1077a14c6282ee3324dbbc768e3b875a1c85af223dd0c4"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/ActiveBridgesCard.smoke.test.tsx",
@@ -17159,8 +17165,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.mobileHamburger.test.tsx",
       "mode": "100644",
-      "bytes": 7578,
-      "sha256": "0c327e52e04b26569d4ac3837920f8bbd449c018afb2d1c723ed102a36d78cbc"
+      "bytes": 7677,
+      "sha256": "0b9fc648d575240343676302e09a5f8d7857ae227a096865e9793ad9f3ac6c92"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.operationalFlow.test.tsx",
@@ -18051,10 +18057,22 @@
       "sha256": "6d026f19193f34df4ca835957273dec3e47406819394ce2ec93e23aa89b44b89"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/IcamProcedure.test.tsx",
+      "mode": "100644",
+      "bytes": 8156,
+      "sha256": "8dd14429e5149fd4e780166bb37aefb76b44ebadbcabc520db5bbbe3fd000b4b"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/IcamProcedure.tsx",
+      "mode": "100644",
+      "bytes": 24311,
+      "sha256": "4d45c19da4d1fa39311195965d8b8434574f790efc3ea99584ca5f8b7644444e"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/IcamWorkbookIntake.tsx",
       "mode": "100644",
-      "bytes": 10232,
-      "sha256": "5488a68970196f180bd7b20a3221b85d17aad0e418a8a445651090215dbcea05"
+      "bytes": 10565,
+      "sha256": "eb73c191348af09e2cbe0cbabda8ab4e7f0fef46ea3e588af65e595a85797966"
     },
     {
       "path": "artifacts/guardian-qs/src/components/InstallationStart.test.tsx",
@@ -18095,14 +18113,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/GlobalNav.test.tsx",
       "mode": "100644",
-      "bytes": 2811,
-      "sha256": "7d9702d1a4a066c2ce77970bee2297d2f53148b881fc1be0002ff88f4d3e863b"
+      "bytes": 4214,
+      "sha256": "9e08973a223ec88a9cd042be6b0db97c5c4a43f15f063277d1d0954a029f0e00"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/GlobalNav.tsx",
       "mode": "100644",
-      "bytes": 41571,
-      "sha256": "1ad4c43a00fd8a98a49700aa59e8491e6d672eae323b20b03a939d9a64ee2721"
+      "bytes": 41684,
+      "sha256": "f0547f04256b774d0b0597c58dbce1443a45d3363086c6fdf270e8e0ff6635a7"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/MobileCalcSheet.tsx",
@@ -18563,8 +18581,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/SovereignInstallationOverlook.tsx",
       "mode": "100644",
-      "bytes": 13257,
-      "sha256": "1e20c9c001f322f92e9c4bb6fb0247f9c5b49e515a72c79294a16d8e61e0a613"
+      "bytes": 13246,
+      "sha256": "47e0fa985f9a0055517851e02080889bb771d44af85cf254ea355dc5bef3fa54"
     },
     {
       "path": "artifacts/guardian-qs/src/components/SparkAssist.tsx",
@@ -18989,8 +19007,8 @@
     {
       "path": "artifacts/guardian-qs/src/data/governance-chain-catalogue.json",
       "mode": "100644",
-      "bytes": 156821,
-      "sha256": "74d07265e609dccebd465cad5c5e0e101e259496d63415fe90f2dd4a983368ac"
+      "bytes": 156912,
+      "sha256": "6dda7c549e5135d6304720bec220001cfbde9b38ce66795c6fb7e9af1a9dbd01"
     },
     {
       "path": "artifacts/guardian-qs/src/data/reg-context-map.ts",
@@ -19199,8 +19217,8 @@
     {
       "path": "artifacts/guardian-qs/src/index.css",
       "mode": "100644",
-      "bytes": 12742,
-      "sha256": "7706207c8f7050b7f9889b9c3c7bbbc55dde8085b56db0b8cc68fa33d333956d"
+      "bytes": 12968,
+      "sha256": "cec1ff2e45f49b0a4ef8c402ba2ac7813f5dfdf635ef199e29c86c65e360215b"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/__fixtures__/cybersecurity-snapshot.ts",
@@ -19353,6 +19371,12 @@
       "sha256": "ef1b5005fa03858cee6a01a5f495e44c8acde26c78be50297cfa9e78cf471d52"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/__tests__/hub-tool-navigation.test.ts",
+      "mode": "100644",
+      "bytes": 3734,
+      "sha256": "8249da2e6a300a34cd7657d11dce5465e1d68442e625ecc16100445de3546053"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/__tests__/hubAgentEvidenceClient.test.ts",
       "mode": "100644",
       "bytes": 1874,
@@ -19499,8 +19523,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/air-monitoring.ts",
       "mode": "100644",
-      "bytes": 15377,
-      "sha256": "e6fe549ce7559e98ba3fd3281e86cb205b42a6c52165cf89f73121bc7be4691f"
+      "bytes": 15419,
+      "sha256": "b6581cbe85b760a2daa9eef7a2020649b252389a74217e5cec1c3208465678bb"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/air-professional-report.ts",
@@ -19833,6 +19857,12 @@
       "sha256": "a4a90a9d3e0987c6dd7d94581f0be6c3dfb25eda6620c90ef46788c9f9934b52"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/hub-tool-navigation.ts",
+      "mode": "100644",
+      "bytes": 1672,
+      "sha256": "911df9f67218abb04173049161ca2272b32051d36ecbab2e6fbc4770308c48fc"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/hubAgentEvidenceClient.ts",
       "mode": "100644",
       "bytes": 2328,
@@ -19881,6 +19911,42 @@
       "sha256": "c87af868a2713acf79d56841d94dd3395b2459ecd2c90e1dd7739c14c123053e"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/icam-chart-layout.test.ts",
+      "mode": "100644",
+      "bytes": 5874,
+      "sha256": "4e23bb5b5ac0fb6ff1ecbb63c97c42b8a8885282b50cea141f3816878cf3635b"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/icam-chart-layout.ts",
+      "mode": "100644",
+      "bytes": 8738,
+      "sha256": "d5d87772df6e71bc02a29e198a399b943304027e8db22514b9c07e3981eca754"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/icam-excel.ts",
+      "mode": "100644",
+      "bytes": 9768,
+      "sha256": "a5d4d7eedff5915cb81d6673ba219a5343771abada3e303ae2423a00c960033a"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/icam-procedure.test.ts",
+      "mode": "100644",
+      "bytes": 5303,
+      "sha256": "769d7f31cac5a32e219aef60b35fa14d09e6d3fe30a5d6bdb8f0034d9a9a5d7e"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/icam-procedure.ts",
+      "mode": "100644",
+      "bytes": 5919,
+      "sha256": "0bf8d545bfca83382ba766eb0d2b0d33a1a9510c682ff1f0ddd99014ea4d3fc4"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/icam-spreadsheet.integration.test.ts",
+      "mode": "100644",
+      "bytes": 9015,
+      "sha256": "1a28ef77e9672881377aceb5381a24aa4811306306a4729025f313d9002f82af"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/icam-workbook.test.ts",
       "mode": "100644",
       "bytes": 6496,
@@ -19889,14 +19955,20 @@
     {
       "path": "artifacts/guardian-qs/src/lib/icam-workbook.ts",
       "mode": "100644",
-      "bytes": 8881,
-      "sha256": "c9d39626fb6ecdf08599cc6f08168491843516387fdc45256564d996ab1a8f81"
+      "bytes": 9844,
+      "sha256": "c9b4fbcbdd0774d22cc51e2f633a787b9b7a7fb9a91da161ab7551cf8bbc175e"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/icam-workbook.worker.ts",
       "mode": "100644",
-      "bytes": 939,
-      "sha256": "84b5905d159b7b4290da9676c68856579eae432cd3758d553030e1a48160d66c"
+      "bytes": 641,
+      "sha256": "e502546e815066ef1eb420bcaa526540ae1492988e80e27ee328f17f58ecf255"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/icam-xlsx-input.ts",
+      "mode": "100644",
+      "bytes": 645,
+      "sha256": "a3028c1caaaace25332dee2a0fe7a5d7e16a9b6ccd117fc80a5d38e9941dbd17"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/local-governor-client.test.ts",
@@ -20351,8 +20423,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/air-monitoring.test.tsx",
       "mode": "100644",
-      "bytes": 12738,
-      "sha256": "a843bc89ed2ddeb663103c0f0eaf4f79adf7b8d13255ba577862156596c8d788"
+      "bytes": 14935,
+      "sha256": "b37ce801b23de9a9ad973a29a55338fdfcf6bcab06f9b5379333535d4338b98e"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/AiRiskRegister.contextFilter.test.ts",
@@ -20815,6 +20887,12 @@
       "mode": "100644",
       "bytes": 2501,
       "sha256": "a827b7da8e2dd2e462d8f0eb31a5f99e491bc3954d1a6fa012315f1e8ae3c206"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/__tests__/HubPiTools.test.tsx",
+      "mode": "100644",
+      "bytes": 1317,
+      "sha256": "64335ab07fc4f34d5e6c93fdc8a60ef6270e6d2ba1f38f384eda97b0192c1626"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/intelligence.smoke.test.tsx",
@@ -21977,8 +22055,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/air-monitoring.tsx",
       "mode": "100644",
-      "bytes": 53310,
-      "sha256": "7c9a437c2eebb8b26319da9392b9c172087409d7d80655ea079e3bf4525b1e13"
+      "bytes": 57421,
+      "sha256": "4cb83defea6ab311580e7b5255e168985b6fa42503611ca3c781e7502572641f"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/AIRiskGovernance.tsx",
@@ -22629,6 +22707,12 @@
       "sha256": "385805609c903f756ceb4ccf4207b11313adfecd8cd31192a97d67736b245d2b"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/HubPiTools.tsx",
+      "mode": "100644",
+      "bytes": 1222,
+      "sha256": "2d7194942b39f0b4204688c318b5e4efb2d3631ab532089e3dcd47d6fed91c68"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/HubProvisionPanel.tsx",
       "mode": "100644",
       "bytes": 19613,
@@ -22697,8 +22781,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/KojieHub.tsx",
       "mode": "100644",
-      "bytes": 235302,
-      "sha256": "be6f18facb07a5047bcc27b0e6bbd9483d9d086856cfe3c54311a0fe942217b7"
+      "bytes": 235133,
+      "sha256": "37ac8c21f48fbf44c1df658505ac58a2fc28816ba83c6a5ee2f8c1d9f711c424"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/LanNetworkAnalyst.tsx",
@@ -24503,8 +24587,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/components/PiOperationsBridge.tsx",
       "mode": "100644",
-      "bytes": 5284,
-      "sha256": "ba1f7fca8f99de0854b3cb7293627d1037a83873dba35cd59f15181b4c742573"
+      "bytes": 5414,
+      "sha256": "a729843181ded55f52fcbb57ba51412519e63d582c554f78b1f77b613a91e6ee"
     },
     {
       "path": "artifacts/guardianposse-grid/src/components/ProofMetrics.tsx",
@@ -24972,7 +25056,7 @@
       "path": "artifacts/guardianposse-grid/src/data/oscalExport.generated.json",
       "mode": "100644",
       "bytes": 266,
-      "sha256": "00c0363460ab38b9edbe9545e4a4b1df460a66445947d35d8f241ab49788c0ff"
+      "sha256": "85239aad7a37b4c10f043e65c7da0d3c1846f3e02304dec2466be5bcf0f368b2"
     },
     {
       "path": "artifacts/guardianposse-grid/src/data/pcmAdapter.ts",
@@ -25026,7 +25110,7 @@
       "path": "artifacts/guardianposse-grid/src/data/whitepaperSource.generated.json",
       "mode": "100644",
       "bytes": 132,
-      "sha256": "6cbaedd0c7da229111eafe54626d6b751f80864e4314cf157d5f86212a855513"
+      "sha256": "39fcb49468f6270b10c93321426384a988c829aebc004d2e2a84a931d4445f57"
     },
     {
       "path": "artifacts/guardianposse-grid/src/hooks/use-active-vertical.ts",
@@ -28937,8 +29021,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/pages/PenTestingPiProduct.tsx",
       "mode": "100644",
-      "bytes": 26570,
-      "sha256": "c478b3de0a6f94bccbf906babf38d04403c3db5d50c3f612a972945f3d955546"
+      "bytes": 26664,
+      "sha256": "fe1b2f01b26dbd5f1fe714980907351a60966bae17fdbc3cbd3e2ff976622e9a"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/PersonalHubNetworking.tsx",
@@ -30941,8 +31025,8 @@
     {
       "path": "artifacts/kojie-tools/package.json",
       "mode": "100644",
-      "bytes": 3847,
-      "sha256": "d902d3d0e8f67851ecb1fa9b7e8fa6a425b9e2376523d10a5af8983985c09979"
+      "bytes": 3999,
+      "sha256": "c07e946863a14a305d66bee89c4b86eb45e01e9be1a0712dc9348dd5e31d9a88"
     },
     {
       "path": "artifacts/kojie-tools/public/blog-4-20ma-loop.jpg",
@@ -31487,8 +31571,8 @@
     {
       "path": "artifacts/kojie-tools/src/App.tsx",
       "mode": "100644",
-      "bytes": 63296,
-      "sha256": "960e110af882eef287e2bee456686080f3f37f29cb9e4bd4b61ab2d19053d529"
+      "bytes": 63757,
+      "sha256": "3af0abf8753a5050b38a678df2f47b3a42eb1dfa12a17721c0a47a09c838998a"
     },
     {
       "path": "artifacts/kojie-tools/src/components/__tests__/MarssimEvidence.test.tsx",
@@ -31611,6 +31695,12 @@
       "sha256": "aebdd185a2e784e16b2b8ac434ffeadd0116f21d19daf82df92d69772d63ca3e"
     },
     {
+      "path": "artifacts/kojie-tools/src/components/HubPiLegacyRedirect.tsx",
+      "mode": "100644",
+      "bytes": 1130,
+      "sha256": "c9a594fcdaa2fc98d0072f053bc34060ee8bcc7c1b76c9646c7a69f55b9388c3"
+    },
+    {
       "path": "artifacts/kojie-tools/src/components/IsotopeIdAssist.tsx",
       "mode": "100644",
       "bytes": 13006,
@@ -31653,10 +31743,16 @@
       "sha256": "e2f5c8b343f506b4b1c1c2c5eea93e6b3c866dcdfae56c89ed88ef8dadd272da"
     },
     {
+      "path": "artifacts/kojie-tools/src/components/Nav.hubOwnership.test.tsx",
+      "mode": "100644",
+      "bytes": 1157,
+      "sha256": "5b35caa3e578d6c14ae5b292f56fe713e7230250763bdcdf4a64990bedde73c8"
+    },
+    {
       "path": "artifacts/kojie-tools/src/components/Nav.tsx",
       "mode": "100644",
-      "bytes": 29861,
-      "sha256": "d46b7af7da139b4c13d72b437b66b40acfba6ea8584a39d23dfd17a346465b6a"
+      "bytes": 29913,
+      "sha256": "305a0812d1acc5053efe71299979ed0ca74439a95857af5f2d18e6636117c83e"
     },
     {
       "path": "artifacts/kojie-tools/src/components/NuclearAIPanel.tsx",
@@ -32069,8 +32165,8 @@
     {
       "path": "artifacts/kojie-tools/src/data/categoryMeta.ts",
       "mode": "100644",
-      "bytes": 1132,
-      "sha256": "e8de88617b011fda9a5f78ed3c43f67f4fdf02c6437aa422c2fe07f7e7fb77d6"
+      "bytes": 1156,
+      "sha256": "69ede361a3915ad5a38d02126c0f183a66eb0a9b856049c989690c1527b165b4"
     },
     {
       "path": "artifacts/kojie-tools/src/data/cryptoAgility.ts",
@@ -32153,8 +32249,8 @@
     {
       "path": "artifacts/kojie-tools/src/index.css",
       "mode": "100644",
-      "bytes": 13522,
-      "sha256": "dc42b082b565d2ca2e3e4612bdb29ecc497947380589a0329078f2a162bc4efc"
+      "bytes": 13746,
+      "sha256": "5386d118f9e0de9401d9ef20fd73671d4633ea93318df4828ea2e6f85b0e5525"
     },
     {
       "path": "artifacts/kojie-tools/src/lib/__tests__/catalogInventory.test.ts",
@@ -32253,6 +32349,18 @@
       "sha256": "bc8e0c6a41db3805916935e91ae00fd9c6ea64f72a894a56aa48b50d16cd6c5a"
     },
     {
+      "path": "artifacts/kojie-tools/src/lib/hubPiLegacy.test.ts",
+      "mode": "100644",
+      "bytes": 882,
+      "sha256": "07b5302558aff6055a99dfb058a9907b84eb5e5d2f3650c72fdfcf899a3c1f83"
+    },
+    {
+      "path": "artifacts/kojie-tools/src/lib/hubPiLegacy.ts",
+      "mode": "100644",
+      "bytes": 642,
+      "sha256": "d8d911d3b15c5c40585d710e4c9181df49f2a55a1c3ca518e2c5b1e5d77a22da"
+    },
+    {
       "path": "artifacts/kojie-tools/src/lib/i18n.ts",
       "mode": "100644",
       "bytes": 7434,
@@ -32285,8 +32393,8 @@
     {
       "path": "artifacts/kojie-tools/src/lib/navCategories.ts",
       "mode": "100644",
-      "bytes": 63654,
-      "sha256": "5bd26509d420f25679a829ffa0d7fd2b9090d9653f7811d6d5cfdf2ba351f760"
+      "bytes": 64055,
+      "sha256": "ca701839df82b940ff309f6bdede27097dfecbfc25fd466643b45d408b83897f"
     },
     {
       "path": "artifacts/kojie-tools/src/lib/nuclearSuiteCatalog.ts",
@@ -33781,6 +33889,12 @@
       "mode": "100644",
       "bytes": 1397,
       "sha256": "6bd315cf497ec72dd959e945a39b6f5995510ebe856126a85bec4a8725ae6572"
+    },
+    {
+      "path": "artifacts/kojie-tools/src/pages/__tests__/PiEnclave.native.test.tsx",
+      "mode": "100644",
+      "bytes": 810,
+      "sha256": "b96c085ba83908aa690d43195c843530375efd7f212905a6a40c695c3d949e50"
     },
     {
       "path": "artifacts/kojie-tools/src/pages/__tests__/PiEnclave.smoke.test.tsx",
@@ -35975,14 +36089,14 @@
     {
       "path": "artifacts/kojie-tools/src/pages/PentestHub.tsx",
       "mode": "100644",
-      "bytes": 99607,
-      "sha256": "5813cd6a0f3a2f1b3452d267b20c0e0819965db801c4f448a3c0e5dfeb80b71b"
+      "bytes": 99693,
+      "sha256": "377fbd6f536f7a627bf4887a52f6e6fd8a4f07e03ad706f9f8bd48c290fefd79"
     },
     {
       "path": "artifacts/kojie-tools/src/pages/PentestPi.tsx",
       "mode": "100644",
-      "bytes": 119719,
-      "sha256": "555dce20487cc27b3835d3e191ea2e4379e445f308f2d213da5585b16d6aca5b"
+      "bytes": 119829,
+      "sha256": "3036a7b4539432b79f09206dfd5bf05f29bbb1c0d955dce8951bc97ffaa2ffe2"
     },
     {
       "path": "artifacts/kojie-tools/src/pages/PhysicsInformedAi.tsx",
@@ -35993,8 +36107,8 @@
     {
       "path": "artifacts/kojie-tools/src/pages/PiCalculatorBridge.tsx",
       "mode": "100644",
-      "bytes": 12213,
-      "sha256": "33aeb10c93c7e72873d2c4b16b7442091fce0a873c2cf29ad993fd5f0c7aa9cc"
+      "bytes": 12475,
+      "sha256": "cce698fe1344dc6ad4918ddf8aaef6f46de6aba2cf67ea1e8ed1c84c0c221590"
     },
     {
       "path": "artifacts/kojie-tools/src/pages/pid-tuning.tsx",
@@ -36011,8 +36125,8 @@
     {
       "path": "artifacts/kojie-tools/src/pages/PiEnclave.tsx",
       "mode": "100644",
-      "bytes": 24333,
-      "sha256": "214ef69c3b6c317402cf7ae7d45c4b15c14eccc7a75f34be9314a63c51691abd"
+      "bytes": 25005,
+      "sha256": "87ec91a72cda91e83db533e9fc8e4d47ea569ea216e3f8aad27cc05a468132dc"
     },
     {
       "path": "artifacts/kojie-tools/src/pages/PipeExpansionLoop.tsx",
@@ -36781,6 +36895,18 @@
       "mode": "100644",
       "bytes": 11566,
       "sha256": "6919f0e62b0ec40d9423a1fb5fb87efd30f7ba17a01ea631224fbd3312c7ab8e"
+    },
+    {
+      "path": "artifacts/kojie-tools/src/pi-pages.d.ts",
+      "mode": "100644",
+      "bytes": 277,
+      "sha256": "bc8736134ab441ca15058b5e7c86fcf3327d20c1dc713fc4e609d9d3d31496eb"
+    },
+    {
+      "path": "artifacts/kojie-tools/src/pi-pages.ts",
+      "mode": "100644",
+      "bytes": 393,
+      "sha256": "63f3ac5eb763f5526eb3caa6f8edd8cab9e09bec5bd0b0a028e2229d76456256"
     },
     {
       "path": "artifacts/kojie-tools/src/tests/wrs-calculator.test.tsx",
@@ -38946,7 +39072,7 @@
       "path": "deploy/airgap/out/sbom.spdx.json",
       "mode": "100644",
       "bytes": 40224,
-      "sha256": "f79aa138000fbc82456c2f981c0d1371ef16ec6429b92f378c1d54603ef62c39"
+      "sha256": "12089b83a262f139e759d8f97035c57c4d72452ba8590fa5fd9e2943e38359d4"
     },
     {
       "path": "deploy/airgap/README.md",
@@ -45875,8 +46001,8 @@
     {
       "path": "lib/brand-tokens/package.json",
       "mode": "100644",
-      "bytes": 561,
-      "sha256": "6494879a59ab0d383b8eaf6a732c40de2b7f6d2929c1fe0d58e57af46a1bbe30"
+      "bytes": 636,
+      "sha256": "ec705b9f196cc1ec6938b6a6f512d8d55af028515ab4b8589e18d4ab05e1b35e"
     },
     {
       "path": "lib/brand-tokens/src/a11y.css",
@@ -45897,6 +46023,12 @@
       "sha256": "3cd5e86f118787794be3ae77b57ecb4e41716d5094d34424e6bae5cddc4b5f8d"
     },
     {
+      "path": "lib/brand-tokens/src/hubNavigation.tsx",
+      "mode": "100644",
+      "bytes": 4281,
+      "sha256": "a62bb6989f38a013e2d3029215e5ef21c85413addd2e811141b9245790806179"
+    },
+    {
       "path": "lib/brand-tokens/src/index.ts",
       "mode": "100644",
       "bytes": 161,
@@ -45911,8 +46043,8 @@
     {
       "path": "lib/brand-tokens/src/navTheme.ts",
       "mode": "100644",
-      "bytes": 1350,
-      "sha256": "f6c43cfee740aeaf698f40ded58f1e28b7cd1a4074bf18686d0a49775a741c3e"
+      "bytes": 1486,
+      "sha256": "53fd475299d9a202f72726a5e42aea2e08527e8b4846afd7a43977fe551ce3d1"
     },
     {
       "path": "lib/brand-tokens/src/palette.css",
@@ -48275,14 +48407,14 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 8324,
-      "sha256": "d08f30cd7eedc54f4f11e4c80414994244506b035518a8e3d806bba97ae4c6fb"
+      "bytes": 8496,
+      "sha256": "c4436d7736ed441a07f9a8a08b23f193e995ceac7ee32c0482069b68200a3507"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 625840,
-      "sha256": "126a0b0fa5f4266a55e57e8353863a6c8897c7702e44921af576284286656ca9"
+      "bytes": 626563,
+      "sha256": "1e4bd14c947984b3d83df6117a7f4ca870e551b060ec755b1757133efc9b5c1b"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -48477,6 +48609,12 @@
       "sha256": "c636f78f438a23b95d5867cf9820f367a8fbcad26034cf459d35b40751c1712f"
     },
     {
+      "path": "scripts/check-hub-pi-navigation.mjs",
+      "mode": "100644",
+      "bytes": 2366,
+      "sha256": "205fced3658755becf44bc26ff578d0eee122079cf026b367fedfb5226db8a03"
+    },
+    {
       "path": "scripts/check-pi-bundle-freshness.sh",
       "mode": "100755",
       "bytes": 8931,
@@ -48487,6 +48625,18 @@
       "mode": "100644",
       "bytes": 7281,
       "sha256": "84f6282effd77a243268aa9e7084acd048887c6ed728d00d1b31bd5946fadd89"
+    },
+    {
+      "path": "scripts/check-workspace-runtime.mjs",
+      "mode": "100644",
+      "bytes": 1805,
+      "sha256": "a64b27fb8652eb321e1d0bcb7ca9461985dee3fac9dbc390fedc8bcf4c1f4d23"
+    },
+    {
+      "path": "scripts/check-workspace-runtime.test.mjs",
+      "mode": "100644",
+      "bytes": 2054,
+      "sha256": "8e5011873cf3fab34f7fdf12231743bd136210045d589e5257720900c0b19dfb"
     },
     {
       "path": "scripts/cleanup-deployment-artifacts.mjs",
@@ -50873,8 +51023,8 @@
     {
       "path": "scripts/offline/generate-governance-chain-catalogue.mjs",
       "mode": "100644",
-      "bytes": 7998,
-      "sha256": "b864b4f36256c46dab58db12532c5d32a9e3985647d668cb29fd60aa2bf2afbd"
+      "bytes": 8861,
+      "sha256": "e57de44ee6b58ebf5a52aca8e4fc5c327d0b8ad76ea3c8665f78c1bfcff41e9e"
     },
     {
       "path": "scripts/offline/Get-DatabaseConnection.ps1",
@@ -54983,8 +55133,8 @@
     {
       "path": "scripts/regen-calc-routes.mjs",
       "mode": "100755",
-      "bytes": 2801,
-      "sha256": "71bfe76f51d3f758d66031db73202b9fc7e88c7d281758f2c9c306ad22baf186"
+      "bytes": 4276,
+      "sha256": "7bc8742211ae9c0eb834fa6a69c24294e4924d131671975554a6431b3385e699"
     },
     {
       "path": "scripts/render-pi2-defense-runbook.cjs",

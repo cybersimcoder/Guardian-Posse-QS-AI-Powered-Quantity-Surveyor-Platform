@@ -22,3 +22,16 @@ and identity boundary without claiming clean-target readiness.
 external prerequisite, and require actual installation/lifecycle evidence for
 both existing roles. If a runtime binary is added later, the native ARM64
 build/validation rule above applies again; source-only tests cannot qualify it.
+
+Keep cold archive-construction latency separate from cached-download validation.
+A passing warmed endpoint does not qualify the first download's response time.
+
+**Why:** A real cold bundle build exceeded the unchanged 120-second smoke-request
+budget even after its API and frontend provenance were current. The maintained
+authenticated endpoint subsequently completed the archive, and the unchanged
+check passed against that cache. This established cached delivery, not bounded
+cold-start latency or ARM64 installation acceptance.
+
+**How to apply:** State which delivery condition was tested. Do not weaken the
+request deadline or treat cache warming as cold-build performance evidence;
+retain separate exact-input, archive-integrity and target-architecture gates.
