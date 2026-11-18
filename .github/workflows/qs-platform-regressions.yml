@@ -142,6 +142,13 @@ jobs:
           pnpm --filter @workspace/guardianposse-grid exec vitest run
       - name: Evidence download and local navigation regressions
         run: pnpm --filter @workspace/ai-governance-evidence exec vitest run src/lib/evidencePackDownload.test.tsx src/pages/Collect.test.tsx src/components/EvidenceChainStatus.navigation.test.ts
+      - name: MARSSIM report titles and screening-only report regressions
+        run: |
+          pnpm --filter @workspace/kojie-tools exec vitest run \
+            src/pages/__tests__/marssimReportTitles.test.tsx \
+            src/pages/__tests__/SampleSizeCalculator.smoke.test.tsx \
+            src/pages/__tests__/ScanPlanner.smoke.test.tsx \
+            src/pages/__tests__/DcglCalculator.smoke.test.tsx
       - name: Persistent workspace governance and hosted sign-in regressions
         run: |
           pnpm --filter @workspace/sovereign-wl-composer run typecheck
