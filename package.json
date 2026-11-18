@@ -2,9 +2,10 @@
   "name": "workspace",
   "version": "0.0.0",
   "packageManager": "pnpm@10.26.1",
-  "engines": { "node": "22.x" },
+  "engines": { "node": ">=22.23.4 <23", "pnpm": "10.26.1" },
   "license": "MIT",
   "scripts": {
+    "check:runtime": "node scripts/check-workspace-runtime.mjs",
     "check:grid-namespace": "node scripts/check-grid-namespace.mjs",
     "check:hub-agent": "node scripts/offline/hub-agent-check.mjs",
     "hub:workflow": "node scripts/offline/hub-workflow.mjs",
