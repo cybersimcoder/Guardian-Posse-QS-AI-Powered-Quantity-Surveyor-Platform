@@ -605,6 +605,21 @@ run a dependency install or access keys. Native producer/tool/authority composit
 review, full graph/ABI acceptance, signatures and target acceptance remain
 unqualified. Historical procedures and consumed attempts remain immutable.
 
+## Isolated customer dependency layout (source-only)
+
+The original hoisted plan remains unchanged: pnpm 10.26.1 selects every
+lockfile importer for a hoisted headless install, so `--filter` and `--prod`
+do not prove tool exclusion. The new isolated plan, review and copy use
+different schemas and explicit consent; real disposable pnpm fixtures
+contrast hoisted and isolated selection and retain root-lock, workspace
+asset and symlink checks. Inspection may report private-key-marker and
+build-tool findings, but strict review/copy refuse them; the default native
+reader, startup preflight, package-link consumer and historical content
+policy are not relaxed. No native authority or deployment is inferred from
+the Linux fixture. See the source-only section of the canonical operations
+manual for the remaining content, ABI, security-gate and Mac acceptance
+requirements.
+
 ## Final-PR checklist
 
 - [ ] Include maintained repairs, focused regressions, operator SOP changes and this register.

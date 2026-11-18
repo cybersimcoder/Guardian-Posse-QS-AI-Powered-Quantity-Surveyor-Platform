@@ -2692,6 +2692,43 @@ The source HTTP/filesystem/CLI tests, frozen installation and build checks are
 engineering evidence only: no installed-Hub activation, Mac execution, signing,
 notarization, installation or release acceptance is granted here.
 
+### Source-only isolated runtime layout review — no customer install
+
+The separate `isolatedWorkspacePlan` is **not** the default producer command.
+It keeps the frozen lock, offline selection, disabled hooks, private copy store
+and explicit Node/pnpm policy, but proposes `node-linker=isolated`,
+`hoist=false` and `--filter-prod=@workspace/api-server...`. An actual pnpm
+10.26.1 Linux fixture reproduces an unrelated synthetic picomatch package in
+the hoisted control and excludes it from the isolated candidate, while
+preserving workspace data and links. A full-metadata Linux observation of the
+current source excluded the named build tools and resolved 1,007 literal
+compiled API/SDK imports without executing application code. One computed
+import and dependency-internal conditional imports remain unqualified.
+
+`inspectIsolatedWorkspace` inventories all bytes and modes, canonical
+workspace and virtual-store package links, package identity and pinned root
+lock. It reports, rather than suppresses, private-key markers and build-tool
+manifests. Strict review and the **separate, explicit** source-only copy
+refuse any such finding; the copy rechecks both inputs and output and
+preserves failed output and receipt. Neither inspection nor source-only copy
+calls pnpm, loads application code, removes arbitrary files or grants native
+approval. The old hoisted scanner, link consumer and native adapter retain
+their refusals. Copy review of a different lock or package version cannot
+reuse an older fixture exception.
+
+The real Linux install still contains vendor private-key-header matches,
+including a fixture declaration with a complete key-shaped block. This is
+**not evidence of a live private key**, and it is not approved content
+omission. The current strict source copy therefore refuses this candidate;
+it needs independent exact-content provenance, a separately authorized
+projection with complete dependency/asset verification, and a new native
+virtual-store link consumer review. The picomatch HIGH advisory remains in
+the source/build graph and the repository audit gate remains failed;
+excluding it from a proposed runtime tree does not clear that gate. Preserve
+the existing working Hub and historical source, tool, build and Mac evidence.
+No Mac install, signing, Keychain, service or operational database action is
+authorized by this source-only review.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

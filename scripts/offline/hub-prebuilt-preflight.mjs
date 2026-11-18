@@ -9,9 +9,10 @@ export const HUB_WEB_APPS = [
 ];
 const excludedState = new Set([".git", ".nucleus", ".guardian-posse", ".guardianposse",
   ".gp-nucleus", ".lsoa", ".spiderclaw", ".cache", ".local", "attached_assets", "uploads", "logs"]);
-const buildTools = new Set(["picomatch", "tinyglobby", "fdir", "vite", "vitest", "esbuild",
+export const CUSTOMER_RUNTIME_BUILD_TOOLS = Object.freeze(["picomatch", "tinyglobby", "fdir", "vite", "vitest", "esbuild",
   "tsx", "typescript", "eslint", "@workspace/eslint-config", "@typescript-eslint/parser",
   "@typescript-eslint/typescript-estree"]);
+const buildTools = new Set(CUSTOMER_RUNTIME_BUILD_TOOLS);
 const within = (root, file) => file === root || file.startsWith(root + path.sep);
 
 export function inspectPrebuiltRuntime(root) {
