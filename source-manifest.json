@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "9f6046e5de1fbf6eaa8468cfe732a6e044a4b281",
+  "workspaceCommit": "aae70a3b783d0127b5b830964457041a8b7a6869",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7cb16e85f5b21dff13fa5c7b62b82093d1f64ae683c92382eed5b0e3b3721bd8",
+  "inventorySha256": "7c41770d91bbccfe941e4e30a291799a404a8246b5ffcc9e8586f1c58e5e8db6",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -20019,10 +20019,16 @@
       "sha256": "e6fe549ce7559e98ba3fd3281e86cb205b42a6c52165cf89f73121bc7be4691f"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/air-project-api.test.ts",
+      "mode": "100644",
+      "bytes": 3191,
+      "sha256": "724f1ffabba5d8286a38d715c432566bbc50b0e2f9901988c319af860f88d53e"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/air-project-api.ts",
       "mode": "100644",
-      "bytes": 7511,
-      "sha256": "ea1652099906094facbcd568f6624df988cce2d403c8476bd25faf5b9a86f9e8"
+      "bytes": 7920,
+      "sha256": "b52e68e308e5f232118559c1095f995dfcb762539b8b7f32aa66efa3ef51dd2c"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/analytics.ts",
@@ -20927,8 +20933,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/air-monitoring.project.test.tsx",
       "mode": "100644",
-      "bytes": 9726,
-      "sha256": "698aaecf20f08cd3ffa0854eabb39d6f69e79296d045547adcc53954b136cd63"
+      "bytes": 9952,
+      "sha256": "53b2db4fb87c6c9d9fb54bdc311f4a244481db29a975c7055289dba661c8f1b6"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/air-monitoring.test.tsx",
@@ -40379,8 +40385,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 332438,
-      "sha256": "19b66273d33f6f6054f8df0608d4f8940961cf146f6657fad112310d03b71bec"
+      "bytes": 332918,
+      "sha256": "df7f3cbe7684cb5dc6da4834d1049c3fb7505916fee571d24eab5604d70a905c"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -48965,8 +48971,8 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 8709,
-      "sha256": "ec5b109d50f1cbe420d5cb8e7193503f3aecdb863d4c9edccc3d8478b165b24e"
+      "bytes": 8802,
+      "sha256": "a989e07f5d760896c21915de00954e9369e032770b9d176fa98d2c519f40726b"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -49177,6 +49183,18 @@
       "mode": "100644",
       "bytes": 7281,
       "sha256": "84f6282effd77a243268aa9e7084acd048887c6ed728d00d1b31bd5946fadd89"
+    },
+    {
+      "path": "scripts/check-workspace-runtime.mjs",
+      "mode": "100644",
+      "bytes": 1805,
+      "sha256": "a64b27fb8652eb321e1d0bcb7ca9461985dee3fac9dbc390fedc8bcf4c1f4d23"
+    },
+    {
+      "path": "scripts/check-workspace-runtime.test.mjs",
+      "mode": "100644",
+      "bytes": 2054,
+      "sha256": "8e5011873cf3fab34f7fdf12231743bd136210045d589e5257720900c0b19dfb"
     },
     {
       "path": "scripts/cleanup-deployment-artifacts.mjs",

@@ -501,6 +501,13 @@ browser API or a grant of access to another customer's installation.
 
 ### A. Preserve a before-restart baseline
 
+Keep the same authenticated project session throughout the original-workbook
+save. A missing session stops reservation. If the session token changes while a
+step is pending, the browser stops before the next step and reports the save as
+unconfirmed, including when completion may already have committed. Sign back in
+and inspect saved history before retrying; this guard does not undo a dispatched
+write, reconcile an unknown completion, or synchronize local and hosted storage.
+
 1. In the existing project workspace, save a disposable or site-approved workbook
    and its unapproved calculation draft. Confirm its saved history entry.
 2. Obtain its actual project number and upload UUID from that entry's API/history

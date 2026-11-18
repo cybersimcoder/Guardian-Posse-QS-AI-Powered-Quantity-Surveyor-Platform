@@ -1,4 +1,4 @@
-import { apiHeaders, getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase, getStoredToken } from "@/lib/api";
 
 import type { AirUploadList, AirUploadRecord } from "@workspace/api-client-react";
 export type { AirUploadList, AirUploadRecord };
@@ -41,10 +41,16 @@ function isLocalApiUrl(url: string) {
 
 export async function saveAirDraft(projectId: number, file: File, sha256: string, draftJson: string): Promise<AirUploadRecord> {
   if (draftJson.length > 500_000) throw new Error("Calculation snapshot exceeds the 500,000 character limit. Narrow the report dates.");
+  const token = getStoredToken();
+  if (!token) throw new Error("An authenticated project session is required. Nothing saved.");
+  const sameSession = () => {
+    if (getStoredToken() !== token) throw new Error("Project session changed during upload. Save is unconfirmed; no further upload step was sent.");
+  };
   const reserve = await json<{ id: string; uploadUrl: string; storageMode: AirStorageMode }>(
     await fetch(root(projectId), { method: "POST", credentials: "include", headers: apiHeaders(), body: JSON.stringify({ filename: file.name, bytes: file.size, sha256 }) }),
     "Reserving upload",
   );
+  sameSession();
   const local = isLocalApiUrl(reserve.uploadUrl);
   const target = local && reserve.uploadUrl.startsWith("/api") ? `${getApiBase()}${reserve.uploadUrl}` : reserve.uploadUrl;
   const put = await fetch(target, {
@@ -52,11 +58,14 @@ export async function saveAirDraft(projectId: number, file: File, sha256: string
     headers: local ? authHeaders({ "Content-Type": "application/octet-stream" }) : { "Content-Type": "application/octet-stream" },
     ...(local ? { credentials: "include" as const } : { credentials: "omit" as const }),
   });
+  sameSession();
   if (!put.ok) await failure(put, "Uploading original bytes");
-  return json<AirUploadRecord>(
+  const saved = await json<AirUploadRecord>(
     await fetch(`${root(projectId)}/${encodeURIComponent(reserve.id)}/complete`, { method: "POST", credentials: "include", headers: apiHeaders(), body: JSON.stringify({ draftJson }) }),
     "Completing saved draft",
   );
+  sameSession();
+  return saved;
 }
 
 /** Reads back retained bytes and refuses them unless they re-hash to the recorded SHA-256. */
