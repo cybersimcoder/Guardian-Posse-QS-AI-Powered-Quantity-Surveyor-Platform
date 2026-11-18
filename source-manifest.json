@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "009d34b59adfa2a6c491be007055a4aadfe99ae6",
+  "workspaceCommit": "8572c2aab1018d09dd64d7692c7d177c68f3594b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "8930fd65e719053049ee294b748bf7fd340d5bdb673d63218be0ef1a9aba7707",
+  "inventorySha256": "0d738ba890da6051e7a3ea65f6deb5bed563a6657c596fe2011c43aec6b1111b",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40385,8 +40385,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 341425,
-      "sha256": "e77df8162753ec5f4479c44373a4f78a4aa9b9ebdaefb74cd83dc5d7cb9daad7"
+      "bytes": 343746,
+      "sha256": "0168af5d7955d65961bfa75389888e8b57ea893a3e07228aa73a683d128204a1"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -50339,8 +50339,8 @@
     {
       "path": "scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md",
       "mode": "100644",
-      "bytes": 46562,
-      "sha256": "52a10e69f65868ac0bb2c26fc1c7f4f941cba039c9abc978fc9e80424abcd966"
+      "bytes": 47636,
+      "sha256": "e2db364d9f6fb054870ee315019f6f46beb32231af0c6af633d85d9efb1717af"
     },
     {
       "path": "scripts/offline/core-release/FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md",
@@ -50485,6 +50485,12 @@
       "mode": "100644",
       "bytes": 13498,
       "sha256": "d5d2584145a5935522c6b2893e55568a46dc34ff6b80fdfeff716c80ce3bae5f"
+    },
+    {
+      "path": "scripts/offline/core-release/mac-arm64-dependency-plan.mjs",
+      "mode": "100644",
+      "bytes": 5369,
+      "sha256": "e6b3d7115f62062f977e8e0242a059fd0faf9bde8fefbd4456ddc0929a4c3bf9"
     },
     {
       "path": "scripts/offline/core-release/mac-signing-follow-on-cli.mjs",
@@ -50983,6 +50989,12 @@
       "mode": "100644",
       "bytes": 19147,
       "sha256": "d3bc02bc4eaf6e96820d0c60fc6fb8db185adac03fbbb2d718b92b14cd501ea2"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/mac-arm64-dependency-plan.test.mjs",
+      "mode": "100644",
+      "bytes": 12400,
+      "sha256": "41b1327c813bf8d7e87199eaf0902dfa64b149e608436cfeb4785cd1c1e3a709"
     },
     {
       "path": "scripts/offline/core-release/tests/mac-signing-follow-on.test.mjs",
