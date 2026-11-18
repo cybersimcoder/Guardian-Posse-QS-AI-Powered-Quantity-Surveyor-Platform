@@ -1,11 +1,12 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   calculateReviewedDays, coverage, hasMean, outputName, overlappingMonitorDays, reviewDays, shiftReportDay,
   validRowRange, worksheetCsv, type ProcedureSource, type ReviewedMean, type RowRange,
 } from "@/lib/icam-procedure";
+import { buildIcamExcel, ICAM_EXCEL_MIME, type IcamExcelInput } from "@/lib/icam-excel";
 
 type ChartInput = { title: string; units: string; dates: string[]; series: { name: string; color: string; values: (number | null)[] }[]; meta: string[]; ref: null };
-type FileDraft = { name: string; body: string; coverage: string };
+type FileDraft = { name: string; body: string; coverage: string; excelInput: IcamExcelInput; excel?: { name: string; body: ArrayBuffer } };
 const btn = "rounded border border-cyan-800 bg-[#0b2236] px-3 py-2 text-sm hover:border-cyan-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-40 max-sm:w-full";
 const input = "rounded border border-cyan-900 bg-[#04101b] px-2 py-1 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300";
 const section = "space-y-3 rounded-lg border border-[#16324a] bg-[#071827] p-3 sm:p-4 min-w-0";
@@ -45,7 +46,7 @@ function chartFor(group: ReviewedMean[], render: (options: ChartInput) => string
 
 export default function IcamProcedure({ sources, end, setEnd, busy, renderChart, download }: {
   sources: ProcedureSource[]; end: string; setEnd: (end: string) => void; busy: boolean;
-  renderChart: (options: ChartInput) => string; download: (name: string, body: string, mime: string) => void;
+  renderChart: (options: ChartInput) => string; download: (name: string, body: string | ArrayBuffer, mime: string) => void;
 }) {
   const [selections, setSelections] = useState<Record<string, RowRange>>({});
   const [rowsReviewed, setRowsReviewed] = useState(false);
@@ -58,6 +59,15 @@ export default function IcamProcedure({ sources, end, setEnd, busy, renderChart,
   const [view, setView] = useState(0);
   const [trace, setTrace] = useState(0);
   const [lagReviewed, setLagReviewed] = useState(false);
+  const [excelBusy, setExcelBusy] = useState(false);
+  const [excelError, setExcelError] = useState("");
+  const exportGeneration = useRef(0);
+  useEffect(() => {
+    setSelections({}); setRowsReviewed(false); setMeans(null); setCharts(false);
+    setChartCopy(null); setJohnston(null); setManifest(null); setLagReviewed(false);
+    setExcelError(""); setExcelBusy(false); exportGeneration.current++;
+    return () => { exportGeneration.current++; };
+  }, [sources, end]);
 
   const allDays = useMemo(() => reviewDays(sources, end), [sources, end]);
   const start = shiftReportDay(end, -6);
@@ -84,10 +94,11 @@ export default function IcamProcedure({ sources, end, setEnd, busy, renderChart,
   const displayedTrace = traces[trace] ?? traces[0];
   const lagRows = lagReviewed && means ? [...means.filter(r => r.date <= lagEnd), ...calculateReviewedDays(priorDays, selections)] : [];
 
-  const invalidateCopies = () => { setCharts(false); setChartCopy(null); setJohnston(null); setManifest(null); setLagReviewed(false); };
+  const cancelExcel = () => { exportGeneration.current++; setExcelBusy(false); setExcelError(""); };
+  const invalidateCopies = () => { cancelExcel(); setCharts(false); setChartCopy(null); setJohnston(null); setManifest(null); setLagReviewed(false); };
   const edit = (id: string, next: RowRange, lag: boolean) => {
     setSelections(s => ({ ...s, [id]: next }));
-    if (lag) { setLagReviewed(false); setJohnston(null); setManifest(null); }
+    if (lag) { cancelExcel(); setLagReviewed(false); setJohnston(null); setManifest(null); }
     else { setRowsReviewed(false); setMeans(null); invalidateCopies(); }
   };
   const renderRanges = (review: typeof days, lag = false) => (
@@ -132,16 +143,48 @@ ${entries.map(entry => `<section><h2>${entry.label}</h2><p>${entry.start} to ${t
 ${groups(entry.rows).map(group => chartFor(group, renderChart, entry.start, to)).join("")}</section>`).join("")}
 <h2>Source and channel mapping</h2><ul>${[...new Map(rows.map(r => [r.source.sha256, r.source])).values()].map(s => `<li>${esc(`${s.name} · ${s.provenance} · ${s.sha256} · ${s.alphaField} / ${s.betaField} · ${s.units} · ${s.clock}`)}</li>`).join("")}</ul>
 <details><summary>Reviewed arithmetic and source-row audit</summary><p>Each mean is the sum of included numeric samples divided by its channel count. Procedure workbook references E/J do not imply vendor column positions.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(JSON.stringify(rows, null, 2))}</pre></details></html>`;
-    return { name, body, coverage: actual };
+    const excelInput: IcamExcelInput = {
+      kind: kind === "Chart-Updates" ? "Chart Updates" : "Johnston Weekly Data",
+      start: from, end: to, sources, selections,
+      views: entries.map(({ label, start, gap }) => ({ label, start, gap })),
+    };
+    return { name, body, coverage: actual, excelInput };
+  };
+  const exportExcel = async (draft?: FileDraft) => {
+    const token = ++exportGeneration.current;
+    setExcelBusy(true); setExcelError("");
+    try {
+      const input: IcamExcelInput = draft?.excelInput ?? { kind: "Calculations", start, end, sources, selections };
+      const name = draft ? draft.name.replace(/\.html$/, ".xlsx") : `iCAM-Calculations_${start}_through_${end}_${crypto.randomUUID()}.xlsx`;
+      const body = draft?.excel?.body ?? await buildIcamExcel(input);
+      if (token !== exportGeneration.current) return;
+      if (draft && !draft.excel) {
+        const withExcel = { ...draft, excel: { name, body } };
+        if (draft.excelInput.kind === "Chart Updates") setChartCopy(c => c === draft ? withExcel : c);
+        else setJohnston(c => c === draft ? withExcel : c);
+        setManifest(null);
+      }
+      download(name, body, ICAM_EXCEL_MIME);
+    } catch (error) {
+      if (token === exportGeneration.current) setExcelError(error instanceof Error ? error.message : "Excel export failed. Try again.");
+    } finally {
+      if (token === exportGeneration.current) setExcelBusy(false);
+    }
   };
   const showCopy = (draft: FileDraft | null) => draft && <div className="space-y-2">
     <p className="break-all text-xs">{draft.name}</p>
     <button className={btn} onClick={() => download(draft.name, draft.body, "text/html")}>Download prepared copy</button>
+    <button className={`${btn} sm:ml-2`} disabled={busy || excelBusy} onClick={() => void exportExcel(draft)}>
+      Download {draft.excelInput.kind} Excel
+    </button>
   </div>;
 
   return <section className="space-y-3" aria-labelledby="icam-procedure-heading">
     <h2 id="icam-procedure-heading" className="text-lg font-semibold">iCAM reporting procedure</h2>
     <p className="text-sm text-slate-300">Follow the worksheet in order. This makes browser-local drafts, never writes to the facility drive, and does not send email. Changes clear dependent work; downloaded copies are not changed.</p>
+    <p className="text-sm text-slate-300">Excel downloads include the reviewed row worksheet, selected-channel inputs, internal alpha/beta formulas, cached results and values-only chart tables. These are new draft workbooks, not facility templates. Download each reporting Excel copy before preparing the attachment manifest to include it in that set.</p>
+    {excelBusy && <p role="status" className="text-sm">Preparing Excel workbook…</p>}
+    {excelError && <p role="alert" className="text-sm text-red-300">{excelError}</p>}
     <ol className="space-y-3">
       {step(0, rowsReviewed, true, <>
         <label className="flex flex-wrap items-center gap-2 text-sm">Reporting week ends <input className={input} type="date" value={end} onChange={e => setEnd(e.target.value)} /></label>
@@ -160,6 +203,7 @@ ${groups(entry.rows).map(group => chartFor(group, renderChart, entry.start, to))
         <p className="text-sm text-slate-300">Procedure calculation workbook: alpha <code>$E</code>, beta <code>$J</code>. These are not vendor-export positions.</p>
         {sources.map(s => <p key={s.sha256} className="break-words text-xs text-slate-300">{s.name} ({s.provenance}) · Alpha: {s.alphaField} · Beta: {s.betaField} · Units: {s.units} · Clock: {s.clock}</p>)}
         <button className={btn} disabled={!rowsReviewed || !!means} onClick={() => setMeans(calculateReviewedDays(days, selections))}>Calculate reviewed daily means</button>
+        <button className={`${btn} sm:ml-2`} disabled={!numericMeans || busy || excelBusy} onClick={() => void exportExcel()}>Download calculations (Excel)</button>
         {means && !numericMeans && <p className="text-sm text-amber-200">No usable numeric values in the reviewed ranges. Change the input or row ranges.</p>}
         {means && <div className="max-h-80 overflow-auto rounded border border-[#16324a]"><table className="w-full min-w-[720px] text-left text-xs">
           <thead className="sticky top-0 bg-[#102638]"><tr>{["Date / monitor / location", "Alpha mean / sample counts", "Beta mean / sample counts", "Row audit"].map(h => <th scope="col" className="p-2" key={h}>{h}</th>)}</tr></thead>
@@ -214,13 +258,13 @@ ${groups(entry.rows).map(group => chartFor(group, renderChart, entry.start, to))
             name: outputName("Attachment-Review", start, end, crypto.randomUUID(), "json"),
             body: JSON.stringify({ status: "SANDBOX DRAFT — human review required", approved: false, dispatched: false,
               sets: [
-                { name: "Chart Updates", attachments: [chartCopy.name], period: [start, end], coverage: chartCopy.coverage },
-                { name: "Johnston Weekly Data", attachments: [johnston.name], period: [lagStart, lagEnd], coverage: johnston.coverage, lagDays: 1 },
+                { name: "Chart Updates", attachments: [chartCopy.name, ...(chartCopy.excel ? [chartCopy.excel.name] : [])], period: [start, end], coverage: chartCopy.coverage },
+                { name: "Johnston Weekly Data", attachments: [johnston.name, ...(johnston.excel ? [johnston.excel.name] : [])], period: [lagStart, lagEnd], coverage: johnston.coverage, lagDays: 1 },
               ], sourceProvenance: [...new Set(sources.map(s => s.provenance))], pending: ["Facility templates", "Independent review"] }, null, 2),
           });
         }}>Prepare two attachment sets for review</button>
         {manifest && <div className="space-y-2">
-          <ul className="space-y-1 break-all text-xs"><li>Set 1 · Chart Updates: {chartCopy?.name}</li><li>Set 2 · Johnston Weekly Data: {johnston?.name}</li></ul>
+          <ul className="space-y-1 break-all text-xs"><li>Set 1 · Chart Updates: {chartCopy?.name}{chartCopy?.excel && ` + ${chartCopy.excel.name}`}</li><li>Set 2 · Johnston Weekly Data: {johnston?.name}{johnston?.excel && ` + ${johnston.excel.name}`}</li></ul>
           <button className={btn} onClick={() => download(manifest.name, manifest.body, "application/json")}>Download attachment review manifest</button>
         </div>}
       </>)}

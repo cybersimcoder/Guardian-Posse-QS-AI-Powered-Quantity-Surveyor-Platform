@@ -11,6 +11,19 @@ The supplied iCAM Analysis Instruction Worksheet governs the sandbox workflow or
 
 **How to apply:** Preserve the procedure's ordering and its instruction not to overwrite historical chart files. Its calculation workbook uses arithmetic AVERAGE over inclusive source-row ranges, alpha column E and beta column J. These are workbook references, not proof that the vendor raw export uses those same columns or that CT versus LT alpha has been approved. Keep raw channel mapping explicit, and prepare attachment sets without treating the procedure as permission to send email.
 
+Coverage claims must distinguish actual spreadsheet-to-download checks from
+facility-chart equivalence. Check supplied instrument XLSX bytes and independently
+read back the generated results; synthetic fixtures alone are insufficient.
+
+**Why:** The user reiterated that continuing the iCAM process must reference the
+work instruction and check spreadsheet inputs end to end. A chart example does
+not supply the missing intermediate calculation workbook or authorize its
+replacement as the approved facility reporting basis.
+
+**How to apply:** Retain row/channel lineage, verify the browser worker and actual
+downloads, and report any unverified Excel desktop behavior, historical chart
+formatting, saved-project session or installed-device path separately.
+
 Radiological-engineering demonstrations should show calculated engineering
 outputs together with the actual retained logs and receipts, not just a polished
 result screen.

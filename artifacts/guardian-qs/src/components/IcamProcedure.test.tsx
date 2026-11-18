@@ -1,9 +1,10 @@
 import React from "react";
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import IcamProcedure from "./IcamProcedure";
 import type { ProcedureSource } from "@/lib/icam-procedure";
+import * as excel from "@/lib/icam-excel";
 
 afterEach(cleanup);
 const source: ProcedureSource = {
@@ -68,5 +69,52 @@ describe("ordered iCAM procedure", () => {
     render(<IcamProcedure sources={[]} end="2026-11-08" setEnd={vi.fn()} busy={false} renderChart={chart} download={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Confirm seven-day row worksheet" })).toBeDisabled();
     expect(screen.getByText(/Open and assign a monitor file/)).toBeTruthy();
+  });
+  it("downloads real calculation and reporting XLSX files and includes successful copies in the correct attachment set", async () => {
+    const download = mount();
+    expect(screen.getByRole("button", { name: "Download calculations (Excel)" })).toBeDisabled();
+    click("Confirm seven-day row worksheet"); click("Calculate reviewed daily means");
+    click("Download calculations (Excel)");
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(1), { timeout: 10000 });
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(download.mock.calls[0][1]);
+    expect(download.mock.calls[0][0]).toMatch(/^iCAM-Calculations_.*\.xlsx$/);
+    expect(download.mock.calls[0][2]).toBe(excel.ICAM_EXCEL_MIME);
+    expect(wb.getWorksheet("Daily calculations")!.getCell("E2").result).toBe(5);
+    click("Prepare available draft chart views"); click("Prepare dated Chart Updates copy");
+    click("Download Chart Updates Excel");
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(2), { timeout: 10000 });
+    click("Confirm lagged source rows and gaps"); click("Prepare Johnston Weekly Data copy");
+    click("Download Johnston Weekly Data Excel");
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(3), { timeout: 10000 });
+    click("Prepare two attachment sets for review"); click("Download attachment review manifest");
+    const manifest = JSON.parse(download.mock.calls[3][1]);
+    expect(manifest.sets[0].attachments).toEqual([expect.stringMatching(/\.html$/), download.mock.calls[1][0]]);
+    expect(manifest.sets[1].attachments).toEqual([expect.stringMatching(/\.html$/), download.mock.calls[2][0]]);
+    expect(manifest.approved).toBe(false); expect(manifest.dispatched).toBe(false);
+    const lagged = new ExcelJS.Workbook(); await lagged.xlsx.load(download.mock.calls[2][1]);
+    expect(lagged.getWorksheet("Read me")!.getCell("B4").value).toBe("2026-11-01");
+    expect(lagged.getWorksheet("Read me")!.getCell("B5").value).toBe("2026-11-07");
+  });
+  it("reports Excel generation errors without creating a fictional attachment and allows retry", async () => {
+    const download = mount(); advance();
+    vi.spyOn(excel, "buildIcamExcel").mockRejectedValueOnce(new Error("Excel assembly failed. Retry the download."));
+    click("Download Chart Updates Excel");
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Retry the download"));
+    expect(download).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Download Chart Updates Excel" })).toBeEnabled();
+    click("Download attachment review manifest");
+    expect(JSON.parse(download.mock.calls[0][1]).sets[0].attachments).toHaveLength(1);
+  });
+  it("cancels a pending Excel download when reviewed row inputs change", async () => {
+    const download = mount(); advance();
+    let resolve!: (buffer: ArrayBuffer) => void;
+    vi.spyOn(excel, "buildIcamExcel").mockImplementationOnce(() => new Promise(r => { resolve = r; }));
+    click("Download Chart Updates Excel");
+    fireEvent.change(screen.getByRole("spinbutton", { name: "2026-11-08 ICAM-01 trial.xlsx first source row" }), { target: { value: "2" } });
+    await act(async () => { resolve(new ArrayBuffer(2)); });
+    expect(download).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Download Chart Updates Excel" })).toBeNull();
   });
 });

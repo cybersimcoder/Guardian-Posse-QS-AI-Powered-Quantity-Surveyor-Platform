@@ -37,7 +37,7 @@ function days(start: string, end: string) {
   for (let t = Date.parse(`${start}T00:00:00Z`); t <= Date.parse(`${end}T00:00:00Z`); t += 86400000) out.push(new Date(t).toISOString().slice(0, 10));
   return out;
 }
-function download(name: string, body: string, type: string) {
+function download(name: string, body: string | ArrayBuffer, type: string) {
   const url = URL.createObjectURL(new Blob([body], { type })); const a = document.createElement("a");
   a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 500);
 }
