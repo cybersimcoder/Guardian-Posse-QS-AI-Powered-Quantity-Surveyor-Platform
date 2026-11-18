@@ -2682,11 +2682,13 @@ Neither metadata fixture contained source/build outputs and neither is a
 customer payload. Do not copy either tree or delete files to satisfy the guard.
 The maintained mapper still requires every inventoried dependency file.
 An independently reviewed production dependency layout/content closure is
-unresolved. At this observation the picomatch advisory blocked the audit.
-GitHub subsequently withdrew GHSA-fc5q-39xc-vjpf on November 18, 2026;
-the later audit passed without overrides, waivers or experimental mitigation.
-Withdrawal is not a dependency patch or evidence that arbitrary untrusted
-patterns are safe.
+unresolved. GitHub withdrew picomatch advisory GHSA-fc5q-39xc-vjpf on
+2026-11-18 at 15:38:56Z; the earlier audit failure is historical, not a current
+unpatched-advisory finding. Protected qualification must still pass on the
+exact source head at the unchanged audit threshold. The later recorded audit
+passed without changing that threshold. Withdrawal is not a patch
+or approval of untrusted patterns. No override, waiver or experimental
+mitigation was activated.
 
 Native planning now checks the repository's exact `>=22.23.4 <23` Node policy
 with pnpm 10.26.1 rather than the obsolete literal `22.x`. This does not change
@@ -2719,16 +2721,22 @@ approval. The old hoisted scanner, link consumer and native adapter retain
 their refusals. Copy review of a different lock or package version cannot
 reuse an older fixture exception.
 
-The real Linux install still contains vendor private-key-header matches,
-including a fixture declaration with a complete key-shaped block. This is
-**not evidence of a live private key**, and it is not approved content
-omission. The current strict source copy therefore refuses this candidate;
-it needs independent exact-content provenance, a separately authorized
-projection with complete dependency/asset verification, and a new native
-virtual-store link consumer review. The historical audit failure is superseded
-by the withdrawal and subsequent passing audit described above; excluding
-build tooling from a runtime does not itself clear a source audit. Preserve
-the existing working Hub and historical source, tool, build and Mac evidence.
+The retained Linux observation found 13 vendor private-key-header matches across
+six packages, including a fixture declaration with a complete key-shaped block.
+All 13 compared files matched public npm archive bytes whose integrity matched
+the retained lock. Public provenance is **not evidence of credential safety**,
+does not establish a live private key, and does not authorize content omission.
+The strict source copy still refuses this candidate. Its 1,078 observed links
+include 1,064 virtual-store links and 14 workspace links; existing native
+consumers reject virtual-store links even when supplied review rows.
+These are historical candidate observations, not a new built-candidate attestation.
+Separately authorized exact-content disposition, complete dependency/asset/ABI
+verification and a reviewed native virtual-store consumer remain required.
+GitHub's withdrawal of the picomatch advisory, described above, removes that
+specific historical advisory finding, not these content/native blockers or the
+requirement for fresh protected audit checks. Excluding build tooling from a
+runtime does not itself clear a source audit. Preserve the existing working Hub
+and historical source, tool, build and Mac evidence.
 No Mac install, signing, Keychain, service or operational database action is
 authorized by this source-only review.
 
