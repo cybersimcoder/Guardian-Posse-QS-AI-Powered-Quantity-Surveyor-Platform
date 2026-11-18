@@ -109,6 +109,21 @@ export function buildCatalogue(root = ROOT) {
           e.path = "/dashboard"; e.requiresContext = true;
         } else { unresolved.push(...e.routeTemplates); continue; }
       }
+      // These retained Kojie implementations are now operated from the Hub.
+      // Preserve their identity/source and legacy aliases, not stale launch URLs.
+      const hubPiPaths = {
+        PentestPi: "/pentest-pi", PentestHub: "/pentest-hub",
+        PiEnclave: "/pi-enclave", PiCalculatorBridge: "/pi-calculator-bridge",
+        PcapAnalyzer: "/pcap-analyzer",
+      };
+      if (artifact === "kojie-tools" && hubPiPaths[e.component]) {
+        const destination = hubPiPaths[e.component];
+        const hubRoutes = sourceRoutes(fs.readFileSync(path.join(root, "artifacts/guardian-qs/src/App.tsx"), "utf8"));
+        if (!hubRoutes.some(route => route.path === destination)) throw new Error(`Hub Pi route missing: ${destination}`);
+        e.aliases = [...new Set([e.path, ...e.aliases])];
+        e.path = destination;
+        e.external = false;
+      }
       entries.push(e);
     }
   }

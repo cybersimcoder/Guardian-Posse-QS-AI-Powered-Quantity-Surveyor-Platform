@@ -4,6 +4,8 @@
 @import "@workspace/brand-tokens/a11y.css";
 @import "@workspace/brand-tokens/palette.css";
 @import "tw-animate-css";
+/* Shared package class strings are outside this app's automatic source scan. */
+@source "../../../lib/brand-tokens/src";
 
 @media screen {
   .print-source-integrity {
@@ -38,6 +40,8 @@
   --color-ring: hsl(var(--ring));
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
   --color-secondary: hsl(var(--secondary));

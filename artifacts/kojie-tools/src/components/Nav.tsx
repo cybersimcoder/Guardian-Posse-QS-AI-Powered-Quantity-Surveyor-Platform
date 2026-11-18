@@ -2,8 +2,8 @@ import { useLocation } from "wouter";
 import { useState, useRef, useEffect } from "react";
 import { Menu, X, Zap, ChevronDown, Search } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
-import { CATEGORIES } from "@/lib/navCategories";
-import { navTriggerClass, NAV_PANEL } from "@workspace/brand-tokens/nav-theme";
+import { KOJIE_NAV_CATEGORIES as CATEGORIES } from "@/lib/navCategories";
+import { navTriggerClass, NAV_PANEL, NAV_TRIGGER_ACTIVE, NAV_TRIGGER_IDLE } from "@workspace/brand-tokens/nav-theme";
 
 
 // Blog and MARSSIM Software intentionally moved to the footer (see App.tsx)
@@ -111,9 +111,9 @@ export default function Nav() {
     // GPU compositing layer promotion issues on low-end hardware. If jank
     // is observed, replace `backdrop-blur-md` with a solid `bg-background`
     // and remove the bg-background/95 transparency (see docs/component-authoring.md).
-    <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md print:hidden" ref={navRef}>
+    <nav className="sticky top-0 z-50 border-b border-border bg-background print:hidden" ref={navRef}>
       <div className="w-full px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex flex-wrap items-center justify-between min-h-16 gap-y-2 py-2">
 
           {/* Logo — far left, links to Guardian Posse hub */}
           <a href="https://guardianposse.com" className="flex items-center gap-2.5 shrink-0 hover:opacity-80 transition-opacity" title="Guardian Posse Hub — PCMrtos">
@@ -173,8 +173,8 @@ export default function Nav() {
                   onClick={() => navigate(l.path)}
                   className={`px-2 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-colors duration-200 whitespace-nowrap ${
                     isTopActive(l.path)
-                      ? "text-primary bg-primary/10"
-                      : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"
+                      ? NAV_TRIGGER_ACTIVE
+                      : NAV_TRIGGER_IDLE
                   }`}
                 >
                   {l.label}
@@ -244,6 +244,8 @@ export default function Nav() {
           {/* Mobile hamburger */}
           <button
             onClick={() => setMobileOpen(o => !o)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
             className="lg:hidden p-2 text-muted-foreground hover:text-foreground"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -375,8 +377,8 @@ export default function Nav() {
                   onClick={() => setExpandedMobile(prev => prev === cat.key ? null : cat.key)}
                   className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg transition-colors ${
                     activeCategoryKey === cat.key
-                      ? "text-primary bg-primary/10"
-                      : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"
+                      ? NAV_TRIGGER_ACTIVE
+                      : NAV_TRIGGER_IDLE
                   }`}
                 >
                   {cat.label}

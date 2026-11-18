@@ -15,6 +15,10 @@ const formatTime = (value: string) => new Date(value).toLocaleString();
 export default function PiCalculatorBridge() {
   const { isLoaded, isSignedIn, userId, getToken } = useAuth();
   const [, navigate] = useLocation();
+  // The same implementation is used in legacy Kojie and root-mounted Hub
+  // routes. Keep the localStorage handoff on the current origin in both cases.
+  const wrsPath = window.location.pathname.startsWith("/kojie-tools/")
+    ? "/wrs-calculator" : "/calc/wrs-calculator";
   const [packets, setPackets] = useState<PiPacket[]>([]);
   const [loadedOwner, setLoadedOwner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -133,12 +137,12 @@ export default function PiCalculatorBridge() {
               <p className="mt-2 break-words text-xs text-muted-foreground">Node {survey.nodeId} · receipt SHA-256 {survey.receiptHash}</p>
             </div>
             <button type="button" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-black"
-              onClick={() => { preparePiSurveyHandoff(survey); navigate("/wrs-calculator?piImport=1"); }}>
+              onClick={() => { preparePiSurveyHandoff(survey); navigate(`${wrsPath}?piImport=1`); }}>
               Review in WRS calculator <ArrowRight size={16} />
             </button>
             <p className="mt-3 text-xs text-muted-foreground">Prefill only. You must independently review instrument calibration, background/reference choice, DCGL basis, and the statistical result. A signed packet is not regulatory approval.</p>
           </> : <div className="mt-5 rounded-lg bg-background p-4 text-sm text-muted-foreground">No eligible signed survey-reading packet in the last 100 packets. MARSSIM is the statistical method, not a detector; an operator must import real, documented readings on an enrolled Sovereign Pi. WRS remains available for manual calculations; nothing has been imported.</div>}
-          <Link href="/wrs-calculator" className="mt-4 inline-flex items-center gap-2 text-sm text-amber-500">Open manual WRS calculator <ArrowRight size={15} /></Link>
+          <Link href={wrsPath} className="mt-4 inline-flex items-center gap-2 text-sm text-amber-500">Open manual WRS calculator <ArrowRight size={15} /></Link>
         </section>
       </div>
       <div className="mt-6 rounded-xl border border-border p-5 text-sm text-muted-foreground">

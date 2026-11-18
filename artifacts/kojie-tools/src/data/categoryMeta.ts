@@ -2,7 +2,7 @@
 // Derived from navCategories.ts; tools use `slug` (path without leading /)
 // so ToolsMenu, NavSearch, and any other consumer can import from one place.
 
-import { CATEGORIES } from "@/lib/navCategories";
+import { KOJIE_NAV_CATEGORIES as CATEGORIES } from "@/lib/navCategories";
 
 export type CategoryTool = {
   slug: string;
