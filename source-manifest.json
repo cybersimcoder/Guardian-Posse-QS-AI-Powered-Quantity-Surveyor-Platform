@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c4133194dfec1d3bc4731a140e725a1c2f37a6db",
+  "workspaceCommit": "9f6046e5de1fbf6eaa8468cfe732a6e044a4b281",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "6d292f145226e5f443ead26085c43e56a3a5d4e3d4269f40f9081473421ec465",
+  "inventorySha256": "7cb16e85f5b21dff13fa5c7b62b82093d1f64ae683c92382eed5b0e3b3721bd8",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2519,14 +2519,20 @@
     {
       "path": "artifacts/api-server/src/lib/audit-integrity.ts",
       "mode": "100644",
-      "bytes": 17915,
-      "sha256": "79bd858c986ed38efd9884c992e6bd9739e2524fde19ef13ae7696caecfce443"
+      "bytes": 19515,
+      "sha256": "fe207abc4ae79468a095def093618beaf9c04c4c7bae3d872563b1d2595ad706"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/audit-key-history.test.ts",
+      "mode": "100644",
+      "bytes": 13931,
+      "sha256": "874b07ffa9b3defe1248c8835b8018b543a7d97f17c6a176a18fc8a89a3377d7"
     },
     {
       "path": "artifacts/api-server/src/lib/audit-kms-receipts.test.ts",
       "mode": "100644",
-      "bytes": 3774,
-      "sha256": "0bcccce85e0971f13bb7817f1bd371b89c491ed4fc6073862add9df6861bb3ca"
+      "bytes": 4512,
+      "sha256": "0674b358fd361c5b6305c99aabb412d8f0ab1a784b4b16173d3f096d5891d8dd"
     },
     {
       "path": "artifacts/api-server/src/lib/auditKeyAuthority.test.ts",
@@ -2555,8 +2561,8 @@
     {
       "path": "artifacts/api-server/src/lib/auditKeyRing.ts",
       "mode": "100644",
-      "bytes": 3455,
-      "sha256": "e41dfd0dc94906f8b431abc7580a20bab9c1ce8d1c84e4c998dba6dd17208df9"
+      "bytes": 3856,
+      "sha256": "498f7a62f80fd16eeeb0fc4c3f936b94b8c2aa19d1ef6be11804aca3625ef36a"
     },
     {
       "path": "artifacts/api-server/src/lib/auditPqcOverlay.smoke.test.ts",
@@ -2567,8 +2573,14 @@
     {
       "path": "artifacts/api-server/src/lib/auditPqcOverlay.ts",
       "mode": "100644",
-      "bytes": 7408,
-      "sha256": "3e0faaf4e159d35c957e2894056c18da9d309915784b5cb1bd7ca2d688a181f4"
+      "bytes": 7899,
+      "sha256": "6eecc2425d97a3bbd9ed73613a71153ef9e98482ad02319bc555bd37207057a6"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/auditVerificationRegistry.ts",
+      "mode": "100644",
+      "bytes": 4559,
+      "sha256": "625aa8b35e737f0e95a6316aa9fd50cc8c9aa3d775b6fee2af3ba73e79d355ef"
     },
     {
       "path": "artifacts/api-server/src/lib/authentiaad-calibration.smoke.test.ts",
@@ -2963,14 +2975,14 @@
     {
       "path": "artifacts/api-server/src/lib/hosted-governor-evidence.test.ts",
       "mode": "100644",
-      "bytes": 11639,
-      "sha256": "798aa63b19af516a0de1e4f748b0ac5bf5caec4859a59fae0384eb5faa654d84"
+      "bytes": 13507,
+      "sha256": "c09d04f1b08517aa0ac6e79f50189fe9d221a4b9dbd8cf802ba0e7877872f66d"
     },
     {
       "path": "artifacts/api-server/src/lib/hosted-governor-evidence.ts",
       "mode": "100644",
-      "bytes": 13716,
-      "sha256": "a9c234c8a1f1cf16b2658f6806628130f08aa55d76b674f0e64688ca945af9c6"
+      "bytes": 13758,
+      "sha256": "c11b7f648ffd4dbaa0a31f60b148cf9af703fcddd31952c28821aa73cefaf4bd"
     },
     {
       "path": "artifacts/api-server/src/lib/hostedClerkMiddleware.test.ts",
@@ -40295,8 +40307,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 327377,
-      "sha256": "26e7cf28acfae8eb72c929a57a8d0b5954066fafe7d496724786749073dc2b48"
+      "bytes": 332438,
+      "sha256": "19b66273d33f6f6054f8df0608d4f8940961cf146f6657fad112310d03b71bec"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
