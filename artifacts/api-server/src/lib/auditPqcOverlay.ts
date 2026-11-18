@@ -30,11 +30,12 @@
 //   * Optional PQC verification is reported alongside classical authentication.
 //     AUDIT_REQUIRE_PQC=1 requires both for the record/chain acceptance verdict;
 //     the record policy result retains the separate classical verdict.
-//   * No rotation/ring story exists yet for the PQC key pair — single current
-//     key only, matching the local HMAC authority's pre-ring behavior.
+//   * Signing uses only the current key pair. An explicitly configured, pinned
+//     verification registry can retain historical public keys without secrets.
 
 import { createHash } from "node:crypto";
 import { sigSign, sigVerify, toHex, fromHex, PQC_SIG_ALG } from "./pqcCrypto.js";
+import { readVerificationRegistry, type VerificationRegistry } from "./auditVerificationRegistry.js";
 
 export const AUDIT_PQC_ALG = PQC_SIG_ALG;
 
@@ -138,11 +139,14 @@ export function signPqcOverlay(payload: string): PqcSignOutcome {
   }
 }
 
-/** Verify a stored `sig` (hex) over `payload` using the configured public key. */
-export function verifyPqcOverlay(payload: string, sig: string, expectedKeyId?: string): PqcVerifyOutcome {
-  const { publicHex, keyId } = readKeys();
+/** Mathematical verification only; the caller separately evaluates key trust. */
+export function verifyPqcOverlay(payload: string, sig: string, expectedKeyId?: string, registry: VerificationRegistry = readVerificationRegistry()): PqcVerifyOutcome {
+  const selected = registry.configured && registry.valid && expectedKeyId ? registry.keys.get(expectedKeyId) : undefined;
+  const { publicHex, keyId } = registry.configured
+    ? { publicHex: selected?.authority === "pqc" ? selected.publicKey : null, keyId: selected?.keyId }
+    : readKeys();
   if (!publicHex) {
-    return { ok: false, reason: "AUDIT_PQC_PUBLIC_KEY not configured — cannot verify" };
+    return { ok: false, reason: registry.configured ? "verification registry public key unavailable" : "AUDIT_PQC_PUBLIC_KEY not configured — cannot verify" };
   }
   if (expectedKeyId && expectedKeyId !== keyId) {
     return { ok: false, reason: `ML-DSA-65 key identity mismatch: record=${expectedKeyId} configured=${keyId}` };

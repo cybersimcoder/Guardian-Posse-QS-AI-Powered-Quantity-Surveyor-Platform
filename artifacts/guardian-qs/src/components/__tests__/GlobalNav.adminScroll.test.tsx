@@ -3,11 +3,9 @@
  *
  * What is being tested
  * ────────────────────
- * At 1024 px width (minimum desktop breakpoint) the nav container uses
- * `overflow-x-auto` so every button is reachable by horizontal scroll.
-  * This test confirms that all 9 nav entries — "Projects" plus the 8
-  * dropdown menus (Nuclear, Edge Control Center,
-  * Secure Comms, Apps, Sovereignty, Command) —
+ * At 1024 px width the desktop nav wraps its buttons into additional rows.
+ * This test confirms that Projects and all current dropdown menus,
+ * including the Hub-owned Cybersecurity and Laser & Photonics menus,
  * are rendered in the DOM and
  * that the last button ("⌘ Command", admin-only) is focusable and
  * triggers the open-state change when clicked.
@@ -97,6 +95,8 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     const buttonLabels = [
       /Edge Control Center/i,
       /Nuclear/i,
+      /^Cybersecurity$/i,
+      /^Laser & Photonics$/i,
       /Secure Comms/i,
       /Apps/i,
       /Sovereignty/i,
@@ -109,7 +109,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
         `Expected a button matching ${label}`
       ).toBeTruthy();
     }
-    for (const removed of [/^Project Management$/i, /^Robot Governance$/i, /^SpiderClaw$/i, /^Cybersecurity$/i]) {
+    for (const removed of [/^Project Management$/i, /^Robot Governance$/i, /^SpiderClaw$/i]) {
       expect(screen.queryByRole("button", { name: removed })).toBeNull();
     }
   });
@@ -118,6 +118,22 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     render(<GlobalNav />);
     const commandBtn = screen.getByRole("button", { name: /Command/i });
     expect((commandBtn as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("anchors a dropdown below the whole navigation when the menu row wraps", () => {
+    render(<GlobalNav />);
+    const nav = screen.getByTestId("global-nav");
+    const trigger = screen.getByRole("button", { name: /^Nuclear$/i });
+    vi.spyOn(nav, "getBoundingClientRect").mockReturnValue({
+      ...nav.getBoundingClientRect(), bottom: 160,
+    });
+    vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue({
+      ...trigger.getBoundingClientRect(), bottom: 94, left: 96, width: 80,
+    });
+    fireEvent.click(trigger);
+    const panel = screen.getByRole("link", { name: "PSDAR Builder" })
+      .closest<HTMLElement>('[data-governance-navigation="dark"]')!;
+    expect(panel.style.top).toBe("162px");
   });
 
   it("clicking Command button opens the dropdown (aria/DOM state changes)", () => {

@@ -1,4 +1,5 @@
-// Navigation categories — extracted from Nav.tsx for React Fast Refresh compatibility
+// Full tool index. Navigation ownership is selected separately below so legacy
+// routes and calculator implementations are not removed when menus move.
 export const CATEGORIES = [
   {
     key: "nuclear",
@@ -309,7 +310,7 @@ export const CATEGORIES = [
     tools: [
       { header: "⚡ FIELD KIT — HAK5 + HUB" } as any,
       { label: "🔌 Pi Installer Enclave",             path: "/pi-enclave",            desc: "FAM-PIE GP-#2220–#2229 GP-NP-133 · 'The One Pi to Rule Them All' · Connect a dedicated Pi via crossover cable — the wire IS the trust credential · super-admin JWT from physical proximity · PIEA-CR crossover subnet detection · PIEB-CR 30-min super-admin token · PIEH-CR guided install wizard · PIEQ-CR Merkle sovereignty seal · full offline install in one cable plug" },
-      { label: "SovereignPi Standalone Demo",         path: "/guardian-qs/sovereign-pi-demo", href: "/sovereign-pi-demo", desc: "Primary field-demo path · verified standalone PI1 hub package · PI2 field-node guidance · connected topology, live telemetry, install, and receipt views" },
+      { label: "SovereignPi Standalone Demo",         path: "/sovereign-pi-demo", href: "/sovereign-pi-demo", desc: "Primary field-demo path · verified standalone PI1 hub package · PI2 field-node guidance · connected topology, live telemetry, install, and receipt views" },
       { label: "🔴 Pen Testing Pi — Hak5 Command Center", path: "/pentest-pi",          desc: "Primary live field-demo path · Pen Testing Pi status, authorized engagement scope, passive capture, scoped scans, signed tasking, findings, and your Hak5 field kit: WiFi Pineapple · Bash Bunny · O.M.G. Cable · Shark Jack · Packet Squirrel · LAN Turtle" },
       { label: "Pen Testing Hub — FAM-PTH/PTI",       path: "/pentest-hub",             desc: "GP-#1766–#1795 · Live C2 operations center · Pi/Linux/Mac node roster · HAK5 integration · 5 playbooks (WiFi Recon/LAN Survey/Full Recon/HAK5 Deploy/Quick Health) · AI finding triage · broadcast dispatch · attack surface map · node isolation · 30-invention inventory across FAM-PTP/PTH/PTI" },
       { label: "🎯 Cybersecurity Demo Station",        path: "/demo-station",            desc: "Three live booth demos: (1) PC Security — CVE scanner · CISA KEV feed · AI Governor receipts · PCM CL-0→IV score; (2) Home Network — ARP discovery · device fingerprint · Hak5 LAN Turtle rogue detection · VLAN isolation; (3) Pi Sovereignty Stack — 3-node SovereignPi · PoE HATs · RTL-SDR RF spectrum · ARCS certs · full hardware shopping list. Air-gap ready, one managed switch." },
@@ -426,3 +427,11 @@ export const CATEGORIES = [
     ],
   },
 ];
+
+/** These domains are operated from the Guardian QS Hub, not the Kojie menu. */
+export const HUB_TOOL_CATEGORIES = CATEGORIES.filter(
+  category => category.key === "cybersecurity" || category.key === "laser",
+);
+export const KOJIE_NAV_CATEGORIES = CATEGORIES.filter(
+  category => category.key !== "cybersecurity" && category.key !== "laser",
+);

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { PI_BRIDGE_LINKS, KIND_LABEL, normalizeQsHubOrigin, resolvePiBridgeHref } from "@/lib/piOperationsLinks";
 import { LOCAL_HUB_MODE } from "@/lib/api";
 import { ArrowUpRight } from "lucide-react";
+import { QS_ORIGIN_EVENT } from "@workspace/brand-tokens/hub-navigation";
 
 const ORDER = ["grid-fleet", "grid-installer", "qs-kojie", "qs-telemetry", "qs-readiness", "qs-install", "qs-crossover", "qs-fleet-ops"];
 
@@ -31,6 +32,7 @@ export function PiOperationsBridge({ current, localHubMode = LOCAL_HUB_MODE }: {
     try {
       if (origin) localStorage.setItem(ORIGIN_KEY, origin);
       else localStorage.removeItem(ORIGIN_KEY);
+      window.dispatchEvent(new Event(QS_ORIGIN_EVENT));
     } catch {
       setAddressMessage("Using this address on this page only; your browser could not save it.");
     }

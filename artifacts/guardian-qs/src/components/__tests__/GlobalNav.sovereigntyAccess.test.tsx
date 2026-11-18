@@ -46,8 +46,9 @@ describe("GlobalNav — paid operator sovereignty access", () => {
     render(<GlobalNav />);
 
     expect(screen.getByRole("button", { name: /Sovereignty/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Cybersecurity$/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Laser & Photonics$/i })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^SpiderClaw$/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Cybersecurity$/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /Command/i })).toBeNull();
   });
 
