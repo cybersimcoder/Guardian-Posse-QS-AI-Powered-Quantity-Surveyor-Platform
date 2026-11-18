@@ -5142,3 +5142,45 @@ mtime_ms = 1794936848417
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/27b19521-bebb-4ae5-90a0-bfe17353ed1f/b18dfa93-b118-4c05-8629-e9f78f28ca56"
 storage_version_token = "1794937002527467"
 content_type = "text/html"
+
+[[outputs]]
+id = "cN0ghd4jIUDGFei-MCZfU"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-expanded-opening.pdf"
+type = "pdf"
+title = "Alderwake — expanded opening · PDF"
+description = "52-page book. Chapters 1–3 expand 45 supplied Q&A topics into contextual dialogue; chapters 4–10 are unchanged."
+logical_id = "31b922e1-ffff-45a8-bcc1-d36117321690"
+content_hash = "sha256:c7bff996be093505661e7f16dc1f03cbae6c8bb764ac2e4ff4fb8183af83ab9a"
+size = 259816
+mtime_ms = 1794969394348
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/31b922e1-ffff-45a8-bcc1-d36117321690/40468176-34e9-4c70-b28a-bd855341d998"
+storage_version_token = "1794969414572906"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "EpGrtx1PP2qXbPM_jWXhr"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-expanded-opening.docx"
+type = "word_document"
+title = "Alderwake — editable Word edition"
+description = "Complete ten-chapter book with the expanded opening and editable text. All paragraph text checked against the manuscript."
+logical_id = "366ac6bd-912a-418c-a4ef-6be68f2998a1"
+content_hash = "sha256:6dc93d7f94b5a0cfe8770f3494a5aaa5e6463809e409961b2be03f146446487f"
+size = 63916
+mtime_ms = 1794969394432
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/366ac6bd-912a-418c-a4ef-6be68f2998a1/2a852ebf-bc5b-4df4-acac-61328ae0e6e2"
+storage_version_token = "1794969415291536"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "SLG9Tg_I15PpnNssugohc"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-expanded-opening.html"
+type = "html"
+title = "Alderwake — browser reading edition"
+description = "Self-contained reading copy with linked chapter contents and the expanded opening."
+logical_id = "6b0e6515-1c61-40a6-8c9f-7285d0506a39"
+content_hash = "sha256:a95e2a7660d037b44cfab8c615308d2d9e49773b8fd957dec52fcc320ac74391"
+size = 83176
+mtime_ms = 1794969394154
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6b0e6515-1c61-40a6-8c9f-7285d0506a39/e1e1cccd-09f9-4c87-acff-541a2a65c8a5"
+storage_version_token = "1794969416013418"
+content_type = "text/html"

@@ -35,12 +35,19 @@ to evidence and preserve the distinction between preparation, initial findings,
 correction, and follow-up. Future additions should follow the same narrative
 scope, which the user has repeatedly confirmed.
 
-Favor compact dialogue centered on the characters' questions and direct answers,
-with brief scene transitions rather than extended narration.
+Center the dialogue on the characters' questions and direct answers, with brief
+scene transitions rather than extended narration. Do not compress away the
+question's conditions, the supplied answer, or the distinction from a plausible
+but incorrect alternative. The opening two chapters may be substantially fuller,
+extending into chapter three when the assessment-planning context needs it.
 
-**Why:** The user explicitly requested condensing the continuing book around its
-questions and answers and restructuring it into ten chapters.
+**Why:** After requesting a ten-chapter, question-centered account, the user
+explicitly asked for fuller opening dialogue grounded in the uploaded questions
+and answers, allowing a third chapter and emphasizing precision.
 
 **How to apply:** Treat the ten-chapter structure as the continuation baseline
-unless the user changes it. Preserve Ruth's first-person account, the initial
-findings, and the distinction between corrective work and independent verification.
+unless the user changes it. Keep the actual scenario conditions visible,
+especially assessment level, information handled, ownership, and NOT questions.
+Preserve Ruth's first-person account, the initial findings, and the distinction
+between corrective work and independent verification. An opening expansion does
+not authorize rewriting the later chapters or silently updating agent grounding.
