@@ -50,7 +50,7 @@ function arm64(bytes) {
     bytes.readUInt32LE(4) === 0x0100000c && bytes.readUInt32LE(12) === 2;
 }
 
-export function inventoryResources(input, reviewedLinks) {
+export function inventoryResources(input, reviewedLinks, isolated = false) {
   const root = directory(input), files = [], links = [], names = new Set();
   let total = 0, linkReads = 0, count = 0;
   insist(JSON.stringify(fs.readdirSync(root).sort()) === JSON.stringify(["hub", "runtime"]),
@@ -66,7 +66,7 @@ export function inventoryResources(input, reviewedLinks) {
     const file = path.join(root, relative), stat = fs.lstatSync(file);
     if (stat.isSymbolicLink()) {
       insist(reviewedLinks !== undefined, "RESOURCE_LINK_REFUSED");
-      const link = inspectPackageLink(root, relative, "hub");
+      const link = inspectPackageLink(root, relative, "hub", isolated);
       links.push(link.row); linkReads += link.manifestBytes;
       insist(total + linkReads <= 2 * 1024 ** 3, "RESOURCE_BYTE_LIMIT");
     } else if (stat.isDirectory()) {
@@ -75,6 +75,7 @@ export function inventoryResources(input, reviewedLinks) {
       insist(children.length, "EMPTY_RESOURCE_DIRECTORY");
       for (const child of children) walk(`${relative}/${child}`);
     } else {
+      insist(!isolated || stat.nlink === 1, "ISOLATED_RESOURCE_HARDLINK_REFUSED");
       const { bytes, mode } = read(file); total += bytes.length;
       insist(total + linkReads <= 2 * 1024 ** 3, "RESOURCE_BYTE_LIMIT");
       files.push({ path: relative, size: bytes.length, sha256: digest(bytes), mode });
@@ -82,7 +83,7 @@ export function inventoryResources(input, reviewedLinks) {
   }
   for (const name of ["hub", "runtime"]) walk(name);
   files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-  if (reviewedLinks !== undefined) verifyPackageLinks(root, links, reviewedLinks, files);
+  if (reviewedLinks !== undefined) verifyPackageLinks(root, links, reviewedLinks, files, isolated);
   return { root, files, bytes: total, links };
 }
 
@@ -92,8 +93,8 @@ export function requiredResources(source) {
     ...products(source).map(p => `hub/${p.output}/index.html`)];
 }
 
-export function inspectResources(input, source, reviewedLinks) {
-  const inspected = inventoryResources(input, reviewedLinks);
+export function inspectResources(input, source, reviewedLinks, isolated = false) {
+  const inspected = inventoryResources(input, reviewedLinks, isolated);
   for (const name of requiredResources(source))
     insist(inspected.files.some(f => f.path === name && f.size > 0), "REQUIRED_RESOURCE_MISSING");
   const node = read(path.join(inspected.root, "runtime/bin/node"));
@@ -117,10 +118,12 @@ function reviewInputs(options) {
   insist(digest(bytes) === options.reviewSha256, "RESOURCE_REVIEW_HASH_MISMATCH");
   const review = JSON.parse(bytes);
   const linked = review.schema === "gp.native-hub-linked-resource-review.v1";
-  insist(Object.keys(review).sort().join(",") === (linked
+  const isolated = review.schema === "gp.native-hub-isolated-resource-review.v1";
+  insist(Object.keys(review).sort().join(",") === (isolated
+    ? "files,links,macOSRequirements,rootLockSha256,schema,sourceCommit,version" : linked
     ? "candidateInventorySha256,files,links,macOSRequirements,schema,sourceCommit,version"
     : "files,macOSRequirements,schema,sourceCommit,version") &&
-    (linked || review.schema === "gp.native-hub-resource-review.v1") && review.sourceCommit === snapshot.pin &&
+    (isolated || linked || review.schema === "gp.native-hub-resource-review.v1") && review.sourceCommit === snapshot.pin &&
     /^\d+\.\d+\.\d+$/.test(review.version) && review.version.length < 40 &&
     Array.isArray(review.macOSRequirements) && review.macOSRequirements.length > 0 &&
     review.macOSRequirements.length <= 64 && review.macOSRequirements.every(
@@ -128,7 +131,18 @@ function reviewInputs(options) {
     Array.isArray(review.files) && review.files.length <= 100000, "INVALID_RESOURCE_REVIEW");
   insist(linked ? typeof options.candidate === "string" : options.candidate === undefined,
     "SEPARATE_MAPPED_CANDIDATE_REQUIRED");
-  const inspected = inspectResources(options.input, snapshot.source, linked ? review.links : undefined);
+  const inspected = inspectResources(options.input, snapshot.source,
+    linked || isolated ? review.links : undefined, isolated);
+  if (isolated) {
+    insist(/^[a-f0-9]{64}$/.test(review.rootLockSha256 ?? "") &&
+      digest(sourceBytes("pnpm-lock.yaml")) === review.rootLockSha256 &&
+      inspected.files.find(file => file.path === "hub/pnpm-lock.yaml")?.sha256 === review.rootLockSha256,
+    "ISOLATED_SOURCE_LOCK_BINDING_REQUIRED");
+    insist(["hub/artifacts/api-server/dist/aiEscapeSimulationWorker.mjs", "runtime/LICENSE",
+      "hub/package.json", "hub/pnpm-workspace.yaml", "hub/node_modules/.pnpm/lock.yaml"]
+      .every(name => inspected.files.some(file => file.path === name && file.size > 0)),
+    "ISOLATED_RUNTIME_INPUTS_REQUIRED");
+  }
   insist(!within(inspected.root, reviewPath) && JSON.stringify(review.files.map(f => {
     insist(f && Object.keys(f).sort().join(",") === "mode,path,sha256,size", "INVALID_REVIEW_FILE");
     return { path: f.path, size: f.size, sha256: f.sha256, mode: f.mode };
@@ -157,7 +171,7 @@ function reviewInputs(options) {
   }
   insist(read(path.join(inspected.root, "hub", OWNER)).bytes.equals(owner) &&
     read(path.join(inspected.root, "hub", PROTOCOL)).bytes.equals(protocol), "OWNER_HELPER_SOURCE_MISMATCH");
-  return { snapshot, swift, review, inspected, candidateBytes };
+  return { snapshot, swift, review, inspected, candidateBytes, isolated };
 }
 
 const runNative = (file, args) => execFileSync(file, args, {
@@ -171,7 +185,7 @@ export function buildNativeApp(options, run = runNative,
   if (options.mode === "build")
     insist(host.platform === "darwin" && host.arch === "arm64" && host.uid > 0,
       "ARM64_MAC_NON_ROOT_BUILD_REQUIRED");
-  const { snapshot, swift, review, inspected, candidateBytes } = reviewInputs(options);
+  const { snapshot, swift, review, inspected, candidateBytes, isolated } = reviewInputs(options);
   const linked = candidateBytes !== undefined;
   const report = {
     schema: "gp.native-hub-app-build.v1", status: "NATIVE_APP_PLAN_ONLY_NOT_BUILT",
@@ -184,6 +198,8 @@ export function buildNativeApp(options, run = runNative,
     installed: false, published: false, releaseReady: false,
     ...(linked ? { resourceLinkCount: inspected.links.length,
       candidateInventorySha256: review.candidateInventorySha256 } : {}),
+    ...(isolated ? { resourceLinkCount: inspected.links.length,
+      rootLockSha256: review.rootLockSha256, isolatedLayoutReview: true } : {}),
   };
   if (options.mode === "plan") return report;
   insist(typeof options.output === "string", "FRESH_NATIVE_OUTPUT_REQUIRED");
@@ -237,8 +253,10 @@ export function buildNativeApp(options, run = runNative,
     insist(compiled.mode === 0o755 && arm64(compiled.bytes), "ARM64_LAUNCHER_BUILD_REQUIRED");
     insist(read(path.join(build, "GuardianPosseHub.swift")).bytes.equals(swift), "STAGED_LAUNCHER_SOURCE_DRIFT");
     run("/usr/bin/plutil", ["-lint", path.join(contents, "Info.plist")]);
-    insist(JSON.stringify(inspectResources(resources, snapshot.source, linked ? review.links : undefined).files) === JSON.stringify(inspected.files) &&
-      JSON.stringify(inspectResources(inspected.root, snapshot.source, linked ? review.links : undefined).files) === JSON.stringify(inspected.files),
+    insist(JSON.stringify(inspectResources(resources, snapshot.source,
+      linked || isolated ? review.links : undefined, isolated).files) === JSON.stringify(inspected.files) &&
+      JSON.stringify(inspectResources(inspected.root, snapshot.source,
+        linked || isolated ? review.links : undefined, isolated).files) === JSON.stringify(inspected.files),
     "RESOURCE_DRIFT_DURING_BUILD");
     insist(digest(read(reviewPath, 32 * 1024 * 1024).bytes) === options.reviewSha256, "RESOURCE_REVIEW_DRIFT");
     if (linked) insist(read(path.resolve(options.candidate), 32 * 1024 * 1024).bytes.equals(candidateBytes),

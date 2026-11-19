@@ -1,5 +1,30 @@
 # Mac release preparation — retained repairs and gaps for the final PR
 
+## Source-only isolated native consumer integration
+
+The AppKit resource builder and core package preparer recognize distinct,
+externally pinned isolated review schemas. Only that explicit lane admits exact
+in-Hub virtual-store package targets with matching package identity/version and
+inventoried manifests. Default and previous workspace-link reviews still refuse
+store links; fixed workspace entry, source prototypes and Python paths are
+unchanged. Full inventories and root-lock bindings are checked, regular-file
+hardlinks refused, and original/output bytes and links reverified.
+
+Tests cover scoped and peer-qualified packages, internal dependency edges,
+source/delivered lock drift, schema separation, missing runtime inputs, private
+paths, link identity/kind, escapes/cycles/linked targets, hardlinks, compile-time
+drift, signature refusal and app-to-package composition. Apple compiler/signature/
+package commands and binaries are synthetic; portable staging/tar checks use
+actual private filesystem bytes. No runtime package code is executed.
+
+This closes the narrow source consumer geometry gap, not dependency graph/peer/
+ABI closure or current Mac qualification. Review hashes do not authenticate an
+approver, attest a frozen build, or grant a Mac command. Content exceptions are
+not inherited; empty/private inputs may still refuse. Existing signature gates,
+no activation and false readiness flags remain. Fresh first-install setup,
+actual clean-Mac lifecycle, independent custody and signed release acceptance
+remain open; do not weaken those gates to produce media.
+
 ## Current source admission scope — 18 November 2026
 
 The operator authorized prerequisite-ordered protected source qualification and

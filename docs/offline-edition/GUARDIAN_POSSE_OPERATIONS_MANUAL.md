@@ -2938,6 +2938,34 @@ replacement. Existing native consumer refusals and final release gates remain.
 
 ### Optional pinned offline-store import — source review only
 
+**Later native-consumer review is separate.** The source AppKit builder accepts
+`gp.native-hub-isolated-resource-review.v1` and the core preparer accepts the
+distinct `gp.core-package-isolated-input-review.v1`. Each is a new, externally
+hash-pinned full review, not a renamed preparation/prototype receipt. The
+resource review binds `rootLockSha256` to both clean source and delivered Hub
+lock bytes; the package review independently binds the delivered lock and full
+package paths. Both inventory exact files and package links, including their
+target-manifest hashes and `WORKSPACE_PACKAGE`/`VIRTUAL_STORE_PACKAGE` kinds.
+
+Only canonical, owned, in-Hub `.pnpm/<name@version[_peer-suffix]>/node_modules/`
+package targets with matching name/version are added. Store-internal workspace
+back-links, escapes, aliases, cycles, linked ancestors and hardlinks refuse.
+Default/old linked review schemas, private filename checks, fixed source-only
+entry and Python paths remain unchanged. No automatic fixture omission,
+content exception, dependency flattening, cache completion or native admission
+is granted by this consumer review. Empty/private trees may still refuse.
+
+After a separate review, the existing plan/build and plan/stage/package modes
+preserve that geometry and recheck input/output bytes and links. The package
+still needs app metadata and signature verification before pkgbuild. Commands
+in the engineering references remain separately approved future operations.
+Consumer tests use synthetic binaries and mocked Apple commands; no target Mac,
+candidate application/dependency installation, Keychain or installer operation
+was performed. Follow
+`NATIVE_APP.md` and `PACKAGING.md` for exact field sets, boundaries and maintained
+interfaces, not an alternate installation SOP. First-install bootstrap, native
+runtime closure and signed clean-target acceptance remain separate gates.
+
 The executor may additionally receive one `storeImport` object. Its exact keys
 are `source`, `manifestFile`, `manifestSha256`, `approvalFile`,
 `approvalSha256` and `consent`. Consent must be

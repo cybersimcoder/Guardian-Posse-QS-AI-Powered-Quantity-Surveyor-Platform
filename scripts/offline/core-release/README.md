@@ -13,6 +13,13 @@ with approved dependencies by this preparation result. No historical grant,
 public-marker review, source checksum or passing fixture authorizes a new
 Mac attempt, signing, notarization or installation.
 
+The native app and core package consumers have a separate exact isolated-store
+review lane described in `NATIVE_APP.md` and `PACKAGING.md`. Default and older
+linked reviews still refuse store targets. A new full resource review and a
+distinct full package review are required; source prototypes and store-copy
+receipts do not self-approve. No target runtime, first-install bootstrap,
+signing or release acceptance is established by this source integration.
+
 The separate [native app source builder](NATIVE_APP.md) compiles an ARM64
 existing-enrolled-Hub launcher and assembles reviewed resources without running
 the app, Developer ID signing or changing services. It does not bootstrap a Hub

@@ -75,6 +75,102 @@ function linkedFixture(t) {
   return { ...f, name };
 }
 
+function isolatedFixture(t) {
+  const f = fixture(t), store = `${hub}/node_modules/.pnpm/toy@1.2.3/node_modules/toy`;
+  for (const [name, bytes] of [
+    [`${store}/package.json`, '{"name":"toy","version":"1.2.3"}'],
+    [`${store}/index.js`, 'throw Error("DO_NOT_EXECUTE_PAYLOAD")'],
+    [`${hub}/pnpm-lock.yaml`, "synthetic root lock"],
+    [`${hub}/pnpm-workspace.yaml`, "packages: [lib/*]"],
+    [`${hub}/package.json`, '{"name":"synthetic-hub"}'],
+    [`${hub}/node_modules/.pnpm/lock.yaml`, "synthetic installed lock"],
+    [`${hub}/artifacts/api-server/dist/aiEscapeSimulationWorker.mjs`, "SYNTHETIC_WORKER"],
+    [`${app}/Contents/Resources/runtime/LICENSE`, "SYNTHETIC_LICENSE"],
+  ]) f.put(name, bytes);
+  const name = `${hub}/node_modules/toy`;
+  fs.symlinkSync(".pnpm/toy@1.2.3/node_modules/toy", path.join(f.input, name));
+  f.declared.schema = "gp.core-package-isolated-input-review.v1";
+  f.declared.rootLockSha256 = digest("synthetic root lock");
+  f.refresh = () => {
+    f.declared.links = [inspectPackageLink(f.input, name, hub, true).row];
+    f.declared.files = inspectPackageInputs(f.input, f.declared.links, true).files;
+    f.save();
+  };
+  f.refresh();
+  return { ...f, name, store };
+}
+
+test("isolated core package plan needs distinct external review and exact lock", t => {
+  const f = isolatedFixture(t), before = fs.readdirSync(f.root);
+  const result = preparePackages(f.options, () => assert.fail("plan invoked tools"));
+  assert.equal(result.isolatedLayoutReview, true);
+  assert.equal(result.releaseReady, false);
+  assert.deepEqual(fs.readdirSync(f.root), before);
+  assert.throws(() => inspectPackageInputs(f.input), /LINKED_INPUT_REFUSED/);
+  assert.throws(() => inspectPackageInputs(f.input, f.declared.links), /PACKAGE_LINK_ESCAPE_OR_STORE_TARGET/);
+  f.declared.rootLockSha256 = "0".repeat(64); f.save();
+  assert.throws(() => preparePackages(f.options), /ISOLATED_PACKAGE_LOCK_BINDING/);
+});
+
+test("isolated package mock preserves exact virtual-store geometry and existing signature gate", t => {
+  const f = isolatedFixture(t), output = path.join(f.root, "isolated-package"), calls = [];
+  const result = preparePackages({ ...f.options, mode: "package", output }, (command, args) => {
+    calls.push(command);
+    if (command.endsWith("/tar")) return execFileSync(command, args);
+    if (command.endsWith("/plutil")) return {
+      CFBundleExecutable: "GuardianPosseHub", CFBundleIdentifier: "com.guardianposse.hub",
+      CFBundlePackageType: "APPL", CFBundleShortVersionString: "1.0.0",
+    }[args[1]];
+    if (command.endsWith("/codesign")) return "";
+    if (command.endsWith("/pkgbuild")) { fs.writeFileSync(args.at(-1), "SYNTHETIC_NOT_INSTALLABLE"); return ""; }
+    assert.fail("unexpected command");
+  }, nativeMac);
+  assert.ok(calls.indexOf("/usr/bin/codesign") < calls.indexOf("/usr/bin/pkgbuild"));
+  assert.equal(fs.readlinkSync(path.join(output, "payload", f.name)), ".pnpm/toy@1.2.3/node_modules/toy");
+  assert.deepEqual(inspectPackageInputs(path.join(output, "payload"), f.declared.links, true).files,
+    f.declared.files);
+  assert.equal(result.signingPerformed, false); assert.equal(result.appExecuted, false);
+  assert.equal(result.releaseReady, false);
+});
+
+test("isolated staging refuses changed manifest, extra files and hardlinks", t => {
+  const f = isolatedFixture(t);
+  f.put(`${f.store}/package.json`, '{"name":"toy","version":"2.0.0"}');
+  assert.throws(() => preparePackages(f.options), /STORE_SNAPSHOT_IDENTITY/);
+  const g = isolatedFixture(t);
+  g.put(`${g.store}/extra`, "unreviewed");
+  assert.throws(() => preparePackages(g.options), /EXACT_REVIEWED_FILE_SET/);
+  const h = isolatedFixture(t);
+  fs.linkSync(path.join(h.input, h.store, "index.js"), path.join(h.root, "hardlink"));
+  assert.throws(() => preparePackages(h.options), /ISOLATED_PACKAGE_HARDLINK/);
+});
+
+test("isolated packaging drift or signature refusal cannot yield completed package", t => {
+  for (const kind of ["signature", "link", "review"]) {
+    const f = isolatedFixture(t), output = path.join(f.root, "failed");
+    assert.throws(() => preparePackages({ ...f.options, mode: "package", output }, (command, args) => {
+      if (command.endsWith("/tar")) {
+        execFileSync(command, args);
+        if (kind === "link") {
+          const link = path.join(output, "payload", f.name);
+          fs.unlinkSync(link); fs.symlinkSync("missing", link);
+        }
+        if (kind === "review") fs.appendFileSync(f.options.review, " ");
+        return "";
+      }
+      if (command.endsWith("/plutil")) return {
+        CFBundleExecutable: "GuardianPosseHub", CFBundleIdentifier: "com.guardianposse.hub",
+        CFBundlePackageType: "APPL", CFBundleShortVersionString: "1.0.0",
+      }[args[1]];
+      if (command.endsWith("/codesign") && kind === "signature") throw Error("SYNTHETIC_SIGNATURE_REFUSAL");
+      if (command.endsWith("/pkgbuild")) fs.writeFileSync(args.at(-1), "SYNTHETIC_NOT_RELEASE_MEDIA");
+      return "";
+    }, nativeMac));
+    assert.equal(JSON.parse(fs.readFileSync(path.join(output, "preparation-receipt.json"))).status,
+      "PACKAGING_STOPPED_PRESERVE_OUTPUT");
+  }
+});
+
 test("core linked packaging needs its own external exact-input review; legacy inspection refuses", t => {
   const f = linkedFixture(t), before = fs.readdirSync(f.root);
   assert.equal(preparePackages(f.options).resourceLinkCount, 1);
