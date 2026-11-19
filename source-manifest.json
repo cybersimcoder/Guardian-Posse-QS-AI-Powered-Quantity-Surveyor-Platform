@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "3f8b8ede3c9bee1b7322087f5f3a76be2b0ffe90",
+  "workspaceCommit": "e3ac3b5642ccee0c15eb282d5c020e7de11d3c0f",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "df5c04ee82ed23a291dab94a18b0ed7e27f52f3cd4723d5092e9151d3a1d1266",
+  "inventorySha256": "f5614db46820d8c897325a786043b9e4106dc81d3198b6aca299a12633c69a39",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -50975,8 +50975,8 @@
     {
       "path": "scripts/offline/core-release/tests/first-launch-preflight.swift",
       "mode": "100644",
-      "bytes": 3563,
-      "sha256": "9fff03e1342373f24682cf3ed7ec57a4fa15844f73190c4a266602a8b3030e40"
+      "bytes": 4053,
+      "sha256": "694c5540f02fd67de8357ecc6ee24b223a1b61b864fc681d08af3c98b8808a7f"
     },
     {
       "path": "scripts/offline/core-release/tests/frozen-runtime-map.test.mjs",

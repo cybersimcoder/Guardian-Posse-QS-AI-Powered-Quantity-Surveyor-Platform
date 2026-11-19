@@ -1,10 +1,16 @@
 import Foundation
+import Darwin
 
 @main
 struct FirstLaunchPreflightTests {
     static func main() throws {
         let fs = FileManager.default
-        let root = fs.temporaryDirectory.resolvingSymlinksInPath()
+        let temporaryPath = fs.temporaryDirectory.path
+        guard let canonical = temporaryPath.withCString({ realpath($0, nil) }) else {
+            fatalError("Cannot canonicalize the fixture's temporary parent")
+        }
+        defer { free(canonical) }
+        let root = URL(fileURLWithPath: String(cString: canonical), isDirectory: true)
             .appendingPathComponent("gp-first-launch-\(UUID())")
         try fs.createDirectory(at: root, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         defer { try? fs.removeItem(at: root) }
@@ -18,7 +24,9 @@ struct FirstLaunchPreflightTests {
         }
         try fs.createDirectory(at: home, withIntermediateDirectories: false)
         let empty = FirstLaunchPreflight.inspect(home: home, resources: resources)
-        precondition(empty.existingHub == .absent && empty.missingPayload.count == 5)
+        precondition(empty.existingHub == .absent, "An empty fixture home must have no known Hub markers")
+        precondition(empty.missingPayload.count == 5 && empty.unreadablePayload.isEmpty,
+                     "Absent fixture resources must be missing, not uninspectable")
         precondition(empty.message.contains("Other roots, users and active services were not checked"))
         precondition(FirstLaunchPreflight.inspect(home: home, resources: nil).unreadablePayload.count == 5)
 
