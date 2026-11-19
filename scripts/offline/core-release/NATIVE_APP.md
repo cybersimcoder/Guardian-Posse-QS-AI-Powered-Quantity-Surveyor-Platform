@@ -36,8 +36,10 @@ It does not adopt cloud records or grant rights across unrelated products.
 
 **Check first-install prerequisites** is an optional read-only launcher action.
 It checks metadata at the two conventional Hub roots in the user's home, the
-Hub/tray LaunchAgent plist paths, the managed document custody location, and five
-expected bundled runtime files. It neither reads file contents nor runs any
+Hub/tray LaunchAgent plist paths, the managed document custody location, five
+expected runtime files and the frontend entry pages listed by the builder in
+bundle metadata. Missing or invalid frontend metadata is reported as unknown,
+not as successful inspection. It does not read the inspected files or run any
 helper. Linked or uninspectable paths remain unknown. A missing marker does not
 rule out another root, user or live service. Bundled file presence proves
 neither integrity nor dependency closure; PostgreSQL, Ollama/model bytes, proof

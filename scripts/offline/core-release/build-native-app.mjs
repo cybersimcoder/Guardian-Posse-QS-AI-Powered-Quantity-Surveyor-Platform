@@ -187,6 +187,9 @@ export function buildNativeApp(options, run = runNative,
       "ARM64_MAC_NON_ROOT_BUILD_REQUIRED");
   const { snapshot, swift, review, inspected, candidateBytes, isolated } = reviewInputs(options);
   const linked = candidateBytes !== undefined;
+  const frontends = products(snapshot.source).map(product => product.dir);
+  insist(frontends.length <= 32 && frontends.every(name => name.length <= 64 && !/[^a-z0-9-]/.test(name)),
+    "INVALID_PREFLIGHT_FRONTEND_LIST");
   const report = {
     schema: "gp.native-hub-app-build.v1", status: "NATIVE_APP_PLAN_ONLY_NOT_BUILT",
     sourceCommit: snapshot.pin, launcherSourceSha256: digest(swift),
@@ -242,9 +245,11 @@ export function buildNativeApp(options, run = runNative,
 <key>CFBundleVersion</key><string>${review.version}</string>
 <key>LSMinimumSystemVersion</key><string>12.0</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>GPFirstInstallFrontendProducts</key><array>${frontends.map(name => `<string>${name}</string>`).join("")}</array>
 </dict></plist>
 `;
-    fs.writeFileSync(path.join(contents, "Info.plist"), plist, { flag: "wx", mode: 0o644 });
+    const plistPath = path.join(contents, "Info.plist");
+    fs.writeFileSync(plistPath, plist, { flag: "wx", mode: 0o644 });
     const executable = path.join(contents, "MacOS/GuardianPosseHub");
     run("/usr/bin/xcrun", ["--sdk", "macosx", "swiftc", "-parse-as-library", "-swift-version", "5",
       "-target", "arm64-apple-macosx12.0", "-framework", "Cocoa", "-module-cache-path",
@@ -252,7 +257,8 @@ export function buildNativeApp(options, run = runNative,
     const compiled = read(executable);
     insist(compiled.mode === 0o755 && arm64(compiled.bytes), "ARM64_LAUNCHER_BUILD_REQUIRED");
     insist(read(path.join(build, "GuardianPosseHub.swift")).bytes.equals(swift), "STAGED_LAUNCHER_SOURCE_DRIFT");
-    run("/usr/bin/plutil", ["-lint", path.join(contents, "Info.plist")]);
+    run("/usr/bin/plutil", ["-lint", plistPath]);
+    insist(read(plistPath).bytes.equals(Buffer.from(plist)), "STAGED_APP_METADATA_DRIFT");
     insist(JSON.stringify(inspectResources(resources, snapshot.source,
       linked || isolated ? review.links : undefined, isolated).files) === JSON.stringify(inspected.files) &&
       JSON.stringify(inspectResources(inspected.root, snapshot.source,

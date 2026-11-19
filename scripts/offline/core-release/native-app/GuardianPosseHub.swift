@@ -13,6 +13,7 @@ enum FirstLaunchPreflight {
         let existingHub: Observation
         let missingPayload: [String]
         let unreadablePayload: [String]
+        let frontendListAvailable: Bool
 
         var message: String {
             let occupancy: String
@@ -25,13 +26,19 @@ enum FirstLaunchPreflight {
                 occupancy = "No markers found at the checked locations for this user. Other roots, users and active services were not checked."
             }
             var lines = [occupancy]
+            func summary(_ labels: [String]) -> String {
+                labels.prefix(5).joined(separator: ", ") +
+                    (labels.count > 5 ? " (and \(labels.count - 5) more)" : "")
+            }
             if !missingPayload.isEmpty {
-                lines.append("Missing or invalid bundled files: " + missingPayload.joined(separator: ", ") + ".")
+                lines.append("Missing or invalid bundled files: " + summary(missingPayload) + ".")
             }
             if !unreadablePayload.isEmpty {
-                lines.append("Bundled files not safely inspectable: " + unreadablePayload.joined(separator: ", ") + ".")
+                lines.append("Bundled files not safely inspectable: " + summary(unreadablePayload) + ".")
             }
-            if missingPayload.isEmpty && unreadablePayload.isEmpty {
+            if !frontendListAvailable {
+                lines.append("The bundled frontend checklist is missing or invalid; frontend files were not checked.")
+            } else if missingPayload.isEmpty && unreadablePayload.isEmpty {
                 lines.append("Expected bundled files were found. File presence does not verify signatures or runtime compatibility.")
             }
             lines.append("Offline prerequisites remain unverified: PostgreSQL, Ollama and model bytes, proof tooling, and the full runtime dependency closure. Ports, enrollment and recovery were not checked. No setup was run.")
@@ -61,7 +68,7 @@ enum FirstLaunchPreflight {
         return .present
     }
 
-    static func inspect(home: URL, resources: URL?) -> Report {
+    static func inspect(home: URL, resources: URL?, frontends: [String]?) -> Report {
         let markers = [
             "GuardianPosseHub",
             "GuardianPosseHub-fresh",
@@ -71,13 +78,25 @@ enum FirstLaunchPreflight {
         ].map { observe(home, $0) }
         let occupancy: Observation = markers.contains(.present) ? .present
             : (markers.contains(.unknown) ? .unknown : .absent)
-        let files = [
+        var files = [
             ("Node executable", "runtime/bin/node", true),
             ("Compiled API", "hub/artifacts/api-server/dist/index.mjs", false),
             ("Compiled Nucleus SDK", "hub/lib/nucleus-sdk/dist/index.js", false),
             ("Owner helper", "hub/scripts/offline/mac-owner-access.mjs", false),
             ("Owner protocol", "hub/scripts/offline/macOwnerProtocol.cjs", false)
         ]
+        let validFrontends: [String]? = frontends.flatMap { names in
+            guard !names.isEmpty, names.count <= 32, Set(names).count == names.count,
+                  names.allSatisfy({ name in
+                      (1...64).contains(name.utf8.count) && name.utf8.allSatisfy {
+                          (97...122).contains($0) || (48...57).contains($0) || $0 == 45
+                      }
+                  }) else { return nil }
+            return names
+        }
+        if let validFrontends = validFrontends {
+            files += validFrontends.map { ("Frontend \($0)", "hub/artifacts/\($0)/dist/public/index.html", false) }
+        }
         var missing = [String]()
         var unknown = [String]()
         for (label, path, executable) in files {
@@ -87,7 +106,8 @@ enum FirstLaunchPreflight {
             case .unknown: unknown.append(label)
             }
         }
-        return Report(existingHub: occupancy, missingPayload: missing, unreadablePayload: unknown)
+        return Report(existingHub: occupancy, missingPayload: missing, unreadablePayload: unknown,
+                      frontendListAvailable: validFrontends != nil)
     }
 }
 
@@ -147,7 +167,9 @@ final class HubDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc private func checkFirstInstall() {
         guard child == nil, window.attachedSheet == nil else { return }
         let report = FirstLaunchPreflight.inspect(home: FileManager.default.homeDirectoryForCurrentUser,
-                                                  resources: Bundle.main.resourceURL)
+                                                  resources: Bundle.main.resourceURL,
+                                                  frontends: Bundle.main.object(forInfoDictionaryKey:
+                                                      "GPFirstInstallFrontendProducts") as? [String])
         let alert = NSAlert()
         alert.messageText = "First-install preflight — setup not ready"
         alert.informativeText = report.message
