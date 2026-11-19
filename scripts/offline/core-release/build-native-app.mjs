@@ -246,6 +246,7 @@ export function buildNativeApp(options, run = runNative,
 <key>LSMinimumSystemVersion</key><string>12.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>GPFirstInstallFrontendProducts</key><array>${frontends.map(name => `<string>${name}</string>`).join("")}</array>
+<key>GPFirstInstallResourceLayout</key><string>${isolated ? "isolated" : linked ? "linked" : "flat"}</string>
 </dict></plist>
 `;
     const plistPath = path.join(contents, "Info.plist");

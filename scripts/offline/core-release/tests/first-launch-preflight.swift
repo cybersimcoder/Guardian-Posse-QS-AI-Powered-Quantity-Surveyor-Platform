@@ -23,8 +23,9 @@ struct FirstLaunchPreflightTests {
             try fs.setAttributes([.posixPermissions: mode], ofItemAtPath: file.path)
         }
         try fs.createDirectory(at: home, withIntermediateDirectories: false)
-        func inspect(_ root: URL?, _ products: [String]? = ["toy"]) -> FirstLaunchPreflight.Report {
-            FirstLaunchPreflight.inspect(home: home, resources: root, frontends: products)
+        func inspect(_ root: URL?, _ products: [String]? = ["toy"],
+                     layout: String? = "flat") -> FirstLaunchPreflight.Report {
+            FirstLaunchPreflight.inspect(home: home, resources: root, frontends: products, layout: layout)
         }
         let empty = inspect(resources)
         precondition(empty.existingHub == .absent, "An empty fixture home must have no known Hub markers")
@@ -50,6 +51,29 @@ struct FirstLaunchPreflightTests {
         precondition(complete.missingPayload.isEmpty && complete.unreadablePayload.isEmpty)
         precondition(complete.message.contains("Offline prerequisites remain unverified"))
         precondition(complete.message.contains("No setup was run"))
+        for layout in [nil, "future-layout"] {
+            let unverified = inspect(resources, layout: layout)
+            precondition(!unverified.resourceLayoutAvailable)
+            precondition(unverified.message.contains("layout-specific files were not checked"))
+            precondition(!unverified.message.contains("Expected bundled files were found"))
+        }
+        precondition(inspect(resources, layout: "linked").missingPayload == ["Compiled API worker", "Node runtime license"])
+        precondition(inspect(resources, layout: "isolated").missingPayload == [
+            "Compiled API worker", "Node runtime license", "Hub package manifest", "Hub workspace manifest",
+            "Hub root lockfile", "Installed pnpm lockfile"
+        ])
+        try put(resources, "hub/artifacts/api-server/dist/aiEscapeSimulationWorker.mjs")
+        try put(resources, "runtime/LICENSE")
+        precondition(inspect(resources, layout: "linked").missingPayload.isEmpty)
+        try put(resources, "hub/package.json")
+        try put(resources, "hub/pnpm-workspace.yaml")
+        try put(resources, "hub/pnpm-lock.yaml")
+        try put(resources, "hub/node_modules/.pnpm/lock.yaml")
+        precondition(inspect(resources, layout: "isolated").missingPayload.isEmpty)
+        let installedLock = resources.appendingPathComponent("hub/node_modules/.pnpm/lock.yaml")
+        try fs.removeItem(at: installedLock)
+        try fs.createSymbolicLink(at: installedLock, withDestinationURL: resources.appendingPathComponent("hub/pnpm-lock.yaml"))
+        precondition(inspect(resources, layout: "isolated").unreadablePayload == ["Installed pnpm lockfile"])
         let initialHomeEntries = try fs.contentsOfDirectory(atPath: home.path)
         precondition(initialHomeEntries.isEmpty)
 
