@@ -717,6 +717,41 @@ Synthetic build/Node/tool receipts do not prove actual Mac acceptance or
 independent source/build provenance. Full source and native gates remain
 separate; neither readback nor a matching policy grants execution.
 
+## Controlled Mac ARM64 dependency executor — source only
+
+A separate library composes the unchanged plan/preflight with an externally
+pinned, exactly recomputed readback, distinct single-workspace operator instruction
+and explicit consent. This instruction separately scopes the Node/pnpm invocation;
+the historical parser policy and input-binding documents remain unchanged and
+are not interpreted as grants. Default execution requires the existing exact
+private Node/runtime gate; there is no operator CLI or default-producer wiring.
+
+Exclusive private staging copies only reviewed build/tool rows. Fixed isolated,
+frozen, hook-disabled arguments and a private environment reuse the maintained
+bounded process runner. Version/install dispatch, staged files/tool inventory,
+original bindings and final isolated metadata are checked separately. The
+inode-guarded private receipt records phase and sanitized failure; stopped
+outputs/logs are preserved without retry, cleanup, stale-lock stealing or fallback.
+
+Nineteen new executor cases extend the existing preflight fixture, covering
+separate approval/consent, forged readback, default runtime refusal, both source
+policy families, acquisition mismatch, drift, occupied/link outputs, wrong version,
+timeout/overflow/cancellation/uncertain termination, receipt replacement/hardlinks,
+short writes/flush and staging I/O errors. Actual Linux child-process fixtures
+exercise a synthetic manager, environment stripping, timeout and output bounds.
+They do not execute pnpm installation, payload canaries, Mac binaries or targets.
+The existing 24 preflight cases remain in the same hosted wildcard gate.
+
+The fresh offline store is unseeded, not a promised working offline replay.
+External instruction hashes are not signatures or independent approval;
+process/environment bounds are not OS confinement, a disk quota, whole-operation
+deadline, crash durability or proof of escaped-descendant termination. Output
+metadata is not a complete content/graph/ABI inventory. All native/customer
+admission and release flags remain false; target execution, procedure qualification,
+native resource integration, signatures and physical Mac/Pi acceptance remain
+separate. No operational host, key, service, DB, configuration or retained archive
+was changed by this source preparation.
+
 ## Final-PR checklist
 
 - [ ] Include maintained repairs, focused regressions, operator SOP changes and this register.

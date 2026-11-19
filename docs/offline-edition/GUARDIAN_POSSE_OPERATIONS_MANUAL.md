@@ -2861,6 +2861,81 @@ crash durability. The source-host Git behavior is fixture-tested; actual target
 Git/tool compatibility remains a separate host gate. Missing, inconsistent, unsafe or drifted inputs stop with
 sanitized errors; no new state, approval or recovery action is inferred.
 
+### Controlled Mac dependency executor — source review only, no operator CLI
+
+`mac-arm64-dependency-executor.mjs` adds a separate library
+`prepareMacArm64Dependencies`, not a default producer, installation command,
+native resource consumer or release-signing step. Direct invocation refuses.
+Do not run it on a Mac from this source-review handoff. A later operator
+procedure, exact source review and separate target execution approval are
+required. The existing plan, read-only preflight, limited Node policy and
+historical build/Node receipts are unchanged and grant no new execution scope.
+
+The closed library options are `preflightOptions`, `readbackFile`,
+`readbackSha256`, `approvalFile`, `approvalSha256` and `executionConsent`.
+The readback JSON must exactly equal a fresh `reviewMacArm64Evidence` result
+and match its externally selected hash. Consent must equal
+`EXPLICIT_SINGLE_FRESH_MAC_ARM64_DEPENDENCY_PREPARATION`. Neither input is a
+native resource approval.
+
+The separate, externally hashed approval JSON must contain exactly:
+
+- `schema=gp.mac-arm64-dependency-preparation-approval.v1` and
+  `scope=SINGLE_FRESH_ISOLATED_DEPENDENCY_INSTALL`;
+- the exact plan `sourceCommit`, `planSha256`, `readbackSha256`, fresh absolute
+  work root as `workingDirectory`, and matching `networkMode`;
+- `nodeExecutionScope=PINNED_PNPM_VERSION_AND_FROZEN_ISOLATED_INSTALL_ONLY`,
+  `executionAuthorized=true`, `nativeAdmissionAuthorized=false` and
+  `releaseReady=false`.
+
+This is an explicit operator instruction, not a cryptographically authenticated
+approval, publisher signature or independent attestation. Do not manufacture
+one merely because source tests passed. It authorizes neither compilation nor
+application execution and does not rewrite the earlier parser-only Node policy.
+The default runtime gate independently requires the exact qualified private
+Node path/member hash, Node 22.23.5, non-root Darwin ARM64 host and matching
+retained evidence. Fixture-only adapters do not establish any of those target
+facts; this library is not an untrusted-caller security boundary.
+
+Before creating anything, the executor recomputes the plan and complete input
+readback, checks the separate instruction, and requires a canonical operator-owned
+private parent. Work creation is exclusive: occupied directories, links and
+earlier attempts are never reused, removed or repaired. Only inventoried retained
+build rows and reviewed pnpm files are copied into the fresh private workspace;
+original source/build/tool records remain separate. The selected current Node
+runs the copied manager with fixed flags, a private allowlisted environment,
+disabled hooks/scripts and frozen isolated production selection. Inherited
+secrets, NODE_OPTIONS and NODE_PATH are not passed to that manager.
+
+Version checking is bounded to 30 seconds, installation to 600 seconds, with
+one MiB of combined output per invocation and bounded termination observation.
+These are per-invocation bounds, not a whole-operation deadline, disk quota,
+OS sandbox or proof against descendants escaping a process group. Offline
+mode never falls back to downloads. Its fresh private store is **unseeded**:
+ordinary cache misses must fail until a separately reviewed store-import
+procedure exists. Registry acquisition instead requires the matching explicit
+plan and separate instruction. No network availability or OS-level no-egress
+property is inferred from pnpm flags.
+
+Original input bindings, runtime, staged source and manager inventories are
+rechecked across dispatch. A zero child exit is not acceptance: isolated-layout
+metadata and final input checks must also pass. The private, inode-guarded
+`mac-preparation-receipt.json` records the current phase and sanitized failure;
+private bounded manager logs remain in that stage. Timeout, cancellation,
+output overflow, wrong version, drift and I/O failures stop without retry,
+fallback, deleting outputs or guessing completion. A receipt write/flush failure
+is itself a refusal: preserve the whole stage even if its JSON is incomplete.
+Power loss or parent-process death can prevent receipt completion and child
+cleanup; no crash durability or proven descendant termination is claimed.
+
+`MAC_DEPENDENCIES_PREPARED_REVIEW_REQUIRED` means only that the bounded install
+and declared checks completed. `inputApproval=NOT_GRANTED`, payload execution,
+dependency closure, content policy, native compatibility, customer payload,
+installation, signing and release readiness remain ungranted/false. The two
+installed metadata hashes are not a complete output inventory, workspace graph,
+archive verification, native ABI proof or protection against malicious same-user
+replacement. Existing native consumer refusals and final release gates remain.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.
