@@ -678,6 +678,23 @@ Complete dependency/ABI closure, native producer integration, source/build
 attestation, independent approval and signed physical-target acceptance remain
 unqualified. The canonical manual remains the only operator starting point.
 
+## Mac ARM64 dependency preparation plan interface
+
+The new library emits non-executing, strictly recomputable plan data for an
+explicit Darwin ARM64 target, network mode and closed external evidence hashes.
+It binds matching source/build pins and the existing lock/Node policy; frozen
+isolated selection, private configuration and the two already-locked Mac Sharp
+packages remain explicit. Declared references do not prove evidence contents,
+fresh outputs, actual host/tool selection or execution authority. No executor,
+CLI, source-policy rewrite, default-producer switch or native admission was added.
+
+Fifteen focused regressions cover declared bindings, network/target ambiguity,
+plan drift, mutable aliases, unchanged legacy defaults and side-effect refusals.
+An occupied temporary directory remains untouched and is not claimed fresh.
+Module loading may read reviewed module source; subsequent plan computation is
+tested with filesystem, process and network access refused. Synthetic plan
+evidence is not an actual pnpm installation, Mach-O check or Mac acceptance.
+
 ## Final-PR checklist
 
 - [ ] Include maintained repairs, focused regressions, operator SOP changes and this register.

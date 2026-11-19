@@ -2807,6 +2807,40 @@ evidence, not frozen-install/build attestation, complete import/export/peer/data
 closure, ABI compatibility, signing, notarization or physical Mac/Pi acceptance.
 Native producer integration and customer promotion still need separate review.
 
+### Mac ARM64 dependency plan — library only, not a preparation command
+
+`mac-arm64-dependency-plan.mjs` exports `macArm64DependencyPlan` and its strict
+recomputation verifier. It emits a separate
+`gp.source-only.mac-arm64-dependency-preparation-plan.v1` data schema, not an
+executor, CLI, receipt approval or new installation procedure. The plan accepts
+only Darwin ARM64, an explicit offline/no-fallback or proposed registry-acquisition
+mode, a canonical absolute work location and closed declared evidence references.
+Source/build commit pins must match. The root lock and limited Node policy must
+match their reviewed exact hashes; source/configuration/build inventories,
+compatibility policy, Node receipt and pnpm review/entry hashes are mandatory.
+These are **declared references**, not inspected files or independent attestation.
+
+The proposed pnpm 10.26.1 arguments retain frozen, hook-disabled, production-only
+isolated selection and add Darwin/ARM64 package-selection flags. Those flags
+do not verify the running host. The two expected Mac packages are already
+locked: Sharp 0.35.5 and libvips 1.3.4. No version upgrade is proposed. The
+private child-environment template deliberately omits PATH: a future executor
+must bind the approved absolute Node/pnpm pair without borrowing the working
+HOME, service configuration or application secrets. The existing Node 22.23.5
+policy's parser/version scope is not permission for build or payload execution.
+
+No source, lock, tools, archives, directory ownership/freshness, binary formats
+or network availability are inspected by this library. It does not create a
+workspace, install packages, run hooks or payloads, or supply native resources.
+Even registry-acquisition mode leaves network/execution approval false.
+The old materializer remains hoisted, the isolated helper remains offline-only,
+and native consumers still refuse unapproved virtual-store resources.
+Any future executor needs separately reviewed code, an approved matching Mac
+build/source, actual fresh private-path checks, controlled acquisition/offline
+replay, archive/graph/asset/ABI review and target-host qualification. Historical
+evidence is immutable; neither matching lock bytes nor this data schema permits
+substituting the older content scope's source pin for the chosen release source.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.
