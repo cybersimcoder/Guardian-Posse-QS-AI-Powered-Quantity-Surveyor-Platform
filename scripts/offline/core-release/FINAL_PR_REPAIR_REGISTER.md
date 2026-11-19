@@ -695,6 +695,28 @@ Module loading may read reviewed module source; subsequent plan computation is
 tested with filesystem, process and network access refused. Synthetic plan
 evidence is not an actual pnpm installation, Mach-O check or Mac acceptance.
 
+## Read-only Mac ARM64 evidence preflight
+
+The separate preflight library binds externally hashed plan bytes to actual
+recorded source/build/tool/policy inputs. It reuses the existing read-only input
+inspector through an export, without changing the materializer's call path,
+defaults, CLI, runtime gate or native resource guards. It emits a distinct
+readback result, not a mutated plan, installation receipt or execution approval.
+Modern source uses an unapproved input-binding document; the old retained-build
+policy remains scoped to source missing manager metadata.
+
+Twenty-four focused regressions cover both source-policy families, external
+hashes, resealed forged inventories, missing dependency-free manifests, compiled
+artifact/manager drift, mismatched receipt/tool identity, generated metadata
+changes, unsafe paths, sanitized failures and a fresh process allowing only
+maintained read-only Git probes while denying writes/network/payload launches.
+A missing-object partial-clone fixture reproduced unintended fetch-helper
+launch before the repair; the maintained inspector now disables lazy fetching
+and all Git transports. No remote network was used by that disposable fixture.
+Synthetic build/Node/tool receipts do not prove actual Mac acceptance or
+independent source/build provenance. Full source and native gates remain
+separate; neither readback nor a matching policy grants execution.
+
 ## Final-PR checklist
 
 - [ ] Include maintained repairs, focused regressions, operator SOP changes and this register.

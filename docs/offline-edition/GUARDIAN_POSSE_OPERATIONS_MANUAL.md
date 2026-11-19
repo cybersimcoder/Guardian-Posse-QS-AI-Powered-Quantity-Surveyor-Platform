@@ -2841,6 +2841,55 @@ replay, archive/graph/asset/ABI review and target-host qualification. Historical
 evidence is immutable; neither matching lock bytes nor this data schema permits
 substituting the older content scope's source pin for the chosen release source.
 
+### Read-only Mac evidence preflight — no executor or approval
+
+`mac-arm64-evidence-preflight.mjs` exports `reviewMacArm64Evidence` as a library
+only. Supply an external plan file and its independently selected SHA-256, the
+matching plan options, separate source/build/records/pnpm roots and explicit
+paths for the original source inventory, package-manifest inventory, Node policy,
+Node receipt, pnpm review and compatibility policy. There is no CLI, output
+writer, automatic inventory generator, install command or native resource
+admission. The future work path is not created or checked for freshness.
+
+The library verifies exact plan bytes and recomputation, then reuses the
+maintained read-only dependency input checks. These run bounded Git
+`rev-parse`, `ls-files` and `ls-tree` probes with optional locks, lazy fetching
+and transports disabled, and
+read recorded file bytes; they do not run the package manager, private Node,
+compiler, application or payload. The clean local Git pin, original source
+inventory, completed Mac-build receipt, postbuild inventory, recorded compiled
+artifacts, reviewed pnpm tree/entry and Node policy/receipt must agree.
+Root manifest, workspace configuration and lock bytes must match both source
+and build. A declared generated-source change cannot waive those metadata pins.
+
+The separately pinned manifest inventory is a path-sorted JSON array containing
+exactly `{ "path": ..., "sha256": ... }` for the root and **all committed**
+`package.json` files, including dependency-free packages absent from lock
+importers. This is a conservative source manifest set, not workspace-pattern
+resolution or dependency-graph qualification. Ignored/unrecorded source files,
+unrecorded build files and installed dependency closure are not reviewed.
+
+Retained source without root manager/engine metadata continues to use the
+existing retained-build policy without changing its historical approval.
+Source declaring that metadata instead requires the distinct
+`gp.source-only.mac-arm64-input-binding-policy.v1` document: matching source
+commit, source-inventory hash, build-receipt hash, recorded build Node,
+preparation Node 22.23.5, pnpm 10.26.1 and pnpm-entry hash, with
+`approval=NOT_GRANTED`, `executionAuthorized=false` and `releaseReady=false`.
+That document states checksum bindings only; it is not an execution grant.
+
+A second complete readback and rechecks of the pinned evidence detect observed
+drift. Success emits a separate `gp.source-only.mac-arm64-evidence-readback.v1`
+result bound to the original plan SHA-256 and never edits the plan. Only
+`declaredInputReadbackVerified` becomes true: independent attestation, source
+approval, actual Node executable/host verification, execution/network authority,
+native compatibility and release readiness remain false. Receipt labels are
+not independent witnesses. Rechecks assume a trusted idle host, not protection
+against a malicious same-user process, an atomic filesystem snapshot or proven
+crash durability. The source-host Git behavior is fixture-tested; actual target
+Git/tool compatibility remains a separate host gate. Missing, inconsistent, unsafe or drifted inputs stop with
+sanitized errors; no new state, approval or recovery action is inferred.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

@@ -119,6 +119,8 @@ function preflight(options) {
   return { ...build, tool, node };
 }
 
+export { preflight as inspectDependencyInputs };
+
 export function pnpmArguments(work, apiName, fetch) {
   return lockedWorkspacePlan({ work, apiName, fetch: fetch ?? false }).args;
 }
