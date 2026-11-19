@@ -356,6 +356,16 @@ class OperatorManualTests(unittest.TestCase):
         self.assertIn("test-gp-rtos-build-diagnostics.py",
                       (HERE / "test-native-capability-source.sh").read_text())
 
+    def test_installation_test_gate_separates_source_from_signed_media(self):
+        section = self.text.split("## I-00. Pick the installation test and verify the input", 1)[1].split("## I-01.", 1)[0]
+        for phrase in ["Read-only source rehearsal", "Source-based commissioning rehearsal",
+                       "**BLOCKED — no verified installer download", "stop before prerequisite",
+                       "same-target preparation", "before opening it", "authorization is granted by this section"]:
+            self.assertIn(phrase, section)
+        body, _ = manual.render("## I-00. Pick the installation test and verify the input" + section)
+        self.assertRegex(body, r'href="https://github\.com/[^"]+/blob/[0-9a-f]{40}/scripts/offline/core-release/PACKAGING\.md#exact-final-package-validation"')
+        self.assertNotIn("```sh", section)
+
     def test_three_levels_and_required_capabilities(self):
         for value in ["# Part I — Installation", "# Part II — Daily",
                       "# Part III — Tool-specific", "I-10.", "WI-RTOS-00", "WI-RTOS-01",
