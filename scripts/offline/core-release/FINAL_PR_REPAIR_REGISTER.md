@@ -752,6 +752,31 @@ native resource integration, signatures and physical Mac/Pi acceptance remain
 separate. No operational host, key, service, DB, configuration or retained archive
 was changed by this source preparation.
 
+## Optional pinned offline-store snapshot copy — source only
+
+The executor now accepts one optional closed import object, separately consented
+and externally bound to the exact preparation approval/plan/readback/source/lock.
+Without it the earlier empty-store behavior is unchanged. The helper copies only
+the complete pinned, bounded, quiescent v10 files/index snapshot into the freshly
+created private store, with exact directories/files/bytes/modes, exclusive writes,
+single-link inputs, output reinspection and original-input checks across dispatch.
+No archive parsing, pnpm execution, network acquisition, automatic exporter,
+operator CLI, native-consumer change or target activation was added by the copier.
+
+Sixteen new tests extend the retained executor fixture. They cover exact bindings,
+separate consent, forged manifests/approvals, namespace and complete-set drift,
+links/hardlinks/case/permissions/special/oversize inputs, path overlap, source and
+output drift, short writes/flush failures, cache-miss preservation and an actual
+synthetic Linux child reading imported bytes without running pnpm or application
+code. Existing default/registry executor cases remain unchanged.
+
+Input file/entry limits and per-file flushes are not whole-operation deadlines,
+disk quotas, power-loss durability or malicious-same-user confinement. Copied
+metadata does not authenticate a publisher, verify internal pnpm/SRI associations
+or establish cache completeness, native closure, runtime or release acceptance.
+All readiness flags stay false. Snapshot production/custody, exact real Mac
+execution and signed customer-media qualification remain separate gates.
+
 ## Final-PR checklist
 
 - [ ] Include maintained repairs, focused regressions, operator SOP changes and this register.

@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import { reviewMacArm64Evidence } from "./mac-arm64-evidence-preflight.mjs";
 import { inspectDependencyInputs, verifyRuntime } from "./materialize-production-dependencies.mjs";
 import { trackedPreparationRunner } from "./tracked-preparation-runner.mjs";
+import { copyOfflineStore, reviewOfflineStore, verifyCopiedOfflineStore } from "./offline-dependency-store.mjs";
 import { copyRows, directory, hash, insist, inventory, json, read, within } from "./production-dependency-inputs.mjs";
 
 export const MAC_PREPARATION_CONSENT = "EXPLICIT_SINGLE_FRESH_MAC_ARM64_DEPENDENCY_PREPARATION";
@@ -19,8 +20,9 @@ export async function prepareMacArm64Dependencies(options, {
 
 async function prepare(options, runtime, run) {
   insist(options && Object.getPrototypeOf(options) === Object.prototype &&
-    Object.keys(options).sort().join(",") ===
-    "approvalFile,approvalSha256,executionConsent,preflightOptions,readbackFile,readbackSha256",
+    ["approvalFile,approvalSha256,executionConsent,preflightOptions,readbackFile,readbackSha256",
+      "approvalFile,approvalSha256,executionConsent,preflightOptions,readbackFile,readbackSha256,storeImport"]
+      .includes(Object.keys(options).sort().join(",")),
   "EXACT_MAC_PREPARATION_OPTIONS_REQUIRED");
   insist(options.executionConsent === MAC_PREPARATION_CONSENT, "SEPARATE_MAC_PREPARATION_CONSENT_REQUIRED");
   const p = options.preflightOptions;
@@ -52,11 +54,18 @@ async function prepare(options, runtime, run) {
       compatibilityPolicySha256: plan.bindings.compatibilityPolicySha256 } : {}),
   };
   const prepared = inspectDependencyInputs(inputs);
+  const storeBinding = { work, networkMode: plan.networkMode, sourceCommit: plan.bindings.sourceCommit,
+    rootLockSha256: plan.bindings.rootLockSha256, planSha256: p.planSha256,
+    readbackSha256: options.readbackSha256, approvalSha256: options.approvalSha256 };
+  const store = Object.hasOwn(options, "storeImport") ?
+    reviewOfflineStore(options.storeImport, storeBinding) : null;
   const recheck = () => {
     insist(isDeepStrictEqual(reviewMacArm64Evidence(p), checked) &&
       isDeepStrictEqual(json(options.readbackFile, options.readbackSha256).value, checked) &&
       isDeepStrictEqual(json(options.approvalFile, options.approvalSha256).value, approved),
     "MAC_PREPARATION_INPUT_DRIFT");
+    if (store) insist(isDeepStrictEqual(reviewOfflineStore(options.storeImport, storeBinding), store),
+      "OFFLINE_STORE_INPUT_DRIFT");
     runtime(prepared);
   };
   recheck();
@@ -84,7 +93,7 @@ async function prepare(options, runtime, run) {
     limitations: [
       "External operator instruction hashes are not signatures or independent approval attestation.",
       "Private configuration and bounded child processes are not OS filesystem, disk or network confinement.",
-      "A fresh offline store is unseeded; cache misses refuse without fallback or automatic retry.",
+      "Without a separately pinned import the fresh offline store is unseeded; imported bytes do not prove cache completeness.",
       "Recorded inputs are rechecked; unrecorded build files and malicious same-user replacement are not qualified.",
       "Parent process death or power loss can interrupt cleanup and receipt writing; preserve and independently inspect the stage.",
       "Installed metadata is not dependency, content, asset, native ABI, native resource or release acceptance.",
@@ -115,6 +124,12 @@ async function prepare(options, runtime, run) {
       fs.symlinkSync(row.link, target);
     }
     copyRows(p.pnpmRoot, path.join(work, "tool"), prepared.tool.files);
+    if (store) {
+      report.phase = "COPY_PINNED_OFFLINE_STORE";
+      record();
+      report.offlineStoreImport = copyOfflineStore(options.storeImport, storeBinding, path.join(work, "store"));
+      record();
+    }
     const staged = () => {
       recheck();
       insist(isDeepStrictEqual(inventory(path.join(work, "tool")).files, prepared.tool.files),
@@ -132,6 +147,7 @@ async function prepare(options, runtime, run) {
     };
     const cli = path.join(work, "tool", prepared.tool.entry);
     staged();
+    if (store) verifyCopiedOfflineStore(path.join(work, "store"), store);
     report.phase = "PNPM_VERSION";
     report.packageManagerExecutionAttempted = true;
     record();
@@ -139,6 +155,7 @@ async function prepare(options, runtime, run) {
       "--config.manage-package-manager-versions=false", "--version"], work,
     path.join(work, "pnpm-version.log"), 30000)).trim() === "10.26.1", "PNPM_VERSION_MISMATCH");
     staged();
+    if (store) verifyCopiedOfflineStore(path.join(work, "store"), store);
     report.phase = "FROZEN_ISOLATED_PRODUCTION_INSTALL";
     record();
     await run(cli, plan.args, work, path.join(work, "pnpm-install.log"), 600000);
