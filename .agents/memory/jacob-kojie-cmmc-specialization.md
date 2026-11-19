@@ -60,3 +60,14 @@ and direct ROI in usefulness.
 versioned citations and practical implementation/evidence guidance. Evaluate
 actual local answers separately from preparing reference content; do not force
 clause applicability, infer compliance, or disrupt working collection.
+
+Gaps and errors discovered while building or validating Jacob's assessment
+capability are in scope to fix, rather than automatically defer as follow-ups.
+
+**Why:** The user explicitly authorized fixing gaps and errors along the way
+when proceeding with the 110-requirement assessment work.
+
+**How to apply:** Resolve related source, retrieval, citation, coverage and
+validation defects within the work. This scope authorization does not replace
+exact-source admission, human assessment review or separate authorization for
+installed-device changes and actual model training.
