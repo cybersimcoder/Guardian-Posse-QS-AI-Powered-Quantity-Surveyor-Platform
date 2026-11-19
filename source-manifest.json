@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c65b42c8301ca8180a6ede61eb4d5e9f44d72b49",
+  "workspaceCommit": "14bc07808902dc4471c84138792b5df516fcafd7",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e2a868e21c0a2b5af28032743f68561751a2d39dac9d722bdf83118f7287b8cd",
+  "inventorySha256": "1f22edff605e29224e8525162b1fe79161fbd086a7ff52b93009d4e94374a27a",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40385,8 +40385,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 342614,
-      "sha256": "217b4046bc1d1f67cbbaea8c221a96ff4ef3397da8a936513168aa1989353261"
+      "bytes": 345276,
+      "sha256": "8b11561f8900937b4e7659125900ec204edeec7ed55ab37153ec2fbf728eddcb"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -50339,8 +50339,8 @@
     {
       "path": "scripts/offline/core-release/FINAL_PR_REPAIR_REGISTER.md",
       "mode": "100644",
-      "bytes": 46901,
-      "sha256": "6e1307d5c2e04a1595f98329fa3c5e9ef0dc3089ef8929588c513d38db2bcb7e"
+      "bytes": 48594,
+      "sha256": "75504bc02fecb724a6742e948ce141849bd9a572a502e8d3491b9c22af86ea0e"
     },
     {
       "path": "scripts/offline/core-release/FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md",
@@ -50407,6 +50407,18 @@
       "mode": "100644",
       "bytes": 11198,
       "sha256": "b81eea17227a9a9b1a7c13b9e6842a07435944b63e648c810e2db9dbd1fc0c7b"
+    },
+    {
+      "path": "scripts/offline/core-release/isolated-content-policy.mjs",
+      "mode": "100644",
+      "bytes": 3598,
+      "sha256": "28dadfd9e250180220a6a205a3de49280f26b9e1aa58229c71a1c55f8ab2f076"
+    },
+    {
+      "path": "scripts/offline/core-release/isolated-native-prototype.mjs",
+      "mode": "100644",
+      "bytes": 9854,
+      "sha256": "ef456412bcd008f23c52a5b301a31135f3e3d7786b626557b3cf59cfcf65414f"
     },
     {
       "path": "scripts/offline/core-release/locate_mac_node_alternatives.py",
@@ -50953,6 +50965,12 @@
       "mode": "100644",
       "bytes": 2446,
       "sha256": "19796da7db53c3e89f76eefd6a3d69862d11c1b2e0e574c1c71093a225fa727b"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/isolated-native-prototype.test.mjs",
+      "mode": "100644",
+      "bytes": 12360,
+      "sha256": "11c38285ff3e7234cbaecc536ea1d8dcf8756551a1a901443580cb7af54c5359"
     },
     {
       "path": "scripts/offline/core-release/tests/isolated-workspace-assembly.test.mjs",

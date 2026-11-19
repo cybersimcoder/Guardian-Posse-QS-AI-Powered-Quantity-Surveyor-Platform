@@ -2714,7 +2714,8 @@ An independently reviewed production dependency layout/content closure is
 unresolved. GitHub withdrew picomatch advisory GHSA-fc5q-39xc-vjpf on
 2026-11-18 at 15:38:56Z; the earlier audit failure is historical, not a current
 unpatched-advisory finding. Protected qualification must still pass on the
-exact source head at the unchanged audit threshold. Withdrawal is not a patch
+exact source head at the unchanged audit threshold. The later recorded audit
+passed without changing that threshold. Withdrawal is not a patch
 or approval of untrusted patterns. No override, waiver or experimental
 mitigation was activated.
 
@@ -2762,10 +2763,49 @@ Separately authorized exact-content disposition, complete dependency/asset/ABI
 verification and a reviewed native virtual-store consumer remain required.
 GitHub's withdrawal of the picomatch advisory, described above, removes that
 specific historical advisory finding, not these content/native blockers or the
-requirement for fresh protected audit checks. Preserve the existing working Hub
+requirement for fresh protected audit checks. Excluding build tooling from a
+runtime does not itself clear a source audit. Preserve the existing working Hub
 and historical source, tool, build and Mac evidence.
 No Mac install, signing, Keychain, service or operational database action is
 authorized by this source-only review.
+
+### Exact-content and native-layout prototype — source review only
+
+`isolated-content-policy.mjs` proposes dispositions for exactly thirteen
+hash/size/marker-count-bound files in six exact-version package manifests,
+bound to the retained root lock and provenance report. It does not reuse the
+historical content policy for different package versions. Twelve delimiter or
+documentation files are retained byte-for-byte. Only the exact Clerk backend
+3.23.1 fixture declaration is omitted from a **new source-only prototype**.
+The public archive matched that file, but public provenance alone is not
+credential safety. Its reviewed package exports do not expose the fixture;
+the prototype also refuses any literal `fixtures` reference in sibling
+JavaScript, declaration or JSON files. This bounded static check does not
+establish dynamic import, standalone consumer or runtime compatibility.
+Original packages and licenses are not edited.
+
+`isolated-native-prototype.mjs` requires external hash-pinned policy and full
+input review plus separate single-copy consent. It copies into a fresh owned
+private directory under `hub/`, preserves canonical workspace and virtual-store
+links, and omits only that fixture and the two existing installer metadata
+classes. Every link target manifest must remain in the payload inventory.
+It rechecks original input, policy, review, all copied bytes/modes, directories
+and link texts; a failed copy preserves its stopped receipt and output. No
+occupied output is overwritten, no dependency manager or application is run,
+and no CLI enables native execution.
+
+The prototype has a distinct `gp.source-only.isolated-native-prototype.v1`
+schema. It is **not** an app bundle or customer resource approval; it contains
+no newly qualified native runtime and is not accepted by the existing native
+resource/package consumers. Their guards, fixed native entry and global
+private-key scanner remain unchanged. All production, native-compatibility
+and release-readiness flags remain false, and policy approval is NOT_GRANTED.
+The Linux experiment preserved 1,078 links and 37,477 payload files, retained
+the twelve exact delimiter files, and omitted one fixture plus two installer
+metadata files without executing payloads. This is exact-copy engineering
+evidence, not frozen-install/build attestation, complete import/export/peer/data
+closure, ABI compatibility, signing, notarization or physical Mac/Pi acceptance.
+Native producer integration and customer promotion still need separate review.
 
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 

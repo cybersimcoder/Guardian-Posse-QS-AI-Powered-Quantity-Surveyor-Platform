@@ -652,6 +652,32 @@ the Linux fixture. See the source-only section of the canonical operations
 manual for the remaining content, ABI, security-gate and Mac acceptance
 requirements.
 
+## Exact isolated content and native-layout source prototype
+
+The follow-up binds a new thirteen-file content scope to the exact retained
+lock, six package versions/manifests and public-provenance report. Twelve exact
+delimiter files remain unchanged; the single unexported Clerk fixture declaration
+is omitted only in a fresh source-only prototype, with a repeated bounded
+literal-reference refusal. This is not credential validation or runtime closure.
+No historical policy, global scanner or installed dependency was modified.
+
+The separate library produces a private `hub/` layout with exact file/mode and
+package-link inventories, external policy/review pins, exclusive creation and
+original/output reverification. Changed policy, content, manifests, lock, extra
+markers/tooling, references, output/link drift and receipt replacement refuse.
+Existing native app/package consumers and the fixed native entry remain refusing;
+the new schema cannot grant their approval. No native runtime is supplied or
+executed by the prototype. The retained Linux experiment copied 37,477 files,
+preserved 1,078 links, retained twelve delimiter files and omitted one fixture
+plus two installer metadata files, with all authority/readiness flags false.
+
+The earlier picomatch audit blocker changed because GitHub withdrew
+GHSA-fc5q-39xc-vjpf, not because this packaging prototype patched picomatch.
+No waiver, baseline relaxation or arbitrary-pattern safety claim was added.
+Complete dependency/ABI closure, native producer integration, source/build
+attestation, independent approval and signed physical-target acceptance remain
+unqualified. The canonical manual remains the only operator starting point.
+
 ## Final-PR checklist
 
 - [ ] Include maintained repairs, focused regressions, operator SOP changes and this register.
