@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "3dfbb2e31fb692ca18559d631aef1f8c7b880936",
+  "workspaceCommit": "3f8b8ede3c9bee1b7322087f5f3a76be2b0ffe90",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "d3bd16d947ef2cbd75b3735bb33ee47e6e49a6ae93c5bbfe786b57cf75a1b046",
+  "inventorySha256": "df5c04ee82ed23a291dab94a18b0ed7e27f52f3cd4723d5092e9151d3a1d1266",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -50543,14 +50543,14 @@
     {
       "path": "scripts/offline/core-release/NATIVE_APP.md",
       "mode": "100644",
-      "bytes": 15058,
-      "sha256": "7d8ea78b6fb97bc3df3dd8f82bc15e90472d0b57f15d2d73aa7acd366cafe2e2"
+      "bytes": 15759,
+      "sha256": "93cdd684c78d9f8a23bc8c56eb3d9e64edac66831bcc793df34b0b968dfa6e03"
     },
     {
       "path": "scripts/offline/core-release/native-app/GuardianPosseHub.swift",
       "mode": "100644",
-      "bytes": 7012,
-      "sha256": "778d3b4aa076670c85ad15f9b5adf7da43f232c140be64ef2d4f934bf4682866"
+      "bytes": 12248,
+      "sha256": "ed2c0dcb67356b07e5dad64f44fc9a3d53f2c45301a1a90868115120f35ee895"
     },
     {
       "path": "scripts/offline/core-release/NODE_BUILD_EXECUTION_POLICY.json",
@@ -50971,6 +50971,12 @@
       "mode": "100644",
       "bytes": 15654,
       "sha256": "3fea99753af62e709890d225e2cb8b6fe99ddace8215bbed24b7a39d3506574e"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/first-launch-preflight.swift",
+      "mode": "100644",
+      "bytes": 3563,
+      "sha256": "9fff03e1342373f24682cf3ed7ec57a4fa15844f73190c4a266602a8b3030e40"
     },
     {
       "path": "scripts/offline/core-release/tests/frozen-runtime-map.test.mjs",

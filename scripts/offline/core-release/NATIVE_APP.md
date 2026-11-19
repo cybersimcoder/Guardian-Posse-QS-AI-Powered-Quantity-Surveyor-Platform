@@ -34,6 +34,16 @@ If there is no existing enrolled Hub, stop and follow its independently
 approved installation/recovery procedure. This app does not bootstrap one.
 It does not adopt cloud records or grant rights across unrelated products.
 
+**Check first-install prerequisites** is an optional read-only launcher action.
+It checks metadata at the two conventional Hub roots in the user's home, the
+Hub/tray LaunchAgent plist paths, the managed document custody location, and five
+expected bundled runtime files. It neither reads file contents nor runs any
+helper. Linked or uninspectable paths remain unknown. A missing marker does not
+rule out another root, user or live service. Bundled file presence proves
+neither integrity nor dependency closure; PostgreSQL, Ollama/model bytes, proof
+tooling, port ownership, enrollment and recovery remain unverified. The result
+always says setup is not ready and never changes existing owner access.
+
 ## Exact prerequisites
 
 - A clean, separate checkout at an independently reviewed **full source commit**.

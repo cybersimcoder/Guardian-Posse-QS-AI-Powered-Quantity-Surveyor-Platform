@@ -1,6 +1,97 @@
-import Cocoa
+import Foundation
 import Darwin
+#if !GP_PREFLIGHT_TEST
+import Cocoa
+#endif
 
+enum FirstLaunchPreflight {
+    enum Observation: Equatable {
+        case present, absent, unknown
+    }
+
+    struct Report: Equatable {
+        let existingHub: Observation
+        let missingPayload: [String]
+        let unreadablePayload: [String]
+
+        var message: String {
+            let occupancy: String
+            switch existingHub {
+            case .present:
+                occupancy = "An existing Hub location, service definition or custody marker was found. Preserve it and use the approved existing-Hub procedure."
+            case .unknown:
+                occupancy = "A known Hub location could not be inspected safely. Do not assume this Mac is clean."
+            case .absent:
+                occupancy = "No markers found at the checked locations for this user. Other roots, users and active services were not checked."
+            }
+            var lines = [occupancy]
+            if !missingPayload.isEmpty {
+                lines.append("Missing or invalid bundled files: " + missingPayload.joined(separator: ", ") + ".")
+            }
+            if !unreadablePayload.isEmpty {
+                lines.append("Bundled files not safely inspectable: " + unreadablePayload.joined(separator: ", ") + ".")
+            }
+            if missingPayload.isEmpty && unreadablePayload.isEmpty {
+                lines.append("Expected bundled files were found. File presence does not verify signatures or runtime compatibility.")
+            }
+            lines.append("Offline prerequisites remain unverified: PostgreSQL, Ollama and model bytes, proof tooling, and the full runtime dependency closure. Ports, enrollment and recovery were not checked. No setup was run.")
+            return lines.joined(separator: "\n\n")
+        }
+    }
+
+    private static func observe(_ root: URL, _ relative: String, file: Bool = false,
+                                executable: Bool = false) -> Observation {
+        let parts = Array(root.pathComponents.dropFirst()) + relative.split(separator: "/").map(String.init)
+        var current = URL(fileURLWithPath: "/", isDirectory: true)
+        for (index, part) in parts.enumerated() {
+            current.appendPathComponent(part)
+            var metadata = stat()
+            let failure = current.path.withCString { lstat($0, &metadata) == 0 ? 0 : errno }
+            if failure != 0 { return failure == ENOENT ? .absent : .unknown }
+            let mode = Int(metadata.st_mode)
+            let type = mode & Int(S_IFMT)
+            if type == Int(S_IFLNK) { return .unknown }
+            if index != parts.count - 1 {
+                if type != Int(S_IFDIR) { return .unknown }
+            } else if file {
+                if type != Int(S_IFREG) || metadata.st_size <= 0 ||
+                    (executable && (mode & 0o111) == 0) { return .absent }
+            }
+        }
+        return .present
+    }
+
+    static func inspect(home: URL, resources: URL?) -> Report {
+        let markers = [
+            "GuardianPosseHub",
+            "GuardianPosseHub-fresh",
+            "Library/LaunchAgents/com.guardianposse.hub.plist",
+            "Library/LaunchAgents/com.guardianposse.tray.plist",
+            "Library/Application Support/Guardian Posse/hub-documents"
+        ].map { observe(home, $0) }
+        let occupancy: Observation = markers.contains(.present) ? .present
+            : (markers.contains(.unknown) ? .unknown : .absent)
+        let files = [
+            ("Node executable", "runtime/bin/node", true),
+            ("Compiled API", "hub/artifacts/api-server/dist/index.mjs", false),
+            ("Compiled Nucleus SDK", "hub/lib/nucleus-sdk/dist/index.js", false),
+            ("Owner helper", "hub/scripts/offline/mac-owner-access.mjs", false),
+            ("Owner protocol", "hub/scripts/offline/macOwnerProtocol.cjs", false)
+        ]
+        var missing = [String]()
+        var unknown = [String]()
+        for (label, path, executable) in files {
+            switch resources.map({ observe($0, path, file: true, executable: executable) }) ?? .unknown {
+            case .present: break
+            case .absent: missing.append(label)
+            case .unknown: unknown.append(label)
+            }
+        }
+        return Report(existingHub: occupancy, missingPayload: missing, unreadablePayload: unknown)
+    }
+}
+
+#if !GP_PREFLIGHT_TEST
 @MainActor
 final class HubDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var window: NSWindow!
@@ -9,6 +100,7 @@ final class HubDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let status = NSTextField(wrappingLabelWithString:
         "Opens an existing, enrolled local Hub only. No installation, server startup or enrollment is performed.")
     private let button = NSButton(title: "Open enrolled Hub", target: nil, action: nil)
+    private let preflight = NSButton(title: "Check first-install prerequisites…", target: nil, action: nil)
     private var child: Process?
     private var timer: Timer?
     private var timedOut = false
@@ -24,7 +116,7 @@ final class HubDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             "Enter the actual API and UI addresses from your approved Hub configuration. Existing owner pin and Keychain consent are required. Missing or refused proof never opens a guest session.")
         let stack = NSStackView(views: [heading, introduction,
             NSTextField(labelWithString: "Local API address"), api,
-            NSTextField(labelWithString: "Local UI address"), ui, button, status])
+            NSTextField(labelWithString: "Local UI address"), ui, button, preflight, status])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 10
@@ -43,11 +135,24 @@ final class HubDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         ])
         button.target = self
         button.action = #selector(openHub)
+        preflight.target = self
+        preflight.action = #selector(checkFirstInstall)
         api.setAccessibilityLabel("Local API address")
         ui.setAccessibilityLabel("Local UI address")
         window.center()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc private func checkFirstInstall() {
+        guard child == nil, window.attachedSheet == nil else { return }
+        let report = FirstLaunchPreflight.inspect(home: FileManager.default.homeDirectoryForCurrentUser,
+                                                  resources: Bundle.main.resourceURL)
+        let alert = NSAlert()
+        alert.messageText = "First-install preflight — setup not ready"
+        alert.informativeText = report.message
+        alert.addButton(withTitle: "Done")
+        alert.beginSheetModal(for: window, completionHandler: nil)
     }
 
     private func loopback(_ text: String, api: Bool) -> URLComponents? {
@@ -93,6 +198,7 @@ final class HubDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         child = process
         timedOut = false
         button.isEnabled = false
+        preflight.isEnabled = false
         api.isEnabled = false
         ui.isEnabled = false
         status.stringValue = "Requesting existing owner proof. Review any native Keychain consent prompt."
@@ -117,6 +223,7 @@ final class HubDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let success = process?.terminationReason == .exit && process?.terminationStatus == 0 && !timedOut
         child = nil
         button.isEnabled = true
+        preflight.isEnabled = true
         api.isEnabled = true
         ui.isEnabled = true
         status.stringValue = success
@@ -141,3 +248,4 @@ struct CoreHubMain {
         withExtendedLifetime(delegate) { app.run() }
     }
 }
+#endif
