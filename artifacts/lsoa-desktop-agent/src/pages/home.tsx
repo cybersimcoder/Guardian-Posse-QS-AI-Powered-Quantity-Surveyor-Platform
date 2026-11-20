@@ -35,7 +35,7 @@ function CodeLine({ children }: { children: string }) {
   };
   return (
     <div className="flex items-center gap-3 bg-black/40 border border-white/10 rounded px-4 py-2.5 font-mono text-sm group">
-      <span className="text-emerald-400 select-all flex-1">{children}</span>
+      <span className="text-emerald-400 select-all flex-1 min-w-0 break-all">{children}</span>
       <button onClick={copy} className="opacity-0 group-hover:opacity-100 transition-opacity text-white/40 hover:text-white">
         {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
       </button>
@@ -396,10 +396,12 @@ export default function Home() {
             <Button
               size="lg"
               className="bg-emerald-500 hover:bg-emerald-400 text-black font-semibold h-12 px-8 text-base"
-              onClick={() => document.getElementById('download')?.scrollIntoView({ behavior: 'smooth' })}
+              asChild
             >
-              Download & install
-              <ArrowRight className="ml-2 w-4 h-4" />
+              <a href="#install">
+                View desktop install steps
+                <ArrowRight className="ml-2 w-4 h-4" />
+              </a>
             </Button>
             <a
               href={CANONICAL_PRODUCT_PATH}
@@ -725,9 +727,9 @@ export default function Home() {
             <p className="text-white/50 text-lg">Click any connection to see exactly how it works and what key it needs.</p>
           </div>
 
-          <div className="grid lg:grid-cols-5 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
             {/* connection selector */}
-            <div className="lg:col-span-2 flex flex-col gap-2">
+            <div className="lg:col-span-2 min-w-0 flex flex-col gap-2">
               {CONNECTIONS.map((c, i) => {
                 const colors: Record<string, string> = {
                   primary: 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400',
@@ -762,7 +764,7 @@ export default function Home() {
               initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.25 }}
-              className="lg:col-span-3 p-7 border border-white/10 bg-white/3 rounded-xl flex flex-col gap-5"
+              className="lg:col-span-3 min-w-0 p-5 sm:p-7 border border-white/10 bg-white/3 rounded-xl flex flex-col gap-5"
             >
               <div className="flex items-center gap-3">
                 <span className="text-white/60">{conn.icon}</span>
