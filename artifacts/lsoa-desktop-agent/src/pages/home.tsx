@@ -283,7 +283,6 @@ const INSTALL_STEPS = [
 
 const CANONICAL_PRODUCT_PATH = '/sovereign-desktop-agent';
 const GUARDIAN_HUB_PATH = '/lsoa-dashboard';
-const RELEASES_URL = 'https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases';
 const DESKTOP_TARGETS = [
   { name: 'Windows', package: 'x86-64 ZIP containing the desktop executable', instructions: 'Follow the release’s per-user PowerShell installation and verification steps. Check the Start menu and desktop shortcuts. The reviewed kit does not target ARM64 or 32-bit Windows.' },
   { name: 'macOS', package: 'Apple Silicon · signed and notarized DMG or ZIP', instructions: 'Verify the signed release and Gatekeeper acceptance before opening the app. An unsigned QA archive is not a substitute.' },
@@ -635,9 +634,7 @@ export default function Home() {
             <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">INSTALLATION</p>
             <h2 className="text-4xl font-bold mb-3">Install Jacob on your desktop</h2>
             <p className="text-white/55 text-lg mb-4">These are the package paths under review. This page does not provide an approved Jacob desktop download.</p>
-            <a href={RELEASES_URL} className="inline-flex items-center gap-2 text-emerald-400 hover:text-emerald-300">
-              Check Guardian Posse release records <ExternalLink className="w-4 h-4" />
-            </a>
+            <p className="text-white/65 text-sm">Ask your organization’s software administrator for the approved package, checksum manifest, and matching install instructions.</p>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3 mb-10">
