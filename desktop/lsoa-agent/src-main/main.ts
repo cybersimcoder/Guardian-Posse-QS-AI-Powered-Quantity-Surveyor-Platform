@@ -31,7 +31,8 @@ import { createNativeSkillGovernance, confirmControl } from "./skill-native";
 import { RecruitingClient, runRecruitingTask } from "./recruiting";
 import { NucleusIngress } from "./nucleus-ingress";
 import { normalizeHubApiUrl, hubRegistrationError } from "./hub-connection";
-import { buildSubjectMessages, retrieveSubjectSources } from "./subject-grounding";
+import { buildSubjectMessages, cmmcAnswerWarnings, isCmmcAssessmentContext, retrieveSubjectSources } from "./subject-grounding";
+import { modelDisplayName, modelFingerprintSentence } from "./model-display";
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
@@ -515,6 +516,19 @@ async function runLocalChat(instruction: string, config: Config, signal?: AbortS
       throw new Error("Approved model changed or expired during chat; response discarded");
     }
   }
+  if (!json && isCmmcAssessmentContext(cleanInstruction, sources.map(source => source.sourceId))
+    && cmmcAnswerWarnings(content).length) {
+    return {
+      response: [
+        "Jacob withheld the model’s answer because it triggered a CMMC answer-safety check.",
+        "Ask for the published requirement, assessment objectives, or examples of evidence to gather. Jacob cannot claim assessor credentials or issue findings.",
+        ...(sources.length ? ["Review the retrieved references directly:", ...sources.map(s => `- ${s.citation} [${s.sourceId}]`)]
+          : ["No matching reference was retrieved. Provide a CMMC requirement ID or a specific publication and clause."]),
+      ].join("\n"),
+      pack,
+      sources,
+    };
+  }
   return { response: content, pack, sources };
 }
 
@@ -802,6 +816,7 @@ async function publicConfig() {
     evidencePath: p.evidence,
     ollamaBaseUrl: config.ollamaBaseUrl,
     model: config.model,
+    modelDisplayName: modelDisplayName(config.model),
     approvedModel: config.approvedModel
       ? { approvalId: config.approvedModel.approvalId, preparationId: config.approvedModel.preparationId }
       : null,
@@ -823,7 +838,7 @@ async function publicStatus() {
   const verification = await verifyReceipts();
   const pack = await loadRegulationPack();
   return {
-    ollama,
+    ollama: { ...ollama, modelFingerprintSentence: modelFingerprintSentence(ollama.modelDigest) },
     evidenceCount: evidence.length,
     evidenceValid: verification.valid,
     hubConnected: config.hubEnabled && hubFresh(state),

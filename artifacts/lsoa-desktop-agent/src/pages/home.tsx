@@ -708,11 +708,13 @@ export default function Home() {
           <aside className="mt-6 p-5 rounded-xl border border-white/10 bg-white/3">
             <h3 className="font-semibold">CMMC guidance and SpiderClaw</h3>
             <p className="mt-2 text-white/65 text-sm leading-relaxed">
-              Jacob’s CMMC updates are under review. They help operators find references and prepare questions for human review;
-              they are not certification, assessment decisions, or permission to share controlled data.
-              SpiderClaw has a separate Linux install path and its own approval and verification.
+              Jacob’s CMMC guidance is under review. Use it to find references and prepare for human review,
+              not to certify compliance, make assessment decisions, or authorize sharing controlled data.
               Installing Jacob does not install or activate SpiderClaw.
             </p>
+            <a href="/guardianposse-grid/spiderclaw-standalone" className="mt-3 inline-block text-sm text-emerald-400 underline underline-offset-4 hover:text-emerald-300">
+              Review SpiderClaw’s separate Linux installation and verification steps
+            </a>
           </aside>
         </div>
       </section>
@@ -1036,7 +1038,7 @@ export default function Home() {
               {
                 role: 'CMMC Practitioner',
                 pain: 'You spend hours manually documenting access control and audit events.',
-                gain: 'Every agent action auto-maps to a CMMC practice. The evidence writes itself.',
+                gain: 'Use available records and references to prepare evidence for human review.',
                 color: 'blue',
               },
               {
@@ -1110,7 +1112,7 @@ export default function Home() {
               },
               {
                 q: 'How is this different from just using ChatGPT?',
-                a: 'ChatGPT runs in a browser tab — your data goes to OpenAI, actions are not logged to your compliance system, and there is no audit trail. LSOA runs on your machine, keeps your data local, maps every action to your CMMC or NIST controls, and gives you a signed evidence log. It is the difference between using a tool and owning the proof that you used it correctly.',
+                a: 'Jacob is designed for a local desktop workflow with a local model. Review the connections you enable, which actions generate records, and what your version can export before using it for compliance evidence.',
               },
               {
                 q: 'Can it run on an air-gapped machine?',
@@ -1122,7 +1124,7 @@ export default function Home() {
               },
               {
                 q: 'Where does CMMC evidence actually live?',
-                a: 'On your machine first, then synced to your Guardian Hub dashboard if you connect the relay. In the Hub, the LSOA dashboard shows your full action history, which CMMC 2.0 L2 practices each action satisfies, and a chain-integrity status. You can export as JSONL or JSON any time.',
+                a: 'Review available local records first. If you configure the Hub relay, confirm which records arrived and which exports your version supports. A suggested CMMC mapping is not evidence that a practice has been satisfied.',
               },
               {
                 q: 'What happens to my data?',
