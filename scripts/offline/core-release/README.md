@@ -124,6 +124,15 @@ release.
 
 ## Pure tests
 
+The source-only Mac dependency executor is a separate library, not an operator
+CLI or native producer. Its exact inputs, distinct execution-instruction scope,
+private staging, stopped-output handling and unqualified target boundaries are
+documented in **WI-SIGN-40** of the canonical
+`docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md`.
+Source tests include synthetic child processes only; they do not authorize
+actual Mac execution or package installation. The fresh offline store is
+unseeded and never falls back to registry acquisition.
+
 `node --test scripts/offline/core-release/tests/core-release.test.mjs`
 
 Tests create short-lived Ed25519 keys and arbitrary fixture bytes only in

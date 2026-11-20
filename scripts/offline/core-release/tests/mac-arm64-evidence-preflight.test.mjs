@@ -8,6 +8,8 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { reviewMacArm64Evidence } from "../mac-arm64-evidence-preflight.mjs";
 import { macArm64DependencyPlan } from "../mac-arm64-dependency-plan.mjs";
+import { prepareMacArm64Dependencies, MAC_PREPARATION_CONSENT } from "../mac-arm64-dependency-executor.mjs";
+import { trackedPreparationRunner } from "../tracked-preparation-runner.mjs";
 import { hash, inventory } from "../production-dependency-inputs.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -112,6 +114,319 @@ function fixture(t, retained = false) {
   seal();
   return { root, options, receipt, post, artifacts, compiled, entry, seal };
 }
+
+function preparation(t, retained = false) {
+  const f = fixture(t, retained);
+  f.authorize = () => {
+    put(f.options.planFile, macArm64DependencyPlan(f.options.planOptions));
+    f.options.planSha256 = digest(f.options.planFile);
+    const readbackFile = put(path.join(f.root, "readback.json"), reviewMacArm64Evidence(f.options));
+    const approvalFile = put(path.join(f.root, "execution-approval.json"), {
+      schema: "gp.mac-arm64-dependency-preparation-approval.v1",
+      scope: "SINGLE_FRESH_ISOLATED_DEPENDENCY_INSTALL",
+      sourceCommit: f.options.planOptions.bindings.sourceCommit, planSha256: f.options.planSha256,
+      readbackSha256: digest(readbackFile), workingDirectory: f.options.planOptions.work,
+      networkMode: f.options.planOptions.networkMode,
+      nodeExecutionScope: "PINNED_PNPM_VERSION_AND_FROZEN_ISOLATED_INSTALL_ONLY",
+      executionAuthorized: true, nativeAdmissionAuthorized: false, releaseReady: false,
+    });
+    f.execution = { preflightOptions: f.options, readbackFile, readbackSha256: digest(readbackFile),
+      approvalFile, approvalSha256: digest(approvalFile), executionConsent: MAC_PREPARATION_CONSENT };
+  };
+  f.authorize();
+  f.work = f.options.planOptions.work;
+  f.report = () => value(path.join(f.work, "mac-preparation-receipt.json"));
+  f.calls = [];
+  f.run = async (cli, args, work, log, timeout) => {
+    f.calls.push({ cli, args, work, timeout });
+    put(log, "synthetic package manager; no target tools or registry used\n");
+    if (args.includes("--version")) return "10.26.1\n";
+    put(path.join(work, "source/node_modules/.modules.yaml"), "nodeLinker: isolated\n");
+    put(path.join(work, "source/node_modules/.pnpm/lock.yaml"), "synthetic installed metadata\n");
+    return "";
+  };
+  f.adapters = { runtime: () => {}, run: f.run };
+  return f;
+}
+
+test("executor requires separate consent and exact external approval before creating work", async t => {
+  for (const patch of [{ executionConsent: "YES" }, { extra: true }]) {
+    const f = preparation(t);
+    await assert.rejects(prepareMacArm64Dependencies({ ...f.execution, ...patch }, f.adapters),
+      /CONSENT_REQUIRED|OPTIONS_REQUIRED/);
+    assert.equal(fs.existsSync(f.work), false);
+  }
+  const f = preparation(t);
+  put(f.execution.approvalFile, { ...value(f.execution.approvalFile), nativeAdmissionAuthorized: true });
+  f.execution.approvalSha256 = digest(f.execution.approvalFile);
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /APPROVAL_REQUIRED/);
+  assert.equal(fs.existsSync(f.work), false);
+});
+
+test("executor rejects forged resealed readback rather than treating its booleans as approval", async t => {
+  const f = preparation(t);
+  put(f.execution.readbackFile, { ...value(f.execution.readbackFile), nativeHostVerified: true });
+  f.execution.readbackSha256 = digest(f.execution.readbackFile);
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /EXACT_MAC_READBACK_REQUIRED/);
+  assert.equal(fs.existsSync(f.work), false);
+});
+
+test("default executor refuses the unqualified fixture runtime before writing or launching", async t => {
+  const f = preparation(t);
+  await assert.rejects(prepareMacArm64Dependencies(f.execution), /QUALIFIED_ARM64_MAC_REQUIRED|APPROVED_PRIVATE_NODE/);
+  assert.equal(fs.existsSync(f.work), false);
+});
+
+test("executor creates only a fresh review workspace with fixed isolated frozen arguments", async t => {
+  for (const retained of [false, true]) {
+    const f = preparation(t, retained), before = fs.readFileSync(f.options.planFile);
+    const result = await prepareMacArm64Dependencies(f.execution, f.adapters);
+    assert.equal(result.status, "MAC_DEPENDENCIES_PREPARED_REVIEW_REQUIRED");
+    assert.equal(result.packageManagerCompleted, true);
+    assert.equal(f.calls.length, 2);
+    assert.deepEqual(f.calls[1].args, macArm64DependencyPlan(f.options.planOptions).args);
+    assert(f.calls[1].args.includes("--offline"));
+    assert(f.calls[1].args.includes("--config.ignore-scripts=true"));
+    assert(f.calls[1].args.includes("--config.ignore-pnpmfile=true"));
+    assert(f.calls[1].args.includes("--os=darwin"));
+    assert(f.calls[1].args.includes("--cpu=arm64"));
+    assert.equal(f.calls[0].timeout, 30000);
+    assert.equal(f.calls[1].timeout, 600000);
+    assert.equal(fs.statSync(f.work).mode & 0o777, 0o700);
+    assert.equal(fs.statSync(path.join(f.work, "mac-preparation-receipt.json")).mode & 0o777, 0o600);
+    assert.deepEqual(fs.readFileSync(f.options.planFile), before);
+    for (const flag of ["nativeConsumerCompatible", "dependencyClosureVerified", "contentPolicyApplied",
+      "payloadExecuted", "customerPayloadProduced", "releaseReady", "servicesChanged", "installed",
+      "published", "signingPerformed", "independentAttestation"]) assert.equal(result[flag], false, flag);
+    assert.equal(result.inputApproval, "NOT_GRANTED");
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters));
+    assert.equal(f.calls.length, 2, "an occupied stage never dispatches again");
+    assert.equal(f.report().status, "MAC_DEPENDENCIES_PREPARED_REVIEW_REQUIRED");
+  }
+});
+
+test("registry acquisition needs its own matching plan, readback and instruction", async t => {
+  const f = preparation(t);
+  f.options.planOptions.networkMode = "EXPLICIT_REGISTRY_ACQUISITION";
+  f.authorize();
+  put(f.execution.approvalFile, { ...value(f.execution.approvalFile), networkMode: "OFFLINE_NO_FALLBACK" });
+  f.execution.approvalSha256 = digest(f.execution.approvalFile);
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /APPROVAL_REQUIRED/);
+  assert.equal(fs.existsSync(f.work), false);
+  f.authorize();
+  await prepareMacArm64Dependencies(f.execution, f.adapters);
+  assert.equal(f.calls[1].args.includes("--offline"), false);
+});
+
+test("manager refusal, timeout, overflow and cancellation preserve explicit terminal failure", async t => {
+  for (const code of ["PNPM_DEPLOYMENT_FAILED", "PNPM_TIMEOUT", "PNPM_OUTPUT_LIMIT",
+    "PREPARATION_ABORTED", "PNPM_TERMINATION_UNKNOWN"]) {
+    const f = preparation(t);
+    const run = async (...args) => {
+      if (!args[1].includes("--version")) throw Error(code);
+      return f.run(...args);
+    };
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, { ...f.adapters, run }), new RegExp(code));
+    assert.equal(f.report().status, "STOPPED_PRESERVE_OUTPUT");
+    assert.equal(f.report().reason, code);
+    assert.equal(f.report().phase, "FROZEN_ISOLATED_PRODUCTION_INSTALL");
+    assert.equal(f.report().packageManagerCompleted, false);
+    assert.equal(fs.existsSync(path.join(f.work, "source/package.json")), true);
+    assert.equal(f.calls.length, 1, "no fallback or automatic retry");
+  }
+});
+
+test("executor sanitizes unexpected failures and preserves the staged copy", async t => {
+  const f = preparation(t);
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, {
+    ...f.adapters, run: async () => { throw Error("sensitive path and private detail"); },
+  }), /^Error: MAC_PREPARATION_REFUSED$/);
+  assert.equal(f.report().reason, "MAC_PREPARATION_REFUSED");
+  assert.equal(JSON.stringify(f.report()).includes("sensitive"), false);
+});
+
+test("wrong manager version cannot progress to installation", async t => {
+  const f = preparation(t);
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, {
+    ...f.adapters, run: async () => "11.0.0\n",
+  }), /PNPM_VERSION_MISMATCH/);
+  assert.equal(f.report().phase, "PNPM_VERSION");
+  assert.equal(f.report().packageManagerCompleted, false);
+});
+
+test("runtime is rechecked before each stage and cannot be inferred from readback", async t => {
+  const f = preparation(t);
+  let checks = 0;
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, {
+    ...f.adapters, runtime: () => { if (++checks === 3) throw Error("RUNTIME_DRIFT"); },
+  }), /RUNTIME_DRIFT/);
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.report().status, "STOPPED_PRESERVE_OUTPUT");
+});
+
+test("staged source and tool drift after version refuse before install", async t => {
+  for (const target of ["source/package.json", "tool/bin/pnpm.cjs"]) {
+    const f = preparation(t);
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, {
+      ...f.adapters, run: async (...args) => {
+        const result = await f.run(...args);
+        put(path.join(f.work, target), "changed");
+        return result;
+      },
+    }), /MAC_STAGED_(?:TOOL|SOURCE)_DRIFT/);
+    assert.equal(f.calls.length, 1);
+  }
+});
+
+test("original compiled input and approval drift refuse after installation without erasing output", async t => {
+  for (const target of ["compiled", "approval"]) {
+    const f = preparation(t);
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, {
+      ...f.adapters, run: async (...args) => {
+        const result = await f.run(...args);
+        if (!args[1].includes("--version"))
+          put(target === "compiled" ? f.compiled : f.execution.approvalFile, "changed");
+        return result;
+      },
+    }), /COMPILED_ARTIFACT_CHANGED|INPUT_HASH_MISMATCH/);
+    assert.equal(f.report().status, "STOPPED_PRESERVE_OUTPUT");
+    assert.equal(f.report().packageManagerCompleted, true, "completed child is distinct from accepted output");
+  }
+});
+
+test("missing or hoisted metadata cannot be reported as an isolated preparation", async t => {
+  for (const missing of [false, true]) {
+    const f = preparation(t);
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, {
+      ...f.adapters, run: async (...args) => {
+        const result = await f.run(...args);
+        if (!args[1].includes("--version")) {
+          const file = path.join(f.work, "source/node_modules/.modules.yaml");
+          if (missing) fs.unlinkSync(file);
+          else put(file, "nodeLinker: hoisted\n");
+        }
+        return result;
+      },
+    }), /ISOLATED_INSTALL_METADATA_REQUIRED|MAC_PREPARATION_REFUSED/);
+    assert.equal(f.report().status, "STOPPED_PRESERVE_OUTPUT");
+  }
+});
+
+test("receipt replacement and hardlinks fail without rewriting the replacement", async t => {
+  for (const hardlink of [false, true]) {
+    const f = preparation(t), receipt = path.join(f.work, "mac-preparation-receipt.json");
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, {
+      ...f.adapters, run: async (...args) => {
+        const result = await f.run(...args);
+        if (hardlink) fs.linkSync(receipt, path.join(f.root, "receipt-alias"));
+        else { fs.renameSync(receipt, path.join(f.root, "original-receipt")); put(receipt, "foreign"); }
+        return result;
+      },
+    }), /MAC_PREPARATION_RECEIPT_FAILED_PRESERVE_OUTPUT/);
+    if (!hardlink) assert.equal(fs.readFileSync(receipt, "utf8"), "foreign");
+  }
+});
+
+test("actual bounded runner executes only a synthetic manager, not the compiled canary", async t => {
+  const f = preparation(t);
+  put(f.entry, `
+    const fs=require('node:fs'),path=require('node:path');
+    if(process.env.SECRET_CANARY||process.env.NODE_OPTIONS||process.env.NODE_PATH)process.exit(9);
+    if(process.argv.includes('--version'))console.log('10.26.1');
+    else{
+      if(process.env.npm_config_ignore_pnpmfile!=='true'||process.env.npm_config_ignore_scripts!=='true')process.exit(8);
+      fs.mkdirSync('node_modules/.pnpm',{recursive:true,mode:0o700});
+      fs.writeFileSync('node_modules/.modules.yaml','nodeLinker: isolated\\n',{mode:0o600});
+      fs.copyFileSync('pnpm-lock.yaml','node_modules/.pnpm/lock.yaml');
+    }
+  `);
+  put(f.options.pnpmReview, { schema: "gp.pnpm-tool-review.v1", version: "10.26.1",
+    entry: "bin/pnpm.cjs", files: inventory(f.options.pnpmRoot).files });
+  f.seal(); f.authorize();
+  const previous = Object.fromEntries(["SECRET_CANARY", "NODE_OPTIONS", "NODE_PATH"]
+    .map(name => [name, process.env[name]]));
+  process.env.SECRET_CANARY = "must-not-reach-child";
+  process.env.NODE_OPTIONS = "--import=must-not-reach-child";
+  process.env.NODE_PATH = "/must-not-reach-child";
+  t.after(() => {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  const result = await prepareMacArm64Dependencies(f.execution,
+    { runtime: () => {}, run: trackedPreparationRunner().run });
+  assert.equal(result.packageManagerCompleted, true);
+  assert.match(fs.readFileSync(path.join(f.work, "source/artifacts/api-server/dist/index.mjs"), "utf8"),
+    /APPLICATION_MUST_NOT_RUN/);
+  assert.equal(result.payloadExecuted, false);
+});
+
+test("actual synthetic manager timeout retains the failed private stage", async t => {
+  const f = preparation(t);
+  put(f.entry, "setInterval(()=>{},1000);");
+  put(f.options.pnpmReview, { schema: "gp.pnpm-tool-review.v1", version: "10.26.1",
+    entry: "bin/pnpm.cjs", files: inventory(f.options.pnpmRoot).files });
+  f.seal(); f.authorize();
+  const runner = trackedPreparationRunner();
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, {
+    runtime: () => {}, run: (...args) => args[1].includes("--version") ?
+      f.run(...args) : runner.run(...args.slice(0, 4), 50),
+  }), /PNPM_TIMEOUT/);
+  assert.equal(f.report().reason, "PNPM_TIMEOUT");
+  assert.equal(fs.existsSync(path.join(f.work, "pnpm-install.log")), true);
+});
+
+test("actual synthetic manager output overflow is bounded and recorded as failure", async t => {
+  const f = preparation(t);
+  put(f.entry, "process.stdout.write('x'.repeat(2*1024*1024));setInterval(()=>{},1000);");
+  put(f.options.pnpmReview, { schema: "gp.pnpm-tool-review.v1", version: "10.26.1",
+    entry: "bin/pnpm.cjs", files: inventory(f.options.pnpmRoot).files });
+  f.seal(); f.authorize();
+  const runner = trackedPreparationRunner();
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, {
+    runtime: () => {}, run: (...args) => args[1].includes("--version") ?
+      f.run(...args) : runner.run(...args.slice(0, 4), 5000),
+  }), /PNPM_OUTPUT_LIMIT/);
+  assert.equal(f.report().reason, "PNPM_OUTPUT_LIMIT");
+  assert(fs.statSync(path.join(f.work, "pnpm-install.log")).size <= 1024 * 1024);
+});
+
+test("staging I/O failure preserves the start and sanitized failure record", async t => {
+  const f = preparation(t), write = fs.writeFileSync;
+  t.mock.method(fs, "writeFileSync", (file, ...args) => {
+    if (file === path.join(f.work, "source/package.json")) throw Error("synthetic disk failure");
+    return write(file, ...args);
+  });
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /MAC_PREPARATION_REFUSED/);
+  assert.equal(f.report().phase, "COPY_REVIEWED_INPUTS");
+  assert.equal(f.report().status, "STOPPED_PRESERVE_OUTPUT");
+  assert.equal(f.calls.length, 0);
+});
+
+test("short receipt writes and flush failures never produce a success verdict", async t => {
+  for (const operation of ["writeSync", "fsyncSync"]) {
+    const f = preparation(t), original = fs[operation];
+    const hook = t.mock.method(fs, operation, (...args) => {
+      if (operation === "fsyncSync") throw Error("synthetic flush failure");
+      return original(...args) - 1;
+    });
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters),
+      /MAC_PREPARATION_RECEIPT_FAILED_PRESERVE_OUTPUT/);
+    hook.mock.restore();
+    assert.equal(fs.existsSync(f.work), true);
+    assert.equal(f.calls.length, 0);
+  }
+});
+
+test("occupied symlink output is never followed or modified", async t => {
+  const f = preparation(t), target = path.join(f.root, "occupied");
+  fs.mkdirSync(target, { mode: 0o700 });
+  fs.symlinkSync(target, f.work);
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters));
+  assert.deepEqual(fs.readdirSync(target), []);
+  assert.equal(f.calls.length, 0);
+});
 
 test("separate readback binds actual recorded inputs to exact plan bytes without approval", t => {
   const f = fixture(t), before = fs.readFileSync(f.options.planFile);
