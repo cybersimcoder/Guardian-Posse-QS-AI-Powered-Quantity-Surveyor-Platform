@@ -131,7 +131,10 @@ documented in **WI-SIGN-40** of the canonical
 `docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md`.
 Source tests include synthetic child processes only; they do not authorize
 actual Mac execution or package installation. The fresh offline store is
-unseeded and never falls back to registry acquisition.
+unseeded by default and never falls back to registry acquisition. An optional,
+separately approved, hash-pinned store snapshot copy is documented in the same
+WI-SIGN-40. Copying its exact bytes is not cache completeness, native closure or
+target qualification; there is no automatic exporter, CLI or network fallback.
 
 `node --test scripts/offline/core-release/tests/core-release.test.mjs`
 

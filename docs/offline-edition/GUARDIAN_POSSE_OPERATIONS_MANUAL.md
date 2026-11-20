@@ -2940,9 +2940,9 @@ Version checking is bounded to 30 seconds, installation to 600 seconds, with
 one MiB of combined output per invocation and bounded termination observation.
 These are per-invocation bounds, not a whole-operation deadline, disk quota,
 OS sandbox or proof against descendants escaping a process group. Offline
-mode never falls back to downloads. Its fresh private store is **unseeded**:
-ordinary cache misses must fail until a separately reviewed store-import
-procedure exists. Registry acquisition instead requires the matching explicit
+mode never falls back to downloads. Its fresh private store is **unseeded by
+default**; the separate source-only import lane below can copy an explicitly
+reviewed snapshot. Cache misses still fail. Registry acquisition requires the matching explicit
 plan and separate instruction. No network availability or OS-level no-egress
 property is inferred from pnpm flags.
 
@@ -2964,6 +2964,66 @@ installation, signing and release readiness remain ungranted/false. The two
 installed metadata hashes are not a complete output inventory, workspace graph,
 archive verification, native ABI proof or protection against malicious same-user
 replacement. Existing native consumer refusals and final release gates remain.
+
+### Optional pinned offline-store import — source review only
+
+The executor may additionally receive one `storeImport` object. Its exact keys
+are `source`, `manifestFile`, `manifestSha256`, `approvalFile`,
+`approvalSha256` and `consent`. Consent must be
+`EXPLICIT_PINNED_OFFLINE_STORE_COPY_ONLY`. Omission preserves the original empty
+store behavior; a present but malformed object refuses. There is no exporter,
+archive extractor, download, operator CLI or actual Mac execution in this handoff.
+Separate target approval and an operator-qualified snapshot preparation procedure
+are still required. Do not manufacture approvals from passing source fixtures.
+
+`source` is an explicit canonical, safely owned, non-writable-by-other directory
+outside the fresh workspace, containing only a quiescent, independently reviewed
+pnpm v10 `v10/files` and `v10/index` snapshot. The trees' contents are opaque to
+this copier. No internal pnpm index, SRI association, package completeness or
+publisher authenticity is inferred. Do not pass a working global store,
+credentials, private configuration or a live cache into this source interface.
+Root input and workspace may not contain one another. Evidence files must be
+external to both. All links, hardlinks, special files, unsafe names, private-key
+content and case/Unicode-colliding paths refuse. Input bounds are 20,000 total
+entries, 32 MiB per file, 256 MiB aggregate file bytes and an 8 MiB manifest.
+These are byte/entry limits, not a filesystem-operation deadline or disk quota.
+
+The externally SHA-256-pinned manifest must have exactly
+`schema=gp.offline-dependency-store-snapshot.v1`, `packageManager=pnpm@10.26.1`,
+`target={platform:"darwin",architecture:"arm64"}`, the plan's `sourceCommit`
+and `rootLockSha256`, and exact `directories`, `files`, `bytes`. Directories
+and files use the maintained sorted depth-first traversal; each file row is
+`{path,size,sha256,mode}` with normalized 0644/0755 modes. Empty directories
+count too. Complete set equality is required: the copier does not silently
+select a subset of an occupied cache or ignore extra metadata.
+
+The independently pinned approval must have exactly
+`schema=gp.offline-dependency-store-import-approval.v1`,
+`scope=COPY_PINNED_STORE_INTO_SINGLE_FRESH_PREPARATION`, the canonical input
+`source`, executor work root as `workingDirectory`, `planSha256`,
+`readbackSha256`, `preparationApprovalSha256`, `manifestSha256`,
+`networkMode=OFFLINE_NO_FALLBACK`, `copyAuthorized=true`,
+`nativeAdmissionAuthorized=false`, `releaseReady=false`. This binds the copy
+instruction to the exact existing preparation approval; it is not a signature
+or independent custody attestation. Registry-mode plans cannot use this lane.
+
+Only the freshly created, empty, private executor `store` directory is filled.
+Directories are created privately and files exclusively copied to independent
+inodes, short writes refused, modes set and each file flushed. The full output
+inventory and original snapshot/instruction are rechecked before manager
+version dispatch and again before installation. Manager writes during the
+installation are not misreported as an unchanged installed-output inventory.
+The receipt's `offlineStoreImport` binds the manifest/approval and copied file
+count, byte count and inventory hash. Its status
+`PINNED_STORE_COPIED_NOT_CACHE_COMPLETENESS` leaves authentication, cache
+completeness, native admission and release readiness false.
+
+Failure records the stopped phase and preserves partial copies without cleanup,
+retry, merging, stale-lock stealing or fallback. A cache miss is still an
+installation failure, never permission to acquire packages. File flushes do not
+establish directory/power-loss durability. Private copied files are not an OS
+sandbox, malicious-same-user TOCTOU defense, native ABI/resource closure or
+customer payload. All earlier Node/runtime and native-consumer gates remain.
 
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 

@@ -10,6 +10,7 @@ import { reviewMacArm64Evidence } from "../mac-arm64-evidence-preflight.mjs";
 import { macArm64DependencyPlan } from "../mac-arm64-dependency-plan.mjs";
 import { prepareMacArm64Dependencies, MAC_PREPARATION_CONSENT } from "../mac-arm64-dependency-executor.mjs";
 import { trackedPreparationRunner } from "../tracked-preparation-runner.mjs";
+import { STORE_IMPORT_CONSENT } from "../offline-dependency-store.mjs";
 import { hash, inventory } from "../production-dependency-inputs.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -148,6 +149,254 @@ function preparation(t, retained = false) {
   f.adapters = { runtime: () => {}, run: f.run };
   return f;
 }
+
+function seededPreparation(t) {
+  const f = preparation(t);
+  f.storeSource = path.join(f.root, "reviewed-store");
+  put(path.join(f.storeSource, "v10/files/aa/fixture"), "synthetic cache content, not a package archive");
+  put(path.join(f.storeSource, "v10/index/fixture.json"), { synthetic: true });
+  f.sealStore = () => {
+    const manifestFile = put(path.join(f.root, "store-manifest.json"), {
+      schema: "gp.offline-dependency-store-snapshot.v1", packageManager: "pnpm@10.26.1",
+      target: { platform: "darwin", architecture: "arm64" },
+      sourceCommit: f.options.planOptions.bindings.sourceCommit,
+      rootLockSha256: f.options.planOptions.bindings.rootLockSha256,
+      directories: ["v10", "v10/files", "v10/files/aa", "v10/index"],
+      ...inventory(f.storeSource),
+    });
+    const approvalFile = put(path.join(f.root, "store-approval.json"), {
+      schema: "gp.offline-dependency-store-import-approval.v1",
+      scope: "COPY_PINNED_STORE_INTO_SINGLE_FRESH_PREPARATION",
+      source: f.storeSource, workingDirectory: f.work, planSha256: f.options.planSha256,
+      readbackSha256: f.execution.readbackSha256,
+      preparationApprovalSha256: f.execution.approvalSha256,
+      manifestSha256: digest(manifestFile), networkMode: f.options.planOptions.networkMode,
+      copyAuthorized: true, nativeAdmissionAuthorized: false, releaseReady: false,
+    });
+    f.execution.storeImport = { source: f.storeSource, manifestFile,
+      manifestSha256: digest(manifestFile), approvalFile, approvalSha256: digest(approvalFile),
+      consent: STORE_IMPORT_CONSENT };
+  };
+  f.sealStore();
+  return f;
+}
+
+test("offline import copies exact independent bytes before dispatch without upgrading readiness", async t => {
+  const f = seededPreparation(t), before = inventory(f.storeSource);
+  const result = await prepareMacArm64Dependencies(f.execution, { ...f.adapters,
+    run: async (...args) => {
+      assert.deepEqual(inventory(path.join(f.work, "store")), before);
+      assert.notEqual(fs.statSync(path.join(f.storeSource, before.files[0].path)).ino,
+        fs.statSync(path.join(f.work, "store", before.files[0].path)).ino);
+      return f.run(...args);
+    } });
+  assert.deepEqual(inventory(f.storeSource), before);
+  assert.equal(result.offlineStoreImport.status, "PINNED_STORE_COPIED_NOT_CACHE_COMPLETENESS");
+  for (const key of ["authenticated", "cacheCompletenessVerified", "nativeAdmissionAuthorized", "releaseReady"])
+    assert.equal(result.offlineStoreImport[key], false);
+  assert.equal(result.releaseReady, false);
+  assert(f.calls[1].args.includes("--offline"));
+});
+
+test("offline import needs distinct consent and closed import options before creating work", async t => {
+  for (const patch of [{ consent: "YES" }, { extra: true }]) {
+    const f = seededPreparation(t);
+    Object.assign(f.execution.storeImport, patch);
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /OFFLINE_STORE/);
+    assert.equal(fs.existsSync(f.work), false);
+  }
+});
+
+test("offline manifest binds every file, directory, byte, mode, source, lock, target and manager", async t => {
+  for (const patch of [
+    { files: [] }, { directories: [] }, { bytes: 0 }, { sourceCommit: "a".repeat(40) },
+    { rootLockSha256: "b".repeat(64) }, { target: { platform: "linux", architecture: "arm64" } },
+    { packageManager: "pnpm@11.0.0" }, { extra: true },
+  ]) {
+    const f = seededPreparation(t), s = f.execution.storeImport;
+    put(s.manifestFile, { ...value(s.manifestFile), ...patch });
+    s.manifestSha256 = digest(s.manifestFile);
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /MANIFEST_MISMATCH/);
+    assert.equal(fs.existsSync(f.work), false);
+  }
+});
+
+test("store approval cannot be reused for another attempt or grant native admission", async t => {
+  for (const patch of [
+    { workingDirectory: "/other" }, { planSha256: "a".repeat(64) },
+    { readbackSha256: "b".repeat(64) }, { preparationApprovalSha256: "c".repeat(64) },
+    { manifestSha256: "d".repeat(64) }, { source: "/other" },
+    { nativeAdmissionAuthorized: true }, { releaseReady: true }, { extra: true },
+  ]) {
+    const f = seededPreparation(t), s = f.execution.storeImport;
+    put(s.approvalFile, { ...value(s.approvalFile), ...patch });
+    s.approvalSha256 = digest(s.approvalFile);
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /STORE_APPROVAL_REQUIRED/);
+    assert.equal(fs.existsSync(f.work), false);
+  }
+});
+
+test("offline store import refuses registry plans even with resealed instructions", async t => {
+  const f = seededPreparation(t);
+  f.options.planOptions.networkMode = "EXPLICIT_REGISTRY_ACQUISITION";
+  f.authorize(); f.sealStore();
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /REQUIRES_OFFLINE_PLAN/);
+  assert.equal(fs.existsSync(f.work), false);
+});
+
+test("offline store refuses unlisted files and empty directories instead of silently narrowing a snapshot", async t => {
+  for (const kind of ["file", "directory"]) {
+    const f = seededPreparation(t), extra = path.join(f.storeSource, "v10/files/extra");
+    if (kind === "file") put(extra, "unlisted"); else fs.mkdirSync(extra);
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /MANIFEST_MISMATCH/);
+    assert.equal(f.calls.length, 0);
+  }
+});
+
+test("offline store refuses links, hardlinks, unsafe names and unsafe permissions", async t => {
+  for (const kind of ["link", "directory-link", "hardlink", "name", "mode", "case"]) {
+    const f = seededPreparation(t), file = path.join(f.storeSource, "v10/files/aa/fixture");
+    if (kind === "link") { fs.unlinkSync(file); fs.symlinkSync(f.compiled, file); }
+    if (kind === "directory-link") fs.symlinkSync(f.options.source, path.join(f.storeSource, "v10/index/outside"));
+    if (kind === "hardlink") fs.linkSync(file, path.join(f.root, "retained-link"));
+    if (kind === "name") put(path.join(f.storeSource, "bad\\name"), "unsafe");
+    if (kind === "mode") fs.chmodSync(file, 0o666);
+    if (kind === "case") put(path.join(f.storeSource, "v10/files/aa/FIXTURE"), "collision");
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters));
+    assert.equal(fs.existsSync(f.work), false);
+  }
+});
+
+test("offline store refuses empty snapshots, special files and oversize input before output", async t => {
+  for (const kind of ["empty", "fifo", "large"]) {
+    const f = seededPreparation(t);
+    if (kind === "empty") fs.rmSync(path.join(f.storeSource, "v10"), { recursive: true });
+    if (kind === "fifo") execFileSync("mkfifo", [path.join(f.storeSource, "v10/files/pipe")]);
+    if (kind === "large") fs.truncateSync(path.join(f.storeSource, "v10/files/aa/fixture"), 32 * 1024 ** 2 + 1);
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /OFFLINE_STORE/);
+    assert.equal(fs.existsSync(f.work), false);
+  }
+});
+
+test("offline store aggregate byte limit refuses sparse input before allocating its contents", async t => {
+  const f = seededPreparation(t);
+  for (let i = 0; i < 9; i++) {
+    const file = put(path.join(f.storeSource, "v10/files", `large-${i}`), "");
+    fs.truncateSync(file, 32 * 1024 ** 2);
+  }
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /OFFLINE_STORE_BYTE_LIMIT/);
+  assert.equal(fs.existsSync(f.work), false);
+});
+
+test("offline store entry limit refuses before content reads using synthetic metadata", async t => {
+  const f = seededPreparation(t), readdir = fs.readdirSync, lstat = fs.lstatSync;
+  const files = path.join(f.storeSource, "v10/files");
+  fs.readdirSync = (...args) => args[0] === files ?
+    Array.from({ length: 20001 }, (_, i) => `leaf-${i}`) : readdir(...args);
+  fs.lstatSync = (...args) => String(args[0]).startsWith(files + "/leaf-") ?
+    { isSymbolicLink: () => false, isDirectory: () => false, isFile: () => true, nlink: 1, size: 0 } :
+    lstat(...args);
+  try {
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /OFFLINE_STORE_ENTRY_LIMIT/);
+  } finally { fs.readdirSync = readdir; fs.lstatSync = lstat; }
+  assert.equal(fs.existsSync(f.work), false);
+});
+
+test("offline store and evidence cannot overlap the fresh workspace", async t => {
+  for (const kind of ["ancestor", "descendant", "manifest", "approval"]) {
+    const f = seededPreparation(t), s = f.execution.storeImport;
+    if (kind === "ancestor") s.source = f.root;
+    if (kind === "descendant") { s.source = path.join(f.work, "nested"); fs.mkdirSync(s.source, { recursive: true }); }
+    if (kind === "manifest") s.manifestFile = path.join(f.storeSource, "manifest.json");
+    if (kind === "approval") s.approvalFile = path.join(f.work, "approval.json");
+    await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters), /OVERLAP|EXTERNAL_OFFLINE/);
+    assert.equal(f.calls.length, 0);
+  }
+});
+
+test("offline store source drift after version leaves a stopped stage with no install dispatch", async t => {
+  const f = seededPreparation(t);
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, { ...f.adapters, run: async (...args) => {
+    const result = await f.run(...args);
+    put(path.join(f.storeSource, "v10/files/aa/fixture"), "changed");
+    return result;
+  } }), /MANIFEST_MISMATCH/);
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.report().status, "STOPPED_PRESERVE_OUTPUT");
+});
+
+test("offline store staged drift after version refuses before install rather than merging caches", async t => {
+  const f = seededPreparation(t);
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, { ...f.adapters, run: async (...args) => {
+    const result = await f.run(...args);
+    put(path.join(f.work, "store", "v10/files/unexpected"), "changed");
+    return result;
+  } }), /OUTPUT_DRIFT/);
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.report().packageManagerCompleted, false);
+});
+
+test("offline cache miss remains a preserved failure, never retries or falls back to a network plan", async t => {
+  const f = seededPreparation(t);
+  await assert.rejects(prepareMacArm64Dependencies(f.execution, { ...f.adapters, run: async (...args) => {
+    if (args[1].includes("--version")) return f.run(...args);
+    f.calls.push({ args: args[1] });
+    throw Error("PNPM_DEPLOYMENT_FAILED");
+  } }), /PNPM_DEPLOYMENT_FAILED/);
+  assert.equal(f.calls.length, 2);
+  assert(f.calls[1].args.includes("--offline"));
+  assert.equal(f.report().status, "STOPPED_PRESERVE_OUTPUT");
+  assert.equal(fs.existsSync(path.join(f.work, "store/v10/files/aa/fixture")), true);
+});
+
+test("synthetic child reads imported bytes through the existing private store path without running pnpm", async t => {
+  const f = seededPreparation(t);
+  put(f.entry, `
+const fs = require("node:fs");
+if (process.argv.includes("--version")) console.log("10.26.1");
+else {
+  if (!process.argv.includes("--offline")) throw Error("OFFLINE_REQUIRED");
+  const content = fs.readFileSync("../store/v10/files/aa/fixture", "utf8");
+  if (content !== "synthetic cache content, not a package archive") throw Error("STORE_NOT_IMPORTED");
+  fs.mkdirSync("node_modules/.pnpm", { recursive: true });
+  fs.writeFileSync("node_modules/.modules.yaml", "nodeLinker: isolated\\n");
+  fs.writeFileSync("node_modules/.pnpm/lock.yaml", "synthetic metadata\\n");
+}
+`);
+  put(f.options.pnpmReview, { ...value(f.options.pnpmReview), files: inventory(f.options.pnpmRoot).files });
+  f.seal(); f.authorize(); f.sealStore();
+  const report = await prepareMacArm64Dependencies(f.execution,
+    { runtime: () => {}, run: trackedPreparationRunner().run });
+  assert.equal(report.packageManagerCompleted, true);
+  assert.equal(report.offlineStoreImport.cacheCompletenessVerified, false);
+  assert.equal(report.releaseReady, false);
+});
+
+test("offline store copy short writes and flush failures stop before manager dispatch and preserve evidence", async t => {
+  for (const failure of ["short", "flush"]) {
+    const f = seededPreparation(t), open = fs.openSync, write = fs.writeSync, sync = fs.fsyncSync;
+    const storeFds = new Set();
+    fs.openSync = (...args) => {
+      const fd = open(...args);
+      if (String(args[0]).startsWith(path.join(f.work, "store") + "/") &&
+        (args[1] & fs.constants.O_WRONLY)) storeFds.add(fd);
+      return fd;
+    };
+    fs.writeSync = (fd, ...args) => failure === "short" && storeFds.has(fd) ? 0 : write(fd, ...args);
+    fs.fsyncSync = fd => {
+      if (failure === "flush" && storeFds.has(fd)) throw Error("synthetic private filesystem detail");
+      return sync(fd);
+    };
+    try {
+      await assert.rejects(prepareMacArm64Dependencies(f.execution, f.adapters),
+        /OFFLINE_STORE_SHORT_WRITE|MAC_PREPARATION_REFUSED/);
+    } finally { fs.openSync = open; fs.writeSync = write; fs.fsyncSync = sync; }
+    assert.equal(f.calls.length, 0);
+    assert.equal(f.report().status, "STOPPED_PRESERVE_OUTPUT");
+    assert.equal(f.report().phase, "COPY_PINNED_OFFLINE_STORE");
+    assert.equal(fs.existsSync(path.join(f.work, "store/v10/files/aa/fixture")), true);
+  }
+});
 
 test("executor requires separate consent and exact external approval before creating work", async t => {
   for (const patch of [{ executionConsent: "YES" }, { extra: true }]) {
