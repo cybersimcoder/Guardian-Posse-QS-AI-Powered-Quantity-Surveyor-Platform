@@ -35,7 +35,7 @@ function CodeLine({ children }: { children: string }) {
   };
   return (
     <div className="flex items-center gap-3 bg-black/40 border border-white/10 rounded px-4 py-2.5 font-mono text-sm group">
-      <span className="text-emerald-400 select-all flex-1">{children}</span>
+      <span className="text-emerald-400 select-all flex-1 min-w-0 break-all">{children}</span>
       <button onClick={copy} className="opacity-0 group-hover:opacity-100 transition-opacity text-white/40 hover:text-white">
         {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
       </button>
@@ -253,24 +253,24 @@ const EVIDENCE_PATHS = [
 const INSTALL_STEPS = [
   {
     n: '1',
-    title: 'Download the installer',
-    body: 'Choose the public Bash installer for macOS, Linux, or Raspberry Pi, or the PowerShell installer for Windows.',
-    cta: 'View public installers',
+    title: 'Choose your operating system and architecture',
+    body: 'Match the approved desktop package to the intended user and device. A bootstrap script is not desktop installation media.',
+    cta: null,
     detail: null,
   },
   {
     n: '2',
-    title: 'Run the bootstrap — about 90 seconds',
-    body: 'The installer creates your local LSOA directories and config, prepares Ollama when available, and writes a model customization guide.',
+    title: 'Verify the release before opening it',
+    body: 'Check the package against its SHA-256 manifest and verify any publisher signature required by your organization. Stop if the package, checksum, or approval is missing.',
     cta: null,
-    detail: 'This prepares the machine; it does not itself launch the LSOA desktop app.',
+    detail: 'A checksum alone does not authenticate the publisher.',
   },
   {
     n: '3',
-    title: 'Install Guardian Posse LSOA after release publication',
-    body: 'The native Apple Silicon app is a distinct download. Install it only after this page or the release record provides the matching package link and SHA-256 manifest; the bootstrap alone does not launch the desktop agent.',
+    title: 'Install and verify as the intended user',
+    body: 'Follow the instructions supplied with the approved release. Check the installed app and launcher, then open Jacob and confirm that the expected local model is reachable.',
     cta: null,
-    detail: 'A published macOS Apple Silicon release will provide a versioned DMG or ZIP with a SHA-256 manifest.',
+    detail: 'Package checks do not prove the app starts or works after a reboot.',
   },
   {
     n: '4',
@@ -283,6 +283,11 @@ const INSTALL_STEPS = [
 
 const CANONICAL_PRODUCT_PATH = '/sovereign-desktop-agent';
 const GUARDIAN_HUB_PATH = '/lsoa-dashboard';
+const DESKTOP_TARGETS = [
+  { name: 'Windows', package: 'x86-64 ZIP containing the desktop executable', instructions: 'Follow the release’s per-user PowerShell installation and verification steps. Check the Start menu and desktop shortcuts. The reviewed kit does not target ARM64 or 32-bit Windows.' },
+  { name: 'macOS', package: 'Apple Silicon · signed and notarized DMG or ZIP', instructions: 'Verify the signed release and Gatekeeper acceptance before opening the app. An unsigned QA archive is not a substitute.' },
+  { name: 'Linux', package: 'x86-64 or ARM64 · architecture-specific tar.gz', instructions: 'Check the documented desktop runtime dependencies. Follow the release’s per-user install and verification steps, then check the launcher in a graphical session.' },
+];
 const API_PATH = import.meta.env.PROD ? '/api' : '/api-server/api';
 
 // ── main page ─────────────────────────────────────────────────────────────────
@@ -344,9 +349,8 @@ export default function Home() {
             transition={{ delay: 0.1 }}
             className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-[1.1]"
           >
-            Deploy the Sovereign<br />
-            <span className="text-emerald-400">Desktop Agent.</span><br />
-            <span className="text-white/50 text-4xl md:text-5xl lg:text-6xl font-normal">Local-first. Governed. Proved.</span>
+            Meet Jacob.<br />
+            <span className="text-emerald-400">Your Sovereign Desktop Agent.</span>
           </motion.h1>
 
           {/* LSOA spelled out */}
@@ -378,10 +382,9 @@ export default function Home() {
             transition={{ delay: 0.3 }}
             className="text-lg text-white/60 max-w-2xl mb-10 leading-relaxed"
           >
-            LSOA is the Local Sovereign Operator Agent inside the Guardian Posse Sovereign Desktop
-            Agent. This public page is the install, connection, evidence, and Hub activation guide.
-            The complete product architecture and ten capability modules live in the canonical
-            Sovereign Desktop Agent experience.
+            Jacob is Guardian Posse’s Local Sovereign Operator Agent (LSOA). Use this guide to
+            choose the right desktop package, verify it before launch, and decide whether to
+            connect your local workspace to a Guardian Hub you control.
           </motion.p>
 
           <motion.div
@@ -393,10 +396,12 @@ export default function Home() {
             <Button
               size="lg"
               className="bg-emerald-500 hover:bg-emerald-400 text-black font-semibold h-12 px-8 text-base"
-              onClick={() => document.getElementById('download')?.scrollIntoView({ behavior: 'smooth' })}
+              asChild
             >
-              Download & install
-              <ArrowRight className="ml-2 w-4 h-4" />
+              <a href="#install">
+                View desktop install steps
+                <ArrowRight className="ml-2 w-4 h-4" />
+              </a>
             </Button>
             <a
               href={CANONICAL_PRODUCT_PATH}
@@ -465,9 +470,8 @@ export default function Home() {
         const apiBase = `${window.location.origin}${API_PATH}`;
         const shUrl   = `${apiBase}/lsoa/install.sh`;
         const ps1Url  = `${apiBase}/lsoa/install.ps1`;
-        const curlMac  = `curl -fsSL ${shUrl} | bash`;
-        const curlPi   = `curl -fsSL ${shUrl} | bash`;
-        const ps1Cmd   = `Invoke-WebRequest -Uri "${ps1Url}" -OutFile lsoa-install.ps1; .\\lsoa-install.ps1`;
+        const shCmd   = `bash ./lsoa-install.sh`;
+        const ps1Cmd  = `.\\lsoa-install.ps1`;
 
         const cards: (DownloadCardProps & { id: string })[] = [
           {
@@ -475,9 +479,9 @@ export default function Home() {
             icon: <Apple className="w-5 h-5 text-purple-400" />,
             iconBg: 'bg-purple-500/15 border-purple-500/30',
             label: 'macOS',
-            sub: 'Apple Silicon · Intel · 10.14+',
-            cmdLabel: 'Terminal',
-            cmd: curlMac,
+            sub: 'Shell bootstrap only',
+            cmdLabel: 'After download and review',
+            cmd: shCmd,
             dlHref: shUrl,
             dlName: 'lsoa-install.sh',
             dlLabel: 'Download .sh',
@@ -489,8 +493,8 @@ export default function Home() {
             icon: <Monitor className="w-5 h-5 text-sky-400" />,
             iconBg: 'bg-sky-500/15 border-sky-500/30',
             label: 'Windows',
-            sub: 'PowerShell 5.1+ · Windows 10/11',
-            cmdLabel: 'PowerShell (as admin)',
+            sub: 'PowerShell bootstrap only',
+            cmdLabel: 'After download and review',
             cmd: ps1Cmd,
             dlHref: ps1Url,
             dlName: 'lsoa-install.ps1',
@@ -503,9 +507,9 @@ export default function Home() {
             icon: <Terminal className="w-5 h-5 text-emerald-400" />,
             iconBg: 'bg-emerald-500/15 border-emerald-500/30',
             label: 'Linux',
-            sub: 'Ubuntu · Debian · RHEL · x64 / ARM',
-            cmdLabel: 'Terminal',
-            cmd: curlMac,
+            sub: 'Shell bootstrap only',
+            cmdLabel: 'After download and review',
+            cmd: shCmd,
             dlHref: shUrl,
             dlName: 'lsoa-install.sh',
             dlLabel: 'Download .sh',
@@ -518,8 +522,8 @@ export default function Home() {
             iconBg: 'bg-amber-500/15 border-amber-500/30',
             label: 'Raspberry Pi',
             sub: 'ARM64 · Pi 4 / 5 · Pi OS Bookworm',
-            cmdLabel: 'Pi Terminal (SSH)',
-            cmd: curlPi,
+            cmdLabel: 'After download and review',
+            cmd: shCmd,
             dlHref: shUrl,
             dlName: 'lsoa-install.sh',
             dlLabel: 'Download .sh',
@@ -535,10 +539,10 @@ export default function Home() {
 
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
                 <div>
-                  <p className="text-xs font-mono text-emerald-400 tracking-widest mb-2">PUBLIC RELEASE — PICK YOUR PLATFORM</p>
-                  <h2 className="text-3xl md:text-4xl font-bold">Install the local bootstrap.</h2>
+                  <p className="text-xs font-mono text-emerald-400 tracking-widest mb-2">OPTIONAL ENVIRONMENT PREPARATION</p>
+                  <h2 className="text-3xl md:text-4xl font-bold">Bootstrap scripts, not desktop installers</h2>
                   <p className="text-white/50 text-sm mt-2 max-w-xl">
-                    Available now for macOS, Windows, Linux, and Raspberry Pi. These downloads prepare the local LSOA environment; they are not native desktop binaries.
+                    Download and review the script before running it under your organization’s policy. These scripts prepare an environment; they do not install or start Jacob.
                   </p>
                 </div>
                 <a
@@ -561,8 +565,6 @@ export default function Home() {
                   <CheckCircle className="w-3.5 h-3.5 text-emerald-500/60" />
                   Ollama recommended for local AI — <a href="https://ollama.ai" target="_blank" rel="noreferrer" className="text-emerald-400/70 hover:text-emerald-400 underline">ollama.ai</a>
                 </span>
-                <span className="text-white/15">·</span>
-                <span>No Docker · No Node · No Python required</span>
                 <span className="text-white/15">·</span>
                 <span>Config lives at <span className="text-white/50">~/.lsoa/config.env</span></span>
               </div>
@@ -632,8 +634,19 @@ export default function Home() {
 
           <div className="mb-14">
             <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">INSTALLATION</p>
-            <h2 className="text-4xl font-bold mb-3">Install and activate it on your machine</h2>
-            <p className="text-white/50 text-lg">Four steps from local deployment to the reconciled Guardian Hub view.</p>
+            <h2 className="text-4xl font-bold mb-3">Install Jacob on your desktop</h2>
+            <p className="text-white/55 text-lg mb-4">These are the package paths under review. This page does not provide an approved Jacob desktop download.</p>
+            <p className="text-white/65 text-sm">Ask your organization’s software administrator for the approved package, checksum manifest, and matching install instructions.</p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3 mb-10">
+            {DESKTOP_TARGETS.map(({ name, package: media, instructions }) => (
+              <article key={name} className="rounded-xl border border-white/10 bg-white/3 p-5">
+                <h3 className="font-semibold text-lg">{name}</h3>
+                <p className="text-emerald-300 text-sm mt-1">{media}</p>
+                <p className="mt-3 text-white/65 text-sm leading-relaxed">{instructions}</p>
+              </article>
+            ))}
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
@@ -683,15 +696,26 @@ export default function Home() {
           <div className="mt-8 flex items-center gap-3 p-4 border border-emerald-500/20 bg-emerald-500/6 rounded-xl">
             <Download className="w-4 h-4 text-emerald-400 flex-shrink-0" />
             <p className="text-sm text-white/60 flex-1">
-              All platform installers — macOS, Windows, Linux, and Raspberry Pi — are above in the{' '}
+              Need to prepare an environment separately? See the{' '}
               <button
                 onClick={() => document.getElementById('download')?.scrollIntoView({ behavior: 'smooth' })}
                 className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/40"
               >
-                Download section
+                bootstrap downloads
               </button>.
             </p>
           </div>
+          <aside className="mt-6 p-5 rounded-xl border border-white/10 bg-white/3">
+            <h3 className="font-semibold">CMMC guidance and SpiderClaw</h3>
+            <p className="mt-2 text-white/65 text-sm leading-relaxed">
+              Jacob’s CMMC guidance is under review. Use it to find references and prepare for human review,
+              not to certify compliance, make assessment decisions, or authorize sharing controlled data.
+              Installing Jacob does not install or activate SpiderClaw.
+            </p>
+            <a href="/guardianposse-grid/spiderclaw-standalone" className="mt-3 inline-block text-sm text-emerald-400 underline underline-offset-4 hover:text-emerald-300">
+              Review SpiderClaw’s separate Linux installation and verification steps
+            </a>
+          </aside>
         </div>
       </section>
 
@@ -705,9 +729,9 @@ export default function Home() {
             <p className="text-white/50 text-lg">Click any connection to see exactly how it works and what key it needs.</p>
           </div>
 
-          <div className="grid lg:grid-cols-5 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
             {/* connection selector */}
-            <div className="lg:col-span-2 flex flex-col gap-2">
+            <div className="lg:col-span-2 min-w-0 flex flex-col gap-2">
               {CONNECTIONS.map((c, i) => {
                 const colors: Record<string, string> = {
                   primary: 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400',
@@ -742,7 +766,7 @@ export default function Home() {
               initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.25 }}
-              className="lg:col-span-3 p-7 border border-white/10 bg-white/3 rounded-xl flex flex-col gap-5"
+              className="lg:col-span-3 min-w-0 p-5 sm:p-7 border border-white/10 bg-white/3 rounded-xl flex flex-col gap-5"
             >
               <div className="flex items-center gap-3">
                 <span className="text-white/60">{conn.icon}</span>
@@ -1014,7 +1038,7 @@ export default function Home() {
               {
                 role: 'CMMC Practitioner',
                 pain: 'You spend hours manually documenting access control and audit events.',
-                gain: 'Every agent action auto-maps to a CMMC practice. The evidence writes itself.',
+                gain: 'Use available records and references to prepare evidence for human review.',
                 color: 'blue',
               },
               {
@@ -1088,7 +1112,7 @@ export default function Home() {
               },
               {
                 q: 'How is this different from just using ChatGPT?',
-                a: 'ChatGPT runs in a browser tab — your data goes to OpenAI, actions are not logged to your compliance system, and there is no audit trail. LSOA runs on your machine, keeps your data local, maps every action to your CMMC or NIST controls, and gives you a signed evidence log. It is the difference between using a tool and owning the proof that you used it correctly.',
+                a: 'Jacob is designed for a local desktop workflow with a local model. Review the connections you enable, which actions generate records, and what your version can export before using it for compliance evidence.',
               },
               {
                 q: 'Can it run on an air-gapped machine?',
@@ -1100,7 +1124,7 @@ export default function Home() {
               },
               {
                 q: 'Where does CMMC evidence actually live?',
-                a: 'On your machine first, then synced to your Guardian Hub dashboard if you connect the relay. In the Hub, the LSOA dashboard shows your full action history, which CMMC 2.0 L2 practices each action satisfies, and a chain-integrity status. You can export as JSONL or JSON any time.',
+                a: 'Review available local records first. If you configure the Hub relay, confirm which records arrived and which exports your version supports. A suggested CMMC mapping is not evidence that a practice has been satisfied.',
               },
               {
                 q: 'What happens to my data?',
