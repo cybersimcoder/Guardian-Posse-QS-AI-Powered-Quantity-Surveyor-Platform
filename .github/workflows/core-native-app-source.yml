@@ -30,3 +30,9 @@ jobs:
             -o "$stage/GuardianPosseHub"
           test "$(/usr/bin/lipo -archs "$stage/GuardianPosseHub")" = arm64
           echo "Compiled ARM64 source only. App launch, owner proof, Developer ID signing, notarization and native acceptance NOT_RUN."
+          /usr/bin/xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 \
+            -D GP_PREFLIGHT_TEST -module-cache-path "$stage/module-cache" \
+            scripts/offline/core-release/native-app/GuardianPosseHub.swift \
+            scripts/offline/core-release/tests/first-launch-preflight.swift \
+            -o "$stage/preflight-fixture"
+          "$stage/preflight-fixture"

@@ -181,7 +181,9 @@ test("mock Mac compiler builds exactly one core app with pinned source and revie
   assert.deepEqual(inspectResources(path.join(app, "Resources"), f.source).files, before);
   assert.deepEqual(inspectResources(f.input, f.source).files, before);
   assert.deepEqual(fs.readdirSync(path.join(app, "MacOS")), ["GuardianPosseHub"]);
-  assert.match(fs.readFileSync(path.join(app, "Info.plist"), "utf8"), /com.guardianposse.hub/);
+  const plist = fs.readFileSync(path.join(app, "Info.plist"), "utf8");
+  assert.match(plist, /com.guardianposse.hub/);
+  assert.ok(plist.includes("<key>GPFirstInstallFrontendProducts</key><array><string>toy</string></array>"));
   assert.equal(calls.length, 2);
   assert.equal(calls[0][0], "/usr/bin/xcrun");
   assert.ok(calls[0][1].includes("arm64-apple-macosx12.0"));
@@ -220,6 +222,13 @@ test("staged launcher source mutation is detected after the compiler returns", t
   const f = fixture(t), output = path.join(f.root, "swift-drift");
   const run = compilerFixture([], () => fs.appendFileSync(path.join(output, "build/GuardianPosseHub.swift"), "// changed"));
   assert.throws(() => buildNativeApp({ ...f.options, mode: "build", output }, run, mac), /STAGED_LAUNCHER_SOURCE_DRIFT/);
+});
+
+test("staged frontend checklist drift prevents a completed build receipt", t => {
+  const f = fixture(t), output = path.join(f.root, "checklist-drift");
+  const run = compilerFixture([], () => fs.appendFileSync(
+    path.join(output, "mac/GuardianPosseHub.app/Contents/Info.plist"), "\n"));
+  assert.throws(() => buildNativeApp({ ...f.options, mode: "build", output }, run, mac), /STAGED_APP_METADATA_DRIFT/);
 });
 
 test("native app boundary remains explicit, owner-authenticated, silent and non-activating in source", () => {
