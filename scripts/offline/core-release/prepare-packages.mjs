@@ -61,7 +61,7 @@ function exactKeys(value, keys) {
   "UNEXPECTED_REVIEW_FIELDS");
 }
 
-export function inspectPackageInputs(input, reviewedLinks) {
+export function inspectPackageInputs(input, reviewedLinks, isolated = false) {
   const root = realDirectory(input), files = [], links = [], names = new Set();
   let total = 0, linkReads = 0, entries = 0;
   insist(JSON.stringify(fs.readdirSync(root).sort()) === JSON.stringify(["mac", "pi-fleet-agent"]),
@@ -84,7 +84,7 @@ export function inspectPackageInputs(input, reviewedLinks) {
     const full = path.join(root, relative), stat = fs.lstatSync(full);
     if (stat.isSymbolicLink()) {
       insist(reviewedLinks !== undefined, "LINKED_INPUT_REFUSED");
-      const link = inspectPackageLink(root, relative, HUB);
+      const link = inspectPackageLink(root, relative, HUB, isolated);
       links.push(link.row); linkReads += link.manifestBytes;
       insist(total + linkReads <= 2 * 1024 ** 3, "INPUT_BYTE_LIMIT");
     } else if (stat.isDirectory()) {
@@ -93,6 +93,7 @@ export function inspectPackageInputs(input, reviewedLinks) {
       insist(children.length > 0, "EMPTY_INPUT_DIRECTORY");
       for (const child of children) walk(`${relative}/${child}`);
     } else {
+      insist(!isolated || stat.nlink === 1, "ISOLATED_PACKAGE_HARDLINK_REFUSED");
       const { bytes, mode } = readRegular(full, 512 * 1024 * 1024);
       total += bytes.length;
       insist(total + linkReads <= 2 * 1024 ** 3, "INPUT_BYTE_LIMIT");
@@ -101,7 +102,7 @@ export function inspectPackageInputs(input, reviewedLinks) {
   }
   for (const name of ["mac", "pi-fleet-agent"]) walk(name);
   files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-  if (reviewedLinks !== undefined) verifyPackageLinks(root, links, reviewedLinks, files);
+  if (reviewedLinks !== undefined) verifyPackageLinks(root, links, reviewedLinks, files, isolated);
   const required = [LAUNCHER, MAC_NODE, `${APP}/Contents/Info.plist`,
     `${HUB}/artifacts/api-server/dist/index.mjs`, `${HUB}/lib/nucleus-sdk/dist/index.js`,
     "pi-fleet-agent/pi-fleet-agent.mjs", "pi-fleet-agent/install-pi-fleet-agent.sh", PI_NODE,
@@ -132,9 +133,10 @@ function reviewedInputs({ input, review, reviewSha256, expectedSource }) {
   const { bytes } = readRegular(reviewPath, 32 * 1024 * 1024);
   insist(sha256(bytes) === reviewSha256, "REVIEW_HASH_MISMATCH");
   const declared = JSON.parse(bytes);
-  const linked = declared.schema === "gp.core-package-linked-input-review.v1";
+  const isolated = declared.schema === "gp.core-package-isolated-input-review.v1";
+  const linked = isolated || declared.schema === "gp.core-package-linked-input-review.v1";
   exactKeys(declared, ["schema", "sourceCommit", "version", "runtimeRequirements", "files",
-    ...(linked ? ["links"] : [])]);
+    ...(linked ? ["links"] : []), ...(isolated ? ["rootLockSha256"] : [])]);
   insist((linked || declared.schema === "gp.core-package-input-review.v1") &&
     declared.sourceCommit === expectedSource && /^\d+\.\d+\.\d+$/.test(declared.version),
   "REVIEW_SOURCE_VERSION_OR_SCHEMA_MISMATCH");
@@ -150,13 +152,22 @@ function reviewedInputs({ input, review, reviewSha256, expectedSource }) {
       /^[0-9a-f]{64}$/.test(file.sha256) && [0o644, 0o755].includes(file.mode),
     "INVALID_REVIEW_FILE");
   }
-  const inspected = inspectPackageInputs(input, linked ? declared.links : undefined);
+  const inspected = inspectPackageInputs(input, linked ? declared.links : undefined, isolated);
+  if (isolated) {
+    insist(/^[a-f0-9]{64}$/.test(declared.rootLockSha256 ?? "") &&
+      inspected.files.find(file => file.path === `${HUB}/pnpm-lock.yaml`)?.sha256 === declared.rootLockSha256,
+    "ISOLATED_PACKAGE_LOCK_BINDING_REQUIRED");
+    insist([`${HUB}/package.json`, `${HUB}/pnpm-workspace.yaml`,
+      `${HUB}/node_modules/.pnpm/lock.yaml`, `${HUB}/artifacts/api-server/dist/aiEscapeSimulationWorker.mjs`,
+      `${APP}/Contents/Resources/runtime/LICENSE`].every(name =>
+      inspected.files.some(file => file.path === name && file.size > 0)), "ISOLATED_PACKAGE_INPUTS_REQUIRED");
+  }
   insist(!within(inspected.root, reviewPath), "REVIEW_MUST_BE_OUTSIDE_PAYLOAD");
   const normalized = declared.files.map(({ path: name, size, sha256: hash, mode }) =>
     ({ path: name, size, sha256: hash, mode }));
   insist(JSON.stringify(inspected.files) === JSON.stringify(normalized),
     "EXACT_REVIEWED_FILE_SET_MISMATCH");
-  return { ...inspected, declared, linked };
+  return { ...inspected, declared, linked, isolated };
 }
 
 export function preparePackages(options, run = (file, args) => execFileSync(file, args, {
@@ -177,6 +188,8 @@ export function preparePackages(options, run = (file, args) => execFileSync(file
     signingPerformed: false, appExecuted: false, servicesChanged: false,
     installed: false, published: false, releaseReady: false,
     ...(inspected.linked ? { resourceLinkCount: inspected.links.length } : {}),
+    ...(inspected.isolated ? { isolatedLayoutReview: true,
+      rootLockSha256: inspected.declared.rootLockSha256 } : {}),
   };
   if (options.mode === "plan") return report;
   insist(typeof options.output === "string", "FRESH_OUTPUT_REQUIRED");
@@ -207,7 +220,7 @@ export function preparePackages(options, run = (file, args) => execFileSync(file
       fs.symlinkSync(link.target, destination);
     }
     const links = inspected.linked ? inspected.declared.links : undefined;
-    insist(JSON.stringify(inspectPackageInputs(payload, links).files) === JSON.stringify(inspected.files),
+    insist(JSON.stringify(inspectPackageInputs(payload, links, inspected.isolated).files) === JSON.stringify(inspected.files),
       "STAGED_FILE_SET_MISMATCH");
     const pi = path.join(output, "pi-fleet-agent-linux-arm64.tar.gz");
     run("/usr/bin/tar", ["-czf", pi, "-C", payload, "pi-fleet-agent"]);
@@ -228,8 +241,8 @@ export function preparePackages(options, run = (file, args) => execFileSync(file
         "--install-location", "/Applications", mac]);
       artifacts.push({ file: path.basename(mac), ...artifact(mac) });
     }
-    insist(JSON.stringify(inspectPackageInputs(inspected.root, links).files) === JSON.stringify(inspected.files) &&
-      JSON.stringify(inspectPackageInputs(payload, links).files) === JSON.stringify(inspected.files),
+    insist(JSON.stringify(inspectPackageInputs(inspected.root, links, inspected.isolated).files) === JSON.stringify(inspected.files) &&
+      JSON.stringify(inspectPackageInputs(payload, links, inspected.isolated).files) === JSON.stringify(inspected.files),
     "INPUT_OR_STAGE_CHANGED_DURING_PACKAGING");
     insist(sha256(readRegular(path.resolve(options.review), 32 * 1024 * 1024).bytes) === options.reviewSha256,
       "PACKAGE_REVIEW_DRIFT");

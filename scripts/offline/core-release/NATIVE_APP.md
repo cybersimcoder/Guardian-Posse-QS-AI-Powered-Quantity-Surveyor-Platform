@@ -147,6 +147,43 @@ commands; no retained Mac candidate, native dependency graph, signing or target
 startup was qualified. The old frozen-workspace native entry still refuses.
 Future Mac execution requires its own reviewed source/tool closure and consent.
 
+## Separately reviewed isolated-store resources
+
+The source consumer also recognizes a **distinct**, externally hash-pinned
+`gp.native-hub-isolated-resource-review.v1` review. It has exactly `schema`,
+`sourceCommit`, `version`, `macOSRequirements`, `files`, `links` and
+`rootLockSha256`. The root-lock hash must match both the clean pinned source's
+`pnpm-lock.yaml` and the inventoried `hub/pnpm-lock.yaml`. This schema takes no
+`candidate` option. It is a fresh full resource declaration, not a renamed
+prototype, its receipt, or a grant inherited from PR123's store-copy approval.
+
+Each link has the five fields described above plus `kind`, which is exactly
+`WORKSPACE_PACKAGE` or `VIRTUAL_STORE_PACKAGE`. Workspace targets remain inside
+the Hub and outside node_modules. Virtual-store targets must be real directories
+at `hub/node_modules/.pnpm/<snapshot>/node_modules/<package>`; the package name,
+manifest hash and semantic version must agree with the link and snapshot.
+Peer-qualified snapshot suffixes are permitted but do not establish peer or
+resolution correctness. Store-internal links cannot point back into workspace
+packages. Linked ancestors, chains, cycles, arbitrary aliases, escapes and
+hardlinked regular files are refused. All target manifests must be inventoried.
+
+This lane additionally requires the API worker, runtime LICENSE, root package
+and workspace manifests, and installed `.pnpm/lock.yaml`. These are presence and
+exact-byte checks, not proof the installed lock matches the selected graph.
+The existing file/privacy/architecture/limits/source/helper gates remain in
+force, including forbidden private filenames and empty-directory refusal.
+Consequently not every source-only prototype is an acceptable resource tree.
+No content exception is automatically imported and no dependency is silently
+dropped or flattened to pass. Review all retained content independently.
+
+The same exact inventories are checked in the input and newly copied app after
+the compiler returns. Reports retain `releaseReady=false` and do not claim
+runtime compatibility, install provenance or authenticated human review.
+Actual Mac build/launch needs separate approval. Synthetic tests preserve
+package geometry across app assembly and separately reviewed core staging;
+injected Apple tools and synthetic binaries are not native release media.
+The old default and mapped-workspace review schemas still refuse store targets.
+
 ## Two modes; future Mac operations require separate approval
 
 Implementation, CI and source review do not authorize running this on an owner's

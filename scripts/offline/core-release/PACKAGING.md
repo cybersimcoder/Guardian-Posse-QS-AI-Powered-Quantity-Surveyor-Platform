@@ -135,6 +135,38 @@ remain unchanged; this does not authorize replay of their historical procedures.
 Source fixtures exercise this path with mocked Apple commands, not real native
 media, signature validation, hardware or runtime acceptance.
 
+### Distinct isolated-store input review
+
+`gp.core-package-isolated-input-review.v1` is a separate source-reviewed input
+lane for the AppKit layout above, not the Python `app/` plus `hub-runtime/`
+interface below. It has the full core input-review fields plus `links` and
+`rootLockSha256`. Every file and link uses its **complete package-input path**.
+This full independently pinned review is required even when the app was built
+from a separately reviewed isolated resource tree; neither review approves the
+other. The delivered Hub root lock must match `rootLockSha256`. The source pin
+remains an external declaration here, not an independent build attestation.
+
+Links add exact `kind` (`WORKSPACE_PACKAGE` or `VIRTUAL_STORE_PACKAGE`) to the
+existing five-field records. Only the AppKit app's Hub may contain these links.
+Virtual-store targets must be canonical package directories under that Hub's
+`node_modules/.pnpm/<name@version[_peer-suffix]>/node_modules/<name>`, with matching
+name/version and inventoried target manifest. Store-internal links back to
+workspace packages, linked ancestors, chains, cycles, aliases, file links,
+external targets, and hardlinked files are refused. Pi and runtime links are
+still refused. Full file privacy, ownership, mode, bound and architecture checks
+remain active; no content-policy exception or automatic omission is introduced.
+The API worker, Node LICENSE, root package/workspace files and installed lock
+are required in addition to existing runtime entries. No graph/peer/ABI or
+opaque-content correctness is inferred from names, inventories or lock presence.
+
+The existing plan/stage/package modes select this lane only through that distinct
+review schema. Staging preserves exact reviewed link text and rechecks original
+and copied inventories. Package mode still verifies app metadata and the existing
+deep strict app signature before pkgbuild. No signing operation, host bypass,
+installer hooks, first-run setup or service activation is added. Existing
+default/linked schemas, Python builders, first-install gap and release gates
+are unchanged. This source integration is not permission to run it on a Mac.
+
 ## Three explicit modes
 
 These commands describe separately authorized future operations. Repository

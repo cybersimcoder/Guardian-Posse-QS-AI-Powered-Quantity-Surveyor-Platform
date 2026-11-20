@@ -6,8 +6,10 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { buildNativeApp, inspectResources, main } from "../build-native-app.mjs";
 import { inspectPackageLink } from "../reviewed-package-links.mjs";
+import { inspectPackageInputs, preparePackages } from "../prepare-packages.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const SOURCE = "scripts/offline/core-release/native-app/GuardianPosseHub.swift";
@@ -268,6 +270,209 @@ function linkedFixture(t) {
   f.saveCandidate();
   return { ...f, link: path.join(f.input, name) };
 }
+
+function isolatedFixture(t) {
+  const f = fixture(t);
+  const lock = "synthetic pinned lock, not a resolved dependency graph\n";
+  f.put(f.source, "pnpm-lock.yaml", lock);
+  git(f.source, "add", ".");
+  git(f.source, "-c", `user.name=${identity.name}`, "-c", `user.email=${identity.email}`,
+    "commit", "-qm", "Synthetic isolated lock");
+  f.options.expectedSource = f.declared.sourceCommit = git(f.source, "rev-parse", "HEAD");
+  for (const [name, bytes] of [
+    ["hub/pnpm-lock.yaml", lock], ["hub/package.json", '{"name":"synthetic-hub"}'],
+    ["hub/pnpm-workspace.yaml", "packages: [lib/*]"],
+    ["hub/node_modules/.pnpm/lock.yaml", lock],
+    ["runtime/LICENSE", "synthetic license"],
+    ["hub/artifacts/api-server/dist/aiEscapeSimulationWorker.mjs", "NOT_EXECUTED"],
+    ["hub/node_modules/.pnpm/@fixture+dep@1.2.3_peer@2.0.0/node_modules/@fixture/dep/package.json",
+      '{"name":"@fixture/dep","version":"1.2.3"}'],
+    ["hub/node_modules/.pnpm/@fixture+dep@1.2.3_peer@2.0.0/node_modules/@fixture/dep/index.js",
+      'throw Error("PAYLOAD_MUST_NOT_EXECUTE")'],
+    ["hub/lib/sdk/package.json", '{"name":"@fixture/sdk"}'],
+  ]) f.put(f.input, name, bytes);
+  const store = "hub/node_modules/.pnpm/@fixture+dep@1.2.3_peer@2.0.0/node_modules/@fixture/dep";
+  const link = "hub/node_modules/@fixture/dep";
+  const workspace = "hub/node_modules/@fixture/sdk";
+  for (const [name, target] of [[link, store], [workspace, "hub/lib/sdk"]]) {
+    fs.mkdirSync(path.dirname(path.join(f.input, name)), { recursive: true });
+    fs.symlinkSync(path.posix.relative(path.posix.dirname(name), target), path.join(f.input, name));
+  }
+  f.declared.schema = "gp.native-hub-isolated-resource-review.v1";
+  f.declared.rootLockSha256 = hash(lock);
+  f.refresh = () => {
+    f.declared.links = [link, workspace].sort().map(name => inspectPackageLink(f.input, name, "hub", true).row);
+    f.declared.files = inspectResources(f.input, f.source, f.declared.links, true).files;
+    f.save();
+  };
+  f.refresh();
+  return { ...f, link, store };
+}
+
+test("isolated review is read-only, source-lock-bound and requires separate native schema", t => {
+  const f = isolatedFixture(t), before = fs.readdirSync(f.root);
+  const plan = buildNativeApp(f.options, () => assert.fail("plan ran native tool"));
+  assert.equal(plan.isolatedLayoutReview, true);
+  assert.equal(plan.rootLockSha256, f.declared.rootLockSha256);
+  assert.equal(plan.resourceLinkCount, 2);
+  assert.equal(plan.releaseReady, false);
+  assert.deepEqual(fs.readdirSync(f.root), before);
+  assert.throws(() => inspectResources(f.input, f.source), /RESOURCE_LINK_REFUSED/);
+  assert.throws(() => inspectResources(f.input, f.source, f.declared.links), /PACKAGE_LINK_ESCAPE_OR_STORE_TARGET/);
+  assert.throws(() => buildNativeApp({ ...f.options, candidate: f.options.review }), /SEPARATE_MAPPED_CANDIDATE/);
+});
+
+test("isolated app mock preserves full store bytes and links without executing resources", t => {
+  const f = isolatedFixture(t), output = path.join(f.root, "isolated-app"), calls = [];
+  const result = buildNativeApp({ ...f.options, mode: "build", output }, compilerFixture(calls), mac);
+  const resources = path.join(output, "mac/GuardianPosseHub.app/Contents/Resources");
+  assert.deepEqual(inspectResources(resources, f.source, f.declared.links, true).files, f.declared.files);
+  assert.equal(fs.readlinkSync(path.join(resources, f.link)), fs.readlinkSync(path.join(f.input, f.link)));
+  assert.notEqual(fs.statSync(path.join(resources, f.store, "index.js")).ino,
+    fs.statSync(path.join(f.input, f.store, "index.js")).ino);
+  assert.equal(result.appExecuted, false); assert.equal(result.releaseReady, false);
+  assert.equal(result.developerIdSigningPerformed, false);
+  assert.deepEqual(calls.map(([command]) => command), ["/usr/bin/xcrun", "/usr/bin/plutil"]);
+});
+
+test("isolated review cannot relabel prototype output or add authority fields", t => {
+  for (const field of ["schema", "releaseReady"]) {
+    const f = isolatedFixture(t);
+    if (field === "schema") f.declared.schema = "gp.source-only.isolated-native-prototype-review.v1";
+    else f.declared.releaseReady = true;
+    f.save();
+    assert.throws(() => buildNativeApp(f.options), /INVALID_RESOURCE_REVIEW/);
+  }
+});
+
+test("isolated native review binds both pinned source and delivered root lock", t => {
+  const f = isolatedFixture(t);
+  f.declared.rootLockSha256 = "a".repeat(64); f.save();
+  assert.throws(() => buildNativeApp(f.options), /ISOLATED_SOURCE_LOCK_BINDING/);
+  const g = isolatedFixture(t);
+  g.put(g.input, "hub/pnpm-lock.yaml", "different lock"); g.refresh();
+  assert.throws(() => buildNativeApp(g.options), /ISOLATED_SOURCE_LOCK_BINDING/);
+});
+
+test("isolated native review requires worker, license and workspace metadata", t => {
+  for (const name of ["runtime/LICENSE", "hub/pnpm-workspace.yaml",
+    "hub/node_modules/.pnpm/lock.yaml", "hub/artifacts/api-server/dist/aiEscapeSimulationWorker.mjs"]) {
+    const f = isolatedFixture(t);
+    fs.unlinkSync(path.join(f.input, name)); f.refresh();
+    assert.throws(() => buildNativeApp(f.options), /ISOLATED_RUNTIME_INPUTS/);
+  }
+});
+
+test("isolated store package version and exact reviewed kind cannot be forged", t => {
+  const f = isolatedFixture(t);
+  f.put(f.input, `${f.store}/package.json`, '{"name":"@fixture/dep","version":"9.9.9"}');
+  assert.throws(() => buildNativeApp(f.options), /STORE_SNAPSHOT_IDENTITY/);
+  const g = isolatedFixture(t);
+  g.declared.links[0].kind = "WORKSPACE_PACKAGE"; g.save();
+  assert.throws(() => buildNativeApp(g.options), /EXACT_REVIEWED_PACKAGE_LINKS/);
+});
+
+test("isolated path refuses arbitrary store locations, linked targets, escapes and aliases", t => {
+  for (const target of ["../../../outside", "../../lib/sdk", "../dep", "/tmp"]) {
+    const f = isolatedFixture(t);
+    fs.unlinkSync(path.join(f.input, f.link)); fs.symlinkSync(target, path.join(f.input, f.link));
+    assert.throws(() => buildNativeApp(f.options));
+  }
+  const f = isolatedFixture(t);
+  fs.symlinkSync("node_modules/@fixture/dep", path.join(f.input, "hub/arbitrary-alias"));
+  assert.throws(() => buildNativeApp(f.options), /ONLY_REVIEWED_HUB_PACKAGE_LINKS/);
+});
+
+test("store-internal links cannot target workspace packages", t => {
+  const f = isolatedFixture(t), name = `${f.store}/node_modules/@fixture/sdk`;
+  fs.mkdirSync(path.dirname(path.join(f.input, name)), { recursive: true });
+  fs.symlinkSync(path.posix.relative(path.posix.dirname(name), "hub/lib/sdk"), path.join(f.input, name));
+  assert.throws(() => buildNativeApp(f.options), /PACKAGE_LINK_ESCAPE_OR_STORE_TARGET/);
+});
+
+test("isolated files cannot be hardlinked and private path refusals remain active", t => {
+  const f = isolatedFixture(t);
+  fs.linkSync(path.join(f.input, f.store, "index.js"), path.join(f.root, "external-hardlink"));
+  assert.throws(() => buildNativeApp(f.options), /ISOLATED_RESOURCE_HARDLINK/);
+  const g = isolatedFixture(t);
+  g.put(g.input, `${g.store}/identity.pem`, "synthetic forbidden path");
+  assert.throws(() => buildNativeApp(g.options), /PRIVATE_RESOURCE/);
+});
+
+test("isolated compile-time input, review and output drift preserves stopped stage", t => {
+  for (const kind of ["input", "output", "review"]) {
+    const f = isolatedFixture(t), output = path.join(f.root, "drift");
+    const mutate = () => {
+      if (kind === "review") fs.appendFileSync(f.options.review, " ");
+      else {
+        const root = kind === "input" ? f.input :
+          path.join(output, "mac/GuardianPosseHub.app/Contents/Resources");
+        fs.appendFileSync(path.join(root, f.store, "index.js"), "changed");
+      }
+    };
+    assert.throws(() => buildNativeApp({ ...f.options, mode: "build", output },
+      compilerFixture([], mutate), mac));
+    assert.equal(JSON.parse(fs.readFileSync(path.join(output, "native-app-build-receipt.json"))).status,
+      "NATIVE_APP_BUILD_STOPPED_PRESERVE_OUTPUT");
+  }
+});
+
+test("isolated store dependency links preserve package identity without linked ancestors or cycles", t => {
+  const f = isolatedFixture(t), peer = "hub/node_modules/.pnpm/peer@2.0.0/node_modules/peer";
+  f.put(f.input, `${peer}/package.json`, '{"name":"peer","version":"2.0.0"}');
+  const name = `${f.store}/node_modules/peer`, full = path.join(f.input, name);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.symlinkSync(path.posix.relative(path.posix.dirname(name), peer), full);
+  f.declared.links.push(inspectPackageLink(f.input, name, "hub", true).row);
+  f.declared.links.sort((a, b) => a.path.localeCompare(b.path, "en"));
+  f.declared.files = inspectResources(f.input, f.source, f.declared.links, true).files; f.save();
+  assert.equal(buildNativeApp(f.options).resourceLinkCount, 3);
+  fs.unlinkSync(full); fs.symlinkSync("peer", full);
+  assert.throws(() => buildNativeApp(f.options), /PACKAGE_LINK_ESCAPE_OR_STORE_TARGET/);
+  fs.unlinkSync(full);
+  fs.symlinkSync(path.posix.relative(path.posix.dirname(name), peer), full);
+  const target = path.join(f.input, peer);
+  fs.renameSync(target, path.join(f.root, "moved-peer"));
+  fs.symlinkSync(path.join(f.root, "moved-peer"), target);
+  assert.throws(() => buildNativeApp(f.options), /PACKAGE_LINK|UNSAFE_DIRECTORY/);
+});
+
+test("isolated app output composes into separately reviewed package staging without payload execution", t => {
+  const f = isolatedFixture(t);
+  const { products } = createRequire(import.meta.url)("../../mac-isolated-build-source.cjs");
+  for (const product of products(repo)) f.put(f.input, `hub/${product.output}/index.html`, "SYNTHETIC_FRONTEND");
+  f.refresh();
+  const appOutput = path.join(f.root, "app-output"), calls = [];
+  buildNativeApp({ ...f.options, mode: "build", output: appOutput }, compilerFixture(calls), mac);
+  const input = path.join(f.root, "package-input");
+  fs.mkdirSync(input);
+  fs.cpSync(path.join(appOutput, "mac"), path.join(input, "mac"), { recursive: true, verbatimSymlinks: true });
+  f.put(input, "pi-fleet-agent/pi-fleet-agent.mjs", "SYNTHETIC_NOT_EXECUTED");
+  f.put(input, "pi-fleet-agent/install-pi-fleet-agent.sh", "#!/bin/sh\nexit 1\n", 0o755);
+  const elf = Buffer.alloc(64);
+  Buffer.from([0x7f, 0x45, 0x4c, 0x46, 2, 1]).copy(elf);
+  elf.writeUInt16LE(3, 16); elf.writeUInt16LE(183, 18);
+  f.put(input, "pi-fleet-agent/runtime/bin/node", elf, 0o755);
+  const prefix = "mac/GuardianPosseHub.app/Contents/Resources/";
+  const links = f.declared.links.map(row => ({ ...row, path: prefix + row.path }));
+  const declared = { schema: "gp.core-package-isolated-input-review.v1",
+    sourceCommit: f.options.expectedSource, version: "1.0.0",
+    rootLockSha256: f.declared.rootLockSha256,
+    runtimeRequirements: { macOS: ["synthetic only"], linuxArm64: ["synthetic only"] },
+    files: inspectPackageInputs(input, links, true).files, links };
+  const review = path.join(f.root, "package-review.json"), bytes = JSON.stringify(declared);
+  fs.writeFileSync(review, bytes, { mode: 0o600 });
+  const output = path.join(f.root, "package-output");
+  const report = preparePackages({ mode: "stage", input, review, reviewSha256: hash(bytes),
+    expectedSource: f.options.expectedSource, output });
+  assert.equal(report.releaseReady, false); assert.equal(report.appExecuted, false);
+  assert.equal(report.signingPerformed, false);
+  assert.deepEqual(inspectPackageInputs(path.join(output, "payload"), links, true).files, declared.files);
+  assert.equal(fs.readlinkSync(path.join(output, "payload", prefix + f.link)),
+    fs.readlinkSync(path.join(f.input, f.link)));
+  assert.throws(() => preparePackages({ mode: "plan", input, review: f.options.review,
+    reviewSha256: f.options.reviewSha256, expectedSource: f.options.expectedSource }), /UNEXPECTED_REVIEW_FIELDS/);
+});
 
 test("linked plan requires separate resource review and exact candidate without running or writing", t => {
   const f = linkedFixture(t), before = fs.readdirSync(f.root);
