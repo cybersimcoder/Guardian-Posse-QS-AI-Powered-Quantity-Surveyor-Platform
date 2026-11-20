@@ -1,6 +1,6 @@
 {
-  "packVersion": "2026.2.0",
-  "packHash": "5349c67c2d7bf1c475b79308ec2a27c36338c54ade2f6900086aa98dd76c9a66",
+  "packVersion": "2026.2.1",
+  "packHash": "2666cd53fa686056c2f45f4dafd465db08ba12230a77908ec84dfbca8d724bd8",
   "title": "LSOA Curated Local Regulation and Platform Governance Excerpt Pack",
   "status": "Curated reference excerpts from regulations and approved platform documents; not complete source text, a compliance determination, or authoritative advice.",
   "sources": [
@@ -189,10 +189,10 @@
       "scope": "Platform governance, operator approval, installation and execution",
       "versionOrStatus": "Approved platform document excerpt; check the current runbook before deployment",
       "documentPath": "docs/offline-deployment/SOVEREIGN-PACKAGE.md",
-      "documentSha256": "054d8b905ac97554ad79a44395d7fde90b7863c82ecf4554be74ab47ed7989a4",
+      "documentSha256": "0b2cb9bf3c00932301661e93613db50f1f57f58c1ff4c295fe7932e13b627d23",
       "contentExcerpt": "Online mode remains plan-only because this hub has no safe managed online executor. It never silently falls back to the offline installer.",
       "keywords": ["platform", "governance", "sovereign", "installer", "online", "offline", "deployment", "hub"],
-      "sourceHash": "4f32a465dab85a1f5994b9b82cbc8f45dde0f6d052a66b06549c88668bce728b"
+      "sourceHash": "a0d4e5b6a079c820b99f7d6b7a4953db79cf2d3e1c7f515f733a4628b0f7508d"
     },
     {
       "sourceId": "gp-model-training-boundary",

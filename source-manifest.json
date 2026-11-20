@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "716ba8301ebf8b88e21fdbb06fdf8739e17327fd",
+  "workspaceCommit": "0fc3df247bbba899d91b2e1159ed1db0058f44ac",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "26e2223d36be6a85fdd31b0d8fd870701b0b504f3f47b7b69c3457c80d52918f",
+  "inventorySha256": "ba13c3e9864dc901ec3d46754287435f1b1b712dae810754689181af2ae0fa9c",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -38021,8 +38021,8 @@
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/home.tsx",
       "mode": "100644",
-      "bytes": 64183,
-      "sha256": "8612fd4eb45674b57e848380e4ba2dbcaccddc5f1420a33280146f153a1dfcbc"
+      "bytes": 65814,
+      "sha256": "b44fae9aadeb6bb4ff5d72a0ec75d111229855856fed588f2bc2006fc3ee2a31"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/not-found.tsx",
@@ -39936,7 +39936,7 @@
       "path": "desktop/lsoa-agent/regulations/regulation-pack.json",
       "mode": "100644",
       "bytes": 11399,
-      "sha256": "191f43be6c11ad346221bd365af3b7dde367bf4679908aefc2a0ef5e212dc834"
+      "sha256": "28a02ecccd914c92a1b2ef9b95044058b530075ca5902acc41ba20a768c16e27"
     },
     {
       "path": "desktop/lsoa-agent/scripts/approve-trained-model.mjs",
