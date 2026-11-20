@@ -39,7 +39,11 @@ It checks metadata at the two conventional Hub roots in the user's home, the
 Hub/tray LaunchAgent plist paths, the managed document custody location, five
 expected runtime files and the frontend entry pages listed by the builder in
 bundle metadata. Missing or invalid frontend metadata is reported as unknown,
-not as successful inspection. It does not read the inspected files or run any
+not as successful inspection. The builder also records the reviewed resource
+layout. The linked and isolated layouts require the compiled worker and runtime
+license; the isolated layout also requires the Hub manifests and both lockfiles.
+Missing or unknown layout metadata leaves those checks unverified. The preflight
+does not read the inspected files or run any
 helper. Linked or uninspectable paths remain unknown. A missing marker does not
 rule out another root, user or live service. Bundled file presence proves
 neither integrity nor dependency closure; PostgreSQL, Ollama/model bytes, proof

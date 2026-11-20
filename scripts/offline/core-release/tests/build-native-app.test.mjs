@@ -184,6 +184,7 @@ test("mock Mac compiler builds exactly one core app with pinned source and revie
   const plist = fs.readFileSync(path.join(app, "Info.plist"), "utf8");
   assert.match(plist, /com.guardianposse.hub/);
   assert.ok(plist.includes("<key>GPFirstInstallFrontendProducts</key><array><string>toy</string></array>"));
+  assert.ok(plist.includes("<key>GPFirstInstallResourceLayout</key><string>flat</string>"));
   assert.equal(calls.length, 2);
   assert.equal(calls[0][0], "/usr/bin/xcrun");
   assert.ok(calls[0][1].includes("arm64-apple-macosx12.0"));
@@ -335,6 +336,8 @@ test("isolated app mock preserves full store bytes and links without executing r
   const f = isolatedFixture(t), output = path.join(f.root, "isolated-app"), calls = [];
   const result = buildNativeApp({ ...f.options, mode: "build", output }, compilerFixture(calls), mac);
   const resources = path.join(output, "mac/GuardianPosseHub.app/Contents/Resources");
+  assert.ok(fs.readFileSync(path.join(resources, "../Info.plist"), "utf8")
+    .includes("<key>GPFirstInstallResourceLayout</key><string>isolated</string>"));
   assert.deepEqual(inspectResources(resources, f.source, f.declared.links, true).files, f.declared.files);
   assert.equal(fs.readlinkSync(path.join(resources, f.link)), fs.readlinkSync(path.join(f.input, f.link)));
   assert.notEqual(fs.statSync(path.join(resources, f.store, "index.js")).ino,
@@ -565,6 +568,8 @@ test("mock native build preserves reviewed package geometry and never upgrades r
   const f = linkedFixture(t), output = path.join(f.root, "linked-app"), calls = [];
   const result = buildNativeApp({ ...f.options, mode: "build", output }, compilerFixture(calls), mac);
   const resources = path.join(output, "mac/GuardianPosseHub.app/Contents/Resources");
+  assert.ok(fs.readFileSync(path.join(resources, "../Info.plist"), "utf8")
+    .includes("<key>GPFirstInstallResourceLayout</key><string>linked</string>"));
   assert.equal(fs.readlinkSync(path.join(resources, "hub/node_modules/@fixture/sdk")), "../../lib/nucleus-sdk");
   assert.deepEqual(inspectResources(resources, f.source, f.declared.links).files, f.declared.files);
   assert.equal(result.resourceLinkCount, 1); assert.equal(result.releaseReady, false);
