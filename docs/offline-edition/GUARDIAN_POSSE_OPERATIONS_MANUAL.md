@@ -49,6 +49,35 @@ in this manual do not grant installation, database, stop/start or cutover author
 
 # Part I — Installation & commissioning
 
+## I-00. Pick the installation test and verify the input
+
+**Readiness snapshot — 2026-11-19:** the
+[canonical `master` commit reviewed for this handoff](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/commit/c65b42c8301ca8180a6ede61eb4d5e9f44d72b49)
+had passing GitHub checks and Vercel status. Recheck the live commit at I-02.
+This is source evidence, not an approved installer or a target result.
+
+| Test | Input and instructions | Stop condition |
+|---|---|---|
+| Read-only source rehearsal | Use the canonical commit review at I-02 and source staging at I-03. Identify the target and any existing Hub state at I-04. Use an unoccupied staging directory and stop before prerequisite provisioning or installation. | Source pin mismatch, unknown service ownership, or any occupied destination. |
+| Source-based commissioning rehearsal | Only on a separately approved clean Apple Silicon test Mac, follow I-01 through I-05, then I-07 through I-13. Skip I-06 on a fresh target. For strict offline, use I-05's same-target preparation and reverify the source pin before I-07. | No approved exact commit or target, missing offline prerequisites, or existing Hub state. Do not use the fresh path to migrate a working Mac. |
+| Signed package installation test | **BLOCKED — no verified installer download for this handoff.** Obtain the exact package link from the approved release custodian, the independently trusted checksum and signer reference, and the test target approval. Verify the package, notarization staple, and Gatekeeper decision using [the exact final-package validation instructions](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/blob/c65b42c8301ca8180a6ede61eb4d5e9f44d72b49/scripts/offline/core-release/PACKAGING.md#exact-final-package-validation) before opening it. | Missing package, trust input, or a failed verification. Do not substitute a preview, an unsigned build, or unrelated release assets. |
+
+The packaging work is still in the open draft stack beginning with
+[PR119](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/119).
+Review [native packaging inputs (PR124)](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/124),
+[first-launch preflight (PR125)](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/125),
+and [layout checks (PR126)](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/126)
+as source changes only. Do not use these branches as the production install source.
+The current AppKit package design places a launcher in `/Applications`; it does
+not provision or enroll a fresh Hub. A successful package install and a clean-Hub
+commissioning pass are separate results.
+
+On a test failure, save the target OS/architecture, exact source or package
+identity, first failing step, and redacted evidence in the private site record.
+Leave the test **BLOCKED** or **FAILED**; do not repeat setup, reset identities,
+or stop unrelated services to make a check pass. No download or execution
+authorization is granted by this section.
+
 ## I-01. Establish the site card and change authority
 
 Start **NOT_STARTED**. Use **IN_PROGRESS / PASS / BLOCKED / FAILED** per item.
