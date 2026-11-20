@@ -5,6 +5,10 @@ import Cocoa
 #endif
 
 enum FirstLaunchPreflight {
+    private enum ResourceLayout: String {
+        case flat, linked, isolated
+    }
+
     enum Observation: Equatable {
         case present, absent, unknown
     }
@@ -14,6 +18,7 @@ enum FirstLaunchPreflight {
         let missingPayload: [String]
         let unreadablePayload: [String]
         let frontendListAvailable: Bool
+        let resourceLayoutAvailable: Bool
 
         var message: String {
             let occupancy: String
@@ -38,7 +43,11 @@ enum FirstLaunchPreflight {
             }
             if !frontendListAvailable {
                 lines.append("The bundled frontend checklist is missing or invalid; frontend files were not checked.")
-            } else if missingPayload.isEmpty && unreadablePayload.isEmpty {
+            }
+            if !resourceLayoutAvailable {
+                lines.append("The bundled resource layout is missing or unknown; layout-specific files were not checked.")
+            }
+            if frontendListAvailable && resourceLayoutAvailable && missingPayload.isEmpty && unreadablePayload.isEmpty {
                 lines.append("Expected bundled files were found. File presence does not verify signatures or runtime compatibility.")
             }
             lines.append("Offline prerequisites remain unverified: PostgreSQL, Ollama and model bytes, proof tooling, and the full runtime dependency closure. Ports, enrollment and recovery were not checked. No setup was run.")
@@ -68,7 +77,7 @@ enum FirstLaunchPreflight {
         return .present
     }
 
-    static func inspect(home: URL, resources: URL?, frontends: [String]?) -> Report {
+    static func inspect(home: URL, resources: URL?, frontends: [String]?, layout: String?) -> Report {
         let markers = [
             "GuardianPosseHub",
             "GuardianPosseHub-fresh",
@@ -85,6 +94,21 @@ enum FirstLaunchPreflight {
             ("Owner helper", "hub/scripts/offline/mac-owner-access.mjs", false),
             ("Owner protocol", "hub/scripts/offline/macOwnerProtocol.cjs", false)
         ]
+        let resourceLayout = layout.flatMap(ResourceLayout.init(rawValue:))
+        if resourceLayout == .linked || resourceLayout == .isolated {
+            files += [
+                ("Compiled API worker", "hub/artifacts/api-server/dist/aiEscapeSimulationWorker.mjs", false),
+                ("Node runtime license", "runtime/LICENSE", false)
+            ]
+        }
+        if resourceLayout == .isolated {
+            files += [
+                ("Hub package manifest", "hub/package.json", false),
+                ("Hub workspace manifest", "hub/pnpm-workspace.yaml", false),
+                ("Hub root lockfile", "hub/pnpm-lock.yaml", false),
+                ("Installed pnpm lockfile", "hub/node_modules/.pnpm/lock.yaml", false)
+            ]
+        }
         let validFrontends: [String]? = frontends.flatMap { names in
             guard !names.isEmpty, names.count <= 32, Set(names).count == names.count,
                   names.allSatisfy({ name in
@@ -107,7 +131,7 @@ enum FirstLaunchPreflight {
             }
         }
         return Report(existingHub: occupancy, missingPayload: missing, unreadablePayload: unknown,
-                      frontendListAvailable: validFrontends != nil)
+                      frontendListAvailable: validFrontends != nil, resourceLayoutAvailable: resourceLayout != nil)
     }
 }
 
@@ -169,7 +193,9 @@ final class HubDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let report = FirstLaunchPreflight.inspect(home: FileManager.default.homeDirectoryForCurrentUser,
                                                   resources: Bundle.main.resourceURL,
                                                   frontends: Bundle.main.object(forInfoDictionaryKey:
-                                                      "GPFirstInstallFrontendProducts") as? [String])
+                                                      "GPFirstInstallFrontendProducts") as? [String],
+                                                  layout: Bundle.main.object(forInfoDictionaryKey:
+                                                      "GPFirstInstallResourceLayout") as? String)
         let alert = NSAlert()
         alert.messageText = "First-install preflight — setup not ready"
         alert.informativeText = report.message

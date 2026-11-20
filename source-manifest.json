@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "9ce5db97a271b75a6c7459067f78a9340f83b39d",
+  "workspaceCommit": "94451bd19c02d71fd8d3c2b6cc82e797cecff031",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "51f40d881e70bdf0044d498e2250490177bb4dcd6b4e7fc6105b19e010b58570",
+  "inventorySha256": "9012d0285cb9ab67d0759ec7d117c408d6b294074c44037fb578e0b14d1e75d8",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -50255,8 +50255,8 @@
     {
       "path": "scripts/offline/core-release/build-native-app.mjs",
       "mode": "100644",
-      "bytes": 17959,
-      "sha256": "e71c691c06f4cf1064dc8d26a3cc44174276a334c4ad1a39dec32cca4d658346"
+      "bytes": 18069,
+      "sha256": "9c5cb1a7a559271b437d683bc10d6ddb1eaf67c7f21693a72ce4e0df1cb432ef"
     },
     {
       "path": "scripts/offline/core-release/compiled-cli-copy-preparation.mjs",
@@ -50543,14 +50543,14 @@
     {
       "path": "scripts/offline/core-release/NATIVE_APP.md",
       "mode": "100644",
-      "bytes": 15912,
-      "sha256": "ed4347c11d2f4fa1ce4d8e4997e80829835fb16b26c03cf3dff43ad954191188"
+      "bytes": 16198,
+      "sha256": "8bef56c41c6ab78e066609d5f2a67b472b9cb14b92046afe0f74b2f56bbe52f7"
     },
     {
       "path": "scripts/offline/core-release/native-app/GuardianPosseHub.swift",
       "mode": "100644",
-      "bytes": 13574,
-      "sha256": "067168f91509756ea9d976b0a2b473498f4b5c467afc8da42f4ba943b9725251"
+      "bytes": 14961,
+      "sha256": "944bd18896370d0a059a2c4dd31b332c0acc9e358c9899125bd6fd1cec48c6ed"
     },
     {
       "path": "scripts/offline/core-release/NODE_BUILD_EXECUTION_POLICY.json",
@@ -50957,8 +50957,8 @@
     {
       "path": "scripts/offline/core-release/tests/build-native-app.test.mjs",
       "mode": "100644",
-      "bytes": 33128,
-      "sha256": "087e08f1683da472e95e49d79760ad51eaf978227ac534aa8d5d23068ca17f89"
+      "bytes": 33537,
+      "sha256": "4c5f3614785defc2bed38a514b5f4ff453a1fffc62c467f0a1e3151e2f83bbb8"
     },
     {
       "path": "scripts/offline/core-release/tests/core-release.test.mjs",
@@ -50975,8 +50975,8 @@
     {
       "path": "scripts/offline/core-release/tests/first-launch-preflight.swift",
       "mode": "100644",
-      "bytes": 4446,
-      "sha256": "355c5b6d24e52041cb6d05ef6d0672bcec55015825aac942152a44bdbdf9edbe"
+      "bytes": 6159,
+      "sha256": "a74d8edbee95e358ea1d7b62445d3579a9a3466d8cd6ed12632a0d2115d916e5"
     },
     {
       "path": "scripts/offline/core-release/tests/frozen-runtime-map.test.mjs",
