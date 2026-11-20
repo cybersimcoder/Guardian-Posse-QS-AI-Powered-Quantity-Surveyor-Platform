@@ -4,6 +4,7 @@ import { apiHeaders, getApiBase } from "@/lib/api";
 import { isOfflineHub } from "@/lib/hubUrl";
 import { SpiderclawOperatorGuide } from "@/components/SpiderclawOperatorGuide";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
+import { modelDisplayName, modelFingerprintSentence } from "../../../../desktop/lsoa-agent/src-main/model-display";
 
 const API = getApiBase();
 
@@ -37,7 +38,7 @@ interface Checklist {
   readiness: "ready" | "partial" | "not-ready";
   passCount: number; warnCount: number; failCount: number;
   provider: { isLocal: boolean; model: string; baseUrl: string };
-  online: boolean; models: string[];
+  online: boolean; models: string[]; modelDigest?: string;
   items: ChecklistItem[];
   ts: string;
 }
@@ -172,11 +173,20 @@ function StatusTab() {
         </div>
         <div>
           <span className="text-muted-foreground text-xs">Model</span>
-          <p className="font-mono font-medium">{data.provider.model}</p>
+          <p className="font-medium" title={`Configured model tag: ${data.provider.model}`}>{modelDisplayName(data.provider.model)}</p>
+          {data.provider.isLocal && <p className="text-xs text-muted-foreground">
+            {modelFingerprintSentence(data.modelDigest) ?? "No exact model fingerprint was reported."}
+          </p>}
         </div>
         <div>
           <span className="text-muted-foreground text-xs">Installed models</span>
-          <p className="font-mono text-xs">{data.provider.isLocal ? (data.models.length === 0 ? "none" : data.models.join(", ")) : "n/a — hosted"}</p>
+          <p className="text-xs">{data.provider.isLocal ? (data.models.length === 0 ? "None detected" : data.models.map(modelDisplayName).join(", ")) : "Not applicable — hosted"}</p>
+          {data.provider.isLocal && data.models.length > 0 && <details className="mt-1 text-xs">
+            <summary>Exact model tags and fingerprint</summary>
+            <p className="break-all font-mono">{data.models.join(", ")}</p>
+            {modelFingerprintSentence(data.modelDigest) && <p className="break-all font-mono">{data.modelDigest}</p>}
+            <p>The sentence is a memory aid for the configured model, not a unique ID. The full fingerprint remains the exact identifier.</p>
+          </details>}
         </div>
       </div>
 
@@ -467,7 +477,7 @@ function BriefingTab() {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-semibold">{selected?.date_key ?? "Today's Briefing"}</h3>
-           {selected && <p className="text-xs text-muted-foreground">{selected.model} · {selected.token_count} tokens · {fmt(selected.created_at)}{selected.receipt_tag ? ` · ${selected.receipt_tag}` : ""}</p>}
+           {selected && <p className="text-xs text-muted-foreground" title={`Recorded engine: ${selected.model}`}>{modelDisplayName(selected.model)} · {selected.token_count} tokens · {fmt(selected.created_at)}{selected.receipt_tag ? ` · ${selected.receipt_tag}` : ""}</p>}
         </div>
         <button className="bg-primary text-primary-foreground text-sm px-4 py-2 rounded disabled:opacity-50" onClick={generate} disabled={generating}>
           {generating ? "Generating… (~60s)" : "⚡ Generate Now"}
@@ -595,7 +605,7 @@ function AuditTab() {
                 {rows.map(row => (
                   <tr key={row.id} className="border-b border-border/40 hover:bg-muted/20">
                     <td className="py-2 pr-4 text-muted-foreground">{fmt(row.created_at)}</td>
-                    <td className="py-2 pr-4 font-mono">{row.model}</td>
+                    <td className="py-2 pr-4" title={`Recorded engine: ${row.model}`}>{modelDisplayName(row.model)}</td>
                     <td className="py-2 pr-4 font-mono text-muted-foreground">{row.route}</td>
                     <td className="py-2 pr-4 font-mono text-muted-foreground/60">{row.prompt_hash}</td>
                     <td className="py-2 pr-4 font-mono text-muted-foreground/60">{row.response_hash}</td>

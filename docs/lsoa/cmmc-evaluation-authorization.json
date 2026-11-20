@@ -1,0 +1,41 @@
+{
+  "schema": "jacob.cmmc.evaluation-authorization.v1",
+  "recordedDateUtc": "2026-11-19",
+  "provenance": "Requesting owner's explicit response in this project chat; recorded operator authorization, not a digital signature or independently authenticated target identity",
+  "sourceUseDecision": "Allow read-only evaluation",
+  "authorizedTargetResponse": "all",
+  "reviewerResponse": "me",
+  "interpretation": "All owner-controlled Macs and their already installed local models, through existing authorized access. Not arbitrary network hosts, cloud inference or new model downloads.",
+  "permissions": {
+    "publicReferenceQuestionEvaluation": true,
+    "readInstalledLocalModelInventory": true,
+    "writeSeparateEvaluationOutputs": true,
+    "installSoftware": false,
+    "downloadOrReplaceModels": false,
+    "restartFieldServices": false,
+    "trainOrActivateAdapter": false,
+    "admitProductionCorpus": false,
+    "executeRemediation": false
+  },
+  "pins": {
+    "source-register.json": "a3f00e1741d1d78769c6de4390cfa17745ef8e3e714709da81d48579a87389d0",
+    "applicability-source-register.json": "dd2cceddf48d10fdaa637cffed1230d3d57a84ce1323bb598a0aa1cc48560cee",
+    "native-retrieval-candidate.json": "a78e586185a1e4dd0de09b3d5cb140be9425c0bb491def835b33e71db92c4e4c",
+    "evaluation-plan.json": "33f49ee9f487677474ea7cd999ea010b47defcea0440ae1d5b611a1b46cc5102"
+  },
+  "contentReview": {
+    "reviewer": "requesting owner (self-designated)",
+    "status": "DESIGNATED_NOT_PERFORMED",
+    "qualifications": "Not independently verified",
+    "sourceAdmission": null,
+    "substantiveReview": null,
+    "independentQuestionReview": null,
+    "modelAnswerScores": null
+  },
+  "targetSelection": {
+    "status": "AUTHORIZED_SCOPE_NOT_EXECUTED",
+    "loopbackEndpoint": "http://127.0.0.1:11434",
+    "identityMeaning": "Local run observations are not independently signed hardware attestation or native release acceptance"
+  },
+  "actualModelResults": null
+}

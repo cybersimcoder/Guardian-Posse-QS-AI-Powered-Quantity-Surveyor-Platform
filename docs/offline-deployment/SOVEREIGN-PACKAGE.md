@@ -206,7 +206,11 @@ capability is active. Each selected bundled capability receives its own stage:
 
 Evidence Collection — SpiderClaw is different: Evidence Tracking preserves
 evidence and receipts after collection; SpiderClaw runs approved collection jobs
-and records governed collection results. On Linux, the dedicated
+and records governed collection results. Start with [WI-SC-01 in the Operations Manual](../offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md#wi-sc-01--check-install-through-the-approved-path-then-verify).
+On a dedicated Linux collector, the kit's `bash install-spiderclaw.sh --verify-media`
+checks the media without sudo or a service start. Then use the normal offline
+Sovereign Package installer with `--component spiderclaw --plan-only` first.
+On Linux, the dedicated
 `install-spiderclaw.sh` verifies the standalone archive and sidecar, safely
 extracts one immutable release, verifies its exact file manifest and SPDX 2.3
 SBOM, performs static candidate checks, and atomically activates `current`.
@@ -255,6 +259,10 @@ Windows LSOA is a separate native x86_64 ZIP installed by
 Windows ARM64 is not a declared target. Windows x86_64 Evidence Collection —
 SpiderClaw uses the verified PowerShell service controller and native service
 host. The Windows path never silently falls back to Bash or a network installer.
+Preview this scope with `-Mode offline -Component spiderclaw -PlanOnly`.
+Activation needs the approved Windows x86_64 native runtime supplied as
+`-SpiderClawExecutable`; do not substitute the desktop executable or the
+Linux archive. Setup and supervisor status do not establish receipt acceptance.
 
 ### Individually selectable package offers
 

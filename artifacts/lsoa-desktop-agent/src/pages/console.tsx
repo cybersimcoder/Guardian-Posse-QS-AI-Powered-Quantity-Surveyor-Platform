@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { buildSubjectMessages, retrieveSubjectSources, subjectPack, verifySubjectPack, type SubjectSource } from '@/lib/subject-grounding';
+import { modelDisplayName } from '../../../../desktop/lsoa-agent/src-main/model-display';
 
 const getApiUrl = (path: string) => {
   // Shared API is registered at /api in both preview and production.
@@ -443,7 +444,7 @@ export default function Console() {
                        value={localModel ?? ''} disabled={isTyping || !availableModels.length}
                        onChange={event => setSelectedModel(event.target.value)} data-testid="text-model">
                        {!availableModels.length && <option value="">not detected</option>}
-                       {availableModels.map(model => <option key={model} value={model}>{model}</option>)}
+                       {availableModels.map(model => <option key={model} value={model}>{modelDisplayName(model)}</option>)}
                      </select>
                   </div>
                 </div>
