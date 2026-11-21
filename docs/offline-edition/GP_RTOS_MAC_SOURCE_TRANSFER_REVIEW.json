@@ -358,6 +358,7 @@
     "limitation": "Source, tool and native-attempt observations are operator-reported, not independently attested. The single approved attempt failed with terminationVerified=false; its execution consent is consumed despite historical buildApproved and workerExecutionApproved flags. No retry, process signaling, evidence mutation, service operation, signing, packaging, enrollment, installation or production activation is approved. Historical candidates and failed attempts remain unchanged."
   },
   "workspaceSupervisionDiagnostics": {
+    "postReapGroupSignaling": "FORBIDDEN_PID_GROUP_RESERVATION_RELEASED",
     "status": "WORKSPACE_REVISION_PREPARED_NOT_CANONICALLY_ADMITTED_OR_MAC_QUALIFIED",
     "preparationBasis": "explicit-operator-consent-for-workspace-only-diagnostic-revision",
     "helper": "scripts/offline/gp-rtos-build-self-test.py",

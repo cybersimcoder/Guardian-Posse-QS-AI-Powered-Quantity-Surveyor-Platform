@@ -91,3 +91,14 @@ child handle before cleanup can use it.
 request in the bounded supervision loop, finish owned-group cleanup, and retain
 an explicit interrupted or termination-unknown outcome. Never infer cancellation
 from receipt of a signal alone.
+
+Never signal an owned process group after its reserved leader has been reaped,
+including from exception recovery.
+
+**Why:** Keeping a leader unreaped reserves its PID/PGID; after wait completes,
+the OS can reuse that identity. A later pipe-drain or cleanup failure does not
+restore signal authority over the old numeric ID.
+
+**How to apply:** Guard every group-signal path using cached lifecycle state
+without polling/reaping early. Exercise an exception after successful reap and
+retain an unverified outcome rather than attempting another group kill.

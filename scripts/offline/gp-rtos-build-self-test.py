@@ -185,6 +185,11 @@ def supervise(binary, evidence, source_commit, timeout_seconds=10.0,
     def signal_group(sig):
         # The direct child is never polled/reaped before cleanup. Its PID remains
         # reserved (live or zombie), preventing reuse of the owned PGID.
+        # Once wait() has reaped it, that reservation no longer exists. In
+        # particular, a later drain/wait failure must not signal a reused PGID.
+        # Inspect the cached returncode only: poll() itself would reap the child.
+        if child.returncode is not None:
+            return
         try:
             os.killpg(child.pid, sig)
         except ProcessLookupError:

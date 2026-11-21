@@ -145,6 +145,35 @@ class SelfTestSupervisionTests(unittest.TestCase):
         self.assertEqual(report["reason"], "self_test_timeout")
         self.assertTrue(report["terminationVerified"])
 
+    def test_hang_stops_with_term_without_unnecessary_kill(self):
+        started = time.monotonic()
+        report = self.run_fixture(
+            "print('waiting', flush=True)\ntime.sleep(60)", timeout_seconds=0.4)
+        self.assertLess(time.monotonic() - started, 3)
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["reason"], "self_test_timeout")
+        self.assertTrue(report["terminationVerified"])
+        self.assertFalse(report["killEscalated"])
+        self.assertEqual(report["exitCode"], -signal.SIGTERM)
+
+    def test_hung_leader_and_stubborn_descendant_both_stop(self):
+        report = self.run_fixture(
+            "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+            "Path('worker.pid').write_text(str(os.getpid()))\n"
+            "child=os.fork()\n"
+            "if child == 0:\n time.sleep(60)\n"
+            "else:\n"
+            " Path('descendant.pid').write_text(str(child))\n time.sleep(60)",
+            timeout_seconds=0.4)
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["reason"], "self_test_timeout")
+        self.assertTrue(report["killEscalated"])
+        self.assertTrue(report["terminationVerified"])
+        # Independently observe the real group before fixture cleanup can hide
+        # an orphan. A terminated zombie is not a running worker.
+        group = int((self.evidence / "worker.pid").read_text())
+        self.assertFalse(runner.live_members(runner.group_members(group)))
+
     def test_output_flood_is_bounded_and_fails(self):
         report = self.run_fixture(
             "while True:\n os.write(1, b'x'*4096)\n os.write(2, b'y'*4096)")
@@ -181,6 +210,53 @@ class SelfTestSupervisionTests(unittest.TestCase):
         def unavailable(_pgid):
             raise OSError("synthetic observation failure")
         report = self.run_fixture("time.sleep(60)", observe=unavailable)
+        self.assertFalse(report["passed"])
+        self.assertFalse(report["terminationVerified"])
+        self.assertEqual(report["reason"], "process_termination_unknown")
+
+    def test_unconfirmed_stop_stays_unknown_even_after_kill(self):
+        def still_live(pgid):
+            # Synthetic stale/uncertain observation, not a real unkillable
+            # process. Real group signals must still stop the disposable child.
+            return [{"pid": pgid, "state": "S"}]
+        started = time.monotonic()
+        report = self.run_fixture("time.sleep(60)", observe=still_live,
+                                  timeout_seconds=0.3)
+        self.assertLess(time.monotonic() - started, 3)
+        self.assertTrue(report["killEscalated"])
+        self.assertFalse(report["passed"])
+        self.assertFalse(report["terminationVerified"])
+        self.assertEqual(report["reason"], "process_termination_unknown")
+        self.assertEqual(report["groupState"], "live_or_unobservable")
+
+    def test_cleanup_error_after_reap_never_signals_reusable_group(self):
+        original_wait = runner.subprocess.Popen.wait
+        original_killpg = os.killpg
+        reaped = []
+        unsafe_signals = []
+
+        def wait_then_fail(child, *args, **kwargs):
+            original_wait(child, *args, **kwargs)
+            reaped.append(child.pid)
+            raise OSError("synthetic cleanup failure after successful reap")
+
+        def checked_killpg(pgid, sig):
+            if pgid in reaped:
+                unsafe_signals.append((pgid, sig))
+                # Never send a potentially unsafe signal, even in this fixture.
+                return
+            return original_killpg(pgid, sig)
+
+        with patch.object(runner.subprocess.Popen, "wait", wait_then_fail), \
+                patch.object(runner.os, "killpg", checked_killpg):
+            # Inject observation independently: ps also uses Popen.wait().
+            report = self.run_fixture(
+                "print(" + repr(VALID) + ")",
+                observe=lambda pgid: (
+                    [] if (self.evidence / "stdout.bin").stat().st_size
+                    else [{"pid": pgid, "state": "S"}]))
+        self.assertTrue(reaped)
+        self.assertEqual(unsafe_signals, [])
         self.assertFalse(report["passed"])
         self.assertFalse(report["terminationVerified"])
         self.assertEqual(report["reason"], "process_termination_unknown")
@@ -223,6 +299,12 @@ class SelfTestSupervisionTests(unittest.TestCase):
         self.assertEqual((self.evidence / "stdout.bin").read_bytes(), (VALID + "\n").encode())
 
     def test_sigterm_to_supervisor_records_interruption_and_stops_worker(self):
+        self.assert_supervisor_interruption(signal.SIGTERM)
+
+    def test_sigint_to_supervisor_records_interruption_and_stops_worker(self):
+        self.assert_supervisor_interruption(signal.SIGINT)
+
+    def assert_supervisor_interruption(self, sig):
         self.fixture(
             "Path('worker.pid').write_text(str(os.getpid()))\n"
             "signal.signal(signal.SIGTERM, signal.SIG_IGN)\ntime.sleep(60)")
@@ -236,12 +318,14 @@ class SelfTestSupervisionTests(unittest.TestCase):
             while not (self.evidence / "worker.pid").exists() and time.monotonic() < until:
                 time.sleep(0.01)
             self.assertTrue((self.evidence / "worker.pid").exists())
-            process.send_signal(signal.SIGTERM)
+            process.send_signal(sig)
             output, errors = process.communicate(timeout=5)
             self.assertEqual(process.returncode, 2, errors)
             summary = json.loads(output)
             self.assertEqual(summary["reason"], "supervisor_interrupted")
             self.assertTrue(summary["terminationVerified"])
+            group = int((self.evidence / "worker.pid").read_text())
+            self.assertFalse(runner.live_members(runner.group_members(group)))
         finally:
             if process.poll() is None:
                 process.kill()

@@ -3501,6 +3501,11 @@ failure, abrupt supervisor/host loss and deliberately escaped sessions retain
 their existing limitations; this is not a sandbox or a durable live identity
 observer.
 
+The workspace supervisor also stops signaling the group once its leader has
+been reaped. At that point the group ID can be reused by an unrelated process.
+A later cleanup error remains an unverified stop, not permission to signal the
+old group ID.
+
 Disposable Python workers and injected OS, selector, observation and wait errors
 exercise this revision in the workspace. This does not establish the original
 Mac error or native macOS correctness. The reviewed canonical source pin and
