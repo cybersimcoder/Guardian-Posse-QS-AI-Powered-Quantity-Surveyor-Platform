@@ -438,6 +438,7 @@ async function refresh() {
     hubOptedIn = config.hubEnabled === true;
     $("overwatch-peer-refresh").disabled = !hubOptedIn;
     $("overwatch-hub-health").disabled = !hubOptedIn || hubHealthBusy;
+    if (!hubOptedIn) $("overwatch-hub-health-result").textContent = "To run a check, connect your Hub in the settings below.";
 
     setDot("ollama-dot", status.ollama.reachable && status.ollama.modelAvailable);
     $("ollama-status").textContent = status.ollama.reachable
@@ -639,8 +640,6 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
 
 refresh();
 setInterval(() => { if (!busy) void refresh(); }, 30_000);
-setInterval(() => void refreshTraining(), 2_000);
-void refreshTraining();
 // ---- Native Nucleus ingress (local inside/outside handoff; separate from cloud relay) ----
 const nucleusApi = (name) => (typeof lsoaAgent !== "undefined" && typeof lsoaAgent[name] === "function" ? lsoaAgent[name].bind(lsoaAgent) : null);
 let nucleusStaged = null;

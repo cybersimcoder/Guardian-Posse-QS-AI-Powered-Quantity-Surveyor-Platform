@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import vm from "node:vm";
+
+const readRenderer = (name) => readFileSync(new URL(`../src-renderer/${name}`, import.meta.url), "utf8");
+
+test("training is absent from the default dashboard and only polled while Model lab is visible", () => {
+  const html = readRenderer("index.html");
+  const dashboard = html.slice(html.indexOf('id="dashboard-view"'), html.indexOf('id="tools-view"'));
+  assert.match(dashboard, /Ask Jacob/);
+  assert.match(dashboard, /Check saved Hub health/);
+  assert.match(dashboard, /Chat receipts/);
+  assert.doesNotMatch(dashboard, /training-start|governance-export|nucleus-run/);
+  assert.match(html, /id="training-view" hidden/);
+
+  const elements = new Map();
+  const element = (id) => {
+    if (!elements.has(id)) {
+      elements.set(id, {
+        hidden: true,
+        attributes: new Map(),
+        setAttribute(name, value) { this.attributes.set(name, value); },
+        removeAttribute(name) { this.attributes.delete(name); },
+        focus() { focused = id; },
+      });
+    }
+    return elements.get(id);
+  };
+  const location = { hash: "" };
+  let listener;
+  let focused;
+  let refreshes = 0;
+  const timers = new Set();
+  vm.runInNewContext(readRenderer("workspace.js"), {
+    location,
+    document: { getElementById: element },
+    window: { addEventListener: (_event, callback) => { listener = callback; }, scrollTo() {} },
+    setInterval(callback) { timers.add(callback); return callback; },
+    clearInterval: (timer) => timers.delete(timer),
+    refreshTraining: () => ++refreshes,
+  });
+  assert.equal(element("dashboard-view").hidden, false);
+  assert.equal(element("training-view").hidden, true);
+  assert.equal(refreshes, 0);
+  location.hash = "#training";
+  listener();
+  assert.equal(element("dashboard-view").hidden, true);
+  assert.equal(element("training-view").hidden, false);
+  assert.equal(element("training-link").attributes.get("aria-current"), "page");
+  assert.equal(focused, "lab-heading");
+  assert.equal(refreshes, 1);
+  assert.equal(timers.size, 1);
+  location.hash = "#tools";
+  listener();
+  assert.equal(element("training-view").hidden, true);
+  assert.equal(element("tools-extra").hidden, false);
+  assert.equal(timers.size, 0);
+  location.hash = "";
+  listener();
+  assert.equal(element("dashboard-view").hidden, false);
+  assert.equal(element("home-link").attributes.get("aria-current"), "page");
+  assert.equal(refreshes, 1);
+});
