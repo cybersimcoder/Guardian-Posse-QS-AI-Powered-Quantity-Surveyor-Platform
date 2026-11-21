@@ -6,9 +6,9 @@ gp_test_install_port_probe_fixture() {
   mkdir -p "$root/scripts/offline/lib"
   cp "$here/check-hub-port-collisions.sh" "$root/scripts/offline/"
   cp "$here/lib/hub-port-config.sh" "$root/scripts/offline/lib/"
-  # Installer flow fixtures do not provision real keys or read the caller's
-  # signing environment. The provisioner's own tests cover key custody.
-  printf 'process.exit(0);\n' > "$root/scripts/offline/provision-nucleus-chain-key.cjs"
+  # Run real key provisioning only against the temporary installer fixture.
+  cp "$here/provision-nucleus-chain-key.cjs" "$root/scripts/offline/"
+  unset NUCLEUS_FIELD_CHAIN_KEY PLATFORM_ENCRYPTION_KEY SESSION_SECRET
   printf '#!/bin/sh\nexit 0\n' > "$bin/ss"
   printf '#!/bin/sh\nexit 1\n' > "$bin/lsof"
   chmod +x "$bin/ss" "$bin/lsof"

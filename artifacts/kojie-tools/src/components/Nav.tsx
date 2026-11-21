@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { Menu, X, Zap, ChevronDown, Search } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
 import { KOJIE_NAV_CATEGORIES as CATEGORIES } from "@/lib/navCategories";
-import { navTriggerClass, NAV_PANEL, NAV_TRIGGER_ACTIVE, NAV_TRIGGER_IDLE } from "@workspace/brand-tokens/nav-theme";
+import { NAV_PANEL, NAV_TRIGGER_ACTIVE, NAV_TRIGGER_IDLE, navTriggerClass } from "@workspace/brand-tokens/nav-theme";
 
 
 // Blog and MARSSIM Software intentionally moved to the footer (see App.tsx)

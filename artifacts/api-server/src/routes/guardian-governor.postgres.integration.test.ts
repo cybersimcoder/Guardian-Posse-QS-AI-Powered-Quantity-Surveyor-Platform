@@ -9,13 +9,16 @@ import { join, resolve } from "node:path";
 
 const adapterHarness = vi.hoisted(() => ({
   delegate: null as null | ((toolId: string, action: string, payload: unknown) => Promise<unknown>),
+  adminActive: true, approverActive: true,
 }));
 
 vi.mock("../lib/governance-approvers.js", () => ({
   canApproveAs: (req: any, selected?: string) =>
+    adapterHarness.approverActive &&
     ["owner@example.test", "admin@example.test"].includes(req.verifiedEmail) &&
     (!selected || selected === req.verifiedEmail),
   isSuperAdminEmail: (email: string) => ["owner@example.test", "admin@example.test"].includes(email),
+  governanceApprovers: () => ["owner@example.test", "admin@example.test"].map(email => ({ email })),
 }));
 vi.mock("../middleware/security.js", () => ({
   requireAuth: (req: any, res: any, next: any) => {
@@ -24,7 +27,7 @@ vi.mock("../middleware/security.js", () => ({
     return next();
   },
   getUserEmail: (req: any) => req.verifiedEmail ?? null,
-  isAdmin: (email: string | null) => email?.toLowerCase() === "admin@example.test",
+  isAdmin: (email: string | null) => adapterHarness.adminActive && email?.toLowerCase() === "admin@example.test",
 }));
 
 vi.mock("../lib/governance-action.js", () => ({
@@ -263,6 +266,7 @@ beforeAll(async () => {
 }, 20_000);
 
 beforeEach(async () => {
+  adapterHarness.adminActive = true; adapterHarness.approverActive = true;
   resetAdapter();
   vi.mocked(appendGovernanceAction).mockResolvedValue({ rowId: 1 } as any);
   const [project] = await db.insert(projectsTable).values({
@@ -298,6 +302,61 @@ integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
       .where(and(eq(guardianProposalsTable.projectId, projectId), eq(guardianProposalsTable.proposalId, name)));
     return proposal;
   }
+
+  it("pages metadata across owned projects, excludes expired/approved requests and rechecks access and roles", async () => {
+    const firstProject = projectId;
+    await createProposal("attention-first");
+    await createProposal("attention-expired");
+    await db.update(guardianProposalsTable).set({ leaseExpiresAt: new Date(0) }).where(and(
+      eq(guardianProposalsTable.projectId, projectId), eq(guardianProposalsTable.proposalId, "attention-expired")));
+    await createProposal("attention-approved");
+    await approve("attention-approved");
+    await createProposal("attention-denied");
+    const deniedProposal = await storedProposal("attention-denied");
+    expect((await request("POST", "/decisions", { projectId, proposalId: deniedProposal.proposalId,
+      decision: "deny", expectedPayloadHash: deniedProposal.payloadHash, expectedPolicyDigest: deniedProposal.policyDigest })).status).toBe(201);
+    const [second] = await db.insert(projectsTable).values({ name: "Second owned project", ownerEmail: OWNER, status: "active" }).returning();
+    projectIds.push(second.id); projectId = second.id;
+    await configureProject(); await createProposal("attention-second");
+    const [foreign] = await db.insert(projectsTable).values({ name: "Private other owner", ownerEmail: OTHER_OWNER, status: "active" }).returning();
+    projectIds.push(foreign.id);
+    await db.insert(guardianProposalsTable).values({
+      projectId: foreign.id, proposalId: "foreign-request", agentId: "foreign-agent", toolId: "echo.record", action: "record",
+      payload: { secret: "never in summary" }, payloadHash: "a".repeat(64), policyDigest: "b".repeat(64),
+      policyVersion: 1, approvalRequired: true, leaseId: "foreign-lease", leaseExpiresAt: new Date(Date.now() + 600000),
+    });
+    const firstResponse = await request("GET", "/attention?limit=1");
+    expect(firstResponse.status).toBe(200);
+    expect(firstResponse.headers.get("cache-control")).toContain("no-store");
+    const first = await firstResponse.json();
+    expect(first.items).toHaveLength(1);
+    expect(first.items[0]).toMatchObject({ projectId: firstProject, proposalId: "attention-first" });
+    expect(first.items[0]).not.toHaveProperty("payload");
+    expect(first.canApprove).toBe(true);
+    const next = await (await request("GET", `/attention?limit=1&after=${first.nextCursor}`)).json();
+    expect(next.items[0]).toMatchObject({ projectId: second.id, projectName: "Second owned project" });
+    expect(next.nextCursor).toBeNull();
+    const admin = await (await request("GET", "/attention", undefined, { actor: "admin" })).json();
+    expect(admin.items.some((item: any) => item.projectId === foreign.id)).toBe(true);
+    adapterHarness.adminActive = false; adapterHarness.approverActive = false;
+    const revoked = await (await request("GET", "/attention", undefined, { actor: "admin" })).json();
+    expect(revoked.items).toEqual([]); expect(revoked.canApprove).toBe(false);
+    const roleRevoked = await (await request("GET", "/attention")).json();
+    expect(roleRevoked.items).toHaveLength(2); expect(roleRevoked.canApprove).toBe(false);
+    expect((await request("POST", "/decisions", { projectId, proposalId: "attention-second", decision: "approve",
+      expectedPayloadHash: "a".repeat(64), expectedPolicyDigest: "b".repeat(64) })).status).toBe(403);
+    await db.update(projectsTable).set({ ownerEmail: OTHER_OWNER }).where(eq(projectsTable.id, second.id));
+    const ownerChanged = await (await request("GET", `/attention?after=${first.nextCursor}`)).json();
+    expect(ownerChanged.items).toEqual([]);
+    const otherAccount = await (await request("GET", "/attention", undefined, { actor: "other-owner" })).json();
+    expect(otherAccount.items.map((item: any) => item.projectId).sort()).toEqual([second.id, foreign.id].sort());
+    for (const query of ["limit=51", "after=-1", "after=oops", "projectId=1"]) {
+      expect((await request("GET", `/attention?${query}`)).status).toBe(400);
+    }
+    expect((await fetch(`${firstListener.base}/api/guardian-governor/attention`)).status).toBe(401);
+    projectId = firstProject;
+    verifyReceiptChain(await receipts());
+  });
 
   it("reconciles a legacy claim as linked unknown evidence without invoking or retrying an adapter", async () => {
     const proposal = await legacyClaim("recovery-unknown");

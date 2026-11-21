@@ -10330,6 +10330,48 @@ export const CheckOTComplyReadObservationResponse = zod.object({
 
 
 /**
+ * Metadata only, not approval authority. Access and approver role are resolved on every request. Review the exact project proposal before deciding. Cursor is an exclusive proposal row ID, not a grant of access.
+ * @summary Page through active approval requests in currently accessible projects
+ */
+export const listGuardianGovernorAttentionQueryAfterDefault = 0;
+export const listGuardianGovernorAttentionQueryAfterMin = 0;
+
+export const listGuardianGovernorAttentionQueryLimitDefault = 20;
+export const listGuardianGovernorAttentionQueryLimitMax = 50;
+
+
+
+export const ListGuardianGovernorAttentionQueryParams = zod.object({
+  "after": zod.coerce.number().int().min(listGuardianGovernorAttentionQueryAfterMin).default(listGuardianGovernorAttentionQueryAfterDefault),
+  "limit": zod.coerce.number().int().min(1).max(listGuardianGovernorAttentionQueryLimitMax).default(listGuardianGovernorAttentionQueryLimitDefault)
+})
+
+export const listGuardianGovernorAttentionResponseItemsMax = 50;
+
+
+
+export const ListGuardianGovernorAttentionResponse = zod.object({
+  "ok": zod.boolean(),
+  "canApprove": zod.boolean(),
+  "items": zod.array(zod.object({
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "projectName": zod.string(),
+  "proposalId": zod.string(),
+  "agentId": zod.string(),
+  "toolId": zod.string(),
+  "action": zod.string(),
+  "payloadHash": zod.string(),
+  "policyDigest": zod.string(),
+  "policyVersion": zod.int(),
+  "leaseId": zod.string(),
+  "leaseExpiresAt": zod.date()
+})).max(listGuardianGovernorAttentionResponseItemsMax),
+  "nextCursor": zod.int().nullable()
+})
+
+
+/**
  * @summary List owner/admin-scoped proposals and exact-bound approval status
  */
 

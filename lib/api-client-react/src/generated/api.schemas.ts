@@ -4318,6 +4318,30 @@ export interface GuardianGovernorProposal {
   createdAt: string;
 }
 
+export interface GuardianGovernorAttentionItem {
+  id: number;
+  projectId: number;
+  projectName: string;
+  proposalId: string;
+  agentId: string;
+  toolId: string;
+  action: string;
+  payloadHash: string;
+  policyDigest: string;
+  policyVersion: number;
+  leaseId: string;
+  leaseExpiresAt: string;
+}
+
+export interface GuardianGovernorAttentionPage {
+  ok: boolean;
+  canApprove: boolean;
+  /** @maxItems 50 */
+  items: GuardianGovernorAttentionItem[];
+  /** @nullable */
+  nextCursor: number | null;
+}
+
 export interface GuardianGovernorProposalList {
   ok: boolean;
   canApprove?: boolean;
@@ -8890,6 +8914,18 @@ projectId: number;
 export type CheckOTComplyReadObservationBody = {
   /** @minimum 1 */
   projectId: number;
+};
+
+export type ListGuardianGovernorAttentionParams = {
+/**
+ * @minimum 0
+ */
+after?: number;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
 };
 
 export type ListGuardianGovernorProposalsParams = {

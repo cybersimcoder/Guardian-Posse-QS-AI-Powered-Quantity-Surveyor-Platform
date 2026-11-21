@@ -6492,6 +6492,28 @@ paths:
         "409": { description: Missing or concurrently changed binding }
         "502": { description: Probe failed }
         "503": { description: Disallowed origin or unavailable local observation store }
+  /guardian-governor/attention:
+    get:
+      operationId: listGuardianGovernorAttention
+      summary: Page through active approval requests in currently accessible projects
+      description: Metadata only, not approval authority. Access and approver role are resolved on every request. Review the exact project proposal before deciding. Cursor is an exclusive proposal row ID, not a grant of access.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: after
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        "200":
+          description: Bounded current page; no global count is implied
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GuardianGovernorAttentionPage" }
+        "400": { description: Invalid pagination }
+        "401": { description: Verified actor required }
+        "503": { description: Store unavailable }
   /guardian-governor/proposals:
     get:
       operationId: listGuardianGovernorProposals
@@ -9518,6 +9540,33 @@ components:
         executionReceiptHash: { type: [string, "null"] }
         executingAt: { type: [string, "null"], format: date-time }
         createdAt: { type: string, format: date-time }
+    GuardianGovernorAttentionItem:
+      type: object
+      required: [id, projectId, projectName, proposalId, agentId, toolId, action, payloadHash, policyDigest, policyVersion, leaseId, leaseExpiresAt]
+      properties:
+        id: { type: integer }
+        projectId: { type: integer }
+        projectName: { type: string }
+        proposalId: { type: string }
+        agentId: { type: string }
+        toolId: { type: string }
+        action: { type: string }
+        payloadHash: { type: string }
+        policyDigest: { type: string }
+        policyVersion: { type: integer }
+        leaseId: { type: string }
+        leaseExpiresAt: { type: string, format: date-time }
+    GuardianGovernorAttentionPage:
+      type: object
+      required: [ok, canApprove, items, nextCursor]
+      properties:
+        ok: { type: boolean }
+        canApprove: { type: boolean }
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: "#/components/schemas/GuardianGovernorAttentionItem" }
+        nextCursor: { type: [integer, "null"] }
     GuardianGovernorProposalList:
       type: object
       required: [ok, proposals]

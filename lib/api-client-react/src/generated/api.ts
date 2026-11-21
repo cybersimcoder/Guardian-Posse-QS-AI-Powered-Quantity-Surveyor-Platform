@@ -201,6 +201,7 @@ import type {
   GrokDraftResult,
   GuardianGovernorApprovalEnvelope,
   GuardianGovernorApprovalInput,
+  GuardianGovernorAttentionPage,
   GuardianGovernorDecisionEnvelope,
   GuardianGovernorDecisionInput,
   GuardianGovernorDenial,
@@ -240,6 +241,7 @@ import type {
   ListCrmSalesAiRunsParams,
   ListFpeActivitiesParams,
   ListGeospatialGovernanceEventsParams,
+  ListGuardianGovernorAttentionParams,
   ListGuardianGovernorProposalsParams,
   ListMeasurementsParams,
   ListMyDcglRegulatoryCalculationRunsParams,
@@ -23775,6 +23777,91 @@ export const useCheckOTComplyReadObservation = <TError = ErrorType<void>,
       > => {
       return useMutation(getCheckOTComplyReadObservationMutationOptions(options));
     }
+
+export const getListGuardianGovernorAttentionUrl = (params?: ListGuardianGovernorAttentionParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/guardian-governor/attention?${stringifiedParams}` : `/api/guardian-governor/attention`
+}
+
+/**
+ * Metadata only, not approval authority. Access and approver role are resolved on every request. Review the exact project proposal before deciding. Cursor is an exclusive proposal row ID, not a grant of access.
+ * @summary Page through active approval requests in currently accessible projects
+ */
+export const listGuardianGovernorAttention = async (params?: ListGuardianGovernorAttentionParams, options?: Parameters<typeof customFetch>[1]): Promise<GuardianGovernorAttentionPage> => {
+
+  return customFetch<GuardianGovernorAttentionPage>(getListGuardianGovernorAttentionUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListGuardianGovernorAttentionQueryKey = (params?: ListGuardianGovernorAttentionParams,) => {
+    return [
+    `/api/guardian-governor/attention`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListGuardianGovernorAttentionQueryOptions = <TData = Awaited<ReturnType<typeof listGuardianGovernorAttention>>, TError = ErrorType<void>>(params?: ListGuardianGovernorAttentionParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGuardianGovernorAttention>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListGuardianGovernorAttentionQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listGuardianGovernorAttention>>> = ({ signal }) => listGuardianGovernorAttention(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGuardianGovernorAttention>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListGuardianGovernorAttentionQueryResult = NonNullable<Awaited<ReturnType<typeof listGuardianGovernorAttention>>>
+export type ListGuardianGovernorAttentionQueryError = ErrorType<void>
+
+
+/**
+ * @summary Page through active approval requests in currently accessible projects
+ */
+
+export function useListGuardianGovernorAttention<TData = Awaited<ReturnType<typeof listGuardianGovernorAttention>>, TError = ErrorType<void>>(
+ params?: ListGuardianGovernorAttentionParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGuardianGovernorAttention>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListGuardianGovernorAttentionQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListGuardianGovernorProposalsUrl = (params: ListGuardianGovernorProposalsParams,) => {
   const normalizedParams = new URLSearchParams();

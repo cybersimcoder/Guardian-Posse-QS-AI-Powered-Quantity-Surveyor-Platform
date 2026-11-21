@@ -1,8 +1,9 @@
 import { Router, type Request, type Response } from "express";
 import { observePublicGovernorTransition } from "../services/landingTelemetry.js";
 import { z } from "zod";
-import { and, eq, max, sql } from "drizzle-orm";
+import { and, eq, gt, max, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
+import { ListGuardianGovernorAttentionQueryParams, ListGuardianGovernorAttentionResponse } from "@workspace/api-zod";
 import {
   db, guardianAgentsTable, guardianToolsTable, guardianPoliciesTable,
   guardianApprovalsTable, guardianProposalsTable,
@@ -13,7 +14,7 @@ import { requireAuth, getUserEmail, isAdmin } from "../middleware/security.js";
 import { appendTransition, appendGovernorReceipt, canonical, evaluateWithTx, safeAdapter, sha256, GovernorPolicyDeniedError, GovernorTaskScopeDeniedError, GovernorEngineeringMathDeniedError, validateAdapterInput } from "../lib/guardian-governor.js";
 import { taskResourceRulesSchema } from "../lib/guardian-task-scope.js";
 import { engineeringMathRulesSchema } from "../lib/guardian-engineering-math.js";
-import { canApproveAs, isSuperAdminEmail } from "../lib/governance-approvers.js";
+import { canApproveAs, governanceApprovers, isSuperAdminEmail } from "../lib/governance-approvers.js";
 import { ensureGovernorRequestLogger } from "../lib/governorRequestLogger.js";
 
 const router = Router();
@@ -44,7 +45,55 @@ async function projectAccessGuard(req: any, res: any, next: any) {
   (req as any).guardianActor = email.toLowerCase();
   next();
 }
-router.use(requireAuth, projectAccessGuard);
+router.use(requireAuth);
+
+// This read-only summary deliberately precedes the mandatory single-project
+// guard. The SQL itself scopes every row to current owner/admin authorization.
+router.get("/attention", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const email = getUserEmail(req)?.toLowerCase();
+  if (!email || email.startsWith("unverified:")) {
+    res.status(401).json({ ok: false, error: "verified actor required" }); return;
+  }
+  const parsed = ListGuardianGovernorAttentionQueryParams.strict().safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "invalid request", details: parsed.error.flatten() }); return;
+  }
+  try {
+    const p = guardianProposalsTable;
+    const a = guardianApprovalsTable;
+    const r = guardianGovernorReceiptsTable;
+    const approvers = governanceApprovers().map(({ email }) => email);
+    const rows = await db.select({
+      id: p.id, projectId: p.projectId, projectName: projectsTable.name,
+      proposalId: p.proposalId, agentId: p.agentId, toolId: p.toolId, action: p.action,
+      payloadHash: p.payloadHash, policyDigest: p.policyDigest, policyVersion: p.policyVersion,
+      leaseId: p.leaseId, leaseExpiresAt: p.leaseExpiresAt,
+    }).from(p).innerJoin(projectsTable, eq(projectsTable.id, p.projectId))
+      .where(and(
+        isAdmin(email) ? sql`true` : sql`lower(${projectsTable.ownerEmail}) = ${email}`,
+        gt(p.id, parsed.data.after), eq(p.state, "pending"), eq(p.approvalRequired, true),
+        gt(p.leaseExpiresAt, new Date()),
+        sql`not exists (
+          select 1 from ${a} inner join ${r} on ${r.id} = ${a.receiptId} and ${r.projectId} = ${a.projectId}
+          where ${a.projectId} = ${p.projectId} and ${a.proposalId} = ${p.proposalId}
+            and ${a.agentId} = ${p.agentId} and ${a.toolId} = ${p.toolId} and ${a.action} = ${p.action}
+            and ${a.payloadHash} = ${p.payloadHash} and ${a.policyDigest} = ${p.policyDigest}
+            and ${a.policyVersion} = ${p.policyVersion}
+            and lower(${r.actor}) in (select jsonb_array_elements_text(${JSON.stringify(approvers)}::jsonb))
+        )`,
+      )).orderBy(p.id).limit(parsed.data.limit + 1);
+    const items = rows.slice(0, parsed.data.limit);
+    res.json(ListGuardianGovernorAttentionResponse.parse({
+      ok: true, canApprove: canApproveAs(req, undefined), items,
+      nextCursor: rows.length > parsed.data.limit ? items[items.length - 1].id : null,
+    }));
+  } catch (error) {
+    req.log.error(error, "guardian approval attention unavailable");
+    res.status(503).json({ ok: false, error: "approval attention unavailable" });
+  }
+});
+router.use(projectAccessGuard);
 const projectId = z.coerce.number().int().positive();
 const scope = z.object({ projectId });
 const id = z.string().trim().min(1).max(120);

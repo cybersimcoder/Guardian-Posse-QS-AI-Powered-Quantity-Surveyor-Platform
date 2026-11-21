@@ -39,7 +39,7 @@ export function useGovernorReminders(input: {
   const fresh = !input.paused && input.enabled && input.verified &&
     input.updatedAt > 0 && now < input.updatedAt + REMINDER_FRESHNESS_MS;
   const candidates = fresh ? input.proposals.filter(p =>
-    p.projectId === input.projectId && p.proposalId && p.leaseId &&
+    (input.projectId === undefined || p.projectId === input.projectId) && p.proposalId && p.leaseId &&
     p.state === "pending" && p.approvalRequired && !p.approvalGranted &&
     Date.parse(p.leaseExpiresAt) > now &&
     Date.parse(p.leaseExpiresAt) - now <= REMINDER_WINDOW_MS) : [];
