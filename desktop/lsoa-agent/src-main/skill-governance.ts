@@ -28,6 +28,7 @@ export const SKILLS = [
   { id: "nucleus.stage", risk: "source-custody", replayMode: "verify-only" },
   { id: "nucleus.execute", risk: "approved-execution", replayMode: "verify-only" },
   { id: "model.training", risk: "approved-execution", replayMode: "verify-only" },
+  { id: "automation.dry-run", risk: "local-planning", replayMode: "verify-only" },
   { id: "agent.configuration", risk: "configuration", replayMode: "verify-only" },
   { id: "agent.connection", risk: "connection", replayMode: "verify-only" },
   { id: "agent.enrollment", risk: "credential-bound", replayMode: "verify-only" },

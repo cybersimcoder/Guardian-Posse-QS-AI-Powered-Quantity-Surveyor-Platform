@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 const lsoaAgent = {
+  recordSlackDryRun: () => ipcRenderer.invoke("agent:automation:slack-dry-run"),
   selectSpreadsheet: () => ipcRenderer.invoke("agent:spreadsheet:select"),
   getSpreadsheetStatus: () => ipcRenderer.invoke("agent:spreadsheet:status"),
   clearSpreadsheet: () => ipcRenderer.invoke("agent:spreadsheet:clear"),

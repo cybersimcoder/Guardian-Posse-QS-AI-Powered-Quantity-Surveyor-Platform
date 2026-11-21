@@ -24,6 +24,14 @@ const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", 
 const SECRET_CHANNELS = new Set(["agent:spiderclaw:enroll", "agent:hub:config", "training:select"]);
 
 async function consent(id: string, request?: { inputHash: string; byteCount: number; actionId: string }): Promise<"retain" | "hash-only" | "deny"> {
+  if (id === "automation.dry-run") {
+    const result = await dialog.showMessageBox({
+      type: "question", title: "Jacob · Governance", message: "Record a Slack notification dry run?",
+      detail: `Jacob will record a hash-only receipt for the fixed Zapier plan “Slack · Send channel message.” This does not contact Slack or Zapier.\n\nRequest ${request?.actionId ?? "unknown"}`,
+      buttons: ["Cancel", "Record dry run"], defaultId: 0, cancelId: 0,
+    });
+    return result.response === 1 ? "hash-only" : "deny";
+  }
   const response = await dialog.showMessageBox({
     type: "question", title: "Governed LSOA action", message: `Authorize ${id}?`,
     detail: `Request ${request?.actionId ?? "unknown"}\nSHA-256 ${request?.inputHash ?? "unknown"} · ${request?.byteCount ?? 0} bytes\n\nThis is installation-operator consent, not a verified personal identity. Optional replay inputs/results are encrypted and eligible for 24 hours, then removed when the app next checks custody. Enrollment/configuration/selected-key details are hash-only. No raw-input cloud relay. Model training still requires its independently approved plan.`,

@@ -626,6 +626,32 @@ $("overwatch-watch-enable").addEventListener("click", () => void setOverwatchWat
 $("overwatch-watch-disable").addEventListener("click", () => void setOverwatchWatch(false));
 $("overwatch-peer-refresh").addEventListener("click", refreshOverwatchPeerCatalog);
 $("overwatch-hub-health").addEventListener("click", checkHubHealth);
+const slackDryRunButton = $("slack-dry-run");
+const slackDryRunStatus = $("slack-dry-run-status");
+if (typeof lsoaAgent.recordSlackDryRun !== "function") {
+  slackDryRunStatus.textContent = "The native governance runtime is required to record a dry run.";
+} else {
+  slackDryRunButton.disabled = false;
+  slackDryRunButton.addEventListener("click", async () => {
+    if (slackDryRunButton.disabled) return;
+    slackDryRunButton.disabled = true;
+    const details = $("slack-dry-run-receipt");
+    details.hidden = true;
+    details.open = false;
+    slackDryRunStatus.textContent = "Waiting for native approval and a local receipt…";
+    try {
+      const receipt = await lsoaAgent.recordSlackDryRun();
+      slackDryRunStatus.textContent = "Dry run recorded on this device. No Slack message was sent and no Zap was created or run.";
+      $("slack-dry-run-reference").textContent =
+        `Action ${receipt.actionId} · Recorded ${receipt.recordedAt} · Ledger hash ${receipt.chainHash}`;
+      details.hidden = false;
+    } catch {
+      slackDryRunStatus.textContent = "No completed dry-run receipt was confirmed. Check the skill ledger in Operator tools before trying again. This dry run cannot send a Slack message.";
+    } finally {
+      slackDryRunButton.disabled = false;
+    }
+  });
+}
 $("training-start").addEventListener("click", () => void trainingAction("start"));
 $("training-cancel").addEventListener("click", () => void trainingAction("cancel"));
 document.querySelectorAll("[data-training-select]").forEach((button) => {

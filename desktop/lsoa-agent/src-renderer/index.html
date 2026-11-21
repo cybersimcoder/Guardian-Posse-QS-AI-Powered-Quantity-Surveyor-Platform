@@ -29,6 +29,7 @@
 
       <nav class="dashboard-nav" aria-label="Jacob workspace">
         <a id="home-link" href="#dashboard" aria-current="page">Dashboard</a>
+        <a id="governance-link" href="#governance">Governance</a>
         <a id="tools-link" href="#tools">Operator tools</a>
         <a id="training-link" href="#training">Model lab</a>
       </nav>
@@ -126,6 +127,41 @@
         <p id="verification-message" class="verification-message">Receipts stay on this machine until you explicitly connect a Hub.</p>
         <div id="evidence-list" class="evidence-list"></div>
       </section>
+      </div>
+
+      <div id="governance-view" hidden>
+        <section class="dashboard-hero" aria-labelledby="governance-console-heading">
+          <p class="eyebrow">GUARDIAN POSSE · GOVERNED OPERATIONS</p>
+          <h2 id="governance-console-heading" tabindex="-1">Jacob Governance Console</h2>
+          <p>Review an action before anything happens. See exactly what Jacob recorded and what it did not do.</p>
+        </section>
+        <div class="governed-deck">
+          <section class="panel" aria-labelledby="governance-telemetry-heading">
+            <p class="eyebrow">TELEMETRY</p>
+            <h3 id="governance-telemetry-heading">Action boundaries</h3>
+            <dl class="deck-facts">
+              <div><dt>Where it runs</dt><dd>This device</dd></div>
+              <div><dt>Mode</dt><dd>Dry run only</dd></div>
+              <div><dt>Live delivery</dt><dd>Not enabled</dd></div>
+            </dl>
+            <p class="panel-copy">Manage permissions and verify the authenticated local ledger in <a href="#tools">Operator tools</a>.</p>
+          </section>
+          <section class="panel" aria-labelledby="action-deck-heading">
+            <p class="eyebrow">ACTION DECK</p>
+            <h3 id="action-deck-heading">Preview a Slack notification</h3>
+            <p class="panel-copy">Review this fixed Zapier plan. No Slack channel, message, account, or credentials are needed.</p>
+            <dl class="deck-facts">
+              <div><dt>App</dt><dd>Slack</dd></div>
+              <div><dt>Proposed action</dt><dd>Send channel message</dd></div>
+            </dl>
+            <button id="slack-dry-run" class="primary-button" type="button" disabled>Approve and record dry run</button>
+            <p id="slack-dry-run-status" class="form-message hub-result" role="status">No dry run has been requested.</p>
+            <details class="hub-settings" id="slack-dry-run-receipt" hidden>
+              <summary>Technical receipt details</summary>
+              <p id="slack-dry-run-reference" class="panel-copy"></p>
+            </details>
+          </section>
+        </div>
       </div>
 
       <div id="tools-view" hidden>

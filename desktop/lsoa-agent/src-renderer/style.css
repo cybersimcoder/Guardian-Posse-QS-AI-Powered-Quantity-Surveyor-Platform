@@ -45,6 +45,13 @@ h3 { font-size: 19px; }
 }
 .dashboard-hero h2 { font-size: clamp(1.85rem, 4vw, 2.85rem); letter-spacing: -.04em; line-height: 1.08; margin-bottom: 10px; }
 .dashboard-hero p:not(.eyebrow) { color: var(--muted); font-size: 1rem; line-height: 1.55; }
+.governed-deck { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px; }
+.governed-deck h3 { margin-bottom: 10px; }
+.governed-deck a { color: var(--green); }
+.deck-facts { margin: 14px 0; }
+.deck-facts div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 14px; border-top: 1px solid var(--border); padding: 10px 0; }
+.deck-facts dt { color: var(--muted); }
+.deck-facts dd { margin: 0; font-weight: 600; }
 button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .top-actions { gap: 12px; }
 .badge, .chip { border: 1px solid var(--border); border-radius: 99px; color: var(--muted); font-size: 11px; padding: 6px 10px; }
@@ -154,7 +161,7 @@ textarea:focus, input[type="url"]:focus { border-color: rgba(99,230,178,.6); box
 @media (max-width: 640px) {
   .shell { padding: 16px; }
   .panel { padding: 16px; }
-  .status-grid, .training-inputs, .overwatch-grid, .evidence-row { grid-template-columns: minmax(0, 1fr); }
+  .status-grid, .training-inputs, .overwatch-grid, .evidence-row, .governed-deck { grid-template-columns: minmax(0, 1fr); }
   .status-card { min-height: 0; padding: 12px; }
   .status-card strong { margin-top: 4px; }
   .training-input, .panel-heading, .footer { flex-wrap: wrap; }

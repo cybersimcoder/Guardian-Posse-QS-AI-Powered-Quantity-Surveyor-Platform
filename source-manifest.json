@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "d3e00d454319055c488af90dee7c45c9a13f9bda",
+  "workspaceCommit": "bcffefa7cc841d0d401f6ef6331796aea3e10cfd",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "216680e7cb6c3da95a7fb973447281e83b245f64d325fc6bfb606875bc33364a",
+  "inventorySha256": "34da0dbf86a82289297e04ccc4b604908ed85975b7c7175194a4d7a511bf28d0",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40037,8 +40037,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/main.ts",
       "mode": "100644",
-      "bytes": 58506,
-      "sha256": "5e360e88b460aebe9ad110267903b769a05c26cb7413c40a87f9c978585596d6"
+      "bytes": 59256,
+      "sha256": "8cdacede725a0d1e66c5819a94647b67097958319e4b7e483f9df3c26cea3c80"
     },
     {
       "path": "desktop/lsoa-agent/src-main/model-approval.ts",
@@ -40067,8 +40067,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/preload.ts",
       "mode": "100644",
-      "bytes": 4060,
-      "sha256": "c81e957ebf25818b9fd2f999132e35635dd30258a295689a1576dca47ba51f22"
+      "bytes": 4141,
+      "sha256": "175048eb1d8f97ad070d51408ae0e6c2ab3003f8fb1c4582e48aa414bf699bef"
     },
     {
       "path": "desktop/lsoa-agent/src-main/receipt-chain.ts",
@@ -40091,14 +40091,14 @@
     {
       "path": "desktop/lsoa-agent/src-main/skill-governance.ts",
       "mode": "100644",
-      "bytes": 26679,
-      "sha256": "d92d731b3dc7c8edb5cfac2a5ab8e8dd30d4931be6826f5b7561f5a2b1a4a99d"
+      "bytes": 26762,
+      "sha256": "e63ffe474c14bde1ba7999d8d3a2e859cf37d407834f6c2c1d6d8d9953b6db0d"
     },
     {
       "path": "desktop/lsoa-agent/src-main/skill-native.ts",
       "mode": "100644",
-      "bytes": 8123,
-      "sha256": "78ed997f00556c44d6f252de428076bebc56b66821cf95832a97a7229d53cd03"
+      "bytes": 8655,
+      "sha256": "0ba7aeea7268be996a5f9c95833236f43fe86ea08375311b5d77f22966ba52da"
     },
     {
       "path": "desktop/lsoa-agent/src-main/spreadsheet-parser.ts",
@@ -40127,14 +40127,14 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
       "mode": "100644",
-      "bytes": 51660,
-      "sha256": "c497d1a9c66e1961f6f28ba512cb713b6b8fe8dfc5e25aa7b5d8c2f0660d5279"
+      "bytes": 52959,
+      "sha256": "93d9e508b1d25f4da56252f71a9585642c1d7fc0286c7f772fceb97a1c0cc104"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/index.html",
       "mode": "100644",
-      "bytes": 27901,
-      "sha256": "97f2615570977dc0234cc1d3a839a05171fce8e32a68ed45b50083c9a6595fd6"
+      "bytes": 30066,
+      "sha256": "7c8972abeec04d427c98124c02374bfd1de8466b0d6e28ad5c89ca66cd0df94d"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/spreadsheet.js",
@@ -40145,14 +40145,14 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/style.css",
       "mode": "100644",
-      "bytes": 16133,
-      "sha256": "55f5949f895b988046782b22f5878c58dffda6ed5f6681fe4b54f25853a7dbdf"
+      "bytes": 16606,
+      "sha256": "4c253bb961c140714e7095917e6849b92318e87811c1a955346fc1db89fa30a6"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/workspace.js",
       "mode": "100644",
-      "bytes": 1330,
-      "sha256": "8fc4aeb55beb4cd72a777ac66d51758519d770e4455386388f72cf89231f3967"
+      "bytes": 1450,
+      "sha256": "8278d44854843a5665305770dc8577be985486bcebed9be881782b7bb2f296f7"
     },
     {
       "path": "desktop/lsoa-agent/test/cmmc-subject-grounding.test.mjs",
@@ -40199,8 +40199,8 @@
     {
       "path": "desktop/lsoa-agent/test/overwatch-renderer.test.mjs",
       "mode": "100644",
-      "bytes": 12690,
-      "sha256": "dfd5b61af11446c4dea9a77771e28871ef3837710fa81a18791b9e5d83f2847c"
+      "bytes": 13890,
+      "sha256": "062fda9f1aa6f6ee3241f9920f8cfca98645ae5bad89ba1719919de30bc93b9b"
     },
     {
       "path": "desktop/lsoa-agent/test/overwatch-staging.test.mjs",
@@ -40271,8 +40271,8 @@
     {
       "path": "desktop/lsoa-agent/test/skill-governance.test.mjs",
       "mode": "100644",
-      "bytes": 10841,
-      "sha256": "66a6599616cdf760392a1697c8299028430a74687c84dd19bcbf9baa1a021083"
+      "bytes": 11858,
+      "sha256": "9caac3c263c24a5d4f4a199f8efc75ea7ee2e574c6510da66b9a91f3919d9b3f"
     },
     {
       "path": "desktop/lsoa-agent/test/source-review-manifest.test.mjs",

@@ -1051,6 +1051,14 @@ function installIpcHandlers(): void {
     ipcMain.handle(channel, skills.govern(channel, handler)) };
   ipcMain.handle("agent:skills:status", () => skills.runtime.status());
   ipcMain.handle("agent:skills:verify", () => skills.runtime.verify());
+  ipcMain.handle("agent:automation:slack-dry-run", async (_event, ...args: unknown[]) => {
+    if (args.length !== 0) throw new Error("The Slack dry run uses a fixed template and does not accept a destination or payload.");
+    const plan = { service: "Slack", workflow: "Zapier", action: "Send channel message", mode: "dry-run" } as const;
+    const { event } = await skills.runtime.run("automation.dry-run", plan,
+      async () => ({ validated: true, externalRequestSent: false, workflowCreated: false }), { forbidRetention: true });
+    if (event.phase !== "completed") throw new Error("A completed dry-run receipt could not be confirmed.");
+    return { actionId: event.actionId, chainHash: event.chainHash, recordedAt: event.timestamp };
+  });
   ipcMain.handle("agent:skills:paused", async (_event, paused: unknown) => {
     if (typeof paused !== "boolean") throw new Error("Pause must be boolean.");
     await confirmControl(paused ? "Pause all governed actions and request active jobs to stop?" : "Resume governed action admission?");

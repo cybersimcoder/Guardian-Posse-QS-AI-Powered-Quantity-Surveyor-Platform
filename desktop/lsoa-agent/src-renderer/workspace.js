@@ -1,6 +1,7 @@
 (() => {
   const views = [
     { key: "dashboard", link: "home-link", heading: "dashboard-heading", panels: ["dashboard-view"] },
+    { key: "governance", link: "governance-link", heading: "governance-console-heading", panels: ["governance-view"] },
     { key: "tools", link: "tools-link", heading: "tools-heading", panels: ["tools-view", "tools-extra"] },
     { key: "training", link: "training-link", heading: "lab-heading", panels: ["training-view"] },
   ];

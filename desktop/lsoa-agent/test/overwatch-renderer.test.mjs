@@ -171,6 +171,28 @@ test("Jacob keeps service health separate from receipt delivery and expires old 
   assert.match(output.textContent, /result is stale/);
 });
 
+test("Action Deck does not claim a receipt on a missing or failed native confirmation", async () => {
+  const unavailable = createRendererHarness(createMinimalAgent().agent);
+  assert.match(unavailable.nodes.get("slack-dry-run-status").textContent, /native governance runtime is required/);
+  assert.equal(unavailable.nodes.get("slack-dry-run").listeners.has("click"), false);
+  let fail = false;
+  const { nodes } = createRendererHarness(createMinimalAgent({
+    recordSlackDryRun: async (...args) => {
+      assert.deepEqual(args, []);
+      if (fail) throw Error("denied");
+      return { actionId: "local-action", recordedAt: "2026-11-21T12:00:00Z", chainHash: "a".repeat(64) };
+    },
+  }).agent);
+  const record = nodes.get("slack-dry-run").listeners.get("click");
+  await record();
+  assert.match(nodes.get("slack-dry-run-status").textContent, /recorded on this device.*No Slack message was sent/);
+  assert.match(nodes.get("slack-dry-run-reference").textContent, /local-action/);
+  fail = true;
+  await record();
+  assert.equal(nodes.get("slack-dry-run-receipt").hidden, true);
+  assert.match(nodes.get("slack-dry-run-status").textContent, /No completed dry-run receipt was confirmed/);
+});
+
 test("mock renderer displays shared catalog, opt-in monitor state, and observed results without Electron GUI", async () => {
   let watchEnabled = false;
   const observation = {
