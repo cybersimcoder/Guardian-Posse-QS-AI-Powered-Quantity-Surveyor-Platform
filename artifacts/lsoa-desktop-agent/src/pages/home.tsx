@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Shield, CheckCircle, Circle, ChevronRight, ExternalLink,
@@ -292,6 +292,11 @@ const API_PATH = import.meta.env.PROD ? '/api' : '/api-server/api';
 
 // ── main page ─────────────────────────────────────────────────────────────────
 export default function Home() {
+  useEffect(() => {
+    if (window.location.hash === '#install') {
+      document.getElementById('install')?.scrollIntoView();
+    }
+  }, []);
   const { toast } = useToast();
   const [activeConn, setActiveConn] = useState(0);
   const [launchEmail, setLaunchEmail] = useState('');
