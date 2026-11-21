@@ -43,7 +43,7 @@ jobs:
       - name: Dormant customer API and packaging mocked contracts
         run: node --test artifacts/api-server/src/customer/customer-app.test.mjs artifacts/api-server/src/customer/customer-ingress.test.mjs artifacts/api-server/src/customer/customer-vercel.test.mjs scripts/vercel/customer-function-package.test.mjs scripts/vercel/customer-production-env.test.mjs
       - name: Isolated Composer API contracts (not production activation)
-        run: node --test artifacts/api-server/src/composer/composer-app.test.mjs artifacts/api-server/src/composer/composer-runtime.test.mjs artifacts/api-server/src/composer/composer-ingress.test.mjs artifacts/api-server/src/composer/composer-vercel.test.mjs scripts/vercel/composer-function-package.test.mjs
+        run: node --test artifacts/api-server/src/composer/composer-app.test.mjs artifacts/api-server/src/composer/composer-runtime.test.mjs artifacts/api-server/src/composer/composer-ingress.test.mjs artifacts/api-server/src/composer/composer-vercel.test.mjs scripts/vercel/composer-function-package.test.mjs scripts/vercel/build-composer-pilot.test.mjs
       - name: Isolated Composer disposable PostgreSQL acceptance
         run: bash scripts/qualification/test-composer-postgres.sh
       - name: Multi-app production sign-in mocked contracts

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "f0c8c6ee0278e7d8ba9fff15d9e5330e4e667fa2",
+  "workspaceCommit": "084c49b4cac9e8f55acabea84e52dffb35549bf2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "3e63a11d78982e4ec832fa6a9706aa4bb1cfed3785edb19c399b55f2e693098b",
+  "inventorySha256": "4a61fc673abbd983fe0754f5467da141e99c46ca0c78b2011fb42cb150d03318",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -56619,6 +56619,18 @@
       "sha256": "439f2214dc21a77c5c38587fc3d0f64c523d7ad201ceed891a777db1c74f16fd"
     },
     {
+      "path": "scripts/vercel/build-composer-pilot.mjs",
+      "mode": "100644",
+      "bytes": 3343,
+      "sha256": "86066d30b4ae344d3120fbdde7b7290565ae21e100929cb3b34973659a6f96eb"
+    },
+    {
+      "path": "scripts/vercel/build-composer-pilot.test.mjs",
+      "mode": "100644",
+      "bytes": 5037,
+      "sha256": "034d67c186fb380c6a02d03b468681addf34e3733dfe573a2e3dfc309d069f2d"
+    },
+    {
       "path": "scripts/vercel/build-customer-deployment.mjs",
       "mode": "100644",
       "bytes": 4974,
@@ -56657,8 +56669,8 @@
     {
       "path": "scripts/vercel/build-static-site.mjs",
       "mode": "100644",
-      "bytes": 28196,
-      "sha256": "afc675c1af192e69b4d4256651ad939511c095af95da17d18456644b09ebb438"
+      "bytes": 29473,
+      "sha256": "8ec6a438d89193cbd0fe47338cfd7a41bdd232bed486e30dd57723c28536a7cb"
     },
     {
       "path": "scripts/vercel/build-static-site.test.mjs",
