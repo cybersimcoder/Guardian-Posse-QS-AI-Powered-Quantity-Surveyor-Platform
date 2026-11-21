@@ -49,6 +49,7 @@ const lsoaAgent = {
   refreshOverwatchPeerCatalog: () => ipcRenderer.invoke("agent:overwatch:peer-refresh"),
   checkConfiguredHub: () => ipcRenderer.invoke("agent:overwatch:hub-health"),
   readSpiderClawObservation: () => ipcRenderer.invoke("agent:overwatch:spiderclaw-latest"),
+  openSpiderClawDashboard: () => ipcRenderer.invoke("agent:overwatch:spiderclaw-open"),
   selectTrainingInput: (kind: "plan" | "model" | "corpus" | "approval" | "evaluation" | "key") =>
     ipcRenderer.invoke("training:select", kind),
   getTrainingStatus: () => ipcRenderer.invoke("training:status"),

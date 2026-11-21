@@ -1,0 +1,9 @@
+.spiderclaw-shell { max-width: 1100px; }
+.spiderclaw-overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr); gap: 14px; }
+.spiderclaw-status { margin-top: 22px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+.spiderclaw-status strong { display: block; margin-bottom: 5px; }
+.spiderclaw-signals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
+.spiderclaw-signals div { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; }
+.spiderclaw-signals dt { color: var(--muted); font-size: .85rem; }
+.spiderclaw-signals dd { font-weight: 650; margin: 4px 0 0; }
+@media (max-width: 760px) { .spiderclaw-overview { grid-template-columns: minmax(0, 1fr); } }

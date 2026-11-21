@@ -141,6 +141,7 @@ type ReceiptVerification = {
 };
 
 let mainWindow: BrowserWindow | null = null;
+let spiderClawWindow: BrowserWindow | null = null;
 let receiptWriteQueue: Promise<void> = Promise.resolve();
 const receiptChainQueue = new SerialReceiptQueue();
 const skills = createNativeSkillGovernance(() => paths().root);
@@ -935,6 +936,7 @@ function hubFresh(state: AgentState): boolean {
 
 async function disconnectHub() {
   hubConfigGeneration.advance();
+  spiderClawWindow?.close();
   const state = await readState();
   if (state.hubConnected && state.hubUrl) {
     try {
@@ -1248,6 +1250,7 @@ function installIpcHandlers(): void {
       throw new Error("Hub URL must use HTTPS, or HTTP on localhost for development.");
     }
     hubConfigGeneration.advance();
+    spiderClawWindow?.close();
     await writeConfigValue("GP_HUB_URL", hubUrl ? normalizeHubApiUrl(hubUrl) : "");
     await writeConfigValue("GP_HUB_ENABLED", enabled ? "true" : "false");
     const state = await readState();
@@ -1301,9 +1304,16 @@ function installIpcHandlers(): void {
       hubCheckInProgress = false;
     }
   });
+  ipcMain.handle("agent:overwatch:spiderclaw-open", async (event, ...args: unknown[]) => {
+    const parent = mainWindow;
+    if (!parent || event.sender !== parent.webContents || event.senderFrame !== parent.webContents.mainFrame || args.length) {
+      throw new Error("Only Jacob’s main window can open the SpiderClaw dashboard.");
+    }
+    await openSpiderClawDashboard(parent);
+  });
   let spiderClawReadInProgress = false;
-  ipc.handle("agent:overwatch:spiderclaw-latest", async (_event, ...args: unknown[]) => {
-    if (args.length) throw new Error("The SpiderClaw reader does not accept a target or request data.");
+  const readLatest = skills.govern("agent:overwatch:spiderclaw-latest", async (event) => {
+    if (event.sender.isDestroyed()) throw new Error("The requesting window was closed.");
     if (spiderClawReadInProgress) throw new Error("A SpiderClaw read is already running.");
     spiderClawReadInProgress = true;
     try {
@@ -1322,6 +1332,13 @@ function installIpcHandlers(): void {
     } finally {
       spiderClawReadInProgress = false;
     }
+  });
+  ipcMain.handle("agent:overwatch:spiderclaw-latest", (event, ...args: unknown[]) => {
+    if ((event.sender !== mainWindow?.webContents && event.sender !== spiderClawWindow?.webContents)
+      || event.senderFrame !== event.sender.mainFrame || args.length) {
+      throw new Error("Only Jacob and the SpiderClaw dashboard can read the latest observation.");
+    }
+    return readLatest(event);
   });
   ipc.handle("agent:overwatch:peer-refresh", async (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Peer catalog refresh does not accept URL or request data.");
@@ -1357,6 +1374,34 @@ function hardenRenderer(): void {
       callback({ cancel: true });
     }
   });
+}
+
+async function openSpiderClawDashboard(parent: BrowserWindow): Promise<void> {
+  if (spiderClawWindow) {
+    if (spiderClawWindow.isMinimized()) spiderClawWindow.restore();
+    spiderClawWindow.focus();
+    return;
+  }
+  const window = new BrowserWindow({
+    parent, title: "SpiderClaw · Guardian Posse", backgroundColor: "#08100f",
+    width: 1040, height: 760, minWidth: 410, minHeight: 540, show: false,
+    webPreferences: {
+      preload: path.join(__dirname, "spiderclaw-dashboard-preload.js"),
+      contextIsolation: true, nodeIntegration: false, sandbox: true,
+      webviewTag: false, allowRunningInsecureContent: false,
+    },
+  });
+  spiderClawWindow = window;
+  window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  window.webContents.on("will-navigate", (event) => event.preventDefault());
+  window.on("closed", () => { spiderClawWindow = null; });
+  try {
+    await window.loadFile(path.join(__dirname, "renderer", "spiderclaw-dashboard.html"));
+    if (!window.isDestroyed()) window.show();
+  } catch (error) {
+    if (!window.isDestroyed()) window.destroy();
+    throw error;
+  }
 }
 
 async function createWindow(): Promise<void> {
