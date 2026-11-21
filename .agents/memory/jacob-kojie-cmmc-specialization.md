@@ -71,3 +71,14 @@ when proceeding with the 110-requirement assessment work.
 validation defects within the work. This scope authorization does not replace
 exact-source admission, human assessment review or separate authorization for
 installed-device changes and actual model training.
+
+Use Jacob's approved LSOA landing page as the visual reference for the
+SpiderClaw standalone product page: emerald accents, near-black backgrounds,
+and layered surfaces.
+
+**Why:** The user wants these pages to look like companion products without
+presenting SpiderClaw as Jacob or as the desktop agent.
+
+**How to apply:** Scope matching presentation to the product page, retain
+SpiderClaw's network-agent identity, and distinguish amber evaluation and
+release limitations from green navigation or branding.

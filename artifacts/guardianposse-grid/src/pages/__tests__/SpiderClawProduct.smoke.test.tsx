@@ -11,6 +11,19 @@ const renderProduct = () => {
 };
 
 describe("SpiderClaw Standalone product page", () => {
+  it("introduces the network agent and links to evaluation and limitations", () => {
+    renderProduct();
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/SpiderClaw Standalone.*Your Network Agent/i);
+    for (const [label, id, heading] of [
+      ["View evaluation kit", "evaluation-kit", "Generic Linux Kit: Evaluation Only"],
+      ["Read limitations", "limitations", "Honest Disclosure & Limitations"],
+    ]) {
+      expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", `#${id}`);
+      expect(document.getElementById(id)).toContainElement(screen.getByRole("heading", { name: heading }));
+    }
+  });
+
   it("distinguishes the unsigned generic evaluation kit from the unavailable accepted Pi3 release", () => {
     const page = renderProduct();
 
