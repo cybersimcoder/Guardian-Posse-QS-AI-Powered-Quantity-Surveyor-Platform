@@ -25,16 +25,16 @@ function Cmd({ text, label }: { text: string; label: string }) {
   }
   return (
     <div className="space-y-1">
-      <p className="text-[10px] font-mono uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="text-sm font-medium text-slate-300">{label}</p>
       <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
-        <code className="flex-1 break-all font-mono text-xs text-emerald-300 select-all">{text}</code>
+        <code className="min-w-0 flex-1 break-all font-mono text-sm leading-relaxed text-emerald-300 select-all">{text}</code>
         <button type="button" aria-label={`Copy command: ${text}`}
           onClick={copy}
-          className="rounded px-2 py-1 text-[10px] text-slate-400 hover:bg-white/10 hover:text-slate-100">
+          className="min-h-10 shrink-0 rounded px-3 text-sm text-slate-300 hover:bg-white/10 hover:text-slate-100">
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      {copyError && <p role="alert" className="text-xs text-amber-200">Clipboard unavailable. Select the command and copy it manually.</p>}
+      {copyError && <p role="alert" className="text-sm text-amber-200">Clipboard unavailable. Select the command and copy it manually.</p>}
     </div>
   );
 }
@@ -44,12 +44,12 @@ const RUN_NOTE = "Copy only. Run in Terminal from a complete, approved source ch
 function MacGuide() {
   return (
     <div className="space-y-4" data-testid="install-mac-guide">
-      <p className="text-xs text-slate-400">
+      <p className="text-base leading-relaxed text-slate-300">
         MacBook Pro and Mac mini / Mac Studio use the same maintained Mac installer. There is no separate stack for desktop hardware.
         Approve native macOS prompts when asked. Target installation and acceptance are still required.
       </p>
-      <p className="text-xs text-amber-200">{RUN_NOTE}</p>
-      <p className="text-xs text-slate-300" data-testid="install-live-source">
+      <p className="rounded-lg border border-amber-800/50 bg-amber-950/20 p-3 text-base leading-relaxed text-amber-200">{RUN_NOTE}</p>
+      <p className="break-words text-base leading-relaxed text-slate-300" data-testid="install-live-source">
         Source: <code>{hubSourceRepository}</code>, protected <code>master</code>.
         Review GitHub checks and approve an exact commit, then download into the new,
         unoccupied <code>$HOME/GuardianPosseHub-fresh</code> folder using the numbered guide below.
@@ -58,16 +58,16 @@ function MacGuide() {
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         <section className="space-y-3 rounded-xl border border-slate-800 p-4" data-testid="install-online">
-          <h4 className="text-sm font-bold text-slate-100">Online installation</h4>
-          <ol className="list-decimal space-y-3 pl-5 text-xs text-slate-300">
+          <h4 className="text-xl font-semibold text-slate-100">Online installation</h4>
+          <ol className="list-decimal space-y-4 pl-5 text-base leading-relaxed text-slate-300">
             <li>Stage the approved complete source and confirm the target, approval and recovery evidence. These commands perform installation; they are not previews.</li>
             <li>Fresh Mac only:
               <div className="mt-1"><Cmd label="Fresh online full Hub" text={hubInstallCommands.freshOnline} /></div>
-              <p className="mt-1 text-xs text-slate-400">The exact clean commit and all Hub platforms are required. Do not uninstall to repair missing telemetry.</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">The exact clean commit and all Hub platforms are required. Do not uninstall to repair missing telemetry.</p>
             </li>
             <li>Existing Hub only, after a tested backup/isolated restore, approved downtime and scoped stop:
               <div className="mt-1"><Cmd label="Approved existing-Hub migration" text={hubInstallCommands.migrateOnline} /></div>
-              <p className="mt-1 text-xs text-slate-400">Set GP_OLD_ROOT to the confirmed runtime. The restore flag is an attestation, not a backup operation. Preserve nginx, data, keys and existing Pi roles.</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">Set GP_OLD_ROOT to the confirmed runtime. The restore flag is an attestation, not a backup operation. Preserve nginx, data, keys and existing Pi roles.</p>
             </li>
             <li>After launch, run the read-only link check:
               <div className="mt-1"><Cmd label="Link check with commissioned ports" text={hubInstallCommands.checkLinks} /></div>
@@ -75,8 +75,8 @@ function MacGuide() {
           </ol>
         </section>
         <section className="space-y-3 rounded-xl border border-slate-800 p-4" data-testid="install-offline">
-          <h4 className="text-sm font-bold text-slate-100">Offline installation</h4>
-          <ol className="list-decimal space-y-3 pl-5 text-xs text-slate-300">
+          <h4 className="text-xl font-semibold text-slate-100">Offline installation</h4>
+          <ol className="list-decimal space-y-4 pl-5 text-base leading-relaxed text-slate-300">
             <li>While connected, on the same Mac:
               <div className="mt-1"><Cmd label="Connected preparation" text={hubInstallCommands.prepareOffline} /></div>
             </li>
@@ -88,7 +88,7 @@ function MacGuide() {
           </ol>
         </section>
       </div>
-      <p className="text-[11px] text-slate-500">
+      <p className="text-sm leading-relaxed text-slate-300">
         The maintained installer is scripts/offline/install-mac-hub.sh. It attempts native service startup.
         Do not also run start.sh when the automatic service is loaded. Preparation and installation are not production acceptance;
         verify all products, stored records, Nucleus, SpiderClaw, Pi continuity and reboot/recovery on the target.
@@ -100,12 +100,12 @@ function MacGuide() {
 function WindowsGuide() {
   return (
     <div className="space-y-3" data-testid="install-windows-guide">
-      <p className="text-xs text-amber-200">
+      <p className="text-base leading-relaxed text-amber-200">
         Windows is a separate, platform-specific path. It is not an equivalent qualified Mac full-platform release.
         install-windows-hub.ps1 only layers Hub settings onto an existing install-windows.ps1 setup and needs an elevated PowerShell.
       </p>
-      <p className="text-xs text-amber-200">{RUN_NOTE.replace("Terminal", "PowerShell")}</p>
-      <ol className="list-decimal space-y-3 pl-5 text-xs text-slate-300">
+      <p className="text-base leading-relaxed text-amber-200">{RUN_NOTE.replace("Terminal", "PowerShell")}</p>
+      <ol className="list-decimal space-y-4 pl-5 text-base leading-relaxed text-slate-300">
         <li>Base setup first: <Cmd label="Base install" text="powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1" /></li>
         <li>Then promote to Hub role: <Cmd label="Hub role" text="powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows-hub.ps1" /></li>
         <li>Start: <Cmd label="Start" text="powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows-hub.ps1" /></li>
@@ -117,11 +117,11 @@ function WindowsGuide() {
 function LinuxGuide() {
   return (
     <div className="space-y-3" data-testid="install-linux-guide">
-      <p className="text-xs text-amber-200">
+      <p className="text-base leading-relaxed text-amber-200">
         Linux uses the generic offline setup script. It is a platform-specific path, not an equivalent qualified Mac full-platform release.
       </p>
-      <p className="text-xs text-amber-200">{RUN_NOTE}</p>
-      <ol className="list-decimal space-y-3 pl-5 text-xs text-slate-300">
+      <p className="text-base leading-relaxed text-amber-200">{RUN_NOTE}</p>
+      <ol className="list-decimal space-y-4 pl-5 text-base leading-relaxed text-slate-300">
         <li>From the source root: <Cmd label="Generic setup" text="bash scripts/offline/install.sh" /></li>
         <li>Start the configured runtime: <Cmd label="Start" text="bash scripts/offline/start.sh" /></li>
       </ol>
@@ -158,15 +158,15 @@ export function InstallationStart({ onOpenAdvanced, macFlow }: {
   return (
     <div className="space-y-6" data-testid="installation-start">
       <header>
-        <h2 className="text-lg font-bold text-slate-100">Install Kojie Hub</h2>
-        <p className="mt-1 text-xs text-slate-400">Choose the Hub hardware, then follow the numbered steps. Pi 1 and Pi 2 are enrolled and authorized independently of the Hub.</p>
+        <h2 className="text-2xl font-semibold text-slate-100">Install Kojie Hub</h2>
+        <p className="mt-2 text-base leading-relaxed text-slate-300">Choose the computer that will run the Hub. Then follow the steps for that platform. Pi 1 and Pi 2 are enrolled and authorized separately.</p>
       </header>
       <div role="radiogroup" aria-label="Hub platform" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {PLATFORMS.map(p => (
           <button key={p.id} type="button" role="radio" aria-checked={platform === p.id} onClick={() => setPlatform(p.id)}
             className={`rounded-xl border p-3 text-left ${platform === p.id ? "border-cyan-500 bg-cyan-950/30" : "border-slate-800 hover:border-slate-600"}`}>
-            <span className="block text-sm font-bold text-slate-100">{p.label}</span>
-            <span className="block text-[11px] text-slate-500">{p.sub}</span>
+            <span className="block text-base font-semibold text-slate-100">{p.label}</span>
+            <span className="mt-1 block text-sm text-slate-300">{p.sub}</span>
           </button>
         ))}
       </div>

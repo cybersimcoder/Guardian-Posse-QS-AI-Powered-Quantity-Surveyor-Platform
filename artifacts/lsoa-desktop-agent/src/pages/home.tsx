@@ -602,16 +602,16 @@ export default function Home() {
           <div className="mb-14">
             <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">INSTALLATION</p>
             <h2 className="text-4xl font-bold mb-3">Install Jacob on your desktop</h2>
-            <p className="text-white/55 text-lg mb-4">These are the package paths under review. This page does not provide an approved Jacob desktop download.</p>
-            <p className="text-white/65 text-sm">Ask your organization’s software administrator for the approved package, checksum manifest, and matching install instructions.</p>
+            <p className="mb-4 max-w-2xl text-lg leading-relaxed text-white/80">Choose your operating system below. This page does not provide an approved Jacob desktop download.</p>
+            <p className="max-w-2xl text-base leading-relaxed text-white/75">Ask your software administrator for the approved package, checksum manifest, and matching instructions.</p>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3 mb-10">
             {DESKTOP_TARGETS.map(({ name, package: media, instructions }) => (
               <article key={name} className="rounded-xl border border-white/10 bg-white/3 p-5">
-                <h3 className="font-semibold text-lg">{name}</h3>
-                <p className="text-emerald-300 text-sm mt-1">{media}</p>
-                <p className="mt-3 text-white/65 text-sm leading-relaxed">{instructions}</p>
+                <h3 className="text-2xl font-semibold">{name}</h3>
+                <p className="mt-2 text-base leading-relaxed text-emerald-300">{media}</p>
+                <p className="mt-3 text-base leading-relaxed text-white/75">{instructions}</p>
               </article>
             ))}
           </div>
@@ -631,10 +631,10 @@ export default function Home() {
                     {step.n}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-lg mb-2">{step.title}</h3>
-                    <p className="text-white/55 text-sm leading-relaxed mb-3">{step.body}</p>
+                    <h3 className="mb-2 text-xl font-semibold">{step.title}</h3>
+                    <p className="mb-3 text-base leading-relaxed text-white/75">{step.body}</p>
                     {step.detail && (
-                      <p className="text-xs text-emerald-400/70 font-mono">{step.detail}</p>
+                      <p className="text-sm leading-relaxed text-emerald-300">{step.detail}</p>
                     )}
                     {step.cta && (
                       <button
@@ -673,8 +673,8 @@ export default function Home() {
             </p>
           </div>
           <aside className="mt-6 p-5 rounded-xl border border-white/10 bg-white/3">
-            <h3 className="font-semibold">CMMC guidance and SpiderClaw</h3>
-            <p className="mt-2 text-white/65 text-sm leading-relaxed">
+            <h3 className="text-xl font-semibold">CMMC guidance and SpiderClaw</h3>
+            <p className="mt-2 text-base leading-relaxed text-white/75">
               Jacob’s CMMC guidance is under review. Use it to find references and prepare for human review,
               not to certify compliance, make assessment decisions, or authorize sharing controlled data.
               Installing Jacob does not install or activate SpiderClaw.

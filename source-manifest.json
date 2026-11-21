@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "b28d55f75adef8355de84ae6d506ec7aea544af9",
+  "workspaceCommit": "6d884f86712a5d9944729e527191e5fc47006e49",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7ca20a7bb7b20aac97ab8549b89e7cc1fc2ba588cac2f8be60504287222e9ab5",
+  "inventorySha256": "5143dd8409b481c9716dffb7de8a8c424244fbd4d308d644ff4513db2158c5ef",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -17621,8 +17621,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/FullHubInstallFlow.test.tsx",
       "mode": "100644",
-      "bytes": 7064,
-      "sha256": "c6f785b3887612c53253a46b8dd1204c6e3806d7cfa0c9790198ed1cfe118d45"
+      "bytes": 7530,
+      "sha256": "2d46d19f760b4ac842e4c67354486fd1433ca83a5a939ddf59d486c1b70e3dc0"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/FullHubOperationsGuide.test.tsx",
@@ -18365,14 +18365,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/FullHubInstallFlow.tsx",
       "mode": "100644",
-      "bytes": 11518,
-      "sha256": "105cb90b4fc60d7eb2b9c5a2b81047c721127d72531a75d64ea747aa265a8b3f"
+      "bytes": 11605,
+      "sha256": "0bc797b57a1601aac08a2b8428566ee7b03830c4cbf9c9125cc961efce248d1e"
     },
     {
       "path": "artifacts/guardian-qs/src/components/FullHubOperationsGuide.tsx",
       "mode": "100644",
-      "bytes": 22270,
-      "sha256": "faaa36dfdbbc907b74f75ed9e7321fa91fc421e71233201b39cb690d2ff91c04"
+      "bytes": 22785,
+      "sha256": "e0335482ba4c57d8a197228aa110adba3acd529816b5bc243e16fd999df2b601"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GenerateClaimModal.tsx",
@@ -18557,8 +18557,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/InstallationStart.tsx",
       "mode": "100644",
-      "bytes": 12326,
-      "sha256": "bcb4c6715ab0ba4af63e20f3ef5f16e19d3ad713c5ff58d6578e8c7daa17527f"
+      "bytes": 12696,
+      "sha256": "c3332fbe2b1d69dfb3f988adc5c1d32fe70ebd3ab51db959614a95b71ca98cb2"
     },
     {
       "path": "artifacts/guardian-qs/src/components/KevAlertBanner.tsx",
@@ -38021,8 +38021,8 @@
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/home.tsx",
       "mode": "100644",
-      "bytes": 64228,
-      "sha256": "689c8d3e06ee2731adc45511f40fe12dd7a2c63086d66a61e9b97d516c7a407e"
+      "bytes": 64287,
+      "sha256": "532ee7238823825f9aa4edbd2e838a0439734da12e79ec80c6451933d164deaf"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/not-found.tsx",

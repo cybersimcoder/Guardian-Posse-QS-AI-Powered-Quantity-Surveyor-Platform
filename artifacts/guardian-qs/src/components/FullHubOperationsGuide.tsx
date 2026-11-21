@@ -43,7 +43,7 @@ bash scripts/offline/start.sh)`,
 };
 
 function Command({ text }: { text: string }) {
-  return <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-950 p-3 text-xs text-slate-200">{text}</pre>;
+  return <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-950 p-3 text-sm leading-relaxed text-slate-200">{text}</pre>;
 }
 
 function ConsolidatedWorkflow() {
@@ -91,8 +91,13 @@ function ConsolidatedWorkflow() {
 
 /** Instructions only: no local requests, startup, approval or relay mutations. */
 export function FullHubOperationsGuide() {
-  return <section data-testid="full-hub-operations-guide" className="space-y-6 text-sm text-slate-300">
-    <h2 className="text-xl font-semibold text-emerald-300">After installation: operate and verify the full Hub</h2>
+  return <section data-testid="full-hub-operations-guide" className="min-w-0 space-y-6 text-base leading-relaxed text-slate-300">
+    <header className="space-y-2">
+      <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">Guardian Posse · Operations</p>
+      <h2 className="text-2xl font-semibold text-slate-100">After installation: operate and verify the full Hub</h2>
+      <p>Start with the read-only check. Use the detailed procedures below only for the work you’ve approved.</p>
+      <a href="#hub-read-only-check" className="inline-block text-emerald-300 underline underline-offset-4">Go to the read-only check</a>
+    </header>
     <div className="rounded-lg border border-amber-800/50 bg-amber-950/20 p-4 text-amber-200">
       These are operator instructions, not live acceptance results. Run repository commands on the
       physical Mac from the reviewed complete repository root—not from your home folder or this
@@ -113,7 +118,7 @@ export function FullHubOperationsGuide() {
             <li><strong>Fresh installation:</strong> only when no working Hub exists on this machine. Use the existing installer entry points shown above in this flow.</li>
           </ul>
         </li>
-        <li><strong>Read-only check.</strong> Installs nothing and changes nothing:
+        <li id="hub-read-only-check" className="scroll-mt-24"><strong>Read-only check.</strong> Installs nothing and changes nothing:
           <Command text={commands.agentCheck} />
           <p><a className="text-emerald-300 underline" href="/guardianposse-grid/field-toolkit/hub-agent-check.mjs" download="hub-agent-check.mjs">Download hub-agent-check.mjs</a> — byte-identical to scripts/offline/hub-agent-check.mjs. It is read-only, inspectable JavaScript: review it before running. It is not a signed release or an installer.</p>
           <p>18080 is a local Mac example, not a universal default. Without <code>--api-url</code> the tool reads the literal PORT from <code>--root/.env.offline</code>; if absent it reports unconfigured and never guesses:</p>
