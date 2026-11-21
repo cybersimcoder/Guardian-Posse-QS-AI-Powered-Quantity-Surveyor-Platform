@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "084c49b4cac9e8f55acabea84e52dffb35549bf2",
+  "workspaceCommit": "3d6cbfc7d0ab1bac069c94e22a1895baaf5cd769",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "4a61fc673abbd983fe0754f5467da141e99c46ca0c78b2011fb42cb150d03318",
+  "inventorySha256": "80085f2fa61f04b736a112a84c8a95d5528351e5c17a5e10054c802b5bb7c6e9",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -38201,8 +38201,8 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/components/launch/workspace-runtime.tsx",
       "mode": "100644",
-      "bytes": 7002,
-      "sha256": "46e463152dca2a4de43c8813644ee7c88ee3b8712399033dc61c5932be3bfda3"
+      "bytes": 7104,
+      "sha256": "bf6f7c5593bc7ecbff057be68ddcf6e1af7df52cd2123ef36873202c16f17bc2"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/components/layout/shell.tsx",
@@ -38213,8 +38213,8 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/components/layout/sidebar.tsx",
       "mode": "100644",
-      "bytes": 3558,
-      "sha256": "e3801d371ff8299fdd7ce1d600264d4d2a795a4a2430fc2519f5a8a91c000cb8"
+      "bytes": 3540,
+      "sha256": "19942f5f70fc505caea00adfee7d72380a82d933c918ea8481c3d24a533f979a"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/components/ui/accordion.tsx",
@@ -38657,14 +38657,14 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/lib/production-navigation.test.ts",
       "mode": "100644",
-      "bytes": 1850,
-      "sha256": "7ed0974ec8dab8b939e89597fd047fd711411b6331c00b4bc0342f7e772e97ea"
+      "bytes": 2225,
+      "sha256": "56e2bc87cb15d72e39a4d3f825399a29e7de73b6578d5260b4f9cc926e4801c2"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/lib/production-navigation.ts",
       "mode": "100644",
-      "bytes": 803,
-      "sha256": "5b8f752744e8aee4c4c220cbc1167326862f494f23feb702c71047162eb58c57"
+      "bytes": 1234,
+      "sha256": "150367ab1ccc0993ce60595cfe680de492e0ab8ada879ab9f51b64b54ce2b8dc"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/lib/receipt-context.test.ts",
@@ -38777,8 +38777,8 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/pages/launch.tsx",
       "mode": "100644",
-      "bytes": 17500,
-      "sha256": "4cad44934dc91ebeec522827e01f77becc893e27b4ba65c23ed54749c8bf0c0f"
+      "bytes": 17579,
+      "sha256": "c5659c5b295eadf6ec4f2cf8db89eeece75968ae3bb738a814467b373cbd6944"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/pages/not-found.tsx",
@@ -56621,8 +56621,8 @@
     {
       "path": "scripts/vercel/build-composer-pilot.mjs",
       "mode": "100644",
-      "bytes": 3343,
-      "sha256": "86066d30b4ae344d3120fbdde7b7290565ae21e100929cb3b34973659a6f96eb"
+      "bytes": 3379,
+      "sha256": "6e976c69b24e31d547abca74046da6a34cd45366dcd6d5d801d8ba5dc291fbe8"
     },
     {
       "path": "scripts/vercel/build-composer-pilot.test.mjs",
