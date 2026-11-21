@@ -1,3 +1,4 @@
+import { isOwnerPilot } from '@/lib/production-navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createCustomerApi, useCustomerSession, type WorkspaceDetail } from '@/lib/customer-api';
 import { composerPath, readableOn, workspaceSlugFromSearch } from '@/lib/launch-logic';
@@ -49,8 +50,8 @@ function RuntimeSession({ slug }: { slug: string }) {
       <section className="rounded-xl border border-black/10 bg-white/70 p-5" data-testid="runtime-config-state"><h2 className="text-lg font-semibold">Configuration state</h2>
         <p className="mt-2 break-all font-mono text-xs" data-testid="text-runtime-digest">{state.d.currentConfigurationDigest ? `Current configuration digest: ${state.d.currentConfigurationDigest}` : 'No configuration digest reported.'}</p>
         <p className="mt-1 text-sm" data-testid="status-runtime-approval">{state.d.launchApprovalMatchesCurrentConfiguration === true ? 'The recorded launch approval matches the current configuration.' : 'No launch approval matches the current configuration; branding or licensing has changed or was never approved. An administrator must launch again.'}</p></section>
-      <p className="text-xs opacity-70" data-testid="text-runtime-products">Cloud workspace view. <a href="/products" className="underline">Open the product catalogue for GP_RTOS and separately licensed capabilities.</a></p>
-      <WorkspaceEvidence api={api} slug={slug} governance={state.d.governance ?? []} limitations={state.d.limitations ?? []} accent={w.secondaryColor} />
+      {!isOwnerPilot() && <p className="text-xs opacity-70" data-testid="text-runtime-products">Cloud workspace view. <a href="/products" className="underline">Open the product catalogue for GP_RTOS and separately licensed capabilities.</a></p>}
+      {!isOwnerPilot() && <WorkspaceEvidence api={api} slug={slug} governance={state.d.governance ?? []} limitations={state.d.limitations ?? []} accent={w.secondaryColor} />}
       <section className="rounded-xl border border-black/10 bg-white/70 p-5 text-[#1b1f21]">
         <GovernanceActivity api={api} slug={slug} role={w.role} />
       </section>

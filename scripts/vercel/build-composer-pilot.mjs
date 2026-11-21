@@ -13,7 +13,7 @@ const service = "sovereign-wl-composer";
 const json = value => JSON.stringify(value, null, 2) + "\n";
 const buildFrontend = (env, root) => {
   assert.equal(root, checkout, "Composer frontend build must use this checkout");
-  runBuildPlan(createBuildPlan(service), undefined, env);
+  runBuildPlan(createBuildPlan(service), undefined, { ...env, VITE_GP_PILOT_MODE: "owner" });
 };
 
 export async function buildComposerPilot(environment, {
