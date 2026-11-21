@@ -98,6 +98,7 @@ describe("SpiderClaw shared Cyber Overwatch API", () => {
     process.env.SPIDERCLAW_LOCAL_COMMANDS = "1";
     const app = express();
     app.use(express.json());
+    app.get("/fixture/api/healthz", (_req, res) => res.json({ status: "ok" }));
     app.use("/spiderclaw", router);
     server = app.listen(0, "127.0.0.1");
     await new Promise<void>((resolve) => server.once("listening", resolve));
@@ -125,6 +126,30 @@ describe("SpiderClaw shared Cyber Overwatch API", () => {
       body: JSON.stringify(body),
     });
   }
+
+  it("keeps Hub health on the local admin route and rejects caller-selected targets", async () => {
+    const check = (body: unknown, authorization?: string) => fetch(`${origin}/spiderclaw/overwatch/hub-health`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(authorization ? { Authorization: authorization } : {}) },
+      body: JSON.stringify(body),
+    });
+    expect((await check({})).status).toBe(401);
+    expect((await check({}, "Bearer signed-non-admin")).status).toBe(403);
+    expect((await check({ url: `${origin}/api` }, "Bearer signed-fixture")).status).toBe(400);
+    vi.stubEnv("SPIDERCLAW_HUB_API_BASE", `${origin}/not-api`);
+    try {
+      const response = await check({}, "Bearer signed-fixture");
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(await response.json()).toMatchObject({ observation: { status: "blocked" }, signedReceipt: false });
+      vi.stubEnv("SPIDERCLAW_HUB_API_BASE", `${origin}/fixture/api`);
+      const ready = await check({}, "Bearer signed-fixture");
+      expect(await ready.json()).toMatchObject({
+        observation: { status: "observed", signals: { health: "passed" } }, signedReceipt: false,
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 
   it("serves bounded static public descriptions and the exact package catalog for native GUI parity", async () => {
     const publicResponse = await fetch(`${origin}/spiderclaw/overwatch/catalog`);

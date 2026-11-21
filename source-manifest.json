@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "6d884f86712a5d9944729e527191e5fc47006e49",
+  "workspaceCommit": "3943658a2d2724db5a6586ae7abe8ac8721f493c",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "5143dd8409b481c9716dffb7de8a8c424244fbd4d308d644ff4513db2158c5ef",
+  "inventorySha256": "8bfc67c04adafbb080caf0c6e81ea24c744a05f0171cf4f77f2aed64e05f34d2",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -9017,8 +9017,8 @@
     {
       "path": "artifacts/api-server/src/routes/sc-command-agent.overwatch.test.ts",
       "mode": "100644",
-      "bytes": 9234,
-      "sha256": "f8e8de9d422c4c4594f6989e6e1b76d9006233f8c43fc42c3be338d6010b6602"
+      "bytes": 10591,
+      "sha256": "b7210797e462487092648e9d3d0a2da31988478e48c5478cc600991cc50fb38f"
     },
     {
       "path": "artifacts/api-server/src/routes/sc-command-agent.scope.test.ts",
@@ -9035,8 +9035,8 @@
     {
       "path": "artifacts/api-server/src/routes/sc-command-agent.ts",
       "mode": "100644",
-      "bytes": 26828,
-      "sha256": "77ac31230f902a36ad724271247cc4297644ea48343fb30a7f3db954f05891a3"
+      "bytes": 28105,
+      "sha256": "c559875da63dc28939ee789c7554d69caa7619c8ed4e11fc992c0725b19c473a"
     },
     {
       "path": "artifacts/api-server/src/routes/sc-compliance-portal.smoke.test.ts",
@@ -40037,8 +40037,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/main.ts",
       "mode": "100644",
-      "bytes": 57523,
-      "sha256": "cfb64e23fcf6159e5cf2b18a6c858fcbddd153e006097b01bd1ec1db04db86cf"
+      "bytes": 58506,
+      "sha256": "5e360e88b460aebe9ad110267903b769a05c26cb7413c40a87f9c978585596d6"
     },
     {
       "path": "desktop/lsoa-agent/src-main/model-approval.ts",
@@ -40061,14 +40061,14 @@
     {
       "path": "desktop/lsoa-agent/src-main/overwatch.ts",
       "mode": "100644",
-      "bytes": 30190,
-      "sha256": "e54594561ca311fc7031c0a16ee907cfd5cf060dbace88b541fbe5062f93b937"
+      "bytes": 30381,
+      "sha256": "38d350bf96dfe63f83651e25ffe86653d50326d82b0978d44c6e2dc076455969"
     },
     {
       "path": "desktop/lsoa-agent/src-main/preload.ts",
       "mode": "100644",
-      "bytes": 3982,
-      "sha256": "35bc08f0e57b7b0bfd5d241f94dc2cae4401307f1d95f2598f20a8236b3522dc"
+      "bytes": 4060,
+      "sha256": "c81e957ebf25818b9fd2f999132e35635dd30258a295689a1576dca47ba51f22"
     },
     {
       "path": "desktop/lsoa-agent/src-main/receipt-chain.ts",
@@ -40127,14 +40127,14 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
       "mode": "100644",
-      "bytes": 48235,
-      "sha256": "2f0464d3e30377d9fb71b6acf7d62d9155d8d7c009448e511ae258edb5fc9dfe"
+      "bytes": 51607,
+      "sha256": "61db484cb85b3f13870ec4f3b02f291ca7a4c7d5d1e0e83a8aecf11512ec10a0"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/index.html",
       "mode": "100644",
-      "bytes": 26160,
-      "sha256": "93f949eebe34f16161b150796e0bb1e06d50cbbacf3dcf5da4ee24fefe61f288"
+      "bytes": 26446,
+      "sha256": "b11eec8db09ca30c90475501839f9cfccabd82f3bcf1bcd5b5581cff6cf3f109"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/spreadsheet.js",
@@ -40193,8 +40193,8 @@
     {
       "path": "desktop/lsoa-agent/test/overwatch-renderer.test.mjs",
       "mode": "100644",
-      "bytes": 11128,
-      "sha256": "4d681a4cfb990c9839178d7a128b206656c40a5384f824bacf0fa5f50cbd7fc9"
+      "bytes": 12690,
+      "sha256": "dfd5b61af11446c4dea9a77771e28871ef3837710fa81a18791b9e5d83f2847c"
     },
     {
       "path": "desktop/lsoa-agent/test/overwatch-staging.test.mjs",
@@ -46679,14 +46679,14 @@
     {
       "path": "lib/cyber-overwatch/index.cjs",
       "mode": "100644",
-      "bytes": 22566,
-      "sha256": "dea02456cbe77f117d7974fb39a2416e008742fb5c623cf484e271c1ca3caefb"
+      "bytes": 26638,
+      "sha256": "00d24655acc4e14ab9dd24dfbc4ba96d1d64a7ee16f15de14519829a7628025b"
     },
     {
       "path": "lib/cyber-overwatch/index.d.cts",
       "mode": "100644",
-      "bytes": 5296,
-      "sha256": "71d0c490637284ed48f37c94091a2b2829a85eac40d45ee1137746c71eb57ffe"
+      "bytes": 5701,
+      "sha256": "cdd54af289aae8773d00ad98654394fea8d08874384a4dbd939e60b21e50e9fd"
     },
     {
       "path": "lib/cyber-overwatch/package.json",
@@ -46697,14 +46697,20 @@
     {
       "path": "lib/cyber-overwatch/README.md",
       "mode": "100644",
-      "bytes": 2823,
-      "sha256": "99760b205dc48926ae71d7350aa283b03503845f826c53ec2564fac94d46c362"
+      "bytes": 3654,
+      "sha256": "c9171e2b6d402e8cac0aeee731a65e6eda8a0cb83ecddb9b895be3fce191e559"
     },
     {
       "path": "lib/cyber-overwatch/test/cyber-overwatch.test.cjs",
       "mode": "100644",
       "bytes": 10463,
       "sha256": "88c73d8f781504cf110576677be4980b669bb20292253f510c6edf0a4a4c6999"
+    },
+    {
+      "path": "lib/cyber-overwatch/test/hub-health.test.cjs",
+      "mode": "100644",
+      "bytes": 2448,
+      "sha256": "bb3614b66495f14f7f819716e0ccaaa6408730693089b72786e87687b044ba08"
     },
     {
       "path": "lib/db/drizzle.config.ts",

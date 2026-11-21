@@ -50,7 +50,20 @@ const {
   are not evidence, containment remains unsupported, and no input can promote
   this package to READY.
 
+## Configured Hub health check
+
+The separate configured Hub health check runs on demand only. Jacob uses its
+saved Hub API base when Hub access is enabled. SpiderClaw uses the operator-set
+`SPIDERCLAW_HUB_API_BASE` through the authenticated, local-admin
+`POST /api/spiderclaw/overwatch/hub-health` route (existing local activation
+required). The route accepts an empty request, not a URL. Both use the same
+fixed `GET /healthz` suffix on the configured API base. Requests send no Hub
+credentials, follow no redirects, use normal HTTPS certificate validation
+(HTTP is loopback only), time out after four seconds, and read at most 4 KiB
+of JSON. The result separates DNS, connection, TLS, and the expected health
+response; it is not a receipt, enrollment, service acceptance, or remediation.
+
 ## Tests
 
 Run `npm test` (or `node --test`) from this directory. Tests use injected
-fixtures/runners and never invoke real host commands.
+fixtures, runners, and ephemeral loopback HTTP servers; they never invoke real host commands.

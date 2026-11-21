@@ -26,7 +26,7 @@ import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvi
 import { v4ChainHash, v5PreSealFields } from "./receipt-chain";
 import { makeReceiptRelayEnvelope, queueLocalReceipts, relayQueuedReceipts, SerialReceiptQueue, type ReceiptRelayEnvelope } from "./receipt-sync";
 import { cancelTraining, getTrainingStatus, getTrainingGovernanceInput, recoverTrainingWorkingInputs, selectTraining, startTraining, stopTrainingOnExit, type TrainingKind } from "./training";
-import { createGenerationCounter, createOverwatchService, fetchPeerCatalog } from "./overwatch";
+import { checkConfiguredHub, createGenerationCounter, createOverwatchService, fetchPeerCatalog } from "./overwatch";
 import { createNativeSkillGovernance, confirmControl } from "./skill-native";
 import { RecruitingClient, runRecruitingTask } from "./recruiting";
 import { NucleusIngress } from "./nucleus-ingress";
@@ -1268,6 +1268,27 @@ function installIpcHandlers(): void {
   ipc.handle("agent:overwatch:watch:set", (_event, enabled: unknown) => {
     if (enabled !== true && enabled !== false) throw new Error("Passive watch requires an explicit boolean enable or disable action.");
     return enabled ? overwatch.startWatch() : overwatch.stopWatch();
+  });
+  let hubCheckInProgress = false;
+  ipc.handle("agent:overwatch:hub-health", async (_event, ...args: unknown[]) => {
+    if (args.length) throw new Error("The Hub check does not accept request data.");
+    if (hubCheckInProgress) throw new Error("A Hub check is already running.");
+    hubCheckInProgress = true;
+    try {
+      const generation = hubConfigGeneration.snapshot();
+      const config = await readConfig();
+      if (!config.hubEnabled) throw new Error("Enable Hub access before checking the configured Hub.");
+      const base = normalizeHubApiUrl(config.hubUrl);
+      const result = await checkConfiguredHub(base);
+      const latest = await readConfig();
+      if (!hubConfigGeneration.isCurrent(generation)
+        || !latest.hubEnabled || normalizeHubApiUrl(latest.hubUrl) !== base) {
+        throw new Error("Hub settings changed during the check.");
+      }
+      return result;
+    } finally {
+      hubCheckInProgress = false;
+    }
   });
   ipc.handle("agent:overwatch:peer-refresh", async (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Peer catalog refresh does not accept URL or request data.");

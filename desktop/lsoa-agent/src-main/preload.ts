@@ -46,6 +46,7 @@ const lsoaAgent = {
   getOverwatchWatchStatus: () => ipcRenderer.invoke("agent:overwatch:watch:status"),
   setOverwatchWatch: (enabled: boolean) => ipcRenderer.invoke("agent:overwatch:watch:set", enabled),
   refreshOverwatchPeerCatalog: () => ipcRenderer.invoke("agent:overwatch:peer-refresh"),
+  checkConfiguredHub: () => ipcRenderer.invoke("agent:overwatch:hub-health"),
   selectTrainingInput: (kind: "plan" | "model" | "corpus" | "approval" | "evaluation" | "key") =>
     ipcRenderer.invoke("training:select", kind),
   getTrainingStatus: () => ipcRenderer.invoke("training:status"),
