@@ -1,6 +1,8 @@
 import express from "express";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AddressInfo } from "node:net";
+import { randomBytes } from "node:crypto";
+import { get } from "node:http";
 
 const CATALOG = {
   schemaVersion: "gp-overwatch-catalog/v1",
@@ -146,6 +148,34 @@ describe("SpiderClaw shared Cyber Overwatch API", () => {
       expect(await ready.json()).toMatchObject({
         observation: { status: "observed", signals: { health: "passed" } }, signedReceipt: false,
       });
+      const token = randomBytes(32).toString("base64url");
+      vi.stubEnv("SPIDERCLAW_OBSERVATION_READ_TOKEN", token);
+      const url = `${origin}/spiderclaw/overwatch/latest-hub-check`;
+      const headers = { Authorization: `Bearer ${token}` };
+      expect((await fetch(url)).status).toBe(401);
+      const wrongHost = await new Promise<number | undefined>((resolve, reject) => {
+        get(url, { headers: { ...headers, Host: "example.test" } }, (response) => {
+          response.resume();
+          resolve(response.statusCode);
+        }).on("error", reject);
+      });
+      expect(wrongHost).toBe(403);
+      expect((await fetch(`${url}?target=other`, { headers })).status).toBe(400);
+      const summary = await fetch(url, { headers });
+      expect(summary.headers.get("cache-control")).toBe("no-store");
+      expect(await summary.json()).toMatchObject({
+        source: "spiderclaw", signedReceipt: false,
+        observation: { status: "observed", signals: { health: "passed" } },
+      });
+      expect((await check({}, `Bearer ${token}`)).status).toBe(401);
+      const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 60_001);
+      try {
+        expect(await (await fetch(url, { headers })).json()).toMatchObject({ observation: null });
+      } finally {
+        clock.mockRestore();
+      }
+      vi.stubEnv("SPIDERCLAW_LOCAL_COMMANDS", "0");
+      expect((await fetch(url, { headers })).status).toBe(503);
     } finally {
       vi.unstubAllEnvs();
     }

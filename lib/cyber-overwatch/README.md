@@ -63,6 +63,18 @@ credentials, follow no redirects, use normal HTTPS certificate validation
 of JSON. The result separates DNS, connection, TLS, and the expected health
 response; it is not a receipt, enrollment, service acceptance, or remediation.
 
+Jacob can separately read SpiderClaw’s latest configured Hub observation when
+both run through the same-device Hub. This needs existing local SpiderClaw
+activation, explicit Hub opt-in in Jacob, a numeric loopback Hub API address,
+and the same dedicated `SPIDERCLAW_OBSERVATION_READ_TOKEN` (43 base64url
+characters from 32 random bytes) provisioned privately on the Hub and in
+Jacob’s local configuration. Do not reuse a node, receipt-relay, or admin
+credential or expose this reader through a reverse proxy. Reading requires
+native consent, sends no renderer data, and never runs the diagnostic. The
+latest observation is process-local, expires after 60 seconds, and excludes
+addresses, payloads, actor identities, and signed receipts. This is not a
+historical feed or remote-node pairing mechanism.
+
 ## Tests
 
 Run `npm test` (or `node --test`) from this directory. Tests use injected

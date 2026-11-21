@@ -126,6 +126,10 @@ function manualOverwatchSnapshotIsFresh() {
   return true;
 }
 
+let spiderClawGeneration = 0;
+let spiderClawTimer;
+let spiderClawBusy = false;
+
 function invalidateHubBoundOverwatchState(reason = "Hub settings changed; prior peer parity was invalidated.") {
   invalidateManualOverwatchSnapshot();
   peerCatalogRequestGeneration += 1;
@@ -133,6 +137,48 @@ function invalidateHubBoundOverwatchState(reason = "Hub settings changed; prior 
   hubHealthGeneration += 1;
   clearTimeout(hubHealthTimer);
   $("overwatch-hub-health-result").textContent = "No current Hub health check. Check the saved Hub to get a new result.";
+  spiderClawGeneration += 1;
+  clearTimeout(spiderClawTimer);
+  $("spiderclaw-latest-result").textContent = "No current SpiderClaw observation. Read the saved Hub’s feed again.";
+}
+
+async function showLatestSpiderClawObservation() {
+  if (!hubOptedIn || spiderClawBusy) return;
+  const generation = ++spiderClawGeneration;
+  clearTimeout(spiderClawTimer);
+  spiderClawBusy = true;
+  const button = $("spiderclaw-latest");
+  const output = $("spiderclaw-latest-result");
+  button.disabled = true;
+  output.textContent = "Waiting for approval to read SpiderClaw’s latest observation…";
+  try {
+    const result = await lsoaAgent.readSpiderClawObservation();
+    if (generation !== spiderClawGeneration) return;
+    if (result.kind !== "observation") {
+      output.textContent = ({
+        "not-configured": "The read-only feed is not configured. It requires a same-device Hub and a dedicated reader credential.",
+        "access-denied": "The local Hub denied access. Ask the operator to check the reader configuration.",
+        "no-recent-check": "SpiderClaw has no recent Hub check. Ask its operator to run the approved check.",
+      })[result.kind] || "SpiderClaw’s observation feed could not be verified. Check the local Hub service.";
+      return;
+    }
+    const remaining = 60_000 - (Date.now() - Date.parse(result.checkedAt));
+    const expired = () => { output.textContent = "This SpiderClaw result is stale. Read the feed again before relying on it."; };
+    if (!(remaining > 0)) { expired(); return; }
+    const headline = {
+      observed: "SpiderClaw confirmed the expected Hub response.",
+      failed: "The Hub check failed.", blocked: "SpiderClaw could not start the check.",
+      unknown: "SpiderClaw could not verify Hub health.",
+    }[result.status];
+    const words = { passed: "passed", failed: "failed", unknown: "inconclusive", "not-checked": "not checked", "not-applicable": "not applicable" };
+    output.textContent = `${headline} DNS: ${words[result.signals.dns]} · Connection: ${words[result.signals.connection]} · TLS: ${words[result.signals.tls]} · Health response: ${words[result.signals.health]}. Checked ${new Date(result.checkedAt).toLocaleTimeString()}. This is an observation, not a signed receipt.`;
+    spiderClawTimer = setTimeout(expired, remaining);
+  } catch {
+    if (generation === spiderClawGeneration) output.textContent = "No SpiderClaw result was confirmed. No check was started by Jacob.";
+  } finally {
+    spiderClawBusy = false;
+    button.disabled = !hubOptedIn;
+  }
 }
 
 async function checkHubHealth() {
@@ -438,6 +484,8 @@ async function refresh() {
     hubOptedIn = config.hubEnabled === true;
     $("overwatch-peer-refresh").disabled = !hubOptedIn;
     $("overwatch-hub-health").disabled = !hubOptedIn || hubHealthBusy;
+    $("spiderclaw-latest").disabled = !hubOptedIn || spiderClawBusy || typeof lsoaAgent.readSpiderClawObservation !== "function";
+    if (!hubOptedIn) $("spiderclaw-latest-result").textContent = "Connect a same-device Guardian Hub to read its SpiderClaw feed.";
     if (!hubOptedIn) $("overwatch-hub-health-result").textContent = "To run a check, connect your Hub in the settings below.";
 
     setDot("ollama-dot", status.ollama.reachable && status.ollama.modelAvailable);
@@ -626,6 +674,7 @@ $("overwatch-watch-enable").addEventListener("click", () => void setOverwatchWat
 $("overwatch-watch-disable").addEventListener("click", () => void setOverwatchWatch(false));
 $("overwatch-peer-refresh").addEventListener("click", refreshOverwatchPeerCatalog);
 $("overwatch-hub-health").addEventListener("click", checkHubHealth);
+$("spiderclaw-latest").addEventListener("click", showLatestSpiderClawObservation);
 const slackDryRunButton = $("slack-dry-run");
 const slackDryRunStatus = $("slack-dry-run-status");
 if (typeof lsoaAgent.recordSlackDryRun !== "function") {

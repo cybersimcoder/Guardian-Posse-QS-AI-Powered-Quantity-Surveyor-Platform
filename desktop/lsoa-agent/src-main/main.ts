@@ -22,6 +22,7 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { SpreadsheetWorkspace } from "./spreadsheet";
+import { readSpiderClawObservation } from "./spiderclaw-observation";
 import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
 import { v4ChainHash, v5PreSealFields } from "./receipt-chain";
 import { makeReceiptRelayEnvelope, queueLocalReceipts, relayQueuedReceipts, SerialReceiptQueue, type ReceiptRelayEnvelope } from "./receipt-sync";
@@ -49,6 +50,7 @@ type Config = {
   hubUrl: string;
   hubEnabled: boolean;
   spiderClawNodeCredential?: string;
+  spiderClawObservationReadToken?: string;
 };
 
 type AgentState = {
@@ -251,6 +253,7 @@ async function readConfig(): Promise<Config> {
     hubUrl: values.GP_HUB_URL || values.GUARDIAN_HUB_URL || DEFAULT_HUB_URL,
     hubEnabled: values.GP_HUB_ENABLED === "true",
     spiderClawNodeCredential: values.SPIDERCLAW_NODE_CREDENTIAL,
+    spiderClawObservationReadToken: values.SPIDERCLAW_OBSERVATION_READ_TOKEN,
   };
 }
 
@@ -1296,6 +1299,28 @@ function installIpcHandlers(): void {
       return result;
     } finally {
       hubCheckInProgress = false;
+    }
+  });
+  let spiderClawReadInProgress = false;
+  ipc.handle("agent:overwatch:spiderclaw-latest", async (_event, ...args: unknown[]) => {
+    if (args.length) throw new Error("The SpiderClaw reader does not accept a target or request data.");
+    if (spiderClawReadInProgress) throw new Error("A SpiderClaw read is already running.");
+    spiderClawReadInProgress = true;
+    try {
+      const generation = hubConfigGeneration.snapshot();
+      const config = await readConfig();
+      if (!config.hubEnabled) return { kind: "not-configured" };
+      const base = normalizeHubApiUrl(config.hubUrl);
+      const result = await readSpiderClawObservation(base, config.spiderClawObservationReadToken);
+      const latest = await readConfig();
+      if (!hubConfigGeneration.isCurrent(generation) || !latest.hubEnabled
+        || normalizeHubApiUrl(latest.hubUrl) !== base
+        || latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken) {
+        throw new Error("SpiderClaw settings changed during the read.");
+      }
+      return result;
+    } finally {
+      spiderClawReadInProgress = false;
     }
   });
   ipc.handle("agent:overwatch:peer-refresh", async (_event, payload: unknown) => {

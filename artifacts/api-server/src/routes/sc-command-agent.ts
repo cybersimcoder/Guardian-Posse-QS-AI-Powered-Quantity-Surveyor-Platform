@@ -5,7 +5,7 @@
  */
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { execFile as nodeExecFile } from "node:child_process";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import os from "node:os";
 import cyberOverwatch from "@workspace/cyber-overwatch";
@@ -71,6 +71,29 @@ router.get("/native/overwatch/catalog", (_req, res) => {
 });
 
 let hubHealthInProgress = false;
+let lastHubCheck: Awaited<ReturnType<typeof cyberOverwatch.checkConfiguredHub>> | null = null;
+router.get("/overwatch/latest-hub-check", requireLocalOverwatchActivation, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  if (!/^(?:127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/.test(req.get("Host") ?? "")) {
+    res.status(403).json({ error: "loopback_host_required" });
+    return;
+  }
+  const expected = process.env.SPIDERCLAW_OBSERVATION_READ_TOKEN ?? "";
+  const token = req.get("Authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
+  if (!/^[A-Za-z0-9_-]{43}$/.test(expected) || !token || !timingSafeEqual(Buffer.from(expected), Buffer.from(token))) {
+    res.status(401).json({ error: "observation_reader_required" });
+    return;
+  }
+  if (Object.keys(req.query).length) {
+    res.status(400).json({ error: "observation_does_not_accept_parameters" });
+    return;
+  }
+  const observation = lastHubCheck && Date.now() - Date.parse(lastHubCheck.checkedAt) < 60_000
+    ? { checkedAt: lastHubCheck.checkedAt, status: lastHubCheck.status, signals: lastHubCheck.signals }
+    : null;
+  res.json({ source: "spiderclaw", observation, signedReceipt: false });
+});
+
 router.post(
   "/overwatch/hub-health",
   requireClerkAdminOrLegacyAuth,
@@ -93,7 +116,9 @@ router.post(
     }
     hubHealthInProgress = true;
     try {
+      lastHubCheck = null;
       const observation = await cyberOverwatch.checkConfiguredHub(process.env.SPIDERCLAW_HUB_API_BASE ?? "");
+      lastHubCheck = observation;
       res.setHeader("Cache-Control", "no-store");
       res.json({ observation, signedReceipt: false });
     } catch {

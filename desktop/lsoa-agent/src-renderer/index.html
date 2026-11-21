@@ -127,6 +127,14 @@
         <p id="verification-message" class="verification-message">Receipts stay on this machine until you explicitly connect a Hub.</p>
         <div id="evidence-list" class="evidence-list"></div>
       </section>
+      <section class="panel overwatch-panel" aria-labelledby="spiderclaw-network-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">SPIDERCLAW · READ ONLY</p><h2 id="spiderclaw-network-heading">Latest network observation</h2></div>
+          <button id="spiderclaw-latest" class="secondary-button" type="button" disabled>Read latest Hub check</button>
+        </div>
+        <p class="panel-copy">Shows the last configured-Hub check SpiderClaw ran. Reading it does not start a network check or change settings.</p>
+        <p id="spiderclaw-latest-result" class="form-message hub-result" role="status">No observation loaded.</p>
+      </section>
       </div>
 
       <div id="governance-view" hidden>
