@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Shield, CheckCircle, Circle, ChevronRight, ExternalLink,
@@ -292,6 +292,11 @@ const API_PATH = import.meta.env.PROD ? '/api' : '/api-server/api';
 
 // ── main page ─────────────────────────────────────────────────────────────────
 export default function Home() {
+  useEffect(() => {
+    if (window.location.hash === '#install') {
+      document.getElementById('install')?.scrollIntoView();
+    }
+  }, []);
   const { toast } = useToast();
   const [activeConn, setActiveConn] = useState(0);
   const [launchEmail, setLaunchEmail] = useState('');
@@ -338,7 +343,7 @@ export default function Home() {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
             <div className="inline-flex items-center gap-3 px-4 py-2 border border-emerald-500/25 bg-emerald-500/8 rounded-full">
               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="font-mono text-xs text-emerald-400 tracking-wider">GUARDIAN POSSE — SOVEREIGN DESKTOP AGENT · INSTALL & OPERATIONS</span>
+              <span className="font-mono text-xs text-emerald-400 tracking-wider">GUARDIAN POSSE · DESKTOP AGENT</span>
             </div>
           </motion.div>
 
@@ -350,31 +355,8 @@ export default function Home() {
             className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-[1.1]"
           >
             Meet Jacob.<br />
-            <span className="text-emerald-400">Your Sovereign Desktop Agent.</span>
+            <span className="text-emerald-400">Your local desktop agent.</span>
           </motion.h1>
-
-          {/* LSOA spelled out */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="mb-10 flex flex-wrap gap-3"
-          >
-            {[
-              { letter: 'L', word: 'Local', note: 'runs on your hardware' },
-              { letter: 'S', word: 'Sovereign', note: 'your data, your rules' },
-              { letter: 'O', word: 'Operator', note: 'takes real actions' },
-              { letter: 'A', word: 'Agent', note: 'AI that works for you' },
-            ].map(({ letter, word, note }) => (
-              <div key={letter} className="flex items-center gap-2 px-4 py-2 border border-white/10 bg-white/4 rounded-lg">
-                <span className="text-2xl font-bold text-emerald-400 w-6">{letter}</span>
-                <div>
-                  <div className="font-semibold text-sm">{word}</div>
-                  <div className="text-xs text-white/40">{note}</div>
-                </div>
-              </div>
-            ))}
-          </motion.div>
 
           <motion.p
             initial={{ opacity: 0, y: 16 }}
@@ -382,9 +364,8 @@ export default function Home() {
             transition={{ delay: 0.3 }}
             className="text-lg text-white/60 max-w-2xl mb-10 leading-relaxed"
           >
-            Jacob is Guardian Posse’s Local Sovereign Operator Agent (LSOA). Use this guide to
-            choose the right desktop package, verify it before launch, and decide whether to
-            connect your local workspace to a Guardian Hub you control.
+            Jacob is the desktop app for working with a local AI model. Choose your operating
+            system, verify your package, and connect to a Hub only if you need it.
           </motion.p>
 
           <motion.div
@@ -399,29 +380,15 @@ export default function Home() {
               asChild
             >
               <a href="#install">
-                View desktop install steps
+                Install Jacob
                 <ArrowRight className="ml-2 w-4 h-4" />
               </a>
             </Button>
             <a
-              href={CANONICAL_PRODUCT_PATH}
-              className="inline-flex h-12 items-center justify-center rounded-md border border-white/20 px-8 text-base font-medium text-white/80 transition-colors hover:bg-white/5 hover:text-white"
+              href="/full-hub-install"
+              className="inline-flex h-12 items-center justify-center rounded-md border border-white/20 px-5 text-sm font-medium text-white/80 transition-colors hover:bg-white/5 hover:text-white"
             >
-              Explore the full architecture
-              <ExternalLink className="ml-2 w-4 h-4" />
-            </a>
-            <a
-              href={GUARDIAN_HUB_PATH}
-              className="inline-flex h-12 items-center justify-center px-2 text-sm font-mono text-emerald-400 transition-colors hover:text-emerald-300"
-            >
-              Open Guardian Hub →
-            </a>
-            <a
-              href="/lsoa-desktop-agent/console"
-              data-testid="link-console"
-              className="inline-flex h-12 items-center justify-center px-2 text-sm font-mono text-emerald-400 transition-colors hover:text-emerald-300"
-            >
-              Open governed console →
+              Setting up the Hub instead?
             </a>
           </motion.div>
         </div>
@@ -635,16 +602,16 @@ export default function Home() {
           <div className="mb-14">
             <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">INSTALLATION</p>
             <h2 className="text-4xl font-bold mb-3">Install Jacob on your desktop</h2>
-            <p className="text-white/55 text-lg mb-4">These are the package paths under review. This page does not provide an approved Jacob desktop download.</p>
-            <p className="text-white/65 text-sm">Ask your organization’s software administrator for the approved package, checksum manifest, and matching install instructions.</p>
+            <p className="mb-4 max-w-2xl text-lg leading-relaxed text-white/80">Choose your operating system below. This page does not provide an approved Jacob desktop download.</p>
+            <p className="max-w-2xl text-base leading-relaxed text-white/75">Ask your software administrator for the approved package, checksum manifest, and matching instructions.</p>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3 mb-10">
             {DESKTOP_TARGETS.map(({ name, package: media, instructions }) => (
               <article key={name} className="rounded-xl border border-white/10 bg-white/3 p-5">
-                <h3 className="font-semibold text-lg">{name}</h3>
-                <p className="text-emerald-300 text-sm mt-1">{media}</p>
-                <p className="mt-3 text-white/65 text-sm leading-relaxed">{instructions}</p>
+                <h3 className="text-2xl font-semibold">{name}</h3>
+                <p className="mt-2 text-base leading-relaxed text-emerald-300">{media}</p>
+                <p className="mt-3 text-base leading-relaxed text-white/75">{instructions}</p>
               </article>
             ))}
           </div>
@@ -664,10 +631,10 @@ export default function Home() {
                     {step.n}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-lg mb-2">{step.title}</h3>
-                    <p className="text-white/55 text-sm leading-relaxed mb-3">{step.body}</p>
+                    <h3 className="mb-2 text-xl font-semibold">{step.title}</h3>
+                    <p className="mb-3 text-base leading-relaxed text-white/75">{step.body}</p>
                     {step.detail && (
-                      <p className="text-xs text-emerald-400/70 font-mono">{step.detail}</p>
+                      <p className="text-sm leading-relaxed text-emerald-300">{step.detail}</p>
                     )}
                     {step.cta && (
                       <button
@@ -706,8 +673,8 @@ export default function Home() {
             </p>
           </div>
           <aside className="mt-6 p-5 rounded-xl border border-white/10 bg-white/3">
-            <h3 className="font-semibold">CMMC guidance and SpiderClaw</h3>
-            <p className="mt-2 text-white/65 text-sm leading-relaxed">
+            <h3 className="text-xl font-semibold">CMMC guidance and SpiderClaw</h3>
+            <p className="mt-2 text-base leading-relaxed text-white/75">
               Jacob’s CMMC guidance is under review. Use it to find references and prepare for human review,
               not to certify compliance, make assessment decisions, or authorize sharing controlled data.
               Installing Jacob does not install or activate SpiderClaw.
@@ -1196,6 +1163,7 @@ export default function Home() {
         <p className="font-mono text-xs text-white/25">Guardian Posse © 2026 — Sovereign Desktop Agent · LSOA</p>
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-mono text-xs text-white/25">
           <a href={CANONICAL_PRODUCT_PATH} className="hover:text-white/50 transition-colors">Product architecture</a>
+          <a href="/lsoa-desktop-agent/console" data-testid="link-console" className="hover:text-white/50 transition-colors">Governed console</a>
           <span>•</span>
           <a href="/products" className="hover:text-white/50 transition-colors">Products catalogue</a>
           <span>•</span>
