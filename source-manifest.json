@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "0fc3df247bbba899d91b2e1159ed1db0058f44ac",
+  "workspaceCommit": "1a511166804cfcd5bd4a0cacd7b1f5557432a68a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "ba13c3e9864dc901ec3d46754287435f1b1b712dae810754689181af2ae0fa9c",
+  "inventorySha256": "96873eb19372b012ecf9d21c404320ed6c380c0da9150b7e5f4b47e133c7d197",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -18365,8 +18365,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/FullHubInstallFlow.tsx",
       "mode": "100644",
-      "bytes": 10546,
-      "sha256": "e7e7adeda391963ec6314a5cee8d9fdc13cce0534605c40d7d803002e4a3adf6"
+      "bytes": 11518,
+      "sha256": "105cb90b4fc60d7eb2b9c5a2b81047c721127d72531a75d64ea747aa265a8b3f"
     },
     {
       "path": "artifacts/guardian-qs/src/components/FullHubOperationsGuide.tsx",
@@ -37607,8 +37607,8 @@
     {
       "path": "artifacts/lsoa-desktop-agent/index.html",
       "mode": "100644",
-      "bytes": 4000,
-      "sha256": "83a6bf760f929de04d493ffc00b4fe7f3f81314875e51f0ed5781d4c49af7a4c"
+      "bytes": 3268,
+      "sha256": "2cddc836ec08c10b1514010bb10fb67350d5fe990520bd5ee548bd5b58e51a27"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/package.json",
@@ -38021,8 +38021,8 @@
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/home.tsx",
       "mode": "100644",
-      "bytes": 65814,
-      "sha256": "b44fae9aadeb6bb4ff5d72a0ec75d111229855856fed588f2bc2006fc3ee2a31"
+      "bytes": 64074,
+      "sha256": "f24d398fbb542facc14b4390b875a89cf298dd1c87b1a5ae5212384d9fe7faed"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/not-found.tsx",

@@ -338,7 +338,7 @@ export default function Home() {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
             <div className="inline-flex items-center gap-3 px-4 py-2 border border-emerald-500/25 bg-emerald-500/8 rounded-full">
               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="font-mono text-xs text-emerald-400 tracking-wider">GUARDIAN POSSE — SOVEREIGN DESKTOP AGENT · INSTALL & OPERATIONS</span>
+              <span className="font-mono text-xs text-emerald-400 tracking-wider">GUARDIAN POSSE · DESKTOP AGENT</span>
             </div>
           </motion.div>
 
@@ -350,31 +350,8 @@ export default function Home() {
             className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-[1.1]"
           >
             Meet Jacob.<br />
-            <span className="text-emerald-400">Your Sovereign Desktop Agent.</span>
+            <span className="text-emerald-400">Your local desktop agent.</span>
           </motion.h1>
-
-          {/* LSOA spelled out */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="mb-10 flex flex-wrap gap-3"
-          >
-            {[
-              { letter: 'L', word: 'Local', note: 'runs on your hardware' },
-              { letter: 'S', word: 'Sovereign', note: 'your data, your rules' },
-              { letter: 'O', word: 'Operator', note: 'takes real actions' },
-              { letter: 'A', word: 'Agent', note: 'AI that works for you' },
-            ].map(({ letter, word, note }) => (
-              <div key={letter} className="flex items-center gap-2 px-4 py-2 border border-white/10 bg-white/4 rounded-lg">
-                <span className="text-2xl font-bold text-emerald-400 w-6">{letter}</span>
-                <div>
-                  <div className="font-semibold text-sm">{word}</div>
-                  <div className="text-xs text-white/40">{note}</div>
-                </div>
-              </div>
-            ))}
-          </motion.div>
 
           <motion.p
             initial={{ opacity: 0, y: 16 }}
@@ -382,9 +359,8 @@ export default function Home() {
             transition={{ delay: 0.3 }}
             className="text-lg text-white/60 max-w-2xl mb-10 leading-relaxed"
           >
-            Jacob is Guardian Posse’s Local Sovereign Operator Agent (LSOA). Use this guide to
-            choose the right desktop package, verify it before launch, and decide whether to
-            connect your local workspace to a Guardian Hub you control.
+            Jacob is the desktop app for working with a local AI model. Choose your operating
+            system, verify your package, and connect to a Hub only if you need it.
           </motion.p>
 
           <motion.div
@@ -399,29 +375,15 @@ export default function Home() {
               asChild
             >
               <a href="#install">
-                View desktop install steps
+                Install Jacob
                 <ArrowRight className="ml-2 w-4 h-4" />
               </a>
             </Button>
             <a
-              href={CANONICAL_PRODUCT_PATH}
-              className="inline-flex h-12 items-center justify-center rounded-md border border-white/20 px-8 text-base font-medium text-white/80 transition-colors hover:bg-white/5 hover:text-white"
+              href="/full-hub-install"
+              className="inline-flex h-12 items-center justify-center rounded-md border border-white/20 px-5 text-sm font-medium text-white/80 transition-colors hover:bg-white/5 hover:text-white"
             >
-              Explore the full architecture
-              <ExternalLink className="ml-2 w-4 h-4" />
-            </a>
-            <a
-              href={GUARDIAN_HUB_PATH}
-              className="inline-flex h-12 items-center justify-center px-2 text-sm font-mono text-emerald-400 transition-colors hover:text-emerald-300"
-            >
-              Open Guardian Hub →
-            </a>
-            <a
-              href="/lsoa-desktop-agent/console"
-              data-testid="link-console"
-              className="inline-flex h-12 items-center justify-center px-2 text-sm font-mono text-emerald-400 transition-colors hover:text-emerald-300"
-            >
-              Open governed console →
+              Setting up the Hub instead?
             </a>
           </motion.div>
         </div>
@@ -1196,6 +1158,7 @@ export default function Home() {
         <p className="font-mono text-xs text-white/25">Guardian Posse © 2026 — Sovereign Desktop Agent · LSOA</p>
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-mono text-xs text-white/25">
           <a href={CANONICAL_PRODUCT_PATH} className="hover:text-white/50 transition-colors">Product architecture</a>
+          <a href="/lsoa-desktop-agent/console" data-testid="link-console" className="hover:text-white/50 transition-colors">Governed console</a>
           <span>•</span>
           <a href="/products" className="hover:text-white/50 transition-colors">Products catalogue</a>
           <span>•</span>

@@ -140,12 +140,26 @@ bash scripts/offline/install.sh --full-hub --help`}</pre>
 export function FullHubInstallPage() {
   const [, setLocation] = useLocation();
   return <main className="mx-auto max-w-4xl space-y-6 px-6 py-10">
-    <h1 className="text-3xl font-semibold">Full Hub installation</h1>
-    <p className="text-sm text-slate-400">KojieHub-linked applications and existing Pis.
-      Installation tools and checks are available without granting access to personal command-center records.</p>
-    <InstallationStart
-      onOpenAdvanced={() => setLocation("/kojie?workspace=pi-scripts")}
-      macFlow={<FullHubInstallFlow apiBase={getApiBase()} />}
-    />
+    <header className="space-y-3">
+      <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">Guardian Posse · Setup</p>
+      <h1 className="text-3xl font-semibold">What are you setting up?</h1>
+      <p className="text-sm text-slate-400">Jacob runs on your desktop. Kojie Hub is a separate installation for the Hub and its linked applications.</p>
+      <nav aria-label="Installation paths" className="grid gap-3 sm:grid-cols-2">
+        <a href="/lsoa-desktop-agent/#install" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 hover:bg-emerald-500/15">
+          <span className="block font-semibold text-emerald-200">Install Jacob</span>
+          <span className="mt-1 block text-sm text-slate-300">Desktop setup for Windows, macOS, or Linux.</span>
+        </a>
+        <a href="#hub-setup" className="rounded-xl border border-slate-700 p-4 hover:bg-slate-800/70">
+          <span className="block font-semibold text-slate-100">Set up Kojie Hub</span>
+          <span className="mt-1 block text-sm text-slate-300">Choose Hub hardware and follow the platform guide.</span>
+        </a>
+      </nav>
+    </header>
+    <section id="hub-setup" className="scroll-mt-24">
+      <InstallationStart
+        onOpenAdvanced={() => setLocation("/kojie?workspace=pi-scripts")}
+        macFlow={<FullHubInstallFlow apiBase={getApiBase()} />}
+      />
+    </section>
   </main>;
 }
