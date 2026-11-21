@@ -93,7 +93,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/build-inputs.sha256",
-      "sha256": "2a66c0c500eaab2e65c33757b1d5a72a5ad0b52672877ebb15f9d5d2781f621e",
+      "sha256": "8645b1463ba9658876db0e449d295f40cd310b0a92c0e4038af595f3e16abd27",
       "signature": {
         "status": "unsigned"
       }
