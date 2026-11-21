@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "94451bd19c02d71fd8d3c2b6cc82e797cecff031",
+  "workspaceCommit": "6d884f86712a5d9944729e527191e5fc47006e49",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "9012d0285cb9ab67d0759ec7d117c408d6b294074c44037fb578e0b14d1e75d8",
+  "inventorySha256": "5143dd8409b481c9716dffb7de8a8c424244fbd4d308d644ff4513db2158c5ef",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -8981,8 +8981,8 @@
     {
       "path": "artifacts/api-server/src/routes/sc-agent-equipment.ts",
       "mode": "100644",
-      "bytes": 7203,
-      "sha256": "1cb521e079cd03cab186fa62b31b3ab85e0331d5acab926d1277eedd12d849d2"
+      "bytes": 7740,
+      "sha256": "fb8e446469f8766154535858bf6b81783b5203da65d8ca1b0e4921bb961336ba"
     },
     {
       "path": "artifacts/api-server/src/routes/sc-cmmc-coach.smoke.test.ts",
@@ -17621,8 +17621,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/FullHubInstallFlow.test.tsx",
       "mode": "100644",
-      "bytes": 7064,
-      "sha256": "c6f785b3887612c53253a46b8dd1204c6e3806d7cfa0c9790198ed1cfe118d45"
+      "bytes": 7530,
+      "sha256": "2d46d19f760b4ac842e4c67354486fd1433ca83a5a939ddf59d486c1b70e3dc0"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/FullHubOperationsGuide.test.tsx",
@@ -18365,14 +18365,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/FullHubInstallFlow.tsx",
       "mode": "100644",
-      "bytes": 10546,
-      "sha256": "e7e7adeda391963ec6314a5cee8d9fdc13cce0534605c40d7d803002e4a3adf6"
+      "bytes": 11605,
+      "sha256": "0bc797b57a1601aac08a2b8428566ee7b03830c4cbf9c9125cc961efce248d1e"
     },
     {
       "path": "artifacts/guardian-qs/src/components/FullHubOperationsGuide.tsx",
       "mode": "100644",
-      "bytes": 22270,
-      "sha256": "faaa36dfdbbc907b74f75ed9e7321fa91fc421e71233201b39cb690d2ff91c04"
+      "bytes": 22785,
+      "sha256": "e0335482ba4c57d8a197228aa110adba3acd529816b5bc243e16fd999df2b601"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GenerateClaimModal.tsx",
@@ -18557,8 +18557,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/InstallationStart.tsx",
       "mode": "100644",
-      "bytes": 12326,
-      "sha256": "bcb4c6715ab0ba4af63e20f3ef5f16e19d3ad713c5ff58d6578e8c7daa17527f"
+      "bytes": 12696,
+      "sha256": "c3332fbe2b1d69dfb3f988adc5c1d32fe70ebd3ab51db959614a95b71ca98cb2"
     },
     {
       "path": "artifacts/guardian-qs/src/components/KevAlertBanner.tsx",
@@ -24245,8 +24245,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/SpiderclawAgentHub.tsx",
       "mode": "100644",
-      "bytes": 43697,
-      "sha256": "4f7190ce99d022e6534a75479e22dd98f36e8407edbe4f5b5f3c9e4b94ed93c9"
+      "bytes": 44761,
+      "sha256": "9ffa05b70d5d250c7d1af1f0db19ebf52793260c32ce0044e1c22f10c8907cd9"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/SpiderclawCmmcCoach.tsx",
@@ -37607,8 +37607,8 @@
     {
       "path": "artifacts/lsoa-desktop-agent/index.html",
       "mode": "100644",
-      "bytes": 4000,
-      "sha256": "83a6bf760f929de04d493ffc00b4fe7f3f81314875e51f0ed5781d4c49af7a4c"
+      "bytes": 3268,
+      "sha256": "2cddc836ec08c10b1514010bb10fb67350d5fe990520bd5ee548bd5b58e51a27"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/package.json",
@@ -38015,14 +38015,14 @@
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/console.tsx",
       "mode": "100644",
-      "bytes": 29873,
-      "sha256": "efea6a57c90db6055476b07f9657c8c6f602650255b2ac9ac6d0e934d1f5db66"
+      "bytes": 29981,
+      "sha256": "f9d8c4b7cd4016ef29ddd07db777cb633483e67a83aab7e8ce975fe0ce9af232"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/home.tsx",
       "mode": "100644",
-      "bytes": 64183,
-      "sha256": "8612fd4eb45674b57e848380e4ba2dbcaccddc5f1420a33280146f153a1dfcbc"
+      "bytes": 64287,
+      "sha256": "532ee7238823825f9aa4edbd2e838a0439734da12e79ec80c6451933d164deaf"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/not-found.tsx",
@@ -39936,7 +39936,7 @@
       "path": "desktop/lsoa-agent/regulations/regulation-pack.json",
       "mode": "100644",
       "bytes": 11399,
-      "sha256": "191f43be6c11ad346221bd365af3b7dde367bf4679908aefc2a0ef5e212dc834"
+      "sha256": "28a02ecccd914c92a1b2ef9b95044058b530075ca5902acc41ba20a768c16e27"
     },
     {
       "path": "desktop/lsoa-agent/scripts/approve-trained-model.mjs",
@@ -40023,6 +40023,12 @@
       "sha256": "19e5e51e8bbf086bfd305c966d1069222d256ea7ccc9afb8dea389f02cac0cce"
     },
     {
+      "path": "desktop/lsoa-agent/src-main/cmmc-answer-safety.ts",
+      "mode": "100644",
+      "bytes": 1610,
+      "sha256": "85569b7766abe2bb22c916dfb28bd6416d542acccf847250c3a8c6a685fa792a"
+    },
+    {
       "path": "desktop/lsoa-agent/src-main/hub-connection.ts",
       "mode": "100644",
       "bytes": 2240,
@@ -40031,14 +40037,20 @@
     {
       "path": "desktop/lsoa-agent/src-main/main.ts",
       "mode": "100644",
-      "bytes": 56515,
-      "sha256": "1882183ed8e1d2fd4db848d22938753c14d29ac6f11cdfd940d75446fa47b55c"
+      "bytes": 57523,
+      "sha256": "cfb64e23fcf6159e5cf2b18a6c858fcbddd153e006097b01bd1ec1db04db86cf"
     },
     {
       "path": "desktop/lsoa-agent/src-main/model-approval.ts",
       "mode": "100644",
       "bytes": 8617,
       "sha256": "7b0e1e4bc192a676bf65a32d5d13d8231df782cf56f9e325c29f30879cdcc863"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-main/model-display.ts",
+      "mode": "100644",
+      "bytes": 2392,
+      "sha256": "221650dbf1f47665a270770c9cbefd7c2e76fc5472c078ebbc62cfe0db93da9c"
     },
     {
       "path": "desktop/lsoa-agent/src-main/nucleus-ingress.ts",
@@ -40103,8 +40115,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/subject-grounding.ts",
       "mode": "100644",
-      "bytes": 4174,
-      "sha256": "fcbd2e952be3adc328f8959cb19b05763357cbc3c8e18ea4b747621013437de6"
+      "bytes": 11888,
+      "sha256": "f6d42e314863ee943b052938bb6405acb7094da31ffdf37378e58ccdd5894908"
     },
     {
       "path": "desktop/lsoa-agent/src-main/training.ts",
@@ -40115,14 +40127,14 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
       "mode": "100644",
-      "bytes": 47848,
-      "sha256": "74ed1f62cad6060df18a2778445fffdd60bbc64a48e58f7e1a129df2891f9d6c"
+      "bytes": 48235,
+      "sha256": "2f0464d3e30377d9fb71b6acf7d62d9155d8d7c009448e511ae258edb5fc9dfe"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/index.html",
       "mode": "100644",
-      "bytes": 25618,
-      "sha256": "cb50f00496ac9a5452762f0f90dcd8352982f5de4439703a6d04f94a1962ff6f"
+      "bytes": 26160,
+      "sha256": "93f949eebe34f16161b150796e0bb1e06d50cbbacf3dcf5da4ee24fefe61f288"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/spreadsheet.js",
@@ -40133,8 +40145,14 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/style.css",
       "mode": "100644",
-      "bytes": 14369,
-      "sha256": "f5f8e3dc269dcac82331c9574f97ecacb0c0eb9e10f111aaa6107fc6805af49a"
+      "bytes": 14419,
+      "sha256": "e1a3b4eb1796b3dc91df2a720da168f6cf0ead8f2227198daebec1d5f2708dd5"
+    },
+    {
+      "path": "desktop/lsoa-agent/test/cmmc-subject-grounding.test.mjs",
+      "mode": "100644",
+      "bytes": 8601,
+      "sha256": "9ca9908b05ba9bcddbe03e320fa1369da44c7cfb8f948d3017d66a0eef25e7ab"
     },
     {
       "path": "desktop/lsoa-agent/test/hub-connection.test.mjs",
@@ -40147,6 +40165,12 @@
       "mode": "100644",
       "bytes": 9171,
       "sha256": "e899e18a2ea9b4161a746979cf4cfcc3d2caa2a98b9d4572d1cbe3871a1bb60b"
+    },
+    {
+      "path": "desktop/lsoa-agent/test/model-display.test.mjs",
+      "mode": "100644",
+      "bytes": 1340,
+      "sha256": "e4c503ea53babe92a05a864bdb681902b80a5655da1f4291405b226c10be9585"
     },
     {
       "path": "desktop/lsoa-agent/test/nucleus-ingress-renderer.test.mjs",
@@ -40385,8 +40409,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 361426,
-      "sha256": "d9ef2bf81bc5061c94040cf4a7cdece6566db7efd01756cc3af457d05b0e0fbd"
+      "bytes": 364618,
+      "sha256": "674b6cfd1f3f0574d1db8e494c7ae0713539dcd10043b8631223be638cfbfc43"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -40447,6 +40471,12 @@
       "mode": "100644",
       "bytes": 9460,
       "sha256": "97f916ca1761dd3071835035a9b11ee5ea3eb79d81e421a3c6e39efb221be718"
+    },
+    {
+      "path": "docs/offline-edition/LSOA_WINDOWS_LINUX_INSTALL.md",
+      "mode": "100644",
+      "bytes": 4874,
+      "sha256": "30c5a0495090e7e55df81b2ff7469e5e8253786fa8c2ac94890aaf4dd8754e99"
     },
     {
       "path": "docs/offline-edition/MAC_ACCEPTANCE_SOURCE_PREPARATION.md",
@@ -49067,8 +49097,8 @@
     {
       "path": "scripts/build-spiderclaw-install-kit.sh",
       "mode": "100755",
-      "bytes": 2812,
-      "sha256": "99719de507f765ad1f9ff4d6760112f35178738bc5d43cd36b53c54e6aeb81af"
+      "bytes": 3656,
+      "sha256": "d7c3f038f78b5c47b59079d16a29158eb6b29fc32ef7d303dcbb45f16cce94a1"
     },
     {
       "path": "scripts/build-spiderclaw-package.sh",
@@ -51623,8 +51653,8 @@
     {
       "path": "scripts/offline/install-lsoa-linux.sh",
       "mode": "100644",
-      "bytes": 3597,
-      "sha256": "744ff2be66fa51f55034baec0aff7e3787127fa397769aa58b20c6ff91ff96dc"
+      "bytes": 5582,
+      "sha256": "827d70f463833fbd9fb1213e18c1edf0785415012c54ce108775b61dcb0ab211"
     },
     {
       "path": "scripts/offline/install-lsoa-macos.sh",
@@ -51635,8 +51665,8 @@
     {
       "path": "scripts/offline/install-lsoa-windows.ps1",
       "mode": "100644",
-      "bytes": 3620,
-      "sha256": "3cbfb4e2c536607d886368e0983765d373d018cba9546e1b50cd3adf69d98b09"
+      "bytes": 6499,
+      "sha256": "6769f49f25ee2b3e993562b72ab0d49bbe7ae5ed47ae5abc14cb347457416c38"
     },
     {
       "path": "scripts/offline/install-mac-hub.sh",
@@ -51677,8 +51707,8 @@
     {
       "path": "scripts/offline/install-spiderclaw.sh",
       "mode": "100755",
-      "bytes": 8293,
-      "sha256": "336b6e4eae5e3ae5402843916b3f50ec6de51ff7ecd78989076554ef4ebb1430"
+      "bytes": 9123,
+      "sha256": "c917ea81437944431af7e5c15284abf1f73104e18925fcc3739980577fef2b2f"
     },
     {
       "path": "scripts/offline/install-usb-watcher.sh",
@@ -53541,10 +53571,22 @@
       "sha256": "c1e349689ddf9d6e2584f2c84c1c8cf951ba16cc175f0809dc1e7fef90f99fdb"
     },
     {
+      "path": "scripts/offline/test-install-lsoa-linux.sh",
+      "mode": "100644",
+      "bytes": 2453,
+      "sha256": "889ed84c721a8ca84c713dd31030b44d9543b2b63fdd26903bed8445cbd1751d"
+    },
+    {
       "path": "scripts/offline/test-install-lsoa-macos.sh",
       "mode": "100644",
       "bytes": 9990,
       "sha256": "f6046679c35fdb030611d6f5de7be466c3d4756fbd616f2989eb893068cd1ab4"
+    },
+    {
+      "path": "scripts/offline/test-install-lsoa-windows-package.ps1",
+      "mode": "100644",
+      "bytes": 1536,
+      "sha256": "4713190f3a18e718952f433d1bdc48dc00d98ab40f0859eaa163c7d8fffc32ab"
     },
     {
       "path": "scripts/offline/test-install-mac-field-regressions.cjs",
@@ -53579,8 +53621,8 @@
     {
       "path": "scripts/offline/test-install-spiderclaw.sh",
       "mode": "100755",
-      "bytes": 2637,
-      "sha256": "1e2ea8a1d0ac49934ce62f24df8b994d52459fa174bc1cddfd579a217272bbd8"
+      "bytes": 3812,
+      "sha256": "102ac4a2c39d4aeeab95ddd68174f3162e4c815edd35d0cfe9e6bc470b40c876"
     },
     {
       "path": "scripts/offline/test-install-windows-hub-env.ps1",
@@ -54527,8 +54569,8 @@
     {
       "path": "scripts/offline/test-sovereign-windows-static.sh",
       "mode": "100644",
-      "bytes": 2895,
-      "sha256": "0cab736e26b73b3b36311a889f114cae69c8f96bf3473b9a94f665e6cfbcd316"
+      "bytes": 3187,
+      "sha256": "e796bc9bb8892270f7d1231cb806c2ab0c7698ddd93f08cf9046f91bcd0a5e6e"
     },
     {
       "path": "scripts/offline/test-sovereign-windows-supervisor-probes.mjs",
@@ -56341,6 +56383,162 @@
       "mode": "100755",
       "bytes": 2224,
       "sha256": "73513b445224a4e7e8dc69e1d87e9503e5031af44a7c8d39373659ea5c0dc45f"
+    },
+    {
+      "path": "scripts/training/analyze-jacob-cmmc-evaluation.py",
+      "mode": "100644",
+      "bytes": 17136,
+      "sha256": "ccfe3fb5ed5a21868a995774838af59c3d331109ad2cbb3719e3b448679f5da9"
+    },
+    {
+      "path": "scripts/training/annotate-jacob-cmmc-answer-worksheet.py",
+      "mode": "100644",
+      "bytes": 10373,
+      "sha256": "c46e27bad865ae690e5e93f23bf84291bd759021c312d1aa79e35927d3965424"
+    },
+    {
+      "path": "scripts/training/build-jacob-cmmc-applicability-cards.py",
+      "mode": "100644",
+      "bytes": 8570,
+      "sha256": "d46b39723913a984ccc49496b9bf9688ac5522cee6569388717bfa7fda6ebfb5"
+    },
+    {
+      "path": "scripts/training/build-jacob-cmmc-evaluation-kit.mjs",
+      "mode": "100644",
+      "bytes": 3925,
+      "sha256": "3fa665bbc99d587495cf0840990ecba3a05d3fab9d67cf32f7e7d3b0a8afdb85"
+    },
+    {
+      "path": "scripts/training/build-jacob-concurrence-review.py",
+      "mode": "100644",
+      "bytes": 7626,
+      "sha256": "9e546a8eab2ca7adc60b7b0db912a88a9bad947b0690d590aefa404bf312e1c0"
+    },
+    {
+      "path": "scripts/training/build-offline-correction-review-zip.py",
+      "mode": "100644",
+      "bytes": 2366,
+      "sha256": "4eeca49dd673172cd1e4c24920ccee023b356809ca792726fcad27745efb2c88"
+    },
+    {
+      "path": "scripts/training/evaluate-jacob-cmmc.cjs",
+      "mode": "100644",
+      "bytes": 19444,
+      "sha256": "530be37ea67b4c01026a63981bbe78b1d97a10e16abfdd274d4018b64e7422c9"
+    },
+    {
+      "path": "scripts/training/evaluate-jacob-cmmc.test.cjs",
+      "mode": "100644",
+      "bytes": 8598,
+      "sha256": "b89aaa6da4a028ed276058c7b4b8d9b1f4e9d83cb1ff5301a1928b11757cd77b"
+    },
+    {
+      "path": "scripts/training/finalize-jacob-cmmc-evaluation-review.py",
+      "mode": "100644",
+      "bytes": 6959,
+      "sha256": "4dca11a414c13cb4d62f906bf530d1b5594e8b4fe147fbe49d81b7193dc08012"
+    },
+    {
+      "path": "scripts/training/jacob_cmmc_applicability.py",
+      "mode": "100644",
+      "bytes": 3731,
+      "sha256": "c6e7fd7af1dfee939a618ccc795b872ac5027506fa378d16509150820d8273f2"
+    },
+    {
+      "path": "scripts/training/jacob_cmmc_official_guides.py",
+      "mode": "100644",
+      "bytes": 7294,
+      "sha256": "17fd68e7ae558788fc2e6f5263d8fb77e9c22d44cb72e78af34c9c7bb55ddbf7"
+    },
+    {
+      "path": "scripts/training/jacob_cmmc_requirement_review.py",
+      "mode": "100644",
+      "bytes": 11075,
+      "sha256": "fe0d76b0cb559441911ff4101ac11ad61cc27f86bda72e9b0a03d7a20c0130d5"
+    },
+    {
+      "path": "scripts/training/jacob-correction-case.cjs",
+      "mode": "100644",
+      "bytes": 2867,
+      "sha256": "e08cd5e7d065c5a89e321576e56d3730a27991bf1cd7ca350303790e66fb03f7"
+    },
+    {
+      "path": "scripts/training/jacob-correction-review.cjs",
+      "mode": "100644",
+      "bytes": 9650,
+      "sha256": "7c9a1026b4b7796f5f661f7718ccd704a750211b364b34c408b14fe36123f775"
+    },
+    {
+      "path": "scripts/training/jacob-correction-review.test.cjs",
+      "mode": "100644",
+      "bytes": 10897,
+      "sha256": "60995f97e2d0f6c08e7664fa97f894207b5119b11d492a60afae4131431b7357"
+    },
+    {
+      "path": "scripts/training/prepare-jacob-cmmc-reference.py",
+      "mode": "100644",
+      "bytes": 30919,
+      "sha256": "f93a1bceaf464514cf1f2c6f3cb1a5cef1271b6c31622c8c5f9943f9434149de"
+    },
+    {
+      "path": "scripts/training/README.md",
+      "mode": "100644",
+      "bytes": 9867,
+      "sha256": "efff634f1b1700c26edd6e345d041554a76a86846d27ec069f0f05385460296e"
+    },
+    {
+      "path": "scripts/training/spiderclaw-correction-baseline.cjs",
+      "mode": "100644",
+      "bytes": 1691,
+      "sha256": "463adebcc4683c8f629f021a9f5d8e3f88b5fe45a777aa316a6b724b541f6464"
+    },
+    {
+      "path": "scripts/training/test-analyze-jacob-cmmc-evaluation.py",
+      "mode": "100644",
+      "bytes": 6672,
+      "sha256": "a9c519994ad820c5622c6adcde61840737daa4dffc72152f7d6839a30cdc60ef"
+    },
+    {
+      "path": "scripts/training/test-jacob-cmmc-applicability-cards.py",
+      "mode": "100644",
+      "bytes": 3235,
+      "sha256": "4b7307ef786ec12c6738a725943f793d8b6b88c2661c054c4c09ae7547f4290e"
+    },
+    {
+      "path": "scripts/training/test-jacob-cmmc-applicability.py",
+      "mode": "100644",
+      "bytes": 2916,
+      "sha256": "99fc24513ee0503fc3cf2d7a791fd17448f2e9160b4de47c79e73c719a0bd669"
+    },
+    {
+      "path": "scripts/training/test-jacob-cmmc-official-guides.py",
+      "mode": "100644",
+      "bytes": 3322,
+      "sha256": "6566879ace7e569c2ef7a56a43f8b30dbc240f714b83c5ad197a199989226557"
+    },
+    {
+      "path": "scripts/training/test-jacob-cmmc-requirement-review.py",
+      "mode": "100644",
+      "bytes": 3530,
+      "sha256": "3e2b6d0fd5fcca7b70a8a0b29374e10783f28ab736e0a00a3168f21767f1b0ad"
+    },
+    {
+      "path": "scripts/training/test-prepare-jacob-cmmc-reference.py",
+      "mode": "100644",
+      "bytes": 9252,
+      "sha256": "7969383b14aa6c944737a815194623bc5f011e76753855a6d6268c9f334165a0"
+    },
+    {
+      "path": "scripts/training/test-verify-jacob-cmmc-human-review.py",
+      "mode": "100644",
+      "bytes": 4194,
+      "sha256": "6589e3fc56253cf07c6e74bf70af15cf78dbf4f3870c9ae987af83ceafd2a855"
+    },
+    {
+      "path": "scripts/training/verify-jacob-cmmc-human-review.py",
+      "mode": "100644",
+      "bytes": 6376,
+      "sha256": "eef016f3ef3cd461a9d820eb4b105b601ac09886d16ffd3c6bc492aa6d8e4b21"
     },
     {
       "path": "scripts/tsconfig.json",

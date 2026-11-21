@@ -18,6 +18,20 @@ source IDs, missing-input disclosure, equations and units, and separation of
 guidance from executed or approved actions. These are model instructions, not
 proof that hallucination or prompt injection is prevented.
 
+Exact CMMC requirement/objective questions now use requirement identity in the
+source citation instead of incidental prose cross-references or generic keyword
+hits. The whole selected record is supplied, including all of its objectives;
+the prompt explicitly names omitted requirement IDs and unestablished objective
+IDs. A generic CM summary does not count as a source for a specific requirement.
+CMMC/CUI queries exclude the R3 summary unless Revision 3 is explicitly requested.
+Other subject sections, such as MARSSIM or DOE numbered sections, do not become
+CMMC lookups merely because they contain a similar section number.
+
+These changes prepare the shared native/web retrieval behavior, **not** admission
+of the 110-record draft. The active pack remains the same 12 excerpts. Synthetic
+lookup checks and draft-context preservation do not establish actual local-model
+answers, tokenizer fit, source entailment, or installed-Mac acceptance.
+
 The web console exposes the locally available model choice and displays the
 exact retrieved excerpts, revision caveats and hashes under each answer.
 “Reference context supplied” does not mean the model used every source or that

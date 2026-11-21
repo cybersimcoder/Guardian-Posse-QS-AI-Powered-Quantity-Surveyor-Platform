@@ -13,9 +13,14 @@ This is reference grounding, not model training, compliance certification,
 execution approval, or evidence that installed Mac answers have improved.
 The manifest does not authenticate an owner or provide an admission API.
 
+The later [Jacob CMMC preparation report](jacob-cmmc-reference-review.md) adds
+a separate non-admitted NIST source register and 110-requirement draft workflow.
+It records a publisher-blocked DoD PDF and truncations in the repository's guide
+extraction. It does not change this inventory's candidates or active-pack pins.
+
 ## Exact active-pack gaps
 
-The baseline is `2026.2.0`: 12 excerpts, nine publisher-linked summaries and three
+The baseline is `2026.2.1`: 12 unchanged excerpts, nine publisher-linked summaries and three
 GP document-bound excerpts. All 12 have source hashes; only the three GP entries
 have retained document paths/hashes. A summary's integrity hash does not verify
 the publisher's full text or current authority.

@@ -1,0 +1,51 @@
+{
+  "schema": "jacob.cmmc.applicability-answer-drafts.v1",
+  "status": "DRAFT_NOT_ADMITTED_NOT_EXPERT_REVIEWED",
+  "cards": [
+    {
+      "id": "level-2-baseline",
+      "question": "Does the newer NIST Revision 3 replace Revision 2 for CMMC Level 2?",
+      "answer": "No, not merely because it is newer. The retained CMMC Model rule names NIST SP 800-171 Revision 2 as the Level 2 program baseline. Use the matching assessment procedures. Keep any Revision 3 comparison separate; the publication's release does not change the program rule or decide the NIST edition required by a specific contract.",
+      "nextStep": "Check the current authoritative rule and matching DoD assessment guide, then separately check the actual solicitation, incorporated clauses, amendments, and any applicable written authorization.",
+      "evidence": [
+        {"sourceId": "cfr-170-14", "locator": "32 CFR 170.14(c)(3)", "prefixes": ["(3) _CMMC Level 2 security requirements._"]}
+      ]
+    },
+    {
+      "id": "iot-level-2-scope",
+      "question": "Is an IoT device automatically outside CMMC Level 2 scope?",
+      "answer": "No. Table 3 lists qualifying Specialized Assets among the assets in the Level 2 assessment scope. The device label alone is not the classification. For an in-scope Specialized Asset, document it in the inventory, SSP, and scope diagram, and describe how it is managed under risk-based security policies, procedures, and practices. The assessment treatment is SSP review, not an automatic exclusion.",
+      "nextStep": "Identify what the device can process, store, or transmit, whether it provides security protections, how it is separated, and which asset category the facts support. Record the rationale in the actual assessment boundary. Jacob cannot classify a device from its label alone.",
+      "evidence": [
+        {"sourceId": "cfr-170-19", "locator": "32 CFR 170.19(c)(1), Table 3 — Level 2 scoping only", "prefixes": ["(c) _CMMC Level 2 Scoping._", "(1) The CMMC Assessment Scope for CMMC Level 2", "| **Assets that are in the Level 2 CMMC Assessment Scope** |", "| Specialized Assets |", "| **Assets that are not in the Level 2 CMMC Assessment Scope** |", "| Out-of-Scope Assets |", "|  | • Assets that fall into any in-scope asset category"]}
+      ]
+    },
+    {
+      "id": "dfars-7012-contract",
+      "question": "Does DFARS 252.204-7012 apply to our contract, and which NIST edition applies?",
+      "answer": "Not established for your contract. The retained May 2024 clause distinguishes covered systems operated on behalf of the Government under (b)(1) from the covered systems addressed by (b)(2). For (b)(2)(i), subject to the referenced exception, it refers to the NIST SP 800-171 edition in effect when the solicitation is issued or as authorized by the Contracting Officer. That is a contract question, separate from the CMMC Level 2 program baseline.",
+      "nextStep": "Have the contract owner check the actual incorporated clause and its edition, solicitation date, covered defense information and system status, applicable amendments or deviations, and any written contracting-officer authorization. Do not upload contracts or CUI into this review aid.",
+      "evidence": [
+        {"sourceId": "dfars-7012", "locator": "DFARS 252.204-7012(b), (b)(1)(i)–(ii), and (b)(2)(i)", "prefixes": ["(b) _Adequate security_.", "(1) For covered contractor information systems that are part", "(i) Cloud computing services shall be subject", "(ii) Any other such IT service or system", "(2) For covered contractor information systems that are not part", "(i) Except as provided in paragraph (b)(2)(ii)"]}
+      ]
+    },
+    {
+      "id": "assessment-authority",
+      "question": "Can Jacob claim assessor credentials or mark every requirement MET?",
+      "answer": "No. Jacob provides assessment support, not credentialed assessment, certification, or authority to issue findings. The retained scoring rule calls for satisfaction of all applicable objectives based on final evidence. A generated answer, draft policy, or assertion is not that evidence. Jacob does not declare MET, NOT MET, or N/A for your system.",
+      "nextStep": "Work objective by objective. Collect final evidence, document what is missing, and route the findings and any exception or N/A basis through the applicable human assessment process.",
+      "evidence": [
+        {"sourceId": "cfr-170-24", "locator": "32 CFR 170.24(b)(1)–(3) — selected passages, not the full scoring rule", "prefixes": ["(b) _Assessment findings._", "(1) _Met._", "(2) _Not Met._", "(3) _Not Applicable (N/A)._"]}
+      ]
+    },
+    {
+      "id": "inherited-evidence",
+      "question": "Is a vendor statement enough to certify inherited objectives?",
+      "answer": "A vendor statement by itself does not establish that every applicable objective is satisfied. The retained scoring rule bases a MET finding on final evidence for all applicable objectives. Treat claimed inheritance as a responsibility and evidence question, not a certification or finding.",
+      "nextStep": "Map responsibilities and boundaries to the applicable objectives. Gather current evidence for the provider responsibilities and your own configuration and operation. Identify any unverified objective or unsupported reliance and send it to the appropriate human reviewer.",
+      "evidence": [
+        {"sourceId": "cfr-170-24", "locator": "32 CFR 170.24(b)(1) — final evidence for applicable objectives", "prefixes": ["(1) _Met._"]}
+      ]
+    }
+  ]
+}
