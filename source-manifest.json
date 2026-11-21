@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "6d884f86712a5d9944729e527191e5fc47006e49",
+  "workspaceCommit": "f0c8c6ee0278e7d8ba9fff15d9e5330e4e667fa2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "5143dd8409b481c9716dffb7de8a8c424244fbd4d308d644ff4513db2158c5ef",
+  "inventorySha256": "3e63a11d78982e4ec832fa6a9706aa4bb1cfed3785edb19c399b55f2e693098b",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -9017,8 +9017,8 @@
     {
       "path": "artifacts/api-server/src/routes/sc-command-agent.overwatch.test.ts",
       "mode": "100644",
-      "bytes": 9234,
-      "sha256": "f8e8de9d422c4c4594f6989e6e1b76d9006233f8c43fc42c3be338d6010b6602"
+      "bytes": 12107,
+      "sha256": "fff40e149a2271ec27b5b4c6d114834d1fc0fbcc00da639909438dfa4424af0e"
     },
     {
       "path": "artifacts/api-server/src/routes/sc-command-agent.scope.test.ts",
@@ -9035,8 +9035,8 @@
     {
       "path": "artifacts/api-server/src/routes/sc-command-agent.ts",
       "mode": "100644",
-      "bytes": 26828,
-      "sha256": "77ac31230f902a36ad724271247cc4297644ea48343fb30a7f3db954f05891a3"
+      "bytes": 29359,
+      "sha256": "54a027f076dae95cb281966053e680d704e32963f7f6d039fbce8c8c8e0ff95e"
     },
     {
       "path": "artifacts/api-server/src/routes/sc-compliance-portal.smoke.test.ts",
@@ -40037,8 +40037,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/main.ts",
       "mode": "100644",
-      "bytes": 57523,
-      "sha256": "cfb64e23fcf6159e5cf2b18a6c858fcbddd153e006097b01bd1ec1db04db86cf"
+      "bytes": 60571,
+      "sha256": "0166c1a9d2ce0b6253b6220d8fb39530b65d31f892633b6ebbdec52dbf197d18"
     },
     {
       "path": "desktop/lsoa-agent/src-main/model-approval.ts",
@@ -40061,14 +40061,14 @@
     {
       "path": "desktop/lsoa-agent/src-main/overwatch.ts",
       "mode": "100644",
-      "bytes": 30190,
-      "sha256": "e54594561ca311fc7031c0a16ee907cfd5cf060dbace88b541fbe5062f93b937"
+      "bytes": 30381,
+      "sha256": "38d350bf96dfe63f83651e25ffe86653d50326d82b0978d44c6e2dc076455969"
     },
     {
       "path": "desktop/lsoa-agent/src-main/preload.ts",
       "mode": "100644",
-      "bytes": 3982,
-      "sha256": "35bc08f0e57b7b0bfd5d241f94dc2cae4401307f1d95f2598f20a8236b3522dc"
+      "bytes": 4233,
+      "sha256": "f1e919d74c92603df82d08a4a49e59f0bc9848566abb3ea05881e87c65761586"
     },
     {
       "path": "desktop/lsoa-agent/src-main/receipt-chain.ts",
@@ -40091,14 +40091,20 @@
     {
       "path": "desktop/lsoa-agent/src-main/skill-governance.ts",
       "mode": "100644",
-      "bytes": 26679,
-      "sha256": "d92d731b3dc7c8edb5cfac2a5ab8e8dd30d4931be6826f5b7561f5a2b1a4a99d"
+      "bytes": 26762,
+      "sha256": "e63ffe474c14bde1ba7999d8d3a2e859cf37d407834f6c2c1d6d8d9953b6db0d"
     },
     {
       "path": "desktop/lsoa-agent/src-main/skill-native.ts",
       "mode": "100644",
-      "bytes": 8123,
-      "sha256": "78ed997f00556c44d6f252de428076bebc56b66821cf95832a97a7229d53cd03"
+      "bytes": 8833,
+      "sha256": "7ecb4ca26499e559ba1cf28fb3c001aa0073edab698be7ceeaffc834a554751d"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-main/spiderclaw-observation.ts",
+      "mode": "100644",
+      "bytes": 2870,
+      "sha256": "ae7d68538815dbd4904806fb3f8fffd71f9f12950bebe11d195bcfae761ce483"
     },
     {
       "path": "desktop/lsoa-agent/src-main/spreadsheet-parser.ts",
@@ -40127,14 +40133,14 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
       "mode": "100644",
-      "bytes": 48235,
-      "sha256": "2f0464d3e30377d9fb71b6acf7d62d9155d8d7c009448e511ae258edb5fc9dfe"
+      "bytes": 55920,
+      "sha256": "b7dba855066154c1f6511e4a5d5a3d12881eb4d5a9f9b232274f6fec3ba64fda"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/index.html",
       "mode": "100644",
-      "bytes": 26160,
-      "sha256": "93f949eebe34f16161b150796e0bb1e06d50cbbacf3dcf5da4ee24fefe61f288"
+      "bytes": 30742,
+      "sha256": "9ee903266ab2661ad2b93b429abc0797697c305418e6b80bd1c51a49ba4df968"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/spreadsheet.js",
@@ -40145,8 +40151,14 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/style.css",
       "mode": "100644",
-      "bytes": 14419,
-      "sha256": "e1a3b4eb1796b3dc91df2a720da168f6cf0ead8f2227198daebec1d5f2708dd5"
+      "bytes": 16606,
+      "sha256": "4c253bb961c140714e7095917e6849b92318e87811c1a955346fc1db89fa30a6"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/workspace.js",
+      "mode": "100644",
+      "bytes": 1450,
+      "sha256": "8278d44854843a5665305770dc8577be985486bcebed9be881782b7bb2f296f7"
     },
     {
       "path": "desktop/lsoa-agent/test/cmmc-subject-grounding.test.mjs",
@@ -40193,8 +40205,8 @@
     {
       "path": "desktop/lsoa-agent/test/overwatch-renderer.test.mjs",
       "mode": "100644",
-      "bytes": 11128,
-      "sha256": "4d681a4cfb990c9839178d7a128b206656c40a5384f824bacf0fa5f50cbd7fc9"
+      "bytes": 13890,
+      "sha256": "062fda9f1aa6f6ee3241f9920f8cfca98645ae5bad89ba1719919de30bc93b9b"
     },
     {
       "path": "desktop/lsoa-agent/test/overwatch-staging.test.mjs",
@@ -40265,14 +40277,20 @@
     {
       "path": "desktop/lsoa-agent/test/skill-governance.test.mjs",
       "mode": "100644",
-      "bytes": 10841,
-      "sha256": "66a6599616cdf760392a1697c8299028430a74687c84dd19bcbf9baa1a021083"
+      "bytes": 11858,
+      "sha256": "9caac3c263c24a5d4f4a199f8efc75ea7ee2e574c6510da66b9a91f3919d9b3f"
     },
     {
       "path": "desktop/lsoa-agent/test/source-review-manifest.test.mjs",
       "mode": "100644",
       "bytes": 4786,
       "sha256": "03da6170c8b2d1843dd9f48f8c21dd01407af11c7308de2e6289503964583b0b"
+    },
+    {
+      "path": "desktop/lsoa-agent/test/spiderclaw-observation.test.mjs",
+      "mode": "100644",
+      "bytes": 2526,
+      "sha256": "0ae8a91c8ea5ad1ee84ce9752aa79086d03ae04def09cb5950b799a92df90670"
     },
     {
       "path": "desktop/lsoa-agent/test/spreadsheet-renderer.test.mjs",
@@ -40309,6 +40327,12 @@
       "mode": "100644",
       "bytes": 2310,
       "sha256": "e5a450dff77b53d914a97c124c2d0a20f98732e63971795d8e53f16dedcbbe3c"
+    },
+    {
+      "path": "desktop/lsoa-agent/test/workspace-navigation.test.mjs",
+      "mode": "100644",
+      "bytes": 2511,
+      "sha256": "29d8b9bda5838b68371ab8e3f94388acfe4c43f21e30b777224d315ad60f0b92"
     },
     {
       "path": "desktop/lsoa-agent/tsconfig.json",
@@ -46679,14 +46703,14 @@
     {
       "path": "lib/cyber-overwatch/index.cjs",
       "mode": "100644",
-      "bytes": 22566,
-      "sha256": "dea02456cbe77f117d7974fb39a2416e008742fb5c623cf484e271c1ca3caefb"
+      "bytes": 26638,
+      "sha256": "00d24655acc4e14ab9dd24dfbc4ba96d1d64a7ee16f15de14519829a7628025b"
     },
     {
       "path": "lib/cyber-overwatch/index.d.cts",
       "mode": "100644",
-      "bytes": 5296,
-      "sha256": "71d0c490637284ed48f37c94091a2b2829a85eac40d45ee1137746c71eb57ffe"
+      "bytes": 5701,
+      "sha256": "cdd54af289aae8773d00ad98654394fea8d08874384a4dbd939e60b21e50e9fd"
     },
     {
       "path": "lib/cyber-overwatch/package.json",
@@ -46697,14 +46721,20 @@
     {
       "path": "lib/cyber-overwatch/README.md",
       "mode": "100644",
-      "bytes": 2823,
-      "sha256": "99760b205dc48926ae71d7350aa283b03503845f826c53ec2564fac94d46c362"
+      "bytes": 4460,
+      "sha256": "77ecec80eb8c4d0c186a5f2df6fadfcfbe4aebb59b6764e404815920cbe43a83"
     },
     {
       "path": "lib/cyber-overwatch/test/cyber-overwatch.test.cjs",
       "mode": "100644",
       "bytes": 10463,
       "sha256": "88c73d8f781504cf110576677be4980b669bb20292253f510c6edf0a4a4c6999"
+    },
+    {
+      "path": "lib/cyber-overwatch/test/hub-health.test.cjs",
+      "mode": "100644",
+      "bytes": 2448,
+      "sha256": "bb3614b66495f14f7f819716e0ccaaa6408730693089b72786e87687b044ba08"
     },
     {
       "path": "lib/db/drizzle.config.ts",

@@ -22,11 +22,12 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { SpreadsheetWorkspace } from "./spreadsheet";
+import { readSpiderClawObservation } from "./spiderclaw-observation";
 import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
 import { v4ChainHash, v5PreSealFields } from "./receipt-chain";
 import { makeReceiptRelayEnvelope, queueLocalReceipts, relayQueuedReceipts, SerialReceiptQueue, type ReceiptRelayEnvelope } from "./receipt-sync";
 import { cancelTraining, getTrainingStatus, getTrainingGovernanceInput, recoverTrainingWorkingInputs, selectTraining, startTraining, stopTrainingOnExit, type TrainingKind } from "./training";
-import { createGenerationCounter, createOverwatchService, fetchPeerCatalog } from "./overwatch";
+import { checkConfiguredHub, createGenerationCounter, createOverwatchService, fetchPeerCatalog } from "./overwatch";
 import { createNativeSkillGovernance, confirmControl } from "./skill-native";
 import { RecruitingClient, runRecruitingTask } from "./recruiting";
 import { NucleusIngress } from "./nucleus-ingress";
@@ -49,6 +50,7 @@ type Config = {
   hubUrl: string;
   hubEnabled: boolean;
   spiderClawNodeCredential?: string;
+  spiderClawObservationReadToken?: string;
 };
 
 type AgentState = {
@@ -251,6 +253,7 @@ async function readConfig(): Promise<Config> {
     hubUrl: values.GP_HUB_URL || values.GUARDIAN_HUB_URL || DEFAULT_HUB_URL,
     hubEnabled: values.GP_HUB_ENABLED === "true",
     spiderClawNodeCredential: values.SPIDERCLAW_NODE_CREDENTIAL,
+    spiderClawObservationReadToken: values.SPIDERCLAW_OBSERVATION_READ_TOKEN,
   };
 }
 
@@ -1051,6 +1054,14 @@ function installIpcHandlers(): void {
     ipcMain.handle(channel, skills.govern(channel, handler)) };
   ipcMain.handle("agent:skills:status", () => skills.runtime.status());
   ipcMain.handle("agent:skills:verify", () => skills.runtime.verify());
+  ipcMain.handle("agent:automation:slack-dry-run", async (_event, ...args: unknown[]) => {
+    if (args.length !== 0) throw new Error("The Slack dry run uses a fixed template and does not accept a destination or payload.");
+    const plan = { service: "Slack", workflow: "Zapier", action: "Send channel message", mode: "dry-run" } as const;
+    const { event } = await skills.runtime.run("automation.dry-run", plan,
+      async () => ({ validated: true, externalRequestSent: false, workflowCreated: false }), { forbidRetention: true });
+    if (event.phase !== "completed") throw new Error("A completed dry-run receipt could not be confirmed.");
+    return { actionId: event.actionId, chainHash: event.chainHash, recordedAt: event.timestamp };
+  });
   ipcMain.handle("agent:skills:paused", async (_event, paused: unknown) => {
     if (typeof paused !== "boolean") throw new Error("Pause must be boolean.");
     await confirmControl(paused ? "Pause all governed actions and request active jobs to stop?" : "Resume governed action admission?");
@@ -1268,6 +1279,49 @@ function installIpcHandlers(): void {
   ipc.handle("agent:overwatch:watch:set", (_event, enabled: unknown) => {
     if (enabled !== true && enabled !== false) throw new Error("Passive watch requires an explicit boolean enable or disable action.");
     return enabled ? overwatch.startWatch() : overwatch.stopWatch();
+  });
+  let hubCheckInProgress = false;
+  ipc.handle("agent:overwatch:hub-health", async (_event, ...args: unknown[]) => {
+    if (args.length) throw new Error("The Hub check does not accept request data.");
+    if (hubCheckInProgress) throw new Error("A Hub check is already running.");
+    hubCheckInProgress = true;
+    try {
+      const generation = hubConfigGeneration.snapshot();
+      const config = await readConfig();
+      if (!config.hubEnabled) throw new Error("Enable Hub access before checking the configured Hub.");
+      const base = normalizeHubApiUrl(config.hubUrl);
+      const result = await checkConfiguredHub(base);
+      const latest = await readConfig();
+      if (!hubConfigGeneration.isCurrent(generation)
+        || !latest.hubEnabled || normalizeHubApiUrl(latest.hubUrl) !== base) {
+        throw new Error("Hub settings changed during the check.");
+      }
+      return result;
+    } finally {
+      hubCheckInProgress = false;
+    }
+  });
+  let spiderClawReadInProgress = false;
+  ipc.handle("agent:overwatch:spiderclaw-latest", async (_event, ...args: unknown[]) => {
+    if (args.length) throw new Error("The SpiderClaw reader does not accept a target or request data.");
+    if (spiderClawReadInProgress) throw new Error("A SpiderClaw read is already running.");
+    spiderClawReadInProgress = true;
+    try {
+      const generation = hubConfigGeneration.snapshot();
+      const config = await readConfig();
+      if (!config.hubEnabled) return { kind: "not-configured" };
+      const base = normalizeHubApiUrl(config.hubUrl);
+      const result = await readSpiderClawObservation(base, config.spiderClawObservationReadToken);
+      const latest = await readConfig();
+      if (!hubConfigGeneration.isCurrent(generation) || !latest.hubEnabled
+        || normalizeHubApiUrl(latest.hubUrl) !== base
+        || latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken) {
+        throw new Error("SpiderClaw settings changed during the read.");
+      }
+      return result;
+    } finally {
+      spiderClawReadInProgress = false;
+    }
   });
   ipc.handle("agent:overwatch:peer-refresh", async (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Peer catalog refresh does not accept URL or request data.");

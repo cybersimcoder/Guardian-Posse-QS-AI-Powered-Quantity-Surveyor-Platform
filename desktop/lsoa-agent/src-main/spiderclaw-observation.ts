@@ -1,0 +1,56 @@
+const statuses = ["observed", "blocked", "failed", "unknown"] as const;
+const signalNames = ["dns", "connection", "tls", "health"] as const;
+const signalStates = ["passed", "failed", "unknown", "not-applicable", "not-checked"] as const;
+type Status = typeof statuses[number];
+type Signal = typeof signalStates[number];
+
+export async function readSpiderClawObservation(base: string, token: string | undefined, request = fetch) {
+  let url: URL;
+  try { url = new URL(base); }
+  catch { return { kind: "not-configured" } as const; }
+  if (url.protocol !== "http:" || !["127.0.0.1", "[::1]"].includes(url.hostname)
+    || url.pathname !== "/api" || url.username || url.password || url.hash || url.search
+    || !token || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
+    return { kind: "not-configured" } as const;
+  }
+  url.pathname = "/api/spiderclaw/overwatch/latest-hub-check";
+  try {
+    const response = await request(url, {
+      method: "GET", redirect: "error", signal: AbortSignal.timeout(4000),
+      headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+    });
+    if (response.status === 401 || response.status === 403) return { kind: "access-denied" } as const;
+    if (!response.ok || !response.body || !/^application\/json\b/i.test(response.headers.get("content-type") ?? "")) {
+      return { kind: "unavailable" } as const;
+    }
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let length = 0;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > 4096) {
+        await reader.cancel();
+        return { kind: "unavailable" } as const;
+      }
+      chunks.push(value);
+    }
+    const payload = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    if (payload?.source !== "spiderclaw" || payload.signedReceipt !== false) return { kind: "unavailable" } as const;
+    const observation = payload.observation;
+    if (observation === null) return { kind: "no-recent-check" } as const;
+    const { checkedAt, status, signals } = observation ?? {};
+    const time = typeof checkedAt === "string" ? Date.parse(checkedAt) : NaN;
+    if (!Number.isFinite(time) || time > Date.now() + 5000
+      || !statuses.includes(status) || !signals || !signalNames.every(name => signalStates.includes(signals[name]))
+      || ((status === "observed") !== (signals.health === "passed"))) return { kind: "unavailable" } as const;
+    if (Date.now() - time >= 60_000) return { kind: "no-recent-check" } as const;
+    return {
+      kind: "observation", checkedAt: new Date(time).toISOString(), status: status as Status,
+      signals: Object.fromEntries(signalNames.map(name => [name, signals[name]])) as Record<typeof signalNames[number], Signal>,
+    } as const;
+  } catch {
+    return { kind: "unavailable" } as const;
+  }
+}

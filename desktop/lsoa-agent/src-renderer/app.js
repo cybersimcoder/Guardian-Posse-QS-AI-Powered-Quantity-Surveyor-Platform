@@ -43,13 +43,22 @@ function renderEvidence(records) {
     list.innerHTML = '<div class="empty-evidence">No local interactions yet. Your first chat response will create receipt #1.</div>';
     return;
   }
-  list.innerHTML = records.slice().reverse().map((record) => `
+  list.innerHTML = records.slice().reverse().map((record) => {
+    const relay = record.relayStatus;
+    const summary = relay === "delivered" ? "Hub acknowledged receipt metadata"
+      : relay === "queued" ? "Waiting for Hub acknowledgement"
+        : relay === "not-queued" ? "Not queued for Hub delivery" : "Hub acknowledgement not recorded in this receipt format";
+    return `
     <div class="evidence-row">
-      <span class="evidence-seq">#${escapeHtml(record.seq)} · local proof · relay ${escapeHtml(record.relayStatus || (record.syncStatus === "synced" ? "delivered" : record.syncStatus === "sync-failed" ? "queued" : "not-queued"))}</span>
+      <span class="evidence-seq">Chat receipt #${escapeHtml(record.seq)} · Saved on this device</span>
+      <span class="evidence-meta">${summary}. This does not verify the answer.</span>
       <span class="evidence-instruction" title="${escapeHtml(record.instruction)}">${escapeHtml(record.instruction)}</span>
-      <span class="evidence-meta" title="${escapeHtml((record.retrievedSources || []).map((source) => `${source.sourceId}: ${source.citation}`).join("\n"))}">${escapeHtml(record.regulationPackVersion || "legacy")} · ${escapeHtml((record.retrievedSources || []).length)} source${(record.retrievedSources || []).length === 1 ? "" : "s"} · ${escapeHtml(record.chainHash.slice(0, 12))}…</span>
+      <details class="evidence-meta"><summary>Technical details</summary>
+        <span title="${escapeHtml((record.retrievedSources || []).map((source) => `${source.sourceId}: ${source.citation}`).join("\n"))}">Reference pack: ${escapeHtml(record.regulationPackVersion || "legacy")} · ${escapeHtml((record.retrievedSources || []).length)} source${(record.retrievedSources || []).length === 1 ? "" : "s"} · Chain hash: ${escapeHtml(record.chainHash.slice(0, 12))}…</span>
+      </details>
     </div>
-  `).join("");
+  `;
+  }).join("");
 }
 
 let overwatchCatalog = null;
@@ -61,6 +70,9 @@ let peerCatalogRequestGeneration = 0;
 let overwatchWatchStatus = null;
 let hubOptedIn = false;
 let hubConfigSignature = null;
+let hubHealthGeneration = 0;
+let hubHealthTimer;
+let hubHealthBusy = false;
 let watchTransitionPending = false;
 const OVERWATCH_DISPLAY_STALE_AFTER_MS = 65_000;
 
@@ -114,10 +126,98 @@ function manualOverwatchSnapshotIsFresh() {
   return true;
 }
 
+let spiderClawGeneration = 0;
+let spiderClawTimer;
+let spiderClawBusy = false;
+
 function invalidateHubBoundOverwatchState(reason = "Hub settings changed; prior peer parity was invalidated.") {
   invalidateManualOverwatchSnapshot();
   peerCatalogRequestGeneration += 1;
   $("overwatch-peer-result").textContent = reason;
+  hubHealthGeneration += 1;
+  clearTimeout(hubHealthTimer);
+  $("overwatch-hub-health-result").textContent = "No current Hub health check. Check the saved Hub to get a new result.";
+  spiderClawGeneration += 1;
+  clearTimeout(spiderClawTimer);
+  $("spiderclaw-latest-result").textContent = "No current SpiderClaw observation. Read the saved Hub’s feed again.";
+}
+
+async function showLatestSpiderClawObservation() {
+  if (!hubOptedIn || spiderClawBusy) return;
+  const generation = ++spiderClawGeneration;
+  clearTimeout(spiderClawTimer);
+  spiderClawBusy = true;
+  const button = $("spiderclaw-latest");
+  const output = $("spiderclaw-latest-result");
+  button.disabled = true;
+  output.textContent = "Waiting for approval to read SpiderClaw’s latest observation…";
+  try {
+    const result = await lsoaAgent.readSpiderClawObservation();
+    if (generation !== spiderClawGeneration) return;
+    if (result.kind !== "observation") {
+      output.textContent = ({
+        "not-configured": "The read-only feed is not configured. It requires a same-device Hub and a dedicated reader credential.",
+        "access-denied": "The local Hub denied access. Ask the operator to check the reader configuration.",
+        "no-recent-check": "SpiderClaw has no recent Hub check. Ask its operator to run the approved check.",
+      })[result.kind] || "SpiderClaw’s observation feed could not be verified. Check the local Hub service.";
+      return;
+    }
+    const remaining = 60_000 - (Date.now() - Date.parse(result.checkedAt));
+    const expired = () => { output.textContent = "This SpiderClaw result is stale. Read the feed again before relying on it."; };
+    if (!(remaining > 0)) { expired(); return; }
+    const headline = {
+      observed: "SpiderClaw confirmed the expected Hub response.",
+      failed: "The Hub check failed.", blocked: "SpiderClaw could not start the check.",
+      unknown: "SpiderClaw could not verify Hub health.",
+    }[result.status];
+    const words = { passed: "passed", failed: "failed", unknown: "inconclusive", "not-checked": "not checked", "not-applicable": "not applicable" };
+    output.textContent = `${headline} DNS: ${words[result.signals.dns]} · Connection: ${words[result.signals.connection]} · TLS: ${words[result.signals.tls]} · Health response: ${words[result.signals.health]}. Checked ${new Date(result.checkedAt).toLocaleTimeString()}. This is an observation, not a signed receipt.`;
+    spiderClawTimer = setTimeout(expired, remaining);
+  } catch {
+    if (generation === spiderClawGeneration) output.textContent = "No SpiderClaw result was confirmed. No check was started by Jacob.";
+  } finally {
+    spiderClawBusy = false;
+    button.disabled = !hubOptedIn;
+  }
+}
+
+async function checkHubHealth() {
+  if (!hubOptedIn || hubHealthBusy) return;
+  hubHealthBusy = true;
+  const generation = ++hubHealthGeneration;
+  clearTimeout(hubHealthTimer);
+  const button = $("overwatch-hub-health");
+  const output = $("overwatch-hub-health-result");
+  button.disabled = true;
+  output.textContent = "Checking the saved Hub…";
+  try {
+    const result = await lsoaAgent.checkConfiguredHub();
+    if (generation !== hubHealthGeneration) return;
+    const stages = { dns: "DNS", connection: "Connection", tls: "TLS", health: "Health response" };
+    const states = { passed: "passed", failed: "failed", unknown: "inconclusive", "not-applicable": "not applicable", "not-checked": "not checked" };
+    const headline = result.status === "observed" ? "The configured Hub answered its health check."
+      : result.status === "blocked" ? "No valid Hub API address is configured. Review Hub settings."
+        : "Hub health wasn’t verified.";
+    const explanation = result.reason === "timeout" ? " The check timed out."
+      : result.reason === "unexpected-response" ? " The endpoint didn’t return the expected health response."
+        : result.reason === "response-too-large" ? " The health response exceeded the size limit." : "";
+    const next = result.status === "observed" || result.status === "blocked" ? ""
+      : result.signals.dns === "failed" || result.signals.dns === "unknown" ? " Check the saved hostname and DNS."
+        : result.signals.connection !== "passed" ? " Check the saved address and whether the Hub is running."
+          : result.signals.tls === "failed" || result.signals.tls === "unknown" ? " Check the Hub certificate and this device’s clock."
+            : " Check the Hub API health route before restarting anything.";
+    const detail = Object.entries(stages).map(([key, label]) => `${label}: ${states[result.signals[key]] || "not checked"}`).join(" · ");
+    const time = new Date(result.checkedAt).toLocaleTimeString();
+    output.textContent = `${headline}${explanation}${next} ${detail}. Checked at ${time}. No settings changed. This is an observation, not a signed receipt.`;
+    hubHealthTimer = setTimeout(() => {
+      if (generation === hubHealthGeneration) output.textContent = `Last checked at ${time}. That result is stale; check again before relying on it.`;
+    }, 60_000);
+  } catch {
+    if (generation === hubHealthGeneration) output.textContent = "Hub health wasn’t verified. Review Hub settings and try again. No settings changed.";
+  } finally {
+    hubHealthBusy = false;
+    button.disabled = !hubOptedIn;
+  }
 }
 
 function applyHubConfig(config) {
@@ -383,6 +483,10 @@ async function refresh() {
     applyHubConfig(config);
     hubOptedIn = config.hubEnabled === true;
     $("overwatch-peer-refresh").disabled = !hubOptedIn;
+    $("overwatch-hub-health").disabled = !hubOptedIn || hubHealthBusy;
+    $("spiderclaw-latest").disabled = !hubOptedIn || spiderClawBusy || typeof lsoaAgent.readSpiderClawObservation !== "function";
+    if (!hubOptedIn) $("spiderclaw-latest-result").textContent = "Connect a same-device Guardian Hub to read its SpiderClaw feed.";
+    if (!hubOptedIn) $("overwatch-hub-health-result").textContent = "To run a check, connect your Hub in the settings below.";
 
     setDot("ollama-dot", status.ollama.reachable && status.ollama.modelAvailable);
     $("ollama-status").textContent = status.ollama.reachable
@@ -569,6 +673,34 @@ $("overwatch-scan").addEventListener("click", scanOverwatch);
 $("overwatch-watch-enable").addEventListener("click", () => void setOverwatchWatch(true));
 $("overwatch-watch-disable").addEventListener("click", () => void setOverwatchWatch(false));
 $("overwatch-peer-refresh").addEventListener("click", refreshOverwatchPeerCatalog);
+$("overwatch-hub-health").addEventListener("click", checkHubHealth);
+$("spiderclaw-latest").addEventListener("click", showLatestSpiderClawObservation);
+const slackDryRunButton = $("slack-dry-run");
+const slackDryRunStatus = $("slack-dry-run-status");
+if (typeof lsoaAgent.recordSlackDryRun !== "function") {
+  slackDryRunStatus.textContent = "The native governance runtime is required to record a dry run.";
+} else {
+  slackDryRunButton.disabled = false;
+  slackDryRunButton.addEventListener("click", async () => {
+    if (slackDryRunButton.disabled) return;
+    slackDryRunButton.disabled = true;
+    const details = $("slack-dry-run-receipt");
+    details.hidden = true;
+    details.open = false;
+    slackDryRunStatus.textContent = "Waiting for native approval and a local receipt…";
+    try {
+      const receipt = await lsoaAgent.recordSlackDryRun();
+      slackDryRunStatus.textContent = "Dry run recorded on this device. No Slack message was sent and no Zap was created or run.";
+      $("slack-dry-run-reference").textContent =
+        `Action ${receipt.actionId} · Recorded ${receipt.recordedAt} · Ledger hash ${receipt.chainHash}`;
+      details.hidden = false;
+    } catch {
+      slackDryRunStatus.textContent = "No completed dry-run receipt was confirmed. Check the skill ledger in Operator tools before trying again. This dry run cannot send a Slack message.";
+    } finally {
+      slackDryRunButton.disabled = false;
+    }
+  });
+}
 $("training-start").addEventListener("click", () => void trainingAction("start"));
 $("training-cancel").addEventListener("click", () => void trainingAction("cancel"));
 document.querySelectorAll("[data-training-select]").forEach((button) => {
@@ -583,8 +715,6 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
 
 refresh();
 setInterval(() => { if (!busy) void refresh(); }, 30_000);
-setInterval(() => void refreshTraining(), 2_000);
-void refreshTraining();
 // ---- Native Nucleus ingress (local inside/outside handoff; separate from cloud relay) ----
 const nucleusApi = (name) => (typeof lsoaAgent !== "undefined" && typeof lsoaAgent[name] === "function" ? lsoaAgent[name].bind(lsoaAgent) : null);
 let nucleusStaged = null;

@@ -162,6 +162,15 @@ declare namespace CyberOverwatch {
   }
 
   const CATALOG: Catalog;
+  type HubSignal = 'not-checked' | 'not-applicable' | 'passed' | 'failed' | 'unknown';
+  interface HubHealthObservation {
+    status: 'observed' | 'blocked' | 'failed' | 'unknown';
+    reason: string;
+    checkedAt: string;
+    signals: Record<'dns' | 'connection' | 'tls' | 'health', HubSignal>;
+    httpStatus?: number;
+  }
+  function checkConfiguredHub(apiBase: string): Promise<HubHealthObservation>;
   function checksumCatalog(catalog: unknown): string;
   function verifyCatalogIntegrity(catalog?: unknown): boolean;
   function executeReadOnlySkill(id: string, options?: ExecuteOptions): Promise<Observation>;

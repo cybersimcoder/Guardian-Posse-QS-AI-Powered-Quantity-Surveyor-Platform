@@ -145,6 +145,54 @@ function createMinimalAgent(overrides = {}) {
   };
 }
 
+test("Jacob keeps service health separate from receipt delivery and expires old observations", async () => {
+  const fixture = createMinimalAgent({
+    checkConfiguredHub: async () => ({
+      status: "unknown", checkedAt: new Date().toISOString(),
+      signals: { dns: "passed", connection: "passed", tls: "passed", health: "unknown" },
+    }),
+    getEvidence: async () => [
+      { seq: 1, relayStatus: "queued", instruction: "<unsafe>", chainHash: "a".repeat(64) },
+      { seq: 2, relayStatus: "delivered", instruction: "test", chainHash: "b".repeat(64) },
+    ],
+  });
+  fixture.setConfig({ ...(await fixture.agent.getConfig()), hubEnabled: true, hubUrl: "https://hub.example.test/api" });
+  const { nodes, timers } = createRendererHarness(fixture.agent);
+  await new Promise(setImmediate);
+  await nodes.get("overwatch-hub-health").listeners.get("click")();
+  const output = nodes.get("overwatch-hub-health-result");
+  assert.match(output.textContent, /Hub health wasn’t verified.*TLS: passed.*Health response: inconclusive/);
+  assert.match(output.textContent, /not a signed receipt/);
+  assert.match(nodes.get("evidence-list").innerHTML, /Waiting for Hub acknowledgement/);
+  assert.match(nodes.get("evidence-list").innerHTML, /Hub acknowledged receipt metadata/);
+  assert.match(nodes.get("evidence-list").innerHTML, /Technical details/);
+  assert.doesNotMatch(nodes.get("evidence-list").innerHTML, /<unsafe>/);
+  timers.timeouts.find((entry) => entry.milliseconds === 60_000).callback();
+  assert.match(output.textContent, /result is stale/);
+});
+
+test("Action Deck does not claim a receipt on a missing or failed native confirmation", async () => {
+  const unavailable = createRendererHarness(createMinimalAgent().agent);
+  assert.match(unavailable.nodes.get("slack-dry-run-status").textContent, /native governance runtime is required/);
+  assert.equal(unavailable.nodes.get("slack-dry-run").listeners.has("click"), false);
+  let fail = false;
+  const { nodes } = createRendererHarness(createMinimalAgent({
+    recordSlackDryRun: async (...args) => {
+      assert.deepEqual(args, []);
+      if (fail) throw Error("denied");
+      return { actionId: "local-action", recordedAt: "2026-11-21T12:00:00Z", chainHash: "a".repeat(64) };
+    },
+  }).agent);
+  const record = nodes.get("slack-dry-run").listeners.get("click");
+  await record();
+  assert.match(nodes.get("slack-dry-run-status").textContent, /recorded on this device.*No Slack message was sent/);
+  assert.match(nodes.get("slack-dry-run-reference").textContent, /local-action/);
+  fail = true;
+  await record();
+  assert.equal(nodes.get("slack-dry-run-receipt").hidden, true);
+  assert.match(nodes.get("slack-dry-run-status").textContent, /No completed dry-run receipt was confirmed/);
+});
+
 test("mock renderer displays shared catalog, opt-in monitor state, and observed results without Electron GUI", async () => {
   let watchEnabled = false;
   const observation = {
