@@ -15,3 +15,9 @@ export const RETIRED_COMPOSER_ROUTES = [
   { path: '/security', destination: '/pi-fleet' },
   { path: '/compliance', destination: '/setup' },
 ] as const;
+
+/** The private owner pilot package serves only these routes; other links would 404. */
+export const PILOT_ROUTES: readonly string[] = ['/governance', '/launch'];
+export const isOwnerPilot = (mode: unknown = import.meta.env?.VITE_GP_PILOT_MODE) => mode === 'owner';
+export const workspaceNav = (pilot = isOwnerPilot()) =>
+  pilot ? CUSTOMER_WORKSPACE_NAV.filter(item => PILOT_ROUTES.includes(item.href)) : CUSTOMER_WORKSPACE_NAV;

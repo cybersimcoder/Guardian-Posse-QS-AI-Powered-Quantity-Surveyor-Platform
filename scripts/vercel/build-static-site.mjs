@@ -164,11 +164,12 @@ function readRegular(filename, expected) {
   } finally { fs.closeSync(descriptor); }
 }
 
-function collectOutput(spec, policy) {
+function collectOutput(spec, policy, entries = ["index.html"]) {
   noLinkedAncestors(spec.directory);
   assert.ok(fs.lstatSync(spec.directory).isDirectory(), "frontend output missing");
   const files = [];
   const excluded = [];
+  let totalBytes = 0;
   function visit(directory, relative = "") {
     for (const entry of fs.readdirSync(directory).sort()) {
       const name = relative ? `${relative}/${entry}` : entry;
@@ -182,6 +183,10 @@ function collectOutput(spec, policy) {
           excluded.push({ service: spec.name, path: name });
           continue;
         }
+        if (entries.length > 1) {
+          totalBytes += stat.size;
+          assert.ok(files.length < 512 && totalBytes <= 64 * 1024 * 1024, "Composer static artifact exceeds its budget");
+        }
         const bytes = readRegular(filename, stat);
         const output = safeRelative(spec.prefix.slice(1) + name);
         files.push({
@@ -192,8 +197,10 @@ function collectOutput(spec, policy) {
     }
   }
   visit(spec.directory);
-  assert.ok(files.some(file => file.relative === "index.html" && file.bytes > 0),
-    "nonempty frontend entry required");
+  for (const entry of entries) {
+    assert.ok(files.some(file => file.relative === entry && file.bytes > 0),
+      "nonempty frontend entry required");
+  }
   return { files, excluded };
 }
 
@@ -434,17 +441,17 @@ function htmlReferences(html) {
   return references;
 }
 
-function checkReferences(files, map) {
+function checkReferences(files, map, entries = ["index.html"]) {
   const indexed = new Map(files.map(file => [file.output, file]));
   const externalOrigins = new Set();
   const normalizedHtml = new Map();
   for (const file of files) {
-    if (file.relative !== "index.html" && !file.relative.endsWith(".css")) continue;
+    if (!entries.includes(file.relative) && !file.relative.endsWith(".css")) continue;
     const bytes = readRegular(file.filename, file.stat);
     assert.equal(digest(bytes), file.sha256, "build output changed while indexing");
     const text = bytes.toString("utf8");
     let references;
-    if (file.relative === "index.html") {
+    if (entries.includes(file.relative)) {
       references = htmlReferences(text);
       const normalized = qualifyHtmlResources(text, file.output);
       // Inspect the bytes to be published too, before creating the container.
@@ -476,6 +483,28 @@ function checkReferences(files, map) {
     }
   }
   return { externalResourceOrigins: [...externalOrigins].sort(), normalizedHtml };
+}
+
+export function collectComposerPilotStaticFiles(directory) {
+  const entries = ["index.html", "workspace.html"];
+  const map = readServiceMap();
+  const spec = { ...map.services.find(service => service.name === "sovereign-wl-composer"), directory };
+  const { files } = collectOutput(spec, {
+    ...readPublicationPolicy(),
+    rootFiles: [...entries, "favicon.svg", "brown-federal-services-logo.png"],
+  }, entries);
+  const paths = new Set();
+  for (const file of files) {
+    const key = file.output.toLowerCase();
+    assert.ok(!paths.has(key), "case-ambiguous Composer asset");
+    paths.add(key);
+  }
+  const { normalizedHtml } = checkReferences(files, map, entries);
+  return files.map(file => {
+    const original = readRegular(file.filename, file.stat);
+    assert.equal(digest(original), file.sha256, "Composer artifact changed before packaging");
+    return { path: `static/${file.output}`, bytes: normalizedHtml.get(file.output) ?? original };
+  });
 }
 
 // Filesystem primitive for isolated temporary-directory acceptance definitions.

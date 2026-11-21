@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
-import { CUSTOMER_WORKSPACE_NAV, RETIRED_COMPOSER_ROUTES } from './production-navigation';
+import { CUSTOMER_WORKSPACE_NAV, RETIRED_COMPOSER_ROUTES, workspaceNav, isOwnerPilot } from './production-navigation';
 
 test('production navigation exposes governance alongside operational customer paths', () => {
   assert.deepEqual(CUSTOMER_WORKSPACE_NAV.map(item => item.href), ['/governance', '/launch', '/customer-access', '/brand', '/pi-fleet', '/setup']);
@@ -22,4 +22,10 @@ test('removed pages are not bundled and real branding does not depend on local p
   assert.doesNotMatch(branding, /useWorkspaceStore|INITIAL_MODULES|updateConfig/);
   for (const operation of ['api.me()', 'api.logo(slug)', 'api.uploadLogo(target', 'validateLogo(file)', "role !== 'superuser'", 'applyBfsLogo'])
     assert.ok(branding.includes(operation), operation);
+});
+test('owner pilot navigation lists only routes the private package serves', () => {
+  assert.deepEqual(workspaceNav(true).map(item => item.href), ['/governance', '/launch']);
+  assert.equal(workspaceNav(false).length, CUSTOMER_WORKSPACE_NAV.length);
+  assert.equal(isOwnerPilot('owner'), true);
+  assert.equal(isOwnerPilot(undefined), false);
 });

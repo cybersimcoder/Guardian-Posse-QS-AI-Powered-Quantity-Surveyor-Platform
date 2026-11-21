@@ -175,6 +175,34 @@ opportunities requiring sign-off are a reviewed static-artifact assembler,
 distributed request limits, monitored schema rollout and a separate-account
 ownership test on the intended production database.
 
+## Private pilot package
+
+`buildComposerPilot` in `scripts/vercel/build-composer-pilot.mjs` is a
+separately invoked Node 22 build helper. It requires the existing Composer
+deployment and configuration gates. It builds only the Composer frontend
+plus the isolated function. It does not select a deployment profile, invoke
+the hosting provider, or create `.vercel/output`.
+
+The candidate lives in `dist/composer-vercel-output/output/`. It includes
+only Composer static files and `api/composer.func`. Both `index.html` and
+`workspace.html` are required, including their referenced local resources.
+The workspace deep link serves its own entry, rather than falling back to a
+different app. Only the existing six Composer API operations can reach the
+function. Other API requests stay denied; other apps are not included.
+The package's no-index header is **not** an access control. Configure and
+verify private hosting separately before sharing a test link.
+
+`qualification.json` stays outside `output/` and records file digests;
+`productionReady` remains false. Output must be new. A failed build leaves
+an incomplete marker and never cleans or reuses the candidate. The normal
+static publication path and `vercel.json` are unchanged.
+
+Use only synthetic configuration and disposable dependencies for local
+qualification. The first hosted acceptance is owner sign-in, create,
+reopen, and explicit launch on the approved private hostname, followed by
+an independent second-account denial. Reviewer invitations, telemetry,
+Hub evidence and licensed module access are outside this package.
+
 ## Verification and remaining gates
 
 Run the mocked HTTP/runtime suites and build scoping contracts:
@@ -200,8 +228,8 @@ the harness and does not count that skip as PostgreSQL acceptance.
 
 Remaining work requires a separate approval and evidence:
 
-1. Assemble a reviewed static-plus-function artifact from the dormant adapter
-   and source plan; qualify actual Vercel raw-body/header/HTTPS custody,
+1. Review the private static-plus-function artifact and qualify actual
+   Vercel raw-body/header/HTTPS custody,
    original-path preservation, cancellation and cold/warm operation. The local
    bundle checks do not establish hosted launcher or deployment acceptance.
 2. Verify production Vercel project access, exact environment scope, Clerk

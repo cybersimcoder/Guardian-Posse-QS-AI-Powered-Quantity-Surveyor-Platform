@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'wouter';
 import { createCustomerApi, useCustomerSession, type CustomerMe, type GovernanceRecord, type LaunchResult, type Workspace } from '@/lib/customer-api';
 import { isSuperuser, readableOn, safeLaunchUrl, validateBranding, workspaceSlugFromSearch, type BrandingForm } from '@/lib/launch-logic';
+import { isOwnerPilot } from '@/lib/production-navigation';
 import { WorkspaceEvidence } from '@/components/launch/workspace-evidence';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : 'The request could not be completed.');
@@ -162,7 +163,7 @@ function LaunchSession() {
             {ws.status === 'active' && digest.matches === true && !launched && <a href={safeLaunchUrl(null, ws.slug)} data-testid="link-open-runtime-existing" className="mt-4 ml-3 inline-block text-sm underline">Open launched workspace</a>}
           </section>}
 
-          {ws && <WorkspaceEvidence api={api} slug={ws.slug} governance={gov} limitations={limits} accent={ws.secondaryColor} />}
+          {ws && !isOwnerPilot() && <WorkspaceEvidence api={api} slug={ws.slug} governance={gov} limitations={limits} accent={ws.secondaryColor} />}
         </main>
       </div>}
   </div>;
