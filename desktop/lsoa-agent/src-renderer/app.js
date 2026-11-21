@@ -368,12 +368,17 @@ async function refresh() {
       lsoaAgent.getAppInfo(),
     ]);
     $("app-version").textContent = info.version;
-    $("config-model").textContent = config.model;
+    const modelName = config.modelDisplayName || config.model;
+    $("config-model").textContent = modelName;
+    $("config-model-tag").textContent = config.model;
+    const fingerprint = status.ollama.modelFingerprintSentence;
+    $("config-model-fingerprint").textContent = fingerprint || "No exact model fingerprint was reported.";
+    $("config-model-digest").textContent = fingerprint ? status.ollama.modelDigest : "Unavailable";
     $("config-ollama").textContent = config.ollamaBaseUrl;
     $("config-path").textContent = config.configPath;
     $("config-session").textContent = config.sessionIdHint;
     $("config-regulations").textContent = `${config.regulationPackVersion} · ${config.regulationPackHash.slice(0, 12)}…`;
-    $("model-chip").textContent = config.approvedModel ? `${config.model} · approved` : config.model;
+    $("model-chip").textContent = config.approvedModel ? `${modelName} · approval configured` : modelName;
     if (document.activeElement !== $("hub-url")) $("hub-url").value = config.hubUrl || "";
     applyHubConfig(config);
     hubOptedIn = config.hubEnabled === true;
@@ -382,7 +387,7 @@ async function refresh() {
     setDot("ollama-dot", status.ollama.reachable && status.ollama.modelAvailable);
     $("ollama-status").textContent = status.ollama.reachable
       ? (status.ollama.modelAvailable
-        ? `${config.model}${config.approvedModel ? " · approved" : ""} ready`
+        ? `${modelName}${config.approvedModel ? " · approved" : ""} ready`
         : (config.approvedModel ? "Approved model blocked" : "Model not downloaded"))
       : "Ollama offline";
     $("ollama-detail").textContent = status.ollama.reachable

@@ -33,10 +33,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10.26.1
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.23.5
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Build and verify Linux x86_64 and aarch64 archives
@@ -50,6 +50,8 @@ jobs:
           node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform linux --architecture aarch64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-arm64.tar.gz
           cd desktop/lsoa-agent/release
           sha256sum GuardianPosse-LSOA-0.1.0-linux-*.tar.gz > LINUX-SHA256SUMS.txt
+      - name: Test Linux desktop installation in an isolated profile
+        run: bash scripts/offline/test-install-lsoa-linux.sh
       - uses: actions/upload-artifact@v4
         with:
           name: guardian-posse-lsoa-linux
@@ -68,20 +70,24 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10.26.1
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.23.5
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Build and verify Windows archive
         shell: pwsh
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           pnpm --filter @workspace/lsoa-agent run dist:win:x64
           pnpm --filter @workspace/lsoa-agent run check:windows:x64-package -- release/GuardianPosse-LSOA-0.1.0-win-x64.zip
           node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform windows --architecture x86_64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip
           $hash = (Get-FileHash desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  GuardianPosse-LSOA-0.1.0-win-x64.zip" | Set-Content desktop/lsoa-agent/release/WINDOWS-SHA256SUMS.txt
+      - name: Test Windows desktop installation in isolated directories
+        shell: powershell
+        run: '& scripts/offline/test-install-lsoa-windows-package.ps1'
       - uses: actions/upload-artifact@v4
         with:
           name: guardian-posse-lsoa-windows-x64
@@ -109,7 +115,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.23.5
           cache: pnpm
 
       - name: Install dependencies

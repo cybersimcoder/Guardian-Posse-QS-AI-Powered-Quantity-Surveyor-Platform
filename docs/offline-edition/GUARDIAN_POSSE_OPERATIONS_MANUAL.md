@@ -10,6 +10,11 @@ assigned Pi capabilities. Follow **Part I once for installation and commissionin
 **Part II every operating day**, and **Part III only for the authorized targeted
 action you need**. Do not work through a directory of old exports.
 
+For **standalone Windows or Linux LSOA**, use the
+[Windows and Linux desktop work instruction](LSOA_WINDOWS_LINUX_INSTALL.md).
+It has its own media, prerequisites, user-level installers, and acceptance
+checklist. Do not use the Mac Hub commands for those targets.
+
 This manual replaces earlier standalone installation handoffs as the operator
 reading order. Those files remain historical evidence or engineering references;
 they are not additional installation steps. Do not delete receipts, retained
@@ -284,12 +289,62 @@ Require both preserved role identities, fresh owner-bound signed observations,
 exact-byte restoration, receiver acknowledgement and retained receipt verification.
 
 Integrated SpiderClaw is required and supervised under the Hub profile.
-Verify its declared adapters, model behavior, stop/restart and terminal evidence.
-Missing runtime/adapter/enforcement stays visible. An always-running process
-does not establish arbitrary firewall or action authority.
+Start with **WI-SC-01** below. It separates the integrated Mac path from a
+dedicated Linux collector and the Windows native service path.
 
 Do not load a codebook just because its digest can be computed. Follow
 **WI-NUC-04** for independent approval and exact-artifact checks.
+
+### WI-SC-01 — Check, install through the approved path, then verify
+
+**Purpose:** Commission SpiderClaw for approved evidence collection. Do not
+start scans, remediation, or network changes as a setup test.
+For Layer 3 work, see the
+[SpiderClaw Networking Agent skill baseline](../governance/spiderclaw-networking-skills.md).
+Those skill contracts are under development, not shipped capabilities.
+
+1. **Pick the host and run the read-only check.**
+   - **Existing Apple Silicon Mac Hub:** keep the integrated service. From
+     the existing Hub checkout run the loopback preflight below using the
+     confirmed port of the Hub's local HTTP API (not a guessed or hosted
+     port). Do not run the standalone installer on this Mac.
+   - **Dedicated Linux x86_64 or ARM64 collector:** download the approved
+     kit and verify its outer digest against the separately supplied
+     release record. Extract the whole kit and run
+     `bash install-spiderclaw.sh --verify-media` without sudo. No install
+     or service start occurs. Never reuse Sovereign Pi 1 or pentesting
+     Pi 2 as the new collector.
+   - **Windows x86_64:** use Windows PowerShell and the
+     [native Sovereign Package procedure](../offline-deployment/SOVEREIGN-PACKAGE.md#linux-and-windows-support-boundaries).
+     Select `spiderclaw` and begin with `-PlanOnly`. Windows needs the
+     separately approved native runtime and service controller; the Linux
+     kit and Windows LSOA desktop ZIP are not substitutes. Stop if either
+     runtime or proof of its provenance is missing.
+
+   ```sh
+   node scripts/offline/collect-mac-hub-live-preflight.mjs --port "${GP_CONFIRMED_HUB_HTTP_PORT:?Set the confirmed local HTTP Hub port}"
+   ```
+
+2. **Use the existing installer, not a second startup stack.**
+   - On a new Mac use the maintained Hub installation in Part I. On an
+     existing Mac, the [integrated Hub procedure](../../scripts/offline/mac-hub-spiderclaw-activation.md)
+     checks the running installation without replacing it.
+   - On a new dedicated Linux host, or on Windows with approved native
+     media, follow the [Sovereign Package procedure](../offline-deployment/SOVEREIGN-PACKAGE.md)
+     in offline mode with `spiderclaw` selected. Review the plan, intended
+     service identity, local dependencies, assigned listener and owner
+     before the privileged maintenance step. An occupied listener, service
+     unit, or prior role state is a stop condition, not permission to
+     overwrite it. Staging or skipping start is **NOT_READY**.
+3. **Record the checks separately.** Record target OS/architecture, source and
+   archive digest, release-signing evidence as applicable, service identity and
+   boot enablement, local API and configured model status, and the installed
+   governance adapter and mapping revision. Use one approved synthetic
+   observation to verify the owner-bound local receipt and its terminal
+   outcome. A queued transfer is not receiver acceptance. Record restart
+   and reboot behavior only in an approved maintenance window. Without
+   those observations, keep the affected acceptance rows open. Neither
+   a healthy service nor a mapped receipt establishes a CMMC finding.
 
 ## I-10. Qualify the RTOS harness, then assess the native-service gate
 

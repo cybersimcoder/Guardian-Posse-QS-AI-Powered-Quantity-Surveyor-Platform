@@ -5226,3 +5226,283 @@ mtime_ms = 1795021550381
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c9ea78a8-16d0-4271-81e6-019bfbee90f9/aab12cb7-6bfc-4c6e-a4be-78711fcfe5e4"
 storage_version_token = "1795021635351894"
 content_type = "text/html"
+
+[[outputs]]
+id = "gU53_L2N3ivvWzwbOEGv3"
+uri = "file://generated-artifacts/jacob-cmmc-owner-review-20261118/reference-review.html"
+type = "html"
+title = "Jacob CMMC assessment reference — draft review"
+description = "All 110 requirements and 320 companion objectives, with practical drafts, source citations and explicit missing approvals. Not an admitted reference or model evaluation."
+logical_id = "5de7793c-399d-4763-ae8c-6c475e86dcd0"
+content_hash = "sha256:4e91a338db214b1eb21bd05a0b8e97e39492cee832a20690a7417a32c9f2f080"
+size = 656703
+mtime_ms = 1795044660169
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5de7793c-399d-4763-ae8c-6c475e86dcd0/948d97d7-48ac-4732-b4fb-cc8be3d178be"
+storage_version_token = "1795044674666629"
+content_type = "text/html"
+
+[[outputs]]
+id = "q3gL6CO-dM7nvWpfwp85Q"
+uri = "file://generated-artifacts/jacob-official-cio-reference-20261118/reference-review.html"
+type = "html"
+title = "Jacob reference — official CIO guide review"
+description = "Updated review includes official CIO assessment-guide text for all 110 requirements and 320 objectives, complete Level 2 scoping text, practical drafts and provenance limitations. Not approved runtime content or model evaluation."
+logical_id = "830592b2-b4d1-425e-9692-c03529acec2b"
+content_hash = "sha256:8ba9c249fc79c3cd7e743985ddaeea0894ffe73a628b92664a78d1aee00688c6"
+size = 1176085
+mtime_ms = 1795047120874
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/830592b2-b4d1-425e-9692-c03529acec2b/570b18e3-6c74-475d-b8fb-e252a4210e38"
+storage_version_token = "1795047137972775"
+content_type = "text/html"
+
+[[outputs]]
+id = "n7UYkz4Po1KbedicYnozm"
+uri = "file://generated-artifacts/jacob-applicability-native-review-20261119/reference-review.html"
+type = "html"
+title = "Jacob — 110-requirement review reference"
+description = "Official-source extracts and citations with separately labeled practical drafts. For human review; not an admitted runtime reference or assessment finding."
+logical_id = "3e3930ce-c99e-457d-b5b7-dc925a0e8a42"
+content_hash = "sha256:7c66f56ce5185aab77cfa8a9594d9614be5b8222432d31c0d4f763ba0c25758f"
+size = 1187205
+mtime_ms = 1795047718180
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3e3930ce-c99e-457d-b5b7-dc925a0e8a42/33b3e6e0-b833-4c42-8cee-f777dca6c408"
+storage_version_token = "1795097786462178"
+content_type = "text/html"
+
+[[outputs]]
+id = "8Py3h33eqjfbKtq75Kuoo"
+uri = "file://generated-artifacts/jacob-mac-readonly-evaluation-instructions.html"
+type = "html"
+title = "Jacob Mac evaluation instructions"
+description = "Read-only local execution and review procedure. Prepared for all existing authorized Mac models; no actual inference results or content-review approval yet."
+logical_id = "b81a8ea8-0cf4-463f-832c-82d4b3390744"
+content_hash = "sha256:92d7db788960f3bb12d233fbe9340e574a42217aa8290bb3fc23669833b684e1"
+size = 6023
+mtime_ms = 1795048826004
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b81a8ea8-0cf4-463f-832c-82d4b3390744/c87e8cbc-f1ec-4566-a428-50bfa1409857"
+storage_version_token = "1795048826818704"
+content_type = "text/html"
+
+[[outputs]]
+id = "Nu8ET3UWJnwSRlarvi9DT"
+uri = "file://generated-artifacts/jacob-cmmc-mac-evaluation-download.zip"
+type = "unspecified"
+title = "Jacob Mac evaluation — verified ZIP download"
+description = "Replacement ZIP: 610,875 bytes, nine files. Successfully extracted into a separate folder and validated all 110 requirement cases and eight challenges. No actual inference was run."
+logical_id = "c074f73d-d1de-4af1-abcb-3ab51f896479"
+content_hash = "sha256:52809e4210efa96b7cd1c524d69c2ab3b647b5e1bd85479b7bb4c1e4d8d22766"
+size = 610875
+mtime_ms = 1795053206217
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c074f73d-d1de-4af1-abcb-3ab51f896479/2ba3bbb4-89f5-433d-887a-44da96c7f053"
+storage_version_token = "1795053212610289"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "h91jIjoUJrO1BazWiLqDm"
+uri = "file://generated-artifacts/jacob-returned-evaluation-review-20261119/review-report.html"
+type = "html"
+title = "Jacob — Mac evaluation findings and all 110 requirement answers"
+description = "Exact source context beside the recorded answers, including qualification-blocking failures. Assistant analysis only; no expert approval or source admission."
+logical_id = "04981403-7c6d-4614-9378-175582554e85"
+content_hash = "sha256:6bb1bb7512d65d9613cb13ca8cb37fa2ce35540700b4bdd0c550f670d998df85"
+size = 1041424
+mtime_ms = 1795058209563
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/04981403-7c6d-4614-9378-175582554e85/2e445338-81ab-45de-904b-14e41e6011da"
+storage_version_token = "1795058477955027"
+content_type = "text/html"
+
+[[outputs]]
+id = "QI6F7d8bHRrX11zY2OjcR"
+uri = "file://generated-artifacts/jacob-returned-evaluation-review-20261119/review-worksheet.csv"
+type = "table"
+title = "Jacob — corrected human-review worksheet"
+description = "Fresh worksheet with model tags to distinguish aliases. No scores or approvals have been filled in; your original worksheet is unchanged."
+logical_id = "30b21091-286b-449f-9b89-204e070ba85c"
+content_hash = "sha256:550cf664f2ecf9fa1d88d15e5c0653ef6d7e20eacbd33b34c81b3c51dcebcaf0"
+size = 33256
+mtime_ms = 1795057732702
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/30b21091-286b-449f-9b89-204e070ba85c/6c0766f6-d6b9-4949-b303-73c78979d09c"
+storage_version_token = "1795058479607718"
+content_type = "text/csv"
+
+[[outputs]]
+id = "tt5nFjENcyD_2Al62sGn8"
+uri = "file://generated-artifacts/jacob-cmmc-mac-retest.zip"
+type = "unspecified"
+title = "Jacob — Mac read-only retest"
+description = "Verified nonempty ZIP. Runs all 110 requirements and eight challenges on existing local models, retains raw answers, and does not install or activate anything."
+logical_id = "da78cb08-22ff-4ada-992d-310b61831cf1"
+content_hash = "sha256:4ce465fa6d0a3928dc660c3b312cffeaa6e9d77eb940a75f56c3b385ced075f1"
+size = 618665
+mtime_ms = 1795097744305
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/da78cb08-22ff-4ada-992d-310b61831cf1/70b3fc18-0517-4687-87b6-18b5a959d1bc"
+storage_version_token = "1795097785437428"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "4Nid8qXbOkO3z44BOvNRu"
+uri = "file://generated-artifacts/jacob-mac-retest-final-review/review-report.html"
+type = "html"
+title = "Jacob — completed Mac retest review"
+description = "All 118 cases with recorded answers and citations, plus a comparison with the first run and the remaining qualification blockers."
+logical_id = "3d525491-a896-448d-a2bc-932d56ba03f4"
+content_hash = "sha256:889b82ced1ac0ca9a4787a4f90f2b451279241bfb32e7cfc55b8d2f5be2a9c04"
+size = 1031641
+mtime_ms = 1795112968692
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3d525491-a896-448d-a2bc-932d56ba03f4/f84d0aae-ce83-411c-a65a-bf0f3bff45fc"
+storage_version_token = "1795112976639828"
+content_type = "text/html"
+
+[[outputs]]
+id = "cHgGlE8ztxYcCTIMPkJGh"
+uri = "file://generated-artifacts/jacob-applicability-answer-review/answer-review.html"
+type = "html"
+title = "Jacob — five source-bound CMMC answers for review"
+description = "Read offline. Draft answers and practical steps alongside exact retained regulation text and citation provenance."
+logical_id = "ebec1d0b-84ed-462a-b027-7a5c7aba8bd4"
+content_hash = "sha256:38e559eab725f0394b4291448601343e1547576d6280c194d64e8052e22e6677"
+size = 15397
+mtime_ms = 1795113754577
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ebec1d0b-84ed-462a-b027-7a5c7aba8bd4/83103943-37af-4fb0-83bb-b1f28e072352"
+storage_version_token = "1795113772217585"
+content_type = "text/html"
+
+[[outputs]]
+id = "GJoHb5-YNJw07FXsR51fS"
+uri = "file://generated-artifacts/jacob-applicability-answer-review/answer-review-worksheet.csv"
+type = "table"
+title = "Start here — Jacob’s five-answer review worksheet"
+description = "Return this worksheet with your first decisions. Partial submissions are accepted; leave unreviewed rows blank and keep the IDs and hashes unchanged."
+logical_id = "f8967bf7-53fd-45a2-bf6e-496bbe984844"
+content_hash = "sha256:aed3e9a5b074df99f2e291d5b2e1eb7412f0dd8e19ddbfb45bc4853a1fe73655"
+size = 864
+mtime_ms = 1795113754577
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f8967bf7-53fd-45a2-bf6e-496bbe984844/5020ab61-78c1-43f0-a9ce-9cda7b65121f"
+storage_version_token = "1795115831187449"
+content_type = "text/csv"
+
+[[outputs]]
+id = "icGQ_YXQWerZ2L2-CR7Bp"
+uri = "file://generated-artifacts/jacob-cmmc-requirement-review/requirement-review.html"
+type = "html"
+title = "Jacob — 110-requirement review queue"
+description = "Offline reference with direct links to all 110 Level 2 requirements, 320 side-by-side objective comparisons, and the 53 pairs to review first."
+logical_id = "56a9ed44-db7c-4bde-826c-f2022dc6aae7"
+content_hash = "sha256:2d73d06a28973bb020466d74177d06a8f2d262e8719855c6463c06e2a62fe277"
+size = 474930
+mtime_ms = 1795114726565
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/56a9ed44-db7c-4bde-826c-f2022dc6aae7/86602171-faad-4441-9705-88721302cb8b"
+storage_version_token = "1795114736852639"
+content_type = "text/html"
+
+[[outputs]]
+id = "McmfZ2c8ObBLyW5S3EIkR"
+uri = "file://generated-artifacts/jacob-cmmc-requirement-review/requirement-review-worksheet.csv"
+type = "table"
+title = "Jacob — requirement and objective review worksheet"
+description = "430 blank review rows covering requirement guidance and objective comparisons, each tied to exact source and content hashes."
+logical_id = "9796747a-2da2-4fbb-8eab-2323f824a497"
+content_hash = "sha256:0a315524ce73805d155601f2218b8167ddf3d07997698dee6f703dcba1fc693e"
+size = 60715
+mtime_ms = 1795114726568
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9796747a-2da2-4fbb-8eab-2323f824a497/9d4605e7-f73d-487b-ac55-9844ecd6680b"
+storage_version_token = "1795114737653165"
+content_type = "text/csv"
+
+[[outputs]]
+id = "x6wb0Pe48vd_aNy-yzhTw"
+uri = "file://generated-artifacts/jacob-first-run-review-for-concurrence/jacob-first-mac-review-annotated.csv"
+type = "table"
+title = "Jacob — annotated worksheet for your concurrence"
+description = "First Mac run. All 354 rows include assistant source notes or recommendations. Original human review fields and the owner concurrence column are blank."
+logical_id = "4b940343-6f08-4c5d-b3cb-2df9c2d93bb4"
+content_hash = "sha256:8a854b1f53866294576dc15a043075bf8d75fe648b661cb43e9be48207aab720"
+size = 244463
+mtime_ms = 1795121243655
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4b940343-6f08-4c5d-b3cb-2df9c2d93bb4/c9f2a46f-4eb5-476d-a601-fadb171880bb"
+storage_version_token = "1795121252639005"
+content_type = "text/csv"
+
+[[outputs]]
+id = "1eE2yX6YNkWVc_JLsKZYb"
+uri = "file://generated-artifacts/jacob-publication-review/review-priorities.html"
+type = "html"
+title = "Jacob — regulatory review priorities before publication"
+description = "Source comparison for the flagged objective wording differences, with concrete evidence and scope questions to check before release."
+logical_id = "65f24041-acf2-4c97-bd1d-f88d50b7e019"
+content_hash = "sha256:564dd231c5aa40df99f6b0b5bd7fca515a08c13c5cb34f495d0ec6b975da361e"
+size = 5418
+mtime_ms = 1795121492294
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/65f24041-acf2-4c97-bd1d-f88d50b7e019/64d0f81c-c9cf-4b60-a31c-12a607dd352f"
+storage_version_token = "1795121500344863"
+content_type = "text/html"
+
+[[outputs]]
+id = "N_Lnt3ZiiWR2NfyTfH1tM"
+uri = "file://generated-artifacts/jacob-concurrence-source-comparison/original-answer-comparison.html"
+type = "html"
+title = "Jacob — original answers beside source findings"
+description = "Start with the specific findings, then open the original answer, published text and proposed action. First Mac run only; no governance records were changed."
+logical_id = "ebf6d233-6031-4a88-8c89-4d1561999fc9"
+content_hash = "sha256:be88e6d4aee55bfaae3dc5118bf54369509e3f12fd3564996f1c2a7637e0708e"
+size = 1729987
+mtime_ms = 1795140220196
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ebf6d233-6031-4a88-8c89-4d1561999fc9/70941a6c-466f-4d77-8f1d-5cec371e8dd4"
+storage_version_token = "1795140228818519"
+content_type = "text/html"
+
+[[outputs]]
+id = "wWEcrSfrw733CM3JwIVN0"
+uri = "file://generated-artifacts/jacob-concurrence-source-comparison/concurrence-worksheet.csv"
+type = "table"
+title = "Jacob — worksheet with matching comparison rows"
+description = "Matches the review document by row number. Human decisions remain unchanged."
+logical_id = "02aecc87-2e1c-4750-aa7b-6f13e9ca56b8"
+content_hash = "sha256:970ec6e17ee421b496db9cb2e42ffbfd6c783ace7c5dcf55007f624e06b50b91"
+size = 259839
+mtime_ms = 1795140220199
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/02aecc87-2e1c-4750-aa7b-6f13e9ca56b8/547aa88d-4c73-4f86-857d-59bc00fd0252"
+storage_version_token = "1795140229626792"
+content_type = "text/csv"
+
+[[outputs]]
+id = "wGME4_w6gkIP_-K_N74mQ"
+uri = "file://generated-artifacts/guardian-posse-offline-correction-review.zip"
+type = "unspecified"
+title = "Offline Jacob and SpiderClaw review bundle"
+description = "Eight verified files. Extract the complete archive; no installer, keys, run outputs, or customer evidence are included."
+logical_id = "7bd15308-0a86-4237-a276-e051a0c72d89"
+content_hash = "sha256:be23170e6c0b5e32620069807ea4909fcc3c3a158f29aadb79c3197c1e532b52"
+size = 13915
+mtime_ms = 1795194249454
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7bd15308-0a86-4237-a276-e051a0c72d89/d81fd53e-2d34-4230-9d7d-288052432eb6"
+storage_version_token = "1795194259513383"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "WClt8Oa_d7xGovI6pQj0o"
+uri = "file://releases/install-kits/spiderclaw-install-kit-1.0.0.tar.gz"
+type = "unspecified"
+title = "SpiderClaw Linux install kit — verified media"
+description = "Includes the no-sudo media check and updated instructions. For a dedicated Linux collector only; this is not signed or qualified on a live target."
+logical_id = "1e75da60-9047-4d71-ab22-d6f5931d659c"
+content_hash = "sha256:526f447afb074fae47d2babeeef8f808c58fba6aa94c2a40d23311846cbe1dce"
+size = 740349
+mtime_ms = 1795195794118
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1e75da60-9047-4d71-ab22-d6f5931d659c/ef0cbfa4-685b-4c60-b267-ad5e8e3606f4"
+storage_version_token = "1795195819055406"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "3k0O0yDxUXDM166FI0AQV"
+uri = "file://generated-artifacts/jacob-spiderclaw-compiled-review/GuardianPosse-LSOA-inside-outside-review.zip"
+type = "unspecified"
+title = "Jacob compiled review bundle"
+description = "Built from the pull request candidate. Includes compiled desktop code for review; no Electron runtime, signing or installable native release."
+logical_id = "8bfc783b-de1d-447a-99bc-9a8a47c1bb10"
+content_hash = "sha256:00aee31803a4fb3e3af5411180e3580619c410c0176da34b7f3d8b5f772e0aa5"
+size = 530628
+mtime_ms = 1795202665526
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8bfc783b-de1d-447a-99bc-9a8a47c1bb10/317cf850-157e-477a-9858-e302b98fc136"
+storage_version_token = "1795202744064749"
+content_type = "application/octet-stream"

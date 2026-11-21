@@ -8,6 +8,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { SpiderClawNetworkingDownload } from '@/components/spiderclaw-networking-download';
 
 // ── tiny helpers ─────────────────────────────────────────────────────────────
 function Tag({ children, color = 'primary' }: { children: React.ReactNode; color?: string }) {
@@ -539,10 +540,10 @@ export default function Home() {
 
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
                 <div>
-                  <p className="text-xs font-mono text-emerald-400 tracking-widest mb-2">OPTIONAL ENVIRONMENT PREPARATION</p>
-                  <h2 className="text-3xl md:text-4xl font-bold">Bootstrap scripts, not desktop installers</h2>
+                  <p className="text-xs font-mono text-emerald-400 tracking-widest mb-2">INSTALLATION AND ENVIRONMENT PREPARATION</p>
+                  <h2 className="text-3xl md:text-4xl font-bold">Choose your agent and platform.</h2>
                   <p className="text-white/50 text-sm mt-2 max-w-xl">
-                    Download and review the script before running it under your organization’s policy. These scripts prepare an environment; they do not install or start Jacob.
+                    Jacob supports CMMC assessment preparation. The optional bootstrap scripts below prepare the environment; they do not install or start Jacob. SpiderClaw supports network evidence collection and has a separate installation path. Review scripts before running them under your organization’s policy.
                   </p>
                 </div>
                 <a
@@ -553,10 +554,18 @@ export default function Home() {
                 </a>
               </div>
 
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid items-start gap-5 lg:grid-cols-2">
+                <article aria-labelledby="jacob-download-title" className="min-w-0 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.04] p-5 sm:p-6">
+                <p className="mb-2 font-mono text-xs tracking-widest text-emerald-300">CMMC · ASSESSMENT SUPPORT</p>
+                <h3 id="jacob-download-title" className="text-2xl font-bold">Jacob · Sovereign Desktop Agent</h3>
+                <p className="my-3 text-sm leading-relaxed text-white/65">These bootstrap scripts prepare the local LSOA environment. They are not native desktop binaries and do not grant assessor credentials.</p>
+                <div className="grid gap-3 sm:grid-cols-2">
                 {cards.map(({ id, ...props }) => (
                   <DownloadCard key={id} {...props} />
                 ))}
+                </div>
+                </article>
+                <SpiderClawNetworkingDownload />
               </div>
 
               {/* prereq note */}

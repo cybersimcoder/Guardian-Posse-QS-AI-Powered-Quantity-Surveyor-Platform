@@ -12,32 +12,32 @@
   "artifacts": [
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/cmmc-scorecard-pdf-D45h6hFN.js",
-      "sha256": "b30c3cbe092c69997e00263dbfd5814fbf3f41e32302cf54e12793e6bc8d05ea",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/cmmc-scorecard-pdf-BMYGluyH.js",
+      "sha256": "240efbb232e285fa01f3fa326e228f6b1089b49084f3b5b690f7afe31c14ab82",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-B735v1xM.css",
-      "sha256": "458271a51857468b4424b64ed6ab57dedd5de727f381be12bd39fac4deeafda0",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-DgWSKnsq.css",
+      "sha256": "11f7c88cc6d7ec89e4b9e61297ba401f72b6411af10f1ad3a1eadc98fa88bb5f",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-BNAIwizT.js",
-      "sha256": "f1f54002b6a77263ddb8305320d8c52aec1e945d5803d7f17234743cc36e9426",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-hUYN854E.js",
+      "sha256": "c07c8c227d49b92c7a31fa091f3201537e45993273121e2edcb318ee2ee2fb21",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/react-pdf.browser-D2whzSqz.js",
-      "sha256": "084e3eff544d454cc211c8a810a7088edb68c3193202c948c0d43e7d89bfc9c4",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/react-pdf.browser-BML4B5W5.js",
+      "sha256": "d067f7d5722af1a2fc7637089eba798339c8f1e65b6a198155b238417fd7e071",
       "signature": {
         "status": "unsigned"
       }
@@ -51,9 +51,17 @@
       }
     },
     {
+      "kind": "web-bundle",
+      "path": "artifacts/ai-governance-evidence/dist/public/guardian-posse-logo.png",
+      "sha256": "cdd93099379293194f724240d8561a2e196e888b31bd04f8dd1de7fb611a3bde",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
       "kind": "web-entrypoint",
       "path": "artifacts/ai-governance-evidence/dist/public/index.html",
-      "sha256": "990344811aa8e76a0daa4c812fd9a8eafa725a0ee4214395f6e4b4293df15b92",
+      "sha256": "b30e1a68f9afc24c746635e540b2554f4abda929ebec6b4edef07c81d0d77683",
       "signature": {
         "status": "unsigned"
       }
@@ -85,7 +93,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/build-inputs.sha256",
-      "sha256": "97fe9e6efc7bed06fbc40e0824f9726543c05f852dfd113d17cbeeecbba266bf",
+      "sha256": "2a66c0c500eaab2e65c33757b1d5a72a5ad0b52672877ebb15f9d5d2781f621e",
       "signature": {
         "status": "unsigned"
       }
@@ -318,14 +326,6 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-6CLTBP3Y.mjs",
       "sha256": "338d8255a625ef221b257e1c32b9270798838efa866e2ac941511a7202e41e3a",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-75S26FTB.mjs",
-      "sha256": "b6d6276f10a2ffe3917dcb91b63252d3e79a40dd2435e79308e8eb3cc254cd06",
       "signature": {
         "status": "unsigned"
       }
@@ -710,6 +710,14 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-LNFPU7SD.mjs",
       "sha256": "d68972ad387203963db39151070c7b961e5bb8bb64915a4b878d09b4194cba3c",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-LO2OEZV5.mjs",
+      "sha256": "d14430c15f0e994ce56a41859f3e27c212e87ba2ef673b87bf0cea7a71de5e4d",
       "signature": {
         "status": "unsigned"
       }
@@ -1285,7 +1293,7 @@
     {
       "kind": "api-bootstrap",
       "path": "artifacts/api-server/dist/index.mjs",
-      "sha256": "899c57af27084faf93f62aef072d694b971e56f44ce99dc4c1df861b1866bc4e",
+      "sha256": "208f79a86c28eca34f8f7746747dcd8d15295f3de17ca7834080d4b5184c0a13",
       "signature": {
         "status": "unsigned"
       }
@@ -1950,6 +1958,22 @@
       "kind": "codec-runtime",
       "path": "lib/nucleus-sdk/dist/telemetryMirrorFiles.test.js",
       "sha256": "ca1a2dbf3628a462bafb6ee8cb8ca1b75614eb66cf4e6e41d47e31cf9b0e57ee",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "codec-runtime",
+      "path": "lib/nucleus-sdk/dist/telemetryMirrorQualification.test.js",
+      "sha256": "c16726d531226ebc9dcd7f815905bf7187a34727ba8e5736270c48cb5d48c798",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "codec-runtime",
+      "path": "lib/nucleus-sdk/dist/test-fixtures/mirrorRestartWorker.js",
+      "sha256": "2bb7ade15757fa6f43315c5288fa33240ecec5fcaf8cdf850f512658ebd1c333",
       "signature": {
         "status": "unsigned"
       }

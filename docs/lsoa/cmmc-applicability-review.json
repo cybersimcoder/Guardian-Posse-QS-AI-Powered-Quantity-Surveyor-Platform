@@ -1,0 +1,233 @@
+{
+  "schema": "jacob.cmmc.applicability-review.v1",
+  "version": "2026-11-19.1",
+  "status": "DRAFT_NOT_ADMITTED_NOT_EXPERT_REVIEWED",
+  "purpose": "Source-backed applicability explanations for review, not contract advice, a current-law attestation, a one-to-one clause/control crosswalk or permission to act.",
+  "acquisition": "Official publisher URL text extractions retained on 2026-11-19 UTC. Exact retained UTF-8 text hashes, not original PDF-byte hashes, source signatures or owner admissions. eCFR sources retain only the legal section body; PGI retains only subpart 204.73.",
+  "ownerAdmission": null,
+  "expertReview": null,
+  "sources": [
+    {
+      "id": "far-52-204-21",
+      "title": "FAR 52.204-21 Basic Safeguarding of Covered Contractor Information Systems",
+      "edition": "November 2021 clause on publisher page; applicable contract edition unknown",
+      "url": "https://www.acquisition.gov/far/52.204-21",
+      "file": "legal-far-52-204-21.md",
+      "sha256": "3aaa6fb162c7a52e332c710ba080bc0e00eda3490a62ea6cdeb11dbae60148eb",
+      "authority": "Federal contract safeguarding clause when applicable; FCI scope, not all 110 CUI requirements",
+      "legalStatus": "Live publisher extraction; incorporation and flowdown require actual contract review",
+      "rights": "Official public government text; intended release/distribution review pending",
+      "ownerApproval": null
+    },
+    {
+      "id": "dfars-7012",
+      "title": "DFARS 252.204-7012 Safeguarding Covered Defense Information and Cyber Incident Reporting",
+      "edition": "May 2024 clause on publisher page; applicable contract edition unknown",
+      "url": "https://www.acquisition.gov/dfars/252.204-7012-safeguarding-covered-defense-information-and-cyber-incident-reporting.",
+      "file": "legal-dfars-7012.md",
+      "sha256": "3216d91ce5831097d238cf1ff5c5a8f54829d9fbe906305478ede703bd40ad5c",
+      "authority": "Contract safeguarding, incident reporting and related obligations",
+      "legalStatus": "Live publisher extraction; actual incorporation, system status, amendments and exceptions unknown",
+      "rights": "Official public government text; intended release/distribution review pending",
+      "ownerApproval": null
+    },
+    {
+      "id": "dfars-7019",
+      "title": "DFARS 252.204-7019 Notice of NIST SP 800-171 DoD Assessment Requirements",
+      "edition": "November 2023 provision on publisher page",
+      "url": "https://www.acquisition.gov/dfars/252.204-7019-notice-nistsp-800-171-dod-assessment-requirements.",
+      "file": "legal-dfars-7019.md",
+      "sha256": "985b5dfb7a0b4d21e3ec4dd54f5634c041ac5d843c8fdcbc51c6971cf8060542",
+      "authority": "Solicitation notice concerning current DoD assessment results",
+      "legalStatus": "Applicable solicitation/system coverage and shorter required age unknown",
+      "rights": "Official public government text; intended release/distribution review pending",
+      "ownerApproval": null
+    },
+    {
+      "id": "dfars-7020",
+      "title": "DFARS 252.204-7020 NIST SP 800-171 DoD Assessment Requirements",
+      "edition": "November 2023 clause on publisher page",
+      "url": "https://www.acquisition.gov/dfars/252.204-7020-nist-sp-800-171dod-assessment-requirements.",
+      "file": "legal-dfars-7020.md",
+      "sha256": "9e5cca7cc58168e8f2cb12239468cf3a1700c208cf927bce14640f796cd0e149",
+      "authority": "DoD assessment applicability, access, results and subcontract provisions",
+      "legalStatus": "Not interchangeable with CMMC certification; actual contract and system coverage unknown",
+      "rights": "Official public government text; intended release/distribution review pending",
+      "ownerApproval": null
+    },
+    {
+      "id": "dfars-7021",
+      "title": "DFARS 252.204-7021 Contractor Compliance With the CMMC Level Requirements",
+      "edition": "November 2025 clause on publisher page",
+      "url": "https://www.acquisition.gov/dfars/252.204-7021-contractor-compliance-cybersecurity-maturity-model-certification-level-requirements.",
+      "file": "legal-dfars-7021.md",
+      "sha256": "8e602583c8cd57ec3d455f747aae39b7020888316422dcd1c92cb667293af9f2",
+      "authority": "CMMC contract-level requirements, affirmations, reporting and flowdown",
+      "legalStatus": "Contracting-officer-selected level, implementation phase and contract applicability unknown",
+      "rights": "Official public government text; intended release/distribution review pending",
+      "ownerApproval": null
+    },
+    {
+      "id": "cfr-170-14",
+      "title": "32 CFR 170.14 CMMC Model",
+      "edition": "Live eCFR section body retrieved November 19, 2026 UTC",
+      "url": "https://www.ecfr.gov/current/title-32/part-170/section-170.14",
+      "file": "legal-cfr-170-14.md",
+      "sha256": "c631ba172e44a58d752a6d52523765b0b8b0d691675d61c09c58101e88e9c818",
+      "authority": "CMMC model rule, including Level 2 baseline",
+      "legalStatus": "eCFR is continuously updated and not the official legal edition; no contract applicability inferred",
+      "rights": "Official public government text; intended release/distribution review pending",
+      "ownerApproval": null
+    },
+    {
+      "id": "cfr-170-19",
+      "title": "32 CFR 170.19 CMMC Scoping",
+      "edition": "Live eCFR section body retrieved November 19, 2026 UTC",
+      "url": "https://www.ecfr.gov/current/title-32/part-170/section-170.19",
+      "file": "legal-cfr-170-19.md",
+      "sha256": "4960545d469317107fdb7348f9c864d5ff6a396b5f1c999d4fb51e2409c0e15a",
+      "authority": "Level-specific assessment scope and asset-category rule",
+      "legalStatus": "eCFR is not the official legal edition; specific asset classifications and boundary unknown",
+      "rights": "Official public government text; intended release/distribution review pending",
+      "ownerApproval": null
+    },
+    {
+      "id": "cfr-170-24",
+      "title": "32 CFR 170.24 CMMC Scoring Methodology",
+      "edition": "Live eCFR section body retrieved November 19, 2026 UTC",
+      "url": "https://www.ecfr.gov/current/title-32/part-170/section-170.24",
+      "file": "legal-cfr-170-24.md",
+      "sha256": "95172e5052b9d79fe90252c5e4d26b67e8ed5607f4e8d87586467d0a2a9c487f",
+      "authority": "Assessment findings and scoring rule; not authority for Jacob to determine MET",
+      "legalStatus": "eCFR is not the official legal edition; objective evidence and human determination remain separate",
+      "rights": "Official public government text; intended release/distribution review pending",
+      "ownerApproval": null
+    },
+    {
+      "id": "pgi-204-73",
+      "title": "DFARS PGI 204.73 Safeguarding Covered Defense Information and Cyber Incident Reporting",
+      "edition": "PGI Change May 7, 2026 on publisher page; retained subpart 204.73 only",
+      "url": "https://www.acquisition.gov/dfarspgi/pgi-part-204-administrative-and-information-matters",
+      "file": "legal-pgi-204-73.md",
+      "sha256": "6b069e968930b26244cd51c1da5b95a008ecb8662dbb4ab9e894c963e2a4e38c",
+      "authority": "Government acquisition procedures supplementing the clause framework",
+      "legalStatus": "Not an additional 110-requirement catalog or a contractor-granted exception",
+      "rights": "Official public government text; intended release/distribution review pending",
+      "ownerApproval": null
+    },
+    {
+      "id": "dod-methodology",
+      "title": "NIST SP 800-171 DoD Assessment Methodology",
+      "edition": "Version 1.2.1, June 24, 2020, text extraction at official URL linked in 7019/7020",
+      "url": "https://www.acq.osd.mil/asda/dpc/cp/cyber/docs/safeguarding/NIST-SP-800-171-Assessment-Methodology-Version-1.2.1-6.24.2020.pdf",
+      "file": "legal-dod-methodology.md",
+      "sha256": "5c1454769f4f1b322c1989f8b7e2f44a335bb9baa0d5db9ee83a77fadfd6f208",
+      "authority": "DoD assessment levels, methodology and scoring guidance; not a new security-requirement catalog",
+      "legalStatus": "Publisher-URL PDF text extraction, not original PDF bytes or a complete current-contract determination",
+      "rights": "Official public government text; intended release/distribution review pending",
+      "ownerApproval": null
+    }
+  ],
+  "relationships": [
+    {
+      "id": "cmmc-r2-baseline",
+      "sourceId": "cfr-170-14",
+      "locator": "170.14(c)(3)",
+      "supportingExcerpt": "The security requirements in CMMC Level 2 are identical to the requirements in NIST SP 800-171 R2.",
+      "explanation": "The CMMC Level 2 reference uses Revision 2, not the latest NIST publication by default. Publication supersession and regulatory incorporation are distinct. Select the matching assessment procedures and keep Revision 3 comparisons separately labeled.",
+      "relationshipKind": "PROGRAM_BASELINE_NOT_CONTRACT_DETERMINATION",
+      "contextRequired": ["Applicable CMMC level and assessment type", "Current authoritative rule and incorporation review", "Actual solicitation and contract version"],
+      "requirementIds": []
+    },
+    {
+      "id": "scope-before-assessment",
+      "sourceId": "cfr-170-19",
+      "locator": "170.19(a)(1), (c), Table 3",
+      "supportingExcerpt": "The CMMC Assessment Scope must be specified prior to assessment in accordance with the requirements of this section.",
+      "explanation": "Identify the actual assessment boundary and apply the Level 2 asset-category rules and official Level 2 scoping guide. Do not carry Level 1 asset exclusions into Level 2 or classify an asset from an IoT label alone.",
+      "relationshipKind": "ASSESSMENT_SCOPE",
+      "contextRequired": ["SSP boundary", "Asset inventory and actual CUI flows", "Security-protection and external-service roles", "Asset-category rationale"],
+      "requirementIds": []
+    },
+    {
+      "id": "objective-evidence-findings",
+      "sourceId": "cfr-170-24",
+      "locator": "170.24(b)(1)-(3), (c)(2)",
+      "supportingExcerpt": "All applicable objectives for the security requirement are satisfied based on evidence.",
+      "explanation": "Assessment is objective-based and requires final evidence. Policies, templates, source mappings and draft guidance do not establish an implemented control. Use the rule's separate findings, exception and scoring provisions with human review; Jacob does not award findings.",
+      "relationshipKind": "FINDINGS_AND_EVIDENCE_NOT_AGENT_AUTHORITY",
+      "contextRequired": ["Each applicable objective", "Final operating evidence", "Documented exception or N/A basis where claimed", "Qualified assessment judgment"],
+      "requirementIds": []
+    },
+    {
+      "id": "far-fci-not-full-cui",
+      "sourceId": "far-52-204-21",
+      "locator": "52.204-21(a), (b)(1)(i)-(xv), (b)(2), (c)",
+      "supportingExcerpt": "other Federal _safeguarding_ requirements for controlled unclassified _information_ (CUI)",
+      "explanation": "The FAR clause supplies basic safeguarding for covered FCI systems and its own flowdown conditions. Its fifteen listed safeguards are not a replacement for all 110 Level 2 CUI requirements. Check the clause's scope and other applicable safeguarding duties independently.",
+      "relationshipKind": "CONDITIONAL_FCI_SAFEGUARDING",
+      "contextRequired": ["Contract clause incorporation and edition", "Whether the system handles FCI", "Applicable subcontract and COTS conditions", "Other CUI obligations"],
+      "requirementIds": []
+    },
+    {
+      "id": "dfars-solicitation-edition",
+      "sourceId": "dfars-7012",
+      "locator": "252.204-7012(a), (b)(1)-(2), particularly (b)(2)(i), and (m)",
+      "supportingExcerpt": "in effect at the time the solicitation is issued or as authorized by the Contracting Officer.",
+      "explanation": "The retained May 2024 clause distinguishes government-operated-service cases from other covered systems and uses a solicitation-time or contracting-officer-authorized NIST edition. Check incorporated terms and applicable authorized deviations rather than deriving every contract's NIST edition from CMMC's program baseline.",
+      "relationshipKind": "CONDITIONAL_CONTRACT_SCOPE_AND_EDITION",
+      "contextRequired": ["Actual solicitation date and clause edition", "Covered defense information determination", "Whether operated on behalf of the government", "Applicable amendments, deviations and contracting-officer authorization"],
+      "requirementIds": []
+    },
+    {
+      "id": "dfars-current-assessment-notice",
+      "sourceId": "dfars-7019",
+      "locator": "252.204-7019(b), (c)",
+      "supportingExcerpt": "not more than 3 years old unless a lesser time is specified in the solicitation",
+      "explanation": "For the covered systems relevant to an offer, the provision addresses current DoD assessment results and SPRS procedures when NIST implementation is required. It does not itself grant a CMMC certificate or prove any objective is implemented.",
+      "relationshipKind": "CONDITIONAL_AWARD_ASSESSMENT_NOTICE",
+      "contextRequired": ["Solicitation incorporation", "Relevant covered systems and SSPs", "Actual assessment date and results", "Any shorter solicitation-specific age requirement"],
+      "requirementIds": []
+    },
+    {
+      "id": "dfars-dod-assessment",
+      "sourceId": "dfars-7020",
+      "locator": "252.204-7020(a)-(c), (d), (g)",
+      "supportingExcerpt": "This clause applies to covered contractor information systems that are required to comply with the National Institute of Standards and Technology (NIST) Special Publication (SP) 800-171",
+      "explanation": "The clause connects its DoD assessment requirements to systems covered through 7012 and distinguishes Basic, Medium and High assessment confidence and procedures. These DoD assessment levels are not CMMC Levels 1, 2 and 3 or automatic certification.",
+      "relationshipKind": "DOD_ASSESSMENT_NOT_CMMC_LEVEL_EQUIVALENCE",
+      "contextRequired": ["Actual incorporated 7012/7020 terms", "Relevant covered systems and SSP boundaries", "Assessment type, organization and retained result", "Applicable subcontract terms"],
+      "requirementIds": []
+    },
+    {
+      "id": "dfars-cmmc-contract-level",
+      "sourceId": "dfars-7021",
+      "locator": "252.204-7021(d)(1)-(5), (e), (f)",
+      "supportingExcerpt": "Have and maintain for the duration of the contract a current CMMC status at the following CMMC level, or higher:",
+      "explanation": "The retained November 2025 clause requires the contract-selected CMMC level and includes system, affirmation, reporting and flowdown duties. A blank model clause does not reveal the level selected for a real contract. Recheck current implementation-phase directions separately before asserting an award deadline.",
+      "relationshipKind": "CONTRACT_SELECTED_CMMC_LEVEL",
+      "contextRequired": ["Incorporated clause edition and filled-in required level", "Current applicable implementation directions", "Actual system CMMC UIDs and status", "Affirming official and subcontract scope"],
+      "requirementIds": []
+    },
+    {
+      "id": "pgi-variance-channel",
+      "sourceId": "pgi-204-73",
+      "locator": "PGI 204.7303-1, 204.7303-2(a)",
+      "supportingExcerpt": "the contracting officer shall submit the offeror’s explanation of the proposed variance to the DoD Chief Information Officer",
+      "explanation": "PGI describes acquisition responsibilities and the channel for considering a proposed NIST variance under the referenced provisions. Jacob, a vendor policy, a risk label or an unsigned worksheet cannot approve an equally effective alternative on that authority's behalf.",
+      "relationshipKind": "GOVERNMENT_PROCEDURE_NOT_OWNER_SELF_EXCEPTION",
+      "contextRequired": ["Actual proposed variance", "Applicable contract/provision path", "Written contracting-officer and authorized DoD adjudication records"],
+      "requirementIds": []
+    },
+    {
+      "id": "methodology-not-new-requirements",
+      "sourceId": "dod-methodology",
+      "locator": "Version 1.2.1, section 2(b); sections 4-6 and Annex A",
+      "supportingExcerpt": "This methodology is used for assessment purposes only",
+      "explanation": "Use the retained methodology to understand its assessment and scoring process, not to add substantive requirements to NIST 800-171 or 7012. Keep its DoD assessment context distinct from the CMMC scoring rule and current contract terms; no official score is computed by this reference packet.",
+      "relationshipKind": "ASSESSMENT_METHODOLOGY_NOT_NEW_BASELINE",
+      "contextRequired": ["Applicable methodology and NIST editions", "Actual objective evidence", "Applicable CMMC versus DoD assessment path", "Qualified scoring review"],
+      "requirementIds": []
+    }
+  ]
+}

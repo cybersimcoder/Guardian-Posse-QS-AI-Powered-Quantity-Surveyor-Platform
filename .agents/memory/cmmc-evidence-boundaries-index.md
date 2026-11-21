@@ -5,6 +5,10 @@ description: Topic pointers for Level 2 baseline, source custody, policy configu
 
 Read the relevant CMMC topic before altering baseline, evidence or product scope.
 
+Guardian Posse is U.S.-based and primarily a CMMC company. Lead governance
+planning with U.S. DoD CMMC and applicable contract obligations; treat other
+industry, privacy and framework overlays as applicability decisions.
+
 **Why:** Documentation linkage and transferred drafts cannot substitute for
 implementation evidence, authoritative source custody or human acceptance.
 

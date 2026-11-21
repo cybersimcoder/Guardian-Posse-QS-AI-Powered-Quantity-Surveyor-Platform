@@ -138,7 +138,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "f6487d45fcccc8703a0528fe2119458c4c8dc51d54931c6afa0a933ae56923bc",
+  "sharedRuntimeDeliveryIntegritySha256": "1ed626e62db12d1dadec35fce900580c9772457842fd32648f8494ad2250acfd",
   "platforms": [
     {
       "id": "linux",
@@ -712,7 +712,7 @@
             "kind": "dedicated-installer",
             "platform": "linux",
             "path": "scripts/offline/install-spiderclaw.sh",
-            "sha256": "336b6e4eae5e3ae5402843916b3f50ec6de51ff7ecd78989076554ef4ebb1430",
+            "sha256": "c917ea81437944431af7e5c15284abf1f73104e18925fcc3739980577fef2b2f",
             "signature": {
               "status": "unsigned"
             }

@@ -57,8 +57,8 @@ router.get("/agent/checklist", async (_req, res) => {
 
     // 2. Ollama models
     fetch(`${ollamaBase}/api/tags`, { signal: AbortSignal.timeout(3_000) })
-      .then(r => r.json() as Promise<{ models?: { name: string }[] }>)
-      .catch(() => ({ models: [] as { name: string }[] })),
+      .then(r => r.json() as Promise<{ models?: { name: string; digest?: unknown }[] }>)
+      .catch(() => ({ models: [] as { name: string; digest?: unknown }[] })),
 
     // 3. RAG corpus
     pool.query<{ doc_count: string; chunk_count: string }>(`
@@ -73,9 +73,15 @@ router.get("/agent/checklist", async (_req, res) => {
   ]);
 
   const online = internetResult.status === "fulfilled" && internetResult.value.ok;
-  const models: string[] = ollamaResult.status === "fulfilled"
-    ? ((ollamaResult.value as { models?: { name: string }[] }).models ?? []).map((m: { name: string }) => m.name)
+  const inventory = ollamaResult.status === "fulfilled" && Array.isArray(ollamaResult.value.models)
+    ? ollamaResult.value.models.filter(m => typeof m?.name === "string")
     : [];
+  const models = inventory.map(m => m.name);
+  const exact = inventory.filter(m => m.name === ep.model || (!ep.model.includes(":") && m.name === `${ep.model}:latest`));
+  const candidateDigest = exact.length === 1 ? exact[0].digest : undefined;
+  const modelDigest = ep.isLocal && process.env.SPIDERCLAW_LOCAL_COMMANDS === "1" &&
+    typeof candidateDigest === "string" && /^(?:sha256:)?[0-9a-f]{64}$/i.test(candidateDigest)
+    ? candidateDigest : undefined;
   const ollamaOk = models.length > 0;
   const modelInstalled = models.some(m => m.startsWith(ep.model.split(":")[0]));
 
@@ -180,6 +186,7 @@ router.get("/agent/checklist", async (_req, res) => {
     provider: { isLocal: ep.isLocal, model: ep.model, baseUrl: ep.baseUrl },
     online,
     models,
+    ...(modelDigest ? { modelDigest } : {}),
     items,
     ts: new Date().toISOString(),
   });

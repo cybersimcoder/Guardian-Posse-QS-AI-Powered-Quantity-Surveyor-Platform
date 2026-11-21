@@ -1,5 +1,72 @@
 # Jacob and Kojie: GP specialist preparation
 
+## Complete CMMC reference preparation
+
+The reference preparation command also builds an offline requirement review
+queue and a blank worksheet covering 110 guidance records and 320 paired
+objectives. The queue highlights mechanical label or wording differences,
+not legal conflicts or an approved crosswalk. The worksheet pins each review
+item to exact content and source hashes.
+
+```sh
+python3 scripts/training/prepare-jacob-cmmc-reference.py \
+  generated-artifacts/jacob-cmmc-primary jacob-cmmc-requirement-review
+python3 scripts/training/test-jacob-cmmc-requirement-review.py
+```
+
+Verify a returned worksheet in a new private output directory:
+
+```sh
+python3 scripts/training/verify-jacob-cmmc-human-review.py \
+  requirements returned-worksheet.csv jacob-returned-requirement-review
+```
+
+Use `applicability` instead of `requirements` for the five-card worksheet.
+The verifier accepts partial decisions if untouched rows remain blank and
+all row identities and hashes are preserved. See the reference report for
+decision values and notes requirements. Output is review metadata, not
+source admission or activation.
+
+Build the five direct applicability answer cards from the retained official
+source generation, without running a model or loading the native pack:
+
+```sh
+python3 scripts/training/build-jacob-cmmc-applicability-cards.py jacob-applicability-answer-review
+python3 scripts/training/test-jacob-cmmc-applicability-cards.py
+```
+
+The HTML, JSON and blank review worksheet distinguish verbatim text from
+draft answers. An excerpt match or worksheet row is not source admission.
+
+See [Jacob's assessment-reference report](../../docs/lsoa/jacob-cmmc-reference-review.md)
+for the separate 110-requirement / 320-objective draft, exact NIST source pins,
+practical guidance, source gaps and unexecuted evaluation plan. This is not
+source admission, qualified review, runtime integration or model performance.
+It does not use Alderwake as regulatory authority or modify the GP curriculum.
+
+For the separately owner-authorized, read-only **evaluation** (not training),
+see [the local Mac evaluation procedure](../../docs/lsoa/jacob-cmmc-local-evaluation.md).
+The package considers existing installed local completion models only, retains
+raw answers and blank human-review fields, and never admits the draft as a
+native pack. Synthetic transport tests are not actual model-performance results.
+
+The owner has now returned actual Mac-generated raw answers; the linked report
+separates these from preparation, synthetic tests, expert review and qualification.
+Analyze a matching original generation with:
+
+```sh
+python3 scripts/training/analyze-jacob-cmmc-evaluation.py \
+  returned-run-report.json returned-evaluation-cases.json returned-human-review.csv \
+  new-returned-evaluation-review
+python3 scripts/training/test-analyze-jacob-cmmc-evaluation.py
+```
+
+The analyzer compares the exact staged `jacob-cmmc-mac-evaluation-download`
+generation, not an arbitrary current pack. Do not relabel a different kit as
+that generation. Source-comparison batches and original inputs are untrusted
+data; quotations and candidate criticisms require verification. Completed
+generation, lexical ID checks and automated triage never confer expert approval.
+
 ## Read-only Mac training preflight
 
 `mac-training-preflight-readonly.cjs` is a standalone metadata observer, not a

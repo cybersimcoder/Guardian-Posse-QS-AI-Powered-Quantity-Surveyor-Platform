@@ -52,7 +52,7 @@
               <p class="eyebrow">LOCAL OPERATOR CONSOLE</p>
               <h2>Ask your local agent</h2>
             </div>
-            <span id="model-chip" class="chip">llama3.2</span>
+            <span id="model-chip" class="chip">Checking model…</span>
           </div>
           <div id="conversation" class="conversation" aria-live="polite">
             <div class="welcome">
@@ -88,6 +88,13 @@
               <div><dt>Session</dt><dd id="config-session">—</dd></div>
               <div><dt>Regulation pack</dt><dd id="config-regulations">—</dd></div>
             </dl>
+            <p class="privacy-note"><strong>Installed model fingerprint:</strong> <span id="config-model-fingerprint">Checking…</span></p>
+            <details class="privacy-note">
+              <summary>Exact model tag and fingerprint</summary>
+              <p>Tag: <code id="config-model-tag">—</code></p>
+              <p>Fingerprint: <code id="config-model-digest">—</code></p>
+              <p>The sentence is a memory aid, not a unique ID. Approval and audit checks use the full fingerprint.</p>
+            </details>
             <p class="privacy-note">Curated excerpts are local reference context, not complete or authoritative source text. Secret values stay in your local configuration file and are never sent to the renderer.</p>
           </section>
 
