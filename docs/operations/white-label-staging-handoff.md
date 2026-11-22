@@ -103,12 +103,14 @@ results; do not share credentials or billing account identifiers.
 
 ### Approved foundation, not yet provisioned
 
-The operator approved the foundation below. The prior browser session expired
-before the final unfiltered inventory and administrative-access checks ran;
-no foundation resources were created. In an authorized session confirm that
-IAP is available and that the provisioning operator has the effective IAP
-tunnel and OS Login permissions needed for administrative SSH, without adding
-any permissions. An enabled IAP API alone does not prove those permissions.
+The operator approved the foundation below. A fresh authorized console session
+verified that the Cloud Identity-Aware Proxy API (`iap.googleapis.com`) is
+disabled in the staging project. No foundation resources were created.
+Enabling another API was excluded from the foundation approval, so obtain
+separate approval before enabling IAP. Then complete the unfiltered inventory
+and confirm the provisioning operator has the effective IAP tunnel and OS
+Login permissions needed for administrative SSH, without adding permissions.
+An enabled IAP API alone does not prove those permissions.
 
 Create only a dedicated custom VPC and Iowa subnet, one Debian VM
 (`gp-wl-staging-vm`, `e2-standard-2`, `us-central1-a`), a 30 GiB balanced boot
