@@ -5590,3 +5590,31 @@ mtime_ms = 1795387349314
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9e58d913-3339-41fb-be18-18898a5c64ec/88214f0a-0110-4bc3-9a02-59cf4fbe5cb9"
 storage_version_token = "1795387391425494"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "qDT27sGYzoQWRJK7KRJjB"
+uri = "file://generated-artifacts/gp-software-forecast/GP_Local_Software_Recurring_Revenue_Forecast.xlsx"
+type = "table"
+title = "GP Local Software — Updated P&L and Recurring Revenue"
+description = "Software subscriptions, onboarding, bounded support, one-person capacity, 256GB/512GB hub budgets, depreciation, cash flow and downside scenarios."
+logical_id = "6cfe5b3c-df6e-4672-bfbd-8c7a20b21ae0"
+content_hash = "sha256:13f5e37abf5e8dd0267b44b3c437f95c733f83379e96f0ca2d6ad5c8f4b74740"
+size = 30366
+mtime_ms = 1795387728043
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6cfe5b3c-df6e-4672-bfbd-8c7a20b21ae0/2147aa7d-b773-4bbb-bac8-1d25bc33366e"
+storage_version_token = "1795387749449047"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "pu9hzfQSYHpbFhs8jxVaX"
+uri = "file://generated-artifacts/gp-software-forecast/GP_Local_Software_Business_Plan.pdf"
+type = "pdf"
+title = "GP Local Software — Plain-Language Business Plan"
+description = "A five-page customer offer, updated forecast, Ultra hub budget and rollout calendar."
+logical_id = "058e4f43-69d1-4447-9bc5-2b433e62d2e4"
+content_hash = "sha256:b480c26bcdf40a041fc88a14b7d3bb404561c3abb084527d47713545ca14559c"
+size = 60222
+mtime_ms = 1795387728277
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/058e4f43-69d1-4447-9bc5-2b433e62d2e4/51cbd9c3-5576-4ae7-947d-fbd13770aa34"
+storage_version_token = "1795387750041588"
+content_type = "application/pdf"
