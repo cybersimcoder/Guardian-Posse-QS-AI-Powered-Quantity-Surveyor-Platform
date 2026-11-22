@@ -18,11 +18,24 @@ if [[ ${1-} != --vm ]]; then
   elif [[ $# != 0 ]]; then
     fail 'expected no argument or --full'
   fi
-  printf -v remote 'sudo -n bash -c %q -- --vm' "$script"
+  preflight='for port in 18448 18449; do
+    listeners=$(ss -H -ltn "sport = :$port") || exit 1
+    if [ -z "$listeners" ]; then printf "%s\n" "$port"; exit 0; fi
+  done
+  printf "busy\n"
+  ss -H -ltn "( sport = :18448 or sport = :18449 )" >&2'
+  port=$("${ssh[@]}" --command="$preflight" -- -T -o ControlMaster=no \
+    -o ControlPath=none -o ClearAllForwardings=yes) || fail 'read-only Clerk port check failed'
+  case $port in
+    18448|18449) echo "WL_CLERK_REHEARSAL_PORT_SELECTED=$port" ;;
+    busy) fail 'both rehearsal ports are occupied; no forward or staging change was made' ;;
+    *) fail 'unexpected output from the Clerk port check; no forward was opened' ;;
+  esac
+  printf -v remote 'sudo -n bash -c %q -- --vm %q' "$script" "$port"
   rc=0
   "${ssh[@]}" --command="$remote" -- -tt -o ControlMaster=no -o ControlPath=none \
     -o ExitOnForwardFailure=yes -o ServerAliveInterval=20 -o ServerAliveCountMax=3 \
-    -R 127.0.0.1:18448:api.clerk.com:443 || rc=$?
+    -R "127.0.0.1:$port:api.clerk.com:443" || rc=$?
   if [[ $rc == 255 ]]; then
     echo 'SSH failed. Checking the previously working port and current route without opening a forward.'
     "${ssh[@]}" --command='sudo -n ss -H -ltnp "( sport = :18448 or sport = :18449 )"; sudo -n grep -F proxy_pass /etc/gp-wl-staging/nginx.conf; systemctl is-active gp-wl-staging-auth-shadow.service || true' || true
@@ -30,6 +43,8 @@ if [[ ${1-} != --vm ]]; then
   exit "$rc"
 fi
 
+clerk_port=${2-}
+[[ $# == 2 && ( $clerk_port == 18448 || $clerk_port == 18449 ) ]] || fail 'invalid rehearsal port'
 cfg=/etc/gp-wl-staging
 conf=$cfg/nginx.conf
 authority=$cfg/authority.json
@@ -57,7 +72,7 @@ done
 [[ -f $conf && ! -L $conf && $(grep -Fc 'proxy_pass http://127.0.0.1:18444;' "$conf") == 1 ]] || fail 'expected closed proxy route'
 [[ -f $settings && ! -L $settings && $(stat -c %u:%a "$settings") == 0:600 ]] || fail 'unsafe Clerk settings'
 [[ -f $authority && ! -L $authority && $(stat -c %U:%G:%a "$authority") == root:gp-wl-staging:640 ]] || fail 'unexpected authority custody'
-[[ $(ss -H -ltn 'sport = :18448' | awk '{print $4}') == 127.0.0.1:18448 ]] || fail 'expected a single loopback-only Clerk forward'
+[[ $(ss -H -ltn "sport = :$clerk_port" | awk '{print $4}') == "127.0.0.1:$clerk_port" ]] || fail 'expected a single loopback-only Clerk forward'
 (cd "$bundle"; sha256sum --quiet -c MANIFEST.sha256) || fail 'candidate manifest mismatch'
 [[ -f $bundle/white-label-auth-shadow.service ]] || fail 'candidate unit absent'
 unit_path=$(systemctl show -p FragmentPath --value "$candidate")
@@ -65,7 +80,7 @@ cmp -s "$unit_path" "$bundle/white-label-auth-shadow.service" || fail 'candidate
 [[ -z $(systemctl show -p DropInPaths --value "$candidate") ]] || fail 'unexpected candidate override'
 
 curl_local=(curl -q --noproxy '*' --connect-timeout 3 --max-time 10 -sS)
-clerk=("${curl_local[@]}" --connect-to api.clerk.com:443:127.0.0.1:18448)
+clerk=("${curl_local[@]}" --connect-to "api.clerk.com:443:127.0.0.1:$clerk_port")
 check_status() {
   local expected=$1 code
   shift
@@ -142,7 +157,7 @@ nginx -t -c "$work/open.conf"
 duration=10min
 [[ ${full:-0} != 1 ]] || duration=30min
 write_override() {
-  printf '[Service]\nEnvironment=WL_PILOT_AUTH_SHADOW=0\nEnvironment=WL_PILOT_AUTHORITY_FILE=%s/authority.json\nEnvironment=CLERK_API_URL=https://api.clerk.com:18448\nRuntimeMaxSec=%s\n' "$work" "$duration"
+  printf '[Service]\nEnvironment=WL_PILOT_AUTH_SHADOW=0\nEnvironment=WL_PILOT_AUTHORITY_FILE=%s/authority.json\nEnvironment=CLERK_API_URL=https://api.clerk.com:%s\nRuntimeMaxSec=%s\n' "$work" "$clerk_port" "$duration"
   if [[ $# == 1 ]]; then
     case $1 in wl_rehearsal|wl_rehearsal_restore|wl_rehearsal_stale) ;; *) fail 'unexpected DB name';; esac
     printf 'Environment=WL_PILOT_DATABASE_URL=postgresql://gp-wl-staging@localhost/%s?host=%s/socket\n' "$1" "$db_work"

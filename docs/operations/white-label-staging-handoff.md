@@ -352,8 +352,8 @@ passed Nginx validation and the temporary service stopped.
 
 For the single-session synthetic owner rehearsal, use
 [`rehearse-owner-window.sh`](../../scripts/cloud/white-label-staging/rehearse-owner-window.sh)
-from the operator's authenticated Cloud Shell. It uses the previously working
-Clerk forward on `18448`. If SSH rejects the forward, the launcher tries a
+from the operator's authenticated Cloud Shell. It checks the previously used
+Clerk ports `18448` and `18449` and selects a free one. If SSH rejects the forward, the launcher tries a
 read-only listener and route check; it does not stop another session or modify
 network rules. The rehearsal verifies the existing synthetic Clerk account,
 tests loopback denial, then opens the empty owner workspace only on the
