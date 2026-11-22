@@ -44,9 +44,14 @@ CREATE DATABASE wl_rehearsal OWNER wl_rehearsal_custodian;
 REVOKE ALL ON DATABASE wl_rehearsal FROM PUBLIC;
 GRANT CONNECT ON DATABASE wl_rehearsal TO "gp-wl-staging";
 SQL
+  # Root reads the staged schema; the PostgreSQL OS account may not traverse
+  # the installed package directory. Apply the DDL as the DB custodian.
+  {
+    printf '%s\n' 'SET ROLE wl_rehearsal_custodian;'
+    cat /opt/gp-wl-staging/pilot/share/schema.sql
+  } | "${admin[@]}" -q -d wl_rehearsal
   "${admin[@]}" -q -d wl_rehearsal -v deployment="$deployment" <<'SQL'
 SET ROLE wl_rehearsal_custodian;
-\i /opt/gp-wl-staging/pilot/share/schema.sql
 INSERT INTO wl_pilot_binding (deployment_id, workspace, name)
 VALUES (:'deployment', 'synthetic-staging', 'Synthetic staging pilot');
 GRANT SELECT ON wl_pilot_binding, wl_pilot_evidence TO "gp-wl-staging";
