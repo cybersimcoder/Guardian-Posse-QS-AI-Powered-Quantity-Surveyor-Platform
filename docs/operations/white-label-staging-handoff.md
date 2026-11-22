@@ -81,12 +81,18 @@ gcloud compute machine-types describe e2-standard-2 --zone="$zone" --project="$p
 gcloud compute regions describe "$region" --project="$project" --quiet --format=json |
   jq -r '.quotas[] | select(.metric | IN("CPUS","E2_CPUS","DISKS_TOTAL_GB","IN_USE_ADDRESSES","INSTANCES")) |
     [.metric, .limit, .usage] | @tsv'
+gcloud services list --enabled --project="$project" --quiet \
+  --filter='config.name=iap.googleapis.com' --format='value(config.name)'
 for resource in instances disks addresses networks firewall-rules; do
   printf '\n%s name matches:\n' "$resource"
   names=$(gcloud compute "$resource" list --project="$project" --quiet --format=json |
     jq -r '.[] | .name | select(startswith("gp-wl-staging"))')
   printf '%s\n' "${names:-no matches}"
 done
+printf '\nsubnet name matches:\n'
+names=$(gcloud compute networks subnets list --project="$project" --quiet --format=json |
+  jq -r '.[] | .name | select(startswith("gp-wl-staging"))')
+printf '%s\n' "${names:-no matches}"
 ```
 
 An API denial or a missing quota is not a pass. The zone and machine type
@@ -95,7 +101,14 @@ effective provisioning permissions still require review; the batch does not
 give or change permissions. Share only project/status and resource-check
 results; do not share credentials or billing account identifiers.
 
-### Foundation proposed for explicit approval
+### Approved foundation, not yet provisioned
+
+The operator approved the foundation below. The prior browser session expired
+before the final unfiltered inventory and administrative-access checks ran;
+no foundation resources were created. In an authorized session confirm that
+IAP is available and that the provisioning operator has the effective IAP
+tunnel and OS Login permissions needed for administrative SSH, without adding
+any permissions. An enabled IAP API alone does not prove those permissions.
 
 Create only a dedicated custom VPC and Iowa subnet, one Debian VM
 (`gp-wl-staging-vm`, `e2-standard-2`, `us-central1-a`), a 30 GiB balanced boot
