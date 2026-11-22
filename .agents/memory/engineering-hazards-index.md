@@ -25,6 +25,7 @@ description: Focused runtime, dependency, serialization and source-validation le
 - [Nix packaging qualification](nix-packaging-qualification.md) — closure content and managed-install support differ.
 - [Python dependency validation](python-dependency-validation.md) — wheel resolution does not prove Nix installation.
 - [PDFKit explicit layout](pdfkit-explicit-layout.md) — fixed coordinates can create unexpected overflow pages.
+- [PyMuPDF table sizing](pymupdf-table-layout.md) — percentage widths can collapse cells; use explicit points and inspect the render.
 - [Scoped source validation](scoped-source-validation.md) — slice success does not prove a full application build.
 - [API date validation](api-date-validation-boundary.md) — PostgreSQL timestamp text and generated Date validators.
 - [Drizzle disjunctions](drizzle-raw-disjunction-boundary.md) — group raw OR predicates and retain tenant/state tests.
