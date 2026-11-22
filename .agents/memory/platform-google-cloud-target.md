@@ -545,3 +545,14 @@ after the preceding network resources had already been created.
 sequence stops partway, verify the exact existing resources and their
 configuration before resuming; don't blindly retry initial creation or delete
 the partial foundation.
+
+When staging authenticated archives as root, extract with `--no-same-owner`
+and `--no-same-permissions`, then verify ownership before invoking installers.
+
+**Why:** GNU tar preserved the Cloud Shell UID on package directories even
+under the guest's root-owned staging directory, correctly tripping a package
+custody guard after both transfer digests had passed.
+
+**How to apply:** Reuse the retained checksum-verified archives by extracting
+into a fresh root-owned directory; do not relax the installer guard or
+retransfer the archives solely to repair extraction ownership.

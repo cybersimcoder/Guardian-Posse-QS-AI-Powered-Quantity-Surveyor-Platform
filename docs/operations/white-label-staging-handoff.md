@@ -232,7 +232,14 @@ device.
    that guest, without installing anything in Cloud Shell.
 3. Transfer the application archive and checksum-covered `.deb` set via IAP,
    using a new guest temporary directory. Verify both again and stage them
-   in root-owned, non-writable directories before execution. Run
+   in root-owned, non-writable directories before execution. When extracting
+   as root use `tar --no-same-owner --no-same-permissions -xzf ...` for both
+   archives: the Debian archive was created under the Cloud Shell user,
+   and root tar otherwise restores its recorded owner. A root-owned parent
+   does not make its extracted children root-owned. An ownership refusal
+   before package installation can be recovered by verifying the two
+   retained archives and extracting them into a new root-owned directory
+   with these flags; no SCP retry is needed. Run
    `pilot/share/install-debian-postgres.sh /absolute/path/to/deb-set` as
    root. The helper first simulates package installation without downloads
    or removals, then installs from local files only. It disables Debian's
