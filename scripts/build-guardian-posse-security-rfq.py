@@ -84,7 +84,7 @@ def render(out):
          ]) + para("Return the tested scope manifest, limitations, executive summary, technical findings with severity and mitigation, evidence index, and retest dispositions. State scope-variance pricing and evidence handling/cleanup terms.") +
          '<h2>9. Contacts & rules of engagement</h2>' + table(("Contact", "Role"), [
              ("James (Kojie) Collins", "Owner and Technical Lead of Guardian Posse Software; Cyber Strategy Manager at BFS."),
-             ("Shane Price", "Guardian Posse Software sales; BFS Director of Growth."),
+             ("Shane Price", "Director of Strategic Growth — Guardian Posse (GP) and Brown Federal Services (BFS)."),
          ]) + para("Neither a distribution nor a sales title grants security approval authority. Written authorization must name the approving GP authority and vendor lead; see Annex A."))
 
     page("Annex A / 1 of 3", "Security testing annex", "ANNEX A / START CONDITIONS",
