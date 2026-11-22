@@ -350,6 +350,19 @@ denial behavior, not server-verified owner admission. Cloud Shell then
 reported `WL_CLOSED_BROWSER_ROUTE_RESTORED` after the restored configuration
 passed Nginx validation and the temporary service stopped.
 
+For the single-session synthetic owner rehearsal, use
+[`rehearse-owner-window.sh`](../../scripts/cloud/white-label-staging/rehearse-owner-window.sh)
+from the operator's authenticated Cloud Shell. It uses the previously working
+Clerk forward on `18448`. If SSH rejects the forward, the launcher tries a
+read-only listener and route check; it does not stop another session or modify
+network rules. The rehearsal verifies the existing synthetic Clerk account,
+tests loopback denial, then opens the empty owner workspace only on the
+protected origin. It suspends the rehearsal authority again for a still-signed-in
+denial check. The installed closed authority is never changed; rollback stops
+the candidate and restores the closed proxy. After rollback the approved Mac
+must see `pilot_installation_closed` at `/api/white-label-pilot/workspace`.
+This run neither enrolls a Hub nor grants support or a replacement account.
+
 1. Allocate only the approved isolated host and database. Use an isolated
    PostgreSQL instance or dedicated managed database, separate web and
    custodian roles, and a separate encrypted backup destination. Do not open
