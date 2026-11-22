@@ -26,6 +26,7 @@ cfg=/etc/gp-wl-staging
 conf=$cfg/nginx.conf
 authority=$cfg/authority.json
 settings=$cfg/auth-shadow.env
+record=$cfg/synthetic-owner-candidate.json
 node=/opt/gp-wl-staging/pilot/bin/node
 bundle=/opt/gp-wl-staging/auth-shadow
 closed=gp-wl-staging-closed.service
@@ -66,9 +67,31 @@ check_status() {
 check_status 403 -H "Host: $host" "http://127.0.0.1:18444$api/workspace"
 check_status 421 -H 'Host: wrong.example.invalid' http://127.0.0.1:18444/healthz
 [[ $("${clerk[@]}" -o /dev/null -w '%{http_code}' https://api.clerk.com/v1/users) == 401 ]] || fail 'Clerk forward did not return expected unauthenticated status'
-read -r -s -t 120 -p 'Same synthetic Clerk user ID (hidden): ' subject; echo
-read -r -s -t 120 -p 'Same synthetic verified primary email (hidden): ' email; echo
-[[ $subject =~ ^user_[A-Za-z0-9]{8,75}$ && $email == *@* && ${#email} -le 254 ]] || fail 'invalid identity format'
+read_staged_owner() {
+  "$node" -e '
+    const fs = require("node:fs");
+    const [record, authority] = process.argv.slice(1).map(path => JSON.parse(fs.readFileSync(path, "utf8")));
+    const owner = record.owner;
+    if (typeof record.deploymentId !== "string" || record.deploymentId !== authority.deploymentId ||
+        record.workspace !== "synthetic-staging" || record.workspace !== authority.workspace ||
+        typeof record.verifiedAt !== "string" || !Number.isFinite(Date.parse(record.verifiedAt)) ||
+        typeof owner?.subject !== "string" || !/^user_[A-Za-z0-9]{8,75}$/.test(owner.subject) ||
+        typeof owner?.email !== "string" || !/^[^@\s]+@[^@\s]+$/.test(owner.email) || owner.email.length > 254) process.exit(1);
+    process.stdout.write(owner.subject + "\n" + owner.email);
+  ' "$record" "$authority" 2>/dev/null
+}
+if [[ -e $record || -L $record ]]; then
+  [[ -f $record && ! -L $record && $(stat -c %u:%a "$record") == 0:600 ]] || fail 'unsafe staged owner record'
+  staged=$(read_staged_owner) || fail 'staged owner record does not match this deployment'
+  subject=${staged%%$'\n'*}
+  email=${staged#*$'\n'}
+  unset staged
+  echo WL_STAGED_SYNTHETIC_OWNER_LOADED
+else
+  read -r -s -t 120 -p 'Same synthetic Clerk user ID (hidden): ' subject; echo
+  read -r -s -t 120 -p 'Same synthetic verified primary email (hidden): ' email; echo
+fi
+[[ $subject =~ ^user_[A-Za-z0-9]{8,75}$ && $email =~ ^[^@[:space:]]+@[^@[:space:]]+$ && ${#email} -le 254 ]] || fail 'invalid identity format'
 secret=$(sed -n 's/^CLERK_SECRET_KEY=//p' "$settings")
 [[ $secret =~ ^sk_test_[A-Za-z0-9_-]{8,400}$ ]] || fail 'expected dedicated development Clerk settings'
 verified=$(printf 'header = "Authorization: Bearer %s"\n' "$secret" | "${clerk[@]}" \

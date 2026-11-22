@@ -363,6 +363,12 @@ the candidate and restores the closed proxy. After rollback the approved Mac
 must see `pilot_installation_closed` at `/api/white-label-pilot/workspace`.
 This run neither enrolls a Hub nor grants support or a replacement account.
 
+The operator returned `WL_SYNTHETIC_OWNER_VERIFIED_NOT_ADMITTED` from the
+verification-only command. The combined rehearsal can reuse that root-only
+candidate record after checking its deployment binding. It looks up the
+verified primary email again in Clerk before opening the owner window. The
+verification-only marker does not establish owner access.
+
 1. Allocate only the approved isolated host and database. Use an isolated
    PostgreSQL instance or dedicated managed database, separate web and
    custodian roles, and a separate encrypted backup destination. Do not open
