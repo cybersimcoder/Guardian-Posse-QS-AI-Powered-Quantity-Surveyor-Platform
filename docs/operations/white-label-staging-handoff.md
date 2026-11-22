@@ -263,6 +263,11 @@ device.
    database role. Keep the separate publisher/service unit for actual Clerk
    staging out of this installation. Do not rerun if installation stops
    after formatting or service creation; inspect the partial state first.
+   Private extraction modes must not carry into the installed tree:
+   normalize the root-owned installed directories to `0755`, data files to
+   `0644`, and the bundled Node binary to `0755`. Leave the authority file
+   at `0640`. If the disk is already mounted and only the schema read
+   failed, recover from that checkpoint, not by invoking `--install` again.
 5. Retain `CLOSED_INSTALL_VERIFIED` only from the target. It verifies local
    synthetic database readback, accepted local health, denied owner route,
    and wrong-host denial. It does not verify protected HTTPS, real Clerk

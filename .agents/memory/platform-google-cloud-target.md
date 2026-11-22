@@ -574,3 +574,14 @@ signed disposable images before delivering a destructive installer.
 **Why:** On Debian's `wipefs`, `-o` selects a byte offset; an output column
 requires `--output`. Treat probe errors separately from detected signatures
 when diagnosing a refused install, but block formatting in both cases.
+
+Treat transport and installed runtime permissions separately.
+
+**Why:** Private extraction correctly protects inbound bytes, but copying
+the tree can preserve modes that prevent the service identities from reading
+the installed schema or serving assets.
+
+**How to apply:** Normalize permissions only on the verified installed
+program tree and check access as the service identity. Preserve configuration
+secrets and private staging modes. After storage initialization, resume from
+observed disk and database state; never rerun the formatter.

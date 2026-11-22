@@ -3,6 +3,7 @@
 set -euo pipefail
 export LC_ALL=C
 src=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
+cd /
 disk=/dev/disk/by-id/google-gp-wl-staging-data
 mountpoint=/srv/gpwlstaging
 dest=/opt/gp-wl-staging/pilot
@@ -106,7 +107,10 @@ WantedBy=multi-user.target
 EOF
 cp -R -- "$src"/{bin,public,share} "$dest/"
 chown -R root:root "$dest"
-chmod -R go-w "$dest"
+# A private staging umask must not carry into the installed runtime.
+find "$dest" -type d -exec chmod 0755 {} +
+find "$dest" -type f -exec chmod 0644 {} +
+chmod 0755 "$dest/bin/node"
 install -m 0644 "$src/share/white-label-closed.service" "$sys/$service"
 id=$(cat /proc/sys/kernel/random/uuid)
 printf '{"host":"pilot-staging.guardianposse.com","workspace":"synthetic-staging","deploymentId":"%s","suspended":true,"owner":{"subject":"synthetic_unassigned","email":"unassigned@example.invalid"},"hub":null,"support":null,"checkpoint":{"count":0,"head":"%064d"}}\n' \
