@@ -5562,3 +5562,31 @@ mtime_ms = 1795376853081
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/74b4f197-37a6-4852-96c6-d9a92399465d/b9381428-9789-4ddc-8cb4-8dafc8f283cc"
 storage_version_token = "1795376867917873"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "5wlT4_QtovOU2eurI0xe_"
+uri = "file://generated-artifacts/gp-forecast/Guardian_Posse_12_Month_Forecast.xlsx"
+type = "table"
+title = "Guardian Posse — 12-Month P&L and Delivery Calendar"
+description = "Editable formulas, scoped service pricing, one-person capacity calendar, cash timing, assumptions, sensitivities and sources."
+logical_id = "56e302d4-f8ae-409e-8600-0312aa342ac2"
+content_hash = "sha256:9c8b93234b9a1b7ac6ee539f5bffc0e3cc4e07f7acea0f77d7e974d5dd32f70e"
+size = 26980
+mtime_ms = 1795387348951
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/56e302d4-f8ae-409e-8600-0312aa342ac2/25fde276-6614-4301-b153-8d95bd2e5f18"
+storage_version_token = "1795387390547583"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "0xIiB55SHBiHrCkX7iBIR"
+uri = "file://generated-artifacts/gp-forecast/Guardian_Posse_Forecast_and_Calendar.pdf"
+type = "pdf"
+title = "Guardian Posse — Forecast Summary and Calendar"
+description = "Five-page printable forecast for November 22, 2026–November 21, 2027, including pricing and training-to-revenue timing."
+logical_id = "9e58d913-3339-41fb-be18-18898a5c64ec"
+content_hash = "sha256:169bf800d5e63042e5f307d7b49b9f50849bb89c769173b1f6fc0aba093c5518"
+size = 80163
+mtime_ms = 1795387349314
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9e58d913-3339-41fb-be18-18898a5c64ec/88214f0a-0110-4bc3-9a02-59cf4fbe5cb9"
+storage_version_token = "1795387391425494"
+content_type = "application/pdf"
