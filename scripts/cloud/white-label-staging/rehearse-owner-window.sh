@@ -10,6 +10,14 @@ if [[ ${1-} != --vm ]]; then
     --zone=us-central1-a --tunnel-through-iap
     --ssh-key-file="$HOME/.ssh/google_compute_engine" --ssh-key-expire-after=10m)
   script=$(cat -- "${BASH_SOURCE[0]}")
+  if [[ ${1-} == --full ]]; then
+    dir=$(dirname -- "${BASH_SOURCE[0]}")
+    printf -v script 'full=1\ndb_source=%q\nauthority_source=%q\nflow_source=%q\n%s' \
+      "$(cat -- "$dir/rehearsal-db.sh")" "$(cat -- "$dir/rehearsal-authority.mjs")" \
+      "$(cat -- "$dir/rehearsal-full-flow.sh")" "$script"
+  elif [[ $# != 0 ]]; then
+    fail 'expected no argument or --full'
+  fi
   printf -v remote 'sudo -n bash -c %q -- --vm' "$script"
   rc=0
   "${ssh[@]}" --command="$remote" -- -tt -o ControlMaster=no -o ControlPath=none \
@@ -94,8 +102,11 @@ fi
 [[ $subject =~ ^user_[A-Za-z0-9]{8,75}$ && $email =~ ^[^@[:space:]]+@[^@[:space:]]+$ && ${#email} -le 254 ]] || fail 'invalid identity format'
 secret=$(sed -n 's/^CLERK_SECRET_KEY=//p' "$settings")
 [[ $secret =~ ^sk_test_[A-Za-z0-9_-]{8,400}$ ]] || fail 'expected dedicated development Clerk settings'
-verified=$(printf 'header = "Authorization: Bearer %s"\n' "$secret" | "${clerk[@]}" \
-  --config - -f "https://api.clerk.com/v1/users/$subject" | OWNER_ID="$subject" OWNER_EMAIL="$email" \
+verify_staging_owner() {
+  [[ $1 =~ ^user_[A-Za-z0-9]{8,75}$ && $2 =~ ^[^@[:space:]]+@[^@[:space:]]+$ && ${#2} -le 254 ]] ||
+    return 1
+  printf 'header = "Authorization: Bearer %s"\n' "$secret" | "${clerk[@]}" \
+  --config - -f "https://api.clerk.com/v1/users/$1" | OWNER_ID="$1" OWNER_EMAIL="$2" \
   "$node" -e '
     const fs = require("node:fs");
     try {
@@ -111,7 +122,14 @@ verified=$(printf 'header = "Authorization: Bearer %s"\n' "$secret" | "${clerk[@
       process.stdout.write(JSON.stringify({...a,suspended:false,
         owner:{subject:u.id,email:p.email_address.toLowerCase()}}));
     } catch { process.exit(1); }
-  ' "$authority") || fail 'Clerk identity or closed staging authority did not match'
+  ' "$authority"
+}
+verified=$(verify_staging_owner "$subject" "$email") || fail 'Clerk identity or closed staging authority did not match'
+if [[ ${full:-0} == 1 ]]; then
+  source /dev/stdin <<< "$db_source"
+  source /dev/stdin <<< "$flow_source"
+  full_verify_additional_accounts "$subject" "$email"
+fi
 unset subject email secret
 echo WL_SYNTHETIC_OWNER_VERIFIED_NOT_ADMITTED
 
@@ -121,7 +139,16 @@ chmod 0750 "$work"
 cp -p -- "$conf" "$work/closed.conf"
 sed 's@proxy_pass http://127\.0\.0\.1:18444;@proxy_pass http://127.0.0.1:18447;@' "$conf" > "$work/open.conf"
 nginx -t -c "$work/open.conf"
-printf '[Service]\nEnvironment=WL_PILOT_AUTH_SHADOW=0\nEnvironment=WL_PILOT_AUTHORITY_FILE=%s/authority.json\nEnvironment=CLERK_API_URL=https://api.clerk.com:18448\nRuntimeMaxSec=10min\n' "$work" > "$work/override.conf"
+duration=10min
+[[ ${full:-0} != 1 ]] || duration=30min
+write_override() {
+  printf '[Service]\nEnvironment=WL_PILOT_AUTH_SHADOW=0\nEnvironment=WL_PILOT_AUTHORITY_FILE=%s/authority.json\nEnvironment=CLERK_API_URL=https://api.clerk.com:18448\nRuntimeMaxSec=%s\n' "$work" "$duration"
+  if [[ $# == 1 ]]; then
+    case $1 in wl_rehearsal|wl_rehearsal_restore|wl_rehearsal_stale) ;; *) fail 'unexpected DB name';; esac
+    printf 'Environment=WL_PILOT_DATABASE_URL=postgresql://gp-wl-staging@localhost/%s?host=%s/socket\n' "$1" "$db_work"
+  fi
+}
+write_override > "$work/override.conf"
 cat > "$work/restore.sh" <<'RESTORE'
 set -euo pipefail
 work=$(dirname -- "$0")
@@ -132,7 +159,16 @@ drop=$dropdir/80-owner-window.conf
 exec 9>"$work/config.lock"
 flock -x 9
 systemctl stop "$candidate"
-rm -f -- "$work/authority.json" "$work/authority.next"
+db_stop=0
+if [[ -f $work/disposable-unit ]]; then
+  read -r db_unit < "$work/disposable-unit"
+  if [[ $db_unit =~ ^gp-wl-rehearsal-db\.[A-Za-z0-9]{8}\.service$ ]]; then
+    systemctl stop "$db_unit" || db_stop=1
+  else
+    db_stop=1
+  fi
+fi
+rm -f -- "$work/authority.json" "$work/authority.next" "$work/identity.next"
 if cmp -s "$work/open.conf" "$conf"; then
   tmp=$(mktemp /etc/gp-wl-staging/nginx.restore.XXXXXXXX)
   cp -p -- "$work/closed.conf" "$tmp"
@@ -149,11 +185,12 @@ if [[ -d $dropdir ]]; then rmdir -- "$dropdir"; fi
 systemctl daemon-reload
 ! systemctl is-active --quiet "$candidate" || exit 1
 echo WL_CLOSED_BROWSER_ROUTE_RESTORED
+(( db_stop == 0 )) || { echo 'STOP: check disposable database shutdown; closed route was restored' >&2; exit 1; }
 RESTORE
 
 # Independent restore survives loss of the operator SSH session. The transient
 # service must not inherit the interactive run's lock.
-systemd-run --quiet --on-active=10min --unit="$timer" /bin/bash "$work/restore.sh" 8>&-
+systemd-run --quiet --on-active="$duration" --unit="$timer" /bin/bash "$work/restore.sh" 8>&-
 finish() {
   local rc=$?
   trap - EXIT
@@ -172,6 +209,11 @@ trap 'exit 143' TERM HUP
 (
   flock -x 9
   systemctl is-active --quiet "$timer.timer" || fail 'rollback timer not active'
+  if [[ ${full:-0} == 1 ]]; then
+    full_prepare_disposable_db
+    write_override wl_rehearsal > "$work/override.conf"
+    printf '%s\n' "$authority_source" > "$work/authority-helper.mjs"
+  fi
   printf '%s\n' "$verified" > "$work/authority.next"
   chown root:gp-wl-staging "$work/authority.next"
   chmod 0640 "$work/authority.next"
@@ -202,6 +244,10 @@ trap 'exit 143' TERM HUP
   systemctl kill --kill-who=main --signal=HUP "$proxy"
 ) 9>"$work/config.lock"
 unset verified
+if [[ ${full:-0} == 1 ]]; then
+  full_rehearsal
+  exit
+fi
 echo WL_OWNER_BROWSER_WINDOW_OPEN
 echo "On the approved Mac, sign in at https://$host/ with the verified synthetic account."
 echo 'Expected: Synthetic staging pilot, Read-only evidence, no current Hub, no checkpointed evidence.'

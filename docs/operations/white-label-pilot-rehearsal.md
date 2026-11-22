@@ -77,6 +77,39 @@ records are shown. This pilot is limited to 500 retained projections.
 
 ## Witness and retain results
 
+### Combined live run on the approved staging VM
+
+Use the maintained [staging launcher](../../scripts/cloud/white-label-staging/rehearse-owner-window.sh)
+with `--full`, with `rehearsal-db.sh`, `rehearsal-authority.mjs`, and
+`rehearsal-full-flow.sh` next to it in the operator's Cloud Shell home
+directory. Run `bash ~/rehearse-owner-window.sh --full` only after the
+replacement owner and support user have accepted their synthetic invites and
+verified their primary emails. The launcher verifies both identities in Clerk
+before opening the browser window. Use separate browser profiles for each.
+
+On the already allowlisted Mac, put `synthetic-hub-sender.mjs` in your working
+directory and use Node 22 or later. At the launcher prompt, run
+`node synthetic-hub-sender.mjs init ~/wl-pilot-sender` (a new directory) and
+paste **only** the one-line public registration into Cloud Shell. Follow the
+launcher prompts for `prepare`; replace `REHEARSAL_DIR` with
+`~/wl-pilot-sender`. Submit with
+`node synthetic-hub-sender.mjs send ~/wl-pilot-sender initial 201` and then
+`node synthetic-hub-sender.mjs send ~/wl-pilot-sender initial 409` for the exact
+replay. Use the expected status and phase specified by the current prompt
+after that. `probe-retired` creates a fresh signed test submission, so a
+retired-key denial is not confused with a stale timestamp. The key directory
+stays on the Mac; do not upload it, print private keys, or paste signed bodies.
+
+The full run uses a separate socket-only PostgreSQL instance. It does not
+modify the installed staging database, original authority, IAP policy, DNS, or
+firewall. The restore uses a fresh database with the current checkpoint and
+revocation state held outside the dump. It never serves the stale copy.
+This tests isolated restore on the staging host; it is not a backup-destination
+or host-loss exercise. The support grant lasts two minutes. On success, a
+root-only audit projection retains the ticket, timestamp and confirmation of
+the subject match without copying the account identifier into operator output.
+The timed rollback closes the route even if the operator disconnects.
+
 Record the staging origin, exact source/build digest, review ticket, UTC times,
 expected and actual outcomes, and assessor initials. Do not retain cookies,
 tokens, raw logs, private keys or personal details in the rehearsal report.
