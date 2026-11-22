@@ -8,6 +8,7 @@ cat >"$root/gcloud" <<'MOCK'
 #!/usr/bin/env bash
 set -eu
 echo "$*" >> "$CALLS"
+network_url=https://www.googleapis.com/compute/v1/projects/white-label-platform-515500/global/networks/gp-wl-staging-network
 case "$*" in
   'projects describe '*) echo '{"projectId":"white-label-platform-515500","lifecycleState":"ACTIVE"}';;
   'billing projects describe '*) echo '{"projectId":"white-label-platform-515500","billingEnabled":true}';;
@@ -18,11 +19,22 @@ case "$*" in
   'compute disks list '*)
     if [[ "${MOCK_MODE:-}" == partial ]]; then echo 'WARNING: required compute.disks.list' >&2; fi
     if [[ "${MOCK_MODE:-}" == collision ]]; then echo '[{"name":"gp-wl-staging-data"}]'; else echo '[]'; fi;;
+  'compute networks list '*)
+    if [[ "${MOCK_MODE:-}" == resume* ]]; then echo '[{"name":"gp-wl-staging-network"}]'; else echo '[]'; fi;;
+  'compute networks subnets list '*)
+    if [[ "${MOCK_MODE:-}" == resume* ]]; then echo '[{"name":"gp-wl-staging-subnet"}]'; else echo '[]'; fi;;
+  'compute firewall-rules list '*)
+    if [[ "${MOCK_MODE:-}" == resume* ]]; then printf '[{"name":"gp-wl-staging-iap-ssh","network":"%s"}]\n' "$network_url"; else echo '[]'; fi;;
   'compute '*' list '*) echo '[]';;
   'compute images describe-from-family '*) echo 'https://www.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-12-test';;
   'compute '*' create '*) ;;
   'compute instances describe '*) echo '{"status":"RUNNING","disks":[{},{}],"networkInterfaces":[{}],"shieldedInstanceConfig":{"enableSecureBoot":true}}';;
-  'compute firewall-rules describe '*) echo '{"direction":"INGRESS","sourceRanges":["35.235.240.0/20"],"targetTags":["gp-wl-staging"],"allowed":[{"IPProtocol":"tcp","ports":["22"]}]}';;
+  'compute networks describe '*) echo '{"autoCreateSubnetworks":false}';;
+  'compute networks subnets describe '*) printf '{"network":"%s","ipCidrRange":"10.91.44.0/24","stackType":"IPV4_ONLY"}\n' "$network_url";;
+  'compute firewall-rules describe '*)
+    range=35.235.240.0/20
+    if [[ "${MOCK_MODE:-}" == resume-drift ]]; then range=0.0.0.0/0; fi
+    printf '{"network":"%s","direction":"INGRESS","disabled":false,"sourceRanges":["%s"],"targetTags":["gp-wl-staging"],"allowed":[{"IPProtocol":"tcp","ports":["22"]}]}\n' "$network_url" "$range";;
   'compute addresses describe '*) echo '{"status":"RESERVED","addressType":"EXTERNAL"}';;
   *) exit 19;;
 esac
@@ -42,5 +54,13 @@ bash "$script" --apply | grep FOUNDATION_VERIFIED
 test "$(grep -c ' create ' "$CALLS")" -eq 5
 grep -q 'instances create gp-wl-staging-vm.* --no-address --no-service-account --no-scopes' "$CALLS"
 grep -q -- '--source-ranges=35.235.240.0/20' "$CALLS"
-if grep -Eq 'services enable|iam-policy-binding| dns |--address=|0\.0\.0\.0/0' "$CALLS"; then exit 1; fi
+if grep -Eq 'services enable|iam-policy-binding| dns |--address=|--ip-version|0\.0\.0\.0/0' "$CALLS"; then exit 1; fi
+: > "$CALLS"
+if MOCK_MODE=resume-drift bash "$script" --resume-address; then exit 1; fi
+assert_no_writes
+MOCK_MODE=resume bash "$script" --resume-address | grep FOUNDATION_VERIFIED
+test "$(grep -c ' create ' "$CALLS")" -eq 2
+grep -q 'addresses create gp-wl-staging-ip' "$CALLS"
+grep -q 'instances create gp-wl-staging-vm' "$CALLS"
+if grep -Eq 'compute (networks|networks subnets|firewall-rules) create|--ip-version' "$CALLS"; then exit 1; fi
 echo 'Guarded foundation checks passed against the synthetic gcloud fixture.'

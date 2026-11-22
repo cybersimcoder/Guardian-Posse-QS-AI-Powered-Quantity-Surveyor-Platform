@@ -115,11 +115,13 @@ the time of that run. The provisioning script repeats the check before
 creating anything. No-match messages emitted alongside a permission warning
 are not evidence of absence, even when `gcloud` exits successfully.
 
-### Approved foundation, not yet provisioned
+### Approved foundation, partially provisioned
 
 The operator approved the foundation below and separately approved enabling
 the Cloud Identity-Aware Proxy API (`iap.googleapis.com`). The API was enabled
-and verified in the staging project. No foundation resources were created.
+and verified in the staging project. The operator later reported creation of
+the dedicated VPC, subnet and IAP-only firewall rule. The original apply
+stopped at the address command; neither an address nor VM was reported created.
 Policy Troubleshooter found unconditional allow bindings for
 `iap.tunnelInstances.accessViaIAP` and `compute.instances.osAdminLogin`, but
 reported the overall outcome as **Unknown** for both: the current viewer
@@ -153,6 +155,14 @@ under the recorded foundation approval. Apply reruns preflight. The variable
 records the external policy review; the script does not grant or infer IAM
 permissions. If apply stops after starting creation, inspect the partial
 resources and charges before any retry. The script never deletes resources.
+
+For the recorded partial state only, use the updated script with
+`WL_STAGING_SSH_REVIEW=allowed bash provision-foundation.sh --resume-address`.
+This mode requires the exact existing VPC, subnet and IAP rule, verifies their
+configuration, and requires the reserved address, VM and staging disks to be
+absent before creating the remaining resources. Regional external IPv4 is
+the default; the regional command must omit `--ip-version=IPV4`. Do not use
+the original `--apply` against the partial foundation.
 
 This first step does not expose HTTPS, change DNS, allocate managed SQL or a
 load balancer, or modify any customer, production or live Hub settings.

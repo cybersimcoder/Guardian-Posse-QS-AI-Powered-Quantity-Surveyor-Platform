@@ -534,3 +534,14 @@ and actual Google target acceptance in `creatorvault-467515`. Do not make a new
 organization, domain move or Cloud Identity signup a prerequisite for using
 already-authorized project/KMS access. Preserve existing security boundaries;
 do not equate a successful build or signature with a working deployment.
+
+For an ordinary regional static IPv4 reservation, omit the `--ip-version`
+flag even when the command help lists it.
+
+**Why:** Compute Engine rejected explicit `IPV4` on a regional reservation
+after the preceding network resources had already been created.
+
+**How to apply:** Use the regional IPv4 default. When a billable provisioning
+sequence stops partway, verify the exact existing resources and their
+configuration before resuming; don't blindly retry initial creation or delete
+the partial foundation.
