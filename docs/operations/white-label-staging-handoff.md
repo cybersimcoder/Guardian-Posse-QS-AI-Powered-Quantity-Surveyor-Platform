@@ -346,8 +346,9 @@ The operator subsequently reported successful synthetic Clerk browser
 sign-in at the protected staging origin while the candidate was suspended.
 The browser showed **Sign out** and the workspace-denied message, with no
 evidence displayed. This witnesses the browser session and the visible
-denial behavior, not server-verified owner admission. Verify the return to
-the closed route separately before staging an owner-admission test.
+denial behavior, not server-verified owner admission. Cloud Shell then
+reported `WL_CLOSED_BROWSER_ROUTE_RESTORED` after the restored configuration
+passed Nginx validation and the temporary service stopped.
 
 1. Allocate only the approved isolated host and database. Use an isolated
    PostgreSQL instance or dedicated managed database, separate web and
