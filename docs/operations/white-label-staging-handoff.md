@@ -27,11 +27,14 @@ in the estimate; do not reuse another pilot's approval.
 
 The authorized Cloud Shell preflight confirmed that the project is `ACTIVE`
 and project billing is enabled. The Cloud Console showed free-trial billing;
-do not upgrade it as part of this rehearsal. Compute Engine returned
-`SERVICE_DISABLED`, so the zone, machine type, available quotas and name
-collisions remain unverified. Enabling the Compute Engine API requires
-separate approval. API enablement is not approval to create resources or
-change DNS.
+do not upgrade it as part of this rehearsal. With explicit operator approval,
+the Compute Engine API was enabled and independently verified in the API
+Library and enabled-services list. Cloud Shell reported `us-central1-a` as
+`UP` and listed `e2-standard-2` (2 vCPUs, 8 GiB). This is not a capacity
+reservation. Regional quotas and resource name collisions remain unverified:
+the embedded terminal did not return usable results for those checks and the
+browser session disconnected during the read-only fallback. API enablement
+did not authorize resource creation or DNS changes.
 
 Google Cloud's [region inventory](https://cloud.google.com/regions) lists Iowa
 (`us-central1`) but does not list an Arkansas or Chicago Compute Engine
