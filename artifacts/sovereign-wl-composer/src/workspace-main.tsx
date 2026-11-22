@@ -12,10 +12,15 @@ import PilotWorkspace from '@/components/launch/pilot-workspace';
 import './index.css';
 
 const queryClient = new QueryClient();
+const pilot = import.meta.env.VITE_GP_WL_PILOT_BUILD === true;
 const configured = import.meta.env.VITE_GP_AUTH_MODE === 'local' ? undefined : (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined);
 let key: string | undefined;
 let initFailed = false;
-try { key = configured ? publishableKeyFromHost(window.location.hostname, configured) : undefined; } catch { initFailed = true; }
+try {
+  key = pilot
+    ? document.querySelector<HTMLMetaElement>('meta[name="gp-pilot-clerk-publishable-key"]')?.content || undefined
+    : configured ? publishableKeyFromHost(window.location.hostname, configured) : undefined;
+} catch { initFailed = true; }
 const localization = {
   signIn: { start: { title: 'Sign in', subtitle: 'to open your workspace' } },
   signUp: { start: { title: 'Create your account', subtitle: 'to open your workspace' } },
@@ -23,7 +28,6 @@ const localization = {
 const appearance = { layout: { logoPlacement: 'none' as const, logoImageUrl: '' } };
 const Closed = ({ title, body, id }: { title: string; body: string; id: string }) => <div className="min-h-[100dvh] flex items-center justify-center p-6 bg-[#f4f3ef] text-[#1b1f21]" data-testid={id} role="alert"><div className="max-w-md text-center"><h1 className="text-2xl font-semibold">{title}</h1><p className="mt-3 text-sm opacity-80">{body}</p></div></div>;
 const Failure = () => <Closed id="runtime-init-failed" title="Workspace unavailable" body="Sign-in could not start, so the workspace stays closed. Reload the page or contact your administrator." />;
-const pilot = import.meta.env.VITE_GP_WL_PILOT_BUILD === true;
 const proxyUrl = import.meta.env.DEV || pilot ? undefined : import.meta.env.VITE_CLERK_PROXY_URL;
 
 const nativeConsole = !pilot && localConsoleEnabled(window.location.search, import.meta.env.VITE_GP_AUTH_MODE);

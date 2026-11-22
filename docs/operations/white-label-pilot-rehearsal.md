@@ -18,11 +18,13 @@ Run the pilot backend entrypoint only (`tsx src/white-label-pilot/start.ts` in
 `artifacts/api-server`), not the standard shared API process or its scheduled
 jobs. Build only the existing Composer pilot entrypoint with `NODE_ENV=production
 GP_WL_PILOT_BUILD=1 BASE_PATH=/` and a valid build `PORT`. Point
-`WL_PILOT_PUBLIC_DIR` to the resulting `dist/pilot`. Supply the staging
-publishable key at build time and the matching identity provider settings
-through the deployment's approved secret flow. Never put the backend key in
-Vite configuration. This entrypoint expects a loopback TLS reverse proxy, not
-the shared Replit preview or public artifact router.
+`WL_PILOT_PUBLIC_DIR` to the resulting `dist/pilot`. The pilot build is
+credential-free: the dedicated backend inserts only the staging
+publishable key into the HTML shell at runtime. Supply the matching
+identity-provider settings through the deployment's approved secret flow.
+Never put the backend key in Vite configuration. This entrypoint expects
+a loopback TLS reverse proxy, not the shared Replit preview or public artifact
+router.
 
 The ingress must terminate TLS, preserve the exact canonical `Host`, reject
 every other hostname (including default platform aliases), and block direct

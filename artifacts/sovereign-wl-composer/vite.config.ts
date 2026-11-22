@@ -35,7 +35,7 @@ export default defineConfig({
   base: basePath,
   publicDir: pilot ? false : undefined,
   define: {
-    ...(closedPilot ? { 'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify('') } : {}),
+    ...(pilot ? { 'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify('') } : {}),
     'import.meta.env.VITE_GP_WL_PILOT_BUILD': JSON.stringify(pilot),
     'import.meta.env.VITE_GP_GUARDIAN_PORT': JSON.stringify(process.env.VITE_GP_GUARDIAN_PORT ?? '5173'),
     'import.meta.env.VITE_GP_GUARDIAN_BASE_PATH': JSON.stringify(process.env.VITE_GP_GUARDIAN_BASE_PATH ?? '/'),

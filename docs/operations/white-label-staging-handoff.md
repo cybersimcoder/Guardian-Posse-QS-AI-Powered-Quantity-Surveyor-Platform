@@ -322,6 +322,18 @@ path, not Clerk authentication or readiness.
 
 ### Later protected-host rehearsal
 
+For the approved side-by-side check, build
+`bash scripts/cloud/white-label-staging/build-auth-shadow-package.sh`.
+The package contains no credentials and uses the previously installed,
+verified Node binary. Stage it separately under
+`/opt/gp-wl-staging/auth-shadow`. The shadow unit uses loopback port `18447`
+and a service-local host mapping to the fixed Clerk forward on port `18446`;
+it must not replace the running closed service, change the Nginx upstream,
+or be enabled at boot. The authority must stay suspended with no Hub and no
+support grant. Supply dedicated development-instance settings only through
+the staging host's root-owned mode `0600` environment file. No shared Clerk
+setting belongs in the package or that file.
+
 1. Allocate only the approved isolated host and database. Use an isolated
    PostgreSQL instance or dedicated managed database, separate web and
    custodian roles, and a separate encrypted backup destination. Do not open

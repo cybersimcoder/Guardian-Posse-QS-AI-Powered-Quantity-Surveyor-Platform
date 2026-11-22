@@ -28,7 +28,9 @@ const readFileAuthority = () => {
 };
 const initial = readFileAuthority();
 const closedInstall = process.env.WL_PILOT_CLOSED_INSTALL === "1";
-if (closedInstall && (!initial.suspended || initial.hub || initial.support)) {
+const shadow = process.env.WL_PILOT_AUTH_SHADOW === "1";
+const limited = closedInstall || shadow;
+if (limited && (!initial.suspended || initial.hub || initial.support)) {
   throw new Error("Closed pilot installation cannot start with active authority");
 }
 const readAuthority = () => {
@@ -36,14 +38,31 @@ const readAuthority = () => {
   if (current.deploymentId !== initial.deploymentId || current.workspace !== initial.workspace) {
     throw new Error("Pilot database binding cannot change while serving");
   }
-  if (closedInstall && (!current.suspended || current.hub || current.support)) {
+  if (limited && (!current.suspended || current.hub || current.support)) {
     throw new Error("Closed pilot installation requires suspended authority");
   }
   return current;
 };
 const pool = new Pool({ connectionString: databaseUrl, max: 4, connectionTimeoutMillis: 3000, statement_timeout: 5000 });
 const frontend = express.Router();
-frontend.get("/", (_req, res) => { res.sendFile(path.join(publicDir, "workspace.html")); });
+const workspaceFile = path.join(publicDir, "workspace.html");
+let configuredShell: string | undefined;
+if (!closedInstall) {
+  const key = required("CLERK_PUBLISHABLE_KEY");
+  const secret = required("CLERK_SECRET_KEY");
+  const mode = /^pk_(test|live)_[A-Za-z0-9+/_-]{8,300}={0,2}$/.exec(key)?.[1];
+  if (!mode || !secret.startsWith(`sk_${mode}_`) || (shadow && mode !== "test")) {
+    throw new Error("Invalid Clerk staging configuration");
+  }
+  const marker = '<meta name="gp-pilot-clerk-publishable-key" content="">';
+  const html = readFileSync(workspaceFile, "utf8");
+  if (html.split(marker).length !== 2) throw new Error("Invalid dedicated Composer auth shell");
+  configuredShell = html.replace(marker, () => `<meta name="gp-pilot-clerk-publishable-key" content="${key}">`);
+}
+frontend.get("/", (_req, res) => {
+  if (configuredShell !== undefined) res.type("html").send(configuredShell);
+  else res.sendFile(workspaceFile);
+});
 frontend.use("/assets", express.static(path.join(publicDir, "assets"), { index: false, redirect: false, dotfiles: "deny" }));
 const app = createPilotApp({
   host: initial.host,
