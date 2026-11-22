@@ -5646,3 +5646,31 @@ mtime_ms = 1795388461926
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/751311d6-8670-4938-bc30-3ad9763b6ba0/0c7a0d0c-76c5-4145-868c-48f4f7bd32c7"
 storage_version_token = "1795388497588491"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "5_mk-wY3hf39M-yyjj97E"
+uri = "file://generated-artifacts/gp-calendar-forecast/Guardian_Posse_December_Start_PnL.xlsx"
+type = "table"
+title = "December-Start P&L and Service Calendar"
+description = "Editable monthly revenue and costs, December 4 customer scope, delivery capacity, cash timing and ranked sales priorities."
+logical_id = "b1bc3fa0-e123-4828-90d1-9a7700026143"
+content_hash = "sha256:44d452a5bcefd8034982f0bcbe9d1777f362b7001006f0aee1cb50448107844a"
+size = 27463
+mtime_ms = 1795388870196
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b1bc3fa0-e123-4828-90d1-9a7700026143/04bccf0b-4e63-4ef5-8ba5-8299d912af6a"
+storage_version_token = "1795388907923116"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "fN8yxWRlTzbAcceQtLIHR"
+uri = "file://generated-artifacts/gp-calendar-forecast/Guardian_Posse_December_Service_Calendar.pdf"
+type = "pdf"
+title = "Service Calendar, Monthly Costs and Sales Priorities"
+description = "Plain-language six-page plan showing the first $2,500 December engagement, how services help customers and the full monthly cost budget."
+logical_id = "dddc5cf2-6fbb-48d7-8cc9-f3d1127cb350"
+content_hash = "sha256:eacee8e54ea76e33dcfa10b71e613f05e02663fa6c0daa57d0bed4311702f6ba"
+size = 195940
+mtime_ms = 1795388871738
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dddc5cf2-6fbb-48d7-8cc9-f3d1127cb350/f75b6c83-88d9-4be2-92ee-62930f61223d"
+storage_version_token = "1795388908744601"
+content_type = "application/pdf"
