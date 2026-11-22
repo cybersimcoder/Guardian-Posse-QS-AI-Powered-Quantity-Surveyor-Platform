@@ -1,7 +1,7 @@
 # Dedicated white-label staging handoff
 
 **Target hostname:** `pilot-staging.guardianposse.com`  
-**Current state:** foundation running; IAP administrator access verified; application installation and protected-host rehearsal pending.
+**Current state:** closed installation verified on the staging VM; protected HTTPS and customer rehearsal pending.
 
 Use a new nonproduction host or a dedicated nonproduction VM approved for this
 pilot. Do not reuse the existing cloud platform pilot, the shared Replit
@@ -275,6 +275,20 @@ device.
    after a reboot. Stop if the connected package staging or transfer cannot
    be completed; do not attach an IP or change egress to work around it.
 
+### Closed installation witnessed on the staging VM
+
+The operator returned `OFFLINE_POSTGRES_PREREQUISITES_VERIFIED` after the
+verified local packages installed without creating a default PostgreSQL
+cluster. The corrected disk probe passed, and the approved data disk was
+initialized and mounted. After the schema-loading permission failure, the
+operator recovered from the existing disk and database rather than running
+the installer again. The VM returned `CLOSED_INSTALL_VERIFIED` after the
+runtime role read back the synthetic binding and the loopback checks passed:
+health returned `customerReady: false`, owner access returned `403`, and the
+wrong hostname returned `421`. Systemd registered the three units for
+startup; a reboot was not tested. Public ingress, DNS, Clerk, and real Hub
+admission were not part of this run.
+
 ### Later protected-host rehearsal
 
 1. Allocate only the approved isolated host and database. Use an isolated
@@ -313,7 +327,7 @@ device.
 
 | Gate | Required evidence | Status at handoff |
 | --- | --- | --- |
-| Dedicated staging | Approved host, database and Clerk assignment records | Not provisioned here |
+| Dedicated staging | Approved host, database and Clerk assignment records | Closed VM and database verified; staging Clerk pending |
 | Protected ingress | TLS chain, allowed/denied source checks, wrong-host denial | Not witnessed |
 | Real owner sign-in | Verified synthetic owner read and wrong-account denial | Not witnessed |
 | Enrolled Hub | Approved signed synthetic projection and old-key denial | Not witnessed on host |
