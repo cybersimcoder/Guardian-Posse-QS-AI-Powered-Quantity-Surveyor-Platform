@@ -1,7 +1,8 @@
 import { readFileSync, statSync, existsSync } from "node:fs";
 import path from "node:path";
 import express from "express";
-import { clerkClient, clerkMiddleware, getAuth } from "@clerk/express";
+import { clerkClient, clerkMiddleware } from "@clerk/express";
+import { getCloudSession } from "../lib/cloudSession.js";
 import { Pool } from "pg";
 import { authoritySchema } from "./authority.js";
 import { createPilotApp } from "./http.js";
@@ -71,7 +72,7 @@ const app = createPilotApp({
     ? (_req, res) => { res.status(403).json({ error: "pilot_installation_closed" }); }
     : clerkMiddleware({ authorizedParties: [`https://${initial.host}`] }),
   resolveIdentity: async req => {
-    const auth = getAuth(req);
+    const auth = getCloudSession(req);
     if (!auth.userId || !auth.sessionId || auth.sessionClaims?.azp !== `https://${initial.host}`) return null;
     const user = await clerkClient.users.getUser(auth.userId);
     const email = user.emailAddresses.find(value => value.id === user.primaryEmailAddressId);
