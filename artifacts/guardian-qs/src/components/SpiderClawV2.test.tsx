@@ -91,4 +91,28 @@ describe("SpiderClaw V2 bridge controls", () => {
     await waitFor(() => expect(screen.queryByTestId("status-spiderclaw-completed-job")).toBeNull());
     expect(screen.getByTestId("status-spiderclaw-signed-out")).toBeTruthy();
   });
+  it("does not restore a previous session's refresh error after signing out", async () => {
+    render(<SpiderClawV2 />);
+    await screen.findByTestId("input-artifact-readonly-command");
+    let reject!: (reason: Error) => void;
+    vi.mocked(fetch).mockImplementationOnce(() => new Promise((_resolve, no) => { reject = no; }));
+    fireEvent.click(screen.getByTestId("button-spiderclaw-refresh"));
+    act(() => { token = null; window.dispatchEvent(new Event("storage")); });
+    await screen.findByTestId("status-spiderclaw-signed-out");
+    await act(async () => { reject(new Error("Previous owner request failed")); });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+  it("rejects a late snapshot even when the same token returns in a new session generation", async () => {
+    render(<SpiderClawV2 />);
+    await screen.findByTestId("input-artifact-readonly-command");
+    let resolve!: (response: Response) => void;
+    vi.mocked(fetch).mockImplementationOnce(() => new Promise(yes => { resolve = yes; }));
+    fireEvent.click(screen.getByTestId("button-spiderclaw-refresh"));
+    act(() => { token = null; window.dispatchEvent(new Event("storage")); });
+    await screen.findByTestId("status-spiderclaw-signed-out");
+    act(() => { token = "isolated-owner-session"; window.dispatchEvent(new Event("storage")); });
+    await screen.findByTestId("input-artifact-readonly-command");
+    await act(async () => { resolve(await response({ artifacts: [artifact], baselines: [baseline], jobs: [makeJob("completed")], gaps: [] })); });
+    expect(screen.queryByTestId("status-spiderclaw-completed-job")).toBeNull();
+  });
 });

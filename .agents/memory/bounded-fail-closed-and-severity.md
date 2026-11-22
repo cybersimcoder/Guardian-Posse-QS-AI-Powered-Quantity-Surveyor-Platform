@@ -61,3 +61,14 @@ task cancellation as a scope exclusion. Do not automatically restart every
 cancelled deliverable or infer authorization for live testing, publication or
 native changes. Distinguish a completed build from completed validation and
 qualified delivery in progress reports.
+
+Authenticated owners retain cancellation and visibility after executor or
+administrator authority is revoked; starting new work still requires current
+authority.
+
+**Why:** A global mutation-level administrator gate can accidentally deny stop
+alongside start, leaving an owner unable to cancel already-authorized work.
+
+**How to apply:** Check ownership on stop independently from start privileges.
+Cancellation only withholds subsequent effects/results; it never grants fresh
+execution authority or allows one owner to stop another owner's job.

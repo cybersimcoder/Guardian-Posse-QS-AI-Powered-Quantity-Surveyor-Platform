@@ -62,4 +62,10 @@ describe("VeriGateSovereignBridge — smoke", () => {
     render(<Cmp />);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
   });
+  it("separates legacy bridge demonstrations from VCG execution authority", async () => {
+    const Cmp = await getComponent();
+    const { getByTestId } = render(<Cmp />);
+    expect(getByTestId("bridge-demonstration-boundary").textContent).toMatch(/demonstrations, not SpiderClaw execution authority/);
+    expect(getByTestId("bridge-demonstration-boundary").textContent).toMatch(/do not verify source provenance/);
+  });
 });

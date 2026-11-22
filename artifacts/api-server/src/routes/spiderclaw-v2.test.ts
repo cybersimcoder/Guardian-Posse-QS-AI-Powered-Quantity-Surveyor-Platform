@@ -75,6 +75,16 @@ describe("SpiderClaw V2 scoped HTTP integration", () => {
     expect(relay.status).toBe(503); expect(relay.data.job.status).toBe("unavailable"); expect(queued).toHaveLength(0);
     expect((await request("")).data.jobs).toHaveLength(2);
   });
+  it("lets the authenticated owner stop after losing admin authority but not start new work", async () => {
+    const b = await baseline();
+    const input = { baselineId: b.id, operation: "verify-baseline", approved: true, requestId: randomUUID() };
+    const started = await request("/jobs", input);
+    expect((await request(`/jobs/${started.data.job.id}/stop`, {}, "")).status).toBe(401);
+    expect((await request(`/jobs/${started.data.job.id}/stop`, {}, "fixture-other")).status).toBe(404);
+    const stopped = await request(`/jobs/${started.data.job.id}/stop`, {}, "fixture-viewer");
+    expect(stopped.status).toBe(200); expect(stopped.data.job.status).toBe("stopped");
+    expect((await request("/jobs", { ...input, requestId: randomUUID() }, "fixture-viewer")).status).toBe(403);
+  });
   it("withholds cross-owner reads and effects and rejects caller-owned fields", async () => {
     const b = await baseline();
     const job = (await request("/jobs", { baselineId: b.id, operation: "verify-baseline", requestId: randomUUID(), approved: true })).data.job;

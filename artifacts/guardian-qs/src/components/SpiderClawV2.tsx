@@ -33,11 +33,12 @@ export function SpiderClawV2() {
   }, []);
   const load = useCallback(async (signal?: AbortSignal) => {
     if (!token) return;
+    const current = generation.current;
     const response = await fetch(`${getApiBase()}${PATH}`, { credentials: "include", headers: apiHeaders(), signal });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error ?? "Integrity service unavailable.");
     if (!Array.isArray(data.artifacts) || !Array.isArray(data.baselines) || !Array.isArray(data.jobs) || !Array.isArray(data.gaps)) throw new Error("Invalid integrity service response; results withheld.");
-    if (mounted.current && getStoredToken() === token) { setSnapshot(data); setLastRead(new Date().toISOString()); setError(null); }
+    if (mounted.current && generation.current === current && getStoredToken() === token) { setSnapshot(data); setLastRead(new Date().toISOString()); setError(null); }
   }, [token]);
   useEffect(() => {
     generation.current++;
@@ -65,6 +66,7 @@ export function SpiderClawV2() {
       // Denials/unavailable operations are real persisted jobs, not transport
       // successes. Refresh them before displaying the explicit failure.
       if (data.job) await load();
+      if (!mounted.current || generation.current !== current || getStoredToken() !== token) return;
       if (!response.ok) throw new Error(data.error ?? data.job?.reason ?? "Operation not authorized.");
       onSuccess?.(data);
       await load();
@@ -85,7 +87,12 @@ export function SpiderClawV2() {
       {!token && <p className="mt-4 rounded-lg bg-amber-950/40 p-3 text-sm text-amber-200" data-testid="status-spiderclaw-signed-out">Sign in to inspect owner-scoped jobs. Administrator authorization is required for operations.</p>}
       <div role="status" aria-live="polite" className="mt-3 text-xs text-slate-400" data-testid="status-spiderclaw-freshness">{lastRead ? `Last refreshed ${lastRead} · polls every 4 seconds${error ? " · stale / refresh failed" : ""}` : token ? "Awaiting authenticated integrity service…" : "No owner data loaded."}</div>
       {error && <p role="alert" data-testid="error-spiderclaw" className="mt-3 break-words rounded-lg border border-red-900 bg-red-950/30 p-3 text-sm text-red-200">{error}</p>}
-      {token && <button data-testid="button-spiderclaw-refresh" className={`${control} mt-3`} disabled={busy} onClick={() => { void load().catch(e => setError(e.message)); }}><RefreshCw className="mr-2 inline h-4 w-4" />Refresh owner state</button>}
+      {token && <button data-testid="button-spiderclaw-refresh" className={`${control} mt-3`} disabled={busy} onClick={() => {
+        const current = generation.current;
+        void load().catch(e => {
+          if (mounted.current && generation.current === current && getStoredToken() === token) setError(e.message);
+        });
+      }}><RefreshCw className="mr-2 inline h-4 w-4" />Refresh owner state</button>}
       {visible && <>
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div className="min-w-0">

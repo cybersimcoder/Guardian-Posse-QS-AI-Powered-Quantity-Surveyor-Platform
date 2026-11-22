@@ -114,9 +114,13 @@ export class SpiderClawV2 {
     const full = path.resolve(root, relative);
     const actual = await realpath(full);
     if (actual !== full || !actual.startsWith(root + path.sep) || !(await lstat(full)).isFile()) throw new Error("Artifact is not an allowed regular file.");
-    const handle = await open(full, constants.O_RDONLY | constants.O_NOFOLLOW);
+    // NONBLOCK prevents a substituted FIFO/device from hanging the service.
+    // Validate the opened descriptor, not only the path checked before open.
+    const handle = await open(full, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     try {
       const before = await handle.stat();
+      const current = await lstat(full);
+      if (!before.isFile() || !current.isFile() || before.dev !== current.dev || before.ino !== current.ino || await realpath(full) !== full) throw new Error("Artifact changed identity before reading.");
       if (before.size > 16 * 1024 * 1024) throw new Error("Artifact exceeds bounded read size.");
       const bytes = Buffer.alloc(before.size + 1);
       const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
@@ -192,7 +196,13 @@ export class SpiderClawV2 {
       if (!input) return;
       const findings: Finding[] = [];
       for (const artifact of input.artifacts) {
-        const active = this.transaction(s => { const job = s.jobs.find(j => j.id === id && j.owner === owner); this.authority(owner, job?.credentialDigest); return job?.status === "running"; });
+        const active = this.transaction(s => {
+          const job = s.jobs.find(j => j.id === id && j.owner === owner);
+          if (!job || job.status !== "running") return false;
+          this.authority(owner, job.credentialDigest);
+          if (Date.parse(input.expiresAt) <= this.now()) throw new V2Error(403, "Baseline expired before artifact read.");
+          return true;
+        });
         if (!active) return;
         let actualDigest: string | null = null;
         try { actualDigest = await this.readDigest(artifact.path); } catch { /* explicit unavailable evidence, never a passing fallback */ }

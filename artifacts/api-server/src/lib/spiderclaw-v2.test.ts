@@ -97,6 +97,23 @@ describe("SpiderClaw V2 isolated source workflow", () => {
     const done = start((await baseline()).id, { operation: "relay-readonly" });
     expect(done.status).toBe("unavailable"); expect(queued).toHaveLength(0);
   });
+  it("stops before the next artifact read when evidence expires during a job", async () => {
+    let expireOnRead = false;
+    let reads = 0;
+    const worker = new SpiderClawV2({
+      directory, root: directory, key, now: () => now,
+      readDigest: async () => { reads++; if (expireOnRead) now += 25 * 60 * 60_000; return hash(value); },
+      schedule: run => { queued.push(run); },
+    });
+    const preview = await worker.preview(owner, ["readonly-command", "networking-skills"]);
+    const b = await worker.approve(owner, preview.id);
+    reads = 0; expireOnRead = true;
+    const j = worker.start(owner, { baselineId: b.id, operation: "verify-baseline", requestId: randomUUID(), approved: true });
+    queued.shift()!();
+    for (let n = 0; n < 50 && worker.inspect(owner, j.id).status === "running"; n++) await new Promise(resolve => setTimeout(resolve, 2));
+    expect(worker.inspect(owner, j.id)).toMatchObject({ status: "denied", findings: [], reason: expect.stringMatching(/expired before artifact read/) });
+    expect(reads).toBe(1);
+  });
   it("denies revoked owners before starting and at the execution boundary while retaining visibility", async () => {
     const b = await baseline(); const active = start(b.id);
     revoked.push(owner);

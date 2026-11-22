@@ -178,7 +178,14 @@ export default function VeriGateSovereignBridge() {
           <Link href="/governance-chains" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300">Governance chains directory</Link>
         </div>
         <NativeBridgeResults />
-        <SpiderClawV2 /></div>
+        <SpiderClawV2 />
+        <aside role="note" data-testid="bridge-demonstration-boundary" className="my-6 rounded-xl border border-amber-800 bg-amber-950/30 p-4 text-sm text-amber-200">
+          The composition and Gate A/B examples below are demonstrations, not SpiderClaw execution authority.
+          Their public hashes and field checks do not verify source provenance, establish post-quantum protection,
+          or prove installed enforcement. VCG Supercharge uses its separate approved baseline, authorization
+          checks and independently provisioned custody key above.
+        </aside>
+      </div>
 
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden border-b" style={{ borderColor: BORDER }}>

@@ -32,6 +32,12 @@ export function createSpiderClawV2Router(service: () => SpiderClawV2) {
   };
   router.get("/", handle((_req, res, owner) => { res.json(service().snapshot(owner)); }));
   router.get("/jobs/:id", handle((req, res, owner) => { res.json({ job: service().inspect(owner, jobId.parse(req.params.id)) }); }));
+  // Cancellation grants no new execution authority. An authenticated owner
+  // must retain stop even after losing the administrator/executor role.
+  router.post("/jobs/:id/stop", handle((req, res, owner) => {
+    z.object({}).strict().parse(req.body);
+    res.json({ job: service().stop(owner, jobId.parse(req.params.id)) });
+  }));
   router.use(requireAdmin);
   router.post("/baselines/preview", handle(async (req, res, owner) => {
     const input = previewBody.parse(req.body);
@@ -44,9 +50,6 @@ export function createSpiderClawV2Router(service: () => SpiderClawV2) {
   router.post("/jobs", handle((req, res, owner) => {
     const job = service().start(owner, jobBody.parse(req.body), credential(req));
     res.status(job.status === "denied" ? 403 : job.status === "unavailable" ? 503 : 202).json({ job });
-  }));
-  router.post("/jobs/:id/stop", handle((req, res, owner) => {
-    res.json({ job: service().stop(owner, jobId.parse(req.params.id)) });
   }));
   router.post("/jobs/:id/jacob", handle((req, res, owner) => {
     approval.parse(req.body);

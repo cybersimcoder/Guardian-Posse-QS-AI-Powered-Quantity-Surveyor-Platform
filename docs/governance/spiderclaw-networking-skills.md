@@ -96,8 +96,9 @@ Pi role or existing receipt intake is replaced.
    local filesystem paths are excluded. No delivery or advisory answer is
    claimed, and repeated preparation is rejected.
 
-GET visibility remains owner-scoped for authenticated users; mutations require
-the existing administrator gate. Neither a claimed owner nor a caller digest
+GET visibility and stop remain owner-scoped for authenticated users; new
+execution, baseline approval and Jacob preparation require the existing
+administrator gate. Neither a claimed owner nor a caller digest
 is accepted in request bodies. An owner can still inspect and stop their job
 after V2 executor authority is revoked. Receipts bind owner, baseline digest,
 baseline approval, job approval, operation, policy, credential fingerprint and
@@ -136,3 +137,23 @@ stopped and unavailable results. Isolated source/API/UI tests are evidence only
 of source behavior; phone-width DOM checks are not an installed-device witness.
 Native adapters, relay authentication review, Jacob delivery, responsive browser
 witnessing and target-specific release qualification remain pending approval.
+
+### Resumption audit
+
+- Baseline freshness is rechecked before each artifact read and before accepting
+  the terminal result, not only when scheduling the job.
+- The opened descriptor must still identify the checked regular file;
+  nonblocking open prevents a substituted FIFO from hanging the service.
+  This does not protect against a privileged host operator controlling the
+  running process or its trust anchor.
+- Account-generation guards reject old UI snapshots and errors after sign-out
+  or account changes. Stop remains available to the authenticated owner after
+  loss of the administrator role; starting work still requires that role.
+- The legacy composition/gate examples are explicitly separated from V2
+  authority. Public-hash HMACs and field-presence checks in those examples are
+  not independent authentication, PQC qualification or installed enforcement.
+- Inspection of existing LSOA pairing/chat/receipt intake found session-scoped
+  credentials, but no verified bridge-owner-to-Jacob-session binding. V2 does
+  not repurpose those relay credentials or call chat/cloud fallback. Actual
+  Jacob delivery and advisory return are **not implemented** in this release;
+  local preparation is not fulfillment of that end-to-end acceptance criterion.
