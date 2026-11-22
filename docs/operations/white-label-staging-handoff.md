@@ -381,6 +381,22 @@ from the Mac was not included in the reported output. Wrong-account denial,
 Hub enrollment and key replacement, isolated restore, and expiring support
 were not witnessed in this run.
 
+### Subsequent combined rehearsal observation
+
+The operator subsequently reported successful verification of both additional
+synthetic Clerk accounts, followed by
+`WL_DISPOSABLE_SOCKET_DATABASE_VERIFIED`,
+`WL_STAGING_LOOPBACK_DENIALS_VERIFIED`, and
+`WL_COMBINED_BROWSER_WINDOW_OPEN`. This establishes that disposable database
+setup and the initial denial checks passed and that the browser window opened.
+No subsequent wrong-account, signed Hub submission, replacement, restore or
+support-expiry result has been supplied for this run. Its final rollback
+readback also remains unreported; do not infer the current remote state from
+the scheduled rollback alone.
+
+Physical Mac/Pi inventory is recorded separately in
+`guardian-posse-test-device-inventory.md`; it is not cloud pilot acceptance.
+
 1. Allocate only the approved isolated host and database. Use an isolated
    PostgreSQL instance or dedicated managed database, separate web and
    custodian roles, and a separate encrypted backup destination. Do not open
