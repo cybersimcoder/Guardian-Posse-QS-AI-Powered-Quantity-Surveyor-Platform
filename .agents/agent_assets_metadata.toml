@@ -5674,3 +5674,31 @@ mtime_ms = 1795388871738
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dddc5cf2-6fbb-48d7-8cc9-f3d1127cb350/f75b6c83-88d9-4be2-92ee-62930f61223d"
 storage_version_token = "1795388908744601"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "BblGZpFHZzIt2fuNEgLIL"
+uri = "file://generated-artifacts/gp-excel-companion/Guardian_Posse_December_Start_PnL.xlsx"
+type = "table"
+title = "Guardian Posse — Explained Excel P&L"
+description = "Editable December-start forecast with a Start Here guide, descriptive tabs, monthly costs, service value, cash timing and automatic totals."
+logical_id = "166a8297-75e8-478b-a94d-e3bd0f3abba1"
+content_hash = "sha256:0a8fd5c281e5b0bf383adc650f7cda08b9686b1c785fed1d764a01842be162c1"
+size = 32259
+mtime_ms = 1795389046264
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/166a8297-75e8-478b-a94d-e3bd0f3abba1/e0a4171d-adff-46ff-97e1-7250051f73bc"
+storage_version_token = "1795389061729718"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "Gb8KDA1tgO_ABHyCk_4GH"
+uri = "file://generated-artifacts/gp-excel-companion/Guardian_Posse_December_Service_Calendar.pdf"
+type = "pdf"
+title = "Guardian Posse — P&L and Service Plan PDF"
+description = "Downloadable companion explaining the forecast, first customer engagement, monthly cost budget, sales priorities and spreadsheet tabs."
+logical_id = "58c233ab-fdca-4056-bc84-88ee569fe376"
+content_hash = "sha256:694768246271009c531de4d6b1366b6a46096e312bea97fa3a211b6a1ca261a9"
+size = 204126
+mtime_ms = 1795389047615
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58c233ab-fdca-4056-bc84-88ee569fe376/7f15985c-db69-4114-b48e-ab7f38c77156"
+storage_version_token = "1795389062458041"
+content_type = "application/pdf"

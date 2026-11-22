@@ -4,7 +4,7 @@ import json
 import xlsxwriter
 import pymupdf as fitz
 
-OUT=Path("generated-artifacts/gp-calendar-forecast");OUT.mkdir(parents=True,exist_ok=True)
+OUT=Path("generated-artifacts/gp-excel-companion");OUT.mkdir(parents=True,exist_ok=True)
 months=["Nov 22–30\n2026","December\n2026","January\n2027","February","March","April","May","June","July","August","September","October","Nov 1–21\n2027"]
 short=["Nov*","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov**"]
 factors=[.3]+[1]*11+[.7]
@@ -100,6 +100,28 @@ def sheet(n):
  w=wb.add_worksheet(n);w.hide_gridlines(2);w.freeze_panes(4,1);w.set_column(0,0,43);w.set_column(1,14,14)
  w.set_landscape();w.set_paper(3);w.fit_to_pages(1,1);w.set_margins(.3,.3,.4,.4);w.set_footer("&LGuardian Posse | Planning budget, not booked sales&RPage &P")
  return w
+guide=sheet("Start Here")
+guide.merge_range("A1:H1","Guardian Posse | Your service and money plan",title)
+guide.merge_range("A2:H2","Start with the customer. Plan the work. See the cost. Keep earned revenue separate from cash.",wrap)
+guide.write_row(3,0,["Tab","What it tells you","How to use it"],head)
+tab_guide=[
+("Forecast Summary","The big picture: revenue, costs, profit, cash and funding.","Read this first after the guide. Numbers come from the P&L."),
+("P&L","Revenue and costs by calendar month, then cash and unpaid balances.","Read left to right. November starts at zero revenue; December starts at $2,500. Do not type over formulas."),
+("Calendar and Value","What you deliver, why it helps, and whether the hours fit.","Each row is a month. Compare earned revenue, cash received, costs and work hours."),
+("December 4 Customer","The first proposed $2,500 package and payment dates.","Use to discuss scope: $2,000 review plus $500 included pilot. Dates after the meeting are proposed."),
+("Monthly Inputs","Customer counts, service fees, hours and unit prices.","Yellow numeric cells are assumptions. Keep sites, new installs and delivery hours consistent when changing the plan."),
+("Monthly Costs","The itemized cost budget, similar to the original PDF.","Edit yellow monthly amounts. Total costs flow into the P&L. Review these independent expense inputs when changing customer counts or dates."),
+("Quickest Revenue","Which offers to sell first and why.","A sales-priority guide, not additional booked revenue. Delivery timing and prices remain assumptions."),
+("Original PDF Notes","How the attached original relates to this forecast.","Reference only. Historical spend and placeholder revenue are not imported as new transactions."),
+]
+for i,(name,meaning,how) in enumerate(tab_guide,4):
+ guide.write_url(i,0,"internal:'"+name+"'!A1",wrap,name)
+ guide.merge_range(i,1,i,3,meaning,wrap);guide.merge_range(i,4,i,7,how,wrap);guide.set_row(i,62)
+guide.merge_range("A15:H17","COLOR KEY: yellow numeric cells are editable assumptions; teal headers explain sections; pale-green totals calculate automatically; losses appear in red parentheses. Text descriptions are planning guidance. Changing an input recalculates linked Excel totals, but does not rewrite descriptions, reschedule contracts or refresh the separately exported PDF.",wrap)
+guide.merge_range("A19:H21","P&L COLUMNS: A = line item; B = Nov 22–30, 2026 startup; C = December 2026; D–M = January–October 2027; N = Nov 1–21, 2027; O = total for revenue/expenses or ending balance for cash, receivables and advance payments. This remains a 12-month elapsed forecast, not 13 full months.",wrap)
+guide.merge_range("A23:H25","CALENDAR COLUMNS: Earned revenue = accepted work and service delivered. Cash received = money expected in the bank. P&L costs = budgeted expenses including depreciation. Equipment cash = capital purchases, separate from expenses. Net cash = receipts less cash expenses and equipment. Work hours / available hours = whether one person can deliver the plan.",wrap)
+guide.merge_range("A27:H29","ACCOUNTING CHECK: profit is not bank cash. Equipment cash is not charged again as a full expense; depreciation spreads that cost. Receivables are earned but unpaid. Advance receipts for future service are not yet earned. Budget reserves are not proof of actual spending. Confirm tax and accounting treatment with your accountant.",wrap)
+guide.activate()
 inputs=sheet("Monthly Inputs");inputs.merge_range("A1:N1","Actual calendar months | editable operating assumptions",title)
 inputs.write_row(3,0,["Month","Month fraction","Project fee","Project hours","Advisory clients","Software sites","New installs","DC phase fee","DC license earned","DC hours","Training hours","Release hours","PTO hours"],head)
 for i,r in enumerate(rows,4):
@@ -210,7 +232,7 @@ for i,row in enumerate(ranking,4):rank.write_row(i,0,row,wrap);rank.set_row(i,10
 rank.set_column(0,0,8);rank.set_column(1,1,34);rank.set_column(2,3,34);rank.set_column(4,5,50)
 rank.merge_range("A15:F17","Ranking is a practical sales priority using the known Dec 4 lead, not a guarantee or a market statistic. A workshop can pay faster in isolation, but the warm CMMC opportunity is the first action. Training alone is not selling or authorization. Do not add every offer to the calendar: one person must have hours to deliver and support it.",wrap)
 
-summary=sheet("Read Me");summary.merge_range("A1:H1","December starts the revenue | simple forecast guide",title)
+summary=sheet("Forecast Summary");summary.merge_range("A1:H1","December starts the revenue | simple forecast guide",title)
 summary.write_row(3,0,["Measure","USD","Meaning"],head)
 items=[("Revenue earned",metrics["revenue"],"='P&L'!O13"),("Budgeted costs",metrics["cost"],"='P&L'!O15"),("Profit before income tax",metrics["profit"],"='P&L'!O17"),("Cash received",metrics["cash"],"='P&L'!O24"),("Equipment cash outlay",capex,"='P&L'!O26"),("Minimum funding need",metrics["min_funding"],"=MAX(0,-MIN('P&L'!B28:N28))"),("Ending cash before funding",cum,"='P&L'!O28"),("Customer balances still unpaid",metrics["ar"],"='P&L'!O29"),("Advance cash for later November service",metrics["deferred"],"='P&L'!O30")]
 for i,(n,v,f) in enumerate(items,4):summary.write(i,0,n,wrap);summary.write_formula(i,1,f,tot,v);summary.set_row(i,32)
@@ -225,6 +247,24 @@ notes=[
 "Software licenses $999/month; setup $1,500 with a $500 C01 credit. High-memory GP lab capital budget $29,776 is unchanged from the previous hardware model; no current purchase quote was refreshed.",
 ]
 for i,n in enumerate(notes,15):summary.merge_range(i,0,i,8,n,wrap);summary.set_row(i,57)
+ref=sheet("Original PDF Notes")
+ref.merge_range("A1:H1","Original P&L reference | not extra transactions",title)
+ref.merge_range("A2:H2","Source: user-uploaded GP_Profit_and_Loss(P&L)_(1)_1795388867945.pdf; inspected text and page layout.",wrap)
+ref.write_row(3,0,["Original feature","What we kept / clarified"],head)
+reference_notes=[
+("Revenue / Costs / Profit / Cash","Retained those sections, using the latest December-start service calendar rather than the original September–August headings."),
+("Revenue figures and X markers","The original displays proposed service amounts and X placeholders while Total Revenue remains dashes. These are not treated as collected sales or evidence of working spreadsheet formulas."),
+("Original displayed cost total: $64,628","Preserved here as a source-reported reference, not added to the forecast. Some displayed line totals differ from sums of the rounded visible monthly amounts; reconcile against original records before using as an actual ledger."),
+("Historical purchases and media","Walmart, KMK Law, Printex, booth and Discovery Media amounts were not repeated as new future costs. This workbook is a forecast, not an opening-balance reconstruction."),
+("Training: $7,760","Retained as a planning cost: $760 November, $3,500 December and $3,500 January. Remove any amount already paid outside this forecast."),
+("Owner compensation","Latest forecast uses $4,736/full month, prorated in the two partial November columns. That is an explicit budget assumption, not a claim that every original salary figure was identical."),
+("Service and credential labels","Use the bounded preparation, review and pilot scopes in this workbook. Original labels such as CCA, FedRAMP or MSP do not themselves establish a credential, capability, contract or authorization."),
+("Excel and PDF together","Excel is the editable model. The companion PDF explains the exported scenario. Editing Excel does not automatically update the PDF; re-export both after material changes."),
+]
+for i,(a,b) in enumerate(reference_notes,4):ref.write(i,0,a,wrap);ref.merge_range(i,1,i,8,b,wrap);ref.set_row(i,75)
+# Put explanations and outcomes first, with operating inputs still available behind them.
+order=["Start Here","Forecast Summary","P&L","Calendar and Value","December 4 Customer","Monthly Inputs","Monthly Costs","Quickest Revenue","Original PDF Notes"]
+wb.worksheets_objs.sort(key=lambda w:order.index(w.name))
 wb.close()
 assert abs(metrics["revenue"]-metrics["cash"]-metrics["ar"]+metrics["deferred"])<.001
 assert abs(metrics["profit"]+sum(costs["GP lab depreciation (noncash)"])-capex-metrics["ar"]+metrics["deferred"]-cum)<.001
@@ -276,6 +316,10 @@ data=[]
 for x in ranking:data.append([str(x[0]),x[1],x[2],x[3]])
 table(q,["Rank","Offer","First payment timing","Delivery"],data,[40,260,280,200],rh=47,size=9)
 text(q,(30,530,810,568),"The workshop may sell fastest in isolation; the confirmed Dec 4 CMMC lead makes the starter package the first action. Do not add every service to the forecast. Keep one person's delivery and support capacity intact.",9)
+q=page("Your Excel workbook, explained","Use Excel to change the numbers; keep this PDF as the explanation of the exported plan")
+table(q,["Tab","Purpose"],[[a,b] for a,b,_ in tab_guide],[215,565],rh=43,size=10)
+text(q,(30,490,810,558),"Yellow numeric cells are assumptions; green totals calculate. Earned revenue means work accepted, while cash received means payment expected. Costs include depreciation; equipment purchases are separate cash outlays. The final column sums income/expenses but shows ending balances for cash and unpaid bills. Excel edits do not automatically update this PDF.",10)
 doc.save(OUT/"Guardian_Posse_December_Service_Calendar.pdf")
+doc[-1].get_pixmap(matrix=fitz.Matrix(1.4,1.4)).save(OUT/"workbook-guide-preview.png")
 doc[4].get_pixmap(matrix=fitz.Matrix(1.6,1.6)).save(OUT/"cost-preview.png")
 print(json.dumps(metrics,indent=2))
