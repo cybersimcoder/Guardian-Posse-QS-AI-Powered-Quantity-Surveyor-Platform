@@ -27,10 +27,17 @@ const readFileAuthority = () => {
   return authoritySchema.parse(JSON.parse(readFileSync(authorityFile, "utf8")));
 };
 const initial = readFileAuthority();
+const closedInstall = process.env.WL_PILOT_CLOSED_INSTALL === "1";
+if (closedInstall && (!initial.suspended || initial.hub || initial.support)) {
+  throw new Error("Closed pilot installation cannot start with active authority");
+}
 const readAuthority = () => {
   const current = readFileAuthority();
   if (current.deploymentId !== initial.deploymentId || current.workspace !== initial.workspace) {
     throw new Error("Pilot database binding cannot change while serving");
+  }
+  if (closedInstall && (!current.suspended || current.hub || current.support)) {
+    throw new Error("Closed pilot installation requires suspended authority");
   }
   return current;
 };
@@ -41,7 +48,9 @@ frontend.use("/assets", express.static(path.join(publicDir, "assets"), { index: 
 const app = createPilotApp({
   host: initial.host,
   readAuthority,
-  authenticate: clerkMiddleware({ authorizedParties: [`https://${initial.host}`] }),
+  authenticate: closedInstall
+    ? (_req, res) => { res.status(403).json({ error: "pilot_installation_closed" }); }
+    : clerkMiddleware({ authorizedParties: [`https://${initial.host}`] }),
   resolveIdentity: async req => {
     const auth = getAuth(req);
     if (!auth.userId || !auth.sessionId || auth.sessionClaims?.azp !== `https://${initial.host}`) return null;

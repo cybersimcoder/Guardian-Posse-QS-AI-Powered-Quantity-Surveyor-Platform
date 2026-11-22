@@ -21,6 +21,8 @@ if (Number.isNaN(port) || port <= 0) {
 
 const basePath = process.env.BASE_PATH;
 const pilot = process.env.GP_WL_PILOT_BUILD === '1';
+const closedPilot = process.env.GP_WL_PILOT_CLOSED_BUILD === '1';
+if (closedPilot && !pilot) throw new Error('Closed build requires the dedicated pilot profile.');
 if (pilot && basePath !== '/') throw new Error('The dedicated pilot requires a root-mounted host.');
 
 if (!basePath) {
@@ -31,7 +33,9 @@ if (!basePath) {
 
 export default defineConfig({
   base: basePath,
+  publicDir: pilot ? false : undefined,
   define: {
+    ...(closedPilot ? { 'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify('') } : {}),
     'import.meta.env.VITE_GP_WL_PILOT_BUILD': JSON.stringify(pilot),
     'import.meta.env.VITE_GP_GUARDIAN_PORT': JSON.stringify(process.env.VITE_GP_GUARDIAN_PORT ?? '5173'),
     'import.meta.env.VITE_GP_GUARDIAN_BASE_PATH': JSON.stringify(process.env.VITE_GP_GUARDIAN_BASE_PATH ?? '/'),

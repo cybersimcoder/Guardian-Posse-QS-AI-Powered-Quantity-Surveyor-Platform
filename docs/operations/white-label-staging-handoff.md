@@ -206,6 +206,56 @@ key material or username in rehearsal evidence.
 
 ## Stage a closed deployment
 
+### Approved offline install path for the isolated VM
+
+The closed installation was approved for the checked 50 GiB data disk only.
+The target reported Debian 12 `bookworm`, `amd64`, no installed PostgreSQL
+server/client packages in the probe, and an unmounted data disk with no
+signature reported by `wipefs --no-act`. The installer repeats all disk
+checks; this observation alone does not authorize proceeding on a changed
+device.
+
+1. Build the staged application with
+   `bash scripts/cloud/white-label-staging/build-closed-package.sh` on the
+   connected source workspace. It emits a closed Linux amd64 archive and
+   digest under `generated-artifacts/white-label-staging/`. The Node runtime
+   is checked against the upstream HTTPS checksum manifest. This is byte
+   verification, not an independent publisher-signature qualification.
+2. Transfer the archive to Cloud Shell, verify its exact SHA-256 against the
+   independently recorded value, and unpack it privately. Copy the guest's
+   `/var/lib/dpkg/status` and its Debian archive keyring
+   (`/usr/share/keyrings/debian-archive-keyring.gpg`) to a private temporary
+   Cloud Shell directory via IAP. Do not upload either to a public site. Run
+   the archive's `pilot/share/prepare-debian-postgres.sh` there with the
+   copied status and keyring and a new destination directory. It uses
+   signed Debian Bookworm indexes to resolve and download PostgreSQL 15 for
+   that guest, without installing anything in Cloud Shell.
+3. Transfer the application archive and checksum-covered `.deb` set via IAP,
+   using a new guest temporary directory. Verify both again and stage them
+   in root-owned, non-writable directories before execution. Run
+   `pilot/share/install-debian-postgres.sh /absolute/path/to/deb-set` as
+   root. The helper first simulates package installation without downloads
+   or removals, then installs from local files only. It disables Debian's
+   default cluster creation and does not replace an existing policy file.
+4. Run `pilot/share/install-closed.sh --check` as root. Only if it returns
+   `CLOSED_INSTALL_PREFLIGHT_OK`, run the same script with `--install` on this
+   approved VM. It repeats the checks, initializes only
+   `/dev/disk/by-id/google-gp-wl-staging-data`, starts a dedicated
+   Unix-socket-only PostgreSQL instance and mounts its data disk. The
+   Composer listens only at `127.0.0.1:18444`, has no active Clerk integration,
+   and denies customer reads while suspended. It uses a limited peer-auth
+   database role. Keep the separate publisher/service unit for actual Clerk
+   staging out of this installation. Do not rerun if installation stops
+   after formatting or service creation; inspect the partial state first.
+5. Retain `CLOSED_INSTALL_VERIFIED` only from the target. It verifies local
+   synthetic database readback, accepted local health, denied owner route,
+   and wrong-host denial. It does not verify protected HTTPS, real Clerk
+   sign-in, Hub enrollment, external backup custody, or machine recovery
+   after a reboot. Stop if the connected package staging or transfer cannot
+   be completed; do not attach an IP or change egress to work around it.
+
+### Later protected-host rehearsal
+
 1. Allocate only the approved isolated host and database. Use an isolated
    PostgreSQL instance or dedicated managed database, separate web and
    custodian roles, and a separate encrypted backup destination. Do not open
