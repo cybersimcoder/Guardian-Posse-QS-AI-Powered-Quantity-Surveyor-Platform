@@ -5506,3 +5506,17 @@ mtime_ms = 1795202665526
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8bfc783b-de1d-447a-99bc-9a8a47c1bb10/317cf850-157e-477a-9858-e302b98fc136"
 storage_version_token = "1795202744064749"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "E6oQqzAhjnXVbRPDWTb3m"
+uri = "file://generated-artifacts/white-label-staging/rehearsal-download.html"
+type = "html"
+title = "Download the staging rehearsal"
+description = "Open this page and click Download the rehearsal archive. No file-tree navigation needed."
+logical_id = "0e317ab7-ebfa-4fe9-98e1-205534325855"
+content_hash = "sha256:a83117f54819ffda1e780c044f288c9214b3f14f27ff6c13fd8315e169afacb3"
+size = 17958
+mtime_ms = 1795366481474
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0e317ab7-ebfa-4fe9-98e1-205534325855/57a6db26-316a-4c8c-a80f-3ded3a0600fd"
+storage_version_token = "1795366485794567"
+content_type = "text/html"
