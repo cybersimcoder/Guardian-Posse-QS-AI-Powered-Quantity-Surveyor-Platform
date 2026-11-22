@@ -1,7 +1,7 @@
 # Dedicated white-label staging handoff
 
 **Target hostname:** `pilot-staging.guardianposse.com`  
-**Current state:** closed installation and IP-restricted HTTPS verified; staging DNS and customer rehearsal pending.
+**Current state:** closed installation and IP-restricted HTTPS verified via staging DNS; sign-in and customer rehearsal pending.
 
 Use a new nonproduction host or a dedicated nonproduction VM approved for this
 pilot. Do not reuse the existing cloud platform pilot, the shared Replit
@@ -314,6 +314,12 @@ health returned `customerReady: false`. The external test used a transient
 Nginx service, not a reboot-qualified service. This did not publish DNS,
 verify browser sign-in or permit new Clerk API egress.
 
+The separately approved A record was then published. The operator confirmed
+the approved Mac resolved the reserved address and received suspended health
+over trusted HTTPS without a local address override. An independent public
+DNS resolver returned the same A record. This verifies the named ingress
+path, not Clerk authentication or readiness.
+
 ### Later protected-host rehearsal
 
 1. Allocate only the approved isolated host and database. Use an isolated
@@ -353,7 +359,7 @@ verify browser sign-in or permit new Clerk API egress.
 | Gate | Required evidence | Status at handoff |
 | --- | --- | --- |
 | Dedicated staging | Approved host, database and Clerk assignment records | Closed VM and database verified; staging Clerk pending |
-| Protected ingress | TLS chain, allowed/denied source checks, wrong-host denial | Witnessed via address override; staging DNS pending |
+| Protected ingress | TLS chain, allowed/denied source checks, wrong-host denial | Allowed/denied sources tested; named HTTPS verified from the approved Mac |
 | Real owner sign-in | Verified synthetic owner read and wrong-account denial | Not witnessed |
 | Enrolled Hub | Approved signed synthetic projection and old-key denial | Not witnessed on host |
 | Recovery and support | Restored checkpoint, revoked credentials still denied, expired support grant denied | Not witnessed on host |
