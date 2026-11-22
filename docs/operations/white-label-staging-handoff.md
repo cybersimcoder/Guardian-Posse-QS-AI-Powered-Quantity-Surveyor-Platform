@@ -369,6 +369,18 @@ candidate record after checking its deployment binding. It looks up the
 verified primary email again in Clerk before opening the owner window. The
 verification-only marker does not establish owner access.
 
+The combined run then returned `WL_STAGING_LOOPBACK_DENIALS_VERIFIED`,
+`WL_OWNER_ADMISSION_OPERATOR_WITNESSED`, and
+`WL_OWNER_REVOCATION_OPERATOR_WITNESSED`. The operator witnessed the empty
+read-only workspace with no Hub assigned and no checkpointed evidence, then
+confirmed denial after suspension while still signed in. Nginx validated the
+restored configuration and the VM returned both
+`WL_CLOSED_BROWSER_ROUTE_RESTORED` and
+`WL_CLOSED_LOOPBACK_DENIAL_VERIFIED`. The post-rollback HTTPS API readback
+from the Mac was not included in the reported output. Wrong-account denial,
+Hub enrollment and key replacement, isolated restore, and expiring support
+were not witnessed in this run.
+
 1. Allocate only the approved isolated host and database. Use an isolated
    PostgreSQL instance or dedicated managed database, separate web and
    custodian roles, and a separate encrypted backup destination. Do not open
@@ -405,9 +417,9 @@ verification-only marker does not establish owner access.
 
 | Gate | Required evidence | Status at handoff |
 | --- | --- | --- |
-| Dedicated staging | Approved host, database and Clerk assignment records | Closed VM and database verified; staging Clerk pending |
+| Dedicated staging | Approved host, database and Clerk assignment records | Closed VM and database verified; dedicated staging Clerk used for verified synthetic identity |
 | Protected ingress | TLS chain, allowed/denied source checks, wrong-host denial | Allowed/denied sources tested; named HTTPS verified from the approved Mac |
-| Real owner sign-in | Verified synthetic owner read and wrong-account denial | Not witnessed |
+| Real owner sign-in | Verified synthetic owner read and wrong-account denial | Empty owner read and signed-in suspension denial witnessed; wrong-account denial pending |
 | Enrolled Hub | Approved signed synthetic projection and old-key denial | Not witnessed on host |
 | Recovery and support | Restored checkpoint, revoked credentials still denied, expired support grant denied | Not witnessed on host |
 
