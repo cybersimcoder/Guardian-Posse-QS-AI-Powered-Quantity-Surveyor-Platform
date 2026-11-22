@@ -5520,3 +5520,17 @@ mtime_ms = 1795366481474
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0e317ab7-ebfa-4fe9-98e1-205534325855/57a6db26-316a-4c8c-a80f-3ded3a0600fd"
 storage_version_token = "1795366485794567"
 content_type = "text/html"
+
+[[outputs]]
+id = "ARzYmqT8vgfFnQ3bKeTo5"
+uri = "file://generated-artifacts/security-rfq/Guardian-Posse-Security-Testing-RFQ-Scope-and-Counts.pdf"
+type = "pdf"
+title = "Download the revised Guardian Posse Security Testing RFQ"
+description = "Confidential PDF with updated pricing scope, API and web counts, and a list of inventory confirmations still needed."
+logical_id = "1dbdd4a6-530c-43fe-985e-c4aa5fe6b335"
+content_hash = "sha256:8061362ef82bd3efef80ac4559d31a690c8dbc16cd8ec7e2f2bdbe63721e93d2"
+size = 71038
+mtime_ms = 1795368388701
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1dbdd4a6-530c-43fe-985e-c4aa5fe6b335/9c0a539d-c543-4259-8193-794c7d83ea89"
+storage_version_token = "1795368402220379"
+content_type = "application/pdf"
