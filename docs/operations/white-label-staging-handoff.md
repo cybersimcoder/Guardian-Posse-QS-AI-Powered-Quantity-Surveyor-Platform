@@ -25,10 +25,13 @@ in the estimate; do not reuse another pilot's approval.
 - Operator time zone: `America/Chicago`
 - Planning ceiling: $250 USD/month, subject to confirmation of the final billable configuration
 
-The workspace had no authenticated Google Cloud session. Project lifecycle,
-billing, available quotas and name collisions have not been checked against
-the provider. Use an authorized session before preparing a resource-creation
-proposal; this scope does not approve resource creation or DNS edits.
+The authorized Cloud Shell preflight confirmed that the project is `ACTIVE`
+and project billing is enabled. The Cloud Console showed free-trial billing;
+do not upgrade it as part of this rehearsal. Compute Engine returned
+`SERVICE_DISABLED`, so the zone, machine type, available quotas and name
+collisions remain unverified. Enabling the Compute Engine API requires
+separate approval. API enablement is not approval to create resources or
+change DNS.
 
 Google Cloud's [region inventory](https://cloud.google.com/regions) lists Iowa
 (`us-central1`) but does not list an Arkansas or Chicago Compute Engine
