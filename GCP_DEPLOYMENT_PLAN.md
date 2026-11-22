@@ -1,4 +1,12 @@
 # Google Cloud Deployment Plan
+
+> **HISTORICAL — NOT AUTHORIZED FOR EXECUTION.** This six-SPA plan has stale
+> source/project defaults and automatic paid/deployment steps. For the reused
+> `creatorvault-467515` project, use the
+> [review-only regional design](docs/deployment-design/guardian-platform-regional.md).
+> Owner review of the existing project inventory comes first. No billing,
+> provisioning, data migration, deployment or receiver change is authorized.
+
 **Guardian Posse / Kojie Works — pnpm Monorepo**
 *Prepared: 2026-07-06*
 

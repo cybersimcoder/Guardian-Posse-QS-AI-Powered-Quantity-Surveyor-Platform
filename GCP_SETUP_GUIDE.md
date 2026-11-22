@@ -1,4 +1,11 @@
 # GCP Setup Guide — Step-by-Step Execution
+
+> **HISTORICAL — DO NOT RUN THESE STEPS FOR THE PLATFORM TARGET.** They assume
+> an empty project and authorize no current action. Start with the
+> [review-only regional design](docs/deployment-design/guardian-platform-regional.md)
+> and its reused-project inventory review gate. The selected project is
+> `creatorvault-467515`; the separate receiver in `cpwe-ai-pcaas` stays untouched.
+
 **Guardian Posse / Kojie Works — Run these in order**
 *Work through Steps 1–6 yourself, then hand back to the agent for Step 7.*
 
