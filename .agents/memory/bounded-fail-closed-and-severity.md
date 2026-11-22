@@ -49,3 +49,15 @@ duplicate business effects and misrepresent the retained primary evidence.
 **How to apply:** Keep business reconciliation and local key-cleanup warnings
 separate from capture acknowledgement. Missing or inconsistent capture stays
 unknown; never rewrite historical receipts or retry business effects to fill it.
+
+Relevant unresolved errors and gaps from recently cancelled tasks remain in
+scope when encountered in approved work.
+
+**Why:** The operator clarified that they cancelled after believing the work
+had reached completion, not to prohibit fixing remaining related defects.
+
+**How to apply:** Resolve related source and validation gaps rather than using
+task cancellation as a scope exclusion. Do not automatically restart every
+cancelled deliverable or infer authorization for live testing, publication or
+native changes. Distinguish a completed build from completed validation and
+qualified delivery in progress reports.
