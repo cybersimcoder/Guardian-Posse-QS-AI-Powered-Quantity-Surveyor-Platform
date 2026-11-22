@@ -1,4 +1,5 @@
 import express, { type Request, type RequestHandler } from "express";
+import rateLimit from "express-rate-limit";
 import { GetWhiteLabelPilotWorkspaceResponse } from "@workspace/api-zod";
 import { checkSubmission, sameIdentity, submissionSchema, type Authority, type Identity } from "./authority.js";
 import type { PilotStore } from "./store.js";
@@ -54,7 +55,7 @@ export function createPilotApp(deps: {
     }));
   });
 
-  app.post("/api/white-label-pilot/evidence", express.json({ limit: "4kb" }), async (req, res) => {
+  app.post("/api/white-label-pilot/evidence", rateLimit({ limit: 120, windowMs: 60_000 }), express.json({ limit: "4kb" }), async (req, res) => {
     const body = submissionSchema.safeParse(req.body);
     if (!body.success) { res.status(400).json({ error: "invalid_pilot_projection" }); return; }
     const current = authority();

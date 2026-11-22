@@ -1,5 +1,10 @@
-import type { Pool, PoolClient } from "pg";
 import { evidenceHead, type Authority, type Projection } from "./authority.js";
+
+type PoolClient = {
+  query<T = unknown>(sql: string, values?: unknown[]): Promise<{ rows: T[] }>;
+  release(): void;
+};
+type Pool = { connect(): Promise<PoolClient> };
 
 export interface PilotStore {
   snapshot(authority: Authority): Promise<{ name: string; records: Projection[] }>;
@@ -55,6 +60,7 @@ export function postgresPilotStore(pool: Pool): PilotStore {
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
         [a.deploymentId, row.id, row.hubId, row.kind, row.outcome, row.observedAt, row.receivedAt, row.digest],
       );
+      if (!stillAuthorized()) throw new Error("pilot_authority_changed");
       return true;
     }),
     auditSupport: (a, ticket, subject) => transaction(async client => {

@@ -6,7 +6,6 @@ import { Pool } from "pg";
 import { authoritySchema } from "./authority.js";
 import { createPilotApp } from "./http.js";
 import { postgresPilotStore } from "./store.js";
-import { logger } from "../lib/logger.js";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -22,12 +21,19 @@ if (!path.isAbsolute(authorityFile) || !Number.isInteger(port) || port < 1 || po
     !existsSync(path.join(publicDir, "white-label-pilot.build")) || existsSync(path.join(publicDir, "index.html"))) {
   throw new Error("Invalid pilot listener, authority path or dedicated Composer build");
 }
-const readAuthority = () => {
+const readFileAuthority = () => {
   const file = statSync(authorityFile);
-  if (!file.isFile() || file.size > 65536 || file.mode & 0o007) throw new Error("Pilot authority file is unavailable");
+  if (!file.isFile() || file.size > 65536 || file.mode & 0o027) throw new Error("Pilot authority file is unavailable");
   return authoritySchema.parse(JSON.parse(readFileSync(authorityFile, "utf8")));
 };
-const initial = readAuthority();
+const initial = readFileAuthority();
+const readAuthority = () => {
+  const current = readFileAuthority();
+  if (current.deploymentId !== initial.deploymentId || current.workspace !== initial.workspace) {
+    throw new Error("Pilot database binding cannot change while serving");
+  }
+  return current;
+};
 const pool = new Pool({ connectionString: databaseUrl, max: 4, connectionTimeoutMillis: 3000, statement_timeout: 5000 });
 const frontend = express.Router();
 frontend.get("/", (_req, res) => { res.sendFile(path.join(publicDir, "workspace.html")); });
@@ -48,4 +54,4 @@ const app = createPilotApp({
   frontend,
 });
 // The independently configured TLS ingress is the only intended network path.
-app.listen(port, "127.0.0.1", () => logger.info("Dedicated white-label staging pilot listening on loopback"));
+app.listen(port, "127.0.0.1");

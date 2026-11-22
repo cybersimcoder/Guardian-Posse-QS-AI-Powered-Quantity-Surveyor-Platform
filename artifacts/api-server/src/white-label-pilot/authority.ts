@@ -24,7 +24,8 @@ export const authoritySchema = z.object({
   }
   if (a.hub) {
     try {
-      if (createPublicKey(a.hub.publicKey).asymmetricKeyType !== "ed25519") throw new Error();
+      if (!/^-----BEGIN PUBLIC KEY-----\r?\n[A-Za-z0-9+/=\r\n]+-----END PUBLIC KEY-----\r?\n?$/.test(a.hub.publicKey) ||
+          createPublicKey(a.hub.publicKey).asymmetricKeyType !== "ed25519") throw new Error();
     } catch {
       ctx.addIssue({ code: "custom", path: ["hub", "publicKey"], message: "Expected Ed25519 public key" });
     }
