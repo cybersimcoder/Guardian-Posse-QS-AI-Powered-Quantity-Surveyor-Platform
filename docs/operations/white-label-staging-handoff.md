@@ -107,12 +107,13 @@ effective provisioning permissions still require review; the batch does not
 give or change permissions. Share only project/status and resource-check
 results; do not share credentials or billing account identifiers.
 
-The operator's unfiltered Cloud Shell run returned permission errors or
-partial-list warnings for all six inventory types. No-match messages emitted
-alongside a permission warning are not evidence of absence, even when `gcloud`
-exits successfully. A reviewer with existing inventory visibility must run
-the checks without permission warnings and confirm name availability. Do not
-grant permissions or create resources to work around this gate.
+An earlier Cloud Shell run returned permission errors or partial-list
+warnings. The operator subsequently supplied output from the unfiltered,
+warning-aware check: all six resource lists completed without warnings and
+none contained a `gp-wl-staging` name. This clears the inventory check at
+the time of that run. The provisioning script repeats the check before
+creating anything. No-match messages emitted alongside a permission warning
+are not evidence of absence, even when `gcloud` exits successfully.
 
 ### Approved foundation, not yet provisioned
 
@@ -126,8 +127,9 @@ could not inspect deny or principal access boundary policies. The operator
 subsequently reported the policy reviewer's effective result as **Allowed**
 for both IAP tunneling and administrative OS Login on the proposed staging
 target. This is reviewer-supplied evidence; verify actual IAP SSH after
-creation. This result does not confer inventory or resource-creation
-permissions on the Cloud Shell identity. No IAM grants are authorized.
+creation. Apply must run as the operator covered by the SSH review. This
+result does not grant resource-creation permissions. No IAM grants are
+authorized.
 
 Create only a dedicated custom VPC and Iowa subnet, one Debian VM
 (`gp-wl-staging-vm`, `e2-standard-2`, `us-central1-a`), a 30 GiB balanced boot
