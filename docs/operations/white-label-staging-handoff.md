@@ -83,16 +83,22 @@ gcloud compute regions describe "$region" --project="$project" --quiet --format=
     [.metric, .limit, .usage] | @tsv'
 gcloud services list --enabled --project="$project" --quiet \
   --filter='config.name=iap.googleapis.com' --format='value(config.name)'
-for resource in instances disks addresses networks firewall-rules; do
-  printf '\n%s name matches:\n' "$resource"
-  names=$(gcloud compute "$resource" list --project="$project" --quiet --format=json |
-    jq -r '.[] | .name | select(startswith("gp-wl-staging"))')
-  printf '%s\n' "${names:-no matches}"
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+failed=0
+for resource in instances disks addresses networks subnets firewall-rules; do
+  args=("$resource")
+  if [ "$resource" = subnets ]; then args=(networks subnets); fi
+  if output=$(gcloud compute "${args[@]}" list --project="$project" --quiet \
+      --format=json 2>"$log") && [ ! -s "$log" ] &&
+      names=$(jq -r '.[] | .name | select(startswith("gp-wl-staging"))' <<<"$output"); then
+    printf '%s: %s\n' "$resource" "${names:-no matches}"
+  else
+    printf '%s: INCOMPLETE (list failed or warned)\n' "$resource"
+    failed=1
+  fi
 done
-printf '\nsubnet name matches:\n'
-names=$(gcloud compute networks subnets list --project="$project" --quiet --format=json |
-  jq -r '.[] | .name | select(startswith("gp-wl-staging"))')
-printf '%s\n' "${names:-no matches}"
+test "$failed" -eq 0
 ```
 
 An API denial or a missing quota is not a pass. The zone and machine type
@@ -100,6 +106,13 @@ checks do not guarantee capacity at allocation time. Project policies and
 effective provisioning permissions still require review; the batch does not
 give or change permissions. Share only project/status and resource-check
 results; do not share credentials or billing account identifiers.
+
+The operator's unfiltered Cloud Shell run returned permission errors or
+partial-list warnings for all six inventory types. No-match messages emitted
+alongside a permission warning are not evidence of absence, even when `gcloud`
+exits successfully. A reviewer with existing inventory visibility must run
+the checks without permission warnings and confirm name availability. Do not
+grant permissions or create resources to work around this gate.
 
 ### Approved foundation, not yet provisioned
 
@@ -113,9 +126,8 @@ could not inspect deny or principal access boundary policies. The operator
 subsequently reported the policy reviewer's effective result as **Allowed**
 for both IAP tunneling and administrative OS Login on the proposed staging
 target. This is reviewer-supplied evidence; verify actual IAP SSH after
-creation. No IAM grants are authorized. The console showed no VM instances;
-the other inventory views were partial. Finish the unfiltered inventory before
-any resource creation.
+creation. This result does not confer inventory or resource-creation
+permissions on the Cloud Shell identity. No IAM grants are authorized.
 
 Create only a dedicated custom VPC and Iowa subnet, one Debian VM
 (`gp-wl-staging-vm`, `e2-standard-2`, `us-central1-a`), a 30 GiB balanced boot
