@@ -192,6 +192,14 @@ Record IAP and administrator access separately from cloud policy and VM
 status. If this requires another API or an IAM change, stop without granting
 it. Do not format or resize disks during this probe.
 
+The operator's first probe reached the guest SSH server and received its host
+key, then failed with `Permission denied (publickey)`. This supports IAP
+transport reachability, not guest login, administrative access or disk
+readback. Inspect instance OS Login metadata and confirm the current
+operator has a POSIX profile and a matching, unexpired public key before
+changing anything. Never share the profile, key material or username in
+rehearsal evidence.
+
 ## Stage a closed deployment
 
 1. Allocate only the approved isolated host and database. Use an isolated
