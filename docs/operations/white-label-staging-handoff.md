@@ -103,14 +103,17 @@ results; do not share credentials or billing account identifiers.
 
 ### Approved foundation, not yet provisioned
 
-The operator approved the foundation below. A fresh authorized console session
-verified that the Cloud Identity-Aware Proxy API (`iap.googleapis.com`) is
-disabled in the staging project. No foundation resources were created.
-Enabling another API was excluded from the foundation approval, so obtain
-separate approval before enabling IAP. Then complete the unfiltered inventory
-and confirm the provisioning operator has the effective IAP tunnel and OS
-Login permissions needed for administrative SSH, without adding permissions.
-An enabled IAP API alone does not prove those permissions.
+The operator approved the foundation below and separately approved enabling
+the Cloud Identity-Aware Proxy API (`iap.googleapis.com`). The API was enabled
+and verified in the staging project. No foundation resources were created.
+Policy Troubleshooter found unconditional allow bindings for
+`iap.tunnelInstances.accessViaIAP` and `compute.instances.osAdminLogin`, but
+reported the overall outcome as **Unknown** for both: the current viewer
+could not inspect deny or principal access boundary policies. A policy reviewer
+with existing visibility must confirm effective access for the proposed target.
+No IAM grants are authorized. The console showed no VM instances; the other
+inventory views were partial. Finish the unfiltered inventory before any
+resource creation.
 
 Create only a dedicated custom VPC and Iowa subnet, one Debian VM
 (`gp-wl-staging-vm`, `e2-standard-2`, `us-central1-a`), a 30 GiB balanced boot
