@@ -1,7 +1,7 @@
 # Dedicated white-label staging handoff
 
 **Target hostname:** `pilot-staging.guardianposse.com`  
-**Current state:** foundation running; guest access and protected-host rehearsal not witnessed.
+**Current state:** foundation running; IAP administrator access verified; application installation and protected-host rehearsal pending.
 
 Use a new nonproduction host or a dedicated nonproduction VM approved for this
 pilot. Do not reuse the existing cloud platform pilot, the shared Replit
@@ -194,11 +194,15 @@ it. Do not format or resize disks during this probe.
 
 The operator's first probe reached the guest SSH server and received its host
 key, then failed with `Permission denied (publickey)`. This supports IAP
-transport reachability, not guest login, administrative access or disk
-readback. Inspect instance OS Login metadata and confirm the current
-operator has a POSIX profile and a matching, unexpired public key before
-changing anything. Never share the profile, key material or username in
-rehearsal evidence.
+transport reachability only. The operator then confirmed OS Login enabled,
+project SSH keys blocked, one POSIX profile, and one matching active public
+key. Retrying over IAP with the identified SSH key returned `IAP_SSH_OK` and
+`OS_ADMIN_OK`. Guest readback showed a 30 GiB boot disk, approximately 30 GiB
+root filesystem with 26 GiB available, and a separate unmounted 50 GiB disk.
+No resize is needed. Unmounted is not proof that a disk is empty: verify
+the stable GCE device path and absence of signatures, partitions, or mounts
+before any separately authorized initialization. Never share the profile,
+key material or username in rehearsal evidence.
 
 ## Stage a closed deployment
 
