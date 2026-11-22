@@ -3,6 +3,19 @@ name: GP Cybersecurity and OTComply ownership boundaries
 description: User-confirmed ownership and the separate source, client-mapping and evidence-custody boundaries.
 ---
 
+For Guardian Posse security RFQs, Guardian Posse owns and hosts the
+in-scope software. Brown Federal Services distributes Guardian Posse
+software and services and may request a quote; BFS systems are out of scope.
+Use Guardian Posse-only document branding, with the confidential NDA header.
+
+**Why:** The user explicitly separates software ownership and hosted system
+responsibility from sales and distribution.
+
+**How to apply:** Treat a GP-managed relay on a different hostname as a
+candidate system boundary, not as evidence that the whole domain, a vendor,
+or any distribution partner is in scope. Confirm the connection and
+owner-approved asset list before any testing.
+
 The user confirmed that their team manages the OTComply application.
 
 **Why:** Provider-side authentication diagnosis should use the team's authorized
