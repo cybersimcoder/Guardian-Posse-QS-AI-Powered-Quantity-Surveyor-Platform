@@ -153,3 +153,4 @@
 - [Hub and Pi log explanations](hub-pi-log-explanation-boundary.md) — local-only advisory explanations stay separate from original logs, cloud Q&A, repair authority and GitHub CI.
 - [QS Projects navigation](qs-projects-navigation-scope.md) — focus Projects on delivery; nuclear tools belong under Nuclear, retaining project ownership; remove Knowledge Graph navigation.
 - [QS Hub tool menus](qs-hub-tool-menu-ownership.md) — Cybersecurity and Laser & Photonics are Hub-level domains; navigation ownership does not relocate implementations or expand authority.
+- [Connected platform qualification](connected-platform-qualification-vision.md) — preserve Layer 1–7 integration and renewed home-user goals without substituting design claims for release evidence.
