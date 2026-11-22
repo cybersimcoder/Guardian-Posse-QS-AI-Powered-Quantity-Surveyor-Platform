@@ -1,0 +1,249 @@
+/**
+ * Local source-only integrity executor. No shell, network, v1 credential or
+ * device adapters. The signing key and state volume must be independently
+ * provisioned; public bridge hashes are deliberately not trust anchors.
+ */
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { constants, closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { lstat, open, realpath } from "node:fs/promises";
+import path from "node:path";
+
+export const V2_POLICY = "integrity-readonly-v2";
+const MAX_AGE = 24 * 60 * 60 * 1000;
+const MAX_STATE = 8 * 1024 * 1024;
+export const V2_ARTIFACTS = [
+  { id: "readonly-command", label: "SpiderClaw v1 read-only command policy", path: "artifacts/api-server/src/lib/spiderclaw-readonly-command.ts" },
+  { id: "networking-skills", label: "Networking Agent skills baseline", path: "docs/governance/spiderclaw-networking-skills.md" },
+  { id: "v2-executor", label: "SpiderClaw V2 source executor", path: "artifacts/api-server/src/lib/spiderclaw-v2.ts" },
+];
+export type Finding = { artifactId: string; path: string; expectedDigest: string; actualDigest: string | null; status: "verified" | "drift" | "unavailable"; sourceRef: string };
+type Artifact = { id: string; path: string; digest: string };
+type Manifest = { id: string; owner: string; version: number; policy: string; artifacts: Artifact[]; manifestDigest: string; approvedAt: string; expiresAt: string; approvalId: string };
+type Preview = { id: string; owner: string; artifacts: Artifact[]; manifestDigest: string; expiresAt: string };
+export type V2Job = {
+  id: string; owner: string; requestId: string; baselineId: string; operation: "verify-baseline" | "relay-readonly";
+  baselineManifestDigest: string; baselineApprovalId: string;
+  status: "running" | "completed" | "denied" | "failed" | "unavailable" | "stopped";
+  reason: string; findings: Finding[]; createdAt: string; updatedAt: string;
+  approvalId: string | null; credentialDigest: string | null; receipt: Record<string, unknown>; receiptHistory: Record<string, unknown>[]; handoff?: Record<string, unknown>;
+};
+type State = { schema: "spiderclaw-v2/1"; previews: Preview[]; baselines: Manifest[]; jobs: V2Job[] };
+type Options = {
+  directory: string; root: string; key: string; revoked?: () => string[];
+  revokedCredentials?: () => string[];
+  readDigest?: (relative: string) => Promise<string>; now?: () => number;
+  schedule?: (run: () => void) => void;
+};
+export class V2Error extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const same = (a: string, b: string) => /^[a-f0-9]{64}$/.test(a) && /^[a-f0-9]{64}$/.test(b) && timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
+
+export class SpiderClawV2 {
+  private recovered = false;
+  constructor(private options: Options) {}
+  private now() { return (this.options.now ?? Date.now)(); }
+  private iso() { return new Date(this.now()).toISOString(); }
+  private mac(value: unknown) { return createHmac("sha256", Buffer.from(this.options.key, "hex")).update(JSON.stringify(value)).digest("hex"); }
+  private configured() {
+    if (!/^[a-f0-9]{64,}$/i.test(this.options.key) || this.options.key.length % 2) {
+      throw new V2Error(503, "Unavailable: provision an independent SPIDERCLAW_V2_SIGNING_KEY (at least 32 random bytes, hex).");
+    }
+  }
+  private authority(owner: string, credentialDigest?: string | null) {
+    if (!owner || (this.options.revoked?.() ?? []).includes(owner.toLowerCase())) throw new V2Error(403, "Owner authority revoked.");
+    if (credentialDigest && (this.options.revokedCredentials?.() ?? []).includes(credentialDigest)) throw new V2Error(403, "Credential authority revoked.");
+  }
+  private sealJob(job: V2Job) {
+    job.updatedAt = this.iso();
+    const fields = {
+      schema: "spiderclaw-v2-receipt/1", owner: job.owner, jobId: job.id, requestId: job.requestId,
+      baselineId: job.baselineId, policy: V2_POLICY, operation: job.operation, status: job.status,
+      baselineManifestDigest: job.baselineManifestDigest, baselineApprovalId: job.baselineApprovalId,
+      approvalId: job.approvalId, findings: job.findings, reason: job.reason, at: job.updatedAt,
+      credentialDigest: job.credentialDigest,
+      previousReceiptDigest: typeof job.receipt.digest === "string" ? job.receipt.digest : null,
+    };
+    if (typeof job.receipt.digest === "string") job.receiptHistory.push(job.receipt);
+    job.receipt = { ...fields, digest: digest(fields), signature: this.mac(fields), algorithm: "HMAC-SHA256", anchor: "independently provisioned server key; not externally witnessed" };
+  }
+  private transaction<T>(fn: (state: State) => T): T {
+    this.configured();
+    mkdirSync(this.options.directory, { recursive: true, mode: 0o700 });
+    const permissions = lstatSync(this.options.directory);
+    if (!permissions.isDirectory() || permissions.isSymbolicLink() || (permissions.mode & 0o077) !== 0) throw new V2Error(503, "State directory must be private, regular and operator-provisioned; execution withheld.");
+    const lock = path.join(this.options.directory, "state.lock");
+    let fd: number;
+    try { fd = openSync(lock, "wx", 0o600); } catch { throw new V2Error(503, "State busy or locked; do not remove a lock until the owning process is confirmed stopped."); }
+    try {
+      const file = path.join(this.options.directory, "state.json");
+      let state: State = { schema: "spiderclaw-v2/1", previews: [], baselines: [], jobs: [] };
+      if (existsSync(file)) {
+        const info = lstatSync(file);
+        if (!info.isFile() || info.isSymbolicLink() || (info.mode & 0o077) !== 0) throw new V2Error(503, "State file must be private and regular; execution withheld.");
+        if (info.size > MAX_STATE) throw new V2Error(503, "State capacity exceeded; operator review required.");
+        const raw = readFileSync(file);
+        if (raw.length > MAX_STATE) throw new V2Error(503, "State capacity exceeded; operator review required.");
+        let stored: { state: State; signature: string };
+        try { stored = JSON.parse(raw.toString("utf8")); } catch { throw new V2Error(503, "State unreadable; execution withheld."); }
+        if (!stored.state || !same(this.mac(stored.state), stored.signature ?? "")) throw new V2Error(503, "State signature mismatch; execution withheld.");
+        state = stored.state;
+      }
+      if (!this.recovered) {
+        for (const job of state.jobs.filter(j => j.status === "running")) {
+          job.status = "failed"; job.reason = "Interrupted by process restart; explicit fresh submission required."; this.sealJob(job);
+        }
+      }
+      const result = fn(state);
+      const encoded = JSON.stringify({ state, signature: this.mac(state) });
+      if (Buffer.byteLength(encoded) > MAX_STATE) throw new V2Error(503, "State capacity exceeded; execution withheld.");
+      const temporary = `${file}.${randomUUID()}.tmp`;
+      const out = openSync(temporary, "wx", 0o600);
+      try { writeFileSync(out, encoded); fsyncSync(out); } finally { closeSync(out); }
+      renameSync(temporary, file);
+      const dir = openSync(this.options.directory, "r");
+      try { fsyncSync(dir); } finally { closeSync(dir); }
+      this.recovered = true;
+      return structuredClone(result);
+    } finally { closeSync(fd); unlinkSync(lock); }
+  }
+  private async readDigest(relative: string): Promise<string> {
+    if (this.options.readDigest) return this.options.readDigest(relative);
+    const root = await realpath(this.options.root);
+    const full = path.resolve(root, relative);
+    const actual = await realpath(full);
+    if (actual !== full || !actual.startsWith(root + path.sep) || !(await lstat(full)).isFile()) throw new Error("Artifact is not an allowed regular file.");
+    const handle = await open(full, constants.O_RDONLY | constants.O_NOFOLLOW);
+    try {
+      const before = await handle.stat();
+      if (before.size > 16 * 1024 * 1024) throw new Error("Artifact exceeds bounded read size.");
+      const bytes = Buffer.alloc(before.size + 1);
+      const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
+      const after = await handle.stat();
+      if (bytesRead !== before.size || before.ino !== after.ino || before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.ctimeMs !== after.ctimeMs) throw new Error("Artifact changed while reading.");
+      return createHash("sha256").update(bytes.subarray(0, bytesRead)).digest("hex");
+    } finally { await handle.close(); }
+  }
+  snapshot(owner: string) {
+    return this.transaction(state => ({
+      artifacts: V2_ARTIFACTS, baselines: state.baselines.filter(b => b.owner === owner), jobs: state.jobs.filter(j => j.owner === owner),
+      capabilities: { integrity: "source-tested", native: "unavailable", relay: "unavailable", jacob: "sanitized-local-preparation-only" },
+      gaps: ["Native execution requires separate target-specific approval.", "Relay authentication review incomplete; relay execution disabled.", "Jacob delivery and advisory response unavailable; approved metadata can be prepared locally only.", "Integrity checks do not prevent copying by a privileged user.", "Local keyed custody is not external witnessing or release qualification."],
+    }));
+  }
+  async preview(owner: string, artifactIds: string[], credentialDigest: string | null = null) {
+    this.configured(); this.authority(owner, credentialDigest);
+    if (!artifactIds.length || artifactIds.length > V2_ARTIFACTS.length || new Set(artifactIds).size !== artifactIds.length) throw new V2Error(400, "Select distinct allowed artifacts.");
+    const artifacts = await Promise.all(artifactIds.map(async id => {
+      const artifact = V2_ARTIFACTS.find(a => a.id === id);
+      if (!artifact) throw new V2Error(400, "Artifact is outside the server allowlist.");
+      return { id, path: artifact.path, digest: await this.readDigest(artifact.path) };
+    }));
+    return this.transaction(state => {
+      this.authority(owner, credentialDigest);
+      state.previews = state.previews.filter(p => Date.parse(p.expiresAt) > this.now());
+      const preview: Preview = { id: randomUUID(), owner, artifacts, manifestDigest: digest(artifacts), expiresAt: new Date(this.now() + 15 * 60_000).toISOString() };
+      state.previews.push(preview); return preview;
+    });
+  }
+  async approve(owner: string, previewId: string, credentialDigest: string | null = null) {
+    this.authority(owner, credentialDigest);
+    const preview = this.transaction(s => s.previews.find(p => p.id === previewId && p.owner === owner));
+    if (!preview) throw new V2Error(404, "Preview not found.");
+    if (Date.parse(preview.expiresAt) <= this.now()) throw new V2Error(409, "Preview expired; review a fresh manifest.");
+    for (const artifact of preview.artifacts) if (await this.readDigest(artifact.path) !== artifact.digest) throw new V2Error(409, "Artifact changed since preview; approval withheld.");
+    return this.transaction(state => {
+      this.authority(owner, credentialDigest);
+      if (!state.previews.some(p => p.id === previewId && p.owner === owner)) throw new V2Error(409, "Preview already approved.");
+      if (Date.parse(preview.expiresAt) <= this.now()) throw new V2Error(409, "Preview expired.");
+      const baseline: Manifest = { id: randomUUID(), owner, version: state.baselines.filter(b => b.owner === owner).length + 1, policy: V2_POLICY, artifacts: preview.artifacts, manifestDigest: preview.manifestDigest, approvedAt: this.iso(), expiresAt: new Date(this.now() + MAX_AGE).toISOString(), approvalId: randomUUID() };
+      state.previews = state.previews.filter(p => p.id !== previewId); state.baselines.push(baseline); return baseline;
+    });
+  }
+  start(owner: string, input: { baselineId: string; operation: V2Job["operation"]; requestId: string; approved: boolean }, credentialDigest: string | null = null) {
+    const job = this.transaction(state => {
+      const baseline = state.baselines.find(b => b.id === input.baselineId && b.owner === owner);
+      if (!baseline) throw new V2Error(404, "Baseline not found.");
+      if (state.jobs.some(j => j.owner === owner && j.requestId === input.requestId)) throw new V2Error(409, "Duplicate/replayed submission; inspect the original job.");
+      const job: V2Job = { id: randomUUID(), owner, requestId: input.requestId, baselineId: input.baselineId, baselineManifestDigest: baseline.manifestDigest, baselineApprovalId: baseline.approvalId, operation: input.operation, credentialDigest, status: "running", reason: "Local read-only verification queued.", findings: [], createdAt: this.iso(), updatedAt: this.iso(), approvalId: input.approved ? randomUUID() : null, receipt: {}, receiptHistory: [] };
+      try {
+        this.authority(owner, credentialDigest);
+        if (!input.approved) throw new V2Error(403, "Explicit job authorization required.");
+        if (Date.parse(baseline.expiresAt) <= this.now()) throw new V2Error(403, "Baseline stale; review and approve a fresh manifest.");
+        if (baseline.policy !== V2_POLICY || digest(baseline.artifacts) !== baseline.manifestDigest) throw new V2Error(403, "Baseline policy/integrity mismatch.");
+        if (input.operation === "relay-readonly") { job.status = "unavailable"; job.reason = "Relay review incomplete; no relay executor activated."; }
+      } catch (e) { job.status = "denied"; job.reason = e instanceof Error ? e.message : "Authority denied."; }
+      this.sealJob(job); state.jobs.push(job); return job;
+    });
+    if (job.status === "running") (this.options.schedule ?? (run => { setTimeout(run, 25); }))(() => { void this.execute(owner, job.id).catch(() => { /* persisted running becomes failed on restart; no unhandled rejection */ }); });
+    return job;
+  }
+  private async execute(owner: string, id: string) {
+    try {
+      const input = this.transaction(state => {
+        const job = state.jobs.find(j => j.id === id && j.owner === owner);
+        if (!job || job.status !== "running") return null;
+        this.authority(owner, job.credentialDigest);
+        const baseline = state.baselines.find(b => b.id === job.baselineId && b.owner === owner);
+        if (!baseline || Date.parse(baseline.expiresAt) <= this.now()) throw new V2Error(403, "Baseline missing or stale.");
+        return baseline;
+      });
+      if (!input) return;
+      const findings: Finding[] = [];
+      for (const artifact of input.artifacts) {
+        const active = this.transaction(s => { const job = s.jobs.find(j => j.id === id && j.owner === owner); this.authority(owner, job?.credentialDigest); return job?.status === "running"; });
+        if (!active) return;
+        let actualDigest: string | null = null;
+        try { actualDigest = await this.readDigest(artifact.path); } catch { /* explicit unavailable evidence, never a passing fallback */ }
+        findings.push({ artifactId: artifact.id, path: artifact.path, expectedDigest: artifact.digest, actualDigest, status: actualDigest === null ? "unavailable" : actualDigest === artifact.digest ? "verified" : "drift", sourceRef: `${input.id}:${artifact.id}` });
+      }
+      this.transaction(state => {
+        const job = state.jobs.find(j => j.id === id && j.owner === owner);
+        if (!job || job.status !== "running") return;
+        this.authority(owner, job.credentialDigest);
+        if (Date.parse(input.expiresAt) <= this.now()) throw new V2Error(403, "Baseline expired during verification.");
+        job.findings = findings;
+        job.status = findings.some(f => f.status === "unavailable") ? "failed" : findings.some(f => f.status === "drift") ? "denied" : "completed";
+        job.reason = job.status === "completed" ? "Exact approved artifact digests verified locally." : job.status === "denied" ? "Baseline drift detected; integrity admission denied. No remediation performed." : "Artifact unreadable; verification failed.";
+        this.sealJob(job);
+      });
+    } catch (error) {
+      this.transaction(state => {
+        const job = state.jobs.find(j => j.id === id && j.owner === owner);
+        if (job?.status === "running") { job.status = error instanceof V2Error && error.status === 403 ? "denied" : "failed"; job.reason = error instanceof Error ? error.message : "Verification failed."; this.sealJob(job); }
+      });
+    }
+  }
+  inspect(owner: string, id: string) {
+    return this.transaction(state => {
+      const job = state.jobs.find(j => j.owner === owner && j.id === id);
+      if (!job) throw new V2Error(404, "Job not found.");
+      return job;
+    });
+  }
+  stop(owner: string, id: string) {
+    return this.transaction(state => {
+      const job = state.jobs.find(j => j.owner === owner && j.id === id);
+      if (!job) throw new V2Error(404, "Job not found.");
+      // Cancellation is always permitted for the authenticated owner, even if
+      // their executor authority was revoked. No new execution is authorized.
+      if (job.status === "running") { job.status = "stopped"; job.reason = "Stopped by authenticated owner; no further results admitted."; this.sealJob(job); }
+      return job;
+    });
+  }
+  prepareJacob(owner: string, id: string, credentialDigest: string | null = null) {
+    return this.transaction(state => {
+      this.authority(owner, credentialDigest);
+      const job = state.jobs.find(j => j.owner === owner && j.id === id);
+      if (!job) throw new V2Error(404, "Job not found.");
+      this.authority(owner, job.credentialDigest);
+      const baseline = state.baselines.find(b => b.id === job.baselineId && b.owner === owner);
+      if (!baseline || Date.parse(baseline.expiresAt) <= this.now()) throw new V2Error(409, "Baseline stale; fresh approved evidence required.");
+      if (!["completed", "denied"].includes(job.status) || !job.findings.length || this.now() - Date.parse(job.updatedAt) > 15 * 60_000) throw new V2Error(409, "Fresh verified findings required.");
+      if (job.handoff) throw new V2Error(409, "Findings already approved for local Jacob preparation.");
+      const fields = { recipient: "Jacob (LSOA)", owner, jobId: id, baselineId: job.baselineId, policy: V2_POLICY, sourceReceiptDigest: job.receipt.digest, findings: job.findings.map(f => ({ artifactId: f.artifactId, expectedDigest: f.expectedDigest, actualDigest: f.actualDigest, verification: f.status, sourceRef: f.sourceRef })), observedAt: job.updatedAt, approvedAt: this.iso(), approvalId: randomUUID(), status: "prepared-locally-not-delivered", authority: "advisory-only", response: null, gap: "No verified Jacob delivery adapter; no external call or receipt acknowledgment." };
+      job.handoff = { ...fields, digest: digest(fields), signature: this.mac(fields) }; return job.handoff;
+    });
+  }
+}

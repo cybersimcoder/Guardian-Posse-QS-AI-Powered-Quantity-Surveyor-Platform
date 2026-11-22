@@ -20,8 +20,10 @@ import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { createHash, createHmac } from "crypto";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
+import spiderclawV2Router from "./spiderclaw-v2.js";
 
 const router = Router();
+router.use("/vgs/spiderclaw-v2", spiderclawV2Router);
 
 // ── Bootstrap ────────────────────────────────────────────────────────────────
 if (!CLOUD_PILOT_BUILD) db.execute(sql`

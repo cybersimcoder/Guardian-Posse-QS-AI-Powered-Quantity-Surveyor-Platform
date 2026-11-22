@@ -1,0 +1,94 @@
+import React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { SpiderClawV2 } from "./SpiderClawV2";
+
+let token: string | null;
+vi.mock("@/lib/api", () => ({
+  getApiBase: () => "",
+  getStoredToken: () => token,
+  apiHeaders: () => ({ "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }),
+}));
+const artifact = { id: "readonly-command", label: "Read-only command policy", path: "allowed/source.ts", digest: "a".repeat(64) };
+const baseline = { id: "baseline-fixture", version: 1, manifestDigest: "b".repeat(64), artifacts: [artifact], approvedAt: "2026-01-01T00:00:00Z", expiresAt: "2026-01-02T00:00:00Z" };
+const finding = { artifactId: artifact.id, path: artifact.path, expectedDigest: artifact.digest, actualDigest: artifact.digest, status: "verified", sourceRef: "baseline-fixture:readonly-command" };
+const makeJob = (status: string) => ({ id: `${status}-job`, baselineId: baseline.id, operation: "verify-baseline", status, reason: `${status} fixture reason`, findings: status === "completed" || status === "denied" ? [finding] : [], updatedAt: "2026-01-01T12:00:00Z", receipt: { policy: "integrity-readonly-v2", digest: "c".repeat(64) } });
+let jobs: ReturnType<typeof makeJob>[];
+let baselines: typeof baseline[];
+let calls: { path: string; body: Record<string, unknown> }[];
+let unavailable: boolean;
+const response = (data: unknown, status = 200) => Promise.resolve({ ok: status < 400, status, json: async () => data } as Response);
+beforeEach(() => {
+  token = "isolated-owner-session"; jobs = []; baselines = []; calls = []; unavailable = false;
+  vi.stubGlobal("fetch", vi.fn((input: string, init?: RequestInit) => {
+    const suffix = input.replace("/api/vgs/spiderclaw-v2", "");
+    if (!init?.method) return unavailable ? response({ error: "Unavailable: provision independent signing key." }, 503) : response({ artifacts: [artifact], baselines, jobs, gaps: ["Relay review incomplete.", "Jacob delivery unavailable."] });
+    const body = JSON.parse(String(init.body)); calls.push({ path: suffix, body });
+    if (suffix === "/baselines/preview") return response({ preview: { ...baseline, id: "preview-fixture" } }, 201);
+    if (suffix === "/baselines") { baselines = [baseline]; return response({ baseline }, 201); }
+    if (suffix === "/jobs") { const job = makeJob("running"); jobs.push(job); return response({ job }, 202); }
+    if (suffix.endsWith("/stop")) { jobs = jobs.map(j => j.id === "running-job" ? { ...j, status: "stopped", reason: "Stopped by owner" } : j); return response({ job: jobs[0] }); }
+    if (suffix.endsWith("/jacob")) { jobs = jobs.map(j => ({ ...j, handoff: { status: "prepared-locally-not-delivered", response: null } })); return response({ handoff: { status: "prepared-locally-not-delivered" } }, 201); }
+    return response({ error: "Unexpected test request" }, 400);
+  }));
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+describe("SpiderClaw V2 bridge controls", () => {
+  it("does not query owner data while signed out", () => {
+    token = null; render(<SpiderClawV2 />);
+    expect(screen.getByTestId("status-spiderclaw-signed-out").textContent).toMatch(/Sign in/);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("surfaces unavailable source service without fabricated baselines/jobs", async () => {
+    unavailable = true; render(<SpiderClawV2 />);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/independent signing key/);
+    expect(screen.queryByTestId("button-start-spiderclaw")).toBeNull();
+    expect(screen.getByTestId("status-spiderclaw-capability").textContent).toMatch(/native \/ relay unavailable/);
+  });
+  it("previews exact digests, explicitly approves a version, starts and stops the real job contract", async () => {
+    render(<SpiderClawV2 />);
+    fireEvent.click(await screen.findByTestId("input-artifact-readonly-command"));
+    fireEvent.click(screen.getByTestId("button-preview-manifest"));
+    expect((await screen.findByTestId("text-manifest-preview")).textContent).toContain(artifact.digest);
+    expect(calls[0]).toEqual({ path: "/baselines/preview", body: { artifactIds: ["readonly-command"] } });
+    fireEvent.click(screen.getByTestId("button-approve-baseline"));
+    await waitFor(() => expect((screen.getByTestId("select-spiderclaw-baseline") as HTMLSelectElement).value).toBe(baseline.id));
+    expect(calls[1]).toEqual({ path: "/baselines", body: { previewId: "preview-fixture", approved: true, policy: "integrity-readonly-v2" } });
+    expect((screen.getByTestId("button-start-spiderclaw") as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByTestId("button-approve-baseline")).toBeNull();
+    fireEvent.click(screen.getByTestId("input-authorize-spiderclaw"));
+    await waitFor(() => expect((screen.getByTestId("button-start-spiderclaw") as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByTestId("button-start-spiderclaw"));
+    expect((await screen.findByTestId("status-spiderclaw-running-job")).textContent).toBe("running");
+    expect(calls[2].body).toMatchObject({ baselineId: baseline.id, operation: "verify-baseline", approved: true, requestId: expect.any(String) });
+    await waitFor(() => expect((screen.getByTestId("button-stop-running-job") as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByTestId("button-stop-running-job"));
+    await waitFor(() => expect(screen.getByTestId("status-spiderclaw-running-job").textContent).toBe("stopped"));
+  });
+  it.each([390, 1280])("renders all real lifecycle states and evidence at %ipx with wrap-safe details", async width => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+    baselines = [baseline]; jobs = ["running", "completed", "denied", "failed", "unavailable", "stopped"].map(makeJob);
+    render(<SpiderClawV2 />);
+    for (const job of jobs) expect((await screen.findByTestId(`status-spiderclaw-${job.id}`)).textContent).toBe(job.status);
+    expect(screen.getByTestId("text-receipt-completed-job").className).toMatch(/break-all/);
+    expect(screen.getByTestId("finding-completed-job-readonly-command").textContent).toContain(finding.sourceRef);
+    expect(screen.getByTestId("status-relay-unavailable").textContent).toMatch(/authentication review pending/);
+    expect(document.body.textContent).toMatch(/not.*prevention of copying/);
+  });
+  it("requires separate sanitized Jacob approval and shows no delivery or response claim", async () => {
+    baselines = [baseline]; jobs = [makeJob("completed")]; render(<SpiderClawV2 />);
+    const button = await screen.findByTestId("button-jacob-completed-job");
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByTestId("input-jacob-approval-completed-job")); fireEvent.click(button);
+    expect((await screen.findByTestId("text-jacob-status-completed-job")).textContent).toMatch(/prepared locally, not delivered.*advisory only/);
+    expect(calls[0]).toEqual({ path: "/jobs/completed-job/jacob", body: { approved: true } });
+  });
+  it("rehydrates ledger on mount and clears all owner state on account changes", async () => {
+    baselines = [baseline]; jobs = [makeJob("completed")]; render(<SpiderClawV2 />);
+    await screen.findByTestId("status-spiderclaw-completed-job");
+    act(() => { token = null; window.dispatchEvent(new Event("storage")); });
+    await waitFor(() => expect(screen.queryByTestId("status-spiderclaw-completed-job")).toBeNull());
+    expect(screen.getByTestId("status-spiderclaw-signed-out")).toBeTruthy();
+  });
+});

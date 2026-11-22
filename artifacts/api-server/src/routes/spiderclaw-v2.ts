@@ -1,0 +1,70 @@
+import { Router, type RequestHandler } from "express";
+import { createHash } from "node:crypto";
+import path from "node:path";
+import { z } from "zod";
+import { requireAuth, requireAdmin, getUserEmail } from "../middleware/security.js";
+import { SpiderClawV2, V2Error, V2_POLICY } from "../lib/spiderclaw-v2.js";
+
+const approval = z.object({ approved: z.literal(true) }).strict();
+const previewBody = z.object({ artifactIds: z.array(z.string().min(1)).min(1).max(3) }).strict();
+const baselineBody = z.object({ previewId: z.string().uuid(), approved: z.literal(true), policy: z.literal(V2_POLICY) }).strict();
+const jobBody = z.object({
+  baselineId: z.string().uuid(), operation: z.enum(["verify-baseline", "relay-readonly"]),
+  requestId: z.string().uuid(), approved: z.boolean().default(false),
+}).strict();
+const jobId = z.string().uuid();
+const credential = (req: Parameters<RequestHandler>[0]) => createHash("sha256").update(req.headers.authorization?.slice(7) ?? "").digest("hex");
+
+/** Dependency seam for isolated source integration tests; production uses only
+ * the fixed allowlist executor, never an injected native/relay adapter. */
+export function createSpiderClawV2Router(service: () => SpiderClawV2) {
+  const router = Router();
+  router.use(requireAuth);
+  const handle = (run: (req: Parameters<RequestHandler>[0], res: Parameters<RequestHandler>[1], owner: string) => Promise<void> | void): RequestHandler => async (req, res) => {
+    try {
+      const owner = getUserEmail(req)?.trim().toLowerCase();
+      if (!owner || owner.startsWith("unverified:")) throw new V2Error(401, "Verified owner required.");
+      await run(req, res, owner);
+    } catch (error) {
+      if (error instanceof z.ZodError) { res.status(400).json({ error: "Invalid SpiderClaw V2 request.", issues: error.issues.map(i => i.path.join(".")) }); return; }
+      res.status(error instanceof V2Error ? error.status : 503).json({ error: error instanceof V2Error ? error.message : "Local integrity service unavailable; no operation authorized." });
+    }
+  };
+  router.get("/", handle((_req, res, owner) => { res.json(service().snapshot(owner)); }));
+  router.get("/jobs/:id", handle((req, res, owner) => { res.json({ job: service().inspect(owner, jobId.parse(req.params.id)) }); }));
+  router.use(requireAdmin);
+  router.post("/baselines/preview", handle(async (req, res, owner) => {
+    const input = previewBody.parse(req.body);
+    res.status(201).json({ preview: await service().preview(owner, input.artifactIds, credential(req)) });
+  }));
+  router.post("/baselines", handle(async (req, res, owner) => {
+    const input = baselineBody.parse(req.body);
+    res.status(201).json({ baseline: await service().approve(owner, input.previewId, credential(req)) });
+  }));
+  router.post("/jobs", handle((req, res, owner) => {
+    const job = service().start(owner, jobBody.parse(req.body), credential(req));
+    res.status(job.status === "denied" ? 403 : job.status === "unavailable" ? 503 : 202).json({ job });
+  }));
+  router.post("/jobs/:id/stop", handle((req, res, owner) => {
+    res.json({ job: service().stop(owner, jobId.parse(req.params.id)) });
+  }));
+  router.post("/jobs/:id/jacob", handle((req, res, owner) => {
+    approval.parse(req.body);
+    res.status(201).json({ handoff: service().prepareJacob(owner, jobId.parse(req.params.id), credential(req)) });
+  }));
+  return router;
+}
+
+let instance: SpiderClawV2 | undefined;
+export default createSpiderClawV2Router(() => {
+  if (!process.env.SPIDERCLAW_V2_STATE_DIR) throw new V2Error(503, "Unavailable: provision a private persistent SPIDERCLAW_V2_STATE_DIR; native activation remains disabled.");
+  if (!process.env.SPIDERCLAW_V2_SOURCE_ROOT) throw new V2Error(503, "Unavailable: provision an explicit read-only SPIDERCLAW_V2_SOURCE_ROOT containing the approved source tree.");
+  if (!path.isAbsolute(process.env.SPIDERCLAW_V2_STATE_DIR) || !path.isAbsolute(process.env.SPIDERCLAW_V2_SOURCE_ROOT)) throw new V2Error(503, "Unavailable: V2 state and approved source paths must be absolute operator-provisioned paths.");
+  return instance ??= new SpiderClawV2({
+    directory: process.env.SPIDERCLAW_V2_STATE_DIR,
+    key: process.env.SPIDERCLAW_V2_SIGNING_KEY ?? "",
+    root: process.env.SPIDERCLAW_V2_SOURCE_ROOT,
+    revoked: () => (process.env.SPIDERCLAW_V2_REVOKED_OWNERS ?? "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean),
+    revokedCredentials: () => (process.env.SPIDERCLAW_V2_REVOKED_CREDENTIAL_SHA256 ?? "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean),
+  });
+});

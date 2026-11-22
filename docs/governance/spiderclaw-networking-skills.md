@@ -39,3 +39,100 @@ routing/firewall changes, device login, remediation or certification is part
 of this baseline. Review and activate any future collector separately on the
 intended target. The Linux download is an evaluation kit; Windows requires
 approved native service media; macOS uses the existing Apple Silicon Hub.
+
+## VCG Supercharge — V2 source integration, not native activation
+
+The `/vcg-bridge` page now has an authenticated, owner-scoped local integrity
+workflow at `/api/vgs/spiderclaw-v2`. This is the **VeriGate Sovereign Bridge**
+integration, not the capital-growth/trading subsystem. No v1 enrollment,
+credentials, relay authentication, networking command allowlist, Mac Hub role,
+Pi role or existing receipt intake is replaced.
+
+### Adapter audit and boundaries
+
+- `spiderclaw-readonly-command.ts` contains an exact diagnostic argv allowlist;
+  that does not establish which utilities or permissions exist on any target.
+  V2 neither invokes these commands nor treats them as installed executors.
+- `spiderclaw-core.ts` has local host/file observations, an existing governance
+  journal and separate Ollama/relay pipeline operations. Their presence is
+  source evidence, not a witnessed installation or approval to activate them
+  through a new bridge. V2 does not invoke the pipeline, shell or network.
+- `spiderclaw-field.ts` supplies status; it is not proof of an available
+  owner-scoped job executor. Existing `spiderclaw-receipts.ts` intake remains
+  untouched. V2 receipts identify their separate local policy and trust anchor;
+  they do not imply delivery into the v1 relay chain.
+- LSOA pairing binds a node/session credential, but does not supply a verified
+  owner-scoped Jacob findings-delivery adapter for this workflow. A separately
+  approved handoff therefore remains **prepared locally, not delivered**,
+  with `response: null` and advisory-only authority. No model response is
+  fabricated. Enabling delivery requires its own privacy/authentication review.
+- The only implemented executor is bounded, local SHA-256 verification of
+  fixed, server-allowlisted regular source files. Symlinks, arbitrary caller
+  paths, source uploads and files changing during a read are not accepted.
+  A drift finding denies this integrity admission, not access to unrelated
+  tools; it does not remediate files or prevent privileged copying.
+
+### Operator flow and API
+
+1. Authenticated administrators select artifact IDs and POST
+   `/baselines/preview`. The server reads real artifacts and returns exact
+   digests with a 15-minute preview expiry.
+2. Review the complete manifest, then POST `/baselines` with `previewId`,
+   `approved: true` and `policy: "integrity-readonly-v2"`. The server rereads
+   each artifact before creating an owner-bound monotone version. Approval is
+   single-use; a changed or expired preview cannot be approved.
+3. POST `/jobs` with `baselineId`, a fresh UUID `requestId`,
+   `operation: "verify-baseline"` and `approved: true`. Missing approval,
+   baseline expiry (24 hours), owner/credential revocation, replay and state
+   tampering withhold execution. UUID reuse returns 409 rather than reexecuting.
+   `relay-readonly` is explicitly unavailable and never schedules an executor.
+4. GET the root or `/jobs/:id` to inspect real state and keyed receipts. POST
+   `/jobs/:id/stop` cancels admission of further results. A restarted process
+   records interrupted running jobs as failed; it never silently resumes.
+5. Only after a separate explicit approval, POST `/jobs/:id/jacob` with
+   `approved: true` to prepare fresh sanitized findings locally. Exact expected
+   and observed digests, source references, owner scope, verification status,
+   timestamps and the source receipt digest are included; raw source and
+   local filesystem paths are excluded. No delivery or advisory answer is
+   claimed, and repeated preparation is rejected.
+
+GET visibility remains owner-scoped for authenticated users; mutations require
+the existing administrator gate. Neither a claimed owner nor a caller digest
+is accepted in request bodies. An owner can still inspect and stop their job
+after V2 executor authority is revoked. Receipts bind owner, baseline digest,
+baseline approval, job approval, operation, policy, credential fingerprint and
+exact findings. Earlier lifecycle receipts remain available in the job's
+`receiptHistory`; public chain digests are never used as signing keys.
+
+### Deployment prerequisites and remaining qualification
+
+V2 defaults to **unavailable**. No activation or environment provisioning is
+performed by this source change. A separately authorized operator must provide:
+
+- `SPIDERCLAW_V2_SOURCE_ROOT`: explicit absolute path to the approved source
+  tree, mounted read-only for the service. Generated bundles alone are not
+  accepted as evidence that the source artifacts exist.
+- `SPIDERCLAW_V2_STATE_DIR`: private persistent directory, separate from v1
+  credentials/journals. State contains digests and authorization metadata, not
+  source bytes. Provision a **single API process** for this state volume;
+  multi-replica scheduling/leases are not qualified. A stale `state.lock`
+  requires confirmation that its owning process stopped before manual recovery.
+- `SPIDERCLAW_V2_SIGNING_KEY`: at least 32 independently generated random bytes,
+  hex-encoded, held outside the state directory/source tree. Never derive it
+  from chain hashes, artifact digests or request data. State signature mismatch
+  fails closed. Key rotation requires separately authorized custody/migration;
+  replacing a key cannot silently adopt existing signed state.
+- Optional denial lists `SPIDERCLAW_V2_REVOKED_OWNERS` (normalized emails) and
+  `SPIDERCLAW_V2_REVOKED_CREDENTIAL_SHA256` (SHA-256 of a session bearer token).
+  These are server-operator controls, not caller-managed authorization. They
+  are rechecked at effect boundaries and do not revoke unrelated tool access.
+
+The state envelope and lifecycle receipts use independent HMAC-SHA256 custody,
+atomic replacement and disk synchronization, with bounded capacity and
+fail-closed locking. This is local keyed custody, **not external witnessing**,
+hardware attestation, target installation proof or release qualification.
+The UI polls owner state and distinguishes running, completed, denied, failed,
+stopped and unavailable results. Isolated source/API/UI tests are evidence only
+of source behavior; phone-width DOM checks are not an installed-device witness.
+Native adapters, relay authentication review, Jacob delivery, responsive browser
+witnessing and target-specific release qualification remain pending approval.
