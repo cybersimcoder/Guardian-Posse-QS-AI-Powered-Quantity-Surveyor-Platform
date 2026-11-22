@@ -342,6 +342,13 @@ The candidate was stopped after the check; the proxy still serves the
 original closed runtime. Browser sign-in and server-verified owner admission
 remain separate checks.
 
+The operator subsequently reported successful synthetic Clerk browser
+sign-in at the protected staging origin while the candidate was suspended.
+The browser showed **Sign out** and the workspace-denied message, with no
+evidence displayed. This witnesses the browser session and the visible
+denial behavior, not server-verified owner admission. Verify the return to
+the closed route separately before staging an owner-admission test.
+
 1. Allocate only the approved isolated host and database. Use an isolated
    PostgreSQL instance or dedicated managed database, separate web and
    custodian roles, and a separate encrypted backup destination. Do not open
