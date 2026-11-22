@@ -7,7 +7,7 @@ Confidential — under NDA. Inventory intake, not device acceptance or testing a
 | Asset alias | Role | Hardware identifier | Operating system | Architecture | Memory | Evidence basis |
 | --- | --- | --- | --- | --- | --- | --- |
 | MAC-HUB | Existing Mac Hub | Mac17,6 | macOS 27.2.1, build 26B131 | arm64 | 48 GB | Operator supplied command output for model, OS and architecture; separately stated memory |
-| PI-1 | Existing Sovereign Pi 1 | Awaiting local readback | Awaiting local readback | Awaiting local readback | Awaiting local readback | Previously registered through Add a Pi, per operator |
+| PI-1 | Existing Sovereign Pi 1 | Raspberry Pi 5 Model B Rev 1.1 | Debian GNU/Linux 13 (trixie); kernel `6.18.34+rpt-rpi-2712` | aarch64 | Awaiting local readback | Operator supplied device-tree model, OS release and uname output, identified as Pi1; previously registered through Add a Pi, per operator |
 | PI-2 | Existing Pen Testing Pi 2 | Awaiting local readback | Awaiting local readback | Awaiting local readback | Awaiting local readback | Previously registered through Add a Pi, per operator |
 
 Preserve the reported OS version and build exactly. Their pairing has not been
