@@ -334,6 +334,14 @@ support grant. Supply dedicated development-instance settings only through
 the staging host's root-owned mode `0600` environment file. No shared Clerk
 setting belongs in the package or that file.
 
+The operator staged and verified this candidate on the VM. The dedicated
+development backend setting was accepted by Clerk over the fixed TLS
+forward. Loopback returned suspended health, the HTML contained only the
+public setting, and anonymous workspace and support requests were denied.
+The candidate was stopped after the check; the proxy still serves the
+original closed runtime. Browser sign-in and server-verified owner admission
+remain separate checks.
+
 1. Allocate only the approved isolated host and database. Use an isolated
    PostgreSQL instance or dedicated managed database, separate web and
    custodian roles, and a separate encrypted backup destination. Do not open
