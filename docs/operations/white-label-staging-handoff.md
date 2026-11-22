@@ -255,6 +255,9 @@ device.
    approved VM. It repeats the checks, initializes only
    `/dev/disk/by-id/google-gp-wl-staging-data`, starts a dedicated
    Unix-socket-only PostgreSQL instance and mounts its data disk. The
+   signature probe uses `wipefs --no-act --noheadings --output TYPE`;
+   `-o` selects an offset, not an output column. An offset error is a
+   failed probe, not evidence of a signature or permission to format. The
    Composer listens only at `127.0.0.1:18444`, has no active Clerk integration,
    and denies customer reads while suspended. It uses a limited peer-auth
    database role. Keep the separate publisher/service unit for actual Clerk

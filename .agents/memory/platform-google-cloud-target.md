@@ -567,3 +567,10 @@ acquisition with the same fetch error used for missing external packages.
 first, then allow local file acquisition with no APT repositories and a
 separate network namespace. Do not change cloud egress or enable a
 default PostgreSQL service as an installation fallback.
+
+Use long option names for disk signature checks and test both empty and
+signed disposable images before delivering a destructive installer.
+
+**Why:** On Debian's `wipefs`, `-o` selects a byte offset; an output column
+requires `--output`. Treat probe errors separately from detected signatures
+when diagnosing a refused install, but block formatting in both cases.

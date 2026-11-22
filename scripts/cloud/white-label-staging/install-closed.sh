@@ -44,7 +44,7 @@ if [[ $(lsblk -ndo TYPE "$disk") != disk || $(lsblk -nr -o TYPE "$disk") != disk
       -n $(lsblk -nr -o MOUNTPOINTS "$disk") ]]; then
   fail 'dedicated disk has child devices or mount points'
 fi
-if ! signatures=$(wipefs --no-act --noheadings -o TYPE "$disk") || [[ -n "$signatures" ]]; then
+if ! signatures=$(wipefs --no-act --noheadings --output TYPE "$disk") || [[ -n "$signatures" ]]; then
   fail 'existing disk signature or probe error; refusing to format'
 fi
 root_device=$(findmnt -n -o SOURCE /)
