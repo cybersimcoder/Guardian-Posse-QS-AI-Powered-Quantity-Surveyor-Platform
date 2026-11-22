@@ -68,6 +68,7 @@ export function makeSiemEvent(row: SiemAuditRow) {
   ].join("|");
   return {
     timestamp, vendor: "Guardian Posse LLC", product: "PCM^RTOS Governance Kernel",
+    source_event_ref: Number.isSafeInteger(row.id) && row.id > 0 ? `audit:${row.id}` : null,
     product_version: "3.0", event_type: row.eventType ?? "audit",
     severity: observation.severity, severity_code: observation.severity_code,
     assessment: observation, actor: row.userEmail ?? "unauthenticated",
@@ -81,5 +82,24 @@ export function makeSiemEvent(row: SiemAuditRow) {
     cef_string: cef,
     tags: ["guardian-posse", "audit-observation", "threat-severity-unknown",
       ...domains.map(d => `cmmc-domain:${d.toLowerCase()}`)],
+  };
+}
+
+/** Cross-boundary export: keep only controlled labels and a source-local row reference. */
+export function makeSiemExportEvent(row: SiemAuditRow) {
+  const eventType = ["nav", "request", "relay_callback_accepted", "relay_callback_rejected"]
+    .includes(row.eventType ?? "") ? row.eventType : "audit";
+  const method = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
+    .includes(row.method ?? "") ? row.method : null;
+  const event = makeSiemEvent({
+    ...row, userEmail: null, ipAddress: null, path: null, userAgent: null,
+    metadata: null, eventType, method,
+  });
+  const sourceRef = event.source_event_ref;
+  return {
+    ...event, actor: "redacted",
+    cef_string: sourceRef
+      ? `${event.cef_string} cs5=${sourceRef} cs5Label=SourceAuditRef`
+      : event.cef_string,
   };
 }

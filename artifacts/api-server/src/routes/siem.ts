@@ -17,7 +17,7 @@ import { z } from "zod/v4";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { db, auditLogsTable } from "@workspace/db";
 import { desc, type InferSelectModel } from "drizzle-orm";
-import { makeSiemEvent } from "../services/siemEvent.js";
+import { makeSiemEvent, makeSiemExportEvent } from "../services/siemEvent.js";
 import { prepareSiemDelivery, sendSiemEvents, SiemDeliveryError } from "../services/siemDelivery.js";
 
 type AuditRow = InferSelectModel<typeof auditLogsTable>;
@@ -230,9 +230,7 @@ router.post("/push", requireAuth, requireAdmin, async (req, res) => {
       .orderBy(desc(auditLogsTable.createdAt))
       .limit(format === "json_single" ? 1 : limit);
 
-    const events = rows.map(makeSiemEvent);
-
-    res.json(await sendSiemEvents(prepared, events, format));
+    res.json(await sendSiemEvents(prepared, rows.map(makeSiemExportEvent), format));
   } catch (error) {
     const status = error instanceof SiemDeliveryError ? error.status : 503;
     const code = error instanceof SiemDeliveryError ? error.code : "siem_source_unavailable";
