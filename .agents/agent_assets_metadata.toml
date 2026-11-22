@@ -5534,3 +5534,17 @@ mtime_ms = 1795368388701
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1dbdd4a6-530c-43fe-985e-c4aa5fe6b335/9c0a539d-c543-4259-8193-794c7d83ea89"
 storage_version_token = "1795368402220379"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "qrGvlnZyXjM7tR6YqNLZ2"
+uri = "file://generated-artifacts/security-rfq/Guardian-Posse-Security-Testing-RFQ-Systems-and-Development.pdf"
+type = "pdf"
+title = "Download the revised Guardian Posse pentest RFQ"
+description = "Confidential RFQ with three physical test units, an operational software scope, and a NIST 800-171/171A evidence schedule."
+logical_id = "025b42af-4058-4f33-ab3d-ad9956737ab1"
+content_hash = "sha256:b645f02789639378131f3f92c1bb28de1881f8fb341efd879bf37f5ff2683441"
+size = 102808
+mtime_ms = 1795369174706
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/025b42af-4058-4f33-ab3d-ad9956737ab1/95867610-2780-4dd9-b70d-d7879199f679"
+storage_version_token = "1795369182205759"
+content_type = "application/pdf"
