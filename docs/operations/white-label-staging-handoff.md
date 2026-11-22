@@ -18,6 +18,31 @@ before creating resources or changing a DNS zone. If hosted costs apply,
 include the dedicated VM/database, ingress, certificates, backups, and egress
 in the estimate; do not reuse another pilot's approval.
 
+### Google Cloud candidate, pending location approval
+
+Google Cloud's [region inventory](https://cloud.google.com/regions) lists Iowa
+(`us-central1`) but does not list an Arkansas or Chicago Compute Engine
+region. Use `America/Chicago` for operator-facing time (CST/CDT); keep signed
+evidence and audit timestamps in UTC. Time zone does not determine residency.
+Do not select Iowa if Arkansas is a physical hosting requirement.
+
+Planning estimate for Iowa: about **$80–$120 USD/month** for a single
+on-demand `e2-standard-2` VM (~$49 for 730 hours), 80 GiB of balanced disks
+(~$8), one in-use IPv4 address (~$4), and an allowance for modest backups,
+logging and egress. This assumes dedicated PostgreSQL on the staging VM and
+restricted on-host Nginx ingress, not a separate Cloud SQL instance or managed
+load balancer. Taxes and paid identity-provider features are not included.
+Confirm identity-provider charges and price the actual configuration before
+allocating resources. A Cloud Billing budget alert is not a spending cap.
+References: [VM pricing](https://cloud.google.com/products/compute/pricing/general-purpose),
+[disk pricing](https://cloud.google.com/compute/disks-image-pricing), and
+[network pricing](https://cloud.google.com/vpc/network-pricing).
+
+Before any write, use an authorized session to verify the exact Google Cloud
+project ID, billing state, policy, zone availability, and resource name
+collisions. A name supplied for this staging target is not authorization to
+reuse a different project from another pilot.
+
 ## Stage a closed deployment
 
 1. Allocate only the approved isolated host and database. Use an isolated
