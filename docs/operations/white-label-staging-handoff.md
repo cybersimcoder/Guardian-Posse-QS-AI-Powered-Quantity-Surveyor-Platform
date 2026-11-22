@@ -109,11 +109,13 @@ and verified in the staging project. No foundation resources were created.
 Policy Troubleshooter found unconditional allow bindings for
 `iap.tunnelInstances.accessViaIAP` and `compute.instances.osAdminLogin`, but
 reported the overall outcome as **Unknown** for both: the current viewer
-could not inspect deny or principal access boundary policies. A policy reviewer
-with existing visibility must confirm effective access for the proposed target.
-No IAM grants are authorized. The console showed no VM instances; the other
-inventory views were partial. Finish the unfiltered inventory before any
-resource creation.
+could not inspect deny or principal access boundary policies. The operator
+subsequently reported the policy reviewer's effective result as **Allowed**
+for both IAP tunneling and administrative OS Login on the proposed staging
+target. This is reviewer-supplied evidence; verify actual IAP SSH after
+creation. No IAM grants are authorized. The console showed no VM instances;
+the other inventory views were partial. Finish the unfiltered inventory before
+any resource creation.
 
 Create only a dedicated custom VPC and Iowa subnet, one Debian VM
 (`gp-wl-staging-vm`, `e2-standard-2`, `us-central1-a`), a 30 GiB balanced boot
