@@ -5618,3 +5618,31 @@ mtime_ms = 1795387728277
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/058e4f43-69d1-4447-9bc5-2b433e62d2e4/51cbd9c3-5576-4ae7-947d-fbd13770aa34"
 storage_version_token = "1795387750041588"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "gShUwwqVKdezTzAx2oG2i"
+uri = "file://generated-artifacts/gp-datacenter-forecast/GP_PnL_With_Data_Center_Pilot.xlsx"
+type = "table"
+title = "Guardian Posse P&L — One Data-Center Pilot"
+description = "Phased acceptance and collections, one-person capacity, savings-share examples, readiness gates and delayed/stop scenarios."
+logical_id = "ee321a25-49dd-4a4a-99ee-045f9286629d"
+content_hash = "sha256:3ad927bcf5bae40987b610ac4433ee000e215f1452725f637016c780edb17ef7"
+size = 29864
+mtime_ms = 1795388461799
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ee321a25-49dd-4a4a-99ee-045f9286629d/4e6aaea0-9850-4a83-88c1-91919f89e605"
+storage_version_token = "1795388496852044"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "YiEmtoHXxZ8yB_X6WAyCL"
+uri = "file://generated-artifacts/gp-datacenter-forecast/GP_Data_Center_Pilot_Readiness_and_Forecast.pdf"
+type = "pdf"
+title = "Data-Center Pilot — Readiness, Savings and Revenue"
+description = "Five-page assessment of current evidence, a proposed 5% savings model and a realistic phased customer engagement."
+logical_id = "751311d6-8670-4938-bc30-3ad9763b6ba0"
+content_hash = "sha256:9fe2b59be0512f3b517090d2263e930e9b90979f1e05a783174aee00cc89460e"
+size = 40593
+mtime_ms = 1795388461926
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/751311d6-8670-4938-bc30-3ad9763b6ba0/0c7a0d0c-76c5-4145-868c-48f4f7bd32c7"
+storage_version_token = "1795388497588491"
+content_type = "application/pdf"
