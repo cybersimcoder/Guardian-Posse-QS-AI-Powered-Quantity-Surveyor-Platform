@@ -289,6 +289,19 @@ wrong hostname returned `421`. Systemd registered the three units for
 startup; a reboot was not tested. Public ingress, DNS, Clerk, and real Hub
 admission were not part of this run.
 
+### Local HTTPS preflight witnessed
+
+The reserved external address was reported unattached. The effective firewall
+readback showed the IAP SSH rule, and the staging hostname returned NXDOMAIN.
+The operator obtained the hostname certificate via DNS validation. The VM
+verified the chain, hostname and match to its on-host private key. The
+certificate expires on 2027-02-20 and requires manual renewal. Nginx was then
+installed from the verified offline Debian packages, with its default service
+disabled. A temporary loopback-only TLS proxy returned suspended health,
+denied owner access, rejected the wrong HTTP host and refused the wrong TLS
+hostname. It was stopped after the checks. This preflight did not test an
+external allowlist or sign-in; IP attachment and staging DNS remain separate.
+
 ### Later protected-host rehearsal
 
 1. Allocate only the approved isolated host and database. Use an isolated
