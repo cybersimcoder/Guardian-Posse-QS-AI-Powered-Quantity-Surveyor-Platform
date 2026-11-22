@@ -18,7 +18,17 @@ before creating resources or changing a DNS zone. If hosted costs apply,
 include the dedicated VM/database, ingress, certificates, backups, and egress
 in the estimate; do not reuse another pilot's approval.
 
-### Google Cloud candidate, pending location approval
+### Approved project and region for read-only preflight
+
+- Google Cloud project ID supplied by the operator: `white-label-platform-515500`
+- Region approved for synthetic staging: Iowa (`us-central1`)
+- Operator time zone: `America/Chicago`
+- Planning ceiling: $250 USD/month, subject to confirmation of the final billable configuration
+
+The workspace had no authenticated Google Cloud session. Project lifecycle,
+billing, available quotas and name collisions have not been checked against
+the provider. Use an authorized session before preparing a resource-creation
+proposal; this scope does not approve resource creation or DNS edits.
 
 Google Cloud's [region inventory](https://cloud.google.com/regions) lists Iowa
 (`us-central1`) but does not list an Arkansas or Chicago Compute Engine
@@ -42,6 +52,36 @@ Before any write, use an authorized session to verify the exact Google Cloud
 project ID, billing state, policy, zone availability, and resource name
 collisions. A name supplied for this staging target is not authorization to
 reuse a different project from another pilot.
+
+If the workspace cannot use an authorized session, this read-only batch can
+run in the project operator's signed-in Google Cloud Shell. It does not change
+the active project, enable APIs, change DNS, or create resources:
+
+```bash
+set -e -o pipefail
+project=white-label-platform-515500
+region=us-central1
+zone=us-central1-a
+gcloud projects describe "$project" --quiet --format='table(projectId,lifecycleState)'
+gcloud billing projects describe "$project" --quiet --format='table(projectId,billingEnabled)'
+gcloud compute zones describe "$zone" --project="$project" --quiet --format='table(name,status)'
+gcloud compute machine-types describe e2-standard-2 --zone="$zone" --project="$project" \
+  --quiet --format='table(name,guestCpus,memoryMb)'
+gcloud compute regions describe "$region" --project="$project" --quiet --format=json |
+  jq -r '.quotas[] | select(.metric | IN("CPUS","E2_CPUS","DISKS_TOTAL_GB","IN_USE_ADDRESSES","INSTANCES")) |
+    [.metric, .limit, .usage] | @tsv'
+for resource in instances disks addresses networks firewall-rules; do
+  printf '\n%s name matches:\n' "$resource"
+  gcloud compute "$resource" list --project="$project" --quiet \
+    --filter='name~^gp-wl-staging' --format='value(name)'
+done
+```
+
+An API denial or a missing quota is not a pass. The zone and machine type
+checks do not guarantee capacity at allocation time. Project policies and
+effective provisioning permissions still require review; the batch does not
+give or change permissions. Share only project/status and resource-check
+results; do not share credentials or billing account identifiers.
 
 ## Stage a closed deployment
 
