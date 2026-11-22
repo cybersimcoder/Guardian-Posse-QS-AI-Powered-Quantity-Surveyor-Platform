@@ -136,9 +136,21 @@ address. Attach no VM service account. Keep direct public inbound traffic
 blocked; restrict administrative SSH to IAP and existing authorized OS Login
 permissions, without new IAM grants or additional API enablement. Confirm that
 this access path is available before allocating the VM. Do not attach resources
-to the default network. If an existing name collides or the project requires
+to the default network. Reserve the public IPv4 address **without attaching
+it** in this phase; the VM has no public network interface or public HTTPS.
+The unused address can still incur charges. If an existing name collides or the project requires
 policy, IAM, billing, or API changes beyond the approval, stop rather than
 reusing resources or escalating access.
+
+The already-authorized Google Cloud operator can use the reviewed
+`scripts/cloud/white-label-staging/provision-foundation.sh` in their Cloud
+Shell. Run `bash provision-foundation.sh --check` first. Only if it passes
+and the reviewer confirmed effective SSH permission for that operator and
+target, run `WL_STAGING_SSH_REVIEW=allowed bash provision-foundation.sh --apply`
+under the recorded foundation approval. Apply reruns preflight. The variable
+records the external policy review; the script does not grant or infer IAM
+permissions. If apply stops after starting creation, inspect the partial
+resources and charges before any retry. The script never deletes resources.
 
 This first step does not expose HTTPS, change DNS, allocate managed SQL or a
 load balancer, or modify any customer, production or live Hub settings.
