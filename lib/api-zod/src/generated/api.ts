@@ -8,6 +8,50 @@
 import * as zod from 'zod';
 
 
+export const GetWhiteLabelPilotWorkspaceResponse = zod.object({
+  "workspace": zod.object({
+  "slug": zod.string(),
+  "name": zod.string()
+}),
+  "hubAssigned": zod.boolean(),
+  "stage": zod.enum(['staging']),
+  "evidence": zod.array(zod.object({
+  "id": zod.string(),
+  "hubId": zod.string(),
+  "kind": zod.enum(['installation-observation', 'governance-observation']),
+  "outcome": zod.enum(['reported', 'incomplete']),
+  "observedAt": zod.string(),
+  "receivedAt": zod.string(),
+  "digest": zod.string(),
+  "verification": zod.enum(['hub-signature-at-ingest'])
+}))
+})
+
+
+export const submitWhiteLabelPilotEvidenceBodyIdRegExp = new RegExp('^[a-zA-Z0-9_-]{1,80}$');
+export const submitWhiteLabelPilotEvidenceBodyWorkspaceRegExp = new RegExp('^[a-zA-Z0-9_-]{1,80}$');
+export const submitWhiteLabelPilotEvidenceBodyHubIdRegExp = new RegExp('^[a-zA-Z0-9_-]{1,80}$');
+export const submitWhiteLabelPilotEvidenceBodyKeyIdRegExp = new RegExp('^[a-zA-Z0-9_-]{1,80}$');
+export const submitWhiteLabelPilotEvidenceBodySignatureRegExp = new RegExp('^[a-zA-Z0-9_-]{86}$');
+
+
+export const SubmitWhiteLabelPilotEvidenceBody = zod.object({
+  "id": zod.string().regex(submitWhiteLabelPilotEvidenceBodyIdRegExp),
+  "workspace": zod.string().regex(submitWhiteLabelPilotEvidenceBodyWorkspaceRegExp),
+  "hubId": zod.string().regex(submitWhiteLabelPilotEvidenceBodyHubIdRegExp),
+  "keyId": zod.string().regex(submitWhiteLabelPilotEvidenceBodyKeyIdRegExp),
+  "kind": zod.enum(['installation-observation', 'governance-observation']),
+  "outcome": zod.enum(['reported', 'incomplete']),
+  "observedAt": zod.date(),
+  "signature": zod.string().regex(submitWhiteLabelPilotEvidenceBodySignatureRegExp)
+})
+
+export const SubmitWhiteLabelPilotEvidenceResponse = zod.void()
+
+
+export const GetWhiteLabelPilotSupportResponse = zod.unknown()
+
+
 export const ListAurCustodyResponse = zod.object({
   "snapshots": zod.array(zod.object({
   "id": zod.string(),

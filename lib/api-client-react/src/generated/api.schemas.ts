@@ -5,6 +5,91 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type WhiteLabelPilotWorkspaceWorkspace = {
+  slug: string;
+  name: string;
+};
+
+export type WhiteLabelPilotWorkspaceStage = typeof WhiteLabelPilotWorkspaceStage[keyof typeof WhiteLabelPilotWorkspaceStage];
+
+
+export const WhiteLabelPilotWorkspaceStage = {
+  staging: 'staging',
+} as const;
+
+export type WhiteLabelPilotEvidenceKind = typeof WhiteLabelPilotEvidenceKind[keyof typeof WhiteLabelPilotEvidenceKind];
+
+
+export const WhiteLabelPilotEvidenceKind = {
+  'installation-observation': 'installation-observation',
+  'governance-observation': 'governance-observation',
+} as const;
+
+export type WhiteLabelPilotEvidenceOutcome = typeof WhiteLabelPilotEvidenceOutcome[keyof typeof WhiteLabelPilotEvidenceOutcome];
+
+
+export const WhiteLabelPilotEvidenceOutcome = {
+  reported: 'reported',
+  incomplete: 'incomplete',
+} as const;
+
+export type WhiteLabelPilotEvidenceVerification = typeof WhiteLabelPilotEvidenceVerification[keyof typeof WhiteLabelPilotEvidenceVerification];
+
+
+export const WhiteLabelPilotEvidenceVerification = {
+  'hub-signature-at-ingest': 'hub-signature-at-ingest',
+} as const;
+
+export interface WhiteLabelPilotEvidence {
+  id: string;
+  hubId: string;
+  kind: WhiteLabelPilotEvidenceKind;
+  outcome: WhiteLabelPilotEvidenceOutcome;
+  observedAt: string;
+  receivedAt: string;
+  digest: string;
+  verification: WhiteLabelPilotEvidenceVerification;
+}
+
+export interface WhiteLabelPilotWorkspace {
+  workspace: WhiteLabelPilotWorkspaceWorkspace;
+  hubAssigned: boolean;
+  stage: WhiteLabelPilotWorkspaceStage;
+  evidence: WhiteLabelPilotEvidence[];
+}
+
+export type WhiteLabelPilotSubmissionKind = typeof WhiteLabelPilotSubmissionKind[keyof typeof WhiteLabelPilotSubmissionKind];
+
+
+export const WhiteLabelPilotSubmissionKind = {
+  'installation-observation': 'installation-observation',
+  'governance-observation': 'governance-observation',
+} as const;
+
+export type WhiteLabelPilotSubmissionOutcome = typeof WhiteLabelPilotSubmissionOutcome[keyof typeof WhiteLabelPilotSubmissionOutcome];
+
+
+export const WhiteLabelPilotSubmissionOutcome = {
+  reported: 'reported',
+  incomplete: 'incomplete',
+} as const;
+
+export interface WhiteLabelPilotSubmission {
+  /** @pattern ^[a-zA-Z0-9_-]{1,80}$ */
+  id: string;
+  /** @pattern ^[a-zA-Z0-9_-]{1,80}$ */
+  workspace: string;
+  /** @pattern ^[a-zA-Z0-9_-]{1,80}$ */
+  hubId: string;
+  /** @pattern ^[a-zA-Z0-9_-]{1,80}$ */
+  keyId: string;
+  kind: WhiteLabelPilotSubmissionKind;
+  outcome: WhiteLabelPilotSubmissionOutcome;
+  observedAt: string;
+  /** @pattern ^[a-zA-Z0-9_-]{86}$ */
+  signature: string;
+}
+
 export type AurCustodySnapshotStorageMode = typeof AurCustodySnapshotStorageMode[keyof typeof AurCustodySnapshotStorageMode];
 
 

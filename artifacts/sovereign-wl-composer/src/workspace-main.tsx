@@ -8,6 +8,7 @@ import LocalOperations from '@/components/launch/local-operations';
 import { localConsoleEnabled } from '@/lib/launch-logic';
 import { CustomerClerkBridge } from '@/lib/customer-api';
 import WorkspaceRuntime from '@/components/launch/workspace-runtime';
+import PilotWorkspace from '@/components/launch/pilot-workspace';
 import './index.css';
 
 const queryClient = new QueryClient();
@@ -22,9 +23,10 @@ const localization = {
 const appearance = { layout: { logoPlacement: 'none' as const, logoImageUrl: '' } };
 const Closed = ({ title, body, id }: { title: string; body: string; id: string }) => <div className="min-h-[100dvh] flex items-center justify-center p-6 bg-[#f4f3ef] text-[#1b1f21]" data-testid={id} role="alert"><div className="max-w-md text-center"><h1 className="text-2xl font-semibold">{title}</h1><p className="mt-3 text-sm opacity-80">{body}</p></div></div>;
 const Failure = () => <Closed id="runtime-init-failed" title="Workspace unavailable" body="Sign-in could not start, so the workspace stays closed. Reload the page or contact your administrator." />;
-const proxyUrl = import.meta.env.DEV ? undefined : import.meta.env.VITE_CLERK_PROXY_URL;
+const pilot = import.meta.env.VITE_GP_WL_PILOT_BUILD === true;
+const proxyUrl = import.meta.env.DEV || pilot ? undefined : import.meta.env.VITE_CLERK_PROXY_URL;
 
-const nativeConsole = localConsoleEnabled(window.location.search, import.meta.env.VITE_GP_AUTH_MODE);
+const nativeConsole = !pilot && localConsoleEnabled(window.location.search, import.meta.env.VITE_GP_AUTH_MODE);
 
 createRoot(document.getElementById('root')!).render(
   <ErrorBoundary FallbackComponent={Failure}>
@@ -32,7 +34,7 @@ createRoot(document.getElementById('root')!).render(
       {nativeConsole ? <LocalOperatorGate apiUrl="/api" appName="Installed system console"><LocalOperations /></LocalOperatorGate>
         : initFailed ? <Failure />
         : key
-        ? <ClerkProvider publishableKey={key} proxyUrl={proxyUrl} localization={localization} appearance={appearance}><CustomerClerkBridge><WorkspaceRuntime /></CustomerClerkBridge></ClerkProvider>
+        ? <ClerkProvider publishableKey={key} proxyUrl={proxyUrl} localization={localization} appearance={appearance}><CustomerClerkBridge>{pilot ? <PilotWorkspace /> : <WorkspaceRuntime />}</CustomerClerkBridge></ClerkProvider>
         : <Closed id="runtime-unavailable" title="Sign-in unavailable" body="Identity sign-in is not configured for this deployment, so the workspace stays closed. Contact your administrator." />}
     </QueryClientProvider>
   </ErrorBoundary>,

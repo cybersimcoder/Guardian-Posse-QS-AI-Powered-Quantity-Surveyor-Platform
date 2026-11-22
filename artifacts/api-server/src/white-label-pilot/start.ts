@@ -1,0 +1,51 @@
+import { readFileSync, statSync, existsSync } from "node:fs";
+import path from "node:path";
+import express from "express";
+import { clerkClient, clerkMiddleware, getAuth } from "@clerk/express";
+import { Pool } from "pg";
+import { authoritySchema } from "./authority.js";
+import { createPilotApp } from "./http.js";
+import { postgresPilotStore } from "./store.js";
+import { logger } from "../lib/logger.js";
+
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Pilot requires ${name}`);
+  return value;
+}
+const authorityFile = required("WL_PILOT_AUTHORITY_FILE");
+const publicDir = path.resolve(required("WL_PILOT_PUBLIC_DIR"));
+const port = Number(required("PORT"));
+const databaseUrl = required("WL_PILOT_DATABASE_URL");
+if (!path.isAbsolute(authorityFile) || !Number.isInteger(port) || port < 1 || port > 65535 ||
+    !existsSync(path.join(publicDir, "workspace.html")) ||
+    !existsSync(path.join(publicDir, "white-label-pilot.build")) || existsSync(path.join(publicDir, "index.html"))) {
+  throw new Error("Invalid pilot listener, authority path or dedicated Composer build");
+}
+const readAuthority = () => {
+  const file = statSync(authorityFile);
+  if (!file.isFile() || file.size > 65536 || file.mode & 0o007) throw new Error("Pilot authority file is unavailable");
+  return authoritySchema.parse(JSON.parse(readFileSync(authorityFile, "utf8")));
+};
+const initial = readAuthority();
+const pool = new Pool({ connectionString: databaseUrl, max: 4, connectionTimeoutMillis: 3000, statement_timeout: 5000 });
+const frontend = express.Router();
+frontend.get("/", (_req, res) => { res.sendFile(path.join(publicDir, "workspace.html")); });
+frontend.use("/assets", express.static(path.join(publicDir, "assets"), { index: false, redirect: false, dotfiles: "deny" }));
+const app = createPilotApp({
+  host: initial.host,
+  readAuthority,
+  authenticate: clerkMiddleware({ authorizedParties: [`https://${initial.host}`] }),
+  resolveIdentity: async req => {
+    const auth = getAuth(req);
+    if (!auth.userId || !auth.sessionId || auth.sessionClaims?.azp !== `https://${initial.host}`) return null;
+    const user = await clerkClient.users.getUser(auth.userId);
+    const email = user.emailAddresses.find(value => value.id === user.primaryEmailAddressId);
+    if (email?.verification?.status !== "verified") return null;
+    return { subject: auth.userId, email: email.emailAddress.toLowerCase() };
+  },
+  store: postgresPilotStore(pool),
+  frontend,
+});
+// The independently configured TLS ingress is the only intended network path.
+app.listen(port, "127.0.0.1", () => logger.info("Dedicated white-label staging pilot listening on loopback"));

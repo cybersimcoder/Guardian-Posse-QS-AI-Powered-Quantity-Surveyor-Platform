@@ -371,6 +371,8 @@ import type {
   VerigateNativeEvidence,
   VerigateOperationalEvidence,
   WhiteLabelGovernanceNoteInput,
+  WhiteLabelPilotSubmission,
+  WhiteLabelPilotWorkspace,
   WhiteLabelWorkspaceTelemetry,
   WorkspacePackageManifest,
   ZoConnection,
@@ -407,6 +409,220 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetWhiteLabelPilotWorkspaceUrl = () => {
+
+
+
+
+  return `/api/white-label-pilot/workspace`
+}
+
+export const getWhiteLabelPilotWorkspace = async ( options?: Parameters<typeof customFetch>[1]): Promise<WhiteLabelPilotWorkspace> => {
+
+  return customFetch<WhiteLabelPilotWorkspace>(getGetWhiteLabelPilotWorkspaceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWhiteLabelPilotWorkspaceQueryKey = () => {
+    return [
+    `/api/white-label-pilot/workspace`
+    ] as const;
+    }
+
+
+export const getGetWhiteLabelPilotWorkspaceQueryOptions = <TData = Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWhiteLabelPilotWorkspaceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>> = ({ signal }) => getWhiteLabelPilotWorkspace({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWhiteLabelPilotWorkspaceQueryResult = NonNullable<Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>>
+export type GetWhiteLabelPilotWorkspaceQueryError = ErrorType<void>
+
+
+
+export function useGetWhiteLabelPilotWorkspace<TData = Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWhiteLabelPilotWorkspaceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitWhiteLabelPilotEvidenceUrl = () => {
+
+
+
+
+  return `/api/white-label-pilot/evidence`
+}
+
+export const submitWhiteLabelPilotEvidence = async (whiteLabelPilotSubmission: WhiteLabelPilotSubmission, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<void>(getSubmitWhiteLabelPilotEvidenceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(whiteLabelPilotSubmission)
+  }
+);}
+
+
+
+
+
+export const getSubmitWhiteLabelPilotEvidenceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>, TError,SubmitWhiteLabelPilotEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>, TError,SubmitWhiteLabelPilotEvidenceMutationVariables, TContext> => {
+
+const mutationKey = ['submitWhiteLabelPilotEvidence'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>, SubmitWhiteLabelPilotEvidenceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitWhiteLabelPilotEvidence(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitWhiteLabelPilotEvidenceMutationResult = NonNullable<Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>>
+    export type SubmitWhiteLabelPilotEvidenceMutationBody = BodyType<WhiteLabelPilotSubmission>
+    export type SubmitWhiteLabelPilotEvidenceMutationError = ErrorType<void>
+    export type SubmitWhiteLabelPilotEvidenceMutationVariables = {data: BodyType<WhiteLabelPilotSubmission>}
+
+    export const useSubmitWhiteLabelPilotEvidence = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>, TError,SubmitWhiteLabelPilotEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>,
+        TError,
+        SubmitWhiteLabelPilotEvidenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitWhiteLabelPilotEvidenceMutationOptions(options));
+    }
+
+export const getGetWhiteLabelPilotSupportUrl = () => {
+
+
+
+
+  return `/api/white-label-pilot/support`
+}
+
+export const getWhiteLabelPilotSupport = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getGetWhiteLabelPilotSupportUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWhiteLabelPilotSupportQueryKey = () => {
+    return [
+    `/api/white-label-pilot/support`
+    ] as const;
+    }
+
+
+export const getGetWhiteLabelPilotSupportQueryOptions = <TData = Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWhiteLabelPilotSupportQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>> = ({ signal }) => getWhiteLabelPilotSupport({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWhiteLabelPilotSupportQueryResult = NonNullable<Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>>
+export type GetWhiteLabelPilotSupportQueryError = ErrorType<void>
+
+
+
+export function useGetWhiteLabelPilotSupport<TData = Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWhiteLabelPilotSupportQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListAurCustodyUrl = () => {
 

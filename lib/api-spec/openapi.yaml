@@ -48,6 +48,42 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /white-label-pilot/workspace:
+    get:
+      operationId: getWhiteLabelPilotWorkspace
+      responses:
+        "200":
+          description: Owner-only projection on the dedicated pilot host.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WhiteLabelPilotWorkspace"
+        "403":
+          description: Access denied.
+  /white-label-pilot/evidence:
+    post:
+      operationId: submitWhiteLabelPilotEvidence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WhiteLabelPilotSubmission"
+      responses:
+        "201":
+          description: Approved projection retained.
+        "403":
+          description: Source or projection not authorized.
+        "409":
+          description: Evidence identifier already retained.
+  /white-label-pilot/support:
+    get:
+      operationId: getWhiteLabelPilotSupport
+      responses:
+        "200":
+          description: Audited, time-limited diagnostic scope. Does not return customer evidence.
+        "403":
+          description: No active support grant.
   /audittrail/custody:
     get:
       operationId: listAurCustody
@@ -6815,6 +6851,47 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    WhiteLabelPilotWorkspace:
+      type: object
+      required: [workspace, hubAssigned, stage, evidence]
+      properties:
+        workspace:
+          type: object
+          required: [slug, name]
+          properties:
+            slug: { type: string }
+            name: { type: string }
+        hubAssigned: { type: boolean }
+        stage: { type: string, enum: [staging] }
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/WhiteLabelPilotEvidence"
+    WhiteLabelPilotEvidence:
+      type: object
+      required: [id, hubId, kind, outcome, observedAt, receivedAt, digest, verification]
+      properties:
+        id: { type: string }
+        hubId: { type: string }
+        kind: { type: string, enum: [installation-observation, governance-observation] }
+        outcome: { type: string, enum: [reported, incomplete] }
+        observedAt: { type: string }
+        receivedAt: { type: string }
+        digest: { type: string }
+        verification: { type: string, enum: [hub-signature-at-ingest] }
+    WhiteLabelPilotSubmission:
+      type: object
+      additionalProperties: false
+      required: [id, workspace, hubId, keyId, kind, outcome, observedAt, signature]
+      properties:
+        id: { type: string, pattern: '^[a-zA-Z0-9_-]{1,80}$' }
+        workspace: { type: string, pattern: '^[a-zA-Z0-9_-]{1,80}$' }
+        hubId: { type: string, pattern: '^[a-zA-Z0-9_-]{1,80}$' }
+        keyId: { type: string, pattern: '^[a-zA-Z0-9_-]{1,80}$' }
+        kind: { type: string, enum: [installation-observation, governance-observation] }
+        outcome: { type: string, enum: [reported, incomplete] }
+        observedAt: { type: string, format: date-time }
+        signature: { type: string, pattern: '^[a-zA-Z0-9_-]{86}$' }
     AurCustodySnapshot:
       type: object
       required: [id, createdAt, snapshotDigest, archiveSha256, bytes, receiptCount, storageMode, readbackVerified, independentCustodyVerified]
