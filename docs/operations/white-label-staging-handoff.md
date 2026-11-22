@@ -1,0 +1,66 @@
+# Dedicated white-label staging handoff
+
+**Target hostname:** `pilot-staging.guardianposse.com`  
+**Current state:** preparation only; protected-host rehearsal not witnessed.
+
+Use a new nonproduction host or a dedicated nonproduction VM approved for this
+pilot. Do not reuse the existing cloud platform pilot, the shared Replit
+deployment, the production database, or a live Hub. The hostname is approved
+for staging preparation; that does not allocate a VM, authorize recurring
+charges, or authorize a DNS change.
+
+## Approve the hosting target
+
+Record the provider and exact account/project, region, permissions, cost limit,
+authorized operator, and candidate network ranges. Inspect the target for
+resource/name collisions without changing it. Get explicit authorization
+before creating resources or changing a DNS zone. If hosted costs apply,
+include the dedicated VM/database, ingress, certificates, backups, and egress
+in the estimate; do not reuse another pilot's approval.
+
+## Stage a closed deployment
+
+1. Allocate only the approved isolated host and database. Use an isolated
+   PostgreSQL instance or dedicated managed database, separate web and
+   custodian roles, and a separate encrypted backup destination. Do not open
+   PostgreSQL or the API listener to the public network.
+2. Provision a separate staging Clerk application for the exact origin and
+   invite only synthetic identities. Keep the staging publishable key and
+   backend secret matched. Put the backend settings and dedicated database
+   URL in the approved host secret store; if delivered to the systemd
+   `EnvironmentFile`, that file must be root-managed and mode `0600`.
+3. Stage the reviewed source and locked dependencies read-only to the
+   service account. Build the Composer pilot as described in the
+   [rehearsal runbook](white-label-pilot-rehearsal.md). The example unit under
+   `scripts/cloud/white-label-staging/` assumes a qualified Node runtime and
+   the indicated dedicated directory layout. Validate the rendered unit on
+   the target before enabling it; do not install it in the shared workspace.
+4. Seed a suspended authority and separate recovery history. Keep its
+   directory root-owned and not writable by the runtime account. Confirm
+   access is closed before and after starting the loopback process.
+5. Render the ingress template with real certificate paths and narrow client
+   and synthetic-Hub CIDRs. Reject `0.0.0.0/0` and `::/0` for these access
+   rules. The template assumes Nginx directly sees clients; if a load balancer
+   is in front, enforce the client allowlist there and permit traffic to
+   Nginx only from that ingress. Never trust arbitrary forwarded headers.
+   Validate the effective config, certificate name/chain, exact Host
+   routing, and default-host denial before requesting the staging DNS change.
+6. After authorized DNS setup, witness real TLS and Clerk sign-in at
+   `https://pilot-staging.guardianposse.com`. Run all owner, Hub, evidence,
+   revocation, restore, and support checks in the rehearsal runbook. Keep the
+   pilot suspended on any failure. Record the approved DNS values only after
+   provisioning gives an actual target; no placeholder DNS record should be
+   published.
+
+## Evidence to return
+
+| Gate | Required evidence | Status at handoff |
+| --- | --- | --- |
+| Dedicated staging | Approved host, database and Clerk assignment records | Not provisioned here |
+| Protected ingress | TLS chain, allowed/denied source checks, wrong-host denial | Not witnessed |
+| Real owner sign-in | Verified synthetic owner read and wrong-account denial | Not witnessed |
+| Enrolled Hub | Approved signed synthetic projection and old-key denial | Not witnessed on host |
+| Recovery and support | Restored checkpoint, revoked credentials still denied, expired support grant denied | Not witnessed on host |
+
+No customer invitation, live Hub change, production DNS edit, or customer
+readiness decision is part of this handoff.

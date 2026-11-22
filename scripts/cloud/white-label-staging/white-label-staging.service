@@ -1,0 +1,26 @@
+[Unit]
+Description=Guardian Posse dedicated white-label staging Composer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gp-wl-staging
+Group=gp-wl-staging
+WorkingDirectory=/opt/gp-wl-staging/source/artifacts/api-server
+Environment=NODE_ENV=production
+Environment=PORT=18444
+Environment=WL_PILOT_AUTHORITY_FILE=/etc/gp-wl-staging/authority.json
+Environment=WL_PILOT_PUBLIC_DIR=/opt/gp-wl-staging/source/artifacts/sovereign-wl-composer/dist/pilot
+EnvironmentFile=/etc/gp-wl-staging/runtime.env
+ExecStart=/opt/gp-wl-staging/node/bin/node --import tsx ./src/white-label-pilot/start.ts
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
