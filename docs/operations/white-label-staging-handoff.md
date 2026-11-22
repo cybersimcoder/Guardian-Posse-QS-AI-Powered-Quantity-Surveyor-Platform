@@ -1,7 +1,7 @@
 # Dedicated white-label staging handoff
 
 **Target hostname:** `pilot-staging.guardianposse.com`  
-**Current state:** preparation only; protected-host rehearsal not witnessed.
+**Current state:** foundation running; guest access and protected-host rehearsal not witnessed.
 
 Use a new nonproduction host or a dedicated nonproduction VM approved for this
 pilot. Do not reuse the existing cloud platform pilot, the shared Replit
@@ -115,13 +115,19 @@ the time of that run. The provisioning script repeats the check before
 creating anything. No-match messages emitted alongside a permission warning
 are not evidence of absence, even when `gcloud` exits successfully.
 
-### Approved foundation, partially provisioned
+### Approved foundation, created and verified by the provisioning script
 
 The operator approved the foundation below and separately approved enabling
 the Cloud Identity-Aware Proxy API (`iap.googleapis.com`). The API was enabled
 and verified in the staging project. The operator later reported creation of
 the dedicated VPC, subnet and IAP-only firewall rule. The original apply
-stopped at the address command; neither an address nor VM was reported created.
+stopped at the address command. The corrected resume passed preflight,
+reserved the unattached regional IPv4 address and created the VM. The
+operator reported `FOUNDATION_VERIFIED` with `gp-wl-staging-vm` running on
+`us-central1-a` and no external IP on its network interface. Do not rerun
+either write mode. A boot disk warning noted that the provisioned 30 GiB disk
+is larger than the base image; confirm guest root filesystem size and the
+separate 50 GiB disk without resizing or formatting either one.
 Policy Troubleshooter found unconditional allow bindings for
 `iap.tunnelInstances.accessViaIAP` and `compute.instances.osAdminLogin`, but
 reported the overall outcome as **Unknown** for both: the current viewer
@@ -156,7 +162,7 @@ records the external policy review; the script does not grant or infer IAM
 permissions. If apply stops after starting creation, inspect the partial
 resources and charges before any retry. The script never deletes resources.
 
-For the recorded partial state only, use the updated script with
+For reference, the recorded partial state was recovered with the updated script and
 `WL_STAGING_SSH_REVIEW=allowed bash provision-foundation.sh --resume-address`.
 This mode requires the exact existing VPC, subnet and IAP rule, verifies their
 configuration, and requires the reserved address, VM and staging disks to be
@@ -168,6 +174,23 @@ This first step does not expose HTTPS, change DNS, allocate managed SQL or a
 load balancer, or modify any customer, production or live Hub settings.
 After the isolated foundation is verified, separately review application and
 database setup, backup custody, restricted TLS access and any DNS change.
+
+### Verify administrative access without changing guest storage
+
+In the reviewed operator's Cloud Shell, connect over IAP only. The CLI may
+generate or import an SSH public key with the requested short expiration;
+this does not change IAM grants. Use read-only commands in the guest:
+
+```bash
+gcloud compute ssh gp-wl-staging-vm \
+  --project=white-label-platform-515500 --zone=us-central1-a \
+  --tunnel-through-iap --ssh-key-expire-after=10m \
+  --command='printf "IAP_SSH_OK\n"; if sudo -n true; then echo OS_ADMIN_OK; else echo OS_ADMIN_NOT_VERIFIED; fi; df -h /; lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS'
+```
+
+Record IAP and administrator access separately from cloud policy and VM
+status. If this requires another API or an IAM change, stop without granting
+it. Do not format or resize disks during this probe.
 
 ## Stage a closed deployment
 
