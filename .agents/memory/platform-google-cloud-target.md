@@ -556,3 +556,14 @@ custody guard after both transfer digests had passed.
 **How to apply:** Reuse the retained checksum-verified archives by extracting
 into a fresh root-owned directory; do not relax the installer guard or
 retransfer the archives solely to repair extraction ownership.
+
+For explicit local Debian package files, isolate APT from networking rather
+than relying on `--no-download` for the actual install.
+
+**Why:** Bookworm APT's no-download branch can reject uncached local archive
+acquisition with the same fetch error used for missing external packages.
+
+**How to apply:** Verify the local package manifest and inventory, simulate
+first, then allow local file acquisition with no APT repositories and a
+separate network namespace. Do not change cloud egress or enable a
+default PostgreSQL service as an installation fallback.

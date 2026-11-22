@@ -241,8 +241,14 @@ device.
    retained archives and extracting them into a new root-owned directory
    with these flags; no SCP retry is needed. Run
    `pilot/share/install-debian-postgres.sh /absolute/path/to/deb-set` as
-   root. The helper first simulates package installation without downloads
-   or removals, then installs from local files only. It disables Debian's
+   root. The helper first simulates package installation without removals,
+   then installs from local files in an isolated network namespace with
+   no APT repositories configured. Do not use `apt-get --no-download`
+   with explicit `.deb` paths: Bookworm APT can reject its local acquisition
+   step even when all files are present. If the original command stopped
+   at `Unable to fetch some archives`, inspect package state first; the updated
+   helper's `--resume-local-apt` requires the exact retained configuration
+   and no incomplete package state. It disables Debian's
    default cluster creation and does not replace an existing policy file.
 4. Run `pilot/share/install-closed.sh --check` as root. Only if it returns
    `CLOSED_INSTALL_PREFLIGHT_OK`, run the same script with `--install` on this
