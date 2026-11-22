@@ -1,7 +1,7 @@
 # Dedicated white-label staging handoff
 
 **Target hostname:** `pilot-staging.guardianposse.com`  
-**Current state:** closed installation verified on the staging VM; protected HTTPS and customer rehearsal pending.
+**Current state:** closed installation and IP-restricted HTTPS verified; staging DNS and customer rehearsal pending.
 
 Use a new nonproduction host or a dedicated nonproduction VM approved for this
 pilot. Do not reuse the existing cloud platform pilot, the shared Replit
@@ -302,6 +302,18 @@ denied owner access, rejected the wrong HTTP host and refused the wrong TLS
 hostname. It was stopped after the checks. This preflight did not test an
 external allowlist or sign-in; IP attachment and staging DNS remain separate.
 
+### Restricted external HTTPS witnessed before DNS
+
+After approval, the operator verified the dedicated IPv4 outbound deny rule,
+the single-address TCP/443 ingress rule and the unchanged IAP SSH rule. The
+staging Nginx configuration also denied a local request from outside its
+allowlist. Only then was the reserved address attached. A Cloud Shell request
+from outside the allowlist timed out, and the approved Mac reached the
+staging hostname over trusted HTTPS using an explicit address override:
+health returned `customerReady: false`. The external test used a transient
+Nginx service, not a reboot-qualified service. This did not publish DNS,
+verify browser sign-in or permit new Clerk API egress.
+
 ### Later protected-host rehearsal
 
 1. Allocate only the approved isolated host and database. Use an isolated
@@ -341,7 +353,7 @@ external allowlist or sign-in; IP attachment and staging DNS remain separate.
 | Gate | Required evidence | Status at handoff |
 | --- | --- | --- |
 | Dedicated staging | Approved host, database and Clerk assignment records | Closed VM and database verified; staging Clerk pending |
-| Protected ingress | TLS chain, allowed/denied source checks, wrong-host denial | Not witnessed |
+| Protected ingress | TLS chain, allowed/denied source checks, wrong-host denial | Witnessed via address override; staging DNS pending |
 | Real owner sign-in | Verified synthetic owner read and wrong-account denial | Not witnessed |
 | Enrolled Hub | Approved signed synthetic projection and old-key denial | Not witnessed on host |
 | Recovery and support | Restored checkpoint, revoked credentials still denied, expired support grant denied | Not witnessed on host |
