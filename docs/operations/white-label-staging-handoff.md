@@ -31,10 +31,15 @@ do not upgrade it as part of this rehearsal. With explicit operator approval,
 the Compute Engine API was enabled and independently verified in the API
 Library and enabled-services list. Cloud Shell reported `us-central1-a` as
 `UP` and listed `e2-standard-2` (2 vCPUs, 8 GiB). This is not a capacity
-reservation. Regional quotas and resource name collisions remain unverified:
-the embedded terminal did not return usable results for those checks and the
-browser session disconnected during the read-only fallback. API enablement
-did not authorize resource creation or DNS changes.
+reservation. The operator supplied read-only Cloud Shell results showing
+zero use against Iowa limits of 200 CPUs, 24 E2 CPUs, 2,048 GiB of persistent
+disk, 8 in-use external addresses, and 24 instances. That covers the proposed
+2 vCPUs, 80 GiB of disk, one external address and one VM at the time of
+the check. The inventory reported no `gp-wl-staging` matches across instances,
+disks, addresses, networks and firewall rules. The first three lists warned
+that the `name` filter key was absent, so repeat inventory without a server-side
+name filter before any write. API enablement did not authorize resource creation
+or DNS changes.
 
 Google Cloud's [region inventory](https://cloud.google.com/regions) lists Iowa
 (`us-central1`) but does not list an Arkansas or Chicago Compute Engine
@@ -78,8 +83,9 @@ gcloud compute regions describe "$region" --project="$project" --quiet --format=
     [.metric, .limit, .usage] | @tsv'
 for resource in instances disks addresses networks firewall-rules; do
   printf '\n%s name matches:\n' "$resource"
-  gcloud compute "$resource" list --project="$project" --quiet \
-    --filter='name~^gp-wl-staging' --format='value(name)'
+  names=$(gcloud compute "$resource" list --project="$project" --quiet --format=json |
+    jq -r '.[] | .name | select(startswith("gp-wl-staging"))')
+  printf '%s\n' "${names:-no matches}"
 done
 ```
 
@@ -88,6 +94,24 @@ checks do not guarantee capacity at allocation time. Project policies and
 effective provisioning permissions still require review; the batch does not
 give or change permissions. Share only project/status and resource-check
 results; do not share credentials or billing account identifiers.
+
+### Foundation proposed for explicit approval
+
+Create only a dedicated custom VPC and Iowa subnet, one Debian VM
+(`gp-wl-staging-vm`, `e2-standard-2`, `us-central1-a`), a 30 GiB balanced boot
+disk, a separate 50 GiB balanced data disk, and one regional static IPv4
+address. Attach no VM service account. Keep direct public inbound traffic
+blocked; restrict administrative SSH to IAP and existing authorized OS Login
+permissions, without new IAM grants or additional API enablement. Confirm that
+this access path is available before allocating the VM. Do not attach resources
+to the default network. If an existing name collides or the project requires
+policy, IAM, billing, or API changes beyond the approval, stop rather than
+reusing resources or escalating access.
+
+This first step does not expose HTTPS, change DNS, allocate managed SQL or a
+load balancer, or modify any customer, production or live Hub settings.
+After the isolated foundation is verified, separately review application and
+database setup, backup custody, restricted TLS access and any DNS change.
 
 ## Stage a closed deployment
 
