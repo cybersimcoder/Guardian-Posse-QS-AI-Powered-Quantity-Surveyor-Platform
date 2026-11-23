@@ -3,6 +3,8 @@ import { Link, useLocation, useSearch } from "wouter";
 import { ArrowRight, ClipboardCheck, Database, FolderOpen, LockKeyhole, Network } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ReceiverQualificationPanel from "./ReceiverQualificationPanel";
+import RouteGuide from "./RouteGuide";
+import CollectionDirectory from "./CollectionDirectory";
 
 const sections = [
   { value: "collection", label: "Collect evidence", icon: Database },
@@ -56,6 +58,7 @@ export default function EvidenceCollectionWorkspace({ intake, documents, custody
       <p className="rounded-md border-l-2 border-primary bg-card px-4 py-3 text-sm text-muted-foreground">
         Collected is not verified. Verified is not accepted. Accepted evidence is not execution authority.
       </p>
+      <RouteGuide path="/evidence-collection-center" />
       <Tabs value={section} onValueChange={change}>
         <TabsList aria-label="Evidence collection workflows" className="grid h-auto w-full grid-cols-2 gap-1.5 border border-border bg-card p-1.5 lg:grid-cols-4">
           {sections.map(({ value, label, icon: Icon }) => (
@@ -70,6 +73,7 @@ export default function EvidenceCollectionWorkspace({ intake, documents, custody
             <WorkspaceLink href="/cmmc-l2" title="CMMC collection workspace" primary>Gather practice-specific artifacts without turning collection status into a compliance determination.</WorkspaceLink>
             <WorkspaceLink href="/collect" title="Cybersecurity sources">Inspect collected artifacts for an authorized project and pilot. Sign-in required.</WorkspaceLink>
           </section>
+          <section aria-label="Collection directory"><h2 className="mb-3 text-base font-semibold">Collection directory</h2><CollectionDirectory /></section>
           <details className="rounded-xl border border-card-border bg-card p-5">
             <summary className="font-medium cursor-pointer">Native signed-receipt intake</summary><div className="mt-5">{intake}</div>
           </details>

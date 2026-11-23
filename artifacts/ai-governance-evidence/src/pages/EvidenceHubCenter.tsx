@@ -10,6 +10,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { getApiBase, apiHeaders } from '@/lib/api';
+import { classifyHubStatus } from '@/lib/evidenceRoutes';
+import RouteGuide from '@/components/RouteGuide';
 import {
   Shield, FileSpreadsheet, Loader2, ExternalLink,
   CheckCircle2, AlertTriangle, TrendingUp, Download,
@@ -189,7 +191,7 @@ function HubCard({ hub, status, loading }: {
             {/* Score bar */}
             <div>
               <div className="flex justify-between items-center mb-1">
-                <span className="text-[11px] text-muted-foreground">Posture Score</span>
+                <span className="text-[11px] text-muted-foreground">Catalogue mapping</span>
                 <span className="text-sm font-bold font-mono" style={{ color: barColor }}>{score}%</span>
               </div>
               <div className="h-2 bg-muted rounded-full overflow-hidden">
@@ -221,7 +223,7 @@ function HubCard({ hub, status, loading }: {
             )}
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground italic">Sign in to load live status</p>
+          <p className="text-xs text-muted-foreground italic">Status unavailable — see notice above</p>
         )}
 
         {/* Family tags */}
@@ -289,6 +291,8 @@ export default function EvidenceHubCenter() {
     }
   }
 
+  const [failures, setFailures] = useState<Record<string, string | null>>({});
+  const [reload, setReload] = useState(0);
   useEffect(() => {
     HUBS.forEach(async hub => {
       try {
@@ -296,19 +300,18 @@ export default function EvidenceHubCenter() {
           `${getApiBase()}/api/${hub.endpoint}/status`,
           { headers: apiHeaders() },
         );
-        if (res.ok) {
-          const data = await res.json() as HubStatus & { ok: boolean };
-          setStatuses(s => ({ ...s, [hub.id]: data }));
-        } else {
-          setStatuses(s => ({ ...s, [hub.id]: null }));
-        }
+        const data = res.ok ? await res.json() as HubStatus : undefined;
+        const result = classifyHubStatus(res.status, data);
+        setFailures(f => ({ ...f, [hub.id]: result.kind === 'ok' ? null : result.kind === 'error' ? result.message : result.kind === 'signed-out' ? 'Sign in to load catalogue status' : 'Your account cannot read this catalogue' }));
+        setStatuses(s => ({ ...s, [hub.id]: result.kind === 'ok' ? result.data : null }));
       } catch {
+        setFailures(f => ({ ...f, [hub.id]: 'Catalogue status request failed' }));
         setStatuses(s => ({ ...s, [hub.id]: null }));
       } finally {
         setLoading(l => ({ ...l, [hub.id]: false }));
       }
     });
-  }, []);
+  }, [reload]);
 
   async function downloadCrosswalk() {
     setCrosswalkDl(true);
@@ -396,19 +399,19 @@ export default function EvidenceHubCenter() {
             {[
               {
                 icon: <TrendingUp className="w-4 h-4" />,
-                label: 'Average Posture Score',
+                label: 'Average catalogue mapping %',
                 value: avgScore != null ? `${avgScore}%` : '—',
                 color: avgScore != null && avgScore >= 90 ? 'text-emerald-400' : 'text-yellow-400',
               },
               {
                 icon: <CheckCircle2 className="w-4 h-4" />,
-                label: 'Total Controls Tracked',
+                label: 'Catalogue requirements listed',
                 value: totalControls.toLocaleString(),
                 color: 'text-sky-400',
               },
               {
                 icon: <AlertTriangle className="w-4 h-4" />,
-                label: 'Open POA&M Items',
+                label: 'Catalogue items not marked met',
                 value: totalPoam.toLocaleString(),
                 color: totalPoam > 0 ? 'text-yellow-400' : 'text-emerald-400',
               },
@@ -429,6 +432,20 @@ export default function EvidenceHubCenter() {
             ))}
           </div>
         )}
+
+        <div className="mb-6 space-y-3">
+          <p className="rounded-md border-l-2 border-amber-500 bg-card px-4 py-3 text-xs text-muted-foreground" data-testid="text-catalogue-disclaimer">
+            These figures come from each framework's static reference catalogue, not from your collected or reviewed evidence. They are not an assessment score.
+            Frameworks that failed to load are excluded from the totals and listed below.
+          </p>
+          {HUBS.some(h => failures[h.id]) && (
+            <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md border border-amber-500/40 bg-card px-4 py-3 text-xs text-amber-300" data-testid="status-hub-failures">
+              <span>{HUBS.filter(h => failures[h.id]).map(h => `${h.id}: ${failures[h.id]}`).join(' · ')}</span>
+              <button data-testid="button-retry-hub-status" className="underline" onClick={() => { setLoading(Object.fromEntries(HUBS.map(h => [h.id, true]))); setReload(r => r + 1); }}>Retry</button>
+            </div>
+          )}
+          <RouteGuide path="/evidence-hub" />
+        </div>
 
         {/* Framework cards grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">

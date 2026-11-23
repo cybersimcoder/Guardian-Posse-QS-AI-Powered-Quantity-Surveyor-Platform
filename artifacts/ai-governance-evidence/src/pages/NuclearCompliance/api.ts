@@ -204,11 +204,13 @@ export const useCollectionProjects = () => {
   retry: false
 }); };
 
-export const useCollectionArtifacts = (projectId: number | null) => useQuery({
-  queryKey: ['nuclear', 'collection-artifacts', projectId],
+export const useCollectionArtifacts = (projectId: number | null) => {
+  const scope = useSessionScope();
+  return useQuery({
+  queryKey: ['nuclear', 'collection-artifacts', scope, projectId],
   queryFn: () => apiFetch(`/cmmc-hub/evidence/artifacts?projectId=${projectId}`),
-  enabled: !!projectId, retry: false, staleTime: 15_000
-});
+  enabled: scope !== 'anonymous' && !!projectId, retry: false, staleTime: 0
+}); };
 
 export const useOwnProposals = (projectId: number | null) => useQuery({
   queryKey: ['nuclear', 'broker', 'own-proposals', projectId],

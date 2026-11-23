@@ -65,6 +65,9 @@ import FrameworkOperations from '@/pages/FrameworkOperations';
 import ReportStudio from '@/pages/ReportStudio';
 import GeospatialIntegration from '@/pages/GeospatialIntegration';
 import ConnectionFabric from '@/pages/ConnectionFabric';
+import EvidenceOrientation from '@/pages/EvidenceOrientation';
+import EvidenceWorkspace from '@/pages/EvidenceWorkspace';
+import PlatformReadiness from '@/pages/PlatformReadiness';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
@@ -862,6 +865,11 @@ function Router({ clerkMode = false }: { clerkMode?: boolean }) {
         <Route path="/project-governance">
           {() => <AuthRoute clerk={clerkMode} component={ProjectGovernance} />}
         </Route>
+        <Route path="/evidence" component={EvidenceOrientation} />
+        <Route path="/evidence/workspace">
+          {() => <AuthRoute clerk={clerkMode} component={EvidenceWorkspace} />}
+        </Route>
+        <Route path="/platform-readiness" component={PlatformReadiness} />
         <Route path="/registry" component={Registry} />
         <Route path="/packages" component={Packages} />
         <Route path="/verticals" component={Verticals} />
@@ -870,16 +878,22 @@ function Router({ clerkMode = false }: { clerkMode?: boolean }) {
           {() => <AuthRoute clerk={clerkMode} component={Collect} />}
         </Route>
         <Route path="/packs" component={RelayPacks} />
-        <Route path="/evidence-collection-center" component={EvidenceCollectionCenter} />
+        <Route path="/evidence-collection-center">
+          {() => <AuthRoute clerk={clerkMode} component={EvidenceCollectionCenter} />}
+        </Route>
         <Route path="/fedramp" component={FedRampEvidence} />
         <Route path="/nerc-cip" component={NercCipEvidence} />
         <Route path="/nist-ai-rmf" component={NistAiRmf} />
         <Route path="/soc2" component={Soc2Evidence} />
         <Route path="/buying-triggers" component={BuyingTriggers} />
         <Route path="/compliance-overview" component={ComplianceOverview} />
-        <Route path="/evidence-hub" component={EvidenceHubCenter} />
+        <Route path="/evidence-hub">
+          {() => <AuthRoute clerk={clerkMode} component={EvidenceHubCenter} />}
+        </Route>
         <Route path="/hipaa" component={HipaaEvidence} />
-        <Route path="/cmmc-l2" component={CmmcEvidence} />
+        <Route path="/cmmc-l2">
+          {() => <AuthRoute clerk={clerkMode} component={CmmcEvidence} />}
+        </Route>
         <Route path="/cmmc-monitor" component={CmmcMonitor} />
         <Route path="/score/:token" component={CmmcScoreCard} />
         <Route path="/nuclear-compliance">

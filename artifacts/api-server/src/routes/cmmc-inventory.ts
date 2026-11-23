@@ -21,11 +21,22 @@
 import { Router, Request, Response } from "express";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
-import { requireAuth } from "../middleware/security.js";
+import { requireAuth, getUserEmail } from "../middleware/security.js";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import OpenAI from "openai";
 
 const router = Router();
+// Legacy rows intentionally retain NULL ownership. A device label or admin role
+// cannot establish custody of a historical inventory.
+router.use(requireAuth, (req, res, next) => {
+  const owner = getUserEmail(req);
+  if (!owner || owner.startsWith("unverified:")) {
+    res.status(401).json({ error: "verified_owner_required" }); return;
+  }
+  res.locals.inventoryOwner = owner;
+  res.setHeader("Cache-Control", "private, no-store");
+  next();
+});
 
 // ── Services / packages that raise CM.L2-3.4.6 / 3.4.7 flags ────────────────
 const SUSPICIOUS_SERVICES = [
@@ -98,8 +109,8 @@ router.post("/report", requireAuth, async (req: Request, res: Response) => {
     await pool.query(
       `INSERT INTO cmmc_inventory_scans
          (pi_id, pi_hostname, pi_ip, hardware_json, software_json, services_json,
-          pending_updates, cmmc_flags, crta_tag, crta_prev_tag, scanned_at, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,NOW(),NOW())`,
+           pending_updates, cmmc_flags, crta_tag, crta_prev_tag, owner_email, scanned_at, created_at)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),NOW())`,
       [
         piId,
         piHostname ?? null,
@@ -111,6 +122,7 @@ router.post("/report", requireAuth, async (req: Request, res: Response) => {
         JSON.stringify(cmmcFlags),
         crtaTag,
         prevCrtaTag ?? null,
+        res.locals.inventoryOwner,
       ],
     );
     console.log(`[cmmc-inventory] ${piId}: ${software?.count ?? 0} pkgs, ${svcList.length} svcs, ${updates} pending updates · crta:${crtaTag.slice(0, 12)}…`);
@@ -131,8 +143,9 @@ router.get("/scans", requireAuth, async (_req: Request, res: Response) => {
          crta_tag, scanned_at,
          COALESCE((software_json->>'count')::int, 0) AS package_count,
          COALESCE(jsonb_array_length(services_json), 0) AS service_count
-       FROM cmmc_inventory_scans
+       FROM cmmc_inventory_scans WHERE owner_email = $1
        ORDER BY pi_id, scanned_at DESC`,
+      [res.locals.inventoryOwner],
     );
     res.json({ scans: rows });
   } catch (err: any) {
@@ -145,8 +158,8 @@ router.get("/scans", requireAuth, async (_req: Request, res: Response) => {
 router.get("/scans/:piId/detail", requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query(
-      `SELECT * FROM cmmc_inventory_scans WHERE pi_id = $1 ORDER BY scanned_at DESC LIMIT 1`,
-      [req.params.piId],
+      `SELECT * FROM cmmc_inventory_scans WHERE pi_id = $1 AND owner_email = $2 ORDER BY scanned_at DESC LIMIT 1`,
+      [req.params.piId, res.locals.inventoryOwner],
     );
     if (!rows[0]) { res.status(404).json({ error: "scan_not_found" }); return; }
     res.json({ scan: rows[0] });
@@ -164,8 +177,8 @@ router.get("/scans/:piId/history", requireAuth, async (req: Request, res: Respon
               crta_tag, scanned_at,
               COALESCE((software_json->>'count')::int, 0) AS package_count,
               COALESCE(jsonb_array_length(services_json), 0) AS service_count
-       FROM cmmc_inventory_scans WHERE pi_id = $1 ORDER BY scanned_at DESC LIMIT 20`,
-      [req.params.piId],
+        FROM cmmc_inventory_scans WHERE pi_id = $1 AND owner_email = $2 ORDER BY scanned_at DESC LIMIT 20`,
+      [req.params.piId, res.locals.inventoryOwner],
     );
     res.json({ history: rows });
   } catch (err: any) {
@@ -178,8 +191,8 @@ router.get("/scans/:piId/history", requireAuth, async (req: Request, res: Respon
 router.post("/analyze/:scanId", requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query(
-      `SELECT * FROM cmmc_inventory_scans WHERE id = $1`,
-      [parseInt(String(req.params.scanId), 10)],
+      `SELECT * FROM cmmc_inventory_scans WHERE id = $1 AND owner_email = $2`,
+      [parseInt(String(req.params.scanId), 10), res.locals.inventoryOwner],
     );
     if (!rows[0]) { res.status(404).json({ error: "scan_not_found" }); return; }
     const scan = rows[0];
@@ -234,8 +247,8 @@ Be direct. Reference actual scan findings. No generic text.`;
     const narrative = completion.choices[0]?.message?.content ?? "Analysis unavailable — no local AI model found. Install Ollama with llama3.2 to enable offline analysis.";
 
     await pool.query(
-      `UPDATE cmmc_inventory_scans SET ai_narrative = $1 WHERE id = $2`,
-      [narrative, scan.id],
+      `UPDATE cmmc_inventory_scans SET ai_narrative = $1 WHERE id = $2 AND owner_email = $3`,
+      [narrative, scan.id, res.locals.inventoryOwner],
     );
 
     res.json({ ok: true, narrative, scanId: scan.id });
@@ -249,8 +262,8 @@ Be direct. Reference actual scan findings. No generic text.`;
 router.get("/export/:piId", requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query(
-      `SELECT * FROM cmmc_inventory_scans WHERE pi_id = $1 ORDER BY scanned_at DESC LIMIT 1`,
-      [req.params.piId],
+      `SELECT * FROM cmmc_inventory_scans WHERE pi_id = $1 AND owner_email = $2 ORDER BY scanned_at DESC LIMIT 1`,
+      [req.params.piId, res.locals.inventoryOwner],
     );
     if (!rows[0]) { res.status(404).json({ error: "scan_not_found" }); return; }
     const filename = `cmmc-inventory-${req.params.piId}-${new Date().toISOString().slice(0, 10)}.json`;

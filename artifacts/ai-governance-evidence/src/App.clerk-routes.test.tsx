@@ -143,11 +143,12 @@ describe('configured Clerk routes', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
     fireEvent.click(screen.getByTestId('link-mobile-Review & verify'));
     expect(window.location.search).toBe('?tab=governance');
-    expect(screen.getByRole('tab', { name: 'Governance & review' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.queryByRole('tab', { name: 'Governance & review' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Sign in required' })).toBeTruthy();
     expect(screen.getByTestId('link-nav-Review & verify').getAttribute('aria-current')).toBe('location');
     expect(screen.queryByRole('navigation', { name: 'Evidence workflows' })).toBeNull();
 
-    fireEvent.click(screen.getByTestId('link-workspace-projects'));
+    fireEvent.click(screen.getByTestId('link-nav-Projects'));
     expect(window.location.pathname).toBe('/ai-governance-evidence/dashboard');
     expect(await screen.findByRole('heading', { name: 'Sign in required' })).toBeTruthy();
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();

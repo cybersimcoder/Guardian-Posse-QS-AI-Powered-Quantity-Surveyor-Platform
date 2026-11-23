@@ -14,6 +14,9 @@ export const SUPPORT_NAV: { title: string; items: NavItem[] }[] = [
   {
     title: 'Workspace',
     items: [
+      { label: 'Evidence workspace', href: '/evidence/workspace' },
+      { label: 'How evidence works', href: '/evidence' },
+      { label: 'Platform readiness', href: '/platform-readiness' },
       { label: 'Project governance', href: '/project-governance' },
       { label: 'AI Governor', href: '/ai-governor' },
       { label: 'Nuclear compliance', href: '/nuclear-compliance' },

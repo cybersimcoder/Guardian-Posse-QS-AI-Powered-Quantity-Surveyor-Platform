@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import RouteGuide from '@/components/RouteGuide';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -507,6 +508,8 @@ export default function Dashboard() {
           </motion.div>
         </div>
       </section>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"><RouteGuide path="/dashboard" /></div>
 
       {isLoading && (
         <div className="flex items-center justify-center py-32 gap-3 text-muted-foreground">
