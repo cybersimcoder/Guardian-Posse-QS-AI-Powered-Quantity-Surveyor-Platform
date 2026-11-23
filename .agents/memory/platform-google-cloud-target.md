@@ -585,3 +585,17 @@ the installed schema or serving assets.
 program tree and check access as the service identity. Preserve configuration
 secrets and private staging modes. After storage initialization, resume from
 observed disk and database state; never rerun the formatter.
+
+The operator identified `white-label-platform-515500` as the customer
+white-label cloud project and wants to evaluate PCM RTOS on a bare-metal
+network, prioritizing "fast and secure." This is an evaluation request, not
+a selected machine type or purchase authorization.
+
+**Why:** The supplied Google Console project link resolves the intended
+project but does not establish its installed services, region, permissions,
+customer admission or hardware compatibility.
+
+**How to apply:** Compare cloud hosting with customer-local execution before
+provisioning. Distinguish dedicated-server Linux hosting of the POSIX runtime
+from a native RTOS hardware port and deterministic network timing. Do not
+replace the existing deployment or infer CUI authorization from the link.
