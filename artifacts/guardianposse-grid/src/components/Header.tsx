@@ -5,6 +5,7 @@ import { Link } from 'wouter';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import BreadcrumbBar from '@/components/BreadcrumbBar';
 import { Menu, X, ChevronDown, ExternalLink } from 'lucide-react';
+import { Trefoil } from '@workspace/brand-tokens/Trefoil';
 
 // ─── Data types ───────────────────────────────────────────────────────────────
 type NavItem    = { label: string; href: string; desc: string; external?: boolean };
@@ -250,7 +251,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
   return (
     <>
       <motion.header
-        className="gp-qs-brand fixed top-0 left-0 right-0 z-50"
+        className="gp-qs-brand gp-nuclear-brand fixed top-0 left-0 right-0 z-50"
         style={{ borderBottom }}
       >
         {/* Background layer — absolute, behind content via z-[-1] so it never
@@ -262,6 +263,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
           aria-hidden="true"
         />
         <div className="pcm-header-bg" aria-hidden="true" />
+        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-[color:var(--gp-lsoa-green)] pointer-events-none" aria-hidden="true" data-testid="header-green-rule" />
         <div className="relative z-[1] container mx-auto px-6 flex flex-col">
 
           {/* ── Utility bar ─────────────────────────────────────────────────── */}
@@ -304,9 +306,9 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
                   <span className="text-cyan-300"> Grid</span>
                 </span>
                 <div className="flex items-center gap-1 mt-[3px]">
-                  <span className="text-[11px] font-medium" style={{ color: '#00E5FF' }}>VeriGate</span>
+                  <span className="text-[11px] font-medium text-[color:var(--gp-lsoa-green-soft)]">VeriGate</span>
                   <span className="text-[11px] text-muted-foreground/50">×</span>
-                  <span className="text-[11px] font-medium" style={{ color: '#F2A900' }}>Guardian Posse Nucleus</span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium" style={{ color: 'var(--gp-nuclear-yellow)' }}><Trefoil size={11} />Guardian Posse Nucleus</span>
                 </div>
               </div>
             </a>
@@ -325,7 +327,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
                     type="button"
                     onClick={() => openMenu === menu.id ? setOpenMenu(null) : openMenuWithPos(menu.id)}
                     aria-expanded={openMenu === menu.id}
-                    className="flex items-center gap-1 hover:text-primary transition-colors whitespace-nowrap focus:outline-none"
+                    className="gp-control flex items-center gap-1 text-base hover:text-primary transition-colors whitespace-nowrap"
                   >
                     {menu.label}
                     {menu.sup && (
@@ -339,7 +341,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
               <Link href="/team"    className="hover:text-primary transition-colors whitespace-nowrap">Team</Link>
               <Link
                 href="/contact"
-                className="text-foreground hover:text-primary transition-colors border border-border/70 hover:border-primary/50 px-4 py-1.5 rounded whitespace-nowrap"
+                className="gp-control inline-flex items-center text-foreground hover:text-primary transition-colors border border-primary/60 px-4 py-1.5 rounded whitespace-nowrap"
               >
                 Contact
               </Link>
@@ -347,13 +349,13 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
                 <>
                   <button
                     onClick={() => openSignIn({})}
-                    className="text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+                    className="gp-control text-slate-200 hover:text-foreground transition-colors whitespace-nowrap"
                   >
                     {localIdentity ? "Local account" : "Sign in"}
                   </button>
                   <button
                     onClick={() => openSignUp({})}
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors px-4 py-1.5 rounded font-semibold whitespace-nowrap"
+                    className="gp-control bg-primary text-primary-foreground hover:bg-primary/90 transition-colors px-4 py-1.5 rounded font-semibold whitespace-nowrap"
                   >
                     {localIdentity ? "Account setup" : "Sign up"}
                   </button>
@@ -363,7 +365,8 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
 
             {/* Mobile hamburger */}
             <button
-              className="xl:hidden text-foreground hover:text-primary transition-colors p-2"
+              className="gp-control-icon xl:hidden text-foreground hover:text-primary transition-colors p-2"
+              aria-label="Open navigation menu"
               onClick={() => setMobileOpen(true)}
             >
               <Menu className="w-6 h-6" />
@@ -392,7 +395,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.15 }}
-                className="fixed border border-border bg-background/98 backdrop-blur-sm rounded-xl shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9)] z-[9999] overflow-hidden pcm-panel-bg"
+                className="gp-nuclear-brand fixed border border-border bg-background/98 backdrop-blur-sm rounded-xl shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9)] z-[9999] overflow-hidden pcm-panel-bg"
                 style={{
                   width: `${activeMenu.width}px`,
                   top:  pos?.top  ?? 88,
@@ -508,7 +511,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-0 z-[100] bg-background flex flex-col overflow-y-auto pcm-panel-bg"
+            className="gp-nuclear-brand fixed inset-0 z-[100] bg-background flex flex-col overflow-y-auto pcm-panel-bg"
           >
             {/* Header */}
             <div className="container mx-auto px-6 h-16 flex items-center justify-between border-b border-border/50 shrink-0">
@@ -518,7 +521,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
                 </div>
                 <div className="text-[13px] text-cyan-200/80 mt-0.5">VeriGate Platform</div>
               </div>
-              <button className="text-foreground hover:text-primary transition-colors p-2" onClick={() => setMobileOpen(false)}>
+              <button className="gp-control-icon text-foreground hover:text-primary transition-colors p-2" aria-label="Close navigation menu" onClick={() => setMobileOpen(false)}>
                 <X className="w-6 h-6" />
               </button>
             </div>

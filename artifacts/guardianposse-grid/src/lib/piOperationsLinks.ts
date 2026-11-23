@@ -1,6 +1,7 @@
 // Single source of truth for Pi operation destinations. Grid routes are verified
 // against App.tsx (/pi-fleet, /installer-pi); QS routes are root-mounted siblings
 // and must be reached with plain document anchors, never wouter Link.
+import { PROJECT_PATH } from "@workspace/brand-tokens/brand-baseline";
 export type PiBridgeKind = "telemetry" | "fleet" | "install" | "enroll" | "operate";
 export interface PiBridgeLink {
   id: string;
@@ -21,6 +22,8 @@ export const KIND_LABEL: Record<PiBridgeKind, string> = {
 };
 
 export const PI_BRIDGE_LINKS: PiBridgeLink[] = [
+  { id: "qs-projects", label: "Start a project", kind: "operate", app: "qs", path: PROJECT_PATH[0].href,
+    desc: "Open the QS project workspace. Local installations use your configured QS address.", auth: "QS sign-in required" },
   { id: "grid-fleet", label: "Pi Fleet dashboard", kind: "fleet", app: "grid", path: "/pi-fleet",
     desc: "Signed presence, evidence panels and the Add a Pi enrollment wizard for your account.", auth: "Sign-in required for fleet data" },
   { id: "grid-installer", label: "InstallerPi simulation", kind: "install", app: "grid", path: "/installer-pi",

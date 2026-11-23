@@ -38,6 +38,17 @@ white-label identities, and keep brand yellow/green distinct from operational
 warning/success meanings. Document consistency must not wait for every app's
 visual rollout.
 
+Cross-platform branding acceptance must cover the signed-out entry experience
+separately from the protected workspace.
+
+**Why:** Updating a protected homepage can leave the actual first-visitor screen
+on a different palette. A successful component test does not show which screen
+an unauthenticated browser renders.
+
+**How to apply:** Inspect the real public entry route and the authorized-workspace
+components separately. Keep authentication in place and explicitly disclose any
+signed-in visual checks that were not performed.
+
 **How to apply:** Work backward from a complete customer journey and its
 requirements. Implement independent workstreams in parallel, then verify their
 integration. Do not confuse this planning approach with neural-model training.

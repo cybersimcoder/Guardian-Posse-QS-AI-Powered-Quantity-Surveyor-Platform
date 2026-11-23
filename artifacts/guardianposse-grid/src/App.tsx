@@ -11,6 +11,7 @@ import { ShieldCheck, Lock, LogIn, UserPlus } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { API_BASE, LOCAL_HUB_MODE } from "@/lib/api";
+import { Trefoil } from "@workspace/brand-tokens/Trefoil";
 import { LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 
 // ── Lazy page imports — each loads only when its route is visited ─────────────
@@ -350,7 +351,7 @@ function Router() {
     <>
       <ScrollToTop />
       <Header clerkEnabled={!usesLocalGridIdentity() && !!clerkPubKey} />
-      <div className="pt-20 md:pt-32">
+      <div className="pt-24 md:pt-32">
         <Suspense fallback={<PageLoader />}>
           <Switch>
             <Route path="/exec-deck" component={ExecDeck} />
@@ -726,16 +727,16 @@ function isPublicPath() {
 export function SignedOutWelcome({ onSignIn, onSignUp }: { onSignIn: () => void; onSignUp: () => void }) {
   const reduce = useReducedMotion();
   return (
-    <div className="gp-welcome fixed inset-0 overflow-y-auto flex flex-col items-center p-6" data-testid="signed-out-welcome">
+    <div className="gp-welcome gp-nuclear-brand fixed inset-0 overflow-y-auto flex flex-col items-center p-6" data-testid="signed-out-welcome">
       <motion.div className="relative z-10 my-auto shrink-0 w-full max-w-md flex flex-col items-center gap-7 text-center py-6"
         initial={reduce ? false : { opacity: 0, y: 12 }} animate={reduce ? undefined : { opacity: 1, y: 0 }}
         transition={reduce ? undefined : { duration: 0.4, ease: "easeOut" }}>
         <div className="flex flex-col items-center gap-4">
           <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="Guardian Posse" className="w-20 h-20 object-contain" />
           <div>
-            <div className="gp-welcome-brand mb-2">Guardian Posse Grid</div>
+            <div className="gp-welcome-brand mb-2 inline-flex items-center gap-2"><Trefoil size={20} />Guardian Posse Grid</div>
             <h1 className="gp-welcome-title">
-              AI governance and <span className="text-cyan-300">AI cybersecurity</span>
+              AI governance and <span className="gp-welcome-accent">AI cybersecurity</span>
             </h1>
             <p className="mt-3 text-base text-slate-300 leading-relaxed">
               Welcome back. Sign in to open your Grid workspace, Pi operations and Nucleus PCM tools.
@@ -743,7 +744,7 @@ export function SignedOutWelcome({ onSignIn, onSignUp }: { onSignIn: () => void;
           </div>
         </div>
         <div className="gp-welcome-note w-full text-left">
-          <div className="flex items-center gap-2 text-cyan-200 text-sm font-semibold mb-1">
+          <div className="gp-welcome-note-title flex items-center gap-2 text-sm font-semibold mb-1">
             <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
             Access is monitored and logged
           </div>

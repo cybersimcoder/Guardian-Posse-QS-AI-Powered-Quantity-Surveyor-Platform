@@ -16,6 +16,7 @@ import { PageMeta } from "@/components/PageMeta";
 import DeploymentShowcaseModal, { type ShowcaseCard } from "@/components/DeploymentShowcaseModal";
 import { PiOperationsBridge } from "@/components/PiOperationsBridge";
 import GpStackModal from "@/components/GpStackModal";
+import { ProjectPath } from "@workspace/brand-tokens/ProjectPath";
 
 const BASE = import.meta.env.BASE_URL ?? "/";
 const API_BASE = (import.meta.env.VITE_API_BASE as string) ?? "";
@@ -380,7 +381,7 @@ export default function Home() {
         description="Deploy chain-provable AI governance, video encoding, threat detection, and secure relay on any hardware. White label ready. Pi-native."
       />
 
-      <div className="gp-qs-brand gp-qs-surface min-h-screen text-foreground">
+      <div className="gp-qs-brand gp-qs-surface gp-nuclear-brand min-h-[100dvh] text-foreground">
         <Hero />
 
         {/* ── GP Stack trigger banner ──────────────────────────── */}
@@ -400,6 +401,18 @@ export default function Home() {
             </button>
           </div>
         </div>
+
+        <section className="gp-nuclear-brand border-b border-[color:var(--gp-nuclear-rule)] bg-[#0f172a]" data-testid="grid-project-path">
+          <div className="max-w-6xl mx-auto px-4 py-12">
+            {LOCAL_HUB_MODE ? (
+              <p className="gp-scope-note" data-testid="text-local-project-path">
+                This is a local Hub. Projects, approved inputs and review evidence are managed in Guardian QS on this Hub. <a href={`${BASE}installer-pi#pi-operations`} className="underline underline-offset-4">Open sibling workspaces through QS Hub</a>.
+              </p>
+            ) : (
+              <ProjectPath heading="Projects first. Tools serve the project." />
+            )}
+          </div>
+        </section>
 
         <PiOperationsBridge />
 

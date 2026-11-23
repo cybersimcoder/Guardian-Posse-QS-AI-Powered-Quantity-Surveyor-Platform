@@ -5,6 +5,8 @@ import { ShieldCheck, ShieldX, Clock, Download, Play, RefreshCw, FileJson, Alert
 import { ExecutionTimeline, SurveyCalculation, parsePayload, readNuclear } from "@/components/governance-telemetry/execution-timeline";
 import { verifyOfficeDemoRun, type RunVerification } from "@/lib/office-demo-verifier";
 import { downloadOfficeEvidence } from "@/lib/office-evidence-download";
+import { Trefoil } from "@workspace/brand-tokens/Trefoil";
+import { MARSSIM_SCOPE_NOTE } from "@workspace/brand-tokens/brand-baseline";
 
 const STORAGE_KEY = "gp.nuclear-governance.last-run.v1";
 
@@ -131,12 +133,12 @@ export default function OfficeGovernanceDemo() {
   }, [run, verification]);
 
   return (
-    <div className="evidence-brand min-h-[100dvh] bg-background text-foreground" data-testid="page-office-governance-demo">
+    <div className="evidence-brand gp-nuclear-brand min-h-[100dvh] bg-background text-foreground" data-testid="page-office-governance-demo">
       <div className="mx-auto max-w-6xl px-5 py-12 md:py-16">
         {/* Header */}
-        <header className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-end border-b border-border/60 pb-10">
+        <header className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-end gp-green-chrome pb-10">
           <div>
-            <p className="text-xs font-semibold tracking-[0.18em] uppercase text-secondary mb-4">Governance Telemetry</p>
+            <p className="gp-nuclear-eyebrow mb-4"><Trefoil size={22} /> Governance Telemetry</p>
             <h1 className="text-3xl md:text-5xl font-semibold leading-[1.05]">
               Radiological record access,<br />
               <span className="text-primary">logged, signed and chained.</span>
@@ -161,6 +163,14 @@ export default function OfficeGovernanceDemo() {
             </details>
           </div>
         </header>
+
+        <div className="mt-8 grid gap-4 md:grid-cols-[1.4fr_1fr]">
+          <p className="gp-scope-note" data-testid="text-marssim-scope">{MARSSIM_SCOPE_NOTE}</p>
+          <nav aria-label="Where this fits in a project" className="rounded-lg border border-border bg-card p-4 text-base">
+            <p className="font-semibold mb-2">Where this fits in a project</p>
+            <p className="text-slate-300">This page shows step 4, human review and evidence. <a href="/" data-testid="link-project-path-home" className="text-[color:var(--gp-lsoa-green-soft)] underline underline-offset-4">See the full project path</a>.</p>
+          </nav>
+        </div>
 
         {/* Run control */}
         <section className="py-10 flex flex-col md:flex-row md:items-center gap-5 justify-between" aria-live="polite">

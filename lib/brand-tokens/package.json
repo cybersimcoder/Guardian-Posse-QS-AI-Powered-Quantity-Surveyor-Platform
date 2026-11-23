@@ -12,7 +12,11 @@
     "./format": "./src/format.ts",
     "./tokens": "./src/tokens.ts",
     "./nav-theme": "./src/navTheme.ts",
-    "./hub-navigation": "./src/hubNavigation.tsx"
+    "./hub-navigation": "./src/hubNavigation.tsx",
+    "./nuclear-baseline.css": "./src/nuclear-baseline.css",
+    "./Trefoil": "./src/Trefoil.tsx",
+    "./brand-baseline": "./src/brandBaseline.ts",
+    "./ProjectPath": "./src/ProjectPath.tsx"
   },
   "peerDependencies": {
     "react": ">=18"

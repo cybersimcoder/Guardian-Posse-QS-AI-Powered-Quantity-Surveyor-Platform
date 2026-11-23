@@ -4,6 +4,8 @@ import { useActiveVertical } from '@/hooks/use-active-vertical';
 import { VerticalSwitcher } from '@/components/VerticalSwitcher';
 import { PcmCellGrid } from '@/components/PcmCellGrid';
 import { ChevronDown, Radio, Satellite, Film, ShieldCheck } from 'lucide-react';
+import { Trefoil } from '@workspace/brand-tokens/Trefoil';
+import { ProjectIntakeLink } from '@/components/ProjectIntakeLink';
 
 function ScrollCue() {
   const [visible, setVisible] = useState(true);
@@ -200,7 +202,7 @@ export function Hero() {
   const reduce = useReducedMotion();
 
   return (
-    <section data-testid="grid-hero" className="gp-qs-brand gp-qs-surface relative min-h-[82vh] flex items-center overflow-hidden border-b border-border/50">
+    <section data-testid="grid-hero" className="gp-qs-brand gp-qs-surface gp-nuclear-brand relative min-h-[82vh] flex items-center overflow-hidden border-b border-border/50">
       {/* PCM cell grid — full hero height so it flows through H1 and subtitles */}
       <div className="absolute inset-0 pointer-events-none"><PcmCellGrid maxHeight={900} /></div>
       {/* Gradient veil */}
@@ -226,9 +228,9 @@ export function Hero() {
             transition={reduce ? undefined : { duration: 0.6 }}
           >
             {/* Hub-style eyebrow label */}
-            <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/5 backdrop-blur-sm">
-              <span className="flex h-1.5 w-1.5 rounded-full bg-primary" />
-              <span className="text-sm font-medium text-cyan-200">
+            <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-[color:var(--gp-nuclear-rule)] bg-[#0f172a]">
+              <Trefoil size={20} />
+              <span className="text-base font-medium text-[color:var(--gp-nuclear-yellow)]">
                 Guardian Posse™ · Critical Infrastructure AI Governance
               </span>
             </div>
@@ -242,7 +244,7 @@ export function Hero() {
               <span className="text-foreground/90">{vertical.heroAccent}</span>
             </h1>
 
-            <p className="text-sm md:text-base text-muted-foreground max-w-2xl mb-6 leading-relaxed">
+            <p className="text-base md:text-lg text-slate-200 max-w-2xl mb-6 leading-relaxed">
               {vertical.positioning}
             </p>
 
@@ -252,6 +254,7 @@ export function Hero() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
+              <ProjectIntakeLink />
               <a
                 href="#markets"
                 className="gp-btn gp-btn-primary"

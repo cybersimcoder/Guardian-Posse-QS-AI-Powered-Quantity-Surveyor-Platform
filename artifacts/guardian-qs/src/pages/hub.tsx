@@ -23,6 +23,8 @@ import { StartHere } from "@/components/home/StartHere";
 import { getApiBase } from "@/lib/api";
 import { START_PROJECT_HREF, rememberStartProjectIntent } from "@/lib/startProjectIntent";
 import { resolveHubUrl } from "@/lib/hubUrl";
+import { Trefoil } from "@workspace/brand-tokens/Trefoil";
+import { ProjectPath } from "@workspace/brand-tokens/ProjectPath";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
@@ -1219,7 +1221,7 @@ export default function Hub() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
+    <div className="gp-nuclear-brand relative min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
       {/* Full-page PCM grid — fixed so it covers every section as the user scrolls */}
       <div className="fixed inset-0 pointer-events-none z-0" aria-hidden>
         <PcmCellGrid fillContainer />
@@ -1235,7 +1237,7 @@ export default function Hub() {
           GUARDIAN POSSE™ × BROWN FEDERAL SERVICES AI — Hero Banner
           "From FDE graduation to governed nuclear deployment — in one install."
       ════════════════════════════════════════════════════════════════════ */}
-      <section data-testid="landing-hero" className="evidence-brand relative overflow-hidden border-b border-border/50 bg-[#0f172a] cursor-default">
+      <section data-testid="landing-hero" className="evidence-brand gp-nuclear-brand gp-green-chrome relative overflow-hidden bg-[#0f172a] cursor-default">
         {/* Grid backdrop — fills the full card */}
         <div className="absolute inset-0 pointer-events-none opacity-35" data-testid="landing-pcm-layer">
           <PcmCellGrid maxHeight={900} />
@@ -1268,7 +1270,7 @@ export default function Hub() {
                   className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
                 />
                 <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary">
-                  <Shield className="w-4 h-4" /> Guardian Posse™
+                  <Trefoil size={20} /> Guardian Posse™
                 </p>
               </div>
               <span aria-hidden="true" className="hidden sm:block h-8 w-px bg-border" />
@@ -1281,7 +1283,7 @@ export default function Hub() {
                 />
               </div>
             </div>
-            <p data-testid="hero-ecosystem-positioning" className="mb-4 text-xs font-mono uppercase tracking-widest text-primary">
+            <p data-testid="hero-ecosystem-positioning" className="mb-4 gp-nuclear-eyebrow">
               Guardian Posse Ecosystem · AI Governance · AI Compliance
             </p>
             <h1 className="text-4xl sm:text-6xl lg:text-[3.4rem] font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
@@ -1309,7 +1311,7 @@ export default function Hub() {
               href={START_PROJECT_HREF}
               onClick={rememberStartProjectIntent}
               data-testid="hero-start-project"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="gp-btn-nuclear"
             >
               Start a project <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
@@ -1346,6 +1348,15 @@ export default function Hub() {
           </motion.div>
           </div>
 
+        </div>
+      </section>
+
+      <section className="gp-nuclear-brand relative z-[1] border-b border-[color:var(--gp-nuclear-rule)] bg-[#0f172a]" data-testid="home-project-path">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8 py-12">
+          <ProjectPath hrefs={{ intake: START_PROJECT_HREF }} resolve={resolveHubUrl} onIntake={rememberStartProjectIntent} />
+          <p className="mt-4 text-base text-slate-300" data-testid="text-availability">
+            Availability: the Guardian Posse cloud workspace, or a Hub installed on your own hardware at home or on site. Local Hubs work offline for the tools installed on them; cloud-only tools need a connection.
+          </p>
         </div>
       </section>
 

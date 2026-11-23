@@ -4,7 +4,7 @@ import { LOCAL_HUB_MODE } from "@/lib/api";
 import { ArrowUpRight } from "lucide-react";
 import { QS_ORIGIN_EVENT } from "@workspace/brand-tokens/hub-navigation";
 
-const ORDER = ["grid-fleet", "grid-installer", "qs-kojie", "qs-telemetry", "qs-readiness", "qs-install", "qs-crossover", "qs-fleet-ops"];
+const ORDER = ["qs-projects", "grid-fleet", "grid-installer", "qs-kojie", "qs-telemetry", "qs-readiness", "qs-install", "qs-crossover", "qs-fleet-ops"];
 
 /** Operational navigation bridge. Plain anchors only: pages stay separate from the actions they describe. */
 const ORIGIN_KEY = "gp.grid.qs-hub-origin";

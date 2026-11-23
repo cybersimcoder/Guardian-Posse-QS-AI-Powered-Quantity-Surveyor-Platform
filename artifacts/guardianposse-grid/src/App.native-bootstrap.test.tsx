@@ -23,7 +23,9 @@ describe("native platform login bootstrap", () => {
     window.history.replaceState({}, "", "/guardianposse-grid/platform-login");
     const { default: App } = await import("./App");
     render(<App />);
-    expect(await screen.findByText("Sign in to your local Hub account")).toBeTruthy();
+    // This imports the real lazy page. Full-workspace runs contend with hundreds
+    // of module transforms; the default 1s DOM timeout is not a routing contract.
+    expect(await screen.findByText("Sign in to your local Hub account", {}, { timeout: 15_000 })).toBeTruthy();
     expect(screen.getByPlaceholderText("you@yourorganization.com")).toBeTruthy();
     expect(screen.getByPlaceholderText("Your password")).toBeTruthy();
   });

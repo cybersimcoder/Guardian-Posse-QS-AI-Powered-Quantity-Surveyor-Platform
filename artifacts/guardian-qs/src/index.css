@@ -6,6 +6,7 @@
 /* Guardian Posse "neon-sign" brand palette (2026-07-02) — shared source of
    truth for --gp-* custom properties used below and by the CTA gradient. */
 @import "@workspace/brand-tokens/palette.css";
+@import "@workspace/brand-tokens/nuclear-baseline.css";
 @import "tw-animate-css";
 /* Include shared navigation classes after extracting them from app components. */
 @source "../../../lib/brand-tokens/src";

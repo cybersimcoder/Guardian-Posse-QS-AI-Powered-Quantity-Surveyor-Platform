@@ -22,6 +22,7 @@ import "./index.css";
 import "./lib/i18n";
 import { installDemoFetchInterceptor } from "./lib/demo-api";
 import { initPostHog } from "./lib/analytics";
+import { captureIncomingProjectIntent } from "./lib/startProjectIntent";
 
 // Install once. The interceptor is dormant until sessionStorage.gqs_demo_mode
 // is set to "1" (PaywallGate does this when ?demo=1 is in the URL or the user
@@ -30,6 +31,7 @@ import { initPostHog } from "./lib/analytics";
 installDemoFetchInterceptor();
 initPostHog();
 
+captureIncomingProjectIntent(window.location.pathname, window.location.search);
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="gqs_theme">
     <App />

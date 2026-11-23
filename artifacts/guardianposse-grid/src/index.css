@@ -5,6 +5,7 @@
 @import "tw-animate-css";
 @import "@workspace/brand-tokens/a11y.css";
 @import "@workspace/brand-tokens/palette.css";
+@import "@workspace/brand-tokens/nuclear-baseline.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -351,3 +352,14 @@
   .gp-btn { transition: none; }
   .gp-qs-brand .animate-pulse { animation: none; }
 }
+
+/* Signed-out welcome: opt-in green/yellow baseline, presentation only.
+   Scoped to .gp-welcome.gp-nuclear-brand; auth behaviour and copy unchanged. */
+.gp-welcome.gp-nuclear-brand { border-top: 4px solid var(--gp-nuclear-yellow); }
+.gp-welcome.gp-nuclear-brand .gp-welcome-brand { color: var(--gp-lsoa-green-soft); font-size: max(16px, 0.95rem); }
+.gp-welcome.gp-nuclear-brand .gp-welcome-accent { color: var(--gp-nuclear-yellow); }
+.gp-welcome.gp-nuclear-brand .gp-welcome-note { border-color: rgba(0, 200, 160, 0.45); border-left: 4px solid var(--gp-lsoa-green); }
+.gp-welcome.gp-nuclear-brand .gp-welcome-note-title { color: var(--gp-lsoa-green-soft); }
+.gp-welcome.gp-nuclear-brand .gp-btn-primary { background: var(--gp-lsoa-green); color: var(--gp-nuclear-ink); }
+.gp-welcome.gp-nuclear-brand .gp-btn-primary:hover { background: var(--gp-lsoa-green-soft); }
+.gp-welcome.gp-nuclear-brand .gp-btn-quiet:hover { border-color: var(--gp-nuclear-yellow); }

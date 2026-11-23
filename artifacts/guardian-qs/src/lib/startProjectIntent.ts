@@ -18,6 +18,15 @@ export function rememberStartProjectIntent(): void {
   }
 }
 
+/** Capture on the destination origin before authentication can drop the query. */
+export function captureIncomingProjectIntent(pathname: string, search: string): void {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  if (pathname === `${base}/dashboard` &&
+      new URLSearchParams(search).get(START_PROJECT_PARAM) === START_PROJECT_VALUE) {
+    rememberStartProjectIntent();
+  }
+}
+
 /** Returns true once if the user asked to start a project, then clears the intent. */
 export function consumeStartProjectIntent(search: string = typeof window !== "undefined" ? window.location.search : ""): boolean {
   let fromQuery = false;
