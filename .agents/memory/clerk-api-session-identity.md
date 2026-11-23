@@ -1,3 +1,8 @@
+Polling views must not remount or cancel a request merely because their own token renewal sets the same account's API session to loading.
+
+**Why:** Renewal can cause page flashing, reset the selected tab, or cancel the request waiting for the renewed token.
+
+**How to apply:** Keep view identity stable through renewal, still clear on identity loss or session failure, and require a verified token for each protected request.
 ---
 name: Clerk API-session identity continuity
 description: Preserve the verified Clerk subject through an established API-session exchange without changing subscription or trial identity namespaces.

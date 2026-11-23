@@ -130,6 +130,22 @@ describe("GlobalFleetPanel", () => {
     expect(f).toHaveBeenCalledTimes(2);
   });
 
+  it("does not cancel a fleet read when its token request renews the session", async () => {
+    let release!: (token: string) => void;
+    const renew = vi.fn(() => new Promise<string>(resolve => { release = resolve; }));
+    setAuth({ getApiToken: renew });
+    const fetchFleet = stub(async () => reply(200, snap([node()])));
+    const { rerender } = render(<GlobalFleetPanel />);
+    setAuth({ getApiToken: renew, apiSessionStatus: "loading" });
+    rerender(<GlobalFleetPanel />);
+    await act(async () => { release("renewed-token"); });
+    setAuth({ getApiToken: renew });
+    rerender(<GlobalFleetPanel />);
+    expect(renew).toHaveBeenCalledTimes(1);
+    expect(fetchFleet).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("global-fleet-status-pi-7").textContent).toBe("Reporting");
+  });
+
   it("clears data on account change and ignores delayed prior response", async () => {
     let release: (v: unknown) => void = () => {};
     const f = stub(() => f.mock.calls.length === 1
