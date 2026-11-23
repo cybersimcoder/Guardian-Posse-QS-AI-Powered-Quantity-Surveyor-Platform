@@ -36,6 +36,11 @@ Pi bundle endpoint starts rejecting a build that passed preflight, compare the
 task's new base and reverify the frontend provenance before rebuilding the API
 or changing the guard.
 
+Check the compiled copies of the inventory and trust-root manifest against
+the generated source copies. A workspace boot can prefer the source copies
+and hide stale metadata that will be used when the compiled API is moved
+without its source tree. Publish neither copy as evidence of release signing.
+
 Finish shared-library declaration generation before starting provenance-tracked
 Pi frontend builds. Do not run a library rebuild concurrently with those builds.
 

@@ -7,8 +7,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PostMergePiBuilds(unittest.TestCase):
-    def test_required_web_builds_precede_inventory_and_endpoint_guard(self):
+    @staticmethod
+    def full_qualification_source():
         source = (ROOT / "scripts/post-merge.sh").read_text()
+        # The lightweight default path exits before the native release checks.
+        return source.split("\nfi\n", 1)[1]
+
+    def test_required_web_builds_precede_inventory_and_endpoint_guard(self):
+        source = self.full_qualification_source()
         lines = [line.strip() for line in source.splitlines()
                  if line.strip() and not line.lstrip().startswith("#")]
         required = [
@@ -26,7 +32,7 @@ class PostMergePiBuilds(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
 
     def test_guard_runs_before_dependency_or_database_work(self):
-        source = (ROOT / "scripts/post-merge.sh").read_text()
+        source = self.full_qualification_source()
         guard = source.index("python3 scripts/test-post-merge-pi-builds.py")
         for command in ["pnpm install --frozen-lockfile", "pnpm --filter db push-force"]:
             self.assertLess(guard, source.index(command))

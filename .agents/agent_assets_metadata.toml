@@ -3467,14 +3467,14 @@ content_type = "text/html"
 id = "Qo9q8b1jhZZ5NUVW1GmuD"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.pdf"
 type = "pdf"
-title = "Operator Manual — Corrected Enrollment Location"
-description = "Updated WI-RTOS-06 with the full operator-page route and Telemetry workspace. Mac preparation and safety boundaries are unchanged."
+title = "Guardian Posse Operations Manual — GP-OPS-001"
+description = "Controlled revision 1.9. The 227-page PDF includes linked contents, 118 bookmarks, provenance, and the standalone Windows/Linux LSOA work instruction."
 logical_id = "a5e98324-a59c-4131-8d1c-7b8f9b5744c2"
-content_hash = "sha256:a42b092e032a9368b925f4d89d0b616e27028fe35427e4141a35fcfc30fd39c4"
-size = 1442195
-mtime_ms = 1794242839836
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a5e98324-a59c-4131-8d1c-7b8f9b5744c2/d6df7818-94f0-45d1-968d-a8a8155f7cfa"
-storage_version_token = "1794242867100115"
+content_hash = "sha256:f963bf1efab56c7d8b37bd6aa93e9f4266f13f656b8793b1dfd1a6157f694eb4"
+size = 2604056
+mtime_ms = 1795411119690
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a5e98324-a59c-4131-8d1c-7b8f9b5744c2/2ee1c30e-c677-4d1f-8447-c3e62897675d"
+storage_version_token = "1795411183769030"
 content_type = "application/pdf"
 
 [[outputs]]
@@ -5814,3 +5814,17 @@ mtime_ms = 1795405594304
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5fed9c59-6f56-4812-a304-f0eb130723a6/11dc32f5-d347-4985-8b98-dba189c1725f"
 storage_version_token = "1795405678259909"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "APl-xe7ax61jm0gRAnqvt"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Installation-Bookmarks.xlsx"
+type = "table"
+title = "Guardian Posse Installation Bookmarks"
+description = "Start Here selector and six target tabs. The 23 bookmarks refer to the exact companion PDF by section and page. Quick reference only."
+logical_id = "d41fc8e5-8e77-4358-a5b0-b6533e214506"
+content_hash = "sha256:53888505df1497e56fd2c108f7cb4765c0d2eb0aea5e4c090e322de15ad6c90b"
+size = 16413
+mtime_ms = 1795411174150
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d41fc8e5-8e77-4358-a5b0-b6533e214506/29f0ab1f-9c4b-4a82-ba46-03c8b82ad0d1"
+storage_version_token = "1795411184367414"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

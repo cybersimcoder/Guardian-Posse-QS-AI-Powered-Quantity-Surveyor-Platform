@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import html
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -13,6 +14,9 @@ INSTALL = "docs/offline-edition/FULL_HUB_INSTALL.md"
 DAILY = "docs/offline-edition/DAILY_OPERATOR_SOP.md"
 AUDIT_SIGNING = "docs/offline-edition/AUDIT_SIGNING_QUALIFICATION.md"
 PRESERVATION_PLAN = "docs/offline-edition/MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md"
+DESKTOP = "docs/offline-edition/LSOA_WINDOWS_LINUX_INSTALL.md"
+BRAND = "lib/brand-tokens/src/nuclear-baseline.css"
+PI_BRAND = "scripts/offline/guardian-posse-pi-launcher.svg"
 APPS = "scripts/offline/check-full-hub-links.mjs"
 LOGO = "artifacts/guardian-qs/public/guardian-posse-logo.png"
 RTOS_APPROVAL = "scripts/offline/collect-gp-rtos-mac-approval.py"
@@ -96,7 +100,7 @@ def assemble():
         source = source.replace(marker, value)
     if re.search(r"\{\{[A-Z_]+\}\}", source):
         raise ValueError("Unresolved manual assembly marker")
-    return source
+    return source.rstrip() + "\n\n" + (ROOT / DESKTOP).read_text()
 
 
 def slug(text):
@@ -118,6 +122,16 @@ def inline(text):
         label, target = match[1], html.unescape(match[2])
         if "FULL_HUB_INSTALL.md#pi-1-telemetry" in target:
             target = "#wi-pi1-01-check-the-installed-sovereign-pi-1"
+        elif target in {
+            "LSOA_WINDOWS_LINUX_INSTALL.md", "FIRST_INSTALL_CRITICAL_STACK.md",
+            "MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md", "AUDIT_SIGNING_QUALIFICATION.md",
+        }:
+            target = "#" + {
+                "LSOA_WINDOWS_LINUX_INSTALL.md": "guardian-posse-lsoa-windows-and-linux-desktop-work-instruction",
+                "FIRST_INSTALL_CRITICAL_STACK.md": "appendix-critical-stack-first-install-checklist",
+                "MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md": "appendix-existing-mac-preservation-first-plan",
+                "AUDIT_SIGNING_QUALIFICATION.md": "audit-signing-qualification-targeted-cmmc-work-instruction",
+            }[target]
         elif "GUARDIAN_POSSE_OPERATIONS_MANUAL.md" in target:
             target = "#manual-top"
         elif not target.startswith(("https://", "#")):
@@ -132,7 +146,7 @@ def inline(text):
 def render(markdown):
     lines = markdown.splitlines()
     blocks, toc, seen = [], [], {}
-    i = 0
+    i, daily = 0, False
     while i < len(lines):
         line = lines[i]
         if not line.strip():
@@ -148,7 +162,10 @@ def render(markdown):
             if i == len(lines):
                 raise ValueError("Unclosed code fence")
             code = html.escape("\n".join(body))
-            blocks.append(f'<div class="code-label">{html.escape(language or "text")} · operator executes only after approval</div><pre><code>{code}</code></pre>')
+            # Long literal blocks can flow across pages without inserting text or
+            # markup into the command itself.
+            attrs = ' class="long-code"' if sum(max(1, (len(s) + 95) // 96) for s in body) > 35 else ""
+            blocks.append(f'<div class="code-label">{html.escape(language or "text")} · operator executes only after approval</div><pre{attrs}><code>{code}</code></pre>')
             i += 1
             continue
         heading = re.match(r"^(#{1,6}) (.*)$", line)
@@ -159,7 +176,9 @@ def render(markdown):
             if seen[anchor] > 1:
                 anchor += "-" + str(seen[anchor])
             blocks.append(f'<h{level} id="{anchor}">{inline(title)}</h{level}>')
-            if level <= 2:
+            if level == 1:
+                daily = title.startswith("Part II ")
+            if level <= 2 or (daily and level == 4) or title.startswith("WI-SC-01"):
                 toc.append((level, anchor, title))
             i += 1
             continue
@@ -168,11 +187,14 @@ def render(markdown):
             while i < len(lines) and lines[i].startswith("|"):
                 row = lines[i]
                 if not re.match(r"^\|[\s:|-]+\|$", row):
-                    cells = row.strip().strip("|").split("|")
+                    cells = re.split(r"(?<!\\)\|", row.strip()[1:-1])
+                    cells = [cell.replace(r"\|", "|") for cell in cells]
                     celltype = "th" if not rows else "td"
                     rows.append("<tr>" + "".join(f"<{celltype}>{inline(c.strip())}</{celltype}>" for c in cells) + "</tr>")
                 i += 1
-            blocks.append('<div class="table-wrap"><table>' + "".join(rows) + "</table></div>")
+            if rows:
+                blocks.append('<div class="table-wrap"><table><thead>' + rows[0] +
+                              "</thead><tbody>" + "".join(rows[1:]) + "</tbody></table></div>")
             continue
         item = re.match(r"^([-*]|\d+\.) (.*)$", line)
         if item:
@@ -205,8 +227,17 @@ def render(markdown):
 def build():
     markdown = assemble()
     body, toc = render(markdown)
+    revision = re.search(r"\*\*Revision:\*\* ([\d.]+) · \*\*Issued:\*\* (\d{4}-\d{2}-\d{2})", markdown)
+    if not revision:
+        raise ValueError("Cannot identify the controlled manual edition")
+    edition = f"GP-OPS-001 · Rev {revision[1]} · {revision[2]}"
+    build_id = hashlib.sha256(markdown.encode()).hexdigest()[:12]
+    yellow = re.search(r"--gp-nuclear-yellow:\s*(#[0-9a-f]{6});", (ROOT / BRAND).read_text())[1]
+    forest, panel = re.findall(r'fill="(#[0-9a-f]{6})"', (ROOT / PI_BRAND).read_text())[:2]
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
-    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, APPS, LOGO, RTOS_APPROVAL,
+    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL,
+              "docs/offline-edition/FIRST_INSTALL_CRITICAL_STACK.md",
+              "docs/offline-edition/GOVERNANCE_CUSTOMER_ALPHA.md",
               PUBLISHER_READONLY, PUBLISHER_RENDERER,
               "scripts/offline/prepare-mac-telemetry.cjs",
               "scripts/offline/mac-nucleus-settings-readonly.cjs",
@@ -236,6 +267,7 @@ def build():
               "lib/governance-documents/aur-integrity.mjs",
               "scripts/offline/build-operator-manual.py"]
     hashes = [(p, hashlib.sha256((ROOT / p).read_bytes()).hexdigest()) for p in inputs]
+    toc.append((2, "assembly-provenance", "Assembly provenance"))
     links = "".join(
         f'<a class="level-{level}" href="#{anchor}">{html.escape(title)}</a>'
         for level, anchor, title in toc
@@ -243,37 +275,65 @@ def build():
     provenance = "".join(f"<tr><td>{html.escape(p)}</td><td><code>{digest}</code></td></tr>" for p, digest in hashes)
     document = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guardian Posse — Single Operator Manual</title><style>
-@page{size:Letter;margin:.65in .55in}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#edf2f6;color:#142c41;font:15px/1.6 Arial,Helvetica,sans-serif}
-header{background:#020b15;color:white;border-bottom:4px solid #00e5ff;padding:25px 5vw;display:flex;align-items:center;gap:24px}
-header img{width:95px;height:95px;object-fit:contain}.brand{color:#00e5ff;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:bold}
-header strong{display:block;font-size:26px;line-height:1.3;margin:8px 0}header p{color:#c4d6e5;margin:0;font-size:13px}
+<title>Guardian Posse Operations Manual | GP-OPS-001</title><style>
+:root{--forest:FOREST;--panel:PANEL;--yellow:YELLOW;--ink:#192820;--line:#ccd9d0;--pale:#eff5ef}
+@page{size:Letter;margin:.6in .65in .65in;
+  @top-left{content:"GUARDIAN POSSE  /  OPERATIONS MANUAL";color:#234c37;font: bold 8pt Arial}
+  @bottom-left{content:"EDITION  /  BUILD_ID";color:#234c37;font:8pt Arial}
+  @bottom-right{content:"Page " counter(page) " of " counter(pages);color:#234c37;font:8pt Arial}
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--pale);color:var(--ink);font:15px/1.6 Arial,Helvetica,sans-serif}
+header{background:var(--forest);color:white;border-bottom:5px solid var(--yellow);padding:25px 5vw;display:flex;align-items:center;gap:24px}
+header img{width:95px;height:95px;object-fit:contain}.brand{color:var(--yellow);text-transform:uppercase;letter-spacing:1.5px;font-size:11px;font-weight:bold}
+header strong{display:block;font-size:26px;line-height:1.15;margin:8px 0}header p{color:#e0ece2;margin:0;font-size:13px}
 .layout{max-width:1480px;margin:auto;display:grid;grid-template-columns:295px minmax(0,1fr);gap:25px;padding:25px}
-nav{position:sticky;top:16px;align-self:start;max-height:94vh;overflow:auto;background:#fff;border:1px solid #d6e1e9;padding:17px}
-nav strong{display:block;font-size:11px;letter-spacing:1px;margin-bottom:9px}nav a{display:block;font-size:11px;line-height:1.4;padding:6px 0;text-decoration:none;color:#31546b}
-nav .level-1{font-weight:bold;color:#064c73;border-top:1px solid #dce5ec;margin-top:10px;padding-top:10px}
-main{background:#fff;padding:30px 38px;min-width:0;border:1px solid #d6e1e9}h1,h2,h3,h4,h5,h6{line-height:1.3;scroll-margin-top:20px}
-h1{font-size:27px;border-bottom:3px solid #00b9d1;padding-bottom:13px;margin:40px 0 22px}h1:first-child{margin-top:0}
-h2{font-size:20px;margin:32px 0 14px;color:#074b6c}h3{font-size:18px;margin-top:28px}h4,h5,h6{font-size:16px;margin-top:24px}
-p{margin:13px 0}a{color:#075f8b}code{font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
-p code,li code,td code{background:#edf4f8;padding:1px 3px}
+nav{position:sticky;top:16px;align-self:start;max-height:94vh;overflow:auto;background:#fff;border:1px solid var(--line);padding:17px}
+nav strong{display:block;font-size:11px;letter-spacing:1px;margin-bottom:9px}nav a{display:block;font-size:11px;line-height:1.4;padding:6px 0;text-decoration:none;color:var(--panel)}
+nav .level-1{font-weight:bold;border-top:2px solid var(--yellow);margin-top:10px;padding-top:8px}
+nav .level-3,nav .level-4{padding-left:9pt}
+main{background:#fff;padding:30px 38px;min-width:0;border:1px solid var(--line)}h1,h2,h3,h4,h5,h6{line-height:1.25;scroll-margin-top:20px}
+h1{font-size:27px;border-bottom:3px solid var(--yellow);padding-bottom:10px;margin:40px 0 20px}h1:first-child{margin-top:0}
+h2{font-size:20px;margin:28px 0 12px;color:var(--panel)}h3{font-size:18px;margin-top:24px}h4,h5,h6{font-size:16px;margin-top:20px}
+p{margin:10px 0}a{color:var(--panel)}code{font:12px/1.5 "DejaVu Sans Mono",monospace;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--pale);padding:1px 2px}
 @media print{pre{break-inside:avoid}}
-.code-label{font-size:9px;color:#486577;text-transform:uppercase;letter-spacing:.8px;margin-top:17px}
-pre{margin:5px 0 19px;background:#0b1c2b;color:#eef8ff;padding:16px;border-left:3px solid #00c5dd;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
-pre code{background:none;padding:0;font-size:11px}.table-wrap{overflow:auto;margin:17px 0}table{width:100%;border-collapse:collapse;font-size:12px}
-td,th{padding:9px;border:1px solid #d2dfe8;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf5f9;color:#0a4364}
-.reference{font-size:11px;color:#5d7282}.provenance td{font-size:10px}.provenance code{font-size:9px;word-break:break-all}footer{font-size:11px;padding:20px;color:#526c7e;text-align:center}
+.code-label{font-size:9px;color:var(--panel);text-transform:uppercase;letter-spacing:.65px;margin-top:15px}
+pre{margin:5px 0 14px;background:var(--pale);color:var(--ink);padding:12px;border-left:3px solid var(--panel);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+pre code{background:none;padding:0;font-size:11px}.table-wrap{overflow:auto;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:8px;border:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--panel);color:white;border-bottom:2px solid var(--yellow)}
+tbody tr:nth-child(even){background:var(--pale)}
+.reference{font-size:.85em;color:#4e6758}.provenance td{font-size:10px}.provenance code{font-size:9px;word-break:break-all}footer{font-size:11px;padding:20px;color:var(--panel);text-align:center}
 @media(max-width:850px){.layout{display:block;padding:12px}nav{position:static;max-height:300px;margin-bottom:15px}main{padding:20px}header{padding:20px;gap:14px}header strong{font-size:21px}}
-@media print{body{background:white;font-size:10pt;line-height:1.45}header{padding:0 0 18px;background:white;color:#142c41;border-color:#00a9c4}header img{width:70px;height:70px}header p{color:#34576c}.brand{color:#075b80}header strong{font-size:20pt}.layout{display:block;padding:0}nav{position:static;max-height:none;columns:2;padding:12px;margin:18px 0 28px;break-after:page}nav a{font-size:8pt}main{padding:0;border:0}h1{break-before:page;font-size:21pt}h1:first-child{break-before:auto}h2,h3,h4,h5,h6,.code-label{break-after:avoid}h2{font-size:15pt}h3,h4,h5,h6{font-size:12pt}pre{background:#f0f5f8;color:#112b3d;overflow:visible;padding:10px}pre code{font-size:8pt}table{font-size:8pt}tr{break-inside:avoid}footer{font-size:8pt}}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:white;font-size:10.5pt;line-height:1.42}
+  header{padding:22pt;gap:18pt;break-inside:avoid}header img{width:62pt;height:62pt}header strong{font-size:26pt}header p{font-size:10pt}
+  .layout{display:block;padding:0}nav{position:static;max-height:none;overflow:visible;padding:0;border:0;margin:20pt 0 0;break-after:page}
+  nav strong{font-size:13pt;margin-bottom:5pt;color:var(--panel)}
+  .toc-links{columns:2;column-gap:22pt}nav a{font-size:8.75pt;padding:3pt 0;break-inside:avoid}nav .level-1{break-after:avoid}
+  main{padding:0;border:0}h1{break-before:page;font-size:21pt}h1:first-child{break-before:auto}
+  h1,h2,h3,h4,h5,h6,.code-label,caption{break-after:avoid}h2{font-size:15pt}h3,h4,h5,h6{font-size:12pt}
+  p,li,pre{orphans:2;widows:2}code{font-size:.88em}
+  pre{overflow:visible;padding:7pt 9pt;line-height:1.32;font-size:8.5pt}pre code{font:inherit}
+  pre.long-code{break-inside:auto;box-decoration-break:clone}
+  .table-wrap{overflow:visible}table{table-layout:fixed;font-size:9pt}thead{display:table-header-group;break-inside:avoid}tr{break-inside:avoid}
+  td,th{padding:5pt}.provenance td,.provenance code{font-size:8pt}footer{font-size:8pt}
+}
 </style></head><body id="manual-top">"""
-    document += f'<header><img src="data:image/png;base64,{image}" alt="Guardian Posse eagle logo"><div><div class="brand">Guardian Posse · GP-OPS-001</div><strong>One operator manual.</strong><p>Install &amp; commission → operate daily → perform authorized tool actions.</p></div></header>'
-    document += f'<div class="layout"><nav aria-label="Manual contents"><strong>CONTENTS · ONE READING ORDER</strong>{links}</nav><main>{body}'
+    document = (document.replace("FOREST", forest).replace("PANEL", panel).replace("YELLOW", yellow)
+                .replace("EDITION", edition).replace("BUILD_ID", build_id))
+    document += (f'<header><img src="data:image/png;base64,{image}" alt="Guardian Posse logo"><div>'
+                 f'<div class="brand">Guardian Posse · Controlled procedure</div><strong>Operations Manual</strong>'
+                 f'<p>{edition} · Assembly {build_id}</p><p>Installation, daily operations and work instructions</p></div></header>')
+    document += f'<div class="layout"><nav id="contents" aria-label="Manual contents"><strong>Linked contents</strong><div class="toc-links">{links}</div></nav><main>{body}'
     document += '<h2 id="assembly-provenance">Assembly provenance — checksums, not signatures</h2><p>These identify the source used to assemble this document. They do not establish source approval, release trust or target acceptance.</p>'
-    document += f'<table class="provenance"><tr><th>Maintained source</th><th>SHA-256</th></tr>{provenance}</table></main></div>'
+    document += f'<table class="provenance"><thead><tr><th>Maintained source</th><th>SHA-256</th></tr></thead><tbody>{provenance}</tbody></table></main></div>'
     document += '<footer>Guardian Posse, LLC · GP-OPS-001 · Installation, daily SOPs and targeted work instructions · No physical acceptance implied</footer></body></html>'
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "Guardian-Posse-Operator-Manual.md").write_text(markdown)
+    (OUT / "manual-contents.json").write_text(json.dumps({
+        "edition": edition, "assembly": build_id, "contents": toc,
+    }, ensure_ascii=False, indent=2) + "\n")
     target = OUT / "Guardian-Posse-Operator-Manual.html"
     target.write_text(document)
     return target

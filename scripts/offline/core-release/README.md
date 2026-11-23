@@ -45,11 +45,16 @@ use `mac-signing-follow-on-cli.mjs` and its companion module together. Existing
 Apple identities and named Keychain profiles stay on the MacBook. No customer
 binary, private key or raw password is accepted.
 
-The operator manual can be regenerated as a downloadable PDF using
-`python3 scripts/offline/export-operator-manual-pdf.py` with locally installed
-Chromium. This assembles the maintained manual first and writes only under
-`generated-artifacts/guardian-posse-operator-manual/`; it does not execute any
-installation or signing command shown in the document.
+Regenerate the branded GP-OPS-001 PDF and its matching Excel installation
+bookmarks together with `python3 -B scripts/offline/export-operator-manual-companion.py`
+using local Chromium and Python packages PyMuPDF and XlsxWriter. For the PDF
+alone, use `python3 -B scripts/offline/export-operator-manual-pdf.py` (XlsxWriter
+not required). The exports assemble the maintained manual including the
+standalone Windows/Linux LSOA instruction and write only under
+`generated-artifacts/guardian-posse-operator-manual/`. The workbook's section
+titles, printed page numbers and PDF checksum come from that render; regenerate
+both files before distributing a new edition. These commands do not execute
+any installation or signing command shown in the manual.
 
 Use an independently controlled Ed25519 private key. Never put that private
 key or the trusted public key in the release-media directory. The verifier
