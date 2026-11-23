@@ -5772,3 +5772,45 @@ mtime_ms = 1795404207688
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0ce88ccc-2d0b-485d-a5e4-ddaaeca15e81/a990dfc6-d53e-4549-9a18-01cb6e1f5049"
 storage_version_token = "1795404254793577"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "gXAOZOfFzlXKITI6Ja01k"
+uri = "file://generated-artifacts/gp-enterprise-home/Guardian_Posse_Enterprise_Home_Forecast.xlsx"
+type = "table"
+title = "Enterprise + Household Forecast — Editable Workbook"
+description = "Preserved baseline plus linked P&L, inventory cash flow, hosting comparison, optional second Pi, and low/base/high sensitivity."
+logical_id = "1b3405e4-ca5e-4e1c-a8ec-bbb86eb95801"
+content_hash = "sha256:496f5a217da26926373fae9af4e8dea21a1c653b4e36a610a26090dd924ebd30"
+size = 95787
+mtime_ms = 1795405594172
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1b3405e4-ca5e-4e1c-a8ec-bbb86eb95801/063d2854-443a-4146-a3cf-0e5435848926"
+storage_version_token = "1795405677068020"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "r6iLQfWCMCkMdvnCrYuaq"
+uri = "file://generated-artifacts/gp-enterprise-home/Guardian_Posse_Enterprise_December_Calendar.pdf"
+type = "pdf"
+title = "Revised December Service Calendar"
+description = "Hosting, payment, hardware and service milestones with the original seven calendar pages retained."
+logical_id = "d9fd6f1c-2de7-41ed-812b-e2bed89f017e"
+content_hash = "sha256:9af1504718c828207e56d12129ad304399db03ebb5db7609c4bb97e6f9fd87e8"
+size = 207979
+mtime_ms = 1795405594324
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d9fd6f1c-2de7-41ed-812b-e2bed89f017e/cd07a7f1-b933-406c-94d4-37ff76b6e4d4"
+storage_version_token = "1795405677716011"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "svHz4kgMSuP_ZJwPtcetv"
+uri = "file://generated-artifacts/gp-enterprise-home/Enterprise_Home_Business_Case.pdf"
+type = "pdf"
+title = "Enterprise and Household Business Case"
+description = "Two-page summary of pricing, incremental ROI, dated public hardware prices, assumptions and release gates."
+logical_id = "5fed9c59-6f56-4812-a304-f0eb130723a6"
+content_hash = "sha256:5544b737e81a37a47b2a8a04eb34cf29b1911f320c0330393e2b83fa61c564bc"
+size = 5367
+mtime_ms = 1795405594304
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5fed9c59-6f56-4812-a304-f0eb130723a6/11dc32f5-d347-4985-8b98-dba189c1725f"
+storage_version_token = "1795405678259909"
+content_type = "application/pdf"
