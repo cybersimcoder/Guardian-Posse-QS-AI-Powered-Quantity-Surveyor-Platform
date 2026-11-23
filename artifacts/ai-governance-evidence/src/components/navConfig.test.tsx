@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { PRIMARY_NAV, SUPPORT_NAV, allNavItems, FORBIDDEN_NAV_PATTERNS, isActivePath, isPrimaryActive } from './navConfig';
 
 describe('navigation config', () => {
-  it('keeps the primary menu to five operational workflows', () => {
+  it('keeps the primary menu to four governance workflows', () => {
     expect(PRIMARY_NAV.map(i => i.href)).toEqual([
-      '/dashboard', '/evidence-collection-center', '/evidence-collection-center?tab=governance', '/collect', '/evidence-collection-center?tab=connections',
+      '/dashboard', '/evidence-collection-center', '/evidence-collection-center?tab=governance', '/evidence-collection-center?tab=connections',
     ]);
   });
   it('has no demo, simulation, lab or patent entrypoints', () => {
@@ -14,8 +14,9 @@ describe('navigation config', () => {
       }
     }
   });
-  it('keeps the canonical products catalogue link', () => {
-    expect(allNavItems().some(i => i.href === '/products')).toBe(true);
+  it('removes commercial and duplicate source navigation without removing Governor', () => {
+    expect(allNavItems().some(i => ['/products', '/collect', '/packs', '/about', '/hipaa', '/soc2'].includes(i.href))).toBe(false);
+    expect(allNavItems().find(i => i.href === '/ai-governor')?.label).toBe('AI Governor');
   });
   it('has unique labels and few support groups', () => {
     const labels = allNavItems().map(i => i.label);

@@ -1,11 +1,10 @@
 export interface NavItem { label: string; href: string; hint?: string; external?: boolean }
 
-/** Operational workflows: choose scope, collect, review, inspect sources, connect. */
+/** Governance workflows; source inspection lives within collection. */
 export const PRIMARY_NAV: NavItem[] = [
   { label: 'Projects', href: '/dashboard', hint: 'Select an authorized project and pilot' },
   { label: 'Collect evidence', href: '/evidence-collection-center', hint: 'Open intake and saved documents' },
   { label: 'Review & verify', href: '/evidence-collection-center?tab=governance', hint: 'Find qualification and source review tools' },
-  { label: 'Sources', href: '/collect', hint: 'Inspect scoped cybersecurity evidence' },
   { label: 'Connections', href: '/evidence-collection-center?tab=connections', hint: 'Protected; sign-in required' },
 ];
 
@@ -21,8 +20,6 @@ export const SUPPORT_NAV: { title: string; items: NavItem[] }[] = [
       { label: 'AI Governor', href: '/ai-governor' },
       { label: 'Nuclear compliance', href: '/nuclear-compliance' },
       { label: 'Evidence packages', href: '/packages' },
-      { label: 'Relay packs', href: '/packs' },
-      { label: 'About', href: '/about' },
     ],
   },
   {
@@ -31,19 +28,8 @@ export const SUPPORT_NAV: { title: string; items: NavItem[] }[] = [
       { label: 'Framework operations', href: '/framework-operations' },
       { label: 'CMMC L2 workspace', href: '/cmmc-l2' },
       { label: 'NIST SP 800-171', href: '/nist-800-171' },
-      { label: 'FedRAMP Moderate', href: '/fedramp' },
-      { label: 'HIPAA Security Rule', href: '/hipaa' },
-      { label: 'NERC CIP', href: '/nerc-cip' },
-      { label: 'NIST AI RMF', href: '/nist-ai-rmf' },
-      { label: 'PCI DSS 4.0', href: '/pci-dss' },
-      { label: 'ISO/IEC 27001', href: '/iso-27001' },
-      { label: 'SOC 2 Type II', href: '/soc2' },
       { label: 'CMMC control registry', href: '/registry' },
     ],
-  },
-  {
-    title: 'Catalogue',
-    items: [{ label: 'Products catalogue', href: '/products', external: true }],
   },
 ];
 
