@@ -11,9 +11,8 @@
  * Handles its own error recovery — never crashes the main server.
  */
 
-import { createHmac } from "node:crypto";
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { createHash, createHmac } from "node:crypto";
+import { RelayCredentialStore } from "./relayCredentialStore.js";
 import { analyzeImageWithTriad } from "./visionAnalysis.js";
 import { db } from "@workspace/db";
 import { measurementsTable, analysisJobsTable, photosTable } from "@workspace/db/schema";
@@ -92,7 +91,7 @@ const STATIC_RELAY_ID  = process.env.GP_RELAY_ID          ?? null;
 // GP_RELAY_JWT_SECRET: returned by /local-agent/api/relay/fleet-provision as jwt_secret.
 //   Used to sign HS256 JWTs for the { relay_id, token, status } checkin body format
 //   that ZeroClaw's startup Step 2 expects.
-const JWT_SECRET       = process.env.GP_RELAY_JWT_SECRET   ?? "";
+let JWT_SECRET         = process.env.GP_RELAY_JWT_SECRET   ?? "";
 // RELAY_OPERATOR_KEY: used to authenticate operator-command dispatches from ZeroClaw.
 const OPERATOR_KEY     = process.env.RELAY_OPERATOR_KEY    ?? "";
 
@@ -124,33 +123,51 @@ function hmacAuth(method: string, path: string, apiKey: string): string {
 }
 
 // ── Credential persistence ────────────────────────────────────────────────────
-// Writes GP_RELAY_ID and GP_RELAY_JWT_SECRET to .env.offline so they survive
-// server restarts. Replicates the set_env_var() shell function from install.sh:
-// replaces an existing KEY=VALUE line or appends a new one. Called automatically
-// after every successful register() or fleetProvision() so the relay is always
-// hot on the next boot without any manual env-var copying.
-const ENV_FILE_PATH = resolve(process.cwd(), ".env.offline");
-
-function setEnvFileLine(key: string, value: string): void {
+// Existing environment credentials remain usable. Managed persistence is an
+// explicit persistent-volume opt-in, not a claim that container disk is durable.
+// Never rewrite the legacy .env.offline or silently use a development key.
+export const relayPersistence = {
+  status: "not-configured" as "not-configured" | "empty" | "recovered" | "persisted" | "failed",
+  reason: "Provision a private persistent credential directory and encryption key; preserve the existing pinned relay ID.",
+};
+function credentialStore(relayId: string): RelayCredentialStore {
+  const directory = process.env.GP_RELAY_CREDENTIAL_DIR;
+  const key = process.env.PLATFORM_ENCRYPTION_KEY;
+  if (!directory || !key || !STATIC_RELAY_ID || relayId !== STATIC_RELAY_ID) {
+    throw new Error("Pinned encrypted relay custody is not configured.");
+  }
+  return new RelayCredentialStore(directory, createHash("sha256").update(key).digest(), { origin: GP_BASE, relayId });
+}
+function persistRelayCredentials(relayId: string, secret: string): boolean {
   try {
-    let content = existsSync(ENV_FILE_PATH) ? readFileSync(ENV_FILE_PATH, "utf8") : "";
-    const escaped = value.replace(/\r?\n/g, "\\n");
-    const pattern = new RegExp(`^${key}=.*$`, "m");
-    if (pattern.test(content)) {
-      content = content.replace(pattern, `${key}=${escaped}`);
-    } else {
-      content = content.trimEnd() + `\n${key}=${escaped}\n`;
-    }
-    writeFileSync(ENV_FILE_PATH, content, "utf8");
-  } catch (err: any) {
-    console.warn(`[Relay] Could not write ${key} to .env.offline:`, err?.message ?? err);
+    credentialStore(relayId).write(secret);
+    relayPersistence.status = "persisted";
+    relayPersistence.reason = "Encrypted credential committed and read back for the pinned identity; receiver acceptance remains separate.";
+    return true;
+  } catch {
+    relayPersistence.status = "failed";
+    relayPersistence.reason = "Credential persistence unavailable; current transport credentials retained in memory. No plaintext fallback was written.";
+    console.warn("[Relay] Credential persistence unavailable; no restart-durability claim.");
+    return false;
   }
 }
-
-function persistRelayCredentials(relayId: string, secret: string): void {
-  setEnvFileLine("GP_RELAY_ID", relayId);
-  if (secret) setEnvFileLine("GP_RELAY_JWT_SECRET", secret);
-  console.log("[Relay] Credentials persisted to .env.offline — relay will auto-connect on next start.");
+function recoverRelayCredentials(): void {
+  if (!process.env.GP_RELAY_CREDENTIAL_DIR) return;
+  try {
+    const retained = credentialStore(STATIC_RELAY_ID ?? "").read();
+    if (retained) {
+      JWT_SECRET = retained;
+      relayState.jwtSecret = retained;
+      relayPersistence.status = "recovered";
+      relayPersistence.reason = "Pinned encrypted credential recovered; authenticated check-in still required.";
+    } else {
+      relayPersistence.status = "empty";
+      relayPersistence.reason = "No retained credential; configured environment identity remains unchanged.";
+    }
+  } catch {
+    relayPersistence.status = "failed";
+    relayPersistence.reason = "Retained credential rejected or unavailable; configured environment identity remains unchanged.";
+  }
 }
 
 interface RelayState {
@@ -1268,8 +1285,12 @@ function scheduleCheckin(): void {
 
 export async function startRelay(): Promise<void> {
   if (!relayPermitted()) { stopRelay(); console.log("[Relay] Explicit local-only Hub mode; no registration or heartbeat."); return; }
+  recoverRelayCredentials();
   console.log("[Relay] Starting Guardian Posse relay client…");
   await register();
+  if (relayPersistence.status === "empty" && relayState.registered && relayState.relayId && relayState.jwtSecret) {
+    persistRelayCredentials(relayState.relayId, relayState.jwtSecret);
+  }
 
   // Dormant until a live Guardian Posse session exists.
   // Active if: (a) static GP_RELAY_ID env var provided (ZeroClaw flow — credentials
@@ -1299,7 +1320,7 @@ export function stopRelay(): void {
 
 /**
  * Force a fleet-provision against gpcybersecurity.com, persist the returned
- * credentials to .env.offline, and (re)start the heartbeat loop.
+ * credentials to explicitly configured encrypted custody, and restart heartbeat.
  * Called by POST /api/relay/admin/provision (admin-authenticated).
  */
 export async function forceProvision(): Promise<{ ok: boolean; relayId: string | null; message: string }> {
@@ -1308,13 +1329,13 @@ export async function forceProvision(): Promise<{ ok: boolean; relayId: string |
   const id     = relayState.relayId;
   const secret = relayState.jwtSecret ?? relayState.relayApiKey ?? "";
   if (id && secret) {
-    persistRelayCredentials(id, secret);
+    const persisted = persistRelayCredentials(id, secret);
     relayState.online = false; // provisioning alone does not prove a check-in
     if (!heartbeatTimer) scheduleCheckin();
     return {
       ok: true,
       relayId: id,
-      message: "Fleet provisioned — relay hot, credentials written to .env.offline (auto-connects on next restart).",
+      message: persisted ? "Fleet credential retained encrypted; authenticated check-in still required." : "Fleet credential loaded for this process; durable persistence failed. Inspect relay persistence status before restarting.",
     };
   }
   return {
@@ -1326,17 +1347,20 @@ export async function forceProvision(): Promise<{ ok: boolean; relayId: string |
 
 /**
  * Load externally-supplied credentials (pushed by Zapier from gpcybersecurity.com),
- * persist them to .env.offline, and start the heartbeat immediately.
+ * retain them in configured encrypted custody, and start heartbeat.
  * Called by POST /api/relay/zapier/activate.
  */
 export function activateWithCredentials(relayId: string, jwtSecret: string): { ok: boolean; message: string } {
   if (!relayPermitted()) return { ok: false, message: "Hub intelligence is offline or unavailable; credentials unchanged." };
+  if ((STATIC_RELAY_ID && STATIC_RELAY_ID !== relayId) || (relayState.relayId && relayState.relayId !== relayId)) {
+    return { ok: false, message: "Pinned relay identity mismatch; credentials unchanged." };
+  }
   relayState.relayId    = relayId;
   relayState.jwtSecret  = jwtSecret;
   relayState.relayApiKey = null;
   relayState.registered = true;
   relayState.online     = false; // activation alone does not prove a check-in
-  persistRelayCredentials(relayId, jwtSecret);
+  const persisted = persistRelayCredentials(relayId, jwtSecret);
   if (!heartbeatTimer) scheduleCheckin();
-  return { ok: true, message: "Credentials loaded — relay hot and persisted to .env.offline." };
+  return { ok: true, message: persisted ? "Credentials retained encrypted; authenticated check-in still required." : "Credentials loaded for this process only; encrypted persistence unavailable." };
 }

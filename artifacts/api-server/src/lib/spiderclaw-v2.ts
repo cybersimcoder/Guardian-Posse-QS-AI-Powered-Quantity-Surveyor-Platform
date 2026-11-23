@@ -1,6 +1,6 @@
 /**
- * Local source-only integrity executor. No shell, network, v1 credential or
- * device adapters. The signing key and state volume must be independently
+ * Source integrity executor with an optional fixed signed manifest-read adapter.
+ * No shell, v1 credential replacement or device execution. Key and state must be
  * provisioned; public bridge hashes are deliberately not trust anchors.
  */
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
@@ -27,6 +27,7 @@ export type V2Job = {
   status: "running" | "completed" | "denied" | "failed" | "unavailable" | "stopped";
   reason: string; findings: Finding[]; createdAt: string; updatedAt: string;
   approvalId: string | null; credentialDigest: string | null; receipt: Record<string, unknown>; receiptHistory: Record<string, unknown>[]; handoff?: Record<string, unknown>;
+  relayRead?: { operation: "manifest-read"; endpoint: string; receivedAt: string; responseDigest: string; digestBasis: "json-stringify-parsed-response-v1"; authentication: "legacy-request-hmac-and-https"; receiverCustody: "not-established"; sourceTransferred: false };
 };
 type State = { schema: "spiderclaw-v2/1"; previews: Preview[]; baselines: Manifest[]; jobs: V2Job[] };
 type Options = {
@@ -34,6 +35,7 @@ type Options = {
   revokedCredentials?: () => string[];
   readDigest?: (relative: string) => Promise<string>; now?: () => number;
   schedule?: (run: () => void) => void;
+  relayRead?: () => Promise<NonNullable<V2Job["relayRead"]>>;
 };
 export class V2Error extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -69,6 +71,7 @@ export class SpiderClawV2 {
       approvalId: job.approvalId, findings: job.findings, reason: job.reason, at: job.updatedAt,
       credentialDigest: job.credentialDigest,
       previousReceiptDigest: typeof job.receipt.digest === "string" ? job.receipt.digest : null,
+      ...(job.relayRead ? { relayRead: job.relayRead } : {}),
     };
     if (typeof job.receipt.digest === "string") job.receiptHistory.push(job.receipt);
     job.receipt = { ...fields, digest: digest(fields), signature: this.mac(fields), algorithm: "HMAC-SHA256", anchor: "independently provisioned server key; not externally witnessed" };
@@ -137,8 +140,8 @@ export class SpiderClawV2 {
   snapshot(owner: string) {
     return this.transaction(state => ({
       artifacts: V2_ARTIFACTS, baselines: state.baselines.filter(b => b.owner === owner), jobs: state.jobs.filter(j => j.owner === owner),
-      capabilities: { integrity: "source-tested", native: "unavailable", relay: "unavailable", jacob: "explicit-recipient-approval-required" },
-      gaps: ["Native execution requires separate target-specific approval.", "Relay authentication review incomplete; relay execution disabled.", "Jacob correspondence requires separately pinned recipient approval; deterministic advisory only, not model inference or installed qualification.", "Integrity checks do not prevent copying by a privileged user.", "Local keyed custody is not external witnessing or release qualification."],
+      capabilities: { integrity: "source-tested", native: "unavailable", relay: this.options.relayRead ? "signed-manifest-read-supported" : "unavailable", jacob: "explicit-recipient-approval-required" },
+      gaps: ["Native execution requires separate target-specific approval.", "Signed relay reads are distinct from receiver-side evidence custody; evidence writes remain separately qualified.", "Jacob correspondence requires separately pinned recipient approval; deterministic advisory only, not model inference or installed qualification.", "Integrity checks do not prevent copying by a privileged user.", "Local keyed custody is not external witnessing or release qualification."],
     }));
   }
   async preview(owner: string, artifactIds: string[], credentialDigest: string | null = null) {
@@ -181,7 +184,7 @@ export class SpiderClawV2 {
         if (!input.approved) throw new V2Error(403, "Explicit job authorization required.");
         if (Date.parse(baseline.expiresAt) <= this.now()) throw new V2Error(403, "Baseline stale; review and approve a fresh manifest.");
         if (baseline.policy !== V2_POLICY || digest(baseline.artifacts) !== baseline.manifestDigest) throw new V2Error(403, "Baseline policy/integrity mismatch.");
-        if (input.operation === "relay-readonly") { job.status = "unavailable"; job.reason = "Relay review incomplete; no relay executor activated."; }
+        if (input.operation === "relay-readonly" && !this.options.relayRead) { job.status = "unavailable"; job.reason = "Signed relay read adapter not configured; existing local verification remains available."; }
       } catch (e) { job.status = "denied"; job.reason = e instanceof Error ? e.message : "Authority denied."; }
       this.sealJob(job); state.jobs.push(job); return job;
     });
@@ -213,14 +216,31 @@ export class SpiderClawV2 {
         try { actualDigest = await this.readDigest(artifact.path); } catch { /* explicit unavailable evidence, never a passing fallback */ }
         findings.push({ artifactId: artifact.id, path: artifact.path, expectedDigest: artifact.digest, actualDigest, status: actualDigest === null ? "unavailable" : actualDigest === artifact.digest ? "verified" : "drift", sourceRef: `${input.id}:${artifact.id}` });
       }
+      let relayRead: V2Job["relayRead"];
+      const shouldRead = this.transaction(state => {
+        const job = state.jobs.find(j => j.id === id && j.owner === owner);
+        if (!job || job.status !== "running") return false;
+        this.authority(owner, job.credentialDigest);
+        if (Date.parse(input.expiresAt) <= this.now()) throw new V2Error(403, "Baseline expired before relay read.");
+        return job.operation === "relay-readonly" && findings.every(f => f.status === "verified");
+      });
+      if (shouldRead) {
+        if (!this.options.relayRead) throw new V2Error(503, "Signed relay read adapter unavailable.");
+        relayRead = await this.options.relayRead();
+        if (!/^[a-f0-9]{64}$/.test(relayRead.responseDigest) || relayRead.receiverCustody !== "not-established" || relayRead.sourceTransferred !== false) {
+          throw new V2Error(503, "Invalid relay read evidence.");
+        }
+      }
       this.transaction(state => {
         const job = state.jobs.find(j => j.id === id && j.owner === owner);
         if (!job || job.status !== "running") return;
         this.authority(owner, job.credentialDigest);
         if (Date.parse(input.expiresAt) <= this.now()) throw new V2Error(403, "Baseline expired during verification.");
         job.findings = findings;
+        if (relayRead) job.relayRead = relayRead;
         job.status = findings.some(f => f.status === "unavailable") ? "failed" : findings.some(f => f.status === "drift") ? "denied" : "completed";
         job.reason = job.status === "completed" ? "Exact approved artifact digests verified locally." : job.status === "denied" ? "Baseline drift detected; integrity admission denied. No remediation performed." : "Artifact unreadable; verification failed.";
+        if (job.status === "completed" && relayRead) job.reason = "Approved baseline verified and signed GP manifest read completed. No source transferred; receiver-side evidence custody is not established.";
         this.sealJob(job);
       });
     } catch (error) {

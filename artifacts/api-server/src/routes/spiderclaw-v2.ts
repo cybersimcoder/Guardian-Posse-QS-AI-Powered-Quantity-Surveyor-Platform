@@ -5,6 +5,8 @@ import { z } from "zod";
 import { requireAuth, requireAdmin, getUserEmail } from "../middleware/security.js";
 import { SpiderClawV2, V2Error, V2_POLICY } from "../lib/spiderclaw-v2.js";
 import { jacobRequest } from "../lib/spiderclaw-jacob.js";
+import { isGpReadSigningKeyConfigured } from "../services/gpRelayReadClient.js";
+import { readSpiderClawRelayManifest } from "../services/spiderclawRelayRead.js";
 
 const approval = z.object({ approved: z.literal(true) }).strict();
 const previewBody = z.object({ artifactIds: z.array(z.string().min(1)).min(1).max(3) }).strict();
@@ -16,8 +18,8 @@ const jobBody = z.object({
 const jobId = z.string().uuid();
 const credential = (req: Parameters<RequestHandler>[0]) => createHash("sha256").update(req.headers.authorization?.slice(7) ?? "").digest("hex");
 
-/** Dependency seam for isolated source integration tests; production uses only
- * the fixed allowlist executor, never an injected native/relay adapter. */
+/** Production uses the fixed source allowlist and fixed signed manifest reader;
+ * caller bodies cannot select a target, credential or native executor. */
 export function createSpiderClawV2Router(service: () => SpiderClawV2) {
   const router = Router();
   router.use(requireAuth);
@@ -76,6 +78,7 @@ const service = () => {
     directory: process.env.SPIDERCLAW_V2_STATE_DIR,
     key: process.env.SPIDERCLAW_V2_SIGNING_KEY ?? "",
     root: process.env.SPIDERCLAW_V2_SOURCE_ROOT,
+    relayRead: isGpReadSigningKeyConfigured() ? readSpiderClawRelayManifest : undefined,
     revoked: () => (process.env.SPIDERCLAW_V2_REVOKED_OWNERS ?? "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean),
     revokedCredentials: () => (process.env.SPIDERCLAW_V2_REVOKED_CREDENTIAL_SHA256 ?? "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean),
   });

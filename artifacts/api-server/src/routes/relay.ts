@@ -26,7 +26,7 @@ import {
   bartrbarnGovernanceReceiptsTable,
 } from "@workspace/db/schema";
 import { eq, and, gte, desc, inArray, sql } from "drizzle-orm";
-import { relayState, forceProvision, activateWithCredentials, isRelayTransportConnected } from "../lib/guardianPosseRelay.js";
+import { relayState, relayPersistence, forceProvision, activateWithCredentials, isRelayTransportConnected } from "../lib/guardianPosseRelay.js";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { verifyRelayCallback, type VerifiedRelayCallback } from "../lib/relayCallbackAuth.js";
 import {
@@ -350,6 +350,7 @@ router.post("/relay/bartrbarn/receipt", relayCallbackLimiter, requireSignedRelay
 router.get("/relay/status", requireAuth, (_req, res) => {
   res.json({
     online:          isRelayTransportConnected(),
+    persistence:     relayPersistence,
     registered:      relayState.registered,
     relayId:         relayState.relayId ?? null,
     lastCheckin:     relayState.lastCheckin?.toISOString() ?? null,
@@ -374,6 +375,7 @@ router.get("/relay/api/status", requireAuth, (_req, res) => {
     relay_id:             relayState.relayId ?? null,
     status:               isRelayTransportConnected() ? "active" : "offline",
     is_connected:         isRelayTransportConnected(),
+    persistence:          relayPersistence,
     registered:           relayState.registered,
     last_seen_seconds_ago: lastSeenMs !== null ? Math.round(lastSeenMs / 1000) : null,
     active_jobs:          relayState.activeJobs,

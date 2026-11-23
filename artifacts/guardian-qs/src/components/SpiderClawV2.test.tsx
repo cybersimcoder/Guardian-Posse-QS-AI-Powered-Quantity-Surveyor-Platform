@@ -17,12 +17,14 @@ let jobs: ReturnType<typeof makeJob>[];
 let baselines: typeof baseline[];
 let calls: { path: string; body: Record<string, unknown> }[];
 let unavailable: boolean;
+let relaySupported: boolean;
 const response = (data: unknown, status = 200) => Promise.resolve({ ok: status < 400, status, json: async () => data } as Response);
 beforeEach(() => {
   token = "isolated-owner-session"; jobs = []; baselines = []; calls = []; unavailable = false;
+  relaySupported = false;
   vi.stubGlobal("fetch", vi.fn((input: string, init?: RequestInit) => {
     const suffix = input.replace("/api/vgs/spiderclaw-v2", "");
-    if (!init?.method) return unavailable ? response({ error: "Unavailable: provision independent signing key." }, 503) : response({ artifacts: [artifact], baselines, jobs, gaps: ["Relay review incomplete.", "Jacob delivery unavailable."] });
+    if (!init?.method) return unavailable ? response({ error: "Unavailable: provision independent signing key." }, 503) : response({ artifacts: [artifact], baselines, jobs, capabilities: { relay: relaySupported ? "signed-manifest-read-supported" : "unavailable" }, gaps: ["Receiver custody requires qualification."] });
     const body = JSON.parse(String(init.body)); calls.push({ path: suffix, body });
     if (suffix === "/baselines/preview") return response({ preview: { ...baseline, id: "preview-fixture" } }, 201);
     if (suffix === "/baselines") { baselines = [baseline]; return response({ baseline }, 201); }
@@ -44,7 +46,7 @@ describe("SpiderClaw V2 bridge controls", () => {
     unavailable = true; render(<SpiderClawV2 />);
     expect((await screen.findByRole("alert")).textContent).toMatch(/independent signing key/);
     expect(screen.queryByTestId("button-start-spiderclaw")).toBeNull();
-    expect(screen.getByTestId("status-spiderclaw-capability").textContent).toMatch(/native \/ relay unavailable/);
+    expect(screen.getByTestId("status-spiderclaw-capability").textContent).toMatch(/relay reads unavailable/);
   });
   it("previews exact digests, explicitly approves a version, starts and stops the real job contract", async () => {
     render(<SpiderClawV2 />);
@@ -66,6 +68,20 @@ describe("SpiderClaw V2 bridge controls", () => {
     fireEvent.click(screen.getByTestId("button-stop-running-job"));
     await waitFor(() => expect(screen.getByTestId("status-spiderclaw-running-job").textContent).toBe("stopped"));
   });
+  it("requires fresh approval for the supported signed read and sends the selected operation", async () => {
+    relaySupported = true; baselines = [baseline];
+    render(<SpiderClawV2 />);
+    await screen.findByTestId("select-spiderclaw-baseline");
+    fireEvent.change(screen.getByTestId("select-spiderclaw-baseline"), { target: { value: baseline.id } });
+    fireEvent.click(screen.getByTestId("input-authorize-spiderclaw"));
+    fireEvent.change(screen.getByLabelText("Authorized operation"), { target: { value: "relay-readonly" } });
+    expect((screen.getByTestId("input-authorize-spiderclaw") as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByTestId("button-start-spiderclaw") as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByTestId("input-authorize-spiderclaw"));
+    fireEvent.click(screen.getByTestId("button-start-spiderclaw"));
+    await waitFor(() => expect(calls.some(c => c.path === "/jobs" && c.body.operation === "relay-readonly" && c.body.approved === true)).toBe(true));
+    expect(screen.getByTestId("status-spiderclaw-capability").textContent).toMatch(/relay reads supported/);
+  });
   it.each([390, 1280])("renders all real lifecycle states and evidence at %ipx with wrap-safe details", async width => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
     baselines = [baseline]; jobs = ["running", "completed", "denied", "failed", "unavailable", "stopped"].map(makeJob);
@@ -73,7 +89,7 @@ describe("SpiderClaw V2 bridge controls", () => {
     for (const job of jobs) expect((await screen.findByTestId(`status-spiderclaw-${job.id}`)).textContent).toBe(job.status);
     expect(screen.getByTestId("text-receipt-completed-job").className).toMatch(/break-all/);
     expect(screen.getByTestId("finding-completed-job-readonly-command").textContent).toContain(finding.sourceRef);
-    expect(screen.getByTestId("status-relay-unavailable").textContent).toMatch(/authentication review pending/);
+    expect(screen.getByTestId("status-relay-unavailable").textContent).toMatch(/Receiver-side evidence writes require separate qualification/);
     expect(document.body.textContent).toMatch(/not.*prevention of copying/);
   });
   it("requires separate sanitized Jacob approval and shows no delivery or response claim", async () => {

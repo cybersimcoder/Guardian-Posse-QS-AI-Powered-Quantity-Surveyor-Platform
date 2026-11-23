@@ -17,7 +17,8 @@ describe("SpiderClaw V2 isolated source workflow", () => {
   const owner = "owner@example.test";
   const key = randomBytes(32).toString("hex");
   const hash = (s: string) => createHash("sha256").update(s).digest("hex");
-  const make = () => new SpiderClawV2({ directory, root: directory, key, now: () => now, revoked: () => revoked,
+  const make = (relayRead?: ConstructorParameters<typeof SpiderClawV2>[0]["relayRead"]) => new SpiderClawV2({ directory, root: directory, key, now: () => now, revoked: () => revoked,
+    relayRead,
     revokedCredentials: () => revokedCredentials, readDigest: async () => { if (unreadable) throw new Error("fixture unreadable"); return hash(value); },
     schedule: run => { queued.push(run); },
   });
@@ -52,6 +53,29 @@ describe("SpiderClaw V2 isolated source workflow", () => {
     expect(done.receipt.previousReceiptDigest).toBe(done.receiptHistory[0].digest);
     expect(done.receipt.baselineManifestDigest).toBe(b.manifestDigest);
     expect(JSON.stringify(done)).not.toContain(value);
+  });
+  it.each(["allowed", "drift", "revoked", "stopped"])("gates the real adapter boundary: %s", async state => {
+    let calls = 0;
+    service = make(async () => {
+      calls++;
+      return { operation: "manifest-read", endpoint: "https://gpcybersecurity.com/api/relay/manifest",
+        receivedAt: new Date(now).toISOString(), responseDigest: hash("fixture-response"),
+        digestBasis: "json-stringify-parsed-response-v1",
+        authentication: "legacy-request-hmac-and-https", receiverCustody: "not-established", sourceTransferred: false };
+    });
+    const b = await baseline();
+    const job = start(b.id, { operation: "relay-readonly" });
+    if (state === "drift") value = "changed";
+    if (state === "revoked") revoked.push(owner);
+    if (state === "stopped") service.stop(owner, job.id);
+    const result = await drain(job.id);
+    expect(calls).toBe(state === "allowed" ? 1 : 0);
+    expect(result.status).toBe(state === "allowed" ? "completed" : state === "stopped" ? "stopped" : "denied");
+    if (state === "allowed") {
+      expect(result.receipt.relayRead).toEqual(result.relayRead);
+      expect(result.relayRead?.receiverCustody).toBe("not-established");
+      expect(() => start(b.id, { requestId: job.requestId, operation: "relay-readonly" })).toThrow(/replayed/);
+    }
   });
   it("never accepts caller paths, duplicate artifacts or unknown artifacts", async () => {
     await expect(service.preview(owner, ["../../etc/passwd"])).rejects.toMatchObject({ status: 400 });

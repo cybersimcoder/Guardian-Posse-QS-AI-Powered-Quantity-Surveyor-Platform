@@ -7,7 +7,7 @@ type Manifest = { id: string; version: number; manifestDigest: string; artifacts
 type Preview = Pick<Manifest, "id" | "manifestDigest" | "artifacts" | "expiresAt">;
 type Finding = { artifactId: string; path: string; expectedDigest: string; actualDigest: string | null; status: string; sourceRef: string };
 type Job = { id: string; baselineId: string; operation: string; status: string; reason: string; findings: Finding[]; updatedAt: string; receipt: Record<string, unknown>; receiptHistory?: Record<string, unknown>[]; handoff?: Record<string, unknown> };
-type Snapshot = { artifacts: { id: string; label: string; path: string }[]; baselines: Manifest[]; jobs: Job[]; gaps: string[] };
+type Snapshot = { artifacts: { id: string; label: string; path: string }[]; baselines: Manifest[]; jobs: Job[]; gaps: string[]; capabilities?: { relay?: string } };
 const PATH = "/api/vgs/spiderclaw-v2";
 const control = "rounded-lg border border-cyan-800 bg-cyan-950/40 px-3 py-2 text-sm text-cyan-100 transition-colors hover:bg-cyan-900/60 disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -18,6 +18,7 @@ export function SpiderClawV2() {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [baselineId, setBaselineId] = useState("");
   const [approved, setApproved] = useState(false);
+  const [operation, setOperation] = useState("verify-baseline");
   const [handoffApproval, setHandoffApproval] = useState<string | null>(null);
   const [recipientKey, setRecipientKey] = useState("");
   const [busy, setBusy] = useState(false);
@@ -43,6 +44,7 @@ export function SpiderClawV2() {
   }, [token]);
   useEffect(() => {
     generation.current++;
+    setOperation("verify-baseline");
     setRecipientKey("");
     setSnapshot(null); setPreview(null); setSelected([]); setBaselineId(""); setApproved(false); setHandoffApproval(null); setError(null); setLastRead(null); setBusy(false);
     if (!token) return;
@@ -83,7 +85,7 @@ export function SpiderClawV2() {
           <p className="text-xs uppercase tracking-widest text-cyan-400">SpiderClaw V2 · VCG Supercharge</p>
           <h2 id="spiderclaw-v2-title" className="mt-1 flex items-center gap-2 text-xl font-bold"><ShieldCheck className="h-5 w-5 text-emerald-400" /> Governed code integrity</h2>
         </div>
-        <span data-testid="status-spiderclaw-capability" className="rounded-full border border-amber-800 px-3 py-1 text-xs text-amber-200">Source-only · native / relay unavailable</span>
+        <span data-testid="status-spiderclaw-capability" className="rounded-full border border-amber-800 px-3 py-1 text-xs text-amber-200">Native activation separate · relay reads {snapshot?.capabilities?.relay === "signed-manifest-read-supported" ? "supported" : "unavailable"}</span>
       </div>
       <p className="mt-3 text-sm text-slate-400">Preserves v1 Networking Agent, Mac Hub and Pi roles. Verify explicitly approved code without uploading source. This is not capital-growth or trading execution, certification, or prevention of copying by a privileged user.</p>
       {!token && <p className="mt-4 rounded-lg bg-amber-950/40 p-3 text-sm text-amber-200" data-testid="status-spiderclaw-signed-out">Sign in to inspect owner-scoped jobs. Administrator authorization is required for operations.</p>}
@@ -123,9 +125,15 @@ export function SpiderClawV2() {
               </select>
             </label>
             {visible.baselines.filter(b => b.id === baselineId).map(b => <p key={b.id} className="mt-2 break-all font-mono text-[11px] text-slate-400" data-testid="text-approved-manifest">Manifest {b.manifestDigest}<br />Fresh until {b.expiresAt}</p>)}
-            <label className="my-4 flex items-start gap-2 text-sm text-slate-300"><input data-testid="input-authorize-spiderclaw" type="checkbox" className="mt-1 accent-cyan-400" checked={approved} onChange={e => setApproved(e.target.checked)} />I authorize one local read-only verification of the selected baseline under integrity-readonly-v2. No device changes or source transfer.</label>
-            <button className={control} data-testid="button-start-spiderclaw" disabled={busy || !baselineId || !approved} onClick={() => { void mutate("/jobs", { baselineId, operation: "verify-baseline", requestId: crypto.randomUUID(), approved }, () => setApproved(false)); }}>Start integrity verification</button>
-            <p className="mt-4 rounded-lg border border-amber-900/60 bg-amber-950/20 p-3 text-xs leading-relaxed text-amber-200" data-testid="status-relay-unavailable">Relay executor unavailable: authentication review pending. Native installation and release qualification require separate target-specific approval. No automatic rollout.</p>
+            <label className="my-4 flex items-start gap-2 text-sm text-slate-300"><input data-testid="input-authorize-spiderclaw" type="checkbox" className="mt-1 accent-cyan-400" checked={approved} onChange={e => setApproved(e.target.checked)} />{operation === "relay-readonly" ? "I authorize baseline verification followed by one signed HTTPS manifest read from gpcybersecurity.com. No project data, source upload or device changes." : "I authorize one local read-only verification of the selected baseline under integrity-readonly-v2. No device changes or source transfer."}</label>
+            <label className="mb-3 block text-sm text-slate-300">Authorized operation
+              <select aria-label="Authorized operation" value={operation} onChange={e => { setOperation(e.target.value); setApproved(false); }} className="mt-1 block w-full rounded bg-slate-900 p-2">
+                <option value="verify-baseline">Verify approved source baseline</option>
+                <option value="relay-readonly" disabled={snapshot?.capabilities?.relay !== "signed-manifest-read-supported"}>Verify baseline, then read signed GP manifest</option>
+              </select>
+            </label>
+            <button className={control} data-testid="button-start-spiderclaw" disabled={busy || !baselineId || !approved} onClick={() => { void mutate("/jobs", { baselineId, operation, requestId: crypto.randomUUID(), approved }, () => setApproved(false)); }}>{operation === "relay-readonly" ? "Run approved signed relay read" : "Start integrity verification"}</button>
+            <p className="mt-4 rounded-lg border border-amber-900/60 bg-amber-950/20 p-3 text-xs leading-relaxed text-amber-200" data-testid="status-relay-unavailable">Signed manifest reads send no source or project data. Receiver-side evidence writes require separate qualification. Native installation and release qualification require separate target-specific approval. No automatic rollout.</p>
           </div>
         </div>
         <div className="mt-6 border-t border-slate-800 pt-5">

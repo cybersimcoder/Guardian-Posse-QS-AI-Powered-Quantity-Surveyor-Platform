@@ -101,3 +101,16 @@ standard domain-mapping and load-balancer views did not establish routing.
 **How to apply:** Continue receiver investigation in that project without asking
 the user to identify it again. Keep operator-supplied scope distinct from
 independently witnessed routing, image provenance and worker-import evidence.
+
+Encrypted relay custody must be explicitly backed by an operator-provisioned
+persistent volume and stable encryption authority. Existing environment files
+are preserved, not silently migrated or overwritten.
+
+**Why:** Container-local writes can disappear across replacement, and a cold
+environment can contain an older credential than the last admitted Fleet refresh.
+Neither a successful write nor an environment variable establishes durability.
+
+**How to apply:** In explicitly managed custody, prefer the authenticated retained
+credential for the same pinned origin and identity. Keep persistence failure
+separate from transport availability, preserve working environment credentials
+on a rejected store, and qualify actual restart behavior before release claims.
