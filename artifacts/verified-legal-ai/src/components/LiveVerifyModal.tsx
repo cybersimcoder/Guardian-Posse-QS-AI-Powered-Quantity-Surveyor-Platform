@@ -28,11 +28,11 @@ const CYN = "#00E5FF";
 function VerifierPanel({ hashes }: { hashes: VerifierHashes }) {
   const signed = !!hashes.signature;
   return (
-    <div className="rounded-xl border border-cyan-500/20 bg-cyan-950/10 p-4 space-y-3">
+    <div className="rounded-xl border border-[var(--color-legal-green)]/20 bg-accent/10 p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Lock className="w-3.5 h-3.5 text-cyan-400" />
-          <span className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400">
+          <Lock className="w-3.5 h-3.5 text-[color:var(--color-legal-green)]" />
+          <span className="text-xs font-mono font-bold uppercase tracking-widest text-[color:var(--color-legal-green)]">
             Verifier Chain Anchors
           </span>
         </div>
@@ -50,7 +50,7 @@ function VerifierPanel({ hashes }: { hashes: VerifierHashes }) {
               <span className="text-[10px] font-mono text-slate-400 font-semibold shrink-0">{v.file}</span>
               <span className="text-[9px] font-mono text-slate-600">{(v.bytes / 1024).toFixed(1)} KB</span>
             </div>
-            <div className="font-mono text-[9px] text-cyan-500/70 mt-1 break-all leading-relaxed">{v.sha256}</div>
+            <div className="font-mono text-[9px] text-[color:var(--color-legal-green)]/70 mt-1 break-all leading-relaxed">{v.sha256}</div>
           </div>
         ))}
       </div>
@@ -177,10 +177,10 @@ function RunResult({ result }: { result: VerificationResult }) {
 
       {/* Audit receipt */}
       {result.audit && (
-        <div className="rounded-xl border border-cyan-500/15 bg-cyan-950/10 p-3 space-y-2">
+        <div className="rounded-xl border border-[var(--color-legal-green)]/15 bg-accent/10 p-3 space-y-2">
           <div className="flex items-center gap-1.5 mb-1">
-            <ShieldCheck className="w-3 h-3 text-cyan-400" />
-            <span className="text-[9px] font-mono uppercase tracking-widest text-cyan-400 font-bold">Sealed Audit Receipt</span>
+            <ShieldCheck className="w-3 h-3 text-[color:var(--color-legal-green)]" />
+            <span className="text-[9px] font-mono uppercase tracking-widest text-[color:var(--color-legal-green)] font-bold">Sealed Audit Receipt</span>
           </div>
           {[
             ["Run ID",      result.audit.runId],
@@ -191,7 +191,7 @@ function RunResult({ result }: { result: VerificationResult }) {
           ].map(([k, v]) => (
             <div key={k} className="flex items-center gap-3 text-[10px] font-mono">
               <span className="text-slate-600 w-20 shrink-0">{k}</span>
-              <span className="text-cyan-500/80 truncate">{v}</span>
+              <span className="text-[color:var(--color-legal-green)]/80 truncate">{v}</span>
             </div>
           ))}
         </div>
@@ -256,21 +256,21 @@ export function LiveVerifyModal({ onClose }: Props) {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 20, scale: 0.98 }}
         transition={{ type: "spring", damping: 28, stiffness: 340 }}
-        className="relative z-10 w-full max-w-2xl rounded-t-2xl sm:rounded-2xl border border-cyan-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh]"
-        style={{ background: "#030d1c" }}
+        className="relative z-10 w-full max-w-2xl rounded-t-2xl sm:rounded-2xl border border-[var(--color-legal-green)]/20 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh]"
+        style={{ background: "hsl(var(--background))" }}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/8 shrink-0"
-          style={{ background: "rgba(0,229,255,0.04)" }}>
+          style={{ background: "hsl(var(--legal-green) / 0.04)" }}>
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg border flex items-center justify-center"
-              style={{ background: "rgba(0,229,255,0.08)", borderColor: "rgba(0,229,255,0.25)" }}>
-              <Zap className="w-4 h-4 text-cyan-400" />
+              style={{ background: "hsl(var(--legal-green) / 0.08)", borderColor: "hsl(var(--legal-green) / 0.25)" }}>
+              <Zap className="w-4 h-4 text-[color:var(--color-legal-green)]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-cyan-300">Live Verification</span>
-                <motion.span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400"
+                <span className="text-sm font-bold text-[color:var(--color-legal-green)]">Live Verification</span>
+                <motion.span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--color-legal-green)]"
                   animate={{ opacity: [1, 0.3, 1] }}
                   transition={{ duration: 0.9, repeat: Infinity }} />
               </div>
@@ -289,7 +289,7 @@ export function LiveVerifyModal({ onClose }: Props) {
           {tabs.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className={`px-5 py-2.5 text-xs font-mono uppercase tracking-widest transition-colors ${
-                tab === t.id ? "text-cyan-300 border-b-2 border-cyan-500" : "text-slate-500 hover:text-slate-300"
+                tab === t.id ? "text-[color:var(--color-legal-green)] border-b-2 border-[var(--color-legal-green)]" : "text-slate-500 hover:text-slate-300"
               }`}>
               {t.label}
             </button>
@@ -313,7 +313,7 @@ export function LiveVerifyModal({ onClose }: Props) {
                             onClick={() => { setSelected(s); setResult(null); setError(null); }}
                             className={`text-left rounded-lg border px-4 py-3 transition-all ${
                               selected?.key === s.key
-                                ? "border-cyan-500/40 bg-cyan-500/8 text-white"
+                                ? "border-[var(--color-legal-green)]/40 bg-[var(--color-legal-green)]/8 text-white"
                                 : "border-white/8 bg-white/3 text-white/60 hover:border-white/15 hover:text-white/80"
                             }`}>
                             <div className="text-xs font-medium">{s.label}</div>
@@ -331,7 +331,7 @@ export function LiveVerifyModal({ onClose }: Props) {
                             onClick={() => { setSelected(s as SeedScenario); setResult(null); setError(null); }}
                             className={`text-left rounded-lg border px-4 py-3 transition-all w-full ${
                               selected?.key === s.key
-                                ? "border-cyan-500/40 bg-cyan-500/8 text-white"
+                                ? "border-[var(--color-legal-green)]/40 bg-[var(--color-legal-green)]/8 text-white"
                                 : "border-white/8 bg-white/3 text-white/60 hover:border-white/15 hover:text-white/80"
                             }`}>
                             <div className="text-xs font-medium">{s.label}</div>
@@ -345,8 +345,8 @@ export function LiveVerifyModal({ onClose }: Props) {
                       disabled={running || !selected}
                       className="w-full py-3 rounded-xl font-mono font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                       style={{
-                        background: "rgba(0,229,255,0.1)",
-                        border: "1px solid rgba(0,229,255,0.30)",
+                        background: "hsl(var(--legal-green) / 0.1)",
+                        border: "1px solid hsl(var(--legal-green) / 0.30)",
                         color: "#67e8f9"
                       }}>
                       {running
@@ -420,14 +420,14 @@ export function LiveVerifyModal({ onClose }: Props) {
         <div className="border-t border-white/6 px-5 py-3 flex items-center justify-between gap-3 shrink-0"
           style={{ background: "rgba(0,0,0,0.3)" }}>
           <div className="flex items-center gap-1.5">
-            <ShieldCheck className="w-3 h-3 text-cyan-500/60" />
+            <ShieldCheck className="w-3 h-3 text-[color:var(--color-legal-green)]/60" />
             <span className="text-[9px] font-mono text-slate-600">
               {hashes?.signature ? "Ed25519 signed · tamper-evident" : "tamper-evident audit record"}
               {contract ? ` · engine ${contract.engineVersion}` : ""}
             </span>
           </div>
           <a href={`${import.meta.env.BASE_URL}demo`}
-            className="text-[10px] font-mono text-cyan-500/60 hover:text-cyan-400 transition-colors underline">
+            className="text-[10px] font-mono text-[color:var(--color-legal-green)]/60 hover:text-[color:var(--color-legal-green)] transition-colors underline">
             Full demo workspace →
           </a>
         </div>

@@ -97,7 +97,7 @@ function AgentPanel() {
         <img
           src={`${BASE}/guardian-posse-logo.png`}
           alt="Guardian Posse"
-          className="relative w-36 h-36 object-contain drop-shadow-[0_0_28px_rgba(0,229,255,0.35)]"
+          className="relative w-36 h-36 object-contain drop-shadow-[0_0_28px_hsl(var(--legal-green)/.35)]"
         />
       </motion.div>
 
@@ -180,7 +180,7 @@ export default function Hero() {
       {/* Ambient glows */}
       <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
         <div className="glow-blob animate-drift absolute -top-24 -left-16 w-[460px] h-[460px] bg-primary/10" />
-        <div className="glow-blob animate-float-slow absolute top-32 -right-20 w-[400px] h-[400px] bg-accent/10" />
+        <div className="glow-blob animate-float-slow absolute top-32 -right-20 w-[400px] h-[400px] bg-[var(--color-legal-green)]/10" />
         <div className="glow-blob absolute bottom-0 left-1/3 w-[360px] h-[200px] bg-primary/[0.06]" />
       </div>
 
@@ -237,7 +237,7 @@ export default function Hero() {
             <div className="flex flex-col sm:flex-row items-start gap-4">
               <a
                 href="#architecture"
-                className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:-translate-y-0.5 h-11 px-8 shadow-[0_0_24px_rgba(0,229,255,0.2)]"
+                className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:-translate-y-0.5 h-11 px-8 shadow-[0_0_24px_hsl(var(--primary)/.20)]"
                 data-testid="button-view-architecture"
               >
                 How it works

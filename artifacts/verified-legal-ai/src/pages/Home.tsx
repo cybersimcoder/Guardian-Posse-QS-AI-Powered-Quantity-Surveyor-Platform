@@ -41,16 +41,16 @@ export default function Home() {
 
         {/* Live Verification CTA */}
         <section className="py-12 px-6 max-w-4xl mx-auto w-full">
-          <div className="rounded-2xl border border-cyan-500/20 overflow-hidden"
-            style={{ background: "linear-gradient(135deg, rgba(0,229,255,0.04) 0%, rgba(3,13,28,0.9) 60%)" }}>
+          <div className="rounded-2xl border border-[var(--color-legal-green)]/20 overflow-hidden"
+            style={{ background: "linear-gradient(135deg, hsl(var(--legal-green) / 0.04) 0%, hsl(var(--card) / .9) 60%)" }}>
             <div className="px-6 py-8 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center gap-6">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-7 h-7 rounded-lg flex items-center justify-center"
-                    style={{ background: "rgba(0,229,255,0.1)", border: "1px solid rgba(0,229,255,0.25)" }}>
-                    <Activity className="w-3.5 h-3.5 text-cyan-400" />
+                    style={{ background: "hsl(var(--legal-green) / 0.1)", border: "1px solid hsl(var(--legal-green) / 0.25)" }}>
+                    <Activity className="w-3.5 h-3.5 text-[color:var(--color-legal-green)]" />
                   </div>
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[color:var(--color-legal-green)]">
                     Live Verification · See the Chain Run
                   </span>
                 </div>
@@ -72,10 +72,10 @@ export default function Home() {
                 onClick={() => setShowLiveVerify(true)}
                 className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-mono font-bold text-sm transition-all hover:-translate-y-0.5 active:scale-[0.99]"
                 style={{
-                  background: "rgba(0,229,255,0.12)",
-                  border: "1px solid rgba(0,229,255,0.35)",
-                  color: "#67e8f9",
-                  boxShadow: "0 0 28px rgba(0,229,255,0.12)"
+                  background: "hsl(var(--primary))",
+                  border: "1px solid hsl(var(--legal-green) / 0.35)",
+                  color: "hsl(var(--primary-foreground))",
+                  boxShadow: "0 0 28px hsl(var(--legal-green) / 0.12)"
                 }}>
                 <Zap className="w-4 h-4" />
                 See It Live →
@@ -87,7 +87,7 @@ export default function Home() {
         {/* SpiderClaw Compliance Chain + Training Hub */}
         <section className="py-12 px-6 max-w-4xl mx-auto w-full space-y-6">
           <div className="mb-2">
-            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400/80">
+            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-[color:var(--color-legal-green)]/80">
               FAM-ZC · GP-#138–#143
             </p>
             <h2 className="text-lg font-bold mt-1">SpiderClaw Compliance Chain</h2>

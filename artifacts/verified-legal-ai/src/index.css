@@ -51,38 +51,36 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Guardian Posse "neon-sign" brand palette (2026-07-02): Deep Shadow Blue
-   background, Neon Cyan primary highlight, Electric Blue borders/accents,
-   Amber Gold secondary (badges only). Legal AI keeps its own serif/sans
-   type system (Fraunces/Inter) and sharper --radius — only the color
-   system is aligned with guardian-qs/kojie-tools/autospec. */
+/* Guardian Posse Evidence palette; retain Legal AI's Fraunces/Inter typography. */
 :root {
-  --background: 214 85% 5%;      /* #030d1c Deeper Void — darkened from #06182b */
+  --background: 152 34% 7%;
   --foreground: 0 0% 100%;       /* pure white */
 
-  --border: 200 40% 18%;
-  --input: 208 48% 11%;
-  --ring: 186 100% 50%;
+  --border: 151 21% 27%;
+  --input: 150 18% 40%;
+  --ring: var(--primary);
+  --legal-green: 151 53% 66%;
+  --color-legal-green: hsl(var(--legal-green));
 
-  --card: 212 65% 9%;            /* #07141f — darkened card surface */
-  --card-foreground: 0 0% 100%;
-  --card-border: 205 50% 18%;
+  --card: 151 28% 11%;
+  --card-foreground: var(--foreground);
+  --card-border: var(--border);
 
-  --popover: 212 65% 9%;
-  --popover-foreground: 0 0% 100%;
-  --popover-border: 205 50% 18%;
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --popover-border: var(--border);
 
-  --primary: 186 100% 50%;       /* #00E5FF Neon Cyan */
-  --primary-foreground: 211 76% 10%;
+  --primary: 47 91% 65%;
+  --primary-foreground: 151 40% 8%;
 
-  --secondary: 42 100% 47%;      /* #F2A900 Amber Gold — badges/callouts only */
-  --secondary-foreground: 211 76% 10%;
+  --secondary: 151 32% 18%;
+  --secondary-foreground: var(--foreground);
 
-  --muted: 205 40% 20%;
+  --muted: 151 20% 17%;
   --muted-foreground: 210 8% 97%;
 
-  --accent: 200 92% 49%;         /* #0AA6F1 Electric Blue */
-  --accent-foreground: 0 0% 100%;
+  --accent: 151 35% 19%;
+  --accent-foreground: var(--foreground);
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
@@ -154,16 +152,13 @@
   }
 }
 
-/* Override the shared a11y.css focus-ring / skip-link color (which is
-   scoped to the old status-teal) with the brand Neon Cyan, so keyboard
-   focus reads as an active-state highlight per the approved palette. This
-   file loads after a11y.css, so source order wins without !important. */
+/* Keep keyboard focus and the skip link visible in the app palette. */
 *:focus-visible {
-  outline-color: var(--gp-neon-cyan);
+  outline-color: hsl(var(--ring));
 }
 .skip-to-content {
-  background: var(--gp-neon-cyan);
-  color: var(--gp-deep-shadow-blue);
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
 }
 
 /* PCM multi-level cell grid — for sticky/fixed headers (absolute position variant) */
@@ -174,11 +169,11 @@
   z-index: -1;
 
   background-image:
-    linear-gradient(to right, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(to right, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
-    radial-gradient(circle at center, rgba(0, 229, 255, 0.22) 1px, transparent 2px);
+    linear-gradient(to right, hsl(var(--legal-green) / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--legal-green) / 0.07) 1px, transparent 1px),
+    linear-gradient(to right, hsl(var(--legal-green) / 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--legal-green) / 0.025) 1px, transparent 1px),
+    radial-gradient(circle at center, hsl(var(--legal-green) / 0.22) 1px, transparent 2px);
   background-size:
     32px 32px,
     32px 32px,
@@ -189,11 +184,11 @@
 
 .pcm-panel-bg {
   background-image:
-    linear-gradient(to right, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(to right, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
-    radial-gradient(circle at center, rgba(0, 229, 255, 0.22) 1px, transparent 2px);
+    linear-gradient(to right, hsl(var(--legal-green) / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--legal-green) / 0.07) 1px, transparent 1px),
+    linear-gradient(to right, hsl(var(--legal-green) / 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--legal-green) / 0.025) 1px, transparent 1px),
+    radial-gradient(circle at center, hsl(var(--legal-green) / 0.22) 1px, transparent 2px);
   background-size:
     32px 32px,
     32px 32px,
@@ -215,11 +210,11 @@
   z-index: 0;
 
   background-image:
-    linear-gradient(to right, rgba(0, 229, 255, 0.048) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 229, 255, 0.048) 1px, transparent 1px),
-    linear-gradient(to right, rgba(0, 229, 255, 0.015) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 229, 255, 0.015) 1px, transparent 1px),
-    radial-gradient(circle at center, rgba(0, 229, 255, 0.16) 1px, transparent 2px);
+    linear-gradient(to right, hsl(var(--legal-green) / 0.048) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--legal-green) / 0.048) 1px, transparent 1px),
+    linear-gradient(to right, hsl(var(--legal-green) / 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--legal-green) / 0.015) 1px, transparent 1px),
+    radial-gradient(circle at center, hsl(var(--legal-green) / 0.16) 1px, transparent 2px);
   background-size:
     32px 32px,
     32px 32px,

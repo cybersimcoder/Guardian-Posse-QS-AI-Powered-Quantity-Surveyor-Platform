@@ -48,35 +48,35 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: "hsl(186 100% 50%)",
-    colorForeground: "hsl(0 0% 100%)",
-    colorMutedForeground: "hsl(210 30% 88%)",
+    colorPrimary: "hsl(var(--primary))",
+    colorForeground: "hsl(var(--foreground))",
+    colorMutedForeground: "hsl(var(--muted-foreground))",
     colorDanger: "hsl(0 84% 60%)",
-    colorBackground: "hsl(211 60% 14%)",
-    colorInput: "hsl(205 45% 16%)",
-    colorInputForeground: "hsl(0 0% 100%)",
-    colorNeutral: "hsl(200 45% 22%)",
+    colorBackground: "hsl(var(--card))",
+    colorInput: "hsl(var(--muted))",
+    colorInputForeground: "hsl(var(--foreground))",
+    colorNeutral: "hsl(var(--border))",
     fontFamily: "'Inter', sans-serif",
     borderRadius: "0.375rem",
   },
   elements: {
     rootBox: "w-full flex justify-center",
-    cardBox: "bg-[hsl(211_60%_14%)] rounded-2xl w-[420px] max-w-full overflow-hidden border border-[hsl(200_45%_22%)] shadow-sm",
+    cardBox: "bg-card rounded-2xl w-[420px] max-w-full overflow-hidden border border-border shadow-sm",
     card: "!shadow-none !border-0 !bg-transparent !rounded-none",
     footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
     headerTitle: "text-[hsl(0_0%_100%)] font-serif",
     headerSubtitle: "text-[hsl(210_30%_88%)]",
     socialButtonsBlockButtonText: "text-[hsl(0_0%_100%)]",
     formFieldLabel: "text-[hsl(0_0%_100%)]",
-    footerActionLink: "text-[hsl(186_100%_50%)] font-medium",
+    footerActionLink: "text-primary font-medium",
     footerActionText: "text-[hsl(210_30%_88%)]",
     dividerText: "text-[hsl(210_30%_88%)]",
-    identityPreviewEditButton: "text-[hsl(186_100%_50%)]",
+    identityPreviewEditButton: "text-primary",
     formFieldSuccessText: "text-[hsl(0_0%_100%)]",
     alertText: "text-[hsl(0_0%_100%)]",
     logoImage: "h-9 w-auto",
-    formButtonPrimary: "bg-[hsl(186_100%_50%)] hover:bg-[hsl(186_100%_50%)]/90 text-[hsl(211_76%_10%)]",
-    formFieldInput: "bg-[hsl(205_45%_16%)] border-[hsl(200_45%_22%)] text-[hsl(0_0%_100%)]",
+    formButtonPrimary: "bg-primary hover:bg-primary/90 text-primary-foreground",
+    formFieldInput: "bg-muted border-input text-foreground",
   },
 };
 
@@ -98,7 +98,7 @@ function AuthShell({ children }: { children: import("react").ReactNode }) {
         </span>
       </a>
 
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10 w-full max-w-[420px]">{children}</div>
       <SdvosbBadge className="relative z-10" />
     </div>
   );

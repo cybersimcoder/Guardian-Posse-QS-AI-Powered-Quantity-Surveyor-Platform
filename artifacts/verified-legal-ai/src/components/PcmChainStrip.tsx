@@ -58,7 +58,7 @@ export default function PcmChainStrip() {
         animate={reduce ? undefined : { backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
         transition={reduce ? undefined : { duration: 20, repeat: Infinity, ease: "linear" }}
         style={{
-          backgroundImage: "linear-gradient(90deg, transparent 0%, rgba(0,229,255,0.25) 50%, transparent 100%)",
+          backgroundImage: "linear-gradient(90deg, transparent 0%, hsl(var(--legal-green) / .25) 50%, transparent 100%)",
           backgroundSize: "200% 100%",
         }}
       />
