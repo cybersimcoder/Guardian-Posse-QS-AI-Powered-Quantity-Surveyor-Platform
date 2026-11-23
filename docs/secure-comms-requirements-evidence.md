@@ -82,6 +82,41 @@ Admission decision: **NON-CUI ONLY; CUI NOT AUTHORIZED.**
   promotion and rollback rehearsal on an existing Google VM. Preserve this
   affirmative deployment evidence. It explicitly leaves browser acceptance
   pending and does not establish a qualified CUI service boundary.
+- **Operator-identified staging target:** Compute Engine VM
+  `gp-wl-staging-vm`, zone `us-central1-a`, project
+  `white-label-platform-515500`. The console URL identifies the resource;
+  a read-only instance query could not authenticate from this workspace.
+  Machine type, latest deployed revision, runtime and service boundary
+  remain unverified. No new VM or dedicated hardware is selected.
+
+### Compression performance gate for dedicated hardware
+
+Keep the existing staging VM as the baseline. Nucleus NC2 performs lossless
+compression; PCM supplies the governance path. Do not add a second
+compression pass merely to put PCM alongside Nucleus. Using synthetic
+representative payloads, first compare identical workloads on the existing VM:
+
+1. Uncompressed delivery, Nucleus NC2 only, and Nucleus NC2 with PCM
+   governance, held to the same payloads, concurrency and receiver checks.
+2. Report codec encode/decode throughput separately from end-to-end
+   p50/p95/p99 latency, CPU/memory and actual wire bytes including all
+   overhead. Include structured messages and already-compressed or
+   high-entropy controls; report expansion instead of discarding it.
+3. Verify exact restoration and independently check the governed path's
+   retained receipts. Require customer-defined speed, resource and cost
+   limits before comparing a dedicated candidate. Keep WebRTC media and
+   provider email outside the compression claim unless individually
+   measured and admitted.
+
+A local development check rebuilt the FreeRTOS POSIX-hosted NC2 worker.
+In 20 measured fresh-process runs per 64 KiB synthetic payload after one
+warm-up each, the structured sample encoded to 8,251 bytes (21.26 ms median,
+25.62 ms p95) and the high-entropy sample expanded to 73,711 bytes (22.34 ms
+median, 26.16 ms p95). All roundtrips matched the original input digest.
+These timings include process launch, codec roundtrip and hash/report work.
+They are not VM, network, durable PCM governance or native RTOS timing
+evidence. No purchases, deployments, external sends or CUI processing
+were performed.
 
 ## Reconciliation with the earlier matrix
 

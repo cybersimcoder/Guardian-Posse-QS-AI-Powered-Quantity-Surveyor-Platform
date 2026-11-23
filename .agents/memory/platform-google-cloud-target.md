@@ -599,3 +599,15 @@ customer admission or hardware compatibility.
 provisioning. Distinguish dedicated-server Linux hosting of the POSIX runtime
 from a native RTOS hardware port and deterministic network timing. Do not
 replace the existing deployment or infer CUI authorization from the link.
+
+The operator identified `gp-wl-staging-vm` in `us-central1-a` as the
+white-label VM and made the additional hardware path conditional on
+demonstrating compression performance with PCM and Nucleus together.
+
+**Why:** Functional roundtrips or physical host isolation alone do not
+justify infrastructure spend for this use case.
+
+**How to apply:** Compare the existing VM with any candidate on the same
+representative payloads. Keep Nucleus codec performance separate from the
+complete governed PCM path and count wire bytes after overhead. Do not
+recommend provision or migration on synthetic workstation timings alone.
