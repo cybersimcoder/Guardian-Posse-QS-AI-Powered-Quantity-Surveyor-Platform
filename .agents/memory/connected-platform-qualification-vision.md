@@ -27,3 +27,16 @@ removing green or redesigning Jacob.
 **How to apply:** Work backward from a complete customer journey and its
 requirements. Implement independent workstreams in parallel, then verify their
 integration. Do not confuse this planning approach with neural-model training.
+
+Keep at least two independent connected-product workstreams actually executing,
+not merely queued in the same main chat. A blocked workstream must not prevent
+progress on another; verify real execution assignments before claiming parallel
+work has started.
+
+**Why:** The user explicitly corrected sequential queuing after requesting
+parallel progress. Removing dependencies alone did not create concurrent workers.
+
+**How to apply:** Prioritize relay recovery alongside Hub/Grid branding, then
+keep another independent accepted workstream available when one is blocked.
+Respect the user's worker assignments and disclose when reassignment requires
+their task-board controls.
