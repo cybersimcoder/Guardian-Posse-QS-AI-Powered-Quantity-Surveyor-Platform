@@ -51,36 +51,35 @@
   --clr-warning:        #ffd43b;
   --clr-warning-bg:     rgba(255,212,59,.08);
   --clr-warning-border: rgba(255,212,59,.30);
-  --clr-ok:             #00e5ff;
-  --clr-ok-bg:          rgba(0,229,255,.10);
-  --clr-gold:           #f2a900;
-  --clr-gold-bg:        rgba(242,169,0,.12);
-  --clr-gold-border:    rgba(242,169,0,.25);
+  --scout-green: 151 53% 66%;
+  --color-scout-green: hsl(var(--scout-green));
+  --clr-ok:             var(--color-scout-green);
+  --clr-ok-bg:          hsl(var(--scout-green) / .10);
+  --clr-gold:           hsl(var(--primary));
+  --clr-gold-bg:        hsl(var(--primary) / .12);
+  --clr-gold-border:    hsl(var(--primary) / .25);
   --clr-violet:         #8b5cf6;
 
-  /* Guardian Posse Talent Scout — deep-space dark with vivid neons.
-     Background deepened to near-black so the neon cyans + gold read as
-     bright against it. Text uses near-white instead of mid-grey so nothing
-     reads as "dark and gloomy." */
-  --background: 220 98% 3%;     /* #030812 near-black */
+  /* Guardian Posse Evidence palette: forest surfaces and yellow actions. */
+  --background: 152 34% 7%;
   --foreground: 0 0% 100%;      /* pure white */
-  --card: 218 85% 6%;           /* #050E1C very dark card */
+  --card: 151 28% 11%;
   --card-foreground: 0 0% 100%;
-  --popover: 218 85% 6%;
+  --popover: var(--card);
   --popover-foreground: 0 0% 100%;
-  --primary: 186 100% 50%;      /* #00E5FF Neon Cyan */
-  --primary-foreground: 220 98% 3%;
-  --secondary: 42 100% 47%;     /* #F2A900 Amber Gold */
-  --secondary-foreground: 220 98% 3%;
-  --muted: 212 60% 13%;
+  --primary: 47 91% 65%;
+  --primary-foreground: 151 40% 8%;
+  --secondary: 151 32% 18%;
+  --secondary-foreground: var(--foreground);
+  --muted: 151 20% 17%;
   --muted-foreground: 210 8% 97%;    /* bright near-white secondary text */
-  --accent: 200 92% 49%;        /* #0AA6F1 Electric Blue */
+  --accent: 151 35% 19%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
-  --border: 210 55% 18%;        /* visible but not shouty */
-  --input: 215 60% 10%;
-  --ring: 186 100% 50%;
+  --border: 151 21% 27%;
+  --input: 150 18% 40%;
+  --ring: var(--primary);
   --radius: 0.75rem;
 }
 
@@ -107,36 +106,35 @@
 }
 
 .glass-panel {
-  background: rgba(3, 8, 18, 0.80);
+  background: hsl(var(--background) / .80);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Ambient grid pattern — same approach as AtomBeam/SecureMeet pages */
+/* Ambient grid behind the hero. */
 .ts-grid-bg {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(0,229,255,.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,229,255,.035) 1px, transparent 1px);
+    linear-gradient(hsl(var(--scout-green) / .055) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--scout-green) / .055) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 70%);
   -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 70%);
 }
 
-/* Neon Cyan glow. */
-.teal-glow { box-shadow: 0 0 40px rgba(0, 229, 255, 0.18); }
-.gold-text  { color: #f2a900; }
-.teal-text  { color: #00e5ff; }
+.teal-glow { box-shadow: 0 0 40px hsl(var(--scout-green) / .18); }
+.gold-text  { color: var(--clr-gold); }
+.teal-text  { color: var(--color-scout-green); }
 .violet-text { color: #8b5cf6; }
 
 *:focus-visible {
-  outline-color: var(--gp-neon-cyan);
+  outline-color: hsl(var(--ring));
 }
 .skip-to-content {
-  background: var(--gp-neon-cyan);
-  color: var(--gp-deep-shadow-blue);
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
 }
 
 /* App-local text floor. Keep it in the utilities layer so hover/focus

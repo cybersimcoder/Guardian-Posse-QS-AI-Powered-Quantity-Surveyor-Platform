@@ -54,7 +54,7 @@ function AmbientBackground() {
         className="absolute inset-0 opacity-[0.06]"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(0,229,255,.8) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.8) 1px, transparent 1px)",
+            "linear-gradient(hsl(var(--scout-green) / .8) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--scout-green) / .8) 1px, transparent 1px)",
           backgroundSize: "56px 56px",
           maskImage: "radial-gradient(ellipse at 50% 20%, black 20%, transparent 70%)",
         }}
@@ -62,14 +62,14 @@ function AmbientBackground() {
       {/* Cyan top-left */}
       <motion.div
         className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full blur-[140px]"
-        style={{ background: "rgba(0,229,255,0.18)" }}
+        style={{ background: "hsl(var(--scout-green) / 0.18)" }}
         animate={reduce ? undefined : { x: [0, 80, 0], y: [0, 40, 0] }}
         transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
       />
       {/* Gold right */}
       <motion.div
         className="absolute top-1/4 right-[-160px] w-[600px] h-[600px] rounded-full blur-[130px]"
-        style={{ background: "rgba(242,169,0,0.14)" }}
+        style={{ background: "hsl(var(--primary) / 0.14)" }}
         animate={reduce ? undefined : { x: [0, -60, 0], y: [0, 70, 0] }}
         transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
       />
@@ -80,10 +80,10 @@ function AmbientBackground() {
         animate={reduce ? undefined : { x: [0, 40, 0], y: [0, -40, 0] }}
         transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
       />
-      {/* Extra cyan accent center-top */}
+      {/* Green accent center-top */}
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full blur-[120px]"
-        style={{ background: "rgba(0,229,255,0.08)" }}
+        style={{ background: "hsl(var(--scout-green) / 0.08)" }}
       />
     </div>
   );
@@ -178,9 +178,9 @@ function BemMatrix() {
           <motion.div
             key={c.code}
             animate={{
-              borderColor: on ? (isEnv ? "rgba(242,169,0,0.9)" : "rgba(0,229,255,0.9)")
+              borderColor: on ? (isEnv ? "hsl(var(--primary) / 0.9)" : "hsl(var(--scout-green) / 0.9)")
                               : "rgba(255,255,255,0.10)",
-              backgroundColor: on ? (isEnv ? "rgba(242,169,0,0.14)" : "rgba(0,229,255,0.12)")
+              backgroundColor: on ? (isEnv ? "hsl(var(--primary) / 0.14)" : "hsl(var(--scout-green) / 0.12)")
                                  : "rgba(255,255,255,0.02)",
             }}
             transition={{ duration: 0.35 }}
@@ -211,8 +211,8 @@ function IntelligentLayerPanel() {
   const term = (idx: number, content: React.ReactNode) => (
     <motion.span
       animate={{
-        color: litTerm === idx ? "#f2a900" : "rgba(255,255,255,0.98)",
-        textShadow: litTerm === idx ? "0 0 18px rgba(242,169,0,0.55)" : "0 0 0 rgba(0,0,0,0)",
+        color: litTerm === idx ? "var(--clr-gold)" : "rgba(255,255,255,0.98)",
+        textShadow: litTerm === idx ? "0 0 18px hsl(var(--primary) / 0.55)" : "0 0 0 rgba(0,0,0,0)",
       }}
       transition={{ duration: 0.4 }}
       className="font-display italic"
@@ -228,10 +228,10 @@ function IntelligentLayerPanel() {
       transition={reduce ? undefined : { duration: 0.7, delay: 0.15 }}
       className="relative rounded-2xl overflow-hidden"
       style={{
-        border: "1px solid rgba(0,229,255,0.20)",
-        background: "rgba(5,14,28,0.85)",
+        border: "1px solid hsl(var(--scout-green) / 0.20)",
+        background: "hsl(var(--card) / 0.85)",
         backdropFilter: "blur(16px)",
-        boxShadow: "0 0 60px rgba(0,229,255,0.06), 0 30px 80px -30px rgba(0,0,0,0.9)",
+        boxShadow: "0 0 60px hsl(var(--scout-green) / 0.06), 0 30px 80px -30px rgba(0,0,0,0.9)",
       }}
     >
       {/* Top status bar */}
@@ -304,7 +304,7 @@ function TruthSequenceStrip() {
         transition={reduce ? undefined : { duration: 24, repeat: Infinity, ease: "linear" }}
         style={{
           backgroundImage:
-            "linear-gradient(90deg, transparent 0%, rgba(242,169,0,0.18) 50%, transparent 100%)",
+            "linear-gradient(90deg, transparent 0%, hsl(var(--primary) / 0.18) 50%, transparent 100%)",
           backgroundSize: "200% 100%",
         }}
       />
@@ -401,19 +401,19 @@ function BrownAiPartnerCard() {
     },
   ];
   return (
-    <section className="py-16 px-6 border-y border-cyan-500/20 bg-gradient-to-br from-cyan-500/5 via-background to-card/40 overflow-hidden">
+    <section className="py-16 px-6 border-y border-[var(--color-scout-green)]/20 bg-gradient-to-br from-[var(--color-scout-green)]/5 via-background to-card/40 overflow-hidden">
       <motion.div {...reveal} className="max-w-7xl mx-auto">
-        <div className="rounded-2xl border border-cyan-500/30 bg-card/60 backdrop-blur p-8 md:p-12 relative overflow-hidden">
-          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-cyan-500/10 blur-[120px] pointer-events-none" />
+        <div className="rounded-2xl border border-[var(--color-scout-green)]/30 bg-card/60 backdrop-blur p-8 md:p-12 relative overflow-hidden">
+          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[var(--color-scout-green)]/10 blur-[120px] pointer-events-none" />
           <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-14 relative z-10">
             {/* Left — the partnership story */}
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 text-[11px] font-mono uppercase tracking-[0.18em] mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--color-scout-green)]/40 bg-[var(--color-scout-green)]/10 text-[var(--color-scout-green)] text-[11px] font-mono uppercase tracking-[0.18em] mb-6">
                 <GraduationCap className="w-3.5 h-3.5" />
                 Featured Partner · AI Services
               </div>
               <h2 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">
-                <span className="text-cyan-400">BFS AI Services</span> — Federal AI Deployment
+                <span className="text-[var(--color-scout-green)]">BFS AI Services</span> — Federal AI Deployment
               </h2>
               <p className="text-muted-foreground leading-relaxed mb-5">
                 Brown Federal Services deploys AI-governed solutions directly into DOE program offices
@@ -429,15 +429,15 @@ function BrownAiPartnerCard() {
                   { n: "CMMC",    label: "L1 + L2" },
                   { n: "FedRAMP", label: "+ FISMA" },
                 ].map(s => (
-                  <div key={s.label} className="flex flex-col items-center px-3 py-2 rounded-lg border border-cyan-500/20 bg-cyan-500/5 min-w-[64px]">
-                    <span className="text-base font-bold text-cyan-300 leading-none">{s.n}</span>
-                    <span className="text-[10px] font-mono text-cyan-300/70 mt-0.5">{s.label}</span>
+                  <div key={s.label} className="flex flex-col items-center px-3 py-2 rounded-lg border border-[var(--color-scout-green)]/20 bg-[var(--color-scout-green)]/5 min-w-[64px]">
+                    <span className="text-base font-bold text-[var(--color-scout-green)] leading-none">{s.n}</span>
+                    <span className="text-[10px] font-mono text-[var(--color-scout-green)]/70 mt-0.5">{s.label}</span>
                   </div>
                 ))}
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link href="/brown-ai"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold rounded-lg hover:bg-cyan-500/30 transition-all text-sm">
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--color-scout-green)]/20 border border-[var(--color-scout-green)]/40 text-[var(--color-scout-green)] font-bold rounded-lg hover:bg-[var(--color-scout-green)]/30 transition-all text-sm">
                   Partner deployment story <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
@@ -452,9 +452,9 @@ function BrownAiPartnerCard() {
             {/* Right — three pillars */}
             <div className="space-y-4">
               {pillars.map((p) => (
-                <div key={p.title} className="flex items-start gap-3 rounded-xl border border-cyan-500/15 bg-background/50 p-4">
-                  <div className="shrink-0 w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center">
-                    <p.icon className="w-4 h-4 text-cyan-400" />
+                <div key={p.title} className="flex items-start gap-3 rounded-xl border border-[var(--color-scout-green)]/15 bg-background/50 p-4">
+                  <div className="shrink-0 w-9 h-9 rounded-lg bg-[var(--color-scout-green)]/10 border border-[var(--color-scout-green)]/25 flex items-center justify-center">
+                    <p.icon className="w-4 h-4 text-[var(--color-scout-green)]" />
                   </div>
                   <div>
                     <div className="font-medium text-sm mb-0.5">{p.title}</div>
@@ -466,7 +466,7 @@ function BrownAiPartnerCard() {
                 href="https://brownfederalservices.com"
                 target="_blank" rel="noreferrer"
               >
-                <Button variant="outline" size="sm" className="w-full bg-card mt-1 group border-cyan-500/25 text-cyan-400 hover:text-cyan-300 hover:border-cyan-400/40">
+                <Button variant="outline" size="sm" className="w-full bg-card mt-1 group border-[var(--color-scout-green)]/25 text-[var(--color-scout-green)] hover:text-[var(--color-scout-green)] hover:border-[var(--color-scout-green)]/40">
                   <BookOpen className="mr-2 w-4 h-4" />
                   BFS AI Services offering
                   <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -529,16 +529,16 @@ export default function Home() {
         <section className="relative py-20 md:py-28 px-6 overflow-hidden">
           <AmbientBackground />
 
-          <div className="max-w-7xl mx-auto grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center relative z-10">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-12 lg:gap-16 items-center relative z-10">
             {/* Left column — copy + CTAs, left-aligned to break the centered feel. */}
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
-              className="text-left"
+              className="min-w-0 text-left"
             >
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium mb-7"
-                style={{ border: "1px solid rgba(0,229,255,0.45)", background: "rgba(0,229,255,0.10)", color: "#00E5FF", boxShadow: "0 0 20px rgba(0,229,255,0.08)" }}>
+                style={{ border: "1px solid hsl(var(--scout-green) / 0.45)", background: "hsl(var(--scout-green) / 0.10)", color: "var(--color-scout-green)", boxShadow: "0 0 20px hsl(var(--scout-green) / 0.08)" }}>
                 <BrainCircuit className="w-4 h-4" />
                 <span>All backgrounds welcome · nuclear, medical &amp; cleared roles</span>
               </div>
@@ -563,7 +563,7 @@ export default function Home() {
                 tell a MARSSIM surveyor from a radiation worker. Hospitalist slots stay open for months because
                 sourcing tools don't know what "float-capable" actually means. Cleared roles sit unfilled
                 because no one scoped the search right the first time.
-                {" "}<span className="text-[#00E5FF] font-medium">Kojie Talent Scout</span> was built for
+                {" "}<span className="text-[var(--color-scout-green)] font-medium">Kojie Talent Scout</span> was built for
                 exactly these verticals — sourcing, staging, and scoring candidates by what they've actually
                 accomplished, so you place the right person and stop burning credits on the wrong ones.
               </p>
@@ -585,10 +585,10 @@ export default function Home() {
                   <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1 cursor-pointer transition-colors">Medical</span>
                 </Link>
                 <Link href="/vertical/reactor-engineering">
-                  <span className="text-xs rounded-full border border-white/20 bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white hover:border-[#00E5FF]/40 px-3 py-1 cursor-pointer transition-colors">Reactor Engineering</span>
+                  <span className="text-xs rounded-full border border-white/20 bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white hover:border-[var(--color-scout-green)]/40 px-3 py-1 cursor-pointer transition-colors">Reactor Engineering</span>
                 </Link>
                 <Link href="/vertical/ics-cybersecurity">
-                  <span className="text-xs rounded-full border border-white/20 bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white hover:border-[#00E5FF]/40 px-3 py-1 cursor-pointer transition-colors">ICS cybersecurity</span>
+                  <span className="text-xs rounded-full border border-white/20 bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white hover:border-[var(--color-scout-green)]/40 px-3 py-1 cursor-pointer transition-colors">ICS cybersecurity</span>
                 </Link>
                 <span className="text-xs rounded-full border border-dashed border-white/15 bg-white/[0.02] text-white/40 px-3 py-1">+ your vertical</span>
               </div>
@@ -614,7 +614,7 @@ export default function Home() {
             </motion.div>
 
             {/* Right column — Guardian Posse logo + live intelligent layer console. */}
-            <div className="relative flex flex-col items-center gap-8">
+            <div className="relative flex min-w-0 flex-col items-center gap-8">
               {/* Guardian Posse logo — fills the visual dead space above the panel */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.88 }}
@@ -631,10 +631,10 @@ export default function Home() {
                   />
                   <span aria-hidden="true" className="h-16 w-px bg-white/20" />
                   <img
-                    src={`${import.meta.env.BASE_URL}brown-federal-services-logo.png`}
+                    src={`${import.meta.env.BASE_URL}brown-federal-services-logo-gold.png`}
                     alt="Brown Federal Services"
                     data-testid="img-bfs-logo"
-                    className="w-40 sm:w-52 md:w-56 h-auto object-contain rounded-lg bg-black"
+                    className="w-36 sm:w-48 md:w-52 max-w-[45vw] h-auto object-contain"
                   />
                 </div>
               </motion.div>
@@ -649,7 +649,7 @@ export default function Home() {
         <TruthSequenceStrip />
 
         {/* Section 3: Accomplishment ledger strip */}
-        <section className="border-b py-6 px-6" style={{ borderColor: "rgba(0,229,255,0.10)", background: "rgba(5,14,28,0.60)" }}>
+        <section className="border-b py-6 px-6" style={{ borderColor: "hsl(var(--scout-green) / 0.10)", background: "hsl(var(--card) / 0.60)" }}>
           <div className="max-w-7xl mx-auto flex flex-wrap justify-center gap-8 md:gap-16 text-sm font-mono text-white/65">
             <div className="flex items-center gap-2">
               <Gauge className="w-4 h-4 text-primary" />
@@ -706,8 +706,8 @@ export default function Home() {
                   viewport={{ once: true, margin: "-80px" }}
                   transition={{ duration: 0.55, delay: i * 0.1, ease: "easeOut" }}
                   whileHover={{ y: -4 }}
-                  className="glass-panel p-8 rounded-xl transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.35)]"
-                  style={{ border: "1px solid rgba(0,229,255,0.14)" }}
+                  className="glass-panel p-8 rounded-xl transition-shadow hover:shadow-[0_20px_60px_-20px_hsl(var(--scout-green)/.35)]"
+                  style={{ border: "1px solid hsl(var(--scout-green) / 0.14)" }}
                 >
                   <div className={`w-12 h-12 rounded-lg ${c.ring} flex items-center justify-center mb-6`}>
                     {c.icon}
@@ -887,7 +887,7 @@ export default function Home() {
               Open the Scorecard, pick a Scout, watch the ratio move. That's the product.
             </p>
             <Link href="/sign-in">
-              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-lg px-10 h-16 rounded-full shadow-[0_0_40px_rgba(0,229,255,0.3)]">
+              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-lg px-10 h-16 rounded-full shadow-[0_0_40px_hsl(var(--scout-green)/.30)]">
                 Open my Scorecard
               </Button>
             </Link>

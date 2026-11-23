@@ -73,22 +73,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ background: "#030812" }}>
+    <div className="flex h-screen overflow-hidden bg-background">
 
       {/* ── Sidebar ─────────────────────────────────────────────────────────── */}
       <aside className="w-64 flex flex-col relative overflow-hidden"
-        style={{ borderRight: "1px solid rgba(0,229,255,0.12)", background: "#030812" }}>
+        style={{ borderRight: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}>
 
         {/* Ambient glow inside sidebar */}
         <div aria-hidden className="absolute inset-0 pointer-events-none -z-0">
           <div className="absolute -top-10 -left-10 w-56 h-56 rounded-full blur-[90px]"
-            style={{ background: "rgba(0,229,255,0.07)" }} />
+            style={{ background: "hsl(var(--scout-green) / .07)" }} />
           <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full blur-[80px]"
-            style={{ background: "rgba(242,169,0,0.05)" }} />
+            style={{ background: "hsl(var(--primary) / .05)" }} />
         </div>
 
         {/* Logo header */}
-        <div className="relative z-10 p-5" style={{ borderBottom: "1px solid rgba(0,229,255,0.10)" }}>
+        <div className="relative z-10 p-5 border-b border-border">
           <a href="https://guardianposse.com" title="Guardian Posse Hub">
             <KojieLogo size="sm" />
           </a>
@@ -107,7 +107,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   const Icon = item.icon;
                   const className = `group relative flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm font-medium ${
                         isActive
-                          ? "text-[#00E5FF]"
+                          ? "text-primary"
                           : "text-white hover:text-white hover:bg-white/[0.04]"
                       }`;
                   const content = (
@@ -117,15 +117,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                           layoutId="nav-active-pill"
                           className="absolute inset-0 rounded-lg"
                           style={{
-                            background: "rgba(0,229,255,0.08)",
-                            border: "1px solid rgba(0,229,255,0.25)",
-                            boxShadow: "0 0 16px rgba(0,229,255,0.08)",
+                            background: "hsl(var(--primary) / .08)",
+                            border: "1px solid hsl(var(--primary) / .25)",
+                            boxShadow: "0 0 16px hsl(var(--primary) / .08)",
                           }}
                           transition={{ type: "spring", stiffness: 500, damping: 40 }}
                         />
                       )}
                       <Icon
-                        className={`relative z-10 w-4 h-4 shrink-0 ${isActive ? "drop-shadow-[0_0_6px_rgba(0,229,255,0.8)]" : "transition-transform group-hover:scale-110"}`}
+                        className={`relative z-10 w-4 h-4 shrink-0 ${isActive ? "drop-shadow-[0_0_6px_hsl(var(--primary)/.45)]" : "transition-transform group-hover:scale-110"}`}
                       />
                       <span className="relative z-10">{item.label}</span>
                     </>
@@ -140,7 +140,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </nav>
 
         {/* Footer */}
-        <div className="relative z-10 p-4 space-y-2" style={{ borderTop: "1px solid rgba(0,229,255,0.10)" }}>
+        <div className="relative z-10 p-4 space-y-2 border-t border-border">
           {session && (
             <div className="px-3 mb-1">
               <div className="text-[10px] font-mono uppercase tracking-widest text-white">
@@ -162,12 +162,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* ── Main content ────────────────────────────────────────────────────── */}
-      <main className="flex-1 overflow-y-auto relative" style={{ background: "#030812" }}>
+      <main className="flex-1 overflow-y-auto relative bg-background">
 
         {/* Ambient lighting — vivid multi-color orbs */}
         <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden" style={{ zIndex: 0 }}>
           <div className="absolute left-1/2 -top-20 -translate-x-1/2 w-[900px] h-[500px] rounded-full blur-[200px]"
-            style={{ background: "rgba(0,229,255,0.09)" }} />
+            style={{ background: "hsl(var(--scout-green) / .09)" }} />
           <div className="absolute left-1/4 top-1/2 w-[500px] h-[500px] rounded-full blur-[160px]"
             style={{ background: "rgba(139,92,246,0.07)" }} />
           <div className="absolute right-0 bottom-1/4 w-[400px] h-[400px] rounded-full blur-[140px]"
@@ -187,10 +187,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {children}
           </motion.div>
           <footer className="mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3"
-            style={{ borderTop: "1px solid rgba(0,229,255,0.10)" }}>
+            style={{ borderTop: "1px solid hsl(var(--border))" }}>
             <div className="inline-flex items-center gap-2 rounded-lg px-3 py-1.5"
-              style={{ border: "1px solid rgba(0,229,255,0.30)", background: "rgba(0,229,255,0.07)" }}>
-              <ShieldCheck className="w-4 h-4 text-[#00E5FF] shrink-0" />
+              style={{ border: "1px solid hsl(var(--scout-green) / .30)", background: "hsl(var(--scout-green) / .07)" }}>
+              <ShieldCheck className="w-4 h-4 text-[var(--color-scout-green)] shrink-0" />
               <div className="leading-tight text-left">
                 <div className="text-[11px] font-bold tracking-wider text-white">SDVOSB</div>
                 <div className="text-[9px] font-mono uppercase tracking-wide text-white">Service-Disabled Veteran-Owned Small Business</div>

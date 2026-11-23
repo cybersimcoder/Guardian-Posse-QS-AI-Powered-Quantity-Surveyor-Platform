@@ -62,11 +62,11 @@ export function RecruitingNav({ current }: { current?: "moderation" | "board" | 
 
           const baseStyle = step.accent === "amber"
             ? { border: "1px solid rgba(242,169,0,0.40)", background: "rgba(242,169,0,0.07)", color: "rgba(255,220,120,0.90)" }
-            : { border: "1px solid rgba(0,229,255,0.25)", background: "rgba(0,229,255,0.06)", color: "rgba(140,240,255,0.90)" };
+            : { border: "1px solid hsl(var(--scout-green) / .25)", background: "hsl(var(--scout-green) / .06)", color: "var(--color-scout-green)" };
 
           const curStyle = isCurrent
-            ? { boxShadow: step.accent === "amber" ? "0 0 16px rgba(242,169,0,0.20)" : "0 0 16px rgba(0,229,255,0.16)",
-                borderColor: step.accent === "amber" ? "rgba(242,169,0,0.70)" : "rgba(0,229,255,0.55)" }
+            ? { boxShadow: step.accent === "amber" ? "0 0 16px hsl(var(--primary) / .20)" : "0 0 16px hsl(var(--scout-green) / .16)",
+                borderColor: step.accent === "amber" ? "hsl(var(--primary) / .70)" : "hsl(var(--scout-green) / .55)" }
             : {};
 
           return (
