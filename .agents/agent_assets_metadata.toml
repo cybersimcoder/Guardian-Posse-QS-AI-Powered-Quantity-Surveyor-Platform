@@ -5828,3 +5828,17 @@ mtime_ms = 1795434971013
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d41fc8e5-8e77-4358-a5b0-b6533e214506/01360b2a-3abd-4e85-ad83-50e04582d355"
 storage_version_token = "1795434995376265"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "f348cOIsUd3U4hkvU5FXP"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Complete-Operator-Workbook.xlsx"
+type = "table"
+title = "Guardian Posse — Expanded Operator Workbook"
+description = "18 populated worksheets based on your exact 203-page final PDF: Nucleus compression, all 21 catalogue products, all 11 Hub applications, installation procedures, daily operations, recovery, and separately identified source supplements."
+logical_id = "661f45a2-a7a7-465f-b1eb-036b800360c6"
+content_hash = "sha256:63b5dbd434636214d7fad837eb3dbae8854540c22d7f86760b516302c0801eac"
+size = 313264
+mtime_ms = 1795435719234
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/661f45a2-a7a7-465f-b1eb-036b800360c6/0f50ce17-e784-4bec-801f-7289fb373275"
+storage_version_token = "1795435748017462"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

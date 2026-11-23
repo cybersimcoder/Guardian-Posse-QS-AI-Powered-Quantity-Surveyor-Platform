@@ -193,3 +193,19 @@ whether ongoing offline Hub work would actually work on the first installation.
 credentials, preserve stronger remote safeguards, and distinguish source
 coverage from executed kernel proofs, complete session evidence and fresh-target
 acceptance. A bounded recent-receipt view cannot establish every live session.
+
+## Operator workbook source and completeness
+
+Use the operator-designated final PDF as the workbook baseline, even when
+repository manual sources have a later revision. Preserve that PDF unchanged
+and identify additional repository procedures separately.
+
+**Why:** The operator supplied the actual final PDF after receiving a workbook
+paired with a different export, and required full populated instructions for
+Nucleus compression and every product rather than placeholders or bookmarks.
+
+**How to apply:** Include actual procedures, prerequisites, commands, acceptance
+and recovery information, with complete catalogue coverage and source identity.
+Never imply a proposed product has qualified installation media. Site-specific
+authority, addresses and credentials cannot be invented to fill a workbook.
+Verify page-text coverage and exact source command preservation before delivery.
