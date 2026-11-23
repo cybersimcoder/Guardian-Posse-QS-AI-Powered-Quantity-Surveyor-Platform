@@ -366,9 +366,9 @@ function LiveDemoConnections() {
         <div>
           <div className="mb-1 flex items-center gap-2">
             <span className="inline-flex h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
-            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-primary">Connected workflows</span>
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-primary">Supporting access · optional</span>
           </div>
-          <h2 className="text-base font-semibold text-foreground">AI Governance &amp; AI Cybersecurity → Forward Plans</h2>
+          <h2 className="text-base font-semibold text-foreground">Pi connectivity and retained evidence</h2>
           <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted-foreground">
             Connect project inputs and retained Pi evidence to planning workflows. Active testing requires an authorized engagement scope; a connected workflow is not proof of device readiness or approval.
           </p>
@@ -398,6 +398,33 @@ function LiveDemoConnections() {
   );
 }
 
+const WORKFLOW_STEPS = [
+  { n: '01', title: 'Inputs', body: 'Import XER, P6 XML, CSV, Excel or JSON into a project; build baselines from documents in Baseline Studio.', href: '/projects', cta: 'Projects' },
+  { n: '02', title: 'Analysis', body: 'Inside each project: activity register, variance, interrelations, and Monte Carlo simulation when you run it on imported data.', href: '/projects', cta: 'Open a project' },
+  { n: '03', title: 'Plan', body: 'Review the forward plan computed from the project data on record; output is only as complete as the inputs imported.', href: '/projects', cta: 'Open a project' },
+  { n: '04', title: 'Deliverables', body: 'Work the action queue and export reviewable outputs from each project Export Center.', href: '/projects', cta: 'Open a project' },
+];
+
+function PlanningWorkflow() {
+  return (
+    <section data-testid="planning-workflow">
+      <SectionLabel className="mb-3">Planning workflow</SectionLabel>
+      <ol className="grid gap-px overflow-hidden rounded-lg border border-card-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        {WORKFLOW_STEPS.map((step) => (
+          <li key={step.n} className="flex flex-col bg-card p-4">
+            <span className="gp-forest-gold font-mono text-[11px] font-bold">{step.n}</span>
+            <h3 className="gp-forest-display mt-1 text-lg font-bold text-foreground">{step.title}</h3>
+            <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">{step.body}</p>
+            <Link href={step.href} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary" data-testid={`link-workflow-${step.n}`}>
+              {step.cta} <ArrowUpRight className="h-3 w-3" />
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export default function Dashboard() {
   const { data, isLoading, isError, refetch, error, dataUpdatedAt } = useGetFpeDashboard();
   const dashboardError = explainApiError(error, 'Portfolio telemetry');
@@ -411,15 +438,9 @@ export default function Dashboard() {
       <PageHeader
         eyebrow="Guardian Posse · AI Governance & AI Cybersecurity"
         title="Forward Plan Engine"
-        description="Governed project controls: review schedules, costs, forward plans and retained evidence. Commercially licensed; contact us for pricing."
+        description="Turn project inputs into governed forward plans: import schedules and baselines, analyse variance, interrelations and simulated risk, then queue actions and export reviewable deliverables. Commercially licensed."
         actions={
           <div className="flex flex-wrap gap-2">
-            <HubToolLink href="/pentest-pi">
-              <Button variant="outline" className="border-red-800/60 bg-red-950/20 text-red-300 hover:bg-red-950/40" data-testid="button-header-pentest-pi">
-                <ShieldAlert className="h-4 w-4" />
-                Pen Testing Pi
-              </Button>
-            </HubToolLink>
             <Link href="/projects">
               <Button data-testid="button-view-projects">
                 <FolderKanban className="h-4 w-4" />
@@ -429,11 +450,6 @@ export default function Dashboard() {
           </div>
         }
       />
-
-      <div className="space-y-2 px-4 pt-4 md:px-8" data-testid="pi2-presence-on-load">
-        <Pi2SignedPresence />
-        <Pi2EvidenceSummary />
-      </div>
 
       <div className="space-y-8 px-4 py-6 md:px-8">
         {isError && (
@@ -451,7 +467,7 @@ export default function Dashboard() {
             <div className="text-[10px] text-muted-foreground" data-testid="dashboard-freshness">
               Source: Forward Plan Engine API · last successful response {dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleString() : 'unknown'}.
             </div>
-            <LiveDemoConnections />
+            <PlanningWorkflow />
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <MetricTile
@@ -528,7 +544,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <SovereignPiStrip />
 
             <div>
               <SectionLabel className="mb-3">Recent Projects</SectionLabel>
@@ -580,6 +595,16 @@ export default function Dashboard() {
             </div>
           </>
         )}
+
+        <section className="space-y-3 border-t border-border pt-6" data-testid="supporting-access">
+          <SectionLabel>Supporting access</SectionLabel>
+          <div className="space-y-2" data-testid="pi2-presence-on-load">
+            <Pi2SignedPresence />
+            <Pi2EvidenceSummary />
+          </div>
+          <LiveDemoConnections />
+          <SovereignPiStrip />
+        </section>
       </div>
     </div>
   );

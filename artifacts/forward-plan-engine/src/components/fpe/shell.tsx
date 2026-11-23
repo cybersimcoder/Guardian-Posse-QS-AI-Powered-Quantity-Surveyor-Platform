@@ -14,18 +14,32 @@ import {
   ShieldCheck,
   DollarSign,
   Zap,
-  Bot,
-  BarChart2,
-  Users,
   Home,
   BrainCircuit,
   Database,
+  Radio,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
 import { getGetFpeProjectQueryKey } from '@/lib/api';
 
-const PROJECT_NAV = [
+type NavItem = { key: string; label: string; href: string; icon: typeof Home; badge?: string };
+
+/** Planning workflow, in the order an operator moves through it. */
+export const WORKSPACE_NAV: NavItem[] = [
+  { key: 'dashboard', label: 'Dashboard', href: '/', icon: LayoutDashboard },
+  { key: 'projects', label: 'Projects', href: '/projects', icon: FolderKanban },
+  { key: 'baseline-studio', label: 'Baseline Studio', href: '/baseline-studio', icon: Database },
+  { key: 'intelligence', label: 'Project Intelligence', href: '/intelligence', icon: BrainCircuit },
+];
+
+/** Optional operational access; retained but kept out of the planning flow. */
+export const SUPPORT_NAV: NavItem[] = [
+  { key: 'pi-connect', label: 'Pi Connect', href: '/pi-connect', icon: Radio },
+  { key: 'pi-fleet', label: 'Pi Fleet', href: '/pi-fleet', icon: Cpu },
+];
+
+export const PROJECT_NAV = [
   { key: 'overview', label: 'Overview', icon: FolderKanban, suffix: '' },
   { key: 'activities', label: 'Activity Register', icon: ListChecks, suffix: '/activities' },
   { key: 'variance', label: 'Variance', icon: TrendingUp, suffix: '/variance' },
@@ -35,15 +49,32 @@ const PROJECT_NAV = [
   { key: 'actions', label: 'Action Queue', icon: Zap, suffix: '/actions' },
   { key: 'spend-forensics', label: 'Spend Forensics', icon: DollarSign, suffix: '/spend-forensics' },
   { key: 'ai-governer', label: 'AI Governer', icon: ShieldCheck, suffix: '/ai-governer', badge: 'AI' },
-  { key: 'harvest-demo', label: 'Governed Pi Demo', icon: Cpu, suffix: '/harvest-demo', badge: 'HUMAN' },
   { key: 'export', label: 'Export Center', icon: FileOutput, suffix: '/export' },
 ];
 
-const MOBILE_NAV = [
-  ['Dashboard', '/'], ['Projects', '/projects'], ['Project Intel', '/intelligence'],
-  ['Agentic Intel', '/agentic'], ['Revenue Intel', '/revenue'], ['Clients', '/clients'],
-  ['SovereignPi', '/upgrades'], ['Baseline Studio', '/baseline-studio'],
-] as const;
+/** Direct routes kept reachable by URL but not listed in default navigation. */
+export const HIDDEN_ROUTES = ['/agentic', '/revenue', '/clients', '/upgrades', '/pi-fleet/defense-case', '/samples/x326', '/projects/:id/harvest-demo'];
+
+function NavLink({ item, active }: { item: NavItem; active: boolean }) {
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      className={cn(
+        'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
+        active ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
+      )}
+      data-testid={`link-nav-${item.key}`}
+    >
+      <Icon className="h-4 w-4" />
+      <span>{item.label}</span>
+    </Link>
+  );
+}
+
+function GroupLabel({ children }: { children: React.ReactNode }) {
+  return <div className="mt-4 px-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{children}</div>;
+}
 
 export function FpeShell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -93,103 +124,11 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
             <span>Return Home</span>
             <ChevronRight className="ml-auto h-3.5 w-3.5" />
           </a>
-          <Link
-            href="/"
-            className={cn(
-              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
-              location === '/' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
-            )}
-            data-testid="link-nav-dashboard"
-          >
-            <LayoutDashboard className="h-4 w-4" />
-            Dashboard
-          </Link>
-          <Link
-            href="/projects"
-            className={cn(
-              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
-              location === '/projects' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
-            )}
-            data-testid="link-nav-projects"
-          >
-            <FolderKanban className="h-4 w-4" />
-            Projects
-          </Link>
-          <Link
-            href="/intelligence"
-            className={cn(
-              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
-              location === '/intelligence' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
-            )}
-            data-testid="link-nav-intelligence"
-          >
-            <BrainCircuit className="h-4 w-4" />
-            <span>Project Intel</span>
-          </Link>
-          <Link
-            href="/agentic"
-            className={cn(
-              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
-              location === '/agentic' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
-            )}
-            data-testid="link-nav-agentic"
-          >
-            <Bot className="h-4 w-4" />
-            <span>Agentic Intel</span>
-          </Link>
-          <Link
-            href="/revenue"
-            className={cn(
-              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
-              location === '/revenue' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
-            )}
-            data-testid="link-nav-revenue"
-          >
-            <BarChart2 className="h-4 w-4" />
-            <span>Revenue Intel</span>
-          </Link>
-          <Link
-            href="/clients"
-            className={cn(
-              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
-              location === '/clients' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
-            )}
-            data-testid="link-nav-clients"
-          >
-            <Users className="h-4 w-4" />
-            <span>Clients</span>
-          </Link>
-          <Link
-            href="/upgrades"
-            className={cn(
-              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
-              location === '/upgrades' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
-            )}
-            data-testid="link-nav-upgrades"
-          >
-            <Cpu className="h-4 w-4" />
-            <span>SovereignPi</span>
-          </Link>
-          <Link
-            href="/baseline-studio"
-            className={cn(
-              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
-              location === '/baseline-studio' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
-            )}
-            data-testid="link-nav-baseline-studio"
-          >
-            <Database className="h-4 w-4" />
-            <span>Baseline Studio</span>
-            <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-violet-500/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-violet-400">
-              AI
-            </span>
-          </Link>
+          {WORKSPACE_NAV.map((item) => <NavLink key={item.key} item={item} active={location === item.href} />)}
 
           {inProject && (
             <>
-              <div className="mt-4 px-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                {project?.name ?? `Project #${projectId}`}
-              </div>
+              <GroupLabel>{project?.name ?? `Project #${projectId}`}</GroupLabel>
               {PROJECT_NAV.map((item) => {
                 const href = `/projects/${projectId}${item.suffix}`;
                 const active = location === href;
@@ -201,7 +140,7 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
                     className={cn(
                       'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
                       active ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
-                      item.key === 'ai-governor' && !active && 'text-primary/80',
+                      item.key === 'ai-governer' && !active && 'text-primary/80',
                     )}
                     data-testid={`link-nav-${item.key}`}
                   >
@@ -218,6 +157,9 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
               })}
             </>
           )}
+
+          <GroupLabel>Supporting access</GroupLabel>
+          {SUPPORT_NAV.map((item) => <NavLink key={item.key} item={item} active={location === item.href} />)}
         </nav>
 
         <div className="border-t border-sidebar-border px-4 py-3">
@@ -235,17 +177,15 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
           </div>
           <nav aria-label="Guardian Posse ecosystem" className="flex gap-4 overflow-x-auto whitespace-nowrap text-xs font-medium text-primary">
             <a href="/kojie-tools/audit-trail">PCM Chain</a>
-            <a href="/trust">Trust</a>
-            <a href="/nucleus-codec-attestation">Nucleus</a>
-            <a href="/about">About</a>
             <a href="/ai-governance-evidence/">AI Governance Evidence</a>
-            <a href="/products">Products</a>
           </nav>
           <details className="mt-3 md:hidden">
             <summary className="cursor-pointer text-xs font-medium">Forward Plan navigation</summary>
             <nav aria-label="Mobile Forward Plan Engine" className="mt-3 grid grid-cols-2 gap-3 text-sm">
-              {MOBILE_NAV.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+              {WORKSPACE_NAV.map(item => <Link key={item.key} href={item.href}>{item.label}</Link>)}
               {inProject && PROJECT_NAV.map(item => <Link key={item.key} href={`/projects/${projectId}${item.suffix}`}>{item.label}</Link>)}
+              <span className="col-span-2 mt-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Supporting access</span>
+              {SUPPORT_NAV.map(item => <Link key={item.key} href={item.href}>{item.label}</Link>)}
             </nav>
           </details>
         </div>
