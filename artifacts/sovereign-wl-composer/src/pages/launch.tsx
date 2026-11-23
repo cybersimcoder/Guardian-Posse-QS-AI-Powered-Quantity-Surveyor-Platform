@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'wouter';
+import { Link, useSearch } from 'wouter';
+import type { CustomerDeploymentConfig, CustomerDeploymentView } from '@workspace/api-client-react';
 import { createCustomerApi, useCustomerSession, type CustomerMe, type GovernanceRecord, type LaunchResult, type Workspace } from '@/lib/customer-api';
 import { isSuperuser, readableOn, safeLaunchUrl, validateBranding, workspaceSlugFromSearch, type BrandingForm } from '@/lib/launch-logic';
 import { WorkspaceEvidence } from '@/components/launch/workspace-evidence';
+import { DeploymentProfileEditor, type DeploymentProfileValue } from '@/components/launch/deployment-profile-editor';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : 'The request could not be completed.');
 const blank: BrandingForm = { slug: '', name: '', tagline: '', primaryColor: '#1f4d4a', secondaryColor: '#c98b3c', backgroundColor: '#f6f3ea' };
@@ -37,7 +39,16 @@ function LaunchSession() {
   const [refreshError, setRefreshError] = useState('');
   const [confirm, setConfirm] = useState(false);
   const [launched, setLaunched] = useState<{ url: string; r: LaunchResult } | null>(null);
+  const [deployment, setDeployment] = useState<CustomerDeploymentView>();
+  const [profile, setProfile] = useState<DeploymentProfileValue | null>(null);
   const seq = useRef(0);
+  const search = useSearch();
+  const profileKey = (p: DeploymentProfileValue | null | undefined) =>
+    p ? JSON.stringify([p.profileId, [...p.products].sort(), [...p.targets].sort()]) : '';
+  const profileDirty = profileKey(profile) !== profileKey(deployment?.configuration);
+  function reflectDeployment(d: CustomerDeploymentView | undefined) {
+    setDeployment(d); setProfile(d?.configuration ?? null);
+  }
 
   const loadMe = useCallback(async () => {
     setLoading(true); setLoadError('');
@@ -45,9 +56,9 @@ function LaunchSession() {
   }, [api]);
   useEffect(() => { void loadMe(); }, [loadMe]);
   useEffect(() => {
-    const slug = workspaceSlugFromSearch(window.location.search);
+    const slug = workspaceSlugFromSearch(search);
     if (slug) void open(slug);
-  }, [api]);
+  }, [api, search]);
 
   async function open(slug: string) {
     const id = ++seq.current;
@@ -57,6 +68,7 @@ function LaunchSession() {
       if (id !== seq.current) return;
       if (d.workspace.slug !== slug) throw new Error('The service returned a different workspace.');
       setWs(d.workspace); setGov(d.governance ?? []); setLimits(d.limitations ?? []); setDigest({ value: d.currentConfigurationDigest, matches: d.launchApprovalMatchesCurrentConfiguration });
+      reflectDeployment(d.deployment);
       const { name, tagline, primaryColor, secondaryColor, backgroundColor } = d.workspace;
       setForm({ slug, name, tagline, primaryColor, secondaryColor, backgroundColor });
     } catch (e) { if (id === seq.current) { setWs(null); setError(errText(e)); } }
@@ -72,7 +84,7 @@ function LaunchSession() {
     try {
       const r = await api.createWorkspace(data);
       if (r.workspace.slug !== data.slug) throw new Error('The service returned a different workspace.');
-      setWs(r.workspace); setGov([]); setLimits([]); setDigest({ matches: false }); setConfirm(false);
+      setWs(r.workspace); setGov([]); setLimits([]); setDigest({ matches: false }); setConfirm(false); reflectDeployment(undefined);
       setForm({ slug: r.workspace.slug, name: r.workspace.name, tagline: r.workspace.tagline,
         primaryColor: r.workspace.primaryColor, secondaryColor: r.workspace.secondaryColor,
         backgroundColor: r.workspace.backgroundColor });
@@ -83,6 +95,7 @@ function LaunchSession() {
         if (d.workspace.slug !== r.workspace.slug) throw new Error('The service returned a different workspace.');
         setWs(d.workspace); setGov(d.governance ?? []); setLimits(d.limitations ?? []);
         setDigest({ value: d.currentConfigurationDigest, matches: d.launchApprovalMatchesCurrentConfiguration });
+        reflectDeployment(d.deployment);
         setRefreshError('');
       } catch (refresh) {
         setRefreshError(`Workspace was saved, but details could not be refreshed: ${errText(refresh)}`);
@@ -102,11 +115,37 @@ function LaunchSession() {
     catch (e) { setError(errText(e)); } finally { setBusy(''); }
   }
 
+  async function saveDeployment() {
+    if (!ws || !profile || !profileDirty || !isSuperuser(ws.role) || busy) return;
+    const slug = ws.slug;
+    const id = ++seq.current;
+    setBusy('profile'); setError(''); setNote(''); setConfirm(false);
+    try {
+      const saved = await api.saveDeploymentProfile(slug, profile as CustomerDeploymentConfig);
+      if (id !== seq.current) return;
+      if (saved.workspaceSlug !== slug) throw new Error('The service returned a different workspace.');
+      reflectDeployment(saved); setLaunched(null); setWs(w => w ? { ...w, status: 'onboarding' } : w);
+      setDigest({ matches: false }); setNote('Deployment saved. Review and approve the new configuration before launching.');
+      try {
+        const d = await api.workspace(slug);
+        if (id !== seq.current) return;
+        if (d.workspace.slug !== slug) throw new Error('The service returned a different workspace.');
+        setWs(d.workspace); setGov(d.governance ?? []); setLimits(d.limitations ?? []);
+        reflectDeployment(d.deployment);
+        setDigest({ value: d.currentConfigurationDigest, matches: d.launchApprovalMatchesCurrentConfiguration });
+        setRefreshError('');
+      } catch (e) {
+        if (id === seq.current) setRefreshError(`Profile saved, but approval details could not be refreshed: ${errText(e)}`);
+      }
+    } catch (e) { if (id === seq.current) setError(errText(e)); }
+    finally { if (id === seq.current) setBusy(''); }
+  }
+
   async function launch() {
-    if (!ws || !confirm) return;
+    if (!ws || !confirm || profileDirty || (deployment?.configuration && !digest.value)) return;
     setBusy('launch'); setError('');
     try {
-      const r = await api.launchWorkspace(ws.slug, { confirmLaunch: true });
+      const r = await api.launchWorkspace(ws.slug, { confirmLaunch: true, ...(deployment?.configuration ? { configurationDigest: digest.value } : {}) });
       setWs(r.workspace); setLaunched({ url: safeLaunchUrl(r.launchUrl, ws.slug), r });
       try { const d = await api.workspace(ws.slug); setGov(d.governance ?? []); setLimits(d.limitations ?? []); setDigest({ value: d.currentConfigurationDigest, matches: d.launchApprovalMatchesCurrentConfiguration }); setRefreshError(''); }
       catch (re) { setDigest({ matches: undefined }); setRefreshError(`Launch was recorded (receipt ${String(r.receipt.id)}), but governance and digest could not be refreshed: ${errText(re)}`); }
@@ -139,7 +178,7 @@ function LaunchSession() {
           <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Your workspaces</h2>
           {me?.memberships.length ? <ul className="space-y-2">{me.memberships.map(m => <li key={m.slug}><button type="button" data-testid={`button-open-${m.slug}`} onClick={() => void open(m.slug)} disabled={!!busy} className={`w-full rounded-lg border p-3 text-left text-sm ${ws?.slug === m.slug ? 'bg-secondary' : 'hover:bg-secondary/50'}`}><strong className="block truncate">{m.name || m.slug}</strong><span className="font-mono text-[11px] text-muted-foreground">/{m.slug} / {m.role} / {m.status}</span></button></li>)}</ul>
             : <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground" data-testid="empty-memberships">No workspaces are authorized for this account yet. Create one to the right.</p>}
-          <button type="button" onClick={() => { setWs(null); setForm(blank); setError(''); setNote(''); setLaunched(null); seq.current++; }} data-testid="button-new-workspace" className="text-sm font-medium underline">Start a new workspace</button>
+          <button type="button" disabled={!!busy} onClick={() => { setWs(null); setForm(blank); setError(''); setNote(''); setLaunched(null); reflectDeployment(undefined); seq.current++; }} data-testid="button-new-workspace" className="text-sm font-medium underline">Start a new workspace</button>
         </aside>
 
         <main className="min-w-0 space-y-8">
@@ -152,7 +191,14 @@ function LaunchSession() {
             <div className="rounded-xl p-4 sm:col-span-2" style={{ background: form.backgroundColor, color: readableOn(form.backgroundColor) }} data-testid="preview-branding"><div className="rounded-lg p-4" style={{ background: form.primaryColor, color: readableOn(form.primaryColor) }}><strong>{form.name || 'Workspace name'}</strong><p className="text-xs opacity-80">{form.tagline || 'Tagline'}</p></div><div className="mt-2 h-1.5 w-20 rounded" style={{ background: form.secondaryColor }} /><p className="mt-2 text-[11px] opacity-70">Color preview only. This is not the launched workspace.</p></div>
             {!canEdit && <p className="text-sm text-destructive sm:col-span-2" data-testid="text-edit-denied">Your role ({String(ws?.role ?? 'unknown')}) cannot edit branding. Only a superuser can.</p>}
             <div className="sm:col-span-2"><button type="submit" data-testid={ws ? 'button-save-workspace' : 'button-create-workspace'} disabled={!!busy || !canEdit} className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{busy === 'create' || busy === 'save' ? 'Saving' : ws ? 'Save branding' : 'Create workspace'}</button></div>
-          </form>
+           </form>
+
+           {ws && deployment && <DeploymentProfileEditor presets={deployment.presets} productNames={deployment.productNames}
+             targetNames={deployment.targetNames} value={profile} onChange={p => { setProfile(p); setConfirm(false); }}
+             disabled={!canEdit || (!!busy && busy !== 'profile')} loading={false} error="" onRetry={() => void open(ws.slug)}
+             onSave={() => void saveDeployment()} busy={busy === 'profile'} dirty={profileDirty} />}
+           {ws && profileDirty && <button type="button" disabled={!!busy} className="text-sm underline"
+             onClick={() => setProfile(deployment?.configuration ?? null)}>Discard unsaved profile changes</button>}
 
           {ws && <section className="rounded-2xl border-2 border-accent/40 bg-card p-6" data-testid="section-launch">
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Launch</h2><span className="font-mono text-xs" data-testid="status-workspace">{ws.status} / role {ws.role}</span></div>
@@ -165,8 +211,8 @@ function LaunchSession() {
             {!canLaunch && <p className="mt-3 text-sm text-destructive" data-testid="text-launch-denied">Your role ({String(ws.role ?? 'unknown')}) cannot launch this workspace.</p>}
             <p className="mt-3 text-xs font-mono break-all" data-testid="text-config-digest">{digest.value ? `Current configuration digest: ${digest.value}` : 'No configuration digest reported.'}</p>
             <p className="mt-1 text-sm" data-testid="status-approval-match">{digest.matches === true ? 'The recorded launch approval matches the current configuration.' : 'No launch approval matches the current configuration. Launch again to approve it.'}</p>
-            <label className="mt-4 flex items-start gap-2 text-sm"><input type="checkbox" data-testid="checkbox-confirm-launch" checked={confirm} disabled={!canLaunch || !!busy} onChange={e => setConfirm(e.target.checked)} className="mt-1" />I understand the limits above and confirm I want to launch {ws.name}.</label>
-            <button type="button" data-testid="button-launch-workspace" onClick={() => void launch()} disabled={!canLaunch || !confirm || !!busy} className="mt-4 rounded-lg bg-[#172a39] px-5 py-2.5 text-sm font-semibold text-[#f5f3e9] disabled:opacity-40">{busy === 'launch' ? 'Launching' : 'Launch workspace'}</button>
+             <label className="mt-4 flex items-start gap-2 text-sm"><input type="checkbox" data-testid="checkbox-confirm-launch" checked={confirm} disabled={!canLaunch || !!busy || profileDirty || (!!deployment?.configuration && !digest.value)} onChange={e => setConfirm(e.target.checked)} className="mt-1" />I understand the limits above and confirm I want to launch {ws.name}.</label>
+             <button type="button" data-testid="button-launch-workspace" onClick={() => void launch()} disabled={!canLaunch || !confirm || !!busy || profileDirty || (!!deployment?.configuration && !digest.value)} className="mt-4 rounded-lg bg-[#172a39] px-5 py-2.5 text-sm font-semibold text-[#f5f3e9] disabled:opacity-40">{busy === 'launch' ? 'Launching' : 'Launch workspace'}</button>
             {launched && <div className="mt-5 rounded-lg border bg-secondary/30 p-4 text-sm" data-testid="status-launched"><p>Launch recorded: receipt {String(launched.r.receipt.id)} at {new Date(launched.r.receipt.createdAt).toLocaleString()}. This is a persisted administrative audit entry, not cryptographic proof.</p>
               <a href={launched.url} data-testid="link-open-runtime" className="mt-3 inline-block rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground">Open workspace</a></div>}
             {ws.status === 'active' && digest.matches === true && !launched && <a href={safeLaunchUrl(null, ws.slug)} data-testid="link-open-runtime-existing" className="mt-4 ml-3 inline-block text-sm underline">Open launched workspace</a>}

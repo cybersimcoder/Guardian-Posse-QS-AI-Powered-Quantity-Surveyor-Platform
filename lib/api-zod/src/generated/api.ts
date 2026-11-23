@@ -8,6 +8,137 @@
 import * as zod from 'zod';
 
 
+export const GetCustomerDeploymentProfileParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const getCustomerDeploymentProfileResponseConfigurationOneProductsItemMax = 32;
+
+export const getCustomerDeploymentProfileResponseConfigurationOneProductsMax = 8;
+
+export const getCustomerDeploymentProfileResponseConfigurationOneTargetsItemMax = 32;
+
+export const getCustomerDeploymentProfileResponseConfigurationOneTargetsMax = 5;
+
+
+
+export const GetCustomerDeploymentProfileResponse = zod.object({
+  "version": zod.literal(1),
+  "workspaceSlug": zod.string(),
+  "configuration": zod.union([zod.object({
+  "profileId": zod.enum(['nucleus', 'secure', 'nuclear', 'home']),
+  "products": zod.array(zod.string().max(getCustomerDeploymentProfileResponseConfigurationOneProductsItemMax)).min(1).max(getCustomerDeploymentProfileResponseConfigurationOneProductsMax),
+  "targets": zod.array(zod.string().max(getCustomerDeploymentProfileResponseConfigurationOneTargetsItemMax)).min(1).max(getCustomerDeploymentProfileResponseConfigurationOneTargetsMax)
+}),zod.null()]),
+  "presets": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "products": zod.array(zod.string()),
+  "targets": zod.array(zod.string()),
+  "optionalProducts": zod.array(zod.string()),
+  "optionalTargets": zod.array(zod.string())
+})),
+  "productNames": zod.record(zod.string(), zod.string()),
+  "targetNames": zod.record(zod.string(), zod.string()),
+  "approved": zod.boolean(),
+  "products": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "entitled": zod.boolean(),
+  "canOpen": zod.boolean(),
+  "reason": zod.string(),
+  "installation": zod.string(),
+  "runtime": zod.string(),
+  "readiness": zod.string()
+}))
+})
+
+
+export const SaveCustomerDeploymentProfileParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const saveCustomerDeploymentProfileBodyProductsItemMax = 32;
+
+export const saveCustomerDeploymentProfileBodyProductsMax = 8;
+
+export const saveCustomerDeploymentProfileBodyTargetsItemMax = 32;
+
+export const saveCustomerDeploymentProfileBodyTargetsMax = 5;
+
+
+
+export const SaveCustomerDeploymentProfileBody = zod.object({
+  "profileId": zod.enum(['nucleus', 'secure', 'nuclear', 'home']),
+  "products": zod.array(zod.string().max(saveCustomerDeploymentProfileBodyProductsItemMax)).min(1).max(saveCustomerDeploymentProfileBodyProductsMax),
+  "targets": zod.array(zod.string().max(saveCustomerDeploymentProfileBodyTargetsItemMax)).min(1).max(saveCustomerDeploymentProfileBodyTargetsMax)
+})
+
+export const saveCustomerDeploymentProfileResponseConfigurationOneProductsItemMax = 32;
+
+export const saveCustomerDeploymentProfileResponseConfigurationOneProductsMax = 8;
+
+export const saveCustomerDeploymentProfileResponseConfigurationOneTargetsItemMax = 32;
+
+export const saveCustomerDeploymentProfileResponseConfigurationOneTargetsMax = 5;
+
+
+
+export const SaveCustomerDeploymentProfileResponse = zod.object({
+  "version": zod.literal(1),
+  "workspaceSlug": zod.string(),
+  "configuration": zod.union([zod.object({
+  "profileId": zod.enum(['nucleus', 'secure', 'nuclear', 'home']),
+  "products": zod.array(zod.string().max(saveCustomerDeploymentProfileResponseConfigurationOneProductsItemMax)).min(1).max(saveCustomerDeploymentProfileResponseConfigurationOneProductsMax),
+  "targets": zod.array(zod.string().max(saveCustomerDeploymentProfileResponseConfigurationOneTargetsItemMax)).min(1).max(saveCustomerDeploymentProfileResponseConfigurationOneTargetsMax)
+}),zod.null()]),
+  "presets": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "products": zod.array(zod.string()),
+  "targets": zod.array(zod.string()),
+  "optionalProducts": zod.array(zod.string()),
+  "optionalTargets": zod.array(zod.string())
+})),
+  "productNames": zod.record(zod.string(), zod.string()),
+  "targetNames": zod.record(zod.string(), zod.string()),
+  "approved": zod.boolean(),
+  "products": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "entitled": zod.boolean(),
+  "canOpen": zod.boolean(),
+  "reason": zod.string(),
+  "installation": zod.string(),
+  "runtime": zod.string(),
+  "readiness": zod.string()
+}))
+})
+
+
+export const VerifyCustomerNucleusPayloadParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const verifyCustomerNucleusPayloadBodyTextMax = 16384;
+
+
+
+export const VerifyCustomerNucleusPayloadBody = zod.object({
+  "text": zod.string().min(1).max(verifyCustomerNucleusPayloadBodyTextMax)
+})
+
+export const VerifyCustomerNucleusPayloadResponse = zod.object({
+  "codec": zod.enum(['NC2']),
+  "originalBytes": zod.int(),
+  "compressedBytes": zod.int(),
+  "savingsPercent": zod.number(),
+  "sha256": zod.string()
+})
+
+
 export const GetWhiteLabelPilotWorkspaceResponse = zod.object({
   "workspace": zod.object({
   "slug": zod.string(),

@@ -22,8 +22,7 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("customer communic
     pool = (await import("@workspace/db")).pool;
     await assertGovernorTestDatabase(pool);
     vi.stubEnv("PLATFORM_ENCRYPTION_KEY", "synthetic-comms-integration-key-not-for-production");
-    await pool.query(`CREATE TABLE IF NOT EXISTS white_label_partners(slug TEXT PRIMARY KEY,name TEXT NOT NULL,status TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS white_label_workspace_members(id SERIAL PRIMARY KEY,partner_slug TEXT NOT NULL,clerk_user_id TEXT,email TEXT,role TEXT,status TEXT)`);
+    await (await import("../routes/white-label-customers.js")).whiteLabelCustomersReady;
     await pool.query("INSERT INTO white_label_partners(slug,name,status) VALUES($1,'Fixture','active'),($2,'Other fixture','active')", [tenant, other]);
     await pool.query(`INSERT INTO white_label_workspace_members(partner_slug,clerk_user_id,email,role,status)
       VALUES($1,$2,$3,'superuser','active'),($1,$4,$5,'member','active'),($6,$2,$3,'superuser','active')`,

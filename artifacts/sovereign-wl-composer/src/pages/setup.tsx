@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Copy, Lock, RefreshCw, ShieldQuestion } from 'lucide-react';
 import { Link, useLocation, useSearch } from 'wouter';
-import { useCustomerSession } from '@/lib/customer-api';
+import { createCustomerApi, useCustomerSession, type WorkspaceDetail } from '@/lib/customer-api';
+import { useQuery } from '@tanstack/react-query';
 import InstallationReceipts from '@/components/customer-setup/installation-receipts';
 import PiComplianceIntelligence from '@/components/customer-setup/pi-compliance-intelligence';
 import ReceiptDestinations from '@/components/customer-setup/receipt-destinations';
@@ -56,6 +57,13 @@ export default function SetupPage() {
     setWorkspaceSlug: (slug: string) => navigate(`/setup?workspace=${encodeURIComponent(slug)}`) };
   const config = { workspaceSlug: manifest.data?.workspace.slug ?? '',
     organizationName: manifest.data?.workspace.name ?? '' };
+  const deployment = useQuery<WorkspaceDetail>({
+    queryKey: ['setup-deployment', session.userId, config.workspaceSlug],
+    enabled: !!session.userId && !!config.workspaceSlug,
+    queryFn: () => createCustomerApi(session).workspace(config.workspaceSlug),
+    staleTime: 0,
+  });
+  const savedDeployment = deployment.data?.deployment;
   const isLoaded = session.isLoaded;
   const storageKey = progressKey(session.userId, config.workspaceSlug);
   const formKey = makeFormKey(session.userId, config.workspaceSlug);
@@ -127,6 +135,15 @@ export default function SetupPage() {
         <p className="mt-4 text-sm md:text-base text-muted-foreground max-w-2xl">Commands unlock only when their inputs are valid. Ticking a box records that you did the work; it never proves the work is sound.</p>
       </header>
 
+      {savedDeployment?.configuration && <section className="rounded-xl border bg-card p-5" aria-label="Saved deployment plan">
+        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Saved workspace deployment</p>
+        <h2 className="mt-1 text-xl font-semibold">{savedDeployment.presets.find(p => p.id === savedDeployment.configuration?.profileId)?.name}</h2>
+        <p className="mt-2 text-sm">{savedDeployment.configuration.targets.map(target => savedDeployment.targetNames[target] ?? target).join(' · ')}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{savedDeployment.approved ? 'Launch approved.' : 'Launch approval required.'} This target list is an approved scope only after launch; installation and readiness are checked against separate evidence below.</p>
+        <Link href={`/launch?workspace=${encodeURIComponent(config.workspaceSlug)}`} className="mt-2 inline-block text-sm font-medium underline">Review deployment</Link>
+      </section>}
+      {deployment.isError && <p role="alert" className="rounded-lg border p-3 text-sm">The saved deployment could not be checked. The checklist below is not the saved configuration.</p>}
+
       <section className="grid md:grid-cols-3 gap-3" aria-label="Status">
         <div className="rounded-xl border border-border bg-card p-5" data-testid="status-operator-progress">
           <p className="font-mono text-[10px] uppercase tracking-widest text-amber-800">Operator attestation</p>
@@ -151,7 +168,8 @@ export default function SetupPage() {
       <ReceiptDestinations key={`destinations:${config.workspaceSlug}`} showModel />
 
       <section aria-labelledby="scope-title" className="rounded-2xl border border-border bg-card p-5 md:p-6 space-y-6">
-        <h2 id="scope-title" className="text-xl font-semibold">Scope and values</h2>
+         <h2 id="scope-title" className="text-xl font-semibold">Local installation checklist</h2>
+         <p className="text-sm text-muted-foreground">These checklist inputs are stored in this browser. They do not edit the saved deployment profile or entitlements.</p>
         <section aria-labelledby="spiderclaw-baseline-title" className="rounded-xl border border-[#b57936]/50 bg-[#f1eadd]/50 p-4 md:p-5 space-y-4" data-testid="required-spiderclaw-baseline">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>

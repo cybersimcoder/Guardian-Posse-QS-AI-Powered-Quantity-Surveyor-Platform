@@ -1,7 +1,7 @@
 import { createContext, createElement, useContext, useRef, useCallback, type ReactNode } from 'react';
 import type { WorkspaceTelemetry } from './white-label-telemetry';
 import { useAuth, useClerk, useUser } from '@clerk/react';
-import type { WorkspacePackageManifest, SpiderclawWorkspaceSettings } from '@workspace/api-client-react';
+import type { WorkspacePackageManifest, SpiderclawWorkspaceSettings, CustomerDeploymentConfig, CustomerDeploymentView, CustomerNucleusMeasurement } from '@workspace/api-client-react';
 import type { CommsAction, CommsView, GetCustomerCommunicationsProjects200 } from '@workspace/api-client-react';
 
 export type Membership = { slug: string; name?: string; role: string; status: string };
@@ -13,7 +13,7 @@ export type AuditEvent = { id: number; actor: string; action: string; target: st
 export type Workspace = { slug: string; name: string; tagline: string; primaryColor: string; secondaryColor: string; backgroundColor: string; status: 'active' | 'onboarding'; role: string; licensedModules: string[] };
 export type WorkspaceBranding = { name: string; tagline: string; primaryColor: string; secondaryColor: string; backgroundColor: string };
 export type GovernanceRecord = { id: string | number; action: string; target?: string | null; details?: unknown; createdAt: string };
-export type WorkspaceDetail = { workspace: Workspace; governance: GovernanceRecord[]; limitations: string[]; currentConfigurationDigest?: string; launchApprovalMatchesCurrentConfiguration?: boolean };
+export type WorkspaceDetail = { workspace: Workspace; governance: GovernanceRecord[]; limitations: string[]; currentConfigurationDigest?: string; launchApprovalMatchesCurrentConfiguration?: boolean; deployment?: CustomerDeploymentView };
 export type LaunchResult = { workspace: Workspace; launchUrl: string; receipt: { id: string | number; action: string; createdAt: string; details?: unknown } };
 
 export type InstallationReceiptFeed = {
@@ -558,6 +558,10 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
     return value;
   }
   return {
+    saveDeploymentProfile: (slug: string, data: CustomerDeploymentConfig): Promise<CustomerDeploymentView> =>
+      request(endpoint(slug, '/deployment-profile'), { method: 'PATCH', body: JSON.stringify(data) }),
+    verifyNucleusPayload: (slug: string, text: string): Promise<CustomerNucleusMeasurement> =>
+      request(endpoint(slug, '/deployment-profile/nucleus'), { method: 'POST', body: JSON.stringify({ text }) }),
     communicationsProjects: (slug: string): Promise<GetCustomerCommunicationsProjects200> =>
       request(endpoint(slug, '/communications')),
     bindCommunicationsProject: (slug: string, projectId: number): Promise<{ bound: boolean }> =>
@@ -629,7 +633,7 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
     workspace: (slug: string): Promise<WorkspaceDetail> => request(endpoint(slug, '/workspace')),
     updateWorkspace: (slug: string, data: Partial<WorkspaceBranding>): Promise<{ workspace: Workspace }> =>
       request(endpoint(slug, '/workspace'), { method: 'PATCH', body: JSON.stringify(data) }),
-    launchWorkspace: (slug: string, data: { confirmLaunch: true }): Promise<LaunchResult> =>
+    launchWorkspace: (slug: string, data: { confirmLaunch: true; configurationDigest?: string }): Promise<LaunchResult> =>
       request(endpoint(slug, '/launch'), { method: 'POST', body: JSON.stringify(data) }),
     telemetry: (slug: string): Promise<WorkspaceTelemetry> =>
       request(`/white-label-workspaces/${encodeURIComponent(slug)}/telemetry`),

@@ -5,6 +5,98 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type CustomerDeploymentConfigProfileId = typeof CustomerDeploymentConfigProfileId[keyof typeof CustomerDeploymentConfigProfileId];
+
+
+export const CustomerDeploymentConfigProfileId = {
+  nucleus: 'nucleus',
+  secure: 'secure',
+  nuclear: 'nuclear',
+  home: 'home',
+} as const;
+
+export interface CustomerDeploymentConfig {
+  profileId: CustomerDeploymentConfigProfileId;
+  /**
+     * @minItems 1
+     * @maxItems 8
+     * @items.maxLength 32
+     */
+  products: string[];
+  /**
+     * @minItems 1
+     * @maxItems 5
+     * @items.maxLength 32
+     */
+  targets: string[];
+}
+
+export interface CustomerDeploymentPreset {
+  id: string;
+  name: string;
+  description: string;
+  products: string[];
+  targets: string[];
+  optionalProducts: string[];
+  optionalTargets: string[];
+}
+
+export interface CustomerDeploymentProduct {
+  id: string;
+  name: string;
+  entitled: boolean;
+  canOpen: boolean;
+  reason: string;
+  installation: string;
+  runtime: string;
+  readiness: string;
+}
+
+export type CustomerDeploymentViewVersion = typeof CustomerDeploymentViewVersion[keyof typeof CustomerDeploymentViewVersion];
+
+
+export const CustomerDeploymentViewVersion = {
+  NUMBER_1: 1,
+} as const;
+
+export type CustomerDeploymentViewProductNames = {[key: string]: string};
+
+export type CustomerDeploymentViewTargetNames = {[key: string]: string};
+
+export interface CustomerDeploymentView {
+  version: CustomerDeploymentViewVersion;
+  workspaceSlug: string;
+  configuration: CustomerDeploymentConfig | null;
+  presets: CustomerDeploymentPreset[];
+  productNames: CustomerDeploymentViewProductNames;
+  targetNames: CustomerDeploymentViewTargetNames;
+  approved: boolean;
+  products: CustomerDeploymentProduct[];
+}
+
+export interface CustomerNucleusInput {
+  /**
+     * @minLength 1
+     * @maxLength 16384
+     */
+  text: string;
+}
+
+export type CustomerNucleusMeasurementCodec = typeof CustomerNucleusMeasurementCodec[keyof typeof CustomerNucleusMeasurementCodec];
+
+
+export const CustomerNucleusMeasurementCodec = {
+  NC2: 'NC2',
+} as const;
+
+export interface CustomerNucleusMeasurement {
+  codec: CustomerNucleusMeasurementCodec;
+  originalBytes: number;
+  compressedBytes: number;
+  savingsPercent: number;
+  sha256: string;
+}
+
 export type WhiteLabelPilotWorkspaceWorkspace = {
   slug: string;
   name: string;

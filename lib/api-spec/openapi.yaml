@@ -48,6 +48,59 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /white-label-customers/{slug}/deployment-profile:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getCustomerDeploymentProfile
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Saved profile and effective product access
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerDeploymentView" }
+        "403": { description: Workspace access denied }
+    patch:
+      operationId: saveCustomerDeploymentProfile
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerDeploymentConfig" }
+      responses:
+        "200":
+          description: Persisted configuration requiring explicit launch approval
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerDeploymentView" }
+        "400": { description: Unsupported deployment configuration }
+        "403": { description: Workspace superuser required }
+  /white-label-customers/{slug}/deployment-profile/nucleus:
+    post:
+      operationId: verifyCustomerNucleusPayload
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerNucleusInput" }
+      responses:
+        "200":
+          description: Verified in-memory NC2 roundtrip
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerNucleusMeasurement" }
+        "403": { description: Product access denied }
   /white-label-pilot/workspace:
     get:
       operationId: getWhiteLabelPilotWorkspace
@@ -6855,6 +6908,67 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    CustomerDeploymentConfig:
+      type: object
+      additionalProperties: false
+      required: [profileId, products, targets]
+      properties:
+        profileId: { type: string, enum: [nucleus, secure, nuclear, home] }
+        products: { type: array, minItems: 1, maxItems: 8, items: { type: string, maxLength: 32 } }
+        targets: { type: array, minItems: 1, maxItems: 5, items: { type: string, maxLength: 32 } }
+    CustomerDeploymentPreset:
+      type: object
+      required: [id, name, description, products, targets, optionalProducts, optionalTargets]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        products: { type: array, items: { type: string } }
+        targets: { type: array, items: { type: string } }
+        optionalProducts: { type: array, items: { type: string } }
+        optionalTargets: { type: array, items: { type: string } }
+    CustomerDeploymentProduct:
+      type: object
+      required: [id, name, entitled, canOpen, reason, installation, runtime, readiness]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        entitled: { type: boolean }
+        canOpen: { type: boolean }
+        reason: { type: string }
+        installation: { type: string }
+        runtime: { type: string }
+        readiness: { type: string }
+    CustomerDeploymentView:
+      type: object
+      required: [version, workspaceSlug, configuration, presets, productNames, targetNames, approved, products]
+      properties:
+        version: { type: integer, enum: [1] }
+        workspaceSlug: { type: string }
+        configuration:
+          oneOf:
+            - $ref: "#/components/schemas/CustomerDeploymentConfig"
+            - type: "null"
+        presets: { type: array, items: { $ref: "#/components/schemas/CustomerDeploymentPreset" } }
+        productNames: { type: object, additionalProperties: { type: string } }
+        targetNames: { type: object, additionalProperties: { type: string } }
+        approved: { type: boolean }
+        products: { type: array, items: { $ref: "#/components/schemas/CustomerDeploymentProduct" } }
+    CustomerNucleusInput:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 16384 }
+    CustomerNucleusMeasurement:
+      type: object
+      required: [codec, originalBytes, compressedBytes, savingsPercent, sha256]
+      properties:
+        codec: { type: string, enum: [NC2] }
+        originalBytes: { type: integer }
+        compressedBytes: { type: integer }
+        savingsPercent: { type: number }
+        sha256: { type: string }
     WhiteLabelPilotWorkspace:
       type: object
       required: [workspace, hubAssigned, stage, evidence]

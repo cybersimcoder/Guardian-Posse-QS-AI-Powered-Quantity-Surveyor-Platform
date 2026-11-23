@@ -85,6 +85,18 @@ Keep the required SpiderClaw baseline explicit and separate from optional
 functions, navigation, and dedicated collector hardware. Profile selection does
 not establish provisioning, authorization, or target qualification.
 
+Specialized scope must be enforced at product entry, not just in the branded
+menu. Once a specialized profile is saved, never fall back to legacy product
+access because approval went stale or a product was removed.
+
+**Why:** Licensing, selecting, and approving a capability are separate decisions.
+Removing a capability must stop new use without destroying historical evidence.
+
+**How to apply:** Check current scope and entitlement for workspace-owned
+operations, and retain the destination's own checks for cross-product links.
+Communications retention is not a private file vault, and an API-host codec
+roundtrip is not deployed hardware evidence.
+
 The user wants compression to dominate the Nucleus white-label experience,
 including lossless data, lossless video and lossy video with PCM integration.
 The interface should be visually distinctive, not just another setup checklist.

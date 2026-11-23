@@ -121,6 +121,10 @@ import type {
   CrmStrategyApplication,
   CrmStrategyApproval,
   CrmStrategyImportReview,
+  CustomerDeploymentConfig,
+  CustomerDeploymentView,
+  CustomerNucleusInput,
+  CustomerNucleusMeasurement,
   CybersecurityResponseInput,
   CybersecurityResponseRecord,
   CybersecurityResponseTransition,
@@ -413,6 +417,223 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetCustomerDeploymentProfileUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/deployment-profile`
+}
+
+export const getCustomerDeploymentProfile = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<CustomerDeploymentView> => {
+
+  return customFetch<CustomerDeploymentView>(getGetCustomerDeploymentProfileUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCustomerDeploymentProfileQueryKey = (slug: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/deployment-profile`
+    ] as const;
+    }
+
+
+export const getGetCustomerDeploymentProfileQueryOptions = <TData = Awaited<ReturnType<typeof getCustomerDeploymentProfile>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerDeploymentProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCustomerDeploymentProfileQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCustomerDeploymentProfile>>> = ({ signal }) => getCustomerDeploymentProfile(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomerDeploymentProfile>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCustomerDeploymentProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomerDeploymentProfile>>>
+export type GetCustomerDeploymentProfileQueryError = ErrorType<void>
+
+
+
+export function useGetCustomerDeploymentProfile<TData = Awaited<ReturnType<typeof getCustomerDeploymentProfile>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerDeploymentProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCustomerDeploymentProfileQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveCustomerDeploymentProfileUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/deployment-profile`
+}
+
+export const saveCustomerDeploymentProfile = async (slug: string,
+    customerDeploymentConfig: CustomerDeploymentConfig, options?: Parameters<typeof customFetch>[1]): Promise<CustomerDeploymentView> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CustomerDeploymentView>(getSaveCustomerDeploymentProfileUrl(slug),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customerDeploymentConfig)
+  }
+);}
+
+
+
+
+
+export const getSaveCustomerDeploymentProfileMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>, TError,SaveCustomerDeploymentProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>, TError,SaveCustomerDeploymentProfileMutationVariables, TContext> => {
+
+const mutationKey = ['saveCustomerDeploymentProfile'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>, SaveCustomerDeploymentProfileMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  saveCustomerDeploymentProfile(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveCustomerDeploymentProfileMutationResult = NonNullable<Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>>
+    export type SaveCustomerDeploymentProfileMutationBody = BodyType<CustomerDeploymentConfig>
+    export type SaveCustomerDeploymentProfileMutationError = ErrorType<void>
+    export type SaveCustomerDeploymentProfileMutationVariables = {slug: string;data: BodyType<CustomerDeploymentConfig>}
+
+    export const useSaveCustomerDeploymentProfile = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>, TError,SaveCustomerDeploymentProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>,
+        TError,
+        SaveCustomerDeploymentProfileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveCustomerDeploymentProfileMutationOptions(options));
+    }
+
+export const getVerifyCustomerNucleusPayloadUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/deployment-profile/nucleus`
+}
+
+export const verifyCustomerNucleusPayload = async (slug: string,
+    customerNucleusInput: CustomerNucleusInput, options?: Parameters<typeof customFetch>[1]): Promise<CustomerNucleusMeasurement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CustomerNucleusMeasurement>(getVerifyCustomerNucleusPayloadUrl(slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customerNucleusInput)
+  }
+);}
+
+
+
+
+
+export const getVerifyCustomerNucleusPayloadMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>, TError,VerifyCustomerNucleusPayloadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>, TError,VerifyCustomerNucleusPayloadMutationVariables, TContext> => {
+
+const mutationKey = ['verifyCustomerNucleusPayload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>, VerifyCustomerNucleusPayloadMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  verifyCustomerNucleusPayload(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyCustomerNucleusPayloadMutationResult = NonNullable<Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>>
+    export type VerifyCustomerNucleusPayloadMutationBody = BodyType<CustomerNucleusInput>
+    export type VerifyCustomerNucleusPayloadMutationError = ErrorType<void>
+    export type VerifyCustomerNucleusPayloadMutationVariables = {slug: string;data: BodyType<CustomerNucleusInput>}
+
+    export const useVerifyCustomerNucleusPayload = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>, TError,VerifyCustomerNucleusPayloadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>,
+        TError,
+        VerifyCustomerNucleusPayloadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerifyCustomerNucleusPayloadMutationOptions(options));
+    }
 
 export const getGetWhiteLabelPilotWorkspaceUrl = () => {
 

@@ -52,7 +52,7 @@ const MIN_MATCH   = 3;       // minimum length to emit a back-reference
  * Encode UTF-8 string using hash-chain LZ77 with a 32 KB window.
  * Returns base64-encoded compressed bytes + governance receipt.
  */
-export function nc2Encode(input: string): {
+export function nc2Encode(input: string, options: { observe?: boolean } = {}): {
   ok:              true;
   compressed:      string;
   originalBytes:   number;
@@ -152,9 +152,11 @@ export function nc2Encode(input: string): {
 
   const blockId   = crypto.randomBytes(6).toString("hex").toUpperCase();
   const receiptId = `NECB-ENC-${blockId}`;
-  embeddedCodec.blocksEncoded++;
-  embeddedCodec.chainDepth++;
-  embeddedCodec.lastReceiptId = receiptId;
+  if (options.observe !== false) {
+    embeddedCodec.blocksEncoded++;
+    embeddedCodec.chainDepth++;
+    embeddedCodec.lastReceiptId = receiptId;
+  }
 
   return {
     ok:              true,

@@ -11,6 +11,17 @@ const ws = { slug: 'acme-ops', name: 'Harbor Ops', tagline: 't', primaryColor: '
 const tel = { workspace: { slug: 'acme-ops', name: 'Harbor Ops', tagline: '' }, summary: { sourceCount: 0, onlineCount: 0, staleCount: 0, verifiedEventCount: 0, legacyEventCount: 0, newestEventAt: null }, sources: [], events: [{ id: 'e1', sourceId: 's', sourceLabel: 'Desk', sourceType: 'desktop', eventType: 'heartbeat', receivedAt: '2025-01-01T00:00:00Z', accepted: true, verificationStatus: 'verified', summary: 'x' }], errors: [{ source: 'cloud', message: 'relay down' }] };
 const session = (uid = 'u1', cur: () => string | null = () => uid): CustomerSession => ({ isLoaded: true, isSignedIn: true, needsVerification: false, userId: uid, getToken: async () => 't', currentUserId: cur, openSignIn() {}, openUserProfile() {}, signOut: async () => {} });
 
+const nucleusPreset = { id: 'nucleus', name: 'Nucleus Only', description: 'Data center', products: ['nucleus'], targets: ['data-center'], optionalProducts: [], optionalTargets: [] };
+const homePreset = { id: 'home', name: 'Home · Computer + Pi', description: 'One Pi', products: ['home-monitoring'], targets: ['computer', 'pi-1'], optionalProducts: [], optionalTargets: [] };
+const profileResponse = (preset: typeof nucleusPreset | null, approved = false) => ({
+  version: 1, workspaceSlug: ws.slug, approved, presets: [nucleusPreset, homePreset],
+  configuration: preset && { profileId: preset.id, products: preset.products, targets: preset.targets },
+  productNames: { nucleus: 'Nucleus compression', 'home-monitoring': 'Home device monitoring' },
+  targetNames: { 'data-center': 'Data-center host', 'pi-1': 'Sovereign Pi 1', computer: 'Local computer' },
+  products: preset ? [{ id: preset.products[0], name: 'Nucleus compression', entitled: true, canOpen: approved,
+    reason: 'Approval required', installation: 'Not observed', runtime: 'Not observed', readiness: 'Not verified' }] : [],
+});
+
 async function harness(routes: (m: string, u: string) => { status?: number; body: unknown }, el: any) {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' });
   const calls: string[] = [];
@@ -63,6 +74,48 @@ test('create, save, explicit launch, runtime link; launch needs confirmation', a
   assert.match(h.$('link-open-runtime').getAttribute('href'), /workspace\.html\?workspace=acme-ops$/);
   assert.ok(!h.$('link-open-runtime').getAttribute('href').includes('evil'));
   await act(async () => h.root.unmount());
+});
+
+test('saved profile reloads and changes block launch until saved and reconfirmed', async () => {
+  let saved = profileResponse(nucleusPreset);
+  const h = await harness((method, url) => {
+    if (url.endsWith('/me')) return { body: { memberships: [{ slug: ws.slug, role: ws.role, status: 'active' }] } };
+    if (url.endsWith('/workspace')) return { body: { workspace: ws, governance: [], limitations: [], deployment: saved, currentConfigurationDigest: '1'.repeat(64) } };
+    if (method === 'PATCH' && url.endsWith('/deployment-profile')) {
+      saved = profileResponse(homePreset); return { body: saved };
+    }
+    if (url.includes('/telemetry')) return { body: tel };
+    return { status: 404, body: {} };
+  }, createElement(CustomerSessionProvider, { session: session(), children: createElement(LaunchPage) }));
+  try {
+    await h.flush(); await h.click(`button-open-${ws.slug}`);
+    assert.equal(h.$('button-profile-nucleus').getAttribute('aria-pressed'), 'true');
+    await h.click('checkbox-confirm-launch');
+    await h.click('button-profile-home');
+    assert.ok(h.$('button-launch-workspace').disabled);
+    assert.ok(h.$('required-targets-pi-1'));
+    assert.equal(h.$('required-targets-pi-2'), null);
+    await h.click('button-profile-save');
+    assert.ok(h.calls.some(c => c === `PATCH /white-label-customers/${ws.slug}/deployment-profile`));
+    assert.ok(h.$('button-launch-workspace').disabled);
+    await h.click(`button-open-${ws.slug}`);
+    assert.equal(h.$('button-profile-home').getAttribute('aria-pressed'), 'true');
+    assert.ok(h.$('button-profile-save').disabled);
+  } finally { await act(async () => h.root.unmount()); }
+});
+
+test('approved Nucleus runtime opens the codec without showing unrelated products', async () => {
+  const h = await harness((_method, url) => url.endsWith('/workspace') ?
+    { body: { workspace: { ...ws, status: 'active' }, deployment: profileResponse(nucleusPreset, true), currentConfigurationDigest: '2'.repeat(64) } } :
+    { status: 404, body: {} },
+  createElement(CustomerSessionProvider, { session: session(), children: createElement(WorkspaceRuntime, { search: `?workspace=${ws.slug}` }) }));
+  try {
+    await h.flush();
+    assert.ok(h.$('nucleus-roundtrip'));
+    assert.equal(h.$('button-runtime-comms-toggle'), null);
+    assert.equal(h.$('link-runtime-governance'), null);
+    assert.equal(h.calls.some(c => c.includes('/telemetry')), false);
+  } finally { await act(async () => h.root.unmount()); }
 });
 
 test('conflicting creation shows error and does not launch', async () => {

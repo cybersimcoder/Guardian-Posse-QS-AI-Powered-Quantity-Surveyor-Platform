@@ -4,6 +4,9 @@ import { composerPath, readableOn, workspaceSlugFromSearch } from '@/lib/launch-
 import { WorkspaceEvidence } from './workspace-evidence';
 import { GovernanceActivity } from './governance-activity';
 import CommunicationsPage from '@/pages/communications';
+import { DeploymentRuntimePanel } from './deployment-runtime-panel';
+import { NucleusWorkspaceOperation } from './nucleus-workspace-operation';
+import { HomeDeviceObservations } from './home-device-observations';
 
 const shell = 'min-h-[100dvh] flex items-center justify-center p-6 bg-[#f4f3ef] text-[#1b1f21]';
 function Neutral({ title, body, action, testid }: { title: string; body: string; action?: { label: string; run: () => void }; testid: string }) {
@@ -27,36 +30,70 @@ function RuntimeSession({ slug }: { slug: string }) {
   const [state, setState] = useState<{ s: 'loading' } | { s: 'denied' } | { s: 'error'; m: string } | { s: 'ok'; d: WorkspaceDetail }>({ s: 'loading' });
   const [tick, setTick] = useState(0);
   useEffect(() => {
-    let off = false; setState({ s: 'loading' });
-    api.workspace(slug).then(d => { if (!off) setState(d?.workspace?.slug === slug ? { s: 'ok', d } : { s: 'error', m: 'The service returned a workspace that does not match this address.' }); })
-      .catch((e: any) => { if (!off) setState(e?.status === 401 || e?.status === 403 || e?.status === 404 ? { s: 'denied' } : { s: 'error', m: e?.message ?? 'Request failed.' }); });
-    return () => { off = true; };
+    let off = false, pending = false; setState({ s: 'loading' });
+    const refresh = () => {
+      if (off || pending) return;
+      pending = true;
+      api.workspace(slug).then(d => { if (!off) setState(d?.workspace?.slug === slug ? { s: 'ok', d } : { s: 'error', m: 'The service returned a workspace that does not match this address.' }); })
+        .catch((e: any) => { if (!off) setState(e?.status === 401 || e?.status === 403 || e?.status === 404 ? { s: 'denied' } : { s: 'error', m: e?.message ?? 'Request failed.' }); })
+        .finally(() => { pending = false; });
+    };
+    refresh();
+    const timer = window.setInterval(() => { if (!document.hidden) refresh(); }, 30_000);
+    window.addEventListener('focus', refresh);
+    return () => { off = true; window.clearInterval(timer); window.removeEventListener('focus', refresh); };
   }, [api, slug, tick]);
   if (state.s === 'loading') return <div className={shell} aria-label="Loading workspace"><div className="h-24 w-72 animate-pulse rounded-xl bg-black/10" /></div>;
   if (state.s === 'denied') return <Neutral testid="runtime-denied" title="Access not available" body="This account is not authorized for this workspace, or the workspace does not exist. Sign in with a different account or ask your administrator." action={{ label: 'Sign out', run: () => void session.signOut() }} />;
   if (state.s === 'error') return <Neutral testid="runtime-error" title="Workspace could not be opened" body={state.m} action={{ label: 'Retry', run: () => setTick(t => t + 1) }} />;
   const w = state.d.workspace;
+  const deployment = state.d.deployment;
+  const scope = deployment?.configuration;
+  const evidence = <WorkspaceEvidence api={api} slug={slug} governance={state.d.governance ?? []} limitations={state.d.limitations ?? []} accent={w.secondaryColor} />;
   return <div className="min-h-[100dvh]" style={{ background: w.backgroundColor, color: readableOn(w.backgroundColor) }} data-testid="runtime-workspace">
     <title>{w.name}</title>
     <header className="px-6 py-10 md:px-12" style={{ background: w.primaryColor, color: readableOn(w.primaryColor) }}>
       <div className="mx-auto max-w-5xl"><p className="font-mono text-[11px] uppercase tracking-[.2em] opacity-80">{w.status === 'active' ? 'Active workspace' : 'Onboarding'} / {w.role}</p>
         <h1 className="mt-3 text-3xl font-semibold md:text-5xl" data-testid="text-runtime-name">{w.name}</h1>
         {w.tagline && <p className="mt-3 max-w-xl opacity-90" data-testid="text-runtime-tagline">{w.tagline}</p>}
-        <div className="mt-6 flex flex-wrap items-center gap-3"><span className="h-1.5 w-16 rounded" style={{ background: w.secondaryColor }} /><a href={composerPath('governance', slug)} data-testid="link-runtime-governance" className="rounded border border-current px-3 py-2 text-sm">Governance dashboard</a><button type="button" onClick={() => void session.signOut()} data-testid="button-runtime-signout" className="text-xs underline">Sign out</button></div></div>
+        <div className="mt-6 flex flex-wrap items-center gap-3"><span className="h-1.5 w-16 rounded" style={{ background: w.secondaryColor }} />{!scope && <a href={composerPath('governance', slug)} data-testid="link-runtime-governance" className="rounded border border-current px-3 py-2 text-sm">Governance dashboard</a>}<button type="button" onClick={() => void session.signOut()} data-testid="button-runtime-signout" className="min-h-11 text-sm underline">Sign out</button></div></div>
     </header>
-    <main className="mx-auto max-w-5xl space-y-6 px-6 py-8 md:px-12">
+    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 md:px-12">
+      {scope && deployment ? <DeploymentRuntimePanel key={state.d.currentConfigurationDigest}
+        profileName={deployment.presets.find(p => p.id === scope.profileId)?.name ?? scope.profileId}
+        targets={scope.targets.map(id => deployment.targetNames[id] ?? id)}
+        approved={deployment.approved} accent={w.secondaryColor}
+        initialProduct={scope.profileId === 'nucleus' ? 'nucleus' : scope.profileId === 'home' ? 'home-monitoring' : undefined}
+        editHref={composerPath('launch', slug)} products={deployment.products.map(p => ({ ...p, content:
+          p.id === 'nucleus' ? <NucleusWorkspaceOperation api={api} slug={slug} /> :
+          p.id === 'communications' ? <CommunicationsPage fixedWorkspace={slug} /> :
+          p.id === 'governance' ? <GovernanceActivity api={api} slug={slug} role={w.role} /> :
+          p.id === 'home-monitoring' ? <HomeDeviceObservations api={api} slug={slug} /> :
+          p.id === 'evidence' ? evidence :
+          p.id === 'projects' || p.id === 'calculators' ? <NuclearProductHandoff product={p.id} /> : undefined,
+        }))} /> : <>
       <section className="rounded-xl border border-black/10 bg-white/70 p-5 text-[#1b1f21]"><h2 className="text-lg font-semibold">Licensed modules</h2>
         {w.licensedModules.length ? <ul className="mt-2 flex flex-wrap gap-2" data-testid="list-licensed-modules">{w.licensedModules.map(m => <li key={m} className="rounded-full border px-3 py-1 text-xs" style={{ borderColor: w.secondaryColor }}>{m}</li>)}</ul> : <p className="mt-2 text-sm opacity-80" data-testid="empty-modules">No product licenses are attached to this workspace.</p>}</section>
       <section className="rounded-xl border border-black/10 bg-white/70 p-5" data-testid="runtime-config-state"><h2 className="text-lg font-semibold">Configuration state</h2>
         <p className="mt-2 break-all font-mono text-xs" data-testid="text-runtime-digest">{state.d.currentConfigurationDigest ? `Current configuration digest: ${state.d.currentConfigurationDigest}` : 'No configuration digest reported.'}</p>
         <p className="mt-1 text-sm" data-testid="status-runtime-approval">{state.d.launchApprovalMatchesCurrentConfiguration === true ? 'The recorded launch approval matches the current configuration.' : 'No launch approval matches the current configuration; branding or licensing has changed or was never approved. An administrator must launch again.'}</p></section>
       <p className="text-xs opacity-70" data-testid="text-runtime-products">Cloud workspace view. <a href="/products" className="underline">Open the product catalogue for GP_RTOS and separately licensed capabilities.</a></p>
-      <WorkspaceEvidence api={api} slug={slug} governance={state.d.governance ?? []} limitations={state.d.limitations ?? []} accent={w.secondaryColor} />
+      {evidence}
       <RuntimeCommunications slug={slug} accent={w.secondaryColor} />
       <section className="rounded-xl border border-black/10 bg-white/70 p-5 text-[#1b1f21]">
         <GovernanceActivity api={api} slug={slug} role={w.role} />
       </section>
+      </>}
     </main>
+  </div>;
+}
+
+function NuclearProductHandoff({ product }: { product: 'projects' | 'calculators' }) {
+  const projects = product === 'projects';
+  return <div className="space-y-2">
+    <p className="text-sm">Opens an existing application on this host. Its own sign-in and project permissions still apply. The deployment does not transfer projects, inputs, or evidence to the customer workspace.</p>
+    <a className="inline-flex min-h-11 items-center rounded-md border border-current px-4 text-sm font-semibold"
+      href={projects ? '/dashboard' : '/kojie-tools/nuclear-suite'}>{projects ? 'Open Guardian QS projects' : 'Open nuclear calculator suite'}</a>
   </div>;
 }
 

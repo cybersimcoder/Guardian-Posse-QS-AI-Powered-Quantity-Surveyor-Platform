@@ -1,3 +1,4 @@
+import { productAuthorized, readDeploymentWorkspace } from "./customerDeployment.js";
 import { pool } from "@workspace/db";
 import { randomUUID } from "node:crypto";
 import { recoverableReadiness } from "../lib/recoverableReadiness.js";
@@ -29,12 +30,17 @@ async function boundedProvider<T>(operation: Promise<T>, controller?: AbortContr
 async function membership(client: PoolClient, tenant: string, actor: Actor): Promise<Actor> {
   // Hold member and tenant rows while effects are authorized, so disablement cannot
   // race past the last membership check. Never adopt a platform-admin override.
-  const r = await client.query(`SELECT m.role FROM white_label_workspace_members m
-    JOIN white_label_partners p ON p.slug=m.partner_slug
-    WHERE m.partner_slug=$1 AND m.clerk_user_id=$2 AND LOWER(m.email)=$3
-      AND m.status='active' AND p.status IN ('active','onboarding') FOR SHARE OF m,p`,
+  const tenantRow = await client.query(`SELECT 1 FROM white_label_partners
+    WHERE slug=$1 AND status IN ('active','onboarding') FOR SHARE`, [tenant]);
+  if (!tenantRow.rows.length) fail(403, "active_workspace_membership_required");
+  const r = await client.query(`SELECT role FROM white_label_workspace_members
+    WHERE partner_slug=$1 AND clerk_user_id=$2 AND LOWER(email)=$3 AND status='active' FOR SHARE`,
   [tenant, actor.id, actor.email]);
   if (!r.rows.length) fail(403, "active_workspace_membership_required");
+  const workspace = await readDeploymentWorkspace(tenant, client);
+  if (!workspace || !productAuthorized(workspace, "communications", true)) {
+    fail(403, "workspace_communications_not_enabled");
+  }
   return { ...actor, role: r.rows[0].role };
 }
 async function transaction<T>(fn: (client: PoolClient) => Promise<T>) {
