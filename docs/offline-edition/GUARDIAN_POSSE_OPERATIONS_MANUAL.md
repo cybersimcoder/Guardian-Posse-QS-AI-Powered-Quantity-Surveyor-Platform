@@ -383,6 +383,9 @@ For a separately approved fresh ARM64 Pi 2, the source installer is
 local configuration; do not run it on a working Pi just to clear a dashboard.
 Pi 1 enrollment, Pi 2 authority and a third SpiderClaw role are never interchangeable.
 
+For an existing Raspberry Pi OS Desktop session, **WI-PI-DESKTOP-01** adds
+an optional Guardian Posse shortcut. Skip it on headless devices.
+
 ## I-12. Accept every required capability or retain a visible hold
 
 Run the transport check from **WI-HUB-01**, then independently witness:
@@ -462,6 +465,48 @@ private, owner-only curl configuration through the site's secure process.
 It must target the approved service with the correct credential type. Never
 type a token into a command argument, export it into this manual, print the
 configuration, use verbose curl, or reuse another role's credentials.
+
+## WI-PI-DESKTOP-01 — Add or remove the Guardian Posse Pi shortcut
+
+**Host:** Existing Raspberry Pi OS Desktop. **Authority:** the intended desktop
+user, without `sudo`. **Prerequisites:** Python 3.9+, `xdg-open`, a default
+browser, and the user's existing desktop folder. For visible launch errors,
+the desktop needs `zenity`, `xmessage`, or `notify-send`.
+
+1. On each Pi, confirm the full browser URL already approved for that Pi in the
+   commissioned site card. Use the existing local application or authorized Hub
+   view for the assigned role; do not guess a port, copy the other Pi's URL, or
+   select a setup wizard, command API, or public fallback. Use HTTPS unless
+   the destination is localhost, a private IP, or a `.local` hostname. Do not
+   include credentials, queries, fragments, or sign-in links.
+2. In a terminal in the reviewed source checkout, run:
+
+   ```sh
+   printf 'Approved app URL for this Pi: '
+   IFS= read -r GP_PI_APP_URL
+   python3 scripts/offline/install-pi-desktop-launcher.py install --url "$GP_PI_APP_URL"
+   ```
+
+3. From the desktop, open **Guardian Posse Pi** (yellow arrow on a forest-green
+   icon). If the desktop shows its normal trust prompt, run only the shortcut
+   you just installed from reviewed source. Confirm the browser opens the
+   expected destination for this Pi and retains the normal sign-in and role
+   checks. Record the Pi role, OS and desktop version, and observed result
+   separately. A successful browser handoff is not proof the Hub is reachable.
+4. To remove the shortcut, use the same reviewed source:
+
+   ```sh
+   python3 scripts/offline/install-pi-desktop-launcher.py remove
+   ```
+
+   To change the URL, remove the known shortcut before reinstalling. If the
+   installer reports conflicting or modified files, stop and inspect them;
+   it will not replace them. No services, app data, credentials, or
+   enrollment change during install, launch, or removal.
+
+**Verification boundary:** Linux fixture tests can check desktop-entry
+parsing, exact URL handoff, and safe removal. Physical desktop acceptance
+requires a separate observation on each intended Pi.
 
 ## WI-HUB-01 — Check application transport
 

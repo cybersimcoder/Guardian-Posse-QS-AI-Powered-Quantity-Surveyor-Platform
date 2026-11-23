@@ -1,0 +1,139 @@
+import os
+from pathlib import Path
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from xml.etree import ElementTree
+
+
+SOURCE = Path(__file__).with_name("install-pi-desktop-launcher.py").resolve()
+NAME = "guardian-posse-pi-launcher"
+
+
+class LauncherTest(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup((temp := tempfile.TemporaryDirectory()).cleanup)
+        self.home = Path(temp.name) / "Pi user"
+        self.desktop = self.home / "My Desktop"
+        self.data = self.home / "App Data"
+        self.bin = self.home / "bin"
+        self.shortcut = self.desktop / f"{NAME}.desktop"
+        self.root = self.data / NAME
+        self.called = self.home / "browser-call"
+        self.dialog = self.home / "desktop-error"
+        for folder in (self.desktop, self.bin):
+            folder.mkdir(parents=True)
+        self.env = {
+            **os.environ, "HOME": str(self.home),
+            "PATH": f"{self.bin}:{Path(sys.executable).parent}:{os.environ['PATH']}",
+            "XDG_DATA_HOME": str(self.data), "BROWSER_CALL": str(self.called),
+            "DESKTOP_FOLDER": str(self.desktop), "DESKTOP_ERROR": str(self.dialog),
+            "EXPECTED_UID": str(os.getuid()),
+        }
+        for key in ("DISPLAY", "WAYLAND_DISPLAY", "DBUS_SESSION_BUS_ADDRESS"):
+            self.env.pop(key, None)
+        self.stub("xdg-user-dir", 'test "$1" = DESKTOP && printf "%s\\n" "$DESKTOP_FOLDER"')
+        self.stub("xdg-open", 'test "$#" = 1 && test "$(id -u)" = "$EXPECTED_UID" && printf "%s\\n" "$1" > "$BROWSER_CALL"')
+
+    def stub(self, name, contents):
+        path = self.bin / name
+        path.write_text("#!/bin/sh\n" + contents + "\n")
+        path.chmod(0o700)
+
+    def cli(self, *args, installed=False):
+        source = self.root / "launcher.py" if installed else SOURCE
+        return subprocess.run([sys.executable, str(source), *args], env=self.env,
+                              capture_output=True, text=True, timeout=10)
+
+    def install(self, url="http://localhost:8080/"):
+        result = self.cli("install", "--url", url)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_pi1_local_entry_and_exact_repeat(self):
+        url = "http://127.0.0.1:8080/"
+        self.install(url)
+        before = self.shortcut.stat().st_mtime_ns
+        self.install(url)
+        self.assertEqual(self.shortcut.stat().st_mtime_ns, before)
+        self.assertIn(f'Exec="{self.root / "launcher.py"}" open', self.shortcut.read_text())
+        self.assertEqual(stat.S_IMODE(self.shortcut.stat().st_mode), 0o755)
+        self.assertEqual(stat.S_IMODE((self.root / "target-url").stat().st_mode), 0o600)
+        self.assertEqual(ElementTree.parse(self.root / f"{NAME}.svg").getroot().get("viewBox"), "0 0 128 128")
+        result = self.cli("open", installed=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.called.read_text(), url + "\n")
+
+    @unittest.skipUnless(shutil.which("gio"), "GLib desktop-entry runner not installed")
+    def test_pi2_approved_hub_through_real_desktop_entry_parser(self):
+        url = "https://approved-hub.example/sovereign-wl-composer/pi-fleet"
+        self.install(url)
+        result = subprocess.run(["gio", "launch", str(self.shortcut)], env=self.env,
+                                capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for _ in range(100):
+            if self.called.exists() and self.called.read_text():
+                break
+            time.sleep(0.02)
+        self.assertEqual(self.called.read_text(), url + "\n")
+
+    def test_invalid_targets_stop_before_install(self):
+        for url in ("", "file:///etc/passwd", "http://example.com/", "http://127.1/",
+                    "http://[::1]other/", "http://localhost:0/", "https://u:p@example.com/",
+                    "https://example.com/?secret=hidden", "https://example.com/#hidden"):
+            with self.subTest(url=url):
+                result = self.cli("install", "--url", url)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("hidden", result.stderr)
+        self.assertFalse(self.shortcut.exists())
+        self.assertFalse(self.root.exists())
+        self.assertFalse(self.called.exists())
+
+    def test_missing_config_and_opener_failure_are_reported(self):
+        self.install()
+        self.env["WAYLAND_DISPLAY"] = "fixture"
+        self.stub("zenity", 'printf "%s\\n" "$*" > "$DESKTOP_ERROR"')
+        self.stub("xdg-open", "exit 1")
+        failed = self.cli("open", installed=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("default browser could not open", self.dialog.read_text())
+        (self.root / "target-url").unlink()
+        missing = self.cli("open", installed=True)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("No app URL is configured", self.dialog.read_text())
+        self.assertFalse(self.called.exists())
+
+    def test_remove_only_unchanged_owned_shortcut(self):
+        self.install()
+        unrelated = self.desktop / "unrelated.desktop"
+        unrelated.write_text("keep this")
+        changed = self.cli("install", "--url", "http://192.168.10.5/")
+        self.assertNotEqual(changed.returncode, 0)
+        self.assertIn("different app URL", changed.stderr)
+        saved = self.shortcut.read_bytes()
+        self.shortcut.write_text("replacement, do not remove")
+        self.assertNotEqual(self.cli("remove").returncode, 0)
+        self.assertEqual(self.shortcut.read_text(), "replacement, do not remove")
+        self.shortcut.write_bytes(saved)
+        self.assertEqual(self.cli("remove").returncode, 0)
+        self.assertEqual(self.cli("remove").returncode, 0)
+        self.assertFalse(self.shortcut.exists())
+        self.assertFalse(self.root.exists())
+        self.assertEqual(unrelated.read_text(), "keep this")
+
+    def test_preserves_existing_shortcut_and_symlink(self):
+        other = self.desktop / "other.desktop"
+        other.write_text("unrelated")
+        self.shortcut.symlink_to(other)
+        result = self.cli("install", "--url", "http://localhost/")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(self.shortcut.is_symlink())
+        self.assertEqual(other.read_text(), "unrelated")
+        self.assertFalse(self.root.exists())
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
