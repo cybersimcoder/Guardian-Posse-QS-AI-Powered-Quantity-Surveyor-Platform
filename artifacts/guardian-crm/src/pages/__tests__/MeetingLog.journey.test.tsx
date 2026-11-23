@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useLocation, useSearch } from "wouter";
+import { Route, Switch, useLocation, useSearch } from "wouter";
 vi.unmock("wouter");
 function Probe() { const [l] = useLocation(); const q = useSearch(); return <output data-testid="probe-url">{q ? `${l}?${q}` : l}</output>; }
 const url = () => screen.getByTestId("probe-url").textContent;
@@ -10,6 +10,9 @@ import { setCrmSessionTokenProvider } from "@workspace/api-client-react";
 setCrmSessionTokenProvider(getGpSessionToken);
 import { Layout, navJourneyContext } from "@/components/layout/Layout";
 import MeetingLog from "../MeetingLog";
+import ContactList from "../ContactList";
+import ContactDetail from "../ContactDetail";
+import { Toaster } from "@/components/ui/toaster";
 
 const contacts = [
   { id: 10, firstName: "Ana", lastName: "Okafor", company: "Halden Grid", stage: "negotiation" },
@@ -21,6 +24,7 @@ const deals = [
 ];
 let meetings: any[] = [];
 let posted: any[] = [];
+let rejectSave: boolean;
 
 const json = (data: unknown, status = 200) => ({ ok: status < 400, status, headers: new Headers({ "content-type": "application/json" }), body: {}, json: async () => data, text: async () => JSON.stringify(data) });
 
@@ -30,6 +34,7 @@ function api() {
     if (url.pathname === "/api/crm/meetings" && init?.method === "POST") {
       const body = JSON.parse(String(init.body));
       posted.push(body);
+      if (rejectSave) return json({ error: "Fixture write unavailable." }, 503);
       const d = deals.find(x => x.id === body.dealId);
       if (body.dealId && (!d || d.contactId !== body.contactId)) return json({ error: "Opportunity does not belong to contact." }, 400);
       const m = { id: 900 + posted.length, ...body };
@@ -42,6 +47,10 @@ function api() {
       return json(meetings.filter(m => (!c || m.contactId === c) && (!dl || m.dealId === dl)));
     }
     if (url.pathname === "/api/crm/contacts") return json(contacts);
+    if (url.pathname === "/api/crm/contacts/10") return json({
+      ...contacts[0], cmmcPosture: "none", omegaScore: 0.5, crtaReceiptHash: "fixture-receipt", tags: [],
+    });
+    if (url.pathname === "/api/crm/activities") return json([]);
     if (url.pathname === "/api/crm/deals") {
       const c = Number(url.searchParams.get("contactId"));
       return json(deals.filter(d => d.contactId === c));
@@ -70,9 +79,66 @@ beforeEach(() => {
     { id: 2, contactId: 11, dealId: null, title: "Corvid intro", meetingType: "discovery", heldAt: "2025-04-03T15:00:00Z", contactName: "Ben Ruiz" },
   ];
   posted = [];
+  rejectSave = false;
   vi.stubGlobal("fetch", api());
 });
 afterEach(() => { cleanup(); localStorage.clear(); setClerkAuthMode(false); vi.unstubAllGlobals(); });
+
+describe("meeting capture from Contacts", () => {
+  it("uses the existing form, retains a failed draft, then reads the saved record after remount", async () => {
+    renderAt("/contacts", <>
+      <Switch>
+        <Route path="/contacts" component={ContactList} />
+        <Route path="/meetings" component={MeetingLog} />
+      </Switch>
+      <Toaster />
+    </>);
+    const create = screen.getByTestId("button-new-contact");
+    const log = screen.getByRole("link", { name: "Log Meeting" });
+    expect(create.nextElementSibling).toBe(log);
+    fireEvent.click(log);
+    const dialog = within(await screen.findByRole("dialog", { name: "Log Meeting" }));
+    expect(dialog.getByText(/does not create a calendar booking/)).toBeInTheDocument();
+    await dialog.findByRole("option", { name: /Ana Okafor/ });
+    fireEvent.change(dialog.getByLabelText("Contact"), { target: { value: "10" } });
+    fireEvent.change(dialog.getByLabelText(/Meeting Title/), { target: { value: "Fixture site review" } });
+    fireEvent.change(dialog.getByLabelText("Notes"), { target: { value: "Retain this draft." } });
+    rejectSave = true;
+    fireEvent.click(dialog.getByRole("button", { name: /LOG MEETING/ }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent(/Meeting not saved/);
+    expect(dialog.getByLabelText("Notes")).toHaveValue("Retain this draft.");
+    expect(dialog.getByLabelText("Contact")).toHaveValue("10");
+    expect(meetings).toHaveLength(2);
+
+    rejectSave = false;
+    fireEvent.click(dialog.getByRole("button", { name: /LOG MEETING/ }));
+    expect(await screen.findByText("Meeting saved")).toBeInTheDocument();
+    expect(posted[1]).toMatchObject({ contactId: 10, dealId: null, notes: "Retain this draft." });
+    expect(url()).toBe("/meetings/902");
+
+    cleanup();
+    const logPage = renderAt("/meetings", <MeetingLog />);
+    expect(await screen.findByRole("link", { name: "Fixture site review" })).toHaveAttribute("href", "/meetings/902");
+    fireEvent.click(screen.getByRole("tab", { name: /Calendar Bookings/ }));
+    expect(screen.queryByRole("link", { name: "Fixture site review" })).not.toBeInTheDocument();
+    logPage.unmount();
+
+    renderAt("/contacts/10", <Route path="/contacts/:id" component={ContactDetail} />);
+    const history = within(await screen.findByRole("region", { name: "Saved meeting history" }));
+    expect(await history.findByRole("link", { name: "Fixture site review" })).toHaveAttribute("href", "/meetings/902");
+    expect(screen.getByRole("link", { name: "Log Meeting" })).toHaveAttribute("href", "/meetings?contactId=10&log=1");
+  });
+
+  it("opens a contextual shortcut directly and clears the open flag on cancel", async () => {
+    renderAt("/meetings?contactId=10&dealId=5&log=1", <MeetingLog />);
+    const dialog = within(await screen.findByRole("dialog", { name: "Log Meeting" }));
+    expect(dialog.getByLabelText("Contact")).toHaveValue("10");
+    await waitFor(() => expect(dialog.getByTestId("text-meeting-deal")).toHaveTextContent("Halden substation retrofit"));
+    fireEvent.click(dialog.getByRole("button", { name: "CANCEL" }));
+    await waitFor(() => expect(url()).toBe("/meetings?contactId=10&dealId=5"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
 
 describe("MeetingLog contact/opportunity context", () => {
   it("filters to the URL contact and opportunity and shows per-deal status", async () => {
@@ -170,6 +236,7 @@ describe("opportunity detail hands context to the sidebar", () => {
     const nav = screen.getAllByRole("navigation", { name: "CRM workflow" })[0];
     const meetingsLink = within(nav).getByRole("link", { name: /^Meetings/ });
     expect(meetingsLink).toHaveAttribute("href", "/meetings?contactId=10&dealId=5");
+    expect(screen.getByRole("link", { name: "Log Meeting" })).toHaveAttribute("href", "/meetings?contactId=10&dealId=5&log=1");
     fireEvent.click(meetingsLink);
     await waitFor(() => expect(url()).toBe("/meetings?contactId=10&dealId=5"));
   });

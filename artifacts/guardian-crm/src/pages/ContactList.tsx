@@ -7,8 +7,9 @@ import { CmmcBadge } from "@/components/ui/CmmcBadge";
 import { StageBadge } from "@/components/ui/StageBadge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Link, useSearchParams } from "wouter";
-import { Search, Loader2 } from "lucide-react";
+import { Search, Loader2, UserPlus, CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { logMeetingHref } from "@/lib/journey";
 import { useQueryClient } from "@tanstack/react-query";
 import ContactImportDialog from "@/components/ContactImportDialog";
 import CrmTagInput from "@/components/tags/CrmTagInput";
@@ -141,16 +142,27 @@ export default function ContactList() {
   const contacts = priority ? allContacts?.filter(c => priorityOf(c) === priority) : allContacts;
 
   return (
-    <div className="space-y-6 h-full flex flex-col">
+    <div className="space-y-6 min-h-full flex flex-col">
       <CreateModal open={showCreate} onOpenChange={setShowCreate} />
       <ContactImportDialog open={showImport} onOpenChange={setShowImport} />
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 flex-shrink-0">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 shrink-0 border border-border bg-card p-4 sm:p-5">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Contact Registry</h1>
-          <p className="text-sm text-muted-foreground font-mono">CRYPTOGRAPHICALLY VERIFIED ENTITIES</p>
+          <p className="text-sm text-muted-foreground">Manage contacts and record conversations.</p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-          <Button variant="outline" className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowImport(true)} data-testid="button-open-import">
+        <div className="grid grid-cols-2 gap-2 lg:flex">
+          <Button className="h-11 px-2" onClick={() => setShowCreate(true)} data-testid="button-new-contact">
+            <UserPlus aria-hidden="true" /> New Contact
+          </Button>
+          <Button asChild variant="secondary" className="h-11 px-2">
+            <Link href={logMeetingHref()} data-testid="link-log-meeting">
+              <CalendarPlus aria-hidden="true" /> Log Meeting
+            </Link>
+          </Button>
+        </div>
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-2">
+          <Button variant="outline" className="font-mono h-11 sm:h-9" onClick={() => setShowImport(true)} data-testid="button-open-import">
             IMPORT EXCEL / CSV
           </Button>
           <Link href="/strategy-import-review" className="inline-flex items-center justify-center border border-border px-3 font-mono text-sm h-11 sm:h-9 hover:border-primary hover:text-primary" data-testid="link-strategy-review">
@@ -159,10 +171,6 @@ export default function ContactList() {
           <Link href="/follow-ups" className="inline-flex items-center justify-center border border-border px-3 font-mono text-sm h-11 sm:h-9 hover:border-primary hover:text-primary" data-testid="link-follow-ups">
             FOLLOW-UPS
           </Link>
-          <Button className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowCreate(true)}>
-            INITIALIZE CONTACT
-          </Button>
-        </div>
       </div>
 
       <div className="relative flex-shrink-0">

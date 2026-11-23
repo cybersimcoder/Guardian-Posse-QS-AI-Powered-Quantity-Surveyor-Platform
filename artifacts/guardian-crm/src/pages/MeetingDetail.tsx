@@ -733,21 +733,25 @@ export default function MeetingDetail() {
 
   const meetingRecord = visibleMeeting;
   const tm = TYPE_META[meetingRecord.meetingType] ?? TYPE_META.meeting;
+  const meetingLogHref = meetingRecord.contactId
+    ? `/meetings?contactId=${meetingRecord.contactId}${meetingRecord.dealId ? `&dealId=${meetingRecord.dealId}` : ""}`
+    : "/meetings";
 
   return (
     <div className="space-y-6 h-full flex flex-col overflow-y-auto pb-6">
       {/* Back */}
       <div className="flex-shrink-0">
-        <Link href="/meetings" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-primary transition-colors">
-          <ArrowLeft className="w-3.5 h-3.5" /> MEETING LOG
+        <Link href={meetingLogHref} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-primary hover:underline">
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Saved Meetings
         </Link>
       </div>
 
       {/* Header */}
-      <div className="flex-shrink-0 space-y-2">
+      <div className="flex-shrink-0 space-y-2 border border-border bg-card p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 flex-wrap">
           <div className="space-y-1">
             <h1 className="text-2xl font-bold tracking-tight">{meetingRecord.title}</h1>
+            <p className="text-sm text-muted-foreground">Saved CRM meeting</p>
             <div className="flex items-center gap-3 flex-wrap">
               <span className={`px-2 py-0.5 border text-[10px] font-mono ${tm.color}`}>{tm.label}</span>
               <span className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">

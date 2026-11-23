@@ -12,32 +12,32 @@
   "artifacts": [
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/cmmc-scorecard-pdf-BMYGluyH.js",
-      "sha256": "240efbb232e285fa01f3fa326e228f6b1089b49084f3b5b690f7afe31c14ab82",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/cmmc-scorecard-pdf-5xzA0JqW.js",
+      "sha256": "7e9a5f62e4a60c1480fb0b96d45aee380e6517f230ac93af3fd74cfcc82d5449",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-DgWSKnsq.css",
-      "sha256": "11f7c88cc6d7ec89e4b9e61297ba401f72b6411af10f1ad3a1eadc98fa88bb5f",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-DB5redHF.css",
+      "sha256": "7c802c744a2a9952919b23c269e1246883ae61fe5cf73aa435be916843a6a4f0",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-hUYN854E.js",
-      "sha256": "c07c8c227d49b92c7a31fa091f3201537e45993273121e2edcb318ee2ee2fb21",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-Dxe6y0aW.js",
+      "sha256": "dc5ec2abbc0c88cd5bb694788ebe30f35ee22388963795af1e2d279fb2946b81",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/react-pdf.browser-BML4B5W5.js",
-      "sha256": "d067f7d5722af1a2fc7637089eba798339c8f1e65b6a198155b238417fd7e071",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/react-pdf.browser-CylPaiRC.js",
+      "sha256": "3e6f896ce67bb211bde05bb688dce07e7e7be33589fad3b4299ed0a73f2e72bb",
       "signature": {
         "status": "unsigned"
       }
@@ -61,7 +61,7 @@
     {
       "kind": "web-entrypoint",
       "path": "artifacts/ai-governance-evidence/dist/public/index.html",
-      "sha256": "b30e1a68f9afc24c746635e540b2554f4abda929ebec6b4edef07c81d0d77683",
+      "sha256": "f1fc94251eff5fb0ab68d67291a388dbba0fd775ee8cd4499d5cd46b7db50184",
       "signature": {
         "status": "unsigned"
       }
@@ -93,7 +93,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/build-inputs.sha256",
-      "sha256": "2d83a3cdbe1d0351749bb45d5fa2857b1882096f313bf47f9d2aa0c146bf63dc",
+      "sha256": "6393bee5d25d5e9c664b0b77394aacccaf4734262c37c9bc867185a6b27fd0c9",
       "signature": {
         "status": "unsigned"
       }

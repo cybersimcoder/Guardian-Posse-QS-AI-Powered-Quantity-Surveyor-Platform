@@ -5,12 +5,12 @@ import {
   useListCrmContacts, useListCrmDeals,
   getListCrmContactsQueryKey, getListCrmDealsQueryKey,
 } from "@workspace/api-client-react";
-import { AlertCircle, RefreshCw, X, Route as RouteIcon, Video, Brain, Briefcase, Users, FileText } from "lucide-react";
+import { AlertCircle, RefreshCw, X, Route as RouteIcon, Video, Brain, Briefcase, Users, FileText, CalendarPlus } from "lucide-react";
 import { useGpAuthState } from "@/lib/gp-auth";
 import { crmFetch } from "@/lib/crm-api";
 import { formatCurrency } from "@/lib/utils";
 import {
-  parseJourneyContext, journeyHref, relationshipError, CONTACT_STAGE_LABEL, dealStatus,
+  parseJourneyContext, journeyHref, logMeetingHref, relationshipError, CONTACT_STAGE_LABEL, dealStatus,
   type JourneyContext,
 } from "@/lib/journey";
 
@@ -107,6 +107,12 @@ export function JourneyLinks({ contactId, dealId, exclude, compact }: {
   ].filter(i => i.path !== exclude);
   return (
     <div className="flex flex-wrap items-center gap-1.5" data-testid="journey-links">
+      {exclude !== "/meetings" && (
+        <Link href={logMeetingHref(ctx)} data-testid="link-journey-log-meeting"
+          className="inline-flex min-h-11 items-center gap-1.5 bg-secondary px-3 text-sm font-medium text-secondary-foreground hover:bg-accent">
+          <CalendarPlus className="size-4" aria-hidden="true" /> Log Meeting
+        </Link>
+      )}
       {items.map(({ path, label, icon: Icon }) => (
         <Link key={path} href={journeyHref(path, ctx)} data-testid={`link-journey-${path.slice(1)}`}
           className={`inline-flex items-center gap-1 border border-border/60 font-mono uppercase text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors ${compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-1 text-[11px]"}`}>
@@ -139,9 +145,9 @@ export default function ContactJourney({ here, title = "Contact journey" }: { he
         <RouteIcon className="w-4 h-4 text-primary" />
         <h2 className="text-xs font-mono uppercase tracking-[0.18em] text-primary">{title}</h2>
         <span className="text-[10px] font-mono text-muted-foreground border border-border/50 px-1.5">LIVE CRM DATA</span>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <select aria-label="Select contact" data-testid="select-journey-contact"
-            className="bg-background border border-border/60 px-2 py-1 text-xs font-mono max-w-[240px]"
+            className="bg-background border border-border/60 px-2 py-1 text-xs font-mono min-w-0 max-w-full sm:max-w-[240px]"
             value={contactId ?? ""} disabled={auth.status !== "ready" || contacts.isLoading}
             onChange={e => setCtx({ contactId: e.target.value ? Number(e.target.value) : null })}>
             <option value="">No contact selected</option>

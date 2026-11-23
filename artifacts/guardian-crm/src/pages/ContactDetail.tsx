@@ -24,6 +24,7 @@ import EditContactButton from "@/components/EditContactButton";
 import LogContactEventButton from "@/components/LogContactEventButton";
 import ContactOpportunityButton from "@/components/ContactOpportunityButton";
 import { JourneyLinks } from "@/components/ContactJourney";
+import ContactMeetingHistory from "@/components/ContactMeetingHistory";
 import { LeadStrategyPanel } from "@/components/LeadStrategy";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -334,7 +335,7 @@ export default function ContactDetail() {
   };
 
   return (
-    <div className="space-y-6 h-full flex flex-col">
+    <div className="space-y-6 min-h-full flex flex-col">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-4">
           <Link href="/contacts" className="text-sm text-primary hover:underline">Back to contacts</Link>
@@ -347,7 +348,7 @@ export default function ContactDetail() {
         Assigned to: <span className="text-foreground">{contact.assignedTo || "Unassigned"}</span>
       </div>
       {/* Header Profile */}
-      <div className="flex flex-col sm:flex-row gap-6 items-start justify-between flex-shrink-0">
+      <div className="flex flex-col lg:flex-row gap-6 items-start justify-between shrink-0 border border-border bg-card p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row gap-6 items-start min-w-0 w-full">
           <div className="w-20 h-20 shrink-0 bg-sidebar-accent border border-border flex items-center justify-center text-2xl font-mono text-muted-foreground uppercase tracking-widest hidden sm:flex">
             {contact.firstName[0]}{contact.lastName[0]}
@@ -410,9 +411,9 @@ export default function ContactDetail() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1">
         {/* Left Column: Details & Deals */}
-        <div className="lg:col-span-1 flex flex-col gap-6 overflow-y-auto pr-2">
+        <div className="lg:col-span-1 min-w-0 flex flex-col gap-6">
           <Card className="bg-card/30 border-border/50 rounded-none" data-testid="card-contact-tags">
             <CardHeader className="py-3 px-4">
               <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-2">
@@ -476,7 +477,8 @@ export default function ContactDetail() {
         </div>
 
         {/* Right Column: Activity Timeline */}
-        <div className="lg:col-span-2 flex flex-col overflow-hidden">
+        <div className="lg:col-span-2 min-w-0 flex flex-col gap-4">
+          <ContactMeetingHistory contactId={contactId} />
           <Card className="bg-card/30 border-border/50 rounded-none flex-1 flex flex-col">
             <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-border/50">
               <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-2">

@@ -31,6 +31,10 @@ tree. Hand-merging hashes or copying freshness markers would hide that mismatch.
 resolution, rebuild affected outputs from the merged inputs, and regenerate
 checksums only after their producing builds finish. Retain unchanged generated
 document companions rather than regenerating them merely to change timestamps.
+Task completion can sync newly merged work before running validation. If the
+Pi bundle endpoint starts rejecting a build that passed preflight, compare the
+task's new base and reverify the frontend provenance before rebuilding the API
+or changing the guard.
 
 Finish shared-library declaration generation before starting provenance-tracked
 Pi frontend builds. Do not run a library rebuild concurrently with those builds.

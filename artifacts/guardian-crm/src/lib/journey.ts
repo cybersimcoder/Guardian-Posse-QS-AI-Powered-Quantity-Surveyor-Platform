@@ -29,6 +29,11 @@ export function journeyHref(path: JourneyRoute | string, ctx: Partial<JourneyCon
   return qs ? `${path}?${qs}` : path;
 }
 
+export function logMeetingHref(ctx: Partial<JourneyContext> = {}): string {
+  const href = journeyHref("/meetings", ctx);
+  return `${href}${href.includes("?") ? "&" : "?"}log=1`;
+}
+
 /** Returns an error message when the deal does not belong to the contact. */
 export function relationshipError(
   contactId: number | null, dealId: number | null,

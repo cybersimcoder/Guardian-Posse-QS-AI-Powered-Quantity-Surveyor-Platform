@@ -111,7 +111,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           className={cn(
             "flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors border",
             location === "/"
-              ? "bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-accent"
+              ? "bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-accent border-l-primary"
               : "text-sidebar-foreground hover:bg-sidebar-accent/50 border-transparent"
           )}
         >
@@ -137,7 +137,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     className={cn(
                       "flex items-start gap-3 px-3 py-2 text-sm font-medium transition-colors border",
                       isActive
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-accent"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-accent border-l-primary"
                         : "text-sidebar-foreground hover:bg-sidebar-accent/50 border-transparent"
                     )}
                   >
@@ -174,8 +174,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden h-[100dvh]">
-        <header className="h-16 border-b border-border bg-background flex items-center justify-between px-4 md:px-8 flex-shrink-0 gap-4">
-          <div className="flex items-center gap-4 min-w-0">
+        <header className="h-16 border-b border-border bg-sidebar flex items-center justify-between px-4 md:px-8 flex-shrink-0 gap-2">
+          <div className="flex items-center gap-2 md:gap-4 min-w-0">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <button
@@ -194,7 +194,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </SheetContent>
             </Sheet>
 
-            <div className="text-sm font-mono text-muted-foreground truncate hidden sm:block">
+            <span className="truncate text-sm font-semibold tracking-wide text-primary sm:hidden">Guardian CRM</span>
+            <span className="hidden truncate text-sm font-semibold tracking-wide text-primary sm:block">Guardian Posse CRM</span>
+            <div className="text-sm font-mono text-muted-foreground truncate hidden lg:block">
               Ω = N·(Φ_W·R·Ψ_B·δ_A)
             </div>
           </div>

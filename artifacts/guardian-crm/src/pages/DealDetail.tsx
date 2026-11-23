@@ -66,7 +66,7 @@ export default function DealDetail() {
         <EditOpportunityButton deal={deal} />
       </div>
       {/* Header Profile */}
-      <div className="flex flex-col sm:flex-row gap-6 items-start justify-between flex-shrink-0">
+      <div className="flex flex-col lg:flex-row gap-6 items-start justify-between shrink-0 border border-border bg-card p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row gap-4 items-start min-w-0 w-full">
           <div className="w-16 h-16 shrink-0 bg-primary/10 border border-primary/30 flex items-center justify-center text-primary hidden sm:flex">
             <Briefcase className="w-8 h-8" />
