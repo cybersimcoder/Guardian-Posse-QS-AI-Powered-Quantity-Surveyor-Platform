@@ -2,11 +2,16 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocalHubAccountPanel } from "../LocalHubAccountPanel";
 const state = vi.hoisted(() => ({
-  user: null, loaded: true, setupComplete: false as boolean | null, error: null,
+  user: null as { email: string; role: string } | null, loaded: true, setupComplete: false as boolean | null, error: null,
   refresh: vi.fn(), authenticate: vi.fn(), signOut: vi.fn(),
 }));
+const operatorMode = vi.hoisted(() => ({ enabled: false }));
+vi.mock("@workspace/api-client-react", () => ({
+  isLocalOperatorAccessEnabled: () => operatorMode.enabled,
+  LocalAccountRecovery: () => <form aria-label="Local account recovery" />,
+}));
 vi.mock("@/lib/authContext", () => ({ useAuth: () => ({ localHub: state }) }));
-beforeEach(() => { state.setupComplete = false; state.authenticate.mockReset().mockResolvedValue(undefined); });
+beforeEach(() => { operatorMode.enabled = false; state.user = null; state.setupComplete = false; state.authenticate.mockReset().mockResolvedValue(undefined); });
 afterEach(cleanup);
 describe("explicit local administrator setup", () => {
   it("never creates an account merely by opening the page", () => {
@@ -52,5 +57,21 @@ describe("explicit local administrator setup", () => {
     expect(screen.getByLabelText("Password")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Sign in locally" })).toBeTruthy();
     expect(state.authenticate).not.toHaveBeenCalled();
+  });
+  it("keeps fleet account verification optional when the local session is verified", () => {
+    operatorMode.enabled = true;
+    state.user = { email: "operator@example.test", role: "operator" };
+    render(<LocalHubAccountPanel collapseVerifiedRecovery />);
+    const toggle = screen.getByText("Verify or switch local account");
+    const details = toggle.closest("details")!;
+    expect(details.open).toBe(false);
+    expect(details.querySelector("form")).not.toBeNull();
+    fireEvent.click(toggle);
+    expect(details.open).toBe(true);
+  });
+  it("keeps recovery visible when there is no verified operator session", () => {
+    operatorMode.enabled = true;
+    render(<LocalHubAccountPanel collapseVerifiedRecovery />);
+    expect(screen.getByRole("form", { name: "Local account recovery" }).closest("details")).toBeNull();
   });
 });

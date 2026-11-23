@@ -65,7 +65,7 @@ export function LocalHubFleetView({ title = "Fleet Live", embedded = false }: { 
       <header><Heading className="text-2xl font-bold">{title}</Heading>
         <p className="mt-2 text-sm text-slate-300">Local Mac Hub · owner-scoped, Hub-accepted Ed25519 receipt evidence · refreshes every 10 seconds without cloud access</p>
       </header>
-      {!embedded && <LocalHubAccountPanel />}
+      {!embedded && <LocalHubAccountPanel collapseVerifiedRecovery />}
       {!embedded && <LocalLanDiscoveryPanel />}
       <p className="text-sm text-amber-200">Fleet evidence is separate from discovery. Network reachability, cached acknowledgments and an active key alone do not prove current reporting. No subnet sweeps, containment, missions or automatic registration are authorized by this view.</p>
       {isSignedIn && <button className="rounded border border-white/30 px-3 py-2 disabled:opacity-50" type="button" disabled={loading} onClick={() => setRevision(n => n + 1)}>Refresh local fleet</button>}

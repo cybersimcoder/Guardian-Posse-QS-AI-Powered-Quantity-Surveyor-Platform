@@ -3,7 +3,7 @@ import { isLocalOperatorAccessEnabled, LocalAccountRecovery } from "@workspace/a
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
 
-export function LocalHubAccountPanel() {
+export function LocalHubAccountPanel({ collapseVerifiedRecovery = false }: { collapseVerifiedRecovery?: boolean }) {
   const { localHub } = useAuth();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -16,7 +16,12 @@ export function LocalHubAccountPanel() {
   if (isLocalOperatorAccessEnabled()) return <section>
     {localHub.user && <p>Verified local session: {localHub.user.email} · {localHub.user.role}</p>}
     {localHub.error && <p role="alert">{localHub.error}</p>}
-    <LocalAccountRecovery apiUrl={`${getApiBase()}/api`} onVerified={() => { void localHub.refresh(); }} />
+    {collapseVerifiedRecovery && localHub.user && !localHub.error ? (
+      <details>
+        <summary className="cursor-pointer underline">Verify or switch local account</summary>
+        <LocalAccountRecovery apiUrl={`${getApiBase()}/api`} onVerified={() => { void localHub.refresh(); }} />
+      </details>
+    ) : <LocalAccountRecovery apiUrl={`${getApiBase()}/api`} onVerified={() => { void localHub.refresh(); }} />}
   </section>;
   if (localHub.user) return <div className="flex items-center gap-4 rounded border border-white/20 p-4">
     <span>Local Hub session: {localHub.user.email} · {localHub.user.role}</span>
