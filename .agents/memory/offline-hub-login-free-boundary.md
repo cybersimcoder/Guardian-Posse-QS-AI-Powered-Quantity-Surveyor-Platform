@@ -19,6 +19,12 @@ navigable public/local surfaces and truthful restrictions, not a failed-login
 wall. Record installation-level attribution honestly; introduce person-level
 SSO and explicit ownership migration separately.
 
+When a native-loopback build successfully issues installation-operator sessions but the browser is stuck at sign-in, the operator confirmed that opening the direct dashboard at the numeric loopback address in a private window restored access.
+
+**Why:** This isolates the old browser session and entry route without changing the installed build or stored state. It does not establish which browser or routing condition caused the lockout.
+
+**How to apply:** Try this before reinstalling when the local API can issue a session. Use the actual installed UI port and preserve the separate administrator verification boundary.
+
 ## Bounded local Nucleus capture
 
 The verified installation operator may initiate bounded native Nucleus host
