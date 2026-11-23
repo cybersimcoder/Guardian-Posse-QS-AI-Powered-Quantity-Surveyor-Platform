@@ -72,3 +72,15 @@ active persistence and access to the workspace after creation.
 **How to apply:** Use the existing database-backed workspace and scoped audit
 authority. Distinguish automatic operation logging from unsaved note drafts;
 administrative notes do not approve configurations or constitute signed evidence.
+
+The user wants specialized one-off white-label deployments: a Nucleus-first
+data-center interface, secure communications plus secure storage, a full nuclear
+engineering deployment, and a home deployment with an ordinary computer and one Pi.
+
+**Why:** Customers should be able to buy and operate only the products they need,
+without adopting the full Hub interface or adding unnecessary hardware.
+
+**How to apply:** Treat these as deployment profiles in the existing Composer.
+Keep the required SpiderClaw baseline explicit and separate from optional
+functions, navigation, and dedicated collector hardware. Profile selection does
+not establish provisioning, authorization, or target qualification.
