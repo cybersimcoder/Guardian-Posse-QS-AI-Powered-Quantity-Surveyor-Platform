@@ -75,7 +75,7 @@ export function scoutPrintHtml(snapshot: ScoutSnapshot): string {
 <style>body{font:14px/1.6 system-ui,sans-serif;color:#172331;max-width:900px;margin:32px auto;padding:0 24px}
 h1{font-size:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}button{padding:10px 16px}
 @media print{button{display:none}body{margin:0;padding:0}@page{margin:18mm}}</style></head>
-<body><h1>Kojie Talent Scout</h1><button type="button" id="print">Print / Save as PDF</button>
+<body><h1>Talent Scout</h1><button type="button" id="print">Print / Save as PDF</button>
 <pre>${escapePresentationText(scoutSnapshotText(snapshot))}</pre>
 <script>document.getElementById('print').onclick=function(){window.print()}</script></body></html>`;
 }

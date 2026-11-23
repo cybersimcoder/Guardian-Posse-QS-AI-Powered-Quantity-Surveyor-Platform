@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { KojieLogo } from "@/components/Logo";
+import { TalentScoutLogo } from "@/components/Logo";
 import SiteMeta from "@/components/SiteMeta";
 import { ArrowRight, Shield } from "lucide-react";
 
@@ -333,7 +333,7 @@ export default function HowItWorks() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SiteMeta
         title="How Talent Scout Works — Step-by-Step Onboarding"
-        description="A step-by-step guide to Kojie Talent Scout: how recruiters work the AI Scout workspace (sign in, Scorecard, Scouts, Lead Finder, Pipeline, Learning) and how candidates get matched, browse the job board, and apply."
+        description="A step-by-step guide to Talent Scout: how recruiters work the AI Scout workspace (sign in, Scorecard, Scouts, Lead Finder, Pipeline, Learning) and how candidates get matched, browse the job board, and apply."
         path="/how-it-works"
       />
 
@@ -341,7 +341,7 @@ export default function HowItWorks() {
       <header className="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/">
-            <KojieLogo size="md" />
+            <TalentScoutLogo />
           </Link>
           <div className="flex items-center gap-4">
             <Link

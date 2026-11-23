@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen, within } from "@testing-library/react";
 
 vi.mock("wouter", () => ({
   Link: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a>,
@@ -20,6 +20,15 @@ describe("kojie-talent-scout Home — smoke", () => {
   it("renders without throwing", async () => {
     const { default: C } = await import("../Home");
     expect(() => render(<C />)).not.toThrow();
+  });
+  it("uses the Talent Scout wordmark and leads with DOE and nuclear recruiting", async () => {
+    const { default: C } = await import("../Home");
+    render(<C />);
+    const header = within(screen.getByRole("banner"));
+    expect(header.getByText("Talent Scout")).toBeTruthy();
+    expect(header.queryByText(/verified ai systems|kojie talent scout/i)).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/DOE projects and the nuclear industry/);
+    expect(screen.getByText(/Talent Scout helps recruiters source and compare/).textContent).toContain("Department of Energy");
   });
   it("does not advertise the retired partner", async () => {
     const { default: C } = await import("../Home");

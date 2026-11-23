@@ -79,57 +79,57 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/favicon.svg`,
   },
   variables: {
-    colorPrimary: "hsl(186 100% 50%)",
+    colorPrimary: "hsl(var(--primary))",
     colorForeground: "hsl(0 0% 100%)",
     colorMutedForeground: "hsl(210 30% 97%)",
     colorDanger: "hsl(0 84% 60%)",
-    colorBackground: "hsl(211 60% 14%)",
-    colorInput: "hsl(205 45% 16%)",
+    colorBackground: "hsl(var(--card))",
+    colorInput: "hsl(var(--muted))",
     colorInputForeground: "hsl(0 0% 100%)",
-    colorNeutral: "hsl(200 45% 22%)",
+    colorNeutral: "hsl(var(--border))",
     fontFamily: "'Raleway', sans-serif",
     borderRadius: "0.375rem",
   },
   elements: {
     rootBox: "w-full flex justify-center",
-    cardBox: "bg-[hsl(211_60%_14%)] rounded-2xl w-[420px] max-w-full overflow-hidden border border-[hsl(200_45%_22%)] shadow-sm",
+    cardBox: "bg-card rounded-2xl w-[420px] max-w-full overflow-hidden border border-border shadow-sm",
     card: "!shadow-none !border-0 !bg-transparent !rounded-none",
     footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
     headerTitle: "text-[hsl(0_0%_100%)] font-serif",
     headerSubtitle: "text-[hsl(210_30%_97%)]",
     socialButtonsBlockButtonText: "text-[hsl(0_0%_100%)]",
     formFieldLabel: "text-[hsl(0_0%_100%)]",
-    footerActionLink: "text-[hsl(186_100%_50%)] font-medium",
+    footerActionLink: "text-primary font-medium",
     footerActionText: "text-[hsl(210_30%_97%)]",
     dividerText: "text-[hsl(210_30%_97%)]",
-    identityPreviewEditButton: "text-[hsl(186_100%_50%)]",
+    identityPreviewEditButton: "text-primary",
     formFieldSuccessText: "text-[hsl(0_0%_100%)]",
     alertText: "text-[hsl(0_0%_100%)]",
     logoImage: "h-9 w-auto",
-    formButtonPrimary: "bg-[hsl(186_100%_50%)] hover:bg-[hsl(186_100%_50%)]/90 text-[hsl(211_76%_10%)]",
-    formFieldInput: "bg-[hsl(205_45%_16%)] border-[hsl(200_45%_22%)] text-[hsl(0_0%_100%)]",
+    formButtonPrimary: "bg-primary hover:bg-primary/90 text-primary-foreground",
+    formFieldInput: "bg-muted border-border text-[hsl(0_0%_100%)]",
   },
 };
 
 function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 bg-[hsl(211_60%_10%)] px-4 py-12 overflow-hidden">
+    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 ts-pcm-grid bg-background px-4 py-12 overflow-hidden">
       <div className="pointer-events-none absolute inset-0 opacity-[0.04]" style={{
         backgroundImage: "linear-gradient(to right, rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.5) 1px, transparent 1px)",
         backgroundSize: "40px 40px",
       }} />
-      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[hsl(186_100%_50%)]/10 blur-[140px] rounded-full" />
+      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 blur-[140px] rounded-full" />
 
       <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-2 text-center">
-        <img src={`${basePath}/favicon.svg`} alt="Kojie Talent Scout" className="w-12 h-12 object-contain" />
-        <span className="font-serif font-semibold text-xl tracking-tight text-white">Kojie Talent Scout</span>
+        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-12 h-12 object-contain" />
+        <span className="font-serif font-semibold text-xl tracking-tight text-white">Talent Scout</span>
         <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/50">
-          <span className="h-1.5 w-1.5 rounded-full bg-[hsl(186_100%_50%)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
           Guardian Posse™ · AI Recruiting Platform
         </span>
       </a>
 
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10 w-full max-w-[420px]">{children}</div>
       <SdvosbBadge className="relative z-10" />
     </div>
   );
@@ -140,9 +140,9 @@ function ClerkLoadingCard({ delayed }: { delayed: boolean }) {
     <div
       role="status"
       aria-live="polite"
-      className="w-[420px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[hsl(200_45%_22%)] bg-[hsl(211_60%_14%)] px-8 py-9 text-center shadow-sm"
+      className="w-[420px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-card px-8 py-9 text-center shadow-sm"
     >
-      <div className="mx-auto mb-5 h-10 w-10 rounded-xl border border-[hsl(186_100%_50%)]/30 bg-[hsl(186_100%_50%)]/10 p-2">
+      <div className="mx-auto mb-5 h-10 w-10 rounded-xl border border-[hsl(186_100%_50%)]/30 bg-primary/10 p-2">
         <img src={`${basePath}/favicon.svg`} alt="" className="h-full w-full object-contain" />
       </div>
       <h1 className="font-serif text-xl font-semibold text-white">
@@ -158,7 +158,7 @@ function ClerkLoadingCard({ delayed }: { delayed: boolean }) {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="flex-1 rounded-md bg-[hsl(186_100%_50%)] px-4 py-2.5 text-sm font-semibold text-[hsl(211_76%_10%)] transition-opacity hover:opacity-90"
+            className="flex-1 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
             Retry sign-in
           </button>
@@ -171,7 +171,7 @@ function ClerkLoadingCard({ delayed }: { delayed: boolean }) {
         </div>
       ) : (
         <div className="mx-auto mt-6 h-1.5 w-36 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full w-1/2 animate-pulse rounded-full bg-[hsl(186_100%_50%)]" />
+          <div className="h-full w-1/2 animate-pulse rounded-full bg-primary" />
         </div>
       )}
     </div>

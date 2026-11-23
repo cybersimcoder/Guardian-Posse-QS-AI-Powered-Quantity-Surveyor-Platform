@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { KojieLogo } from "@/components/Logo";
+import { TalentScoutLogo } from "@/components/Logo";
 import SiteMeta from "@/components/SiteMeta";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
 import {
@@ -15,11 +15,11 @@ import {
 // FAQ — text kept verbatim in sync with the FAQPage JSON-LD in index.html.
 const FAQ_ITEMS: { q: string; a: string }[] = [
   {
-    q: "Is Kojie Talent Scout free to use?",
+    q: "Is Talent Scout free to use?",
     a: "Yes. Browsing the aggregated job board and publishing your own postings are free and require no account. The Lead Finder and Pipeline tools require sign-in to protect shared Apollo and Hunter API credits.",
   },
   {
-    q: "Which job boards does Kojie Talent Scout aggregate?",
+    q: "Which job boards does Talent Scout aggregate?",
     a: "It aggregates public board APIs from Greenhouse, Lever, Workable, SmartRecruiters, and Ashby, alongside roles posted directly by recruiters using the platform.",
   },
   {
@@ -46,45 +46,11 @@ const FAQ_ITEMS: { q: string; a: string }[] = [
 
 // ── Ambient background — vivid neon orbs + grid overlay ─────────────────────
 function AmbientBackground() {
-  const reduce = useReducedMotion();
   return (
-    <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-      {/* Grid */}
-      <div
-        className="absolute inset-0 opacity-[0.06]"
-        style={{
-          backgroundImage:
-            "linear-gradient(hsl(var(--scout-green) / .8) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--scout-green) / .8) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage: "radial-gradient(ellipse at 50% 20%, black 20%, transparent 70%)",
-        }}
-      />
-      {/* Cyan top-left */}
-      <motion.div
-        className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full blur-[140px]"
-        style={{ background: "hsl(var(--scout-green) / 0.18)" }}
-        animate={reduce ? undefined : { x: [0, 80, 0], y: [0, 40, 0] }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-      />
-      {/* Gold right */}
-      <motion.div
-        className="absolute top-1/4 right-[-160px] w-[600px] h-[600px] rounded-full blur-[130px]"
-        style={{ background: "hsl(var(--primary) / 0.14)" }}
-        animate={reduce ? undefined : { x: [0, -60, 0], y: [0, 70, 0] }}
-        transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
-      />
-      {/* Violet bottom */}
-      <motion.div
-        className="absolute bottom-[-200px] left-1/3 w-[580px] h-[580px] rounded-full blur-[130px]"
-        style={{ background: "rgba(139,92,246,0.14)" }}
-        animate={reduce ? undefined : { x: [0, 40, 0], y: [0, -40, 0] }}
-        transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
-      />
-      {/* Green accent center-top */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full blur-[120px]"
-        style={{ background: "hsl(var(--scout-green) / 0.08)" }}
-      />
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="ts-pcm-grid absolute inset-0" />
+      <div className="absolute -top-24 -left-16 h-[460px] w-[460px] rounded-full bg-primary/10 blur-[64px]" />
+      <div className="absolute top-32 -right-20 h-[400px] w-[400px] rounded-full bg-[var(--color-scout-green)]/10 blur-[64px]" />
     </div>
   );
 }
@@ -484,8 +450,8 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SiteMeta
-        title="Kojie Talent Scout — Open Jobs for Career Changers, Veterans & Specialists"
-        description="All backgrounds are welcome to explore and apply: career changers, veterans, and experienced specialists. Browse open roles in nuclear, medical, cleared and technical fields; each job lists its own qualifications. AI candidate sourcing built on The Worthy Lattice — a math-to-keyword ontology (W=A/B + Gilbert's BEM rubric + ACORN accomplishment gate) that scores recruits the same way across every vertical. Starter scouts ship for nuclear D&D, reactor engineering, ICS cybersecurity, and medical. Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, Ashby."
+        title="Talent Scout — Recruiting for DOE and Nuclear Projects"
+        description="Source and compare candidates for DOE projects and nuclear work in environmental cleanup, decommissioning, radiation protection, and reactor engineering."
         path="/"
         keywords="Worthy Lattice recruiting, Worthy-Performance Ontology, behavior engineering model recruiting, BEM rubric hiring, ACORN test recruiter, Thomas Gilbert performance engineering, Gilbert worthy performance, W=A/B recruiting, competency ontology software, skills ontology recruiting, AEDT-compliant recruiting, NYC LL144 hiring tool, EU AI Act recruiting, nuclear engineering recruiting, MARSSIM surveyor jobs, DCGL release criteria, DOE EM contractor hiring, 10 CFR 50 design basis hiring, SMR talent pipeline, reactor engineer jobs, ICS cybersecurity engineer jobs, OT cybersecurity hiring, IEC 62443 engineer, NIST CSF 2.0 jobs, 10 CFR 73.54 hiring, physician recruiter software, hospitalist sourcing tool, NP PA recruiting platform, locum tenens AI, multi-vertical recruiting platform, public job board aggregator, Greenhouse Lever Workable SmartRecruiters Ashby aggregator, AI recruiting agent, Apollo Hunter sourcing, decommissioning workforce planning"
         jsonLd={[
@@ -500,10 +466,10 @@ export default function Home() {
         ]}
       />
       {/* Nav */}
-      <header className="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-border">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <header className="ts-pcm-grid sticky top-0 z-50 border-b border-border/40 bg-background/95 backdrop-blur">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-3">
           <Link href="/">
-            <KojieLogo size="md" />
+            <TalentScoutLogo />
           </Link>
           <div className="flex items-center gap-4">
             {/* Job Board — public, no sign-in required. Surfaced in the nav so
@@ -524,9 +490,9 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="flex-1 pt-16">
+      <main className="flex-1">
         {/* Section 1: Hero — asymmetric, left copy + right live intelligent layer. */}
-        <section className="relative py-20 md:py-28 px-6 overflow-hidden">
+        <section className="relative pt-16 pb-20 md:pt-20 md:pb-28 px-4 md:px-8 overflow-hidden">
           <AmbientBackground />
 
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-12 lg:gap-16 items-center relative z-10">
@@ -537,35 +503,20 @@ export default function Home() {
               transition={{ duration: 0.7 }}
               className="min-w-0 text-left"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium mb-7"
-                style={{ border: "1px solid hsl(var(--scout-green) / 0.45)", background: "hsl(var(--scout-green) / 0.10)", color: "var(--color-scout-green)", boxShadow: "0 0 20px hsl(var(--scout-green) / 0.08)" }}>
-                <BrainCircuit className="w-4 h-4" />
-                <span>All backgrounds welcome · nuclear, medical &amp; cleared roles</span>
+              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1 text-xs font-mono uppercase tracking-[0.15em] text-muted-foreground mb-8">
+                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                Guardian Posse™ · Talent Scout
               </div>
 
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-bold mb-6 leading-[1.05]">
-                Find the 5 who fit.{" "}
-                <span className="block">Not the 500</span>
-                <span className="gold-text italic relative inline-block">
-                  who don't.
-                  <motion.span
-                    aria-hidden="true"
-                    className="absolute -bottom-2 left-0 h-[3px] bg-gold/70 rounded-full"
-                    initial={{ width: 0 }}
-                    animate={{ width: "100%" }}
-                    transition={{ duration: 1.2, delay: 0.6, ease: "easeOut" }}
-                  />
-                </span>
+              <h1 className="font-brand text-4xl md:text-6xl lg:text-7xl font-medium tracking-tight mb-6 leading-[1.08]">
+                Find talent for <span className="text-primary">DOE projects and the nuclear industry.</span>
               </h1>
 
-              <p className="text-lg text-white/75 mb-7 font-sans leading-relaxed max-w-xl">
-                Generic tools return keyword matches. Nuclear D&amp;D projects stall because recruiters can't
-                tell a MARSSIM surveyor from a radiation worker. Hospitalist slots stay open for months because
-                sourcing tools don't know what "float-capable" actually means. Cleared roles sit unfilled
-                because no one scoped the search right the first time.
-                {" "}<span className="text-[var(--color-scout-green)] font-medium">Kojie Talent Scout</span> was built for
-                exactly these verticals — sourcing, staging, and scoring candidates by what they've actually
-                accomplished, so you place the right person and stop burning credits on the wrong ones.
+              <p className="text-lg md:text-xl text-muted-foreground mb-7 font-sans leading-relaxed max-w-xl">
+                Talent Scout helps recruiters source and compare candidates for U.S. Department of Energy
+                projects and nuclear work, including environmental cleanup, deactivation and decommissioning,
+                radiation protection, and reactor engineering. Review what each candidate has actually done
+                against the requirements of the role, instead of relying on résumé keyword matches alone.
               </p>
 
               <p className="text-base text-white/70 mb-7 max-w-xl leading-relaxed" data-testid="text-welcome-home">

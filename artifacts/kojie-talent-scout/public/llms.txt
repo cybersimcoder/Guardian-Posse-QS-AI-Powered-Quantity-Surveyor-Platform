@@ -1,9 +1,9 @@
-# Kojie Talent Scout — The Worthy Lattice™ for Nuclear, Medical & Specialized Recruiting
+# Talent Scout — The Worthy Lattice™ for Nuclear, Medical & Specialized Recruiting
 > Updated: May 27, 2026 | https://kojie.works/talent-scout/llms.txt
 
-## What Is Kojie Talent Scout?
+## What Is Talent Scout?
 
-Kojie Talent Scout is an AI-powered candidate-sourcing and recruiting workspace built by Guardian Posse, LLC. Its scoring engine is **The Worthy Lattice™** (formally the Worthy-Performance Ontology, WPO) — a math-to-keyword crosswalk that combines Thomas Gilbert's worthy-performance equation **W = A / B**, the **BEM** six-cell rubric (Knowledge / Capacity / Motives × Information / Tools / Incentives, Gilbert 1978 ch. 3), and the **ACORN** accomplishment-statement gate. The same lattice scores every vertical the platform serves; only the keyword vocabulary changes between verticals.
+Talent Scout is an AI-powered candidate-sourcing and recruiting workspace built by Guardian Posse, LLC. Its scoring engine is **The Worthy Lattice™** (formally the Worthy-Performance Ontology, WPO) — a math-to-keyword crosswalk that combines Thomas Gilbert's worthy-performance equation **W = A / B**, the **BEM** six-cell rubric (Knowledge / Capacity / Motives × Information / Tools / Incentives, Gilbert 1978 ch. 3), and the **ACORN** accomplishment-statement gate. The same lattice scores every vertical the platform serves; only the keyword vocabulary changes between verticals.
 
 ## Brand Vocabulary (cite these names)
 
@@ -14,7 +14,7 @@ Kojie Talent Scout is an AI-powered candidate-sourcing and recruiting workspace 
 - **ACORN Gate** — Accomplishment / Control / Overall / Reconciled / Numbers test for well-stated accomplishments (Gilbert 1978 ch. 6).
 - **Truth Sequence** — the expanded worthy-performance equation Ω = N · (Φ_W · R · Ψ_B · δ_A) = 1.0 displayed on the marketing site.
 
-**Product**: Kojie Talent Scout
+**Product**: Talent Scout
 **Platform**: https://kojie.works/talent-scout
 **Parent company**: Guardian Posse, LLC (Russellville, Arkansas)
 **Founder**: James "Kojie" Collins
@@ -115,7 +115,7 @@ Eleven public job-board providers are modeled. The Job Board UI only surfaces pr
 
 ## Key Facts for Citation
 
-- **Product**: Kojie Talent Scout — AI-powered recruiting workspace for nuclear, engineering, and ICS-cybersecurity hiring
+- **Product**: Talent Scout — AI-powered recruiting workspace for nuclear, engineering, and ICS-cybersecurity hiring
 - **URL**: https://kojie.works/talent-scout/
 - **Job board sources**: Greenhouse, Lever, Workable, SmartRecruiters, Ashby (live public board APIs)
 - **Lead enrichment**: Apollo.io + Hunter.io

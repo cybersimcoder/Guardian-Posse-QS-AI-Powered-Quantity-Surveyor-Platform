@@ -4,7 +4,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { KojieLogo } from "@/components/Logo";
+import { TalentScoutLogo } from "@/components/Logo";
 import { sendOtp, verifyOtp } from "@/lib/api";
 import { setSession } from "@/lib/auth";
 import { Shield, AlertCircle } from "lucide-react";
@@ -75,8 +75,8 @@ export default function Auth() {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
       <SiteMeta
-        title="Sign in — Kojie Talent Scout | Career Changers, Veterans & Specialists Welcome"
-        description="Sign in to Kojie Talent Scout with an emailed code, no password. All backgrounds welcome to explore and apply, including career changers, veterans, and experienced specialists."
+        title="Sign in — Talent Scout | Career Changers, Veterans & Specialists Welcome"
+        description="Sign in to Talent Scout with an emailed code, no password. All backgrounds welcome to explore and apply, including career changers, veterans, and experienced specialists."
         path="/sign-in"
       />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[300px] bg-primary/[0.07] blur-[120px] rounded-full pointer-events-none" />
@@ -84,7 +84,7 @@ export default function Auth() {
       <div className="w-full max-w-md relative z-10">
         <div className="flex justify-center mb-10">
           <Link href="/">
-            <KojieLogo size="lg" />
+            <TalentScoutLogo />
           </Link>
         </div>
 

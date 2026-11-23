@@ -60,7 +60,7 @@ export default function SiteMeta({
     setMeta("og:url", resolvedUrl, true);
     setMeta("og:image", image, true);
     setMeta("og:image:alt", title, true);
-    setMeta("og:site_name", "Kojie Talent Scout", true);
+    setMeta("og:site_name", "Talent Scout", true);
     setMeta("og:locale", "en_US", true);
 
     setMeta("twitter:card", "summary_large_image");

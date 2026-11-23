@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { ArrowRight, Brain, CheckCircle2, FileText, Sigma, Tag } from "lucide-react";
-import { KojieLogo } from "@/components/Logo";
+import { TalentScoutLogo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import SiteMeta from "@/components/SiteMeta";
 import { findVertical, type VerticalSlug } from "@/data/verticals";
@@ -44,7 +44,7 @@ export default function Vertical({ slug }: { slug: VerticalSlug | string }) {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Kojie Talent Scout", item: "https://kojie.works/talent-scout/" },
+              { "@type": "ListItem", position: 1, name: "Talent Scout", item: "https://kojie.works/talent-scout/" },
               { "@type": "ListItem", position: 2, name: "Verticals", item: "https://kojie.works/talent-scout/" },
               { "@type": "ListItem", position: 3, name: v.label, item: canonical },
             ],
@@ -52,7 +52,7 @@ export default function Vertical({ slug }: { slug: VerticalSlug | string }) {
           {
             "@context": "https://schema.org",
             "@type": "Service",
-            name: `${v.label} recruiting — Kojie Talent Scout`,
+            name: `${v.label} recruiting — Talent Scout`,
             description: v.metaDescription,
             provider: { "@type": "Organization", name: "Guardian Posse, LLC", url: "https://kojie.works/" },
             areaServed: "United States",
@@ -65,7 +65,7 @@ export default function Vertical({ slug }: { slug: VerticalSlug | string }) {
       {/* Public nav — matches Home/Jobs so verticals look like first-class pages. */}
       <header className="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/"><KojieLogo size="md" /></Link>
+          <Link href="/"><TalentScoutLogo /></Link>
           <div className="flex items-center gap-4">
             <Link href="/jobs" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Job Board</Link>
             <Link href="/sign-in" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
@@ -257,7 +257,7 @@ export default function Vertical({ slug }: { slug: VerticalSlug | string }) {
 
       <footer className="bg-background border-t border-border py-8 px-6 text-center text-xs text-muted-foreground">
         <div className="flex justify-center mb-4"><SdvosbBadge /></div>
-        © {new Date().getFullYear()} Guardian Posse, LLC · Kojie Talent Scout ·{" "}
+        © {new Date().getFullYear()} Guardian Posse, LLC · Talent Scout ·{" "}
         <Link href="/legal" className="hover:text-primary">Legal Center</Link>
       </footer>
     </div>

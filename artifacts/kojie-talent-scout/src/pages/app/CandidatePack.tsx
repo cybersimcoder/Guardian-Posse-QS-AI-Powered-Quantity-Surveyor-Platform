@@ -396,7 +396,7 @@ export function buildExportHtml(pack: Pack, redactEmail: boolean): string {
   <!-- Cover -->
   <div class="cover">
     <div>
-      <div class="cover-brand">Kojie Talent Scout · Candidate Presentation Package</div>
+      <div class="cover-brand">Talent Scout · Candidate Presentation Package</div>
       <div class="cover-title">${pack.name}</div>
       <div class="cover-subtitle" style="white-space:pre-wrap;overflow-wrap:anywhere">
         ${pack.description || `Curated candidate shortlist for the ${pack.role_title || "specified role"}${pack.client_company ? ` at ${pack.client_company}` : ""}.`}
@@ -431,7 +431,7 @@ export function buildExportHtml(pack: Pack, redactEmail: boolean): string {
     ${memberCards}
 
     <div class="footer">
-      <span>Prepared by Kojie Talent Scout · ${today}</span>
+      <span>Prepared by Talent Scout · ${today}</span>
       <span>Confidential — for ${pack.client_company || "client"} review only</span>
     </div>
   </div>

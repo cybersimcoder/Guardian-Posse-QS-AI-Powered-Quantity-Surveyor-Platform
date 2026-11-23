@@ -43,6 +43,17 @@ The approved BFS artwork may use a background-removed transparent derivative and
 
 Keep Talent Scout navigation focused on recruiting tools, human outreach reviews, and signed-in identity. Do not restore unrelated Governance, SpiderClaw Operations, admin job-moderation navigation, or extra footer links.
 
+The public product name is **Talent Scout**, under Guardian Posse. The header
+does not use “Kojie” or “Verified AI Systems.” Use Verified Legal AI as the
+visual reference, and lead the landing page with DOE and nuclear recruiting.
+
+**Why:** The user explicitly set the name, visual reference, and lead
+recruiting verticals when reviewing the Talent Scout landing page.
+
+**How to apply:** Keep the existing routes and recruiting functions; this is
+brand and positioning, not a claim of DOE affiliation or a removal of other
+supported recruiting verticals.
+
 **Why:** The user explicitly selected removal of all extra groups and footer links while retaining the recruiting workflow and account controls.
 
 **How to apply:** Add recruiting functions within the focused recruiting navigation; do not reintroduce unrelated groups merely because those capabilities still exist elsewhere in the platform.

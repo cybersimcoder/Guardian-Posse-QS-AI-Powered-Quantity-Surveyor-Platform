@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Raleway:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&display=swap');
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 /* a11y.css must come AFTER tailwind so its baseline rules win over preflight */
@@ -39,6 +40,7 @@
 
   --font-sans: 'Raleway', sans-serif;
   --font-display: 'Cormorant Garamond', serif;
+  --font-brand: 'Fraunces', Georgia, serif;
   --font-mono: 'Space Mono', monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -122,6 +124,17 @@
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 70%);
   -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 70%);
+}
+
+/* Multi-level PCM cells, matching the Verified Legal AI background. */
+.ts-pcm-grid {
+  background-image:
+    linear-gradient(to right, hsl(var(--scout-green) / .07) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--scout-green) / .07) 1px, transparent 1px),
+    linear-gradient(to right, hsl(var(--scout-green) / .025) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--scout-green) / .025) 1px, transparent 1px),
+    radial-gradient(circle at center, hsl(var(--scout-green) / .18) 1px, transparent 2px);
+  background-size: 32px 32px, 32px 32px, 16px 16px, 16px 16px, 32px 32px;
 }
 
 .teal-glow { box-shadow: 0 0 40px hsl(var(--scout-green) / .18); }

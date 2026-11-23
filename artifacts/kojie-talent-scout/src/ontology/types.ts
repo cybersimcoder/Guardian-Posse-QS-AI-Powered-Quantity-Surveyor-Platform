@@ -1,4 +1,4 @@
-// Kojie Talent Scout — Recruiting Domain Ontology
+// Talent Scout — Recruiting Domain Ontology
 //
 // Single source of truth for the typed domain model that the recruiting
 // workspace, the public job board, and the AI scout share. Every

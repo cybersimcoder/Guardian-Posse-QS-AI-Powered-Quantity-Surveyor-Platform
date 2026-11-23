@@ -255,7 +255,7 @@ export function exportMoodBoardReport(board: MoodBoardForExport): void {
 
   <div class="sheet">
     <header class="cover">
-      <div class="brand">Kojie Talent Scout · BDM Intelligence Brief</div>
+      <div class="brand">Talent Scout · BDM Intelligence Brief</div>
       <h1>${esc(board.companyName)}</h1>
       <p class="sub">A persistent company intelligence brief synthesized from the public web, ranked decision makers, homepage signal, and full-service implementation angle.</p>
       <div class="cover-row">
@@ -311,7 +311,7 @@ export function exportMoodBoardReport(board: MoodBoardForExport): void {
     ` : ""}
 
     <footer class="footer">
-      <span>Kojie Talent Scout · BDM Intelligence Brief</span>
+      <span>Talent Scout · BDM Intelligence Brief</span>
       <span>Generated ${esc(today.toISOString().slice(0, 19).replace("T", " "))} UTC</span>
     </footer>
   </div>

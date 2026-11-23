@@ -9,7 +9,7 @@ import {
   Workflow,
   ExternalLink,
 } from "lucide-react";
-import { KojieLogo } from "@/components/Logo";
+import { TalentScoutLogo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import SiteMeta from "@/components/SiteMeta";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
@@ -17,9 +17,9 @@ import { SdvosbBadge } from "@/components/SdvosbBadge";
 const CANONICAL = "https://kojie.works/talent-scout/compliance-and-cleared-hiring";
 
 const META_TITLE =
-  "CMMC compliance + cleared hiring, bundled — Guardian Posse × Kojie Talent Scout";
+  "CMMC compliance + cleared hiring, bundled — Guardian Posse × Talent Scout";
 const META_DESCRIPTION =
-  "DoD subcontractors need two things at once: a deterministic CMMC posture and a clearable talent pipeline. Guardian Posse and Kojie Talent Scout share a buyer, a data spine, and a single scope of work. Audit-ready in 6 weeks. Cleared hires in 60 days.";
+  "DoD subcontractors need two things at once: a deterministic CMMC posture and a clearable talent pipeline. Guardian Posse and Talent Scout share a buyer, a data spine, and a single scope of work. Audit-ready in 6 weeks. Cleared hires in 60 days.";
 
 const BUYER_PAINS = [
   {
@@ -54,7 +54,7 @@ const COMPARISON = [
   },
   {
     icon: Users,
-    name: "Kojie Talent Scout",
+    name: "Talent Scout",
     href: "/jobs",
     external: false,
     headline: "Cleared, nuclear-cleared, and ITAR-aware hiring.",
@@ -124,7 +124,7 @@ export default function Bundle() {
           "CMMC compliance and cleared hiring",
           "NIST 800-171 with cleared recruiting",
           "DoD subcontractor compliance and staffing bundle",
-          "Guardian Posse Kojie Talent Scout bundle",
+          "Guardian Posse Talent Scout bundle",
           "cleared talent pipeline CMMC posture",
         ].join(", ")}
         jsonLd={[
@@ -132,14 +132,14 @@ export default function Bundle() {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Kojie Talent Scout", item: "https://kojie.works/talent-scout/" },
+              { "@type": "ListItem", position: 1, name: "Talent Scout", item: "https://kojie.works/talent-scout/" },
               { "@type": "ListItem", position: 2, name: "Compliance + Cleared Hiring", item: CANONICAL },
             ],
           },
           {
             "@context": "https://schema.org",
             "@type": "Service",
-            name: "Compliance + Cleared Hiring bundle — Guardian Posse × Kojie Talent Scout",
+            name: "Compliance + Cleared Hiring bundle — Guardian Posse × Talent Scout",
             description: META_DESCRIPTION,
             provider: { "@type": "Organization", name: "Guardian Posse, LLC", url: "https://kojie.works/" },
             areaServed: "United States",
@@ -151,7 +151,7 @@ export default function Bundle() {
 
       <header className="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/"><KojieLogo size="md" /></Link>
+          <Link href="/"><TalentScoutLogo /></Link>
           <div className="flex items-center gap-4">
             <Link href="/jobs" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Job Board</Link>
             <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
@@ -178,7 +178,7 @@ export default function Bundle() {
               <span className="text-primary">Same buyer. Same data spine. One scope.</span>
             </h1>
             <p className="text-lg text-muted-foreground max-w-3xl leading-relaxed mb-8">
-              Most defense subcontractors are paying two vendors to solve halves of the same problem: a GRC tool that doesn't know who has a clearance, and an ATS that doesn't know which controls a new hire triggers. <span className="text-foreground">Guardian Posse</span> and <span className="text-foreground">Kojie Talent Scout</span> are the same vendor, on one domain, with one MSA — audit-ready in 6 weeks, cleared hires in 60 days.
+              Most defense subcontractors are paying two vendors to solve halves of the same problem: a GRC tool that doesn't know who has a clearance, and an ATS that doesn't know which controls a new hire triggers. <span className="text-foreground">Guardian Posse</span> and <span className="text-foreground">Talent Scout</span> are the same vendor, on one domain, with one MSA — audit-ready in 6 weeks, cleared hires in 60 days.
             </p>
             <div className="flex flex-wrap gap-3">
               <a href="mailto:kojie@kojie.works?subject=Bundle%20inquiry%20%E2%80%94%20Compliance%20%2B%20Cleared%20Hiring">

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { Shield, Lock, Eye, FileText, AlertTriangle, CheckCircle2, Globe, Cpu, Database, Scale, Zap, Server, Users, Cookie, Mail, Briefcase } from "lucide-react";
-import { KojieLogo } from "@/components/Logo";
+import { TalentScoutLogo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
@@ -18,7 +18,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
 const EFFECTIVE_DATE = "4 August 2026";
 const VERSION = "v1.4.0";
 const COMPANY = "Guardian Posse, LLC";
-const PRODUCT = "Kojie Talent Scout";
+const PRODUCT = "Talent Scout";
 const PLATFORM = "Kojie.works";
 const CONTACT = "kojie@kojie.works";
 
@@ -441,7 +441,7 @@ export default function Legal() {
       <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/">
-            <KojieLogo size="md" />
+            <TalentScoutLogo />
           </Link>
           <Link href="/">
             <Button variant="ghost" size="sm">← Home</Button>

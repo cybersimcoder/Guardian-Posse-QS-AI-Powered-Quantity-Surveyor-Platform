@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Users, Brain, LogOut, GitBranch, Briefcase, Phone, Sparkles, Archive, ShieldCheck, Package, Sunrise, ClipboardCheck, ListChecks, UsersRound } from "lucide-react";
 import { useClerk } from "@clerk/react";
-import { KojieLogo } from "@/components/Logo";
+import { TalentScoutLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
 import { useSession, clearSession } from "@/lib/auth";
 import { useAppTheme } from "@/lib/theme";
@@ -90,7 +90,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Logo header */}
         <div className="relative z-10 p-5 border-b border-border">
           <a href="https://guardianposse.com" title="Guardian Posse Hub">
-            <KojieLogo size="sm" />
+            <TalentScoutLogo />
           </a>
         </div>
 
@@ -196,7 +196,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <div className="text-[9px] font-mono uppercase tracking-wide text-white">Service-Disabled Veteran-Owned Small Business</div>
               </div>
             </div>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-white">Guardian Posse, LLC · Verified AI Systems</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-white">Guardian Posse, LLC</p>
           </footer>
         </div>
       </main>

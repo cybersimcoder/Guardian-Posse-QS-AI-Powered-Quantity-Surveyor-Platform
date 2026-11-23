@@ -9,7 +9,7 @@ import {
   TrendingUp, XCircle, CircleDot,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { KojieLogo } from "@/components/Logo";
+import { TalentScoutLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
 import { useSession } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -352,8 +352,8 @@ export default function Jobs() {
     <div className="min-h-screen bg-background flex flex-col">
       <SiteMeta
         title={activeDiscipline
-          ? `${activeDiscipline.label} Jobs — Kojie Talent Scout · Aggregated from Greenhouse, Lever, Workable, Ashby, Workday, BambooHR, USAJOBS`
-          : "Open Jobs for Career Changers, Veterans & Specialists — Kojie Talent Scout Job Board"}
+          ? `${activeDiscipline.label} Jobs — Talent Scout · Aggregated from Greenhouse, Lever, Workable, Ashby, Workday, BambooHR, USAJOBS`
+          : "Open Jobs for Career Changers, Veterans & Specialists — Talent Scout Job Board"}
         description={activeDiscipline
           ? `${activeDiscipline.label} job postings aggregated from public boards (Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, BambooHR, USAJOBS, Google Jobs, Jooble, Adzuna). ${activeDiscipline.blurb} Free to browse and apply. Click 'Find people' on any role to surface candidates in the Lead Finder (sign-in required to protect Hunter enrichment credits).`
           : "All backgrounds welcome to explore and apply, including career changers, veterans, and experienced specialists. Each role lists its own qualifications. Aggregated public job postings from Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, and BambooHR — plus recruiter postings. Free to browse and apply. Click 'Find people' on any role to surface candidates in the Lead Finder (sign-in required to protect Hunter enrichment credits)."}
@@ -393,7 +393,7 @@ export default function Jobs() {
           "Open app" CTA that honors the persisted session in localStorage. */}
       <header className="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/"><KojieLogo size="md" /></Link>
+          <Link href="/"><TalentScoutLogo /></Link>
           <div className="flex items-center gap-4">
             {/* Bundle link — same signpost as Home so the cross-sell page is
                 one click from the board. Hidden on narrow screens to keep

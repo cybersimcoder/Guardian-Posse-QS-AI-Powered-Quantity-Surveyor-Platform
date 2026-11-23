@@ -61,7 +61,7 @@ export const VERTICALS: readonly VerticalDef[] = [
     h1: "Recruiting for Nuclear Decommissioning & MARSSIM Final-Status Survey Work",
     tagline:
       "Talent Scout's nuclear D&D scout is calibrated on MARSSIM (NUREG-1575) survey design, DCGL release criteria, and DOE-EM contractor delivery — so a Sr. Decommissioning Engineer brief doesn't pull aerospace résumés.",
-    metaTitle: "Nuclear D&D Recruiting · MARSSIM, DCGL, 10 CFR 20 — Kojie Talent Scout",
+    metaTitle: "Nuclear D&D Recruiting · MARSSIM, DCGL, 10 CFR 20 — Talent Scout",
     metaDescription:
       "AI candidate sourcing for nuclear decommissioning, MARSSIM Final-Status Survey, DCGL release-criteria, and DOE EM contractor hiring. Verified-systems scout calibrated on 10 CFR Part 20.",
     metaKeywords:
@@ -115,7 +115,7 @@ export const VERTICALS: readonly VerticalDef[] = [
     h1: "Sourcing for Reactor Engineering — PWR, BWR & Small Modular Reactor Talent",
     tagline:
       "From operating-fleet core-design support to SMR new-build campaigns. The scout reads 10 CFR 50 design-basis vocabulary natively — neutronics, thermal-hydraulics, fuel performance, transient analysis.",
-    metaTitle: "Reactor Engineering Recruiting · SMR, PWR, BWR · 10 CFR 50 — Kojie Talent Scout",
+    metaTitle: "Reactor Engineering Recruiting · SMR, PWR, BWR · 10 CFR 50 — Talent Scout",
     metaDescription:
       "AI sourcing for reactor engineering hiring — SMR new-build, PWR/BWR operating-fleet support, core design, neutronics, thermal-hydraulics. 10 CFR 50 design-basis calibrated.",
     metaKeywords:
@@ -169,7 +169,7 @@ export const VERTICALS: readonly VerticalDef[] = [
     h1: "ICS/OT Cybersecurity Recruiting — IEC 62443, NIST CSF 2.0, 10 CFR 73.54",
     tagline:
       "Industrial control system, operational technology, and critical-infrastructure cybersecurity hiring. The scout distinguishes Purdue-level work from IT-security résumé spillover that won't survive a 73.54 audit.",
-    metaTitle: "ICS Cybersecurity Recruiting · IEC 62443 · NIST CSF 2.0 — Kojie Talent Scout",
+    metaTitle: "ICS Cybersecurity Recruiting · IEC 62443 · NIST CSF 2.0 — Talent Scout",
     metaDescription:
       "AI sourcing for ICS/OT cybersecurity hiring — IEC 62443, NIST CSF 2.0, 10 CFR 73.54, Purdue-model network architecture. Calibrated to filter IT-security drift from real OT engineers.",
     metaKeywords:
@@ -223,7 +223,7 @@ export const VERTICALS: readonly VerticalDef[] = [
     h1: "Physician, Hospitalist & Advanced-Practice Recruiting on the Worthy Lattice",
     tagline:
       "The newest vertical. Same typed ontology, tuned for physician (MD/DO), hospitalist, and advanced-practice (NP/PA) sourcing — board specialty, state licensure, hospital privileging, and case-volume vocabulary read natively.",
-    metaTitle: "Medical Recruiting · Physician, Hospitalist, NP/PA Sourcing — Kojie Talent Scout",
+    metaTitle: "Medical Recruiting · Physician, Hospitalist, NP/PA Sourcing — Talent Scout",
     metaDescription:
       "AI sourcing for physician, hospitalist, and advanced-practice (NP/PA) recruiting — board specialty, state licensure, hospital privileging, case-volume vocabulary calibrated. Newest Worthy Lattice vertical.",
     metaKeywords:
@@ -277,7 +277,7 @@ export const VERTICALS: readonly VerticalDef[] = [
     h1: "Recruiting Satellite, Ground-Segment & Spacecraft Engineers — LEO to GEO",
     tagline:
       "Talent Scout's satellite scout is calibrated on TT&C, GNC, link-budget, smallsat mission design, and Starshield-class CMMC compliance roles — so a 'Spacecraft Systems Engineer' brief doesn't pull generic software résumés.",
-    metaTitle: "Satellite / LEO Engineering Recruiting — TT&C, GNC, Smallsat — Kojie Talent Scout",
+    metaTitle: "Satellite / LEO Engineering Recruiting — TT&C, GNC, Smallsat — Talent Scout",
     metaDescription:
       "AI candidate sourcing for satellite, LEO/MEO/GEO spacecraft, ground-segment, and launch-vehicle engineering roles. Scout calibrated on TT&C, GNC, link budget, onboard FPGA, and Starshield CMMC compliance.",
     metaKeywords:

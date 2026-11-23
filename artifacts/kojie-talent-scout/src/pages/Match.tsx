@@ -3,7 +3,7 @@ import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { PatentBadge } from "@/components/PatentBadge";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { KojieLogo } from "@/components/Logo";
+import { TalentScoutLogo } from "@/components/Logo";
 import SiteMeta from "@/components/SiteMeta";
 import { Upload, ArrowRight, CheckCircle2, AlertCircle, Loader2, Briefcase, RefreshCw, ExternalLink, Send, ShieldAlert, Zap, Clock } from "lucide-react";
 import {
@@ -124,7 +124,7 @@ export default function Match() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SiteMeta
-        title="Find Roles That Match Your Resume — Kojie Talent Scout"
+        title="Find Roles That Match Your Resume — Talent Scout"
         description="Upload your resume and see which active nuclear, decommissioning, instrumentation, and ICS-cyber scouts your background actually matches. Free, no sign-up — bidirectional AI matching."
         path="/match"
         keywords="resume match, nuclear engineering jobs, MARSSIM resume, DCGL resume, talent matching, AI resume scoring, decommissioning jobs"
@@ -134,7 +134,7 @@ export default function Match() {
       <header className="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/">
-            <KojieLogo size="md" />
+            <TalentScoutLogo />
           </Link>
           <div className="flex items-center gap-4">
             <Link href="/jobs" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
