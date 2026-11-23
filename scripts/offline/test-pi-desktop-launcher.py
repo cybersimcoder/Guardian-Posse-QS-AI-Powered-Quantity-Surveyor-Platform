@@ -7,6 +7,8 @@ import sys
 import tempfile
 import time
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 from xml.etree import ElementTree
 
 
@@ -38,6 +40,23 @@ class LauncherTest(unittest.TestCase):
             self.env.pop(key, None)
         self.stub("xdg-user-dir", 'test "$1" = DESKTOP && printf "%s\\n" "$DESKTOP_FOLDER"')
         self.stub("xdg-open", 'test "$#" = 1 && test "$(id -u)" = "$EXPECTED_UID" && printf "%s\\n" "$1" > "$BROWSER_CALL"')
+        class Gui(BaseHTTPRequestHandler):
+            def do_GET(self):
+                status = {"/unavailable": 503, "/auth": 401, "/redirect": 302}.get(self.path, 200)
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json" if self.path == "/json" else "text/html")
+                if status == 302:
+                    self.send_header("Location", "https://elsewhere.example/")
+                self.end_headers()
+
+            def log_message(self, *_):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Gui)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        Thread(target=server.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{server.server_port}"
 
     def stub(self, name, contents):
         path = self.bin / name
@@ -49,17 +68,19 @@ class LauncherTest(unittest.TestCase):
         return subprocess.run([sys.executable, str(source), *args], env=self.env,
                               capture_output=True, text=True, timeout=10)
 
-    def install(self, url="http://localhost:8080/"):
-        result = self.cli("install", "--url", url)
+    def install(self, url=None, role="generic"):
+        result = self.cli("install", "--url", url or self.url + "/", "--role", role)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_pi1_local_entry_and_exact_repeat(self):
-        url = "http://127.0.0.1:8080/"
-        self.install(url)
+        url = self.url + "/"
+        self.install(url, "pi1")
         before = self.shortcut.stat().st_mtime_ns
-        self.install(url)
+        self.install(url, "pi1")
         self.assertEqual(self.shortcut.stat().st_mtime_ns, before)
         self.assertIn(f'Exec="{self.root / "launcher.py"}" open', self.shortcut.read_text())
+        self.assertIn("Name=Guardian Posse · Pi 1 Sovereign", self.shortcut.read_text())
+        self.assertNotEqual(self.cli("install", "--url", url, "--role", "pi2").returncode, 0)
         self.assertEqual(stat.S_IMODE(self.shortcut.stat().st_mode), 0o755)
         self.assertEqual(stat.S_IMODE((self.root / "target-url").stat().st_mode), 0o600)
         self.assertEqual(ElementTree.parse(self.root / f"{NAME}.svg").getroot().get("viewBox"), "0 0 128 128")
@@ -69,8 +90,9 @@ class LauncherTest(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("gio"), "GLib desktop-entry runner not installed")
     def test_pi2_approved_hub_through_real_desktop_entry_parser(self):
-        url = "https://approved-hub.example/sovereign-wl-composer/pi-fleet"
-        self.install(url)
+        url = self.url + "/approved-pi2-gui"
+        self.install(url, "pi2")
+        self.assertIn("Name=Guardian Posse · Pi 2 Pen Testing", self.shortcut.read_text())
         result = subprocess.run(["gio", "launch", str(self.shortcut)], env=self.env,
                                 capture_output=True, text=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -79,6 +101,20 @@ class LauncherTest(unittest.TestCase):
                 break
             time.sleep(0.02)
         self.assertEqual(self.called.read_text(), url + "\n")
+
+    def test_unavailable_gui_refuses_without_browser_fallback(self):
+        for path, expected in [("/unavailable", "HTTP 503"), ("/redirect", "HTTP 302"),
+                               ("/json", "did not return a GUI")]:
+            with self.subTest(path=path):
+                self.install(self.url + path, "pi2")
+                result = self.cli("open", installed=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(expected, result.stderr)
+                self.assertFalse(self.called.exists())
+                self.assertEqual(self.cli("remove").returncode, 0)
+        self.install(self.url + "/auth", "pi1")
+        self.assertEqual(self.cli("open", installed=True).returncode, 0)
+        self.assertEqual(self.called.read_text(), self.url + "/auth\n")
 
     def test_invalid_targets_stop_before_install(self):
         for url in ("", "file:///etc/passwd", "http://example.com/", "http://127.1/",

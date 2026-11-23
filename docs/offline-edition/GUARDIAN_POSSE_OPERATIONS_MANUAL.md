@@ -484,22 +484,33 @@ the desktop needs `zenity`, `xmessage`, or `notify-send`.
    ```sh
    printf 'Approved app URL for this Pi: '
    IFS= read -r GP_PI_APP_URL
-   python3 scripts/offline/install-pi-desktop-launcher.py install --url "$GP_PI_APP_URL"
+   printf 'Role (pi1 for Sovereign, pi2 for Pen Testing): '
+   IFS= read -r GP_PI_ROLE
+   python3 scripts/offline/install-pi-desktop-launcher.py install --role "$GP_PI_ROLE" --url "$GP_PI_APP_URL"
    ```
 
-3. From the desktop, open **Guardian Posse Pi** (yellow arrow on a forest-green
+3. From the desktop, open **Guardian Posse · Pi 1 Sovereign** or
+   **Guardian Posse · Pi 2 Pen Testing** (yellow arrow on a forest-green
    icon). If the desktop shows its normal trust prompt, run only the shortcut
    you just installed from reviewed source. Confirm the browser opens the
    expected destination for this Pi and retains the normal sign-in and role
    checks. Record the Pi role, OS and desktop version, and observed result
-   separately. A successful browser handoff is not proof the Hub is reachable.
+   separately. Verify the metric units and device timestamp against a new read
+   on that Pi, and record Live, Stale, Unavailable, or Unauthorized as shown.
+   Test unavailable and unauthorized behavior with fixtures, not by stopping
+   the running Pi service. The launcher checks the configured URL only and does
+   not treat browser handoff as authenticated metrics or signed fleet evidence.
+   If the approved GUI is the built-in status dashboard, its maintained path
+   is `/api/pi-dashboard`; confirm its origin locally rather than assuming a port.
 4. To remove the shortcut, use the same reviewed source:
 
    ```sh
    python3 scripts/offline/install-pi-desktop-launcher.py remove
    ```
 
-   To change the URL, remove the known shortcut before reinstalling. If the
+   To change the URL or role, remove the known shortcut before reinstalling.
+   For a previously installed version, remove it using its original reviewed
+   installer before installing the new version. If the
    installer reports conflicting or modified files, stop and inspect them;
    it will not replace them. No services, app data, credentials, or
    enrollment change during install, launch, or removal.

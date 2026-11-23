@@ -10,7 +10,9 @@ import re
 import shutil
 import subprocess
 import sys
-from urllib.parse import urlsplit
+from urllib.error import HTTPError, URLError
+from urllib.parse import urljoin, urlsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 
 NAME = "guardian-posse-pi-launcher"
@@ -18,6 +20,11 @@ SCRIPT = Path(__file__).resolve()
 ICON = NAME + ".svg"
 MANAGED = {"launcher.py", "target-url", ICON}
 LOCAL_NETS = tuple(map(ipaddress.ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7")))
+LABELS = {
+    "pi1": "Guardian Posse · Pi 1 Sovereign",
+    "pi2": "Guardian Posse · Pi 2 Pen Testing",
+    "generic": "Guardian Posse Pi",
+}
 
 
 def validate_url(url):
@@ -76,7 +83,7 @@ def desktop_folder():
     return folder
 
 
-def entry(root):
+def entry(root, role):
     # Desktop Entry Exec does not use shell syntax. Quote spaces; reject
     # special characters that need two levels of Desktop Entry escaping.
     if not root.is_absolute() or re.search(r'["\\$`%\x00-\x1f\x7f]', str(root)):
@@ -84,7 +91,7 @@ def entry(root):
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"
-        "Name=Guardian Posse Pi\n"
+        f"Name={LABELS[role]}\n"
         "Comment=Open the approved local Guardian Posse app in your browser\n"
         f'Exec="{root / "launcher.py"}" open\n'
         f'Icon={root / ICON}\n'
@@ -93,7 +100,7 @@ def entry(root):
     ).encode("utf-8")
 
 
-def manage(action, url):
+def manage(action, url, role="generic"):
     if action == "install":
         validate_url(url)
         if not shutil.which("xdg-open"):
@@ -101,7 +108,7 @@ def manage(action, url):
     shortcut = desktop_folder() / (NAME + ".desktop")
     parent = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     root = parent / NAME
-    desktop_bytes = entry(root)
+    desktop_bytes = entry(root, role)
     if action == "remove" and not exists(shortcut) and not exists(root):
         print("Guardian Posse Pi shortcut is already absent.")
         return
@@ -112,7 +119,7 @@ def manage(action, url):
         if exists(root) or exists(shortcut):
             if (root.is_symlink() or not root.is_dir() or root.stat().st_uid != os.getuid()
                     or {p.name for p in root.iterdir()} != MANAGED
-                    or owned_file(shortcut) != desktop_bytes
+                    or owned_file(shortcut) not in {entry(root, key) for key in LABELS}
                     or owned_file(root / "launcher.py") != SCRIPT.read_bytes()
                     or owned_file(root / ICON) != SCRIPT.with_name(ICON).read_bytes()):
                 raise ValueError("Conflicting or changed launcher files were preserved. Review them manually.")
@@ -126,6 +133,8 @@ def manage(action, url):
                 return
             if read_target(root) != url:
                 raise ValueError("A different app URL is already configured. Remove the known shortcut before reinstalling.")
+            if owned_file(shortcut) != desktop_bytes:
+                raise ValueError("A different Pi role is already configured. Remove the known shortcut before reinstalling.")
             if not os.access(root / "launcher.py", os.X_OK) or not os.access(shortcut, os.X_OK):
                 raise ValueError("The existing shortcut or launcher is not executable. Review it before reinstalling.")
             print("Guardian Posse Pi shortcut is already installed for this URL.")
@@ -175,10 +184,39 @@ def show_error(message):
                 continue
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def check_gui(url):
+    """Read only the approved GUI's response headers; do not forward credentials."""
+    opener = build_opener(ProxyHandler({}), NoRedirect())
+    try:
+        with opener.open(Request(url, headers={"Accept": "text/html"}), timeout=3) as response:
+            if response.status != 200 or response.headers.get_content_type() != "text/html":
+                raise ValueError("The configured local URL did not return a GUI. Verify the approved dashboard URL.")
+    except HTTPError as error:
+        with error:
+            if error.code in (401, 403):
+                return  # The browser may have a valid session; let it display its own sign-in or denial.
+            location = error.headers.get("Location")
+            if error.code in (301, 302, 303, 307, 308) and location:
+                target = urlsplit(urljoin(url, location))
+                original = urlsplit(url)
+                if (target.scheme, target.netloc) == (original.scheme, original.netloc):
+                    return
+            raise ValueError(f"The configured GUI is unavailable (HTTP {error.code}). Check this Pi’s local app and URL.") from None
+    except (URLError, TimeoutError):
+        raise ValueError("The configured local GUI could not be reached. Check that the app is running and the approved URL is correct.") from None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    commands.add_parser("install").add_argument("--url", required=True)
+    install = commands.add_parser("install")
+    install.add_argument("--url", required=True)
+    install.add_argument("--role", choices=LABELS, default="generic")
     commands.add_parser("remove")
     commands.add_parser("open", help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -186,11 +224,12 @@ def main():
         if sys.platform != "linux" or os.geteuid() == 0:
             raise ValueError("Run on Linux as the intended desktop user, without sudo.")
         if args.action != "open":
-            manage(args.action, getattr(args, "url", None))
+            manage(args.action, getattr(args, "url", None), getattr(args, "role", "generic"))
             return 0
         url = read_target(SCRIPT.parent)
         if not shutil.which("xdg-open"):
             raise ValueError("No browser opener was found. Restore xdg-open on this desktop.")
+        check_gui(url)
         if subprocess.run(["xdg-open", url], check=False).returncode:
             raise ValueError("The default browser could not open the configured app. Check your desktop browser settings.")
         return 0
