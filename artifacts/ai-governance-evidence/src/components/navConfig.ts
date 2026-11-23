@@ -1,12 +1,12 @@
 export interface NavItem { label: string; href: string; hint?: string; external?: boolean }
 
-/** Operational workflows. Order is the order of work: collect, review, source, connect. */
+/** Operational workflows: choose scope, collect, review, inspect sources, connect. */
 export const PRIMARY_NAV: NavItem[] = [
-  { label: 'Evidence collection', href: '/evidence-collection-center', hint: 'Collect and review provenance' },
-  { label: 'AI Governor', href: '/ai-governor', hint: 'Explicit authority before action' },
-  { label: 'Project governance', href: '/project-governance', hint: 'Owner-scoped projects and file checksums' },
-  { label: 'Cybersecurity sources', href: '/collect', hint: 'Inbound source feeds' },
-  { label: 'Protected connections', href: '/evidence-collection-center?tab=connections', hint: 'Authenticated, sign-in required' },
+  { label: 'Projects', href: '/dashboard', hint: 'Select an authorized project and pilot' },
+  { label: 'Collect evidence', href: '/evidence-collection-center', hint: 'Open intake and saved documents' },
+  { label: 'Review & verify', href: '/evidence-collection-center?tab=governance', hint: 'Find qualification and source review tools' },
+  { label: 'Sources', href: '/collect', hint: 'Inspect scoped cybersecurity evidence' },
+  { label: 'Connections', href: '/evidence-collection-center?tab=connections', hint: 'Protected; sign-in required' },
 ];
 
 /** Restrained supporting area. Routes remain registered; only menu exposure is reduced. */
@@ -14,7 +14,8 @@ export const SUPPORT_NAV: { title: string; items: NavItem[] }[] = [
   {
     title: 'Workspace',
     items: [
-      { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Project governance', href: '/project-governance' },
+      { label: 'AI Governor', href: '/ai-governor' },
       { label: 'Nuclear compliance', href: '/nuclear-compliance' },
       { label: 'Evidence packages', href: '/packages' },
       { label: 'Relay packs', href: '/packs' },
@@ -52,4 +53,16 @@ export function allNavItems(): NavItem[] {
 export function isActivePath(location: string, href: string): boolean {
   const path = href.split('?')[0];
   return path === '/' ? location === '/' : location === path || location.startsWith(path + '/');
+}
+
+export function isPrimaryActive(location: string, search: string, href: string): boolean {
+  if (!isActivePath(location, href)) return false;
+  const [path, query] = href.split('?');
+  if (path !== '/evidence-collection-center') return true;
+
+  const currentTab = new URLSearchParams(search).get('tab');
+  const linkedTab = new URLSearchParams(query).get('tab');
+  if (linkedTab) return currentTab === linkedTab;
+  // Custody belongs to the collection workspace but has no top-level link.
+  return currentTab !== 'governance' && currentTab !== 'connections';
 }

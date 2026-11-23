@@ -438,13 +438,13 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen pt-16">
       {/* Hero */}
-      <section className="py-12 border-b border-border/50 bg-card/20">
+      <section className="evidence-masthead py-8 sm:py-12 border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+            className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)]"
           >
             <div>
               <span className="inline-block px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-mono uppercase tracking-wider mb-3">
@@ -457,45 +457,52 @@ export default function Dashboard() {
                 CMMC Level 2 evidence posture for a selected project and pilot. This is not certification; acceptance requires current, verified evidence and independent review.
               </p>
               {projectQuery.isError && <p role="alert" className="mt-2 text-xs text-amber-300">Authorized projects could not be loaded. <button className="underline" onClick={() => void projectQuery.refetch()}>Retry projects</button></p>}
-              <Link href="/project-governance" data-testid="link-dashboard-project-governance" className="inline-flex items-center gap-1 mt-2 text-xs font-mono text-primary hover:underline">
+              <Link href="/project-governance" data-testid="link-dashboard-project-governance" className="inline-flex items-center gap-1 mt-4 text-sm text-primary underline-offset-4 hover:underline">
                 Project &amp; file governance <ChevronRight className="w-3 h-3" />
               </Link>
             </div>
-            {data && (
-              <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-                <select aria-label="Project" value={projectId ?? ''} onChange={e => { setProjectId(e.target.value ? Number(e.target.value) : null); setPilotId(null); }} className="bg-card border border-border rounded px-2 py-2 text-xs">
-                  <option value="">Select project</option>
-                  {(authorizedProjects ?? []).map((project: { id: number; name: string }) => <option key={project.id} value={project.id}>{project.name}</option>)}
-                </select>
-                <select aria-label="Pilot" value={pilotId ?? ''} disabled={projectId === null} onChange={e => setPilotId(e.target.value ? Number(e.target.value) : null)} className="bg-card border border-border rounded px-2 py-2 text-xs disabled:opacity-50">
-                  <option value="">Select pilot</option>
-                  {data.available.pilots.filter(pilot => pilot.projectId === projectId).map(pilot => <option key={pilot.id} value={pilot.id}>{pilot.systemName}</option>)}
-                </select>
+            <div className="min-w-0 rounded-xl border border-card-border bg-card p-4 sm:p-5">
+              <h2 className="text-lg font-semibold">Project &amp; pilot scope</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Choose the authorized project and pilot for this dashboard.</p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <label className="min-w-0 space-y-1 text-sm font-medium">Project
+                  <select data-testid="select-dashboard-project" aria-label="Project" value={projectId ?? ''} disabled={!authorizedProjects || projectQuery.isError} onChange={e => { setProjectId(e.target.value ? Number(e.target.value) : null); setPilotId(null); }} className="min-h-11 w-full rounded-md border border-input bg-background px-2 text-sm disabled:opacity-60">
+                    <option value="">Select project</option>
+                    {(authorizedProjects ?? []).map((project: { id: number; name: string }) => <option key={project.id} value={project.id}>{project.name}</option>)}
+                  </select>
+                </label>
+                <label className="min-w-0 space-y-1 text-sm font-medium">Pilot
+                  <select data-testid="select-dashboard-pilot" aria-label="Pilot" value={pilotId ?? ''} disabled={projectId === null || !data} onChange={e => setPilotId(e.target.value ? Number(e.target.value) : null)} className="min-h-11 w-full rounded-md border border-input bg-background px-2 text-sm disabled:opacity-60">
+                    <option value="">Select pilot</option>
+                    {data?.available.pilots.filter(pilot => pilot.projectId === projectId).map(pilot => <option key={pilot.id} value={pilot.id}>{pilot.systemName}</option>)}
+                  </select>
+                </label>
               </div>
-            )}
-            <div className="flex items-center gap-3">
-              {data && data.available.projects.length > 0 && (
-                <button data-testid="button-toggle-pilot-setup" onClick={() => setShowSetup(v => !v)}
-                  className="px-3 py-2 text-xs border border-primary/40 text-primary rounded hover:bg-primary/10 transition-all">
-                  {showSetup ? 'Close pilot setup' : 'New pilot'}
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                {data && data.available.projects.length > 0 && (
+                  <button data-testid="button-toggle-pilot-setup" onClick={() => setShowSetup(v => !v)}
+                    className="px-3 py-2 text-xs border border-primary/40 text-primary rounded hover:bg-primary/10 transition-all">
+                    {showSetup ? 'Close pilot setup' : 'New pilot'}
+                  </button>
+                )}
+                {data?.otcomply && (
+                  <div className={`flex items-center gap-2 px-3 py-2 rounded border text-xs font-mono ${
+                    data.otcomply.synced
+                      ? 'border-emerald-500/30 bg-emerald-900/20 text-emerald-400'
+                      : 'border-yellow-500/30 bg-yellow-900/20 text-yellow-400'
+                  }`}>
+                    <Activity className="w-3.5 h-3.5" />
+                    {data.otcomply.synced ? 'OTComply Synced' : 'Sync Pending'}
+                  </div>
+                )}
+                <button
+                  data-testid="button-refresh-dashboard"
+                  onClick={() => { void refetch(); setSourceRefresh(value => value + 1); }}
+                  className="flex items-center gap-1.5 px-3 py-2 text-xs text-muted-foreground border border-border/50 rounded hover:bg-muted/40 transition-all"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> Refresh
                 </button>
-              )}
-              {data?.otcomply && (
-                <div className={`flex items-center gap-2 px-3 py-2 rounded border text-xs font-mono ${
-                  data.otcomply.synced
-                    ? 'border-emerald-500/30 bg-emerald-900/20 text-emerald-400'
-                    : 'border-yellow-500/30 bg-yellow-900/20 text-yellow-400'
-                }`}>
-                  <Activity className="w-3.5 h-3.5" />
-                  {data.otcomply.synced ? 'OTComply Synced' : 'Sync Pending'}
-                </div>
-              )}
-              <button
-                onClick={() => { void refetch(); setSourceRefresh(value => value + 1); }}
-                className="flex items-center gap-1.5 px-3 py-2 text-xs text-muted-foreground border border-border/50 rounded hover:bg-muted/40 transition-all"
-              >
-                <RefreshCw className="w-3.5 h-3.5" /> Refresh
-              </button>
+              </div>
             </div>
           </motion.div>
         </div>

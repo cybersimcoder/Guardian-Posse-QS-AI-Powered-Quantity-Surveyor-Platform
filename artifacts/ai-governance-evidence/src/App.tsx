@@ -203,7 +203,7 @@ function ProtectedRoute({ component: Component, clerkSubject, clerkLoaded = true
         <div className="text-center space-y-2 max-w-sm">
           <h2 className="text-xl font-bold tracking-tight">Sign in required</h2>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            This compliance tool is available after signing in to your Guardian Posse account.
+            Sign in to your Guardian Posse account to open this tool. Access remains limited to the projects and evidence you are authorized to see.
           </p>
         </div>
         <button

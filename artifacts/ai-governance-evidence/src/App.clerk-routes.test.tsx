@@ -134,6 +134,25 @@ function expiredOfflineToken(): string {
 }
 
 describe('configured Clerk routes', () => {
+  it('opens review from the mobile menu and keeps the project entry signed out', async () => {
+    window.history.replaceState({}, '', '/ai-governance-evidence/evidence-collection-center');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 401 }));
+    const { default: App } = await import('./App');
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    fireEvent.click(screen.getByTestId('link-mobile-Review & verify'));
+    expect(window.location.search).toBe('?tab=governance');
+    expect(screen.getByRole('tab', { name: 'Governance & review' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByTestId('link-nav-Review & verify').getAttribute('aria-current')).toBe('location');
+    expect(screen.queryByRole('navigation', { name: 'Evidence workflows' })).toBeNull();
+
+    fireEvent.click(screen.getByTestId('link-workspace-projects'));
+    expect(window.location.pathname).toBe('/ai-governance-evidence/dashboard');
+    expect(await screen.findByRole('heading', { name: 'Sign in required' })).toBeTruthy();
+    expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+  });
+
   it('finishes the handoff into the real dashboard when catalog-unavailable posture omits sync details', async () => {
     const userId = 'real_dashboard_actor';
     clerkState.user = { id: userId };

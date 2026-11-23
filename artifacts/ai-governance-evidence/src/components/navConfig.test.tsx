@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { PRIMARY_NAV, SUPPORT_NAV, allNavItems, FORBIDDEN_NAV_PATTERNS, isActivePath } from './navConfig';
+import { PRIMARY_NAV, SUPPORT_NAV, allNavItems, FORBIDDEN_NAV_PATTERNS, isActivePath, isPrimaryActive } from './navConfig';
 
 describe('navigation config', () => {
   it('keeps the primary menu to five operational workflows', () => {
     expect(PRIMARY_NAV.map(i => i.href)).toEqual([
-      '/evidence-collection-center', '/ai-governor', '/project-governance', '/collect', '/evidence-collection-center?tab=connections',
+      '/dashboard', '/evidence-collection-center', '/evidence-collection-center?tab=governance', '/collect', '/evidence-collection-center?tab=connections',
     ]);
   });
   it('has no demo, simulation, lab or patent entrypoints', () => {
@@ -26,5 +26,16 @@ describe('navigation config', () => {
     expect(isActivePath('/ai-governor', '/ai-governor')).toBe(true);
     expect(isActivePath('/evidence-collection-center', '/evidence-collection-center?tab=connections')).toBe(true);
     expect(isActivePath('/', '/ai-governor')).toBe(false);
+  });
+  it.each([
+    ['', 'Collect evidence'],
+    ['?tab=collection', 'Collect evidence'],
+    ['?tab=custody', 'Collect evidence'],
+    ['?tab=governance', 'Review & verify'],
+    ['?tab=connections', 'Connections'],
+    ['?tab=connections-other', 'Collect evidence'],
+  ])('marks exactly one primary link for search %s', (search, expected) => {
+    const active = PRIMARY_NAV.filter(item => isPrimaryActive('/evidence-collection-center', search, item.href));
+    expect(active.map(item => item.label)).toEqual([expected]);
   });
 });

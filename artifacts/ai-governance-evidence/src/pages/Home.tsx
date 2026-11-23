@@ -26,7 +26,7 @@ const LIFECYCLE = [
 export default function Home() {
   return (
     <div className="min-h-[100dvh] pt-16">
-      <section className="relative overflow-hidden border-b border-border/50">
+      <section className="evidence-masthead relative overflow-hidden border-b border-border">
         <div className="absolute inset-0 grid-pattern opacity-30" />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background" />
         <motion.div initial="hidden" animate="visible" variants={stagger}
@@ -44,11 +44,15 @@ export default function Home() {
           <motion.div variants={rise} className="mt-10 flex flex-col sm:flex-row gap-3">
             <Link href="/evidence-collection-center" data-testid="link-hero-collection"
               className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-primary text-primary-foreground rounded font-semibold hover:bg-primary/90 transition-all">
-              Open collection center <ArrowRight className="w-4 h-4" />
+              Collect evidence <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link href="/ai-governor" data-testid="link-hero-governor"
-              className="inline-flex items-center justify-center px-7 py-3.5 bg-card border border-border rounded font-semibold hover:bg-muted/50 transition-all">
-              AI Governor
+            <Link href="/dashboard" data-testid="link-hero-projects"
+              className="inline-flex items-center justify-center px-7 py-3.5 bg-secondary border border-border rounded font-semibold hover:bg-sidebar-accent transition-colors">
+              Select project &amp; pilot
+            </Link>
+            <Link href="/evidence-collection-center?tab=governance" data-testid="link-hero-review"
+              className="inline-flex items-center justify-center px-7 py-3.5 bg-secondary border border-border rounded font-semibold hover:bg-sidebar-accent transition-colors">
+              Review &amp; verify
             </Link>
           </motion.div>
           <motion.p variants={rise} className="mt-8 text-xs text-muted-foreground/80 font-mono max-w-2xl">
@@ -60,7 +64,7 @@ export default function Home() {
       <section className="py-16 sm:py-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Four workflows</h2>
-          <p className="text-muted-foreground mb-10 max-w-xl">Each opens its own screen. Signed-out visitors will be asked to sign in first.</p>
+          <p className="text-muted-foreground mb-10 max-w-xl">Browse workflow entry points here. Project data and protected tools require sign-in and the applicable access permissions.</p>
           <div className="divide-y divide-border/60 border-y border-border/60">
             {WORKFLOWS.map((w, i) => {
               const Icon = w.icon;

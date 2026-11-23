@@ -11,7 +11,7 @@ import { CybersecuritySourcesPanel } from '@/components/CybersecuritySourcesPane
 export default function Collect() {
   return (
     <div className="min-h-screen bg-background text-foreground pt-16">
-      <div className="border-b border-border/40 bg-card/20">
+      <div className="evidence-masthead border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex items-center gap-3">
             <Shield className="w-5 h-5 text-primary" />
