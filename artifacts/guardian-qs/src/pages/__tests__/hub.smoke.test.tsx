@@ -224,7 +224,7 @@ describe("Hub homepage — smoke", () => {
   it("keeps the default landing on the two pillars with working links", () => {
     render(<HubHarness />);
     expect(screen.getByTestId("link-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
-    expect(screen.getByTestId("link-customer-workspaces").getAttribute("href")).toBe("/sovereign-wl-composer/launch");
+    expect(screen.getByRole("link", { name: "White Label Workspaces" }).getAttribute("href")).toBe("/sovereign-wl-composer/launch");
     expect(screen.getByTestId("link-cyber-doc-upload").getAttribute("href")).toBe("/cyber-doc-upload");
     expect(screen.getByTestId("home-full-library")).toBeTruthy();
     expect(screen.getByRole("link", { name: "MARSSIM" }).getAttribute("href")).toBe("/kojie-tools/marssim-software");
@@ -286,6 +286,14 @@ describe("Hub homepage — smoke", () => {
     expect(link.getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+  it("puts White Label alongside the two project actions, distinct from support links", () => {
+    render(<HubHarness />);
+    const whiteLabel = screen.getByRole("link", { name: "White Label" });
+    expect(whiteLabel.getAttribute("href")).toBe("/sovereign-wl-composer/launch");
+    expect(whiteLabel.parentElement).toBe(screen.getByTestId("hero-start-project").parentElement);
+    expect(whiteLabel.parentElement).toBe(screen.getByTestId("hero-open-project").parentElement);
+    expect(whiteLabel.parentElement).not.toBe(screen.getByTestId("hero-support-links"));
   });
   it("makes the nuclear air-monitoring sandbox visible without opening the product library", () => {
     render(<HubHarness />);

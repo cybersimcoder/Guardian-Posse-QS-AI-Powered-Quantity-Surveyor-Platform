@@ -1,8 +1,8 @@
 import { jsPDF } from "jspdf";
 import nucleusPcmNotice from "./nucleus-pcm-installation-notice.json";
 
-const EFFECTIVE_DATE = "6 October 2026";
-const VERSION = "v4.13.0";
+const EFFECTIVE_DATE = "23 November 2026";
+const VERSION = "v4.14.0";
 
 const dark = [10, 15, 28] as [number, number, number];
 const mid = [20, 30, 55] as [number, number, number];

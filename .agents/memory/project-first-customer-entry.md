@@ -15,3 +15,10 @@ redirects; it must remain short-lived, one-use and non-authorizing.
 
 **Why:** Local Grid and QS can have separate origins, and authentication can
 discard query strings. A correct link alone does not preserve the user journey.
+
+The user approved the public Hub hero with yellow **Start a project**, green
+**Open an existing project**, and warm-gold **White Label** in that order,
+with Governance Telemetry, RTOS Telemetry, and Contact us on a secondary row.
+
+**Why:** This keeps the projects-first entry while making white-label setup
+easy to find and keeping supporting links visually secondary.

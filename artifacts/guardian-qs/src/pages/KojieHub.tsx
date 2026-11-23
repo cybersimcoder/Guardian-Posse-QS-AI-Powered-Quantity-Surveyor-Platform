@@ -1626,6 +1626,7 @@ export default function KojieHub() {
           <div className="text-xs text-slate-400">
             <p>Authorized operator workspace</p>
             <p className="mt-1">Commercially licensed Guardian Posse tools</p>
+            <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="link-operator-white-label" className="gp-forest-gold mt-3 inline-flex rounded-md border border-current px-3 py-2 font-semibold hover:bg-white/10">White Label Workspaces</a>
           </div>
         </div>
       </div>

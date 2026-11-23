@@ -11,12 +11,12 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="w-full h-full bg-card flex flex-col flex-shrink-0">
-      <div className="hidden md:flex h-16 items-center px-6 border-b shrink-0">
+      <div className="gp-forest-panel hidden md:flex h-16 items-center px-6 border-b shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shrink-0">
             GP
           </div>
-          <span className="font-bold text-sm tracking-wide truncate">GUARDIAN POSSE</span>
+          <span className="gp-forest-gold font-bold text-sm tracking-wide truncate">GUARDIAN POSSE</span>
         </div>
       </div>
       

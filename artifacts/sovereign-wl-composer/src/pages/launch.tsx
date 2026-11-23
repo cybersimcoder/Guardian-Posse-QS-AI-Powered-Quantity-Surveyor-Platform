@@ -11,8 +11,8 @@ const field = 'h-10 w-full rounded-md border border-input bg-background px-3 tex
 export default function LaunchPage() {
   const s = useCustomerSession();
   if (!s.isLoaded) return <div aria-label="Loading sign-in" className="mx-auto max-w-4xl animate-pulse space-y-4 p-8"><div className="h-24 rounded-xl bg-muted" /><div className="h-64 rounded-xl bg-muted" /></div>;
-  if (!s.isSignedIn || !s.userId) return <div className="mx-auto max-w-2xl p-6 md:p-12" data-testid="launch-signin"><div className="rounded-2xl border bg-card p-10 text-center">
-    <p className="font-mono text-[11px] uppercase tracking-[.2em] text-accent">Create and launch</p>
+  if (!s.isSignedIn || !s.userId) return <div className="gp-forest-stage flex min-h-full flex-1 items-start justify-center p-6 md:p-12" data-testid="launch-signin"><div className="w-full max-w-2xl rounded-2xl border bg-card p-6 text-center sm:p-10">
+    <p className="font-mono text-[11px] uppercase tracking-[.2em] text-accent">White Label Workspaces</p>
     <h1 className="mt-3 text-2xl font-semibold">{s.needsVerification ? 'Verify your email to continue' : 'Sign in to create your workspace'}</h1>
     <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">{s.needsVerification ? 'Your Clerk account email is not verified. Verify it in your profile, then return to this page.' : 'Creating a workspace is tied to your verified Clerk identity. After signing in you stay on this page.'}</p>
     <button type="button" data-testid="button-launch-sign-in" onClick={s.needsVerification ? s.openUserProfile : s.openSignIn} className="mt-6 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">{s.needsVerification ? 'Open account profile' : 'Sign in'}</button>
@@ -118,15 +118,15 @@ function LaunchSession() {
   const canEdit = !ws || isSuperuser(ws.role);
 
   return <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-7 md:px-9 md:py-10">
-    <div className="flex flex-wrap items-start justify-between gap-4"><div>
-      <p className="mb-2 font-mono text-[11px] uppercase tracking-[.2em] text-accent">Create and launch / customer front door</p>
+    <div className="gp-forest-stage flex flex-wrap items-start justify-between gap-4 rounded-2xl border p-5 text-slate-100 sm:p-7"><div>
+      <p className="gp-forest-gold mb-2 font-mono text-[11px] uppercase tracking-[.2em]">White Label Workspaces</p>
       <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Your branded workspace</h1>
       {ws && <div className="mt-3 flex flex-wrap gap-2">
         <Link href={`/governance?workspace=${encodeURIComponent(ws.slug)}`} className="inline-block rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground" data-testid="workspace-governance-link">Open governance dashboard</Link>
         <Link href={`/setup?workspace=${encodeURIComponent(ws.slug)}`} className="inline-block rounded-md border px-4 py-2 text-sm" data-testid="workspace-setup-link">Set up {ws.name}</Link>
       </div>}
-      <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Name it, choose colors, save it, then launch it as a separate step. Name, tagline and colors may appear in the public partner directory; telemetry and private receipts stay access-controlled. Each account can own up to five self-service workspaces.</p></div>
-      <button type="button" onClick={() => void session.signOut()} data-testid="button-launch-sign-out" className="text-sm text-muted-foreground underline">Sign out</button></div>
+      <p className="mt-2 max-w-2xl text-sm text-slate-200">Name it, choose colors, save it, then launch it as a separate step. Name, tagline and colors may appear in the public partner directory; telemetry and private receipts stay access-controlled. Each account can own up to five self-service workspaces.</p></div>
+      <button type="button" onClick={() => void session.signOut()} data-testid="button-launch-sign-out" className="text-sm text-slate-200 underline">Sign out</button></div>
 
     {note && <p role="status" data-testid="status-launch-note" className="rounded-lg border border-emerald-600/25 bg-emerald-500/10 p-3 text-sm">{note}</p>}
     {refreshError && <p role="alert" data-testid="error-refresh" className="rounded-lg border border-amber-600/30 bg-amber-500/10 p-3 text-sm">{refreshError}</p>}

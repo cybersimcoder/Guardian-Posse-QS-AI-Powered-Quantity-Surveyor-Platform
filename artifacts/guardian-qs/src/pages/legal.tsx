@@ -20,8 +20,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "security-policy",      label: "Security Policy",     icon: <Shield className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "6 October 2026";
-const VERSION = "v4.13.0";
+const EFFECTIVE_DATE = "23 November 2026";
+const VERSION = "v4.14.0";
 const COMPANY = "Guardian Posse, LLC";
 const PLATFORM = "Kojie.works";
 
@@ -112,6 +112,11 @@ function PrivacyPolicy() {
         <P>Each Guardian QS Client engagement is governed by a separate Service Agreement that defines project scope, applicable isotopes, DCGL values, and regulatory jurisdiction. Nothing in this Privacy Policy modifies or supersedes those project-specific obligations.</P>
       </SectionBlock>
       <NucleusPcmNotice kind="privacy" />
+
+      <SectionBlock title="Private Access and Hosting" icon={<Shield className="w-4 h-4" />}>
+        <P>Where private network or VPN access is enabled, access administration may involve account or device identifiers, network addresses, connection events, and security audit records. These records support access control, troubleshooting, and incident investigation. The deployment-specific notice or agreement identifies the operator and applicable providers, what records they receive, and their retention and deletion arrangements.</P>
+        <P>Data handled by a customer-managed local installation is distinct from data sent to a hosted service. Check the deployment-specific notice before enabling a hosted connection or relay. A private connection does not establish where all connected services process or retain data.</P>
+      </SectionBlock>
 
       <SectionBlock title="2. Data We Collect" icon={<Database className="w-4 h-4" />}>
         <P>We collect the following categories of information within the platform on behalf of each Client project. All data is stored in a logically isolated per-project tenant environment:</P>
@@ -270,6 +275,11 @@ function TermsOfService() {
         <P>These Terms are governed by the laws of the <Highlight>State of Arkansas</Highlight>, without regard to conflict of law principles. Any dispute arising from use of this Platform shall be subject to the exclusive jurisdiction of the courts of <Highlight>Pulaski County, Arkansas</Highlight>.</P>
       </SectionBlock>
       <NucleusPcmNotice kind="terms" />
+
+      <SectionBlock title="Private Access and Restricted Data" icon={<Shield className="w-4 h-4" />}>
+        <P>Use private access only for the accounts, devices, and workspaces your organization authorizes. Report lost access or suspected misuse to your administrator so access can be suspended or revoked. A working VPN connection is not permission to upload restricted government data.</P>
+        <P>Do not transfer Controlled Unclassified Information (CUI) or other restricted government data unless the applicable written agreement explicitly permits that data type and identifies the approved service boundary and handling requirements. Use of a cloud provider or private network does not itself establish FedRAMP authorization for this platform or its connected services.</P>
+      </SectionBlock>
 
       <SectionBlock title="2. Platform Description & Limitations" icon={<Cpu className="w-4 h-4" />}>
         <P>{PLATFORM} is an AI-assisted quantity surveying, nuclear decommissioning management, and OT/ICS cybersecurity assurance platform. For each Client project, the Platform:</P>
@@ -1797,7 +1807,7 @@ function GovernmentContracts() {
                 { clause: "FAR 52.204-25", title: "Prohibition on Contracting for Certain Telecommunications", posture: "Compliant. Covered by § 2 (FAR 52.204-24) representation above. No covered equipment in use." },
                 { clause: "FAR 52.212-4(u)", title: "Contract Terms — Commercial Items (Cyber)", posture: "Acknowledged. Incident reporting to US-CERT within 8 hours of discovery of a reportable cyber incident affecting Federal data." },
                 { clause: "DFARS 252.204-7012", title: "Safeguarding Covered Defense Information", posture: "Covered. NIST SP 800-171 controls applied. Cloud services identified as covered IT. Cyber incident reporting procedures active." },
-                { clause: "DFARS 252.239-7010", title: "Cloud Computing Services", posture: "Acknowledged. Government data in cloud environments subject to FedRAMP-equivalent controls. Data localization to CONUS available by contract requirement." },
+                { clause: "DFARS 252.239-7010", title: "Cloud Computing Services", posture: "Where applicable, the agreement must identify the approved cloud service, permitted government data, location and handling requirements, and supporting evidence. This page does not establish FedRAMP authorization or approval to handle CUI." },
               ].map(row => (
                 <tr key={row.clause}>
                   <td className="py-2.5 pr-4 text-primary font-mono text-[10px]">{row.clause}</td>

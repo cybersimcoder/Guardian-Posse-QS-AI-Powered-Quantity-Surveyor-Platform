@@ -26,7 +26,7 @@ import { resolveHubUrl } from "@/lib/hubUrl";
 import { Trefoil } from "@workspace/brand-tokens/Trefoil";
 import { ProjectPath } from "@workspace/brand-tokens/ProjectPath";
 import {
-  Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
+  Atom, Calculator, Briefcase, Cog, ArrowRight, Shield, Cloud,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
   ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
   ShieldCheck, FileKey2, Key, Layers, GitMerge, Cpu, Globe,
@@ -1313,34 +1313,37 @@ export default function Hub() {
             <a
               href="/dashboard"
               data-testid="hero-open-project"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="gp-btn-green-outline"
             >
               Open an existing project
             </a>
             <a
-              href={CALENDLY_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="hero-contact-us"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground font-semibold text-sm hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              href={resolveHubUrl("/sovereign-wl-composer/launch")}
+              data-testid="hero-white-label"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[.6rem] border border-[#e9af70]/50 bg-[#e9af70]/10 px-5 py-2.5 font-semibold text-[#ffca91] transition-colors hover:bg-[#e9af70]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffca91]"
             >
-              Contact us <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              <Cloud className="h-4 w-4" aria-hidden="true" /> White Label <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
+          </motion.div>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-4 text-sm font-medium text-slate-200" data-testid="hero-support-links">
             <a
               href="/office-governance-demo"
               data-testid="hero-governance-telemetry"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex items-center gap-2 rounded-sm hover:text-white hover:underline"
             >
               Governance Telemetry <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
               href="/rtos-telemetry"
               data-testid="hero-rtos-telemetry"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex items-center gap-2 rounded-sm hover:text-white hover:underline"
             >
               RTOS Telemetry <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
-          </motion.div>
+            <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" data-testid="hero-contact-us" className="inline-flex items-center gap-2 rounded-sm hover:text-white hover:underline sm:ml-auto">
+              Contact us <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </div>
           </div>
 
         </div>
@@ -1398,7 +1401,7 @@ export default function Hub() {
         </div>
         <div data-testid="home-action-row" className="mx-auto max-w-5xl px-5 sm:px-8 pb-8"><div className="gp-forest-panel flex flex-wrap gap-3 justify-center rounded-xl border border-border p-4">
           <a href={resolveHubUrl("/log-agg?view=native")} data-testid="link-hub-logs" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">Hub Logs</a>
-          <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="link-customer-workspaces" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">Customer workspaces</a>
+          <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="link-customer-workspaces" className="gp-forest-gold text-xs font-mono font-semibold px-3 py-2 rounded border border-current hover:bg-white/10">White Label Workspaces</a>
           <button type="button" onClick={() => setDemoOpen(true)} data-testid="button-request-demo" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">Request a demo</button>
           <button type="button" onClick={() => setStackOpen(true)} data-testid="button-view-platform-map" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">View Platform Map</button>
           <button type="button" onClick={() => setShowLibrary(v => !v)} aria-expanded={showLibrary} data-testid="button-toggle-library" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">
