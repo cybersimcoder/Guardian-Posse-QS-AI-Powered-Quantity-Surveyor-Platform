@@ -9,8 +9,21 @@ The user requires a connected Layer 1–7 vision across white-label delivery, Sp
 
 **How to apply:** Map conceptual layers to actual interfaces, enforcement points and test evidence. Do not infer physical-layer enforcement from a compressor or turn a product-layer diagram into an OSI implementation claim. Track independent sender and receiver verification, correlated failures, recovery and alert acknowledgement.
 
-Home users are again an intended audience for investigation and qualification. This does not authorize reactivating the withdrawn home-network offer or describing the existing appliance as production-ready.
+Home users and small businesses are intended audiences for implementation and qualification, not only investigation. The user explicitly renewed the connected relay, household and white-label implementation scope on 2026-11-22. This does not itself establish production readiness or authorize publishing an unqualified appliance.
 
-**Why:** The user renewed the home-user vision while approving a security and white-label readiness program.
+**Why:** The user requested a working, restart-persistent, signed product and explicitly brought previously deferred relay qualification back into scope.
 
 **How to apply:** Qualify safe installation, privacy, updates and recovery separately before any home-user release. Preserve the existing Hub and both Pi identities.
+
+Keep Jacob/LSOA's existing identity and greens as the branding baseline. Add
+substantial nuclear yellow, an appropriately used radiation symbol, larger
+readable text and obvious project flows across the Hub and Grid. Moving Nucleus
+lower on a landing page is acceptable when it improves the customer journey.
+
+**Why:** The user explicitly wants consistent branding for DOE, utilities,
+MARSSIM/MARSAME-aware customers, cybersecurity services and households, without
+removing green or redesigning Jacob.
+
+**How to apply:** Work backward from a complete customer journey and its
+requirements. Implement independent workstreams in parallel, then verify their
+integration. Do not confuse this planning approach with neural-model training.
