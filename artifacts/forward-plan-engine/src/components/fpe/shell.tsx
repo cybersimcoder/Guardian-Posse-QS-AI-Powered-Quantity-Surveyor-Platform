@@ -62,8 +62,7 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
   const inProject = !!projectId && !Number.isNaN(projectId);
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full bg-background text-foreground fpe-noise">
-      <div className="fpe-grid-texture" />
+    <div className="gp-forest-stage relative flex min-h-[100dvh] w-full text-foreground fpe-noise">
       {/* Sidebar */}
       <aside className="relative z-10 hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
         <div className="flex items-center gap-2 border-b border-sidebar-border px-4 py-4">
@@ -74,8 +73,8 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
             <div className="font-mono text-[13px] font-bold tracking-tight text-sidebar-foreground">
               GUARDIAN POSSE
             </div>
-            <div className="font-mono text-[10px] tracking-widest text-muted-foreground">
-              FORWARD PLAN ENGINE
+            <div className="gp-forest-display gp-forest-gold mt-1 text-base font-bold">
+              Forward Plan Engine
             </div>
           </div>
         </div>
@@ -276,7 +275,7 @@ export function PageHeader({
               {eyebrow}
             </div>
           )}
-          <h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">{title}</h1>
+          <h1 className="gp-forest-display text-2xl font-bold text-foreground md:text-3xl">{title}</h1>
           {description && (
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
           )}

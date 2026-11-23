@@ -39,7 +39,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }, [location]);
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary">
+    <div className="qs-forest-shell flex flex-col h-screen overflow-hidden bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary">
 
       {/* ── Global top navigation (replaces sidebar + TopNav) ────────────────── */}
       <GlobalNav />
@@ -51,7 +51,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <BreadcrumbBar />
 
       {/* ── Main scrollable area ────────────────────────────────────────────── */}
-      <main ref={mainRef} className="flex-1 overflow-y-auto p-4 md:p-8 relative">
+      <main ref={mainRef} className="gp-forest-stage flex-1 overflow-y-auto p-4 md:p-8 relative">
         {!shouldSuppressAmbient(location) && <AmbientStage intensity="subtle" />}
         <StageHeader />
 

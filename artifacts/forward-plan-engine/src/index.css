@@ -1,6 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@workspace/brand-tokens/forest-chrome.css';
 @plugin "@tailwindcss/typography";
 
 /* Fleet evidence surfaces inherit the FPE mission-control palette. */
@@ -359,15 +360,36 @@
 }
 
 /* Mission-control texture layer: faint grid + vignette, fixed, non-interactive */
+:root, .dark {
+  --background: var(--gp-forest-base);
+  --card: var(--gp-forest-panel);
+  --popover: var(--gp-forest-panel);
+  --border: var(--gp-forest-border);
+  --card-border: var(--gp-forest-border);
+  --popover-border: var(--gp-forest-border);
+  --sidebar: 152 34% 6%;
+  --sidebar-border: var(--gp-forest-border);
+  --sidebar-accent: var(--gp-forest-muted);
+  --sidebar-primary: var(--gp-forest-gold);
+  --sidebar-ring: var(--gp-forest-gold);
+  --primary: var(--gp-forest-gold);
+  --primary-foreground: var(--gp-forest-base);
+  --muted: var(--gp-forest-muted);
+  --muted-foreground: 151 13% 77%;
+  --secondary: var(--gp-forest-muted);
+  --accent: var(--gp-forest-mint);
+  --accent-foreground: var(--gp-forest-base);
+  --input: var(--gp-forest-border);
+  --ring: var(--gp-forest-gold);
+}
+
 .fpe-grid-texture {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-image:
-    linear-gradient(hsl(38 95% 56% / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(38 95% 56% / 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-image: var(--gp-forest-grid);
+  background-size: 32px 32px;
   mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 85%);
 }
 

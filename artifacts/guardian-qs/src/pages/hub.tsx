@@ -1221,7 +1221,7 @@ export default function Hub() {
   }, []);
 
   return (
-    <div className="gp-nuclear-brand relative min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
+    <div className="gp-nuclear-brand relative min-h-screen gp-forest-stage text-white">
       {/* Full-page PCM grid — fixed so it covers every section as the user scrolls */}
       <div className="fixed inset-0 pointer-events-none z-0" aria-hidden>
         <PcmCellGrid fillContainer />
@@ -1237,16 +1237,10 @@ export default function Hub() {
           GUARDIAN POSSE™ × BROWN FEDERAL SERVICES AI — Hero Banner
           "From FDE graduation to governed nuclear deployment — in one install."
       ════════════════════════════════════════════════════════════════════ */}
-      <section data-testid="landing-hero" className="evidence-brand gp-nuclear-brand gp-green-chrome relative overflow-hidden bg-[#0f172a] cursor-default">
+      <section data-testid="landing-hero" className="evidence-brand gp-nuclear-brand gp-forest-stage gp-green-chrome relative overflow-hidden cursor-default">
         {/* Grid backdrop — fills the full card */}
         <div className="absolute inset-0 pointer-events-none opacity-35" data-testid="landing-pcm-layer">
           <PcmCellGrid maxHeight={900} />
-        </div>
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#0f172a] via-[#0f172a]/80 to-transparent" />
-        {/* Ambient glow */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[320px] rounded-full bg-cyan-500/8 blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-[400px] h-[220px] rounded-full bg-primary/6 blur-3xl" />
         </div>
 
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-10 pb-8">
@@ -1286,9 +1280,9 @@ export default function Hub() {
             <p data-testid="hero-ecosystem-positioning" className="mb-4 gp-nuclear-eyebrow">
               Guardian Posse Ecosystem · AI Governance · AI Compliance
             </p>
-            <h1 className="text-4xl sm:text-6xl lg:text-[3.4rem] font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
+            <h1 className="gp-forest-display text-4xl sm:text-6xl lg:text-[3.4rem] font-bold text-white leading-[1.04] max-w-3xl">
               Start a Nuclear Waste Management project. Bring your data.{" "}
-              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>On Prem or Cloud available.</span>
+              <span className="gp-forest-gold italic">On Prem or Cloud available.</span>
             </h1>
           </motion.div>
 
@@ -1351,7 +1345,7 @@ export default function Hub() {
         </div>
       </section>
 
-      <section className="gp-nuclear-brand relative z-[1] border-b border-[color:var(--gp-nuclear-rule)] bg-[#0f172a]" data-testid="home-project-path">
+      <section className="gp-forest-panel gp-nuclear-brand relative z-[1] border-b border-[color:var(--gp-nuclear-rule)]" data-testid="home-project-path">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-12">
           <ProjectPath hrefs={{ intake: START_PROJECT_HREF }} resolve={resolveHubUrl} onIntake={rememberStartProjectIntent} />
           <p className="mt-4 text-base text-slate-300" data-testid="text-availability">
@@ -1401,7 +1395,7 @@ export default function Hub() {
             </div>
           </div>
         </div>
-        <div data-testid="home-action-row" className="mx-auto max-w-5xl px-5 sm:px-8 pb-8"><div className="flex flex-wrap gap-3 justify-center rounded-xl border border-border bg-[#0f172a] p-4">
+        <div data-testid="home-action-row" className="mx-auto max-w-5xl px-5 sm:px-8 pb-8"><div className="gp-forest-panel flex flex-wrap gap-3 justify-center rounded-xl border border-border p-4">
           <a href={resolveHubUrl("/log-agg?view=native")} data-testid="link-hub-logs" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">Hub Logs</a>
           <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="link-customer-workspaces" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">Customer workspaces</a>
           <button type="button" onClick={() => setDemoOpen(true)} data-testid="button-request-demo" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">Request a demo</button>

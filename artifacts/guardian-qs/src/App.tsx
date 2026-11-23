@@ -525,16 +525,12 @@ function AuthShell({
   }
 
   return (
-    <div data-testid="auth-shell-default" className="evidence-brand relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden bg-[#0f172a]">
-      <div className="pointer-events-none absolute inset-0 opacity-30" style={{
-        backgroundImage: "linear-gradient(rgba(0,212,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,.05) 1px, transparent 1px)",
-        backgroundSize: "32px 32px",
-      }} />
+    <div data-testid="auth-shell-default" className="gp-forest-stage evidence-brand relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden">
 
       <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-3 text-center">
         <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-16 h-16 object-contain" />
         <span data-testid="text-auth-brand" className="font-bold text-2xl tracking-tight text-white">Guardian Posse™</span>
-        <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[#00d4ff]">
+        <span className="gp-forest-gold inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest">
           Secure sign-in · Guardian QS workspace
         </span>
       </a>

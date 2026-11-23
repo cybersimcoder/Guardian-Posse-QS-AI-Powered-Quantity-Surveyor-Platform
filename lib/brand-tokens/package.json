@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./a11y.css": "./src/a11y.css",
     "./palette.css": "./src/palette.css",
+    "./forest-chrome.css": "./src/forest-chrome.css",
     "./Explainer": "./src/Explainer.tsx",
     "./JargonTip": "./src/JargonTip.tsx",
     "./format": "./src/format.ts",

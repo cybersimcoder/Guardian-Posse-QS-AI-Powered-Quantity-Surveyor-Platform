@@ -1581,7 +1581,7 @@ export default function KojieHub() {
 
   // ── Authenticated KOJIE view ─────────────────────────────────────────────────
   return (
-    <div className="gp-nuclear-brand min-h-screen bg-[#070711] text-slate-100" data-testid="page-kojie-hub">
+    <div className="gp-nuclear-brand gp-forest-stage min-h-screen text-slate-100" data-testid="page-kojie-hub">
       <details className="mx-auto max-w-6xl px-6 pt-4">
         <summary className="cursor-pointer text-xs text-slate-400">Advanced navigation and native diagnostics</summary>
       <NucleusOperatorTelemetry compact />
@@ -1608,7 +1608,7 @@ export default function KojieHub() {
       </div>
       </details>
       {/* ── Identity Banner ────────────────────────────────────────────────── */}
-      <div className="gp-green-chrome bg-gradient-to-r from-cyan-950/30 via-[#070711] to-[#070711] px-6 py-8">
+      <div className="gp-forest-panel gp-green-chrome px-6 py-8">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="flex items-center gap-5">
             <div className="w-16 h-16 shrink-0 rounded-2xl bg-cyan-950/70 border border-cyan-700/60 flex items-center justify-center p-2">
@@ -1617,9 +1617,9 @@ export default function KojieHub() {
             <div>
               <div className="flex items-center gap-3 mb-1">
                 <Trefoil size={26} />
-                <h1 className="text-3xl font-black tracking-tight text-cyan-300">Guardian Posse Hub</h1>
+                <h1 className="gp-forest-display gp-forest-gold text-4xl font-bold">Guardian Posse Hub</h1>
               </div>
-              <p className="text-cyan-200 text-sm">AI Governance · AI Cybersecurity</p>
+              <p className="gp-forest-mint text-sm">AI Governance · AI Cybersecurity</p>
               <p className="text-slate-400 text-xs mt-1">MacBook Pro decoder Hub · Mac mini / Mac Studio alternative · Pi 1 and Pi 2 · product installation guides.</p>
             </div>
           </div>

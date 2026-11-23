@@ -6,6 +6,7 @@
 /* Guardian Posse "neon-sign" brand palette (2026-07-02) — shared source of
    truth for --gp-* custom properties used below and by the CTA gradient. */
 @import "@workspace/brand-tokens/palette.css";
+@import "@workspace/brand-tokens/forest-chrome.css";
 @import "@workspace/brand-tokens/nuclear-baseline.css";
 @import "tw-animate-css";
 /* Include shared navigation classes after extracting them from app components. */
@@ -391,3 +392,23 @@ label.text-muted-foreground {
   letter-spacing: -0.01em;
 }
 .evidence-brand :where(h1,h2,h3,h4) { letter-spacing: -0.02em; }
+.evidence-brand .gp-forest-display {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  letter-spacing: -.025em;
+}
+
+/* Apply forest colors to QS chrome only; preserve light mode, identity
+   accents and the separate white-label routes. */
+:root:not(.light) .qs-forest-shell {
+  --background: var(--gp-forest-base);
+  --card: var(--gp-forest-panel);
+  --card-border: var(--gp-forest-border);
+  --muted: var(--gp-forest-muted);
+  --border: var(--gp-forest-border);
+  --input: var(--gp-forest-muted);
+}
+
+.light .qs-forest-shell > .gp-forest-stage {
+  background-color: hsl(var(--background));
+  background-image: none;
+}
