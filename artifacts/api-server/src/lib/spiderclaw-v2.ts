@@ -8,6 +8,7 @@ import { constants, closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, open
 import { lstat, open, realpath } from "node:fs/promises";
 import path from "node:path";
 import { jacobKey, verifyJacob, type JacobConnection, type JacobRequest } from "./spiderclaw-jacob.js";
+import type { PiInventory } from "./spiderclaw-pi-inventory.js";
 
 export const V2_POLICY = "integrity-readonly-v2";
 const MAX_AGE = 24 * 60 * 60 * 1000;
@@ -29,7 +30,13 @@ export type V2Job = {
   approvalId: string | null; credentialDigest: string | null; receipt: Record<string, unknown>; receiptHistory: Record<string, unknown>[]; handoff?: Record<string, unknown>;
   relayRead?: { operation: "manifest-read"; endpoint: string; receivedAt: string; responseDigest: string; digestBasis: "json-stringify-parsed-response-v1"; authentication: "legacy-request-hmac-and-https"; receiverCustody: "not-established"; sourceTransferred: false };
 };
-type State = { schema: "spiderclaw-v2/1"; previews: Preview[]; baselines: Manifest[]; jobs: V2Job[] };
+type InventoryHandoff = {
+  id: string; owner: string; scope: string; credentialDigest: string; inventory: PiInventory;
+  expiresAt: number; connection?: JacobConnection;
+  acknowledgement?: { handoffId: string; payloadDigest: string; recipientFingerprint: string; approvalId: string;
+    acknowledgedAt: string; response: NonNullable<JacobConnection["response"]> };
+};
+type State = { schema: "spiderclaw-v2/1"; previews: Preview[]; baselines: Manifest[]; jobs: V2Job[]; piInventory?: InventoryHandoff[] };
 type Options = {
   directory: string; root: string; key: string; revoked?: () => string[];
   revokedCredentials?: () => string[];
@@ -281,6 +288,83 @@ export class SpiderClawV2 {
       job.handoff = { ...fields, digest: digest(fields), signature: this.mac(fields) }; return job.handoff;
     });
   }
+  async previewPiInventory(owner: string, scope: string, credentialDigest: string, read: () => Promise<PiInventory>) {
+    this.configured();
+    this.authority(owner, credentialDigest);
+    const inventory = await read();
+    return this.transaction(state => {
+      this.authority(owner, credentialDigest);
+      const now = this.now();
+      const records = (state.piInventory ??= []).filter(r => r.expiresAt + MAX_AGE > now);
+      if (records.length >= 1024) throw new V2Error(503, "Pi inventory history at capacity; try again later.");
+      const record = { id: randomUUID(), owner, scope, credentialDigest, inventory, expiresAt: Date.parse(inventory.capturedAt) + 120_000 };
+      records.push(record);
+      state.piInventory = records;
+      return { id: record.id, workspaceScope: this.inventoryScope(record), expiresAt: new Date(record.expiresAt).toISOString(), inventory };
+    });
+  }
+  private inventoryScope(record: InventoryHandoff) {
+    return this.mac(["pi-inventory-scope/1", record.inventory.hubId, record.scope]);
+  }
+  private inventoryPayload(record: InventoryHandoff, connection: JacobConnection) {
+    return {
+      schema: "spiderclaw-jacob-pi-inventory/1", handoffId: record.id,
+      workspaceScope: this.inventoryScope(record), recipientFingerprint: connection.fingerprint,
+      approvalId: connection.approvalId, expiresAt: new Date(record.expiresAt).toISOString(),
+      authority: "advisory-only", inventory: record.inventory,
+    };
+  }
+  approvePiInventory(owner: string, scope: string, credentialDigest: string, hubId: string, id: string, publicKey: string) {
+    let recipient: ReturnType<typeof jacobKey>;
+    try { recipient = jacobKey(publicKey); }
+    catch { throw new V2Error(400, "A Jacob session Ed25519 public key is required."); }
+    return this.transaction(state => {
+      this.authority(owner, credentialDigest);
+      const record = state.piInventory?.find(r => r.id === id && r.owner === owner && r.scope === scope && r.inventory.hubId === hubId);
+      if (!record) throw new V2Error(404, "Pi inventory snapshot not found in this workspace.");
+      this.authority(owner, record.credentialDigest);
+      if (record.expiresAt <= this.now()) throw new V2Error(409, "Inventory handoff expired; read a new snapshot.");
+      if (record.connection) throw new V2Error(409, "Snapshot already approved; another recipient cannot be added.");
+      const connection = record.connection = { ...recipient, credentialDigest, approvedAt: this.iso(), approvalId: randomUUID(), nonces: [] };
+      return { handoffCode: `${id}.${digest(this.inventoryPayload(record, connection))}`, fingerprint: connection.fingerprint,
+        status: "prepared-locally-not-delivered" };
+    });
+  }
+  piInventoryStatus(owner: string, scope: string, hubId: string, id: string) {
+    return this.transaction(state => {
+      const record = state.piInventory?.find(r => r.id === id && r.owner === owner && r.scope === scope && r.inventory.hubId === hubId);
+      if (!record) throw new V2Error(404, "Pi inventory snapshot not found in this workspace.");
+      return { status: record.acknowledgement ? "recipient-acknowledged" : record.expiresAt <= this.now() ? "expired-not-acknowledged" :
+        record.connection ? "prepared-locally-not-delivered" : "not-approved", acknowledgedAt: record.acknowledgement?.acknowledgedAt ?? null };
+    });
+  }
+  private exchangePiInventory(record: InventoryHandoff, input: JacobRequest, localHubId: string | null) {
+    const connection = record.connection;
+    if (!localHubId || record.inventory.hubId !== localHubId || !connection || !verifyJacob(input, connection, this.now())) {
+      throw new V2Error(403, "Pi inventory recipient or Hub proof invalid.");
+    }
+    this.authority(record.owner, record.credentialDigest);
+    this.authority(record.owner, connection.credentialDigest);
+    if (record.expiresAt <= this.now()) throw new V2Error(409, "Inventory handoff expired; read a new snapshot.");
+    if (connection.acknowledgedAt || connection.nonces.length >= 32) throw new V2Error(409, "Inventory handoff closed; no replay accepted.");
+    const payload = this.inventoryPayload(record, connection);
+    const payloadDigest = digest(payload);
+    // Both request phases must prove possession of the exact approval code.
+    if (input.payloadDigest !== payloadDigest) throw new V2Error(409, "Exact inventory approval code required.");
+    if (input.operation === "receive") {
+      if (input.disposition) throw new V2Error(400, "Receive cannot include a disposition.");
+      connection.nonces.push(input.nonce);
+      connection.payloadDigest = payloadDigest;
+      return { payload, payloadDigest, status: "offered-not-acknowledged" };
+    }
+    if (connection.payloadDigest !== payloadDigest || input.disposition !== "inventory-reviewed") throw new V2Error(409, "Exact offered inventory acknowledgement required.");
+    connection.nonces.push(input.nonce);
+    connection.acknowledgedAt = this.iso();
+    record.acknowledgement = { handoffId: record.id, payloadDigest, recipientFingerprint: connection.fingerprint,
+      approvalId: connection.approvalId, acknowledgedAt: connection.acknowledgedAt,
+      response: { source: "Jacob local deterministic review", authority: "advisory-only", disposition: input.disposition } };
+    return { status: "recipient-acknowledged", acknowledgement: record.acknowledgement };
+  }
   bindJacob(owner: string, id: string, publicKey: string, credentialDigest: string | null) {
     const recipient = jacobKey(publicKey);
     return this.transaction(state => {
@@ -300,8 +384,10 @@ export class SpiderClawV2 {
   /** Independent recipient proof, not a relay bearer or browser-owner claim.
    * Receive offers bytes; only an exact digest acknowledgement records receipt.
    * No arbitrary source text, model output, paths or email cross this boundary. */
-  exchangeJacob(input: JacobRequest) {
+  exchangeJacob(input: JacobRequest, localHubId: string | null = null) {
     return this.transaction(state => {
+      const inventory = state.piInventory?.find(r => r.id === input.handoffId);
+      if (inventory) return this.exchangePiInventory(inventory, input, localHubId);
       const job = state.jobs.find(j => j.handoff?.approvalId === input.handoffId);
       const connection = job?.handoff?.connection as JacobConnection | undefined;
       if (!job || !connection || !verifyJacob(input, connection, this.now())) throw new V2Error(403, "Jacob recipient proof invalid, expired or replayed.");

@@ -14,7 +14,8 @@ vi.mock("../lib/relayHeartbeatV1.js", async original => ({
 
 // The existing session verifier is tested separately. These isolated API tests
 // exercise its verified-identity/admin boundary, not the database or live auth.
-vi.mock("../middleware/security.js", () => ({
+vi.mock("../middleware/security.js", async original => ({
+  ...await original<typeof import("../middleware/security.js")>(),
   requireAuth(req: Request, res: Response, next: NextFunction) {
     const tokens: Record<string, { owner: string; admin: boolean }> = {
       "Bearer fixture-owner": { owner: "owner@example.test", admin: true },

@@ -2,13 +2,14 @@ import { Router, type RequestHandler } from "express";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { z } from "zod";
-import { requireAuth, requireAdmin, getUserEmail } from "../middleware/security.js";
+import { requireAuth, requireAdmin, getUserEmail, requirePlatformAuth } from "../middleware/security.js";
 import { SpiderClawV2, V2Error, V2_POLICY } from "../lib/spiderclaw-v2.js";
 import { jacobRequest } from "../lib/spiderclaw-jacob.js";
 import { isGpReadSigningKeyConfigured } from "../services/gpRelayReadClient.js";
 import { readSpiderClawRelayManifest } from "../services/spiderclawRelayRead.js";
 import { ACTIVE_GP_BASE, isRelayTransportConnected, recoverExistingRelay, relayPersistence, relayState } from "../lib/guardianPosseRelay.js";
 import { heartbeatCustodySummary, heartbeatRecovery } from "../lib/relayHeartbeatV1.js";
+import { localInventoryHubId, readLocalPiInventory, requirePiTelemetryOwner } from "./pi-telemetry.js";
 
 const approval = z.object({ approved: z.literal(true) }).strict();
 const previewBody = z.object({ artifactIds: z.array(z.string().min(1)).min(1).max(3) }).strict();
@@ -96,12 +97,48 @@ const service = () => {
 };
 export default createSpiderClawV2Router(service);
 
+export function createSpiderClawPiInventoryRouter(service: () => SpiderClawV2, source = {
+  hubId: localInventoryHubId, read: readLocalPiInventory,
+}) {
+  const router = Router();
+  // Local platform sessions are not legacy email-only/spiderclaw V2 sessions.
+  // Apply these guards only to the exact inventory handlers.
+  const handle = (run: (req: Parameters<RequestHandler>[0], res: Parameters<RequestHandler>[1],
+    context: { owner: string; scope: string; hubId: string }) => Promise<void> | void): RequestHandler[] => [
+    requirePlatformAuth, requirePiTelemetryOwner, async (req, res) => {
+      try {
+        const scoped = req as typeof req & { platformEmail: string; piTelemetryOwnerId: string };
+        const hubId = source.hubId();
+        if (!hubId) throw new V2Error(503, "Pi inventory requires a configured local Mac Hub; no cloud fallback.");
+        await run(req, res, { owner: scoped.platformEmail.trim().toLowerCase(), scope: scoped.piTelemetryOwnerId, hubId });
+      } catch (error) {
+        res.status(error instanceof V2Error ? error.status : error instanceof z.ZodError ? 400 : 503)
+          .json({ error: error instanceof V2Error ? error.message : error instanceof z.ZodError ? "Invalid Pi inventory request." : "Local Pi inventory unavailable; no cloud fallback." });
+      }
+    },
+  ];
+  router.post("/preview", ...handle(async (req, res, { owner, scope, hubId }) => {
+    approval.parse(req.body);
+    res.status(201).json(await service().previewPiInventory(owner, scope, credential(req), () => source.read(scope, hubId)));
+  }));
+  router.post("/:id/recipient", ...handle((req, res, { owner, scope, hubId }) => {
+    const { publicKey } = z.object({ approved: z.literal(true), publicKey: z.string().min(1).max(1024) }).strict().parse(req.body);
+    res.status(201).json(service().approvePiInventory(owner, scope, credential(req), hubId, jobId.parse(req.params.id), publicKey));
+  }));
+  router.get("/:id/status", ...handle((req, res, { owner, scope, hubId }) => {
+    res.json(service().piInventoryStatus(owner, scope, hubId, jobId.parse(req.params.id)));
+  }));
+  return router;
+}
+export const spiderclawPiInventoryRouter = createSpiderClawPiInventoryRouter(service);
+
 // Only this exact route bypasses browser-owner authentication. Every request
 // proves possession of the separately human-pinned recipient Ed25519 key.
-export function createSpiderClawJacobRouter(service: () => SpiderClawV2) {
+export function createSpiderClawJacobRouter(service: () => SpiderClawV2, hubId = localInventoryHubId) {
 const router = Router();
 router.post("/vgs/spiderclaw-v2/jacob/exchange", (req, res) => {
-  try { res.json(service().exchangeJacob(jacobRequest.parse(req.body))); }
+  res.set("Cache-Control", "private, no-store");
+  try { res.json(service().exchangeJacob(jacobRequest.parse(req.body), hubId())); }
   catch (error) {
     res.status(error instanceof V2Error ? error.status : error instanceof z.ZodError ? 400 : 503)
       .json({ error: error instanceof V2Error ? error.message : "Jacob exchange unavailable or invalid." });

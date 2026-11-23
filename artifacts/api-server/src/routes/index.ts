@@ -1740,6 +1740,9 @@ import cybersecuritySourcesRouter from "./cybersecurity-sources.js";
 protectedRouter.use("/otcomply/intelligence/cybersecurity-sources", cybersecuritySourcesRouter);
 protectedRouter.use("/project-file-governance", projectFileGovernanceRouter);
 protectedRouter.use("/guardian-governor", guardianGovernorRouter);
+// Local platform sessions use the inventory-specific owner gate, not legacy auth.
+import { spiderclawPiInventoryRouter } from "./spiderclaw-v2.js";
+router.use("/vgs/spiderclaw-v2/pi-inventory", spiderclawPiInventoryRouter);
 router.use(protectedRouter);
 
 // ── ClaraNotes — Clinical Documentation AI ────────────────────────────────────

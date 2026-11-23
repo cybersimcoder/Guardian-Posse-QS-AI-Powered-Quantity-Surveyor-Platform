@@ -25,6 +25,7 @@ import {
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
 import { spiderclawJacobRouter } from "./routes/spiderclaw-v2.js";
+import { isLocalPiInventoryPath } from "./lib/spiderclaw-pi-inventory.js";
 import { VG2_RUN_JSON_BODY_LIMIT } from "./routes/verigate-squared.js";
 import { WebhookHandlers } from "./webhookHandlers";
 import { requireApiKey, verifyPlatformToken, verifyToken, guardLocalOperatorToken, isVerifiedLocalOperatorRequest } from "./middleware/security.js";
@@ -831,7 +832,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (PLATFORM_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
-  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0]) || isLocalGovernorAuthPath(req.originalUrl)) {
+  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0]) || isLocalGovernorAuthPath(req.originalUrl) || isLocalPiInventoryPath(req.method, req.originalUrl)) {
     return next();
   }
   // These exact metadata-only readiness probes are public and must work on an
@@ -932,7 +933,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (PLATFORM_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
-  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0]) || isLocalGovernorAuthPath(req.originalUrl)) {
+  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0]) || isLocalGovernorAuthPath(req.originalUrl) || isLocalPiInventoryPath(req.method, req.originalUrl)) {
     return next();
   }
   if (isOfflineReadinessProbe(req.method, req.originalUrl)) {

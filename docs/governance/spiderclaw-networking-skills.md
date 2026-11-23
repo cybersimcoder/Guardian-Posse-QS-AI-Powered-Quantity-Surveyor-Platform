@@ -196,3 +196,43 @@ No acknowledgement means delivery is not established. If a reply is lost after
 acknowledgement, inspect the Hub's retained acknowledgement; do not infer failure
 or repeat execution. Original preparation seals are retained inside the current
 sealed handoff, with a separate sealed receiver acknowledgement.
+
+## Passive Pi inventory for Jacob
+
+In the local Mac Hub, open **VeriGate Sovereign Bridge → SpiderClaw →
+Passive Pi inventory**. Sign into the workspace and approve the read. This
+reads the Hub's existing accepted Ed25519 telemetry records for active,
+workspace-bound keys only. It does not read neighbor tables or IP addresses,
+collect traffic, probe devices, pull cloud records, or fall back to unsigned
+telemetry. It uses the existing V2 private state and the local Hub database;
+an unavailable source is reported as unavailable, not as an empty fleet.
+
+- **Identity:** Each named Pi requires an unambiguous active enrollment and
+  a matching Hub-verified receipt with the appropriate signed role. Enrollment
+  without a receipt and missing or conflicting identity are shown separately.
+- **Observation:** Each verified receipt shows its reference and signed issue,
+  Hub receipt, and verification times. Freshness uses both issue and receipt
+  time (150 seconds); delayed spool delivery cannot make an old observation
+  fresh. A historical receipt does not prove current presence, LAN adjacency,
+  physical location, or which hardware was used.
+- **Handoff:** In Jacob, show the session recipient key. In SpiderClaw, paste
+  that public key and approve the exact snapshot. Compare the displayed
+  recipient fingerprint with Jacob's. Copy the full inventory code into Jacob,
+  enter the approved Hub API URL, and approve receipt. The code pins the exact
+  snapshot, workspace scope and recipient; an ordinary findings ID is not
+  enough. The snapshot expires for delivery after two minutes. The native
+  result labels stale observations and updates freshness as time passes.
+- **Custody:** Preparation is not delivery. Use **Check acknowledgement** to
+  see whether Jacob retained the snapshot and acknowledged the exact digest.
+  Only sanitized metadata is retained in V2 local state and the Jacob inbox;
+  no addresses or raw telemetry cross the handoff. No enrollment, command,
+  repair, model, or relay authority is granted.
+
+| Target | Fixture result | Approved physical-device result |
+| --- | --- | --- |
+| Pi 1 Sovereign (`pi1-sovereign`) | Matching key and role; fresh receipt shown | Not witnessed |
+| Pi 2 Pen Testing (`pi2-pentesting`) | Separate matching key and role; delayed signed receipt shown as historical | Not witnessed |
+
+On approved hardware, record each Pi's node ID, enrolled key ID, receipt
+reference, issue/receipt times and local Jacob acknowledgement separately.
+Use only existing telemetry; do not probe or reenroll a device for this check.

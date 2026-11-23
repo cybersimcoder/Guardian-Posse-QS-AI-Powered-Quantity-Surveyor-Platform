@@ -71,3 +71,15 @@ prevent the actual route guard from producing its intended denial.
 across both decoration passes, and conditional on the router being enabled.
 Verify missing/invalid credentials are denied before storage access and preserve
 the independent command, campaign and native-installation acceptance gates.
+
+Local platform account tokens and legacy email-based SpiderClaw V2 tokens
+are not interchangeable. A new local evidence view may reuse the paired
+recipient exchange without inheriting the legacy owner-route middleware.
+
+**Why:** A fixture built with a legacy token can pass while a real Mac Hub
+operator's platform token is rejected before workspace resolution.
+
+**How to apply:** Test with the actual local token format and two distinct
+account subjects sharing the same email. Put the exact owner-scoped handlers
+ahead of legacy catch-alls, and keep recipient-key exchange separate from
+operator sign-in. Do not expand the exception to the whole bridge.

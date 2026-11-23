@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiHeaders, getApiBase, getStoredToken } from "@/lib/api";
 import { ShieldCheck, RefreshCw, Square, FileCheck2 } from "lucide-react";
 import { RelayRecoveryPanel } from "./RelayRecoveryPanel";
+import { SpiderClawPiInventory } from "./SpiderClawPiInventory";
 
 type Artifact = { id: string; path: string; digest: string };
 type Manifest = { id: string; version: number; manifestDigest: string; artifacts: Artifact[]; approvedAt: string; expiresAt: string };
@@ -91,6 +92,7 @@ export function SpiderClawV2() {
       <p className="mt-3 text-sm text-slate-400">Preserves v1 Networking Agent, Mac Hub and Pi roles. Verify explicitly approved code without uploading source. This is not capital-growth or trading execution, certification, or prevention of copying by a privileged user.</p>
       {!token && <p className="mt-4 rounded-lg bg-amber-950/40 p-3 text-sm text-amber-200" data-testid="status-spiderclaw-signed-out">Sign in to inspect owner-scoped jobs. Administrator authorization is required for operations.</p>}
       <RelayRecoveryPanel token={token} />
+      {token && <SpiderClawPiInventory key={token} token={token} />}
       <div role="status" aria-live="polite" className="mt-3 text-xs text-slate-400" data-testid="status-spiderclaw-freshness">{lastRead ? `Last refreshed ${lastRead} · polls every 4 seconds${error ? " · stale / refresh failed" : ""}` : token ? "Awaiting authenticated integrity service…" : "No owner data loaded."}</div>
       {error && <p role="alert" data-testid="error-spiderclaw" className="mt-3 break-words rounded-lg border border-red-900 bg-red-950/30 p-3 text-sm text-red-200">{error}</p>}
       {token && <button data-testid="button-spiderclaw-refresh" className={`${control} mt-3`} disabled={busy} onClick={() => {

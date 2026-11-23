@@ -1,6 +1,6 @@
 {
   "schema": "gp.defense-test-source.v1",
-  "sourceSha256": "97d0f3c39d4f5c450c0bd99ff426da1903da2b515376444cf199af6dd33a077c",
+  "sourceSha256": "78d0f1f828d11137cb64ea030effe3a62fa76332c0665082e7d567683b46a8bf",
   "files": [
     {
       "path": "artifacts/api-server/scripts/api-build-input-digest.ts",
@@ -76,7 +76,7 @@
     },
     {
       "path": "lib/api-client-react/src/local-operator.ts",
-      "sha256": "ae79805250c9578fc5606e501384696c04b0d71ae85e20c17950ce1b94300add"
+      "sha256": "67f7ed293b855fed06966441b4fa82348be5f310100d2de847d49b5ed87039d7"
     },
     {
       "path": "scripts/qualification/defense-case-checks.sh",

@@ -205,12 +205,13 @@ const CONNECTIONS = [
   {
     icon: <Network className="w-5 h-5" />,
     color: 'red',
-    name: 'Pi Network Scanner',
-    what: 'Inside-LAN view of your Pi fleet',
-    how: 'Scans ARP presence, open ports, subnet traffic from inside your network.',
+    name: 'Passive Pi Inventory',
+    what: 'SpiderClaw evidence · Jacob desktop review',
+    how: 'With your approval, SpiderClaw reads signed Pi telemetry already retained by your local Hub. Jacob reviews the approved snapshot and separates enrolled identity from fresh or stale observations. No scanning, packet capture, commands, or cloud sync. Tested with fixtures; neither physical Pi was witnessed.',
     keyPrompt: null,
     keyExample: null,
-    optional: false,
+    optional: true,
+    custody: 'The Hub records the approved snapshot and Jacob’s acknowledgement separately.',
   },
   {
     icon: <Eye className="w-5 h-5" />,
@@ -812,7 +813,7 @@ export default function Home() {
 
               <div className="mt-auto flex items-center gap-2 text-xs text-white/30 font-mono">
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-500/60" />
-                Every action through this connection is sealed in your audit chain.
+                {('custody' in conn && conn.custody) || 'Every action through this connection is sealed in your audit chain.'}
               </div>
             </motion.div>
           </div>

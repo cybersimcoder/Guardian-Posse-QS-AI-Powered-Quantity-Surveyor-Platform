@@ -37,6 +37,49 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("SpiderClaw V2 bridge controls", () => {
+  it("reads passive Pi evidence only after consent and separates approval from acknowledgement", async () => {
+    const upstream = vi.mocked(fetch).getMockImplementation()!;
+    const capturedAt = new Date().toISOString();
+    const handoffCode = "fixture-id.fixture-digest";
+    vi.mocked(fetch).mockImplementation((url, init) => {
+      const input = String(url);
+      if (input.endsWith("/pi-inventory/preview")) {
+        expect(JSON.parse(String(init?.body))).toEqual({ approved: true });
+        return response({ id: "fixture-id", expiresAt: new Date(Date.now() + 120_000).toISOString(), workspaceScope: "fixture-workspace",
+          inventory: { source: "local-hub-verified-pi-telemetry", hubId: "fixture-hub", capturedAt, observations: [
+            { nodeId: "pi1-sovereign", label: "Pi 1 Sovereign", identity: "verified-enrolled", observation: {
+              keyId: "pi1-key", receiptHash: "1".repeat(64), issuedAt: capturedAt, receivedAt: capturedAt, verifiedAt: capturedAt,
+              freshUntil: new Date(Date.now() + 149_000).toISOString(),
+            } },
+            { nodeId: "pi2-pentesting", label: "Pi 2 Pen Testing", identity: "not-verified", observation: null },
+          ] },
+        }, 201);
+      }
+      if (input.endsWith("/pi-inventory/fixture-id/recipient")) {
+        expect(JSON.parse(String(init?.body))).toEqual({ approved: true, publicKey: "fixture-public-key" });
+        return response({ handoffCode, fingerprint: "fixture-fingerprint", status: "prepared-locally-not-delivered" }, 201);
+      }
+      if (input.endsWith("/pi-inventory/fixture-id/status")) return response({ status: "recipient-acknowledged", acknowledgedAt: capturedAt });
+      return upstream(url, init);
+    });
+    render(<SpiderClawV2 />);
+    const read = screen.getByRole("button", { name: "Read local Pi inventory" }) as HTMLButtonElement;
+    expect(read.disabled).toBe(true);
+    expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/pi-inventory"))).toBe(false);
+    fireEvent.click(screen.getByLabelText("I approve reading signed Pi inventory in this workspace."));
+    fireEvent.click(read);
+    expect(await screen.findByText("Pi 1 Sovereign")).toBeTruthy();
+    expect(screen.getByText("Pi 2 Pen Testing").parentElement?.textContent).toMatch(/Identity not verified/);
+    const approve = screen.getByRole("button", { name: "Approve Jacob handoff" }) as HTMLButtonElement;
+    fireEvent.change(screen.getByLabelText("Intended Jacob session public key"), { target: { value: "fixture-public-key" } });
+    expect(approve.disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText("I approve sharing this exact snapshot with this Jacob session only."));
+    fireEvent.click(approve);
+    expect(await screen.findByDisplayValue(handoffCode)).toBeTruthy();
+    expect(screen.getByText("Prepared locally · not delivered")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Check acknowledgement" }));
+    expect(await screen.findByText(`Jacob acknowledged this snapshot at ${capturedAt}`)).toBeTruthy();
+  });
   it("does not query owner data while signed out", () => {
     token = null; render(<SpiderClawV2 />);
     expect(screen.getByTestId("status-spiderclaw-signed-out").textContent).toMatch(/Sign in/);
