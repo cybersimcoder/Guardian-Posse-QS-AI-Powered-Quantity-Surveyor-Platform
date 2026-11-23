@@ -5702,3 +5702,73 @@ mtime_ms = 1795389047615
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58c233ab-fdca-4056-bc84-88ee569fe376/7f15985c-db69-4114-b48e-ab7f38c77156"
 storage_version_token = "1795389062458041"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "UiCr31fXHveftMpZTCQ7P"
+uri = "file://generated-artifacts/gp-connected-forecast/Guardian_Posse_Connected_December_Forecast.xlsx"
+type = "table"
+title = "Editable connected-service forecast"
+description = "Preserved original formulas plus household/SMB scenarios, costs, capacity, cash flow, sensitivity and evidence register. Private review."
+logical_id = "2df83e0f-25ba-44ae-9997-2cd006116ef3"
+content_hash = "sha256:845e2d37afab85fbdb7f8dfe1dcd4d77b585d349390ed36133ac7dad522f57d2"
+size = 55361
+mtime_ms = 1795404207528
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2df83e0f-25ba-44ae-9997-2cd006116ef3/21581bc9-f30d-4fd9-ab05-ca21e937bdc2"
+storage_version_token = "1795404252642291"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "VRkFD6R4Y4-keshHyolV3"
+uri = "file://generated-artifacts/gp-connected-forecast/Guardian_Posse_Connected_Financials.pdf"
+type = "pdf"
+title = "Financial forecast and pricing"
+description = "Readable forecast summary, hardware budgets, proposed pricing, margin warnings and dated vendor references."
+logical_id = "b78a1aef-7e47-4a8c-b966-b7243118b7ea"
+content_hash = "sha256:8a173e94abd13258d8c406bcc5a4eaa42873580f293fdf18edf43c3f81850a8a"
+size = 9819
+mtime_ms = 1795404207736
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b78a1aef-7e47-4a8c-b966-b7243118b7ea/25ff255c-5aaa-41c6-9602-12c4e583f431"
+storage_version_token = "1795404253230561"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "MZO_r5q2LTyzdvs2EFYKa"
+uri = "file://generated-artifacts/gp-connected-forecast/Guardian_Posse_December_Service_Calendar.pdf"
+type = "pdf"
+title = "Updated December service calendar"
+description = "December engagement milestones and conditional household/SMB rollout with monthly financials and capacity."
+logical_id = "43223a5f-c379-477e-8357-d08ff7cf5e1e"
+content_hash = "sha256:f3b4ad7499db4c77ae5bc37013ee2ceedb5fe9f4b96697a2c37bf7322af732bb"
+size = 7186
+mtime_ms = 1795404207748
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/43223a5f-c379-477e-8357-d08ff7cf5e1e/e602f99a-9e0b-454b-aaac-39895f5345d6"
+storage_version_token = "1795404253764617"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "SHr_dfEvrvdWXAHZ_zn8L"
+uri = "file://generated-artifacts/gp-connected-forecast/Guardian_Posse_Private_Capabilities.docx"
+type = "word_document"
+title = "Editable private capabilities statement"
+description = "Evidence-classified scope, nuclear and security boundaries, prospective credentials and release gates."
+logical_id = "03f7cc51-f956-41f1-ad62-6e5c3593fff3"
+content_hash = "sha256:20113456f53fddba19edb8393e0424196bfadc15dc93c13da71727a16d180eda"
+size = 40165
+mtime_ms = 1795404207712
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/03f7cc51-f956-41f1-ad62-6e5c3593fff3/1e6ee1d0-a1bc-4d9f-8a13-17f674e743c3"
+storage_version_token = "1795404254284762"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "dcUxkNRjQy32J3ZMj7fUQ"
+uri = "file://generated-artifacts/gp-connected-forecast/Guardian_Posse_Private_Capabilities.pdf"
+type = "pdf"
+title = "Private capabilities statement PDF"
+description = "Green/yellow review edition; not approved for public distribution."
+logical_id = "0ce88ccc-2d0b-485d-a5e4-ddaaeca15e81"
+content_hash = "sha256:3e616a51583b44ced551d5649170e24eddd0870103327fc3838bef6d8d7d69cb"
+size = 8534
+mtime_ms = 1795404207688
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0ce88ccc-2d0b-485d-a5e4-ddaaeca15e81/a990dfc6-d53e-4549-9a18-01cb6e1f5049"
+storage_version_token = "1795404254793577"
+content_type = "application/pdf"
