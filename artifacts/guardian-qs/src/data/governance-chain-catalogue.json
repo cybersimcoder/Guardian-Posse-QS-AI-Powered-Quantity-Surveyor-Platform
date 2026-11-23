@@ -744,19 +744,6 @@
       "requiresContext": false
     },
     {
-      "id": "ai-governance-evidence:CmmcEvidence",
-      "name": "Cmmc Evidence — AI Governance Evidence",
-      "path": "/ai-governance-evidence/cmmc-l2",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "CmmcEvidence",
-      "source": "artifacts/ai-governance-evidence/src/pages/CmmcEvidence.tsx",
-      "category": "governance",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardianposse-grid:CmmcReadiness",
       "name": "Cmmc Readiness — Guardian Posse PCM^RTOS",
       "path": "/guardianposse-grid/cmmc",
@@ -1276,32 +1263,6 @@
       "category": "governance",
       "evidenceBasis": "source-reference",
       "external": false,
-      "requiresContext": false
-    },
-    {
-      "id": "ai-governance-evidence:EvidenceCollectionCenter",
-      "name": "Evidence Collection Center — AI Governance Evidence",
-      "path": "/ai-governance-evidence/evidence-collection-center",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "EvidenceCollectionCenter",
-      "source": "artifacts/ai-governance-evidence/src/pages/EvidenceCollectionCenter.tsx",
-      "category": "governance",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
-      "id": "ai-governance-evidence:EvidenceHubCenter",
-      "name": "Evidence Hub Center — AI Governance Evidence",
-      "path": "/ai-governance-evidence/evidence-hub",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "EvidenceHubCenter",
-      "source": "artifacts/ai-governance-evidence/src/pages/EvidenceHubCenter.tsx",
-      "category": "governance",
-      "evidenceBasis": "source-reference",
-      "external": true,
       "requiresContext": false
     },
     {
