@@ -1281,6 +1281,7 @@ export default function Hub() {
               Guardian Posse Ecosystem · AI Governance · AI Compliance
             </p>
             <h1 className="gp-forest-display text-4xl sm:text-6xl lg:text-[3.4rem] font-bold text-white leading-[1.04] max-w-3xl">
+              <Trefoil size={48} className="inline-block !h-[0.85em] !w-[0.85em] mr-3 align-[-0.04em] text-[#f4d35e]" />
               Start a Nuclear Waste Management project. Bring your data.{" "}
               <span className="gp-forest-gold italic">On Prem or Cloud available.</span>
             </h1>
