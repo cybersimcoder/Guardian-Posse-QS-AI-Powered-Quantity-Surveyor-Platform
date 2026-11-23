@@ -24,6 +24,20 @@ lower on a landing page is acceptable when it improves the customer journey.
 MARSSIM/MARSAME-aware customers, cybersecurity services and households, without
 removing green or redesigning Jacob.
 
+The user reiterated that branding is critical: establish a common yellow/green
+branding and readable-text baseline across platforms, including customer-facing
+financial documents. This is a shared acceptance requirement, not an optional
+cosmetic finish.
+
+**Why:** The user explicitly repeated the need for “a baseline across platforms”
+and “a baseline for branding and readable text.”
+
+**How to apply:** Reuse approved Jacob/LSOA identity and common color,
+typography and hierarchy rules across app and document outputs. Preserve customer
+white-label identities, and keep brand yellow/green distinct from operational
+warning/success meanings. Document consistency must not wait for every app's
+visual rollout.
+
 **How to apply:** Work backward from a complete customer journey and its
 requirements. Implement independent workstreams in parallel, then verify their
 integration. Do not confuse this planning approach with neural-model training.
