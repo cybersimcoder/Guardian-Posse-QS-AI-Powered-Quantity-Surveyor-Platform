@@ -22,3 +22,14 @@ and white-label offerings should justify shared overhead, while household offers
 cover their own hardware and service costs. Treat suggested prices and benefit
 examples as scenarios until approved and measured. Do not imply that approval
 of the commercial direction qualifies the underlying product.
+
+Extend the existing December-start P&L for data-center scenarios. Lead with
+Nucleus PCM compression and a metered electricity-to-USD metric. Google Cloud
+bare metal networking is an optional path, not a deployment commitment.
+
+**Why:** The user prioritized compression and trackable power savings over
+other product benefits without replacing the existing customer forecast.
+
+**How to apply:** Compare matched-workload kWh at the same facility boundary
+using the avoidable tariff. Deduct incremental cloud costs and distinguish
+forecast savings, finance-approved savings, and cash collected.

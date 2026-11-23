@@ -5842,3 +5842,17 @@ mtime_ms = 1795435719234
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/661f45a2-a7a7-465f-b1eb-036b800360c6/0f50ce17-e784-4bec-801f-7289fb373275"
 storage_version_token = "1795435748017462"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "x89-TP-OUaO3oAQ2wFjVZ"
+uri = "file://generated-artifacts/gp-excel-companion/Guardian_Posse_December_Start_PnL_Nucleus_PCM.xlsx"
+type = "table"
+title = "December Start P&L — Nucleus PCM Savings"
+description = "Existing forecast plus a Nucleus PCM compression and metered power scenario, optional Google Cloud costs, and 10% pricing comparison."
+logical_id = "5c4b6cd7-4b22-46c7-a2a8-b30faa821d93"
+content_hash = "sha256:72b3ee2efdaa55c7dd5f0d4c3d8625b664b8d5fd82c1ab754eab43f89b386741"
+size = 36566
+mtime_ms = 1795442598389
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5c4b6cd7-4b22-46c7-a2a8-b30faa821d93/76ea72bb-406c-4930-bb20-87bb9a6a0e74"
+storage_version_token = "1795442642918142"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
