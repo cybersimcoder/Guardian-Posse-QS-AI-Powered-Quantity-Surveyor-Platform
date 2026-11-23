@@ -99,7 +99,7 @@ jobs:
 
   macos-arm64:
     name: Build LSOA macOS Apple Silicon package
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 35
     steps:
       - name: Checkout
