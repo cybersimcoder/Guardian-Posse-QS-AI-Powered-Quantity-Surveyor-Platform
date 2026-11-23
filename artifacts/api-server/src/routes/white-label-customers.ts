@@ -11,6 +11,7 @@ import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage.
 import { whiteLabelRegistryReady } from "./white-label-registry.js";
 import { registerWhiteLabelLaunchRoutes } from "./white-label-launch.js";
 import { registerSecureCommsEnrollmentRoutes } from "./secure-comms-enrollment.js";
+import { registerCustomerCommunications } from "./customer-communications.js";
 import { registerWhiteLabelPackageRoutes } from "./white-label-package.js";
 import { BackendUnavailableError, recoverableReadiness } from "../lib/recoverableReadiness.js";
 
@@ -609,6 +610,7 @@ router.get("/white-label-customers/:slug/logo", async (req: Request, res: Respon
 
 registerWhiteLabelLaunchRoutes(router, { identityFor, authenticatedMember, requireSuperuser, ready });
 registerSecureCommsEnrollmentRoutes(router, { identityFor, authenticatedMember, requireSuperuser, ready });
+registerCustomerCommunications(router, { authenticatedMember });
 registerWhiteLabelPackageRoutes(router, { authenticatedMember, requireSuperuser, ready });
 
 export default router;

@@ -1277,6 +1277,10 @@ paths:
         "401": { description: CRM sign-in required }
         "502": { description: Calendly could not supply the requested page }
         "503": { description: Online Calendly connection unavailable in this runtime }
+  /white-label-customers/{slug}/communications:
+    $ref: "./customer-communications.yaml#/paths/directory"
+  /white-label-customers/{slug}/communications/{projectId}:
+    $ref: "./customer-communications.yaml#/paths/workspace"
   /secure-comms/platform/enrollments:
     get:
       operationId: getPlatformSecureCommsEnrollments

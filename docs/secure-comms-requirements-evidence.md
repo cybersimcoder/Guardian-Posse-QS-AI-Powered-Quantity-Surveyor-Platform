@@ -1,7 +1,7 @@
 # White-label communications: requirements and evidence register
 
 Review date: 2026-11-22 (America/Chicago).
-Status: initial requirements investigation, not release acceptance.
+Status: dated applicability and shared-responsibility register; not a CUI assessment or provider qualification.
 Admission decision: **NON-CUI ONLY; CUI NOT AUTHORIZED.**
 
 ## Evidence labels
@@ -19,10 +19,12 @@ Admission decision: **NON-CUI ONLY; CUI NOT AUTHORIZED.**
 | DFARS 252.204-7012 | User previously confirmed DFARS applicability. Paragraph (b)(2)(i) references the NIST revision effective at solicitation or authorized by the contracting officer. That contractual question is distinct from CMMC's incorporated Rev. 2 baseline. | Contract owner and contracting officer; operator for implementation | Exact clause edition, solicitation date, modifications and applicable deviation/authorization |
 | External cloud handling covered defense information | 7012(b)(2)(ii)(D) requires FedRAMP Moderate-equivalent security plus compliance with (c)–(g). A provider name, account domain or TLS connection does not establish this. | Contractor and contracted cloud provider | Exact offering, authorization/equivalency package, feature boundary and enforceable incident/forensic obligations |
 | Federal system operated on government's behalf | 7012(b)(1) distinguishes this case and references 252.239-7010 for cloud services. Do not apply the nonfederal-system model indiscriminately. | Government authorizing official and contract owner | Operating relationship, contract requirements and system authorization |
-| DFARS 7019/7020/7021 | Detailed current clause review remains pending. Do not infer these clauses or an assessment status from 7012 alone. | Contract owner | Actual incorporated clauses, applicable assessment and reporting obligations |
+| DFARS 7019/7020/7021 | 7019 requires current applicable assessment scores for award consideration (generally at most three years unless solicitation requires less); 7020 addresses government assessment access and subcontract requirements; 7021 requires the specified CMMC status throughout performance and applicable flowdown. Do not infer incorporation or status from 7012 alone. | Contract owner | Actual incorporated clauses, edition, assessment scope, SPRS/CMMC status and current affirmation |
 | DOE CUI | DOE's published CUI order describes contract-incorporated Contractor Requirements Documents. Nuclear subject matter alone does not establish this contractual applicability. | DOE/site contract owner and information owner | Current applicable order/CRD, contract incorporation and category/dissemination instructions |
-| Nuclear-specific restrictions | UCNI, safeguards information, classified information, export restrictions and licensee cybersecurity requirements need separate applicability decisions. This workflow admits none of those categories. | Information owner, site/licensee security authority and contract owner | Classification/category determination and exact applicable DOE/NRC requirements; authoritative detailed review pending |
-| Box | Government marketplace identifies product F1212191840A; vendor page currently describes Class D (High). This establishes neither this customer's licensed configuration nor authorization for GP's adjacent email/video services. | Procurement and provider; operator for tenant configuration | Current official transition rules, exact package/features, customer eligibility, quote, tenant boundary and shared responsibilities |
+| DOE UCNI | 10 CFR 1017 protects specified nuclear design/security information; applicability follows authorized access and the information, not whether a vendor markets itself as nuclear. UCNI is blocked here. | Information owner and authorized DOE/site security officials | Applicable information category, authorized individuals, need-to-know and required handling measures |
+| NRC safeguards information | 10 CFR 73.21 applies to persons producing, receiving or acquiring safeguards information; 73.22/73.23 specify measures according to category. SGI is blocked here. | Licensee/certificate holder and information custodian | Category decision and applicable protection system; not inferred from CMMC |
+| NRC cybersecurity | 10 CFR 73.54 addresses covered licensee safety, security, emergency-preparedness and supporting digital systems; it is not a blanket requirement for every nuclear business document. It includes plan, training, incident/recovery and record obligations. | Covered licensee and site system owner | License/site applicability, approved plan and system impact analysis before any connection |
+| Box | Government marketplace identifies product F1212191840A; current Class D terminology is corroborated by the FedRAMP classification page. Classes do not map one-to-one to system impact; the actual package and services still govern. This establishes neither this customer's licensed configuration nor authorization for GP's adjacent email/video services. | Procurement and provider; operator for tenant configuration | Exact package/features, customer eligibility, quote, tenant boundary and shared responsibilities |
 
 ## Sources inspected
 
@@ -38,6 +40,24 @@ Admission decision: **NON-CUI ONLY; CUI NOT AUTHORIZED.**
 4. [Box government marketplace entry](https://www.fedramp.gov/marketplace/products/F1212191840A).
 5. [Box FedRAMP description](https://www.box.com/fedramp):
    vendor explanation, not the customer's authorization package or commercial quote.
+6. [32 CFR 170.19](https://www.ecfr.gov/current/title-32/section-170.19):
+   assessment assets, external providers and cloud scoping. Security-protection
+   assets are not automatically out of scope just because they do not retain CUI.
+7. [NIST SP 800-171 Rev. 3](https://csrc.nist.gov/pubs/sp/800/171/r3/final):
+   publication exists and is intended for agency contractual vehicles; its
+   publication does not silently replace CMMC's incorporated Rev. 2 baseline.
+8. [DFARS 7019](https://www.acquisition.gov/dfars/252.204-7019-notice-nistsp-800-171-dod-assessment-requirements.),
+   [7020](https://www.acquisition.gov/dfars/252.204-7020-nist-sp-800-171dod-assessment-requirements.),
+   [7021](https://www.acquisition.gov/dfars/252.204-7021-contractor-compliance-cybersecurity-maturity-model-certification-level-requirements.):
+   fetched current published provisions, including assessment, performance and flowdown distinctions.
+9. [10 CFR 1017](https://www.ecfr.gov/current/title-10/part-1017),
+   [10 CFR 73.21](https://www.ecfr.gov/current/title-10/section-73.21),
+   [10 CFR 73.54](https://www.ecfr.gov/current/title-10/section-73.54):
+   inspected applicability and protection requirements. This is not an assessment
+   of an unidentified facility or contract.
+10. [FedRAMP certification classes](https://www.fedramp.gov/2026/providers/start/class/):
+    current government terminology and warning that a commercial cloud offering
+    is generally only a component of a federal system, not that entire system.
 
 ## Initial implementation findings
 
@@ -91,6 +111,44 @@ revocation, retention/deletion, failure handling and disconnect/reconnect.
 Provider acceptance is not recipient delivery; signaling is not a completed
 video session; checksum integrity is not a signature or compliance assessment.
 
-No service purchase, third-party send, CUI upload or POA&M work is authorized
-by this investigation. External test sends require explicit recipient/content
-authorization, including any proposed send-to-self exercise.
+## Exact deployment evidence gaps and responsibility allocation
+
+| Boundary | Evidence available | Missing evidence / accountable owner |
+| --- | --- | --- |
+| Customer instance | Server-verified membership, project binding and saved branding in source; user-confirmed organization model | GP deployment operator: actual customer instance URL/DNS, deployed revision and acceptance; a preview link is not this evidence |
+| Google VM/hosting | Recorded API promotion and rollback rehearsal in the existing deployment report | GP infrastructure owner: exact project/account, service SKU/features, region, networking, hardening, patching, backup/restore and current workload readback |
+| Cloud control inheritance | Earlier responsibility matrix, all inheritance fields unasserted | GP assurance owner + Google: exact provider CRM revision and boundary, applicable authorization/equivalency package, exclusions, subprocessors and contract clauses |
+| Identity | Existing server-verified Clerk email, scoped active membership; no platform-token or admin override | GP identity owner + customer admin: qualified tenant, identity lifecycle/MFA policy and evidence; customer owns invitations/disablement and periodic access review |
+| Message custody | Per-workspace/project AES-256-GCM key derivation and AAD, content encrypted before PostgreSQL persistence | GP key/database operator: key escrow/recovery/rotation procedure, validated module evidence if required, DB/backups support access and residency; no FIPS validation claimed |
+| Email | Owner-bound Gmail adapter; only tracked outbound IDs can be read back; no general inbox import | Mailbox owner + GP: exact Workspace/Gmail offering, contractual boundary and permissions. Connected account currently lists send and add-on scopes, not general inbox read scope; profile/readback may fail closed |
+| Messenger | Application delivery/read receipts between approved active members of one bound project | GP application operator: deployed multi-session acceptance; customer: classification, exact recipients and authorizations. Server-mediated encryption is not end-to-end encryption |
+| Video | Native browser WebRTC and encrypted project-scoped offer/answer; no recording, STUN or TURN service configured | GP/media operator: cross-network relay qualification, browser/device matrix and live customer acceptance. Client revocation stops cooperative clients after polling; it cannot forcibly recall media already sent or control modified clients |
+| Retention/audit | Expiry checked on access; hourly cleanup and explicit maintenance script; content-free project audit metadata | GP operations: scheduled process health, backup/provider deletion controls and audit exports. Customer: retention selection, legal holds outside this pilot. Local deletion is not provider deletion, WORM storage or signed audit integrity |
+| Contracts/subprocessors | No exact customer agreement or provider authorization package examined | GP procurement + customer contract owner: clause editions, data categories, incident/reporting/forensics terms, support personnel and subprocessor inventory |
+
+No row grants inherited compliance. Non-CUI can still include FCI or other
+contractually restricted information; this pilot is not automatic authorization
+for those uses. Tests use non-sensitive synthetic content only.
+
+## Box qualification and cost decision
+
+Box remains an evaluated content-management candidate, not an installed email,
+messenger or video transport. Do not silently substitute commercial Box for its
+government-qualified offering or extend its authorization to GP's entire stack.
+Before selection, procurement must obtain the exact eligible government SKU,
+tenant/features/regions, authorization package, customer configuration duties,
+external collaboration restrictions, support/subprocessor terms and DFARS
+incident/forensic obligations where applicable.
+
+No binding quote or government SKU price was supplied or verified. Cost is
+**unknown, not zero**. No purchase is approved. Require a written total covering
+minimum seats, annual commitment, government entitlement, required security/
+governance/key-management add-ons, storage/transfer limits, API usage, migration,
+support and renewal terms. Generic public seat prices cannot establish that total.
+Keep it separate from Google hosting, communications relay/usage and GP's own
+service/operator costs; do not consume an approved budget by assumption.
+
+No third-party send, CUI upload or POA&M work is authorized by this investigation.
+External test sends require explicit recipient/content authorization, including
+send-to-self. See `customer-communications-verification.md` for measured checks
+and remaining provider/hardware qualification gaps.

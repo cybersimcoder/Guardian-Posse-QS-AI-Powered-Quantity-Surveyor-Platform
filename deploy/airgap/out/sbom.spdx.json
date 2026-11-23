@@ -3,13 +3,13 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "verification-enclave-source-sbom",
-  "documentNamespace": "urn:kojie:sbom:source:1795400969392",
+  "documentNamespace": "urn:kojie:sbom:source:1795406156509",
   "creationInfo": {
-    "created": "2026-11-23T02:29:29.392Z",
+    "created": "2026-11-23T03:55:56.509Z",
     "creators": [
       "Tool: enclave-source-sbom"
     ],
-    "comment": "SOURCE / dependency SBOM generated from the repo + node_modules. Scope: workspace packages and their direct runtime dependencies; not full transitive or native ABI closure. SOURCE_INPUT_SHA256=65771638824e9bd43208c970eeb364fd44bef305b32cabfc585452884923619a. NOT the built-image SBOM — the authoritative production SBOM is produced by deploy/airgap/build-airgap.sh (syft over the Docker image)."
+    "comment": "SOURCE / dependency SBOM generated from the repo + node_modules. Scope: workspace packages and their direct runtime dependencies; not full transitive or native ABI closure. SOURCE_INPUT_SHA256=554c52165e3291c9d5ba7cf7444ddb92e1428d5234b35512727448de69a50e7c. NOT the built-image SBOM — the authoritative production SBOM is produced by deploy/airgap/build-airgap.sh (syft over the Docker image)."
   },
   "packages": [
     {
@@ -1072,6 +1072,22 @@
       "SPDXID": "SPDXRef-Package-pg-8.20.0",
       "name": "pg",
       "versionInfo": "8.20.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-pino-10.4.0",
+      "name": "pino",
+      "versionInfo": "10.4.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-pino-http-11.0.0",
+      "name": "pino-http",
+      "versionInfo": "11.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "installed (node_modules)"

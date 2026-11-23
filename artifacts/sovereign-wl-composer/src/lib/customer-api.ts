@@ -2,6 +2,7 @@ import { createContext, createElement, useContext, useRef, useCallback, type Rea
 import type { WorkspaceTelemetry } from './white-label-telemetry';
 import { useAuth, useClerk, useUser } from '@clerk/react';
 import type { WorkspacePackageManifest, SpiderclawWorkspaceSettings } from '@workspace/api-client-react';
+import type { CommsAction, CommsView, GetCustomerCommunicationsProjects200 } from '@workspace/api-client-react';
 
 export type Membership = { slug: string; name?: string; role: string; status: string };
 export type CustomerMe = { memberships: Membership[]; canProvision: boolean };
@@ -557,6 +558,14 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
     return value;
   }
   return {
+    communicationsProjects: (slug: string): Promise<GetCustomerCommunicationsProjects200> =>
+      request(endpoint(slug, '/communications')),
+    bindCommunicationsProject: (slug: string, projectId: number): Promise<{ bound: boolean }> =>
+      request(endpoint(slug, '/communications'), { method: 'POST', body: JSON.stringify({ projectId, nonCuiConfirmed: true }) }),
+    communications: (slug: string, projectId: number): Promise<CommsView> =>
+      request(endpoint(slug, `/communications/${projectId}`)),
+    communicationsAction: (slug: string, projectId: number, data: CommsAction): Promise<CommsView> =>
+      request(endpoint(slug, `/communications/${projectId}`), { method: 'POST', body: JSON.stringify(data) }),
     me: (): Promise<CustomerMe> => request('/white-label-customers/me'),
     provision: (data: { slug: string; name: string; superUserEmail: string }): Promise<{ customer: { slug: string; name: string; status: string }; initialSuperuser: { email: string; role: string; status: string } }> =>
       request('/white-label-customers', { method: 'POST', body: JSON.stringify(data) }),

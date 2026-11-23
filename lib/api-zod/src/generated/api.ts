@@ -2762,6 +2762,168 @@ export const ListCalendlyMeetingsResponse = zod.object({
 })
 
 
+export const GetCustomerCommunicationsProjectsParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetCustomerCommunicationsProjectsResponse = zod.object({
+  "projects": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string()
+})),
+  "ownedProjects": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string()
+}))
+})
+
+
+export const BindCustomerCommunicationsProjectParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+
+
+
+export const BindCustomerCommunicationsProjectBody = zod.object({
+  "projectId": zod.int().min(1),
+  "nonCuiConfirmed": zod.boolean()
+})
+
+export const BindCustomerCommunicationsProjectResponse = zod.unknown()
+
+
+
+
+
+export const GetCustomerCommunicationsParams = zod.object({
+  "slug": zod.coerce.string(),
+  "projectId": zod.coerce.number().int().min(1)
+})
+
+export const GetCustomerCommunicationsResponse = zod.object({
+  "classification": zod.enum(['NON_CUI']),
+  "role": zod.string(),
+  "email": zod.string(),
+  "days": zod.int(),
+  "domains": zod.array(zod.string()),
+  "recipients": zod.array(zod.object({
+  "email": zod.string(),
+  "approved": zod.boolean()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.string(),
+  "author": zod.string(),
+  "recipient": zod.string(),
+  "channel": zod.enum(['messenger', 'email', 'video']),
+  "subject": zod.string(),
+  "body": zod.string(),
+  "status": zod.string(),
+  "digest": zod.string(),
+  "expiresAt": zod.string(),
+  "read": zod.boolean(),
+  "reviewedDigest": zod.string().optional(),
+  "offer": zod.string().optional(),
+  "answer": zod.string().optional(),
+  "providerResult": zod.string().optional()
+})),
+  "connected": zod.boolean(),
+  "audit": zod.array(zod.object({
+  "id": zod.string(),
+  "action": zod.string(),
+  "at": zod.string(),
+  "actorRef": zod.string().optional()
+})),
+  "limits": zod.array(zod.string())
+})
+
+
+
+
+
+export const ActCustomerCommunicationsParams = zod.object({
+  "slug": zod.coerce.string(),
+  "projectId": zod.coerce.number().int().min(1)
+})
+
+export const actCustomerCommunicationsBodyIdMax = 80;
+
+export const actCustomerCommunicationsBodyEmailMax = 254;
+
+export const actCustomerCommunicationsBodyDaysMax = 90;
+
+export const actCustomerCommunicationsBodyDomainsItemMax = 253;
+
+export const actCustomerCommunicationsBodyDomainsMax = 20;
+
+export const actCustomerCommunicationsBodySubjectMax = 200;
+
+export const actCustomerCommunicationsBodyBodyMax = 16000;
+
+export const actCustomerCommunicationsBodyRecipientMax = 254;
+
+export const actCustomerCommunicationsBodyDigestMax = 64;
+
+export const actCustomerCommunicationsBodySdpMax = 32000;
+
+
+
+export const ActCustomerCommunicationsBody = zod.object({
+  "action": zod.enum(['recipient', 'policy', 'draft', 'review', 'send', 'read', 'delete', 'connect', 'disconnect', 'readback', 'signal', 'end']),
+  "id": zod.string().max(actCustomerCommunicationsBodyIdMax).optional(),
+  "email": zod.string().max(actCustomerCommunicationsBodyEmailMax).optional(),
+  "approved": zod.boolean().optional(),
+  "days": zod.int().min(1).max(actCustomerCommunicationsBodyDaysMax).optional(),
+  "domains": zod.array(zod.string().max(actCustomerCommunicationsBodyDomainsItemMax)).max(actCustomerCommunicationsBodyDomainsMax).optional(),
+  "channel": zod.enum(['messenger', 'email', 'video']).optional(),
+  "classification": zod.enum(['NON_CUI']).optional(),
+  "nonCuiConfirmed": zod.boolean().optional(),
+  "subject": zod.string().max(actCustomerCommunicationsBodySubjectMax).optional(),
+  "body": zod.string().max(actCustomerCommunicationsBodyBodyMax).optional(),
+  "recipient": zod.string().max(actCustomerCommunicationsBodyRecipientMax).optional(),
+  "digest": zod.string().max(actCustomerCommunicationsBodyDigestMax).optional(),
+  "authorized": zod.boolean().optional(),
+  "signalType": zod.enum(['offer', 'answer']).optional(),
+  "sdp": zod.string().max(actCustomerCommunicationsBodySdpMax).optional()
+})
+
+export const ActCustomerCommunicationsResponse = zod.object({
+  "classification": zod.enum(['NON_CUI']),
+  "role": zod.string(),
+  "email": zod.string(),
+  "days": zod.int(),
+  "domains": zod.array(zod.string()),
+  "recipients": zod.array(zod.object({
+  "email": zod.string(),
+  "approved": zod.boolean()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.string(),
+  "author": zod.string(),
+  "recipient": zod.string(),
+  "channel": zod.enum(['messenger', 'email', 'video']),
+  "subject": zod.string(),
+  "body": zod.string(),
+  "status": zod.string(),
+  "digest": zod.string(),
+  "expiresAt": zod.string(),
+  "read": zod.boolean(),
+  "reviewedDigest": zod.string().optional(),
+  "offer": zod.string().optional(),
+  "answer": zod.string().optional(),
+  "providerResult": zod.string().optional()
+})),
+  "connected": zod.boolean(),
+  "audit": zod.array(zod.object({
+  "id": zod.string(),
+  "action": zod.string(),
+  "at": zod.string(),
+  "actorRef": zod.string().optional()
+})),
+  "limits": zod.array(zod.string())
+})
+
+
 export const getPlatformSecureCommsEnrollmentsResponsePreparedCountMin = 0;
 
 

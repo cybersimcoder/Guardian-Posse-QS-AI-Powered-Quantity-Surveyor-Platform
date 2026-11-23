@@ -10,6 +10,7 @@
     "test:pi-fleet": "node scripts/pi-fleet-route-check.mjs",
     "test:launch": "tsx --test src/pages/__tests__/launch.render.test.ts",
     "test:setup": "tsx --test src/pages/__tests__/setup.workspace.render.test.ts src/components/customer-setup/setup-logic.test.ts src/components/customer-setup/installation-receipts.render.test.ts src/components/customer-setup/pi-compliance-intelligence.render.test.ts src/components/customer-setup/workspace-package.render.test.ts src/lib/customer-setup/index.test.ts src/lib/workspace-scope.test.ts",
+    "test:communications": "tsx --test src/pages/__tests__/communications.render.test.ts src/components/communications/video-room.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

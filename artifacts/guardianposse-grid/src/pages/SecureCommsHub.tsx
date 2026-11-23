@@ -709,6 +709,13 @@ export default function SecureCommsHub() {
         path="/secure-comms"
       />
       <div className="pcm-grid-bg" />
+      <aside className="relative z-10 mx-auto max-w-4xl px-4 pt-8 text-sm text-white">
+        <p className="rounded border border-white/20 bg-black/40 p-4">
+          Customer operations: <a className="underline" href="/sovereign-wl-composer/communications">open tenant-authorized, non-CUI project communications</a>.
+          {" "}The demonstrations and codec receipts below are not evidence that email was delivered or a video call connected.
+          Customer communications require verified workspace membership and separate recipient/content authorization. CUI stays blocked.
+        </p>
+      </aside>
 
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
       <section className="relative z-10 pt-20 pb-12 px-4 text-center">

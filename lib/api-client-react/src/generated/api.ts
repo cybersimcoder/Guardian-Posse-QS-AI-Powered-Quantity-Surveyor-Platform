@@ -72,6 +72,9 @@ import type {
   CnRefineInput,
   CnSummaryInput,
   CnUsage,
+  CommsAction,
+  CommsProjectBinding,
+  CommsView,
   ConfirmCandidatePocketImport200,
   ConventionContactLink,
   CreateBoqItemRequest,
@@ -166,6 +169,7 @@ import type {
   GetAurVerificationParams,
   GetCrmAuditTrailParams,
   GetCrmCandidateRelationshipParams,
+  GetCustomerCommunicationsProjects200,
   GetCybersecuritySourcesParams,
   GetGovernanceProvenanceParams,
   GetLocalGovernorEvidenceParams,
@@ -6188,6 +6192,301 @@ export function useListCalendlyMeetings<TData = Awaited<ReturnType<typeof listCa
 
 
 
+
+export const getGetCustomerCommunicationsProjectsUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/communications`
+}
+
+export const getCustomerCommunicationsProjects = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<GetCustomerCommunicationsProjects200> => {
+
+  return customFetch<GetCustomerCommunicationsProjects200>(getGetCustomerCommunicationsProjectsUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCustomerCommunicationsProjectsQueryKey = (slug: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/communications`
+    ] as const;
+    }
+
+
+export const getGetCustomerCommunicationsProjectsQueryOptions = <TData = Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCustomerCommunicationsProjectsQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>> = ({ signal }) => getCustomerCommunicationsProjects(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCustomerCommunicationsProjectsQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>>
+export type GetCustomerCommunicationsProjectsQueryError = ErrorType<void>
+
+
+
+export function useGetCustomerCommunicationsProjects<TData = Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCustomerCommunicationsProjectsQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getBindCustomerCommunicationsProjectUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/communications`
+}
+
+export const bindCustomerCommunicationsProject = async (slug: string,
+    commsProjectBinding: CommsProjectBinding, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<void>(getBindCustomerCommunicationsProjectUrl(slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(commsProjectBinding)
+  }
+);}
+
+
+
+
+
+export const getBindCustomerCommunicationsProjectMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>, TError,BindCustomerCommunicationsProjectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>, TError,BindCustomerCommunicationsProjectMutationVariables, TContext> => {
+
+const mutationKey = ['bindCustomerCommunicationsProject'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>, BindCustomerCommunicationsProjectMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  bindCustomerCommunicationsProject(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BindCustomerCommunicationsProjectMutationResult = NonNullable<Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>>
+    export type BindCustomerCommunicationsProjectMutationBody = BodyType<CommsProjectBinding>
+    export type BindCustomerCommunicationsProjectMutationError = ErrorType<void>
+    export type BindCustomerCommunicationsProjectMutationVariables = {slug: string;data: BodyType<CommsProjectBinding>}
+
+    export const useBindCustomerCommunicationsProject = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>, TError,BindCustomerCommunicationsProjectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>,
+        TError,
+        BindCustomerCommunicationsProjectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBindCustomerCommunicationsProjectMutationOptions(options));
+    }
+
+export const getGetCustomerCommunicationsUrl = (slug: string,
+    projectId: number,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/communications/${projectId}`
+}
+
+export const getCustomerCommunications = async (slug: string,
+    projectId: number, options?: Parameters<typeof customFetch>[1]): Promise<CommsView> => {
+
+  return customFetch<CommsView>(getGetCustomerCommunicationsUrl(slug,projectId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCustomerCommunicationsQueryKey = (slug: string,
+    projectId: number,) => {
+    return [
+    `/api/white-label-customers/${slug}/communications/${projectId}`
+    ] as const;
+    }
+
+
+export const getGetCustomerCommunicationsQueryOptions = <TData = Awaited<ReturnType<typeof getCustomerCommunications>>, TError = ErrorType<void>>(slug: string,
+    projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCustomerCommunicationsQueryKey(slug,projectId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCustomerCommunications>>> = ({ signal }) => getCustomerCommunications(slug,projectId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined && projectId !== null && projectId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunications>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCustomerCommunicationsQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomerCommunications>>>
+export type GetCustomerCommunicationsQueryError = ErrorType<void>
+
+
+
+export function useGetCustomerCommunications<TData = Awaited<ReturnType<typeof getCustomerCommunications>>, TError = ErrorType<void>>(
+ slug: string,
+    projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCustomerCommunicationsQueryOptions(slug,projectId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getActCustomerCommunicationsUrl = (slug: string,
+    projectId: number,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/communications/${projectId}`
+}
+
+export const actCustomerCommunications = async (slug: string,
+    projectId: number,
+    commsAction: CommsAction, options?: Parameters<typeof customFetch>[1]): Promise<CommsView> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CommsView>(getActCustomerCommunicationsUrl(slug,projectId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(commsAction)
+  }
+);}
+
+
+
+
+
+export const getActCustomerCommunicationsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actCustomerCommunications>>, TError,ActCustomerCommunicationsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof actCustomerCommunications>>, TError,ActCustomerCommunicationsMutationVariables, TContext> => {
+
+const mutationKey = ['actCustomerCommunications'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actCustomerCommunications>>, ActCustomerCommunicationsMutationVariables> = (props) => {
+          const {slug,projectId,data} = props ?? {};
+
+          return  actCustomerCommunications(slug,projectId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActCustomerCommunicationsMutationResult = NonNullable<Awaited<ReturnType<typeof actCustomerCommunications>>>
+    export type ActCustomerCommunicationsMutationBody = BodyType<CommsAction>
+    export type ActCustomerCommunicationsMutationError = ErrorType<void>
+    export type ActCustomerCommunicationsMutationVariables = {slug: string;projectId: number;data: BodyType<CommsAction>}
+
+    export const useActCustomerCommunications = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actCustomerCommunications>>, TError,ActCustomerCommunicationsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof actCustomerCommunications>>,
+        TError,
+        ActCustomerCommunicationsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActCustomerCommunicationsMutationOptions(options));
+    }
 
 export const getGetPlatformSecureCommsEnrollmentsUrl = () => {
 

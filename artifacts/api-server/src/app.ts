@@ -1,4 +1,6 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
+import pinoHttp from "pino-http";
+import { logger } from "./lib/logger.js";
 import { PromptInjectionError } from "./lib/promptSanitizer.js";
 import { apiErrorResponse } from "./lib/apiErrorResponse.js";
 import cors from "cors";
@@ -38,6 +40,16 @@ import { CLOUD_PILOT_BUILD } from "./lib/cloudPilotBootPolicy.js";
 
 const app: Express = express();
 app.use(publicTelemetryBoundary);
+app.use(pinoHttp({
+  logger,
+  // Existing endpoints retain their established telemetry; communications denial
+  // records include only method, path without query, request id and status.
+  autoLogging: { ignore: req => !req.url?.split("?")[0].includes("/communications") },
+  serializers: {
+    req: req => ({ id: req.id, method: req.method, url: req.url?.split("?")[0] }),
+    res: res => ({ statusCode: res.statusCode }),
+  },
+}));
 
 // Public discovery is informational only. Trust is explicitly out-of-band;
 // this unsigned manifest must never be treated as a key bootstrap.

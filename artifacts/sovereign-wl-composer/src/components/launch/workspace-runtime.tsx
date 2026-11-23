@@ -3,6 +3,7 @@ import { createCustomerApi, useCustomerSession, type WorkspaceDetail } from '@/l
 import { composerPath, readableOn, workspaceSlugFromSearch } from '@/lib/launch-logic';
 import { WorkspaceEvidence } from './workspace-evidence';
 import { GovernanceActivity } from './governance-activity';
+import CommunicationsPage from '@/pages/communications';
 
 const shell = 'min-h-[100dvh] flex items-center justify-center p-6 bg-[#f4f3ef] text-[#1b1f21]';
 function Neutral({ title, body, action, testid }: { title: string; body: string; action?: { label: string; run: () => void }; testid: string }) {
@@ -51,9 +52,22 @@ function RuntimeSession({ slug }: { slug: string }) {
         <p className="mt-1 text-sm" data-testid="status-runtime-approval">{state.d.launchApprovalMatchesCurrentConfiguration === true ? 'The recorded launch approval matches the current configuration.' : 'No launch approval matches the current configuration; branding or licensing has changed or was never approved. An administrator must launch again.'}</p></section>
       <p className="text-xs opacity-70" data-testid="text-runtime-products">Cloud workspace view. <a href="/products" className="underline">Open the product catalogue for GP_RTOS and separately licensed capabilities.</a></p>
       <WorkspaceEvidence api={api} slug={slug} governance={state.d.governance ?? []} limitations={state.d.limitations ?? []} accent={w.secondaryColor} />
+      <RuntimeCommunications slug={slug} accent={w.secondaryColor} />
       <section className="rounded-xl border border-black/10 bg-white/70 p-5 text-[#1b1f21]">
         <GovernanceActivity api={api} slug={slug} role={w.role} />
       </section>
     </main>
   </div>;
+}
+
+/** Brand-preserving, slug-pinned communications. Closing unmounts it, which stops polling, peer connections and camera tracks. */
+function RuntimeCommunications({ slug, accent }: { slug: string; accent: string }) {
+  const [open, setOpen] = useState(false);
+  return <section className="rounded-xl border border-black/10 bg-white/70 p-5 text-[#1b1f21]" style={{ borderTopColor: accent, borderTopWidth: 3 }}>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="text-lg font-semibold">Project communications</h2><p className="text-sm opacity-80">Messages, your own Gmail, and two-person video for this workspace's bound projects.</p></div>
+      <button type="button" data-testid="button-runtime-comms-toggle" aria-expanded={open} aria-controls="runtime-comms" onClick={() => setOpen(v => !v)} className="rounded-md border border-current px-4 py-2 text-sm font-semibold">{open ? 'Close communications' : 'Open communications'}</button>
+    </div>
+    {open && <div id="runtime-comms" className="mt-5"><CommunicationsPage fixedWorkspace={slug} /></div>}
+  </section>;
 }

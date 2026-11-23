@@ -8224,6 +8224,151 @@ export interface Pi2EvidenceList {
   evidence: Pi2EvidenceItem[];
 }
 
+export interface CommsProject {
+  id: number;
+  name: string;
+}
+
+export interface CommsProjectBinding {
+  /** @minimum 1 */
+  projectId: number;
+  nonCuiConfirmed: boolean;
+}
+
+export type CommsActionAction = typeof CommsActionAction[keyof typeof CommsActionAction];
+
+
+export const CommsActionAction = {
+  recipient: 'recipient',
+  policy: 'policy',
+  draft: 'draft',
+  review: 'review',
+  send: 'send',
+  read: 'read',
+  delete: 'delete',
+  connect: 'connect',
+  disconnect: 'disconnect',
+  readback: 'readback',
+  signal: 'signal',
+  end: 'end',
+} as const;
+
+export type CommsActionChannel = typeof CommsActionChannel[keyof typeof CommsActionChannel];
+
+
+export const CommsActionChannel = {
+  messenger: 'messenger',
+  email: 'email',
+  video: 'video',
+} as const;
+
+export type CommsActionClassification = typeof CommsActionClassification[keyof typeof CommsActionClassification];
+
+
+export const CommsActionClassification = {
+  NON_CUI: 'NON_CUI',
+} as const;
+
+export type CommsActionSignalType = typeof CommsActionSignalType[keyof typeof CommsActionSignalType];
+
+
+export const CommsActionSignalType = {
+  offer: 'offer',
+  answer: 'answer',
+} as const;
+
+export interface CommsAction {
+  action: CommsActionAction;
+  /** @maxLength 80 */
+  id?: string;
+  /** @maxLength 254 */
+  email?: string;
+  approved?: boolean;
+  /**
+     * @minimum 1
+     * @maximum 90
+     */
+  days?: number;
+  /**
+     * @maxItems 20
+     * @items.maxLength 253
+     */
+  domains?: string[];
+  channel?: CommsActionChannel;
+  classification?: CommsActionClassification;
+  nonCuiConfirmed?: boolean;
+  /** @maxLength 200 */
+  subject?: string;
+  /** @maxLength 16000 */
+  body?: string;
+  /** @maxLength 254 */
+  recipient?: string;
+  /** @maxLength 64 */
+  digest?: string;
+  authorized?: boolean;
+  signalType?: CommsActionSignalType;
+  /** @maxLength 32000 */
+  sdp?: string;
+}
+
+export type CommsViewClassification = typeof CommsViewClassification[keyof typeof CommsViewClassification];
+
+
+export const CommsViewClassification = {
+  NON_CUI: 'NON_CUI',
+} as const;
+
+export interface CommsRecipient {
+  email: string;
+  approved: boolean;
+}
+
+export type CommsMessageChannel = typeof CommsMessageChannel[keyof typeof CommsMessageChannel];
+
+
+export const CommsMessageChannel = {
+  messenger: 'messenger',
+  email: 'email',
+  video: 'video',
+} as const;
+
+export interface CommsMessage {
+  id: string;
+  author: string;
+  recipient: string;
+  channel: CommsMessageChannel;
+  subject: string;
+  body: string;
+  status: string;
+  digest: string;
+  expiresAt: string;
+  read: boolean;
+  reviewedDigest?: string;
+  offer?: string;
+  answer?: string;
+  providerResult?: string;
+}
+
+export interface CommsAudit {
+  id: string;
+  action: string;
+  at: string;
+  actorRef?: string;
+}
+
+export interface CommsView {
+  classification: CommsViewClassification;
+  role: string;
+  email: string;
+  days: number;
+  domains: string[];
+  recipients: CommsRecipient[];
+  messages: CommsMessage[];
+  connected: boolean;
+  audit: CommsAudit[];
+  limits: string[];
+}
+
 /**
  * Invalid request
  */
@@ -8428,6 +8573,11 @@ export const ListCalendlyMeetingsStatus = {
   active: 'active',
   canceled: 'canceled',
 } as const;
+
+export type GetCustomerCommunicationsProjects200 = {
+  projects: CommsProject[];
+  ownedProjects: CommsProject[];
+};
 
 export type ListObserverDelegations200 = {
   delegations: ObserverDelegation[];

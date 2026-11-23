@@ -22,6 +22,7 @@ import BrandPage from '@/pages/customer-branding';
 import CustomerAccessPage from '@/pages/customer-access';
 import PiFleetPage from '@/pages/pi-fleet';
 import LaunchPage from '@/pages/launch';
+import CommunicationsPage from '@/pages/communications';
 import GovernancePage from '@/pages/governance';
 import { RETIRED_COMPOSER_ROUTES } from '@/lib/production-navigation';
 
@@ -37,6 +38,7 @@ function Router() {
           <Route path="/governance" component={GovernancePage} />
           <Route path="/setup" component={SetupPage} />
           <Route path="/brand" component={BrandPage} />
+          <Route path="/communications"><CommunicationsPage /></Route>
           <Route path="/customer-access" component={CustomerAccessPage} />
           <Route path="/pi-fleet" component={PiFleetPage} />
           {RETIRED_COMPOSER_ROUTES.map(({ path, destination }) =>

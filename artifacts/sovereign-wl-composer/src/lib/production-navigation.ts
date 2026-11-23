@@ -2,6 +2,7 @@
 export const CUSTOMER_WORKSPACE_NAV = [
   { href: '/governance', label: 'Governance dashboard' },
   { href: '/launch', label: 'Customer workspaces' },
+  { href: '/communications', label: 'Project communications' },
   { href: '/customer-access', label: 'Membership & access' },
   { href: '/brand', label: 'Saved customer logos' },
   { href: '/pi-fleet', label: 'Governed Pi operations' },
