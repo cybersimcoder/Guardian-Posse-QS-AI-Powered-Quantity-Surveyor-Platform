@@ -5,6 +5,19 @@ description: Defines how the standalone white-label Composer integrates existing
 
 The GP Sovereign WL Composer is a thin customer control plane for branding, module selection, readiness, and governed automation visibility. It should integrate existing products through stable links and adapters rather than copying their application, evidence, or transport implementations.
 
+GuardianPosse.com is the user's cloud organization. Customer-facing links
+should lead to deployed customer white-label cloud instances. The previously
+prepared shared-responsibility matrix is the baseline for defining GP's duties,
+not an assertion that the domain itself conveys CUI authority.
+
+**Why:** The user explicitly clarified this organization and delivery model on
+2026-11-22 while defining the white-label communications service.
+
+**How to apply:** Connect customer entry, saved branding, verified membership and
+actual communications in the deployed customer context. Reconcile each claimed
+control with the earlier matrix and evidence; do not substitute a public demo
+link or infer a qualified cloud boundary from the organization name.
+
 The operator now wants a production-focused customer-workspace console, not a
 local-preview product composer. Preserve real customer creation/launch,
 membership, saved logos, governed Pi operations and installation evidence;

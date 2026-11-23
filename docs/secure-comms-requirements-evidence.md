@@ -50,11 +50,31 @@ Admission decision: **NON-CUI ONLY; CUI NOT AUTHORIZED.**
 - **Synthetic/demo evidence present:** secure-comms pages contain demonstration
   state; video includes a demo identifier. Each transport must be traced and
   independently exercised before assigning any operational delivery claim.
-- **Not established:** exact customer organization/cloud claim, selected tenant,
+- **User-confirmed organization model:** GuardianPosse.com is the cloud
+  organization; public customer links should reach deployed white-label customer
+  instances. The cloud claim refers to the prior shared-responsibility matrix
+  and GP's assigned responsibilities, not domain-based CUI authority.
+- **Not established:** exact selected tenant and contracted offering,
   hosting services/regions, subprocessors, encryption/key custody, contract
   coverage, licensed email service and authorized test account.
-- Prior project direction selects Google Cloud as a proposed deployment target;
-  it does not establish an existing qualified Google service or deployed system.
+- **Recorded target evidence, not re-witnessed in this investigation:**
+  `docs/deployment/GOOGLE_CLOUD_SIGNED_VM_STATUS.md` records a successful API
+  promotion and rollback rehearsal on an existing Google VM. Preserve this
+  affirmative deployment evidence. It explicitly leaves browser acceptance
+  pending and does not establish a qualified CUI service boundary.
+
+## Reconciliation with the earlier matrix
+
+The existing `docs/compliance/google-cloud-responsibility-matrix-draft.csv`
+contains 320 objective rows sourced on 2026-11-14. Of these, 317 are
+`NOT_ASSESSED` family-level proposals and three are explicitly excluded from
+that engagement. All 320 assert no inherited status. The provider-CRM reference,
+contract/edition, actual asset/service/region/data-flow, evidence record and
+reviewer/result columns are currently unpopulated.
+
+Use those allocations as the baseline rather than replacing them with a new
+claim of completed compliance. Populate exact deployment and test evidence
+alongside them; preserve the engagement's POA&M exclusion.
 
 ## Required admission evidence
 
