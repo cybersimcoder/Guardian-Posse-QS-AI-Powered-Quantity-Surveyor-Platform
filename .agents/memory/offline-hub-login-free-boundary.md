@@ -50,3 +50,14 @@ Hub access. Identify whether the failed login is local, hosted or preview before
 changing it. Preserve existing identities and roles; never solve human login
 failure by promoting the installation operator, resetting all accounts or
 weakening administrator checks.
+
+A verified password sign-in must take precedence over in-flight automatic
+installation-session refreshes. Preserve the old session on a refused login.
+
+**Why:** The Mac operator reported that submitting local credentials flashed
+the screen but gave no error. Workspace tests confirmed that old refresh work
+could outlive a newly verified sign-in; native causation remains unverified.
+
+**How to apply:** Exercise overlapping refresh and sign-in against server
+readback and keep the refused-login error visible. Source tests do not prove
+which build is running on the operator's Mac.

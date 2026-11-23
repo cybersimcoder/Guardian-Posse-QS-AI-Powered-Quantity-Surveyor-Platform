@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocalAccountRecovery } from "../../../../../lib/api-client-react/src/local-account-recovery";
 import { LocalOperatorGate } from "../../../../../lib/api-client-react/src/local-operator-gate";
-import { authenticateLocalAccount, changeLocalAccountPassword } from "../../../../../lib/api-client-react/src/local-operator";
+import { authenticateLocalAccount, changeLocalAccountPassword, ensureLocalOperatorSession } from "../../../../../lib/api-client-react/src/local-operator";
 
 const account = { id: "retained-account", name: "Retained owner", email: "owner@example.test", role: "superAdmin" };
 const token = `h.${btoa(JSON.stringify({ source: "platform", exp: Date.now() / 1000 + 3600 }))}.s`;
@@ -15,6 +15,35 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe("local account recovery without privilege invention", () => {
+  it("revalidates the signed-in owner while an old installation refresh is outstanding", async () => {
+    let completeOld!: (response: Response) => void;
+    const oldGrant = new Promise<Response>(resolve => { completeOld = resolve; });
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url.endsWith("/local-operator")) return oldGrant;
+      if (url.endsWith("/login")) return json({ token });
+      return json({ user: account });
+    }));
+    const previous = ensureLocalOperatorSession("/api");
+    const previousOutcome = previous.catch(error => error);
+    await authenticateLocalAccount("/api", { email: account.email, password: "synthetic" });
+    await expect(ensureLocalOperatorSession("/api")).resolves.toMatchObject({ role: "superAdmin", id: account.id });
+    completeOld(json({ token: "old-installation", loginFree: true, scope: "hub-computer-only" }));
+    expect(await previousOutcome).toMatchObject({ message: "Local account changed; recheck the current session." });
+    expect(localStorage.getItem("platform_token")).toBe(token);
+  });
+
+  it("shows a refused password sign-in without discarding the current session", async () => {
+    localStorage.setItem("platform_token", "retained-token");
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.endsWith("/login") ? json({}, 401) : json({ setupComplete: true })));
+    const done = vi.fn();
+    render(<LocalAccountRecovery apiUrl="/api" onVerified={done} />);
+    fireEvent.change(screen.getByLabelText("Local account email"), { target: { value: account.email } });
+    fireEvent.change(screen.getByLabelText("Local account password"), { target: { value: "synthetic" } });
+    fireEvent.submit(screen.getByRole("button", { name: "Verify local account" }).closest("form")!);
+    expect((await screen.findByRole("alert")).textContent).toContain("HTTP 401");
+    expect(localStorage.getItem("platform_token")).toBe("retained-token");
+    expect(done).not.toHaveBeenCalled();
+  });
   it("exposes explicit first-account setup only after the Hub confirms no accounts", async () => {
     const f = vi.fn(async (url: string) => url.endsWith("/setup-status") ? json({ setupComplete: false })
       : url.endsWith("/setup") ? json({ token }) : json({ user: account }));
