@@ -84,3 +84,15 @@ without adopting the full Hub interface or adding unnecessary hardware.
 Keep the required SpiderClaw baseline explicit and separate from optional
 functions, navigation, and dedicated collector hardware. Profile selection does
 not establish provisioning, authorization, or target qualification.
+
+The user wants compression to dominate the Nucleus white-label experience,
+including lossless data, lossless video and lossy video with PCM integration.
+The interface should be visually distinctive, not just another setup checklist.
+
+**Why:** The user explicitly expanded the data-center profile to operational
+video and data compression, with strong visual presentation.
+
+**How to apply:** Deliver actual selectable processing paths and measured
+results. Keep Nucleus codec work, video encoder attribution, PCM governance and
+quality/restoration guarantees explicit; dominance is a product ambition, not
+evidence of comparative performance.
