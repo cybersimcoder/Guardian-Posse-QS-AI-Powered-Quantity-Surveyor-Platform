@@ -22,6 +22,7 @@ import {
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
+import { spiderclawJacobRouter } from "./routes/spiderclaw-v2.js";
 import { VG2_RUN_JSON_BODY_LIMIT } from "./routes/verigate-squared.js";
 import { WebhookHandlers } from "./webhookHandlers";
 import { requireApiKey, verifyPlatformToken, verifyToken, guardLocalOperatorToken, isVerifiedLocalOperatorRequest } from "./middleware/security.js";
@@ -359,6 +360,11 @@ app.use("/api-server/api/relay/zapier/activate", relayCallbackJson);
 app.use("/api/relay/bartrbarn/receipt", relayCallbackJson);
 app.use("/api-server/api/relay/bartrbarn/receipt", relayCallbackJson);
 app.use(express.json({ limit: "2mb" }));
+// Exact POST-only exchange proves possession of an owner-pinned Ed25519 key.
+// Native recipients have no browser cookie. Ordinary V2 owner routes remain
+// below browser authentication; no relay credential is accepted here.
+app.use("/api", spiderclawJacobRouter);
+app.use("/api-server/api", spiderclawJacobRouter);
 // Restrict installation-operator credentials at every route, including public
 // handlers that perform optional identity resolution. Never restrict Pi agents
 // or replace ordinary hosted/platform authentication.

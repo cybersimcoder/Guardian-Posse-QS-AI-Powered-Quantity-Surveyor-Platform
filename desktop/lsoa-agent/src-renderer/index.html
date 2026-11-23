@@ -348,6 +348,17 @@
         <div id="evidence-list" class="evidence-list"></div>
       </section>
 
+      <section class="panel">
+        <h2>Approved SpiderClaw findings</h2>
+        <p>Local deterministic advisory review only. No source upload, model call, remediation or relay enrollment.</p>
+        <button id="jacob-identity" type="button">Show this session's recipient key</button>
+        <pre id="jacob-key" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+        <label>Approved Hub API URL <input id="jacob-api" type="url" placeholder="https://your-hub/api" /></label>
+        <label>Approved handoff ID <input id="jacob-handoff" type="text" /></label>
+        <label><input id="jacob-approved" type="checkbox" />I approve receiving and reviewing only this sanitized handoff.</label>
+        <button id="jacob-receive" type="button">Receive and return advisory result</button>
+        <pre id="jacob-result" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+      </section>
       <footer class="footer">
         <span>LSOA v<span id="app-version">0.1.0</span> · Native desktop application</span>
         <span>Local filesystem trust boundary · No arbitrary commands</span>
@@ -355,5 +366,6 @@
     </main>
     <script src="./app.js"></script>
     <script src="./spreadsheet.js"></script>
+    <script src="./jacob.js"></script>
   </body>
 </html>

@@ -12,5 +12,6 @@ description: Index of native LSOA release, local-model, compression, enrollment 
 - [Ollama customization](ollama-model-customization.md) — base-model downloads, behavioral customization and actual fine-tuning are separate.
 - [Subject improvement](lsoa-subject-improvement-boundary.md) — approved grounding-first scope; customer corpus ingestion and Mac activation remain separate.
 - [Desktop enrollment](desktop-agent-enrollment-boundary.md) — single-use bootstrap tickets and independent enrolled-node credentials.
+- [Jacob recipient authority](jacob-recipient-authority.md) — approved advisory correspondence does not establish native identity, relay enrollment or execution authority.
 - [Desktop GUI evidence](desktop-gui-status-evidence.md) — recent authenticated reporting does not prove the GUI is running.
 - [Zapier dry-run boundary](lsoa-zapier-dry-run-boundary.md) — planning receipts never authorize live connector payloads.

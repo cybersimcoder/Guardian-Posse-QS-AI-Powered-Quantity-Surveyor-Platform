@@ -4,6 +4,7 @@ import path from "node:path";
 import { z } from "zod";
 import { requireAuth, requireAdmin, getUserEmail } from "../middleware/security.js";
 import { SpiderClawV2, V2Error, V2_POLICY } from "../lib/spiderclaw-v2.js";
+import { jacobRequest } from "../lib/spiderclaw-jacob.js";
 
 const approval = z.object({ approved: z.literal(true) }).strict();
 const previewBody = z.object({ artifactIds: z.array(z.string().min(1)).min(1).max(3) }).strict();
@@ -38,6 +39,10 @@ export function createSpiderClawV2Router(service: () => SpiderClawV2) {
     z.object({}).strict().parse(req.body);
     res.json({ job: service().stop(owner, jobId.parse(req.params.id)) });
   }));
+  router.post("/jobs/:id/jacob/revoke", handle((req, res, owner) => {
+    approval.parse(req.body);
+    res.json(service().revokeJacob(owner, jobId.parse(req.params.id)));
+  }));
   router.use(requireAdmin);
   router.post("/baselines/preview", handle(async (req, res, owner) => {
     const input = previewBody.parse(req.body);
@@ -55,11 +60,15 @@ export function createSpiderClawV2Router(service: () => SpiderClawV2) {
     approval.parse(req.body);
     res.status(201).json({ handoff: service().prepareJacob(owner, jobId.parse(req.params.id), credential(req)) });
   }));
+  router.post("/jobs/:id/jacob/recipient", handle((req, res, owner) => {
+    const input = z.object({ approved: z.literal(true), publicKey: z.string().min(1).max(1024) }).strict().parse(req.body);
+    res.status(201).json(service().bindJacob(owner, jobId.parse(req.params.id), input.publicKey, credential(req)));
+  }));
   return router;
 }
 
 let instance: SpiderClawV2 | undefined;
-export default createSpiderClawV2Router(() => {
+const service = () => {
   if (!process.env.SPIDERCLAW_V2_STATE_DIR) throw new V2Error(503, "Unavailable: provision a private persistent SPIDERCLAW_V2_STATE_DIR; native activation remains disabled.");
   if (!process.env.SPIDERCLAW_V2_SOURCE_ROOT) throw new V2Error(503, "Unavailable: provision an explicit read-only SPIDERCLAW_V2_SOURCE_ROOT containing the approved source tree.");
   if (!path.isAbsolute(process.env.SPIDERCLAW_V2_STATE_DIR) || !path.isAbsolute(process.env.SPIDERCLAW_V2_SOURCE_ROOT)) throw new V2Error(503, "Unavailable: V2 state and approved source paths must be absolute operator-provisioned paths.");
@@ -70,4 +79,20 @@ export default createSpiderClawV2Router(() => {
     revoked: () => (process.env.SPIDERCLAW_V2_REVOKED_OWNERS ?? "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean),
     revokedCredentials: () => (process.env.SPIDERCLAW_V2_REVOKED_CREDENTIAL_SHA256 ?? "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean),
   });
+};
+export default createSpiderClawV2Router(service);
+
+// Only this exact route bypasses browser-owner authentication. Every request
+// proves possession of the separately human-pinned recipient Ed25519 key.
+export function createSpiderClawJacobRouter(service: () => SpiderClawV2) {
+const router = Router();
+router.post("/vgs/spiderclaw-v2/jacob/exchange", (req, res) => {
+  try { res.json(service().exchangeJacob(jacobRequest.parse(req.body))); }
+  catch (error) {
+    res.status(error instanceof V2Error ? error.status : error instanceof z.ZodError ? 400 : 503)
+      .json({ error: error instanceof V2Error ? error.message : "Jacob exchange unavailable or invalid." });
+  }
 });
+return router;
+}
+export const spiderclawJacobRouter = createSpiderClawJacobRouter(service);

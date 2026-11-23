@@ -18,6 +18,8 @@ import {
   shell,
 } from "electron";
 import crypto from "node:crypto";
+import { JacobFindingsReceiver } from "./spiderclaw-jacob";
+const jacobFindings = new JacobFindingsReceiver();
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
@@ -1049,6 +1051,13 @@ async function enrollSpiderClaw(payload: unknown) {
 function installIpcHandlers(): void {
   const ipc = { handle: (channel: string, handler: Parameters<typeof ipcMain.handle>[1]) =>
     ipcMain.handle(channel, skills.govern(channel, handler)) };
+  ipc.handle("agent:jacob:identity", () => jacobFindings.identity());
+  ipc.handle("agent:jacob:receive", (_event, input: unknown) => {
+    if (!input || typeof input !== "object") throw new Error("Jacob request required.");
+    const p = input as Record<string, unknown>;
+    if (typeof p.api !== "string" || typeof p.handoffId !== "string" || p.approved !== true) throw new Error("Approve the exact Jacob handoff.");
+    return jacobFindings.receive(p.api, p.handoffId, path.join(paths().root, "spiderclaw-findings"), true);
+  });
   ipcMain.handle("agent:skills:status", () => skills.runtime.status());
   ipcMain.handle("agent:skills:verify", () => skills.runtime.verify());
   ipcMain.handle("agent:skills:paused", async (_event, paused: unknown) => {

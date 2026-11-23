@@ -125,9 +125,12 @@ else
     # keeps the guard fast and prevents unrelated background-service failures
     # (for example a transient database outage) from interrupting a long body
     # transfer after the endpoint has already produced correct headers.
+    # A cold full-frontend archive (~159 MB observed) may exceed two minutes
+    # while staging dependencies and compressing. Keep a bounded five-minute
+    # request budget; identity, content-type and size requirements are unchanged.
     if curl --silent --show-error \
             --head \
-            --max-time 120 \
+            --max-time 300 \
             --output "$CURL_OUT" \
             --dump-header "$HDR_OUT" \
             -H "x-api-key: ${KOJIE_API_KEY}" \

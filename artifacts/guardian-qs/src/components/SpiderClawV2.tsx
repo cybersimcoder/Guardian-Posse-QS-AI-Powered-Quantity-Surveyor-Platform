@@ -19,6 +19,7 @@ export function SpiderClawV2() {
   const [baselineId, setBaselineId] = useState("");
   const [approved, setApproved] = useState(false);
   const [handoffApproval, setHandoffApproval] = useState<string | null>(null);
+  const [recipientKey, setRecipientKey] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastRead, setLastRead] = useState<string | null>(null);
@@ -42,6 +43,7 @@ export function SpiderClawV2() {
   }, [token]);
   useEffect(() => {
     generation.current++;
+    setRecipientKey("");
     setSnapshot(null); setPreview(null); setSelected([]); setBaselineId(""); setApproved(false); setHandoffApproval(null); setError(null); setLastRead(null); setBusy(false);
     if (!token) return;
     const abort = new AbortController();
@@ -140,7 +142,16 @@ export function SpiderClawV2() {
                 <label className="flex items-start gap-2 text-xs text-slate-300"><input data-testid={`input-jacob-approval-${job.id}`} type="checkbox" checked={handoffApproval === job.id} onChange={e => setHandoffApproval(e.target.checked ? job.id : null)} />Approve only these sanitized findings, exact digests, source references, scope and freshness for local Jacob (LSOA) preparation. No raw source or automatic delivery.</label>
                 <button data-testid={`button-jacob-${job.id}`} className={`${control} mt-2`} disabled={busy || handoffApproval !== job.id} onClick={() => { void mutate(`/jobs/${job.id}/jacob`, { approved: true }, () => setHandoffApproval(null)); }}>Prepare approved Jacob handoff</button>
               </div>}
-              {job.handoff && <details className="mt-3 text-xs text-amber-200" open><summary data-testid={`text-jacob-status-${job.id}`}>Jacob: prepared locally, not delivered · advisory only</summary><pre className="mt-2 whitespace-pre-wrap break-all text-slate-400">{JSON.stringify(job.handoff, null, 2)}</pre></details>}
+              {job.handoff && <details className="mt-3 text-xs text-amber-200" open><summary data-testid={`text-jacob-status-${job.id}`}>Jacob: {job.handoff.status === "recipient-acknowledged" ? "recipient acknowledged; local deterministic review returned" : "prepared locally, not delivered"} · advisory only</summary><pre className="mt-2 whitespace-pre-wrap break-all text-slate-400">{JSON.stringify(job.handoff, null, 2)}</pre>
+                {!job.handoff.connection && <div className="mt-3 space-y-2">
+                  <label>Jacob session public key (PEM). Compare the complete public key with the intended local LSOA session before approval.
+                    <textarea value={recipientKey} onChange={e => setRecipientKey(e.target.value)} className="mt-2 w-full rounded bg-slate-900 p-2" aria-label="Jacob recipient public key" />
+                  </label>
+                  <button className={control} disabled={busy || !recipientKey.trim()} onClick={() => { void mutate(`/jobs/${job.id}/jacob/recipient`, { approved: true, publicKey: recipientKey.trim() }, () => setRecipientKey("")); }}>Approve this Jacob recipient for this handoff</button>
+                  <p>Copy the handoff approvalId shown above into Jacob. This does not enroll a device or grant execution authority.</p>
+                </div>}
+                {!!job.handoff.connection && <button className={`${control} mt-2`} disabled={busy} onClick={() => { void mutate(`/jobs/${job.id}/jacob/revoke`, { approved: true }); }}>Revoke Jacob recipient approval</button>}
+              </details>}
             </article>)}
           </div>
         </div>

@@ -7,6 +7,7 @@ import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto
 import { constants, closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { lstat, open, realpath } from "node:fs/promises";
 import path from "node:path";
+import { jacobKey, verifyJacob, type JacobConnection, type JacobRequest } from "./spiderclaw-jacob.js";
 
 export const V2_POLICY = "integrity-readonly-v2";
 const MAX_AGE = 24 * 60 * 60 * 1000;
@@ -46,6 +47,10 @@ export class SpiderClawV2 {
   private now() { return (this.options.now ?? Date.now)(); }
   private iso() { return new Date(this.now()).toISOString(); }
   private mac(value: unknown) { return createHmac("sha256", Buffer.from(this.options.key, "hex")).update(JSON.stringify(value)).digest("hex"); }
+  private sealHandoff(handoff: Record<string, unknown>) {
+    const { digest: _digest, signature: _signature, ...fields } = handoff;
+    handoff.digest = digest(fields); handoff.signature = this.mac(fields);
+  }
   private configured() {
     if (!/^[a-f0-9]{64,}$/i.test(this.options.key) || this.options.key.length % 2) {
       throw new V2Error(503, "Unavailable: provision an independent SPIDERCLAW_V2_SIGNING_KEY (at least 32 random bytes, hex).");
@@ -132,8 +137,8 @@ export class SpiderClawV2 {
   snapshot(owner: string) {
     return this.transaction(state => ({
       artifacts: V2_ARTIFACTS, baselines: state.baselines.filter(b => b.owner === owner), jobs: state.jobs.filter(j => j.owner === owner),
-      capabilities: { integrity: "source-tested", native: "unavailable", relay: "unavailable", jacob: "sanitized-local-preparation-only" },
-      gaps: ["Native execution requires separate target-specific approval.", "Relay authentication review incomplete; relay execution disabled.", "Jacob delivery and advisory response unavailable; approved metadata can be prepared locally only.", "Integrity checks do not prevent copying by a privileged user.", "Local keyed custody is not external witnessing or release qualification."],
+      capabilities: { integrity: "source-tested", native: "unavailable", relay: "unavailable", jacob: "explicit-recipient-approval-required" },
+      gaps: ["Native execution requires separate target-specific approval.", "Relay authentication review incomplete; relay execution disabled.", "Jacob correspondence requires separately pinned recipient approval; deterministic advisory only, not model inference or installed qualification.", "Integrity checks do not prevent copying by a privileged user.", "Local keyed custody is not external witnessing or release qualification."],
     }));
   }
   async preview(owner: string, artifactIds: string[], credentialDigest: string | null = null) {
@@ -252,8 +257,79 @@ export class SpiderClawV2 {
       if (!baseline || Date.parse(baseline.expiresAt) <= this.now()) throw new V2Error(409, "Baseline stale; fresh approved evidence required.");
       if (!["completed", "denied"].includes(job.status) || !job.findings.length || this.now() - Date.parse(job.updatedAt) > 15 * 60_000) throw new V2Error(409, "Fresh verified findings required.");
       if (job.handoff) throw new V2Error(409, "Findings already approved for local Jacob preparation.");
-      const fields = { recipient: "Jacob (LSOA)", owner, jobId: id, baselineId: job.baselineId, policy: V2_POLICY, sourceReceiptDigest: job.receipt.digest, findings: job.findings.map(f => ({ artifactId: f.artifactId, expectedDigest: f.expectedDigest, actualDigest: f.actualDigest, verification: f.status, sourceRef: f.sourceRef })), observedAt: job.updatedAt, approvedAt: this.iso(), approvalId: randomUUID(), status: "prepared-locally-not-delivered", authority: "advisory-only", response: null, gap: "No verified Jacob delivery adapter; no external call or receipt acknowledgment." };
+      const fields = { recipient: "Jacob (LSOA)", owner, jobId: id, baselineId: job.baselineId, policy: V2_POLICY, sourceReceiptDigest: job.receipt.digest, findings: job.findings.map(f => ({ artifactId: f.artifactId, expectedDigest: f.expectedDigest, actualDigest: f.actualDigest, verification: f.status, sourceRef: f.sourceRef })), observedAt: job.updatedAt, approvedAt: this.iso(), approvalId: randomUUID(), status: "prepared-locally-not-delivered", authority: "advisory-only", response: null, gap: "Preparation only: separately approve a recipient, then require its exact payload acknowledgement." };
       job.handoff = { ...fields, digest: digest(fields), signature: this.mac(fields) }; return job.handoff;
+    });
+  }
+  bindJacob(owner: string, id: string, publicKey: string, credentialDigest: string | null) {
+    const recipient = jacobKey(publicKey);
+    return this.transaction(state => {
+      this.authority(owner, credentialDigest);
+      const job = state.jobs.find(j => j.owner === owner && j.id === id);
+      if (!job?.handoff) throw new V2Error(404, "Prepared handoff not found.");
+      this.authority(owner, job.credentialDigest);
+      if (job.handoff.connection) throw new V2Error(409, "Recipient already pinned; create a fresh authorized job to change recipients.");
+      if (this.now() - Date.parse(job.updatedAt) > 15 * 60_000) throw new V2Error(409, "Findings stale.");
+      const connection: JacobConnection = { ...recipient, credentialDigest, approvedAt: this.iso(), approvalId: randomUUID(), nonces: [] };
+      job.handoff.preparation = structuredClone(job.handoff);
+      job.handoff.connection = connection;
+      this.sealHandoff(job.handoff);
+      return { handoffId: job.handoff.approvalId, ...recipient, approvedAt: connection.approvedAt };
+    });
+  }
+  /** Independent recipient proof, not a relay bearer or browser-owner claim.
+   * Receive offers bytes; only an exact digest acknowledgement records receipt.
+   * No arbitrary source text, model output, paths or email cross this boundary. */
+  exchangeJacob(input: JacobRequest) {
+    return this.transaction(state => {
+      const job = state.jobs.find(j => j.handoff?.approvalId === input.handoffId);
+      const connection = job?.handoff?.connection as JacobConnection | undefined;
+      if (!job || !connection || !verifyJacob(input, connection, this.now())) throw new V2Error(403, "Jacob recipient proof invalid, expired or replayed.");
+      this.authority(job.owner, job.credentialDigest);
+      this.authority(job.owner, connection.credentialDigest);
+      if (connection.revokedAt) throw new V2Error(403, "Jacob recipient approval revoked.");
+      const baseline = state.baselines.find(b => b.owner === job.owner && b.id === job.baselineId);
+      if (!baseline || Date.parse(baseline.expiresAt) <= this.now() || this.now() - Date.parse(job.updatedAt) > 15 * 60_000) throw new V2Error(409, "Findings or baseline stale; new approval required.");
+      if (connection.acknowledgedAt || connection.nonces.length >= 32) throw new V2Error(409, "Handoff closed; no replay accepted.");
+      const payload = {
+        schema: "spiderclaw-jacob-findings/1", handoffId: input.handoffId,
+        ownerScope: digest(job.owner), jobId: job.id, baselineId: job.baselineId,
+        baselineManifestDigest: job.baselineManifestDigest, policy: V2_POLICY,
+        sourceReceiptDigest: job.receipt.digest, observedAt: job.updatedAt,
+        recipientFingerprint: connection.fingerprint, approvalId: connection.approvalId,
+        authority: "advisory-only",
+        findings: job.findings.map(f => ({ artifactId: f.artifactId, expectedDigest: f.expectedDigest, actualDigest: f.actualDigest, verification: f.status, sourceRef: f.sourceRef })),
+      };
+      const payloadDigest = digest(payload);
+      if (input.operation === "receive") {
+        if (input.disposition || input.payloadDigest) throw new V2Error(400, "Receive cannot supply an advisory response.");
+        connection.nonces.push(input.nonce); connection.payloadDigest = payloadDigest;
+        this.sealHandoff(job.handoff!);
+        return { payload, payloadDigest, status: "offered-not-acknowledged" };
+      }
+      if (!connection.payloadDigest || input.payloadDigest !== payloadDigest || !input.disposition) throw new V2Error(409, "Exact offered payload acknowledgement required.");
+      const expected = job.findings.some(f => f.status === "unavailable") ? "review-unavailable" : job.findings.some(f => f.status === "drift") ? "review-drift" : "no-drift-observed";
+      if (input.disposition !== expected) throw new V2Error(400, "Advisory disposition conflicts with verified findings.");
+      connection.nonces.push(input.nonce); connection.acknowledgedAt = this.iso();
+      connection.response = { source: "Jacob local deterministic review", authority: "advisory-only", disposition: input.disposition };
+      job.handoff!.status = "recipient-acknowledged";
+      job.handoff!.gap = "Recipient acknowledged sanitized findings; no installed-device, model-inference or execution-authority claim.";
+      job.handoff!.response = connection.response;
+      // Retain the original preparation seal; bind receiver acknowledgement separately.
+      const fields = { handoffId: input.handoffId, payloadDigest, recipientFingerprint: connection.fingerprint, approvalId: connection.approvalId, acknowledgedAt: connection.acknowledgedAt, response: connection.response };
+      job.handoff!.acknowledgement = { ...fields, digest: digest(fields), signature: this.mac(fields) };
+      this.sealHandoff(job.handoff!);
+      return { status: "recipient-acknowledged", acknowledgement: job.handoff!.acknowledgement };
+    });
+  }
+  revokeJacob(owner: string, id: string) {
+    return this.transaction(state => {
+      const job = state.jobs.find(j => j.owner === owner && j.id === id);
+      const connection = job?.handoff?.connection as JacobConnection | undefined;
+      if (!connection) throw new V2Error(404, "Recipient binding not found.");
+      connection.revokedAt ??= this.iso();
+      this.sealHandoff(job!.handoff!);
+      return { revokedAt: connection.revokedAt };
     });
   }
 }

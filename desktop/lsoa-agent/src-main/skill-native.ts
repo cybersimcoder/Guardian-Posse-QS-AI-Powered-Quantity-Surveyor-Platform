@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import { SkillGovernance } from "./skill-governance";
 
 const CHANNELS: Record<string, string> = {
+  "agent:jacob:identity": "agent.configuration", "agent:jacob:receive": "agent.connection",
   "agent:nucleus:configure": "agent.configuration", "agent:nucleus:connect": "agent.connection",
   "agent:nucleus:point-text": "nucleus.stage", "agent:nucleus:point-file": "nucleus.stage",
   "agent:nucleus:run": "nucleus.execute", "agent:nucleus:view": "navigation.open",

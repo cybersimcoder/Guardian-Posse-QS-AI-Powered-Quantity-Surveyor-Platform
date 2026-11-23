@@ -61,11 +61,11 @@ Pi role or existing receipt intake is replaced.
   owner-scoped job executor. Existing `spiderclaw-receipts.ts` intake remains
   untouched. V2 receipts identify their separate local policy and trust anchor;
   they do not imply delivery into the v1 relay chain.
-- LSOA pairing binds a node/session credential, but does not supply a verified
-  owner-scoped Jacob findings-delivery adapter for this workflow. A separately
-  approved handoff therefore remains **prepared locally, not delivered**,
-  with `response: null` and advisory-only authority. No model response is
-  fabricated. Enabling delivery requires its own privacy/authentication review.
+- Existing LSOA pairing does not supply bridge-owner authority. A new,
+  separate per-handoff recipient-key approval binds an owner-approved envelope
+  to Jacob's process-local Ed25519 public key without changing v1 enrollment
+  or relay credentials. Preparation alone remains **not delivered**. Only an
+  exact signed recipient acknowledgement changes that status.
 - The only implemented executor is bounded, local SHA-256 verification of
   fixed, server-allowlisted regular source files. Symlinks, arbitrary caller
   paths, source uploads and files changing during a read are not accepted.
@@ -94,7 +94,13 @@ Pi role or existing receipt intake is replaced.
    and observed digests, source references, owner scope, verification status,
    timestamps and the source receipt digest are included; raw source and
    local filesystem paths are excluded. No delivery or advisory answer is
-   claimed, and repeated preparation is rejected.
+   claimed by preparation, and repeated preparation is rejected. The owner can
+   separately approve `/jobs/:id/jacob/recipient` with Jacob's public key.
+   The exact `/vgs/spiderclaw-v2/jacob/exchange` route authenticates signed
+   recipient requests rather than browser sessions; no other owner route is
+   exempted. Owner scope is derived from the approved handoff, never supplied
+   by the recipient. Each request binds its operation, handoff, nonce, timestamp
+   and (for acknowledgements) exact payload digest and advisory disposition.
 
 GET visibility and stop remain owner-scoped for authenticated users; new
 execution, baseline approval and Jacob preparation require the existing
@@ -102,7 +108,7 @@ administrator gate. Neither a claimed owner nor a caller digest
 is accepted in request bodies. An owner can still inspect and stop their job
 after V2 executor authority is revoked. Receipts bind owner, baseline digest,
 baseline approval, job approval, operation, policy, credential fingerprint and
-exact findings. Earlier lifecycle receipts remain available in the job's
+   exact findings. Earlier lifecycle receipts remain available in the job's
 `receiptHistory`; public chain digests are never used as signing keys.
 
 ### Deployment prerequisites and remaining qualification
@@ -135,8 +141,9 @@ hardware attestation, target installation proof or release qualification.
 The UI polls owner state and distinguishes running, completed, denied, failed,
 stopped and unavailable results. Isolated source/API/UI tests are evidence only
 of source behavior; phone-width DOM checks are not an installed-device witness.
-Native adapters, relay authentication review, Jacob delivery, responsive browser
-witnessing and target-specific release qualification remain pending approval.
+Native adapters, relay authentication review and target-specific release
+qualification remain pending approval. Jacob's new source adapter is not an
+installed-device witness.
 
 ### Resumption audit
 
@@ -153,7 +160,39 @@ witnessing and target-specific release qualification remain pending approval.
   authority. Public-hash HMACs and field-presence checks in those examples are
   not independent authentication, PQC qualification or installed enforcement.
 - Inspection of existing LSOA pairing/chat/receipt intake found session-scoped
-  credentials, but no verified bridge-owner-to-Jacob-session binding. V2 does
-  not repurpose those relay credentials or call chat/cloud fallback. Actual
-  Jacob delivery and advisory return are **not implemented** in this release;
-  local preparation is not fulfillment of that end-to-end acceptance criterion.
+  credentials, but no bridge-owner binding. V2 therefore uses the separately
+  approved recipient flow rather than repurposing relay credentials or calling
+  chat/cloud fallback.
+
+### Jacob correspondence: source workflow
+
+1. In Jacob/LSOA, choose **Show this session's recipient key**. The native skill
+   gate asks for consent. This ephemeral key is neither enrollment nor a
+   replacement for existing receipt/relay keys; restart requires new approval.
+2. In the bridge, prepare a fresh sanitized handoff and approve that exact
+   recipient public key after comparing it with the intended Jacob session.
+   Copy the handoff `approvalId` into Jacob along with the explicitly approved
+   Hub API URL. Remote URLs require HTTPS; loopback may use HTTP.
+3. In Jacob, approve **Receive and return advisory result**. The source adapter
+   proves possession of the pinned key, validates the response digest, saves
+   sanitized findings locally, and sends a signed digest-bound acknowledgement.
+   The transferred owner scope is opaque; owner email, source paths and raw code
+   are not included. No shell, model, training or external cloud call occurs.
+4. The response is labeled **Jacob local deterministic review** and
+   **advisory-only**, with no-drift-observed or review-drift.
+   Unreadable-file failures remain visible in the bridge but cannot currently
+   be prepared for Jacob: preparation accepts only fresh, findings-bearing
+   completed/denied jobs. The receiver's review-unavailable protocol value is
+   reserved; it is not an available preparation path in this release.
+   It cannot authorize an operation or convert a drift denial into permission.
+5. The bridge displays recipient acknowledgement separately from preparation.
+   Owners retain a recipient-revocation control even after losing admin status.
+   Replay, expired requests/findings, wrong recipients and revoked owner,
+   job credential or recipient-approval credential deny exchange.
+
+Requests are bounded to 32 per handoff and signed timestamps to 60 seconds;
+findings remain fresh for 15 minutes and baseline expiry is independently checked.
+No acknowledgement means delivery is not established. If a reply is lost after
+acknowledgement, inspect the Hub's retained acknowledgement; do not infer failure
+or repeat execution. Original preparation seals are retained inside the current
+sealed handoff, with a separate sealed receiver acknowledgement.
