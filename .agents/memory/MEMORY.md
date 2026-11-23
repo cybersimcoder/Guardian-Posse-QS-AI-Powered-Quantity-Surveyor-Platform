@@ -1,3 +1,4 @@
+- [Enterprise and household budget](enterprise-home-commercial-budget.md) — user-supplied $25,000 annual increment; always-on hosting, Pi COGS, ROI and product packaging stay separately justified.
 - [Canonical QS source repository](canonical-qs-source-repository.md) — use the original Guardian Posse QS repository's master, not the separate production repository's main.
 - [Jacob and Kojie CMMC specialization](jacob-kojie-cmmc-specialization.md) — LSOA is Jacob; preserve collection while developing source-grounded CCP and lead-assessor support.
 - [Alderwake narrative scope](alderwake-instructional-style.md) — supplied historical answers govern; keep source tracking and preparation framing out of Ruth's story.
