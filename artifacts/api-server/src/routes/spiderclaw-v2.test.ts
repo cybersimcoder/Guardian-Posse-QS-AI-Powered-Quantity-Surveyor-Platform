@@ -7,6 +7,10 @@ import path from "node:path";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { SpiderClawV2 } from "../lib/spiderclaw-v2.js";
+vi.mock("../lib/relayHeartbeatV1.js", async original => ({
+  ...await original<typeof import("../lib/relayHeartbeatV1.js")>(),
+  heartbeatCustodySummary: vi.fn(async () => ({ available: true, states: {} })),
+}));
 
 // The existing session verifier is tested separately. These isolated API tests
 // exercise its verified-identity/admin boundary, not the database or live auth.
@@ -46,6 +50,16 @@ describe("SpiderClaw V2 scoped HTTP integration", () => {
     const response = await fetch(base + suffix, { method: body === undefined ? "GET" : "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     return { status: response.status, data: await response.json() };
   };
+  it("restricts recovery to approved administrator requests without requiring a baseline", async () => {
+    expect((await request("/relay", undefined, "")).status).toBe(401);
+    expect((await request("/relay", undefined, "fixture-viewer")).status).toBe(403);
+    const status = await request("/relay");
+    expect(status.status).toBe(200);
+    expect(status.data).not.toHaveProperty("jwtSecret");
+    expect(status.data).toHaveProperty("persistence");
+    expect((await request("/relay/recover", { approved: true }, "fixture-viewer")).status).toBe(403);
+    expect((await request("/relay/recover", { approved: false })).status).toBe(400);
+  });
   const baseline = async () => {
     const p = await request("/baselines/preview", { artifactIds: ["readonly-command"] }); expect(p.status).toBe(201);
     const b = await request("/baselines", { previewId: p.data.preview.id, approved: true, policy: "integrity-readonly-v2" }); expect(b.status).toBe(201);

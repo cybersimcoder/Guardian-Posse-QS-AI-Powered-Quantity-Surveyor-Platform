@@ -44,7 +44,7 @@ describe("pre-provisioned relay bootstrap", () => {
       expect(second.relay.relayPersistence.status).toBe("recovered");
       expect(second.relay.isRelayTransportConnected()).toBe(false);
       expect(second.fetch).not.toHaveBeenCalled();
-      expect(second.relay.activateWithCredentials("different-relay", "replacement").ok).toBe(false);
+      expect((await second.relay.activateWithCredentials("different-relay", "replacement")).ok).toBe(false);
       expect(second.relay.relayState.relayId).toBe("fixture-relay");
     } finally { rmSync(directory, { recursive: true, force: true }); }
   });

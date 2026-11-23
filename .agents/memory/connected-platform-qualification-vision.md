@@ -40,3 +40,13 @@ parallel progress. Removing dependencies alone did not create concurrent workers
 keep another independent accepted workstream available when one is blocked.
 Respect the user's worker assignments and disclose when reassignment requires
 their task-board controls.
+
+Fixes discovered during the authorized qualification work are in scope; do not
+stop at diagnosis or repeatedly seek permission to repair the same connection.
+
+**Why:** The user explicitly corrected diagnosis-only progress: “we need to move
+on fixes are in scope.”
+
+**How to apply:** Implement and verify repairs while retaining the existing
+identity, credentials and safety boundaries. Ask only for genuinely missing
+authority, not for renewed approval of already authorized fixes.

@@ -13,6 +13,7 @@
  */
 
 import { createHash } from "node:crypto";
+import { heartbeatRecovery } from "../lib/relayHeartbeatV1.js";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import rateLimit from "express-rate-limit";
 import { db } from "@workspace/db";
@@ -351,6 +352,7 @@ router.get("/relay/status", requireAuth, (_req, res) => {
   res.json({
     online:          isRelayTransportConnected(),
     persistence:     relayPersistence,
+    recovery:        heartbeatRecovery,
     registered:      relayState.registered,
     relayId:         relayState.relayId ?? null,
     lastCheckin:     relayState.lastCheckin?.toISOString() ?? null,
@@ -376,6 +378,7 @@ router.get("/relay/api/status", requireAuth, (_req, res) => {
     status:               isRelayTransportConnected() ? "active" : "offline",
     is_connected:         isRelayTransportConnected(),
     persistence:          relayPersistence,
+    recovery:             heartbeatRecovery,
     registered:           relayState.registered,
     last_seen_seconds_ago: lastSeenMs !== null ? Math.round(lastSeenMs / 1000) : null,
     active_jobs:          relayState.activeJobs,
@@ -554,7 +557,7 @@ router.post("/relay/admin/provision", requireAuth, requireAdmin, async (_req, re
 // ── Signed credential push from gpcybersecurity.com ───────────────────────────
 // Zapier must use the same signed callback envelope as the QS write endpoints.
 // The historical static Bearer token is intentionally not accepted.
-router.post("/relay/zapier/activate", relayCallbackLimiter, requireSignedRelayCallback, (req: RelayRequest, res) => {
+router.post("/relay/zapier/activate", relayCallbackLimiter, requireSignedRelayCallback, async (req: RelayRequest, res) => {
   if (req.relayCallback?.service !== "gpcybersecurity") {
     return res.status(403).json({ error: "relay_service_not_permitted" });
   }
@@ -565,9 +568,8 @@ router.post("/relay/zapier/activate", relayCallbackLimiter, requireSignedRelayCa
   if (!jwt_secret || typeof jwt_secret !== "string" || jwt_secret.length < 32 || jwt_secret.length > 4096) {
     return res.status(400).json({ error: "jwt_secret (string) required" });
   }
-  const result = activateWithCredentials(relay_id, jwt_secret);
-  console.log(`[Relay] Signed service activated relay. relay_id=${relay_id}`);
-  res.json({ ...result, relay_id });
+  const result = await activateWithCredentials(relay_id, jwt_secret);
+  res.status(result.ok ? 200 : 409).json({ ...result, relay_id });
 });
 
 // ── GP read-only relay. Shared-key authenticated observations are not

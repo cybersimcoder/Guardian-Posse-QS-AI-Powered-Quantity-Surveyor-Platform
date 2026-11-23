@@ -13,6 +13,8 @@
 
 import { createHash, createHmac } from "node:crypto";
 import { RelayCredentialStore } from "./relayCredentialStore.js";
+import { readDatabaseRelayCredential, writeDatabaseRelayCredential } from "./relayCredentialDatabase.js";
+import { sequencedHeartbeat, supportsSequencedOrigin, heartbeatRecovery } from "./relayHeartbeatV1.js";
 import { analyzeImageWithTriad } from "./visionAnalysis.js";
 import { db } from "@workspace/db";
 import { measurementsTable, analysisJobsTable, photosTable } from "@workspace/db/schema";
@@ -138,9 +140,14 @@ function credentialStore(relayId: string): RelayCredentialStore {
   }
   return new RelayCredentialStore(directory, createHash("sha256").update(key).digest(), { origin: GP_BASE, relayId });
 }
-function persistRelayCredentials(relayId: string, secret: string): boolean {
+function databaseCustodyEnabled(): boolean {
+  return !process.env.GP_RELAY_CREDENTIAL_DIR && process.env.NODE_ENV !== "test";
+}
+async function persistRelayCredentials(relayId: string, secret: string): Promise<boolean> {
   try {
-    credentialStore(relayId).write(secret);
+    if (!STATIC_RELAY_ID || relayId !== STATIC_RELAY_ID) throw new Error("Pinned identity required.");
+    if (databaseCustodyEnabled()) await writeDatabaseRelayCredential(GP_BASE, relayId, secret);
+    else credentialStore(relayId).write(secret);
     relayPersistence.status = "persisted";
     relayPersistence.reason = "Encrypted credential committed and read back for the pinned identity; receiver acceptance remains separate.";
     return true;
@@ -151,10 +158,12 @@ function persistRelayCredentials(relayId: string, secret: string): boolean {
     return false;
   }
 }
-function recoverRelayCredentials(): void {
-  if (!process.env.GP_RELAY_CREDENTIAL_DIR) return;
+async function recoverRelayCredentials(): Promise<void> {
+  if (!STATIC_RELAY_ID || (!databaseCustodyEnabled() && !process.env.GP_RELAY_CREDENTIAL_DIR)) return;
   try {
-    const retained = credentialStore(STATIC_RELAY_ID ?? "").read();
+    const retained = databaseCustodyEnabled()
+      ? await readDatabaseRelayCredential(GP_BASE, STATIC_RELAY_ID)
+      : credentialStore(STATIC_RELAY_ID).read();
     if (retained) {
       JWT_SECRET = retained;
       relayState.jwtSecret = retained;
@@ -283,7 +292,7 @@ async function fleetSync(): Promise<boolean> {
     relayState.relayApiKey = null;
     relayState.registered = true;
     relayState.online = false; // credential synchronization is not a check-in
-    persistRelayCredentials(selected.relay_id, selected.jwt_secret);
+    await persistRelayCredentials(selected.relay_id, selected.jwt_secret);
     console.log(`[Relay] Fleet synchronized. relay_id=${selected.relay_id}`);
     return true;
   } catch (err: any) {
@@ -335,7 +344,7 @@ async function fleetProvision(): Promise<void> {
       relayState.online = false; // provision is not a check-in
       console.log(`[Relay] Fleet provisioned. relay_id=${relayState.relayId}`);
       if (relayState.relayId) {
-        persistRelayCredentials(relayState.relayId, relayState.jwtSecret ?? relayState.relayApiKey ?? "");
+        await persistRelayCredentials(relayState.relayId, relayState.jwtSecret ?? relayState.relayApiKey ?? "");
       }
     } else if (res.status === 409) {
       console.log("[Relay] Fleet already provisioned — synchronizing existing credentials.");
@@ -425,7 +434,7 @@ async function register(): Promise<void> {
       relayState.online      = false;
       console.log(`[Relay] Registered with Guardian Posse. relay_id=${relayState.relayId}`);
       if (relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey)) {
-        persistRelayCredentials(relayState.relayId, relayState.jwtSecret ?? relayState.relayApiKey ?? "");
+        await persistRelayCredentials(relayState.relayId, relayState.jwtSecret ?? relayState.relayApiKey ?? "");
       }
     } else {
       const body = await res.text().catch(() => "");
@@ -469,6 +478,18 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
 
   const path = "/local-agent/api/relay/checkin";
   const jwtSecret = relayState.jwtSecret;
+  if (process.env.NODE_ENV !== "test" && supportsSequencedOrigin(GP_BASE) && OPERATOR_KEY && jwtSecret) {
+    if (heartbeatRecovery.state === "authentication-blocked") return;
+    const generation = relayGeneration;
+    const result = await sequencedHeartbeat({ origin: GP_BASE, relayId: relayState.relayId, credential: jwtSecret,
+      operatorKey: OPERATOR_KEY, allowed: () => relayPermitted() && !relayStopped && generation === relayGeneration });
+    if (generation !== relayGeneration || relayStopped) return;
+    if (result === "accepted") {
+      relayState.lastCheckin = new Date(); relayState.online = true; relayState.registered = true; heartbeatFailures = 0;
+    } else if (result === "busy") { relayState.online = previouslyConnected; }
+    else { heartbeatFailures = Math.min(heartbeatFailures + 1, 6); relayState.errors++; }
+    return;
+  }
   const now  = Math.floor(Date.now() / 1000);
 
   const metrics = {
@@ -1262,34 +1283,46 @@ async function handleInboundReanalyze(req: any, res: any): Promise<void> {
 
 // ── Start the relay ───────────────────────────────────────────────────────────
 let heartbeatTimer: ReturnType<typeof setTimeout> | null = null;
+let relayGeneration = 0;
+let relayStopped = true;
+let heartbeatFailures = 0;
 
 // Compute the next checkin delay, applying exponential backoff when the remote
 // endpoint has been returning HTML (not JSON) consecutively. Doubles the interval
 // for each consecutive HTML response, capped at CHECKIN_MAX_BACKOFF_MS (16 min).
 // Resets to CHECKIN_MS the moment a valid JSON response is received.
 function nextCheckinDelay(): number {
+  if (process.env.NODE_ENV !== "test" && supportsSequencedOrigin(GP_BASE) && OPERATOR_KEY) {
+    return heartbeatFailures ? Math.min(60_000, 2_000 * 2 ** (heartbeatFailures - 1)) * (0.8 + Math.random() * 0.2) : 15_000;
+  }
   if (consecutiveHtmlResponses === 0) return CHECKIN_MS;
   return Math.min(CHECKIN_MS * Math.pow(2, consecutiveHtmlResponses), CHECKIN_MAX_BACKOFF_MS);
 }
 
-function scheduleCheckin(): void {
+function scheduleCheckin(generation = relayGeneration): void {
+  if (relayStopped || generation !== relayGeneration) return;
   if (!relayPermitted()) { stopRelay(); return; }
   const delay = nextCheckinDelay();
   heartbeatTimer = setTimeout(() => {
     checkin()
       .catch(err => console.error("[Relay] Heartbeat error:", err))
-      .finally(() => scheduleCheckin());
+      .finally(() => scheduleCheckin(generation));
   }, delay);
   if (heartbeatTimer.unref) heartbeatTimer.unref();
 }
 
 export async function startRelay(): Promise<void> {
   if (!relayPermitted()) { stopRelay(); console.log("[Relay] Explicit local-only Hub mode; no registration or heartbeat."); return; }
-  recoverRelayCredentials();
+  stopRelay();
+  relayStopped = false;
+  heartbeatRecovery.state = "reconnecting";
+  const generation = relayGeneration;
+  await recoverRelayCredentials();
   console.log("[Relay] Starting Guardian Posse relay client…");
   await register();
+  if (relayStopped || generation !== relayGeneration) return;
   if (relayPersistence.status === "empty" && relayState.registered && relayState.relayId && relayState.jwtSecret) {
-    persistRelayCredentials(relayState.relayId, relayState.jwtSecret);
+    await persistRelayCredentials(relayState.relayId, relayState.jwtSecret);
   }
 
   // Dormant until a live Guardian Posse session exists.
@@ -1302,18 +1335,29 @@ export async function startRelay(): Promise<void> {
     return;
   }
 
-  scheduleCheckin();
+  if (process.env.NODE_ENV !== "test" && OPERATOR_KEY) await checkin();
+  scheduleCheckin(generation);
 
   console.log(`[Relay] Heartbeat active — checking in every ${CHECKIN_MS / 1000}s (backs off on repeated HTML responses)`);
 }
 
 export function stopRelay(): void {
+  relayStopped = true;
+  relayGeneration++;
   if (heartbeatTimer) {
     clearTimeout(heartbeatTimer);
     heartbeatTimer = null;
   }
   relayState.online = false;
   console.log("[Relay] Relay stopped");
+}
+
+let recoveryInFlight: Promise<boolean> | undefined;
+/** Explicit operator recovery refreshes only the already pinned Fleet record. */
+export async function recoverExistingRelay(): Promise<boolean> {
+  if (!STATIC_RELAY_ID || relayState.relayId !== STATIC_RELAY_ID || !relayPermitted()) return false;
+  recoveryInFlight ??= startRelay().then(() => isRelayTransportConnected()).finally(() => { recoveryInFlight = undefined; });
+  return recoveryInFlight;
 }
 
 // ── Admin-callable relay operations ──────────────────────────────────────────
@@ -1329,7 +1373,7 @@ export async function forceProvision(): Promise<{ ok: boolean; relayId: string |
   const id     = relayState.relayId;
   const secret = relayState.jwtSecret ?? relayState.relayApiKey ?? "";
   if (id && secret) {
-    const persisted = persistRelayCredentials(id, secret);
+    const persisted = await persistRelayCredentials(id, secret);
     relayState.online = false; // provisioning alone does not prove a check-in
     if (!heartbeatTimer) scheduleCheckin();
     return {
@@ -1350,7 +1394,7 @@ export async function forceProvision(): Promise<{ ok: boolean; relayId: string |
  * retain them in configured encrypted custody, and start heartbeat.
  * Called by POST /api/relay/zapier/activate.
  */
-export function activateWithCredentials(relayId: string, jwtSecret: string): { ok: boolean; message: string } {
+export async function activateWithCredentials(relayId: string, jwtSecret: string): Promise<{ ok: boolean; message: string }> {
   if (!relayPermitted()) return { ok: false, message: "Hub intelligence is offline or unavailable; credentials unchanged." };
   if ((STATIC_RELAY_ID && STATIC_RELAY_ID !== relayId) || (relayState.relayId && relayState.relayId !== relayId)) {
     return { ok: false, message: "Pinned relay identity mismatch; credentials unchanged." };
@@ -1360,7 +1404,7 @@ export function activateWithCredentials(relayId: string, jwtSecret: string): { o
   relayState.relayApiKey = null;
   relayState.registered = true;
   relayState.online     = false; // activation alone does not prove a check-in
-  const persisted = persistRelayCredentials(relayId, jwtSecret);
+  const persisted = await persistRelayCredentials(relayId, jwtSecret);
   if (!heartbeatTimer) scheduleCheckin();
   return { ok: true, message: persisted ? "Credentials retained encrypted; authenticated check-in still required." : "Credentials loaded for this process only; encrypted persistence unavailable." };
 }

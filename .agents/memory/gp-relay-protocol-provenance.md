@@ -102,8 +102,8 @@ standard domain-mapping and load-balancer views did not establish routing.
 the user to identify it again. Keep operator-supplied scope distinct from
 independently witnessed routing, image provenance and worker-import evidence.
 
-Encrypted relay custody must be explicitly backed by an operator-provisioned
-persistent volume and stable encryption authority. Existing environment files
+Encrypted relay custody must use the existing durable database or an explicitly
+provisioned persistent volume, with stable encryption authority. Existing environment files
 are preserved, not silently migrated or overwritten.
 
 **Why:** Container-local writes can disappear across replacement, and a cold
@@ -114,3 +114,16 @@ Neither a successful write nor an environment variable establishes durability.
 credential for the same pinned origin and identity. Keep persistence failure
 separate from transport availability, preserve working environment credentials
 on a rejected store, and qualify actual restart behavior before release claims.
+
+Use the configured receiver origin when qualifying a replacement heartbeat
+protocol; the public read-feed origin may differ. Do not assume a successful
+new-protocol probe leaves an older sender operational.
+
+**Why:** The configured Fleet origin and the public read domain both advertised
+the same pinned relay's sequenced contract. After v1 admission, older check-in
+requests returned 409. A domain-only test missed the configured sender path.
+
+**How to apply:** Verify the contract at the configured origin, preserve its
+credential binding, coordinate sender rollout, and never delete receiver replay
+history to make a legacy sender appear healthy. An autoscaling web process can
+recover durable state when awake but cannot promise continuous heartbeat presence.

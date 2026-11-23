@@ -7,6 +7,8 @@ import { SpiderClawV2, V2Error, V2_POLICY } from "../lib/spiderclaw-v2.js";
 import { jacobRequest } from "../lib/spiderclaw-jacob.js";
 import { isGpReadSigningKeyConfigured } from "../services/gpRelayReadClient.js";
 import { readSpiderClawRelayManifest } from "../services/spiderclawRelayRead.js";
+import { ACTIVE_GP_BASE, isRelayTransportConnected, recoverExistingRelay, relayPersistence, relayState } from "../lib/guardianPosseRelay.js";
+import { heartbeatCustodySummary, heartbeatRecovery } from "../lib/relayHeartbeatV1.js";
 
 const approval = z.object({ approved: z.literal(true) }).strict();
 const previewBody = z.object({ artifactIds: z.array(z.string().min(1)).min(1).max(3) }).strict();
@@ -34,6 +36,10 @@ export function createSpiderClawV2Router(service: () => SpiderClawV2) {
     }
   };
   router.get("/", handle((_req, res, owner) => { res.json(service().snapshot(owner)); }));
+  const relaySnapshot = async () => ({ connected: isRelayTransportConnected(), persistence: { ...relayPersistence },
+    heartbeat: { ...heartbeatRecovery }, delivery: await heartbeatCustodySummary(ACTIVE_GP_BASE, relayState.relayId) });
+  // Transport recovery is independent of optional source-integrity provisioning.
+  router.get("/relay", requireAdmin, handle(async (_req, res) => { res.set("Cache-Control", "no-store").json(await relaySnapshot()); }));
   router.get("/jobs/:id", handle((req, res, owner) => { res.json({ job: service().inspect(owner, jobId.parse(req.params.id)) }); }));
   // Cancellation grants no new execution authority. An authenticated owner
   // must retain stop even after losing the administrator/executor role.
@@ -46,6 +52,11 @@ export function createSpiderClawV2Router(service: () => SpiderClawV2) {
     res.json(service().revokeJacob(owner, jobId.parse(req.params.id)));
   }));
   router.use(requireAdmin);
+  router.post("/relay/recover", handle(async (req, res) => {
+    approval.parse(req.body);
+    const recovered = await recoverExistingRelay();
+    res.status(recovered ? 200 : 503).json({ ...await relaySnapshot(), recovered });
+  }));
   router.post("/baselines/preview", handle(async (req, res, owner) => {
     const input = previewBody.parse(req.body);
     res.status(201).json({ preview: await service().preview(owner, input.artifactIds, credential(req)) });
