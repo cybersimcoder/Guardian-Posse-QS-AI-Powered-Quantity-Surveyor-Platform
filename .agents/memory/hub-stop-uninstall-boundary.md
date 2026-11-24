@@ -3,6 +3,17 @@ name: Hub stop and uninstall boundary
 description: Explicit lifecycle controls preserve customer custody and distinguish shutdown from program/data erasure.
 ---
 
+Managed Windows sessions use the prebuilt frontend; Vite remains a development
+tool rather than a managed-service runtime.
+
+**Why:** The operator approved this choice after cold pnpm/Vite cleanup stayed
+pending even with zero active connections. Forcing that process closed would
+not establish a safe service lifecycle.
+**How to apply:** Require content-bound source/output freshness and the
+local-auth, login-free-disabled build profile before opening the frontend.
+Rebuild missing or stale output through the maintained builder, never stamp
+old bytes as approved. Preserve separate full-API and Windows-native acceptance.
+
 Installed customer Hubs need maintained stop and uninstall controls alongside
 startup. Stop must prevent supervised respawn without granting authority over
 unknown listeners, shared services, independent Pis or networking. Default

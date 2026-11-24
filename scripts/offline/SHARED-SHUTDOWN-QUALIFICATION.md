@@ -25,10 +25,15 @@ permission to run the internal broker API, or physical Windows acceptance.
   application callback registration, without keeping passive wrappers alive.
 - The Windows launcher rechecks stop admission before each job and inside each
   job before starting Node. Guardian QS receives the configured Hub API port.
-- A managed frontend candidate owns request admission, HTTP completion and
-  upgraded-socket drain before calling Vite cleanup. It does not force-close
-  upgraded connections. This adapter is **not yet qualified**: real pnpm cold
-  frontend tests have reached zero connections but remained in Vite cleanup.
+- The operator-approved managed frontend serves prebuilt Guardian QS bytes
+  without importing Vite. It closes request admission, finishes HTTP/proxy
+  responses and joins inbound/outbound upgraded sockets before natural exit.
+  It does not force-close streams or upgraded connections.
+- Frontend admission uses the existing content-bound source/output build record
+  and requires production local authentication with login-free access disabled.
+  Missing, stale, wrong-base, cloud-auth and modified output are refused.
+  Each static response is checked against its startup-pinned digest; metadata
+  records are not public files. Checksums are not publisher signatures.
 
 ## Tested scope
 
@@ -37,6 +42,7 @@ Run from the complete matching source tree:
 ```sh
 pnpm --filter @guardian-posse/nucleus-sdk run build
 node --test scripts/offline/test-operator-setup.mjs scripts/offline/test-shared-shutdown.mjs
+node --test scripts/offline/test-prebuilt-frontend.mjs
 pnpm --filter @guardian-posse/nucleus-sdk run test
 pnpm --filter @workspace/api-server exec vitest run src/lib/applicationLifecycle.test.ts
 ```
@@ -54,19 +60,25 @@ Windows SID/ACL inspection. They test:
 - Real stability-scheduler first-tick cancellation, admitted-tick drain and
   refusal to restart scheduling after shutdown admission closes.
 - Callback ordering, repeated shutdown and failed-work refusal.
-- Late application registration after an authenticated stop, and stop while
-  creating the real Guardian QS frontend before opening its listener.
-- A real Guardian QS HMR connection is retained until the client disconnects.
-  These frontend tests load the actual Guardian QS configuration, with
-  disposable ports/cache and synthetic held work, not customer data.
+- Late application registration after an authenticated stop, and stop before
+  prebuilt frontend registration without opening its listener.
+- Direct Node and real pnpm/Node execute the maintained static/proxy runtime
+  against checksum-bound **synthetic** assets and a disposable local API.
+  Held proxy work exceeds five seconds and completes before natural exit.
+  A real upgraded API connection is retained until its client disconnects.
+- SPA/white-label routing, GET/HEAD, missing assets, traversal refusal, backend
+  401 forwarding, request method/body/credential preservation, hidden build
+  metadata and modified-output refusal are exercised without customer data.
 
-**Current failing regression:** the real pnpm/Node Guardian QS cold-start test
-does not consistently reach framework cleanup completion within its bounded
-observation. Diagnostics show admission closed, zero HTTP connections and zero
-upgraded connections, with no forced termination by the candidate. The failure
-is retained in `test-shared-shutdown.mjs`; do not disable dependency processing,
-skip the real configuration or substitute a listener fixture to call it passed.
-An isolated direct-Node run completing is not complete launcher qualification.
+The prior development-server failure is not a passing Vite shutdown result.
+The operator approved removing Vite from managed sessions after cleanup stalled
+with zero connections. The maintained managed-runtime tests now exercise the
+replacement static server; Vite remains unchanged for development.
+
+Separately, the complete real Guardian QS local-auth production build and
+`node scripts/offline/lifecycle/managed-frontend.mjs --verify` passed in the Linux
+workspace. This is build/content evidence, not a browser workflow or Windows
+acceptance result. Build warnings remain visible in the build log.
 
 The native PowerShell job-admission regression is included in
 `test-operator-setup.mjs` and is explicitly skipped outside Windows. Source
@@ -80,12 +92,9 @@ contracts on Linux are not evidence of Windows-native execution or ACL checks.
 2. Qualify long-lived HTTP streams, active WebSockets and runtime-relay upgraded
    sockets without dropping active work. An open stream may currently leave
    stop incomplete; preserve the session and resolve the work, never force it.
-3. Finish qualifying application-owned Guardian QS frontend teardown, including
-   the failing cold pnpm cleanup above. Vite's built-in close routine destroys
-   open sockets, so simply calling it from the transport is not an acceptable
-   graceful-drain proof. A prebuilt/static managed frontend is an alternative
-   requiring its own build-freshness, routing and shutdown qualification; it is
-   not implemented or approved by this candidate.
+3. Qualify the prebuilt frontend with the full API and actual Windows launcher,
+   including active/aborted requests and all deployed upgrade routes. Synthetic
+   backend tests and a real build do not establish complete application coverage.
 4. Exercise the complete PowerShell job/Node/API/Nucleus/frontend topology,
    readiness-failure recovery, early-stop/start races and repeat stop/restart/
    deactivation on Windows with native identity and listener inspection.

@@ -22,7 +22,7 @@ async function until(check, ms = 20000) {
   }
 }
 
-// A shared local harness for late registration and real Vite runtime tests.
+// A shared local harness for late registration and the prebuilt server runtime.
 // The production entry gate is not called or weakened by these Unix fixtures.
 async function runtimeFixture(script, mode, run, topology = "direct-node") {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "gp frontend drain "));
@@ -64,7 +64,8 @@ async function runtimeFixture(script, mode, run, topology = "direct-node") {
       stop: async () => {
         await until(() => sockets.length > 0);
         for (const socket of sockets) socket.write(JSON.stringify({ action: "drain", token }) + "\n");
-        await wait("stop-request");
+        await until(() => exists("stop-request") || ended);
+        assert.equal(exists("stop-request"), true, errors);
       },
       assertAlive: () => assert.equal(ended, false, errors),
       assertExited: async () => {
@@ -97,7 +98,7 @@ test("an authenticated stop received during imports reaches late application reg
   });
 
 for (const topology of ["direct-node", "pnpm-node"]) {
-  test(`${topology}: real Guardian QS frontend joins held HTTP before framework cleanup`,
+  test(`${topology}: prebuilt frontend joins a held API response before cleanup`,
     { skip: process.platform === "win32", timeout: 90000 }, async () => {
       await runtimeFixture("managed-frontend.mjs", "http", async f => {
         await f.wait("ready");
@@ -105,7 +106,7 @@ for (const topology of ["direct-node", "pnpm-node"]) {
         const page = await fetch(`http://127.0.0.1:${port}/`);
         assert.equal(page.status, 200);
         assert.match(await page.text(), /<html/);
-        const response = fetch(`http://127.0.0.1:${port}/__fixture/held`);
+        const response = fetch(`http://127.0.0.1:${port}/api/held`);
         void response.catch(() => {});
         try {
           await f.wait("work-started");
@@ -123,17 +124,20 @@ for (const topology of ["direct-node", "pnpm-node"]) {
     });
 }
 
-test("real Guardian QS frontend waits for an upgraded HMR connection to disconnect",
+test("prebuilt frontend waits for an upgraded API connection to disconnect",
   { skip: process.platform === "win32", timeout: 90000 }, async () => {
     await runtimeFixture("managed-frontend.mjs", "websocket", async f => {
       await f.wait("ready");
       const { port } = JSON.parse(fs.readFileSync(path.join(f.directory, "ready"), "utf8"));
       const require = createRequire(path.join(root, "artifacts/api-server/package.json"));
       const { default: WebSocket } = await import(pathToFileURL(require.resolve("ws")).href);
-      const client = new WebSocket(`ws://127.0.0.1:${port}/`, "vite-hmr");
+      const client = new WebSocket(`ws://127.0.0.1:${port}/api/signal`);
       client.on("error", () => {});
       try {
         await new Promise((resolve, reject) => { client.once("open", resolve); client.once("error", reject); });
+        const echoed = new Promise(resolve => client.once("message", data => resolve(data.toString())));
+        client.send("retained synthetic upgrade");
+        assert.equal(await echoed, "retained synthetic upgrade");
         await f.stop();
         await delay(500);
         f.assertAlive();
@@ -148,7 +152,7 @@ test("real Guardian QS frontend waits for an upgraded HMR connection to disconne
     });
   });
 
-test("stop during real frontend creation prevents a listener from opening",
+test("stop before prebuilt frontend registration prevents a listener from opening",
   { skip: process.platform === "win32", timeout: 90000 }, async () => {
     await runtimeFixture("managed-frontend.mjs", "hold-startup", async f => {
       await f.wait("frontend-created");
@@ -158,6 +162,44 @@ test("stop during real frontend creation prevents a listener from opening",
       f.mark("finish-startup");
       await f.assertExited();
       assert.equal(f.exists("ready"), false);
+      assert.equal(f.exists("frontend-cleaned"), true);
+    });
+  });
+
+test("prebuilt runtime serves SPA and white-label entries, preserves API credentials, and rejects drift",
+  { skip: process.platform === "win32", timeout: 60000 }, async () => {
+    await runtimeFixture("managed-frontend.mjs", "routing", async f => {
+      await f.wait("ready");
+      const { port } = JSON.parse(fs.readFileSync(path.join(f.directory, "ready"), "utf8"));
+      const origin = `http://127.0.0.1:${port}`;
+      assert.match(await (await fetch(origin + "/projects/123")).text(), /static build fixture/);
+      assert.match(await (await fetch(origin + "/brown-federal-demo")).text(), /synthetic demo/);
+      assert.match(await (await fetch(origin + "/brown-federal-workspace/")).text(), /synthetic workspace/);
+      assert.equal((await fetch(origin + "/assets/missing.js")).status, 404);
+      assert.equal((await fetch(origin + "/pi-web-build.json")).status, 404);
+      assert.equal((await fetch(origin + "/owner-access-build.json")).status, 404);
+      assert.equal((await fetch(origin + "/api/protected")).status, 401);
+      assert.equal((await fetch(origin + "/api/protected", {
+        headers: { authorization: "Bearer synthetic-test-only" },
+      })).status, 200);
+      assert.equal((await fetch(origin + "/index.html", { method: "HEAD" })).headers.get("content-type"), "text/html; charset=utf-8");
+      const result = await (await fetch(origin + "/api-server/api/echo?q=one", {
+        method: "POST", headers: { authorization: "Bearer synthetic-test-only" }, body: "retained body",
+      })).json();
+      assert.deepEqual(result, {
+        path: "/api/echo?q=one", method: "POST", body: "retained body", authorization: "Bearer synthetic-test-only",
+      });
+      const invalid = await new Promise(resolve => {
+        const request = http.get({ host: "127.0.0.1", port, path: "/%2e%2e/private" }, response => {
+          response.resume(); response.once("end", () => resolve(response.statusCode));
+        });
+        request.on("error", error => assert.fail(error));
+      });
+      assert.equal(invalid, 400);
+      fs.appendFileSync(path.join(f.directory, "artifacts/guardian-qs/dist/public/assets/app.js"), "changed");
+      assert.equal((await fetch(origin + "/assets/app.js")).status, 503);
+      await f.stop();
+      await f.assertExited();
       assert.equal(f.exists("frontend-cleaned"), true);
     });
   });

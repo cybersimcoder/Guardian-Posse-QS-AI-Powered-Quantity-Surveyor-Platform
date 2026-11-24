@@ -16,15 +16,17 @@ drains HTTP requests and primary delivery/state commits before releasing its
 writer lock. Direct Node and real pnpm/tsx fixtures passed, including active work
 held beyond five seconds. These are bounded source/runtime results, **not full
 Hub shutdown qualification**: the complete API graph, long-lived streams, detached
-route work and the Guardian QS/Vite frontend still need end-to-end acceptance.
-The frontend candidate now drains HTTP and upgraded connections before Vite
-cleanup, and authenticated early-stop requests survive delayed application
-registration. However, the real pnpm frontend cold-start regression can remain
-in Vite cleanup **after all connections have drained**. This is an unresolved
-source/runtime failure, not just a missing physical Windows test. Do not bypass
-it with a forced exit. The managed launcher also rechecks admission before and
-inside each job, and passes the configured Hub API port to Guardian QS; those
-PowerShell changes still require Windows-native execution.
+route work and complete frontend/API/Windows integration still need end-to-end
+acceptance. The operator-approved Windows managed frontend now serves a
+**prebuilt local-auth production bundle**, not a Vite development server.
+The prior Vite cleanup stall was not forced or declared fixed; Vite remains
+for development only. The replacement checks exact source/output freshness
+before opening its listener, pins static response bytes, forwards the local API
+without supplying identity, and drains HTTP plus upgraded connections without
+force. Authenticated early-stop requests survive delayed application
+registration. The managed launcher rechecks admission before and inside each
+job and passes the configured Hub API port to Guardian QS; those PowerShell
+changes still require Windows-native execution.
 The maintained candidate
 therefore refuses managed **start** and all **apply** commands. Windows command
 examples below document the intended interface, not an operational procedure.
@@ -37,6 +39,22 @@ Existing commissioned legacy controls are unchanged and outside this controller.
 An icon, installer exit, healthy HTTP endpoint or historical receipt is not
 evidence that every product works. No customer file or credential is needed for
 the initial synthetic checks.
+
+**Windows prebuilt frontend preparation — source build only:** with the matching
+source tree and approved dependencies already present, run from its root:
+
+```powershell
+powershell -NoProfile -File scripts\offline\prepare-windows-frontend.ps1
+```
+
+This builds the SDK before the frontend, uses `/` as the deployment base with
+local authentication and login-free access disabled, then verifies the existing
+source/output build record. It restores the caller's build settings afterward.
+It does not install dependencies, start services, change keys, sign releases or
+remove the managed-execution gate. Missing or stale builds are explicit failures;
+never create a record retroactively for old output. A successful Linux build is
+not evidence that this PowerShell preparation ran on Windows. Open API streams
+or upgraded connections may keep shutdown incomplete until their work ends.
 
 ### QS-01. Record what was actually delivered
 

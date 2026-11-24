@@ -140,7 +140,8 @@ test("production managed start and apply remain blocked until application teardo
 });
 test("Windows launch jobs recheck admission and QS uses the configured API port", () => {
   const source = fs.readFileSync(path.join(here, "start-windows.ps1"), "utf8");
-  assert.equal([...source.matchAll(/if \(-not \(Test-ManagedJobAdmission\)\)/g)].length, 8);
+  assert.equal([...source.matchAll(/if \(-not \(Test-ManagedJobAdmission\)\)/g)].length, 9);
+  assert.match(source, /--verify[\s\S]*MANAGED_FRONTEND_NOT_PREPARED/);
   const frontend = source.split("$gqsJob = Start-Job")[1].split("# ── Common installation")[0];
   assert.match(frontend, /\$env:HUB_API_PORT = \$apiPort/);
   assert.match(frontend, /managed-frontend\.mjs/);

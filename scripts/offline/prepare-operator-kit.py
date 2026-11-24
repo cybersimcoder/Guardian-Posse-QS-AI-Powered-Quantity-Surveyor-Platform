@@ -17,6 +17,9 @@ FILES = [
     "scripts/offline/lifecycle/windows-shutdown-hook.mjs",
     "scripts/offline/lifecycle/managed-frontend.mjs",
     "scripts/offline/lifecycle/windows-job-admission.ps1",
+    "scripts/offline/prepare-windows-frontend.ps1",
+    "scripts/lib/pi-web-build-provenance.mjs",
+    "scripts/lib/file-digest.mjs",
     "scripts/offline/lifecycle/windows-shortcut.ps1",
     "scripts/offline/guardian-posse-pi-launcher.svg",
 ]

@@ -291,6 +291,11 @@ if ($RuntimeEntrypoint -and -not (Test-Path $RuntimeEntrypoint)) {
 # re-load it there so DATABASE_URL, AI_LOCAL_BASE_URL, etc. reach the servers.
 
 Write-Host ""
+if ($ManagedSession) {
+    if (-not (Test-ManagedJobAdmission)) { throw "MANAGED_STOP_REQUESTED" }
+    & node (Join-Path $ScriptDir "lifecycle\managed-frontend.mjs") --verify
+    if ($LASTEXITCODE -ne 0) { throw "MANAGED_FRONTEND_NOT_PREPARED_RUN_PREPARE_WINDOWS_FRONTEND" }
+}
 Write-Host "Starting api-server on http://localhost:$ApiPort ..."
 if (-not (Test-ManagedJobAdmission)) { throw "MANAGED_STOP_REQUESTED" }
 $apiJob = Start-Job -ScriptBlock {
