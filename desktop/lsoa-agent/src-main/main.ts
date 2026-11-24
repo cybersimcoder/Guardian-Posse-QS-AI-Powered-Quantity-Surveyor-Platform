@@ -23,6 +23,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { NativeConnectors } from "./connectors";
+import { isConnectorWindow } from "./connector-window";
 import { SpreadsheetWorkspace } from "./spreadsheet";
 import { readSpiderClawObservation } from "./spiderclaw-observation";
 import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
@@ -1056,8 +1057,7 @@ function installIpcHandlers(): void {
   const connectorPage = pathToFileURL(path.join(__dirname, "renderer", "index.html")).href;
   const connectorHandle = (action: string, handler: (...args: unknown[]) => unknown) => {
     ipcMain.handle(`agent:connector:${action}`, (event, ...args: unknown[]) => {
-      if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== event.sender.mainFrame ||
-        event.senderFrame?.url !== connectorPage) {
+      if (!isConnectorWindow(event.sender, event.senderFrame, mainWindow?.webContents, connectorPage)) {
         throw new Error("Connector controls require the native app's main window.");
       }
       return handler(...args);
