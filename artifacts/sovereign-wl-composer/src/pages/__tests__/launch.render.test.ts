@@ -60,6 +60,10 @@ test('create, save, explicit launch, runtime link; launch needs confirmation', a
     return { status: 404, body: {} };
   }, createElement(CustomerSessionProvider, { session: session(), children: createElement(LaunchPage) }));
   await h.flush();
+  const signOut = h.$('button-launch-sign-out');
+  assert.ok(signOut.classList.contains('text-card-foreground'), 'card-colored button must not inherit pale hero text');
+  assert.ok(signOut.classList.contains('hover:text-secondary-foreground'), 'hover text must match the secondary surface');
+  assert.ok(signOut.closest('header')?.classList.contains('text-slate-100'), 'hero text remains light');
   await h.type('input-ws-name', 'Harbor Ops'); await h.type('input-ws-slug', 'acme-ops');
   await act(async () => { h.$('form-branding').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
   await h.flush();

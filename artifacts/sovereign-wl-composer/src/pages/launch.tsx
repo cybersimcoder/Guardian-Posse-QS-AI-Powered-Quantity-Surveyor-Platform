@@ -196,7 +196,7 @@ function LaunchSession() {
   const canEdit = !ws || isSuperuser(ws.role);
 
   return <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-7 md:px-9 md:py-10">
-    <LaunchHeading><button type="button" onClick={() => void session.signOut()} data-testid="button-launch-sign-out" className="rounded-md border bg-card px-4 py-2 text-sm font-medium hover:bg-secondary">Sign out</button></LaunchHeading>
+    <LaunchHeading><button type="button" onClick={() => void session.signOut()} data-testid="button-launch-sign-out" className="rounded-md border bg-card px-4 py-2 text-sm font-medium text-card-foreground hover:bg-secondary hover:text-secondary-foreground">Sign out</button></LaunchHeading>
     <LaunchSteps current={!ws ? 1 : ws.status === 'active' && digest.matches === true ? 3 : 2} />
     <DataBoundary />
     {note && <p role="status" data-testid="status-launch-note" className="rounded-lg border border-emerald-600/25 bg-emerald-500/10 p-3 text-sm">{note}</p>}
