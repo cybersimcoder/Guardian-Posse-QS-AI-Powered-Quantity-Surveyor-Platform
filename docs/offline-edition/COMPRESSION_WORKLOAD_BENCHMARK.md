@@ -200,6 +200,18 @@ The two lossless video verdicts check decoded images, relative video timestamps
 within 1 ms, and PCM when present, not original container bytes or absolute
 audio/video timing. FFV1 reference sizes are measured by the worker; this
 study did not independently verify the Rice reference's decoded samples.
+The subsequent generated-control regression in `codec.test.ts` independently
+decodes the actual worker candidate and Rice reference files against the same
+96×64, 10 fps, 1 s FFV1 source, both with mono 16 kHz PCM and without audio.
+Its test-only oracle hashes each ordered raw YUV420 frame, compares relative
+presentation timestamps from ffprobe within 1 ms, and compares decoded s16le PCM
+bytes and audio format when present. It does not rely on the console verdict
+or reuse its framehash parser. Re-encoded controls with reversed frames,
+stretched timestamps, changed PCM, and removed audio must fail comparison.
+All generated media stays in temporary directories removed after each test;
+no raw media is published. This regression does not retroactively verify the
+study's original reference files, change its measured results or production
+codec settings, or attest original container bytes or absolute audio/video timing.
 Lossy scores are against the decoded source, not against an uncompressed
 camera master or an independently assessed perceptual quality threshold. Both
 lossy candidates passed the console's 30 dB PSNR floor.
