@@ -2,7 +2,7 @@ const links = [
   ["About", "/about"],
   ["Services", "/services"],
   ["Nucleus", "/nucleus-codec-attestation"],
-  ["Evidence", "/ai-governance-evidence/"],
+  ["Regulations", "/kojie-tools/regulations-library"],
   ["Trust", "/trust"],
 ] as const;
 

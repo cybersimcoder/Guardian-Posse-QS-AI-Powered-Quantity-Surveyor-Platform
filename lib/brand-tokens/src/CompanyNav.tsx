@@ -6,7 +6,7 @@ export const COMPANY_SECTIONS = [
   { label: "About", path: "/about" },
   { label: "Services", path: "/services" },
   { label: "Nucleus", path: "/nucleus" },
-  { label: "Evidence", path: "/audit-trail" },
+  { label: "Regulations", path: "/regulations-library", href: "/kojie-tools/regulations-library" },
   { label: "Trust", path: "/trust" },
 ] as const;
 
@@ -19,8 +19,8 @@ export function CompanyNav({ base, current, compact = false }: { base: string; c
     </a>}
     <div className="gp-company-links">
       {COMPANY_SECTIONS.map(section => <a key={section.path}
-        href={`${prefix}${section.path}`}
-        data-testid={section.path === "/audit-trail" ? "link-audit-chain" : `link-${section.path.slice(1)}`}
+        href={"href" in section ? section.href : `${prefix}${section.path}`}
+        data-testid={`link-${section.path.slice(1)}`}
         aria-current={current === section.path ? "page" : undefined}>
         {section.label}
       </a>)}
