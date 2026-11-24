@@ -125,12 +125,21 @@ sequence `30207`, issued `2026-11-24T23:34:30.791Z`, verified
 `2026-11-24T23:34:31.645Z`, accepted and marked `verified`, without an owner
 binding. This lookup did not independently reverify the signature.
 
-**The first probe JSON block was omitted from the pasted output.** Obtain its
-status, destination and receipt hash without rerunning the test. Because the
-legacy reporter resumes before `identity-status`, the latter can show a later
-legacy-host heartbeat instead of the one-receipt probe. Do not equate the hash
-above with guardianposse.com admission until it is paired with the actual probe
-result. Permanent migration and owner-scoped admission remain unverified.
+The operator subsequently supplied the first probe JSON block. It reported
+`ACKNOWLEDGED_AWAITING_RECEIVER_READBACK`, destination
+`https://guardianposse.com`, sequence `30207`, and the exact receipt hash above.
+It also reported `signedPostAttempted: true`, `savedConfigUnchanged: true`,
+`permanentDestinationChanged: false`, and `ownerBindingEstablished: false`.
+This pairs the target-side probe result with the independently observed
+production receipt and establishes one successful direct signed reporting test
+using the existing identity. TLS verification and redirect refusal were enforced
+by the pinned probe procedure.
+
+The normal fleet reporter resumed with its original configuration. This does
+not qualify timeout-triggered recovery, a hardware reboot or a permanent
+destination change. The existing owner-binding gap remains; no identity or
+ownership records were changed. Do not rerun the successful probe merely to
+collect another heartbeat.
 
 ## Ordered cutover gates
 
@@ -235,7 +244,9 @@ download/export or produce independently signed native media.
 - Operator publishing / primary-domain setting: **NOT PERFORMED**.
 - Installed target inventory: **PARTIAL — operator-reported Pi 2 baseline above;
   Pi 1 and other target configuration remain unverified**.
-- Authenticated guardianposse.com device admission: **NOT VERIFIED**.
+- Authenticated guardianposse.com device admission: **Pi 2 existing-key
+  single-receipt test VERIFIED**, paired with production receipt sequence
+  `30207` above. Other devices and owner-scoped admission remain unverified.
 - Independent same-owner readback: **NOT VERIFIED**.
 - Installed per-device destination change: **NOT PERFORMED**.
 - Hardware restart, reboot, outage and rollback: **NOT WITNESSED**.

@@ -32,7 +32,8 @@ class OperatorManualTests(unittest.TestCase):
             "WI-CLOUD-01", "https://guardianposse.com", "source prepared; live cutover NOT READY",
             "plan-reporting-origin", "--confirm-destination-change",
             "cached old-host", "do not reinstall to force migration",
-            "Authenticated guardianposse.com device admission: **NOT VERIFIED**",
+            "Authenticated guardianposse.com device admission: **Pi 2 existing-key",
+            "Other devices and owner-scoped admission remain unverified",
             "Approved Pi 2 one-receipt test", "RuntimeMaxSec=60s",
             "ExecStopPost=/usr/bin/systemctl start pi-fleet-agent.service",
         ]:
