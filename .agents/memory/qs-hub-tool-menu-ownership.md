@@ -20,3 +20,14 @@ The user clarified that the remaining unwanted entries are top navigation tabs, 
 **Why:** A separate Cybersecurity filter exists inside the Regulations Library and could otherwise be mistaken for a failed top-navigation move.
 
 **How to apply:** Correct the actual served top navigation while leaving reference-library filters and documents unchanged.
+
+Navigation across the Hub and Kojie Tools uses the same Inter UI typeface,
+paired with the approved Cormorant Garamond heading face. Do not introduce
+additional decorative menu fonts; monospaced technical data is a separate use,
+not a menu style.
+
+**Why:** The operator explicitly rejected the mismatched fonts between these
+menus and requested a deliberate pairing consistent with the landing heading.
+
+**How to apply:** Cover desktop, mobile, portaled dropdowns and standalone
+calculator menus. Keep readability and actual route behavior unchanged.

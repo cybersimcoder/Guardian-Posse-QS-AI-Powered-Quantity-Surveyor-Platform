@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import Module, { createRequire } from "node:module";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { JSDOM } from "jsdom";
+
+const require = createRequire(import.meta.url);
+const A = "a".repeat(64), B = "b".repeat(64);
+const name = "llama3.2:latest";
+
+test("renderer, preload and main govern exact loopback selection across a fixture restart", async () => {
+  const home = await mkdtemp(path.join(os.tmpdir(), "jacob-model-test-"));
+  let models = [{ name, digest: A }, { name: "fake:cloud", digest: B }], manifest = { model_info: { "general.architecture": "llama" } };
+  let localChats = 0, requests = 0, runtime = true, driftDuringChat = false, nativeDecision = 0;
+  const dialogs = [];
+  const server = createServer(async (req, res) => {
+    requests++;
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    res.setHeader("Content-Type", "application/json");
+    if (!runtime) { res.writeHead(503).end("{}"); return; }
+    if (req.url === "/api/tags") res.end(JSON.stringify({ models }));
+    else if (req.url === "/api/show") res.end(JSON.stringify(manifest));
+    else if (req.url === "/api/chat") {
+      localChats++;
+      assert.equal(JSON.parse(body).model, name);
+      if (driftDuringChat) models = [{ name, digest: B }];
+      res.end(JSON.stringify({ model: name, message: { content: "Advisory fixture answer" } }));
+    } else res.writeHead(404).end("{}");
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const root = path.join(home, ".lsoa");
+  await mkdir(root);
+  const configFile = path.join(root, "config.env");
+  const endpoint = `http://127.0.0.1:${server.address().port}`;
+  const config = `OLLAMA_BASE_URL=${endpoint}\nLSOA_MODEL=llama3.2\nGP_HUB_ENABLED=false\n`;
+  await writeFile(configFile, config);
+  const read = f => readFile(new URL(`../src-renderer/${f}`, import.meta.url), "utf8");
+  const [html, script] = await Promise.all([read("index.html"), read("app.js")]);
+  const handlers = new Map();
+  let dom, didLoad;
+  const fakeElectron = {
+    app: { getPath: () => home, whenReady: () => Promise.resolve(), requestSingleInstanceLock: () => true, on() {} },
+    session: { defaultSession: { webRequest: { onBeforeRequest() {} } } },
+    ipcMain: { handle(channel, fn) { handlers.set(channel, fn); } },
+    ipcRenderer: { invoke: async (channel, ...args) => handlers.get(channel)({}, ...args) },
+    contextBridge: { exposeInMainWorld(key, value) { dom.window[key] = value; } },
+    dialog: { showMessageBox: async input => { dialogs.push(input); return { response: nativeDecision }; } },
+    safeStorage: {
+      isEncryptionAvailable: () => true, getSelectedStorageBackend: () => "fixture",
+      // Only the OS wrapper is stubbed; the application's actual keyed ledger is written and verified.
+      encryptString: value => Buffer.from(value), decryptString: value => value.toString(),
+    },
+    BrowserWindow: class {
+      webContents = { setWindowOpenHandler() {}, on() {} };
+      on() {}
+      async loadFile() { didLoad(); }
+    },
+  };
+  const originalLoad = Module._load;
+  Module._load = function(id, ...args) {
+    return id === "electron" ? fakeElectron : originalLoad.call(this, id, ...args);
+  };
+  const main = require.resolve("../dist/main.js");
+  const preload = require.resolve("../dist/preload.js");
+  async function boot() {
+    dom?.window.close();
+    dom = new JSDOM(html, { runScripts: "outside-only", url: "file:///jacob/index.html" });
+    handlers.clear();
+    delete require.cache[main];
+    delete require.cache[preload];
+    const ready = new Promise(resolve => { didLoad = resolve; });
+    require(main);
+    await ready;
+    require(preload);
+    dom.window.eval(script);
+    return dom.window.lsoaAgent;
+  }
+  const $ = id => dom.window.document.getElementById(id);
+  async function until(check) {
+    for (let i = 0; i < 150; i++) {
+      if (check()) return;
+      await new Promise(resolve => setTimeout(resolve, 12));
+    }
+    assert.fail("Renderer did not reach the expected state");
+  }
+  try {
+    let api = await boot();
+    await until(() => $("ollama-status").textContent.includes("selection required"));
+    assert.deepEqual(Array.from($("local-model-picker").options, o => o.value), ["", name]);
+    $("local-model-picker").value = name;
+    $("local-model-picker").dispatchEvent(new dom.window.Event("change"));
+    assert.match($("local-model-candidate").textContent, new RegExp(A));
+    $("local-model-approve").click();
+    await until(() => $("local-model-message").textContent.includes("native approval not granted") && !$("local-model-approve").disabled);
+    assert.equal((await api.getStatus()).ollama.state, "selection-required");
+
+    nativeDecision = 1;
+    $("local-model-approve").click();
+    await until(() => $("ollama-status").textContent.includes("manifest verified"));
+    assert.match(dialogs.at(-1).detail, new RegExp(A));
+    assert.equal(localChats, 0);
+    const receipt = (await api.getSkillGovernance()).events.find(e => e.phase === "completed");
+    assert.equal(receipt.meta.scope.model.digest, A);
+    assert.equal(receipt.meta.actor, "installation-operator");
+    assert.equal(receipt.meta.policyVersion, 1);
+
+    api = await boot();
+    await until(() => $("ollama-status").textContent.includes("manifest verified"));
+    assert.equal($("config-model-expected").textContent, A);
+    await until(() => dom.window.document.body.textContent.includes("Verify selection receipt"));
+    const button = [...dom.window.document.querySelectorAll("#governance-events button")]
+      .find(b => b.closest(".gov-row").textContent.includes(receipt.actionId));
+    button.click();
+    await until(() => $("governance-message").textContent.includes("Verified completed"));
+    assert.equal(localChats, 0);
+    await assert.rejects(api.replaySkillChat(receipt.actionId), /custody is absent/);
+
+    $("instruction").value = "Give me a short checklist";
+    $("chat-form").dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
+    await until(() => $("conversation").textContent.includes("Advisory fixture answer"));
+    assert.match($("conversation").textContent, /advisory/);
+    assert.equal(localChats, 1);
+    const inference = (await api.getSkillGovernance()).events.find(e => e.skillId === "local.chat" && e.phase === "completed");
+    assert.equal(inference.meta.modelScope.model.digest, A);
+    assert.equal(inference.meta.advisory, true);
+
+    driftDuringChat = true;
+    await assert.rejects(api.chat("Discard this answer"), /digest changed/);
+    assert.equal(localChats, 2);
+    assert.equal((await api.getStatus()).ollama.state, "identity-mismatch");
+    await assert.rejects(api.chat("Do not send"), /digest changed/);
+    assert.equal(localChats, 2);
+    await assert.rejects(api.selectLocalModel(name, A), /missing or digest changed/);
+    manifest = { remote_host: "cloud.example", model_info: { "general.architecture": "llama" } };
+    await assert.rejects(api.selectLocalModel(name, B), /local model manifest/);
+    models = [];
+    assert.equal((await api.getStatus()).ollama.state, "missing-model");
+    runtime = false;
+    assert.equal((await api.getStatus()).ollama.state, "runtime-unavailable");
+    const priorRequests = requests;
+    await writeFile(configFile, config.replace(endpoint, `${endpoint}?redirect=bad`), { mode: 0o600 });
+    assert.equal((await api.getStatus()).ollama.state, "runtime-unavailable");
+    assert.equal(requests, priorRequests);
+  } finally {
+    Module._load = originalLoad;
+    dom?.window.close();
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+    await rm(home, { recursive: true, force: true });
+  }
+});

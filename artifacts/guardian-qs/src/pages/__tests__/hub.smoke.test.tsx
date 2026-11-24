@@ -163,7 +163,7 @@ describe("Hub homepage — smoke", () => {
   it("explains every ecosystem destination and retains the existing routes", () => {
     render(<HubHarness />);
     expect(screen.getByTestId("hero-ecosystem-positioning").textContent).toContain("Nuclear operators · DOE contractors · Engineering teams");
-    expect(screen.getByRole("heading", { name: "AI Compliance and Cybersecurity" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "CMMC & Cybersecurity" })).toBeTruthy();
     for (const destination of DESTINATION_GROUPS.flatMap(group => group.items)) {
       const link = screen.getByTestId(destinationTestId(destination));
       expect(link.getAttribute("href")).toBe(destination.href);
@@ -224,7 +224,8 @@ describe("Hub homepage — smoke", () => {
   it("keeps the default landing on the two pillars with working links", () => {
     render(<HubHarness />);
     expect(screen.getByTestId("link-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
-    expect(screen.getByRole("link", { name: "White Label Workspaces" }).getAttribute("href")).toBe("/sovereign-wl-composer/launch");
+    const whiteLabel = within(screen.getByTestId("landing-hero")).getByRole("link", { name: "White Label" });
+    expect(whiteLabel.getAttribute("href")).toBe("/sovereign-wl-composer/launch");
     expect(screen.getByTestId("link-cyber-doc-upload").getAttribute("href")).toBe("/cyber-doc-upload");
     expect(screen.getByTestId("home-full-library")).toBeTruthy();
     expect(screen.getByRole("link", { name: "MARSSIM" }).getAttribute("href")).toBe("/kojie-tools/marssim-software");
@@ -299,7 +300,7 @@ describe("Hub homepage — smoke", () => {
     render(<HubHarness />);
     fireEvent.click(screen.getByTestId("button-toggle-library"));
     const section = screen.getByTestId("home-nuclear-air-monitoring");
-    expect(section.textContent).toContain("Nuclear customer workflows");
+    expect(section.textContent).toContain("Nuclear workflows · Sandbox");
     expect(section.textContent).toContain("13 monitors");
     expect(within(section).getByTestId("link-air-monitoring-sandbox").getAttribute("href")).toBe("/air-monitoring-sandbox");
     expect(screen.queryByTestId("home-full-library")).toBeNull();
@@ -312,16 +313,19 @@ describe("Hub homepage — smoke", () => {
     expect(link.parentElement).toBe(screen.getByTestId("hero-contact-us").parentElement);
   });
 
-  it("introduces customer Nuclear projects without the telemetry panel or demo callouts", () => {
+  it("introduces nuclear projects without the telemetry panel or demo callouts", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
       .toBe("Nuclear Waste Management. Governed from Project to Evidence.");
-    const symbol = within(screen.getByTestId("landing-brand-alliance")).getByTestId("gp-trefoil");
+    expect(screen.getByTestId("hero-deployment-options").textContent).toBe("On-Premises. Air-Gapped Options Available.");
+    expect(within(hero).getByText(/Offline capabilities depend on the installed package/)).toBeTruthy();
+    const symbol = within(within(hero).getByTestId("landing-brand-alliance")).getByTestId("gp-trefoil");
     expect(symbol.getAttribute("aria-hidden")).toBe("true");
     expect(screen.getByTestId("hero-deployment-note").textContent).toContain("Offline capabilities depend on the installed package.");
-    const nav = screen.getByRole("navigation", { name: "Guardian Posse public navigation" });
+    const nav = screen.getByRole("navigation", { name: "Guardian Posse company" });
     expect(within(nav).getAllByRole("link").map(link => link.textContent)).toEqual(["Guardian Posse Software", "About", "Services", "Nucleus", "Evidence", "Trust"]);
+    expect(within(nav).getByRole("link", { name: "Guardian Posse — back to start" }).getAttribute("href")).toBe("/");
     expect(within(nav).getByRole("link", { name: "About" }).getAttribute("href")).toBe("/about");
     expect(screen.queryByTestId("landing-telemetry")).toBeNull();
     expect(screen.queryByTestId("hero-demo-qualifier")).toBeNull();

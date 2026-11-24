@@ -4,8 +4,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { CUSTOMER_WORKSPACE_NAV, RETIRED_COMPOSER_ROUTES } from './production-navigation';
 
 test('production navigation exposes governance alongside operational customer paths', () => {
-  assert.deepEqual(CUSTOMER_WORKSPACE_NAV.map(item => item.href), ['/governance', '/launch', '/customer-access', '/brand', '/pi-fleet', '/setup']);
-  assert.equal(CUSTOMER_WORKSPACE_NAV.some(item => /preview|automations|SOC 2/i.test(item.label)), false);
+  assert.deepEqual(CUSTOMER_WORKSPACE_NAV.map(item => item.href), ['/launch', '/customer-access', '/brand', '/communications', '/nucleus-verigate', '/pi-fleet', '/governance', '/setup']);
+  assert.equal(CUSTOMER_WORKSPACE_NAV.some(item => /customer|preview|automations|SOC 2/i.test(item.label)), false);
+  const sidebar = readFileSync(new URL('../components/layout/sidebar.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(sidebar, /href="\/products"/);
+  const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
+  assert.match(app, /path="\/nucleus-verigate" component=\{NucleusVeriGatePage\}/);
 });
 test('retired pages redirect to working customer paths, rather than losing bookmarks', () => {
   const paths = new Set<string>(CUSTOMER_WORKSPACE_NAV.map(item => item.href));

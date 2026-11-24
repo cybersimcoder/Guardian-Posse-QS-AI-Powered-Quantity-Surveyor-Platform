@@ -1643,19 +1643,6 @@
       "requiresContext": false
     },
     {
-      "id": "lsoa-desktop-agent:Home",
-      "name": "Home — Sovereign Desktop Agent",
-      "path": "/lsoa-desktop-agent/",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Home",
-      "source": "artifacts/lsoa-desktop-agent/src/pages/home.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardian-qs:Hub",
       "name": "Hub",
       "path": "/",
@@ -3770,19 +3757,6 @@
       "routeTemplates": [],
       "component": "SovereignConfigPanel",
       "source": "artifacts/guardian-qs/src/pages/SovereignConfigPanel.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": false,
-      "requiresContext": false
-    },
-    {
-      "id": "guardian-qs:SovereignDesktopAgent",
-      "name": "Sovereign Desktop Agent",
-      "path": "/sovereign-desktop-agent",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "SovereignDesktopAgent",
-      "source": "artifacts/guardian-qs/src/pages/SovereignDesktopAgent.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,

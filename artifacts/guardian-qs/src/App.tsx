@@ -191,7 +191,9 @@ import RtosTelemetry from "@/pages/rtos-telemetry";
 import RadiologicalSurveyDemo from "@/pages/radiological-survey-demo";
 import Team from "@/pages/team";
 import Family from "@/pages/family";
-import Trust from "@/pages/trust";
+import { CompanyNav, EvidenceOverview, NucleusOverview, TrustOverview } from "@workspace/brand-tokens/company-nav";
+import { ServicesOverview } from "@workspace/brand-tokens/services-overview";
+import SiteMeta from "@/components/SiteMeta";
 import NLSPartner from "@/pages/partners/nls";
 import BrownAiPartner from "@/pages/partners/brown-ai";
 import WhitelabelPolicy from "@/pages/partners/whitelabel-policy";
@@ -787,6 +789,14 @@ function PublicShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+function CompanyPage({ path, title, description, children }: { path: string; title?: string; description?: string; children: React.ReactNode }) {
+  return <PublicShell>
+    {title && description && <SiteMeta title={`${title} | Guardian Posse Software`} description={description} path={path} />}
+    <CompanyNav base={import.meta.env.BASE_URL} current={path} />
+    <main>{children}</main>
+  </PublicShell>;
+}
+
 function GatedRouter() {
   const content = (
     <AuthProvider>
@@ -1140,14 +1150,16 @@ function Router() {
   // Installation documentation and source tools only; no private workspace access.
   if (normalized === "/full-hub-install") return <PublicShell><FullHubInstallPage /></PublicShell>;
 
-  if (normalized === "/about") return <PublicShell><About /></PublicShell>;
+  if (normalized === "/about") return <CompanyPage path="/about"><About /></CompanyPage>;
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
   if (normalized === "/family") return <PublicShell><Family /></PublicShell>;
   if (normalized === "/office-governance-demo") return <PublicShell><OfficeGovernanceDemo /></PublicShell>;
   if (normalized === "/rtos-telemetry") return <PublicShell><RtosTelemetry /></PublicShell>;
   if (normalized === "/radiological-survey-demo") return <PublicShell><RadiologicalSurveyDemo /></PublicShell>;
   if (normalized === "/air-monitoring-sandbox") return <PublicShell><AirMonitoringSandbox /></PublicShell>;
-  if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;
+  if (normalized === "/trust") return <CompanyPage path="/trust" title="Trust" description="Review deployment options, evidence limits and compliance readiness."><TrustOverview servicesHref={`${basePath}/services`} evidenceHref={`${basePath}/audit-trail`} /></CompanyPage>;
+  if (normalized === "/audit-trail") return <CompanyPage path="/audit-trail" title="Evidence" description="Organize work for review and verify signed evidence where supported."><EvidenceOverview evidenceHref="/ai-governance-evidence/" verificationHref="/sovereign-wl-composer/nucleus-verigate" /></CompanyPage>;
+  if (normalized === "/nucleus") return <CompanyPage path="/nucleus" title="Nucleus lossless compression" description="Reduce data moved and stored without changing the original bytes."><NucleusOverview detailHref={`${basePath}/network-nucleus`} integrityHref="/sovereign-wl-composer/nucleus-verigate" /></CompanyPage>;
   if (normalized === "/partners/nls") return <PublicShell><NLSPartner /></PublicShell>;
   if (normalized === "/partners/brown-ai") return <PublicShell><BrownAiPartner /></PublicShell>;
   if (normalized === "/whitelabel-policy") return <PublicShell><WhitelabelPolicy /></PublicShell>;
@@ -1155,7 +1167,8 @@ function Router() {
   if (normalized === "/careers") return <PublicShell><Careers /></PublicShell>;
   if (normalized === "/products") return <PublicShell><Products /></PublicShell>;
   if (normalized === "/verigate-squared") return <AuthProvider><VeigateSquaredPricing /></AuthProvider>;
-  if (normalized === "/services") return <PublicShell><AuthProvider><Services /></AuthProvider></PublicShell>;
+  if (normalized === "/services") return <CompanyPage path="/services" title="Services" description="CMMC and FedRAMP readiness, NIST support, security testing and purpose-built software."><ServicesOverview contactHref="/guardianposse-grid/contact" softwareHref={`${basePath}/products`} /></CompanyPage>;
+  if (normalized === "/service-catalogue") return <PublicShell><AuthProvider><Services /></AuthProvider></PublicShell>;
   if (normalized === "/legal") return <PublicShell><Legal /></PublicShell>;
   if (normalized === "/downloads") return <PublicShell><Downloads /></PublicShell>;
   if (normalized === "/baselines") return <AuthProvider><BaselinesHub /></AuthProvider>;

@@ -43,6 +43,7 @@ function createRendererHarness(agent, options = {}) {
     }
 
     focus() {}
+    replaceChildren() {}
   }
   const document = {
     activeElement: null,
@@ -72,6 +73,7 @@ function createRendererHarness(agent, options = {}) {
       if (timer) timer.cleared = true;
     },
     Date: HarnessDate,
+    Option: class {},
     URL,
     Blob,
     console,

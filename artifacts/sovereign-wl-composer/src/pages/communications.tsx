@@ -130,7 +130,7 @@ function CommsSession({ fixedWorkspace }: { fixedWorkspace?: string }) {
       </header>}
 
       {error && <ErrorBox text={error} onRetry={() => void loadProjects()} />}
-      {fixedWorkspace && !slug ? <Empty title="No active membership in this workspace" text="Your verified account is not an active member of this workspace, so communications are unavailable here." /> : memberships.length === 0 ? <Empty title="No active workspace membership" text="Communications are scoped to an active customer workspace. Ask a workspace superuser to invite you." /> : (
+      {fixedWorkspace && !slug ? <Empty title="No active membership in this workspace" text="Your verified account is not an active member of this workspace, so communications are unavailable here." /> : memberships.length === 0 ? <Empty title="No active workspace membership" text="Communications are scoped to an active workspace. Ask a workspace superuser to invite you." /> : (
         <section className={fixedWorkspace ? 'grid gap-4' : 'grid gap-4 md:grid-cols-[1fr_1fr]'}>
           {!fixedWorkspace && <div className="space-y-1.5">
             <Label htmlFor="select-workspace">Workspace</Label>

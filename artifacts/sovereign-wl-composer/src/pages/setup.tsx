@@ -34,10 +34,10 @@ function Field({ id, label, value, onChange, hint, error, mono = true }: { id: s
 function CopyCmd({ id, text }: { id: string; text: string }) {
   const [done, setDone] = useState(false);
   return (
-    <div className="flex items-stretch rounded-md bg-[#172a39] text-[#f5f3e9] overflow-hidden min-w-0">
+    <div className="flex items-stretch rounded-md bg-secondary text-secondary-foreground overflow-hidden min-w-0">
       <code className="flex-1 min-w-0 overflow-x-auto whitespace-pre px-3 py-2.5 font-mono text-xs" tabIndex={0} data-testid={`text-command-${id}`}>{text}</code>
       <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1800); } catch { /* blocked */ } }}
-        className="px-3 min-h-11 text-xs font-medium border-l border-white/10 hover:bg-white/10 flex items-center gap-1.5 shrink-0" data-testid={`button-copy-${id}`}>
+        className="px-3 min-h-11 text-xs font-medium border-l border-border hover:bg-background/50 flex items-center gap-1.5 shrink-0" data-testid={`button-copy-${id}`}>
         {done ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}<span aria-live="polite">{done ? 'Copied' : 'Copy'}</span>
       </button>
     </div>
@@ -121,7 +121,7 @@ export default function SetupPage() {
 
   if (!isLoaded || (manifest.data && hydrated !== storageKey)) return <div className="p-6 md:p-10 space-y-4 animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading setup guide"><div className="h-36 rounded-2xl bg-muted" /><div className="h-96 rounded-2xl bg-muted" /></div>;
   if (!manifest.data) return <main className="max-w-6xl mx-auto p-4 md:p-8 space-y-6">
-    <h1 className="text-3xl font-semibold">Set up your customer workspace</h1>
+    <h1 className="text-3xl font-semibold">Set up your workspace</h1>
     <p className="text-muted-foreground">Setup uses your saved, authorized workspace—not a browser preview profile.</p>
     <WorkspacePackage model={packageModel} />
     <Link href="/launch" className="inline-block rounded-md border px-4 py-3">Create or open a workspace</Link>
@@ -130,7 +130,7 @@ export default function SetupPage() {
   return (
     <main className="max-w-6xl mx-auto w-full min-w-0 p-4 md:p-8 lg:p-10 space-y-8 break-words">
       <header className="border-b border-border pb-8">
-        <p className="font-mono text-xs uppercase tracking-[.2em] text-amber-800 mb-3">Setup guide / {config.workspaceSlug}</p>
+        <p className="font-mono text-xs uppercase tracking-[.2em] text-warning mb-3">Setup guide / {config.workspaceSlug}</p>
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1]">A required SpiderClaw baseline.<br /><span className="text-muted-foreground">Separate roles. Separate evidence.</span></h1>
         <p className="mt-4 text-sm md:text-base text-muted-foreground max-w-2xl">Commands unlock only when their inputs are valid. Ticking a box records that you did the work; it never proves the work is sound.</p>
       </header>
@@ -146,39 +146,44 @@ export default function SetupPage() {
 
       <section className="grid md:grid-cols-3 gap-3" aria-label="Status">
         <div className="rounded-xl border border-border bg-card p-5" data-testid="status-operator-progress">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-amber-800">Operator attestation</p>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-warning">Operator attestation</p>
           <p className="text-3xl font-semibold mt-2">{complete}<span className="text-muted-foreground text-lg"> / {total}</span></p>
           <p className="text-xs text-muted-foreground mt-1">Self-reported, stored in this browser for this account and workspace.</p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5" data-testid="status-readiness">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-amber-800">Live readiness</p>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-warning">Live readiness</p>
           <p className="text-xl font-semibold mt-2 flex items-center gap-2"><ShieldQuestion className="size-5" /> NOT VERIFIED</p>
           <p className="text-xs text-muted-foreground mt-1">A checklist or signed installation claim does not qualify a release or native target.</p>
         </div>
-        <div className="rounded-xl bg-[#172a39] text-[#f5f3e9] border-l-4 border-[#d7a95f] p-5" data-testid="status-manifest">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#e1ba7f]">Package manifest</p>
+        <div className="rounded-xl bg-secondary text-secondary-foreground border-l-4 border-accent p-5" data-testid="status-manifest">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-accent">Package manifest</p>
           <p className="text-sm mt-2 flex items-start gap-2">{manifest.data ? <Check className="size-4 mt-0.5 shrink-0" /> : <AlertTriangle className="size-4 mt-0.5 shrink-0" />}<span>{manifest.data ? `AVAILABLE · ${manifest.data.workspace.slug}. Full source package and saved SpiderClaw settings.` : manifest.reason}</span></p>
-          <a href="#workspace-package" className="inline-block text-xs mt-2 text-[#e1ba7f] underline">Inspect workspace package and activation handoff</a>
+          <a href="#workspace-package" className="inline-block text-xs mt-2 text-accent underline">Inspect workspace package and activation handoff</a>
         </div>
       </section>
 
+      <section aria-labelledby="jacob-handoff-title" className="rounded-xl border border-border bg-card p-5">
+        <h2 id="jacob-handoff-title" className="text-lg font-semibold">Jacob · Sovereign Desktop Agent</h2>
+        <p className="my-2 text-sm text-muted-foreground">Separate native desktop product. This setup does not install, brand, activate, or verify Jacob, its Ollama model, or its Local Machine Governor. SpiderClaw remains a separate evidence source.</p>
+        <a href="/lsoa-desktop-agent/#capabilities" className="text-sm font-semibold underline" data-testid="link-jacob-product">Read Jacob’s requirements and capability status</a>
+      </section>
       <WorkspacePackage model={packageModel} />
       <InstallationReceipts key={`receipts:${config.workspaceSlug}`} />
       <PiComplianceIntelligence key={`compliance:${config.workspaceSlug}`} />
       <ReceiptDestinations key={`destinations:${config.workspaceSlug}`} showModel />
 
       <section aria-labelledby="scope-title" className="rounded-2xl border border-border bg-card p-5 md:p-6 space-y-6">
-         <h2 id="scope-title" className="text-xl font-semibold">Local installation checklist</h2>
-         <p className="text-sm text-muted-foreground">These checklist inputs are stored in this browser. They do not edit the saved deployment profile or entitlements.</p>
-        <section aria-labelledby="spiderclaw-baseline-title" className="rounded-xl border border-[#b57936]/50 bg-[#f1eadd]/50 p-4 md:p-5 space-y-4" data-testid="required-spiderclaw-baseline">
+        <h2 id="scope-title" className="text-xl font-semibold">Local installation checklist</h2>
+        <p className="text-sm text-muted-foreground">These checklist inputs are stored in this browser. They do not edit the saved deployment profile or entitlements.</p>
+        <section aria-labelledby="spiderclaw-baseline-title" className="rounded-xl border border-accent/50 bg-secondary/50 p-4 md:p-5 space-y-4" data-testid="required-spiderclaw-baseline">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-amber-800">{defaultProfile.name}</p>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-warning">{defaultProfile.name}</p>
               <h3 id="spiderclaw-baseline-title" className="mt-1 text-lg font-semibold">SpiderClaw is required</h3>
             </div>
-            <span className="rounded-full border border-[#b57936]/60 px-3 py-1 text-xs font-semibold">Default on · required</span>
+            <span className="rounded-full border border-accent/60 px-3 py-1 text-xs font-semibold">Default on · required</span>
           </div>
-          <p className="text-sm text-muted-foreground">This supported profile has no customer-facing disable switch for its SpiderClaw component. The baseline below is configuration intent only; it does not show that any target is installed, activated, supervised, connected, or enforcing policy.</p>
+          <p className="text-sm text-muted-foreground">This supported profile has no operator-facing disable switch for its SpiderClaw component. The baseline below is configuration intent only; it does not show that any target is installed, activated, supervised, connected, or enforcing policy.</p>
           <ul className="list-disc pl-5 text-sm space-y-1">
             <li>Supervisor: required, enabled by default, always-on, starts at boot, and configured to restart on failure.</li>
             <li>Health check: required and enabled by default; the existing Hub field-status probe is <code className="font-mono text-xs">{spiderclaw.healthCheck.hubFieldStatusProbe.path}</code> (expected HTTP {spiderclaw.healthCheck.hubFieldStatusProbe.expectedStatus}). Each local or dedicated agent needs separate target-local health-check configuration and target-bound live health evidence; this Composer does not declare an agent probe endpoint.</li>
@@ -204,7 +209,7 @@ export default function SetupPage() {
             {([['cloud', 'Cloud'], ['macHub', 'Mac Hub + Nucleus'], ['sovereignPi1', 'Sovereign Pi 1'], ['pentestPi2', 'Pen Testing Pi 2'], ['spiderclawPi', 'Dedicated SpiderClaw Pi · ARM64 · additional device']] as const).map(([k, label]) => {
               const disabled = k === 'pentestPi2' && !form.targets.sovereignPi1;
               const on = form.targets[k] && !disabled;
-              return <label key={k} className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm min-h-11 ${on ? 'border-[#b57936] bg-[#f1eadd]' : 'border-border'} ${disabled ? 'opacity-60' : 'cursor-pointer'}`}>
+              return <label key={k} className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm min-h-11 ${on ? 'border-accent bg-secondary' : 'border-border'} ${disabled ? 'opacity-60' : 'cursor-pointer'}`}>
                 <input type="checkbox" className="size-4 accent-[#b57936]" disabled={disabled} checked={on}
                   onChange={e => setForm(f => ({ ...f, targets: { ...f.targets, [k]: e.target.checked, ...(k === 'sovereignPi1' && !e.target.checked ? { pentestPi2: false } : {}) } }))} data-testid={`toggle-target-${k}`} />{label}</label>;
             })}
@@ -235,7 +240,7 @@ export default function SetupPage() {
             catalogQ.isError || catalog?.status === 'unavailable' ? <div role="alert" className="rounded-lg border border-destructive/50 p-4 text-sm flex flex-wrap items-center gap-3"><AlertTriangle className="size-4 shrink-0" /><span className="min-w-0">{catalog?.status === 'unavailable' ? catalog.reason : (catalogQ.error instanceof Error ? catalogQ.error.message : 'The catalogue could not be loaded.')}</span>
               <button type="button" onClick={() => catalogQ.refetch()} className="inline-flex items-center gap-1 underline min-h-11" data-testid="button-retry-catalog"><RefreshCw className="size-3.5" />Retry</button></div> :
             offerings.length === 0 ? <p className="text-sm text-muted-foreground">The catalogue is empty. See <Link href="/modules" className="underline">Modules</Link>.</p> :
-            <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">{offerings.map(o => <label key={o.id} className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm min-h-11 cursor-pointer ${selected.includes(o.id) ? 'border-[#b57936] bg-[#f1eadd]' : 'border-border'}`}>
+            <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">{offerings.map(o => <label key={o.id} className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm min-h-11 cursor-pointer ${selected.includes(o.id) ? 'border-accent bg-secondary' : 'border-border'}`}>
               <input type="checkbox" className="size-4 accent-[#b57936]" checked={selected.includes(o.id)} onChange={() => toggleOffering(o.id)} data-testid={`toggle-offering-${o.id}`} />{o.name}</label>)}</div>}
         </div>
       </section>
@@ -249,7 +254,7 @@ export default function SetupPage() {
             const name = step.offeringId ? offerings.find(o => o.id === step.offeringId)?.name : undefined;
             const diag = g?.diagnostic?.(form);
             const installCommand = g?.native ? nativeInstallCommand({ releaseAccepted: false, signedMediaVerified: false }) : null;
-            return <li key={step.id} className={`rounded-xl border bg-card p-4 md:p-5 ${on ? 'border-[#b57936]' : 'border-border'}`} data-testid={`step-${step.id}`}>
+            return <li key={step.id} className={`rounded-xl border bg-card p-4 md:p-5 ${on ? 'border-accent' : 'border-border'}`} data-testid={`step-${step.id}`}>
               <div className="flex items-start gap-3">
                 <span className="font-mono text-xs text-muted-foreground pt-1 w-6 shrink-0">{String(i + 1).padStart(2, '0')}</span>
                 <div className="flex-1 min-w-0">

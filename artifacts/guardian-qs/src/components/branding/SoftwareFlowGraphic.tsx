@@ -72,7 +72,7 @@ export function SoftwareFlowGraphic() {
       data-testid="software-flow-graphic"
       aria-labelledby="software-flow-title"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 py-14">
+      <div className="qs-landing-inner py-12">
         <h2 id="software-flow-title" className="text-3xl sm:text-4xl font-display font-bold text-foreground">
           From coordination to review, and back
         </h2>

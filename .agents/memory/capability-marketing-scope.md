@@ -70,3 +70,37 @@ data, and reiterated that the demonstration should be described as a demo.
 **How to apply:** Do not make new operational data a prerequisite for this demo.
 Label synthetic measurements and challenges explicitly; do not relabel older
 uploaded values as generated, or schedule records as radiological observations.
+
+Public company descriptions may use the operator-supplied P&L's service
+categories, but not its financial figures. Forecasted revenue lines are not
+evidence of professional credentials, authorization or currently available
+services. Confirm credential-dependent engagement scope separately.
+
+**Why:** The operator asked for a comprehensive Guardian Posse Software About
+page based on the P&L, with people drawn from the existing public Grid roster.
+The source is a service plan, not a credential register or public financial report.
+
+**How to apply:** Preserve each profile's recorded provenance; keep human
+profiles separate from AI agents. Explain platform destinations and their
+purpose without implying that navigation grants access or transfers data.
+
+The main platform About page should lead with connected ecosystem identities,
+useful product links and easy-to-read plain descriptions, not agent consensus.
+
+**Why:** The operator explicitly rejected the legacy consensus-led page and
+asked to start over with stronger ecosystem branding and readable text.
+
+**How to apply:** Confirm which app's About page is being edited. Keep
+consensus demonstrations and model-provider lists out of company copy; removing
+them from About does not authorize removing operational consensus features.
+
+Lead the public company menu with time saved, costs that can be measured, and
+support for compliance work. Explain Nucleus as lossless compression before
+introducing integrity details, and keep a visible route back from its overview.
+
+**Why:** The operator asked both Hub and Kojie Tools to explain the value to
+regulated teams in plain language, not internal chain or model terminology.
+
+**How to apply:** Describe potential savings without promising them. Keep
+historical verification demonstrations out of the public decision path and
+leave access controls and technical tooling separate from marketing.

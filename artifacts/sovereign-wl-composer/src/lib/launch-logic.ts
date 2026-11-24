@@ -11,10 +11,14 @@ export function validateBranding(f: BrandingForm, requireSlug: boolean): string 
 }
 
 export function readableOn(hex: string): string {
-  if (!HEX_RE.test(hex)) return '#111111';
+  if (!HEX_RE.test(hex)) return '#000000';
   const n = parseInt(hex.slice(1), 16);
-  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return lum > 0.6 ? '#14181a' : '#f7f7f4';
+  const linear = (channel: number) => {
+    const v = channel / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = 0.2126 * linear((n >> 16) & 255) + 0.7152 * linear((n >> 8) & 255) + 0.0722 * linear(n & 255);
+  return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000000' : '#ffffff';
 }
 
 const base = () => ((import.meta as any).env?.BASE_URL as string | undefined) ?? '/';

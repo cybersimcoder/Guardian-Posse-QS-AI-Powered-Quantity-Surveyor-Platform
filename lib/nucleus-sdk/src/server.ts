@@ -21,6 +21,7 @@ import { codebookArtifactDigest, type CodebookTrainingProvenance } from "./codeb
 import { NucleusClient, type NucleusClientConfig } from "./nucleusClient.js";
 import { captureNativeHostTelemetry, verifyCodecRoundtrip } from "./roundtripEvidence.js";
 import { mountPathC, type PathCConfig } from "./pathCRuntime.js";
+import { mountCodebookPath } from "./codebookPathRuntime.js";
 
 export interface FieldServerConfig {
   mode:                 "encoder" | "decoder";
@@ -99,6 +100,10 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
   if (cfg.pathC) mountPathC(app, {
     config:cfg.pathC,mode:cfg.mode,nodeId:cfg.nodeId,
     privateKey:cfg.nucleus.privateKey,apiToken:cfg.apiToken ?? "",
+  });
+  if (cfg.pathC) mountCodebookPath(app, {
+    config: cfg.pathC, mode: cfg.mode, nodeId: cfg.nodeId,
+    privateKey: cfg.nucleus.privateKey, apiToken: cfg.apiToken ?? "",
   });
 
   app.get("/status", (_req: Request, res: Response) => {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
-import { Shield, LogIn, LogOut, User, AlertTriangle, ChevronDown, Menu, X, ExternalLink } from 'lucide-react';
+import { LogIn, LogOut, User, AlertTriangle, ChevronDown, Menu, X, ExternalLink } from 'lucide-react';
 import { getToken, clearToken, decodeTokenPayload, tokenSecondsUntilExpiry, hasClerkProviderConfig } from '@/lib/auth';
 import SignInModal from './SignInModal';
 import { PRIMARY_NAV, SUPPORT_NAV, isActivePath, isPrimaryActive, type NavItem } from './navConfig';
@@ -97,10 +97,8 @@ export default function Navigation() {
       <nav className="fixed top-0 left-0 right-0 z-50 border-b border-sidebar-border bg-sidebar text-sidebar-foreground" aria-label="Main">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-2 sm:gap-4">
-            <Link href="/" className="flex items-center gap-2 sm:gap-3 group shrink-0" data-testid="link-brand">
-              <span className="grid size-8 sm:size-9 place-items-center rounded-lg bg-primary text-primary-foreground">
-                <Shield className="size-5" aria-hidden="true" />
-              </span>
+            <Link href="/start" aria-label="Guardian Posse Evidence — back to start" className="flex items-center gap-2 sm:gap-3 group shrink-0" data-testid="link-brand">
+              <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="" className="size-8 sm:size-9 shrink-0 object-contain" />
               <div className="flex flex-col leading-tight">
                 <span className="text-sm font-semibold tracking-tight text-foreground">Guardian Posse<sup className="text-[10px]">®</sup></span>
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-mono">Evidence</span>

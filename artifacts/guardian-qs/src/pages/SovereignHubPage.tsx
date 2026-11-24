@@ -102,7 +102,7 @@ function SectionBlock({
   return (
     <div className="bg-card/10 border border-border rounded-lg flex flex-col h-full overflow-hidden shadow-sm">
       <div className="border-b border-border/50 bg-card/30 px-4 py-2.5 flex items-center justify-between">
-        <span className={`text-[10px] font-mono tracking-widest uppercase ${titleColor}`}>
+        <span className={`text-[10px] font-sans font-semibold tracking-wide uppercase ${titleColor}`}>
           {title}
         </span>
         {action}
@@ -482,12 +482,12 @@ export default function SovereignHubPage() {
               <h1 className="text-2xl font-display font-semibold tracking-wide text-foreground leading-tight">
                 Sovereign Hub
               </h1>
-              <div className="text-[11px] font-mono text-primary uppercase tracking-widest mt-0.5">
+              <div className="text-[11px] font-sans font-medium text-primary uppercase tracking-wide mt-0.5">
                 Operational Convergence View
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="gp-navigation flex items-center gap-2 overflow-x-auto pb-1">
             <Link
               href="/sovereign-package-install"
               className="whitespace-nowrap px-3 py-1.5 text-xs font-mono rounded bg-card/50 border border-border text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"

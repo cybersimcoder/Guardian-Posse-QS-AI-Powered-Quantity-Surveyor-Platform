@@ -58,7 +58,7 @@ export function useManifest(preferredSlug?: string, strictPreferred = false) {
     reason: !session.isSignedIn ? 'Sign in with your verified workspace account.'
       : error instanceof Error ? error.message
       : requestedUnavailable ? 'The requested workspace is not an active membership for this account. Select an authorized workspace.'
-      : !workspaceSlug ? 'No active customer-workspace membership is available for this account.'
+      : !workspaceSlug ? 'No active workspace membership is available for this account.'
       : 'The workspace manifest is loading.',
   };
 }

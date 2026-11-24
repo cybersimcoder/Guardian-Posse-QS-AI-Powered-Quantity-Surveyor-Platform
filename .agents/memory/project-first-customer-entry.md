@@ -9,6 +9,21 @@ The Guardian Posse QS Hub should clearly start with the customer's project: crea
 
 **How to apply:** Keep the project action primary on the public entrance. Demos and product browsing remain available but secondary. Explain actual connected-tool scope without promising every application automatically ingests data or treating model consensus as execution authority.
 
+The primary audience is nuclear operators, DOE contractors and engineers.
+Lead with the nuclear waste-management niche and “Governed from Project to
+Evidence”; CMMC readiness/evidence support is a complementary offering in that
+scope, not a competing general-purpose headline. Home-network governance is
+separate and must not displace the primary audience or imply readiness of a
+withdrawn product.
+
+**Why:** The operator explicitly selected this positioning and rejected “Bring
+your data” as the headline focus. They preferred on-premises/air-gapped options
+over a cloud-led availability line.
+
+**How to apply:** Qualify offline availability by installed package. Use the
+main title's typography consistently for landing headings, with shared left
+alignment; compare production CSS as well as preview before claiming a fix.
+
 Project-start intent belongs to the destination workspace, not the referring
 app's browser storage. Capture only the recognized UI intent before sign-in
 redirects; it must remain short-lived, one-use and non-authorizing.

@@ -5,7 +5,14 @@ import { JSDOM } from '../../../../api-server/node_modules/jsdom/lib/api.js';
 import LaunchPage from '../launch';
 import WorkspaceRuntime from '../../components/launch/workspace-runtime';
 import { CustomerSessionProvider, type CustomerSession } from '../../lib/customer-api';
-import { safeLaunchUrl } from '../../lib/launch-logic';
+import { readableOn, safeLaunchUrl } from '../../lib/launch-logic';
+
+test('workspace text uses high-contrast black or white across saved brand colors', () => {
+  assert.equal(readableOn('#0D1420'), '#ffffff');
+  assert.equal(readableOn('#0AA6F1'), '#000000');
+  assert.equal(readableOn('#777777'), '#000000');
+  assert.equal(readableOn('#757575'), '#ffffff');
+});
 
 const ws = { slug: 'acme-ops', name: 'Harbor Ops', tagline: 't', primaryColor: '#112233', secondaryColor: '#c98b3c', backgroundColor: '#f6f3ea', status: 'onboarding', role: 'superuser', licensedModules: [] };
 const tel = { workspace: { slug: 'acme-ops', name: 'Harbor Ops', tagline: '' }, summary: { sourceCount: 0, onlineCount: 0, staleCount: 0, verifiedEventCount: 0, legacyEventCount: 0, newestEventAt: null }, sources: [], events: [{ id: 'e1', sourceId: 's', sourceLabel: 'Desk', sourceType: 'desktop', eventType: 'heartbeat', receivedAt: '2025-01-01T00:00:00Z', accepted: true, verificationStatus: 'verified', summary: 'x' }], errors: [{ source: 'cloud', message: 'relay down' }] };
@@ -136,6 +143,39 @@ test('conflicting creation shows error and does not launch', async () => {
   assert.match(h.$('error-launch').textContent, /slug taken/);
   assert.equal(h.$('section-launch'), null);
   await act(async () => h.root.unmount());
+});
+
+test('onboarding checks signed owner presence only on request, never sending a Pi command', async () => {
+  let scenario: 'fresh' | 'empty' | 'denied' = 'fresh';
+  const capturedAt = '2026-11-23T20:00:00.000Z';
+  const h = await harness((method, url) => {
+    if (url.endsWith('/me')) return { body: { memberships: [], canProvision: false } };
+    if (url.endsWith('/telemetry/signed-fleet/mine')) {
+      assert.equal(method, 'GET');
+      if (scenario === 'denied') return { status: 403, body: { error: 'access_denied' } };
+      return { body: { capturedAt, freshnessSeconds: 300, nodes: scenario === 'empty' ? [] : [
+        { nodeId: 'fixture-pi-1', role: 'sovereign-pi', status: 'online', lastVerifiedAt: capturedAt, receiptHash: 'a'.repeat(64) },
+      ] } };
+    }
+    return { status: 404, body: {} };
+  }, createElement(CustomerSessionProvider, { session: session(), children: createElement(LaunchPage) }));
+  try {
+    await h.flush();
+    assert.match(h.text(), /Non-CUI only\. Do not submit CUI/);
+    assert.equal(h.calls.some(c => c.includes('/telemetry/signed-fleet/mine')), false);
+    await h.click('check-signed-presence');
+    assert.match(h.text(), /fixture-pi-1.*Fresh at snapshot/);
+    assert.equal(h.calls.filter(c => c.includes('/telemetry/signed-fleet/mine')).length, 1);
+    scenario = 'empty';
+    await h.click('check-signed-presence');
+    assert.match(h.text(), /No signed node records are visible/);
+    assert.doesNotMatch(h.text(), /fixture-pi-1/);
+    scenario = 'denied';
+    await h.click('check-signed-presence');
+    assert.match(h.text(), /session does not have access to signed fleet records/);
+    assert.equal(h.$('signed-presence-snapshot'), null);
+    assert.ok(h.calls.every(c => c.startsWith('GET')));
+  } finally { await act(async () => h.root.unmount()); }
 });
 
 test('saved creation survives detail-refresh failure and is not submitted twice', async () => {

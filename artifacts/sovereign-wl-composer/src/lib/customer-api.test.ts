@@ -23,4 +23,8 @@ describe('customer service failures', () => {
     globalThis.fetch = async () => new Response(JSON.stringify({ error: 'authentication_required' }), { status: 401 });
     await assert.rejects(api().me(), { status: 401, message: 'authentication required' });
   });
+  it('uses workspace copy without changing the server error status', async () => {
+    globalThis.fetch = async () => new Response(JSON.stringify({ error: 'customer_slug_already_registered' }), { status: 409 });
+    await assert.rejects(api().me(), { status: 409, message: 'workspace slug already registered' });
+  });
 });

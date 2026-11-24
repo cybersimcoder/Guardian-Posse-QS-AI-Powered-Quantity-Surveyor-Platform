@@ -858,6 +858,7 @@ function Router({ clerkMode = false }: { clerkMode?: boolean }) {
       <Navigation />
       <Switch>
         <Route path="/" component={() => <AuthHomeRoute clerk={clerkMode} />} />
+        <Route path="/start" component={Home} />
         {!clerkMode && <Route path="/auth/complete" component={OfflineCompletionPage} />}
         <Route path="/dashboard">
           {() => <AuthRoute clerk={clerkMode} component={Dashboard} />}

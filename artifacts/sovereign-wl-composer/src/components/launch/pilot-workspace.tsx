@@ -21,7 +21,7 @@ export default function PilotWorkspace() {
     },
   });
   const data = session.isSignedIn && owner && !result.isError ? result.data : undefined;
-  return <main className="min-h-screen bg-[#f4f3ef] px-5 py-10 text-[#1b1f21]">
+  return <main className="min-h-screen bg-background px-5 py-10 text-foreground">
     <div className="mx-auto max-w-3xl space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-semibold">Private staging pilot</p>
@@ -29,16 +29,16 @@ export default function PilotWorkspace() {
           ? <button className="rounded border px-4 py-2" data-testid="button-pilot-sign-out" onClick={() => void session.signOut()}>Sign out</button>
           : <button className="rounded border px-4 py-2" data-testid="button-pilot-sign-in" onClick={session.openSignIn}>Sign in</button>)}
       </header>
-      <h1 className="text-3xl font-semibold" data-testid="text-pilot-workspace">{data?.workspace.name ?? 'Customer workspace'}</h1>
+      <h1 className="text-3xl font-semibold" data-testid="text-pilot-workspace">{data?.workspace.name ?? 'Workspace'}</h1>
       {!session.isLoaded ? <p role="status">Loading sign-in…</p>
         : !session.isSignedIn ? <p>{session.needsVerification ? 'Verify your primary email to continue.' : 'Sign in with the invited owner account.'}</p>
         : result.isError ? <p role="alert">Workspace unavailable or access denied. No evidence is shown.</p>
         : !data ? <p role="status">Checking workspace access…</p>
-        : <section className="rounded-xl border border-black/15 bg-white p-5">
+        : <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-xl font-semibold">Read-only evidence</h2>
           <p className="mt-2 text-sm">{data.hubAssigned ? 'One Hub credential is assigned.' : 'No current Hub credential is assigned.'} This does not prove Hub health or release readiness.</p>
           {!data.evidence.length ? <p className="mt-4 text-sm">No checkpointed evidence is available.</p>
-            : <ul className="mt-4 divide-y divide-black/10">
+            : <ul className="mt-4 divide-y divide-border">
               {data.evidence.map(entry => <li key={entry.id} className="space-y-1 py-3 text-sm" data-testid={`pilot-evidence-${entry.id}`}>
                 <p><strong>{entry.kind.replaceAll('-', ' ')}</strong> · {entry.outcome} · {entry.hubId}</p>
                 <p>Observed {entry.observedAt} · received {entry.receivedAt}</p>

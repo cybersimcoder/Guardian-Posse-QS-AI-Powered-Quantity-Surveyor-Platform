@@ -23,7 +23,7 @@ export default function ReceiptDestinations({ showModel = false }: { showModel?:
         ))}
       </ul>
       {showModel && (
-        <div className="rounded-lg border border-[#b57936]/50 bg-[#f1eadd]/50 p-4 text-xs space-y-2" data-testid="model-handoff">
+        <div className="rounded-lg border border-accent/50 bg-secondary/50 p-4 text-xs space-y-2" data-testid="model-handoff">
           <p className="font-semibold flex items-center gap-2"><ShieldQuestion className="size-4" />Model handoff: <span data-testid="status-model-handoff">{MODEL_STATUS}</span></p>
           <p>{BOUNDARY_COPY.model}</p>
           <ul className="list-disc pl-5 space-y-1">{modelRequirements().map(r => <li key={r}>{r}</li>)}</ul>

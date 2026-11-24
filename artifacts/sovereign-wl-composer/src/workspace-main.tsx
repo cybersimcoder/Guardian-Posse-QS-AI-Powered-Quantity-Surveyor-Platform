@@ -10,6 +10,7 @@ import { CustomerClerkBridge } from '@/lib/customer-api';
 import WorkspaceRuntime from '@/components/launch/workspace-runtime';
 import PilotWorkspace from '@/components/launch/pilot-workspace';
 import LocalCompression from '@/components/launch/local-compression';
+import { AppearanceControl, AppearanceProvider } from '@/components/layout/appearance';
 import './index.css';
 
 const queryClient = new QueryClient();
@@ -27,7 +28,7 @@ const localization = {
   signUp: { start: { title: 'Create your account', subtitle: 'to open your workspace' } },
 };
 const appearance = { layout: { logoPlacement: 'none' as const, logoImageUrl: '' } };
-const Closed = ({ title, body, id }: { title: string; body: string; id: string }) => <div className="min-h-[100dvh] flex items-center justify-center p-6 bg-[#f4f3ef] text-[#1b1f21]" data-testid={id} role="alert"><div className="max-w-md text-center"><h1 className="text-2xl font-semibold">{title}</h1><p className="mt-3 text-sm opacity-80">{body}</p></div></div>;
+const Closed = ({ title, body, id }: { title: string; body: string; id: string }) => <div className="min-h-[80dvh] flex items-center justify-center p-6 bg-background text-foreground" data-testid={id} role="alert"><div className="max-w-md text-center"><h1 className="text-2xl font-semibold">{title}</h1><p className="mt-3 text-sm text-muted-foreground">{body}</p></div></div>;
 const Failure = () => <Closed id="runtime-init-failed" title="Workspace unavailable" body="Sign-in could not start, so the workspace stays closed. Reload the page or contact your administrator." />;
 const proxyUrl = import.meta.env.DEV || pilot ? undefined : import.meta.env.VITE_CLERK_PROXY_URL;
 
@@ -35,6 +36,8 @@ const nativeConsole = !pilot && localConsoleEnabled(window.location.search, impo
 const nativeCompression = nativeConsole && new URLSearchParams(window.location.search).get('product') === 'nucleus';
 
 createRoot(document.getElementById('root')!).render(
+  <AppearanceProvider>
+  <div className="flex justify-end border-b bg-card px-4 py-2"><AppearanceControl /></div>
   <ErrorBoundary FallbackComponent={Failure}>
     <QueryClientProvider client={queryClient}>
       {nativeConsole ? <LocalOperatorGate apiUrl="/api" appName="Installed system console">{nativeCompression ? <LocalCompression /> : <LocalOperations />}</LocalOperatorGate>
@@ -44,4 +47,5 @@ createRoot(document.getElementById('root')!).render(
         : <Closed id="runtime-unavailable" title="Sign-in unavailable" body="Identity sign-in is not configured for this deployment, so the workspace stays closed. Contact your administrator." />}
     </QueryClientProvider>
   </ErrorBoundary>,
+  </AppearanceProvider>,
 );

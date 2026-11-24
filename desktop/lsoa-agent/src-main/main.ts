@@ -35,6 +35,7 @@ import { NucleusIngress } from "./nucleus-ingress";
 import { normalizeHubApiUrl, hubRegistrationError } from "./hub-connection";
 import { buildSubjectMessages, cmmcAnswerWarnings, isCmmcAssessmentContext, retrieveSubjectSources } from "./subject-grounding";
 import { modelDisplayName, modelFingerprintSentence } from "./model-display";
+import { listLocalModels, checkLocalManifest, normalizeDigest, type InstalledModel, type ModelScope } from "./local-model";
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
@@ -48,6 +49,7 @@ type Config = {
   ollamaBaseUrl: string;
   model: string;
   approvedModel?: ApprovedModel;
+  selectedModel?: ModelScope;
   hubUrl: string;
   hubEnabled: boolean;
   spiderClawNodeCredential?: string;
@@ -66,8 +68,11 @@ type OllamaStatus = {
   reachable: boolean;
   model: string;
   models: string[];
+  candidates?: InstalledModel[];
+  state: "ready" | "runtime-unavailable" | "missing-model" | "identity-unverified" | "identity-mismatch" | "selection-required";
   modelAvailable: boolean;
   modelDigest?: string;
+  expectedDigest?: string;
   endpoint: string;
   error?: string;
 };
@@ -155,7 +160,7 @@ const spreadsheet = new SpreadsheetWorkspace({
   )).value,
   infer: async (prompt, signal) => {
     if (getTrainingStatus().phase === "running") throw new Error("Spreadsheet model questions are paused during local training.");
-    return (await runLocalChat(prompt, await readConfig(), signal)).response;
+    return (await runLocalChat(prompt, await readModelConfig(), signal)).response;
   },
 });
 
@@ -263,11 +268,19 @@ function normalizeOllamaUrl(value: string): string {
 function isAllowedOllamaUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
-    const loopbackHost = ["127.0.0.1", "::1", "localhost"].includes(parsed.hostname);
-    return parsed.protocol === "http:" && loopbackHost;
+    const loopbackHost = ["127.0.0.1", "[::1]", "localhost"].includes(parsed.hostname);
+    return parsed.protocol === "http:" && loopbackHost && !parsed.username && !parsed.password &&
+      parsed.pathname === "/" && !parsed.search && !parsed.hash;
   } catch {
     return false;
   }
+}
+
+async function readModelConfig(): Promise<Config> {
+  const config = await readConfig();
+  if (config.approvedModel) return config;
+  const selectedModel = await skills.runtime.selectedLocalModel();
+  return selectedModel ? { ...config, model: selectedModel.model.name, selectedModel } : config;
 }
 
 function isAllowedHubUrl(value: string): boolean {
@@ -354,65 +367,81 @@ async function fetchJson(
   }
 }
 
-async function getOllamaStatus(config?: Config): Promise<OllamaStatus> {
-  const resolvedConfig = config ?? await readConfig();
+async function getOllamaStatus(config?: Config, signal?: AbortSignal): Promise<OllamaStatus> {
+  const resolvedConfig = config ?? await readModelConfig();
   const endpoint = normalizeOllamaUrl(resolvedConfig.ollamaBaseUrl);
+  const base = { model: resolvedConfig.model, endpoint, models: [] as string[], modelAvailable: false };
   if (!isAllowedOllamaUrl(endpoint)) {
     return {
-      reachable: false,
-      model: resolvedConfig.model,
-      models: [],
-      modelAvailable: false,
-      endpoint,
+      ...base, state: "runtime-unavailable", reachable: false,
       error: "LSOA only connects to Ollama on localhost or loopback HTTP. Update ~/.lsoa/config.env.",
     };
   }
+  const request = (url: string, init: RequestInit) => fetchJson(url, { ...init, signal });
   try {
-    const { response, data } = await fetchJson(
-      `${endpoint}/api/tags`,
-      { headers: { Accept: "application/json" }, redirect: "error" },
-      REQUEST_TIMEOUT_MS,
-    );
-    if (!response.ok) {
-      return {
-        reachable: false,
-        model: resolvedConfig.model,
-        models: [],
-        modelAvailable: false,
-        endpoint,
-        error: `Ollama returned HTTP ${response.status}`,
-      };
+    const catalog = await listLocalModels(endpoint, request);
+    const exact = catalog.candidates.find(model => model.name === resolvedConfig.model);
+    const selected = resolvedConfig.selectedModel;
+    const expectedDigest = selected?.model.digest ?? normalizeDigest(resolvedConfig.approvedModel?.ollamaDigest);
+    const discovered = { ...base, reachable: true, models: catalog.names, expectedDigest,
+      candidates: resolvedConfig.approvedModel ? [] : catalog.candidates, modelDigest: exact?.digest };
+    const remedy = resolvedConfig.approvedModel ? "Restore the exact signed-approved model." : "Review and approve the exact installed model again.";
+    if ((selected && selected.endpoint !== endpoint) || (expectedDigest && exact && exact.digest !== expectedDigest)) {
+      return { ...discovered, state: "identity-mismatch", error: `Ollama endpoint or digest changed. ${remedy}` };
     }
-    const available = Array.isArray((data as { models?: unknown }).models)
-      ? ((data as { models: Array<{ name?: unknown; digest?: unknown }> }).models)
-      : [];
-    const models = available.map(model => typeof model.name === "string" ? model.name : "").filter(Boolean);
-    const exact = available.find(model => model.name === resolvedConfig.model);
-    const approved = resolvedConfig.approvedModel;
-    const modelAvailable = approved
-      ? exact?.digest === approved.ollamaDigest
-      : models.some(name => name === resolvedConfig.model || name.startsWith(`${resolvedConfig.model}:`));
-    return {
-      reachable: true,
-      model: resolvedConfig.model,
-      models,
-      modelAvailable,
-      modelDigest: typeof exact?.digest === "string" ? exact.digest : undefined,
-      error: approved && !modelAvailable ? "The approved model's exact Ollama digest is missing or changed; chat is blocked" : undefined,
-      endpoint,
-    };
+    const listed = catalog.names.includes(resolvedConfig.model);
+    const defaultListed = !resolvedConfig.model.includes(":") && catalog.names.includes(`${resolvedConfig.model}:latest`);
+    if (!listed && (expectedDigest || !defaultListed)) {
+      return { ...discovered, state: "missing-model", error: `Model ${resolvedConfig.model} is missing. Choose another installed model or install a local model in Ollama and refresh.` };
+    }
+    if (!expectedDigest && catalog.candidates.length) {
+      return { ...discovered, state: "selection-required", error: "Choose an installed model and approve its exact SHA-256 before using local inference." };
+    }
+    if (!exact || !expectedDigest) return { ...discovered, state: "identity-unverified", error: `No unique SHA-256 was reported. ${remedy}` };
+    try {
+      await checkLocalManifest({ provider: "ollama", endpoint, model: exact }, request);
+    } catch (error) {
+      return { ...discovered, state: "identity-unverified", error: error instanceof Error ? error.message : "Local manifest unavailable." };
+    }
+    return { ...discovered, state: "ready", modelAvailable: true };
   } catch (error) {
     return {
-      reachable: false,
-      model: resolvedConfig.model,
-      models: [],
-      modelAvailable: false,
-      endpoint,
+      ...base, state: "runtime-unavailable", reachable: false,
       error: error instanceof Error && error.name === "AbortError"
-        ? "Ollama did not respond before the timeout"
-        : "Ollama is not reachable on this machine",
+        ? "Ollama did not respond before the timeout. Start or restart Ollama, then refresh."
+        : "Ollama is not reachable on this machine or its catalog is invalid. Start or restart Ollama, then refresh.",
     };
   }
+}
+
+function requireModelScope(status: OllamaStatus): ModelScope {
+  if (!status.modelAvailable || !status.modelDigest) throw new Error(status.error ?? "Verify a local model first.");
+  return { provider: "ollama", endpoint: status.endpoint, model: { name: status.model, digest: status.modelDigest } };
+}
+
+function sameModel(a: ModelScope | undefined, b: ModelScope) {
+  return a?.endpoint === b.endpoint && a.model.name === b.model.name && a.model.digest === b.model.digest;
+}
+
+async function selectLocalModel(name: unknown, expectedDigest: unknown) {
+  const config = await readConfig();
+  if (config.approvedModel) throw new Error("A signed model approval is configured. This picker cannot override it.");
+  const endpoint = config.ollamaBaseUrl;
+  if (!isAllowedOllamaUrl(endpoint)) throw new Error("Configure a loopback HTTP Ollama origin first.");
+  const readCandidate = async () => {
+    const catalog = await listLocalModels(endpoint, fetchJson);
+    const model = catalog.candidates.find(row => row.name === name && row.digest === expectedDigest);
+    if (!model) throw new Error("Model missing or digest changed. Refresh and review the exact installed model.");
+    const scope = { provider: "ollama" as const, endpoint, model };
+    await checkLocalManifest(scope, fetchJson);
+    return scope;
+  };
+  const scope = await readCandidate();
+  return skills.runtime.selectLocalModel(scope, async () => {
+    await readCandidate();
+    const current = await readConfig();
+    if (current.approvedModel || endpoint !== current.ollamaBaseUrl) throw new Error("Model configuration changed during approval. Refresh and try again.");
+  });
 }
 
 function regulationPackPath(): string {
@@ -467,21 +496,29 @@ function retrieveRegulations(instruction: string, pack: RegulationPack, limit = 
     }));
 }
 
-async function runLocalChat(instruction: string, config: Config, signal?: AbortSignal, json = false): Promise<{ response: string; pack: RegulationPack; sources: RetrievedSource[] }> {
+async function runLocalChat(instruction: string, config: Config, signal?: AbortSignal, json = false, approvedScope?: ModelScope): Promise<{ response: string; pack: RegulationPack; sources: RetrievedSource[] }> {
   const cleanInstruction = instruction.trim();
   if (!cleanInstruction) throw new Error("Enter an instruction before sending.");
   const pack = await loadRegulationPack();
   const sources = retrieveRegulations(cleanInstruction, pack);
-  const status = await getOllamaStatus(config);
-  if (!status.reachable) throw new Error(status.error || "Ollama is not reachable.");
-  if (!status.modelAvailable) {
-    throw new Error(
-      status.error ?? `The configured model ${config.model} is not available. Run "ollama pull ${config.model}" and try again.`,
-    );
-  }
+  const check = async () => {
+    signal?.throwIfAborted();
+    const current = await readModelConfig();
+    const scope = requireModelScope(await getOllamaStatus(current, signal));
+    if (current.model !== config.model || current.ollamaBaseUrl !== config.ollamaBaseUrl ||
+      current.approvedModel?.approvalId !== config.approvedModel?.approvalId ||
+      (config.selectedModel && !sameModel(config.selectedModel, scope)) ||
+      (config.approvedModel && normalizeDigest(config.approvedModel.ollamaDigest) !== scope.model.digest)) {
+      throw new Error("Selected model identity changed; refresh and verify the selection before sending again.");
+    }
+    signal?.throwIfAborted();
+    return scope;
+  };
+  const scope = await check();
+  if (approvedScope && !sameModel(approvedScope, scope)) throw new Error("The authorized model identity changed; inference was not sent.");
 
   const { response, data } = await fetchJson(
-    `${status.endpoint}/api/chat`,
+    `${scope.endpoint}/api/chat`,
     {
       method: "POST",
       // Never follow a loopback redirect to a non-local destination.
@@ -489,7 +526,7 @@ async function runLocalChat(instruction: string, config: Config, signal?: AbortS
       ...(signal ? { signal } : {}),
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
-        model: config.model,
+        model: scope.model.name,
         messages: buildSubjectMessages(cleanInstruction, pack, pack.sources.filter(s => sources.some(r => r.sourceId === s.sourceId))),
         options: { temperature: 0.2 },
         stream: false,
@@ -508,15 +545,8 @@ async function runLocalChat(instruction: string, config: Config, signal?: AbortS
   if (typeof content !== "string" || !content.trim()) {
     throw new Error("Ollama returned an empty response.");
   }
-  if (config.approvedModel) {
-    const after = await getOllamaStatus(config);
-    // Re-read signed evidence so an approval expiring or being revoked on disk
-    // during a long inference cannot be represented as an approved response.
-    const current = await readConfig();
-    if (!after.modelAvailable || current.approvedModel?.approvalId !== config.approvedModel.approvalId
-      || current.approvedModel?.ollamaDigest !== config.approvedModel.ollamaDigest) {
-      throw new Error("Approved model changed or expired during chat; response discarded");
-    }
+  if ((data as { model?: unknown }).model !== scope.model.name || !sameModel(await check(), scope)) {
+    throw new Error("Ollama reported a different model identity during chat; response discarded.");
   }
   if (!json && isCmmcAssessmentContext(cleanInstruction, sources.map(source => source.sourceId))
     && cmmcAnswerWarnings(content).length) {
@@ -787,19 +817,25 @@ async function retryQueuedReceipts(): Promise<void> {
   }
 }
 
-async function localChat(instruction: string, replayOf?: string) {
+async function localChat(instruction: string, original?: { sourceActionId: string; modelScope?: ModelScope; approvedModel: string | null }) {
   if (getTrainingStatus().phase === "running") throw new Error("Local chat is paused while the model-training job runs.");
-  const config = await readConfig();
+  const config = await readModelConfig();
+  const modelScope = requireModelScope(await getOllamaStatus(config));
+  if (original && (!sameModel(original.modelScope, modelScope) || original.approvedModel !== (config.approvedModel?.approvalId ?? null))) {
+    throw new Error("The original model fingerprint is missing or changed; recorded verification does not authorize new inference.");
+  }
   const state = await readState();
   if (!(await verifyReceipts()).valid) throw new Error("Legacy receipt chain is invalid; recover evidence before new inference.");
   const action = await skills.runtime.run("local.chat", { instruction: instruction.trim(), model: config.model,
-    approvedModel: config.approvedModel?.approvalId ?? null, ...(replayOf ? { replayOf } : {}) },
-    async ({ signal }) => runLocalChat(instruction, config, signal));
+    modelScope, approvedModel: config.approvedModel?.approvalId ?? null, ...(original ? { replayOf: original.sourceActionId } : {}) },
+    async ({ signal }) => runLocalChat(instruction, config, signal, false, modelScope));
   const chat = action.value;
   const receipt = await createReceipt(instruction.trim(), chat.response, config, state, chat.pack, chat.sources, action.event);
   if (config.hubEnabled && getTrainingStatus().phase !== "running") void retryQueuedReceipts().catch(() => {});
   return {
     response: chat.response,
+    modelScope,
+    governorActionId: action.event.actionId,
     receipt,
     relayStatus: receipt.relayStatus ?? "not-queued",
     relayError: receipt.relayError,
@@ -809,7 +845,7 @@ async function localChat(instruction: string, replayOf?: string) {
 }
 
 async function publicConfig() {
-  const config = await readConfig();
+  const config = await readModelConfig();
   const state = await readState();
   const p = paths();
   const pack = await loadRegulationPack();
@@ -826,14 +862,14 @@ async function publicConfig() {
     hubEnabled: config.hubEnabled,
     hubConnected: config.hubEnabled && hubFresh(state),
     sessionIdHint: `${state.sessionId.slice(0, 8)}…`,
-    platform: process.arch === "arm64" ? "macOS Apple Silicon" : process.platform,
+    platform: process.platform === "darwin" && process.arch === "arm64" ? "macOS Apple Silicon" : process.platform,
     regulationPackVersion: pack.packVersion,
     regulationPackHash: pack.packHash,
   };
 }
 
 async function publicStatus() {
-  const config = await readConfig();
+  const config = await readModelConfig();
   const state = await readState();
   const ollama = await getOllamaStatus(config);
   const evidence = await readReceipts();
@@ -854,7 +890,7 @@ async function publicStatus() {
 
 async function connectHub() {
   if (getTrainingStatus().phase === "running") throw new Error("Hub session refresh is paused during model training.");
-  const config = await readConfig();
+  const config = await readModelConfig();
   if (!config.hubEnabled) throw new Error("Enable Hub connection explicitly before registering");
   const hubUrl = normalizeHubApiUrl(config.hubUrl);
   if (!hubUrl || !isAllowedHubUrl(hubUrl)) {
@@ -1060,6 +1096,11 @@ function installIpcHandlers(): void {
   });
   ipcMain.handle("agent:skills:status", () => skills.runtime.status());
   ipcMain.handle("agent:skills:verify", () => skills.runtime.verify());
+  ipcMain.handle("agent:model:select-local", (_event, name: unknown, digest: unknown) => selectLocalModel(name, digest));
+  ipcMain.handle("agent:model:verify-selection", (_event, id: unknown) => {
+    if (typeof id !== "string") throw new Error("Model selection action ID required.");
+    return skills.runtime.verifyLocalModelSelection(id);
+  });
   ipcMain.handle("agent:skills:paused", async (_event, paused: unknown) => {
     if (typeof paused !== "boolean") throw new Error("Pause must be boolean.");
     await confirmControl(paused ? "Pause all governed actions and request active jobs to stop?" : "Resume governed action admission?");
@@ -1082,11 +1123,7 @@ function installIpcHandlers(): void {
   ipcMain.handle("agent:skills:repeat-chat", async (_event, id: unknown) => {
     if (typeof id !== "string") throw new Error("Action ID required.");
     const original = await skills.runtime.replayChatRequest(id);
-    const config = await readConfig();
-    if (config.model !== original.model || (config.approvedModel?.approvalId ?? null) !== original.approvedModel) {
-      throw new Error("Original model selection changed; no implicit model substitution is permitted.");
-    }
-    return localChat(original.instruction, original.sourceActionId);
+    return localChat(original.instruction, original);
   });
   ipcMain.handle("agent:skills:delete", async (_event, id: unknown) => {
     if (typeof id !== "string") throw new Error("Action ID required.");
@@ -1208,7 +1245,7 @@ function installIpcHandlers(): void {
     if (getTrainingStatus().phase === "running") throw new Error("Recruiting is paused during model training.");
     const client = new RecruitingClient(apiBase);
     await client.connect();
-    const config = await readConfig();
+    const config = await readModelConfig();
     return runRecruitingTask(client, id, async (prompt, signal) => {
       const output = await runLocalChat(prompt, config, signal, true);
       return { response: output.response, model: config.model };

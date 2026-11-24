@@ -24,6 +24,54 @@ test("exact versioned skill catalog has no arbitrary-shell execution", () => {
   for (const skill of SKILLS) { assert.equal(skill.version, 1); assert.match(skill.hash, /^[a-f0-9]{64}$/); }
   assert.ok(!SKILLS.some(s => /shell|arbitrary/.test(s.id)));
 });
+test("selection denies revoked, expired and failed actions without replacing the previous model", () => fixture(async ({ agent, root, options, advance, hashOnly, deny }) => {
+  const first = { provider: "ollama", endpoint: "http://127.0.0.1:11434", model: { name: "first:latest", digest: "a".repeat(64) } };
+  const next = { ...first, model: { name: "second:latest", digest: "b".repeat(64) } };
+  hashOnly();
+  const result = await agent.selectLocalModel(first, async () => {
+    assert.equal((await agent.status()).events.at(-1).phase, "admitted");
+    assert.equal(await agent.selectedLocalModel(), undefined);
+  });
+  const descriptor = await new SkillGovernance(options).verifyLocalModelSelection(result.actionId);
+  assert.deepEqual(descriptor.event.meta.scope, first);
+  assert.deepEqual(await new SkillGovernance(options).selectedLocalModel(), first);
+  assert.equal(await readGovernorLog(), 2);
+
+  deny();
+  await assert.rejects(agent.selectLocalModel(next, () => assert.fail("unapproved action reached the check")), /approval not granted/);
+  hashOnly();
+  await assert.rejects(agent.selectLocalModel(next, async () => advance(120_000)), /expired/);
+  await assert.rejects(agent.selectLocalModel(next, async () => {
+    await agent.setSkillEnabled("model.select-local", false);
+    await agent.setSkillEnabled("model.select-local", true);
+  }), /stopped|revoked|policy changed/);
+  await assert.rejects(agent.selectLocalModel(next, async () => { throw new Error("drift"); }), /drift/);
+  await assert.rejects(agent.run("model.select-local", next, () => assert.fail("generic executor bypass")), /Unregistered/);
+  assert.deepEqual(await new SkillGovernance(options).selectedLocalModel(), first);
+  const ledger = await agent.verify();
+  assert.equal(ledger.pending.length, 0);
+  assert.equal(await readGovernorLog(), ledger.eventCount);
+
+  async function readGovernorLog() {
+    return (await fs.readFile(path.join(root, "ledger.jsonl"), "utf8")).trim().split("\n").length;
+  }
+}));
+
+test("restart exposes an admitted but uncommitted selection without executing or resuming it", () => fixture(async ({ agent, options, hashOnly }) => {
+  hashOnly();
+  const model = { provider: "ollama", endpoint: "http://localhost:11434", model: { name: "local:latest", digest: "c".repeat(64) } };
+  let checkReached;
+  const reached = new Promise(resolve => { checkReached = resolve; });
+  let stop;
+  const blocked = new Promise((_, reject) => { stop = reject; });
+  const original = agent.selectLocalModel(model, async () => { checkReached(); return blocked; });
+  await reached;
+  const restarted = new SkillGovernance(options);
+  assert.equal(await restarted.selectedLocalModel(), undefined);
+  assert.deepEqual((await restarted.verify()).pending.map(p => [p.state, p.automaticRetry]), [["interrupted-or-uncommitted", false]]);
+  stop(new Error("fixture interruption"));
+  await assert.rejects(original, /fixture interruption/);
+}));
 test("admission is durable before effect; only encrypted approved inputs/results are retained", () => fixture(async ({ agent, root }) => {
   const result = await agent.run("local.chat", { instruction: "private source example" }, async () => {
     const rows = (await fs.readFile(path.join(root, "ledger.jsonl"), "utf8")).trim().split("\n").map(JSON.parse);

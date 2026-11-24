@@ -47,16 +47,16 @@ export function StartHere({ onBrowse }: { onBrowse: () => void }) {
       aria-labelledby="start-here-title"
       className="relative z-[1] border-b border-border/40 bg-[#081226]/90"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 py-14">
+      <div className="qs-landing-inner py-12">
         <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-primary mb-3">Start here · Projects first</p>
         <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
           <div>
             <h2 id="start-here-title" className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
-              Start a project. Your data flows from there.
+              Define the work. Build the evidence.
             </h2>
             <p className="mt-3 max-w-xl text-base text-foreground/75 leading-relaxed">
-              Your project workflow begins here. Create a project, add the data you have approved,
-              and the connected tools inside that project can work with it. You stay the decision-maker.
+              Start with the waste-management project, its approved inputs, and its engineering requirements.
+              Use connected tools to analyze the work, then retain the decisions and evidence for human review.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">

@@ -1,3 +1,4 @@
+import { workspaceActionLabel } from '@/lib/workspace-copy';
 import React, { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CustomerApiError, useCustomerSession, type AuditEvent, type createCustomerApi } from '@/lib/customer-api';
 import { isSuperuser } from '@/lib/launch-logic';
@@ -139,7 +140,7 @@ function ActivityLog({ api, slug }: { api: Api; slug: string }) {
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return events.filter(e => (!action || e.action === action) &&
-      (!q || [e.actor, e.action, e.target ?? '', summarize(e.details)].some(v => v.toLowerCase().includes(q))));
+      (!q || [e.actor, e.action, workspaceActionLabel(e.action), e.target ?? '', summarize(e.details)].some(v => v.toLowerCase().includes(q))));
   }, [events, query, action]);
   const trimmed = note.trim().length;
 
@@ -188,7 +189,7 @@ function ActivityLog({ api, slug }: { api: Api; slug: string }) {
       <select aria-label="Filter by action" value={action} onChange={e => setAction(e.target.value)} data-testid="select-audit-action"
         className="h-9 rounded border bg-transparent px-2 text-sm">
         <option value="">All actions</option>
-        {actions.map(a => <option key={a} value={a}>{a}</option>)}
+        {actions.map(a => <option key={a} value={a}>{workspaceActionLabel(a)}</option>)}
       </select>
     </div>
     <p className="text-xs opacity-70" data-testid="text-audit-count">Showing {shown.length} of {events.length} loaded entries. Filters apply to loaded entries only.</p>
@@ -201,7 +202,7 @@ function ActivityLog({ api, slug }: { api: Api; slug: string }) {
         {shown.map(e => { const n = typeof e.details?.note === 'string' ? e.details.note : ''; const d = n ? '' : summarize(e.details); return <li key={e.id} className="grid gap-1 p-3 text-sm sm:grid-cols-[11rem_minmax(0,1fr)]" data-testid={`row-audit-${e.id}`}>
           <div className="font-mono text-[11px] opacity-70"><time dateTime={e.createdAt}>{fmt(e.createdAt)}</time><div>#{e.id}</div></div>
           <div className="min-w-0">
-            <p><span className="font-mono text-xs font-bold">{e.action}</span>{e.target && <span className="opacity-75"> on {e.target}</span>}</p>
+            <p><span className="font-mono text-xs font-bold">{workspaceActionLabel(e.action)}</span>{e.target && <span className="opacity-75"> on {e.target}</span>}</p>
             <p className="truncate text-xs opacity-70">by {e.actor}</p>
             {n && <p className="mt-1 whitespace-pre-wrap break-words border-l-2 pl-2 text-sm">{n}</p>}
             {d && <p className="mt-1 break-all font-mono text-[11px] opacity-70">{d.length > 400 ? d.slice(0, 400) + '...' : d}</p>}

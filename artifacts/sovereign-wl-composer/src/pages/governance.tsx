@@ -1,3 +1,4 @@
+import { workspaceActionLabel, workspaceTerminology } from '@/lib/workspace-copy';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearch } from 'wouter';
 import { createCustomerApi, useCustomerSession, type CustomerMe, type WorkspaceDetail } from '@/lib/customer-api';
@@ -156,9 +157,9 @@ function WorkspacePanel({ api, slug, fallbackName }: { api: ReturnType<typeof cr
       {detail && detail.governance.length > 0 && <div className="mt-5 border-t pt-4">
         <h3 className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Recorded governance receipts</h3>
         <ul className="mt-2 space-y-1 text-sm" data-testid="list-governance-receipts">{detail.governance.slice(0, 8).map(g =>
-          <li key={String(g.id)} className="flex flex-wrap justify-between gap-2"><span className="font-mono text-xs">{g.action}{g.target ? ` / ${g.target}` : ''}</span><time className="text-xs text-muted-foreground" dateTime={g.createdAt}>{new Date(g.createdAt).toLocaleString()}</time></li>)}</ul>
+          <li key={String(g.id)} className="flex flex-wrap justify-between gap-2"><span className="font-mono text-xs">{workspaceActionLabel(g.action)}{g.target ? ` / ${g.target}` : ''}</span><time className="text-xs text-muted-foreground" dateTime={g.createdAt}>{new Date(g.createdAt).toLocaleString()}</time></li>)}</ul>
         <p className="mt-2 text-xs text-muted-foreground">Administrative receipts stored by the service, not cryptographic proof.</p></div>}
-      {detail && detail.limitations.length > 0 && <ul className="mt-4 list-disc space-y-1 pl-5 text-xs text-muted-foreground" data-testid="list-governance-limitations">{detail.limitations.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+      {detail && detail.limitations.length > 0 && <ul className="mt-4 list-disc space-y-1 pl-5 text-xs text-muted-foreground" data-testid="list-governance-limitations">{detail.limitations.map((l, i) => <li key={i}>{workspaceTerminology(l)}</li>)}</ul>}
     </section>
 
     {detail && <section className="rounded-2xl border bg-card p-6"><GovernanceActivity api={api} slug={slug} role={detail.workspace.role} /></section>}

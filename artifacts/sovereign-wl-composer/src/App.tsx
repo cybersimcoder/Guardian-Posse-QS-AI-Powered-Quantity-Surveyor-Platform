@@ -23,6 +23,7 @@ import CustomerAccessPage from '@/pages/customer-access';
 import PiFleetPage from '@/pages/pi-fleet';
 import LaunchPage from '@/pages/launch';
 import CommunicationsPage from '@/pages/communications';
+import NucleusVeriGatePage from '@/pages/nucleus-verigate';
 import GovernancePage from '@/pages/governance';
 import { RETIRED_COMPOSER_ROUTES } from '@/lib/production-navigation';
 
@@ -39,6 +40,7 @@ function Router() {
           <Route path="/setup" component={SetupPage} />
           <Route path="/brand" component={BrandPage} />
           <Route path="/communications"><CommunicationsPage /></Route>
+          <Route path="/nucleus-verigate" component={NucleusVeriGatePage} />
           <Route path="/customer-access" component={CustomerAccessPage} />
           <Route path="/pi-fleet" component={PiFleetPage} />
           {RETIRED_COMPOSER_ROUTES.map(({ path, destination }) =>
@@ -72,7 +74,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <LocalOperatorGate apiUrl="/api" appName="Guardian Posse Customer Workspaces">{content}</LocalOperatorGate>
+        <LocalOperatorGate apiUrl="/api" appName="Guardian Posse Cloud Workspaces">{content}</LocalOperatorGate>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

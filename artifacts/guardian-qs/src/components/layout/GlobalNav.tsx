@@ -627,7 +627,7 @@ export function GlobalNav() {
       {/* ── Nav bar — 2-row desktop layout ──────────────────────────────────── */}
       <nav
         ref={navRef}
-        data-testid="global-nav" className="evidence-brand sticky top-0 z-40 flex flex-col bg-[#0f172a] border-b border-border/60 shrink-0"
+        data-testid="global-nav" className="gp-navigation evidence-brand sticky top-0 z-40 flex flex-col bg-[#0f172a] border-b border-border/60 shrink-0"
       >
         {/* Subtle PCM background */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.05]" data-testid="nav-pcm-layer">
@@ -638,7 +638,7 @@ export function GlobalNav() {
         <div className="relative flex items-center h-12 px-4">
           {/* Logo */}
           <a
-            href="https://guardianposse.com"
+            href={import.meta.env.BASE_URL}
             className="flex items-center gap-2.5 shrink-0 hover:opacity-85 transition-opacity"
             aria-label="Guardian Posse hub"
           >
@@ -788,7 +788,7 @@ className={cn(navTriggerClass(isActive || isOpen), "gap-1")}
 
       {/* ── Mobile full-screen menu ─────────────────────────────────────────── */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-[#050c10]/98 backdrop-blur-md overflow-y-auto">
+        <div className="gp-navigation md:hidden fixed inset-0 z-50 bg-[#050c10]/98 backdrop-blur-md overflow-y-auto">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border/50">
             <span className="font-display font-black text-sm tracking-wider">
               <span className="text-primary">GUARDIAN</span>

@@ -292,10 +292,11 @@ import AuthentiaadSpeed from "@/pages/AuthentiaadSpeed";
 import PcmrtosDeck from "@/pages/PcmrtosDeck";
 import GeodesicTamperMetric from "@/pages/GeodesicTamperMetric";
 import CausalCodecChain from "@/pages/CausalCodecChain";
-import AuditTrail from "@/pages/AuditTrail";
+import { EvidenceOverview, NucleusOverview, TrustOverview } from "@workspace/brand-tokens/company-nav";
+import { ServicesOverview } from "@workspace/brand-tokens/services-overview";
+import SiteMeta from "@/components/SiteMeta";
 import About from "@/pages/About";
 import Products from "@/pages/Products";
-import Trust from "@/pages/Trust";
 import Team from "@/pages/Team";
 import PriorArt from "@/pages/PriorArt";
 import HotCellDecommissioning from "@/pages/HotCellDecommissioning";
@@ -391,6 +392,24 @@ function ScrollToTop() {
 
 const FULLSCREEN_ROUTES = new Set(["/pcmrtos-deck"]);
 
+const companyBase = import.meta.env.BASE_URL.replace(/\/$/, "");
+function KojieServices() {
+  return <><SiteMeta title="Services | Guardian Posse Software" description="CMMC and FedRAMP readiness, NIST support, security testing and purpose-built software." path="/services" />
+    <ServicesOverview contactHref="/guardianposse-grid/contact" softwareHref="/products" /></>;
+}
+function KojieNucleus() {
+  return <><SiteMeta title="Nucleus lossless compression | Guardian Posse Software" description="Reduce the data you move and store without changing the original bytes." path="/nucleus" />
+    <NucleusOverview detailHref={`${companyBase}/nucleus-deployment-sdk`} detailLabel="Open Nucleus technical documentation" integrityHref="/sovereign-wl-composer/nucleus-verigate" /></>;
+}
+function KojieEvidence() {
+  return <><SiteMeta title="Evidence | Guardian Posse Software" description="Organize work for review and verify signed evidence where supported." path="/audit-trail" />
+    <EvidenceOverview evidenceHref="/ai-governance-evidence/" verificationHref="/sovereign-wl-composer/nucleus-verigate" /></>;
+}
+function KojieTrust() {
+  return <><SiteMeta title="Trust | Guardian Posse Software" description="Review deployment options, evidence limits and compliance readiness." path="/trust" />
+    <TrustOverview servicesHref={`${companyBase}/services`} evidenceHref={`${companyBase}/audit-trail`} /></>;
+}
+
 function Router() {
   const [loc, setLoc] = useLocation();
   const isFullscreen = FULLSCREEN_ROUTES.has(loc);
@@ -438,10 +457,12 @@ function Router() {
           <Route path="/pcmrtos-deck" component={PcmrtosDeck} />
           <Route path="/geodesic-tamper-metric" component={GeodesicTamperMetric} />
           <Route path="/causal-codec-chain" component={CausalCodecChain} />
-          <Route path="/audit-trail" component={AuditTrail} />
+          <Route path="/audit-trail" component={KojieEvidence} />
           <Route path="/about" component={About} />
+          <Route path="/services" component={KojieServices} />
+          <Route path="/nucleus" component={KojieNucleus} />
           <Route path="/products" component={Products} />
-          <Route path="/trust" component={Trust} />
+          <Route path="/trust" component={KojieTrust} />
           <Route path="/team" component={Team} />
           <Route path="/legal/prior-art" component={PriorArt} />
 

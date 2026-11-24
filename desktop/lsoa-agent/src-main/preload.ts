@@ -28,6 +28,8 @@ const lsoaAgent = {
     ipcRenderer.invoke("agent:nucleus:view", view),
   getAppInfo: () => ipcRenderer.invoke("app:info"),
   getStatus: () => ipcRenderer.invoke("agent:status"),
+  selectLocalModel: (name: string, digest: string) => ipcRenderer.invoke("agent:model:select-local", name, digest),
+  verifyModelSelection: (id: string) => ipcRenderer.invoke("agent:model:verify-selection", id),
   getConfig: () => ipcRenderer.invoke("agent:config"),
   chat: (instruction: string) => ipcRenderer.invoke("agent:chat", instruction),
   getEvidence: () => ipcRenderer.invoke("agent:evidence"),

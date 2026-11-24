@@ -9,7 +9,7 @@ const btn = 'min-h-11 rounded-md border border-border px-4 py-2 text-sm hover:bg
 export default function WorkspacePackage({ model }: { model: Model }) {
   return <section id="workspace-package" className="rounded-xl border border-border bg-card p-5 space-y-4" aria-labelledby="workspace-package-title">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><p className="text-xs font-mono uppercase tracking-widest text-amber-800">Workspace-bound control plane</p>
+      <div><p className="text-xs font-mono uppercase tracking-widest text-warning">Workspace-bound control plane</p>
         <h2 id="workspace-package-title" className="text-xl font-semibold mt-1">Full package manifest &amp; SpiderClaw roles</h2></div>
       <button type="button" className={btn} disabled={!model.session.isSignedIn} onClick={() => { void model.directory.refetch(); if (model.workspaceSlug) void model.query.refetch(); }}>Refresh package</button>
     </div>

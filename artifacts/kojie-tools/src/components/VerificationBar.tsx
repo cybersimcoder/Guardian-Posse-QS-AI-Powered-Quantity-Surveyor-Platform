@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
 import { usePcmChain } from "@/context/PcmChainContext";
+import { CompanyNav } from "@workspace/brand-tokens/company-nav";
 
 const teal  = "#00E5FF";
 const gold  = "#F2A900";
@@ -20,7 +21,7 @@ function fmtDelta(ms: number) {
 }
 
 export function VerificationBar() {
-  const [, navigate] = useLocation();
+  const [location] = useLocation();
   const { events, chainHead } = usePcmChain();
 
   const visible = events.slice(0, 3);
@@ -48,52 +49,7 @@ export function VerificationBar() {
       `}</style>
 
       {/* Row 1 — compact platform navigation */}
-      <div
-        style={{
-          padding: "6px 16px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 16,
-          flexWrap: "nowrap",
-          overflowX: "auto",
-          borderBottom: `1px solid rgba(0,229,255,0.08)`,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-          <a
-            href={`${import.meta.env.BASE_URL}audit-trail`}
-            style={{ color: gold, textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
-            data-testid="link-audit-chain"
-          >
-            PCM Chain →
-          </a>
-          <span style={{ color: muted }}>·</span>
-          <a
-            href={`${import.meta.env.BASE_URL}trust`}
-            style={{ color: teal, textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
-            data-testid="link-trust"
-          >
-            Trust →
-          </a>
-          <span style={{ color: muted }}>·</span>
-          <a
-            href="/guardianposse-grid/governance-spine"
-            style={{ color: "#a78bfa", textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
-            title="Cross-artifact Nucleus receipt chain — FAM-XD root (GP-#504)"
-          >
-            Nucleus →
-          </a>
-          <span style={{ color: muted }}>·</span>
-          <button
-            onClick={() => navigate("/about")}
-            style={{ background: "transparent", border: "none", color: fg, cursor: "pointer", fontFamily: "inherit", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", padding: 0 }}
-            data-testid="link-about"
-          >
-            About →
-          </button>
-        </div>
-      </div>
+      <CompanyNav base={import.meta.env.BASE_URL} current={location} compact />
 
       {/* Row 2 — live PCM telemetry strip */}
       <div
@@ -107,7 +63,7 @@ export function VerificationBar() {
         }}
       >
         <span style={{ color: teal, fontWeight: 700, letterSpacing: "0.12em", fontSize: 9, flexShrink: 0 }}>
-          ⬡ PCM CHAIN
+          VERIFICATION RECORDS
         </span>
         <span style={{ color: muted }}>·</span>
         <span style={{ color: muted, fontSize: 9, flexShrink: 0 }}>

@@ -91,7 +91,7 @@ class FleetApiError extends Error {
 }
 
 function apiRoot() {
-  return import.meta.env.DEV ? '/api-server/api' : '/api';
+  return '/api';
 }
 
 function authHeaders(): Record<string, string> {
@@ -426,7 +426,7 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
           <CardTitle className="text-base">Pi role boundaries &amp; evidence alignment</CardTitle>
           <p className="text-xs text-muted-foreground">
             Workspace HCC presence above is legacy shared-bearer operational telemetry. It is not device-signed identity,
-            and these workspace counts never include another customer's nodes.
+            and these workspace counts never include another workspace’s nodes.
           </p>
         </CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-3">

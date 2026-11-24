@@ -471,9 +471,9 @@ export function buildSetupChecklist(config: CustomerSetupConfig): SetupStep[] {
   const { selectedOfferingIds, targets } = validation.config;
   const steps: SetupStep[] = [
     { id: 'scope', title: 'Confirm scope and approved delivery targets', kind: 'operator', dependsOn: [] },
-    { id: 'account', title: 'Set up named customer and operator accounts', kind: 'operator', dependsOn: ['scope'] },
+    { id: 'account', title: 'Set up named organization and operator accounts', kind: 'operator', dependsOn: ['scope'] },
     { id: 'license', title: 'Confirm product licensing and terms for selected offerings', kind: 'operator', dependsOn: ['account'] },
-    { id: 'branding', title: 'Apply approved customer branding and workspace identity', kind: 'operator', dependsOn: ['account', 'license'] },
+    { id: 'branding', title: 'Apply approved organization branding and workspace identity', kind: 'operator', dependsOn: ['account', 'license'] },
     { id: 'network', title: 'Approve LAN, DNS, firewall, and outbound-network plan', kind: 'operator', dependsOn: ['scope'] },
     { id: 'selection', title: 'Select only canonical offerings and confirm delivery limits', kind: 'operator', dependsOn: ['license', 'network'] },
     {
@@ -488,7 +488,7 @@ export function buildSetupChecklist(config: CustomerSetupConfig): SetupStep[] {
   if (targets.cloud) {
     steps.push({
       id: 'cloud',
-      title: 'Configure selected Cloud offerings and their customer-owned accounts',
+      title: 'Configure selected Cloud offerings and their organization-owned accounts',
       kind: 'installation',
       dependsOn: [previous],
       target: 'cloud',
@@ -569,7 +569,7 @@ export function buildSetupChecklist(config: CustomerSetupConfig): SetupStep[] {
   steps.push(
     { id: 'restart-update', title: 'Rehearse restart, update, backup, and rollback procedure', kind: 'continuity', dependsOn: [previous] },
     { id: 'readiness', title: 'Verify signed release, live probes, and readiness receipt separately', kind: 'validation', dependsOn: ['restart-update'] },
-    { id: 'handover', title: 'Record support contacts and customer handover', kind: 'support', dependsOn: ['readiness'] },
+    { id: 'handover', title: 'Record support contacts and workspace handover', kind: 'support', dependsOn: ['readiness'] },
   );
   return steps;
 }

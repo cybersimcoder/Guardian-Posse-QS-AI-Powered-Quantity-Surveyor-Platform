@@ -2,6 +2,7 @@ import { createContext, createElement, useContext, useRef, useCallback, type Rea
 import type { WorkspaceTelemetry } from './white-label-telemetry';
 import { useAuth, useClerk, useUser } from '@clerk/react';
 import type { WorkspacePackageManifest, SpiderclawWorkspaceSettings, CustomerDeploymentConfig, CustomerDeploymentView, CustomerNucleusMeasurement } from '@workspace/api-client-react';
+import { workspaceTerminology } from './workspace-copy';
 import type { CommsAction, CommsView, GetCustomerCommunicationsProjects200 } from '@workspace/api-client-react';
 import type { CompressionMode, CompressionJob, CompressionIndex } from '@workspace/api-client-react';
 export type { CompressionMode, CompressionJob } from '@workspace/api-client-react';
@@ -579,9 +580,9 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
       const body = await response.json().catch(() => ({}));
       if (response.status >= 500) {
         throw new CustomerApiError(response.status,
-          'The customer service is temporarily unavailable. Your account has not been rejected. Wait a few seconds, then retry; do not reset your password.');
+          'The workspace service is temporarily unavailable. Your account has not been rejected. Wait a few seconds, then retry; do not reset your password.');
       }
-      throw new CustomerApiError(response.status, body.error || `HTTP ${response.status}`);
+      throw new CustomerApiError(response.status, typeof body?.error === 'string' && body.error ? workspaceTerminology(body.error) : `HTTP ${response.status}`);
     }
     const value = blob ? await response.blob() : await response.json();
     if (owner !== session.currentUserId()) throw new CustomerApiError(401, 'Clerk account changed. Refresh this workspace.');
@@ -602,6 +603,8 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
     communicationsAction: (slug: string, projectId: number, data: CommsAction): Promise<CommsView> =>
       request(endpoint(slug, `/communications/${projectId}`), { method: 'POST', body: JSON.stringify(data) }),
     me: (): Promise<CustomerMe> => request('/white-label-customers/me'),
+    signedFleet: (signal?: AbortSignal): Promise<unknown> =>
+      request('/telemetry/signed-fleet/mine', { signal }),
     provision: (data: { slug: string; name: string; superUserEmail: string }): Promise<{ customer: { slug: string; name: string; status: string }; initialSuperuser: { email: string; role: string; status: string } }> =>
       request('/white-label-customers', { method: 'POST', body: JSON.stringify(data) }),
     profile: (slug: string): Promise<Profile> => request(endpoint(slug, '/me')),

@@ -9,6 +9,7 @@ afterEach(cleanup);
 it.each(["/", "/regulations-library"])("leaves Hub-owned categories out of desktop and mobile top tabs at %s", (path) => {
   const { hook } = memoryLocation({ path });
   render(<Router hook={hook}><Nav /></Router>);
+  expect(screen.getByRole("navigation").classList.contains("gp-navigation")).toBe(true);
   expect(screen.queryByText("LASER & PHOTONICS")).toBeNull();
   expect(screen.queryByText("CYBERSECURITY")).toBeNull();
   expect(CATEGORY_META.some(c => c.key === "laser" || c.key === "cybersecurity")).toBe(false);

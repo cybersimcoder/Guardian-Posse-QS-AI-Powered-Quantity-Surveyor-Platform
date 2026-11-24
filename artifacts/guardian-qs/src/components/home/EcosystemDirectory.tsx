@@ -27,7 +27,7 @@ export function EcosystemDirectory({ simulations }: { simulations: SimulationAct
   const reduce = useReducedMotion();
   return (
     <section data-testid="home-full-library" className="relative z-[1] border-b border-border/40">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 py-14">
+      <div className="qs-landing-inner py-12">
         <div data-testid="home-library-surface" className="space-y-12">
           <header className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>

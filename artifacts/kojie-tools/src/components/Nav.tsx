@@ -112,27 +112,19 @@ export default function Nav() {
     // GPU compositing layer promotion issues on low-end hardware. If jank
     // is observed, replace `backdrop-blur-md` with a solid `bg-background`
     // and remove the bg-background/95 transparency (see docs/component-authoring.md).
-    <nav className="sticky top-0 z-50 border-b border-border bg-background print:hidden" ref={navRef}>
+    <nav className="gp-navigation sticky top-0 z-50 border-b border-border bg-background print:hidden" ref={navRef}>
       <div className="w-full px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
 
-          {/* Logo — far left, links to Guardian Posse hub */}
-          <a href="https://guardianposse.com" className="flex items-center gap-2.5 shrink-0 hover:opacity-80 transition-opacity" title="Guardian Posse Hub — PCMrtos">
+          <a href={import.meta.env.BASE_URL} className="flex items-center gap-2.5 shrink-0 hover:opacity-80 transition-opacity" aria-label="Kojie Tools — back to start">
             <img
               src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
-              alt="Guardian Posse"
+              alt=""
               className="w-8 h-8 object-contain shrink-0"
             />
-            <div className="text-left leading-none">
-              <div className="flex items-baseline gap-px leading-none">
-                <span className="text-[13px] font-mono font-bold tracking-tight text-white">PCM</span>
-                <sup className="text-[8px] font-bold font-mono" style={{ color: "#00FFC8", lineHeight: 1 }}>rtos</sup>
-              </div>
-              <div className="flex items-center gap-1 mt-[3px]">
-                <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: "#FF6B6B" }}>Hardware-Rooted</span>
-                <span className="text-[8px] font-mono text-muted-foreground/50">·</span>
-                <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: "#00FFC8" }}>AI Governance</span>
-              </div>
+            <div className="text-left leading-tight">
+              <span className="block text-sm font-semibold text-foreground">Guardian Posse</span>
+              <span className="block text-xs text-muted-foreground">Kojie Tools</span>
             </div>
           </a>
 

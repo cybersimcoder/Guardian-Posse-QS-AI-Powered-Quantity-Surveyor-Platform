@@ -48,6 +48,8 @@ for (const requested of ['owned', 'unauthorized']) {
       if (requested === 'owned') {
         assert.match(host.textContent ?? '', /Setup guide \/ owned/);
         assert.ok(paths.some(p => p.endsWith('/owned/package-manifest')));
+        assert.equal(host.querySelector('[data-testid="link-jacob-product"]')?.getAttribute('href'), '/lsoa-desktop-agent/#capabilities');
+        assert.match(host.textContent ?? '', /does not install, brand, activate, or verify Jacob/);
       } else {
         assert.match(host.textContent ?? '', /requested workspace is not an active membership/);
         assert.equal(paths.some(p => p.includes('/package-manifest')), false);

@@ -200,7 +200,7 @@ export function DeploymentDialog({
             <p className="mt-1 text-muted-foreground">
               This white-label handoff exports configuration only. An approved, signed and notarized
               Mac Hub release must be supplied separately through managed deployment; this page does
-              not install software or create Nucleus identities for a customer.
+              not install software or create Nucleus identities for a workspace.
             </p>
           </div>
 

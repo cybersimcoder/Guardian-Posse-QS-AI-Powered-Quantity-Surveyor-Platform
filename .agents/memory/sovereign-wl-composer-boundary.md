@@ -25,6 +25,21 @@ retire descriptive and browser-only configuration pages with compatible
 operational redirects. Do not remove the whole app merely because its legacy
 name says Composer.
 
+Keep onboarding professional, readable and ordered: verify identity, set up
+the workspace, approve the saved configuration, then open it and review the
+evidence. Keep Secure Comms beside Nucleus + VeriGate, but preserve separate
+execution and evidence boundaries. Do not add a product catalogue to the
+console footer.
+
+**Why:** The operator asked for this as the tone for the next White Label
+iterations, and explicitly said no CUI acceptance while dedicated email,
+enclave storage and the cloud target are being prepared.
+
+**How to apply:** Put the non-CUI restriction before data entry. Provider
+authorization or a planned FedRAMP project is not approval of this deployment.
+Check Pi presence through signed, account-owned receipts, without confusing a
+read with a command or inferring membership in the selected workspace.
+
 **Why:** The user explicitly requested a tighter AI Governance / AI
 Cybersecurity ecosystem, removing theory-only pages while preserving data,
 live links, modals and critical paths.
@@ -108,3 +123,20 @@ video and data compression, with strong visual presentation.
 results. Keep Nucleus codec work, video encoder attribution, PCM governance and
 quality/restoration guarantees explicit; dominance is a product ambition, not
 evidence of comparative performance.
+
+Use readable Guardian Posse branding in both light and dark appearance, and
+use workspace or organization terminology in visible console copy.
+
+**Why:** The operator rejected low-contrast orange and gray copy and asked for
+a professional workspace launch experience.
+
+**How to apply:** Keep the console palette distinct from explicitly saved
+workspace branding. Change display copy without renaming storage or breaking
+existing API contracts. Describe a workspace launch as separate from new
+infrastructure provisioning unless the latter is actually implemented and verified.
+
+Use orange and yellow brand accents only against dark backgrounds. Preserve
+the high-contrast light palette and keep warning colors distinct from branding.
+
+**Why:** The operator wants warmer branding without bringing back the
+readability problem that prompted the console refresh.

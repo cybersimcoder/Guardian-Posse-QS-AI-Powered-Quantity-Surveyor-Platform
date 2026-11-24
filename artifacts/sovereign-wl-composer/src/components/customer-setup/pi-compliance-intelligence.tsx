@@ -151,7 +151,7 @@ function PiComplianceIntelligenceForOwner() {
     <section aria-labelledby="pi-compliance-title" className="rounded-2xl border border-border bg-card p-5 md:p-6 space-y-5" data-testid="pi-compliance-coverage">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-amber-800">Authenticated owner projection · {data.scope.type.replaceAll('_', ' ')}</p>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-warning">Authenticated owner projection · {data.scope.type.replaceAll('_', ' ')}</p>
           <h2 id="pi-compliance-title" className="mt-1 text-xl font-semibold">Compliance-intelligence coverage</h2>
           <p className="mt-1 text-xs text-muted-foreground">Owner-wide, not selected-workspace scoped · captured {formatTime(data.capturedAt)} · up to {data.limits.recordsPerAdapter} records per adapter</p>
         </div>
@@ -160,7 +160,7 @@ function PiComplianceIntelligenceForOwner() {
         </button>
       </header>
 
-      <div className="rounded-lg border border-amber-700/30 bg-amber-50/60 p-3 text-sm dark:bg-amber-950/20" data-testid="pi-compliance-boundary">
+      <div className="rounded-lg border border-amber-700/30 bg-warning-surface/60 p-3 text-sm dark:bg-warning-surface/20" data-testid="pi-compliance-boundary">
         <p className="font-semibold flex items-center gap-2"><ShieldQuestion className="size-4" />Evidence projection only — not a compliance assessment</p>
         <p className="mt-1 text-xs text-muted-foreground">Draft mappings are provisional and require human review. Satisfaction is not assessed; certification is not claimed. This panel produces no SSP, Security Assessment Tool (SAT) score, or self-assessment result and does not establish control effectiveness.</p>
       </div>
@@ -192,7 +192,7 @@ function PiComplianceIntelligenceForOwner() {
               </div>
               {source.freshness.latestAt && <p className="mt-1 text-muted-foreground">Latest persisted record: {formatTime(source.freshness.latestAt)}</p>}
               {source.ledgerIntegrity && <p className="mt-1 text-muted-foreground">Ledger integrity: {source.ledgerIntegrity}</p>}
-              {source.truncated && <p className="mt-1 text-amber-800">Returned records are truncated by the disclosed adapter limit.</p>}
+              {source.truncated && <p className="mt-1 text-warning">Returned records are truncated by the disclosed adapter limit.</p>}
             </li>
           ))}
         </ul>
@@ -223,7 +223,7 @@ function PiComplianceIntelligenceForOwner() {
           ? <p className="text-xs text-muted-foreground">No gaps were returned by the endpoint. This does not establish complete coverage.</p>
           : <ul className="space-y-2">
             {data.gaps.map((gap, index) => (
-              <li key={`${gap.sourceClass}-${gap.code}-${gap.recordId ?? gap.campaignId ?? gap.mappingId ?? index}`} className="rounded-lg border border-amber-700/20 bg-amber-50/30 p-3 text-xs dark:bg-amber-950/10">
+              <li key={`${gap.sourceClass}-${gap.code}-${gap.recordId ?? gap.campaignId ?? gap.mappingId ?? index}`} className="rounded-lg border border-amber-700/20 bg-warning-surface/30 p-3 text-xs dark:bg-warning-surface/10">
                 <p className="font-mono">{gap.sourceClass} · {gap.code}</p>
                 <p className="mt-1">{gap.detail}</p>
                 {(gap.recordId || gap.campaignId || gap.mappingId) && <p className="mt-1 text-muted-foreground">Record: {gap.recordId ?? '—'} · Campaign: {gap.campaignId ?? '—'} · Mapping: {gap.mappingId ?? '—'}</p>}

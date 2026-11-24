@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { createCustomerApi, useCustomerSession, type WorkspaceDetail } from '@/lib/customer-api';
 import { composerPath, readableOn, workspaceSlugFromSearch } from '@/lib/launch-logic';
 import { WorkspaceEvidence } from './workspace-evidence';
@@ -8,9 +8,9 @@ import { DeploymentRuntimePanel } from './deployment-runtime-panel';
 import { NucleusWorkspaceOperation } from './nucleus-workspace-operation';
 import { HomeDeviceObservations } from './home-device-observations';
 
-const shell = 'min-h-[100dvh] flex items-center justify-center p-6 bg-[#f4f3ef] text-[#1b1f21]';
+const shell = 'min-h-[100dvh] flex items-center justify-center p-6 bg-background text-foreground';
 function Neutral({ title, body, action, testid }: { title: string; body: string; action?: { label: string; run: () => void }; testid: string }) {
-  return <div className={shell}><div className="max-w-md text-center" data-testid={testid} role="status"><h1 className="text-2xl font-semibold">{title}</h1><p className="mt-3 text-sm opacity-80">{body}</p>{action && <button type="button" data-testid="button-runtime-action" onClick={action.run} className="mt-6 rounded-md bg-[#1b1f21] px-5 py-2.5 text-sm font-semibold text-[#f4f3ef]">{action.label}</button>}</div></div>;
+  return <div className={shell}><div className="max-w-md text-center" data-testid={testid} role="status"><h1 className="text-2xl font-semibold">{title}</h1><p className="mt-3 text-sm text-muted-foreground">{body}</p>{action && <button type="button" data-testid="button-runtime-action" onClick={action.run} className="mt-6 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">{action.label}</button>}</div></div>;
 }
 
 export default function WorkspaceRuntime({ search = typeof window !== 'undefined' ? window.location.search : '' }: { search?: string }) {
@@ -53,7 +53,7 @@ function RuntimeSession({ slug }: { slug: string }) {
     window.addEventListener('focus', refresh);
     return () => { off = true; window.clearInterval(timer); window.removeEventListener('focus', refresh); };
   }, [api, slug, tick]);
-  if (state.s === 'loading') return <div className={shell} aria-label="Loading workspace"><div className="h-24 w-72 animate-pulse rounded-xl bg-black/10" /></div>;
+  if (state.s === 'loading') return <div className={shell} aria-label="Loading workspace"><div className="h-24 w-72 animate-pulse rounded-xl bg-muted" /></div>;
   if (state.s === 'denied') return <Neutral testid="runtime-denied" title="Access not available" body="This account is not authorized for this workspace, or the workspace does not exist. Sign in with a different account or ask your administrator." action={{ label: 'Sign out', run: () => void session.signOut() }} />;
   if (state.s === 'error') return <Neutral testid="runtime-error" title="Workspace could not be opened" body={state.m} action={{ label: 'Retry', run: () => setTick(t => t + 1) }} />;
   const w = state.d.workspace;
@@ -80,10 +80,10 @@ function RuntimeSession({ slug }: { slug: string }) {
     </main>
   </div>;
   const evidence = <WorkspaceEvidence api={api} slug={slug} governance={state.d.governance ?? []} limitations={state.d.limitations ?? []} accent={w.secondaryColor} />;
-  return <div className="min-h-[100dvh]" style={{ background: w.backgroundColor, color: readableOn(w.backgroundColor) }} data-testid="runtime-workspace">
+  return <div className="workspace-runtime min-h-[calc(100dvh-3.25rem)]" style={{ '--workspace-background': w.backgroundColor } as CSSProperties} data-testid="runtime-workspace">
     <title>{w.name}</title>
     <header className="px-6 py-10 md:px-12" style={{ background: w.primaryColor, color: readableOn(w.primaryColor) }}>
-      <div className="mx-auto max-w-5xl"><p className="font-mono text-[11px] uppercase tracking-[.2em] opacity-80">{w.status === 'active' ? 'Active workspace' : 'Onboarding'} / {w.role}</p>
+      <div className="mx-auto max-w-5xl"><p className="font-mono text-[11px] uppercase tracking-[.2em]">{w.status === 'active' ? 'Active workspace' : 'Onboarding'} / {w.role}</p>
         <h1 className="mt-3 text-3xl font-semibold md:text-5xl" data-testid="text-runtime-name">{w.name}</h1>
         {w.tagline && <p className="mt-3 max-w-xl opacity-90" data-testid="text-runtime-tagline">{w.tagline}</p>}
         <div className="mt-6 flex flex-wrap items-center gap-3"><span className="h-1.5 w-16 rounded" style={{ background: w.secondaryColor }} />{!scope && <a href={composerPath('governance', slug)} data-testid="link-runtime-governance" className="rounded border border-current px-3 py-2 text-sm">Governance dashboard</a>}<button type="button" onClick={() => void session.signOut()} data-testid="button-runtime-signout" className="min-h-11 text-sm underline">Sign out</button></div></div>
@@ -102,15 +102,15 @@ function RuntimeSession({ slug }: { slug: string }) {
           p.id === 'evidence' ? evidence :
           p.id === 'projects' || p.id === 'calculators' ? <NuclearProductHandoff product={p.id} /> : undefined,
         }))} /> : <>
-      <section className="rounded-xl border border-black/10 bg-white/70 p-5 text-[#1b1f21]"><h2 className="text-lg font-semibold">Licensed modules</h2>
+      <section className="rounded-xl border border-border bg-card p-5 text-foreground"><h2 className="text-lg font-semibold">Licensed modules</h2>
         {w.licensedModules.length ? <ul className="mt-2 flex flex-wrap gap-2" data-testid="list-licensed-modules">{w.licensedModules.map(m => <li key={m} className="rounded-full border px-3 py-1 text-xs" style={{ borderColor: w.secondaryColor }}>{m}</li>)}</ul> : <p className="mt-2 text-sm opacity-80" data-testid="empty-modules">No product licenses are attached to this workspace.</p>}</section>
-      <section className="rounded-xl border border-black/10 bg-white/70 p-5" data-testid="runtime-config-state"><h2 className="text-lg font-semibold">Configuration state</h2>
+      <section className="rounded-xl border border-border bg-card p-5" data-testid="runtime-config-state"><h2 className="text-lg font-semibold">Configuration state</h2>
         <p className="mt-2 break-all font-mono text-xs" data-testid="text-runtime-digest">{state.d.currentConfigurationDigest ? `Current configuration digest: ${state.d.currentConfigurationDigest}` : 'No configuration digest reported.'}</p>
         <p className="mt-1 text-sm" data-testid="status-runtime-approval">{state.d.launchApprovalMatchesCurrentConfiguration === true ? 'The recorded launch approval matches the current configuration.' : 'No launch approval matches the current configuration; branding or licensing has changed or was never approved. An administrator must launch again.'}</p></section>
-      <p className="text-xs opacity-70" data-testid="text-runtime-products">Cloud workspace view. <a href="/products" className="underline">Open the product catalogue for GP_RTOS and separately licensed capabilities.</a></p>
+      <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground" data-testid="text-runtime-products">Cloud workspace view. <a href="/products" className="font-medium text-accent underline">Open the product catalogue for GP_RTOS and separately licensed capabilities.</a></p>
       {evidence}
       <RuntimeCommunications slug={slug} accent={w.secondaryColor} />
-      <section className="rounded-xl border border-black/10 bg-white/70 p-5 text-[#1b1f21]">
+      <section className="rounded-xl border border-border bg-card p-5 text-foreground">
         <GovernanceActivity api={api} slug={slug} role={w.role} />
       </section>
       </>}
@@ -130,7 +130,7 @@ function NuclearProductHandoff({ product }: { product: 'projects' | 'calculators
 /** Brand-preserving, slug-pinned communications. Closing unmounts it, which stops polling, peer connections and camera tracks. */
 function RuntimeCommunications({ slug, accent }: { slug: string; accent: string }) {
   const [open, setOpen] = useState(false);
-  return <section className="rounded-xl border border-black/10 bg-white/70 p-5 text-[#1b1f21]" style={{ borderTopColor: accent, borderTopWidth: 3 }}>
+  return <section className="rounded-xl border border-border bg-card p-5 text-foreground" style={{ borderTopColor: accent, borderTopWidth: 3 }}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-lg font-semibold">Project communications</h2><p className="text-sm opacity-80">Messages, your own Gmail, and two-person video for this workspace's bound projects.</p></div>
       <button type="button" data-testid="button-runtime-comms-toggle" aria-expanded={open} aria-controls="runtime-comms" onClick={() => setOpen(v => !v)} className="rounded-md border border-current px-4 py-2 text-sm font-semibold">{open ? 'Close communications' : 'Open communications'}</button>

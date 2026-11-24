@@ -1,11 +1,12 @@
 /** Only server-backed customer operations belong in this control plane. */
 export const CUSTOMER_WORKSPACE_NAV = [
-  { href: '/governance', label: 'Governance dashboard' },
-  { href: '/launch', label: 'Customer workspaces' },
-  { href: '/communications', label: 'Project communications' },
+  { href: '/launch', label: 'Workspace onboarding' },
   { href: '/customer-access', label: 'Membership & access' },
-  { href: '/brand', label: 'Saved customer logos' },
-  { href: '/pi-fleet', label: 'Governed Pi operations' },
+  { href: '/brand', label: 'Workspace branding' },
+  { href: '/communications', label: 'Secure Comms' },
+  { href: '/nucleus-verigate', label: 'Nucleus + VeriGate' },
+  { href: '/pi-fleet', label: 'Pi fleet' },
+  { href: '/governance', label: 'Governance dashboard' },
   { href: '/setup', label: 'Installation & receipts' },
 ] as const;
 

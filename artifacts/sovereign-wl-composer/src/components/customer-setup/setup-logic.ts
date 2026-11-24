@@ -72,7 +72,7 @@ export const GUIDES: Record<string, Guide> = {
     native: true,
     preconditions: [
       'First-core media has these files: manifest.json, manifest.sig, mac-hub-arm64.pkg, pi-fleet-agent-linux-arm64.tar.gz.',
-      'The release gate currently reads NOT_RELEASE_READY. No customer Mac issuance is approved.',
+      'The release gate currently reads NOT_RELEASE_READY. No Mac issuance is approved.',
       'The signature in manifest.sig must be verified by your operator with their tooling before anything is installed.',
     ],
     diagnostic: () => ({ label: 'Read-only: confirm this is an Apple Silicon Mac. Not proof of a signed release.', command: 'system_profiler SPHardwareDataType', missing: [] }),
@@ -94,7 +94,7 @@ export const GUIDES: Record<string, Guide> = {
     native: true,
     preconditions: [
       'Pi 1 is complete. Pi 2 is a separate device with its own written authorization.',
-      'No customer Pi 2 issuance is approved at this time.',
+      'No Pi 2 issuance is approved at this time.',
       'A hostname is not an identity or an authorization; enrollment must come from your operator.',
     ],
     diagnostic: () => ({ label: 'Read-only: run on Pi 2 itself. Not an authorization or identity check.', command: 'uname -m', missing: [] }),

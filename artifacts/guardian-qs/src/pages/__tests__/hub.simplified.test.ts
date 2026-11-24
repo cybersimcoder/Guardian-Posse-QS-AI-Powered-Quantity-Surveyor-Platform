@@ -10,7 +10,7 @@ describe("simplified public home", () => {
     expect(hub).toContain('data-testid="link-ai-governance-evidence"');
     expect(hub).toContain("/ai-governance-evidence/");
     expect(hub).toContain('href={resolveHubUrl("/sovereign-wl-composer/launch")}');
-    expect(hub).toContain("Customer workspaces");
+    expect(hub).toContain('data-testid="hero-white-label"');
     expect(hub).toContain("setGovModalOpen(true)");
     expect(hub).toContain("setDemoOpen(true)");
     expect(hub).toContain("<GpStackModal");
@@ -18,8 +18,6 @@ describe("simplified public home", () => {
   it("keeps both pillars and exposes operational navigation by default", () => {
     expect(hub).toContain("{showLibrary && (");
     expect(hub).toContain("useState(true)");
-    expect(hub).toContain('label: "MARSSIM", href: "/kojie-tools/marssim-software"');
-    expect(hub).toContain('label: "Talent Scout", href: "/talent-scout/"');
     expect(hub).toContain("AI Governance");
     expect(hub).toContain("AI Cybersecurity");
   });

@@ -303,7 +303,7 @@ function InstallationReceiptsForAccount() {
   if (!session.isSignedIn || !session.userId) {
     return <section aria-labelledby="receipts-title" className="rounded-2xl border border-border bg-card p-5 md:p-6 space-y-3">
       <h2 id="receipts-title" className="text-xl font-semibold flex items-center gap-2"><ShieldQuestion className="size-5" /> Verified installation receipts</h2>
-      <p className="text-sm text-muted-foreground">Sign in with a verified Clerk account to request a real customer receipt feed. A local workspace preview does not authorize access.</p>
+      <p className="text-sm text-muted-foreground">Sign in with a verified Clerk account to request the workspace receipt feed. A local workspace preview does not authorize access.</p>
       <button type="button" onClick={session.needsVerification ? session.openUserProfile : session.openSignIn} className="min-h-11 rounded-md border border-border px-4 text-sm hover:bg-muted">
         {session.needsVerification ? 'Verify email in Clerk' : 'Sign in with Clerk'}
       </button>
@@ -315,9 +315,9 @@ function InstallationReceiptsForAccount() {
   return <section aria-labelledby="receipts-title" className="rounded-2xl border border-border bg-card p-5 md:p-6 space-y-5" data-testid="installation-receipts">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <p className="font-mono text-[10px] uppercase tracking-widest text-amber-800">Customer source / Clerk-authorized API</p>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-warning">Workspace source / Clerk-authorized API</p>
         <h2 id="receipts-title" className="mt-1 text-xl font-semibold flex items-center gap-2"><ShieldCheck className="size-5" /> Verified installation receipts</h2>
-        <p className="mt-2 max-w-3xl text-xs text-muted-foreground">Claims are loaded from the persisted customer receipt feed. Local workspace settings, checklist entries, and product selections grant no authority.</p>
+        <p className="mt-2 max-w-3xl text-xs text-muted-foreground">Claims are loaded from the persisted workspace receipt feed. Local workspace settings, checklist entries, and product selections grant no authority.</p>
       </div>
       <button type="button" onClick={() => {
         const revalidatingAuthorization = authorizationBlockedSlug === workspaceSlug && !!workspaceSlug;
@@ -347,12 +347,12 @@ function InstallationReceiptsForAccount() {
     </div>}
     {!directory.isLoading && !directoryError && authorizedWorkspaces.length === 0 && <div className="rounded-lg border border-dashed border-border p-5 text-sm" data-testid="receipts-no-authorized-workspaces">
       <p className="font-medium">No active authorized workspaces</p>
-      <p className="mt-1 text-muted-foreground">A preview workspace, pending invitation, or HCC workspace id cannot authorize customer receipts. Ask a workspace superuser to activate your Clerk membership.</p>
+      <p className="mt-1 text-muted-foreground">A preview workspace, pending invitation, or HCC workspace id cannot authorize workspace receipts. Ask a workspace superuser to activate your Clerk membership.</p>
     </div>}
 
     {authorizedWorkspaces.length > 0 && <>
       <div className="max-w-lg">
-        <label htmlFor="receipt-workspace" className="block text-xs font-medium mb-1">Authorized customer workspace</label>
+        <label htmlFor="receipt-workspace" className="block text-xs font-medium mb-1">Authorized workspace</label>
         <select id="receipt-workspace" value={selectedWorkspaceIsAuthorized ? workspaceSlug : ''}
           onChange={(event) => {
             setFeedFailure(null);
@@ -379,7 +379,7 @@ function InstallationReceiptsForAccount() {
         {targetOptions.isLoading && <p role="status" className="text-sm">Loading active enrolled targets and server release candidates…</p>}
         {targetOptions.error && <p role="alert" className="text-sm text-destructive">Server target options are unavailable: {errorMessage(targetOptions.error)}.</p>}
         {options && options.targets.length === 0 && <p className="rounded-lg border border-dashed border-border p-3 text-sm">No active owner-scoped Ed25519 enrollment with one current fleet role/product mapping is assigned to this workspace.</p>}
-        {options && options.targets.length > 0 && options.choices.length === 0 && <p className="rounded-lg border border-amber-700/30 bg-amber-50 p-3 text-sm text-amber-950">
+        {options && options.targets.length > 0 && options.choices.length === 0 && <p className="rounded-lg border border-amber-700/30 bg-warning-surface p-3 text-sm text-warning">
           {options.releases.length > 0
             ? 'No mappable canonical release binding is available. The server release candidates and their qualification or unsupported reasons are listed below.'
             : 'No server-recorded canonical release candidate is available yet. Ask an administrator to register a release before mapping a new target.'}
@@ -395,7 +395,7 @@ function InstallationReceiptsForAccount() {
               {!release.mappingEligible && ' · cannot be mapped until its server binding is corrected'}
             </p>)}
           </div>}
-          {options.releasesTruncated && <p className="text-xs text-amber-900">Only the latest 100 server release records are listed. A required older candidate may be outside this bounded list; ask an administrator to locate its server release record.</p>}
+          {options.releasesTruncated && <p className="text-xs text-warning">Only the latest 100 server release records are listed. A required older candidate may be outside this bounded list; ask an administrator to locate its server release record.</p>}
           {options.choices.length > 0 && <form onSubmit={createMapping} className="grid gap-3 md:grid-cols-2">
             <label className="text-xs font-medium">Enrolled target
               <select value={selectedTarget} onChange={(event) => setSelectedTarget(event.target.value)}
@@ -464,13 +464,13 @@ function InstallationReceiptsForAccount() {
           This feed shows server-authorized, enrolled target mappings and receipt claims only. Mac Hub SpiderClaw field status is an integrated status surface, not a dedicated collector-agent enrollment or receipt; a mapped receipt also does not establish full application-action tracing, compliance, or effective network enforcement.
         </p>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className={`inline-flex min-h-7 items-center rounded-full px-2.5 font-medium ${receiptFeed.feedStatus === 'available' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-950'}`}>
+          <span className={`inline-flex min-h-7 items-center rounded-full px-2.5 font-medium ${receiptFeed.feedStatus === 'available' ? 'bg-success-surface text-success' : 'bg-warning-surface text-warning'}`}>
             {receiptFeed.feedStatus === 'available' ? `${receiptFeed.targets.length} mapped target${receiptFeed.targets.length === 1 ? '' : 's'}` : 'Target mapping required'}
           </span>
           <span className="inline-flex items-center gap-1 text-muted-foreground"><Clock3 className="size-3.5" /> Refreshed {when(receiptFeed.generatedAt)} · automatic refresh every minute</span>
         </div>
 
-        {receiptFeed.mappingRequirement && <div className="rounded-lg border border-amber-700/30 bg-amber-50 p-4 text-sm text-amber-950" data-testid="receipts-mapping-required">
+        {receiptFeed.mappingRequirement && <div className="rounded-lg border border-amber-700/30 bg-warning-surface p-4 text-sm text-warning" data-testid="receipts-mapping-required">
           <p className="font-medium">No server-authorized installation targets are mapped.</p>
           <p className="mt-1">{receiptFeed.mappingRequirement}</p>
         </div>}
@@ -481,7 +481,7 @@ function InstallationReceiptsForAccount() {
               <h3 className="font-semibold">{target.productId} <span className="font-mono text-xs font-normal text-muted-foreground">· {target.nodeId}</span></h3>
               <p className="mt-1 text-xs text-muted-foreground">{target.role} · {target.platform}/{target.architecture} · Catalogue {target.catalogue.id} / {target.catalogue.packageId}@{target.catalogue.version} ({target.catalogueTargetSupport} target, {target.catalogueBindingStatus} binding)</p>
             </div>
-            <span className="rounded-full border border-amber-700/30 px-2.5 py-1 text-[10px] font-mono font-semibold tracking-wide text-amber-900" data-testid="native-readiness-status">{target.nativeReadiness.status}</span>
+            <span className="rounded-full border border-amber-700/30 px-2.5 py-1 text-[10px] font-mono font-semibold tracking-wide text-warning" data-testid="native-readiness-status">{target.nativeReadiness.status}</span>
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div className="rounded-lg bg-muted/50 p-3 text-xs">
@@ -513,14 +513,14 @@ function InstallationReceiptsForAccount() {
               <p className="mt-1 text-xs text-muted-foreground">{receipt.target?.nodeId ?? 'Target unavailable'} · sequence {receipt.sequence} · installed {when(receipt.installedAt)}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-mono font-semibold text-emerald-900">SIGNATURE {receipt.signature.status}</span>
-              <span className={`rounded-full px-2.5 py-1 text-[10px] font-mono font-semibold ${receipt.status === 'unqualified' ? 'bg-amber-100 text-amber-950' : 'bg-orange-100 text-orange-950'}`}>{receipt.status.toUpperCase()}</span>
-              <span className={`rounded-full px-2.5 py-1 text-[10px] font-mono font-semibold ${receipt.freshness.status === 'fresh' ? 'bg-sky-100 text-sky-950' : 'bg-amber-100 text-amber-950'}`}>{receipt.freshness.status.toUpperCase()} · {age(receipt.freshness.ageSeconds)}</span>
+              <span className="rounded-full bg-success-surface px-2.5 py-1 text-[10px] font-mono font-semibold text-success">SIGNATURE {receipt.signature.status}</span>
+              <span className={`rounded-full px-2.5 py-1 text-[10px] font-mono font-semibold ${receipt.status === 'unqualified' ? 'bg-warning-surface text-warning' : 'bg-orange-100 text-orange-950'}`}>{receipt.status.toUpperCase()}</span>
+              <span className={`rounded-full px-2.5 py-1 text-[10px] font-mono font-semibold ${receipt.freshness.status === 'fresh' ? 'bg-sky-100 text-sky-950' : 'bg-warning-surface text-warning'}`}>{receipt.freshness.status.toUpperCase()} · {age(receipt.freshness.ageSeconds)}</span>
             </div>
           </div>
           <p className="mt-3 break-all text-xs font-mono text-muted-foreground">Receipt {receipt.receiptId} · SHA-256 {receipt.receiptHash}</p>
           <p className="mt-2 text-xs">Enrollment key {receipt.signature.keyId} · current key status: {receipt.signature.currentKeyStatus} · release qualification: {receipt.releaseQualification.status}</p>
-          {receipt.freshness.status === 'stale' && <p className="mt-2 rounded-md border border-amber-700/30 bg-amber-50 p-2.5 text-xs text-amber-950" data-testid="receipt-stale-warning"><AlertTriangle className="mr-1 inline size-3.5" />This valid signed claim is stale; it is retained for reference and is not a live readiness signal.</p>}
+          {receipt.freshness.status === 'stale' && <p className="mt-2 rounded-md border border-amber-700/30 bg-warning-surface p-2.5 text-xs text-warning" data-testid="receipt-stale-warning"><AlertTriangle className="mr-1 inline size-3.5" />This valid signed claim is stale; it is retained for reference and is not a live readiness signal.</p>}
           <p className="mt-2 text-xs text-muted-foreground">{receipt.nativeReadiness.status}: {receipt.nativeReadiness.reason}</p>
           {receipt.releaseQualification.reasons.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
             {receipt.releaseQualification.reasons.slice(0, 3).map((reason) => <li key={reason}>{reason}</li>)}

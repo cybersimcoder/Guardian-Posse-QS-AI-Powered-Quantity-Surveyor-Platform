@@ -60,5 +60,6 @@ describe("GlobalNav header", () => {
     expect(screen.getByTestId("text-user-email-mobile").textContent).toBe("verified@bfs.example");
     expect(screen.getByTitle("Manage billing")).toBeTruthy();
     expect(screen.getByTitle("Sign out")).toBeTruthy();
+    expect(screen.getByTestId("global-nav").classList.contains("gp-navigation")).toBe(true);
   });
 });

@@ -4,18 +4,20 @@ import { createPublicKey, type KeyObject } from "node:crypto";
 import type { Application, Request, Response } from "express";
 import { encodeNC2, decodeNC2, NC2_PROFILE, nc2RuntimeDigest } from "./nc2Binary.js";
 import { capturePathC, type CaptureResult } from "./pathCCapture.js";
+import type { CodebookTrust } from "./codebookPathProtocol.js";
 import {
   authorize, bytesDigest, digest, seal, open, verifyPathCEvidence,
   type Signed, type Admission, type SourceEvidence, type Acknowledgement, type Terminal,
   type EvidenceBundle, type Trust,
 } from "./pathCProtocol.js";
 
-export interface PathCConfig extends Trust {
+export interface PathCConfig extends Trust, CodebookTrust {
   stateDirectory: string;
   /** Only source role uses this HTTPS URL. No redirects or loopback exposure. */
   receiverUrl?: string;
+  codebookReceiverUrl?: string;
 }
-interface Context {
+export interface Context {
   mode: "encoder" | "decoder"; nodeId: string; privateKey: string | KeyObject;
   apiToken: string; config: () => PathCConfig;
   capture?: (a: Admission, signal?: AbortSignal) => Promise<CaptureResult>;
@@ -26,20 +28,20 @@ export function loadPathCConfig(file: string): PathCConfig {
   if (!st.isFile() || st.isSymbolicLink() || st.size > 65536 || st.uid !== process.getuid?.() || (st.mode & 0o022)) throw Error("CONFIG_OWNERSHIP");
   return JSON.parse(fs.readFileSync(file,"utf8"));
 }
-function rootFor(c: PathCConfig) {
+export function rootFor(c: PathCConfig) {
   if (!path.isAbsolute(c.stateDirectory)) throw Error("ABSOLUTE_STATE_REQUIRED");
   fs.mkdirSync(c.stateDirectory,{recursive:true,mode:0o700});
   const st=fs.lstatSync(c.stateDirectory);
   if (!st.isDirectory() || st.isSymbolicLink() || st.uid !== process.getuid?.() || (st.mode & 0o077)) throw Error("PRIVATE_STATE_REQUIRED");
   return c.stateDirectory;
 }
-function writeOnce(root: string, name: string, data: unknown) {
+export function writeOnce(root: string, name: string, data: unknown) {
   const fd=fs.openSync(path.join(root,name),"wx",0o600);
   try { fs.writeFileSync(fd,JSON.stringify(data)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   const directory=fs.openSync(root,"r");
   try { fs.fsyncSync(directory); } finally { fs.closeSync(directory); }
 }
-function claim(c: PathCConfig, role: string, id: string) {
+export function claim(c: PathCConfig, role: string, id: string) {
   const folder=path.join(rootFor(c),`${role}-${id}`);
   // Atomic persistent one-use claim. A crash leaves a visible gap, never a retryable capture.
   fs.mkdirSync(folder,{mode:0o700});
@@ -47,12 +49,12 @@ function claim(c: PathCConfig, role: string, id: string) {
   try { fs.fsyncSync(directory); } finally { fs.closeSync(directory); }
   return folder;
 }
-function identity(c: PathCConfig, context: Context) {
+export function identity(c: PathCConfig, context: Context) {
   const pub=createPublicKey(context.privateKey).export({type:"spki",format:"pem"});
   const expected=createPublicKey(context.mode === "encoder" ? c.sourcePublicKey : c.receiverPublicKey).export({type:"spki",format:"pem"});
   if (pub !== expected || context.nodeId !== (context.mode === "encoder" ? c.sourceNode : c.receiverNode)) throw Error("NODE_IDENTITY");
 }
-async function boundedResponse(response: globalThis.Response): Promise<{data: unknown; bytes: number}> {
+export async function boundedResponse(response: globalThis.Response): Promise<{data: unknown; bytes: number}> {
   if (!response.ok || !response.headers.get("content-type")?.includes("application/json") || !response.body) throw Error("RECEIVER_RESPONSE");
   const chunks: Buffer[]=[]; let count=0;
   for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {

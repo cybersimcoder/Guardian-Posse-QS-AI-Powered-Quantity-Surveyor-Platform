@@ -39,7 +39,7 @@ export function ToolsMenu() {
   };
 
   return (
-    <div ref={wrapRef} style={{ position: "relative", display: "inline-block" }}>
+    <div ref={wrapRef} className="gp-navigation" style={{ position: "relative", display: "inline-block" }}>
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
@@ -92,7 +92,7 @@ export function ToolsMenu() {
               boxShadow: "0 28px 70px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,200,160,0.05)",
               padding: "20px 22px 24px",
               zIndex: 100,
-              fontFamily: "'Raleway', system-ui, sans-serif",
+              fontFamily: "var(--gp-font-ui)",
             }}
           >
             <div
@@ -108,7 +108,7 @@ export function ToolsMenu() {
               <div>
                 <div
                   style={{
-                    fontFamily: "'JetBrains Mono', monospace",
+                    fontFamily: "var(--gp-font-ui)",
                     fontSize: 13,
                     color: teal,
                     letterSpacing: "0.18em",
@@ -133,7 +133,7 @@ export function ToolsMenu() {
                   cursor: "pointer",
                   borderRadius: 8,
                   padding: "4px 10px",
-                  fontFamily: "'JetBrains Mono', monospace",
+                  fontFamily: "var(--gp-font-ui)",
                   fontSize: 13,
                   letterSpacing: "0.08em",
                 }}
@@ -171,7 +171,7 @@ export function ToolsMenu() {
                         padding: 0,
                         cursor: "pointer",
                         textAlign: "left",
-                        fontFamily: "'JetBrains Mono', monospace",
+                        fontFamily: "var(--gp-font-ui)",
                         fontSize: 13,
                         fontWeight: 700,
                         letterSpacing: "0.1em",
@@ -183,7 +183,7 @@ export function ToolsMenu() {
                     </button>
                     <span
                       style={{
-                        fontFamily: "'JetBrains Mono', monospace",
+                        fontFamily: "var(--gp-font-ui)",
                         fontSize: 12.5,
                         color: "rgba(255,255,255,0.65)",
                       }}
@@ -218,7 +218,7 @@ export function ToolsMenu() {
                           {t.hot && (
                             <span style={{
                               marginLeft: 6,
-                              fontFamily: "'JetBrains Mono', monospace",
+                              fontFamily: "var(--gp-font-ui)",
                               fontSize: 12.5,
                               color: "#F2A900",
                               letterSpacing: "0.08em",

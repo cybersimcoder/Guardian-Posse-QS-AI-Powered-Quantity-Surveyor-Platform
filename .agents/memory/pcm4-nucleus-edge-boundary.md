@@ -15,6 +15,21 @@ Acceptance runs execute the actual Full codec in memory and retain only workload
 
 Production private keys stay on separate offline authority machines and are encrypted at rest. The application receives only public trust roots and detached signatures; it must never generate, store, or request authority private keys or passphrases.
 
+Codebook receiver verification must remain versioned separately from NC2 and
+the synthetic codeword demonstration. A local evaluation allowlist is not
+automatic synchronization with the central registry or production promotion.
+Retained metadata re-verifies signed receiver testimony, not raw bytes that are
+no longer retained.
+
+**Why:** The operator approved connecting the actual codec to VeriGate without
+waiting for an outdated Mac to be updated. Reusing demo attestation or NC2-only
+receipts would misrepresent which bytes and codebook the receiver checked.
+
+**How to apply:** Bind exact approved input, workload, codebook and executable
+runtime identities to the transfer; recheck current local authority before
+receipt issuance and on readback. Keep four signer roles separate, and state
+local revocation, evaluation status and physical acceptance limits explicitly.
+
 PCM4 lifecycle storage must transition to a single shared transactional authority as a whole, including Codebook activation, acceptance attestation, promotion, and revocation. A database adapter that only replaces individual file writes is not enough: promotion must lock and revalidate current reviewer evidence and trust inside its transaction; revocation must atomically remove production status. Import of existing JSON evidence must be explicit and validated, never silently ignored. Release signing is a third, independent offline authority; the release manifest must bind payload, archive, and companion metadata before an independent verifier accepts media.
 
 **Why:** A partial PostgreSQL conversion was rejected after review: separate commits permitted revocation/promotion races and stale production state, and silently abandoned existing JSON history. An unsigned release manifest or unbound SBOM/provenance cannot prove customer media integrity.

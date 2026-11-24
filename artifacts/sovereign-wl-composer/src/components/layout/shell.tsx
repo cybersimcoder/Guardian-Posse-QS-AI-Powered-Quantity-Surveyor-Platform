@@ -3,6 +3,7 @@ import { Sidebar } from './sidebar';
 import { Link } from 'wouter';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { AppearanceControl } from './appearance';
 
 export function Shell({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -10,14 +11,13 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-[100dvh] w-full overflow-hidden bg-background flex-col md:flex-row relative">
       {/* Mobile Header */}
-      <div className="gp-forest-panel md:hidden h-14 border-b flex items-center justify-between px-4 shrink-0 text-slate-100 z-40">
-        <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
-                GP
-              </div>
-              <span className="gp-forest-gold font-bold text-sm tracking-wide shrink-0 truncate max-w-[180px]">GUARDIAN POSSE</span>
-        </div>
-        <Link href="/launch" className="text-xs font-semibold underline underline-offset-4 mr-2" data-testid="link-shell-launch">Launch</Link>
+      <div className="gp-forest-panel md:hidden h-14 border-b flex items-center justify-between gap-2 px-3 shrink-0 text-slate-100 z-40">
+        <Link href="/launch" className="flex min-w-0 items-center gap-2 text-sm font-bold" data-testid="link-shell-launch">
+          <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="" className="size-7 shrink-0 object-contain" />
+          <span className="gp-forest-gold truncate">Guardian Posse</span>
+        </Link>
+        <div className="flex shrink-0 items-center gap-1">
+        <AppearanceControl />
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -28,6 +28,7 @@ export function Shell({ children }: { children: ReactNode }) {
         >
           {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
+        </div>
       </div>
 
       {/* Sidebar Desktop & Mobile Overlay */}

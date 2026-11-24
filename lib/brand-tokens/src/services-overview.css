@@ -1,0 +1,67 @@
+.gps {
+  --s-base: hsl(152 34% 7%);
+  --s-panel: hsl(151 28% 11%);
+  --s-line: hsl(151 21% 27% / .6);
+  --s-mint: hsl(151 53% 66%);
+  --s-gold: hsl(47 91% 65%);
+  --s-text: hsl(140 20% 93%);
+  --s-soft: hsl(145 12% 74%);
+  font-family: var(--gp-font-ui, "Inter", system-ui, sans-serif);
+  background: var(--s-base);
+  color: var(--s-text);
+  font-size: 17px;
+  line-height: 1.65;
+}
+.gps h1, .gps h2, .gps h3 { font-family: var(--gp-font-display, "Cormorant Garamond", Georgia, serif); font-weight: 600; letter-spacing: -.015em; color: var(--s-text); }
+.gps-wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+.gps-kicker { color: var(--s-gold); font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 10px; }
+
+.gps-hero { padding: 64px 0 72px; background:
+  radial-gradient(44rem 24rem at 90% 0%, hsl(47 91% 65% / .09), transparent 60%),
+  radial-gradient(40rem 24rem at 0% 80%, hsl(151 53% 66% / .07), transparent 60%), var(--s-base); }
+.gps-hero-grid { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 900px) { .gps-hero-grid { grid-template-columns: 1.6fr 1fr; } }
+.gps-hero h1 { font-size: clamp(40px, 6vw, 70px); line-height: 1.03; margin: 0 0 20px; }
+.gps-hero h1 span { color: var(--s-gold); font-style: italic; }
+.gps-lede { font-size: 19px; color: var(--s-soft); max-width: 640px; margin: 0 0 28px; }
+.gps-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.gps-btn { display: inline-flex; align-items: center; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 16px; text-decoration: none; border: 1px solid var(--s-gold); color: var(--s-gold); transition: transform 180ms ease, background-color 180ms ease; }
+.gps-btn.primary { background: var(--s-gold); color: var(--s-base); }
+.gps-btn:hover { transform: translateY(-2px); }
+.gps-btn:focus-visible { outline: 2px solid var(--s-mint); outline-offset: 3px; }
+
+.gps-scope { max-width: 300px; width: 100%; justify-self: center; }
+.gps-scope svg { width: 100%; height: auto; display: block; }
+.gps-scope .ring { fill: none; stroke: hsl(151 53% 66% / .28); stroke-width: 1; }
+.gps-scope .sweep { transform-origin: 120px 120px; animation: gps-sweep 4s ease-out 1; }
+.gps-scope .sweep path { fill: hsl(47 91% 65% / .13); }
+.gps-scope .node { fill: var(--s-gold); opacity: .55; animation: gps-pulse 2s ease-in-out 1; }
+.gps-scope .n2 { animation-delay: .7s; } .gps-scope .n3 { animation-delay: 1.3s; }
+@keyframes gps-sweep { to { transform: rotate(360deg); } }
+@keyframes gps-pulse { 0%, 100% { opacity: .3; } 8% { opacity: 1; } 22% { opacity: .3; } }
+
+.gps-group { padding: 64px 0; border-top: 1px solid var(--s-line); }
+.gps-group:nth-of-type(odd) { background: var(--s-panel); }
+.gps-group-grid { display: grid; gap: 28px; }
+@media (min-width: 880px) { .gps-group-grid { grid-template-columns: 1fr 1.4fr; gap: 56px; } }
+.gps-group header h2 { font-size: clamp(30px, 3.8vw, 44px); line-height: 1.08; margin: 0 0 12px; }
+.gps-group header p:last-child { color: var(--s-soft); margin: 0; }
+.gps-items { list-style: none; margin: 0; padding: 0; }
+.gps-items li { padding: 18px 0 18px 20px; border-top: 1px solid var(--s-line); position: relative; }
+.gps-items li::before { content: ""; position: absolute; left: 0; top: 30px; width: 7px; height: 7px; border: 1px solid var(--s-mint); transform: rotate(45deg); }
+.gps-items h3 { font-size: 24px; margin: 0 0 4px; }
+.gps-items p { margin: 0; color: var(--s-soft); font-size: 16px; }
+
+.gps-close { padding: 80px 0; text-align: center; border-top: 1px solid var(--s-line); }
+.gps-close h2 { font-size: clamp(34px, 4.6vw, 54px); font-style: italic; margin: 0 0 14px; color: var(--s-gold); }
+.gps-close p { color: var(--s-soft); max-width: 620px; margin: 0 auto 26px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gps-scope .sweep, .gps-scope .node { animation: none; }
+  .gps-scope .node { opacity: .7; }
+  .gps-btn { transition: none; }
+  .gps-btn:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .gps-scope { display: none; }
+}
