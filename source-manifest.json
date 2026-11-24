@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "ec79db188a2e7f985c6fd29cef54df5f8a6ef2c5",
+  "workspaceCommit": "5b0225800f35e497c301857180bb47a780454d55",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "963be734ca0a814f8a73a1b3bc35057bd0d29a4dbbc43e16f359c9ccf43c526f",
+  "inventorySha256": "6e8c741a949eba7612441f3fb1647e6711af0076fae5ae00cc0f712b0bdd7eb7",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -23028,7 +23028,7 @@
       "path": "artifacts/guardian-qs/src/pages/evidenceBranding.test.ts",
       "mode": "100644",
       "bytes": 2492,
-      "sha256": "e7f320a0c4cf6bdf6ff77825da07c8ccaa310b628368fdda98f37413a0c4308a"
+      "sha256": "d1fd5d43068170899e923928927658c261b2d5143eb003158b1d36a673f34cb5"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/EvidenceCollectionCenter.tsx",
