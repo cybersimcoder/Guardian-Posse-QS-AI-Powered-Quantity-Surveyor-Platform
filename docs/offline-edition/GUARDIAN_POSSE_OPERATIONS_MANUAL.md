@@ -295,6 +295,64 @@ dedicated Linux collector and the Windows native service path.
 Do not load a codebook just because its digest can be computed. Follow
 **WI-NUC-04** for independent approval and exact-artifact checks.
 
+### Compression Operations Console (file jobs)
+
+This is a file workflow, separate from the native telemetry roundtrip in
+WI-NUC-03. On the hosted Composer, save the **Nucleus Only** profile with the
+Nucleus entitlement, then approve and launch it as a workspace superuser. An
+active workspace member or superuser can submit and retrieve their own jobs.
+On a local-auth installation, use `workspace.html?native=1&product=nucleus`
+on the confirmed loopback Composer address and sign in with a named Hub
+operator account. The automatic installation session is not file-processing
+authority. A local account does not authorize a hosted workspace.
+
+1. **Check target dependencies.** The API uses its configured PostgreSQL
+   database for durable jobs; the service account must be able to initialize
+   the compression table. Hosted custody requires private App Storage, with no
+   public IAM grants or public search-path overlap for the compression prefix.
+   Local custody writes only under `compression-jobs` in the governed Nucleus
+   state directory and never falls back to the cloud. Include that directory
+   and database in local access, backup and recovery planning. Use a patched
+   Linux API host with `unshare` (unprivileged user and network namespaces),
+   `prlimit`, and FFmpeg/ffprobe with FFV1, libx264, PCM, PSNR and SSIM. The
+   subprocesses have fixed arguments, no network namespace access to the host
+   and resource limits; this does not attest a complete filesystem sandbox.
+   macOS and Windows video execution is disabled. Installing FFmpeg by itself
+   does not qualify a native target. Local NC2 file processing does not need
+   FFmpeg. Do not modify the field codec services or enroll a codebook.
+2. **Submit only an authorized copy.** Input is limited to 8 MiB. Video accepts
+   MP4/MOV or Matroska with one progressive H.264/FFV1 8-bit YUV420 video track,
+   even dimensions up to 640 × 480, up to 30 fps and 15 seconds, plus optional
+   mono/stereo AAC, FLAC, Opus or 16-bit PCM audio. Extra tracks, chapters and
+   rotation side data are rejected; descriptive tags are not carried over.
+   The console displays the actual custody target before submission.
+3. **Verify the right claim.** NC2F is byte-exact; the downloadable decoder
+   (`node nc2f-v1-decode.cjs INPUT.nc2 NEW_OUTPUT`, Node 20+) checks the
+   restored hash and refuses to overwrite an existing file. Its size is included
+   once in net delivered savings. FFV1 verifies ordered canonical YUV420 frames
+   and optional signed 16-bit PCM samples, not original file bytes, absolute
+   timing, or original audio encoding. H.264/Matroska is lossy with CRF 18–34.
+   The PCM quality gate requires observed aggregate PSNR of at least 30 dB;
+   the console reports SSIM as a measurement, not a guarantee. Video needs a
+   compatible already-installed Matroska player; neither video mode uses NC2 or
+   a Nucleus codebook.
+4. **Review results and retention.** Baselines run against the same input:
+   gzip level 6 for data, FFV1 Rice coding for lossless video, and x264
+   `veryfast` CRF 23 for lossy video. The console reports the actual baseline
+   version, size, timing and applicable quality. Lossy comparison settings do
+   not imply equal quality. Wall times are software measurements, not hardware
+   throughput. Output access expires 24 hours after submission. Deleting copies
+   blocks download first, then the worker removes active stored objects; receipts
+   remain. Check storage soft-delete, replicas and backup retention separately.
+   No action deletes the original file selected by the operator. Receipts bind
+   to files and policy via an unkeyed checksum, not a signature or certification.
+5. **Qualify the exact target.** First run generated non-sensitive fixtures
+   through all available modes. Check negative savings, cancellation, retention
+   and cross-account denial before accepting wider use. Run representative
+   customer workloads only after custody approval and report codec settings,
+   quality, scope and timing with the result. Linux fixture results do not
+   qualify a physical Mac, Pi, data center, or production storage deployment.
+
 ### WI-SC-01 — Check, install through the approved path, then verify
 
 **Purpose:** Commission SpiderClaw for approved evidence collection. Do not

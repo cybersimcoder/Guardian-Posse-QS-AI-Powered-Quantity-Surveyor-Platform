@@ -59,6 +59,7 @@ export default function LocalOperations() {
     <header className="border-b border-black/10 px-6 py-8 md:px-12"><div className="mx-auto max-w-5xl">
       <p className="font-mono text-[11px] uppercase tracking-[.2em] opacity-70">Installed system console</p>
       <h1 className="mt-2 text-3xl font-semibold">Local operations view</h1>
+      <a href="?native=1&amp;product=nucleus" className="mt-3 inline-block underline">Open local Nucleus compression</a>
       <p className="mt-3 max-w-2xl text-sm opacity-80" data-testid="text-local-boundary">These are observations from the API host this console is installed with, plus a bounded governance computation it runs on request. They are not native kernel readiness, physical Pi readiness or hardware acceptance. They are not an authenticated customer audit, a blockchain record or a compliance finding. This view is read-only and independent of any customer workspace.</p>
     </div></header>
     <main className="mx-auto max-w-5xl space-y-5 px-6 py-8 md:px-12">{LOCAL_SOURCES.map(d => <SourcePanel key={d.id} def={d} />)}</main>

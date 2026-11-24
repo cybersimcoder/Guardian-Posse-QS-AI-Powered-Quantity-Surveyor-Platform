@@ -290,6 +290,16 @@ async function loadApp() {
     if (loadDeadline) clearTimeout(loadDeadline);
     console.log("App fully loaded; serving real routes.");
 
+    // Recover interrupted compression jobs and enforce retention even when
+    // no browser returns after a restart. Keep this outside the boot deadline.
+    void Promise.all([import("./lib/cloudPilotBootPolicy.js"), import("./lib/offlineIdentityMode.js")])
+      .then(async ([pilot, identity]) => {
+        if (!pilot.CLOUD_PILOT_BUILD && (identity.isOfflineIdentityMode() || process.env.PRIVATE_OBJECT_DIR)) {
+          const { startCompressionWorker } = await import("./services/compression/jobs.js");
+          startCompressionWorker();
+        }
+      }).catch(() => console.error("[nucleus-compression] worker unavailable"));
+
     // Heavy, DB-dependent initialization runs non-fatally in the background.
     runAutomaticBootWork(() => { void runStartupTasks(); }, () => {
     // Explicitly opt-in only. The worker itself refuses non-Apple-Silicon hosts

@@ -5,6 +5,116 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type CompressionMode = typeof CompressionMode[keyof typeof CompressionMode];
+
+
+export const CompressionMode = {
+  'data-lossless': 'data-lossless',
+  'video-lossless': 'video-lossless',
+  'video-lossy': 'video-lossy',
+} as const;
+
+export type CompressionSubmissionCustodyConfirmed = typeof CompressionSubmissionCustodyConfirmed[keyof typeof CompressionSubmissionCustodyConfirmed];
+
+
+export const CompressionSubmissionCustodyConfirmed = {
+  true: 'true',
+} as const;
+
+export interface CompressionSubmission {
+  file: Blob;
+  mode: CompressionMode;
+  requestId: string;
+  custodyConfirmed: CompressionSubmissionCustodyConfirmed;
+  /** @pattern ^(18|19|2[0-9]|3[0-4])$ */
+  crf?: string;
+}
+
+export interface CompressionAvailability {
+  available: boolean;
+  /** @nullable */
+  reason: string | null;
+}
+
+export type CompressionIndexModes = {
+  'data-lossless': CompressionAvailability;
+  'video-lossless': CompressionAvailability;
+  'video-lossy': CompressionAvailability;
+};
+
+export type CompressionJobState = typeof CompressionJobState[keyof typeof CompressionJobState];
+
+
+export const CompressionJobState = {
+  queued: 'queued',
+  running: 'running',
+  succeeded: 'succeeded',
+  rejected: 'rejected',
+  failed: 'failed',
+  cancelled: 'cancelled',
+  interrupted: 'interrupted',
+  deleted: 'deleted',
+} as const;
+
+export type CompressionResultDetails = { [key: string]: unknown };
+
+export type CompressionResultBaseline = {
+  encoder: string;
+  bytes: number;
+  encodeMs: number;
+};
+
+export interface CompressionResult {
+  encoder: string;
+  scope: string;
+  inputBytes: number;
+  outputBytes: number;
+  decoderOverheadBytes: number;
+  netSavingsBytes: number;
+  netSavingsPercent: number;
+  inputSha256: string;
+  outputSha256: string;
+  restoredSha256?: string;
+  encodeMs: number;
+  verifyMs: number;
+  elapsedMs: number;
+  nucleus: string;
+  /** @nullable */
+  codebook: null;
+  pcmVerdict: string;
+  policyId: string;
+  details: CompressionResultDetails;
+  baseline: CompressionResultBaseline;
+}
+
+export interface CompressionReceiptSummary {
+  digest: string;
+  result: CompressionResult;
+}
+
+export interface CompressionJob {
+  id: string;
+  name: string;
+  mode: CompressionMode;
+  /** @nullable */
+  crf: number | null;
+  state: CompressionJobState;
+  phase: string;
+  createdAt: string;
+  expiresAt: string;
+  /** @nullable */
+  error: string | null;
+  receipt: CompressionReceiptSummary | null;
+}
+
+export interface CompressionIndex {
+  target: string;
+  maxBytes: number;
+  retentionHours: number;
+  modes: CompressionIndexModes;
+  jobs: CompressionJob[];
+}
+
 export type CustomerDeploymentConfigProfileId = typeof CustomerDeploymentConfigProfileId[keyof typeof CustomerDeploymentConfigProfileId];
 
 

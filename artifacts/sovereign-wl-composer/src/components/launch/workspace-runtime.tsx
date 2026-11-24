@@ -29,6 +29,16 @@ function RuntimeSession({ slug }: { slug: string }) {
   const api = useMemo(() => createCustomerApi(session), [session.userId, session.getToken, session.currentUserId]);
   const [state, setState] = useState<{ s: 'loading' } | { s: 'denied' } | { s: 'error'; m: string } | { s: 'ok'; d: WorkspaceDetail }>({ s: 'loading' });
   const [tick, setTick] = useState(0);
+  const [logoUrl, setLogoUrl] = useState<string>();
+  const hasNucleus = state.s === 'ok' && state.d.deployment?.configuration?.products.includes('nucleus');
+  useEffect(() => {
+    if (!hasNucleus) return;
+    let active = true, url: string | undefined;
+    void api.logo(slug).then(blob => {
+      if (active) { url = URL.createObjectURL(blob); setLogoUrl(url); }
+    }).catch(() => {});
+    return () => { active = false; if (url) URL.revokeObjectURL(url); };
+  }, [api, slug, hasNucleus]);
   useEffect(() => {
     let off = false, pending = false; setState({ s: 'loading' });
     const refresh = () => {
@@ -49,6 +59,26 @@ function RuntimeSession({ slug }: { slug: string }) {
   const w = state.d.workspace;
   const deployment = state.d.deployment;
   const scope = deployment?.configuration;
+  const nucleus = deployment?.products.find(p => p.id === 'nucleus');
+  const console = <NucleusWorkspaceOperation api={api} slug={slug} name={w.name} accent={w.secondaryColor} logoUrl={logoUrl} />;
+  if (scope?.profileId === 'nucleus') return <div className="min-h-[100dvh]" style={{ background: w.backgroundColor, color: readableOn(w.backgroundColor) }} data-testid="runtime-workspace">
+    <title>{w.name} · Nucleus Compression</title>
+    <header className="border-b border-current/20 px-5 py-3 sm:px-10" style={{ background: w.primaryColor, color: readableOn(w.primaryColor) }}>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+        <h1 className="text-lg font-semibold" data-testid="text-runtime-name">{w.name}</h1>
+        <div className="flex items-center gap-5 text-sm">
+          {w.role === 'superuser' && <a className="underline" href={composerPath('launch', slug)}>Launch settings</a>}
+          <button type="button" className="min-h-11 underline" onClick={() => void session.signOut()}>Sign out</button>
+        </div>
+      </div>
+    </header>
+    <main className="mx-auto max-w-7xl px-3 py-5 sm:px-8 sm:py-8">
+      {deployment?.approved && nucleus?.canOpen ? console : <section className="rounded-xl bg-white p-6 text-slate-900">
+        <h2 className="text-xl font-semibold">Nucleus compression is not available</h2>
+        <p className="mt-2 text-sm">An active Nucleus license, current launch approval, and workspace operator access are required. Ask your workspace administrator to check the launch settings.</p>
+      </section>}
+    </main>
+  </div>;
   const evidence = <WorkspaceEvidence api={api} slug={slug} governance={state.d.governance ?? []} limitations={state.d.limitations ?? []} accent={w.secondaryColor} />;
   return <div className="min-h-[100dvh]" style={{ background: w.backgroundColor, color: readableOn(w.backgroundColor) }} data-testid="runtime-workspace">
     <title>{w.name}</title>
@@ -63,9 +93,9 @@ function RuntimeSession({ slug }: { slug: string }) {
         profileName={deployment.presets.find(p => p.id === scope.profileId)?.name ?? scope.profileId}
         targets={scope.targets.map(id => deployment.targetNames[id] ?? id)}
         approved={deployment.approved} accent={w.secondaryColor}
-        initialProduct={scope.profileId === 'nucleus' ? 'nucleus' : scope.profileId === 'home' ? 'home-monitoring' : undefined}
+        initialProduct={scope.profileId === 'home' ? 'home-monitoring' : undefined}
         editHref={composerPath('launch', slug)} products={deployment.products.map(p => ({ ...p, content:
-          p.id === 'nucleus' ? <NucleusWorkspaceOperation api={api} slug={slug} /> :
+          p.id === 'nucleus' ? console :
           p.id === 'communications' ? <CommunicationsPage fixedWorkspace={slug} /> :
           p.id === 'governance' ? <GovernanceActivity api={api} slug={slug} role={w.role} /> :
           p.id === 'home-monitoring' ? <HomeDeviceObservations api={api} slug={slug} /> :

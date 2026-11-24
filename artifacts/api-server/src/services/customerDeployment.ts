@@ -81,7 +81,7 @@ export const readDeploymentWorkspace = async (slug: string, db: Pick<typeof pool
   )).rows[0];
 
 const adapters: Record<string, string> = {
-  nucleus: "API-host NC2 text verification",
+  nucleus: "Governed data and video compression console; execution target reported in the console",
   communications: "Workspace project communications",
   evidence: "Workspace evidence and source observations",
   governance: "Workspace governance records",

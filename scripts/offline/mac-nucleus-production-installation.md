@@ -8,6 +8,12 @@ Installation success, endpoint health and compilation are prerequisites, not
 the acceptance objective. Keep actual compression economics and governance
 acceptance separate.
 
+For manually submitted data or video files, follow the
+[Compression Operations Console procedure](../../docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md#compression-operations-console-file-jobs).
+It is not the native field-telemetry or codebook acceptance path. The local
+console preserves local custody and does not route unsupported Mac video jobs
+to a cloud worker.
+
 ## Maintained source propagation
 
 - `install-mac-hub.sh` selects or provisions scoped Node 22+ and pnpm 10.26.1 online, disables

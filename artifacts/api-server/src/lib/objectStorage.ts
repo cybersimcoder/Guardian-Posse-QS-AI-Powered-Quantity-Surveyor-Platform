@@ -156,6 +156,15 @@ export class ObjectStorageService {
     });
   }
 
+  async storeCompressionObject(objectPath: string, bytes: Buffer): Promise<void> {
+    if (!/^\/objects\/nucleus-compression\/[0-9a-f-]{36}\/(input|output)$/.test(objectPath) ||
+        !bytes.length || bytes.length > 64 * 1024 * 1024) throw new Error("Invalid compression artifact");
+    await this.getObjectEntityFileHandle(objectPath).save(bytes, {
+      resumable: false, timeout: 30_000, preconditionOpts: { ifGenerationMatch: 0 },
+      metadata: { contentType: "application/octet-stream", cacheControl: "private, no-store" },
+    });
+  }
+
   async readCandidateResumeObject(objectPath: string): Promise<Buffer> {
     if (!/^\/objects\/candidate-resumes\/[0-9a-f-]{36}$/i.test(objectPath)) throw new Error("Invalid resume object");
     const file = this.getObjectEntityFileHandle(objectPath);

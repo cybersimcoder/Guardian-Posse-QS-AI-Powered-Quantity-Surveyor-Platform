@@ -52,7 +52,7 @@ const MIN_MATCH   = 3;       // minimum length to emit a back-reference
  * Encode UTF-8 string using hash-chain LZ77 with a 32 KB window.
  * Returns base64-encoded compressed bytes + governance receipt.
  */
-export function nc2Encode(input: string, options: { observe?: boolean } = {}): {
+export function nc2Encode(input: string | Buffer, options: { observe?: boolean } = {}): {
   ok:              true;
   compressed:      string;
   originalBytes:   number;
@@ -64,7 +64,7 @@ export function nc2Encode(input: string, options: { observe?: boolean } = {}): {
   mode:            "embedded";
   strategy:        "packed" | "raw-passthrough";
 } {
-  const src = Buffer.from(input, "utf8");
+  const src = typeof input === "string" ? Buffer.from(input, "utf8") : input;
   const n   = src.length;
   const out: number[] = [];
 
@@ -247,6 +247,18 @@ export function nc2DecodeStrict(
   compressedBase64: string,
   options: { maxOutputBytes?: number } = {},
 ): { data: string; outputBytes: number } {
+  const bytes = nc2DecodeBytesStrict(compressedBase64, options);
+  const data = bytes.toString("utf8");
+  if (!Buffer.from(data, "utf8").equals(bytes)) {
+    throw new Error("NC2 output is not valid UTF-8");
+  }
+  return { data, outputBytes: bytes.length };
+}
+
+export function nc2DecodeBytesStrict(
+  compressedBase64: string,
+  options: { maxOutputBytes?: number } = {},
+): Buffer {
   const maxOutputBytes = options.maxOutputBytes ?? 256 * 1024;
   if (
     typeof compressedBase64 !== "string"
@@ -256,7 +268,7 @@ export function nc2DecodeStrict(
     throw new Error("Invalid NC2 base64 payload");
   }
   if (compressedBase64.length === 0) {
-    return { data: "", outputBytes: 0 };
+    return Buffer.alloc(0);
   }
 
   const src = Buffer.from(compressedBase64, "base64");
@@ -284,7 +296,7 @@ export function nc2DecodeStrict(
           throw new Error("Truncated NC2 back-reference");
         }
         const length = src[i + 3]!;
-        if (length < MIN_MATCH || offset > out.length) {
+        if (length < MIN_MATCH || offset > WINDOW_SIZE || offset > out.length) {
           throw new Error("Invalid NC2 back-reference");
         }
         for (let j = 0; j < length; j++) {
@@ -302,10 +314,5 @@ export function nc2DecodeStrict(
     }
   }
 
-  const bytes = Buffer.from(out);
-  const data = bytes.toString("utf8");
-  if (!Buffer.from(data, "utf8").equals(bytes)) {
-    throw new Error("NC2 output is not valid UTF-8");
-  }
-  return { data, outputBytes: bytes.length };
+  return Buffer.from(out);
 }

@@ -104,14 +104,22 @@ test('saved profile reloads and changes block launch until saved and reconfirmed
   } finally { await act(async () => h.root.unmount()); }
 });
 
-test('approved Nucleus runtime opens the codec without showing unrelated products', async () => {
+test('approved Nucleus runtime opens the compression workflows without unrelated products', async () => {
   const h = await harness((_method, url) => url.endsWith('/workspace') ?
     { body: { workspace: { ...ws, status: 'active' }, deployment: profileResponse(nucleusPreset, true), currentConfigurationDigest: '2'.repeat(64) } } :
-    { status: 404, body: {} },
+    url.endsWith('/compression') ? { body: { target: 'test target', maxBytes: 8388608, retentionHours: 24, jobs: [],
+      modes: { 'data-lossless': { available: true, reason: null },
+        'video-lossless': { available: false, reason: 'FFV1 install required' },
+        'video-lossy': { available: true, reason: null } } } } : { status: 404, body: {} },
   createElement(CustomerSessionProvider, { session: session(), children: createElement(WorkspaceRuntime, { search: `?workspace=${ws.slug}` }) }));
   try {
     await h.flush();
-    assert.ok(h.$('nucleus-roundtrip'));
+    assert.ok(h.$('nucleus-compression'));
+    assert.match(h.text(), /Data \/ lossless/);
+    assert.match(h.text(), /Video \/ lossless/);
+    assert.match(h.text(), /Video \/ lossy/);
+    assert.match(h.text(), /FFV1 install required/);
+    assert.equal(h.$('button-submit-compression').disabled, true);
     assert.equal(h.$('button-runtime-comms-toggle'), null);
     assert.equal(h.$('link-runtime-governance'), null);
     assert.equal(h.calls.some(c => c.includes('/telemetry')), false);

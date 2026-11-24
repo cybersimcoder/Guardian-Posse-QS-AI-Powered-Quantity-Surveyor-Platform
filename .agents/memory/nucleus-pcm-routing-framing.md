@@ -247,3 +247,20 @@ than requiring a full raw echo; count every actual transfer leg.
 
 For the privacy-driven crash/retry boundary on this selected capture, see
 [Path C capture custody](path-c-capture-custody.md).
+
+The Nucleus file console is a manual, consent-bound workflow, not evidence
+of the native telemetry path. Keep NC2 and original-file byte equality
+separate from video re-encoding and canonical decoded sample equality.
+Count a decoder delivered alongside a file in net savings, even when the
+codec payload alone is smaller. A lossy policy evaluation must never be
+displayed as a lossless verdict.
+
+**Why:** Video container metadata and original compressed bytes can differ
+even when the decoded samples match. A viable delivery must include the
+material needed to decode it, and an aggregate quality threshold does not
+establish sample equivalence.
+
+**How to apply:** Report the actual encoder and preinstalled or delivered
+decoder dependency. Keep PCM admission and result checks distinct from
+codec attribution. Never route a file from local custody to a hosted worker
+as a fallback for an unsupported native codec.

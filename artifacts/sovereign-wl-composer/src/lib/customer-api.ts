@@ -3,6 +3,8 @@ import type { WorkspaceTelemetry } from './white-label-telemetry';
 import { useAuth, useClerk, useUser } from '@clerk/react';
 import type { WorkspacePackageManifest, SpiderclawWorkspaceSettings, CustomerDeploymentConfig, CustomerDeploymentView, CustomerNucleusMeasurement } from '@workspace/api-client-react';
 import type { CommsAction, CommsView, GetCustomerCommunicationsProjects200 } from '@workspace/api-client-react';
+import type { CompressionMode, CompressionJob, CompressionIndex } from '@workspace/api-client-react';
+export type { CompressionMode, CompressionJob } from '@workspace/api-client-react';
 
 export type Membership = { slug: string; name?: string; role: string; status: string };
 export type CustomerMe = { memberships: Membership[]; canProvision: boolean };
@@ -533,6 +535,34 @@ export function CustomerClerkBridge({ children }: { children: ReactNode }) {
 const root = () => '/api';
 const endpoint = (slug: string, suffix = '') => `/white-label-customers/${encodeURIComponent(slug)}${suffix}`;
 
+function compressionApi(base: (slug: string) => string, request: (path: string, init?: RequestInit, blob?: boolean) => Promise<any>) {
+  const job = (slug: string, id: string) => `${base(slug)}/${encodeURIComponent(id)}`;
+  return {
+    getCompression: (slug: string): Promise<CompressionIndex> => request(base(slug)),
+    submitCompression: (slug: string, file: File, mode: CompressionMode, crf: number | undefined, requestId: string): Promise<CompressionJob> => {
+      const body = new FormData();
+      body.set('file', file); body.set('mode', mode); body.set('requestId', requestId); body.set('custodyConfirmed', 'true');
+      if (crf !== undefined) body.set('crf', String(crf));
+      return request(base(slug), { method: 'POST', body });
+    },
+    cancelCompression: (slug: string, id: string): Promise<CompressionJob> => request(`${job(slug, id)}/cancel`, { method: 'POST' }),
+    deleteCompression: (slug: string, id: string): Promise<CompressionJob> => request(job(slug, id), { method: 'DELETE' }),
+    downloadCompression: (slug: string, id: string, kind: 'output' | 'restored' | 'receipt' | 'decoder'): Promise<Blob> =>
+      request(`${job(slug, id)}/download/${kind}`, {}, true),
+  };
+}
+export type CompressionApi = ReturnType<typeof compressionApi>;
+export function createLocalCompressionApi(getToken: () => Promise<string>): CompressionApi {
+  return compressionApi(() => '/nucleus/local-compression', async (path, init, blob) => {
+    const token = await getToken();
+    const response = await fetch(`${root()}${path}`, { ...init, headers: { Authorization: `Bearer ${token}` }, credentials: 'omit', cache: 'no-store' });
+    const value = response.ok && blob ? await response.blob() : await response.json();
+    if (localStorage.getItem('platform_token') !== token) throw new CustomerApiError(401, 'Local operator changed. Open the console again.');
+    if (!response.ok) throw new CustomerApiError(response.status, value.error ?? `HTTP ${response.status}`);
+    return value;
+  });
+}
+
 export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'getToken' | 'currentUserId'>) {
   async function request(path: string, init: RequestInit = {}, blob = false): Promise<any> {
     const owner = session.userId;
@@ -558,6 +588,7 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
     return value;
   }
   return {
+    ...compressionApi(slug => endpoint(slug, '/compression'), request),
     saveDeploymentProfile: (slug: string, data: CustomerDeploymentConfig): Promise<CustomerDeploymentView> =>
       request(endpoint(slug, '/deployment-profile'), { method: 'PATCH', body: JSON.stringify(data) }),
     verifyNucleusPayload: (slug: string, text: string): Promise<CustomerNucleusMeasurement> =>

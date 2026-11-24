@@ -118,6 +118,528 @@ export const SaveCustomerDeploymentProfileResponse = zod.object({
 })
 
 
+export const GetCustomerCompressionIndexParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetCustomerCompressionIndexResponse = zod.object({
+  "target": zod.string(),
+  "maxBytes": zod.int(),
+  "retentionHours": zod.int(),
+  "modes": zod.object({
+  "data-lossless": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+}),
+  "video-lossless": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+}),
+  "video-lossy": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+})
+}),
+  "jobs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+}))
+})
+
+
+export const SubmitCustomerCompressionJobParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const submitCustomerCompressionJobBodyCrfRegExp = new RegExp('^(18|19|2[0-9]|3[0-4])$');
+
+
+export const SubmitCustomerCompressionJobBody = zod.object({
+  "file": zod.instanceof(File),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "requestId": zod.uuid(),
+  "custodyConfirmed": zod.enum(['true']),
+  "crf": zod.string().regex(submitCustomerCompressionJobBodyCrfRegExp).optional()
+})
+
+export const SubmitCustomerCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const ReadCustomerCompressionJobParams = zod.object({
+  "slug": zod.coerce.string(),
+  "id": zod.uuid()
+})
+
+export const ReadCustomerCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const DeleteCustomerCompressionJobParams = zod.object({
+  "slug": zod.coerce.string(),
+  "id": zod.uuid()
+})
+
+export const DeleteCustomerCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const CancelCustomerCompressionJobParams = zod.object({
+  "slug": zod.coerce.string(),
+  "id": zod.uuid()
+})
+
+export const CancelCustomerCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const DownloadCustomerCompressionJobParams = zod.object({
+  "slug": zod.coerce.string(),
+  "id": zod.uuid(),
+  "kind": zod.enum(['output', 'restored', 'receipt', 'decoder'])
+})
+
+export const DownloadCustomerCompressionJobResponse = zod.unknown()
+
+
+export const GetLocalCompressionIndexResponse = zod.object({
+  "target": zod.string(),
+  "maxBytes": zod.int(),
+  "retentionHours": zod.int(),
+  "modes": zod.object({
+  "data-lossless": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+}),
+  "video-lossless": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+}),
+  "video-lossy": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+})
+}),
+  "jobs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+}))
+})
+
+
+export const submitLocalCompressionJobBodyCrfRegExp = new RegExp('^(18|19|2[0-9]|3[0-4])$');
+
+
+export const SubmitLocalCompressionJobBody = zod.object({
+  "file": zod.instanceof(File),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "requestId": zod.uuid(),
+  "custodyConfirmed": zod.enum(['true']),
+  "crf": zod.string().regex(submitLocalCompressionJobBodyCrfRegExp).optional()
+})
+
+export const SubmitLocalCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const ReadLocalCompressionJobParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ReadLocalCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const DeleteLocalCompressionJobParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DeleteLocalCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const CancelLocalCompressionJobParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const CancelLocalCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const DownloadLocalCompressionJobParams = zod.object({
+  "id": zod.uuid(),
+  "kind": zod.enum(['output', 'restored', 'receipt', 'decoder'])
+})
+
+export const DownloadLocalCompressionJobResponse = zod.unknown()
+
+
 export const VerifyCustomerNucleusPayloadParams = zod.object({
   "slug": zod.coerce.string()
 })

@@ -9,6 +9,7 @@ import { localConsoleEnabled } from '@/lib/launch-logic';
 import { CustomerClerkBridge } from '@/lib/customer-api';
 import WorkspaceRuntime from '@/components/launch/workspace-runtime';
 import PilotWorkspace from '@/components/launch/pilot-workspace';
+import LocalCompression from '@/components/launch/local-compression';
 import './index.css';
 
 const queryClient = new QueryClient();
@@ -31,11 +32,12 @@ const Failure = () => <Closed id="runtime-init-failed" title="Workspace unavaila
 const proxyUrl = import.meta.env.DEV || pilot ? undefined : import.meta.env.VITE_CLERK_PROXY_URL;
 
 const nativeConsole = !pilot && localConsoleEnabled(window.location.search, import.meta.env.VITE_GP_AUTH_MODE);
+const nativeCompression = nativeConsole && new URLSearchParams(window.location.search).get('product') === 'nucleus';
 
 createRoot(document.getElementById('root')!).render(
   <ErrorBoundary FallbackComponent={Failure}>
     <QueryClientProvider client={queryClient}>
-      {nativeConsole ? <LocalOperatorGate apiUrl="/api" appName="Installed system console"><LocalOperations /></LocalOperatorGate>
+      {nativeConsole ? <LocalOperatorGate apiUrl="/api" appName="Installed system console">{nativeCompression ? <LocalCompression /> : <LocalOperations />}</LocalOperatorGate>
         : initFailed ? <Failure />
         : key
         ? <ClerkProvider publishableKey={key} proxyUrl={proxyUrl} localization={localization} appearance={appearance}><CustomerClerkBridge>{pilot ? <PilotWorkspace /> : <WorkspaceRuntime />}</CustomerClerkBridge></ClerkProvider>

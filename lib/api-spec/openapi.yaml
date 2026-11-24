@@ -80,6 +80,247 @@ paths:
               schema: { $ref: "#/components/schemas/CustomerDeploymentView" }
         "400": { description: Unsupported deployment configuration }
         "403": { description: Workspace superuser required }
+  /white-label-customers/{slug}/compression:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getCustomerCompressionIndex
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionIndex"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+    post:
+      operationId: submitCustomerCompressionJob
+      tags: [white-label]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CompressionSubmission"
+      responses:
+        "202":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /white-label-customers/{slug}/compression/{id}:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string }
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: readCustomerCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+    delete:
+      operationId: deleteCustomerCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /white-label-customers/{slug}/compression/{id}/cancel:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string }
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: cancelCustomerCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /white-label-customers/{slug}/compression/{id}/download/{kind}:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string }
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: kind
+        in: path
+        required: true
+        schema: { type: string, enum: [output, restored, receipt, decoder] }
+    get:
+      operationId: downloadCustomerCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /nucleus/local-compression:
+    get:
+      operationId: getLocalCompressionIndex
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionIndex"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+    post:
+      operationId: submitLocalCompressionJob
+      tags: [white-label]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CompressionSubmission"
+      responses:
+        "202":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /nucleus/local-compression/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: readLocalCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+    delete:
+      operationId: deleteLocalCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /nucleus/local-compression/{id}/cancel:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: cancelLocalCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /nucleus/local-compression/{id}/download/{kind}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: kind
+        in: path
+        required: true
+        schema: { type: string, enum: [output, restored, receipt, decoder] }
+    get:
+      operationId: downloadLocalCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
   /white-label-customers/{slug}/deployment-profile/nucleus:
     post:
       operationId: verifyCustomerNucleusPayload
@@ -6908,6 +7149,93 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    CompressionMode:
+      type: string
+      enum: [data-lossless, video-lossless, video-lossy]
+    CompressionSubmission:
+      type: object
+      required: [file, mode, requestId, custodyConfirmed]
+      properties:
+        file: { type: string, format: binary }
+        mode: { $ref: "#/components/schemas/CompressionMode" }
+        requestId: { type: string, format: uuid }
+        custodyConfirmed: { type: string, enum: ['true'] }
+        crf: { type: string, pattern: '^(18|19|2[0-9]|3[0-4])$' }
+    CompressionAvailability:
+      type: object
+      required: [available, reason]
+      properties:
+        available: { type: boolean }
+        reason: { type: [string, 'null'] }
+    CompressionIndex:
+      type: object
+      required: [target, maxBytes, retentionHours, modes, jobs]
+      properties:
+        target: { type: string }
+        maxBytes: { type: integer }
+        retentionHours: { type: integer }
+        modes:
+          type: object
+          required: [data-lossless, video-lossless, video-lossy]
+          properties:
+            data-lossless: { $ref: "#/components/schemas/CompressionAvailability" }
+            video-lossless: { $ref: "#/components/schemas/CompressionAvailability" }
+            video-lossy: { $ref: "#/components/schemas/CompressionAvailability" }
+        jobs:
+          type: array
+          items: { $ref: "#/components/schemas/CompressionJob" }
+    CompressionJob:
+      type: object
+      required: [id, name, mode, crf, state, phase, createdAt, expiresAt, error, receipt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        mode: { $ref: "#/components/schemas/CompressionMode" }
+        crf: { type: [integer, 'null'] }
+        state: { type: string, enum: [queued, running, succeeded, rejected, failed, cancelled, interrupted, deleted] }
+        phase: { type: string }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        error: { type: [string, 'null'] }
+        receipt:
+          oneOf:
+            - $ref: "#/components/schemas/CompressionReceiptSummary"
+            - type: 'null'
+    CompressionReceiptSummary:
+      type: object
+      required: [digest, result]
+      properties:
+        digest: { type: string }
+        result: { $ref: "#/components/schemas/CompressionResult" }
+    CompressionResult:
+      type: object
+      required: [encoder, scope, inputBytes, outputBytes, decoderOverheadBytes, netSavingsBytes, netSavingsPercent, inputSha256, outputSha256, encodeMs, verifyMs, elapsedMs, nucleus, codebook, pcmVerdict, policyId, details, baseline]
+      properties:
+        encoder: { type: string }
+        scope: { type: string }
+        inputBytes: { type: integer }
+        outputBytes: { type: integer }
+        decoderOverheadBytes: { type: integer }
+        netSavingsBytes: { type: integer }
+        netSavingsPercent: { type: number }
+        inputSha256: { type: string }
+        outputSha256: { type: string }
+        restoredSha256: { type: string }
+        encodeMs: { type: number }
+        verifyMs: { type: number }
+        elapsedMs: { type: number }
+        nucleus: { type: string }
+        codebook: { type: 'null' }
+        pcmVerdict: { type: string }
+        policyId: { type: string }
+        details: { type: object, additionalProperties: true }
+        baseline:
+          type: object
+          required: [encoder, bytes, encodeMs]
+          properties:
+            encoder: { type: string }
+            bytes: { type: integer }
+            encodeMs: { type: number }
     CustomerDeploymentConfig:
       type: object
       additionalProperties: false

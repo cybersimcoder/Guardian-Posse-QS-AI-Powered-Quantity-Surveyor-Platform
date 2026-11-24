@@ -75,6 +75,9 @@ import type {
   CommsAction,
   CommsProjectBinding,
   CommsView,
+  CompressionIndex,
+  CompressionJob,
+  CompressionSubmission,
   ConfirmCandidatePocketImport200,
   ConventionContactLink,
   CreateBoqItemRequest,
@@ -561,6 +564,869 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getSaveCustomerDeploymentProfileMutationOptions(options));
     }
+
+export const getGetCustomerCompressionIndexUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression`
+}
+
+export const getCustomerCompressionIndex = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionIndex> => {
+
+  return customFetch<CompressionIndex>(getGetCustomerCompressionIndexUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCustomerCompressionIndexQueryKey = (slug: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/compression`
+    ] as const;
+    }
+
+
+export const getGetCustomerCompressionIndexQueryOptions = <TData = Awaited<ReturnType<typeof getCustomerCompressionIndex>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCompressionIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCustomerCompressionIndexQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCustomerCompressionIndex>>> = ({ signal }) => getCustomerCompressionIndex(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomerCompressionIndex>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCustomerCompressionIndexQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomerCompressionIndex>>>
+export type GetCustomerCompressionIndexQueryError = ErrorType<void>
+
+
+
+export function useGetCustomerCompressionIndex<TData = Awaited<ReturnType<typeof getCustomerCompressionIndex>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCompressionIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCustomerCompressionIndexQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitCustomerCompressionJobUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression`
+}
+
+export const submitCustomerCompressionJob = async (slug: string,
+    compressionSubmission: CompressionSubmission, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+    const formData = new FormData();
+formData.append(`file`, compressionSubmission.file);
+formData.append(`mode`, compressionSubmission.mode);
+formData.append(`requestId`, compressionSubmission.requestId);
+formData.append(`custodyConfirmed`, compressionSubmission.custodyConfirmed);
+if(compressionSubmission.crf !== undefined) {
+ formData.append(`crf`, compressionSubmission.crf);
+ }
+
+  return customFetch<CompressionJob>(getSubmitCustomerCompressionJobUrl(slug),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getSubmitCustomerCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCustomerCompressionJob>>, TError,SubmitCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitCustomerCompressionJob>>, TError,SubmitCustomerCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['submitCustomerCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitCustomerCompressionJob>>, SubmitCustomerCompressionJobMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  submitCustomerCompressionJob(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitCustomerCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof submitCustomerCompressionJob>>>
+    export type SubmitCustomerCompressionJobMutationBody = BodyType<CompressionSubmission>
+    export type SubmitCustomerCompressionJobMutationError = ErrorType<void>
+    export type SubmitCustomerCompressionJobMutationVariables = {slug: string;data: BodyType<CompressionSubmission>}
+
+    export const useSubmitCustomerCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCustomerCompressionJob>>, TError,SubmitCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitCustomerCompressionJob>>,
+        TError,
+        SubmitCustomerCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitCustomerCompressionJobMutationOptions(options));
+    }
+
+export const getReadCustomerCompressionJobUrl = (slug: string,
+    id: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression/${id}`
+}
+
+export const readCustomerCompressionJob = async (slug: string,
+    id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getReadCustomerCompressionJobUrl(slug,id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadCustomerCompressionJobQueryKey = (slug: string,
+    id: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/compression/${id}`
+    ] as const;
+    }
+
+
+export const getReadCustomerCompressionJobQueryOptions = <TData = Awaited<ReturnType<typeof readCustomerCompressionJob>>, TError = ErrorType<void>>(slug: string,
+    id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCustomerCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadCustomerCompressionJobQueryKey(slug,id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readCustomerCompressionJob>>> = ({ signal }) => readCustomerCompressionJob(slug,id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined && id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readCustomerCompressionJob>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadCustomerCompressionJobQueryResult = NonNullable<Awaited<ReturnType<typeof readCustomerCompressionJob>>>
+export type ReadCustomerCompressionJobQueryError = ErrorType<void>
+
+
+
+export function useReadCustomerCompressionJob<TData = Awaited<ReturnType<typeof readCustomerCompressionJob>>, TError = ErrorType<void>>(
+ slug: string,
+    id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCustomerCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadCustomerCompressionJobQueryOptions(slug,id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteCustomerCompressionJobUrl = (slug: string,
+    id: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression/${id}`
+}
+
+export const deleteCustomerCompressionJob = async (slug: string,
+    id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getDeleteCustomerCompressionJobUrl(slug,id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteCustomerCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCustomerCompressionJob>>, TError,DeleteCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCustomerCompressionJob>>, TError,DeleteCustomerCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['deleteCustomerCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCustomerCompressionJob>>, DeleteCustomerCompressionJobMutationVariables> = (props) => {
+          const {slug,id} = props ?? {};
+
+          return  deleteCustomerCompressionJob(slug,id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCustomerCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCustomerCompressionJob>>>
+
+    export type DeleteCustomerCompressionJobMutationError = ErrorType<void>
+    export type DeleteCustomerCompressionJobMutationVariables = {slug: string;id: string}
+
+    export const useDeleteCustomerCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCustomerCompressionJob>>, TError,DeleteCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCustomerCompressionJob>>,
+        TError,
+        DeleteCustomerCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteCustomerCompressionJobMutationOptions(options));
+    }
+
+export const getCancelCustomerCompressionJobUrl = (slug: string,
+    id: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression/${id}/cancel`
+}
+
+export const cancelCustomerCompressionJob = async (slug: string,
+    id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getCancelCustomerCompressionJobUrl(slug,id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelCustomerCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelCustomerCompressionJob>>, TError,CancelCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelCustomerCompressionJob>>, TError,CancelCustomerCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['cancelCustomerCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelCustomerCompressionJob>>, CancelCustomerCompressionJobMutationVariables> = (props) => {
+          const {slug,id} = props ?? {};
+
+          return  cancelCustomerCompressionJob(slug,id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelCustomerCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof cancelCustomerCompressionJob>>>
+
+    export type CancelCustomerCompressionJobMutationError = ErrorType<void>
+    export type CancelCustomerCompressionJobMutationVariables = {slug: string;id: string}
+
+    export const useCancelCustomerCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelCustomerCompressionJob>>, TError,CancelCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof cancelCustomerCompressionJob>>,
+        TError,
+        CancelCustomerCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelCustomerCompressionJobMutationOptions(options));
+    }
+
+export const getDownloadCustomerCompressionJobUrl = (slug: string,
+    id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder',) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression/${id}/download/${kind}`
+}
+
+export const downloadCustomerCompressionJob = async (slug: string,
+    id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadCustomerCompressionJobUrl(slug,id,kind),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadCustomerCompressionJobQueryKey = (slug: string,
+    id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder',) => {
+    return [
+    `/api/white-label-customers/${slug}/compression/${id}/download/${kind}`
+    ] as const;
+    }
+
+
+export const getDownloadCustomerCompressionJobQueryOptions = <TData = Awaited<ReturnType<typeof downloadCustomerCompressionJob>>, TError = ErrorType<void>>(slug: string,
+    id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadCustomerCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadCustomerCompressionJobQueryKey(slug,id,kind);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadCustomerCompressionJob>>> = ({ signal }) => downloadCustomerCompressionJob(slug,id,kind, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined && id !== null && id !== undefined && kind !== null && kind !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadCustomerCompressionJob>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadCustomerCompressionJobQueryResult = NonNullable<Awaited<ReturnType<typeof downloadCustomerCompressionJob>>>
+export type DownloadCustomerCompressionJobQueryError = ErrorType<void>
+
+
+
+export function useDownloadCustomerCompressionJob<TData = Awaited<ReturnType<typeof downloadCustomerCompressionJob>>, TError = ErrorType<void>>(
+ slug: string,
+    id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadCustomerCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadCustomerCompressionJobQueryOptions(slug,id,kind,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetLocalCompressionIndexUrl = () => {
+
+
+
+
+  return `/api/nucleus/local-compression`
+}
+
+export const getLocalCompressionIndex = async ( options?: Parameters<typeof customFetch>[1]): Promise<CompressionIndex> => {
+
+  return customFetch<CompressionIndex>(getGetLocalCompressionIndexUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalCompressionIndexQueryKey = () => {
+    return [
+    `/api/nucleus/local-compression`
+    ] as const;
+    }
+
+
+export const getGetLocalCompressionIndexQueryOptions = <TData = Awaited<ReturnType<typeof getLocalCompressionIndex>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalCompressionIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalCompressionIndexQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalCompressionIndex>>> = ({ signal }) => getLocalCompressionIndex({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalCompressionIndex>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalCompressionIndexQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalCompressionIndex>>>
+export type GetLocalCompressionIndexQueryError = ErrorType<void>
+
+
+
+export function useGetLocalCompressionIndex<TData = Awaited<ReturnType<typeof getLocalCompressionIndex>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalCompressionIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalCompressionIndexQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitLocalCompressionJobUrl = () => {
+
+
+
+
+  return `/api/nucleus/local-compression`
+}
+
+export const submitLocalCompressionJob = async (compressionSubmission: CompressionSubmission, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+    const formData = new FormData();
+formData.append(`file`, compressionSubmission.file);
+formData.append(`mode`, compressionSubmission.mode);
+formData.append(`requestId`, compressionSubmission.requestId);
+formData.append(`custodyConfirmed`, compressionSubmission.custodyConfirmed);
+if(compressionSubmission.crf !== undefined) {
+ formData.append(`crf`, compressionSubmission.crf);
+ }
+
+  return customFetch<CompressionJob>(getSubmitLocalCompressionJobUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getSubmitLocalCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitLocalCompressionJob>>, TError,SubmitLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitLocalCompressionJob>>, TError,SubmitLocalCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['submitLocalCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitLocalCompressionJob>>, SubmitLocalCompressionJobMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitLocalCompressionJob(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitLocalCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof submitLocalCompressionJob>>>
+    export type SubmitLocalCompressionJobMutationBody = BodyType<CompressionSubmission>
+    export type SubmitLocalCompressionJobMutationError = ErrorType<void>
+    export type SubmitLocalCompressionJobMutationVariables = {data: BodyType<CompressionSubmission>}
+
+    export const useSubmitLocalCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitLocalCompressionJob>>, TError,SubmitLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitLocalCompressionJob>>,
+        TError,
+        SubmitLocalCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitLocalCompressionJobMutationOptions(options));
+    }
+
+export const getReadLocalCompressionJobUrl = (id: string,) => {
+
+
+
+
+  return `/api/nucleus/local-compression/${id}`
+}
+
+export const readLocalCompressionJob = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getReadLocalCompressionJobUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadLocalCompressionJobQueryKey = (id: string,) => {
+    return [
+    `/api/nucleus/local-compression/${id}`
+    ] as const;
+    }
+
+
+export const getReadLocalCompressionJobQueryOptions = <TData = Awaited<ReturnType<typeof readLocalCompressionJob>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readLocalCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadLocalCompressionJobQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readLocalCompressionJob>>> = ({ signal }) => readLocalCompressionJob(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readLocalCompressionJob>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadLocalCompressionJobQueryResult = NonNullable<Awaited<ReturnType<typeof readLocalCompressionJob>>>
+export type ReadLocalCompressionJobQueryError = ErrorType<void>
+
+
+
+export function useReadLocalCompressionJob<TData = Awaited<ReturnType<typeof readLocalCompressionJob>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readLocalCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadLocalCompressionJobQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteLocalCompressionJobUrl = (id: string,) => {
+
+
+
+
+  return `/api/nucleus/local-compression/${id}`
+}
+
+export const deleteLocalCompressionJob = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getDeleteLocalCompressionJobUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteLocalCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLocalCompressionJob>>, TError,DeleteLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteLocalCompressionJob>>, TError,DeleteLocalCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['deleteLocalCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteLocalCompressionJob>>, DeleteLocalCompressionJobMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteLocalCompressionJob(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteLocalCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLocalCompressionJob>>>
+
+    export type DeleteLocalCompressionJobMutationError = ErrorType<void>
+    export type DeleteLocalCompressionJobMutationVariables = {id: string}
+
+    export const useDeleteLocalCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLocalCompressionJob>>, TError,DeleteLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteLocalCompressionJob>>,
+        TError,
+        DeleteLocalCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteLocalCompressionJobMutationOptions(options));
+    }
+
+export const getCancelLocalCompressionJobUrl = (id: string,) => {
+
+
+
+
+  return `/api/nucleus/local-compression/${id}/cancel`
+}
+
+export const cancelLocalCompressionJob = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getCancelLocalCompressionJobUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelLocalCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelLocalCompressionJob>>, TError,CancelLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelLocalCompressionJob>>, TError,CancelLocalCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['cancelLocalCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelLocalCompressionJob>>, CancelLocalCompressionJobMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  cancelLocalCompressionJob(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelLocalCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof cancelLocalCompressionJob>>>
+
+    export type CancelLocalCompressionJobMutationError = ErrorType<void>
+    export type CancelLocalCompressionJobMutationVariables = {id: string}
+
+    export const useCancelLocalCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelLocalCompressionJob>>, TError,CancelLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof cancelLocalCompressionJob>>,
+        TError,
+        CancelLocalCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelLocalCompressionJobMutationOptions(options));
+    }
+
+export const getDownloadLocalCompressionJobUrl = (id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder',) => {
+
+
+
+
+  return `/api/nucleus/local-compression/${id}/download/${kind}`
+}
+
+export const downloadLocalCompressionJob = async (id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadLocalCompressionJobUrl(id,kind),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadLocalCompressionJobQueryKey = (id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder',) => {
+    return [
+    `/api/nucleus/local-compression/${id}/download/${kind}`
+    ] as const;
+    }
+
+
+export const getDownloadLocalCompressionJobQueryOptions = <TData = Awaited<ReturnType<typeof downloadLocalCompressionJob>>, TError = ErrorType<void>>(id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadLocalCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadLocalCompressionJobQueryKey(id,kind);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadLocalCompressionJob>>> = ({ signal }) => downloadLocalCompressionJob(id,kind, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && kind !== null && kind !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadLocalCompressionJob>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadLocalCompressionJobQueryResult = NonNullable<Awaited<ReturnType<typeof downloadLocalCompressionJob>>>
+export type DownloadLocalCompressionJobQueryError = ErrorType<void>
+
+
+
+export function useDownloadLocalCompressionJob<TData = Awaited<ReturnType<typeof downloadLocalCompressionJob>>, TError = ErrorType<void>>(
+ id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadLocalCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadLocalCompressionJobQueryOptions(id,kind,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getVerifyCustomerNucleusPayloadUrl = (slug: string,) => {
 
