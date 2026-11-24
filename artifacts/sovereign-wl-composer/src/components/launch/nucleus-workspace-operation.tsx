@@ -58,7 +58,11 @@ export function NucleusWorkspaceOperation({ api, slug, name, logoUrl, accent }: 
     }
   }, [api, slug]);
 
-  useEffect(() => { void load(); return () => { readSequence.current++; }; }, [load]);
+  useEffect(() => {
+    setCfg(null); setSelected(null); setPending(null); setFile(null); setConsent(false); setLoadErr('');
+    void load();
+    return () => { readSequence.current++; };
+  }, [load]);
   const anyActive = !!cfg?.jobs.some(j => ACTIVE.has(j.state) || j.phase === 'deletion-pending' || j.phase === 'retention-expired');
   useEffect(() => {
     const refresh = () => { if (!document.hidden) void load(); };
@@ -71,7 +75,7 @@ export function NucleusWorkspaceOperation({ api, slug, name, logoUrl, accent }: 
   const current = jobs.find(j => j.id === selected) ?? null;
   const modeInfo = cfg?.modes[mode];
   const tooBig = !!(file && cfg && file.size > cfg.maxBytes);
-  const canSubmit = !!cfg && !!file?.size && consent && !!modeInfo?.available && !tooBig && !busy && !pending;
+  const canSubmit = !!cfg && !loadErr && !!file?.size && consent && !!modeInfo?.available && !tooBig && !busy && !pending;
 
   function upsert(job: CompressionJob) {
     readSequence.current++;
@@ -139,6 +143,20 @@ export function NucleusWorkspaceOperation({ api, slug, name, logoUrl, accent }: 
       {loadErr && !cfg && <div role="alert" className="ncx-alert m-5"><p>{loadErr}</p><button type="button" className="ncx-btn ncx-btn-ghost mt-3" onClick={() => void load()} data-testid="button-compression-retry-load">Retry</button></div>}
 
       {cfg && <div className="ncx-body">
+        <section className="ncx-panel ncx-full" aria-label="Execution target readiness" data-testid="compression-readiness">
+          <h4 className="font-semibold">Execution target: {cfg.target}</h4>
+          <p className="mt-2 text-sm">Availability checks dependencies, not production acceptance. Missing exact-release signature verification and independent installed-target qualification block production acceptance for this target; this console does not verify either.</p>
+          <ul className="mt-3 grid gap-2 text-sm">{MODES.map(m => {
+            const evidence = jobs.find(j => j.mode === m.id && j.receipt?.result);
+            return <li key={m.id}><strong>{m.label}:</strong> {cfg.modes[m.id]?.available ? 'Dependencies available' : `Unavailable: ${cfg.modes[m.id]?.reason || 'runtime not available'}`}.
+              {' '}{evidence ? `Latest retained result: ${evidence.receipt!.result.pcmVerdict} (${fmtDate(evidence.createdAt)}). Historical checksum evidence only.` : 'No verified job result in this owner’s retained history (latest 100 jobs).'}
+            </li>;
+          })}</ul>
+          <p className="mt-3 text-xs">NC2 requires no Codebook. Full Codebook evaluation and independent production promotion are separate. Video uses third-party FFmpeg FFV1/libx264, not Nucleus encoding. No native or hosted fallback is performed.</p>
+        </section>
+        {loadErr && <div role="alert" className="ncx-alert ncx-full" data-testid="compression-refresh-error">Refresh failed: {loadErr} Previously loaded results may be stale. Submission is paused until access and dependencies can be refreshed.
+          <button type="button" className="ncx-btn ncx-btn-ghost mt-2" onClick={() => void load()}>Retry refresh</button>
+        </div>}
         <form onSubmit={submit} className="ncx-panel" data-testid="form-compression">
           <p className="ncx-label">1 / Choose what the result must prove</p>
           <div className="ncx-modes" role="radiogroup" aria-label="Compression mode">
@@ -258,7 +276,7 @@ function JobDetail({ job, onCancel, onDownload, confirming, onAskDelete, onKeep,
       </div>
       <dl className="ncx-grid">
         <Cell k="Encoder" v={r.encoder} /><Cell k="Scope" v={r.scope} /><Cell k="Nucleus" v={r.nucleus} /><Cell k="Policy" v={r.policyId} />
-        <Cell k="PCM verdict" v={r.pcmVerdict} /><Cell k="Codebook" v="none" />
+        <Cell k="PCM policy disposition" v={r.pcmVerdict} /><Cell k="Codebook" v="none" />
         <Cell k="Input" v={fmtBytes(r.inputBytes)} /><Cell k="Output" v={fmtBytes(r.outputBytes)} />
         <Cell k="Decoder overhead" v={fmtBytes(r.decoderOverheadBytes)} />
         <Cell k="Encode" v={fmtMs(r.encodeMs)} /><Cell k="Verify" v={fmtMs(r.verifyMs)} /><Cell k="Elapsed" v={fmtMs(r.elapsedMs)} />
@@ -266,6 +284,8 @@ function JobDetail({ job, onCancel, onDownload, confirming, onAskDelete, onKeep,
       <div className="ncx-baseline"><span className="ncx-label">Baseline comparison</span>
         <p className="font-mono text-sm">{r.baseline.encoder}: {fmtBytes(r.baseline.bytes)} in {fmtMs(r.baseline.encodeMs)}</p></div>
       <p className="text-xs">Encode and verify are process wall times. Elapsed includes input read, checks, baseline and output storage, excluding queue wait and downloads.</p>
+      <p className="text-xs">Receipt digest: server-retained SHA-256 checksum, not a signature. This policy result is not encryption, independent PCM approval, release acceptance or a compliance verdict.</p>
+      {typeof r.details.decoder === 'string' && <p className="text-sm"><strong>Decoder requirement:</strong> {r.details.decoder}</p>}
       <dl className="ncx-hashes">
         <Hash k="Input SHA-256" v={r.inputSha256} /><Hash k="Output SHA-256" v={r.outputSha256} />
         {r.restoredSha256 && <Hash k="Restored SHA-256" v={r.restoredSha256} match={r.restoredSha256 === r.inputSha256} />}

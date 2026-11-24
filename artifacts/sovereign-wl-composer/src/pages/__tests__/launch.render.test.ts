@@ -29,7 +29,7 @@ const profileResponse = (preset: typeof nucleusPreset | null, approved = false) 
     reason: 'Approval required', installation: 'Not observed', runtime: 'Not observed', readiness: 'Not verified' }] : [],
 });
 
-async function harness(routes: (m: string, u: string) => { status?: number; body: unknown }, el: any) {
+async function harness(routes: (m: string, u: string, init?: RequestInit) => { status?: number; body: unknown }, el: any) {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' });
   const calls: string[] = [];
   Object.assign(globalThis, { window: dom.window, document: dom.window.document, location: dom.window.location,
@@ -37,7 +37,7 @@ async function harness(routes: (m: string, u: string) => { status?: number; body
     removeEventListener: dom.window.removeEventListener.bind(dom.window),
     HTMLElement: dom.window.HTMLElement, HTMLInputElement: dom.window.HTMLInputElement, Node: dom.window.Node, Element: dom.window.Element, Event: dom.window.Event, IS_REACT_ACT_ENVIRONMENT: true });
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: dom.window.navigator });
-  globalThis.fetch = (async (u: any, init: any) => { const m = init?.method ?? 'GET'; calls.push(`${m} ${String(u).replace(/^.*api/, '')}`); const r = String(u).endsWith('/audit') ? { body: { events: [], nextBeforeId: null } } : routes(m, String(u)); return new Response(JSON.stringify(r.body), { status: r.status ?? 200 }); }) as any;
+  globalThis.fetch = (async (u: any, init: any) => { const m = init?.method ?? 'GET'; calls.push(`${m} ${String(u).replace(/^.*api/, '')}`); const r = String(u).endsWith('/audit') ? { body: { events: [], nextBeforeId: null } } : routes(m, String(u), init); return new Response(JSON.stringify(r.body), { status: r.status ?? 200 }); }) as any;
   const { createRoot } = await import('react-dom/client');
   const root = createRoot(dom.window.document.getElementById('root') ?? dom.window.document.body.appendChild(dom.window.document.createElement('div')));
   await act(async () => { root.render(el); });
@@ -130,10 +130,83 @@ test('approved Nucleus runtime opens the compression workflows without unrelated
     assert.match(h.text(), /Video \/ lossless/);
     assert.match(h.text(), /Video \/ lossy/);
     assert.match(h.text(), /FFV1 install required/);
+    assert.match(h.$('compression-readiness').textContent, /Dependencies available/);
+    assert.match(h.$('compression-readiness').textContent, /signature verification and independent installed-target qualification block production acceptance/);
+    assert.match(h.$('compression-readiness').textContent, /No verified job result/);
     assert.equal(h.$('button-submit-compression').disabled, true);
     assert.equal(h.$('button-runtime-comms-toggle'), null);
     assert.equal(h.$('link-runtime-governance'), null);
     assert.equal(h.calls.some(c => c.includes('/telemetry')), false);
+  } finally { await act(async () => h.root.unmount()); }
+});
+
+test('Nucleus console reports refresh failures rather than silently leaving stale availability', async () => {
+  let denied = false;
+  const h = await harness((_method, url) => url.endsWith('/workspace') ?
+    { body: { workspace: { ...ws, status: 'active' }, deployment: profileResponse(nucleusPreset, true) } } :
+    url.endsWith('/compression') ? denied ? { status: 403, body: { error: 'operator_revoked' } } : { body: {
+      target: 'local fixture', maxBytes: 8388608, retentionHours: 24, jobs: [],
+      modes: Object.fromEntries(['data-lossless', 'video-lossless', 'video-lossy'].map(m => [m, { available: true, reason: null }])) } } :
+    { status: 404, body: {} },
+    createElement(CustomerSessionProvider, { session: session(), children: createElement(WorkspaceRuntime, { search: `?workspace=${ws.slug}` }) }));
+  try {
+    await h.flush();
+    denied = true;
+    await h.click('button-refresh-jobs');
+    assert.match(h.$('compression-refresh-error').textContent, /Submission is paused/);
+    assert.match(h.$('compression-refresh-error').textContent, /operator.revoked/);
+    assert.ok(h.$('button-submit-compression').disabled);
+    denied = false;
+    await h.click('button-refresh-jobs');
+    assert.equal(h.$('compression-refresh-error'), null);
+  } finally { await act(async () => h.root.unmount()); }
+});
+
+test('Nucleus consent-bound submission retries the same request and renders measured expansion and decoder custody', async () => {
+  const requests: string[] = [];
+  const job = { id: 'a4594317-fcf9-42db-a888-99904a1b7fd3', name: 'fixture.bin', mode: 'data-lossless', crf: null,
+    state: 'succeeded', phase: 'verified-result', createdAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 3600000).toISOString(), error: null,
+    receipt: { digest: 'a'.repeat(64), result: { encoder: 'Nucleus NC2-LZ77 v2 / NC2F v1', scope: 'All original file bytes',
+      nucleus: 'NC2 strict decode', policyId: 'pcm-compression-v1', pcmVerdict: 'verified_exact_original_bytes',
+      inputBytes: 100, outputBytes: 142, decoderOverheadBytes: 2086, netSavingsBytes: -2128, netSavingsPercent: -2128,
+      inputSha256: 'b'.repeat(64), outputSha256: 'c'.repeat(64), restoredSha256: 'b'.repeat(64),
+      encodeMs: 1, verifyMs: 2, elapsedMs: 4, codebook: null, baseline: { encoder: 'gzip', bytes: 150, encodeMs: 1 },
+      details: { decoder: 'Use the matching decoder with Node 20+. No codebook required.', decoderSha256: 'd'.repeat(64) } } } };
+  const h = await harness((method, url, init) => {
+    if (url.endsWith('/workspace')) return { body: { workspace: { ...ws, status: 'active' }, deployment: profileResponse(nucleusPreset, true) } };
+    if (method === 'POST' && url.endsWith('/compression')) {
+      const body = init!.body as FormData;
+      assert.equal(body.get('custodyConfirmed'), 'true');
+      assert.equal(body.get('mode'), 'data-lossless');
+      assert.equal(body.has('crf'), false);
+      requests.push(String(body.get('requestId')));
+      return requests.length === 1 ? { status: 503, body: { error: 'reply_lost' } } : { body: job };
+    }
+    if (url.endsWith('/compression')) return { body: { target: 'authorized fixture storage', maxBytes: 8388608, retentionHours: 24,
+      modes: Object.fromEntries(['data-lossless', 'video-lossless', 'video-lossy'].map(m => [m, { available: true, reason: null }])), jobs: [] } };
+    return { status: 404, body: {} };
+  }, createElement(CustomerSessionProvider, { session: session(), children: createElement(WorkspaceRuntime, { search: `?workspace=${ws.slug}` }) }));
+  try {
+    await h.flush();
+    const input = h.$('input-compression-file');
+    const props = Object.keys(input).find(k => k.startsWith('__reactProps$'))!;
+    await act(async () => input[props].onChange({ target: { files: [new File(['fixture'], 'fixture.bin')] } }));
+    assert.ok(h.$('button-submit-compression').disabled, 'must obtain custody consent');
+    await h.click('checkbox-custody');
+    assert.equal(h.$('button-submit-compression').disabled, false);
+    await act(async () => h.$('form-compression').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })));
+    await h.flush();
+    assert.ok(h.$('status-submission-lost'));
+    await h.click('button-retry-same-request');
+    assert.equal(requests.length, 2);
+    assert.equal(requests[0], requests[1]);
+    assert.match(h.$('text-net-savings').textContent, /output is larger than input/);
+    assert.match(h.$('panel-job-detail').textContent, /PCM policy disposition/);
+    assert.match(h.$('panel-job-detail').textContent, /Node 20\+/);
+    assert.match(h.$('panel-job-detail').textContent, /not a signature/);
+    assert.ok(h.$('button-download-output'));
+    assert.ok(h.$('button-download-restored'));
   } finally { await act(async () => h.root.unmount()); }
 });
 

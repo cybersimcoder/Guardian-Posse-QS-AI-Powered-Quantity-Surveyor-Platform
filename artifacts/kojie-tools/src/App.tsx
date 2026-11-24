@@ -292,7 +292,7 @@ import AuthentiaadSpeed from "@/pages/AuthentiaadSpeed";
 import PcmrtosDeck from "@/pages/PcmrtosDeck";
 import GeodesicTamperMetric from "@/pages/GeodesicTamperMetric";
 import CausalCodecChain from "@/pages/CausalCodecChain";
-import { EvidenceOverview, NucleusOverview, TrustOverview } from "@workspace/brand-tokens/company-nav";
+import { CompanyNav, EvidenceOverview, NucleusOverview, TrustOverview } from "@workspace/brand-tokens/company-nav";
 import { ServicesOverview } from "@workspace/brand-tokens/services-overview";
 import SiteMeta from "@/components/SiteMeta";
 import About from "@/pages/About";
@@ -398,8 +398,8 @@ function KojieServices() {
     <ServicesOverview contactHref="/guardianposse-grid/contact" softwareHref="/products" /></>;
 }
 function KojieNucleus() {
-  return <><SiteMeta title="Nucleus lossless compression | Guardian Posse Software" description="Reduce the data you move and store without changing the original bytes." path="/nucleus" />
-    <NucleusOverview detailHref={`${companyBase}/nucleus-deployment-sdk`} detailLabel="Open Nucleus technical documentation" integrityHref="/sovereign-wl-composer/nucleus-verigate" /></>;
+  return <><SiteMeta title="Nucleus compression | Guardian Posse Software" description="Byte-exact data compression and separately attributed video workflows, with measured results and explicit custody." path="/nucleus" />
+    <NucleusOverview detailHref="/sovereign-wl-composer/launch" integrityHref="/sovereign-wl-composer/nucleus-verigate" /></>;
 }
 function KojieEvidence() {
   return <><SiteMeta title="Evidence | Guardian Posse Software" description="Organize work for review and verify signed evidence where supported." path="/audit-trail" />
@@ -1040,6 +1040,12 @@ function App() {
   // remains protected by the Hub's own gate; credentials are never forwarded.
   const piDestination = legacyPiDestination(window.location.pathname, import.meta.env.BASE_URL);
   if (piDestination) return <HubPiLegacyRedirect destination={piDestination} />;
+  // Public product explanation only. No calculator, workspace, file, identity
+  // or API operations are mounted here; their authorization remains unchanged.
+  const marketingPath = window.location.pathname.replace(/\/+$/, "");
+  if (marketingPath === `${companyBase}/nucleus`) {
+    return <ThemeProvider><CompanyNav base={companyBase} current="/nucleus" /><KojieNucleus /></ThemeProvider>;
+  }
   // Login-free Hub computer: no Clerk provider and no site sign-in wall.
   if (isLocalOperatorAccessEnabled()) {
     return <LocalOperatorGate apiUrl={`${window.location.origin}/api`} appName="Kojie Tools"><AppInner /></LocalOperatorGate>;

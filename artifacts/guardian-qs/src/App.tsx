@@ -1159,7 +1159,7 @@ function Router() {
   if (normalized === "/air-monitoring-sandbox") return <PublicShell><AirMonitoringSandbox /></PublicShell>;
   if (normalized === "/trust") return <CompanyPage path="/trust" title="Trust" description="Review deployment options, evidence limits and compliance readiness."><TrustOverview servicesHref={`${basePath}/services`} evidenceHref={`${basePath}/audit-trail`} /></CompanyPage>;
   if (normalized === "/audit-trail") return <CompanyPage path="/audit-trail" title="Evidence" description="Organize work for review and verify signed evidence where supported."><EvidenceOverview evidenceHref="/ai-governance-evidence/" verificationHref="/sovereign-wl-composer/nucleus-verigate" /></CompanyPage>;
-  if (normalized === "/nucleus") return <CompanyPage path="/nucleus" title="Nucleus lossless compression" description="Reduce data moved and stored without changing the original bytes."><NucleusOverview detailHref={`${basePath}/network-nucleus`} integrityHref="/sovereign-wl-composer/nucleus-verigate" /></CompanyPage>;
+  if (normalized === "/nucleus") return <CompanyPage path="/nucleus" title="Nucleus compression" description="Byte-exact data compression and separately attributed video workflows with explicit custody."><NucleusOverview detailHref="/sovereign-wl-composer/launch" integrityHref="/sovereign-wl-composer/nucleus-verigate" /></CompanyPage>;
   if (normalized === "/partners/nls") return <PublicShell><NLSPartner /></PublicShell>;
   if (normalized === "/partners/brown-ai") return <PublicShell><BrownAiPartner /></PublicShell>;
   if (normalized === "/whitelabel-policy") return <PublicShell><WhitelabelPolicy /></PublicShell>;

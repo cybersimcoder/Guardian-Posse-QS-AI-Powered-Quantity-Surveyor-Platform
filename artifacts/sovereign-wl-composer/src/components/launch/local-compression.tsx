@@ -18,7 +18,8 @@ export default function LocalCompression() {
   }, []);
   useEffect(() => {
     let open = true;
-    void api.getCompression('installed-nucleus').then(() => { if (open) setAuthorized(true); }).catch(() => {});
+    void api.getCompression('installed-nucleus').then(() => { if (open) { setAuthorized(true); setError(''); } })
+      .catch(err => { if (open) setError(err instanceof Error ? err.message : 'Local compression could not be reached.'); });
     return () => { open = false; };
   }, [api, revision]);
   async function signIn(e: FormEvent<HTMLFormElement>) {

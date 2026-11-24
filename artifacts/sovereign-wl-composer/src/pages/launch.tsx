@@ -42,6 +42,7 @@ function DataBoundary() {
   return <aside className="rounded-xl border border-accent/40 bg-card px-5 py-4" aria-label="Data handling policy">
     <p className="font-semibold">Non-CUI only. Do not submit CUI.</p>
     <p className="mt-1 text-sm text-foreground/85">Do not enter, message, email, or upload controlled unclassified information here. Dedicated email and enclave storage are being prepared. This console does not accept CUI or deploy into a FedRAMP-authorized boundary.</p>
+    <p className="mt-2 text-sm" data-testid="nucleus-launch-guidance">For compression, open your existing workspace or create one, save the <strong>Nucleus Only</strong> profile, attach a separate Nucleus entitlement, then approve launch as a superuser. Open the launched workspace for data lossless, video lossless and video lossy operations where dependencies permit. No files are uploaded by visiting this page. <a href="/nucleus" className="underline">Modes, prerequisites and custody</a>.</p>
   </aside>;
 }
 

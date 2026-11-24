@@ -152,6 +152,51 @@ it.skipIf(!enabled)("runs both video modes through authorized upload, worker, re
   await json(`/${id}/download/output`, {}, 404);
 }, 35_000);
 
+it.skipIf(!enabled)("rejects unsupported input, blocks expired or altered results, and rechecks named operator authority", async () => {
+  const malformed = upload(Buffer.from("not a supported video"), "video-lossy", randomUUID(), 20);
+  const cap = await mediaCapability();
+  if (cap.x264) {
+    const { id } = await json("", malformed, 202);
+    expect((await until(id, "rejected")).error).toMatch(/supported video track/);
+    await json(`/${id}/download/output`, {}, 404);
+  }
+  const noConsent = upload(Buffer.from("consent required"), "data-lossless");
+  (noConsent.body as FormData).set("custodyConfirmed", "false");
+  await json("", noConsent, 400);
+  const invalidCrf = upload(Buffer.from("invalid settings"), "video-lossy", randomUUID(), 40);
+  await json("", invalidCrf, 400);
+  const { id } = await json("", upload(Buffer.from("retained exact result".repeat(200)), "data-lossless"), 202);
+  const result = await until(id, "succeeded");
+  expect((await json(`/${id}`)).receipt).toEqual(result.receipt);
+  await pool.query("UPDATE wl_compression_jobs SET expires=now()-interval '1 second' WHERE id=$1", [id]);
+  await json(`/${id}/download/output`, {}, 410);
+  // The receipt survives expiry, but altered evidence is never returned as verified.
+  expect((await json(`/${id}/download/receipt`)).digest).toBe(result.receipt.digest);
+  await pool.query(`UPDATE wl_compression_jobs SET receipt=jsonb_set(receipt,'{result,outputBytes}','1') WHERE id=$1`, [id]);
+  expect((await json(`/${id}`)).receipt).toBeNull();
+  await json(`/${id}/download/receipt`, {}, 503);
+
+  const lock = await pool.connect();
+  let revoked: string;
+  try {
+    await lock.query("SELECT pg_advisory_lock(hashtext('wl-compression-worker:native'))");
+    revoked = (await json("", upload(Buffer.from("must not run after revocation"), "data-lossless"), 202)).id;
+    await pool.query("UPDATE platform_users SET active=false WHERE id=$1", [owner]);
+  } finally {
+    await lock.query("SELECT pg_advisory_unlock(hashtext('wl-compression-worker:native'))");
+    lock.release();
+  }
+  try {
+    expect((await send(`${api}/${revoked!}/download/output`)).status).toBe(403);
+    for (let i = 0; i < 100; i++) {
+      const { rows: [row] } = await pool.query("SELECT state,receipt FROM wl_compression_jobs WHERE id=$1", [revoked!]);
+      if (row.state === "rejected") { expect(row.receipt).toBeNull(); return; }
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    throw new Error("Worker did not reject the revoked operator's queued job.");
+  } finally { await pool.query("UPDATE platform_users SET active=true WHERE id=$1", [owner]); }
+}, 30_000);
+
 // Opt-in study: never reads operator-provided paths or submits to a remote host.
 it.skipIf(!enabled || process.env.COMPRESSION_SYNTHETIC_BENCHMARK !== "1")("measures synthetic workloads through the compression console API", async () => {
   const reportPath = process.env.COMPRESSION_SYNTHETIC_REPORT;

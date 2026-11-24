@@ -528,6 +528,29 @@ acceptance; a source development launch is not a signed-release substitute.
 
 ## I-09. Commission Nucleus and integrated SpiderClaw
 
+**Product discovery and launch:** `/nucleus` (also `/kojie-tools/nucleus`) is
+the public compression offer. The canonical `/products` catalogue links NC2
+encoding/restoration to that offer, not to historical field-server SDK claims.
+Its launch link opens `/sovereign-wl-composer/launch`: sign in, open/create the
+workspace, save **Nucleus Only**, confirm a separate Nucleus entitlement,
+approve the current configuration as a superuser, and open the launched
+workspace. Preserve the saved `nucleus` profile identifier and existing owner
+and workspace membership; changing public links never grants entitlements.
+
+The compression console shows dependency availability and latest retained
+policy results per mode for the selected custody target. These are not release
+acceptance: independent installed-target qualification and exact-release
+signature verification remain blocking production gates, not inferred checks.
+No physical Mac/Pi acceptance is established by source or synthetic API tests.
+NC2 is GP's data codec; FFV1 and libx264 are third-party video encoders.
+PCM governs policy disposition separately; compression is neither encryption
+nor automatic compliance. Full Codebook evaluation/independent promotion,
+native field telemetry and file-console operation remain different paths.
+See [Nucleus compression acceptance](NUCLEUS_COMPRESSION_ACCEPTANCE.md) for
+reproducible synthetic measurements, exercised failure paths and the explicit
+target-by-target production blockers. Those source results are not customer
+workload predictions or physical installation acceptance.
+
 Use **WI-NUC-01** to inspect existing public credential bindings. Use
 **WI-NUC-02** only for approved missing fresh identities, not as a repair shortcut.
 Review encoder and decoder enrollment separately under the correct owner.

@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { GP_PLATFORMS, GP_SERVICES } from "../Products";
+import { GP_PLATFORMS, GP_SERVICES, GP_TECH_PRODUCTS } from "../Products";
 
 describe("Products Pi and WL visibility entries", () => {
+  it("separates operational NC2 file jobs from independently gated Codebook evaluation", () => {
+    for (const id of ["nucleus-encoder", "nucleus-decoder"]) {
+      const p = GP_TECH_PRODUCTS.find(p => p.id === id)!;
+      expect(p.href).toBe("/nucleus");
+      expect(p.status).toBe("enterprise");
+      expect(p.badge).toContain("TARGET GATED");
+      expect(p.desc).not.toMatch(/post-quantum compression|hardware level|CRTA per frame/i);
+    }
+    const cb = GP_TECH_PRODUCTS.find(p => p.id === "nucleus-codebook")!;
+    expect(cb.status).toBe("enterprise");
+    expect(cb.href).toBe("/sovereign-wl-composer/nucleus-verigate");
+    expect(cb.desc).toMatch(/Independent acceptance attestation/);
+    expect(cb.badge).toContain("EVALUATION");
+  });
   it("prominently lists Composer with scoped, separately governed capabilities", () => {
     const fleet = GP_PLATFORMS.find((product) => product.id === "gp-pi-fleet-cyber-visibility");
     const wl = GP_PLATFORMS.find((product) => product.id === "sovereign-wl-composer");

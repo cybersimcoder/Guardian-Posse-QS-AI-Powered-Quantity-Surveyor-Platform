@@ -25,6 +25,8 @@ export default function NucleusVeriGatePage() {
       <p className="mt-3 text-sm text-foreground/85">Read all three checks: approved codebook, exact restored bytes and verified receiver receipt. The operator runbook is <code className="break-all">lib/nucleus-sdk/CODEBOOK-VERIGATE.md</code>. Existing NC2 operation is unchanged.</p>
     </section>
     <nav aria-label="Related tools" className="flex flex-wrap gap-3">
+      <Link href="/launch" className="rounded-md border bg-card px-4 py-2 font-semibold">Open authorized compression workspace</Link>
+      <a href="/nucleus" className="rounded-md border bg-card px-4 py-2 font-semibold">Nucleus modes and custody</a>
       <Link href="/communications" className="rounded-md border bg-card px-4 py-2 font-semibold">Secure Comms</Link>
       <a href="/network-nucleus" className="inline-flex items-center gap-2 rounded-md border bg-card px-4 py-2 font-semibold">Network Nucleus <ArrowUpRight size={16} aria-hidden="true" /></a>
     </nav>
