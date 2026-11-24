@@ -37,6 +37,8 @@
 .gp-nbc-submit{grid-column:1/-1;display:flex;gap:.8rem;flex-wrap:wrap}
 .gp-nbc-submit button{font:inherit;font-weight:650;padding:.6rem 1.1rem;border-radius:.4rem;cursor:pointer;border:1px solid #ecbb61;background:transparent;color:var(--dc-gold);transition:background .18s}
 .gp-nbc-submit button:hover{background:#26392a}
+.gp-nbc-submit button:disabled{opacity:.5;cursor:not-allowed}
+.gp-nbc-print{margin-top:1rem}.gp-nbc-print p{font-size:.85rem}
 .gp-nbc-submit .gp-nbc-reset{border-color:var(--dc-line);color:var(--dc-mute)}
 .gp-nbc-out{margin-top:1.3rem}
 .gp-nbc-wait,.gp-nbc-err{padding:1rem;border:1px dashed var(--dc-line);border-radius:.5rem;font-size:.92rem}
