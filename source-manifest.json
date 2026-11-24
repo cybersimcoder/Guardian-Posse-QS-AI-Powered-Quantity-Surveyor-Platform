@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "5b0225800f35e497c301857180bb47a780454d55",
+  "workspaceCommit": "01d029d36baff5d12ad2487af9ab916b18aa0c20",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "6e8c741a949eba7612441f3fb1647e6711af0076fae5ae00cc0f712b0bdd7eb7",
+  "inventorySha256": "a2ee248b97bca104625a328370daa8559438cd4d846d80abb260c3e5018539ef",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40403,8 +40403,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 62419,
-      "sha256": "7075ed45c77c163bc5205806f51dde92f871e5e38f1e3fa316262e9d546a6e32"
+      "bytes": 64115,
+      "sha256": "41a74dfc3a20c612705dc546dc1d3a232fb4e09205daf9701fd97d9a47a17da6"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -53255,8 +53255,8 @@
     {
       "path": "scripts/offline/start.sh",
       "mode": "100755",
-      "bytes": 49352,
-      "sha256": "ff4c9868fd2832207365e3c7c73df3f5af969a4a1b5a9ac35e4c4f1bb3ad1501"
+      "bytes": 49697,
+      "sha256": "bcb6ab0bddde47baacee2587dde37d232c34c8551257f404c1951a4010e0f3f9"
     },
     {
       "path": "scripts/offline/stop.sh",
@@ -53543,8 +53543,8 @@
     {
       "path": "scripts/offline/test-hub-start-contract.mjs",
       "mode": "100644",
-      "bytes": 6055,
-      "sha256": "b22e03617cefa606f73498301fb099b536e86d0b588c51a818d3c5bdb0231ee3"
+      "bytes": 9375,
+      "sha256": "df7fa20ef4626a5d4637815ed2713dbf7852ffddd7c671cc5ff2435dc0a0028c"
     },
     {
       "path": "scripts/offline/test-hub-twelve-frontends.cjs",
