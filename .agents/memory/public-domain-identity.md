@@ -14,6 +14,18 @@ redirects. Keep this distinct from the search-engine canonical, other domains'
 redirect policies, authentication settings, API endpoints and integrations.
 Any wider domain or canonical migration requires its own scope and verification.
 
+Guardian Posse's primary domain is **guardianposse.com**, not kojieai.com or
+kojie.works; this intended identity includes Pi cloud reporting.
+
+**Why:** The operator explicitly identified the primary-domain mismatch after
+personally confirming working Pi reporting at kojie.works.
+
+**How to apply:** Plan a staged reporting-domain migration rather than a global
+string replacement. Preserve working legacy ingestion during transition, node
+credentials, historical records, local Hub destinations and authentication
+ownership. Verify direct authenticated reporting at the new hostname before
+switching installed devices; a website alias alone does not prove this.
+
 The operator separately confirmed **guardianposse.com** as the intended live
 Clerk domain during the external-credential cutover.
 
