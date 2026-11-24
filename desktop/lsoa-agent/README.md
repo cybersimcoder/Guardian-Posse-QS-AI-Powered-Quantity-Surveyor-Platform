@@ -1,5 +1,24 @@
 # Guardian Posse LSOA desktop agent
 
+## Optional local MCP qualification helper
+
+Run `node desktop/lsoa-agent/scripts/mcp-local-test-server.mjs` in a separate
+terminal. The helper binds only to `http://127.0.0.1:18765/mcp`, advertises
+`read_test_status`, and accepts exactly `{"label":"jacob-test"}`. The expected
+text is `SYNTHETIC TEST ONLY: Jacob MCP read succeeded.`. No credentials are
+needed. It does not read files, execute commands, or make outbound requests.
+Browser origins and non-loopback Host headers are rejected, but other local
+processes can call this credentialless helper. It is not a production server
+or a general MCP implementation.
+
+Configure that exact endpoint, tool, and argument object in Jacob. Approve
+catalog discovery, then separately approve one read. Save the native receipt
+IDs and disconnect. The server console distinguishes catalog requests from
+tool execution. Control-C stops it; occupied ports fail without stopping
+another process. This qualifies only the synthetic exchange, not another
+server under development. Running curl is not a substitute for Jacob's
+approval and receipt flow.
+
 This package is the native application that the public `install.sh` bootstrap
 prepares for. It is separate from the Kojie Field Toolkit.
 

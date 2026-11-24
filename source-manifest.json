@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "baed13af475d0eaa0875823a9293119d0ee845ef",
+  "workspaceCommit": "7c0bade97b3514fb9a762dd196510f1024976921",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "76351d813b6ec4796a6127ede6e50f1401513c63d3a48b7c3966fb1d0acfaba6",
+  "inventorySha256": "1dcac9a826986dad570a895a0c581fa25a777d75d8fee561573ba556e5bbb9f9",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -39929,8 +39929,8 @@
     {
       "path": "desktop/lsoa-agent/README.md",
       "mode": "100644",
-      "bytes": 15427,
-      "sha256": "07c6675ba0004a695816506a30e35fe530e5e4150172989f85537b632259f2d2"
+      "bytes": 16517,
+      "sha256": "4cd36748215028452509a66aeced32ce99cfd82b534fdd968ef56d7ef52c7e7c"
     },
     {
       "path": "desktop/lsoa-agent/regulations/regulation-pack.json",
@@ -39979,6 +39979,12 @@
       "mode": "100644",
       "bytes": 1374,
       "sha256": "ff4d0b44a02b5cd10a5db871538db458db6c461c3aa3d4457b81ed49ad1856b6"
+    },
+    {
+      "path": "desktop/lsoa-agent/scripts/mcp-local-test-server.mjs",
+      "mode": "100644",
+      "bytes": 4974,
+      "sha256": "4e84bc3e61b08c9d6eab936aed62149db3672ca3079dd4c3216a12f1e24eecac"
     },
     {
       "path": "desktop/lsoa-agent/scripts/repack-macos-qa.py",
@@ -40195,6 +40201,12 @@
       "mode": "100644",
       "bytes": 1482,
       "sha256": "00fef5144d723036d938bd35aab30438961575c114988f518303c3a983adec08"
+    },
+    {
+      "path": "desktop/lsoa-agent/test/mcp-local-test-server.test.mjs",
+      "mode": "100644",
+      "bytes": 3125,
+      "sha256": "8eec006a9e79368396b727dfd77039f213f9a61b7e92f2fa8a81bf6534b10bbd"
     },
     {
       "path": "desktop/lsoa-agent/test/model-approval.test.mjs",
