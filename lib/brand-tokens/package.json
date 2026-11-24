@@ -14,6 +14,7 @@
     "./JargonTip": "./src/JargonTip.tsx",
     "./format": "./src/format.ts",
     "./tokens": "./src/tokens.ts",
+    "./cloud-reporting": "./src/cloudReporting.ts",
     "./nav-theme": "./src/navTheme.ts",
     "./hub-navigation": "./src/hubNavigation.tsx",
     "./company-nav": "./src/CompanyNav.tsx",

@@ -13,7 +13,7 @@ if (!/^[a-f0-9]{40}$/.test(commit ?? "") || !/^review\/sovereign-spiderclaw-[a-z
   process.exit(1);
 }
 const repo = "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git";
-const site = "https://kojieai.com";
+const site = "https://guardianposse.com";
 const clone = `set -eu
 SOURCE_DIR="$HOME/GuardianPosse/dry-run-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$HOME/GuardianPosse"

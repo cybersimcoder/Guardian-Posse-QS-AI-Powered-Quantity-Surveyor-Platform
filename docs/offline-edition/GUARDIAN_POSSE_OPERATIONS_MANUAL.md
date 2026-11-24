@@ -4939,6 +4939,10 @@ restart policy, a cached acknowledgement, bridge health or discovery hints.
 Keep Pi 2, active scans, capture, network/router settings and containment out
 of this recovery operation.
 
+## WI-CLOUD-01 — Migrate cloud reporting without replacing device identity
+
+{{CLOUD_REPORTING_DOMAIN_MIGRATION}}
+
 ## WI-PI2-01 — Check assessment readiness without starting a scan
 
 **Host:** physical Pi 2. **Authority:** delegated readiness checks.

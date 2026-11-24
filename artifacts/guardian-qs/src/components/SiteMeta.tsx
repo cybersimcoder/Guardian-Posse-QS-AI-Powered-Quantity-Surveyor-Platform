@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-const BASE = "https://kojie.works/guardian-qs";
+const BASE = "https://guardianposse.com";
 const DEFAULT_IMAGE = `${BASE}/opengraph.jpg`;
 
 interface SiteMetaProps {

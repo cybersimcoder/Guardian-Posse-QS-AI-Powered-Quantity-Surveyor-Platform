@@ -13,6 +13,7 @@ MASTER = "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md"
 INSTALL = "docs/offline-edition/FULL_HUB_INSTALL.md"
 DAILY = "docs/offline-edition/DAILY_OPERATOR_SOP.md"
 AUDIT_SIGNING = "docs/offline-edition/AUDIT_SIGNING_QUALIFICATION.md"
+CLOUD_REPORTING = "docs/offline-edition/CLOUD_REPORTING_DOMAIN_MIGRATION.md"
 PRESERVATION_PLAN = "docs/offline-edition/MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md"
 DESKTOP = "docs/offline-edition/LSOA_WINDOWS_LINUX_INSTALL.md"
 BRAND = "lib/brand-tokens/src/nuclear-baseline.css"
@@ -98,6 +99,11 @@ def assemble():
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
             (ROOT / AUDIT_SIGNING).read_text(), flags=re.M,
+        ),
+        "{{CLOUD_REPORTING_DOMAIN_MIGRATION}}": re.sub(
+            r"^(#{1,6}) (.*)$",
+            lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
+            (ROOT / CLOUD_REPORTING).read_text(), flags=re.M,
         ),
         "{{HUB_APPLICATION_INVENTORY}}": inventory,
         "{{RTOS_APPROVAL_EXPORT_BLOCK}}": approval_export_block(),
@@ -256,7 +262,7 @@ def build():
     yellow = re.search(r"--gp-nuclear-yellow:\s*(#[0-9a-f]{6});", (ROOT / BRAND).read_text())[1]
     forest, panel = re.findall(r'fill="(#[0-9a-f]{6})"', (ROOT / PI_BRAND).read_text())[:2]
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
-    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE,
+    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE, CLOUD_REPORTING,
               "scripts/offline/HUB-STOP-UNINSTALL.md",
               "scripts/offline/operator-entrypoints.mjs",
               "scripts/offline/windows-hub-control.mjs",

@@ -361,6 +361,13 @@ function identity() {
 function cfg() {
   const c = JSON.parse(readProtected(configFile));
   if (!c.apiBaseUrl || !c.nodeId || !c.role || !c.label) throw new Error("invalid agent configuration");
+  if (c.reportingMigration !== undefined &&
+      (!c.reportingMigration || typeof c.reportingMigration !== "object" ||
+        c.reportingMigration.to !== c.apiBaseUrl ||
+        typeof c.reportingMigration.from !== "string" ||
+        !Number.isFinite(Date.parse(c.reportingMigration.changedAt)))) {
+    throw new Error("invalid retained reporting migration metadata");
+  }
   if (c.homeId !== undefined && (c.role !== "sovereign" || !validHomeId(c.homeId))) throw new Error("invalid office Home ID in agent configuration");
   if (c.includeHostDiagnostics !== undefined &&
       (typeof c.includeHostDiagnostics !== "boolean" || c.role !== "sovereign")) {
@@ -914,6 +921,8 @@ async function sendOnceWithLock(payload) {
       receiptHash: hash,
       lastSurveyDigest: receipt.payload.calculatorMeasurements?.source?.sha256 ?? state.lastSurveyDigest ?? null,
       lastAcceptedHeartbeat: {
+        apiBaseUrl: c.apiBaseUrl,
+        confirmedAt: new Date().toISOString(),
         // Retain only bounded fields constructed here, not arbitrary Hub text.
         nucleusCompression: compression ? {
           status: "verified-lossless", profile: compression.profile,
@@ -1019,6 +1028,83 @@ export function prepareIdentity() {
   return identityStatus();
 }
 /** Read-only operator view. Does not generate a key, enroll, or contact the API. */
+const CLOUD_REPORTING_ORIGINS = new Set([
+  "https://guardianposse.com", "https://kojie.works", "https://kojieai.com",
+]);
+
+/** Read-only and deliberately separate from enrollment/identity preparation. */
+export function reportingMigrationPlan(from, to, expectedNodeId, expectedFingerprint) {
+  checkEvidenceDirectory(root);
+  checkEvidenceDirectory(path.dirname(configFile));
+  const raw = readProtected(configFile);
+  const c = cfg();
+  const cloudRoot = value => {
+    try {
+      const url = new URL(value);
+      return CLOUD_REPORTING_ORIGINS.has(url.origin) && url.pathname === "/" &&
+        !url.username && !url.password && !url.search && !url.hash;
+    } catch { return false; }
+  };
+  if (!cloudRoot(from) || !cloudRoot(to) || from === to ||
+      ![from.replace(/\/$/, ""), to.replace(/\/$/, "")].includes("https://guardianposse.com")) {
+    throw new Error("only an explicit Guardian Posse cloud-alias migration or rollback is supported; local/custom upstreams are unchanged");
+  }
+  if (c.apiBaseUrl !== from || c.nodeId !== expectedNodeId || c.enrolled !== true ||
+      c.keyId !== `${c.nodeId}-ed25519`) throw new Error("retained enrollment or source destination mismatch");
+  const key = crypto.createPublicKey(readProtected(keyFile));
+  if (key.asymmetricKeyType !== "ed25519") throw new Error("retained identity is not Ed25519");
+  const fingerprint = crypto.createHash("sha256").update(key.export({ type: "spki", format: "der" })).digest("hex");
+  if (!/^[a-f0-9]{64}$/.test(expectedFingerprint ?? "") || fingerprint !== expectedFingerprint) {
+    throw new Error("retained public-key fingerprint mismatch");
+  }
+  return {
+    status: "READ_ONLY_PLAN", nodeId: c.nodeId, keyId: c.keyId, from, to,
+    publicKeyFingerprintSha256: fingerprint,
+    configSha256: crypto.createHash("sha256").update(raw).digest("hex"),
+    receiverAdmission: "NOT_VERIFIED", ownerReadback: "NOT_VERIFIED",
+    serviceChanged: false, networkAttempted: false,
+  };
+}
+
+/** Explicit, same-key transport change. Does not enroll, send or operate services. */
+export async function migrateReportingOrigin(from, to, nodeId, fingerprint, configSha256, confirmation) {
+  if (confirmation !== "--confirm-destination-change" || !/^[a-f0-9]{64}$/.test(configSha256 ?? "")) {
+    throw new Error("explicit destination-change confirmation and pinned config SHA-256 required");
+  }
+  // Check before acquiring the sender lock, whose acquisition can create state.
+  reportingMigrationPlan(from, to, nodeId, fingerprint);
+  const releaseLock = await acquireSendLock();
+  try {
+    const plan = reportingMigrationPlan(from, to, nodeId, fingerprint);
+    if (plan.configSha256 !== configSha256) throw new Error("configuration changed since read-only plan; no migration performed");
+    const original = readProtected(configFile);
+    const backup = path.join(root, `reporting-config-${configSha256}.json`);
+    if (fs.existsSync(backup)) {
+      if (readProtected(backup) !== original) throw new Error("retained migration backup mismatch");
+    } else {
+      const fd = fs.openSync(backup, "wx", 0o600);
+      try { fs.writeFileSync(fd, original); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+      fsyncDirectory(root);
+    }
+    const c = cfg();
+    atomic(configFile, `${JSON.stringify({ ...c, apiBaseUrl: to,
+      reportingMigration: { from, to, changedAt: new Date().toISOString() } })}\n`);
+    return { ...plan, status: "DESTINATION_CHANGED_AWAITING_LIVE_ACCEPTANCE",
+      cachedAcknowledgementProvesNewDestination: false,
+      backupFile: path.basename(backup) };
+  } finally { releaseLock(); }
+}
+
+function destinationHeartbeatFreshness(ack, config, now = Date.now()) {
+  const heartbeat = heartbeatFreshness(ack, now);
+  if (config.reportingMigration && (ack?.apiBaseUrl !== config.apiBaseUrl ||
+      !Number.isFinite(Date.parse(ack?.confirmedAt)) ||
+      Date.parse(ack.confirmedAt) < Date.parse(config.reportingMigration.changedAt))) {
+    return { ...heartbeat, fresh: false };
+  }
+  return heartbeat;
+}
+
 export function identityStatus() {
   const c = cfg();
   const privateKeyPresent = fs.existsSync(keyFile);
@@ -1036,7 +1122,7 @@ export function identityStatus() {
       throw new Error("last accepted heartbeat does not match configured identity");
     }
   }
-  const heartbeat = heartbeatFreshness(lastAcceptedHeartbeat);
+  const heartbeat = destinationHeartbeatFreshness(lastAcceptedHeartbeat, c);
   return {
     nodeId: c.nodeId, role: c.role, label: c.label, homeId: c.homeId ?? null,
     configuredDestination: new URL(c.apiBaseUrl).origin + new URL(c.apiBaseUrl).pathname,
@@ -1046,6 +1132,10 @@ export function identityStatus() {
     privateKeyPresent, localEnrollmentConfigured: c.enrolled === true && !!c.keyId,
     lastAcceptedHeartbeat,
     freshSignedHeartbeatAccepted: heartbeat.fresh,
+    reportingMigration: c.reportingMigration ? {
+      ...c.reportingMigration, freshDestinationAcknowledgementReported: heartbeat.fresh,
+      ownerReadback: "NOT_VERIFIED_BY_AGENT",
+    } : null,
   };
 }
 const MAX_EVIDENCE_FILE_BYTES = 64 * 1024;
@@ -1113,6 +1203,7 @@ function checkedJournal(config) {
   }
   return {
     journalStatus: "available",
+    freshForMigration: !config.reportingMigration || destinationHeartbeatFreshness(ack, config).fresh,
     chain: { sequence: state.epochSeq, hash: state.receiptHash },
     lastAccepted: ack ? {
       issuedAt: ack.issuedAt,
@@ -1198,7 +1289,7 @@ export function localEvidenceStatus(now = Date.now()) {
     chainJournal: journal.journalStatus,
     chainTip: journal.chain,
     reportedAcceptance: journal.lastAccepted,
-    reportedAcceptanceFresh: acceptedFreshness.fresh,
+    reportedAcceptanceFresh: acceptedFreshness.fresh && journal.freshForMigration !== false,
     spool: { receipts: receipts.length, bytes: spoolBytes },
     lastRetry: lastRetryObservation,
     lastDeliveryObservation: readDeliveryObservation(),
@@ -1375,6 +1466,17 @@ export async function runAgent({
 }
 async function main() {
   const command = process.argv[2];
+  if (command === "plan-reporting-origin" || command === "migrate-reporting-origin") {
+    const [from, to, nodeId, fingerprint, digest, confirmation] = process.argv.slice(3);
+    const expected = command === "plan-reporting-origin" ? 7 : 9;
+    if (process.argv.length !== expected) {
+      throw new Error("supply from, to, expected node ID, public fingerprint; migration also requires config SHA-256 and --confirm-destination-change");
+    }
+    const result = command === "plan-reporting-origin"
+      ? reportingMigrationPlan(from, to, nodeId, fingerprint)
+      : await migrateReportingOrigin(from, to, nodeId, fingerprint, digest, confirmation);
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`); return;
+  }
   if (command === "archive-network-evidence" || command === "prune-network-evidence") {
     const expectedArgs = command === "archive-network-evidence" ? 4 : 5;
     if (process.argv.length !== expectedArgs) throw new Error("supply an absolute private archive directory; pruning also requires --confirm-archived");

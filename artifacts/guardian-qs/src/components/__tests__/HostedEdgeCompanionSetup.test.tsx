@@ -19,7 +19,8 @@ describe("hosted Edge companion setup", () => {
     expect((screen.getByRole("button", { name: /download hosted presence helper/i }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/Unsigned operator helper/)).toBeTruthy();
     expect(screen.getByText(/does not change nginx/)).toBeTruthy();
-    expect(screen.getByText(/prepare --hub/).textContent).toContain("https://kojieai.com/api-server");
+    expect(screen.getByText(/prepare --hub/).textContent).toContain("https://guardianposse.com");
+    expect(screen.getByText(/prepare --hub/).textContent).not.toContain("/api-server");
   });
 
   it("downloads the authenticated helper without starting or changing any service", async () => {

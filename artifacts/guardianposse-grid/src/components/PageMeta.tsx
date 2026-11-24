@@ -6,7 +6,7 @@ interface PageMetaProps {
   path?: string;
 }
 
-const BASE = "https://kojie.works/guardianposse-grid";
+const BASE = "https://guardianposse.com/guardianposse-grid";
 const SITE = "Guardian Posse™";
 const DEFAULT_DESC =
   "Guardian Posse™ · Nucleus PCM^RTOS — critical infrastructure AI governance. Cryptographic chain-of-custody for DoD, OT/ICS, and regulated industries. 890+ inventions, 38 USPTO filings.";

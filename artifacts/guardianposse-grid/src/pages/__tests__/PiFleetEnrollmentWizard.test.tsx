@@ -233,6 +233,15 @@ describe("Add a Pi signed enrollment flow", () => {
 });
 
 describe("Pi agent API base", () => {
+  it("prefers Guardian Posse only for known cloud aliases, not local/customer/preview bases", () => {
+    for (const origin of ["https://guardianposse.com", "https://kojie.works", "https://kojieai.com"]) {
+      expect(enrollmentApiOrigin("/api/", origin)).toBe("https://guardianposse.com");
+    }
+    expect(enrollmentApiOrigin("/api/", "http://192.168.1.24:8080")).toBe("http://192.168.1.24:8080");
+    expect(enrollmentApiOrigin("/api/", "http://kojie.works")).toBe("http://kojie.works");
+    expect(enrollmentApiOrigin("/api/", "https://customer.example")).toBe("https://customer.example");
+    expect(enrollmentApiOrigin("/api-server/api/", "https://kojie.works")).toBe("https://kojie.works/api-server");
+  });
   it("removes the API segment that the agent appends, preserving preview routing", () => {
     expect(enrollmentApiOrigin("/api/", "https://example.com")).toBe("https://example.com");
     expect(enrollmentApiOrigin("/api-server/api/", "https://preview.example")).toBe("https://preview.example/api-server");

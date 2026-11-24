@@ -26,6 +26,18 @@ credentials, historical records, local Hub destinations and authentication
 ownership. Verify direct authenticated reporting at the new hostname before
 switching installed devices; a website alias alone does not prove this.
 
+Retained setup and receipt retries keep their original destination. Treat a
+default-address change, a signed receipt and new-host acceptance as separate
+facts; a cached acknowledgement from an earlier destination is historical.
+
+**Why:** The receipt signature binds the source content, not the HTTP hostname.
+An alias can route correctly while an installed identity still lacks admission
+or the intended owner binding on the new reporting path.
+
+**How to apply:** Require explicit same-key destination changes, preserve exact
+retry bytes and rollback, and require fresh destination-bound acknowledgement
+plus independent owner readback before calling a device migrated.
+
 The operator separately confirmed **guardianposse.com** as the intended live
 Clerk domain during the external-credential cutover.
 

@@ -33,6 +33,7 @@ import VerigateOperationalEvidenceCard from "./VerigateOperationalEvidenceCard";
 import { HubEdgePresence } from "./HubEdgePresence";
 import { PiOperationsBridge } from "@/components/PiOperationsBridge";
 import { OfficeFleetTelemetry } from "./OfficeFleetTelemetry";
+import { preferredCloudReportingBase } from "@workspace/brand-tokens/cloud-reporting";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -512,7 +513,7 @@ export function enrollmentApiOrigin(apiBase = API_BASE, origin = window.location
     throw new Error("Unexpected enrollment API mount path");
   }
   apiPath.pathname = apiPath.pathname.replace(/\/api\/?$/, "") || "/";
-  return apiPath.toString().replace(/\/$/, "");
+  return preferredCloudReportingBase(apiPath.toString().replace(/\/$/, ""));
 }
 
 export function safeEnrollmentApiUrl(value: string): string | null {

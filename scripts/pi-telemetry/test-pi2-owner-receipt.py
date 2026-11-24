@@ -67,7 +67,7 @@ class ReceiptTests(unittest.TestCase):
                 result["signature"] = check.base64.b64encode(b"x" * 64).decode()
             return {"receipt": result, "receiptHash": check.receipt_hash(result)}
         self.crypto = self.stack.enter_context(patch.object(check, "crypto_operation", side_effect=crypto))
-        def receiver(wire):
+        def receiver(wire, api=stage.API):
             # Network attempt occurs only after exact bytes + pending intent are fsynced.
             journal = json.loads((self.directory / "one-shot-receipt.json").read_text())
             self.assertEqual(journal["phase"], "POST_OUTCOME_PENDING")
@@ -231,7 +231,7 @@ class ReceiptTests(unittest.TestCase):
 
     def test_mismatched_confirmation_retains_original_receipt(self):
         self.environment()
-        self.send.side_effect = lambda wire: {"ok": True, "receipt": {"accepted": True}}
+        self.send.side_effect = lambda wire, api: {"ok": True, "receipt": {"accepted": True}}
         result = self.run_check()
         self.assertEqual(result["status"], "RETAINED_RECEIPT_REVIEW_REQUIRED")
         journal = json.loads((self.directory / "one-shot-receipt.json").read_text())
@@ -300,10 +300,25 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(factory.call_args.args[0].proxies, {})
         self.assertIsNone(factory.call_args.args[1].redirect_request(None))
         request = factory.return_value.open.call_args.args[0]
-        self.assertEqual(request.full_url, "https://kojie.works/api/telemetry/ingest")
+        self.assertEqual(request.full_url, "https://guardianposse.com/api/telemetry/ingest")
         self.assertEqual(request.data, b'{"metadata":"fixture"}\n')
         self.assertIsNone(request.get_header("Authorization"))
         self.assertEqual(factory.return_value.open.call_args.kwargs["timeout"], 15)
+
+    def test_retained_legacy_stage_readback_and_exact_retry_keep_legacy_destination(self):
+        self.environment()
+        config = json.loads((self.directory / "agent.json").read_text())
+        config["apiBaseUrl"] = stage.LEGACY_API
+        self.write("agent.json", config)
+        self.assertEqual(check.execute(inspect=True, node=NODE, fingerprint=FINGERPRINT)["status"], "INSPECTION_PASSED")
+        receiver = self.send.side_effect
+        self.send.side_effect = TimeoutError()
+        self.run_check()
+        original = self.send.call_args.args[0]
+        self.send.side_effect = receiver
+        result = check.execute(retry=True, node=NODE, fingerprint=FINGERPRINT)
+        self.assertEqual(result["status"], "ACKNOWLEDGED_AWAITING_READBACK")
+        self.assertEqual(self.send.call_args.args, (original, stage.LEGACY_API))
 
     def test_real_crypto_matches_actual_receiver_verifier(self):
         node, pnpm = shutil.which("node"), shutil.which("pnpm")

@@ -1,4 +1,5 @@
 import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
+import { preferredCloudReportingBase } from "../lib/cloudReporting.js";
 /**
  * KOJIE HUB — Personal Command Center
  * Super-admin tier gated to James "Kojie" Collins' three email addresses.
@@ -244,7 +245,7 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, async (req: Request, res: R
   // Derive the public base from the request so scripts work in both dev and prod
   const proto = req.headers["x-forwarded-proto"] ?? "https";
   const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
-  const gpBase = `${proto}://${host}`;
+  const gpBase = preferredCloudReportingBase(`${proto}://${host}`);
 
   // ── Resolve legacy alias targets to their canonical names ────────────────
   // These aliases appear in the allowed[] list for backward compatibility.

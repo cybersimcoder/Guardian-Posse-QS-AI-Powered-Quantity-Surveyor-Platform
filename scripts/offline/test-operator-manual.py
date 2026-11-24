@@ -27,6 +27,16 @@ class OperatorManualTests(unittest.TestCase):
         ]:
             self.assertIn(phrase, self.text)
 
+    def test_cloud_reporting_work_instruction_is_assembled_with_live_gates(self):
+        for phrase in [
+            "WI-CLOUD-01", "https://guardianposse.com", "source prepared; live cutover NOT READY",
+            "plan-reporting-origin", "--confirm-destination-change",
+            "cached old-host", "do not reinstall to force migration",
+            "Authenticated guardianposse.com device admission: **NOT VERIFIED**",
+        ]:
+            self.assertIn(phrase, self.text)
+        self.assertNotIn("{{CLOUD_REPORTING_DOMAIN_MIGRATION}}", self.text)
+
     def test_controlled_restart_handoff_stays_scoped_and_requires_individual_authority(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-controlled-restart.cjs').instructions())"],

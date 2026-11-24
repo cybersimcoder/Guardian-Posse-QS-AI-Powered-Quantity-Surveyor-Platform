@@ -1236,7 +1236,7 @@ export default function Hub() {
       <SiteMeta
         title="Guardian Posse™ — Nuclear Waste Management"
         description="Software for nuclear operators, DOE contractors, and engineering teams: project inputs, technical analysis, human review, and traceable evidence. On-premises and air-gapped options depend on the installed package."
-        canonical="https://kojie.works/"
+        canonical="https://guardianposse.com/"
       />
 
 
