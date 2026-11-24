@@ -642,6 +642,7 @@ GUARDIAN_BUILD_MARKER="/|auth:${GP_AUTH_MODE}|operator:${GP_LOCAL_OPERATOR_ACCES
 if [ ! -f "$GUARDIAN_DIST" ] || [ "$(cat "$GUARDIAN_BASE_MARKER" 2>/dev/null)" != "$GUARDIAN_BUILD_MARKER" ]; then
   echo "Building Guardian QS (first run — this takes ~30 s)..."
   BASE_PATH="/" \
+  VITE_GP_GRID_PORT="5176" \
   VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
     pnpm --filter @workspace/guardian-qs run build
    GUARDIAN_BUILD_MARKER="/|auth:${GP_AUTH_MODE}|operator:${GP_LOCAL_OPERATOR_ACCESS}|source:$(_guardian_source_fingerprint)"
@@ -734,6 +735,7 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
         BASE_PATH="${_base}" \
         PORT="${_port}" \
         VITE_GP_GUARDIAN_PORT="${GUARDIAN_PORT}" \
+        VITE_GP_GRID_PORT="5176" \
         VITE_GP_GUARDIAN_BASE_PATH="/" \
         VITE_GP_AUTH_MODE="$GP_AUTH_MODE" \
         VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \

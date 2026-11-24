@@ -41,12 +41,15 @@ describe("existing local fleet-page data", () => {
       headers: { Authorization: "Bearer test-session" },
     }));
     expect(fetchMock.mock.calls.every(([, init]) => !init.method)).toBe(true);
+    expect(screen.getByText(/1 observed receipts/)).toBeTruthy();
+    expect(screen.getByTestId("telemetry-wave-status").textContent).toContain("Polling source");
   });
   it("empty owner scope does not claim hardware is off and never enrolls anything", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ...snapshot(), nodes: [] }) }));
     render(<LocalHubFleetView title="Live Pi Health" />);
     expect(await screen.findByText(/No signed Pi records are visible/)).toBeTruthy();
     expect(screen.getByText(/Do not reinstall or re-enroll/)).toBeTruthy();
+    expect(screen.getByTestId("telemetry-wave-empty")).toBeTruthy();
   });
   it("shows access denial rather than a fake empty healthy snapshot", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 403 }));
@@ -79,6 +82,7 @@ describe("existing local fleet-page data", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(screen.getByRole("log").children).toHaveLength(1);
+    expect(screen.getByText(/1 observed receipts/)).toBeTruthy();
     expect(fetchMock.mock.calls.every(([url]) => String(url).startsWith("/api-server/api/telemetry/hub-local/"))).toBe(true);
   });
   it("times out a stalled local read and retries without overlapping requests", async () => {
@@ -106,6 +110,8 @@ describe("existing local fleet-page data", () => {
     auth.userId = "owner-b";
     view.rerender(<LocalHubFleetView />);
     await waitFor(() => expect(screen.queryByText(/pi1-test/)).toBeNull());
+    expect(screen.queryByText(/1 observed receipts/)).toBeNull();
+    expect(screen.getByTestId("telemetry-wave-empty")).toBeTruthy();
     auth.isSignedIn = false;
     view.rerender(<LocalHubFleetView />);
     expect(screen.queryByText(/pi1-test/)).toBeNull();

@@ -519,13 +519,16 @@ const SEV_COLOR: Record<string, string> = {
   low: '#22C55E', info: '#94A3B8',
 };
 
-function PentestNodesPanel() {
+export function PentestNodesPanel() {
   const [findings,   setFindings]   = useState<PtFinding[]>([]);
   const [hkat,       setHkat]       = useState<PtHkat[]>([]);
   const [nodes,      setNodes]      = useState<PtNode[]>([]);
   const [loading,    setLoading]    = useState(false);
   const [lastUpdate, setLastUpdate] = useState<string | null>(null);
   const [bridgeUp,   setBridgeUp]   = useState<boolean | null>(null);
+  const [readError, setReadError] = useState<string | null>(null);
+  const [apiKey, setApiKey] = useState(() => localStorage.getItem('pentest_api_key') ?? '');
+  const readEpoch = useRef(0);
 
   // Dispatch form
   const [selNode,  setSelNode]   = useState('');
@@ -534,43 +537,64 @@ function PentestNodesPanel() {
   const [dBy,      setDBy]       = useState('spiderclaw-operator');
   const [sending,  setSending]   = useState(false);
   const [sendResult, setSendResult] = useState<string | null>(null);
+  const [campaignId, setCampaignId] = useState('');
+  const [targetHostname, setTargetHostname] = useState('');
 
   const CMDS = ['status_check','arp_harvest','ping_host','wifi_scan','l2_harvest','hak5_status','nmap_scan','pcap_start','pcap_stop','sharkjack_capture','bunny_run','create_engagement','loot_sync'];
 
   const fetchAll = useCallback(async () => {
+    const epoch = ++readEpoch.current;
+    setBridgeUp(null); setNodes([]); setFindings([]); setHkat([]); setLastUpdate(null);
+    if (!apiKey) { setReadError('Assessment credential required. Browser sign-in is not assessment authority. Sovereign Pi 1 enrollment is a separate owner-scoped source.'); return; }
     setLoading(true);
     try {
+      const options = { headers: { Authorization: `Bearer ${apiKey}` }, cache: 'no-store' as const,
+        signal: AbortSignal.timeout(12_000) };
       const [fr, nr] = await Promise.all([
-        fetch(`${API_BASE}nucleus/c2/pentest/findings?limit=30`),
-        fetch(`${API_BASE}nucleus/c2/pentest/nodes`),
+        fetch(`${API_BASE}nucleus/c2/pentest/findings?limit=30`, options),
+        fetch(`${API_BASE}nucleus/c2/pentest/nodes`, options),
       ]);
+      if (epoch !== readEpoch.current) return;
+      if (!fr.ok || !nr.ok) {
+        const status = !fr.ok ? fr.status : nr.status;
+        throw new Error(status === 401 || status === 403
+          ? 'Bridge authorization rejected. Check the existing commissioned pentest credential; do not re-enroll Pi 1.'
+          : `Bridge read unavailable (HTTP ${status}). Check Hub configuration, registration and database, then retry.`);
+      }
       if (fr.ok) {
-        const d = await fr.json() as { findings?: PtFinding[]; hkatEvents?: PtHkat[]; bridge?: { nodeGetterRegistered?: boolean } };
-        setFindings(d.findings ?? []);
-        setHkat(d.hkatEvents ?? []);
-        setBridgeUp(d.bridge?.nodeGetterRegistered ?? false);
+        const d = await fr.json() as { findings?: PtFinding[]; hkatEvents?: PtHkat[]; bridge?: { nodeGetterRegistered?: boolean; dispatchRegistered?: boolean } };
+        if (epoch !== readEpoch.current) return;
+        if (!Array.isArray(d.findings) || !Array.isArray(d.hkatEvents) || !d.bridge) throw new Error('Invalid findings response.');
+        setFindings(d.findings);
+        setHkat(d.hkatEvents);
+        setBridgeUp(d.bridge.nodeGetterRegistered === true && d.bridge.dispatchRegistered === true);
       }
       if (nr.ok) {
         const d = await nr.json() as { nodes?: PtNode[] };
-        setNodes(d.nodes ?? []);
-        if (!selNode && d.nodes?.length) setSelNode(d.nodes[0]!.nodeId);
+        if (epoch !== readEpoch.current) return;
+        if (!Array.isArray(d.nodes)) throw new Error('Invalid registry response.');
+        setNodes(d.nodes);
+        setSelNode(previous => previous || d.nodes?.[0]?.nodeId || '');
       }
+      setReadError(null);
       setLastUpdate(new Date().toLocaleTimeString());
-    } catch { /* bridge not reachable yet — show offline state */ }
-    finally { setLoading(false); }
-  }, [selNode]);
+    } catch (error) {
+      if (epoch === readEpoch.current) { setBridgeUp(null); setReadError(error instanceof Error ? error.message : 'Bridge transport failed; retry.'); }
+    }
+    finally { if (epoch === readEpoch.current) setLoading(false); }
+  }, [apiKey]);
 
   useEffect(() => {
     void fetchAll();
     const id = setInterval(() => void fetchAll(), 10_000);
-    return () => clearInterval(id);
+    return () => { clearInterval(id); readEpoch.current++; };
   }, [fetchAll]);
 
   const dispatch = async () => {
-    if (!selNode || !engId) return;
+    if (!selNode || !engId || !campaignId || !targetHostname || !apiKey) return;
     setSending(true); setSendResult(null);
     // Read the PENTEST_API_KEY from localStorage — shared with PentestHub session
-    const pentestKey = localStorage.getItem('pentest_api_key') ?? '';
+    const pentestKey = apiKey;
     try {
       const r = await fetch(`${API_BASE}nucleus/c2/pentest/dispatch`, {
         method: 'POST',
@@ -578,7 +602,7 @@ function PentestNodesPanel() {
           'Content-Type': 'application/json',
           ...(pentestKey ? { Authorization: `Bearer ${pentestKey}` } : {}),
         },
-        body: JSON.stringify({ nodeId: selNode, engagementId: engId, command: cmd, dispatchedBy: dBy }),
+        body: JSON.stringify({ nodeId: selNode, engagementId: engId, command: cmd, dispatchedBy: dBy, campaignId, targetHostname }),
       });
       const d = await r.json() as { ok?: boolean; cmdId?: string; error?: string };
       setSendResult(d.ok ? `✓ Queued — ${d.cmdId ?? ''}` : `✗ ${d.error ?? 'Failed'}`);
@@ -589,7 +613,7 @@ function PentestNodesPanel() {
   };
 
   return (
-    <section className="py-12 px-6" style={{ background: 'linear-gradient(180deg, #04030a 0%, #060509 100%)' }}>
+    <section id="pentest-c2" className="py-12 px-6" style={{ background: 'linear-gradient(180deg, #04030a 0%, #060509 100%)' }}>
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div className="flex items-end justify-between mb-6 flex-wrap gap-3">
@@ -602,7 +626,7 @@ function PentestNodesPanel() {
               Pen Testing Nodes — SpiderClaw C2
             </h2>
             <p className="text-sm text-zinc-400 mt-1">
-              Live recon findings and HAK5 attach events forwarded from all Pi nodes into the SpiderClaw C2 console
+              Authorized assessment registry. Not Sovereign Pi 1 signed enrollment; registration does not prove physical reporting.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -610,7 +634,7 @@ function PentestNodesPanel() {
               <div className="flex items-center gap-1.5 text-[10px] font-mono px-2 py-1 rounded border"
                 style={{ borderColor: bridgeUp ? '#22C55E44' : '#FF3B3B44', color: bridgeUp ? '#22C55E' : '#FF3B3B' }}>
                 <span className={`w-1.5 h-1.5 rounded-full ${bridgeUp ? 'bg-emerald-400 animate-pulse' : 'bg-red-500'}`} />
-                BRIDGE {bridgeUp ? 'ACTIVE' : 'STANDBY'}
+                {bridgeUp ? 'HANDLERS REGISTERED' : 'BRIDGE UNAVAILABLE'}
               </div>
             )}
             {lastUpdate && <span className="text-[10px] font-mono text-zinc-600">updated {lastUpdate}</span>}
@@ -620,6 +644,13 @@ function PentestNodesPanel() {
             </button>
           </div>
         </div>
+        <label className="block text-xs mb-3">Existing commissioned assessment credential
+          <input type="password" value={apiKey} autoComplete="off" className="block border bg-zinc-900 p-2"
+            onChange={event => { const key = event.target.value; setApiKey(key);
+              if (key) localStorage.setItem('pentest_api_key', key); else localStorage.removeItem('pentest_api_key'); }} />
+        </label>
+        {readError && <p role="alert" className="text-amber-300 text-sm mb-4">{readError}</p>}
+        <p className="text-xs text-zinc-400 mb-4">Findings are process-local and reset after restart. Use the existing Mac Hub owner-scoped fleet for Pi 1; no identity or cloud enrollment is adopted here.</p>
 
         <div className="grid lg:grid-cols-3 gap-5">
 
@@ -629,11 +660,11 @@ function PentestNodesPanel() {
             <div className="rounded-xl border border-zinc-800/60 bg-zinc-950/60 p-4">
               <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-zinc-500 mb-3 flex items-center gap-1.5">
                 <Radio className="w-3 h-3" /> Registered Nodes
-                <span className="ml-auto text-zinc-600">{nodes.length} total</span>
+                <span className="ml-auto text-zinc-600">{readError || !lastUpdate ? 'Unknown' : `${nodes.length} total`}</span>
               </div>
               {nodes.length === 0 ? (
                 <p className="text-zinc-600 text-xs text-center py-4">
-                  No nodes yet — install the Pi agent and set PENTEST_API_KEY
+                  {readError || !lastUpdate ? 'No current authorized registry read.' : 'No assessment nodes in this authorized registry. This is not evidence that Pi 1 enrollment is absent.'}
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -667,6 +698,11 @@ function PentestNodesPanel() {
                 <Terminal className="w-3 h-3" /> SpiderClaw Dispatch
               </div>
               <div className="space-y-2">
+                <input aria-label="Approved campaign ID" value={campaignId} onChange={e => setCampaignId(e.target.value)}
+                  placeholder="Existing approved campaign ID" className="w-full bg-zinc-900 border p-2 text-xs" />
+                <input aria-label="Authorized target hostname" value={targetHostname} onChange={e => setTargetHostname(e.target.value)}
+                  placeholder="Exact authorized target hostname" className="w-full bg-zinc-900 border p-2 text-xs" />
+                <p className="text-xs text-amber-300">A current approved campaign, exact target and assessment node membership are required. Telemetry is not command authority.</p>
                 <input value={engId} onChange={e => setEngId(e.target.value)}
                   placeholder="Engagement ID (e.g. ENG-001)"
                   className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-violet-600" />
@@ -677,7 +713,7 @@ function PentestNodesPanel() {
                 <input value={dBy} onChange={e => setDBy(e.target.value)}
                   className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-mono text-zinc-200 focus:outline-none focus:border-violet-600" />
                 <button onClick={() => void dispatch()}
-                  disabled={sending || !selNode || !engId}
+                  disabled={sending || !selNode || !engId || !campaignId || !targetHostname || !apiKey}
                   className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors">
                   <Zap className="w-3 h-3" />
                   {sending ? 'Sending…' : `Dispatch → ${selNode || 'select a node'}`}

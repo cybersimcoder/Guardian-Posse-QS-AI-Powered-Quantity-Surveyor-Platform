@@ -10,6 +10,7 @@ import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const DEFAULTS = {
   sovereign: { nodeId: "pi1-sovereign", role: "sovereign", label: "Sovereign Pi" },
@@ -27,6 +28,7 @@ const surveyFile = path.join(surveyDirectory, "measurements.json");
 const keyFile = path.join(root, "identity-ed25519.pem");
 const stateFile = path.join(root, "chain.json");
 const spool = path.join(root, "spool");
+const deliveryFile = path.join(root, "delivery.json");
 const sendLockFile = path.join(root, "sendOnce.lock");
 const sendLockRecoveryFile = path.join(root, "sendOnce.lock-recovery");
 const SEND_LOCK_WAIT_MS = 30_000;
@@ -938,27 +940,58 @@ export function retryDelayMs(error, consecutiveFailures) {
   const exponent = Math.max(0, Math.min(20, consecutiveFailures - 1));
   return Math.min(MAX_RETRY_DELAY_MS, MIN_RETRY_DELAY_MS * (2 ** exponent));
 }
+/** Bounded historical diagnostics, never credentials, peer text or authority. */
+export function deliveryFailure(error) {
+  return {
+    category: error instanceof SpoolCapacityError ? "spool_capacity" :
+      ([401, 403].includes(error?.status) ? "authentication_rejected" :
+      (isNetworkFailure(error) ? "transport_unavailable" :
+      (error?.name === "ApiResponseError" ? "hub_rejected" : "local_or_unverified_response"))),
+    httpStatus: Number.isInteger(error?.status) && error.status >= 100 && error.status <= 599 ? error.status : null,
+  };
+}
+export function recordDeliveryObservation(observation) {
+  safeDir(root);
+  atomic(deliveryFile, `${JSON.stringify(observation)}\n`);
+}
+export function readDeliveryObservation() {
+  if (!fs.existsSync(deliveryFile)) return null;
+  if (fs.lstatSync(deliveryFile).size > 4096) throw new Error("delivery observation exceeds read bound");
+  const observation = JSON.parse(readProtected(deliveryFile));
+  if (observation?.format !== "GP-PI-DELIVERY-DIAGNOSTIC-v1") throw new Error("invalid delivery observation");
+  return observation;
+}
 export async function runLoop({
   send = sendOnce,
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
   log = message => process.stderr.write(`${message}\n`),
   shouldStop = () => false,
+  observe = recordDeliveryObservation,
 } = {}) {
   let consecutiveNetworkFailures = 0;
+  const record = observation => {
+    try { observe({ format: "GP-PI-DELIVERY-DIAGNOSTIC-v1", ...observation }); }
+    catch { log("pi-fleet-agent: delivery diagnostics unavailable; telemetry remains independent"); }
+  };
   while (!shouldStop()) {
+    const attemptedAt = new Date().toISOString();
+    record({ attemptedAt, outcome: "attempt_started", processId: process.pid });
     try {
       await send();
       consecutiveNetworkFailures = 0;
+      lastRetryObservation = null;
+      record({ attemptedAt, completedAt: new Date().toISOString(), outcome: "send_completed",
+        interpretation: "locally_checked_response_not_independent_hub_readback" });
       await sleep(HEARTBEAT_INTERVAL_MS);
     } catch (error) {
       consecutiveNetworkFailures = isNetworkFailure(error) ? consecutiveNetworkFailures + 1 : 0;
       lastRetryObservation = {
         observedAt: new Date().toISOString(),
-        category: error instanceof SpoolCapacityError ? "spool_capacity" :
-          (isNetworkFailure(error) ? "network" :
-            (error?.name === "ApiResponseError" ? "hub_rejected_or_unverified" : "local_error")),
+        ...deliveryFailure(error),
         retryInMs: retryDelayMs(error, consecutiveNetworkFailures),
       };
+      record({ attemptedAt, outcome: "retry_scheduled", ...lastRetryObservation,
+        nextAttemptAt: new Date(Date.now() + lastRetryObservation.retryInMs).toISOString() });
       log(`pi-fleet-agent: heartbeat failed: ${error instanceof Error ? error.message : "unknown error"}`);
       await sleep(lastRetryObservation.retryInMs);
     }
@@ -1006,6 +1039,9 @@ export function identityStatus() {
   const heartbeat = heartbeatFreshness(lastAcceptedHeartbeat);
   return {
     nodeId: c.nodeId, role: c.role, label: c.label, homeId: c.homeId ?? null,
+    configuredDestination: new URL(c.apiBaseUrl).origin + new URL(c.apiBaseUrl).pathname,
+    installedAgentSha256: crypto.createHash("sha256").update(fs.readFileSync(fileURLToPath(import.meta.url))).digest("hex"),
+    lastDeliveryObservation: readDeliveryObservation(),
     keyId: c.keyId || null, publicKeyFingerprintSha256: fingerprint,
     privateKeyPresent, localEnrollmentConfigured: c.enrolled === true && !!c.keyId,
     lastAcceptedHeartbeat,
@@ -1165,6 +1201,7 @@ export function localEvidenceStatus(now = Date.now()) {
     reportedAcceptanceFresh: acceptedFreshness.fresh,
     spool: { receipts: receipts.length, bytes: spoolBytes },
     lastRetry: lastRetryObservation,
+    lastDeliveryObservation: readDeliveryObservation(),
     network,
     governance: {
       activeActionsAuthorized: false,

@@ -8,6 +8,7 @@ import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import { HubEdgeActivity } from "@/components/HubEdgeActivity";
 import { GlobalFleetPanel } from "@/components/GlobalFleetPanel";
+import { TelemetryWaveform } from "@/components/TelemetryWaveform";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 import {
   Cpu, Radio, Server, Wifi, WifiOff, Activity,
@@ -423,7 +424,7 @@ function CloudPiTelemetry() {
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-xs">
               {sseStatus === "connected"
-                ? <><Wifi className="w-3.5 h-3.5 text-emerald-400" /><span className="text-emerald-400">Live</span></>
+                ? <><Wifi className="w-3.5 h-3.5 text-cyan-300" /><span className="text-cyan-300">Stream connected</span></>
                 : sseStatus === "connecting"
                   ? <><RefreshCw className="w-3.5 h-3.5 text-amber-400 animate-spin" /><span className="text-amber-400">Connecting</span></>
                   : <><WifiOff className="w-3.5 h-3.5 text-red-400" /><span className="text-red-400">Disconnected</span></>
@@ -796,17 +797,20 @@ function CloudPiTelemetry() {
             </p>
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-mono uppercase tracking-widest text-slate-400">
-                Live Telemetry Stream {sseStatus === "connected" && <span className="text-emerald-400 ml-2">● LIVE</span>}
+                Live Telemetry Stream
               </h2>
               <span className="text-xs text-slate-500">{allStream.length} packets buffered</span>
             </div>
+            <TelemetryWaveform transport={sseStatus} samples={[
+              ...currentPackets, ...livePackets,
+            ].map(packet => ({ id: packet.id, nodeId: packet.node_id, receivedAt: packet.received_at }))} />
             <div ref={streamRef}
               className="bg-[#060B14] border border-white/10 rounded-xl h-[560px] overflow-y-auto font-mono text-[11px] p-4 space-y-2">
               {allStream.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-slate-600 gap-3">
                   <Activity className="w-8 h-8" />
                   <p>Waiting for telemetry packets…</p>
-                  <p className="text-[10px]">Install the field agent on Pi #1 to start the stream.</p>
+                  <p className="text-[10px]">Check the current source and read permissions. An empty view is not a reason to reinstall or re-enroll Pi 1.</p>
                 </div>
                 ) : allStream.map((pkt, i) => (
                 <div key={`${pkt.id}-${i}`}

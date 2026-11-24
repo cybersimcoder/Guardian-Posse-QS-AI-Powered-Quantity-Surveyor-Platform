@@ -5,6 +5,7 @@ import { localReceiptStatus, parseLocalSignedFleet, type LocalSignedFleet } from
 import { mergeLocalReceiptFeed, type LocalReceiptFeed } from "@/lib/localReceiptFeed";
 import { LocalHubAccountPanel } from "./LocalHubAccountPanel";
 import { LocalLanDiscoveryPanel } from "./LocalLanDiscoveryPanel";
+import { TelemetryWaveform } from "./TelemetryWaveform";
 
 /** Same fleet pages, local owner-scoped receipt source; no HCC command authority. */
 export function LocalHubFleetView({ title = "Fleet Live", embedded = false }: { title?: string; embedded?: boolean }) {
@@ -93,6 +94,11 @@ export function LocalHubFleetView({ title = "Fleet Live", embedded = false }: { 
       {isSignedIn && apiSessionStatus === "ready" && <section aria-label="Local Pi receipt feed" className="rounded-xl border border-white/15 p-4 space-y-3">
         <h2 className="text-lg font-semibold">Local Pi receipt feed</h2>
         <p className="text-xs text-slate-400">Read-only observations of the latest accepted receipt per node, polled from this Hub every 10 seconds. At most 50 distinct receipts are kept in this browser session. Intermediate receipts between polls may be absent; this is not the complete audit journal. Historical entries do not establish current reporting.</p>
+        <TelemetryWaveform key={`${userId}:${feed?.hubId ?? ""}`} sampled
+          transport={!error && snapshotFresh ? "polling" : "disconnected"}
+          samples={feed && feed.owner === userId ? feed.observations.map(item => ({
+            id: `${item.keyId}:${item.receiptHash}`, nodeId: item.nodeId, receivedAt: item.lastReceivedAt ?? "",
+          })) : []} />
         <p role="status">{error ? "Local source unavailable — reporting unknown; retained observations below are historical."
           : loading ? "Reading local receipt source…" : snapshotFresh ? "Local source refreshed. Check each node’s receipt freshness above."
           : "No current local snapshot — reporting unknown."}</p>

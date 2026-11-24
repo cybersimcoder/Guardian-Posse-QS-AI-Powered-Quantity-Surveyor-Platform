@@ -4852,6 +4852,93 @@ fresh owner-bound Hub evidence. Local observation is not Hub admission.
 **Stop:** missing key, stale replay, wrong owner/role or full evidence storage.
 Do not reinstall, reenroll, delete spool or change network settings.
 
+### Recover the existing Pi 1 connection without replacing enrollment
+
+This is the canonical SpiderClaw/Pi 1 recovery procedure. It uses the maintained
+fleet agent and its existing native supervisor, not another installer or startup
+stack. Perform status reads only on the approved physical Pi and existing Mac
+Hub. A cloud workspace cannot witness their service state or local custody.
+Do not repeat enrollment details or copy private configuration, keys, tickets
+or connection strings into chat.
+
+1. **Separate the sources.** Cybersecurity → Pen Testing Hub → SpiderClaw C2
+   is the authorized assessment bridge. Its key is not Pi 1 enrollment.
+   “Handlers registered” means handlers exist, not that a Pi is connected.
+   An empty assessment registry says nothing about Sovereign Pi 1.
+   Bridge findings/attach buffers reset on API restart; they are not a durable
+   evidence archive. Use the existing owner-scoped Composer fleet with the
+   **Mac Hub source**, not the cloud source, to inspect retained Pi 1 identity.
+2. **Read existing custody.** On the existing Mac Hub, use its current authorized
+   owner session to read `/api/telemetry/hub-local/signed-fleet/mine`.
+   Keep the returned Hub ID, public node/key references, receipt hash, sequence,
+   signed issue time and receiver acceptance time. A 401 is missing/rejected
+   session authority; a 403 is an unsupported owner binding; a 409 means this
+   is not the Mac source; a 503 can mean missing local database or Hub identity.
+   These failures are **not** absent enrollment. Do not join a cloud account
+   to a local account by email, IP, MAC or discovery name. An authorized empty
+   response means no enrollment in that exact owner/source only. Revoked,
+   enrolled without reporting, stale and fresh verified records remain distinct.
+3. **Read the Pi without changing it.** Run WI-PI1-01 above. With the updated
+   maintained agent, `identity-status` additionally reports the configured
+   destination, installed agent SHA-256 and last delivery observation.
+   The build hash identifies bytes, not release qualification. Compare the
+   public signing fingerprint and approved destination with the retained Hub
+   record. Do not change an address just because mDNS/DHCP advertises another.
+   Existing HTTP LAN transport does not authenticate the Hub; preserve its
+   binding for diagnosis and require independently authenticated Hub readback.
+   If the installed destination is a hosted service rather than the Mac Hub,
+   check that exact receiver before attributing local absence to an agent
+   failure. An independently verified signature and matching receiver receipt
+   establish only that receipt's delivery there. A legacy record with no owner
+   or deployment binding must not be silently assigned to the current browser
+   account or copied into Mac custody. Likewise, `setupComplete: false` describes
+   local platform accounts only; it does not establish loss of historical SSO
+   accounts or authorize first-administrator setup. Locate the retained Mac
+   runtime and account store before changing identities or destinations.
+4. **Locate the stopped stage.** Read the commissioned unit's non-secret
+   supervisor properties (never print its environment):
+
+   ```sh
+   sudo systemctl show pi-fleet-agent.service --property=ActiveState,SubState,UnitFileState,Result,ExecMainStatus,NRestarts,ActiveEnterTimestamp
+   ```
+
+   The delivery observation is historical, retained across agent restart.
+   `attempt_started` without completion may mean interruption, not acceptance.
+   `authentication_rejected` is not a transport outage or proof of revocation;
+   verify revocation only in owner-scoped Hub custody. `transport_unavailable`
+   retries with bounded backoff (30 seconds through five minutes).
+   Other rejection, local/unverified response and spool-capacity failures need
+   operator investigation. No diagnostic clears the spool, rotates a key,
+   substitutes a new Hub or authorizes commands. A missing diagnostic on an
+   older build is an evidence gap, not a failed enrollment.
+5. **Approve installed changes separately.** If a source-only repair must be
+   installed, obtain target-specific approval, identify the exact approved
+   release bytes and use the existing maintained installer, which preserves
+   enrolled keys, destination and spool. Stop on identity/destination conflict;
+   do not create a competing unit or run installation in the cloud workspace.
+6. **Witness physical recovery only during an approved disruption window.**
+   Record a baseline fresh signed receipt and owner-scoped acceptance first.
+   With explicit approval for each target, test the commissioned Pi agent
+   service restart, the existing Mac Hub API service restart, a Pi reboot and
+   a temporary outage of that Hub service. Keep the original supervisor and
+   destination. After each case, allow the bounded retry interval, retain the
+   same public fingerprint, require continuity through queued exact receipt
+   replay, then require a **newly issued** fresh signed receipt and owner-scoped
+   Mac Hub acceptance. Receipt arrival alone is not fresh presence.
+
+| Acceptance case | Required retained observation | Without physical access/approval |
+|---|---|---|
+| Baseline | Installed build/destination, native unit state, attempt and fresh signed Hub readback | BLOCKED |
+| Pi service restart | Same key, replay continuity and newly issued accepted receipt | NOT PERFORMED |
+| Hub service restart | Rejection/retry history and restored owner-scoped acceptance | NOT PERFORMED |
+| Pi reboot | Native boot supervision, same key/spool and fresh accepted receipt | NOT PERFORMED |
+| Temporary Hub outage | Bounded retry, no credential/destination change, exact replay then fresh acceptance | NOT PERFORMED |
+
+Do not mark the physical connection fixed from source tests, a service's
+restart policy, a cached acknowledgement, bridge health or discovery hints.
+Keep Pi 2, active scans, capture, network/router settings and containment out
+of this recovery operation.
+
 ## WI-PI2-01 — Check assessment readiness without starting a scan
 
 **Host:** physical Pi 2. **Authority:** delegated readiness checks.
