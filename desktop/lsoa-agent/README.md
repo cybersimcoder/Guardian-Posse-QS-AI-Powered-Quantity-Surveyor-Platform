@@ -237,3 +237,44 @@ unchanged until the separate post-training review, exact Ollama import
 digest check, rollback test and operator approval have been completed.
 An actual MLX run and signed/notarized app release require an Apple Silicon
 Mac and cannot be certified by this Linux workspace.
+### Approved test connectors
+
+Jacob’s **Approved test connectors** panel is native-only. It does not inherit
+permission from model advice, Hub relay credentials, or web dry-run receipts.
+Destinations and request drafts are held in memory for this window session,
+not written to config files. The Governor keeps a keyed local receipt with
+hashes and limited outcome metadata; it does not retain the webhook URL or
+the remote response. Disconnect clears local configuration, invalidates
+pending approval, and attempts to abort in-flight requests. It cannot undo
+external requests already sent.
+
+- **Zapier:** Use your own isolated [Webhooks by Zapier Catch Hook](https://zapier.com/apps/webhook/integrations)
+  test Zap with no production actions. Paste the URL only into Jacob’s masked
+  field, then review it in the local approval dialog. **Dry run** generates a
+  test-only JSON event with a unique event ID and sends nothing. **Review and
+  send** requires a fresh approval and consumes the draft, even on denial or
+  failure. HTTP status and bounded response text are displayed. A success
+  status confirms only acceptance at the HTTP endpoint. Confirm a downstream
+  run separately in Zapier run history using the event ID. On a timeout or
+  connection loss, delivery is unknown; check history before making a new draft.
+- **MCP:** Configure a server you control or independently trust, one reviewed
+  read-only tool, and exact flat, non-sensitive arguments. Jacob supports
+  credentialless [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports)
+  version `2025-03-26` with JSON responses over HTTPS or numeric loopback HTTP.
+  OAuth, SSE, stdio, paginated catalogs and legacy Hub JSON-RPC are not
+  supported. The approved catalog check verifies the named tool’s advertised
+  read-only hint and records the entry’s fingerprint but does not call it.
+  A separately approved read checks the fingerprint again before sending the
+  exact call. Hints are not a security guarantee; verify the server and tool
+  independently. Responses are displayed as text and never fed to a model or
+  used to authorize another action.
+
+**Qualification:** `pnpm --filter @workspace/lsoa-agent run build` followed by
+`pnpm --filter @workspace/lsoa-agent exec node --test test/connectors.test.mjs`
+checks the Governor and real loopback HTTP exchanges with a Zap fixture and
+an MCP fixture. This is not a live Zapier or native release qualification.
+For live acceptance, use an approved desktop build, a user-owned isolated Zap
+and independently reviewed test MCP server. Record the build, local action
+IDs, redacted HTTP result, matching test-only Zap run history and expected MCP
+result. Disconnect both and verify that the old requests cannot send. Do not
+share hook URLs, credentials, or raw customer output.

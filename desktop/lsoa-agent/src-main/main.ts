@@ -21,6 +21,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { NativeConnectors } from "./connectors";
 import { SpreadsheetWorkspace } from "./spreadsheet";
 import { readSpiderClawObservation } from "./spiderclaw-observation";
 import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
@@ -144,6 +146,7 @@ let mainWindow: BrowserWindow | null = null;
 let receiptWriteQueue: Promise<void> = Promise.resolve();
 const receiptChainQueue = new SerialReceiptQueue();
 const skills = createNativeSkillGovernance(() => paths().root);
+const connectors = new NativeConnectors(skills.runtime);
 const overwatch = createOverwatchService({ platform: process.platform,
   governObservation: async (id, effect) => (await skills.runtime.run(id, { platform: process.platform },
     async () => effect(), { observe: true })).value,
@@ -1050,6 +1053,27 @@ async function enrollSpiderClaw(payload: unknown) {
 }
 
 function installIpcHandlers(): void {
+  const connectorPage = pathToFileURL(path.join(__dirname, "renderer", "index.html")).href;
+  const connectorHandle = (action: string, handler: (...args: unknown[]) => unknown) => {
+    ipcMain.handle(`agent:connector:${action}`, (event, ...args: unknown[]) => {
+      if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== event.sender.mainFrame ||
+        event.senderFrame?.url !== connectorPage) {
+        throw new Error("Connector controls require the native app's main window.");
+      }
+      return handler(...args);
+    });
+  };
+  connectorHandle("status", () => connectors.status());
+  connectorHandle("configure", (kind, url, tool, args) => connectors.configure(kind, url, tool, args));
+  connectorHandle("dry-run", () => connectors.dryRun());
+  connectorHandle("send", id => connectors.send(id));
+  connectorHandle("discover", () => connectors.discover());
+  connectorHandle("read", id => connectors.read(id));
+  connectorHandle("disconnect", async kind => {
+    if (kind !== "mcp" && kind !== "zapier") throw new Error("Unknown connector.");
+    await confirmControl(`Disconnect ${kind === "mcp" ? "MCP" : "Zapier"} on this machine?`);
+    return connectors.disconnect(kind);
+  });
   const ipc = { handle: (channel: string, handler: Parameters<typeof ipcMain.handle>[1]) =>
     ipcMain.handle(channel, skills.govern(channel, handler)) };
   ipcMain.handle("agent:skills:status", () => skills.runtime.status());
@@ -1383,6 +1407,7 @@ async function createWindow(): Promise<void> {
   await mainWindow.loadFile(path.join(__dirname, "renderer", "index.html"));
   if (process.env.LSOA_DEV === "1") mainWindow.webContents.openDevTools({ mode: "detach" });
   mainWindow.on("closed", () => {
+    connectors.stop();
     mainWindow = null;
   });
 }
@@ -1393,6 +1418,7 @@ if (!gotLock) {
 } else {
   let quittingAfterTraining = false;
   app.on("before-quit", (event) => {
+    connectors.stop();
     overwatch.stopWatch();
     spreadsheet.clear();
     if (quittingAfterTraining || getTrainingStatus().phase !== "running") return;

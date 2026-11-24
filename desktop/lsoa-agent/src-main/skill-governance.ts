@@ -3,6 +3,10 @@ import fs from "node:fs/promises";
 import { constants } from "node:fs";
 import path from "node:path";
 
+export const APPROVAL_WINDOW_MS = 120_000;
+export type ApprovalRequest = { inputHash: string; byteCount: number; actionId: string; connectorReview?: string };
+const CONNECTOR_SKILLS = ["connector.configure", "connector.zapier.send", "connector.mcp.discover", "connector.mcp.read"];
+
 export const sha256 = (value: string | Buffer) => crypto.createHash("sha256").update(value).digest("hex");
 export function canonical(value: unknown): string {
   if (value === null || typeof value === "string" || typeof value === "boolean") return JSON.stringify(value);
@@ -37,6 +41,7 @@ export const SKILLS = [
   { id: "navigation.open", risk: "navigation", replayMode: "verify-only" },
   { id: "receipt.relay", risk: "metadata-relay", replayMode: "verify-only" },
   { id: "agent.heartbeat", risk: "metadata-relay", replayMode: "verify-only" },
+  ...CONNECTOR_SKILLS.map(id => ({ id, risk: "approved-connector", replayMode: "verify-only" })),
 ].map(skill => ({ ...skill, version: 1, hash: sha256(canonical({ ...skill, version: 1 })) }));
 
 type Event = {
@@ -48,7 +53,7 @@ type Event = {
 };
 type Options = {
   root: string; key: () => Promise<Buffer>; runtimeHash: () => Promise<string>;
-  authorize: (skillId: string, request?: { inputHash: string; byteCount: number; actionId: string }) => Promise<"retain" | "hash-only" | "deny">;
+  authorize: (skillId: string, request?: ApprovalRequest) => Promise<"retain" | "hash-only" | "deny">;
   now?: () => number;
 };
 const MAX_VALUE = 2 * 1024 * 1024, MAX_LEDGER = 32 * 1024 * 1024;
@@ -221,6 +226,9 @@ export class SkillGovernance {
     for (const job of this.active.values()) if (job.skillId === id) job.controller.abort();
     return this.control("stop", { skillId: id, effectsUndone: false });
   }
+  async recordConnectorDisconnect(kind: "zapier" | "mcp") {
+    return this.control("connector-disconnected-locally", { kind, effectsUndone: false });
+  }
   async setSkillEnabled(id: string, enabled: boolean) {
     if (!SKILLS.some(s => s.id === id) || typeof enabled !== "boolean") throw new Error("Exact known skill and boolean required.");
     await this.control("skill", { skillId: id, enabled });
@@ -231,10 +239,12 @@ export class SkillGovernance {
     return this.append({ actionId: id, skillId: "governance.control", skillHash: sha256("governance.control/v1"),
       runtimeHash: await this.options.runtimeHash(), phase: "control", inputHash: sha256(canonical(meta)), retained: false, meta: { control, ...meta } });
   }
-  async run<T>(id: string, input: unknown, effect: (context: { actionId: string; signal: AbortSignal }) => Promise<T>,
-    options: { observe?: boolean; forbidRetention?: boolean; configuredMetadata?: boolean } = {}): Promise<{ value: T; event: Event }> {
+  async run<T>(id: string, input: unknown, effect: (context: { actionId: string; signal: AbortSignal; assertAuthority: () => void }) => Promise<T>,
+     options: { observe?: boolean; forbidRetention?: boolean; configuredMetadata?: boolean;
+       connector?: { review: string; current: () => boolean; outcome?: (value: T) => Record<string, unknown> } } = {}): Promise<{ value: T; event: Event }> {
     const skill = SKILLS.find(s => s.id === id);
     if (!skill) throw new Error("Unregistered skill cannot execute.");
+    if (CONNECTOR_SKILLS.includes(id) !== !!options.connector) throw new Error("Exact native connector review is required.");
     if (options.observe && skill.risk !== "read-only") throw new Error("Standing observation authority is read-only.");
     if (options.configuredMetadata && !["receipt.relay", "agent.heartbeat"].includes(id)) throw new Error("Configured metadata authority cannot run other skills.");
     const serialized = bytes(input), frozen = JSON.parse(serialized), jobId = crypto.randomUUID();
@@ -242,22 +252,30 @@ export class SkillGovernance {
     if (this.currentRuntime && this.currentRuntime !== runtimeHash) throw new Error("Loaded native runtime changed; restart and qualify the exact artifact.");
     this.currentRuntime = runtimeHash;
     const common = { actionId: jobId, skillId: id, skillHash: skill.hash, runtimeHash, inputHash };
-    let policy = this.policy(await this.records());
+    const revision = (history: Event[]) => history.filter(r => r.phase === "control" &&
+      (r.meta?.control === "paused" || r.meta?.skillId === id)).at(-1)?.seq ?? 0;
+    const initial = await this.records(), policyRevision = revision(initial);
+    const current = (rows: Event[]) => !options.connector ||
+      (revision(rows) === policyRevision && options.connector.current());
+    let policy = this.policy(initial);
     if (policy.paused || policy.disabled.has(id)) {
       await this.append({ ...common, phase: "denied", retained: false, meta: { reason: "paused-or-revoked" } });
-      throw new Error("Action denied: agent paused or skill revoked.");
+      throw new Error(`Action denied: agent paused or skill revoked.${options.connector ? ` Local receipt: ${jobId}` : ""}`);
     }
     const admittedAt = this.now();
     const approval = options.observe || options.configuredMetadata ? "hash-only" : await this.options.authorize(id,
-      { inputHash, byteCount: Buffer.byteLength(serialized), actionId: jobId });
+      { inputHash, byteCount: Buffer.byteLength(serialized), actionId: jobId,
+        ...(options.connector ? { connectorReview: options.connector.review } : {}) });
     // Authority is rechecked after the native consent dialog, never inferred from renderer data.
-    policy = this.policy(await this.records());
-    if (approval === "deny" || this.now() - admittedAt > 120_000 || policy.paused || policy.disabled.has(id)) {
+    const afterApproval = await this.records();
+    policy = this.policy(afterApproval);
+    if (approval === "deny" || this.now() - admittedAt >= APPROVAL_WINDOW_MS || policy.paused || policy.disabled.has(id) || !current(afterApproval)) {
       await this.append({ ...common, phase: "denied", retained: false, meta: { reason: "approval-denied-expired-or-revoked" } });
-      throw new Error("Action authorization was denied, expired or revoked.");
+      throw new Error(options.connector ? `Connector approval was denied, expired, revoked or changed. Local receipt: ${jobId}`
+        : "Action authorization was denied, expired or revoked.");
     }
     if (await this.options.runtimeHash() !== runtimeHash) throw new Error("Native artifact changed during approval.");
-    const retained = approval === "retain" && !options.forbidRetention && !options.configuredMetadata;
+    const retained = approval === "retain" && !options.forbidRetention && !options.configuredMetadata && !options.connector;
     const expiresAt = new Date(this.now() + DAY).toISOString();
     const controller = new AbortController();
     const exclusive = (skillId: string) => !["read-only", "metadata-relay"].includes(SKILLS.find(s => s.id === skillId)!.risk);
@@ -275,13 +293,19 @@ export class SkillGovernance {
         await syncDirectory(this.options.root);
       }
       await this.append({ ...common, phase: "admitted", retained, ...(retained ? { expiresAt } : {}),
-        meta: { authority: options.observe ? "bounded-standing-read-only" : options.configuredMetadata ? "existing-opted-in-metadata-connection" : "native-explicit-consent", identity: "installation-operator",
+         meta: { authority: options.observe ? "bounded-standing-read-only" : options.configuredMetadata ? "existing-opted-in-metadata-connection" : "native-explicit-consent", identity: "installation-operator",
           replay: skill.replayMode, retentionMs: retained ? DAY : 0,
           ...(id === "local.chat" && typeof frozen.instruction === "string" ? { instructionHash: sha256(frozen.instruction) } : {}) } });
-      const latest = this.policy(await this.records());
-      if (latest.paused || latest.disabled.has(id) || controller.signal.aborted) throw new Error("Authority revoked before effect.");
+      const latestRows = await this.records(), latest = this.policy(latestRows);
+      if (latest.paused || latest.disabled.has(id) || controller.signal.aborted || !current(latestRows) ||
+        (!options.observe && !options.configuredMetadata && this.now() - admittedAt >= APPROVAL_WINDOW_MS)) throw new Error("Authority expired or revoked before effect.");
       effectStarted = true;
-      const value = await effect({ actionId: jobId, signal: controller.signal });
+      const value = await effect({ actionId: jobId, signal: controller.signal, assertAuthority: () => {
+        if (controller.signal.aborted || (options.connector &&
+          (!options.connector.current() || this.now() - admittedAt >= APPROVAL_WINDOW_MS))) {
+          throw new Error("Connector approval expired, changed or was revoked.");
+        }
+      } });
       const resultHash = sha256(bytes(value));
       let custodyAvailable = retained;
       if (retained) {
@@ -295,7 +319,8 @@ export class SkillGovernance {
         });
       }
       const event = await this.append({ ...common, phase: controller.signal.aborted ? "interrupted" : "completed", resultHash, retained: custodyAvailable,
-        ...(custodyAvailable ? { expiresAt } : {}), meta: { effectsMayHaveOccurred: controller.signal.aborted,
+         ...(custodyAvailable ? { expiresAt } : {}), meta: { effectsMayHaveOccurred: controller.signal.aborted,
+           ...(options.connector?.outcome ? { connectorOutcome: options.connector.outcome(value) } : {}),
           ...(id === "local.chat" && typeof (value as any)?.response === "string" ? { responseHash: sha256((value as any).response) } : {}) } });
       terminalWritten = true;
       if (controller.signal.aborted) throw new Error("Stopped action settled; inspect evidence before any retry.");
@@ -303,7 +328,7 @@ export class SkillGovernance {
     } catch (error) {
       // Error messages may contain prompts, source paths, credentials or model output.
       if (!terminalWritten) await this.append({ ...common, phase: controller.signal.aborted ? "interrupted" : "failed", retained,
-        ...(retained ? { expiresAt } : {}), meta: { errorHash: sha256(String(error)), effectsMayHaveOccurred: effectStarted } });
+         ...(retained ? { expiresAt } : {}), meta: { errorHash: sha256(String(error)), effectsMayHaveOccurred: effectStarted } });
       throw error;
     } finally { this.active.delete(jobId); }
   }

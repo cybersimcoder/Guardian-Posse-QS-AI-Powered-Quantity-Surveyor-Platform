@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import { constants } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { SkillGovernance } from "./skill-governance";
+import { SkillGovernance, type ApprovalRequest } from "./skill-governance";
 
 const CHANNELS: Record<string, string> = {
   "agent:nucleus:configure": "agent.configuration", "agent:nucleus:connect": "agent.connection",
@@ -25,7 +25,15 @@ const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", 
 const SECRET_CHANNELS = new Set(["agent:spiderclaw:enroll", "agent:hub:config", "training:select",
   "agent:overwatch:hub-health", "agent:overwatch:spiderclaw-latest"]);
 
-async function consent(id: string, request?: { inputHash: string; byteCount: number; actionId: string }): Promise<"retain" | "hash-only" | "deny"> {
+async function consent(id: string, request?: ApprovalRequest): Promise<"retain" | "hash-only" | "deny"> {
+  if (request?.connectorReview) {
+    const result = await dialog.showMessageBox({
+      type: "question", title: "Jacob · Local Machine Governor", message: `Approve ${id} once?`,
+      detail: `${request.connectorReview}\n\nRequest: ${request.actionId}\nConsent expires after two minutes. The local ledger records hashes and outcome metadata only. No automatic retry.`,
+      buttons: ["Deny", "Approve once"], defaultId: 0, cancelId: 0,
+    });
+    return result.response === 1 ? "hash-only" : "deny";
+  }
   if (id === "automation.dry-run") {
     const result = await dialog.showMessageBox({
       type: "question", title: "Jacob · Governance", message: "Record a Slack notification dry run?",
