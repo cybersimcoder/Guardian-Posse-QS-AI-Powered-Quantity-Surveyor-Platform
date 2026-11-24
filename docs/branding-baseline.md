@@ -8,6 +8,14 @@ Source: `lib/brand-tokens/src/nuclear-baseline.css`, `Trefoil.tsx`, `ProjectPath
 - Existing neon-sign palette (`palette.css`) and Guardian Posse / Brown Federal logos are unchanged.
 - The radiation trefoil is a brand mark. Never pair it with "caution", magenta hazard colours, approval or certification language.
 
+## Product background update
+
+Kojie Tools, Guardian Posse Grid and nuclear calculator surfaces now opt into
+the shared forest/grid PCM theme. See
+[PCM Nuclear product backgrounds](branding/pcm-nuclear-theme.md) for its scope,
+customer-palette exclusions and screen-only behavior. This replaces their
+legacy blue/black product backgrounds, not semantic status colors.
+
 ## Scope (opt-in)
 Nothing applies unless an element carries `.gp-nuclear-brand`. Applied to:
 - QS: Hub hero and project-path section (`pages/hub.tsx`), office-governance landing (`pages/office-governance-demo.tsx`), KojieHub root (`pages/KojieHub.tsx`).

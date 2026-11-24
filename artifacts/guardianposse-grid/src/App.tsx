@@ -879,7 +879,7 @@ export function LocalHubAuthGate({ children }: { children: React.ReactNode }) {
   if (isPublicPath() || deviceOperator) return <>{children}</>;
   if (status === "checking" || (status === "signed-in" && verifiedLocation !== location)) {
     return (
-      <div className="fixed inset-0 bg-[#060b14] flex flex-col items-center justify-center gap-4 text-cyan-200">
+      <div className="gp-forest-stage fixed inset-0 flex flex-col items-center justify-center gap-4 text-foreground">
         <div className="w-6 h-6 rounded-full border-2 border-cyan-400/40 border-t-cyan-400 animate-spin" />
         <p className="font-mono text-xs">Verifying local Hub session…</p>
       </div>
@@ -889,7 +889,7 @@ export function LocalHubAuthGate({ children }: { children: React.ReactNode }) {
     const loginPath = `${import.meta.env.BASE_URL}platform-login`;
     const setupPath = `${import.meta.env.BASE_URL}platform-setup`;
     return (
-      <div className="fixed inset-0 bg-[#060b14] flex flex-col items-center justify-center gap-5 p-6 text-center">
+      <div className="gp-forest-stage fixed inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center">
         <Lock className="h-8 w-8 text-cyan-400" />
         <div>
           <h1 className="text-xl font-bold text-white">Local Hub sign-in required</h1>
@@ -914,13 +914,13 @@ function GlobalAmbientBg() {
     <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
       <motion.div
         className="absolute -top-48 -left-48 w-[700px] h-[700px] rounded-full blur-[160px]"
-        style={{ background: "rgba(0,229,255,0.11)" }}
+        style={{ background: "hsl(var(--gp-forest-mint) / 0.11)" }}
         animate={reduce ? undefined : { x: [0, 72, 0], y: [0, 48, 0] }}
         transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
         className="absolute -top-32 right-[-180px] w-[620px] h-[620px] rounded-full blur-[150px]"
-        style={{ background: "rgba(10,166,241,0.09)" }}
+        style={{ background: "hsl(var(--gp-forest-mint) / 0.09)" }}
         animate={reduce ? undefined : { x: [0, -60, 0], y: [0, 65, 0] }}
         transition={{ duration: 31, repeat: Infinity, ease: "easeInOut" }}
       />

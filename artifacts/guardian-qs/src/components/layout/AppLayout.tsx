@@ -12,6 +12,8 @@ import { BreadcrumbBar } from "@/components/layout/BreadcrumbBar";
 import { ProjectShell } from "@/components/layout/ProjectShell";
 import { isWorkspaceWorkflow, WorkflowShell } from "@/components/layout/WorkflowShell";
 import { useRef, useEffect } from "react";
+import { isPcmNuclearRoute } from "@/lib/pcmThemeScope";
+import "@workspace/brand-tokens/pcm-theme.css";
 
 function shouldSuppressAmbient(location: string): boolean {
   if (location.startsWith("/calc/")) return true;
@@ -39,7 +41,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }, [location]);
 
   return (
-    <div className="qs-forest-shell flex flex-col h-screen overflow-hidden bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary">
+    <div className={`qs-forest-shell ${isPcmNuclearRoute(location) ? "gp-pcm-theme gp-pcm-calculators " : ""}flex flex-col h-screen overflow-hidden bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary`}>
 
       {/* ── Global top navigation (replaces sidebar + TopNav) ────────────────── */}
       <GlobalNav />

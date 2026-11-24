@@ -322,19 +322,19 @@
 }
 .gp-qs-brand :where(h1,h2,h3,h4) { letter-spacing: -0.02em; font-weight: 700; }
 .gp-qs-brand :where(.font-mono, code) { font-family: var(--app-font-mono); }
-.gp-qs-surface { background-color: #0f172a; }
-.gp-qs-card { background-color: #0b1324; border: 1px solid rgba(34, 211, 238, 0.22); }
-.gp-qs-card:hover { border-color: rgba(34, 211, 238, 0.55); }
+.gp-qs-surface { background-color: hsl(var(--background)); }
+.gp-qs-card { background-color: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
+.gp-qs-card:hover { border-color: hsl(var(--primary) / 0.55); }
 
 /* ── Grid welcome + calm control system (scoped to Grid, mirrors QS Hub) ── */
 .gp-welcome {
-  background-color: #0f172a;
+  background-color: hsl(var(--background));
   background-image: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(34, 211, 238, 0.08), transparent 70%);
   color: #e2e8f0;
 }
 .gp-welcome-brand { font-family: 'Space Grotesk', 'Outfit', sans-serif; font-weight: 600; font-size: 0.95rem; color: #a5f3fc; }
 .gp-welcome-title { font-family: 'Space Grotesk', 'Outfit', sans-serif; font-weight: 700; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.02em; color: #f1f5f9; }
-.gp-welcome-note { border-radius: 1rem; padding: 1rem 1.25rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(34, 211, 238, 0.18); }
+.gp-welcome-note { border-radius: 1rem; padding: 1rem 1.25rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
 .gp-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   min-height: 2.75rem; padding: 0.65rem 1.4rem; border-radius: 0.75rem;
@@ -343,7 +343,7 @@
 }
 .gp-btn-primary { background: #22d3ee; color: #0b1324; }
 .gp-btn-primary:hover { background: #67e8f9; }
-.gp-btn-quiet { background: rgba(30, 41, 59, 0.7); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.3); }
+.gp-btn-quiet { background: hsl(var(--card) / 0.85); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); }
 .gp-btn-quiet:hover { border-color: rgba(34, 211, 238, 0.5); color: #f8fafc; }
 .gp-btn-link { color: #cbd5e1; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(148,163,184,.4); }
 .gp-btn-link:hover { color: #a5f3fc; }

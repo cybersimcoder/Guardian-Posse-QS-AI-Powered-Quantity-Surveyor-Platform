@@ -5,16 +5,19 @@ const f = (p: string) => readFileSync(p, "utf8");
 
 describe("Grid carries the approved Guardian QS identity", () => {
   const css = f("src/index.css");
-  it("defines a scoped QS brand with sans headings and opaque navy", () => {
+  it("defines a scoped QS brand with sans headings and theme-owned surfaces", () => {
     expect(css).toContain("Space+Grotesk");
     expect(css).toMatch(/\.gp-qs-brand :where\(h1,h2,h3,h4\)/);
-    expect(css).toMatch(/\.gp-qs-surface \{ background-color: #0f172a/);
+    expect(css).toMatch(/\.gp-qs-surface \{ background-color: hsl\(var\(--background\)\)/);
+    expect(css).toMatch(/\.gp-qs-card \{ background-color: hsl\(var\(--card\)\)/);
     expect(css).not.toMatch(/\.gp-qs-brand[^{]*\{[^}]*Cormorant/);
   });
-  it("header uses the QS navy, wordmark and keeps logo, PCM layer and nav", () => {
+  it("header animates the theme surface and keeps its wordmark, PCM layer and nav", () => {
     const h = f("src/components/Header.tsx");
     expect(h).toContain("gp-qs-brand");
-    expect(h).toContain("rgba(15,23,42,1)");
+    expect(h).toContain('backgroundColor: "hsl(var(--background))"');
+    expect(h).toContain("opacity: backgroundOpacity");
+    expect(h).not.toContain("rgba(15,23,42,1)");
     expect(h).toContain('data-testid="text-gp-wordmark"');
     expect(h).toContain("guardian-posse-logo.png");
     expect(h).toContain("pcm-header-bg");
@@ -30,7 +33,7 @@ describe("Grid carries the approved Guardian QS identity", () => {
     expect(hero).toContain("cyber-ai-governance");
     expect(hero).not.toMatch(/brown-federal/i);
   });
-  it("bridge sits on opaque navy cards", () => {
+  it("bridge keeps its opaque theme-owned cards", () => {
     const b = f("src/components/PiOperationsBridge.tsx");
     expect(b).toContain("gp-qs-surface");
     expect(b).toContain("gp-qs-card");

@@ -2,6 +2,13 @@ import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 
+// The shared nuclear AI panel reads session state; this isolated render has
+// no Clerk provider. Model the signed-out state, never real credentials.
+vi.mock("@clerk/react", () => ({
+  useAuth: () => ({ isLoaded: true, isSignedIn: false, userId: null }),
+  useUser: () => ({ isLoaded: true, isSignedIn: false, user: null }),
+}));
+
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
   useMutation:    () => ({ mutate: vi.fn(), isPending: false }),

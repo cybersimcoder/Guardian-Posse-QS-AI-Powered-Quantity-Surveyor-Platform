@@ -229,7 +229,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
   }, []);
   useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
 
-  const backgroundColor = useTransform(scrollY, [0, 100], ['rgba(15,23,42,0)', 'rgba(15,23,42,1)']);
+  const backgroundOpacity = useTransform(scrollY, [0, 100], [0, 1]);
   const borderBottom    = useTransform(scrollY, [0, 100], ['1px solid rgba(255,255,255,0)', '1px solid rgba(255,255,255,0.1)']);
   const backdropFilter  = useTransform(scrollY, [0, 100], ['blur(0px)', 'blur(12px)']);
 
@@ -259,7 +259,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
             dropdowns already escape via portal. */}
         <motion.div
           className="absolute inset-0 pointer-events-none z-[-1]"
-          style={{ backgroundColor, backdropFilter }}
+          style={{ backgroundColor: "hsl(var(--background))", opacity: backgroundOpacity, backdropFilter }}
           aria-hidden="true"
         />
         <div className="pcm-header-bg" aria-hidden="true" />

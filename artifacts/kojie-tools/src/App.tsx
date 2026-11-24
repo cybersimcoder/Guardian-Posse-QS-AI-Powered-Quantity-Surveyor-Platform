@@ -951,7 +951,7 @@ function SiteAuthGate({ children }: { children: React.ReactNode }) {
 
   if (!isLoaded) {
     return (
-      <div className="fixed inset-0 bg-[#0a0a0a] flex items-center justify-center">
+      <div className="gp-forest-stage fixed inset-0 flex items-center justify-center">
         <div className="w-6 h-6 rounded-full border-2 border-amber-400/40 border-t-amber-400 animate-spin" />
       </div>
     );
@@ -959,8 +959,7 @@ function SiteAuthGate({ children }: { children: React.ReactNode }) {
 
   if (!isSignedIn) {
     return (
-      <div className="fixed inset-0 bg-[#0a0a0a] flex flex-col items-center justify-center p-6"
-        style={{ backgroundImage: "radial-gradient(ellipse 80% 60% at 50% -10%, rgba(245,158,11,0.06), transparent)" }}>
+      <div className="gp-forest-stage fixed inset-0 flex flex-col items-center justify-center p-6">
         <div className="absolute inset-0 pointer-events-none opacity-20"
           style={{ backgroundImage: "radial-gradient(circle, rgba(245,158,11,0.10) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
 

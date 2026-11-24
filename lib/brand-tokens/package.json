@@ -8,6 +8,7 @@
     "./a11y.css": "./src/a11y.css",
     "./palette.css": "./src/palette.css",
     "./forest-chrome.css": "./src/forest-chrome.css",
+    "./pcm-theme.css": "./src/pcm-theme.css",
     "./typography.css": "./src/typography.css",
     "./Explainer": "./src/Explainer.tsx",
     "./JargonTip": "./src/JargonTip.tsx",
