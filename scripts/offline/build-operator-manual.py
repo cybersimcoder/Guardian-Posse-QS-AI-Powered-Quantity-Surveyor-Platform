@@ -69,6 +69,7 @@ def assemble():
         *[f"| {name} | {port} | `{path}` |" for name, port, path in apps],
     ])
     for marker, value in {
+        "{{HUB_STOP_UNINSTALL}}": (ROOT / "scripts/offline/HUB-STOP-UNINSTALL.md").read_text(),
         "{{SOURCE_STAGING_BLOCK}}": staging[0],
         "{{DAILY_OPERATIONS}}": daily,
         "{{FIRST_INSTALL_CRITICAL_STACK}}": (ROOT / "docs/offline-edition/FIRST_INSTALL_CRITICAL_STACK.md").read_text(),
@@ -236,6 +237,13 @@ def build():
     forest, panel = re.findall(r'fill="(#[0-9a-f]{6})"', (ROOT / PI_BRAND).read_text())[:2]
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
     inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL,
+              "scripts/offline/HUB-STOP-UNINSTALL.md",
+              "scripts/offline/operator-entrypoints.mjs",
+              "scripts/offline/windows-hub-control.mjs",
+              "scripts/offline/lifecycle/windows-session.mjs",
+              "scripts/offline/lifecycle/windows-native.ps1",
+              "scripts/offline/lifecycle/windows-shortcut.ps1",
+              "scripts/offline/lifecycle/windows-shutdown-hook.mjs",
               "docs/offline-edition/FIRST_INSTALL_CRITICAL_STACK.md",
               "docs/offline-edition/GOVERNANCE_CUSTOMER_ALPHA.md",
               PUBLISHER_READONLY, PUBLISHER_RENDERER,

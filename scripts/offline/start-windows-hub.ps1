@@ -33,7 +33,8 @@
 param(
     [switch] $NoOpen,
     [switch] $StatusOnly,
-    [switch] $Quiet
+    [switch] $Quiet,
+    [switch] $Managed
 )
 
 Set-StrictMode -Version Latest
@@ -72,6 +73,13 @@ if (-not (Test-Path $EnvFile)) {
 $nodeRole = Get-EnvVar "NODE_ROLE"
 if ($nodeRole -ne "hub") {
     Abort ".env.offline has NODE_ROLE='$nodeRole' (expected 'hub').`nRun install-windows-hub.ps1 to promote this install to Hub role."
+}
+
+if ($Managed) {
+    # Opt-in managed foreground core; does not qualify the legacy mesh startup,
+    # add firewall rules, register autostart, or claim all eleven apps are served.
+    & node (Join-Path $ScriptDir "windows-hub-control.mjs") start --root $RepoRoot --no-open
+    exit $LASTEXITCODE
 }
 
 $hubPort  = Get-EnvVar "PORT"

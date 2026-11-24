@@ -5856,3 +5856,17 @@ mtime_ms = 1795442598389
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5c4b6cd7-4b22-46c7-a2a8-b30faa821d93/76ea72bb-406c-4930-bb20-87bb9a6a0e74"
 storage_version_token = "1795442642918142"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "KKboHzM1ZwJrVe3soH2o9"
+uri = "file://generated-artifacts/guardian-posse-operator-kit/Guardian-Posse-Operator-Manual.html"
+type = "html"
+title = "Operator QuickStart candidate — Windows execution blocked"
+description = "Current GP-OPS-001 guide with explicit Windows start/apply safety block, local Help and platform procedures. Not customer-ready; physical acceptance remains pending."
+logical_id = "94e067d3-44fe-4f07-b856-75b86854e45d"
+content_hash = "sha256:38399f8acfb931df81a86019560b473bbe7f045cfd451e51e5da3769eb9221cd"
+size = 1264718
+mtime_ms = 1795530549682
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/94e067d3-44fe-4f07-b856-75b86854e45d/223ab403-9931-401e-ab98-9063bd0f587b"
+storage_version_token = "1795530881316656"
+content_type = "text/html"

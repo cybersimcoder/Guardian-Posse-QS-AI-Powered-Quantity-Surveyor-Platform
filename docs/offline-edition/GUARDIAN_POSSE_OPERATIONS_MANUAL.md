@@ -1,7 +1,220 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.9 · **Issued:** 2026-11-12
+**Document:** GP-OPS-001 · **Revision:** 2.0 · **Issued:** 2026-11-24
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
+
+## QuickStart — choose your installed profile
+
+This front section is the short operating guide, not permission to install or
+modify a working machine. Use the rest of this same manual for engineering detail.
+**Release candidate: physical Windows/Mac/Linux acceptance is PENDING.**
+**Windows managed execution is BLOCKED, not merely awaiting hardware tests.**
+Review identified unqualified package-manager shutdown behavior and missing
+application teardown for background timers/workers. The maintained candidate
+therefore refuses managed **start** and all **apply** commands. Windows command
+examples below document the intended interface, not an operational procedure.
+Do not bypass this gate, call internal fixture APIs, remove the private session
+record or substitute a force-kill command. A separate application-lifecycle
+implementation and real wrapper/runtime regression must pass before enabling it.
+Existing commissioned legacy controls are unchanged and outside this controller.
+An icon, installer exit, healthy HTTP endpoint or historical receipt is not
+evidence that every product works. No customer file or credential is needed for
+the initial synthetic checks.
+
+### QS-01. Record what was actually delivered
+
+Before first launch, have the administrator complete the site card: approved
+release/manifest and byte-verification result, target OS/architecture, absolute
+installation root, assigned user, local URLs, installed products, startup method,
+model, private data/evidence/backup locations, recovery owner and open restrictions.
+Do not put passwords, connection strings or private keys in the card.
+Keep these product profiles separate:
+
+| Installed profile | First entry | Startup and support limit |
+|---|---|---|
+| Standalone Jacob/LSOA | Existing Windows Desktop/Start Menu entry; Linux application menu; accepted Mac application | Native client, not the full Hub. Follow the desktop work instruction. |
+| Windows managed foreground core candidate — BLOCKED | Existing-tool and QuickStart links only; no Start Hub entry | Application shutdown is unqualified. Start/apply refuse; no autostart or eleven-app support is implied. |
+| Existing Mac Hub | Its commissioned Applications/tray entry and owned login service | Do not add a second supervisor or replace the working Mac. |
+| Linux foreground Hub | Commissioned launcher; optional desktop application-menu entry | Arbitrary systemd/custom supervisors are outside the Hub stop controller. |
+| Standalone SpiderClaw | Its separately commissioned native service and local status surface | Reuse that service controller, not a new Hub instance on the same ports. |
+| Headless host | Approved terminal commands and local manual file | No desktop integration is claimed or required. |
+
+### QS-02. Use local desktop entries and help
+
+The release builder runs `python3 scripts/offline/prepare-operator-kit.py`.
+It assembles this complete manual with provenance into the ignored
+`generated-artifacts/guardian-posse-operator-kit` directory. The kit is an overlay
+for the **same approved full source release**, not a self-contained Hub installer.
+Distribute it with the release and independently approved manifest; adjacent
+checksums alone do not establish publisher trust. Do not copy only one helper.
+Existing installations do not acquire these files automatically.
+
+For the full-source Hub profile, install optional per-user entries **from its
+verified installed root**, with Node 20+ on the selected toolchain. Supply the
+actual local Guardian URL and separately verified full manual SHA-256 from the
+approved kit. The URL's port must match `GUARDIAN_PORT` (default 5173 for the
+Windows core runner). Do not substitute the legacy mesh board's hard-coded port.
+The following commands use administrator-supplied values, not invented addresses:
+
+```powershell
+# Windows PowerShell, in the approved installed root
+node scripts/offline/operator-entrypoints.mjs install --root "$PWD" --url "$GuardianUrl" --manual "$ManualFile" --manual-hash "$ApprovedManualSha256" --desktop ([Environment]::GetFolderPath("Desktop")) --programs ([Environment]::GetFolderPath("Programs"))
+node scripts/offline/operator-entrypoints.mjs verify --root "$PWD"
+```
+
+```sh
+# Mac/Linux, in the approved installed root
+node scripts/offline/operator-entrypoints.mjs install --root "$PWD" --url "${GP_GUARDIAN_URL:?Actual loopback Guardian URL}" --manual "${GP_MANUAL_FILE:?Verified kit HTML path}" --manual-hash "${GP_MANUAL_SHA256:?Independently approved manual SHA-256}"
+node scripts/offline/operator-entrypoints.mjs verify --root "$PWD"
+```
+
+Add `--headless` to install only the local manual and manifest. On desktops the
+installer creates Windows Desktop/Start Menu entries, per-user Mac Applications
+entries or Linux application-menu entries. It refuses occupied or altered entries;
+it does not replace Jacob's existing native shortcuts. A blocked Windows Script
+Host policy is an explicit setup failure; do not disable OS policy.
+
+Only for a product actually installed and commissioned, repeat
+`--app name=URL` using `spiderclaw`, `white-label` or `nucleus` and its actual
+loopback URL. These entries open existing tools; they do not install, enable or
+authorize them. Retain app-specific base paths and native queries in the approved
+URL. A missing tool remains unavailable. Jacob uses its native package entry.
+
+**Guardian Posse QuickStart** opens the retained local full manual, including
+stop and uninstall. Product entries never silently fall back to cloud; unreachable
+tools and cross-origin redirects are errors. Credentials stay in the application's
+own sign-in flow. Removing entries leaves the local guide and manifest intact.
+Newly built native Jacob packages include the same manual at
+`resources/operator/QuickStart.html` (Mac: the application's `Contents/Resources`).
+Use Jacob's **Help → QuickStart and safe uninstall** menu when available; old
+archives do not gain the menu or guide until separately approved replacement media.
+
+### QS-03. Start once, then verify
+
+1. Confirm release trust, local model/dependency availability, assigned user and
+   approved downtime/operating scope. Finish installation commissioning first.
+   Cold offline hosts with missing packages or models remain BLOCKED.
+2. **Windows managed core — BLOCKED:** do not start this candidate. After
+   application teardown and the actual wrapper/runtime topology are qualified,
+   the intended terminal interface below would require already commissioned
+   PostgreSQL/Ollama and a terminal kept open. It currently refuses execution:
+
+   ```powershell
+   & .\scripts\offline\start-windows.ps1 -Managed -NoOpen
+   ```
+
+   This does not add firewall rules, install shared dependencies, register Windows
+   services or schedule boot tasks. Do not run the legacy mesh startup beside it.
+   The older unmanaged start paths and arbitrary supervisors cannot be adopted
+   merely by pointing the control command at their ports.
+3. **Mac automatic profile:** use its existing approved login service, never a
+   second manual supervisor. After a stop, follow the exact re-registration
+   procedure in the lifecycle work instruction. **Mac/Linux commissioned manual
+   profile:** use `bash scripts/offline/start.sh` once from the installed root.
+   **Standalone Jacob:** open the native app. **Standalone SpiderClaw:** use its
+   existing platform service controller and authority; see WI-SC-01.
+4. Check actual model identity, expected local pages, correct user scope, protected
+   action denial and one harmless product workflow. A Windows runtime READY receipt
+   remains scoped to the checks it actually performed, not customer acceptance.
+   Start only the apps listed on the site card; a linked page is not a local runtime.
+
+### QS-04. First safe product workflows
+
+| Product | First run and expected result | Custody and recovery |
+|---|---|---|
+| Jacob | Open the native client; confirm the approved loopback model and identity. Ask a harmless question and inspect its advisory answer and actual local receipt/history. File access and optional Hub/connectors require separate approval. | Use the installed client's selected local state location on the site card. No automatic document ingestion, training or cloud fallback. Missing model: retain the error and restore only through approved dependency procedures. Closing Jacob is not a Hub stop. |
+| SpiderClaw | Run WI-SC-01's read-only status/preflight for the installed integrated or standalone role. Review model availability, supervision, observation freshness and the actual owner-bound receipt/terminal outcome from one approved synthetic observation. | Keep assigned service root, logs, state and retained evidence on the site card. Missing runtime or adapter stays NOT_READY. Do not scan, remediate, enroll a node or change network configuration as a setup test. |
+| White-label | Open the actual installed Composer workspace, identify the named local operator, confirm approved branding/products, then save and reload a harmless permitted draft. | Confirm the configured database and retained local file locations. Entitlement selection is not runtime activation. Missing local adapter: mark unavailable; do not redirect to a cloud tenant or bypass privileged approvals. |
+| Nucleus | Follow the Compression Operations Console procedure below with an approved synthetic copy; compress, restore/verify and inspect the reported custody, output and receipt. Separately qualify field telemetry under WI-NUC-03. | Retain the configured Nucleus state directory and database. NC2 byte restoration, video sample equivalence and lossy quality are distinct. Windows/Mac video is unavailable; never upload elsewhere to clear that restriction. |
+| Other installed tools | Use the delivered application inventory, actual commissioned URL and applicable work instruction; save/reload one synthetic example and check expected authorization denial. | Record missing work instructions or adapters as a commissioning gap. Do not mark every catalogue product installed because its link exists. |
+
+### QS-05. Stop, deactivate and uninstall safely
+
+First finish/cancel active work using approved product controls, reconcile unknown
+writes, retain backup/recovery evidence, obtain downtime approval and confirm the
+installed root. **Close window**, **stop services**, **remove shortcuts** and
+**permanently delete data** are different actions.
+
+**Windows managed core — preview allowed, apply BLOCKED:**
+
+```powershell
+node scripts/offline/windows-hub-control.mjs status --root "$PWD"
+node scripts/offline/windows-hub-control.mjs stop --root "$PWD"
+node scripts/offline/windows-hub-control.mjs stop --root "$PWD" --apply --confirm-no-active-work
+```
+
+After qualification, require `STOPPED`, not PREVIEW, a timeout, or a closed console. Only the private
+managed session can request its children to stop accepting work, drain and run
+   application resources only after qualified teardown is implemented. No process is killed by name/port; there is
+no automatic force fallback. An unresponsive child, foreign listener, changed
+process birth identity or stale session remains REFUSED_OR_INCOMPLETE. Keep the
+control record and inspect current state; do not delete a lock to bypass refusal.
+Stopping does not change shared PostgreSQL/Ollama or the standalone SpiderClaw
+service. To restart, run the same `-Managed` command after confirmed completion.
+Closing the terminal is not an approved stop and can leave a stale session.
+
+For **Windows data-preserving deactivation**, use the following *instead of*
+the stop apply command, while the managed session is still running:
+
+```powershell
+node scripts/offline/windows-hub-control.mjs uninstall --root "$PWD"
+node scripts/offline/windows-hub-control.mjs uninstall --root "$PWD" --apply --confirm-no-active-work --confirm-uninstall
+```
+
+After qualification, require `DEACTIVATED_DATA_PRESERVED`. This candidate registers no
+boot service, so deactivation stops its owned runtime, not arbitrary Windows
+services. Program files and all custody remain; manual restart is still possible.
+`NO_MANAGED_SESSION` is not proof that an old/custom installation is stopped.
+
+**Mac/Linux:** follow the stop and uninstall work instruction. The maintained
+commands are `bash scripts/offline/stop.sh` and
+`bash scripts/offline/uninstall.sh`, preview by default. Their apply flags are
+`--apply --confirm-no-active-work`, plus `--confirm-uninstall` for uninstall.
+The Mac controller removes only verified owned login registrations; the Linux
+foreground profile does not claim to remove systemd services.
+
+**Optional desktop entry removal, on any supported platform:** this removes
+only the entries created by QS-02. It neither stops a product nor erases data.
+
+```sh
+node scripts/offline/operator-entrypoints.mjs remove --root .
+node scripts/offline/operator-entrypoints.mjs remove --root . --apply --confirm-shortcut-removal
+```
+
+**Standalone Jacob:** close the native app, confirm no approved work remains,
+and have the administrator remove only its verified app/shortcuts using the
+platform work instruction below. Do not delete its user profile or assume a
+portable ZIP has an OS uninstaller. **Standalone SpiderClaw:** use only its
+separately commissioned native service controller for stop/uninstall; retain
+runtime, state, configuration and logs. Mac integrated SpiderClaw stops with
+its recognized Hub rather than through a second service installation.
+
+All paths preserve databases, documents, audit/evidence chains, private keys,
+accounts, enrollment, models, codebooks, shared dependencies and existing Pi roles
+unless a separate approved retirement plan explicitly covers them.
+**Permanent deletion and secure erasure are not provided by this QuickStart.**
+
+### QS-06. Windows-first acceptance and recovery checklist
+
+Use PASS / FAILED / BLOCKED / PENDING with reviewer, exact release, target,
+observed result and private evidence reference. Never record credentials or raw
+customer contents. All target rows below start **PENDING**:
+
+| Acceptance item | Windows core | Standalone Jacob Win/Linux/Mac | Mac Hub | Linux foreground |
+|---|---|---|---|---|
+| Approved media, architecture, install in a path with spaces | PENDING | PENDING per target | PENDING | PENDING |
+| Fresh install, repeat verification, occupied app/entry refusal | PENDING | PENDING per target | PENDING | PENDING |
+| Desktop/menu launch, or explicit headless guidance, offline Help | PENDING | PENDING per target | PENDING | PENDING |
+| Each installed product first run, save/reload and role denial | PENDING | PENDING per target | PENDING | PENDING |
+| OS restart and actual startup behavior | PENDING: manual, no autostart | PENDING per target | PENDING: commissioned policy | PENDING: manual |
+| Missing model, existing shared dependencies, occupied ports | PENDING | PENDING per target | PENDING | PENDING |
+| Stop, deactivation, shortcut removal and retained-data verification | PENDING | PENDING per target | PENDING | PENDING |
+
+If launch fails, inspect the exact local URL, toolchain, model and current status.
+Do not reinstall, reset identities, clear databases, kill a port owner or weaken
+OS policy. Preserve partial-install manifests and errors for scoped administrator
+recovery. A hung graceful drain stays incomplete; do not report a successful
+uninstall or use an unreviewed force command.
 
 ## Start here — one manual, three levels
 
@@ -486,6 +699,10 @@ model downloads, key changes or active Pi 2 scans.
 {{DAILY_OPERATIONS}}
 
 # Part III — Tool-specific work instructions
+
+## Hub stop and data-preserving deactivation
+
+{{HUB_STOP_UNINSTALL}}
 
 ## Audit signing qualification — targeted CMMC work instruction
 

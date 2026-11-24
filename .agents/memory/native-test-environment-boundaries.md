@@ -1,0 +1,43 @@
+---
+name: Native test environment boundaries
+description: Separate native fixture startup failures and broken host probes from product acceptance.
+---
+
+Keep mocked native boot dependencies aligned with actual Electron APIs; never
+weaken production initialization merely because an integration fixture omitted
+an API. A rejected asynchronous boot can leave a fixture waiting for a window
+that will never load and hide its useful failure behind a test timeout.
+
+**Why:** Adding local native Help exposed this fixture failure pattern.
+**How to apply:** Inspect bounded test output and update the fixture contract;
+an all-tests-finished process-exit option can expose failures obscured by handles,
+but does not establish GUI or physical-platform acceptance.
+
+Recheck the host's listener inspector directly before diagnosing product
+lifecycle failures. The workspace-provided Linux `lsof` has been observed
+aborting with allocator corruption even for an unused-port query.
+
+**Why:** That environment failure makes correctly fail-closed Unix controllers
+refuse operation; it is not evidence that listener ownership is unnecessary.
+**How to apply:** Retain the refusal, record the environment limitation, and
+rerun on a working inspector/approved target. Never replace ownership evidence
+with an assumed-empty listener list merely to make tests pass.
+
+Out-of-process inventory includes its own inspector while that snapshot is
+captured. Do not treat that temporary child as an application that must remain
+alive or as a reason graceful stop can never complete.
+
+**Why:** An in-process fixture can miss a deterministic production-only
+postcondition failure caused by the observer itself.
+**How to apply:** Bind any exclusion to the exact spawned, reaped helper identity;
+retain other descendants and listener ownership, and model the helper in fixtures.
+
+A synthetic signal emitted inside a package-manager/runtime wrapper can still
+trigger external child termination and a wrapper's forced-kill fallback.
+
+**Why:** A broadcast to every injected Node process does not establish
+cooperative, data-preserving application shutdown; a listener-only fixture also
+misses background workers and persistent-resource teardown.
+**How to apply:** Require explicit application-owned draining and resource
+cleanup with real-wrapper regressions. Keep execution admission blocked until
+that path is implemented; never infer no-force behavior from the broker alone.

@@ -21,7 +21,8 @@
 #>
 [CmdletBinding()]
 param(
-    [switch]$NoOpen
+    [switch]$NoOpen,
+    [switch]$Managed
 )
 
 Set-StrictMode -Version Latest
@@ -33,11 +34,51 @@ $RepoRoot  = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
 # without touching the real workspace root.  Normal users never set this.
 $EnvFile   = if ($env:OFFLINE_ENV_FILE) { $env:OFFLINE_ENV_FILE } else { Join-Path $RepoRoot ".env.offline" }
 
+if ($Managed) {
+    & node (Join-Path $ScriptDir "windows-hub-control.mjs") start --root $RepoRoot --no-open
+    exit $LASTEXITCODE
+}
+$ManagedSession = $env:GP_WINDOWS_MANAGED_SESSION -eq "1"
+function Test-ManagedStop {
+    return ($ManagedSession -and $env:GP_WINDOWS_STOP_FILE -and
+        (Test-Path -LiteralPath $env:GP_WINDOWS_STOP_FILE) -and
+        ([IO.File]::ReadAllText($env:GP_WINDOWS_STOP_FILE) -ceq $env:GP_WINDOWS_CONTROL_TOKEN))
+}
+function Wait-ManagedDrain {
+    if ($ManagedSession) {
+        try {
+            $markerStream = [IO.File]::Open($env:GP_WINDOWS_STOP_FILE, "CreateNew", "Write", "None")
+            $markerBytes = [Text.Encoding]::UTF8.GetBytes($env:GP_WINDOWS_CONTROL_TOKEN)
+            try { $markerStream.Write($markerBytes, 0, $markerBytes.Length) } finally { $markerStream.Dispose() }
+        } catch [IO.IOException] {
+            $markerItem = Get-Item -LiteralPath $env:GP_WINDOWS_STOP_FILE
+            if (($markerItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+                [IO.File]::ReadAllText($env:GP_WINDOWS_STOP_FILE) -cne $env:GP_WINDOWS_CONTROL_TOKEN) {
+                throw "STOP_MARKER_BINDING_CHANGED"
+            }
+        }
+        # Never abort a managed background pipeline; the Node broker requests
+        # each registered application's cooperative drain and verifies the tree.
+        while (@(Get-Job | Where-Object { $_.State -in @("Running","NotStarted") }).Count -gt 0) {
+            Start-Sleep -Milliseconds 200
+        }
+    }
+}
+trap {
+    if ($ManagedSession) {
+        Write-Host "MANAGED_START_OR_RUNTIME_FAILED: requesting cooperative drain; inspect lifecycle status." -ForegroundColor Red
+        Wait-ManagedDrain
+        exit 1
+    }
+    throw $_
+}
+
 function Write-Info([string]$msg) { Write-Host "  -> $msg" }
 function Write-Warn([string]$msg) { Write-Host "  !! $msg" -ForegroundColor Yellow }
 
 function Test-HttpReady([string]$Url, [int]$Attempts = 30) {
     for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
+        if (Test-ManagedStop) { throw "MANAGED_STOP_REQUESTED" }
         try {
             Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 3 -ErrorAction Stop | Out-Null
             return $true
@@ -50,6 +91,7 @@ function Test-HttpReady([string]$Url, [int]$Attempts = 30) {
 
 function Test-JsonReady([string]$Url, [scriptblock]$Predicate, [int]$Attempts = 30) {
     for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
+        if (Test-ManagedStop) { throw "MANAGED_STOP_REQUESTED" }
         try {
             $body = (Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 3 -ErrorAction Stop).Content | ConvertFrom-Json -ErrorAction Stop
             if (& $Predicate $body) { return $true }
@@ -87,7 +129,9 @@ Get-Content $EnvFile | Where-Object { $_ -match "^[A-Z_]+=" -and $_ -notmatch "^
     $parts = $_ -split "=", 2
     $k = $parts[0].Trim()
     $v = if ($parts.Count -gt 1) { $parts[1].Trim().Trim('"') } else { "" }
-    [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+    if (-not ($ManagedSession -and ($k -match "^GP_WINDOWS_" -or $k -in @("NODE_OPTIONS","GP_PARENT_PID","NODE_PATH")))) {
+        [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+    }
 }
 
 # Offline services use local identity regardless of inherited cloud settings.
@@ -120,7 +164,7 @@ if ($_Conn.Transport -eq 'pipe') {
         Write-Host "ERROR: Cannot reach PostgreSQL via Windows named pipe (host=.)." -ForegroundColor Red
         Write-Host ""
         Write-Host "DATABASE_URL in ${EnvFile}:" -ForegroundColor Yellow
-        Write-Host "  $_DbUrl"
+        Write-Host "  [redacted; inspect locally through the approved configuration procedure]"
         Write-Host ""
         Write-Host "Possible fixes:"
         Write-Host "  1. Start the PostgreSQL service and re-run this script."
@@ -137,7 +181,7 @@ if ($_Conn.Transport -eq 'pipe') {
         Write-Host "ERROR: Cannot reach the database at ${_DbHost}:${_DbPort}." -ForegroundColor Red
         Write-Host ""
         Write-Host "DATABASE_URL in ${EnvFile}:" -ForegroundColor Yellow
-        Write-Host "  $_DbUrl"
+        Write-Host "  [redacted; inspect locally through the approved configuration procedure]"
         Write-Host ""
         Write-Host "Possible fixes:"
         Write-Host "  1. Start the PostgreSQL service and re-run this script."
@@ -171,10 +215,12 @@ try {
     $r = pg_isready 2>$null
     if ($LASTEXITCODE -eq 0) { $pgReady = $true }
 } catch {}
+if ($ManagedSession) { $pgReady = $true } # Configured transport was verified above; do not adopt/start a default cluster.
 
 if ($pgReady) {
     Write-Info "PostgreSQL already running"
 } else {
+    if ($ManagedSession) { throw "SHARED_POSTGRESQL_NOT_READY_USE_APPROVED_SERVICE_PROCEDURE" }
     Write-Info "Starting PostgreSQL..."
     $pgServiceNames = @("postgresql-x64-17", "postgresql-x64-16", "postgresql-x64-15", "postgresql-x64-14", "postgresql", "PostgreSQL")
     foreach ($svc in $pgServiceNames) {
@@ -203,6 +249,7 @@ try {
 if ($ollamaUp) {
     Write-Info "Ollama already running"
 } else {
+    if ($ManagedSession) { throw "SHARED_OLLAMA_NOT_READY_USE_APPROVED_SERVICE_PROCEDURE" }
     Write-Info "Starting Ollama..."
     $ollamaExe = Get-Command "ollama" -ErrorAction SilentlyContinue
     if ($ollamaExe) {
@@ -251,7 +298,9 @@ $apiJob = Start-Job -ScriptBlock {
         Get-Content $envFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch "^#" } | ForEach-Object {
             $parts = $_ -split "=", 2
             $k = $parts[0].Trim(); $v = $parts[1].Trim().Trim('"')
-            [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+            if (-not ($env:GP_WINDOWS_MANAGED_SESSION -eq "1" -and ($k -match "^GP_WINDOWS_" -or $k -in @("NODE_OPTIONS","GP_PARENT_PID","NODE_PATH")))) {
+                [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+            }
         }
     }
     $env:PORT = $port
@@ -290,7 +339,9 @@ $gqsJob = Start-Job -ScriptBlock {
         Get-Content $envFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch "^#" } | ForEach-Object {
             $parts = $_ -split "=", 2
             $k = $parts[0].Trim(); $v = $parts[1].Trim().Trim('"')
-            [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+            if (-not ($env:GP_WINDOWS_MANAGED_SESSION -eq "1" -and ($k -match "^GP_WINDOWS_" -or $k -in @("NODE_OPTIONS","GP_PARENT_PID","NODE_PATH")))) {
+                [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+            }
         }
     }
     $env:PORT = $port
@@ -319,6 +370,7 @@ $OllamaReady = Test-HttpReady "http://localhost:11434/api/version" 20
 $ModelReady = $false
 if ($OllamaReady) {
     for ($attempt = 1; $attempt -le 20; $attempt++) {
+        if (Test-ManagedStop) { throw "MANAGED_STOP_REQUESTED" }
         try {
             $models = ollama list 2>$null
             $configuredModel = if ($env:AI_LOCAL_MODEL) { $env:AI_LOCAL_MODEL } elseif ($env:OFFLINE_MODEL) { $env:OFFLINE_MODEL } else { "llama3.1" }
@@ -396,6 +448,7 @@ try {
 }
 if ($ReceiptFailure) {
     Write-Host "ERROR: installation receipt could not be written or verified: $ReceiptPath" -ForegroundColor Red
+    if ($ManagedSession) { throw "MANAGED_RECEIPT_FAILED" }
     Stop-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -ErrorAction SilentlyContinue
     Remove-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -Force -ErrorAction SilentlyContinue
     if ($OllamaPidStarted -gt 0) { Stop-Process -Id $OllamaPidStarted -Force -ErrorAction SilentlyContinue }
@@ -403,6 +456,7 @@ if ($ReceiptFailure) {
 }
 if (-not ($ApiReady -and $PostgresReady -and $EncoderReady -and $DecoderReady -and $OllamaReady -and $ModelReady -and $GovReady -and $AuditReady -and $WebReady)) {
     Write-Host "ERROR: installation is NOT_READY; see $ReceiptPath" -ForegroundColor Red
+    if ($ManagedSession) { throw "MANAGED_READINESS_FAILED" }
     Stop-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -ErrorAction SilentlyContinue
     Remove-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -Force -ErrorAction SilentlyContinue
     if ($OllamaPidStarted -gt 0) { Stop-Process -Id $OllamaPidStarted -Force -ErrorAction SilentlyContinue }
@@ -418,7 +472,7 @@ Write-Info "READY receipt verified: $ReceiptPath"
 # exits this PowerShell process.
 # Running inside a runspace (a managed thread) rather than Start-Job means
 # the watchdog itself cannot become an orphan — it lives in our process.
-if ($WatchParentPid -gt 0) {
+if ($WatchParentPid -gt 0 -and -not $ManagedSession) {
     $watchdogPs = [System.Management.Automation.PowerShell]::Create()
     [void]$watchdogPs.AddScript({
         param([int]$ppid, [int]$selfPid, [int]$apiJobId, [int]$encoderJobId, [int]$decoderJobId, [int]$gqsJobId, [int]$ollamaPid)
@@ -474,6 +528,13 @@ Write-Host ""
 
 try {
     while ($true) {
+        if (Test-ManagedStop) {
+            # Node children receive their own authenticated drain requests. Wait
+            # for all jobs to finish; do not abort pipelines or kill descendants.
+            if (@(@($apiJob,$encoderJob,$decoderJob,$gqsJob) | Where-Object { $_.State -in @("Running","NotStarted") }).Count -eq 0) { break }
+            Start-Sleep -Milliseconds 200
+            continue
+        }
         Receive-Job -Job $apiJob -ErrorAction SilentlyContinue
         Receive-Job -Job $gqsJob -ErrorAction SilentlyContinue
         Receive-Job -Job $encoderJob -ErrorAction SilentlyContinue
@@ -483,13 +544,19 @@ try {
             Write-Host "A service stopped unexpectedly." -ForegroundColor Red
             break
         }
+        if ($ManagedSession -and @(@($apiJob,$encoderJob,$decoderJob,$gqsJob) | Where-Object { $_.State -ne "Running" }).Count -gt 0) {
+            throw "MANAGED_CHILD_EXITED_INSPECT_CONTROL_STATUS"
+        }
         Start-Sleep -Seconds 1
     }
 } finally {
     Write-Host ""
     Write-Host "Shutting down..."
-    Stop-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -ErrorAction SilentlyContinue
-    Remove-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -Force -ErrorAction SilentlyContinue
+    if (-not $ManagedSession) {
+        Stop-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -ErrorAction SilentlyContinue
+        Remove-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -Force -ErrorAction SilentlyContinue
+    }
+    if ($ManagedSession) { Wait-ManagedDrain }
     # Stop Ollama only when we were the ones who started it this session.
     if ($OllamaPidStarted -gt 0) {
         Stop-Process -Id $OllamaPidStarted -Force -ErrorAction SilentlyContinue

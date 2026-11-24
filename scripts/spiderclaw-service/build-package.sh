@@ -9,13 +9,20 @@ EPOCH="${SOURCE_DATE_EPOCH:-0}"
 VERSION="${SPIDERCLAW_VERSION:-$(git -C "$REPO_ROOT" rev-parse --short=12 HEAD 2>/dev/null || echo source)}"
 case "$EPOCH" in *[!0-9]*|'') echo "SOURCE_DATE_EPOCH must be numeric" >&2; exit 64;; esac
 [ -d "$RUNTIME_DIR" ] || { echo "runtime directory is required: $RUNTIME_DIR" >&2; exit 1; }
+# Assemble the canonical local guide once for every target archive. This is a
+# release-build prerequisite, never a download or a target-host activation.
+python3 "$REPO_ROOT/scripts/offline/build-operator-manual.py" >/dev/null
+OPERATOR_MANUAL="$REPO_ROOT/generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
+[ -f "$OPERATOR_MANUAL" ] || { echo "assembled operator manual is required" >&2; exit 1; }
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 sha256() { sha256sum "$1" | awk '{print $1}'; }
 for target in linux-x64 linux-arm64 macos-arm64 windows-x64; do
   stage="$(mktemp -d "${TMPDIR:-/tmp}/spiderclaw-package.XXXXXX")"
   trap 'rm -rf "$stage"' EXIT
-  mkdir -p "$stage/runtime" "$stage/service"
+  mkdir -p "$stage/runtime" "$stage/service" "$stage/docs"
+  cp "$OPERATOR_MANUAL" "$stage/docs/QuickStart.html"
+  cp "$SCRIPT_DIR/README.md" "$stage/docs/SpiderClaw-Service.md"
   cp -a "$RUNTIME_DIR/." "$stage/runtime/"
   # The API build is normally an esbuild dist directory, not a daemon binary.
   # Supply the portable launcher expected by each native adapter.

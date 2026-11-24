@@ -23,6 +23,8 @@ files:
   - "!**/*.ts"
 
 extraResources:
+  - from: "../../generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
+    to: "operator/QuickStart.html"
   - from: "../../scripts/offline/prepare-discipline-model.sh"
     to: "training/scripts/offline/prepare-discipline-model.sh"
   - from: "../../scripts/offline/mlx-lora-finetune.sh"

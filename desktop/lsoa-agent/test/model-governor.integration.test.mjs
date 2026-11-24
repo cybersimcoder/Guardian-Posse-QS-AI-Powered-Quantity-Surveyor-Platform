@@ -45,7 +45,20 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   const [html, script, connectorScript] = await Promise.all([read("index.html"), read("app.js"), read("connectors.js")]);
   const handlers = new Map();
   let dom, didLoad, webContents;
+  class FakeMenu {
+    items = [];
+    static getApplicationMenu() { return null; }
+    static buildFromTemplate(template) {
+      const menu = new FakeMenu();
+      menu.items = template.map(item => ({ label: "", ...item }));
+      return menu;
+    }
+    static setApplicationMenu() {}
+    append(item) { this.items.push(item); }
+  }
   const fakeElectron = {
+    Menu: FakeMenu,
+    MenuItem: class { constructor(options) { Object.assign(this, options); } },
     app: { getPath: () => home, whenReady: () => Promise.resolve(), requestSingleInstanceLock: () => true, on() {} },
     session: { defaultSession: { webRequest: { onBeforeRequest() {} } } },
     ipcMain: { handle(channel, fn) { handlers.set(channel, fn); } },

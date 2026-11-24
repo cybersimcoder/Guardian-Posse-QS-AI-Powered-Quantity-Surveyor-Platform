@@ -19,6 +19,7 @@ import {
 } from "electron";
 import crypto from "node:crypto";
 import { JacobFindingsReceiver } from "./spiderclaw-jacob";
+import { installOperatorHelp } from "./operator-help";
 const jacobFindings = new JacobFindingsReceiver();
 import fs from "node:fs";
 import fsp from "node:fs/promises";
@@ -1431,6 +1432,7 @@ if (!gotLock) {
     const state = await readState();
     await writeState({ ...state, hubConnected: false, hubLastConfirmedAt: undefined });
     hardenRenderer();
+    installOperatorHelp();
     installIpcHandlers();
     await createWindow();
     void refreshHubConnection();

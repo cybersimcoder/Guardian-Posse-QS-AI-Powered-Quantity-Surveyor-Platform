@@ -3,6 +3,8 @@ name: Engineering hazards
 description: Focused runtime, dependency, serialization and source-validation lessons.
 ---
 
+- [Native test environments](native-test-environment-boundaries.md) — align Electron boot fixtures; a crashing host inspector must not weaken lifecycle ownership checks.
+
 - [Packaged cloud API qualification](cloud-api-cold-start-boundary.md) — test outside the workspace; isolated namespace quirks and metadata versus canonical-source custody.
 - [Package-manager runtimes](package-manager-runtime-selection.md) — a fixed pnpm shebang can differ from the Node runtime selected for child builds.
 - [JSON calendar dates](json-calendar-date-validation.md) — generated Date validators can reject valid JSON date strings; normalize strictly and test the HTTP boundary.

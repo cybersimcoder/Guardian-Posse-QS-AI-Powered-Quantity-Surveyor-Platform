@@ -85,3 +85,39 @@ scope includes SpiderClaw, witness its separately approved service and evidence
 path as well. Do not record secrets, customer content, or raw local paths
 outside the authorized evidence scope. Package layout checks and installer
 verification do not establish those runtime results.
+
+## 5. Local QuickStart and data-preserving removal
+
+Newly built packages carry this release's assembled Operations Manual as
+`resources/operator/QuickStart.html`. Open **Help → QuickStart and safe uninstall**.
+It is a local file, not a website or a cloud sign-in. Older pinned archives may
+not contain it; use the separately approved same-release manual until replacement
+media is qualified. Do not edit the release manifest merely to accept new bytes.
+
+**Before removal:** obtain downtime approval, finish/cancel active work, close
+Jacob and retain a verified recovery point. Identify the actual app and user-data
+paths from the site card. Closing Jacob does not stop its separately installed
+model, Hub or SpiderClaw. No standalone ZIP/tar OS uninstaller is implied.
+
+1. Run the installation verification command in section 2. If it fails, stop and
+   inspect; do not delete an unknown app, link or profile to clear an error.
+2. **Windows:** inspect both `Guardian Posse LSOA.lnk` entries through Properties
+   and require the exact verified executable under the approved installation root.
+   Remove only those two shortcuts through Explorer. If retiring the executable,
+   remove only the verified versioned app directory after backup/retention review,
+   never its parent `GuardianPosse` directory or the Jacob user-data directory.
+3. **Linux:** inspect the verified `guardian-posse-lsoa` launcher and
+   `guardian-posse-lsoa.desktop` entry from section 2. Remove only those exact
+   user-owned entries. If retiring the executable, remove only its independently
+   verified versioned app directory, not the parent data-home or other products.
+4. **Mac:** use the separate Apple Silicon installer verification and approved
+   Finder procedure for the exact `Guardian Posse LSOA.app`. Removing the native
+   application is not permission to delete Jacob's local state or stop the Mac Hub.
+5. Confirm the removed entry no longer launches, retained data is unchanged, and
+   shared Ollama/PostgreSQL, other applications and Pi identities remain intact.
+   Record anything incomplete; do not call partial removal secure erasure.
+
+The optional Hub operator entrypoint remover does **not** own Jacob's native
+shortcuts. Standalone SpiderClaw has its own native service lifecycle. Keep all
+state, evidence, models, accounts, keys and enrollment unless a separately
+approved retirement plan explicitly authorizes deletion.
