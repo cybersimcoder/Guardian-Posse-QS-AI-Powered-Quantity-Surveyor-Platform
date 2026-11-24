@@ -14,6 +14,16 @@ calculators,” and requested custom application development as the capability.
 delivering the underlying professional project controls services in capability
 cards and other sales materials.
 
+For the Kojie Tools landing hero, put field engineering customers and their
+work first. Keep Kojie Tools identifiable within the Guardian Posse Platform,
+and put Nuclear, DOE and the other sectors in supporting tags.
+
+**Why:** The operator wanted the tool library to speak to people doing
+engineering work in the field without narrowing the headline to one sector.
+
+**How to apply:** Lead with what field teams can do with the software; keep
+sector labels as audience descriptions, not endorsements or credentials.
+
 Position the offline offering as **AI-Native & Offline Solutions**, including
 custom AI applications, local-model integration and deployment services.
 Completely offline operation is scoped to configured customer-controlled

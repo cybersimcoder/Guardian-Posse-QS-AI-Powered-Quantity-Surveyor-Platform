@@ -6,6 +6,7 @@ import Module, { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { pathToFileURL } from "node:url";
 import { JSDOM } from "jsdom";
 
 const require = createRequire(import.meta.url);
@@ -41,14 +42,15 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   const config = `OLLAMA_BASE_URL=${endpoint}\nLSOA_MODEL=llama3.2\nGP_HUB_ENABLED=false\n`;
   await writeFile(configFile, config);
   const read = f => readFile(new URL(`../src-renderer/${f}`, import.meta.url), "utf8");
-  const [html, script] = await Promise.all([read("index.html"), read("app.js")]);
+  const [html, script, connectorScript] = await Promise.all([read("index.html"), read("app.js"), read("connectors.js")]);
   const handlers = new Map();
-  let dom, didLoad;
+  let dom, didLoad, webContents;
   const fakeElectron = {
     app: { getPath: () => home, whenReady: () => Promise.resolve(), requestSingleInstanceLock: () => true, on() {} },
     session: { defaultSession: { webRequest: { onBeforeRequest() {} } } },
     ipcMain: { handle(channel, fn) { handlers.set(channel, fn); } },
-    ipcRenderer: { invoke: async (channel, ...args) => handlers.get(channel)({}, ...args) },
+    ipcRenderer: { invoke: async (channel, ...args) =>
+      handlers.get(channel)({ sender: webContents, senderFrame: webContents.mainFrame }, ...args) },
     contextBridge: { exposeInMainWorld(key, value) { dom.window[key] = value; } },
     dialog: { showMessageBox: async input => { dialogs.push(input); return { response: nativeDecision }; } },
     safeStorage: {
@@ -57,9 +59,10 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
       encryptString: value => Buffer.from(value), decryptString: value => value.toString(),
     },
     BrowserWindow: class {
-      webContents = { setWindowOpenHandler() {}, on() {} };
+      webContents = { setWindowOpenHandler() {}, on() {}, mainFrame: { processId: 123, routingId: 1 } };
+      constructor() { webContents = this.webContents; }
       on() {}
-      async loadFile() { didLoad(); }
+      async loadFile(file) { this.webContents.mainFrame.url = pathToFileURL(file).href; didLoad(); }
     },
   };
   const originalLoad = Module._load;
@@ -79,6 +82,7 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     await ready;
     require(preload);
     dom.window.eval(script);
+    dom.window.eval(connectorScript);
     return dom.window.lsoaAgent;
   }
   const $ = id => dom.window.document.getElementById(id);
@@ -109,6 +113,28 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     assert.equal(receipt.meta.scope.model.digest, A);
     assert.equal(receipt.meta.actor, "installation-operator");
     assert.equal(receipt.meta.policyVersion, 1);
+
+    const incomingBeforeDryRun = requests;
+    await assert.rejects(async () => handlers.get("agent:connector:status")({}), /main window/);
+    webContents.mainFrame.url += "#tools";
+    $("connector-hook").value = "https://hooks.zapier.com/hooks/catch/321/test-only/";
+    $("connector-zap-config").dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
+    await until(() => $("connector-zap-status").textContent.includes("Configured in this session"));
+    assert.equal($("connector-hook").value, "");
+    assert.match(dialogs.at(-1).detail, /321\/test-only/);
+    assert.doesNotMatch($("connector-zap-status").textContent, /321\/test-only/);
+    $("connector-zap-dry").click();
+    await until(() => !$("connector-zap-send").disabled);
+    assert.match($("connector-zap-result").textContent, /dry-run-only/);
+    assert.equal(requests, incomingBeforeDryRun);
+    nativeDecision = 0;
+    $("connector-zap-send").click();
+    await until(() => $("connector-zap-result").textContent.includes("denied"));
+    assert.match(dialogs.at(-1).detail, /321\/test-only[\s\S]*jacob\.connector\.test/);
+    nativeDecision = 1;
+    $("connector-zap-disconnect").click();
+    await until(() => $("connector-zap-status").textContent.includes("disconnected"));
+    assert.match($("connector-zap-result").textContent, /Local receipt/);
 
     api = await boot();
     await until(() => $("ollama-status").textContent.includes("manifest verified"));

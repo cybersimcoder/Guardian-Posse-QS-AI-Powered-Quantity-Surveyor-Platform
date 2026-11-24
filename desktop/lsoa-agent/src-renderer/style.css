@@ -169,4 +169,5 @@ textarea:focus, input[type="url"]:focus { border-color: rgba(99,230,178,.6); box
 .sheet-answer .sheet-reply { white-space: pre-wrap; border-left: 2px solid var(--green-deep); padding-left: 10px; }
 .sheet-answer .sheet-review { color: var(--amber); }
 .sheet-answer.busy { opacity: .6; }
+#connector-zap-result, #connector-mcp-result { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24rem; overflow: auto; }
 @media (max-width: 740px) { .sheet-controls { grid-template-columns: 1fr; } }

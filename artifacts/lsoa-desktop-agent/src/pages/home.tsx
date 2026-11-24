@@ -25,8 +25,10 @@ const capabilities = [
     detail: 'With approval, SpiderClaw reads signed Pi telemetry already retained by the local Hub. Jacob reviews the approved snapshot and distinguishes enrolled identity from fresh or stale observations. The Hub records the approved snapshot and Jacob’s acknowledgment separately. This workflow does not scan, capture packets, send commands, or sync to the cloud.' },
   { name: 'Other AI providers and Microsoft 365', status: 'Unavailable in Jacob',
     detail: 'LM Studio, GPT4All, OpenAI-compatible endpoints, OpenAI, Anthropic, Gemini and Microsoft 365 are not supported by the native flow on this page. There is no cloud key setup or Microsoft Graph activation.' },
-  { name: 'Zapier, MCP and white-label handoff', status: 'No live native connector',
-    detail: 'The separate web console supports a Zapier planning dry run, not live dispatch. Native MCP execution and a branded Jacob installer or first-launch key wizard are not available through Composer.' },
+  { name: 'Zapier and MCP', status: 'Operator-run tests recorded · bounded native support',
+    detail: 'An operator-run native Catch Hook test returned HTTP 200, and an approved loopback MCP read returned the expected synthetic result. Downstream Zap completion is operator-reported, not independently inspected. The web console remains planning-only. No automatic server discovery, general MCP support, production workflow qualification, or released connector build is claimed.' },
+  { name: 'White-label handoff', status: 'Unavailable through Composer',
+    detail: 'Composer does not provide a branded Jacob installer or a first-launch key wizard.' },
 ];
 
 const bootstrap = [

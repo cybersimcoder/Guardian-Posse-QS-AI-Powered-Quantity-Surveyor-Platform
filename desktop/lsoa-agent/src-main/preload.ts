@@ -1,6 +1,14 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 const lsoaAgent = {
+  getConnectors: () => ipcRenderer.invoke("agent:connector:status"),
+  configureConnector: (kind: "zapier" | "mcp", url: string, tool?: string, args?: string) =>
+    ipcRenderer.invoke("agent:connector:configure", kind, url, tool, args),
+  disconnectConnector: (kind: "zapier" | "mcp") => ipcRenderer.invoke("agent:connector:disconnect", kind),
+  dryRunZapier: () => ipcRenderer.invoke("agent:connector:dry-run"),
+  sendTestZapier: (id: string) => ipcRenderer.invoke("agent:connector:send", id),
+  discoverMcp: () => ipcRenderer.invoke("agent:connector:discover"),
+  readMcp: (id: string) => ipcRenderer.invoke("agent:connector:read", id),
   selectSpreadsheet: () => ipcRenderer.invoke("agent:spreadsheet:select"),
   getSpreadsheetStatus: () => ipcRenderer.invoke("agent:spreadsheet:status"),
   clearSpreadsheet: () => ipcRenderer.invoke("agent:spreadsheet:clear"),

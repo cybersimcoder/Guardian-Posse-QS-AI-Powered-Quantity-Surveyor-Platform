@@ -127,6 +127,71 @@ authority. Future connector adapters must implement and independently verify
 their own effect/replay boundary; this selection commit does not qualify
 Zapier, MCP, Microsoft 365, or any external mutation.
 
+### Approved test connectors
+
+Jacob’s **Approved test connectors** panel is native-only. It does not inherit
+permission from model advice, Hub relay credentials, or web dry-run receipts.
+Destinations and request drafts are held in memory for this window session,
+not written to config files. The Governor keeps a keyed local receipt with
+hashes and limited outcome metadata; it does not retain the webhook URL or
+the remote response. Disconnect clears local configuration, invalidates
+pending approval, and attempts to abort in-flight requests. It cannot undo
+external requests already sent.
+
+- **Zapier:** Use your own isolated [Webhooks by Zapier Catch Hook](https://zapier.com/apps/webhook/integrations)
+  test Zap with no production actions. Paste the URL only into Jacob’s masked
+  field, then review it in the local approval dialog. **Dry run** generates a
+  test-only JSON event with a unique event ID and sends nothing. **Review and
+  send** requires a fresh approval and consumes the draft, even on denial or
+  failure. HTTP status and bounded response text are displayed. A success
+  status confirms only acceptance at the HTTP endpoint. Confirm a downstream
+  run separately in Zapier run history using the event ID. On a timeout or
+  connection loss, delivery is unknown; check history before making a new draft.
+- **MCP:** Configure a server you control or independently trust, one reviewed
+  read-only tool, and exact flat, non-sensitive arguments. Jacob supports
+  credentialless [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports)
+  version `2025-03-26` with JSON responses over HTTPS or numeric loopback HTTP.
+  OAuth, SSE, stdio, paginated catalogs and legacy Hub JSON-RPC are not
+  supported. The approved catalog check verifies the named tool’s advertised
+  read-only hint and records the entry’s fingerprint but does not call it.
+  A separately approved read checks the fingerprint again before sending the
+  exact call. Hints are not a security guarantee; verify the server and tool
+  independently. Responses are displayed as text and never fed to a model or
+  used to authorize another action.
+
+**Qualification:** `pnpm --filter @workspace/lsoa-agent run build` followed by
+`pnpm --filter @workspace/lsoa-agent exec node --test test/connectors.test.mjs`
+checks the Governor and real loopback HTTP exchanges with a Zap fixture and
+an MCP fixture. This is not a live Zapier or native release qualification.
+For live acceptance, use an approved desktop build, a user-owned isolated Zap
+and independently reviewed test MCP server. Record the build, local action
+IDs, redacted HTTP result, matching test-only Zap run history and expected MCP
+result. Disconnect both and verify that the old requests cannot send. Do not
+share hook URLs, credentials, or raw customer output.
+
+The [bounded qualification record](governance/connector-qualification.md)
+records the operator-run Catch Hook HTTP acceptance, successful synthetic MCP
+catalog/read and disconnect report. It distinguishes supplied receipts from
+operator reports and does not promote either to independently verified
+downstream completion or native release acceptance.
+
+**Optional local MCP qualification helper:** Run
+`node desktop/lsoa-agent/scripts/mcp-local-test-server.mjs` in a separate terminal.
+This dependency-free test server binds only to `http://127.0.0.1:18765/mcp`,
+advertises `read_test_status`, and accepts exactly `{"label":"jacob-test"}`.
+It returns `SYNTHETIC TEST ONLY: Jacob MCP read succeeded.` without reading
+files, executing commands, or making outbound requests. Browser origins and
+non-loopback Host headers are rejected. Other local processes can access it;
+it is credentialless, contains no real operational data, and is not a
+production MCP server. It implements only the JSON subset used by this test.
+Its console distinguishes catalog reads from tool calls; neither grants
+authority. Control-C stops it. Port conflicts fail without stopping another
+process. A local helper run qualifies only this synthetic exchange, not an
+independently developed MCP server. In Jacob, configure its exact endpoint,
+tool, and arguments, approve discovery, separately approve one read, record
+the native receipts, and disconnect. Do not use curl as a substitute for
+Jacob's approval and receipt flow.
+
 **Acceptance scope.** The native integration fixture loads compiled main and
 preload with the actual renderer, uses a controlled loopback HTTP server and a
 temporary keyed ledger, and reloads main and the renderer against the same

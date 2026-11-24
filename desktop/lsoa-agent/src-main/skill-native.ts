@@ -3,8 +3,7 @@ import fs from "node:fs/promises";
 import { constants } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { LOCAL_MODEL_ACTION, SkillGovernance } from "./skill-governance";
-import type { ModelScope } from "./local-model";
+import { LOCAL_MODEL_ACTION, SkillGovernance, type ApprovalRequest } from "./skill-governance";
 
 const CHANNELS: Record<string, string> = {
   "agent:jacob:identity": "agent.configuration", "agent:jacob:receive": "agent.connection",
@@ -25,7 +24,15 @@ const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", 
   "agent:spreadsheet:status", "agent:spreadsheet:clear"]);
 const SECRET_CHANNELS = new Set(["agent:spiderclaw:enroll", "agent:hub:config", "training:select"]);
 
-async function consent(id: string, request?: { inputHash: string; byteCount: number; actionId: string; scope?: ModelScope }): Promise<"retain" | "hash-only" | "deny"> {
+async function consent(id: string, request?: ApprovalRequest): Promise<"retain" | "hash-only" | "deny"> {
+  if (request?.connectorReview) {
+    const result = await dialog.showMessageBox({
+      type: "question", title: "Jacob · Local Machine Governor", message: `Approve ${id} once?`,
+      detail: `${request.connectorReview}\n\nRequest: ${request.actionId}\nConsent expires after two minutes. The local ledger records hashes and outcome metadata only. No automatic retry.`,
+      buttons: ["Deny", "Approve once"], defaultId: 0, cancelId: 0,
+    });
+    return result.response === 1 ? "hash-only" : "deny";
+  }
   if (id === LOCAL_MODEL_ACTION && request?.scope) {
     const { endpoint, model } = request.scope;
     const result = await dialog.showMessageBox({

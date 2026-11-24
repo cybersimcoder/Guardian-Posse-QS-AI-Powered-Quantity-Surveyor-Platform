@@ -343,6 +343,49 @@
         <p class="privacy-note">Answers are not model training and are not an audit opinion. Check cited cells against the source file before relying on them.</p>
       </section>
 
+      <section class="panel" aria-labelledby="connector-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LOCAL MACHINE GOVERNOR</p><h2 id="connector-heading">Approved test connectors</h2></div>
+        </div>
+        <p>Connections are local to this window session. No connector runs in the background. The web planning console cannot send requests.</p>
+        <h3>Zapier Catch Hook</h3>
+        <p id="connector-zap-status" role="status"></p>
+        <form id="connector-zap-config">
+          <label for="connector-hook">Private Catch Hook URL for your isolated test Zap</label>
+          <input id="connector-hook" type="password" maxlength="512" autocomplete="off" spellcheck="false" required />
+          <div class="overwatch-actions">
+            <button type="submit" class="secondary-button">Configure test hook</button>
+            <button id="connector-zap-disconnect" type="button" class="secondary-button">Disconnect Zapier</button>
+          </div>
+        </form>
+        <div class="overwatch-actions">
+          <button id="connector-zap-dry" type="button" class="secondary-button">Dry run (no network)</button>
+          <button id="connector-zap-send" type="button" class="primary-button" disabled>Review and send one test event</button>
+        </div>
+        <pre id="connector-zap-result" class="sheet-answer" role="status"></pre>
+        <p class="privacy-note">An HTTP success confirms only webhook acceptance. Verify downstream completion independently in your own Zap run history using the event ID.</p>
+        <h3>Model Context Protocol (MCP)</h3>
+        <p id="connector-mcp-status" role="status"></p>
+        <form id="connector-mcp-config">
+          <label for="connector-mcp-url">Approved server URL (no secrets)</label>
+          <input id="connector-mcp-url" type="url" maxlength="512" autocomplete="off" required />
+          <label for="connector-mcp-tool">Independently reviewed read-only tool name</label>
+          <input id="connector-mcp-tool" maxlength="80" spellcheck="false" required />
+          <label for="connector-mcp-args">Exact non-sensitive arguments (flat JSON)</label>
+          <textarea id="connector-mcp-args" maxlength="1024" rows="2" spellcheck="false" required>{}</textarea>
+          <div class="overwatch-actions">
+            <button type="submit" class="secondary-button">Configure server and tool</button>
+            <button id="connector-mcp-disconnect" type="button" class="secondary-button">Disconnect MCP</button>
+          </div>
+        </form>
+        <div class="overwatch-actions">
+          <button id="connector-mcp-discover" type="button" class="secondary-button" disabled>Check configured server’s catalog</button>
+          <button id="connector-mcp-read" type="button" class="primary-button" disabled>Review and run one read</button>
+        </div>
+        <pre id="connector-mcp-result" class="sheet-answer" role="status"></pre>
+        <p class="privacy-note">Explicit server only; no network discovery. Supports credentialless Streamable HTTP with JSON responses. Tool annotations and output are untrusted and never grant authority.</p>
+      </section>
+
       <section class="panel evidence-panel">
         <div class="panel-heading">
           <div><p class="eyebrow">LOCAL PROOF</p><h2>Evidence history</h2></div>
@@ -375,5 +418,6 @@
     <script src="./app.js"></script>
     <script src="./spreadsheet.js"></script>
     <script src="./jacob.js"></script>
+    <script src="./connectors.js"></script>
   </body>
 </html>

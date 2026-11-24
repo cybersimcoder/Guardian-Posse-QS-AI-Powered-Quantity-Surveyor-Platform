@@ -118,8 +118,8 @@ export default function Home() {
   return (
     <>
       <SiteMeta
-        title="Kojie.works — Nuclear & Critical Infrastructure Tools"
-        description={`${KOJIE_TOOLS_UNIQUE_ROUTE_COUNT} catalog tools for nuclear decommissioning, HP dose assessment, MARSSIM surveys, arc flash, NEC compliance, and more. The inventory includes calculators and related professional features.`}
+        title="Kojie Tools | Field Engineering on Guardian Posse"
+        description="Engineering calculators and regulatory references for field teams working on nuclear decommissioning, DOE and federal projects, and critical infrastructure."
         canonical="https://kojie.works"
         type="website"
       />
@@ -135,36 +135,29 @@ export default function Home() {
             <div className="absolute right-[10%] top-32 w-64 h-64 rounded-full bg-secondary/[0.06] blur-[90px]" />
           </div>
 
-          <div className="relative max-w-4xl mx-auto px-6 py-16 sm:py-22 text-center">
+          <div className="relative max-w-4xl mx-auto px-6 py-14 sm:py-20 text-center">
             {/* Eyebrow */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-[11px] font-mono uppercase tracking-widest mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
-              kojie.works · Professional Engineering Tools
+              <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+              Guardian Posse Platform · Kojie Tools
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold leading-tight tracking-tight mb-5">
-              Every tool a nuclear<br />
-              <span className="text-primary">engineer actually needs.</span>
+              Engineering tools for<br className="hidden sm:block" />{" "}
+              <span className="text-primary">the people doing the work.</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-4">
-              {KOJIE_TOOLS_UNIQUE_ROUTE_COUNT} catalog tools for HP, D&amp;D, MARSSIM, arc flash, NEC, and project controls — calculators and related professional features in one library.
+            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-6">
+              From planning to fieldwork, find the calculators and regulatory references your team needs to check the numbers and document the work.
             </p>
 
-            {/* Status chips */}
-            <div className="flex flex-wrap justify-center items-center gap-2 mb-8">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/35 bg-primary/8 text-primary text-[11px] font-mono font-bold uppercase tracking-widest">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
-                {KOJIE_TOOLS_UNIQUE_ROUTE_COUNT} Catalog Tools
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/35 bg-emerald-500/8 text-emerald-400 text-[11px] font-mono font-bold uppercase tracking-widest">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                Every Result Cites Its Reg
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-500/35 bg-amber-500/8 text-amber-400 text-[11px] font-mono font-bold uppercase tracking-widest">
-                Nuclear · OT · Federal
-              </span>
-            </div>
+            <ul aria-label="Project sectors" className="flex flex-wrap justify-center gap-2 mb-8">
+              {["Nuclear & Decommissioning", "DOE & Federal Projects", "Electrical & Industrial", "OT & Critical Infrastructure"].map(sector => (
+                <li key={sector} className="px-3 py-1 rounded-full border border-primary/25 bg-primary/8 text-primary text-[11px] font-mono font-bold uppercase tracking-wide">
+                  {sector}
+                </li>
+              ))}
+            </ul>
 
             {/* CTAs */}
             <div className="flex flex-wrap justify-center gap-3">
