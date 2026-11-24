@@ -113,6 +113,9 @@ mapping disabled, and PCM s16le audio when present. Video has no delivered
 sidecar; a compatible already-installed player is required. The console uses
 the same aligned-frame FFmpeg PSNR/SSIM method for both lossy outputs and
 applies a 30 dB minimum to the candidate. Equal CRF is **not** equal quality.
+The original equal-CRF size and timing rows below are observations, not
+quality-matched comparisons. See the separate bounded study at the end of this
+report for comparisons that meet explicit metric tolerances.
 
 ### Run approved inputs on the qualified target
 
@@ -212,3 +215,124 @@ no customer input was submitted or rejected by the console.
 Do not use these results to claim general codec superiority, performance at
 customer scale, support beyond the stated bounds, production storage
 qualification, hardware throughput, or Mac video support.
+
+## Bounded quality-matching study — generated Linux controls only
+
+**Run:** 2026-11-24 UTC, separate from the original console jobs. No customer
+media or separately approved customer inputs were available; those remain
+pending. Production `media.ts` presets, CRFs, policy and console behavior were
+**not changed**. This benchmark-only harness invokes FFmpeg directly, not the
+console API, using the qualified Linux `unshare -Urn` / `prlimit` path and the
+same stripped child environment, 45-second subprocess timeout, resource limits,
+decode/encode flags and aligned-frame PSNR/SSIM filter graph as the media worker.
+It is not a new production mode.
+
+### Predeclared matching rule and search budget
+
+- For each exact generated input, the target is `libx264 veryfast` CRF 23.
+  Both target and candidates are measured against the **same decoded input**.
+  A match requires **absolute PSNR difference ≤0.25 dB AND absolute SSIM
+  difference ≤0.0005**, plus PSNR ≥30 dB. These are two-sided tolerances on
+  FFmpeg's printed aggregate scores, not merely lower quality floors. Nonfinite
+  or unavailable metrics cannot establish a match.
+- Sweep `medium` and `slow`, each at CRF **20–28 inclusive, in 0.5 steps**:
+  17 trials per preset per input, 68 discovery trials across two inputs.
+  The bounds and tolerances were fixed before running; no adaptive widening,
+  interpolation or extrapolation was used after seeing results.
+- If multiple trials qualify, select the smallest sum of absolute PSNR and
+  SSIM differences normalized by their respective tolerances; break ties using
+  the lower CRF. Size and timing do not influence selection. A failure is
+  recorded as failed, never as a zero-sized output or a match.
+- Independently encode the selected settings and reference three more times
+  serially, reference first in each round, with no discarded warmup. Every
+  repeat must still meet both tolerances; otherwise the study aborts without
+  publishing a comparison. There are at most **88 encodes** including target
+  discovery, the fixed sweep and repeats. No reference size/timing comparison is
+  published for an input with no attainable candidate match.
+- Each measured output must retain all 60 ordered decoded frames, frame byte
+  sizes and relative timestamps within 1 ms; the camera control must also retain
+  the canonical PCM sample hash. Quality uses all aligned frames and the same
+  8-bit YUV420 PSNR/SSIM planes as the console. These checks do not establish
+  original container restoration, absolute A/V timing or perceptual equivalence.
+
+### Target, controls and reproduction
+
+The runner was Linux 6.18.65 x86-64, FFmpeg/ffprobe 7.1.1, using the same
+virtualized/shared development target described above. No fixed affinity,
+background-load control or cache flush was used. The existing codec and media
+job tests were rerun on a disposable PostgreSQL instance after the sweep:
+**7 passed**, with the original opt-in full workload benchmark skipped.
+The eight benchmark-rule tests also pass without requiring media execution.
+
+The generated camera-motion/tone and screen-grid/pointer controls use exactly
+the four-second, 15 fps generator expressions from the original study, encoded
+as H.264 `medium` CRF 18, yuv420p, one encode thread, with 16 kHz mono PCM s16le
+for the camera. They are small synthetic controls, not real camera or screen
+workload qualification. The harness accepts **no external input path or URL**.
+
+```sh
+python3 scripts/test-benchmark-video-quality.py
+bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
+  src/services/compression/codec.test.ts \
+  src/services/compression/jobs.integration.test.ts
+
+# Use a new private report name on each run; existing reports are refused.
+mkdir -p generated-artifacts/video-quality
+python3 scripts/benchmark-video-quality.py \
+  --report generated-artifacts/video-quality/results.json
+```
+
+Generated media are confined to a temporary directory beside the report and
+removed on completion or failure. The JSON is created exclusively with mode
+0600 and retains target metrics, every discovery trial's CRF/quality or failure,
+selection rule, exact generator expressions, input hashes, tool versions,
+source revision and harness hash. Only selected attainable matches and their
+references have output sizes and encode timings. Discovery byte counts/timings
+are deliberately not exported. `generated-artifacts/` is ignored by Git and
+deployment; retain evidence in approved custody separately if needed.
+
+For this run, the base source was
+`feca0b1ad35bea542235a5d28da775177b2696e7` plus the benchmark harness with SHA-256
+`d73b1aa641579ce635b6724d7a73f01c807ee447d787031201244181fd7675c1`.
+Hashes identify bytes only; they are not signatures or hardware attestations.
+
+### Matching results
+
+All 68 discovery trials produced valid finite metrics with frame/audio checks;
+none failed. “Unmatched” means no sampled CRF satisfied **both** tolerances
+within this fixed grid, not that the preset can never attain a match.
+
+| Generated control | Target veryfast CRF 23 PSNR / SSIM | Swept preset | Status and selected setting | Selected PSNR / SSIM |
+|---|---:|---|---|---:|
+| Camera motion + tone | 41.501911 dB / 0.992684 | medium | Unmatched | — |
+| Camera motion + tone | 41.501911 dB / 0.992684 | slow | Unmatched | — |
+| Screen grid + pointer | 51.545024 dB / 0.996859 | medium | Unmatched | — |
+| Screen grid + pointer | 51.545024 dB / 0.996859 | slow | Matched, CRF 26.5 | 51.617758 dB / 0.996984 |
+
+For context without claiming a size comparison: camera `medium` CRF 25
+reached 41.717931 dB / 0.992155 (SSIM difference 0.000529, outside tolerance).
+Camera `slow` CRF 25 reached 41.768568 dB / 0.992226 (PSNR difference
+0.266657 dB, outside tolerance). Screen `medium` CRF 26 reached
+51.953893 dB / 0.997367 (both differences outside tolerance).
+No size or timing is reported for these unmatched cases.
+
+**Attainable comparison only**, three fresh encodes each:
+
+| Generated control | Setting | Delivered bytes | Encode wall ms, median (min–max) |
+|---|---|---:|---:|
+| Screen grid + pointer | veryfast CRF 23 target | 4,974 | 196.5 (193.4–245.2) |
+| Screen grid + pointer | slow CRF 26.5 matched candidate | 5,107 | 279.1 (274.2–320.5) |
+
+The screen match differed by +0.072734 dB PSNR and +0.000125 SSIM, and
+reproduced those scores and byte counts on all three repeats. The candidate
+delivered **133 more bytes (2.67% larger)** than the reference. Encode wall
+time includes FFmpeg process execution and output stat, excluding discovery,
+quality verification, upload, queueing and downloads. It is not whole-job time.
+Bytes include the Matroska container, with no per-file sidecar and a compatible
+already-installed player assumed.
+
+This is a bounded **metric-proximity** comparison, not perceptual equivalence,
+a general codec ranking, a customer-size saving, a production-preset
+recommendation, or a timing SLA. The camera and `medium` screen cases remain
+unmatched under the predeclared rule; customer measurements and independent
+perceptual assessment remain unperformed.
