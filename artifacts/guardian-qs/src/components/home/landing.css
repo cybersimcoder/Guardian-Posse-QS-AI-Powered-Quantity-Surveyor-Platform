@@ -34,6 +34,13 @@
   border-bottom: 1px solid var(--gp-nuclear-rule);
 }
 
+.qs-hero-layout { display: grid; grid-template-areas: "esp" "copy"; gap: 2rem; align-items: center; }
+.qs-hero-copy { grid-area: copy; min-width: 0; }
+.qs-hero-layout > .qs-esp { grid-area: esp; justify-self: center; }
+@media (min-width: 1100px) {
+  .qs-hero-layout { grid-template-areas: "copy esp"; grid-template-columns: minmax(0, 1.4fr) minmax(0, .9fr); gap: clamp(1.5rem, 3vw, 3rem); }
+}
+
 .qs-landing-white-label {
   color: var(--qs-landing-orange);
   border-color: color-mix(in srgb, var(--qs-landing-orange) 55%, transparent);

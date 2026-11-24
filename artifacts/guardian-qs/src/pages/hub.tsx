@@ -21,6 +21,7 @@ import AiGovernanceMap from "@/components/AiGovernanceMap";
 import { EcosystemDirectory } from "@/components/home/EcosystemDirectory";
 import { StartHere } from "@/components/home/StartHere";
 import { CompanyMilestoneStrip } from "@/components/home/CompanyMilestones";
+import { CmmcEspPanel } from "@/components/home/CmmcEspPanel";
 import { getApiBase } from "@/lib/api";
 import { START_PROJECT_HREF, rememberStartProjectIntent } from "@/lib/startProjectIntent";
 import { resolveHubUrl } from "@/lib/hubUrl";
@@ -1247,6 +1248,10 @@ export default function Hub() {
         </div>
 
         <div className="qs-landing-inner relative pt-8 pb-7 sm:pt-12 sm:pb-9">
+          <div className="qs-hero-layout">
+          {/* Service positioning stays first on mobile and at right on desktop. */}
+          <CmmcEspPanel contactHref={CALENDLY_URL} />
+          <div className="qs-hero-copy">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1325,6 +1330,8 @@ export default function Hub() {
               <Cloud className="h-4 w-4" aria-hidden="true" /> White Label <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </motion.div>
+          </div>
+          </div>
 
           <nav aria-label="Landing resources" data-testid="hero-support-links" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-border/80 pt-3">
             <a

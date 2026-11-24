@@ -160,6 +160,23 @@ afterEach(() => {
 });
 
 describe("Hub homepage — smoke", () => {
+  it("introduces the CMMC external service provider in the hero without replacing project entry", () => {
+    render(<HubHarness />);
+    const hero = screen.getByTestId("landing-hero");
+    const esp = within(hero).getByRole("complementary");
+    expect(within(esp).getByRole("heading", { name: "Your external service provider for CMMC" })).toBeTruthy();
+    expect(within(esp).getByText("Your team + Guardian Posse")).toBeTruthy();
+    expect(within(esp).getByText("Shared responsibility")).toBeTruthy();
+    expect(within(esp).getByText("Assessment preparation")).toBeTruthy();
+    expect(esp.querySelector("svg[aria-hidden='true']")).toBeTruthy();
+    expect(within(esp).getByTestId("text-esp-scope").textContent).toContain("Assessment and certification remain independent.");
+    const contact = within(esp).getByRole("link", { name: /Discuss your CMMC scope/ });
+    expect(contact.getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
+    expect(contact.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(within(hero).getByTestId("hero-start-project")).toBeTruthy();
+    expect(within(hero).getByTestId("hero-open-project")).toBeTruthy();
+    expect(within(hero).getByTestId("hero-white-label")).toBeTruthy();
+  });
   it("links the television feature and clearly labels the CCP exam milestone", () => {
     render(<HubHarness />);
     expect(screen.getByTestId("link-discoveries-today").getAttribute("href")).toBe("https://discoveriestoday.com/10-24-26/");
@@ -330,7 +347,7 @@ describe("Hub homepage — smoke", () => {
     expect(symbol.getAttribute("aria-hidden")).toBe("true");
     expect(screen.getByTestId("hero-deployment-note").textContent).toContain("Offline capabilities depend on the installed package.");
     const nav = screen.getByRole("navigation", { name: "Guardian Posse company" });
-    expect(within(nav).getAllByRole("link").map(link => link.textContent)).toEqual(["Guardian Posse Software", "About", "Services", "Nucleus", "Evidence", "Trust"]);
+    expect(within(nav).getAllByRole("link").map(link => link.textContent)).toEqual(["Guardian Posse Software", "About", "Services", "Nucleus · Data Centers", "Regulations", "Trust"]);
     expect(within(nav).getByRole("link", { name: "Guardian Posse — back to start" }).getAttribute("href")).toBe("/");
     expect(within(nav).getByRole("link", { name: "About" }).getAttribute("href")).toBe("/about");
     expect(screen.queryByTestId("landing-telemetry")).toBeNull();
