@@ -345,7 +345,23 @@ label.text-muted-foreground {
   color: hsl(var(--primary) / 0.7);
 }
 
-/* Regulations Library — escape hatch keeps vivid amber/orange callouts. */
+/* PCM Nuclear backgrounds, scoped to the library so calculator/status
+   palettes and customer-branded workspaces remain unchanged. */
+.regulations-page {
+  --background: var(--gp-forest-base);
+  --foreground: 90 18% 94%;
+  --card: var(--gp-forest-panel);
+  --card-foreground: var(--foreground);
+  --muted: var(--gp-forest-muted);
+  --muted-foreground: 100 9% 81%;
+  --border: var(--gp-forest-border);
+  --input: var(--gp-forest-border);
+  --primary: var(--gp-forest-gold);
+  --primary-foreground: var(--gp-forest-base);
+  --ring: var(--gp-forest-gold);
+}
+
+/* Regulations Library — retain domain-specific amber/orange callouts. */
 .regulations-page .text-orange-100,
 .regulations-page .text-orange-200,
 .regulations-page .text-orange-300  { color: #fdba74; }

@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import SiteMeta from "@/components/SiteMeta";
+import "@workspace/brand-tokens/forest-chrome.css";
 import {
   Search,
   BookOpen,
@@ -3559,7 +3560,7 @@ export default function RegulationsLibrary() {
         canonical="/regulations-library"
       />
 
-      <div className="regulations-page min-h-screen bg-background text-foreground">
+      <div className="regulations-page gp-forest-stage min-h-screen text-foreground">
         {/* Hero */}
         <div className="bg-gradient-to-b from-primary/5 to-transparent border-b border-border">
           <div className="max-w-6xl mx-auto px-4 py-14 text-center">
@@ -3580,10 +3581,11 @@ export default function RegulationsLibrary() {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <input
                 type="text"
+                aria-label="Search regulations"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by code, title, publisher, or keyword…"
-                className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 text-sm"
+                className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm"
               />
             </div>
           </div>
@@ -3599,6 +3601,7 @@ export default function RegulationsLibrary() {
                 <button
                   key={d.key}
                   onClick={() => setActiveDomain(d.key)}
+                  aria-pressed={active}
                   className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-all ${
                     active
                       ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25"
