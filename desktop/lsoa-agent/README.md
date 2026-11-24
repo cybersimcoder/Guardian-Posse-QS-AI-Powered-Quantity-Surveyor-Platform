@@ -76,8 +76,79 @@ pnpm --filter @workspace/lsoa-agent run dev
 ```
 
 The application reads the bootstrap configuration at `~/.lsoa/config.env`,
-connects to Ollama at `127.0.0.1:11434` by default, and expects the
-`llama3.2` model unless `LSOA_MODEL` is changed.
+and connects to Ollama at `127.0.0.1:11434` by default. `LSOA_MODEL` is an
+initial catalog hint, not permission to use whichever bytes a tag points to.
+
+### Bring Your Own Model and Local Machine Governor
+
+1. Start a trusted **local** Ollama runtime with cloud features disabled
+   (`OLLAMA_NO_CLOUD=1` for versions that support it). Install a local model
+   using Ollama; Jacob does not pull models. In Jacob, refresh, choose an installed
+   tag, and compare the shown SHA-256 with the expected Ollama manifest digest.
+   The mnemonic sentence is only a recognition cue. Jacob checks the catalog
+   and local manifest; this is not an independent measurement of model bytes
+   or attestation of the process serving the loopback port.
+2. Choose **Review and approve model**. The native dialog binds one decision to
+   the exact HTTP loopback origin, tag and digest. After consent, Jacob checks
+   the identity again. A separately configured signed-model approval takes
+   precedence and cannot be overridden using the picker.
+3. Send a question and separately approve `local.chat`. Inference uses only
+   the verified loopback scope, without redirects or cloud fallback. Jacob
+   checks identity again before sending and before showing the answer; a
+   mismatch discards the answer, but cannot undo a request already sent to
+   Ollama. A missing model must be installed or replaced by an explicitly
+   approved local selection. An unavailable runtime must be started or
+   repaired. A changed origin/digest requires review and a fresh approval.
+4. In **Local Machine Governor** select **Verify selection receipt**. The
+   outcome and SHA-256 chain authenticator are checked locally; verification
+   never runs inference or applies the selection again. Quit and reopen Jacob
+   to check that the exact fingerprint and receipt still verify.
+
+**Common connector approval and evidence contract.** Native main owns the
+adapter, resolves and hashes the exact scope, binds policy version and revision,
+identifies the actor as the installation operator, asks for explicit native
+consent, and records a keyed admission before effect. The scope must be
+unchanged and consent unexpired (two minutes from challenge creation); pause,
+revocation or a competing selection must not be bypassed by a delayed dialog.
+The fixed, low-risk `model.select-local` adapter commits by appending the
+authenticated completed event itself. There is no separate config write or
+approval token exposed to the renderer. Denial, expiry, revocation, and
+verification/replay do not replace the previous selection. Revoking the
+selection skill blocks *changes* to selection; revoke `local.chat` or pause
+the governor to stop native chat admission. Record only necessary metadata
+and hashes. A completed event binds the exact scope, policy, operator role,
+outcome, time and runtime fingerprint. The key is protected by the OS;
+unavailable protected storage or invalid ledger integrity blocks the action.
+This local keyed chain is not a public signature, device attestation, or
+proof of an identified person. After an interrupted write, inspect the
+ledger before requesting a new attempt; no action is retried automatically.
+Advisory answers, SpiderClaw evidence and web planning receipts never grant
+authority. Future connector adapters must implement and independently verify
+their own effect/replay boundary; this selection commit does not qualify
+Zapier, MCP, Microsoft 365, or any external mutation.
+
+**Acceptance scope.** The native integration fixture loads compiled main and
+preload with the actual renderer, uses a controlled loopback HTTP server and a
+temporary keyed ledger, and reloads main and the renderer against the same
+ledger. Native dialogs and OS-protected storage are substituted in the fixture.
+Run `pnpm --filter @workspace/lsoa-agent run build` then
+`pnpm --filter @workspace/lsoa-agent exec node --test test/model-governor.integration.test.mjs test/skill-governance.test.mjs`.
+Fixture success is not a release, keychain or real Ollama acceptance result.
+
+**Physical acceptance (Apple Silicon macOS; not run in this Linux workspace).**
+Use a disposable test OS account and a separately approved, signed and notarized
+app on the target. Record build checksum/version, Mac architecture and OS,
+Ollama version and expected digest. In the real GUI, deny, then approve an
+installed model and verify both receipts. Let a second dialog expire (at least
+120 seconds) and confirm the old selection remains. Revoke `model.select-local`,
+attempt to change the selection, and confirm no change; re-enable explicitly.
+Approve a local question, inspect the advisory answer and model-bound receipt,
+then stop Ollama and confirm inference is blocked. With disposable Ollama
+assets, independently test a missing tag and a changed digest under the same
+tag. Quit and relaunch, verify the completed and denied receipts again with the
+OS keychain, and confirm there was no retry or implicit selection. Capture only
+sanitized evidence, not keys, prompts or private paths. Record untested or
+failed cases as such. Windows and Linux builds require their own acceptance.
 
 Local chat uses a bounded, versioned excerpt pack for regulation and approved
 platform-governance references. The pack provides cited context at inference

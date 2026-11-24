@@ -189,6 +189,8 @@ textarea:focus, input[type="url"]:focus { border-color: rgba(99,230,178,.6); box
 .sheet-panel { margin-top: 14px; }
 .sheet-panel label { display: block; color: var(--faint); font-size: 11px; margin: 12px 0 6px; }
 .sheet-panel select, .sheet-panel input[type="text"] { width: 100%; color: var(--text); background: rgba(0,0,0,.24); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+#local-model-picker { width: 100%; color-scheme: dark; color: var(--text); background: #101c19; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+#local-model-candidate { overflow-wrap: anywhere; }
 .sheet-panel button:focus-visible, .sheet-panel select:focus-visible, .sheet-panel input:focus-visible, .sheet-preview-wrap:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .sheet-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 18px; margin: 12px 0; }
 .sheet-meta dt { color: var(--faint); font-size: 11px; }
