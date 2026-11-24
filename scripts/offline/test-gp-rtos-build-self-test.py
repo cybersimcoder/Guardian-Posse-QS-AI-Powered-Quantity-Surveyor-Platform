@@ -109,7 +109,14 @@ class SelfTestSupervisionTests(unittest.TestCase):
             (VALID[:-1] + ',"extra":true}').encode(),
             (VALID[:-1] + ',"readiness":"NOT_READY"}').encode(),
             (VALID + "\n" + VALID).encode(), b"\xff", b"[]", b"null",
+            b"", (VALID + " garbage").encode(),
+            b"[" * 2000 + b"]" * 2000,
+            b" " * (runner.OUTPUT_LIMIT + 1),
         ])
+        for key in runner.EXPECTED_RESULT:
+            modified = dict(runner.EXPECTED_RESULT)
+            del modified[key]
+            values.append(json.dumps(modified).encode())
         for raw in values:
             with self.subTest(raw=raw):
                 with self.assertRaises((ValueError, UnicodeError)):
@@ -125,6 +132,26 @@ class SelfTestSupervisionTests(unittest.TestCase):
         report = self.run_fixture("print('NOT_READY is not a valid result')")
         self.assertEqual(report["reason"], "self_test_result_invalid")
         self.assertFalse(report["passed"])
+
+    def test_deeply_nested_result_retains_terminal_rejection(self):
+        raw = "[" * 2000 + "]" * 2000
+        report = self.run_fixture("print(" + repr(raw) + ")")
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["reason"], "self_test_result_invalid")
+        self.assertEqual((self.evidence / "stdout.bin").read_bytes(), (raw + "\n").encode())
+
+    def test_empty_output_with_zero_exit_is_not_success(self):
+        report = self.run_fixture("sys.exit(0)")
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["exitCode"], 0)
+        self.assertEqual(report["reason"], "self_test_result_invalid")
+
+    def test_public_evidence_parent_blocks_before_execution(self):
+        self.fixture("raise RuntimeError('must not execute')")
+        self.root.chmod(0o755)
+        with self.assertRaisesRegex(ValueError, "private_canonical"):
+            runner.supervise(self.binary, self.evidence, PIN)
+        self.assertFalse(self.evidence.exists())
 
     def test_timeout_escalates_ignored_term_and_retains_partial_output(self):
         started = time.monotonic()

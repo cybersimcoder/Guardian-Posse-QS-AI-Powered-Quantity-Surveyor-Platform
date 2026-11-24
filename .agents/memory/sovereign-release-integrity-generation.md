@@ -19,6 +19,13 @@ skipping its build while later release steps continue with old outputs.
 Do not generate the shared inventory concurrently with any build that clears
 or rewrites its inputs.
 
+After syncing to a newer baseline, rebuild workspace TypeScript declarations
+before generating API and Pi frontend provenance. Keep the generated Grid
+source inputs produced by the build until its provenance has been validated.
+
+**Why:** Rebuilt declarations and restored Grid source exports can invalidate
+otherwise successful output fingerprints, leaving the Pi bundle at HTTP 503.
+
 After a rebase, accepting an incoming generated inventory does not establish
 that this workspace's retained build outputs match it. Revalidate the merged
 source and local output graph before reusing any pre-rebase delivery result.

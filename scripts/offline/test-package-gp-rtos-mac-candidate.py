@@ -65,6 +65,25 @@ class MacPackagingTests(unittest.TestCase):
         self.assertEqual(report["archivePublisherSignature"], "NOT_CREATED")
         self.assertEqual(report["activation"], "NOT_PERFORMED")
         self.assertEqual(report["sourceReproducibility"], "NOT_VERIFIED")
+        self.assertEqual(report["originalUnsignedBinarySha256Claim"], "b" * 64)
+        self.assertEqual(report["originalBuildManifestSha256"],
+                         hashlib.sha256(before["candidate-manifest.txt"]).hexdigest())
+        self.assertEqual(report["buildSelfTestEvidence"], "NOT_VERIFIED_NOT_PACKAGED")
+        self.assertEqual(report["unsignedToSignedEquivalence"], "NOT_VERIFIED")
+
+    def test_private_self_test_is_not_read_adopted_or_archived(self):
+        evidence = self.root / "candidate.self-test"
+        evidence.mkdir(mode=0o700)
+        # A malformed/missing terminal result cannot be adopted as passing by
+        # packaging. Evidence review remains a separate prerequisite/authority.
+        original = b'{"passed": true, "readiness": "READY"}'
+        (evidence / "result.json").write_bytes(original)
+        with patch.object(pkg, "verify_mac_binary"):
+            report = self.run_package()
+        self.assertEqual((evidence / "result.json").read_bytes(), original)
+        self.assertEqual(report["buildSelfTestEvidence"], "NOT_VERIFIED_NOT_PACKAGED")
+        with tarfile.open(self.output) as archive:
+            self.assertEqual(archive.getnames(), ["gp_rtos_service", "candidate-manifest.txt"])
 
     def test_hash_mismatch_stops_before_native_verification(self):
         with patch.object(pkg, "verify_mac_binary") as verify:

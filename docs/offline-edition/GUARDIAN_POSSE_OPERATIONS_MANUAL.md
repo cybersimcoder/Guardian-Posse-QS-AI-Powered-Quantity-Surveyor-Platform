@@ -3014,8 +3014,10 @@ pin; they must not be represented as validating this newer candidate.
    commit without review. Require fresh compilation and ARM64-only architecture
    before the self-test. On failure, stop without retrying, cleaning historical
    build files, or falling back to an archived executable. The builder removes
-   its own temporary workspace on exit; retain Terminal output and any published
-   candidate files for review.
+   its own temporary workspace on exit; the private sibling
+   `<approved-output>.self-test` survives that cleanup when evidence was created.
+   Retain it, Terminal output and any published candidate files for review. Never
+   reuse an occupied evidence path or reconstruct a pass when `result.json` is missing.
 6. **Identify the result before separate signing.** Confirm the retained
    `gp_rtos_service` is Mach-O arm64, its SHA-256 matches its original
    `candidate-manifest.txt`, the source commit matches the approval, and the
@@ -3586,6 +3588,11 @@ The new behavior, measured only with disposable Python worker/tool fixtures here
 - A new private sibling `<approved-output>.self-test` retains `intent.json`,
   `worker.snapshot`, bounded original `stdout.bin` and `stderr.bin`, and a
   terminal `result.json`. An occupied or symlinked evidence destination is refused.
+  The parent must be canonical, operator-owned and private. The directory is
+  mode 0700, evidence files 0600, and the executable snapshot 0700. Retention is
+  bounded to a 20,000,000-byte executable and 16 KiB per raw stream plus small
+  intent/result records. There is no automatic deletion or rotation of attempts;
+  each separately approved attempt requires a new destination.
 - The supervisor copies the exact unsigned executable before spawning it with
   `--once`, a scrubbed environment, no input and an isolated process group. It
   does not poll/reap the group leader before cleanup, keeping the owned group
@@ -3626,6 +3633,12 @@ physical source staging was separately authorized and operator-reported
 verified. One build and one bounded self-test were separately operator-approved.
 The operator reported that attempt failed with process termination unknown;
 execution approval is consumed and no retry is authorized.
+
+The workspace revision also explicitly rejects empty, deeply nested, multiple
+or trailing JSON without normalizing the retained output. It refuses occupied
+candidate directories and members at publication. If publication fails after a
+passing self-test, preserve the evidence and any partial candidate without signing
+it. These revisions do not change the reviewed pin or authorize another run.
 
 #### Production acceptance — Mac Hub and existing Pis
 
@@ -3811,7 +3824,16 @@ the original build manifest is not edited. The tool verifies ARM64, code
 signature, exact Team ID and Gatekeeper against a private byte snapshot. It
 refuses existing output and reports NOT_READY, NOT_PERFORMED activation and
 NOT_CREATED archive publisher signature. These checks do not prove a reproducible
-source build or native action-adapter acceptance.
+source build or native action-adapter acceptance. The packaging report explicitly
+labels sibling self-test evidence `NOT_VERIFIED_NOT_PACKAGED` and unsigned-to-signed
+equivalence `NOT_VERIFIED`; the unsigned digest is a claim from the unchanged
+original manifest, not a re-verification. Packaging neither requires nor reads
+the private sibling folder. Before separately approving signing or release, the
+reviewer must inspect the complete terminal report, zero exit and exact original
+stdout, and match the source pin and snapshot hash to the original manifest.
+Missing, failed or incomplete evidence is a hold. Keep that evidence private
+alongside the original manifest; do not add it to the install archive or edit
+either historical record.
 
 Next the existing external GP_RTOS release authority must sign the exact archive.
 The existing `scripts/sign-gp-rtos-release.sh` is Linux-media-specific: do not call
