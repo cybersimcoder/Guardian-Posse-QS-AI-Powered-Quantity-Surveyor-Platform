@@ -28,6 +28,12 @@
 .gp-nbc{border-color:#4d6b52!important}
 .gp-nbc-head h2{font-size:clamp(1.4rem,3vw,1.9rem)}
 .gp-nbc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin-top:1.2rem}
+.gp-nbc-contract{grid-column:1/-1;min-width:0;border:1px solid var(--dc-line);padding:1rem;border-radius:.4rem}
+.gp-nbc-contract fieldset{min-width:0;margin:.8rem 0;border:1px solid var(--dc-line);padding:.8rem}
+.gp-nbc-contract fieldset>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.7rem;margin-bottom:.8rem;align-items:end}
+.gp-nbc-contract input,.gp-nbc-field select{min-width:0;max-width:100%;box-sizing:border-box}
+.gp-nbc-field select{font:inherit;padding:.6rem;border-radius:.4rem;background:#101e17;color:var(--dc-ink);border:1px solid var(--dc-line)}
+.gp-nbc-contract button{font:inherit;color:var(--dc-gold);background:transparent;border:1px solid var(--dc-line);border-radius:.4rem;padding:.5rem;cursor:pointer}
 .gp-nbc-field{display:grid;gap:.35rem;align-content:start}
 .gp-nbc-label{font-weight:620;font-size:.92rem}.gp-nbc-label em{font-style:normal;font-family:var(--dc-mono);font-size:.74rem;color:var(--dc-gold);margin-left:.3rem}
 .gp-nbc-field input{font:inherit;font-family:var(--dc-mono);font-size:1rem;padding:.6rem .7rem;border-radius:.4rem;border:1px solid var(--dc-line);background:#101e17;color:var(--dc-ink);transition:border-color .18s}

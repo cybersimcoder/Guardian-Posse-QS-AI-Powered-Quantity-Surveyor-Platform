@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NucleusBusinessCase } from "@workspace/brand-tokens/NucleusBusinessCase";
 import {
   BUSINESS_CASE_FIELDS, computeBusinessCase, formatSignedUsd,
-  type BusinessCaseInput,
+  type BusinessCaseInput, type BusinessCaseContract,
 } from "@workspace/brand-tokens/nucleus-business-case";
 
 afterEach(cleanup);
@@ -127,10 +127,11 @@ describe("explicit local procurement printing", () => {
     const result = computeBusinessCase(values);
     if (!result.ok) throw new Error("Expected valid fixture");
     const rows = doc.querySelectorAll("tbody tr");
-    expect(rows).toHaveLength(7);
+    expect(rows).toHaveLength(8);
+    expect(rows[0].textContent).toContain("Simple marginal rates");
     BUSINESS_CASE_FIELDS.forEach((field, index) => {
-      expect(rows[index].querySelector("td")!.textContent).toContain(String(values[field]));
-      expect(rows[index].querySelector("th")!.getAttribute("scope")).toBe("row");
+      expect(rows[index + 1].querySelector("td")!.textContent).toContain(String(values[field]));
+      expect(rows[index + 1].querySelector("th")!.getAttribute("scope")).toBe("row");
     });
     for (const id of ["text-baseline", "text-gross", "text-net"]) {
       expect(doc.querySelector(`[data-testid="${id}"]`)!.textContent).toBe(screen.getByTestId(id).textContent);
@@ -198,6 +199,92 @@ describe("explicit local procurement printing", () => {
   });
 });
 
+// Deliberately synthetic tariffs. Never used as defaults in the estimator.
+const contract: BusinessCaseContract = {
+  storageTiers: [{ upToGb: 100, usdPerGb: 2 }, { upToGb: "", usdPerGb: 1 }],
+  transferTiers: [{ upToGb: 100, usdPerGb: 4 }, { upToGb: "", usdPerGb: 2 }],
+  committedMinimumUsdPerMonth: 0,
+};
+function contracted(patch: Partial<BusinessCaseInput> = {}) {
+  return calculate({
+    storedGbMonth: 200, transferredGbMonth: 200, reductionPercent: 75,
+    storageRateUsdPerGbMonth: "", transferRateUsdPerGb: "",
+    operationsUsdPerMonth: 10, licenseUsdPerMonth: 20, contract, ...patch,
+  });
+}
+describe("customer-supplied graduated contract", () => {
+  it("crosses storage and transfer tiers using the same schedules before and after", () => {
+    const r = contracted();
+    expect(r.ok).toBe(true);
+    if (!r.ok) throw new Error("Invalid fixture");
+    expect(r.value).toMatchObject({
+      billingMode: "contract", baselineVariableUsdPerMonth: 900,
+      reducedStoredGbMonth: 50, reducedTransferredGbMonth: 50,
+      reducedVariableUsdPerMonth: 300, baselineBilledUsdPerMonth: 900,
+      reducedBilledUsdPerMonth: 300, grossAvoidedUsdPerMonth: 600,
+      operationsUsdPerMonth: 10, licenseUsdPerMonth: 20, netProjectedUsdPerMonth: 570,
+    });
+  });
+  it.each([
+    [0, 100, 600], [50, 50, 300], [100, 0, 0], [-50, 150, 750],
+  ])("handles reduction %s and exact tier boundaries", (reductionPercent, volume, charge) => {
+    const r = contracted({ storedGbMonth: 100, transferredGbMonth: 100, reductionPercent });
+    expect(r.ok && r.value.reducedStoredGbMonth).toBe(volume);
+    expect(r.ok && r.value.reducedVariableUsdPerMonth).toBe(charge);
+  });
+  it.each([
+    [500, 500, 400, 370], [1000, 1000, 0, -30],
+  ])("applies a shared committed floor of %s without adding it as a fee", (floor, after, gross, net) => {
+    const r = contracted({ contract: { ...contract, committedMinimumUsdPerMonth: floor } });
+    expect(r.ok && r.value.reducedBilledUsdPerMonth).toBe(after);
+    expect(r.ok && r.value.grossAvoidedUsdPerMonth).toBe(gross);
+    expect(r.ok && r.value.netProjectedUsdPerMonth).toBe(net);
+  });
+  it("reports no benefit below the floor, even at 100% byte reduction", () => {
+    const r = contracted({ reductionPercent: 100, operationsUsdPerMonth: 0, licenseUsdPerMonth: 0,
+      contract: { ...contract, committedMinimumUsdPerMonth: 1000 } });
+    expect(r.ok && r.value.outcome).toBe("zero");
+    expect(r.ok && r.value.grossAvoidedUsdPerMonth).toBe(0);
+  });
+  it("does not treat expansion as savings and can expand out of a floor", () => {
+    const r = contracted({ storedGbMonth: 50, transferredGbMonth: 50, reductionPercent: -200,
+      contract: { ...contract, committedMinimumUsdPerMonth: 500 } });
+    expect(r.ok && r.value.baselineBilledUsdPerMonth).toBe(500);
+    expect(r.ok && r.value.reducedBilledUsdPerMonth).toBe(750);
+    expect(r.ok && r.value.grossAvoidedUsdPerMonth).toBe(-250);
+    expect(r.ok && r.value.netProjectedUsdPerMonth).toBe(-280);
+  });
+  it("accepts a single unlimited zero-rate tier and zero volume in one service", () => {
+    const r = contracted({ transferredGbMonth: 0, contract: {
+      ...contract, storageTiers: [{ upToGb: "", usdPerGb: 0 }],
+    } });
+    expect(r.ok && r.value.baselineBilledUsdPerMonth).toBe(0);
+  });
+  it.each([
+    [], [{ upToGb: 100, usdPerGb: 1 }],
+    [{ upToGb: "", usdPerGb: 1 }, { upToGb: "", usdPerGb: 1 }],
+    [{ upToGb: 0, usdPerGb: 1 }, { upToGb: "", usdPerGb: 1 }],
+    [{ upToGb: -1, usdPerGb: 1 }, { upToGb: "", usdPerGb: 1 }],
+    [{ upToGb: "abc", usdPerGb: 1 }, { upToGb: "", usdPerGb: 1 }],
+    [{ upToGb: Infinity, usdPerGb: 1 }, { upToGb: "", usdPerGb: 1 }],
+    [{ upToGb: 1e16, usdPerGb: 1 }, { upToGb: "", usdPerGb: 1 }],
+    [{ upToGb: 100, usdPerGb: 1 }, { upToGb: 100, usdPerGb: 1 }, { upToGb: "", usdPerGb: 1 }],
+    [{ upToGb: 100, usdPerGb: 1 }, { upToGb: 50, usdPerGb: 1 }, { upToGb: "", usdPerGb: 1 }],
+    ...["", -1, NaN, Infinity, "abc", 1e16].map(usdPerGb => [{ upToGb: "", usdPerGb }]),
+  ])("rejects invalid schedules %#", (...tiers) => {
+    // it.each spreads each fixture array into callback arguments.
+    for (const key of ["storageTiers", "transferTiers"] as const) {
+      const r = contracted({ contract: { ...contract, [key]: tiers } });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.contract).toBeTruthy();
+    }
+  });
+  it.each(["", null, undefined, -1, Infinity, "abc", 1e16])("rejects missing or invalid floors %s", floor => {
+    const r = contracted({ contract: { ...contract, committedMinimumUsdPerMonth: floor } });
+    expect(r.ok).toBe(false);
+  });
+});
+
 describe("buyer estimator interaction", () => {
   function enter(values: BusinessCaseInput) {
     for (const field of BUSINESS_CASE_FIELDS) {
@@ -237,5 +324,52 @@ describe("buyer estimator interaction", () => {
     expect(screen.queryByTestId("text-net")).toBeNull();
     expect(document.body.textContent).toMatch(/fixed-price, committed or tiered bill/);
     expect(document.body.textContent).toMatch(/Not a measured result or a quote/);
+  });
+  it("edits tiers, removes invalid results, switches modes and clears all contract inputs", () => {
+    render(<NucleusBusinessCase />);
+    enter(baseline);
+    fireEvent.change(screen.getByLabelText("Billing model"), { target: { value: "contract" } });
+    expect(screen.queryByTestId("input-storageRateUsdPerGbMonth")).toBeNull();
+    expect(screen.queryByTestId("text-net")).toBeNull();
+    expect((screen.getByLabelText("Storage tier 1 rate") as HTMLInputElement).value).toBe("");
+    fireEvent.click(screen.getByText("Add storage tier"));
+    fireEvent.change(screen.getByLabelText("Storage tier 1 cumulative limit (GB)"), { target: { value: "100" } });
+    fireEvent.change(screen.getByLabelText("Storage tier 1 rate"), { target: { value: "2" } });
+    fireEvent.change(screen.getByLabelText("Storage tier 2 rate"), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText("Transfer tier 1 rate"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Committed minimum spend (USD / month)"), { target: { value: "1000" } });
+    expect(screen.getByTestId("text-baseline-bill").textContent).toContain("$1,100.00");
+    expect(screen.getByTestId("text-reduced-bill").textContent).toContain("$1,000.00");
+    expect(screen.getByTestId("text-net").textContent).toContain("+$70.00");
+    expect(screen.getByRole("list", { name: "Formulas and substitutions" }).textContent).toContain("net = gross − operations − license");
+    fireEvent.click(screen.getByRole("button", { name: "Print / save PDF" }));
+    const frame = document.querySelector("iframe")!;
+    const report = new DOMParser().parseFromString(frame.srcdoc, "text/html");
+    expect(report.body.textContent).toContain("Explicit tiered contract (graduated marginal tiers)");
+    expect(report.body.textContent).toContain("Storage tier 1 cumulative limit100 GB");
+    expect(report.body.textContent).toContain("Storage tier 2 cumulative limitUnlimited");
+    expect(report.body.textContent).toContain("Storage tier 2 rate1 USD / GB-month");
+    expect(report.body.textContent).toContain("Transfer tier 1 rate0 USD / GB");
+    expect(report.body.textContent).toContain("Shared committed minimum spend1000 USD / month");
+    expect(report.body.textContent).not.toContain("Storage rate0.02");
+    expect(report.body.textContent).toContain("+$70.00");
+    frame.remove();
+    fireEvent.change(screen.getByLabelText("Storage tier 1 cumulative limit (GB)"), { target: { value: "0" } });
+    expect(screen.queryByTestId("text-net")).toBeNull();
+    fireEvent.click(screen.getByText("Show the arithmetic"));
+    expect(screen.getByRole("alert").textContent).toContain("increasing positive");
+    fireEvent.click(screen.getByText("Remove storage tier 1"));
+    expect((screen.getByLabelText("Storage tier 1 cumulative limit (GB)") as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByTestId("text-net").textContent).toContain("−$30.00");
+    fireEvent.change(screen.getByLabelText("Billing model"), { target: { value: "simple" } });
+    expect(screen.getByTestId("text-net").textContent).toContain("+$25.00");
+    fireEvent.change(screen.getByLabelText("Billing model"), { target: { value: "contract" } });
+    fireEvent.click(screen.getByText("Clear"));
+    expect(screen.queryByTestId("text-net")).toBeNull();
+    expect((screen.getByLabelText("Committed minimum spend (USD / month)") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Storage tier 1 rate") as HTMLInputElement).value).toBe("");
+    expect(screen.queryByLabelText("Storage tier 2 rate")).toBeNull();
+    expect(document.body.textContent).toContain("Inputs stay in this browser unless you choose to print or save them");
+    expect(document.body.textContent).toContain("Not a measured result or a quote");
   });
 });
