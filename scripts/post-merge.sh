@@ -482,25 +482,28 @@ echo "sync-check: verify_manifest chain identical in usb-update-watcher.sh and t
 
 python3 scripts/test-post-merge-pi-builds.py
 pnpm install --frozen-lockfile
+pnpm run typecheck:libs
 pnpm --filter db push-force
-# Rebuild the committed API dist after every merge. Dependency or source changes
-# can otherwise leave the Pi freshness smoke test launching an old bundle whose
-# external imports no longer match the installed package graph. The build also
-# regenerates verifier assets and refreshes their signature when a signing key
-# is available.
-pnpm --filter @workspace/api-server run build
-pnpm --filter @workspace/guardianposse-grid run gen:oscal
-pnpm --filter @workspace/guardianposse-grid run gen:whitepaper-pdf
-# The Pi archive packages both SPAs and refuses stale/missing builds. Rebuild
-# after generated Grid exports, at the same bases used by the Pi installer.
+# Full qualification checks the installed dependency graph and hashes the
+# actual SDK, Evidence web and API delivery outputs. Build them rather than
+# certifying whichever outputs happen to be left from an earlier checkout.
+pnpm --fail-if-no-match --filter @workspace/api-server run enclave:sbom
+pnpm --fail-if-no-match --filter @guardian-posse/nucleus-sdk run build
+BASE_PATH=/ai-governance-evidence/ pnpm --fail-if-no-match --filter @workspace/ai-governance-evidence run build
+# The Pi archive packages both SPAs and refuses stale/missing builds. The Grid
+# build generates its exports before capturing provenance. Use the Pi bases.
 # These are workspace build outputs, not installation or activation on a Pi.
 BASE_PATH=/ pnpm --filter @workspace/guardian-qs run build
 BASE_PATH=/guardianposse-grid/ PORT=8081 pnpm --filter @workspace/guardianposse-grid run build
+# Build the API only after shared build inputs have settled. It also refreshes
+# verifier assets under the existing verifier signing policy.
+pnpm --fail-if-no-match --filter @workspace/api-server run build
 # The API rebuild changes delivered bytes. Refresh the unsigned development
 # inventory before its drift guard; this is not signing or release acceptance.
 # These runtime-read manifests are excluded from the API input digest to avoid
 # an API-build -> inventory -> stale-build cycle.
 pnpm run sovereign:integrity
+pnpm run sovereign:integrity:check
 
 # Drift guards — catch stale generated files and manifest mismatches (#148, #932)
 bash scripts/test-oscal-full-doc-drift.sh

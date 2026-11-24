@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { pool } from "@workspace/db";
 import { generatePlatformToken } from "../../middleware/security.js";
@@ -150,3 +151,108 @@ it.skipIf(!enabled)("runs both video modes through authorized upload, worker, re
   expect((await until(id, "cancelled")).receipt).toBeNull();
   await json(`/${id}/download/output`, {}, 404);
 }, 35_000);
+
+// Opt-in study: never reads operator-provided paths or submits to a remote host.
+it.skipIf(!enabled || process.env.COMPRESSION_SYNTHETIC_BENCHMARK !== "1")("measures synthetic workloads through the compression console API", async () => {
+  const reportPath = process.env.COMPRESSION_SYNTHETIC_REPORT;
+  if (!reportPath) throw new Error("Set COMPRESSION_SYNTHETIC_REPORT to a new private results file.");
+  const caps = await mediaCapability();
+  expect(caps).toMatchObject({ ffv1: true, x264: true });
+  const runFfmpeg = (args: string[]): Buffer => execFileSync("ffmpeg", args);
+  const makeClip = async (name: string, filter: string, seconds: string, audio = false) => {
+    const path = join(dir, `${name}.mkv`);
+    runFfmpeg(["-nostdin", "-v", "error", "-filter_threads", "1", "-f", "lavfi", "-i", filter,
+      ...(audio ? ["-f", "lavfi", "-i", "sine=frequency=440:sample_rate=16000", "-c:a", "pcm_s16le"] : []),
+      "-t", seconds, "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+      "-pix_fmt", "yuv420p", "-threads", "1", path]);
+    return readFile(path);
+  };
+  const logs = Buffer.from(Array.from({ length: 8192 }, (_, i) =>
+    `2026-01-01T00:${String(Math.floor(i / 60) % 60).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}Z rack=${i % 16} worker=${i % 64} status=${i % 31 ? "ok" : "retry"} request=${String(i).padStart(6, "0")}\n`,
+  ).join(""));
+  const controls: { name: string; input: Buffer; modes: Mode[] }[] = [
+    { name: "generated-service-logs", input: logs, modes: ["data-lossless"] },
+    { name: "gzip-of-generated-service-logs", input: gzipSync(logs, { level: 9 }), modes: ["data-lossless"] },
+    { name: "generated-camera-motion-and-tone",
+      input: await makeClip("camera", "testsrc2=size=320x240:rate=15", "4", true),
+      modes: ["video-lossless", "video-lossy"] },
+    { name: "generated-screen-grid-and-pointer",
+      input: await makeClip("screen", "color=c=0x20304a:s=640x360:r=15,drawgrid=w=80:h=40:t=1:c=white@0.5,drawbox=x=20:y=20:w=140:h=22:c=cyan:t=fill,drawbox=x=300:y=80:w=20:h=20:c=yellow:t=fill:enable='lt(mod(t,2),1)'", "4"),
+      modes: ["video-lossless", "video-lossy"] },
+  ];
+  const measuredSizes = new Map<string, number>();
+  const measurements: Record<string, unknown>[] = [];
+  for (let repeat = 1; repeat <= 3; repeat++) {
+    for (const { name, input, modes } of controls) for (const mode of modes) {
+      const crf = mode === "video-lossy" ? 23 : undefined;
+      const { id } = await json("", upload(input, mode, randomUUID(), crf), 202);
+      const final = await until(id, "succeeded");
+      const { result } = await json(`/${id}/download/receipt`);
+      expect(result).toEqual(final.receipt.result);
+      expect(result.inputSha256).toBe(hash(input));
+      expect(result.inputBytes).toBe(input.length);
+      const downloadBytes = async (kind: string) => {
+        const response = await send(`${api}/${id}/download/${kind}`);
+        expect(response.status).toBe(200);
+        return Buffer.from(await response.arrayBuffer());
+      };
+      const output = await downloadBytes("output");
+      expect(output.length).toBe(result.outputBytes);
+      expect(hash(output)).toBe(result.outputSha256);
+      const netDeliveredBytes = output.length + result.decoderOverheadBytes;
+      expect(result.netSavingsBytes).toBe(input.length - netDeliveredBytes);
+      if (mode === "data-lossless") {
+        expect(result.restoredSha256).toBe(hash(input));
+        expect((await downloadBytes("restored")).equals(input)).toBe(true);
+        const decoder = await downloadBytes("decoder");
+        expect(decoder.length).toBe(result.decoderOverheadBytes);
+        expect(hash(decoder)).toBe(result.details.decoderSha256);
+        const packed = join(dir, "benchmark.nc2");
+        const restored = join(dir, "benchmark-restored");
+        const standalone = join(dir, "benchmark-decoder.cjs");
+        await writeFile(packed, output);
+        await writeFile(standalone, decoder);
+        execFileSync(process.execPath, [standalone, packed, restored]);
+        expect((await readFile(restored)).equals(input)).toBe(true);
+        await rm(restored);
+        const gzip = gzipSync(input, { level: 6 });
+        expect(gzip.length).toBe(result.baseline.bytes);
+        expect(gunzipSync(gzip).equals(input)).toBe(true);
+      } else {
+        expect(result.decoderOverheadBytes).toBe(0);
+        expect(result.details.frames).toBe(60);
+        expect(result.details.inputPcmSha256).toEqual(name.includes("tone") ? expect.stringMatching(/^[a-f0-9]{64}$/) : null);
+        expect(result.details.outputPcmSha256).toBe(result.details.inputPcmSha256);
+        if (mode === "video-lossless") {
+          expect(result.pcmVerdict).toBe("verified_canonical_samples");
+          expect(result.details.inputFrameSequenceSha256).toMatch(/^[a-f0-9]{64}$/);
+          expect(result.details.outputFrameSequenceSha256).toBe(result.details.inputFrameSequenceSha256);
+        } else {
+          expect(result.pcmVerdict).toBe("quality_bounded_lossy");
+          for (const q of [result.details.quality, result.details.baselineQuality]) {
+            expect(Number.isFinite(q.psnrDb) || q.psnrDb === "infinite").toBe(true);
+            expect(q.ssim).toBeGreaterThanOrEqual(0);
+            expect(q.ssim).toBeLessThanOrEqual(1);
+          }
+        }
+      }
+      for (const [metric, value] of Object.entries({ inputBytes: input.length, netDeliveredBytes, baselineBytes: result.baseline.bytes })) {
+        const key = `${name}/${mode}/${metric}`;
+        expect(value).toBe(measuredSizes.get(key) ?? value);
+        measuredSizes.set(key, value);
+      }
+      measurements.push({ name, repeat, mode, crf: crf ?? null, netDeliveredBytes, ...result });
+    }
+  }
+  // Keep the 19 submissions below the route's per-minute mutation limit. The
+  // integration teardown removes this run's entire private temporary custody.
+  const outOfProfile = await makeClip("oversize-profile", "testsrc2=size=642x64:rate=10", "1");
+  const { id } = await json("", upload(outOfProfile, "video-lossless"), 202);
+  const rejected = await until(id, "rejected");
+  expect(rejected.error).toMatch(/Unsupported media profile/);
+  expect(rejected.receipt).toBeNull();
+  await json(`/${id}/download/output`, {}, 404);
+  const rejection = { name: "generated-642x64-video", inputBytes: outOfProfile.length, reason: rejected.error };
+  await writeFile(reportPath, `${JSON.stringify({ kind: "synthetic-controls-only", measurements, rejection }, null, 2)}\n`,
+    { flag: "wx", mode: 0o600 });
+}, 180_000);

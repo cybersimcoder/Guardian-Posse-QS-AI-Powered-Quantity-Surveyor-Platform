@@ -58,3 +58,13 @@ withholds provenance rather than certifying unstable inputs.
 
 **How to apply:** After syncing source, build the shared declarations first,
 then build the Pi frontends against stable inputs, then refresh release integrity.
+
+Routine post-merge reconciliation is intentionally lighter than release
+qualification. Do not infer artifact freshness from a successful routine merge.
+
+**Why:** The lightweight path prepares dependencies and schema, but release
+validation also checks the installed dependency inventory and actual built bytes.
+
+**How to apply:** Refresh those inputs through explicit qualification when
+needed. Keep regeneration ahead of the drift guards; do not make the guards
+rewrite the evidence they validate.

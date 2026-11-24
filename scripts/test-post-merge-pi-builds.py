@@ -13,16 +13,21 @@ class PostMergePiBuilds(unittest.TestCase):
         # The lightweight default path exits before the native release checks.
         return source.split("\nfi\n", 1)[1]
 
-    def test_required_web_builds_precede_inventory_and_endpoint_guard(self):
+    def test_required_builds_precede_inventory_and_endpoint_guard(self):
         source = self.full_qualification_source()
         lines = [line.strip() for line in source.splitlines()
                  if line.strip() and not line.lstrip().startswith("#")]
         required = [
-            "pnpm --filter @workspace/guardianposse-grid run gen:oscal",
-            "pnpm --filter @workspace/guardianposse-grid run gen:whitepaper-pdf",
+            "pnpm install --frozen-lockfile",
+            "pnpm run typecheck:libs",
+            "pnpm --fail-if-no-match --filter @workspace/api-server run enclave:sbom",
+            "pnpm --fail-if-no-match --filter @guardian-posse/nucleus-sdk run build",
+            "BASE_PATH=/ai-governance-evidence/ pnpm --fail-if-no-match --filter @workspace/ai-governance-evidence run build",
             "BASE_PATH=/ pnpm --filter @workspace/guardian-qs run build",
             "BASE_PATH=/guardianposse-grid/ PORT=8081 pnpm --filter @workspace/guardianposse-grid run build",
+            "pnpm --fail-if-no-match --filter @workspace/api-server run build",
             "pnpm run sovereign:integrity",
+            "pnpm run sovereign:integrity:check",
             "bash scripts/check-pi-bundle-freshness.sh",
         ]
         positions = []

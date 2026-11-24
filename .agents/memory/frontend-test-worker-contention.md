@@ -37,3 +37,15 @@ the API remains healthy; available memory alone does not exclude this failure.
 launching all test and preview workflows together, and recover affected services
 in small batches once capacity is available. Verify the rendered preview;
 restored services do not turn historical failed checks into passing checks.
+
+For measurement-oriented integration tests, confirm that a passing run actually
+emits the intended evidence.
+
+**Why:** The API suite can suppress test console output on success even when
+the same output appears on failure. A green summary does not retain the
+measurements.
+
+**How to apply:** Use an explicitly selected, private evidence file rather than
+relying on reporter console output, even with `--silent=false`. Check the
+expected observation records as well as the exit status. Keep test evidence
+restricted to generated or otherwise cleared observations.
