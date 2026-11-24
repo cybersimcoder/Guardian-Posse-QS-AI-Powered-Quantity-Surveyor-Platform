@@ -141,6 +141,36 @@ destination change. The existing owner-binding gap remains; no identity or
 ownership records were changed. Do not rerun the successful probe merely to
 collect another heartbeat.
 
+### Grid roster mismatch confirmed on 2026-11-24
+
+The operator identified `https://kojie.works/guardianposse-grid/pi-fleet` as the
+existing view and supplied a screenshot showing
+`pi2-pentesting-owner-c1493f513d86` enrolled with no verified receipt.
+Read-only production inspection found two distinct active enrollment records:
+
+| Public node ID | Owner binding | Accepted verified receipts at inspection |
+|---|---|---|
+| `pi2-pentesting` | Absent | 30229 |
+| `pi2-pentesting-owner-c1493f513d86` | Present | 0 |
+
+Neither enrollment had a deployment binding at inspection. Their public key IDs
+were respectively `pi2-pentesting-ed25519` and
+`pi2-pentesting-owner-c1493f513d86-ed25519`. These are enrollment-record and
+receipt-count observations, not a claim about who created the second enrollment
+or where its private key is held.
+
+The owner-scoped signed-fleet route filters keys by authenticated owner and
+matches receipts to the exact stored node ID, key ID and owner. Thus the
+screenshot is consistent with the separate owner-bound enrollment having no
+receipts while the installed legacy identity continues reporting outside that
+owner-scoped view. A hostname switch cannot join these records.
+
+Preserve the working Pi identity and both enrollment histories. Do not install
+another Add-a-Pi command, copy receipt ownership, merge the records or fabricate
+online presence to make the card match. Coordinate any custody recovery through
+its separately authorized process; the reporting-domain migration does not
+authorize adoption of the ownerless identity.
+
 ## Ordered cutover gates
 
 1. **Keep existing reporting running.** Preserve all legacy domains, API paths,
