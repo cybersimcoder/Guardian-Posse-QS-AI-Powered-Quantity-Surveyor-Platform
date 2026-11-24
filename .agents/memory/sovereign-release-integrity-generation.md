@@ -68,3 +68,19 @@ validation also checks the installed dependency inventory and actual built bytes
 **How to apply:** Refresh those inputs through explicit qualification when
 needed. Keep regeneration ahead of the drift guards; do not make the guards
 rewrite the evidence they validate.
+
+Output-dependent validation must prepare against the source **after**
+completion-time synchronization, not rely on a passing build made beforehand.
+Serialize that preparation across the monitor, bundle probe and native-delivery
+tests; otherwise a test can inspect outputs while another check rebuilds them.
+
+**Why:** Synchronizing newer shared branding changed both dependency-manifest
+and source fingerprints after a successful local release build. Rebuilding
+before the next synchronization repeated the failure without repairing the
+validation ordering.
+
+**How to apply:** Use an explicit preparation entrypoint before unchanged
+acceptance commands. Under one bounded lock, verify current inputs/outputs,
+rebuild through maintained generators only if needed, and recheck before
+releasing consumers. Keep the actual acceptance guards read-only and do not
+equate regenerated unsigned inventories with release signing.

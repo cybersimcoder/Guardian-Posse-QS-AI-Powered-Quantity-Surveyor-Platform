@@ -304,7 +304,7 @@ export function exportClaimPDF(claim: ClaimPDFData) {
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
   const generated = new Date().toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" });
-  doc.text(`Kojie.works  ·  Guardian Posse, LLC  ·  kojie@kojie.works  |  Generated: ${generated}`, 14, footerY + 2);
+  doc.text(`Kojie.works  ·  Guardian Posse, LLC  ·  kojie@guardianposse.com  |  Generated: ${generated}`, 14, footerY + 2);
   doc.setTextColor(...NAVY);
   doc.setFont("helvetica", "bold");
   doc.text("CONFIDENTIAL", pageW - 14, footerY + 2, { align: "right" });

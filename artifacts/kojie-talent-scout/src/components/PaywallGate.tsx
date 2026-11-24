@@ -239,7 +239,7 @@ function PaywallModal({ plans, productKey, onCheckout, checkoutLoading }: {
           <p className="text-xs text-muted-foreground text-center">
             Licensing available through Brown Federal Services ·{" "}
             <a href="https://www.brownfederalservices.com/contact" target="_blank" rel="noreferrer" className="underline hover:text-foreground">Contact BFS</a>
-            {" "}· Questions? <a href="mailto:kojie@kojie.works" className="underline hover:text-foreground">kojie@kojie.works</a>
+            {" "}· Questions? <a href="mailto:kojie@guardianposse.com" className="underline hover:text-foreground">kojie@guardianposse.com</a>
           </p>
         </div>
       </div>

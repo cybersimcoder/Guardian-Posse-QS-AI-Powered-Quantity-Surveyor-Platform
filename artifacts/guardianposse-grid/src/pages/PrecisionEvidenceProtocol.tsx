@@ -425,7 +425,7 @@ export default function PrecisionEvidenceProtocol() {
             The Precision Evidence Protocol cannot be installed after the fact. Every day the stack is not deployed is a day the chain accumulates no depth — and a day the GCS cannot grow. We scope the deployment in two days and can have all seven layers operational within 30 days for most agency configurations.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request Deployment Scope
             </a>
             <Link href="/verigate-law-enforcement" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">VeriGate Law Enforcement →</Link>

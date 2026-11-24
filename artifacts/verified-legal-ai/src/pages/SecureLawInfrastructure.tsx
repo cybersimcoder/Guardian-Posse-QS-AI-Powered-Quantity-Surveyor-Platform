@@ -505,7 +505,7 @@ export default function SecureLawInfrastructure() {
             </p>
             <div className="flex flex-wrap gap-3">
               <a
-                href="mailto:kojie@kojie.works"
+                href="mailto:kojie@guardianposse.com"
                 className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors"
               >
                 Request Deployment Brief →

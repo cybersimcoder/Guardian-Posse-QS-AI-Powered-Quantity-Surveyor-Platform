@@ -154,7 +154,7 @@ function docFooter(doc: jsPDF, hash: string) {
   doc.setFontSize(6);
   doc.setFont("helvetica", "normal");
   const ts = new Date().toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" });
-  doc.text(`Kojie.works  ·  Guardian Posse, LLC  ·  kojie@kojie.works  |  Generated: ${ts}`, 14, footerY + 11);
+  doc.text(`Kojie.works  ·  Guardian Posse, LLC  ·  kojie@guardianposse.com  |  Generated: ${ts}`, 14, footerY + 11);
   doc.setTextColor(...NAVY);
   doc.setFont("helvetica", "bold");
   doc.text("CONFIDENTIAL", pageW - 14, footerY + 11, { align: "right" });

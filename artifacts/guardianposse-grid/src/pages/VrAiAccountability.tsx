@@ -333,7 +333,7 @@ export default function VrAiAccountability() {
             VAAC is a software integration — it does not modify AI models, alter governance policies, or change the VR headset hardware. It instruments the inference-to-display pipeline to produce receipts that governance frameworks require but currently have no mechanism to collect. AIGR instruments the models. ROCR instruments the display. GAR instruments the gaze. VAAC seals the package. Full integration scope assessed per program.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request IVAS Governance Scope
             </a>
             <Link href="/ai-inference-governance"     className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">AIGR →</Link>

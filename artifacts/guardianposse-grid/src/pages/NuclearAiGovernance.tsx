@@ -267,7 +267,7 @@ export default function NuclearAiGovernance() {
             NAGR integrates with Kojie Tools at the consensus event level — each agent's inference event in the 4-agent κ consensus generates a NAGR sub-receipt alongside the existing SHA-256 CMII Vault seal. The RSO authorization is captured once per facility-scope authorization; per-run receipts record isotope scope compliance automatically. Integration scope is a software interface between Kojie Tools' consensus pipeline and the NAGR issuance agent — no changes to the κ consensus mechanism or CMII Vault are required.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request Nuclear AI Governance Integration Scope
             </a>
             <a href="https://kojie.works/kojie-tools/" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Kojie Tools ↗</a>

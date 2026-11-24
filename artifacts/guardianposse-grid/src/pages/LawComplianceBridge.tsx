@@ -432,7 +432,7 @@ export default function LawComplianceBridge() {
 
         {/* CTA strip */}
         <div className="grid md:grid-cols-3 gap-3 mb-10">
-          <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-4 py-3 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.12)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)] text-center">Contact Us</a>
+          <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-4 py-3 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.12)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)] text-center">Contact Us</a>
           <Link href="/verigate-law-enforcement" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-4 py-3 rounded hover:border-primary hover:text-primary transition-colors text-center">VeriGate LE Brief →</Link>
           <Link href="/sap-capability-brief" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-4 py-3 rounded hover:border-primary hover:text-primary transition-colors text-center">SAP Brief →</Link>
         </div>

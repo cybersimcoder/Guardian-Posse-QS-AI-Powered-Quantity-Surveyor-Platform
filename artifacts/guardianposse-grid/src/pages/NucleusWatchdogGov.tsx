@@ -433,7 +433,7 @@ export default function NucleusWatchdogGov() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-WG · 4 bridge inventions · GP-#520–#523 · PCM-CCCCVII–CCCCX · stage: preparing · Guardian Posse IP</div>
-          <div>RTOS basis: SafeRTOS · FreeRTOS · VxWorks · QNX · Standards: IEC 61508 · DO-178C · ISO 26262 · NERC CIP-007 · contact: kojie@kojie.works</div>
+          <div>RTOS basis: SafeRTOS · FreeRTOS · VxWorks · QNX · Standards: IEC 61508 · DO-178C · ISO 26262 · NERC CIP-007 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

@@ -214,7 +214,7 @@ export default function MultinationalRelayBridge() {
             MNRB deploys as a software update to the SCR ground collection node — no changes to allied vessel hardware or relay agents are required for Five Eyes and NATO partners whose PKI root certificates are pre-enrolled. Allied relay agent provisioning (the four ARF fields) takes under an hour per vessel class and can be done remotely. Joint interoperability testing can be conducted using simulated receipts before live operations.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request Coalition Integration Brief
             </a>
             <Link href="/maritime-mesh-relay"      className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Maritime Relay →</Link>

@@ -18,7 +18,7 @@ export function IPNotice({ context }: { context?: string }) {
           Patent applications protect the constructions described here — copying or substantially reproducing these claim descriptions without license is a patent infringement matter.
         </p>
         <p className="text-[8px] font-mono text-muted-foreground/60 mt-1">
-          NDA requests: <a href="mailto:kojie@kojie.works" className="hover:text-primary transition-colors underline">kojie@kojie.works</a> · Reference: VeriGate AI Governance · Guardian Posse, LLC
+          NDA requests: <a href="mailto:kojie@guardianposse.com" className="hover:text-primary transition-colors underline">kojie@guardianposse.com</a> · Reference: VeriGate AI Governance · Guardian Posse, LLC
         </p>
       </div>
     </div>

@@ -519,7 +519,7 @@ export default function PcmCybersecurity() {
         {/* ── Footer ── */}
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-PCLC · 10 inventions · GP-#860–#869 · PCM-DCCVII–DCCXVI · stage: preparing</div>
-          <div>Proposed framework references, not certified or registered mappings: NIST SP 800-53/57/175B · FIPS 197/140-3 · CMMC L2 · EU AI Act 2024/1689 · NIST AI RMF 1.0 · NRC 10 CFR 73.54 · IEC 62443 · ISO/IEC 27001:2022 · ISO/IEC 42001 · EO 14028/14110 · contact: kojie@kojie.works</div>
+          <div>Proposed framework references, not certified or registered mappings: NIST SP 800-53/57/175B · FIPS 197/140-3 · CMMC L2 · EU AI Act 2024/1689 · NIST AI RMF 1.0 · NRC 10 CFR 73.54 · IEC 62443 · ISO/IEC 27001:2022 · ISO/IEC 42001 · EO 14028/14110 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
     </div>

@@ -715,7 +715,7 @@ export default function NucleusOtComplyBridge() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-OB + FAM-OBI + FAM-RBAC · 20 inventions · GP-#613–#620 · GP-#719–#728 · GP-#750–#751 · PCM-D–DVII · PCM-DCVI–DCXV · DCXXXVII–DCXXXVIII · stage: preparing</div>
-          <div>Standards: NRC 10 CFR 73.54 · CMMC L2 · NIST SP 800-52/53/57/60/82/92/207 · IEC 62443-3-3 · IEC 62351 · NERC CIP-007 · EU AI Act 2024/1689 · NIST AI RMF 1.0 · ISO/IEC 27001:2022 · ISO/IEC 42001 · ANSI INCITS 359 · FRE 901/902 · FRCP Rule 34 · EO 14028/14110 · DoD 5200.01 · contact: kojie@kojie.works</div>
+          <div>Standards: NRC 10 CFR 73.54 · CMMC L2 · NIST SP 800-52/53/57/60/82/92/207 · IEC 62443-3-3 · IEC 62351 · NERC CIP-007 · EU AI Act 2024/1689 · NIST AI RMF 1.0 · ISO/IEC 27001:2022 · ISO/IEC 42001 · ANSI INCITS 359 · FRE 901/902 · FRCP Rule 34 · EO 14028/14110 · DoD 5200.01 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

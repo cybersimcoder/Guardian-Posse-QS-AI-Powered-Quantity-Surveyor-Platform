@@ -222,7 +222,7 @@ NOTES = [
     # Slide 18 — Q&A
     (
         "Thank you. Guardian Posse LLC — headquartered in Kansas, SDVOSB-verified. "
-        "Direct: kojie@kojie.works · Platform: kojie.works · Compliance: gpcybersecurity.com\n\n"
+        "Direct: kojie@guardianposse.com · Platform: kojie.works · Compliance: gpcybersecurity.com\n\n"
         "All 504 filed patent applications, 110 formal-property proofs, and live demonstrations "
         "referenced today are available for technical due diligence review on request. "
         "We welcome questions on the platform, patent portfolio, federal compliance mapping, "

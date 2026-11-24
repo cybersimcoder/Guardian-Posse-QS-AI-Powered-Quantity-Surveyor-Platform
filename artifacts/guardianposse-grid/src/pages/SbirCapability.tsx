@@ -164,7 +164,7 @@ export default function SbirCapability() {
               ["Primary NAICS", "541512 (Computer Systems Design) · 541519 (IT Services) · 541690 (Scientific & Technical Consulting)"],
               ["Business type", "Small Business · Limited Liability Company"],
               ["Website", "kojie.works · gpcybersecurity.com"],
-              ["Contact", "kojie@kojie.works"],
+              ["Contact", "kojie@guardianposse.com"],
               ["SAM.gov registration", "Required prior to Phase I award — pending first solicitation match"],
             ].map(([k, v]) => (
               <div key={k} className="text-[13px] font-mono">
@@ -275,7 +275,7 @@ export default function SbirCapability() {
             <div className="font-serif text-lg font-bold mb-1">Ready to match a solicitation</div>
             <p className="text-[13px] font-mono text-muted-foreground">We review open SBIR/STTR topics each cycle. If you are a DoD program manager or SBIR point of contact with a relevant topic, contact us directly.</p>
           </div>
-          <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)] shrink-0">Contact Us</a>
+          <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)] shrink-0">Contact Us</a>
         </div>
 
         {/* Attestation */}

@@ -227,7 +227,7 @@ export default function NucleusChangeControl() {
           <div className="flex items-center justify-between">
             <span>FAM-CC2 · 4 bridge inventions · GP-#473–#476 · PCM-CCCLX–CCCLXIII · stage: preparing</span>
           </div>
-          <div>Foundation: FAM-CC (CCPR/CCVR/CCSR/CCRR) · GP-#349–#352 · contact: kojie@kojie.works</div>
+          <div>Foundation: FAM-CC (CCPR/CCVR/CCSR/CCRR) · GP-#349–#352 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

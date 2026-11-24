@@ -448,7 +448,7 @@ export default function WsvContinuity() {
             The three WSV inventions do not require replacing existing drone hardware. They require deploying a receipt-issuing agent on the drone's existing compute payload — the same approach as body cam VeriGate. HCR, OSS, and SRR operate as firmware-level libraries. Deployment scope is assessed per platform. Nucleus SDK integration is awaiting AB SDK handoff.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request Platform Assessment
             </a>
             <Link href="/precision-evidence-protocol" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Precision Evidence Protocol →</Link>

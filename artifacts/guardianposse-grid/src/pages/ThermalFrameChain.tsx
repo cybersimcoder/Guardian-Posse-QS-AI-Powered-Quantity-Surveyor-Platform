@@ -384,7 +384,7 @@ export default function ThermalFrameChain() {
             TFC runs as a software agent at the FLIR processing node — no hardware changes required to the sensor. It intercepts the processing pipeline at each stage, issues a receipt, and publishes the TFC chain head alongside the imagery. For platforms that already route through an ISR processing ground station, TFC integrates at the ground station without airframe modification.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request Integration Scope
             </a>
             <Link href="/vr-frame-anchor"              className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">VFA →</Link>

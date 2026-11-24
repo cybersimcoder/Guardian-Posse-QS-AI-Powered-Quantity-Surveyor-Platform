@@ -242,7 +242,7 @@ export default function LegalAiGovernance() {
             LAGR integrates with Verified Legal AI at the run level — each inference event in the two-pass pipeline generates a LAGR sub-receipt alongside the existing LCRA and Merkle seals. The attorney authorization is captured once at engagement start; per-run receipts record scope compliance automatically. Integration scope is a software interface between Verified Legal AI's inference pipeline and the LAGR issuance agent — no changes to the LCRA or Merkle bundle constructions are required.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request Legal AI Governance Integration Scope
             </a>
             <a href="https://kojie.works/verified-legal-ai/" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Verified Legal AI ↗</a>

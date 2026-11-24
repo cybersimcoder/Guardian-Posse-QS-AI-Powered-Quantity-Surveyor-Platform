@@ -184,7 +184,7 @@ export default function EmergencyRecoveryReceipt() {
             The ERR app is a 10MB mobile application deployable on any iOS/Android device. It requires no pre-configuration for PROVISIONAL-BIOMETRIC or CIVILIAN-UNAUTHENTICATED tiers — it works with whatever the recovery party has. For ENROLLED-UNREGISTERED and ALLIED-PKI tiers, standard CAC readers or NFC-enabled smart cards are used with the app in seconds.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request Emergency Recovery Integration Brief
             </a>
             <Link href="/dark-mission-receipt"       className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Dark Mission Receipt →</Link>

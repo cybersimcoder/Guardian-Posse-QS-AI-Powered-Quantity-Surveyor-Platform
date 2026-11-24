@@ -897,7 +897,7 @@ export function Slide18() {
         <div style={{ display:"flex", gap:"2vw", marginTop:"1vh" }}>
           <div style={{ padding:"2.5vh 3vw", background:CARD, border:`1px solid ${GOLD}44`, borderRadius:"0.8vw", display:"flex", flexDirection:"column", gap:"0.8vh" }}>
             <div style={{ fontSize:"2.3vw", color:GOLD, fontWeight:700 }}>Direct</div>
-            <div style={{ fontSize:"2.8vw" }}>kojie@kojie.works</div>
+            <div style={{ fontSize:"2.8vw" }}>kojie@guardianposse.com</div>
           </div>
           <div style={{ padding:"2.5vh 3vw", background:CARD, border:`1px solid ${BLUE}44`, borderRadius:"0.8vw", display:"flex", flexDirection:"column", gap:"0.8vh" }}>
             <div style={{ fontSize:"2.3vw", color:BLUE, fontWeight:700 }}>Platform</div>

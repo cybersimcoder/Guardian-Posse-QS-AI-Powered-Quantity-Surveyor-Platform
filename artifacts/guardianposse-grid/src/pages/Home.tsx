@@ -54,7 +54,7 @@ function ContactModal({ onClose }: { onClose: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, verticals: [vertical], message: message || undefined }),
       });
-      if (!res.ok) throw new Error("Submission failed — please try emailing kojie@kojie.works directly.");
+      if (!res.ok) throw new Error("Submission failed — please try emailing kojie@guardianposse.com directly.");
       setDone(true);
     } catch (e: any) {
       setErr(e.message ?? "Something went wrong.");
@@ -150,7 +150,7 @@ function ContactModal({ onClose }: { onClose: () => void }) {
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {submitting ? "Sending…" : "Send Message"}
             </button>
-            <p className="text-[11px] text-muted-foreground text-center">Or email directly: <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a></p>
+            <p className="text-[11px] text-muted-foreground text-center">Or email directly: <a href="mailto:kojie@guardianposse.com" className="text-primary hover:underline">kojie@guardianposse.com</a></p>
           </form>
         )}
       </motion.div>

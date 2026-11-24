@@ -284,7 +284,7 @@ export default function ElectronicWarfareChain() {
             MSPR and ASDR are software extensions to the vessel relay agent. No new hardware is required for INS dead reckoning — all modern vessels have an IMU. Celestial fix requires the vessel's existing electronic chart system. GNSS multi-constellation monitoring requires a multi-constellation GNSS receiver (standard on new commercial vessels; retrofit available for older hulls).
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request EW-Hardened Fleet Brief
             </a>
             <Link href="/maritime-mesh-relay" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Maritime Mesh Relay →</Link>

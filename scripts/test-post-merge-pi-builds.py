@@ -1,12 +1,30 @@
 #!/usr/bin/env python3
 """Guard post-merge Pi build ordering without building or touching services."""
 from pathlib import Path
+import json
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class PostMergePiBuilds(unittest.TestCase):
+    def test_release_command_prepares_both_freshness_guards(self):
+        source = json.loads((ROOT / "package.json").read_text())["scripts"]["build:sovereign-release"]
+        commands = source.split(" && ")
+        required = [
+            "pnpm run test:mac-nucleus-build",
+            "pnpm run typecheck:libs",
+            "pnpm --fail-if-no-match --filter @workspace/api-server run enclave:sbom",
+            "pnpm --fail-if-no-match --filter @guardian-posse/nucleus-sdk run build",
+            "BASE_PATH=/ai-governance-evidence/ pnpm --fail-if-no-match --filter @workspace/ai-governance-evidence run build",
+            "BASE_PATH=/ pnpm --fail-if-no-match --filter @workspace/guardian-qs run build",
+            "BASE_PATH=/guardianposse-grid/ PORT=8081 pnpm --fail-if-no-match --filter @workspace/guardianposse-grid run build",
+            "pnpm --fail-if-no-match --filter @workspace/api-server run build",
+            "pnpm run sovereign:integrity",
+            "pnpm run sovereign:integrity:check",
+        ]
+        self.assertEqual(commands, required)
+
     @staticmethod
     def full_qualification_source():
         source = (ROOT / "scripts/post-merge.sh").read_text()

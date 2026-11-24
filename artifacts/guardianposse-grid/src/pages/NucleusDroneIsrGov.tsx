@@ -232,7 +232,7 @@ export default function NucleusDroneIsrGov() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-DRG · 4 bridge inventions · GP-#485–#488 · PCM-CCCLXXII–CCCLXXV · stage: preparing</div>
-          <div>Foundation: Drone/ISR chain · GP-#282–#303 · contact: kojie@kojie.works</div>
+          <div>Foundation: Drone/ISR chain · GP-#282–#303 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

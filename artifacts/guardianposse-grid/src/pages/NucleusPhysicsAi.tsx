@@ -442,7 +442,7 @@ export default function NucleusPhysicsAi() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-PI · 4 bridge inventions · GP-#524–#527 · PCM-CCCCXI–CCCCXIV · stage: preparing · Guardian Posse IP</div>
-          <div>Standards: NUREG-0800 · IEC 62443-3-3 · IEC 61513 · IEC 61508 · NIST AI RMF · IEEE 7010-2020 · contact: kojie@kojie.works</div>
+          <div>Standards: NUREG-0800 · IEC 62443-3-3 · IEC 61513 · IEC 61508 · NIST AI RMF · IEEE 7010-2020 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

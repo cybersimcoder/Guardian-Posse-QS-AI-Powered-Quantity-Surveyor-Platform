@@ -387,18 +387,18 @@ export default function CrossSpineNormalizationReceipt() {
             </p>
           </div>
           <a
-            href="mailto:kojie@kojie.works?subject=CSNR%20GP-329%20Distributed%20Trust%20Chain%20Inquiry&body=Requesting%20briefing%20on%20the%20Distributed%20Trust%20Chain%20package%20(WPR%2FDRAR%2FCLI%2FCSNR)."
+            href="mailto:kojie@guardianposse.com?subject=CSNR%20GP-329%20Distributed%20Trust%20Chain%20Inquiry&body=Requesting%20briefing%20on%20the%20Distributed%20Trust%20Chain%20package%20(WPR%2FDRAR%2FCLI%2FCSNR)."
             className="shrink-0 inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-xs font-mono font-bold hover:bg-primary/90 transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            kojie@kojie.works
+            kojie@guardianposse.com
           </a>
         </div>
 
         <p className="text-[13px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
           GP-#329 (CSNR) is a patent application of Guardian Posse, LLC filed under 35 U.S.C. §111
           and §119(e). Distributed Trust Chain family: WPR (GP-#324), DRAR (GP-#327), CLI (GP-#328),
-          CSNR (GP-#329). Guardian Posse, LLC — <a href="mailto:kojie@kojie.works" className="underline hover:text-primary transition-colors">kojie@kojie.works</a>
+          CSNR (GP-#329). Guardian Posse, LLC — <a href="mailto:kojie@guardianposse.com" className="underline hover:text-primary transition-colors">kojie@guardianposse.com</a>
         </p>
 
       </div>

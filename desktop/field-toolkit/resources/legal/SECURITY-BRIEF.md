@@ -117,5 +117,5 @@ IT (SCCM / Intune / GPO). This is deliberate — auto-updaters that
 phone home would defeat the "no network" guarantee.
 
 ## 9. Contact
-- Security: kojie@kojie.works
+- Security: kojie@guardianposse.com
 - Procurement: jason.brown@brownfederalservices.com

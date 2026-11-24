@@ -221,7 +221,7 @@ export default function NucleusOtAiCommandProv() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-OC · 4 bridge inventions · GP-#516–#519 · PCM-CCCCIII–CCCCVI · stage: preparing</div>
-          <div>Regulatory anchors: NERC CIP-007 · 10 CFR 50 App. B · IEC 62443-3-3 · NIST SP 800-82 · contact: kojie@kojie.works</div>
+          <div>Regulatory anchors: NERC CIP-007 · 10 CFR 50 App. B · IEC 62443-3-3 · NIST SP 800-82 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

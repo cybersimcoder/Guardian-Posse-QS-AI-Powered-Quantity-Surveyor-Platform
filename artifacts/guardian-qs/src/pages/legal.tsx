@@ -108,7 +108,7 @@ function PrivacyPolicy() {
 
       <SectionBlock title="1. Who We Are" icon={<Users className="w-4 h-4" />}>
         <P><Highlight>{PLATFORM}</Highlight> is an AI-native engineering intelligence platform operated by <Highlight>{COMPANY}</Highlight>. The platform delivers two integrated services: (1) the <Highlight>Guardian QS</Highlight> nuclear decommissioning project management suite — deployed on behalf of each <Highlight>Client organization</Highlight> (the NRC or Agreement State licensee) and managed by a designated <Highlight>Consultant of record</Highlight> (the licensed Radiation Protection Surveyor or Quantity Surveyor contracted to the Client); and (2) <Highlight>Kojie Tools</Highlight>, a publicly accessible library of 263 free engineering calculators spanning nuclear decommissioning, electrical, mechanical, computer, civil, data center, construction management, project controls, oil &amp; gas, software engineering, industrial engineering, and SCADA/controls disciplines across 19 engineering domains.</P>
-        <P>Our data controller contact is available at <Highlight>kojie@kojie.works</Highlight>. This platform operates under the laws of the <Highlight>State of Arkansas</Highlight>, applicable federal regulations including <Highlight>10 CFR Part 20</Highlight> (NRC Standards for Protection Against Radiation), and the radiation protection regulations of the relevant Agreement State. Where federal NRC regulations and state regulations conflict, the more stringent standard applies to radiation data handling. Nuclear project retention obligations do not automatically apply to free calculator inputs or every host telemetry measurement. This Privacy Policy covers the Guardian QS project environment and the Sovereign Nucleus / PCM processing described in the supplement below; collection and applicable obligations depend on the deployment and workflow.</P>
+        <P>Our data controller contact is available at <Highlight>kojie@guardianposse.com</Highlight>. This platform operates under the laws of the <Highlight>State of Arkansas</Highlight>, applicable federal regulations including <Highlight>10 CFR Part 20</Highlight> (NRC Standards for Protection Against Radiation), and the radiation protection regulations of the relevant Agreement State. Where federal NRC regulations and state regulations conflict, the more stringent standard applies to radiation data handling. Nuclear project retention obligations do not automatically apply to free calculator inputs or every host telemetry measurement. This Privacy Policy covers the Guardian QS project environment and the Sovereign Nucleus / PCM processing described in the supplement below; collection and applicable obligations depend on the deployment and workflow.</P>
         <P>Each Guardian QS Client engagement is governed by a separate Service Agreement that defines project scope, applicable isotopes, DCGL values, and regulatory jurisdiction. Nothing in this Privacy Policy modifies or supersedes those project-specific obligations.</P>
       </SectionBlock>
       <NucleusPcmNotice kind="privacy" />
@@ -206,7 +206,7 @@ function PrivacyPolicy() {
             </div>
           ))}
         </div>
-        <P>To exercise any right, email <Highlight>kojie@kojie.works</Highlight> or contact your Consultant of record's project representative.</P>
+        <P>To exercise any right, email <Highlight>kojie@guardianposse.com</Highlight> or contact your Consultant of record's project representative.</P>
       </SectionBlock>
 
       <SectionBlock title="6. Retention Schedule" icon={<Server className="w-4 h-4" />}>
@@ -247,7 +247,7 @@ function PrivacyPolicy() {
       </SectionBlock>
 
       <SectionBlock title="7. Contact & Regulatory Inquiries" icon={<BookOpen className="w-4 h-4" />}>
-        <P>Our data contact can be reached at <Highlight>kojie@kojie.works</Highlight>. For project-specific inquiries, contact your designated Consultant of record. We aim to respond to all inquiries within 5 business days.</P>
+        <P>Our data contact can be reached at <Highlight>kojie@guardianposse.com</Highlight>. For project-specific inquiries, contact your designated Consultant of record. We aim to respond to all inquiries within 5 business days.</P>
         <P>Regulatory data inquiries related to NRC license termination or Agreement State decommissioning approvals should be directed to the <Highlight>Consultant of record</Highlight> as the licensed submitting entity. Kojie provides data management tools — it does not hold regulatory authority.</P>
       </SectionBlock>
     </div>
@@ -528,7 +528,7 @@ function CookiePolicy() {
       </SectionBlock>
 
       <SectionBlock title="7. Changes & Contact" icon={<BookOpen className="w-4 h-4" />}>
-        <P>If we introduce any new cookie, browser-storage key, or third-party script, this page will be updated and the document version (top right) will be bumped before that change ships. Questions about cookies or browser storage on the Platform: <Highlight>kojie@kojie.works</Highlight>.</P>
+        <P>If we introduce any new cookie, browser-storage key, or third-party script, this page will be updated and the document version (top right) will be bumped before that change ships. Questions about cookies or browser storage on the Platform: <Highlight>kojie@guardianposse.com</Highlight>.</P>
       </SectionBlock>
     </div>
   );
@@ -1403,8 +1403,8 @@ function SoftwareLicenseAgreement() {
 
         {/* § 7 Security */}
         <Accordion id="security" title="§ 7. Security & Integrity Obligations" icon={Fingerprint}>
-          <p><strong className="text-foreground">Your security obligations.</strong> You are responsible for: (a) maintaining the confidentiality of your login credentials, API keys, and license keys; (b) implementing reasonable access controls to prevent unauthorized access to the Licensed Software through your account; (c) promptly reporting any security vulnerability, unauthorized access, or suspected breach to <strong className="text-foreground">kojie@kojie.works</strong>; and (d) ensuring that any personnel, contractors, or agents you permit to use the Licensed Software are bound by obligations no less protective than this Agreement.</p>
-          <p><strong className="text-foreground">No vulnerability research without authorization.</strong> You may not conduct penetration testing, vulnerability scanning, or security research against any Guardian Posse infrastructure, API, or service without prior written authorization. Authorized security research findings must be reported exclusively through the responsible disclosure channel at <strong className="text-foreground">kojie@kojie.works</strong> and may not be publicly disclosed without written consent.</p>
+          <p><strong className="text-foreground">Your security obligations.</strong> You are responsible for: (a) maintaining the confidentiality of your login credentials, API keys, and license keys; (b) implementing reasonable access controls to prevent unauthorized access to the Licensed Software through your account; (c) promptly reporting any security vulnerability, unauthorized access, or suspected breach to <strong className="text-foreground">kojie@guardianposse.com</strong>; and (d) ensuring that any personnel, contractors, or agents you permit to use the Licensed Software are bound by obligations no less protective than this Agreement.</p>
+          <p><strong className="text-foreground">No vulnerability research without authorization.</strong> You may not conduct penetration testing, vulnerability scanning, or security research against any Guardian Posse infrastructure, API, or service without prior written authorization. Authorized security research findings must be reported exclusively through the responsible disclosure channel at <strong className="text-foreground">kojie@guardianposse.com</strong> and may not be publicly disclosed without written consent.</p>
           <p><strong className="text-foreground">Chain receipt integrity.</strong> You shall not alter, forge, backdate, or misrepresent any Chain Receipt generated by the Licensed Software in any regulatory submission, audit package, investor communication, or legal proceeding. Falsification of compliance evidence may constitute fraud under applicable federal and state law independently of any breach of this Agreement.</p>
         </Accordion>
 
@@ -1445,7 +1445,7 @@ function SoftwareLicenseAgreement() {
           <p><strong className="text-foreground">No waiver.</strong> Failure by Guardian Posse, LLC to enforce any provision of this Agreement shall not constitute a waiver of that provision or any other provision. All waivers must be in writing and signed by an authorized officer of Guardian Posse, LLC.</p>
           <p><strong className="text-foreground">Updates.</strong> Guardian Posse, LLC may update this Agreement at any time by publishing the revised version at kojie.works/legal?tab=software-license. Material changes affecting existing license holders will be communicated by email at least 14 days before taking effect. Continued use of the Licensed Software after the effective date constitutes acceptance.</p>
           <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 not-prose">
-            <p className="text-xs text-primary/80">Questions about this Agreement: <span className="font-mono font-bold text-primary">kojie@kojie.works</span></p>
+            <p className="text-xs text-primary/80">Questions about this Agreement: <span className="font-mono font-bold text-primary">kojie@guardianposse.com</span></p>
           </div>
         </Accordion>
 
@@ -1532,7 +1532,7 @@ function PaymentsAndRefunds() {
           </div>
         </div>
 
-        <P><Highlight>3.1 Full refund — agreement not yet countersigned.</Highlight> If Guardian Posse, LLC has not yet countersigned and delivered the Partner Agreement, and the partner submits a written refund request to <Highlight>kojie@kojie.works</Highlight> within 5 business days of the payment date, a full refund will be issued to the original payment method within 10 business days. Stripe processing fees (typically 2.9% + $0.30) are non-recoverable by Guardian Posse, LLC and will be deducted from the refunded amount.</P>
+        <P><Highlight>3.1 Full refund — agreement not yet countersigned.</Highlight> If Guardian Posse, LLC has not yet countersigned and delivered the Partner Agreement, and the partner submits a written refund request to <Highlight>kojie@guardianposse.com</Highlight> within 5 business days of the payment date, a full refund will be issued to the original payment method within 10 business days. Stripe processing fees (typically 2.9% + $0.30) are non-recoverable by Guardian Posse, LLC and will be deducted from the refunded amount.</P>
 
         <P><Highlight>3.2 Full refund — Guardian Posse material breach.</Highlight> If Guardian Posse, LLC fails to deliver a countersigned Partner Agreement within 5 business days of payment clearing (absent extraordinary circumstances communicated in writing), the partner is entitled to a full refund on request, including the Stripe processing fee. Guardian Posse, LLC will contact the partner to resolve any delivery delay before a refund is processed.</P>
 
@@ -1540,7 +1540,7 @@ function PaymentsAndRefunds() {
 
         <P><Highlight>3.4 No refund after deployment.</Highlight> No refund is available once the partner has received (a) SpiderClaw agent installation credentials, (b) an AIGoverner™ RTOS SDK license key, or (c) any deployment engineering services or onboarding call, regardless of whether the partner subsequently uses those materials.</P>
 
-        <P><Highlight>3.5 How to request a refund.</Highlight> Email <Highlight>kojie@kojie.works</Highlight> with the subject line "Refund Request — [Your Company Name]". Include the Stripe receipt number, the payment date, and the reason for the request. Guardian Posse, LLC will acknowledge all refund requests within 2 business days.</P>
+        <P><Highlight>3.5 How to request a refund.</Highlight> Email <Highlight>kojie@guardianposse.com</Highlight> with the subject line "Refund Request — [Your Company Name]". Include the Stripe receipt number, the payment date, and the reason for the request. Guardian Posse, LLC will acknowledge all refund requests within 2 business days.</P>
 
         <P><Highlight>3.6 Chargebacks.</Highlight> Initiating a payment dispute or chargeback through your card issuer without first contacting Guardian Posse, LLC as described in § 3.5 constitutes a material breach of the Partner Agreement and may result in suspension of all services and termination of the license. Guardian Posse, LLC reserves the right to contest any chargeback in which the policy conditions above have not been satisfied.</P>
 
@@ -1583,13 +1583,13 @@ function PaymentsAndRefunds() {
 
       {/* § 6 Disputes */}
       <SectionBlock title="§ 6. Billing Disputes & Contact" icon={<Scale className="w-4 h-4" />}>
-        <P><Highlight>Billing dispute process.</Highlight> If you believe you have been charged in error, contact <Highlight>kojie@kojie.works</Highlight> within 30 days of the charge date. Include the Stripe receipt number and a description of the dispute. Guardian Posse, LLC will investigate and respond within 5 business days. Most billing errors are resolved without the need for a card dispute.</P>
+        <P><Highlight>Billing dispute process.</Highlight> If you believe you have been charged in error, contact <Highlight>kojie@guardianposse.com</Highlight> within 30 days of the charge date. Include the Stripe receipt number and a description of the dispute. Guardian Posse, LLC will investigate and respond within 5 business days. Most billing errors are resolved without the need for a card dispute.</P>
         <P><Highlight>Governing law.</Highlight> This Payment Policy, and any dispute arising from a transaction with Guardian Posse, LLC, is governed by the laws of the <Highlight>State of Arkansas</Highlight>, without regard to its conflict-of-law provisions. Any unresolved dispute shall be submitted to binding arbitration under JAMS rules, with proceedings conducted in Little Rock, Arkansas, except that either party may seek injunctive or other equitable relief in any court of competent jurisdiction.</P>
         <P><Highlight>Policy updates.</Highlight> Guardian Posse, LLC may update this Payment Policy at any time. The effective date above will be updated when changes are made. Material changes affecting existing Partner Agreements will be communicated by email to the address on file at least 14 days before taking effect. Continued use of the platform following notice constitutes acceptance of the updated terms.</P>
         <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 not-prose mt-4">
           <p className="text-xs text-primary/80 leading-relaxed">
             <span className="font-bold text-primary">Payment & billing questions:</span>{" "}
-            Email <span className="font-mono font-bold text-primary">kojie@kojie.works</span> — include your Stripe receipt number.
+            Email <span className="font-mono font-bold text-primary">kojie@guardianposse.com</span> — include your Stripe receipt number.
             Response within 2 business days. This policy is effective as of {EFFECTIVE_PAYMENTS_DATE}.
           </p>
         </div>
@@ -1802,7 +1802,7 @@ function GovernmentContracts() {
             </thead>
             <tbody className="divide-y divide-border/40">
               {[
-                { clause: "FAR 52.203-13", title: "Contractor Code of Business Ethics and Conduct", posture: "Maintained. Ethics hotline: kojie@kojie.works. Disclosure obligations acknowledged." },
+                { clause: "FAR 52.203-13", title: "Contractor Code of Business Ethics and Conduct", posture: "Maintained. Ethics hotline: kojie@guardianposse.com. Disclosure obligations acknowledged." },
                 { clause: "FAR 52.204-9", title: "Personal Identity Verification of Contractor Personnel", posture: "Compliant. PIV/CAC credential verification supported for personnel requiring physical or logical access to Federal facilities." },
                 { clause: "FAR 52.204-25", title: "Prohibition on Contracting for Certain Telecommunications", posture: "Compliant. Covered by § 2 (FAR 52.204-24) representation above. No covered equipment in use." },
                 { clause: "FAR 52.212-4(u)", title: "Contract Terms — Commercial Items (Cyber)", posture: "Acknowledged. Incident reporting to US-CERT within 8 hours of discovery of a reportable cyber incident affecting Federal data." },
@@ -1828,7 +1828,7 @@ function GovernmentContracts() {
         <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 not-prose">
           <div className="grid grid-cols-1 gap-2">
             {[
-              { label: "Primary contract contact", val: "kojie@kojie.works" },
+              { label: "Primary contract contact", val: "kojie@guardianposse.com" },
               { label: "Legal entity", val: "Guardian Posse, LLC · Pulaski County, Arkansas" },
               { label: "CAGE Code / DUNS", val: "Available upon request to verified contracting officers" },
               { label: "SAM.gov registration", val: "Maintained active for duration of any Federal contract period" },
@@ -1857,7 +1857,7 @@ function SecurityPolicy() {
           <Shield className="w-4 h-4 text-primary" />
           <p className="text-xs font-mono text-primary uppercase tracking-wider">TL;DR — How We Handle Security</p>
         </div>
-        <KeyPoint type="green">GP platform infrastructure, SDKs, and agents are covered by this policy. Report vulnerabilities to <strong className="text-foreground">kojie@kojie.works</strong> — we respond within 72 hours and commit to no legal action against good-faith researchers.</KeyPoint>
+        <KeyPoint type="green">GP platform infrastructure, SDKs, and agents are covered by this policy. Report vulnerabilities to <strong className="text-foreground">kojie@guardianposse.com</strong> — we respond within 72 hours and commit to no legal action against good-faith researchers.</KeyPoint>
         <KeyPoint type="blue">The Nucleus^RTOS SDK, LSOA desktop agent, Pi installer scripts, and all GP-authored packages are in scope. Third-party dependencies (Ollama, PostgreSQL, OS libraries) are out of scope — report those to the upstream vendor.</KeyPoint>
         <KeyPoint type="yellow">We follow a 90-day coordinated disclosure timeline: patch within 45 days for critical findings, public advisory after patch is available, CVE requested for CVSS ≥ 7.0 findings.</KeyPoint>
         <KeyPoint type="orange">No automated scanning, fuzzing, or load testing against production infrastructure without prior written authorization. The AI Escape Pentest suite is the only self-service security testing interface available to authorized PENTEST_API_KEY holders.</KeyPoint>
@@ -1894,7 +1894,7 @@ function SecurityPolicy() {
       <SectionBlock title="2. Responsible Disclosure Process" icon={<BookOpen className="w-4 h-4" />}>
         <div className="grid grid-cols-1 gap-3 not-prose">
           {[
-            { step: "1 — Email report", detail: "Send a plaintext email to kojie@kojie.works with subject line: [SECURITY] <brief title>. Include: affected component, reproduction steps, impact assessment, your recommended severity (CVSS if known), and any supporting logs or screenshots. Do not attach executable files." },
+            { step: "1 — Email report", detail: "Send a plaintext email to kojie@guardianposse.com with subject line: [SECURITY] <brief title>. Include: affected component, reproduction steps, impact assessment, your recommended severity (CVSS if known), and any supporting logs or screenshots. Do not attach executable files." },
             { step: "2 — Acknowledgement (72 hours)", detail: "GP will acknowledge receipt within 72 hours. If you do not receive acknowledgement within that window, send a follow-up. We will not dismiss legitimate reports." },
             { step: "3 — Triage & remediation", detail: "Critical (CVSS ≥ 9.0): patch target 14 days. High (CVSS 7.0–8.9): patch target 30 days. Medium/Low: patch target 45 days. We will keep you informed of progress. If we need more than 45 days we will notify you with a new target date and explanation." },
             { step: "4 — Coordinated disclosure", detail: "After a patch is available, we will coordinate public disclosure timing with you. Default timeline: 90 days from initial report. We request you not publicly disclose the finding before the patch is released, unless we fail to remediate within the agreed timeline." },
@@ -1937,7 +1937,7 @@ function SecurityPolicy() {
       <SectionBlock title="5. Security Contact" icon={<Scale className="w-4 h-4" />}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 not-prose">
           {[
-            { label: "Security email", val: "kojie@kojie.works" },
+            { label: "Security email", val: "kojie@guardianposse.com" },
             { label: "Subject line format", val: "[SECURITY] <brief title>" },
             { label: "PGP key", val: "Available on request — email to request fingerprint" },
             { label: "Response SLA", val: "72 hours acknowledgement; 14–45 days remediation depending on severity" },
@@ -2053,7 +2053,7 @@ export default function Legal() {
 
       <div className="text-center space-y-2">
         <p className="text-xs text-muted-foreground">
-          Questions about these policies? Contact <span className="text-primary">kojie@kojie.works</span>
+          Questions about these policies? Contact <span className="text-primary">kojie@guardianposse.com</span>
         </p>
         <p className="text-[10px] font-mono text-muted-foreground/50">
           {PLATFORM} · {COMPANY} · {VERSION} · Effective {EFFECTIVE_DATE}

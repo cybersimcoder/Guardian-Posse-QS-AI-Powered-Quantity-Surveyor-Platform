@@ -233,7 +233,7 @@ export default function NucleusMaritimeGov() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-MAR · 4 bridge inventions · GP-#489–#492 · PCM-CCCLXXVI–CCCLXXIX · stage: preparing</div>
-          <div>Foundation: Maritime domain chain · GP-#304–#315 · contact: kojie@kojie.works</div>
+          <div>Foundation: Maritime domain chain · GP-#304–#315 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

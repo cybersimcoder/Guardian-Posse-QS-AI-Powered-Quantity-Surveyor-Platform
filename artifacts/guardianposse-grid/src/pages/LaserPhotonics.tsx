@@ -555,7 +555,7 @@ export default function LaserPhotonics() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-PH · 9 inventions · GP-#509–#515 · #744–#745 · PCM-CCCXCVI–CCCCII · DCXXXI–DCXXXII · stage: preparing · Guardian Posse IP</div>
-          <div>Standards: ITU-T G.977 · CCSDS 131.0-B · ETSI GS QKD 004 · IEC 62443-3-3 · NIST SP 800-207 · contact: kojie@kojie.works</div>
+          <div>Standards: ITU-T G.977 · CCSDS 131.0-B · ETSI GS QKD 004 · IEC 62443-3-3 · NIST SP 800-207 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

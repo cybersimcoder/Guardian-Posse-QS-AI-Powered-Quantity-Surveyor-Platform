@@ -234,7 +234,7 @@ export default function NucleusVrDomainGov() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-VRD · 4 bridge inventions · GP-#493–#496 · PCM-CCCLXXX–CCCLXXXIII · stage: preparing</div>
-          <div>Foundation: VR/synthetic domain chain · GP-#316–#324 · contact: kojie@kojie.works</div>
+          <div>Foundation: VR/synthetic domain chain · GP-#316–#324 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

@@ -310,7 +310,7 @@ export default function LegalAiGovernerBridge() {
 
         <div className="border border-border/20 bg-card/10 p-4 font-mono text-[13px] text-muted-foreground/50 space-y-1">
           <div>TPRV-CR / TMEM-CR / DLKP-CR · Guardian Posse IP · stage: preparing · AI Governer Division × Verified Legal AI</div>
-          <div>Regulatory: ABA Model Rules 1.6/1.7/5.1/5.3 · EU AI Act Art. 10/12/14 · NIST AI RMF MANAGE 2.2 / MEASURE 2.6 · contact: kojie@kojie.works</div>
+          <div>Regulatory: ABA Model Rules 1.6/1.7/5.1/5.3 · EU AI Act Art. 10/12/14 · NIST AI RMF MANAGE 2.2 / MEASURE 2.6 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
     </div>

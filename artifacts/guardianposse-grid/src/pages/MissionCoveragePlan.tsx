@@ -214,7 +214,7 @@ export default function MissionCoveragePlan() {
             The MCP system runs as a pre-departure workflow on the ground control station. TLE data is fetched automatically. The planner inputs the route and mission parameters; the system generates the coverage map, gap analysis, and recommendations in under 60 seconds. The signed MCP receipt is filed automatically to the ground collection node before clearance to launch is issued.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request Coverage Planning Integration Brief
             </a>
             <Link href="/orbital-reconvergence" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Orbital Reconvergence (OCA) →</Link>

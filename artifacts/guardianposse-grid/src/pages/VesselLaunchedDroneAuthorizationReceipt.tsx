@@ -319,18 +319,18 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
             </p>
           </div>
           <a
-            href="mailto:kojie@kojie.works?subject=VLDAR%20GP-331%20Naval%20Inquiry&body=Requesting%20briefing%20on%20VLDAR%20(GP-%23331%20%C2%B7%20PCM-CCXVIII)%20vessel-launched%20drone%20authorization%20chain."
+            href="mailto:kojie@guardianposse.com?subject=VLDAR%20GP-331%20Naval%20Inquiry&body=Requesting%20briefing%20on%20VLDAR%20(GP-%23331%20%C2%B7%20PCM-CCXVIII)%20vessel-launched%20drone%20authorization%20chain."
             className="shrink-0 inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-xs font-mono font-bold hover:bg-primary/90 transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            kojie@kojie.works
+            kojie@guardianposse.com
           </a>
         </div>
 
         <p className="text-[13px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
           GP-#331 (VLDAR) is a patent application of Guardian Posse, LLC under 35 U.S.C. §111 and §119(e).
           Drone-Maritime Chain: ASEFR (GP-#330), VLDAR (GP-#331), MEZDR (GP-#332).
-          Guardian Posse, LLC — <a href="mailto:kojie@kojie.works" className="underline hover:text-primary transition-colors">kojie@kojie.works</a>
+          Guardian Posse, LLC — <a href="mailto:kojie@guardianposse.com" className="underline hover:text-primary transition-colors">kojie@guardianposse.com</a>
         </p>
       </div>
     </div>

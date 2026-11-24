@@ -20,7 +20,7 @@ const VERSION = "v1.4.0";
 const COMPANY = "Guardian Posse, LLC";
 const PRODUCT = "Talent Scout";
 const PLATFORM = "Kojie.works";
-const CONTACT = "kojie@kojie.works";
+const CONTACT = "kojie@guardianposse.com";
 
 function Highlight({ children }: { children: React.ReactNode }) {
   return <span className="text-foreground font-medium">{children}</span>;

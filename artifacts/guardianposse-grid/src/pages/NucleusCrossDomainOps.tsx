@@ -243,7 +243,7 @@ export default function NucleusCrossDomainOps() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-XD · 4 bridge inventions · GP-#501–#504 · PCM-CCCLXXXVIII–CCCXCI · stage: preparing</div>
-          <div>Foundation: GP-#282–#332 (51 operational inventions, 4 domain roots) · contact: kojie@kojie.works</div>
+          <div>Foundation: GP-#282–#332 (51 operational inventions, 4 domain roots) · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

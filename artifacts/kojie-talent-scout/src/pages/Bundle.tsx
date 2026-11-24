@@ -181,7 +181,7 @@ export default function Bundle() {
               Most defense subcontractors are paying two vendors to solve halves of the same problem: a GRC tool that doesn't know who has a clearance, and an ATS that doesn't know which controls a new hire triggers. <span className="text-foreground">Guardian Posse</span> and <span className="text-foreground">Talent Scout</span> are the same vendor, on one domain, with one MSA — audit-ready in 6 weeks, cleared hires in 60 days.
             </p>
             <div className="flex flex-wrap gap-3">
-              <a href="mailto:kojie@kojie.works?subject=Bundle%20inquiry%20%E2%80%94%20Compliance%20%2B%20Cleared%20Hiring">
+              <a href="mailto:kojie@guardianposse.com?subject=Bundle%20inquiry%20%E2%80%94%20Compliance%20%2B%20Cleared%20Hiring">
                 <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 group">
                   Start a bundle scope conversation
                   <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -352,9 +352,9 @@ export default function Bundle() {
               Pricing is a flat monthly number that scales with scope, not seats. The CMMC posture comes with a <span className="text-foreground">work-for-free guarantee</span> on signed scope. The hiring pipeline is metered per active scout.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
-              <a href="mailto:kojie@kojie.works?subject=Bundle%20inquiry%20%E2%80%94%20Compliance%20%2B%20Cleared%20Hiring">
+              <a href="mailto:kojie@guardianposse.com?subject=Bundle%20inquiry%20%E2%80%94%20Compliance%20%2B%20Cleared%20Hiring">
                 <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 group">
-                  Email kojie@kojie.works
+                  Email kojie@guardianposse.com
                   <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Button>
               </a>

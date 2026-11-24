@@ -18,7 +18,7 @@ Talent Scout is an AI-powered candidate-sourcing and recruiting workspace built 
 **Platform**: https://kojie.works/talent-scout
 **Parent company**: Guardian Posse, LLC (Russellville, Arkansas)
 **Founder**: James "Kojie" Collins
-**Contact**: kojie@kojie.works
+**Contact**: kojie@guardianposse.com
 **Schedule**: https://calendly.com/cpwe
 
 ---
@@ -120,6 +120,6 @@ Eleven public job-board providers are modeled. The Job Board UI only surfaces pr
 - **Job board sources**: Greenhouse, Lever, Workable, SmartRecruiters, Ashby (live public board APIs)
 - **Lead enrichment**: Apollo.io + Hunter.io
 - **Auth**: Clerk (recruiter accounts); guest UUID for unauthenticated browsing and posting
-- **Parent**: Guardian Posse, LLC · Russellville, Arkansas · kojie@kojie.works
+- **Parent**: Guardian Posse, LLC · Russellville, Arkansas · kojie@guardianposse.com
 - **Founder**: James "Kojie" Collins — nuclear engineer, radiation protection professional, electrical engineer, software engineer
 - **Pricing**: Public job board and posting are free; Lead Finder and Pipeline require sign-in to protect Apollo/Hunter API credits

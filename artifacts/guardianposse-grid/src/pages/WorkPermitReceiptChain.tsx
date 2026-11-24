@@ -542,11 +542,11 @@ export default function WorkPermitReceiptChain() {
             </p>
           </div>
           <a
-            href="mailto:kojie@kojie.works?subject=WPR%20GP-324%20Inquiry&body=Requesting%20briefing%20on%20WPR%20(GP-%23324%20%C2%B7%20PCM-CCXI)%20and%20distributed%20network%20data-sharing%20chain."
+            href="mailto:kojie@guardianposse.com?subject=WPR%20GP-324%20Inquiry&body=Requesting%20briefing%20on%20WPR%20(GP-%23324%20%C2%B7%20PCM-CCXI)%20and%20distributed%20network%20data-sharing%20chain."
             className="shrink-0 inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-xs font-mono font-bold hover:bg-primary/90 transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            kojie@kojie.works
+            kojie@guardianposse.com
           </a>
         </div>
 
@@ -556,7 +556,7 @@ export default function WorkPermitReceiptChain() {
           and §119(e). Companion inventions GP-#327 (DRAR), GP-#328 (CLI), and GP-#329 (CSNR) are
           in preparation. All constructions described herein are proprietary. Copying or substantially
           reproducing these claim descriptions without license constitutes patent infringement.
-          Guardian Posse, LLC — <a href="mailto:kojie@kojie.works" className="underline hover:text-primary transition-colors">kojie@kojie.works</a>
+          Guardian Posse, LLC — <a href="mailto:kojie@guardianposse.com" className="underline hover:text-primary transition-colors">kojie@guardianposse.com</a>
         </p>
 
       </div>

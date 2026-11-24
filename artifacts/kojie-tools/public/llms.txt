@@ -12,7 +12,7 @@ Guardian Posse, LLC is an engineering intelligence company headquartered in Russ
 **Company**: Guardian Posse, LLC
 **Platform**: Kojie.works
 **Cybersecurity**: GPCybersecurity.com
-**Email**: kojie@kojie.works
+**Email**: kojie@guardianposse.com
 **Schedule**: https://calendly.com/cpwe
 
 ---
@@ -23,7 +23,7 @@ James "Kojie" Collins is a nuclear engineer, licensed radiation protection profe
 
 **Full name**: James Kojie Collins | **Known as**: Kojie
 **Location**: Russellville, Arkansas, USA
-**Email**: kojie@kojie.works
+**Email**: kojie@guardianposse.com
 **Schedule a call**: https://calendly.com/cpwe
 **Company**: Guardian Posse, LLC
 
@@ -93,4 +93,4 @@ Guardian Posse, LLC operates a full-stack sovereign cybersecurity platform disti
 - **Regulatory basis**: NRC 10 CFR 20.1402 (25 mrem/yr criterion), NUREG-1575 Rev.1 (MARSSIM), NUREG-1757, 10 CFR 50.82 (license termination procedure), 10 CFR 50.75 (financial assurance), NUREG-1854 (reactor decom guidance), IAEA GSR Part 6 (international), DOE O 458.1 (100 mrem/yr public limit), DOE STD-1098 (radiological control workplace standard)
 - **Agreement State**: Kansas (KDHE) regulates nuclear materials licensees in Kansas
 - **Pro tier**: Export, print, and Guardian QS integration unlocked via Pro subscription. Core calculators permanently free.
-- **Contact**: kojie@kojie.works | https://calendly.com/cpwe
+- **Contact**: kojie@guardianposse.com | https://calendly.com/cpwe

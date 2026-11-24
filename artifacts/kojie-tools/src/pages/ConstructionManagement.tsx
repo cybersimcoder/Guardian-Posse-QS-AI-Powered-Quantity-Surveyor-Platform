@@ -305,7 +305,7 @@ export default function ConstructionManagement() {
         </div>
 
         <div className="rounded-xl border border-border bg-card p-6 text-xs text-muted-foreground leading-relaxed">
-          <strong className="text-foreground">About Kojie.works:</strong> Built and maintained by Guardian Posse, LLC — nuclear decommissioning consultants with backgrounds in radiological engineering, project controls, electrical engineering, and construction management. Every tool is calibrated to the relevant code standard: NEC, NFPA, IRC, AISC, ASME, ASHRAE, IPC, NUREG-1575 (MARSSIM), and 10 CFR 20. Kojie@Kojie.works · Russellville, AR 72802 · <a href="https://calendly.com/cpwe" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Schedule a call</a>
+          <strong className="text-foreground">About Kojie.works:</strong> Built and maintained by Guardian Posse, LLC — nuclear decommissioning consultants with backgrounds in radiological engineering, project controls, electrical engineering, and construction management. Every tool is calibrated to the relevant code standard: NEC, NFPA, IRC, AISC, ASME, ASHRAE, IPC, NUREG-1575 (MARSSIM), and 10 CFR 20. kojie@guardianposse.com · Russellville, AR 72802 · <a href="https://calendly.com/cpwe" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Schedule a call</a>
         </div>
       </div>
     </div>

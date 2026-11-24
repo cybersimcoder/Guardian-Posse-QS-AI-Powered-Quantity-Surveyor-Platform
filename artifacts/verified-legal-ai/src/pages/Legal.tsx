@@ -7,7 +7,7 @@ import Reveal from "@/components/Reveal";
 
 const PLATFORM = "Verified Legal AI";
 const OPERATOR = "Guardian Posse, LLC";
-const CONTACT = "kojie@kojie.works";
+const CONTACT = "kojie@guardianposse.com";
 
 const TABS = [
   { id: "privacy", label: "Privacy Policy", icon: <Lock className="w-3.5 h-3.5" /> },

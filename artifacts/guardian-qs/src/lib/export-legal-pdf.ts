@@ -118,7 +118,7 @@ function addFooter(doc: jsPDF, currentTab?: string) {
   doc.setFont("helvetica", "normal");
   doc.text(currentTab === "privacy" || currentTab === "terms"
     ? "Guardian Posse, LLC · Kojie.works · Jurisdiction and obligations follow the applicable policy and agreement."
-    : "Verified AI Systems · Guardian QS  ·  kojie@kojie.works  ·  Kansas Law / KDHE K.A.R. 28-35 / 10 CFR 20.1402", 10, h - 9);
+    : "Verified AI Systems · Guardian QS  ·  kojie@guardianposse.com  ·  Kansas Law / KDHE K.A.R. 28-35 / 10 CFR 20.1402", 10, h - 9);
   doc.setTextColor(...gold);
   doc.setFont("helvetica", "bold");
   doc.text("KOJIE", w - 10, h - 9, { align: "right" });
@@ -240,7 +240,7 @@ export function exportLegalPDF(tab: string) {
       "• Correction: Request correction of any inaccurate project, survey, or financial data",
       "• AI Decision Review: Request human review of any 4-Agent Consensus result used in a progress claim",
       "• Audit Trail Access: Full Sovereign 144 audit trail available to WCOC and Guardian Posse Federal",
-      "Contact: kojie@kojie.works or your Guardian Posse Federal project representative",
+      "Contact: kojie@guardianposse.com or your Guardian Posse Federal project representative",
     ], pageW, tab);
     y = addSection(doc, y, "6. Retention Schedule", [
       "• Site Investigation Photos (ECGS): 10 years post-project — 10 CFR 50.75(g) NRC decommissioning records",
@@ -416,7 +416,7 @@ export function exportLegalPDF(tab: string) {
   } else if (tab === "government-contracts") {
     y = addSection(doc, y, "FAR Warranty & Representations — Effective 4 August 2026", [
       "Guardian Posse, LLC makes the following express warranties and representations to any U.S. Federal Government prime contractor, subcontractor, or contracting officer acquiring the Licensed Software or related services under a Federal contract.",
-      "Representations effective: 4 August 2026. Entity: Guardian Posse, LLC · Pulaski County, Arkansas. Contact: kojie@kojie.works.",
+      "Representations effective: 4 August 2026. Entity: Guardian Posse, LLC · Pulaski County, Arkansas. Contact: kojie@guardianposse.com.",
     ], pageW, tab);
     y = addSection(doc, y, "§ 1 · FAR 52.204-21 — Basic CUI Safeguarding (Level 1 Baseline)", [
       "Guardian Posse, LLC applies the 15 basic safeguarding requirements from NIST SP 800-171 Rev. 2 Appendix E to all covered contractor information systems processing Federal Contract Information (FCI).",
@@ -457,7 +457,7 @@ export function exportLegalPDF(tab: string) {
       "No Waiver: Delivery of Licensed Software to the Federal Government under any contract does not constitute a waiver of Guardian Posse's trade secrets, copyrights, or patent rights.",
     ], pageW, tab);
     y = addSection(doc, y, "§ 6 · Additional FAR/DFARS Obligations", [
-      "• FAR 52.203-13 — Contractor Code of Business Ethics: Maintained. Ethics contact: kojie@kojie.works.",
+      "• FAR 52.203-13 — Contractor Code of Business Ethics: Maintained. Ethics contact: kojie@guardianposse.com.",
       "• FAR 52.204-25 — Prohibition on Certain Telecommunications: Compliant; covered by § 2 representation above.",
       "• FAR 52.212-4(u) — Commercial Items Cyber: Acknowledged. Incident reporting to US-CERT within 8 hours of discovery.",
       "• DFARS 252.204-7012 — Safeguarding Covered Defense Information: Covered. NIST SP 800-171 controls applied. Cyber incident reporting procedures active.",
@@ -466,7 +466,7 @@ export function exportLegalPDF(tab: string) {
     y = addSection(doc, y, "§ 7 · Flow-Down & Contact", [
       "Flow-down to subcontractors: When acting as prime, Guardian Posse, LLC will include applicable FAR clause equivalents in all subcontracts at every tier where required.",
       "Subcontractor obligations: Prime contractors incorporating Guardian Posse's software must identify it in the Technical Data and Computer Software Rights assertion schedule and include the FAR 52.227-14 restricted rights legend in all deliverables.",
-      "Contact: kojie@kojie.works | Guardian Posse, LLC · Pulaski County, Arkansas",
+      "Contact: kojie@guardianposse.com | Guardian Posse, LLC · Pulaski County, Arkansas",
       "CAGE Code / DUNS: Available upon request to verified contracting officers.",
       "SAM.gov registration: Maintained active for the duration of any Federal contract period.",
     ], pageW, tab);

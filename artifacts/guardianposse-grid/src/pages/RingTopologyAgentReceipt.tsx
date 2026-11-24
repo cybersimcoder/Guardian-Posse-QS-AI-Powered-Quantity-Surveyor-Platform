@@ -391,7 +391,7 @@ export default function RingTopologyAgentReceipt() {
             RTAR deploys as a software module on any in-path network device that has CLI access to the ring nodes (via SSH/Netconf/RESTCONF) and can submit VeriGate anchor requests. The tier assignment and regulatory scope are configured at deployment time per ring classification. The human decision loop integrates with existing NOC dashboards via webhook/API — no new UI required. Integration scope: ring monitoring agent + RTAR issuance module + NOC dashboard integration + VeriGate anchor submission.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request RTAR Integration Scope
             </a>
             <Link href="/layer2-topology-forensics"   className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">L2TER →</Link>

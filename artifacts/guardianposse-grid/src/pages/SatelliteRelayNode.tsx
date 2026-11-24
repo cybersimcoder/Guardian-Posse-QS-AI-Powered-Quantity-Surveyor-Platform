@@ -273,7 +273,7 @@ export default function SatelliteRelayNode() {
             ORC deploys as a software agent on the satellite's onboard compute. For commercial constellations (Starlink, Iridium NEXT), the relay agent integrates at the ground segment's routing layer — the satellite hardware does not require modification. For MILSATCOM programs, ORC can be provisioned as a hosted payload software capability.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request Constellation Integration Scope
             </a>
             <Link href="/wsv-continuity" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">WSV Foundation →</Link>

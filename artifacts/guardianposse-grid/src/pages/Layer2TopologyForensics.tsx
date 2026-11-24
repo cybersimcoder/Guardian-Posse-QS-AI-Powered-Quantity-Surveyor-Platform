@@ -364,7 +364,7 @@ export default function Layer2TopologyForensics() {
             L2TER is deployable as a lightweight collection agent that runs at switch access time and immediately commits each evidence artifact to a VeriGate-anchored receipt. The collection script runs the 10 CLI commands in volatility order, hashes each output, and signs the L2TER receipt — the entire collection and sealing process takes under 30 seconds per switch. Integration scope: Python/Netmiko collection agent + L2TER issuance service + VeriGate anchor submission.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request L2TER Integration Scope
             </a>
             <Link href="/verigate-pi-testbed"                  className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">VeriGate →</Link>

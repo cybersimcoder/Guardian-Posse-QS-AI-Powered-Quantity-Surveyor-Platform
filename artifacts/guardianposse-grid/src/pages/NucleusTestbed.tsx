@@ -651,7 +651,7 @@ export default function NucleusTestbed() {
                 This technology is a gift to the Nation. Let's get it funded and deployed.
               </p>
             </div>
-            <a href="mailto:kojie@kojie.works?subject=PCM^RTOS Partnership Inquiry"
+            <a href="mailto:kojie@guardianposse.com?subject=PCM^RTOS Partnership Inquiry"
               className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 px-4 py-2 text-xs font-bold text-amber-400 hover:bg-amber-400/20 transition-colors whitespace-nowrap"
             >
               Contact Us <ChevronRight className="w-3.5 h-3.5" />

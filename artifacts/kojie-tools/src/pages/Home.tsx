@@ -271,7 +271,7 @@ export default function Home() {
               </div>
               <div className="flex flex-wrap gap-3 shrink-0">
                 <a
-                  href="mailto:kojie@kojie.works"
+                  href="mailto:kojie@guardianposse.com"
                   className="px-5 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-all shadow-[0_0_20px_rgba(0,229,255,0.15)] flex items-center gap-2"
                 >
                   Start a Conversation
@@ -296,8 +296,8 @@ export default function Home() {
           </div>
           <div className="opacity-70">
             Professional tools for nuclear and critical infrastructure engineers. &copy; {new Date().getFullYear()} Kojie Collins &middot;{" "}
-            <a href="mailto:kojie@kojie.works" className="hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors">
-              kojie@kojie.works
+            <a href="mailto:kojie@guardianposse.com" className="hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors">
+              kojie@guardianposse.com
             </a>
           </div>
         </footer>

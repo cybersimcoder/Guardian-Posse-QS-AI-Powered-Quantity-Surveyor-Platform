@@ -403,7 +403,7 @@ export default function SatelliteObservedDarkReceipt() {
             SODR deploys as a firmware payload on satellite AIS receivers, RF geolocation payloads, and SAR ground processing pipelines that are willing to seal receipts before publishing data products. The on-orbit sealing capability requires a payload signing key provisioned at satellite commissioning (similar to how a submarine is commissioned with its own cryptographic identity). Integration scope: satellite payload firmware + on-orbit receipt generation module + downlink receipt + VeriGate anchor submission + AITR cross-correlation bridge.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request SODR Integration Scope
             </a>
             <Link href="/ais-track-integrity" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">AITR →</Link>

@@ -1992,7 +1992,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             {/* CTA buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
               <a
-                href="mailto:kojie@kojie.works?subject=Enterprise%20Transformation%20Partnership%20%E2%80%94%20Q3%202026&body=Hi%20Kojie%2C%0A%0AI%27d%20like%20to%20discuss%20the%20Enterprise%20Transformation%20Partnership.%0A%0ATeam%20size%3A%20%0ASeat%20tier%20of%20interest%3A%20%0AActive%20project%20or%20site%3A%20%0APrimary%20contact%3A%20"
+                href="mailto:kojie@guardianposse.com?subject=Enterprise%20Transformation%20Partnership%20%E2%80%94%20Q3%202026&body=Hi%20Kojie%2C%0A%0AI%27d%20like%20to%20discuss%20the%20Enterprise%20Transformation%20Partnership.%0A%0ATeam%20size%3A%20%0ASeat%20tier%20of%20interest%3A%20%0AActive%20project%20or%20site%3A%20%0APrimary%20contact%3A%20"
                 className="flex-1 py-4 rounded-xl font-bold text-center flex items-center justify-center gap-2 transition-opacity hover:opacity-90 text-[15px]"
                 style={{ background: "#F2A900", color: "#0d0d0d" }}
               >
@@ -2000,7 +2000,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 Book a 30-min Partnership Call
               </a>
               <a
-                href="mailto:kojie@kojie.works?subject=Enterprise%20Transformation%20Partnership%20%E2%80%94%20Q3%202026"
+                href="mailto:kojie@guardianposse.com?subject=Enterprise%20Transformation%20Partnership%20%E2%80%94%20Q3%202026"
                 className="flex-1 py-4 rounded-xl font-bold text-center flex items-center justify-center gap-2 border border-border text-foreground hover:border-primary/40 transition-colors text-sm"
               >
                 <Mail className="w-4 h-4" />
@@ -2024,7 +2024,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
         </div>
         <p className="text-center text-xs text-muted-foreground">
           Verified AI Systems · Guardian Posse, LLC · Russellville, AR 72802 ·{" "}
-          <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a>
+          <a href="mailto:kojie@guardianposse.com" className="text-primary hover:underline">kojie@guardianposse.com</a>
         </p>
       </div>
     </div>

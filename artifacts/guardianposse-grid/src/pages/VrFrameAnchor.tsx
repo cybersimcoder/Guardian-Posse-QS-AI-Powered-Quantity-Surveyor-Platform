@@ -539,7 +539,7 @@ export default function VrFrameAnchor() {
             VFA + ROCR + GAR + SFR run as software agents at the render node — no new headset hardware required beyond the eye-tracking capability already present in HoloLens 2 and Vision Pro. OTR is issued by the headset client at each operator decision event. Deployment scope for an IVAS-compatible integration is assessed per program. Five patent applications, one integration scope.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request IVAS Integration Scope
             </a>
             <Link href="/wsv-continuity"             className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">WSV Protocol →</Link>

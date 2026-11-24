@@ -496,11 +496,11 @@ export default function LifecycleEvidenceSpine() {
             </p>
           </div>
           <a
-            href="mailto:kojie@kojie.works?subject=LES%20GP-322%20Inquiry&body=Requesting%20briefing%20on%20LES%20(GP-%23322%20%C2%B7%20PCM-CCIX)%20cross-module%20evidence%20spine."
+            href="mailto:kojie@guardianposse.com?subject=LES%20GP-322%20Inquiry&body=Requesting%20briefing%20on%20LES%20(GP-%23322%20%C2%B7%20PCM-CCIX)%20cross-module%20evidence%20spine."
             className="shrink-0 inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-xs font-mono font-bold hover:bg-primary/90 transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            kojie@kojie.works
+            kojie@guardianposse.com
           </a>
         </div>
 
@@ -512,7 +512,7 @@ export default function LifecycleEvidenceSpine() {
           these claim descriptions without license constitutes patent infringement. Implementation
           details, SDK interfaces, and cryptographic protocol specifics are available only under
           executed NDA to qualified procurement authorities.
-          Guardian Posse, LLC — <a href="mailto:kojie@kojie.works" className="underline hover:text-primary transition-colors">kojie@kojie.works</a>
+          Guardian Posse, LLC — <a href="mailto:kojie@guardianposse.com" className="underline hover:text-primary transition-colors">kojie@guardianposse.com</a>
         </p>
 
       </div>

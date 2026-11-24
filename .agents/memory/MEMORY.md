@@ -128,6 +128,7 @@
 - [Mac terminal diagnostics](mac-hub-terminal-diagnostics.md) — interactive zsh reserves `path`; use neutral loop names, absolute command paths and comment-free snippets.
 - [Mac Hub source and state migration](mac-hub-source-state-migration.md) — pin the fresh source separately; preserve older runtime custody and require independent target/recovery acceptance.
 - [Checkpoint lock diagnosis](checkpoint-lock-diagnosis.md) — INDEX_LOCKED can indicate an abandoned branch-reference lock, not a corrupt Git index.
+- [Merge configuration visibility](merge-configuration-visibility.md) — valid staged TOML and the merge helper's cached execution configuration can disagree; refresh without changing semantics.
 - [CRM operational record custody](crm-operational-record-custody.md) — preserve entered records and hidden-tab history; verify save/reload and rollback without touching real CRM data.
 - [Mac Hub operator compression](mac-hub-operator-compression.md) — preserve the user-reported working installation; keep Nucleus compression visible and evaluate existing tools with measured evidence.
 - [Bounded integration read results](bounded-integration-read-results.md) — compact external-read results before durable return; preserve tree scope and completeness.
@@ -158,3 +159,4 @@
 - [QS Projects navigation](qs-projects-navigation-scope.md) — focus Projects on delivery; nuclear tools belong under Nuclear, retaining project ownership; remove Knowledge Graph navigation.
 - [QS Hub tool menus](qs-hub-tool-menu-ownership.md) — Cybersecurity and Laser & Photonics are Hub-level domains; navigation ownership does not relocate implementations or expand authority.
 - [Connected platform qualification](connected-platform-qualification-vision.md) — preserve Layer 1–7 integration and renewed home-user goals without substituting design claims for release evidence.
+- [Published contact versus identity](published-contact-identity-boundary.md) — publish the guardianposse.com contact without migrating login, ownership, sender or historical identities.

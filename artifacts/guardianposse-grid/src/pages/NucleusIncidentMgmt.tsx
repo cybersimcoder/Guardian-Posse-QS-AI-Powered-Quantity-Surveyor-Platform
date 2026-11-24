@@ -227,7 +227,7 @@ export default function NucleusIncidentMgmt() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-IRM2 · 4 bridge inventions · GP-#477–#480 · PCM-CCCLXIV–CCCLXVII · stage: preparing</div>
-          <div>Foundation: FAM-IRM (IMPR/IMVR/IMSR/IMRR) · GP-#353–#356 · contact: kojie@kojie.works</div>
+          <div>Foundation: FAM-IRM (IMPR/IMVR/IMSR/IMRR) · GP-#353–#356 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

@@ -227,7 +227,7 @@ export default function NucleusAiGovChain() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-AG2 · 4 bridge inventions · GP-#481–#484 · PCM-CCCLXVIII–CCCLXXI · stage: preparing</div>
-          <div>Foundation: FAM-AG (AGPR/AGVR/AGSR/AGRR) · GP-#357–#360 · contact: kojie@kojie.works</div>
+          <div>Foundation: FAM-AG (AGPR/AGVR/AGSR/AGRR) · GP-#357–#360 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

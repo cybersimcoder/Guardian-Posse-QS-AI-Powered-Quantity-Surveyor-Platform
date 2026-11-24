@@ -431,7 +431,7 @@ function Slide10() {
         </div>
       </div>
       <div style={{ position: "absolute", bottom: "10vh", right: "9vw", zIndex: 1, textAlign: "right" }}>
-        <div style={{ color: C.text, fontSize: "1.3vw", fontWeight: 700, marginBottom: "0.8vh" }}>kojie@kojie.works</div>
+        <div style={{ color: C.text, fontSize: "1.3vw", fontWeight: 700, marginBottom: "0.8vh" }}>kojie@guardianposse.com</div>
         <div style={{ color: C.sub, fontSize: "1.1vw", marginBottom: "0.8vh" }}>kojie.works/kojie-tools</div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5vw", justifyContent: "flex-end" }}>
           <span style={{ color: C.navy, fontWeight: 800, fontSize: "1vw" }}>PCM</span>

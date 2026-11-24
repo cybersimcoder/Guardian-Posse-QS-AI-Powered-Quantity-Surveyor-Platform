@@ -797,7 +797,7 @@ export default function Visualizer() {
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <a
-              href="mailto:kojie@kojie.works"
+              href="mailto:kojie@guardianposse.com"
               className="px-5 py-2.5 rounded-lg border font-mono text-xs uppercase tracking-widest transition-all"
               style={{ borderColor: GOLD + "60", color: GOLD, background: GOLD + "10" }}
             >

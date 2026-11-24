@@ -295,7 +295,7 @@ export default function BrownAiFde() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
-              <a href="mailto:kojie@kojie.works?subject=BFS%20AI%20Services%20Partnership"
+              <a href="mailto:kojie@guardianposse.com?subject=BFS%20AI%20Services%20Partnership"
                 className="inline-flex items-center gap-2 px-5 py-2.5 border border-cyan-500/40 bg-cyan-500/5 text-cyan-300 font-bold rounded-lg text-sm hover:bg-cyan-500/10 transition-all">
                 Discuss a partnership <ArrowUpRight className="w-4 h-4" />
               </a>

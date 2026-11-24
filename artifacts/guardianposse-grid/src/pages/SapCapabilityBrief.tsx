@@ -201,7 +201,7 @@ export default function SapCapabilityBrief() {
             <p className="text-[13px] font-mono text-muted-foreground">Travis Taylor — 20 years USAF, 8 SCIFs managed, Special Security Program across 8 facilities. He's been the inspector and the inspected.</p>
           </div>
           <div className="flex gap-3 flex-wrap">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">Contact Us</a>
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">Contact Us</a>
             <Link href="/special-access-programs" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Live Demo →</Link>
           </div>
         </div>

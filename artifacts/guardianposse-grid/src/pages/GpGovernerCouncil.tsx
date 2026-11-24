@@ -777,7 +777,7 @@ export default function GpGovernerCouncil() {
         {/* ── Footer ── */}
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-GPGV · 10 inventions · GP-#870–#879 · stage: preparing · 12 agents · one hive mind</div>
-          <div>Standards: NIST AI RMF 1.0 · SP 800-53 · SP 800-171 · CMMC L2 · SOC 2 · EU AI Act 2024/1689 · FRE 901/902 · NRC 10 CFR 73.54 · NIST SP 800-207 · ISO/IEC 42001 · contact: kojie@kojie.works</div>
+          <div>Standards: NIST AI RMF 1.0 · SP 800-53 · SP 800-171 · CMMC L2 · SOC 2 · EU AI Act 2024/1689 · FRE 901/902 · NRC 10 CFR 73.54 · NIST SP 800-207 · ISO/IEC 42001 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
     </div>

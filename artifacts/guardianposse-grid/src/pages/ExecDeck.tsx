@@ -461,7 +461,7 @@ Three engagement paths — present clearly:
 Path 1 — SDK License:
 - Fastest path to deployment. Integrate PCM^RTOS into your RTOS build chain. Typically 2–5 engineering days for a team familiar with the target RTOS.
 - Comes with Nucleus IP coverage from day one — your platform is protected by the patent portfolio the moment you ship.
-- Pricing available directly: kojie@kojie.works
+- Pricing available directly: kojie@guardianposse.com
 
 Path 2 — CMMC L2 Compliance Package:
 - For DIB contractors who need to get to CMMC Level 2 assessment readiness. Guardian Posse packages the SDK with the gpcybersecurity.com portal access, pre-mapped to all 110 CMMC practices.
@@ -474,7 +474,7 @@ Path 3 — Strategic Partnership:
 - NDA required. Contact directly for terms.
 
 Contact information:
-- Direct: kojie@kojie.works
+- Direct: kojie@guardianposse.com
 - Platform (all technical documentation, PCM testbed, nuclear telemetry demo): kojie.works
 - Compliance portal: gpcybersecurity.com
 

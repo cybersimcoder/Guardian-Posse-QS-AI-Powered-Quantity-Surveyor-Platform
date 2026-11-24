@@ -351,6 +351,7 @@ describe("Hub homepage — smoke", () => {
     expect(within(nav).getByRole("link", { name: "Regulations" }).getAttribute("href")).toBe("/kojie-tools/regulations-library");
     expect(within(nav).getByRole("link", { name: "Guardian Posse — back to start" }).getAttribute("href")).toBe("/");
     expect(within(nav).getByRole("link", { name: "About" }).getAttribute("href")).toBe("/about");
+    expect(within(nav).getByRole("link", { name: "Regulations" }).getAttribute("href")).toBe("/kojie-tools/regulations-library");
     expect(screen.queryByTestId("landing-telemetry")).toBeNull();
     expect(screen.queryByTestId("hero-demo-qualifier")).toBeNull();
     expect(screen.queryByTestId("hero-radiological-demo")).toBeNull();

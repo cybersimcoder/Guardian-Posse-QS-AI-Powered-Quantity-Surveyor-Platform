@@ -367,7 +367,7 @@ export default function AcousticSensorReceipt() {
             ASR runs as a software agent at the signal processing node — no hardware changes required to the sensor or platform. It intercepts the processing pipeline at each stage and issues a receipt. For ground station processing chains, ASR integrates without airframe modification. For maritime applications, ASR integrates at the sonobuoy processing workstation or UUV mission data recovery station.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request Integration Scope
             </a>
             <Link href="/thermal-frame-chain"         className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Thermal Chain →</Link>

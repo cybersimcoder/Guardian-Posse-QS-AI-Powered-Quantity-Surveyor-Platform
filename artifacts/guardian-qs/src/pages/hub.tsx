@@ -1072,7 +1072,7 @@ function RequestDemoModal({ onClose }: { onClose: () => void }) {
           message: message || undefined,
         }),
       });
-      if (!res.ok) throw new Error("Submission failed — please email kojie@kojie.works directly.");
+      if (!res.ok) throw new Error("Submission failed — please email kojie@guardianposse.com directly.");
       setDone(true);
     } catch (ex: any) {
       setErr(ex.message ?? "Something went wrong.");
@@ -1179,7 +1179,7 @@ function RequestDemoModal({ onClose }: { onClose: () => void }) {
             </button>
             <p className="text-[11px] text-muted-foreground text-center">
               Or email directly:{" "}
-              <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a>
+              <a href="mailto:kojie@guardianposse.com" className="text-primary hover:underline">kojie@guardianposse.com</a>
             </p>
           </form>
         )}

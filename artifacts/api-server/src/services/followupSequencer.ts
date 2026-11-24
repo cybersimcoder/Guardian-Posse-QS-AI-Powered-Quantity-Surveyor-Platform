@@ -144,7 +144,7 @@ export function composeFollowup(parent: FollowupCandidate): { subject: string; b
     `Just floating this back to the top of your inbox in case it slipped past. No pressure — happy to close the loop either way.`,
     ``,
     `Thanks,`,
-    `kojie@kojie.works`,
+    `kojie@guardianposse.com`,
     ``,
     `---`,
     `Original message:`,

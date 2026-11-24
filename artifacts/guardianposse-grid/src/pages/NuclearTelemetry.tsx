@@ -982,7 +982,7 @@ export default function NuclearTelemetry() {
                   Colorado River Chain
                 </Link>
                 <a
-                  href="mailto:kojie@kojie.works?subject=Nuclear%20Decommissioning%20Partnership"
+                  href="mailto:kojie@guardianposse.com?subject=Nuclear%20Decommissioning%20Partnership"
                   className="inline-flex items-center gap-2 border border-yellow-500/30 bg-yellow-500/5 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-yellow-400 hover:bg-yellow-500/10 transition-colors font-bold">
                   <ArrowUpRight className="w-3.5 h-3.5" />
                   Partner / License

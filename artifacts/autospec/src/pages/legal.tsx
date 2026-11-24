@@ -137,7 +137,7 @@ export default function Legal() {
           <p><span className="text-foreground">Legal entity:</span> Guardian Posse, LLC</p>
           <p><span className="text-foreground">Principal:</span> Robert A. Collins, P.E.</p>
           <p><span className="text-foreground">Location:</span> Russellville, AR 72801</p>
-          <p><span className="text-foreground">Contact:</span> kojie@kojie.works</p>
+          <p><span className="text-foreground">Contact:</span> kojie@guardianposse.com</p>
           <p><span className="text-foreground">Platform:</span> Kojie.works — AutoSpec is part of the Kojie ecosystem</p>
           <p className="text-xs mt-3 text-muted-foreground">
             AutoSpec is brand-agnostic and does not recommend or endorse any specific manufacturer. All trademarks are the property of their respective owners. NEMA, IEEE, IEC, ISO, ANSI, and other standards bodies retain all rights to their published documents.

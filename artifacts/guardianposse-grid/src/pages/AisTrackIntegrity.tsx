@@ -360,7 +360,7 @@ export default function AisTrackIntegrity() {
             IMO Carbon Intensity Indicator (CII) compliance chain is the natural follow-on — the same AITR voyage track infrastructure that enables MARPOL position enforcement also provides the verified fuel consumption + distance data for CII A-E annual rating calculation. Inquire about CII-CR (IMO 2023 Carbon Intensity Chain Receipt).
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request AITR Integration Scope
             </a>
             <Link href="/maritime-chain"   className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">FAM-MT Chain →</Link>

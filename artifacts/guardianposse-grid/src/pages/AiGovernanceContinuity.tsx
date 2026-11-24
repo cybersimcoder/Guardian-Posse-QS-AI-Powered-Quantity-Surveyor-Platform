@@ -321,7 +321,7 @@ export default function AiGovernanceContinuity() {
             AGCR requires a governance broadcast channel — the mechanism by which governance authorities can push AGCR receipts to deployed AIGR agents. For connected operations, this is a standard secure messaging channel. For low-connectivity or SATCOM-dependent missions, the propagation window is declared in the AGCR and the latency constraint is mission-planning data. AGCR does not require continuous connectivity — it requires that governance changes are propagated as quickly as the communications link allows, and that the propagation latency is declared and bounded.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
+            <a href="mailto:kojie@guardianposse.com" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
               Request Governance Continuity Integration Scope
             </a>
             <Link href="/ai-mission-auth"          className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">AMAR →</Link>

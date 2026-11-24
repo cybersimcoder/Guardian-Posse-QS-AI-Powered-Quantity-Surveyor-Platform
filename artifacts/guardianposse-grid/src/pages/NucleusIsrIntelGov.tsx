@@ -234,7 +234,7 @@ export default function NucleusIsrIntelGov() {
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-ISR · 4 bridge inventions · GP-#497–#500 · PCM-CCCLXXXIV–CCCLXXXVII · stage: preparing</div>
-          <div>Foundation: ISR intelligence chain · GP-#325–#332 · contact: kojie@kojie.works</div>
+          <div>Foundation: ISR intelligence chain · GP-#325–#332 · contact: kojie@guardianposse.com</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

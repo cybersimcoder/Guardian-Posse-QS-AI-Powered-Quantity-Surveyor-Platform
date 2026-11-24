@@ -500,7 +500,7 @@ export default function HotCellDecommissioning() {
             </p>
             <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
               <a
-                href="mailto:kojie@kojie.works?subject=Hot%20Cell%20Characterization%20Scoping"
+                href="mailto:kojie@guardianposse.com?subject=Hot%20Cell%20Characterization%20Scoping"
                 style={{ padding: "12px 22px", borderRadius: 12, background: primary, color: bg, fontWeight: 700, fontSize: 14, border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none" }}
                 data-testid="link-email-scoping"
               >
