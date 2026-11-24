@@ -9,6 +9,26 @@ Bound frontend test worker parallelism when many managed application workflows a
 
 **How to apply:** Inspect failures before changing code. For import-time resource contention, use a bounded worker count such as `--maxWorkers=2` and a realistic import timeout. Preserve assertion failures and separately disclose any unresolved hanging suite; a successful narrower run is not an all-tests pass.
 
+Limit aggregate validation concurrency as well as workers inside each suite.
+
+**Why:** Independent validation commands start together, so per-suite caps still
+allowed dozens of workers plus builds to compete. Import timeouts, duplicate
+late renders, and subprocess deadlines then failed across otherwise passing
+products. Serializing only one product's tests did not address the shared load.
+
+**How to apply:** Preserve every registered check and its original command while
+bounding concurrent commands, queue waits, and execution time. Deadline expiry
+is a failed check, never a pass or permission to omit a suite.
+
+Avoid nested shell apostrophe-escape sequences in validation registration.
+
+**Why:** The configuration writer rejected a shell-valid command containing
+the standard single-quote escape sequence while encoding it into TOML.
+
+**How to apply:** Prefix a simple original command directly; for compound
+commands, quote the whole shell expression once without introducing nested
+apostrophe escapes. Check both registration success and parsed shell syntax.
+
 Scoped typechecks must retain the application's ambient type context.
 
 **Why:** Moving a temporary validation config outside its application changes
@@ -37,6 +57,18 @@ the API remains healthy; available memory alone does not exclude this failure.
 launching all test and preview workflows together, and recover affected services
 in small batches once capacity is available. Verify the rendered preview;
 restored services do not turn historical failed checks into passing checks.
+
+Keep heavyweight asynchronous app imports in bounded setup hooks, before a
+test can render, rather than mixing import and render in a short test body.
+
+**Why:** During concurrent validation a cold import exceeded its test deadline.
+The timed-out async body later resumed and rendered after cleanup, causing the
+following test to fail on duplicate UI. A passing standalone retry did not
+reproduce that contention.
+
+**How to apply:** Give import setup a realistic separate hook deadline, retain
+the original UI assertions and test deadline, and assert a single rendered
+instance. Do not hide duplicates with plural queries or weaken account checks.
 
 For measurement-oriented integration tests, confirm that a passing run actually
 emits the intended evidence.

@@ -41,6 +41,10 @@
 @keyframes gps-pulse { 0%, 100% { opacity: .3; } 8% { opacity: 1; } 22% { opacity: .3; } }
 
 .gps-group { padding: 64px 0; border-top: 1px solid var(--s-line); }
+.gps-advisory h2 { font-size: clamp(30px, 3.8vw, 44px); line-height: 1.15; margin: 0 0 20px; }
+.gps-advisory > .gps-wrap > p { margin-bottom: 18px; }
+.gps-advisory p a { color: var(--s-mint); text-decoration: underline; }
+.gps-advisory .gps-items p + p { margin-top: 8px; }
 .gps-group:nth-of-type(odd) { background: var(--s-panel); }
 .gps-group-grid { display: grid; gap: 28px; }
 @media (min-width: 880px) { .gps-group-grid { grid-template-columns: 1fr 1.4fr; gap: 56px; } }

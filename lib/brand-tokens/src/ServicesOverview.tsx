@@ -1,4 +1,6 @@
 import "./services-overview.css";
+import { AdvisoryServices } from "./AdvisoryServices";
+export { AdvisoryServices } from "./AdvisoryServices";
 
 export interface ServicesOverviewProps {
   contactHref: string;
@@ -85,6 +87,8 @@ export function ServicesOverview({ contactHref, softwareHref }: ServicesOverview
         </div>
       </section>
 
+      <AdvisoryServices contactHref={contactHref} />
+
       {groups.map((g, gi) => (
         <section key={g.id} className="gps-group" data-testid={`section-services-${g.id}`}>
           <div className="gps-wrap gps-group-grid">
@@ -111,6 +115,8 @@ export function ServicesOverview({ contactHref, softwareHref }: ServicesOverview
           <p>
             Every engagement starts by confirming scope, required qualifications, and authorization in writing.
             We describe what we will do, not outcomes we cannot promise.
+            Readiness assistance is not a formal assessment or certification; formal assessments and
+            security testing require separately qualified personnel and explicit customer authority.
           </p>
           <a className="gps-btn primary" href={contactHref} data-testid="link-services-contact-close">Talk about your scope</a>
         </div>
