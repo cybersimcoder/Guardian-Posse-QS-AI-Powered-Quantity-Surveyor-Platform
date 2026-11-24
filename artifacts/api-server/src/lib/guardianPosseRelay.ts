@@ -1282,10 +1282,12 @@ async function handleInboundReanalyze(req: any, res: any): Promise<void> {
 }
 
 // ── Start the relay ───────────────────────────────────────────────────────────
+import { applicationLifecycle, backgroundTimeout } from "./applicationLifecycle.js";
 let heartbeatTimer: ReturnType<typeof setTimeout> | null = null;
 let relayGeneration = 0;
 let relayStopped = true;
 let heartbeatFailures = 0;
+applicationLifecycle.quiesce(() => stopRelay());
 
 // Compute the next checkin delay, applying exponential backoff when the remote
 // endpoint has been returning HTML (not JSON) consecutively. Doubles the interval
@@ -1303,8 +1305,8 @@ function scheduleCheckin(generation = relayGeneration): void {
   if (relayStopped || generation !== relayGeneration) return;
   if (!relayPermitted()) { stopRelay(); return; }
   const delay = nextCheckinDelay();
-  heartbeatTimer = setTimeout(() => {
-    checkin()
+  heartbeatTimer = backgroundTimeout(() => {
+    return checkin()
       .catch(err => console.error("[Relay] Heartbeat error:", err))
       .finally(() => scheduleCheckin(generation));
   }, delay);
@@ -1312,6 +1314,7 @@ function scheduleCheckin(generation = relayGeneration): void {
 }
 
 export async function startRelay(): Promise<void> {
+  if (applicationLifecycle.draining) return;
   if (!relayPermitted()) { stopRelay(); console.log("[Relay] Explicit local-only Hub mode; no registration or heartbeat."); return; }
   stopRelay();
   relayStopped = false;

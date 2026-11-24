@@ -466,13 +466,14 @@ function runConfiguredSpiderClawReplay(stateDir = STATE_DIR): ReturnType<typeof 
   });
 }
 
+import { applicationLifecycle, backgroundInterval, backgroundTimeout } from "../lib/applicationLifecycle.js";
 function scheduleConfiguredSpiderClawReplay(stateDir = STATE_DIR, requestedDelay = 100): void {
-  if (!configuredReplayOptions() || replayScheduleTimers.has(stateDir)) return;
+  if (applicationLifecycle.draining || !configuredReplayOptions() || replayScheduleTimers.has(stateDir)) return;
   const cooldown = replayBackoff.get(stateDir);
   const delay = Math.max(requestedDelay, cooldown ? cooldown.nextAttemptAt - Date.now() : 0);
-  const timer = setTimeout(() => {
+  const timer = backgroundTimeout(() => {
     replayScheduleTimers.delete(stateDir);
-    void runConfiguredSpiderClawReplay(stateDir)?.catch(() => undefined);
+    return runConfiguredSpiderClawReplay(stateDir)?.catch(() => undefined);
   }, Math.max(0, delay));
   replayScheduleTimers.set(stateDir, timer);
   timer.unref();
@@ -481,11 +482,11 @@ function scheduleConfiguredSpiderClawReplay(stateDir = STATE_DIR, requestedDelay
 function startSpiderClawReplayScheduler(): void {
   // Retry a recovered journal at process start, then periodically so a relay
   // outage drains without requiring a user to rerun the originating work.
-  const startupTimer = setTimeout(() => {
-    void runConfiguredSpiderClawReplay()?.catch(() => undefined);
+  const startupTimer = backgroundTimeout(() => {
+    return runConfiguredSpiderClawReplay()?.catch(() => undefined);
   }, 1_000);
   startupTimer.unref();
-  const interval = setInterval(() => {
+  const interval = backgroundInterval(() => {
     scheduleConfiguredSpiderClawReplay(STATE_DIR, 0);
   }, AUTO_REPLAY_INTERVAL_MS);
   interval.unref();

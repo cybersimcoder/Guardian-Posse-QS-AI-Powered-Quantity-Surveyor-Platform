@@ -118,11 +118,13 @@ async function executeJob(jobId: number, prompt: string, model: string | null) {
 }
 
 // ── Scheduler loop ─────────────────────────────────────────────────────────────
+import { applicationLifecycle, backgroundInterval } from "../lib/applicationLifecycle.js";
 let schedulerStarted = false;
 function startScheduler() {
   if (schedulerStarted) return;
   schedulerStarted = true;
-  setInterval(async () => {
+  backgroundInterval(async () => {
+    const executions: Promise<unknown>[] = [];
     try {
       await ready();
       const { rows: due } = await pool.query<{
@@ -133,15 +135,20 @@ function startScheduler() {
          WHERE enabled = TRUE AND next_run_at IS NOT NULL AND next_run_at <= NOW()`
       );
       for (const job of due) {
+        if (applicationLifecycle.draining) break;
         const nxt = nextRunAt(job.schedule_type, job.schedule_config);
         const claimed = await pool.query(
           `UPDATE sc_ai_jobs SET next_run_at=$1 WHERE id=$2 AND enabled=TRUE AND next_run_at <= NOW() RETURNING id`,
           [nxt, job.id]);
         if (!claimed.rowCount) continue;
-        executeJob(job.id, job.prompt, job.model).catch(console.error);
+        executions.push(executeJob(job.id, job.prompt, job.model).catch(console.error));
       }
     } catch (e) {
       console.error("[sc-jobs scheduler]", (e as Error).message);
+    } finally {
+      // Preserve concurrent execution, but never let a claimed job outlive
+      // its admitted scheduler tick or a later query failure.
+      await Promise.allSettled(executions);
     }
   }, 60_000);
 }

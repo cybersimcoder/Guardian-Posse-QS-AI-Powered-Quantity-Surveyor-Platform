@@ -419,8 +419,9 @@ async function runCorrelation(): Promise<void> {
 }
 
 // Run correlation every 10 minutes
+import { backgroundInterval } from "../lib/applicationLifecycle.js";
 if (!CLOUD_PILOT_BUILD) stcTableReady.then(() => {
-  setInterval(() => { runCorrelation().catch(() => {}); }, 10 * 60_000);
+  backgroundInterval(() => runCorrelation().catch(() => {}), 10 * 60_000);
 }).catch(() => {});
 
 // ── Routes ────────────────────────────────────────────────────────────────────

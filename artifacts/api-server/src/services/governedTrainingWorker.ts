@@ -390,9 +390,13 @@ export async function runOneGovernedTrainingCycle(
   return "processed";
 }
 
+import { backgroundInterval, backgroundNow } from "../lib/applicationLifecycle.js";
+let workerStarted = false;
 export function startGovernedTrainingWorker(): void {
   if (!process.env.GOVERNED_TRAINING_WORKER) return;
-  const interval = setInterval(() => { void runOneGovernedTrainingCycle(); }, 10_000);
+  if (workerStarted) return;
+  workerStarted = true;
+  const interval = backgroundInterval(() => runOneGovernedTrainingCycle(), 10_000);
   interval.unref();
-  void runOneGovernedTrainingCycle();
+  backgroundNow(() => runOneGovernedTrainingCycle());
 }

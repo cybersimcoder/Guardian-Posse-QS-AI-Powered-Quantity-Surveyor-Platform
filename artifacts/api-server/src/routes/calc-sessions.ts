@@ -79,7 +79,8 @@ async function requireProjectAccess(projectId: number, email: string): Promise<b
 }
 
 // Cleanup stale buckets periodically
-setInterval(() => {
+import { backgroundInterval } from "../lib/applicationLifecycle.js";
+backgroundInterval(() => {
   const now = Date.now();
   for (const [k, b] of rateBuckets.entries()) {
     if (now > b.resetAt) rateBuckets.delete(k);

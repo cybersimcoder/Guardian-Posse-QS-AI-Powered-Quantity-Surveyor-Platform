@@ -166,11 +166,12 @@ export async function purgeExpiredComms() {
 }
 
 let retentionStarted = false;
+import { backgroundInterval } from "../lib/applicationLifecycle.js";
 export function startCustomerCommsRetention() {
   if (CLOUD_PILOT_BUILD || retentionStarted) return;
   retentionStarted = true;
   let running = false;
-  const timer = setInterval(async () => {
+  const timer = backgroundInterval(async () => {
     if (running) return;
     running = true;
     try { await purgeExpiredComms(); }

@@ -1,0 +1,179 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import net from "node:net";
+import http from "node:http";
+import { randomBytes } from "node:crypto";
+import { createCredentialMaterial, writeInitialCredentialFiles } from "../../lib/nucleus-sdk/dist/credentials.js";
+import { spawn } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const hook = pathToFileURL(path.join(root, "scripts/offline/lifecycle/windows-shutdown-hook.mjs")).href;
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function until(check, ms = 20000) {
+  const deadline = Date.now() + ms;
+  while (!check()) {
+    if (Date.now() > deadline) throw Error("FIXTURE_DEADLINE");
+    await delay(20);
+  }
+}
+
+// Native Windows SID/pipe ACL qualification remains separate. These use the
+// real pnpm/tsx process chain with a disposable Unix socket and no OS signals.
+for (const topology of ["direct-node", "pnpm-tsx"]) {
+  test(`${topology}: API-owned timers drain active work beyond wrapper kill timeout`, { skip: process.platform === "win32", timeout: 30000 }, async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "gp shutdown spaces "));
+    const pipe = path.join(directory, "broker.sock"), token = "f".repeat(64);
+    const sockets = [];
+    const broker = net.createServer(socket => {
+      sockets.push(socket);
+      let text = "";
+      socket.on("error", () => {});
+      socket.on("data", data => {
+        text += data;
+        if (text.includes("\n")) {
+          const message = JSON.parse(text.split("\n")[0]);
+          assert.equal(message.token, token);
+        }
+      });
+    });
+    await new Promise(resolve => broker.listen(pipe, resolve));
+    const fixture = path.join(root, "scripts/offline/fixtures/cooperative-api-lifecycle.ts");
+    const args = topology === "direct-node" ? ["--import", "tsx", fixture, directory]
+      : ["--filter", "@workspace/api-server", "exec", "tsx", fixture, directory];
+    const child = spawn(topology === "direct-node" ? process.execPath : "pnpm", args, {
+      cwd: path.join(root, "artifacts/api-server"),
+      env: {
+        PATH: process.env.PATH, HOME: directory, TMPDIR: directory,
+        NODE_OPTIONS: `--import=${JSON.stringify(hook)}`,
+        GP_WINDOWS_CONTROL_PIPE: pipe, GP_WINDOWS_CONTROL_TOKEN: token,
+        GP_WINDOWS_STOP_FILE: path.join(directory, "stop-request"),
+      },
+      detached: true, stdio: ["ignore", "pipe", "pipe"],
+    });
+    let output = "", errors = "";
+    child.stdout.on("data", chunk => { output += chunk; });
+    child.stderr.on("data", chunk => { errors += chunk; });
+    let ended = false;
+    const exit = new Promise(resolve => child.once("exit", (code, signal) => { ended = true; resolve({ code, signal }); }));
+    try {
+      await until(() => output.includes("FIXTURE_READY") || ended);
+      assert.equal(ended, false, errors);
+      await until(() => fs.existsSync(path.join(directory, "work-started")));
+      for (const socket of sockets) socket.write(JSON.stringify({ action: "drain", token }) + "\n");
+      await until(() => fs.existsSync(path.join(directory, "stop-request")));
+      await delay(5500); // Longer than the reviewed tsx forced-exit fallback.
+      assert.equal(ended, false, `active work was terminated: ${errors}`);
+      assert.equal(fs.existsSync(path.join(directory, "persistence-closed")), false);
+      fs.writeFileSync(path.join(directory, "finish-work"), "operator fixture released");
+      await until(() => ended);
+      assert.deepEqual(await exit, { code: 0, signal: null }, errors);
+      for (const file of ["work-retained", "persistence-closed"]) assert.ok(fs.existsSync(path.join(directory, file)));
+      for (const file of ["unexpected-signal", "unexpected-tick"]) assert.equal(fs.existsSync(path.join(directory, file)), false);
+    } finally {
+      // Disposable fixture cleanup only, never used by the production broker.
+      if (!ended) { process.kill(-child.pid, "SIGKILL"); await exit; }
+      for (const socket of sockets) socket.destroy();
+      await new Promise(resolve => broker.close(resolve));
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  });
+}
+
+for (const topology of ["direct-node", "pnpm-tsx"]) {
+  test(`${topology}: real Nucleus executable retains signed state until active delivery completes`, { skip: process.platform === "win32", timeout: 30000 }, async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "gp nucleus shutdown "));
+    const pipe = path.join(directory, "broker.sock"), token = "e".repeat(64);
+    const sockets = [];
+    const material = createCredentialMaterial();
+    const keyPath = path.join(directory, "fixture.pem"), statePath = path.join(directory, "state.json");
+    const queueKeyPath = path.join(directory, "queue.key"), queuePath = path.join(directory, "queue.enc");
+    fs.writeFileSync(keyPath, material.privateKeyPem, { mode: 0o600 });
+    const queueKey = randomBytes(32).toString("hex");
+    fs.writeFileSync(queueKeyPath, queueKey, { mode: 0o600 });
+    writeInitialCredentialFiles({
+      nodeId: "shutdown-fixture", nodeLabel: "Disposable shutdown fixture", mode: "encoder",
+      statePath, enrollmentPath: path.join(directory, "enrollment.json"),
+    }, material);
+    let held, heartbeat = false, receipt = false;
+    const receiver = http.createServer((req, res) => {
+      req.resume();
+      req.on("end", () => {
+        if (req.url.endsWith("/receipt")) { receipt = true; held = res; return; }
+        heartbeat = true;
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({ ok: true, receiptId: "fixture", nodeSignatureVerification: "verified_ed25519" }));
+      });
+    });
+    await new Promise(resolve => receiver.listen(0, "127.0.0.1", resolve));
+    const receiverPort = receiver.address().port;
+    const reservation = net.createServer();
+    await new Promise(resolve => reservation.listen(0, "127.0.0.1", resolve));
+    const port = reservation.address().port;
+    await new Promise(resolve => reservation.close(resolve));
+    const broker = net.createServer(socket => {
+      sockets.push(socket); socket.on("error", () => {});
+      socket.on("data", () => {});
+    });
+    await new Promise(resolve => broker.listen(pipe, resolve));
+    const child = spawn(topology === "direct-node" ? process.execPath : "pnpm",
+      topology === "direct-node" ? [path.join(root, "lib/nucleus-sdk/dist/bin/nucleus-field.js")]
+        : ["--filter", "@guardian-posse/nucleus-sdk", "run", "dev"], {
+      cwd: topology === "direct-node" ? directory : root, detached: true,
+      env: {
+        PATH: process.env.PATH, HOME: directory, TMPDIR: directory, NODE_ENV: "development",
+        NODE_OPTIONS: `--import=${JSON.stringify(hook)}`, PORT: String(port),
+        GP_WINDOWS_CONTROL_PIPE: pipe, GP_WINDOWS_CONTROL_TOKEN: token,
+        GP_WINDOWS_STOP_FILE: path.join(directory, "stop-request"),
+        NUCLEUS_MODE: "encoder", NUCLEUS_NODE_ID: "shutdown-fixture",
+        NUCLEUS_API_URL: `http://127.0.0.1:${receiverPort}`,
+        NUCLEUS_CREDENTIAL_ID: material.credentialId, NUCLEUS_CREDENTIAL_BACKEND: "file",
+        NUCLEUS_ED25519_PRIVATE_KEY_FILE: keyPath, NUCLEUS_CREDENTIAL_STATE_FILE: statePath,
+        NUCLEUS_OFFLINE_QUEUE_FILE: queuePath, NUCLEUS_OFFLINE_QUEUE_KEY_FILE: queueKeyPath,
+        NUCLEUS_HEARTBEAT_INTERVAL_MS: "60000",
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let output = "", errors = "", ended = false, response;
+    child.stdout.on("data", chunk => { output += chunk; });
+    child.stderr.on("data", chunk => { errors += chunk; });
+    const exit = new Promise(resolve => child.once("exit", (code, signal) => { ended = true; resolve({ code, signal }); }));
+    try {
+      await until(() => (output.includes("listening on") && heartbeat) || ended);
+      assert.equal(ended, false, errors);
+      response = fetch(`http://127.0.0.1:${port}/encode`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ data: "preserve an active Nucleus receipt while stopping" }),
+      });
+      // Attach an immediate rejection handler so test cleanup never leaks one.
+      void response.catch(() => {});
+      await until(() => receipt || ended);
+      assert.equal(ended, false, errors);
+      for (const socket of sockets) socket.write(JSON.stringify({ action: "drain", token }) + "\n");
+      await until(() => fs.existsSync(path.join(directory, "stop-request")));
+      await delay(400);
+      assert.equal(ended, false);
+      assert.equal(JSON.parse(fs.readFileSync(statePath)).receiptSequence, 0);
+      held.setHeader("content-type", "application/json");
+      held.end(JSON.stringify({ ok: true, receiptId: "fixture", nodeSignatureVerification: "verified_ed25519" }));
+      assert.equal((await (await response).json()).ok, true);
+      await until(() => ended);
+      assert.deepEqual(await exit, { code: 0, signal: null }, errors);
+      assert.equal(JSON.parse(fs.readFileSync(statePath)).receiptSequence, 1);
+      assert.equal(fs.readFileSync(keyPath, "utf8"), material.privateKeyPem);
+      assert.equal(fs.readFileSync(queueKeyPath, "utf8"), queueKey);
+      assert.ok(fs.existsSync(queuePath));
+    } finally {
+      held?.end();
+      if (!ended) { process.kill(-child.pid, "SIGKILL"); await exit; }
+      await response?.catch(() => {});
+      for (const socket of sockets) socket.destroy();
+      receiver.closeIdleConnections();
+      await Promise.all([new Promise(resolve => broker.close(resolve)), new Promise(resolve => receiver.close(resolve))]);
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  });
+}

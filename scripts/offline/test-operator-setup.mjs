@@ -234,6 +234,12 @@ function probeWithInspector() {
   return withoutInspector({ ...snapshot, rows: [...snapshot.rows, helper] },
     { pid: helperPid, parentPid: process.pid, executable: helper.executable });
 }
+const cooperativeListener = `
+const server = require('net').createServer(s=>s.end('ok'));
+globalThis[Symbol.for('guardian-posse.application-shutdown.v1')] =
+  () => new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+server.listen(0,'127.0.0.1',()=>console.log('ready'));
+`;
 async function rpc(pipe, message) {
   return new Promise((resolve, reject) => {
     const socket = net.connect(pipe);
@@ -248,7 +254,7 @@ test("inspector-aware broker stops, restarts and deactivates a real fixture with
   try {
     control = await serve(f.root, {}, { probe: probeWithInspector, protect: () => {}, pipe, stopMs: 4000,
       launch: environment => {
-        child = spawn(process.execPath, ["-e", "require('net').createServer(s=>s.end('ok')).listen(0,'127.0.0.1',()=>console.log('ready'))"],
+        child = spawn(process.execPath, ["-e", cooperativeListener],
           { env: environment, stdio: ["ignore", "pipe", "pipe"] });
         return child;
       } });
@@ -268,7 +274,7 @@ test("inspector-aware broker stops, restarts and deactivates a real fixture with
     const secondPipe = pipe + "-again";
     control = await serve(f.root, {}, { probe: probeWithInspector, protect: () => {}, pipe: secondPipe, stopMs: 4000,
       launch: environment => {
-        child = spawn(process.execPath, ["-e", "require('net').createServer(s=>s.end('ok')).listen(0,'127.0.0.1',()=>console.log('ready'))"],
+        child = spawn(process.execPath, ["-e", cooperativeListener],
           { env: environment, stdio: ["ignore", "pipe", "pipe"] });
         return child;
       } });

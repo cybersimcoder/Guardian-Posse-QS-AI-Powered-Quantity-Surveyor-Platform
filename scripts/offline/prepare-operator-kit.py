@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "generated-artifacts/guardian-posse-operator-kit"
 FILES = [
+    "scripts/offline/SHARED-SHUTDOWN-QUALIFICATION.md",
     "scripts/offline/operator-entrypoints.mjs",
     "scripts/offline/windows-hub-control.mjs",
     "scripts/offline/lifecycle/windows-native.ps1",

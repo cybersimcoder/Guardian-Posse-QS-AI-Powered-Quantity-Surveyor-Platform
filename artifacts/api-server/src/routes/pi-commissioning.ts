@@ -613,10 +613,11 @@ router.get("/pi-commissioning/report", async (req: Request, res: Response) => {
 // database connection is retried on the next request/interval rather than
 // becoming an unhandled rejection.
 if (!CLOUD_PILOT_BUILD) void ensurePiCommissioningTables().catch(() => undefined);
-const monitor = CLOUD_PILOT_BUILD ? null : setInterval(() => {
+import { backgroundInterval } from "../lib/applicationLifecycle.js";
+const monitor = CLOUD_PILOT_BUILD ? null : backgroundInterval(() => {
   if (monitorRunning) return;
   monitorRunning = true;
-  void runPiCommissioningHealthSweep()
+  return runPiCommissioningHealthSweep()
     .catch(() => undefined)
     .finally(() => { monitorRunning = false; });
 }, 30_000);

@@ -535,6 +535,7 @@ export async function triggerPollOnce(): Promise<PollResult> {
   return pollOnce();
 }
 
+import { backgroundInterval, backgroundTimeout } from "../lib/applicationLifecycle.js";
 export function startRecruiterMailScheduler(): void {
   if (!isConfigured()) {
     console.info("[recruiter-mail-scheduler] not started — dedicated TALENT_SCOUT_GMAIL_* credentials missing or mailbox identity mismatched");
@@ -542,11 +543,11 @@ export function startRecruiterMailScheduler(): void {
   }
   if (pollTimer) return;
   console.info(`[recruiter-mail-scheduler] started — polling INBOX every ${POLL_INTERVAL_MS / 60000}m`);
-  initialPollTimer = setTimeout(() => {
+  initialPollTimer = backgroundTimeout(() => {
     initialPollTimer = null;
-    void pollOnce();
+    return pollOnce();
   }, 30_000);
-  pollTimer = setInterval(() => { void pollOnce(); }, POLL_INTERVAL_MS);
+  pollTimer = backgroundInterval(() => pollOnce(), POLL_INTERVAL_MS);
 }
 
 export function stopRecruiterMailScheduler(): void {

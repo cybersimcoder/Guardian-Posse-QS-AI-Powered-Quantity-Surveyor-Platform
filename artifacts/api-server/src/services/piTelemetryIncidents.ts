@@ -1,4 +1,5 @@
 import { pool } from "@workspace/db";
+import { backgroundInterval, backgroundNow } from "../lib/applicationLifecycle.js";
 
 export const PI_TELEMETRY_FRESHNESS_SECONDS = 150;
 export const PI_TELEMETRY_INCIDENT_LOCK_ID = 7_314_205_019;
@@ -277,8 +278,8 @@ async function safeTick(): Promise<void> {
 
 export function startPiTelemetryIncidentScheduler(): void {
   if (tickTimer) return;
-  void safeTick();
-  tickTimer = setInterval(() => void safeTick(), 60_000);
+  backgroundNow(safeTick);
+  tickTimer = backgroundInterval(safeTick, 60_000);
   tickTimer.unref?.();
 }
 

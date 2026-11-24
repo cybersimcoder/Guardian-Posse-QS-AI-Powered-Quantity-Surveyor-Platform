@@ -103,6 +103,8 @@ export class NucleusClient {
   private offlineQueue?: EncryptedOfflineEventQueue;
   private mirror?: TelemetryMirror;
   private receiptFlushBusy = false;
+  private closing = false;
+  private closeTask?: Promise<void>;
 
   constructor(cfg: NucleusClientConfig) {
     this.cfg     = cfg;
@@ -132,7 +134,7 @@ export class NucleusClient {
   }
 
   start(): void {
-    if (this.timer) return;
+    if (this.timer || this.closing) return;
     void this.sendHeartbeat().catch(error => this.cfg.onDeliveryError?.(error));
     this.timer = setInterval(() => {
       void this.sendHeartbeat().catch(error => this.cfg.onDeliveryError?.(error));
@@ -153,8 +155,17 @@ export class NucleusClient {
 
   /** Used by the native CLI before releasing its exclusive mirror writer lock. */
   async close(): Promise<void> {
+    if (this.closeTask) return this.closeTask;
+    this.closing = true;
     this.stop();
-    await this.mirror?.close();
+    this.closeTask = (async () => {
+      // Never release the CLI writer lock while a primary send or its sequence
+      // commit can still mutate retained state. Failed deliveries stay queued.
+      await Promise.allSettled([this.heartbeatTail, this.receiptTail]);
+      await this.stateTail;
+      await this.mirror?.close();
+    })();
+    return this.closeTask;
   }
 
   /** Explicit retry/readiness surface for tests and operator-controlled acceptance. */
@@ -250,6 +261,7 @@ export class NucleusClient {
   }
 
   async sendHeartbeat(): Promise<void> {
+    if (this.closing) throw Error("NUCLEUS_CLIENT_CLOSING");
     const mirrored = this.mirror?.enqueue("heartbeat", {
       nodeLabel: this.cfg.nodeLabel, mode: this.cfg.mode, uptimeMs: Date.now() - this.startMs,
       sessionsTotal: this.sessionsTotal, blocksTotal: this.blocksTotal, lastChainHead: this.lastChainHead,
@@ -298,6 +310,7 @@ export class NucleusClient {
   }
 
   async sendReceipt(receipt: Omit<ReceiptPayload, "nodeId" | "ts" | "credentialId" | "sequence" | "signature">): Promise<void> {
+    if (this.closing) throw Error("NUCLEUS_CLIENT_CLOSING");
     const results = await Promise.allSettled([
       this.sendPrimaryReceipt(receipt), this.mirror?.enqueue("receipt", receipt),
     ]);

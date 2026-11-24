@@ -7,6 +7,7 @@
 import { WebSocketServer, WebSocket } from "ws";
 import type { Server } from "node:http";
 import { randomUUID } from "node:crypto";
+import { backgroundInterval } from "../lib/applicationLifecycle.js";
 
 interface Participant {
   ws: WebSocket;
@@ -23,7 +24,7 @@ interface Room {
 const rooms = new Map<string, Room>();
 
 // Clean up empty rooms after 10 minutes
-setInterval(() => {
+backgroundInterval(() => {
   const cutoff = Date.now() - 10 * 60 * 1000;
   for (const [id, room] of rooms) {
     if (room.participants.size === 0 && room.createdAt < cutoff) {
@@ -47,7 +48,7 @@ function send(ws: WebSocket, msg: object) {
   }
 }
 
-export function attachMeetingSignalServer(server: Server): void {
+export function attachMeetingSignalServer(server: Server): WebSocketServer {
   const wss = new WebSocketServer({ noServer: true, perMessageDeflate: false });
 
   server.on("upgrade", (req, socket, head) => {
@@ -145,4 +146,5 @@ export function attachMeetingSignalServer(server: Server): void {
 
     console.log(`[meet] ${participantId} joined room ${roomId} (${room.participants.size} total, initiator=${isInitiator})`);
   });
+  return wss;
 }

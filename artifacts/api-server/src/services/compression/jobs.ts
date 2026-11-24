@@ -247,6 +247,7 @@ async function execute(row: Row, signal: AbortSignal) {
     if (cwd) await rm(cwd, { recursive: true, force: true });
   }
 }
+import { backgroundInterval, backgroundNow } from "../../lib/applicationLifecycle.js";
 let ticking = false;
 let workerStarted = false;
 export function startCompressionWorker() {
@@ -289,8 +290,8 @@ export function startCompressionWorker() {
     } catch { logger.warn("Compression worker could not advance its durable queue"); }
     finally { ticking = false; }
   }
-  const interval = setInterval(() => void tick(), 2500);
+  const interval = backgroundInterval(tick, 2500);
   interval.unref();
-  void tick();
+  backgroundNow(tick);
 }
 export { modes };

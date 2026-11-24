@@ -41,3 +41,13 @@ misses background workers and persistent-resource teardown.
 **How to apply:** Require explicit application-owned draining and resource
 cleanup with real-wrapper regressions. Keep execution admission blocked until
 that path is implemented; never infer no-force behavior from the broker alone.
+
+A framework's resource-close method is not automatically a graceful drain.
+
+**Why:** The frontend development server's built-in close routine destroys open
+sockets. Replacing a synthetic signal with that method alone would still allow
+unfinished requests to be dropped despite a controller containing no kill calls.
+**How to apply:** Qualify admission closure and active HTTP/WebSocket completion
+before framework cleanup. Keep full-launcher and physical acceptance separate
+from isolated application and wrapper fixtures; retain the execution gate when
+any required application has no qualified adapter.

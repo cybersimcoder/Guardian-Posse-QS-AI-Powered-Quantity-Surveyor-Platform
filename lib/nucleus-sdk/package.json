@@ -6,6 +6,7 @@
   "main": "dist/index.js",
   "exports": {
     ".": "./dist/index.js",
+    "./application-lifecycle": "./dist/applicationLifecycle.js",
     "./path-c": "./src/pathCProtocol.ts",
     "./codebook-path": "./src/codebookPathProtocol.ts"
   },

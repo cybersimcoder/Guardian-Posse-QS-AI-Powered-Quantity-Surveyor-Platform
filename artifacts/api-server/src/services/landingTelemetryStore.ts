@@ -2,6 +2,7 @@ import type { PublicationSql } from "./publicationSql.js";
 import type { LandingTelemetryEvent } from "@workspace/api-zod";
 import { setPublicEventSink } from "./landingTelemetry.js";
 import { CYBER_RESPONSE_DDL, attachPublicResponses } from "./cybersecurityResponses.js";
+import { applicationLifecycle, backgroundInterval, backgroundNow } from "../lib/applicationLifecycle.js";
 
 // A publication-only table: never a query into tenant ledgers. Sandbox and
 // production stay separate even when their databases happen to be shared.
@@ -63,33 +64,39 @@ export async function initializePublicTelemetryStore(pool: PublicationSql) {
   await next.initialize();
   store = next;
   const queue: LandingTelemetryEvent[] = [];
-  let flushing = false;
+  let flight: Promise<void> | undefined;
   let writeFailed = false;
-  async function flush() {
-    if (flushing) return;
-    flushing = true;
-    try {
-      while (queue.length) {
-        await next.write(queue[0]);
-        queue.shift();
-      }
-      writeFailed = false;
-    } catch { writeFailed = true; }
-    finally { flushing = false; }
+  function flush(): Promise<void> {
+    if (flight) return flight;
+    flight = (async () => {
+      try {
+        while (queue.length) {
+          await next.write(queue[0]);
+          queue.shift();
+        }
+        writeFailed = false;
+      } catch { writeFailed = true; }
+    })().finally(() => { flight = undefined; });
+    return flight;
   }
   setPublicEventSink(event => {
+    if (applicationLifecycle.draining) return;
     // Keep the current in-flight head stable; shed the oldest pending metadata
     // under prolonged outage, consistent with this bounded recent-window view.
     if (queue.length >= 256) queue.splice(1, 1);
     queue.push(event);
-    void flush();
+    backgroundNow(flush);
   });
   if (maintenance) clearInterval(maintenance);
-  maintenance = setInterval(() => {
-    void flush();
-    void next.prune().catch(() => { writeFailed = true; });
+  maintenance = backgroundInterval(async () => {
+    await Promise.all([flush(), next.prune().catch(() => { writeFailed = true; })]);
   }, 5000);
   maintenance.unref();
+  applicationLifecycle.drain(async () => {
+    await flight;
+    await flush();
+    if (queue.length || writeFailed) throw Error("PUBLIC_TELEMETRY_FLUSH_INCOMPLETE");
+  });
   publicationHealthy = () => !writeFailed && queue.length === 0;
 }
 let publicationHealthy = () => true;

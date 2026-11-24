@@ -210,16 +210,19 @@ export async function triggerFollowupRun(): Promise<FollowupTriggerResult> {
   return runOnce();
 }
 
+import { backgroundInterval, backgroundTimeout } from "../lib/applicationLifecycle.js";
+let firstTickTimer: ReturnType<typeof setTimeout> | null = null;
 export function startFollowupSequencer(): void {
   if (tickTimer) return;
   console.info(`[followup-sequencer] started — checking every ${TICK_INTERVAL_MS / 3600000}h, cutoff=${FOLLOWUP_BUSINESS_DAYS} business days`);
-  setTimeout(() => { void runOnce().catch((err) => console.warn("[followup-sequencer] first tick failed:", err)); }, FIRST_TICK_DELAY_MS);
-  tickTimer = setInterval(() => {
-    void runOnce().catch((err) => console.warn("[followup-sequencer] tick failed:", err));
+  firstTickTimer = backgroundTimeout(() => runOnce().catch((err) => console.warn("[followup-sequencer] first tick failed:", err)), FIRST_TICK_DELAY_MS);
+  tickTimer = backgroundInterval(() => {
+    return runOnce().catch((err) => console.warn("[followup-sequencer] tick failed:", err));
   }, TICK_INTERVAL_MS);
 }
 
 export function stopFollowupSequencer(): void {
+  if (firstTickTimer) { clearTimeout(firstTickTimer); firstTickTimer = null; }
   if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
 }
 

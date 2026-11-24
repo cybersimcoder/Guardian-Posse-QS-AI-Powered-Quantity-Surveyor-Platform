@@ -256,6 +256,7 @@ async function runRefreshAll(trigger: RefreshTrigger) {
   console.log(JSON.stringify({ type: "RECRUITING_REFRESH_COMPLETE", runId, status, jobs: total, boardsOk, boardsTotal: WATCHED_BOARDS.length, rowErrors, durationMs: Date.now() - start }));
 }
 
+import { backgroundInterval, backgroundNow } from "./applicationLifecycle.js";
 let started = false;
 export function startRecruitingScheduler() {
   if (started) return;
@@ -267,12 +268,12 @@ export function startRecruitingScheduler() {
   const run = (reason: "startup" | "schedule") => refreshAll(reason).catch(error =>
     console.error(JSON.stringify({ type: "RECRUITING_REFRESH_FAILED", reason, error: error instanceof Error ? error.message : String(error) }))
   );
-  if (process.env.RECRUITING_REFRESH_ON_STARTUP !== "false") void run("startup");
-  const timer = setInterval(() => {
+  if (process.env.RECRUITING_REFRESH_ON_STARTUP !== "false") backgroundNow(() => run("startup"));
+  const timer = backgroundInterval(() => {
     const local = localDateTime(new Date(), timeZone);
     if (local.time !== localTime || local.date === lastBusinessDate) return;
     lastBusinessDate = local.date;
-    void run("schedule");
+    return run("schedule");
   }, 30_000);
   timer.unref();
   console.log(`[recruiting-scheduler] started — ${WATCHED_BOARDS.length} boards at ${localTime} ${timeZone}; startup=${process.env.RECRUITING_REFRESH_ON_STARTUP !== "false"}`);

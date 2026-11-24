@@ -9,13 +9,22 @@ This front section is the short operating guide, not permission to install or
 modify a working machine. Use the rest of this same manual for engineering detail.
 **Release candidate: physical Windows/Mac/Linux acceptance is PENDING.**
 **Windows managed execution is BLOCKED, not merely awaiting hardware tests.**
-Review identified unqualified package-manager shutdown behavior and missing
-application teardown for background timers/workers. The maintained candidate
+Review identified unsafe wrapper signaling and incomplete application teardown.
+The candidate now uses explicit application-owned callbacks: wrappers stay
+passive, API schedulers stop admitting ticks and join admitted work, and Nucleus
+drains HTTP requests and primary delivery/state commits before releasing its
+writer lock. Direct Node and real pnpm/tsx fixtures passed, including active work
+held beyond five seconds. These are bounded source/runtime results, **not full
+Hub shutdown qualification**: the complete API graph, long-lived streams, detached
+route work and the Guardian QS/Vite frontend still need end-to-end acceptance.
+The maintained candidate
 therefore refuses managed **start** and all **apply** commands. Windows command
 examples below document the intended interface, not an operational procedure.
 Do not bypass this gate, call internal fixture APIs, remove the private session
 record or substitute a force-kill command. A separate application-lifecycle
-implementation and real wrapper/runtime regression must pass before enabling it.
+qualification of every required application and the complete launcher topology
+must pass before enabling it. See `scripts/offline/SHARED-SHUTDOWN-QUALIFICATION.md`
+for the exact tested scope and remaining admission gates.
 Existing commissioned legacy controls are unchanged and outside this controller.
 An icon, installer exit, healthy HTTP endpoint or historical receipt is not
 evidence that every product works. No customer file or credential is needed for
@@ -143,9 +152,10 @@ node scripts/offline/windows-hub-control.mjs stop --root "$PWD"
 node scripts/offline/windows-hub-control.mjs stop --root "$PWD" --apply --confirm-no-active-work
 ```
 
-After qualification, require `STOPPED`, not PREVIEW, a timeout, or a closed console. Only the private
-managed session can request its children to stop accepting work, drain and run
-   application resources only after qualified teardown is implemented. No process is killed by name/port; there is
+After qualification, require `STOPPED`, not PREVIEW, a timeout, or a closed console.
+Only the private managed session can request registered applications to stop
+accepting work, drain and close application resources. Passive wrappers do not
+receive synthetic signals. No process is killed by name/port; there is
 no automatic force fallback. An unresponsive child, foreign listener, changed
 process birth identity or stale session remains REFUSED_OR_INCOMPLETE. Keep the
 control record and inspect current state; do not delete a lock to bypass refusal.

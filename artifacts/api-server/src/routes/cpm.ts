@@ -228,9 +228,10 @@ async function snapshotAndDetectDrift(): Promise<PostureSnapshotResult | null> {
   }
 }
 
+import { backgroundInterval, backgroundNow } from "../lib/applicationLifecycle.js";
 if (!CLOUD_PILOT_BUILD) cpmTableReady.then(() => {
-  snapshotAndDetectDrift().catch(() => {});
-  setInterval(() => { snapshotAndDetectDrift().catch(() => {}); }, 30 * 60_000);
+  backgroundNow(() => snapshotAndDetectDrift().catch(() => {}));
+  backgroundInterval(() => snapshotAndDetectDrift().catch(() => {}), 30 * 60_000);
 }).catch(() => {});
 
 // ── Routes ────────────────────────────────────────────────────────────────────

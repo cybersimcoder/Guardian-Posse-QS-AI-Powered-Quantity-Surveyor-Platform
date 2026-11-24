@@ -39,8 +39,9 @@ const MAX_ATTEMPTS = 5;
 // Purge expired codes every 5 minutes so the table can't grow unbounded.
 // Lazy expiry on read already prevents stale codes from being accepted; this
 // is just housekeeping.
-if (!CLOUD_PILOT_BUILD) setInterval(() => {
-  db.delete(otpCodesTable).where(sql`${otpCodesTable.expiresAt} < NOW()`)
+import { backgroundInterval } from "../lib/applicationLifecycle.js";
+if (!CLOUD_PILOT_BUILD) backgroundInterval(() => {
+  return db.delete(otpCodesTable).where(sql`${otpCodesTable.expiresAt} < NOW()`)
     .catch(err => console.error('OTP purge failed (non-fatal):', err));
 }, 5 * 60 * 1000).unref();
 

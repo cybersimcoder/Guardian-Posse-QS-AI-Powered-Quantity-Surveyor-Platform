@@ -208,9 +208,10 @@ async function aggregateAlerts(): Promise<number> {
 }
 
 // Run aggregation every 2 minutes
+import { backgroundInterval, backgroundNow } from "../lib/applicationLifecycle.js";
 if (!CLOUD_PILOT_BUILD) socTableReady.then(() => {
-  aggregateAlerts().catch(() => {});
-  setInterval(() => { aggregateAlerts().catch(() => {}); }, 2 * 60_000);
+  backgroundNow(() => aggregateAlerts().catch(() => {}));
+  backgroundInterval(() => aggregateAlerts().catch(() => {}), 2 * 60_000);
 }).catch(() => {});
 
 // ── SOCG: Auto-escalation checker ────────────────────────────────────────────
@@ -236,7 +237,7 @@ async function checkEscalations() {
 }
 
 if (!CLOUD_PILOT_BUILD) socTableReady.then(() => {
-  setInterval(() => { checkEscalations().catch(() => {}); }, 5 * 60_000);
+  backgroundInterval(() => checkEscalations().catch(() => {}), 5 * 60_000);
 }).catch(() => {});
 
 // ── SOCC: SLA helpers ─────────────────────────────────────────────────────────
