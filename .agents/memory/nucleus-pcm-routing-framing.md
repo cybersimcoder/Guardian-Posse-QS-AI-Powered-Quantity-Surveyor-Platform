@@ -7,6 +7,16 @@ Frame this project's routing work as Nucleus for compression and PCM for
 governance, rather than treating endpoint health or toolchain completion as the
 end goal.
 
+The public top-navigation Nucleus entry should address data-center buyers and
+support customer conversion through clear value copy and evidence-backed metrics.
+
+**Why:** The operator explicitly requested data-center branding and customer-closing
+copy and metrics for the Nucleus tab, not only the separate DataCenter offering.
+
+**How to apply:** Retain the Nucleus identity and technical path. Distinguish actual
+workload measurements from customer-input financial estimates; do not invent
+benchmarks, customer proof or guaranteed savings to strengthen the sales copy.
+
 The standing scope is witnessed live data passing through both layers.
 Carry proven field fixes into production installation steps and shared
 procedures, including truthful privacy-policy and terms disclosures. Do not
