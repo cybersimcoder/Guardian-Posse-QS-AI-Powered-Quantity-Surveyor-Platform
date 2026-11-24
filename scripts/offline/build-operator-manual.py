@@ -14,6 +14,7 @@ INSTALL = "docs/offline-edition/FULL_HUB_INSTALL.md"
 DAILY = "docs/offline-edition/DAILY_OPERATOR_SOP.md"
 AUDIT_SIGNING = "docs/offline-edition/AUDIT_SIGNING_QUALIFICATION.md"
 CLOUD_REPORTING = "docs/offline-edition/CLOUD_REPORTING_DOMAIN_MIGRATION.md"
+PI2_CLOUD_PROBE = "scripts/pi-telemetry/pi2-cloud-origin-probe.mjs"
 PRESERVATION_PLAN = "docs/offline-edition/MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md"
 DESKTOP = "docs/offline-edition/LSOA_WINDOWS_LINUX_INSTALL.md"
 BRAND = "lib/brand-tokens/src/nuclear-baseline.css"
@@ -105,6 +106,10 @@ def assemble():
             lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
             (ROOT / CLOUD_REPORTING).read_text(), flags=re.M,
         ),
+        "{{PI2_CLOUD_PROBE_COMMAND}}": subprocess.run(
+            ["node", str(ROOT / PI2_CLOUD_PROBE), "--render"],
+            cwd=ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout.rstrip("\n"),
         "{{HUB_APPLICATION_INVENTORY}}": inventory,
         "{{RTOS_APPROVAL_EXPORT_BLOCK}}": approval_export_block(),
         "{{MAC_PUBLISHER_READONLY_BLOCK}}": publisher_readonly_block(),
@@ -192,7 +197,11 @@ def render(markdown):
             # Long literal blocks can flow across pages without inserting text or
             # markup into the command itself.
             attrs = ' class="long-code"' if sum(max(1, (len(s) + 95) // 96) for s in body) > 35 else ""
-            blocks.append(f'<div class="code-label">{html.escape(language or "text")} · operator executes only after approval</div><pre{attrs}><code>{code}</code></pre>')
+            copy_button = ""
+            if body and body[0].startswith("sudo /bin/bash <<'GP_MAINT_"):
+                attrs += ' id="pi2-cloud-probe-command"'
+                copy_button = '<button type="button" class="copy-command" data-copy-command="pi2-cloud-probe-command">Copy approved Pi 2 test</button>'
+            blocks.append(f'<div class="code-label">{html.escape(language or "text")} · operator executes only after approval{copy_button}</div><pre{attrs}><code>{code}</code></pre>')
             i += 1
             continue
         heading = re.match(r"^(#{1,6}) (.*)$", line)
@@ -262,7 +271,7 @@ def build():
     yellow = re.search(r"--gp-nuclear-yellow:\s*(#[0-9a-f]{6});", (ROOT / BRAND).read_text())[1]
     forest, panel = re.findall(r'fill="(#[0-9a-f]{6})"', (ROOT / PI_BRAND).read_text())[:2]
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
-    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE, CLOUD_REPORTING,
+    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE, CLOUD_REPORTING, PI2_CLOUD_PROBE,
               "scripts/offline/HUB-STOP-UNINSTALL.md",
               "scripts/offline/operator-entrypoints.mjs",
               "scripts/offline/windows-hub-control.mjs",
@@ -332,6 +341,8 @@ p{margin:10px 0}a{color:var(--panel)}code{font:12px/1.5 "DejaVu Sans Mono",monos
 p code,li code,td code{background:var(--pale);padding:1px 2px}
 @media print{pre{break-inside:avoid}}
 .code-label{font-size:9px;color:var(--panel);text-transform:uppercase;letter-spacing:.65px;margin-top:15px}
+.copy-command{margin-left:12px;padding:7px 12px;background:var(--panel);color:white;border:0;border-radius:4px;cursor:pointer;font:12px Arial,sans-serif}
+@media print{.copy-command{display:none}}
 pre{margin:5px 0 14px;background:var(--pale);color:var(--ink);padding:12px;border-left:3px solid var(--panel);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
 pre code{background:none;padding:0;font-size:11px}.table-wrap{overflow:auto;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:12px}
 td,th{padding:8px;border:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--panel);color:white;border-bottom:2px solid var(--yellow)}
@@ -362,6 +373,22 @@ tbody tr:nth-child(even){background:var(--pale)}
     document += f'<div class="layout"><nav id="contents" aria-label="Manual contents"><strong>Linked contents</strong><div class="toc-links">{links}</div></nav><main>{body}'
     document += '<h2 id="assembly-provenance">Assembly provenance — checksums, not signatures</h2><p>These identify the source used to assemble this document. They do not establish source approval, release trust or target acceptance.</p>'
     document += f'<table class="provenance"><thead><tr><th>Maintained source</th><th>SHA-256</th></tr></thead><tbody>{provenance}</tbody></table></main></div>'
+    document += '''<script>
+const copyButton = document.querySelector('[data-copy-command]');
+if (copyButton) copyButton.addEventListener('click', async () => {
+  const block = document.getElementById(copyButton.dataset.copyCommand);
+  try {
+    await navigator.clipboard.writeText(block.textContent + '\\n');
+    copyButton.textContent = 'Copied — paste into Pi 2 terminal';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(block);
+    const selection = window.getSelection();
+    selection.removeAllRanges(); selection.addRange(range);
+    copyButton.textContent = 'Selected — copy the command now';
+  }
+});
+</script>'''
     document += '<footer>Guardian Posse, LLC · GP-OPS-001 · Installation, daily SOPs and targeted work instructions · No physical acceptance implied</footer></body></html>'
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "Guardian-Posse-Operator-Manual.md").write_text(markdown)

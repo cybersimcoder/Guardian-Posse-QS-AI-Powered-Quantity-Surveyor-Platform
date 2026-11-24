@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Guardian Posse operator manual"
-description = "Synchronized installation, operations and work instructions, including reviewed Windows and Linux commands. Target-host acceptance remains required."
+title = "Guardian Posse operator manual — approved Pi 2 test"
+description = "Open WI-CLOUD-01 and use “Copy approved Pi 2 test.” Includes the bounded fleet-only procedure and automatic restoration configuration. The physical test has not run yet."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:7082a16c9de5e5d0078414038f7d5ddec7382db5b4dd214c2896fa7ba451acc1"
-size = 1278211
-mtime_ms = 1795551512171
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/820baef2-3614-4af9-a304-72275989df14"
-storage_version_token = "1795551977285693"
+content_hash = "sha256:4341a2172e8cf33ae2e0a8e9fe16e660a963bc7f70aee5444fe0e929f7af4c46"
+size = 1317981
+mtime_ms = 1795562639387
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/e5050df5-0d70-4fc0-8913-bed344588671"
+storage_version_token = "1795562688998401"
 content_type = "text/html"
 
 [[outputs]]

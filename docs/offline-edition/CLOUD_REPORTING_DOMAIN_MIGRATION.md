@@ -78,6 +78,38 @@ were changed during this inspection. A live probe needs a separately approved,
 serialized maintenance method; the unmodified old sender cannot safely run
 concurrently with another process using the same chain/spool.
 
+### Approved Pi 2 one-receipt test — temporary fleet-only window
+
+The operator explicitly approved this bounded maintenance test for the
+fingerprint and installed source above. This is not a permanent migration,
+an agent update, a new enrollment or permission to pause the other two units.
+
+Use the **Copy approved Pi 2 test** button in this assembled HTML manual, then
+paste the complete command into the existing **Pi 2 terminal**, not the Mac
+terminal. Enter sudo authentication only locally. The command is pinned to this
+Pi's existing source, key and legacy origin; it refuses a different installation.
+
+The transient systemd unit has a 60-second runtime ceiling and process-group
+termination. Its stop-post action starts the original fleet reporter after
+probe termination, including on failure or terminal disconnection. This
+supervision is source-tested, not yet witnessed on this Pi. The test checks
+target-side HTTPS before pausing, refuses an existing spool, and uses a private
+temporary configuration without changing `/etc/pi-fleet/agent.json`. It copies
+only the installed agent code, not the private key. One normal signed heartbeat
+advances the existing chain if acknowledged; an uncertain outcome retains the
+pending receipt for review. No raw configuration, payload or key is printed.
+
+```sh
+{{PI2_CLOUD_PROBE_COMMAND}}
+```
+
+Return the JSON result and final three-unit/identity readback. A result of
+`ACKNOWLEDGED_AWAITING_RECEIVER_READBACK` still needs independent production
+receipt lookup. The reporter resumes **kojie.works** afterward; a fresh
+`identity-status` alone does not mean the saved destination migrated.
+If anything is blocked or unconfirmed, retain the evidence and do not rerun,
+delete queued packets or change the configuration to force success.
+
 ## Ordered cutover gates
 
 1. **Keep existing reporting running.** Preserve all legacy domains, API paths,

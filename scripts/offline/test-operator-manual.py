@@ -33,9 +33,21 @@ class OperatorManualTests(unittest.TestCase):
             "plan-reporting-origin", "--confirm-destination-change",
             "cached old-host", "do not reinstall to force migration",
             "Authenticated guardianposse.com device admission: **NOT VERIFIED**",
+            "Approved Pi 2 one-receipt test", "RuntimeMaxSec=60s",
+            "ExecStopPost=/usr/bin/systemctl start pi-fleet-agent.service",
         ]:
             self.assertIn(phrase, self.text)
         self.assertNotIn("{{CLOUD_REPORTING_DOMAIN_MIGRATION}}", self.text)
+        body, _ = manual.render(self.text)
+        expected = subprocess.run(
+            ["node", str(manual.ROOT / manual.PI2_CLOUD_PROBE), "--render"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout.rstrip("\n")
+        import html
+        match = re.search(r'<pre[^>]*id="pi2-cloud-probe-command"[^>]*><code>(.*?)</code></pre>', body, re.S)
+        self.assertIsNotNone(match)
+        self.assertEqual(html.unescape(match[1]), expected)
+        self.assertIn("Copy approved Pi 2 test", body)
 
     def test_controlled_restart_handoff_stays_scoped_and_requires_individual_authority(self):
         expected = subprocess.run(
