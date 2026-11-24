@@ -162,7 +162,7 @@ afterEach(() => {
 describe("Hub homepage — smoke", () => {
   it("explains every ecosystem destination and retains the existing routes", () => {
     render(<HubHarness />);
-    expect(screen.getByTestId("hero-ecosystem-positioning").textContent).toContain("AI Governance · AI Compliance");
+    expect(screen.getByTestId("hero-ecosystem-positioning").textContent).toContain("Nuclear operators · DOE contractors · Engineering teams");
     expect(screen.getByRole("heading", { name: "AI Compliance and Cybersecurity" })).toBeTruthy();
     for (const destination of DESTINATION_GROUPS.flatMap(group => group.items)) {
       const link = screen.getByTestId(destinationTestId(destination));
@@ -316,9 +316,13 @@ describe("Hub homepage — smoke", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
-      .toBe("Start a Nuclear Waste Management project. Bring your data. On Prem or Cloud available.");
-    const symbol = within(within(hero).getByRole("heading", { level: 1 })).getByTestId("gp-trefoil");
+      .toBe("Nuclear Waste Management. Governed from Project to Evidence.");
+    const symbol = within(screen.getByTestId("landing-brand-alliance")).getByTestId("gp-trefoil");
     expect(symbol.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.getByTestId("hero-deployment-note").textContent).toContain("Offline capabilities depend on the installed package.");
+    const nav = screen.getByRole("navigation", { name: "Guardian Posse public navigation" });
+    expect(within(nav).getAllByRole("link").map(link => link.textContent)).toEqual(["Guardian Posse Software", "About", "Services", "Nucleus", "Evidence", "Trust"]);
+    expect(within(nav).getByRole("link", { name: "About" }).getAttribute("href")).toBe("/about");
     expect(screen.queryByTestId("landing-telemetry")).toBeNull();
     expect(screen.queryByTestId("hero-demo-qualifier")).toBeNull();
     expect(screen.queryByTestId("hero-radiological-demo")).toBeNull();

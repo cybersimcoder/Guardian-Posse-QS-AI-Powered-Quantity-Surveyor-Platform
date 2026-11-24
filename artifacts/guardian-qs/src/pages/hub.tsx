@@ -20,6 +20,7 @@ import GpStackModal from "@/components/GpStackModal";
 import AiGovernanceMap from "@/components/AiGovernanceMap";
 import { EcosystemDirectory } from "@/components/home/EcosystemDirectory";
 import { StartHere } from "@/components/home/StartHere";
+import { PublicBrandNav } from "@/components/home/PublicBrandNav";
 import { getApiBase } from "@/lib/api";
 import { START_PROJECT_HREF, rememberStartProjectIntent } from "@/lib/startProjectIntent";
 import { resolveHubUrl } from "@/lib/hubUrl";
@@ -1227,7 +1228,7 @@ export default function Hub() {
         <PcmCellGrid fillContainer />
       </div>
       <SiteMeta
-        title="Guardian Posse™ — Start with a Project"
+        title="Guardian Posse™ — Nuclear Waste Management"
         description="Start a Guardian Posse project, add approved data, and use connected tools for analysis, human review and traceable evidence. Project scope and permissions remain explicit."
         canonical="https://kojie.works/"
       />
@@ -1237,13 +1238,14 @@ export default function Hub() {
           GUARDIAN POSSE™ × BROWN FEDERAL SERVICES AI — Hero Banner
           "From FDE graduation to governed nuclear deployment — in one install."
       ════════════════════════════════════════════════════════════════════ */}
-      <section data-testid="landing-hero" className="evidence-brand gp-nuclear-brand gp-forest-stage gp-green-chrome relative overflow-hidden cursor-default">
+      <PublicBrandNav />
+      <section data-testid="landing-hero" className="evidence-brand gp-nuclear-brand gp-forest-stage relative overflow-hidden border-b border-yellow-300/35 cursor-default">
         {/* Grid backdrop — fills the full card */}
         <div className="absolute inset-0 pointer-events-none opacity-35" data-testid="landing-pcm-layer">
           <PcmCellGrid maxHeight={900} />
         </div>
 
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-10 pb-8">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-14 pb-10 sm:pb-14">
           <div className="lg:pt-2">
           {/* ── Main stack: GP on top / BFS AI on bottom ── */}
           <motion.div
@@ -1261,7 +1263,7 @@ export default function Hub() {
                 <img
                   src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
                   alt="Guardian Posse"
-                  className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
+                  className="h-14 w-14 sm:h-20 sm:w-20 object-contain"
                 />
                 <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary">
                   <Trefoil size={20} /> Guardian Posse™
@@ -1273,17 +1275,16 @@ export default function Hub() {
                 <img
                   src={`${import.meta.env.BASE_URL}brown-federal-services-logo-gold.png`}
                   alt="Brown Federal Services"
-                  className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
+                  className="h-14 w-14 sm:h-20 sm:w-20 object-contain"
                 />
               </div>
             </div>
-            <p data-testid="hero-ecosystem-positioning" className="mb-4 gp-nuclear-eyebrow">
-              Guardian Posse Ecosystem · AI Governance · AI Compliance
+            <p data-testid="hero-ecosystem-positioning" className="mb-5 gp-forest-display text-lg font-semibold text-[#f5d16c] sm:text-xl">
+              Nuclear operators · DOE contractors · Engineering teams
             </p>
-            <h1 className="gp-forest-display text-4xl sm:text-6xl lg:text-[3.4rem] font-bold text-white leading-[1.04] max-w-3xl">
-              <Trefoil size={48} className="inline-block !h-[0.85em] !w-[0.85em] mr-3 align-[-0.04em] text-[#f4d35e]" />
-              Start a Nuclear Waste Management project. Bring your data.{" "}
-              <span className="gp-forest-gold italic">On Prem or Cloud available.</span>
+            <h1 className="gp-forest-display max-w-4xl text-4xl font-bold leading-[1.08] text-white sm:text-5xl lg:text-[3.4rem]">
+              Nuclear Waste Management.{" "}
+              <span className="gp-forest-gold block">Governed from Project to Evidence.</span>
             </h1>
           </motion.div>
 
@@ -1291,11 +1292,15 @@ export default function Hub() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.22 }}
-            className="text-lg text-muted-foreground max-w-2xl mb-8 leading-relaxed"
+            className="gp-forest-display mb-7 max-w-4xl text-xl leading-relaxed text-[#e1e7df] sm:text-[1.4rem]"
           >
-            Create or select a project, add approved data, and use its connected tools to analyze and review the work. People keep the decisions.
+            Connect project inputs, technical analysis, human review, and traceable evidence. CMMC readiness and evidence support complement your nuclear and engineering work.
           </motion.p>
 
+          <div className="gp-forest-display mb-8 max-w-4xl text-xl leading-relaxed sm:text-[1.4rem]" data-testid="hero-deployment-note">
+            <p className="mb-2 font-semibold text-[#ffca91]">On-Premises. Air-Gapped Options Available.</p>
+            <p className="text-[#e1e7df]">Offline capabilities depend on the installed package. Cloud-connected tools require connectivity.</p>
+          </div>
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}

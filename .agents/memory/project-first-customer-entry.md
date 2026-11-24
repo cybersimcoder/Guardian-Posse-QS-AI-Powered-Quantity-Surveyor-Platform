@@ -22,3 +22,12 @@ with Governance Telemetry, RTOS Telemetry, and Contact us on a secondary row.
 
 **Why:** This keeps the projects-first entry while making white-label setup
 easy to find and keeping supporting links visually secondary.
+
+The supplied Guardian Posse Software reference is the visual and copy baseline
+for the public QS Hub hero: lead with nuclear waste management and governance
+from project to evidence, keep Guardian Posse primary in the BFS co-brand, and
+qualify offline availability by installed package. Keep About discoverable on
+the public Hub and Kojie Tools without changing their access boundaries.
+
+**Why:** The user identified the hero and About navigation as branding changes
+that needed to reach the main baseline with the product work.

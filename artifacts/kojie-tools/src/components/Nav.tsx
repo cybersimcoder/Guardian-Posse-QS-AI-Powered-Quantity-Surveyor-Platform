@@ -11,6 +11,7 @@ import { NAV_PANEL, NAV_TRIGGER_ACTIVE, NAV_TRIGGER_IDLE, navTriggerClass } from
 // Products is intentionally one catalogue entry; the catalogue exposes the
 // full commercial portfolio without crowding this utility bar with duplicates.
 const TOP_LINKS = [
+  { label: "About", path: "/about" },
   { label: "Products", path: "/products" },
   { label: "SpiderClaw", path: "/guardianposse-grid/spiderclaw-standalone" },
   { label: "Team", path: "/team" },
@@ -166,12 +167,13 @@ export default function Nav() {
 
           {/* Right side — TOP_LINKS gated to xl+ so category tabs have room at lg/1280px */}
           <div className="hidden lg:flex items-center gap-1 shrink-0">
-            <div className="hidden 2xl:flex items-center gap-1">
+            <div className="flex items-center gap-1">
               {TOP_LINKS.map(l => (
                 <button
                   key={l.path}
                   onClick={() => navigate(l.path)}
-                  className={`px-2 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-colors duration-200 whitespace-nowrap ${
+                  aria-current={isTopActive(l.path) ? "page" : undefined}
+                  className={`${l.path === "/about" ? "" : "hidden 2xl:inline-flex"} px-2 py-1.5 text-[10.5px] font-mono font-normal tracking-tight rounded-md transition-colors duration-200 whitespace-nowrap ${
                     isTopActive(l.path)
                       ? NAV_TRIGGER_ACTIVE
                       : NAV_TRIGGER_IDLE
@@ -432,6 +434,7 @@ export default function Nav() {
                 <button
                   key={l.path}
                   onClick={() => navigate(l.path)}
+                  aria-current={isTopActive(l.path) ? "page" : undefined}
                   className={`w-full text-left px-3 py-2.5 text-sm rounded-lg transition-colors ${
                     isTopActive(l.path) ? "text-white bg-white/8" : "text-white"
                   }`}
