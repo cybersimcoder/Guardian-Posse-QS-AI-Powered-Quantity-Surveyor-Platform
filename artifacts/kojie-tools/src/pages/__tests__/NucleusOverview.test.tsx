@@ -1,10 +1,35 @@
 import React from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { NucleusOverview } from "@workspace/brand-tokens/company-nav";
+import { CompanyNav, NucleusOverview } from "@workspace/brand-tokens/company-nav";
 
 afterEach(cleanup);
 describe("public Nucleus offer", () => {
+  it("brands the existing nav route and keeps its accessible identity in compact form", () => {
+    const { rerender } = render(<CompanyNav base="/kojie-tools" current="/nucleus" />);
+    const link = screen.getByRole("link", { name: "Nucleus · Data Centers" });
+    expect(link.getAttribute("href")).toBe("/kojie-tools/nucleus");
+    expect(link.getAttribute("aria-current")).toBe("page");
+    rerender(<CompanyNav base="" compact current="/nucleus" />);
+    expect(screen.getByRole("link", { name: "Nucleus · Data Centers" }).getAttribute("href")).toBe("/nucleus");
+  });
+  it("offers an honest data-center pitch, contextual inquiry and unmeasured definitions", () => {
+    render(<NucleusOverview detailHref="/sovereign-wl-composer/launch" integrityHref="/sovereign-wl-composer/nucleus-verigate" />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Move less data. Prove the savings before you scale.");
+    expect(screen.getByText("Nucleus for Data Centers")).toBeTruthy();
+    const inquiry = screen.getByRole("link", { name: "Request a workload evaluation" }).getAttribute("href")!;
+    expect(inquiry).toMatch(/^mailto:kojie@guardianposse.com\?/);
+    const params = new URLSearchParams(inquiry.split("?")[1]);
+    expect(params.get("subject")).toBe("Nucleus for Data Centers workload evaluation");
+    expect(params.get("body")).toContain("do not include CUI");
+    expect(screen.getByRole("link", { name: /Read the technical specification/ }).getAttribute("href")).toBe("#nucleus-spec");
+    expect(document.getElementById("nucleus-spec")).toBeTruthy();
+    expect(screen.getAllByText("Not yet measured")).toHaveLength(6);
+    expect(screen.getByTestId("metric-delivered-bytes").textContent).toMatch(/decoder.*Codebook/);
+    expect(screen.getByTestId("metric-effective-rate").textContent).toMatch(/not codec-only throughput/);
+    expect(document.body.textContent).toMatch(/Scope.*Baseline.*Review.*Proposal/s);
+    expect(document.body.textContent).toContain("may or may not require updates / revision as operational data arrives");
+  });
   it("links to actual launch, inquiry, integrity and root-mounted data-path routes", () => {
     render(<NucleusOverview detailHref="/sovereign-wl-composer/launch" integrityHref="/sovereign-wl-composer/nucleus-verigate" />);
     expect(screen.getByRole("link", { name: /Open the Nucleus workspace/ }).getAttribute("href")).toBe("/sovereign-wl-composer/launch");

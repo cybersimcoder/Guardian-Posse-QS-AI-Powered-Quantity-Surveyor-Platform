@@ -398,7 +398,7 @@ function KojieServices() {
     <ServicesOverview contactHref="/guardianposse-grid/contact" softwareHref="/products" /></>;
 }
 function KojieNucleus() {
-  return <><SiteMeta title="Nucleus compression | Guardian Posse Software" description="Byte-exact data compression and separately attributed video workflows, with measured results and explicit custody." path="/nucleus" />
+  return <><SiteMeta title="Nucleus for Data Centers | Guardian Posse Software" description="Move less data. Prove the savings before you scale. Evaluate storage and transfer workloads with exact restoration where supported, counted delivery overhead and a customer-input business case." path="/nucleus" />
     <NucleusOverview detailHref="/sovereign-wl-composer/launch" integrityHref="/sovereign-wl-composer/nucleus-verigate" /></>;
 }
 function KojieEvidence() {

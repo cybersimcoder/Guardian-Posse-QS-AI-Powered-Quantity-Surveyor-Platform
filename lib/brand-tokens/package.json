@@ -21,7 +21,9 @@
     "./nuclear-baseline.css": "./src/nuclear-baseline.css",
     "./Trefoil": "./src/Trefoil.tsx",
     "./brand-baseline": "./src/brandBaseline.ts",
-    "./ProjectPath": "./src/ProjectPath.tsx"
+    "./ProjectPath": "./src/ProjectPath.tsx",
+    "./nucleus-business-case": "./src/nucleusBusinessCase.ts",
+    "./NucleusBusinessCase": "./src/NucleusBusinessCase.tsx"
   },
   "peerDependencies": {
     "react": ">=18"
