@@ -220,6 +220,7 @@ let loadDeadline: ReturnType<typeof setTimeout> | undefined;
 const BOOTSTRAP_PROBE_GRACE_MS = 1_000;
 
 server.listen(port, "0.0.0.0", () => {
+  if (applicationLifecycle.draining) return;
   console.log(`Server listening on 0.0.0.0:${port} (bootstrap; loading app…)`);
   // Build marker — lets deploy runtime logs confirm WHICH image is live. If this
   // line is absent from a promote window's logs, the deploy is running stale code

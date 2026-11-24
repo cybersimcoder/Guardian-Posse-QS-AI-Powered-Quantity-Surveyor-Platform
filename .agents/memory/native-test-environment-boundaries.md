@@ -51,3 +51,13 @@ unfinished requests to be dropped despite a controller containing no kill calls.
 before framework cleanup. Keep full-launcher and physical acceptance separate
 from isolated application and wrapper fixtures; retain the execution gate when
 any required application has no qualified adapter.
+
+Wait for tracked socket close events, not just the `closed` property, before
+declaring a connection set drained.
+
+**Why:** Node can expose `socket.closed === true` before delivering its close
+event. Skipping that event left the application's owned-connection set nonempty
+at finalization, correctly rejecting cleanup despite apparent HTTP completion.
+**How to apply:** Remove ownership on the close event and join the remaining
+tracked events before releasing resources. Separately qualify framework cleanup:
+an empty connection set alone does not prove its background work has finished.

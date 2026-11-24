@@ -5,12 +5,12 @@ import path from "node:path";
 import os from "node:os";
 import net from "node:net";
 import http from "node:http";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { install, verify, remove, localUrl, integrationPlan, open } from "./operator-entrypoints.mjs";
 import { parse, serve, request, assertExecutionQualified } from "./windows-hub-control.mjs";
-import { settings, tree, same, assertListeners, requestStop, withoutInspector } from "./lifecycle/windows-session.mjs";
+import { settings, tree, same, assertListeners, requestStop, withoutInspector, powershell } from "./lifecycle/windows-session.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 function fixture() {
@@ -138,6 +138,32 @@ test("production managed start and apply remain blocked until application teardo
   const hook = fs.readFileSync(path.join(here, "lifecycle/windows-shutdown-hook.mjs"), "utf8");
   assert.doesNotMatch(hook, /process\.emit\s*\(|process\.kill\s*\(|process\.exit\s*\(/);
 });
+test("Windows launch jobs recheck admission and QS uses the configured API port", () => {
+  const source = fs.readFileSync(path.join(here, "start-windows.ps1"), "utf8");
+  assert.equal([...source.matchAll(/if \(-not \(Test-ManagedJobAdmission\)\)/g)].length, 8);
+  const frontend = source.split("$gqsJob = Start-Job")[1].split("# ── Common installation")[0];
+  assert.match(frontend, /\$env:HUB_API_PORT = \$apiPort/);
+  assert.match(frontend, /managed-frontend\.mjs/);
+  assert.match(frontend, /-ArgumentList \$RepoRoot, \$GuardianPort, \$EnvFile, \$ApiPort/);
+  const module = fs.readFileSync(path.join(here, "lifecycle/windows-job-admission.ps1"), "utf8");
+  assert.match(module, /ReparsePoint/);
+  assert.match(module, /STOP_MARKER_BINDING_CHANGED/);
+});
+test("native PowerShell job admission honors stop and preserves foreign markers",
+  { skip: process.platform !== "win32" }, () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "gp admission spaces "));
+    try {
+      const result = spawnSync(powershell(), [
+        "-NoProfile", "-NonInteractive", "-File",
+        path.join(here, "test-windows-job-admission.ps1"), "-FixtureDirectory", directory,
+      ], {
+        env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: directory, TMP: directory },
+        encoding: "utf8", timeout: 15000, windowsHide: true,
+      });
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /WINDOWS_JOB_ADMISSION_CHECKS_PASSED/);
+    } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+  });
 test("a changed or symlink stop marker is refused without overwriting its target", () => {
   const f = fixture();
   try {

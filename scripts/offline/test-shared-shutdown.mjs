@@ -9,6 +9,7 @@ import { randomBytes } from "node:crypto";
 import { createCredentialMaterial, writeInitialCredentialFiles } from "../../lib/nucleus-sdk/dist/credentials.js";
 import { spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { createRequire } from "node:module";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const hook = pathToFileURL(path.join(root, "scripts/offline/lifecycle/windows-shutdown-hook.mjs")).href;
@@ -20,6 +21,146 @@ async function until(check, ms = 20000) {
     await delay(20);
   }
 }
+
+// A shared local harness for late registration and real Vite runtime tests.
+// The production entry gate is not called or weakened by these Unix fixtures.
+async function runtimeFixture(script, mode, run, topology = "direct-node") {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "gp frontend drain "));
+  const pipe = path.join(directory, "broker.sock"), token = "c".repeat(64);
+  const sockets = [];
+  const broker = net.createServer(socket => {
+    sockets.push(socket); socket.on("error", () => {});
+    socket.on("data", () => {});
+  });
+  await new Promise(resolve => broker.listen(pipe, resolve));
+  const executable = path.join(root, "scripts/offline/fixtures", script);
+  const child = spawn(topology === "direct-node" ? process.execPath : "pnpm",
+    topology === "direct-node" ? [executable, directory, mode]
+      : ["--filter", "@workspace/guardian-qs", "exec", "node", executable, directory, mode], {
+      cwd: root, detached: true, stdio: ["ignore", "pipe", "pipe"],
+      env: {
+        PATH: process.env.PATH, HOME: directory, TMPDIR: directory,
+        NODE_ENV: "development", BASE_PATH: "/", HUB_API_PORT: "8080",
+        NODE_OPTIONS: `--import=${JSON.stringify(hook)}`,
+        GP_WINDOWS_CONTROL_PIPE: pipe, GP_WINDOWS_CONTROL_TOKEN: token,
+        GP_WINDOWS_STOP_FILE: path.join(directory, "stop-request"),
+      },
+    });
+  let ended = false, errors = "", output = "";
+  child.stdout.on("data", data => { output += data; });
+  child.stderr.on("data", data => { errors += data; });
+  const exit = new Promise(resolve => child.once("exit", (code, signal) => {
+    ended = true; resolve({ code, signal });
+  }));
+  const exists = name => fs.existsSync(path.join(directory, name));
+  const wait = async name => {
+    await until(() => exists(name) || ended, 45000);
+    assert.equal(ended, false, errors);
+  };
+  try {
+    await run({
+      directory, exists, wait,
+      mark: name => fs.writeFileSync(path.join(directory, name), name),
+      stop: async () => {
+        await until(() => sockets.length > 0);
+        for (const socket of sockets) socket.write(JSON.stringify({ action: "drain", token }) + "\n");
+        await wait("stop-request");
+      },
+      assertAlive: () => assert.equal(ended, false, errors),
+      assertExited: async () => {
+        try { await until(() => ended, 20000); }
+        catch {
+          assert.fail(`runtime did not exit: ${errors}\n${output}`);
+        }
+        assert.deepEqual(await exit, { code: 0, signal: null }, errors);
+      },
+    });
+  } finally {
+    if (!ended) { process.kill(-child.pid, "SIGKILL"); await exit; }
+    for (const socket of sockets) socket.destroy();
+    await new Promise(resolve => broker.close(resolve));
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+test("an authenticated stop received during imports reaches late application registration",
+  { skip: process.platform === "win32", timeout: 60000 }, async () => {
+    await runtimeFixture("late-shutdown-registration.mjs", "late", async f => {
+      await f.wait("imports-started");
+      await f.stop();
+      f.assertAlive();
+      assert.equal(f.exists("late-registration-cleaned"), false);
+      f.mark("finish-imports");
+      await f.assertExited();
+      assert.equal(f.exists("late-registration-cleaned"), true);
+    });
+  });
+
+for (const topology of ["direct-node", "pnpm-node"]) {
+  test(`${topology}: real Guardian QS frontend joins held HTTP before framework cleanup`,
+    { skip: process.platform === "win32", timeout: 90000 }, async () => {
+      await runtimeFixture("managed-frontend.mjs", "http", async f => {
+        await f.wait("ready");
+        const { port } = JSON.parse(fs.readFileSync(path.join(f.directory, "ready"), "utf8"));
+        const page = await fetch(`http://127.0.0.1:${port}/`);
+        assert.equal(page.status, 200);
+        assert.match(await page.text(), /<html/);
+        const response = fetch(`http://127.0.0.1:${port}/__fixture/held`);
+        void response.catch(() => {});
+        try {
+          await f.wait("work-started");
+          await f.stop();
+          await delay(5500);
+          f.assertAlive();
+          assert.equal(f.exists("frontend-cleaned"), false);
+          f.mark("finish-work");
+          assert.equal(await (await response).text(), "synthetic work completed");
+          await f.assertExited();
+          assert.equal(f.exists("work-retained"), true);
+          assert.equal(f.exists("frontend-cleaned"), true);
+        } finally { f.mark("finish-work"); await response.catch(() => {}); }
+      }, topology);
+    });
+}
+
+test("real Guardian QS frontend waits for an upgraded HMR connection to disconnect",
+  { skip: process.platform === "win32", timeout: 90000 }, async () => {
+    await runtimeFixture("managed-frontend.mjs", "websocket", async f => {
+      await f.wait("ready");
+      const { port } = JSON.parse(fs.readFileSync(path.join(f.directory, "ready"), "utf8"));
+      const require = createRequire(path.join(root, "artifacts/api-server/package.json"));
+      const { default: WebSocket } = await import(pathToFileURL(require.resolve("ws")).href);
+      const client = new WebSocket(`ws://127.0.0.1:${port}/`, "vite-hmr");
+      client.on("error", () => {});
+      try {
+        await new Promise((resolve, reject) => { client.once("open", resolve); client.once("error", reject); });
+        await f.stop();
+        await delay(500);
+        f.assertAlive();
+        assert.equal(client.readyState, WebSocket.OPEN);
+        assert.equal(f.exists("frontend-cleaned"), false);
+        const closed = new Promise(resolve => client.once("close", resolve));
+        client.close(1000, "synthetic operator finished");
+        await closed;
+        await f.assertExited();
+        assert.equal(f.exists("frontend-cleaned"), true);
+      } finally { client.terminate(); }
+    });
+  });
+
+test("stop during real frontend creation prevents a listener from opening",
+  { skip: process.platform === "win32", timeout: 90000 }, async () => {
+    await runtimeFixture("managed-frontend.mjs", "hold-startup", async f => {
+      await f.wait("frontend-created");
+      await f.stop();
+      f.assertAlive();
+      assert.equal(f.exists("ready"), false);
+      f.mark("finish-startup");
+      await f.assertExited();
+      assert.equal(f.exists("ready"), false);
+      assert.equal(f.exists("frontend-cleaned"), true);
+    });
+  });
 
 // Native Windows SID/pipe ACL qualification remains separate. These use the
 // real pnpm/tsx process chain with a disposable Unix socket and no OS signals.

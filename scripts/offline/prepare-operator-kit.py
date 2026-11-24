@@ -15,6 +15,8 @@ FILES = [
     "scripts/offline/lifecycle/windows-native.ps1",
     "scripts/offline/lifecycle/windows-session.mjs",
     "scripts/offline/lifecycle/windows-shutdown-hook.mjs",
+    "scripts/offline/lifecycle/managed-frontend.mjs",
+    "scripts/offline/lifecycle/windows-job-admission.ps1",
     "scripts/offline/lifecycle/windows-shortcut.ps1",
     "scripts/offline/guardian-posse-pi-launcher.svg",
 ]

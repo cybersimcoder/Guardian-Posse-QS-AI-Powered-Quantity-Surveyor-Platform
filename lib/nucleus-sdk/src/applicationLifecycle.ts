@@ -74,4 +74,10 @@ export function exposeApplicationShutdown(lifecycle: ApplicationLifecycle): void
   const host = globalThis as ShutdownHost;
   if (host[APPLICATION_SHUTDOWN]) throw Error("APPLICATION_SHUTDOWN_ALREADY_REGISTERED");
   host[APPLICATION_SHUTDOWN] = () => lifecycle.shutdown();
+  // The transport may have received stop while imports were still loading.
+  // Notify after this synchronous resource-registration turn has completed.
+  const notify = (globalThis as typeof globalThis & {
+    [key: symbol]: unknown;
+  })[Symbol.for("guardian-posse.application-shutdown-registered.v1")];
+  if (typeof notify === "function") queueMicrotask(() => notify());
 }

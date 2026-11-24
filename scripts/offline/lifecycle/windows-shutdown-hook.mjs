@@ -10,7 +10,21 @@ const token = process.env.GP_WINDOWS_CONTROL_TOKEN;
 if (pipe && token) {
   const socket = net.connect(pipe);
   socket.unref();
-  let buffer = "", draining = false;
+  let buffer = "", draining = false, invoked = false;
+  function invokeRegisteredShutdown() {
+    if (!draining || invoked) return;
+    const shutdown = globalThis[Symbol.for("guardian-posse.application-shutdown.v1")];
+    if (typeof shutdown !== "function") return; // Passive wrapper or still importing.
+    invoked = true;
+    // Keep a failed application visibly alive; do not turn a rejected cleanup
+    // into a clean process exit and a false broker STOPPED result.
+    socket.ref();
+    Promise.resolve().then(() => shutdown()).then(() => socket.end(), () => {
+      process.stderr.write("APPLICATION_SHUTDOWN_INCOMPLETE_NO_FORCE_USED\n");
+      // Do not destroy the private channel on failure. Operator review required.
+    });
+  }
+  globalThis[Symbol.for("guardian-posse.application-shutdown-registered.v1")] = invokeRegisteredShutdown;
   socket.on("connect", () => socket.write(JSON.stringify({ action: "register", token, pid: process.pid }) + "\n"));
   socket.on("error", () => {}); // Broker loss is not permission to terminate.
   socket.on("data", chunk => {
@@ -25,14 +39,8 @@ if (pipe && token) {
     draining = true;
     try { requestStop(process.env.GP_WINDOWS_STOP_FILE, token); }
     catch { socket.end(); return; }
-    const shutdown = globalThis[Symbol.for("guardian-posse.application-shutdown.v1")];
-    if (typeof shutdown !== "function") { socket.end(); return; } // Passive wrapper.
-    // Keep a failed application visibly alive; do not turn a rejected cleanup
-    // into a clean process exit and a false broker STOPPED result.
-    socket.ref();
-    Promise.resolve().then(() => shutdown()).then(() => socket.end(), () => {
-      process.stderr.write("APPLICATION_SHUTDOWN_INCOMPLETE_NO_FORCE_USED\n");
-      // Do not destroy the private channel on failure. Operator review required.
-    });
+    // Leave the channel unreferenced for a passive wrapper, but latch stop so
+    // a late application registration cannot lose this authenticated request.
+    invokeRegisteredShutdown();
   });
 }

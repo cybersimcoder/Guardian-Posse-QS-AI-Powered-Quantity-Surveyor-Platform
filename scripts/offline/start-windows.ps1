@@ -39,6 +39,7 @@ if ($Managed) {
     exit $LASTEXITCODE
 }
 $ManagedSession = $env:GP_WINDOWS_MANAGED_SESSION -eq "1"
+. (Join-Path $ScriptDir "lifecycle\windows-job-admission.ps1")
 function Test-ManagedStop {
     return ($ManagedSession -and $env:GP_WINDOWS_STOP_FILE -and
         (Test-Path -LiteralPath $env:GP_WINDOWS_STOP_FILE) -and
@@ -291,6 +292,7 @@ if ($RuntimeEntrypoint -and -not (Test-Path $RuntimeEntrypoint)) {
 
 Write-Host ""
 Write-Host "Starting api-server on http://localhost:$ApiPort ..."
+if (-not (Test-ManagedJobAdmission)) { throw "MANAGED_STOP_REQUESTED" }
 $apiJob = Start-Job -ScriptBlock {
     param($root, $port, $envFile, $entrypoint, $runId, $releaseId)
     Set-Location $root
@@ -306,10 +308,13 @@ $apiJob = Start-Job -ScriptBlock {
     $env:PORT = $port
     $env:SOVEREIGN_RUN_ID = $runId
     $env:SOVEREIGN_RELEASE_ID = $releaseId
+    . (Join-Path $root "scripts\offline\lifecycle\windows-job-admission.ps1")
+    if (-not (Test-ManagedJobAdmission)) { return }
     if ($entrypoint) { node $entrypoint } else { pnpm --filter "@workspace/api-server" run dev }
 } -ArgumentList $RepoRoot, $ApiPort, $EnvFile, $RuntimeEntrypoint, $RuntimeRunId, $RuntimeReleaseId
 
 Write-Host "Starting Nucleus Encoder on http://localhost:$EncoderPort ..."
+if (-not (Test-ManagedJobAdmission)) { throw "MANAGED_STOP_REQUESTED" }
 $encoderJob = Start-Job -ScriptBlock {
     param($root, $apiPort, $port)
     Set-Location $root
@@ -317,10 +322,13 @@ $encoderJob = Start-Job -ScriptBlock {
     $env:NUCLEUS_MODE = "encoder"
     $env:NUCLEUS_API_URL = "http://localhost:$apiPort/api"
     $env:NUCLEUS_CODEBOOK_PATH = if ($env:NUCLEUS_CODEBOOK_PATH) { $env:NUCLEUS_CODEBOOK_PATH } else { Join-Path $root ".nucleus\codebook.json" }
+    . (Join-Path $root "scripts\offline\lifecycle\windows-job-admission.ps1")
+    if (-not (Test-ManagedJobAdmission)) { return }
     pnpm --filter "@guardian-posse/nucleus-sdk" run dev
 } -ArgumentList $RepoRoot, $ApiPort, $EncoderPort
 
 Write-Host "Starting Nucleus Decoder on http://localhost:$DecoderPort ..."
+if (-not (Test-ManagedJobAdmission)) { throw "MANAGED_STOP_REQUESTED" }
 $decoderJob = Start-Job -ScriptBlock {
     param($root, $apiPort, $port)
     Set-Location $root
@@ -328,12 +336,15 @@ $decoderJob = Start-Job -ScriptBlock {
     $env:NUCLEUS_MODE = "decoder"
     $env:NUCLEUS_API_URL = "http://localhost:$apiPort/api"
     $env:NUCLEUS_CODEBOOK_PATH = if ($env:NUCLEUS_CODEBOOK_PATH) { $env:NUCLEUS_CODEBOOK_PATH } else { Join-Path $root ".nucleus\codebook.json" }
+    . (Join-Path $root "scripts\offline\lifecycle\windows-job-admission.ps1")
+    if (-not (Test-ManagedJobAdmission)) { return }
     pnpm --filter "@guardian-posse/nucleus-sdk" run dev
 } -ArgumentList $RepoRoot, $ApiPort, $DecoderPort
 
 Write-Host "Starting Guardian QS on http://localhost:$GuardianPort ..."
+if (-not (Test-ManagedJobAdmission)) { throw "MANAGED_STOP_REQUESTED" }
 $gqsJob = Start-Job -ScriptBlock {
-    param($root, $port, $envFile)
+    param($root, $port, $envFile, $apiPort)
     Set-Location $root
     if (Test-Path $envFile) {
         Get-Content $envFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch "^#" } | ForEach-Object {
@@ -345,8 +356,15 @@ $gqsJob = Start-Job -ScriptBlock {
         }
     }
     $env:PORT = $port
-    pnpm --filter "@workspace/guardian-qs" run dev
-} -ArgumentList $RepoRoot, $GuardianPort, $EnvFile
+    $env:HUB_API_PORT = $apiPort
+    . (Join-Path $root "scripts\offline\lifecycle\windows-job-admission.ps1")
+    if (-not (Test-ManagedJobAdmission)) { return }
+    if ($env:GP_WINDOWS_MANAGED_SESSION -eq "1") {
+        node (Join-Path $root "scripts\offline\lifecycle\managed-frontend.mjs")
+    } else {
+        pnpm --filter "@workspace/guardian-qs" run dev
+    }
+} -ArgumentList $RepoRoot, $GuardianPort, $EnvFile, $ApiPort
 
 # ── Common installation readiness gate + receipt ──────────────────────────────
 # A successfully-created job is not evidence that its service is usable.  Every

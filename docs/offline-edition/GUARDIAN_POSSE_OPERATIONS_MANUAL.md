@@ -17,6 +17,14 @@ writer lock. Direct Node and real pnpm/tsx fixtures passed, including active wor
 held beyond five seconds. These are bounded source/runtime results, **not full
 Hub shutdown qualification**: the complete API graph, long-lived streams, detached
 route work and the Guardian QS/Vite frontend still need end-to-end acceptance.
+The frontend candidate now drains HTTP and upgraded connections before Vite
+cleanup, and authenticated early-stop requests survive delayed application
+registration. However, the real pnpm frontend cold-start regression can remain
+in Vite cleanup **after all connections have drained**. This is an unresolved
+source/runtime failure, not just a missing physical Windows test. Do not bypass
+it with a forced exit. The managed launcher also rechecks admission before and
+inside each job, and passes the configured Hub API port to Guardian QS; those
+PowerShell changes still require Windows-native execution.
 The maintained candidate
 therefore refuses managed **start** and all **apply** commands. Windows command
 examples below document the intended interface, not an operational procedure.
