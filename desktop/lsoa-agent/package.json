@@ -15,7 +15,7 @@
     "build": "pnpm run build:main && pnpm run copy:renderer",
     "package:governance-review": "pnpm run build && node scripts/build-governance-review-package.mjs",
     "dev": "pnpm run build && cross-env LSOA_DEV=1 electron dist/main.js",
-    "test": "pnpm run build:main && node --test test/*.test.mjs",
+    "test": "pnpm run build && node --test test/*.test.mjs",
     "dist:mac": "pnpm run build && electron-builder --mac dmg zip --arm64 --publish never",
     "dist:mac:all": "pnpm run build && electron-builder --mac dmg zip --arm64 x64 --publish never",
     "dist:linux:x64": "pnpm run build && electron-builder --linux tar.gz --x64 --publish never",
