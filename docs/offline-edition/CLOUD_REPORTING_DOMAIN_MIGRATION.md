@@ -41,12 +41,42 @@ explicit even when every check passes. No credentials are sent or requested.
 | GP relay, recruiting, billing, vendor integrations and email identities | Unrelated service contracts/identities; unchanged. |
 | Previously signed receipts, exact-byte retry spool and private keys | Immutable/retained. Host changes do not rewrite receipt payloads or adopt ownerless records. |
 
-**Installed device inventory is incomplete until authorized target readback.**
+**Installed device inventory remains partial.** The operator supplied Pi 2
+terminal readback; there is still no direct workspace-to-Pi connection.
 Prior recovery findings reported Pi 1's retained key and signed receipts but
 missing legacy owner/deployment bindings. Reconfirm through the existing custody
 recovery work; a new domain does not assign an owner or authorize adoption.
-Pi 2 enrollment shown in the fleet is not evidence that its current sender is
-online or configured for the new address.
+
+### Pi 2 baseline reported on 2026-11-24
+
+- Architecture: `aarch64`.
+- Operator-reported units: `gp-pentest-pi.service`, `pi-fleet-agent.service`
+  and `gp-pi2-agent.service` were active/running at readback.
+- Protected configuration projection: node `pi2-pentesting`, origin
+  `https://kojie.works`, no API path prefix. `DropInPaths` was empty.
+- Installed fleet-agent SHA-256:
+  `3e4e488ba5364500bbf078c05ff6f14ca901d812a234d22e9f67f16e2450d119`.
+  These exact bytes matched retained repository source. That older agent has
+  **no shared sender lock** and uses the default redirect behavior in its fetch
+  implementation. Do not start a second sender or assume that a new helper's
+  lock will serialize this old running process.
+- Public-key fingerprint reported by the operator:
+  `bbdd03fc7293d04c05bf478b1456a23e63c42cc4327bb975df1c125fcedc8486`.
+  An independent read-only production query confirmed that the active Ed25519
+  public key has the same fingerprint.
+- Production also contained the operator-reported receipt
+  `806cccab52446db4eff524da7ec6f2283b792377a93f5e7673d051949450d1fd`
+  at sequence `30133`, issued `2026-11-24T22:55:34.062Z` and verified
+  `2026-11-24T22:55:34.887Z`, marked accepted/verified. This is a receiver-record
+  check, not a new signature verification or guardianposse.com admission test.
+- Both the matching key and this receipt had no owner/deployment binding.
+  Preserve the legacy scope; do not infer an owner from this operator session.
+
+The evidence establishes a working legacy reporting baseline at the time of
+readback, not a migrated Pi. No installed files, services or enrollment records
+were changed during this inspection. A live probe needs a separately approved,
+serialized maintenance method; the unmodified old sender cannot safely run
+concurrently with another process using the same chain/spool.
 
 ## Ordered cutover gates
 
@@ -149,7 +179,8 @@ download/export or produce independently signed native media.
 
 - Public HTTPS routing/denial checks: observed; repeat before live cutover.
 - Operator publishing / primary-domain setting: **NOT PERFORMED**.
-- Actual installed target inventory: **NOT VERIFIED IN THIS TASK**.
+- Installed target inventory: **PARTIAL — operator-reported Pi 2 baseline above;
+  Pi 1 and other target configuration remain unverified**.
 - Authenticated guardianposse.com device admission: **NOT VERIFIED**.
 - Independent same-owner readback: **NOT VERIFIED**.
 - Installed per-device destination change: **NOT PERFORMED**.

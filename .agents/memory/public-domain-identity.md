@@ -38,6 +38,17 @@ or the intended owner binding on the new reporting path.
 retry bytes and rollback, and require fresh destination-bound acknowledgement
 plus independent owner readback before calling a device migrated.
 
+Every writer sharing a receipt chain must participate in sender serialization.
+A new helper's lock does not serialize an older installed sender that ignores it.
+
+**Why:** Physical-target readback identified an older deployed reporter without
+the concurrency protections present in the prepared source candidate.
+
+**How to apply:** Match installed bytes before planning a parallel live probe.
+Do not run another signer against the same key/chain while an uncoordinated
+sender is active. Require an explicitly approved serialized maintenance method
+instead of assuming current repository behavior is already installed.
+
 The operator separately confirmed **guardianposse.com** as the intended live
 Clerk domain during the external-credential cutover.
 
