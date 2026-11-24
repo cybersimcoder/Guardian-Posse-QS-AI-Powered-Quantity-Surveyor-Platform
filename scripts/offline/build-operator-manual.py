@@ -23,6 +23,25 @@ RTOS_APPROVAL = "scripts/offline/collect-gp-rtos-mac-approval.py"
 PUBLISHER_READONLY = "scripts/offline/mac-nucleus-publisher-readonly.cjs"
 PUBLISHER_RENDERER = "scripts/offline/render-mac-nucleus-publisher-readonly.cjs"
 OUT = ROOT / "generated-artifacts/guardian-posse-operator-manual"
+PLATFORM_GUIDANCE = "config/hub-platform-guidance.json"
+
+
+def platform_guidance():
+    """Render the same reviewed command/prose records consumed by the online UI."""
+    guides = json.loads((ROOT / PLATFORM_GUIDANCE).read_text())
+    parts = ["## Cross-platform installation and updates",
+             "Mac installation and migration use the numbered Mac procedure in this manual. "
+             "The Windows and Linux paths below are separate and do not grant Mac parity."]
+    for platform, guide in guides.items():
+        parts += ["### " + guide["title"], guide["summary"],
+                  "**Limits and authority.** " + guide["limitations"],
+                  "**Prerequisites.** " + guide["prerequisites"]]
+        for index, step in enumerate(guide["steps"], 1):
+            parts += [f"#### {index}. {step['label']}",
+                      "```" + ("powershell" if platform == "windows" else "sh") +
+                      "\n" + step["command"] + "\n```", step["note"]]
+        parts += ["#### Update and recovery", guide["update"]]
+    return "\n\n".join(parts)
 
 def approval_export_block():
     return ("```sh\n/usr/bin/python3 -I -S -B <<'GP_RTOS_APPROVAL_EXPORT'\n"
@@ -69,6 +88,7 @@ def assemble():
         *[f"| {name} | {port} | `{path}` |" for name, port, path in apps],
     ])
     for marker, value in {
+        "{{HUB_PLATFORM_GUIDANCE}}": platform_guidance(),
         "{{HUB_STOP_UNINSTALL}}": (ROOT / "scripts/offline/HUB-STOP-UNINSTALL.md").read_text(),
         "{{SOURCE_STAGING_BLOCK}}": staging[0],
         "{{DAILY_OPERATIONS}}": daily,
@@ -236,7 +256,7 @@ def build():
     yellow = re.search(r"--gp-nuclear-yellow:\s*(#[0-9a-f]{6});", (ROOT / BRAND).read_text())[1]
     forest, panel = re.findall(r'fill="(#[0-9a-f]{6})"', (ROOT / PI_BRAND).read_text())[:2]
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
-    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL,
+    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE,
               "scripts/offline/HUB-STOP-UNINSTALL.md",
               "scripts/offline/operator-entrypoints.mjs",
               "scripts/offline/windows-hub-control.mjs",

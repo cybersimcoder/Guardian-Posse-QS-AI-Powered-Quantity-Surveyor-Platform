@@ -1,0 +1,23 @@
+/* Scoped to the public /full-hub-install page only. */
+.fhi-page { min-height: 100dvh; min-width: 0; color: hsl(150 20% 90%); }
+.fhi-page .fhi-wrap { min-width: 0; }
+.fhi-page :where(p, li) { overflow-wrap: anywhere; }
+.fhi-page .fhi-head { border-bottom: 1px solid hsl(var(--gp-forest-border)); }
+.fhi-page .fhi-eyebrow { color: hsl(var(--gp-forest-gold)); letter-spacing: .14em; font-size: .7rem; text-transform: uppercase; font-weight: 600; }
+.fhi-page .fhi-body {
+  background: hsl(var(--gp-forest-panel) / .92);
+  border: 1px solid hsl(var(--gp-forest-border));
+  border-top: 3px solid hsl(var(--gp-forest-gold));
+  border-radius: .9rem; min-width: 0;
+}
+.fhi-page :where(.border-slate-700, .border-slate-800) { border-color: hsl(var(--gp-forest-border)); }
+.fhi-page :where(pre) { max-width: 100%; overflow-x: auto; white-space: pre; background: hsl(152 40% 4%); border: 1px solid hsl(var(--gp-forest-border)); color: hsl(150 40% 86%); }
+.fhi-page :where(code) { overflow-wrap: anywhere; }
+.fhi-page .bg-slate-950, .fhi-page .bg-slate-950\/70 { background: hsl(152 40% 4%); }
+.fhi-page .text-emerald-300 { color: hsl(var(--gp-forest-mint)); }
+.fhi-page .text-slate-400 { color: hsl(150 12% 76%); }
+.fhi-page .text-slate-500 { color: hsl(150 10% 68%); }
+.fhi-page .text-amber-200 { color: hsl(var(--gp-forest-gold)); }
+.fhi-page .border-cyan-500 { border-color: hsl(var(--gp-forest-gold)); }
+.fhi-page .bg-cyan-950\/30 { background: hsl(var(--gp-forest-gold) / .1); }
+.fhi-page :where(a):focus-visible, .fhi-page :where(button):focus-visible { outline: 2px solid hsl(var(--gp-forest-gold)); outline-offset: 2px; }

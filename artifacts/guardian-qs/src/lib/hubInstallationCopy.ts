@@ -1,4 +1,5 @@
 // Shared operator copy only. These strings are never executed by the browser.
+export { default as hubPlatformGuidance } from "../../../../config/hub-platform-guidance.json";
 const sourceRoot = '"${GP_SOURCE_ROOT:?Set the verified source root from the installation guide}"';
 const approvedPin = '"${GP_APPROVED_COMMIT:?Review and approve the full live master commit first}"';
 const oldRoot = '"${GP_OLD_ROOT:?Confirm the existing runtime root before migration}"';

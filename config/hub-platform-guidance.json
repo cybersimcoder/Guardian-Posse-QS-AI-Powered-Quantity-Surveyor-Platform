@@ -1,0 +1,55 @@
+{
+  "windows": {
+    "title": "Windows · PowerShell 5.1+",
+    "summary": "Windows is a separate source-install path, not an equivalent qualified Mac full-platform release. Use a complete, reviewed checkout of the canonical protected master. Approve its full commit and GitHub checks separately; a branch query is not source approval.",
+    "prerequisites": "Set $env:GP_SOURCE_ROOT to the verified absolute checkout path in this PowerShell session. Paths containing spaces are supported by Join-Path and the call operator. Do not paste Bash ${VAR:?} syntax into PowerShell. Base installation requires elevated PowerShell and can provision machine-wide dependencies, database/schema and local configuration; it is for an approved fresh target only. Check Node.js 22+ and pnpm 10.26.1 for current Hub builds, PostgreSQL client/service and Ollama/model availability. The older base installer checks Node 20+ only; passing that check is not current full-Hub qualification.",
+    "steps": [
+      {
+        "label": "Read-only source and tool inspection",
+        "command": "if ([string]::IsNullOrWhiteSpace($env:GP_SOURCE_ROOT)) { throw 'Set GP_SOURCE_ROOT to the verified absolute checkout path' }\nGet-Item -LiteralPath $env:GP_SOURCE_ROOT -ErrorAction Stop\n& git -C $env:GP_SOURCE_ROOT rev-parse HEAD\nif ($LASTEXITCODE -ne 0) { throw 'Source inspection failed' }\n& git -C $env:GP_SOURCE_ROOT status --short\nif ($LASTEXITCODE -ne 0) { throw 'Source inspection failed' }\nGet-Command node, pnpm, psql, pg_isready, ollama -ErrorAction Stop",
+        "note": "Compare HEAD with the independently approved full commit and require a clean checkout before any mutation. Tool discovery is not version, database, model or release acceptance."
+      },
+      {
+        "label": "Fresh base installation · changes host",
+        "command": "if ([string]::IsNullOrWhiteSpace($env:GP_SOURCE_ROOT)) { throw 'Set GP_SOURCE_ROOT to the verified absolute checkout path' }\n& powershell.exe -NoProfile -File (Join-Path $env:GP_SOURCE_ROOT 'scripts\\offline\\install-windows.ps1')\nif ($LASTEXITCODE -ne 0) { throw 'Base installation failed; preserve state and inspect locally' }",
+        "note": "Review the script and approve native administrator prompts and dependency downloads first. No ExecutionPolicy Bypass is prescribed; use the approved local execution policy. Do not rerun this to repair an existing Hub."
+      },
+      {
+        "label": "Prebuilt frontend preparation · build only",
+        "command": "if ([string]::IsNullOrWhiteSpace($env:GP_SOURCE_ROOT)) { throw 'Set GP_SOURCE_ROOT to the verified absolute checkout path' }\n& powershell.exe -NoProfile -File (Join-Path $env:GP_SOURCE_ROOT 'scripts\\offline\\prepare-windows-frontend.ps1')\nif ($LASTEXITCODE -ne 0) { throw 'Frontend preparation failed; do not start or reseal old output' }",
+        "note": "Requires matching source and approved dependencies already installed. Builds Nucleus SDK before Guardian QS, with production local authentication, base / and login-free access disabled; verifies exact source/output freshness and restores caller build settings. Writes build outputs only: no dependency installation, activation, signing or release approval. Missing/stale builds must be rebuilt, never retroactively sealed."
+      },
+      {
+        "label": "Managed status inspection · no startup",
+        "command": "if ([string]::IsNullOrWhiteSpace($env:GP_SOURCE_ROOT)) { throw 'Set GP_SOURCE_ROOT to the verified absolute checkout path' }\n& node (Join-Path $env:GP_SOURCE_ROOT 'scripts\\offline\\windows-hub-control.mjs') status --root $env:GP_SOURCE_ROOT\nif ($LASTEXITCODE -ne 0) { throw 'Status unavailable; preserve state and inspect locally' }",
+        "note": "Managed start and all --apply operations remain BLOCKED by MANAGED_WINDOWS_EXECUTION_BLOCKED_APPLICATION_TEARDOWN_NOT_QUALIFIED. Preparation does not unlock them. No managed start command is offered as an operating procedure."
+      }
+    ],
+    "update": "Windows update: no qualified full-platform automatic update/cutover is offered here. Stage a separately reviewed candidate, record exact source/build identity, retain a tested database restore and preserved keys/evidence, then obtain a platform-specific owner-approved cutover and recovery procedure. Do not use the Mac --migrate-from flags on Windows or copy build output over the working install.",
+    "limitations": "install-windows-hub.ps1 is an optional, separately authorized network/role mutation after base setup: it writes HOST=0.0.0.0, Hub settings and normally hub-info.env. It is not a required harmless preparation step. Legacy start-windows-hub.ps1 and start-windows.ps1 are not an escape from managed gates or equivalent full-platform supervision; preserve commissioned legacy controls. Their -Managed switches delegate to the blocked controller. No cold disconnected Windows installer, autostart, all-app coverage or native acceptance is established by this page."
+  },
+  "linux": {
+    "title": "Linux · Bash",
+    "summary": "Linux uses the maintained generic offline setup, not the Mac full-platform installer. This is a platform-specific source path, not an equivalent qualified Mac full-platform release.",
+    "prerequisites": "Set GP_SOURCE_ROOT to the verified absolute checkout path. Review the canonical protected master, approve an exact full commit and checks, and confirm a clean checkout separately. The generic script requires Node.js 20+ already installed (use Node.js 22+ and pnpm 10.26.1 for current Hub builds). Online setup may install pnpm globally, use sudo/apt for PostgreSQL, fetch Ollama/model data, write configuration and apply database schema changes. Debian/Ubuntu-style apt/service assumptions are not a universal Linux support claim.",
+    "steps": [
+      {
+        "label": "Fresh generic setup · changes host",
+        "command": "(cd \"${GP_SOURCE_ROOT:?Set the verified source root from the installation guide}\" && bash scripts/offline/install.sh)",
+        "note": "Approved fresh Linux target only. Read and approve downloads, build hooks, database and service effects first. Do not pass Mac --full-hub, --full-platforms, --production-baseline or --migrate-from options to Linux."
+      },
+      {
+        "label": "Strict-offline generic setup · pre-staged target only",
+        "command": "(cd \"${GP_SOURCE_ROOT:?Set the verified source root from the installation guide}\" && bash scripts/offline/install.sh --strict-offline)",
+        "note": "Requires all matching dependencies, workspace modules and model artifacts staged in advance. This is still installation, not a dry run. Missing prerequisites block; no network fallback is authorized. The same-Mac preparation script is not a Linux preparation tool."
+      },
+      {
+        "label": "Start configured manual runtime · not update",
+        "command": "(cd \"${GP_SOURCE_ROOT:?Set the verified source root from the installation guide}\" && bash scripts/offline/start.sh)",
+        "note": "Only after approved setup, with no existing supervisor/runtime owning the listeners. start.sh starts configured services; it does not fetch or update source. Use the established supervisor if already commissioned."
+      }
+    ],
+    "update": "Linux update: no qualified full-platform in-place update is offered here. Stage a separate exact-source candidate and matching builds; retain tested database recovery, configuration, evidence and keys; approve downtime, scoped stop and platform-specific cutover/recovery. Never run git pull plus install.sh over a working Hub as routine maintenance.",
+    "limitations": "No Linux full-platform migration flag or cold-target offline-preparation equivalence is asserted. Service reachability and source tests are not signed release, restart/reboot or physical-host workflow acceptance."
+  }
+}

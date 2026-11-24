@@ -3,6 +3,7 @@ import { getApiBase } from "@/lib/api";
 import { FullHubOperationsGuide } from "./FullHubOperationsGuide";
 import { InstallationStart } from "./InstallationStart";
 import { useLocation } from "wouter";
+import "./FullHubInstallPage.css";
 import { hubInstallCommands, hubSourceRepository } from "@/lib/hubInstallationCopy";
 
 type Delivery = {
@@ -139,13 +140,23 @@ bash scripts/offline/install.sh --full-hub --help`}</pre>
 /** Public, read-only installation information; never a private Kojie identity bypass. */
 export function FullHubInstallPage() {
   const [, setLocation] = useLocation();
-  return <main className="mx-auto max-w-4xl space-y-6 px-6 py-10">
-    <h1 className="text-3xl font-semibold">Full Hub installation</h1>
-    <p className="text-sm text-slate-400">KojieHub-linked applications and existing Pis.
-      Installation tools and checks are available without granting access to personal command-center records.</p>
-    <InstallationStart
-      onOpenAdvanced={() => setLocation("/kojie?workspace=pi-scripts")}
-      macFlow={<FullHubInstallFlow apiBase={getApiBase()} />}
-    />
+  return <main className="fhi-page gp-forest-stage">
+    <div className="fhi-wrap mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6">
+      <header className="fhi-head flex items-center gap-4 pb-6">
+        <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="Guardian Posse" className="h-12 w-12 shrink-0 object-contain" />
+        <div className="min-w-0">
+          <p className="fhi-eyebrow">Guardian Posse · PCM nuclear operations</p>
+          <h1 className="gp-forest-display text-3xl font-semibold text-[hsl(150_30%_95%)]">Full Hub installation</h1>
+        </div>
+      </header>
+      <p className="text-sm text-slate-400">KojieHub-linked applications and existing Pis.
+        Installation tools and checks are available without granting access to personal command-center records.</p>
+      <div className="fhi-body p-4 sm:p-6">
+        <InstallationStart
+          onOpenAdvanced={() => setLocation("/kojie?workspace=pi-scripts")}
+          macFlow={<FullHubInstallFlow apiBase={getApiBase()} />}
+        />
+      </div>
+    </div>
   </main>;
 }

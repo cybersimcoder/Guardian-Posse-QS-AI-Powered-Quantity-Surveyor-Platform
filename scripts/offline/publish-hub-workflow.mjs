@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 const root = fileURLToPath(new URL("../../",import.meta.url));
 const require = createRequire(new URL("../../artifacts/api-server/package.json",import.meta.url));
 let esbuild;
@@ -12,6 +13,11 @@ catch {
 }
 const target = new URL("../../artifacts/guardianposse-grid/public/field-toolkit/",import.meta.url);
 fs.mkdirSync(target,{recursive:true});
+// Generate from controlled sources on every guidance export; never publish a
+// separately edited manual or run any of the commands it contains.
+execFileSync("python3", [fileURLToPath(new URL("./build-operator-manual.py", import.meta.url))], { cwd: root, stdio: "pipe" });
+fs.copyFileSync(new URL("../../generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html", import.meta.url),
+  new URL("Guardian-Posse-Operator-Manual.html", target));
 await esbuild.build({entryPoints:[new URL("./hub-workflow.mjs",import.meta.url).pathname],
   outfile:fileURLToPath(new URL("hub-workflow.mjs",target)),bundle:true,platform:"node",format:"esm",target:"node20",
   define:{HUB_INSTALLATION_CONTRACT:fs.readFileSync(new URL("../../config/hub-installation-contract.json",import.meta.url),"utf8")},
@@ -29,7 +35,7 @@ for (const [source,name] of [
   [new URL("./HUB-STOP-UNINSTALL.md",import.meta.url),"HUB-STOP-UNINSTALL.md"],
 ]) fs.copyFileSync(source,new URL(name,target));
 const hashes = {};
-for (const name of ["hub-workflow.mjs","hub-lifecycle.mjs","hub-installation-contract.json","HUB-INSTALLATION-RUNBOOK.md","DATA-CENTER-PCM-PATHS.md","DAILY-OPERATOR-SOP.md","stop.sh","uninstall.sh","HUB-STOP-UNINSTALL.md"]) {
+for (const name of ["Guardian-Posse-Operator-Manual.html","hub-workflow.mjs","hub-lifecycle.mjs","hub-installation-contract.json","HUB-INSTALLATION-RUNBOOK.md","DATA-CENTER-PCM-PATHS.md","DAILY-OPERATOR-SOP.md","stop.sh","uninstall.sh","HUB-STOP-UNINSTALL.md"]) {
   hashes[name] = createHash("sha256").update(fs.readFileSync(new URL(name,target))).digest("hex");
 }
 fs.writeFileSync(new URL("hub-workflow-checksums.json",target),JSON.stringify({kind:"checksums-not-signatures",files:hashes},null,2)+"\n");

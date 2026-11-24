@@ -56,6 +56,9 @@ never create a record retroactively for old output. A successful Linux build is
 not evidence that this PowerShell preparation ran on Windows. Open API streams
 or upgraded connections may keep shutdown incomplete until their work ends.
 
+<!-- Assembled from the same canonical copy as the public installation page. -->
+{{HUB_PLATFORM_GUIDANCE}}
+
 ### QS-01. Record what was actually delivered
 
 Before first launch, have the administrator complete the site card: approved

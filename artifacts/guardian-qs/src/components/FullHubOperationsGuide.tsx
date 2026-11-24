@@ -92,7 +92,10 @@ function ConsolidatedWorkflow() {
 /** Instructions only: no local requests, startup, approval or relay mutations. */
 export function FullHubOperationsGuide() {
   return <section data-testid="full-hub-operations-guide" className="space-y-6 text-sm text-slate-300">
-    <h2 className="text-xl font-semibold text-emerald-300">After installation: operate and verify the full Hub</h2>
+    <h2 className="text-xl font-semibold text-emerald-300">After Mac installation: operate and verify the full Hub</h2>
+    <p>Mac-specific commands below use Bash and macOS tools. Windows and Linux have separate
+      installation/update panels in the platform selector and the canonical operator manual.
+      Do not translate Mac migration, launchd or <code>/usr/bin/open</code> commands into another platform.</p>
     <div className="rounded-lg border border-amber-800/50 bg-amber-950/20 p-4 text-amber-200">
       These are operator instructions, not live acceptance results. Run repository commands on the
       physical Mac from the reviewed complete repository root—not from your home folder or this

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { hubInstallCommands, hubSourceRepository } from "@/lib/hubInstallationCopy";
+import { hubInstallCommands, hubSourceRepository, hubPlatformGuidance } from "@/lib/hubInstallationCopy";
 
 type Platform = "macbook" | "desktop" | "windows" | "linux";
 
@@ -10,7 +10,7 @@ const PLATFORMS: { id: Platform; label: string; sub: string }[] = [
   { id: "linux", label: "Linux", sub: "Platform-specific path" },
 ];
 
-function Cmd({ text, label }: { text: string; label: string }) {
+export function InstallationCommand({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   async function copy() {
@@ -27,7 +27,7 @@ function Cmd({ text, label }: { text: string; label: string }) {
     <div className="space-y-1">
       <p className="text-[10px] font-mono uppercase tracking-wide text-slate-500">{label}</p>
       <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
-        <code className="flex-1 break-all font-mono text-xs text-emerald-300 select-all">{text}</code>
+        <pre tabIndex={0} aria-label={label} className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-xs text-emerald-300 select-all">{text}</pre>
         <button type="button" aria-label={`Copy command: ${text}`}
           onClick={copy}
           className="rounded px-2 py-1 text-[10px] text-slate-400 hover:bg-white/10 hover:text-slate-100">
@@ -38,6 +38,7 @@ function Cmd({ text, label }: { text: string; label: string }) {
     </div>
   );
 }
+const Cmd = InstallationCommand;
 
 const RUN_NOTE = "Copy only. Run in Terminal from a complete, approved source checkout; this page does not install anything.";
 
@@ -56,7 +57,7 @@ function MacGuide() {
         Set GP_SOURCE_ROOT and GP_APPROVED_COMMIT through that procedure before copying installation commands.
         A new folder on a working Mac is not a fresh-machine installation.
       </p>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
         <section className="space-y-3 rounded-xl border border-slate-800 p-4" data-testid="install-online">
           <h4 className="text-sm font-bold text-slate-100">Online installation</h4>
           <ol className="list-decimal space-y-3 pl-5 text-xs text-slate-300">
@@ -98,42 +99,36 @@ function MacGuide() {
 }
 
 function WindowsGuide() {
-  return (
-    <div className="space-y-3" data-testid="install-windows-guide">
-      <p className="text-xs text-amber-200">
-        Windows is a separate, platform-specific path. It is not an equivalent qualified Mac full-platform release.
-        install-windows-hub.ps1 only layers Hub settings onto an existing install-windows.ps1 setup and needs an elevated PowerShell.
-      </p>
-      <p className="text-xs text-amber-200">{RUN_NOTE.replace("Terminal", "PowerShell")}</p>
-      <ol className="list-decimal space-y-3 pl-5 text-xs text-slate-300">
-        <li>Base setup first: <Cmd label="Base install" text="powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1" /></li>
-        <li>Then promote to Hub role: <Cmd label="Hub role" text="powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows-hub.ps1" /></li>
-        <li>Start: <Cmd label="Start" text="powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows-hub.ps1" /></li>
-      </ol>
-    </div>
-  );
+  return <PlatformGuide platform="windows" />;
 }
 
 function LinuxGuide() {
-  return (
-    <div className="space-y-3" data-testid="install-linux-guide">
-      <p className="text-xs text-amber-200">
-        Linux uses the generic offline setup script. It is a platform-specific path, not an equivalent qualified Mac full-platform release.
-      </p>
-      <p className="text-xs text-amber-200">{RUN_NOTE}</p>
-      <ol className="list-decimal space-y-3 pl-5 text-xs text-slate-300">
-        <li>From the source root: <Cmd label="Generic setup" text="bash scripts/offline/install.sh" /></li>
-        <li>Start the configured runtime: <Cmd label="Start" text="bash scripts/offline/start.sh" /></li>
-      </ol>
-    </div>
-  );
+  return <PlatformGuide platform="linux" />;
+}
+
+function PlatformGuide({ platform }: { platform: "windows" | "linux" }) {
+  const guide = hubPlatformGuidance[platform];
+  return <section className="min-w-0 space-y-4 text-sm text-slate-300" data-testid={`install-${platform}-guide`}>
+    <h3 className="text-lg font-semibold text-emerald-300">{guide.title}</h3>
+    <p>{guide.summary}</p>
+    <p className="rounded-lg border border-amber-800/50 bg-amber-950/20 p-4 text-amber-200">{guide.limitations}</p>
+    <p>{guide.prerequisites}</p>
+    <p className="text-amber-200">Copy only. Run each step separately after its approval gates; this page never executes commands.</p>
+    <ol className="list-decimal space-y-4 pl-5">
+      {guide.steps.map(step => <li key={step.label} className="min-w-0 space-y-2">
+        <Cmd label={step.label} text={step.command} /><p>{step.note}</p>
+      </li>)}
+    </ol>
+    <h4 className="font-semibold text-emerald-300">Update and recovery</h4>
+    <p>{guide.update}</p>
+  </section>;
 }
 
 function PiCard({ title, role, target, script, command }: {
   title: string; role: string; target: "pi1" | "pi2"; script: string; command: string;
 }) {
   return (
-    <div className="space-y-2 rounded-xl border border-slate-800 p-4" data-testid={`install-${target}`}>
+    <div className="min-w-0 space-y-2 rounded-xl border border-slate-800 p-4" data-testid={`install-${target}`}>
       <h4 className="text-sm font-bold text-slate-100">{title}</h4>
       <p className="text-xs text-slate-400">{role}</p>
       <p className="text-xs text-amber-200">Approved fresh target only, on the ARM64 Pi itself. Do not reinstall a working Pi or run this on the Mac.</p>
@@ -160,6 +155,8 @@ export function InstallationStart({ onOpenAdvanced, macFlow }: {
       <header>
         <h2 className="text-lg font-bold text-slate-100">Install Kojie Hub</h2>
         <p className="mt-1 text-xs text-slate-400">Choose the Hub hardware, then follow the numbered steps. Pi 1 and Pi 2 are enrolled and authorized independently of the Hub.</p>
+        <a href="/guardianposse-grid/field-toolkit/Guardian-Posse-Operator-Manual.html" className="mt-3 inline-block text-sm text-emerald-300 underline" download>Download the canonical operator manual · all platforms</a>
+        <p className="mt-2 text-xs text-amber-200">Windows managed execution is blocked. Select Windows for prebuilt frontend preparation and current limits. Mac commands do not apply to Windows or Linux.</p>
       </header>
       <div role="radiogroup" aria-label="Hub platform" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {PLATFORMS.map(p => (
@@ -175,7 +172,7 @@ export function InstallationStart({ onOpenAdvanced, macFlow }: {
       {platform === "linux" && <LinuxGuide />}
       <section aria-label="Pi installers" className="space-y-3">
         <h3 className="text-sm font-bold text-slate-100">Raspberry Pi installers</h3>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
           <PiCard title="Pi 1" target="pi1" script="scripts/spiderclaw-pi/sovereignpi-standalone.sh"
             command="sudo bash standalone/scripts/sovereignpi-standalone.sh --role pi1"
             role="Existing Sovereign Pi 1. Keeps its own role, enrollment and credentials; no second Mac Hub stack." />

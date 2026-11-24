@@ -616,11 +616,21 @@ Database migration/cutover requires the existing reviewed backup/recovery gates.
   an option to qualify, not evidence of installation or performance.
 - **Windows and Linux — expected installation paths:** use their existing
   platform-specific procedures, not the Mac full-platform flag. Windows starts
-  with `scripts/offline/install-windows.ps1`, followed by
-  `scripts/offline/install-windows-hub.ps1`; Linux uses the generic
+  with the approved fresh-target `scripts/offline/install-windows.ps1`.
+  `scripts/offline/prepare-windows-frontend.ps1` builds the prebuilt frontend
+  only after matching dependencies are present; it does not activate services.
+  Managed Windows start and all apply operations remain **BLOCKED** pending
+  application teardown qualification. `install-windows-hub.ps1` is an optional,
+  separately authorized network/role mutation, not a harmless mandatory step.
+  Linux uses the generic
   `scripts/offline/install.sh` and its documented distribution prerequisites.
   These paths are not asserted to have Mac full-platform parity or current
   native hardware acceptance. Never copy Mac launchd/Homebrew steps to them.
+  Use the **Cross-platform installation and updates** section in the assembled
+  `GUARDIAN_POSSE_OPERATIONS_MANUAL.md` for the same platform command copy as
+  the public page; source records are maintained in
+  `config/hub-platform-guidance.json`. Neither generic setup nor startup is a
+  qualified in-place update procedure. Preserve existing hosts and retained data.
 - **Pi 1 and Pi 2:** installation/enrollment remains role-specific; Pi 2 active
   assessments still require separate bounded campaign authorization.
 

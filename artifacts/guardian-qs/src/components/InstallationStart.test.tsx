@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { InstallationStart } from "./InstallationStart";
 import contract from "../../../../config/hub-installation-contract.json";
-import { hubInstallCommands } from "@/lib/hubInstallationCopy";
+import { hubInstallCommands, hubPlatformGuidance } from "@/lib/hubInstallationCopy";
 
 afterEach(cleanup);
 const setup = (adv = vi.fn()) => {
@@ -24,11 +24,39 @@ describe("InstallationStart", () => {
   it("switches platforms with honest limits and no remote pipe", () => {
     const { container } = render(<InstallationStart onOpenAdvanced={() => {}} />);
     fireEvent.click(screen.getByRole("radio", { name: /Windows/ }));
-    expect(screen.getByText(/install-windows-hub\.ps1/, { selector: "code" })).toBeTruthy();
+    expect(screen.getByLabelText(hubPlatformGuidance.windows.steps[2].label).textContent)
+      .toBe(hubPlatformGuidance.windows.steps[2].command);
+    expect(screen.getByTestId("install-windows-guide").textContent).toContain("all --apply operations remain BLOCKED");
     expect(screen.getByText(/not an equivalent qualified Mac/)).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: /Linux/ }));
     expect(screen.getByTestId("install-linux-guide")).toBeTruthy();
     expect(container.textContent).not.toMatch(/\|\s*(ba)?sh/);
+  });
+  it("copies exact Windows backslashes and newlines without executing commands", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    setup();
+    fireEvent.click(screen.getByRole("radio", { name: /Windows/ }));
+    const command = hubPlatformGuidance.windows.steps[2].command;
+    fireEvent.click(screen.getByRole("button", { name: `Copy command: ${command}` }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(command));
+    expect(screen.getByText("Copied")).toBeTruthy();
+    expect(command).toContain("'scripts\\offline\\prepare-windows-frontend.ps1'");
+  });
+  it("renders each platform's canonical instructions and preserved-state update limits", () => {
+    setup();
+    for (const [platform, guide] of Object.entries(hubPlatformGuidance)) {
+      fireEvent.click(screen.getByRole("radio", { name: new RegExp(platform, "i") }));
+      const section = screen.getByTestId(`install-${platform}-guide`);
+      for (const text of [guide.summary, guide.prerequisites, guide.limitations, guide.update])
+        expect(section.textContent).toContain(text);
+      for (const step of guide.steps) {
+        expect(screen.getByLabelText(step.label).textContent).toBe(step.command);
+        expect(section.textContent).toContain(step.note);
+      }
+    }
+    expect(screen.getByRole("link", { name: /canonical operator manual/ }).getAttribute("href"))
+      .toBe("/guardianposse-grid/field-toolkit/Guardian-Posse-Operator-Manual.html");
   });
   it("uses maintained role-specific Pi sources, not the legacy full-Pi-Hub download", () => {
     const { adv } = setup();
