@@ -47,6 +47,16 @@ BUILT badges.
 development offering. The requested marketing classification does not establish
 an independently verified business registration or certification.
 
+The public service catalogue may include qualified human cybersecurity risk
+and security-management advisory work, separately from software offerings.
+
+**Why:** The operator requested expansion based on the team's CISM/CRISC
+credentials, but only for services that can actually be performed.
+**How to apply:** Identify the qualified human delivery owner, actual capacity,
+customer inputs and bounded deliverables before calling an offering available.
+Do not assign credentials to AI agents, infer assessment/certification authority,
+or treat additional service categories as realized revenue or profit.
+
 Prioritize one complete, independently testable nuclear-customer workflow over
 showcasing the technology catalogue: operational data → AI-assisted analysis →
 cryptographic verification → an audit-ready deliverable.
