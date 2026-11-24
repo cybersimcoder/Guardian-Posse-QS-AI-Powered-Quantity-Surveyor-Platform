@@ -62,10 +62,10 @@ function App() {
   const configuredKey = import.meta.env.VITE_GP_AUTH_MODE === "local"
     ? undefined : import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
   const publishableKey = configuredKey
-    ? (import.meta.env.DEV ? configuredKey : publishableKeyFromHost(window.location.hostname, configuredKey))
+    ? publishableKeyFromHost(window.location.hostname, configuredKey)
     : undefined;
   // Managed preview talks directly to Clerk; the same-origin proxy exists only in production.
-  const proxyUrl = import.meta.env.DEV ? undefined : import.meta.env.VITE_CLERK_PROXY_URL;
+  const proxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
   const content = publishableKey
     ? <ClerkProvider publishableKey={publishableKey} proxyUrl={proxyUrl}>
         <CustomerClerkBridge><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter></CustomerClerkBridge>

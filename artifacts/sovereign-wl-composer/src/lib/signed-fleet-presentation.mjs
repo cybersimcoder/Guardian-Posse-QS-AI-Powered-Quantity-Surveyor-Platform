@@ -9,7 +9,8 @@ export function signedFleetSummary(nodes) {
 }
 
 export function signedReceiptStatusLabel(status) {
+  if (status === 'revoked') return 'Enrollment revoked; no active signed key';
   if (status === 'online') return 'Fresh signed receipt';
-  if (status === 'enrolled') return 'Enrolled; no verified receipt';
+  if (status === 'enrolled') return 'Enrolled; offline / no verified receipt';
   return 'Stale receipt / freshness gap';
 }

@@ -50,7 +50,7 @@ export function SignedPresence({ api }: { api: Pick<ReturnType<typeof createCust
         {state.snapshot.nodes.length === 0 ? <p className="mt-2">No signed node records are visible to this account. That does not mean Pi 1 is offline.</p> :
           <ul className="mt-2 divide-y rounded-md border px-3">{state.snapshot.nodes.map(node =>
             <li key={node.nodeId} className="break-words py-2">
-              <strong>{node.nodeId}</strong>{node.role && ` · ${node.role}`} · {node.status === 'online' ? 'Fresh at snapshot' : node.status === 'stale' ? 'Stale at snapshot' : 'Enrolled; no verified heartbeat'}
+              <strong>{node.nodeId}</strong>{node.role && ` · ${node.role}`} · {node.status === 'online' ? 'Fresh at snapshot' : node.status === 'stale' ? 'Stale at snapshot' : node.status === 'revoked' ? 'Enrollment revoked; no active signed key' : 'Enrolled; no verified heartbeat'}
               {node.lastVerifiedAt && <span className="block">Last verified: {new Date(node.lastVerifiedAt).toLocaleString()}</span>}
             </li>
           )}</ul>}

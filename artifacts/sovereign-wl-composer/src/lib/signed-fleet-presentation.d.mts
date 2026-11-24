@@ -1,5 +1,5 @@
 export type SignedFleetPresentationNode = {
-  status: 'online' | 'stale' | 'enrolled';
+  status: 'online' | 'stale' | 'enrolled' | 'revoked';
 };
 
 export function signedFleetSummary(nodes: SignedFleetPresentationNode[]): {

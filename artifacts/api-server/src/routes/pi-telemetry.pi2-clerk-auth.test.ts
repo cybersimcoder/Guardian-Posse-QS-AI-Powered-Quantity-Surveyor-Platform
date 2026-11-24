@@ -106,6 +106,65 @@ describe("Pi operator routes multi-session admin authorization", () => {
     expect(selected?.[1]).toEqual(["clerk:user_fleet_owner"]);
   });
 
+  it("accepts cookie-only Clerk signed-fleet reads and scopes every key query to that owner", async () => {
+    poolQuery.mockClear();
+    const response = await fetch(`${baseUrl}/api/telemetry/signed-fleet/mine`, {
+      headers: { "x-test-clerk-user": "user_cookie_owner" },
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    const reads = poolQuery.mock.calls.filter(([sql]) => sql.includes("FROM pi_telemetry_node_keys k"));
+    expect(reads).toHaveLength(2);
+    expect(reads.every(([, values]) => values?.[0] === "clerk:user_cookie_owner")).toBe(true);
+    expect(reads[1][0]).toContain("k.status = 'revoked'");
+    expect(reads[1][0]).toContain("NOT EXISTS");
+  });
+
+  it("preserves retained Pi 1 identity across repeated reads and labels revoked keys without writing enrollment", async () => {
+    const original = poolQuery.getMockImplementation();
+    const retained = { node_id: "sovereign-pi-1", key_id: "retained-original-key", owner_id: "clerk:user_retained",
+      verified_at: null, received_at: null, issued_at: null, receipt_hash: null, epoch_seq: null, payload: null };
+    poolQuery.mockImplementation(async (sql, params) => {
+      if (sql.includes("FROM pi_telemetry_node_keys k") && params?.[0] === "clerk:user_retained") {
+        return { rows: sql.includes("k.status = 'revoked'")
+          ? [{ node_id: "revoked-old-node", key_id: "revoked-key" }] : [retained] } as any;
+      }
+      return original ? original(sql, params) : { rows: [] };
+    });
+    poolQuery.mockClear();
+    try {
+      for (let i = 0; i < 2; i++) {
+        const response = await fetch(`${baseUrl}/api/telemetry/signed-fleet/mine`, {
+          headers: { "x-test-clerk-user": "user_retained" },
+        });
+        expect(response.status).toBe(200);
+        const value = await response.json();
+        expect(value.nodes).toEqual([
+          expect.objectContaining({ nodeId: "sovereign-pi-1", keyId: "retained-original-key", status: "enrolled" }),
+          expect.objectContaining({ nodeId: "revoked-old-node", status: "revoked", receiptHash: null }),
+        ]);
+      }
+      expect(poolQuery.mock.calls.some(([sql]) => /(?:UPDATE|DELETE FROM|INSERT INTO) pi_telemetry_node_keys/.test(sql))).toBe(false);
+    } finally { if (original) poolQuery.mockImplementation(original); }
+  });
+
+  it("keeps supported local owner scope separate and never admits anonymous or global reads", async () => {
+    poolQuery.mockClear();
+    const response = await fetch(`${baseUrl}/api/telemetry/signed-fleet/mine`, {
+      headers: { authorization: `Bearer ${platformUserToken}` },
+    });
+    expect(response.status).toBe(200);
+    const reads = poolQuery.mock.calls.filter(([sql]) => sql.includes("FROM pi_telemetry_node_keys k"));
+    expect(reads.every(([, values]) => String(values?.[0]).startsWith("platform:"))).toBe(true);
+    expect((await fetch(`${baseUrl}/api/telemetry/signed-fleet/mine`)).status).toBe(401);
+    expect((await fetch(`${baseUrl}/api/telemetry/signed-fleet/global`, {
+      headers: { "x-test-clerk-user": "user_cookie_owner" },
+    })).status).toBe(403);
+    expect((await fetch(`${baseUrl}/api/telemetry/hub-local/signed-fleet/mine`, {
+      headers: { "x-test-clerk-user": "user_cookie_owner" },
+    })).status).toBe(409);
+  });
+
   it("does not turn an email-only session or conflicting Clerk identities into fleet access", async () => {
     const { generateToken, generateClerkExchangeToken } = await import("../middleware/security.js");
     const legacy = generateToken("pi-user@example.test", true);
@@ -436,7 +495,7 @@ describe("Pi operator routes multi-session admin authorization", () => {
       const fleetQueries = poolQuery.mock.calls.filter(([sql]) =>
         sql.includes("COALESCE(k.public_node_id, k.node_id) AS node_id"));
       expect(fleetQueries.map(([, params]) => params?.[0])).toEqual([
-        null, "platform:offline-pi-super-admin",
+        null, "platform:offline-pi-super-admin", "platform:offline-pi-super-admin",
       ]);
       expect(poolQuery.mock.calls.some(([sql]) =>
         /UPDATE\s+pi_telemetry_(?:nodes|node_keys)\b/i.test(sql))).toBe(false);

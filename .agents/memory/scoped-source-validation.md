@@ -18,6 +18,27 @@ installing anything. Validate against the actual source/dependency context being
 claimed. A passing slice and passing shared-library build do not establish a full
 application build, native target build or signed-in visual acceptance.
 
+Build-dependent validation must prepare matching development outputs in the
+execution context that will consume them. Do not weaken a freshness refusal or
+reuse a historical direct-run pass as current completion evidence.
+
+**Why:** Runtime and dependency context can invalidate a historical local pass,
+and a concurrent producer can replace output bytes while a check reads them.
+
+**How to apply:** Coordinate producers with consumers, keep freshness guards
+intact, and distinguish stale outputs from checker failures. Use the package's
+declared runner. Unsigned inventories never establish signed release or hardware
+acceptance.
+
+Preserve a checker's exit-code contract through the actual command launcher.
+
+**Why:** A filtered package-manager execution collapsed a distinct stale-evidence
+status into a generic failure; stubbed-runner tests did not expose the change.
+
+**How to apply:** Test status propagation through the installed launcher before
+using return codes to authorize preparation. Missing tooling must fail explicitly,
+not become permission to rebuild or a successful freshness result.
+
 Validation must run in the workspace execution environment, not assume the
 connector sandbox shares its executable paths.
 

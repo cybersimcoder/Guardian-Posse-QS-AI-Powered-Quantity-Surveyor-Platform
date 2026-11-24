@@ -15,7 +15,7 @@
 //   (b) a clean multi-run pack → asserts the per-run + chain-walk verdict shows;
 //   (c) a tampered (non-contiguous) pack → asserts a FAILED verdict.
 
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import AuditPackVerifyPanel from "@/components/AuditPackVerifyPanel";
 import {
@@ -95,6 +95,24 @@ afterEach(() => {
 });
 
 describe("AuditPackVerifyPanel — damaged packs are refused with the contract wording", () => {
+  it("retains the exact refusal when file reading takes longer than one second", async () => {
+    const original = FileReader.prototype.readAsText;
+    const read = vi.spyOn(FileReader.prototype, "readAsText").mockImplementation(function (
+      this: FileReader, blob: Blob, encoding?: string,
+    ) {
+      setTimeout(() => original.call(this, blob, encoding), 1100);
+    });
+    try {
+      render(<AuditPackVerifyPanel />);
+      uploadJson([]);
+      const reason = await screen.findByTestId("audit-pack-refusal-reason");
+      expect(reason.textContent).toBe(packEnvelopeContractError([]));
+      expect(screen.queryByTestId("audit-pack-verdict")).toBeNull();
+    } finally {
+      read.mockRestore();
+    }
+  });
+
   // Each case is a structurally broken pack. The displayed refusal reason must
   // byte-match packEnvelopeContractError() — the exact same string the static
   // verifier shows — and no verification verdict may render.

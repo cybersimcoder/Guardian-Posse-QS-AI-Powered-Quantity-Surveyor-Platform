@@ -49,3 +49,13 @@ measurements.
 relying on reporter console output, even with `--silent=false`. Check the
 expected observation records as well as the exit status. Keep test evidence
 restricted to generated or otherwise cleared observations.
+
+An outer test timeout does not extend Testing Library's DOM-query timeout.
+
+**Why:** FileReader-driven refusal rendering could miss the default one-second
+query wait under concurrent validation despite a much longer enclosing test
+limit.
+
+**How to apply:** Give asynchronous DOM waits a realistic bounded deadline and
+retain exact result assertions. Include a deliberately delayed read rather than
+silencing failures or replacing the file-verification path with a mock result.

@@ -2253,6 +2253,20 @@ async function sendSignedFleet(
     `,
       [ownerId],
     );
+    // Retain owner-visible revocations without treating a revoked credential as
+    // live identity. A replacement active key for the same node takes precedence.
+    const revoked = ownerId === null ? [] : (await pool.query<{ node_id: string; key_id: string }>(
+      `SELECT DISTINCT ON (k.node_id)
+         COALESCE(k.public_node_id, k.node_id) AS node_id,
+         COALESCE(k.public_key_id, k.key_id) AS key_id
+       FROM pi_telemetry_node_keys k
+       WHERE k.owner_id = $1 AND k.algorithm = 'Ed25519' AND k.status = 'revoked'
+         AND NOT EXISTS (SELECT 1 FROM pi_telemetry_node_keys a
+           WHERE a.node_id = k.node_id AND a.owner_id = k.owner_id
+             AND a.algorithm = 'Ed25519' AND a.status = 'active')
+       ORDER BY k.node_id, k.created_at DESC`,
+      [ownerId],
+    )).rows;
     const capturedAt = new Date();
     res.json({
       nodes: rows.map((row) => {
@@ -2275,7 +2289,11 @@ async function sendSignedFleet(
             }
             : {}),
         };
-      }),
+      }).concat(revoked.map(row => ({
+        nodeId: row.node_id, keyId: row.key_id, role: null,
+        lastVerifiedAt: null, lastReceivedAt: null, lastIssuedAt: null,
+        receiptHash: null, epochSeq: null, payload: {}, status: "revoked",
+      }))),
       freshnessSeconds: SIGNED_FLEET_FRESHNESS_SECONDS,
       capturedAt: capturedAt.toISOString(),
       ...(hubId

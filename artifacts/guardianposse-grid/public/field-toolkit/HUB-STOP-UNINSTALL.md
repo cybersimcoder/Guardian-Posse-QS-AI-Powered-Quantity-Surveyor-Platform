@@ -6,6 +6,14 @@ The tools support the maintained Mac login service and Mac/Linux foreground
 `start.sh` supervisor. They do not implement a Windows uninstall, an arbitrary
 systemd/custom-supervisor uninstall or remote Pi shutdown.
 
+Windows has a **separate opt-in managed foreground core profile** through
+`start-windows.ps1 -Managed` and `windows-hub-control.mjs`. Use **QS-03 / QS-05**
+in the canonical Operations Manual for its exact preview, stop, data-preserving
+deactivation and acceptance boundaries. These Unix shell wrappers do not control
+that profile. The Windows controller never adopts a legacy mesh process or
+arbitrary service and has no forced-termination fallback. Both profiles keep
+physical target acceptance separate from source/fixture results.
+
 These tools are delivered in updated source/media. An older installation does
 not acquire them merely because this repository was changed. Use a reviewed,
 verified update or the self-contained lifecycle download with an explicit

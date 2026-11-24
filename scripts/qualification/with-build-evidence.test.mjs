@@ -1,0 +1,95 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+
+function fixture(t, fail = "", brokenState = false) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "validation-evidence-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, "scripts/qualification"), { recursive: true });
+  fs.mkdirSync(path.join(root, "bin"));
+  fs.copyFileSync(new URL("./with-build-evidence.sh", import.meta.url),
+    path.join(root, "scripts/qualification/with-build-evidence.sh"));
+  fs.mkdirSync(path.join(root, "artifacts/api-server/node_modules/.bin"), { recursive: true });
+  fs.writeFileSync(path.join(root, "artifacts/api-server/node_modules/.bin/tsx"), `#!/usr/bin/env bash
+set -euo pipefail
+if [[ "$EVIDENCE_TEST_BROKEN" == yes ]]; then exit 2; fi
+if [[ -f "$EVIDENCE_TEST_ROOT/ready" ]]; then exit 0; fi
+exit 10
+`, { mode: 0o700 });
+  fs.writeFileSync(path.join(root, "bin/pnpm"), `#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\\n' "$*" >> "$EVIDENCE_TEST_ROOT/commands"
+if [[ -n "$EVIDENCE_TEST_FAIL" && "$*" == *"$EVIDENCE_TEST_FAIL"* ]]; then exit 23; fi
+if [[ "$*" == "run sovereign:integrity:check" ]]; then touch "$EVIDENCE_TEST_ROOT/ready"; fi
+`, { mode: 0o700 });
+  const run = (command = 'test -f ready && echo checked >> body; sleep 0.1') => new Promise(resolve => {
+    const child = spawn("bash", ["scripts/qualification/with-build-evidence.sh", "sh", "-c",
+      command], {
+      cwd: root, env: { PATH: `${root}/bin:${process.env.PATH}`, EVIDENCE_TEST_ROOT: root,
+        EVIDENCE_TEST_FAIL: fail, EVIDENCE_TEST_BROKEN: brokenState ? "yes" : "no" },
+      stdio: "ignore",
+    });
+    child.on("error", error => resolve({ error }));
+    child.on("exit", code => resolve({ code }));
+  });
+  const commands = () => fs.existsSync(path.join(root, "commands"))
+    ? fs.readFileSync(path.join(root, "commands"), "utf8").trim().split("\n") : [];
+  return { root, run, commands };
+}
+
+test("missing evidence is prepared in producer order before the original check", async t => {
+  const h = fixture(t);
+  assert.deepEqual(await h.run(), { code: 0 });
+  assert.deepEqual(h.commands(), [
+    "--filter @guardian-posse/nucleus-sdk run build",
+    "--filter @workspace/ai-governance-evidence run build",
+    "--filter @workspace/guardian-qs run build",
+    "--filter @workspace/guardianposse-grid run build",
+    "--filter @workspace/api-server run enclave:sbom",
+    "--filter @workspace/api-server run build",
+    "run sovereign:integrity", "run sovereign:integrity:check",
+  ]);
+  assert.equal(fs.readFileSync(path.join(h.root, "body"), "utf8"), "checked\n");
+});
+
+test("fresh evidence is shared by concurrent validations without rebuilding", async t => {
+  const h = fixture(t);
+  assert.deepEqual(await Promise.all([h.run(), h.run(), h.run()]), [{ code: 0 }, { code: 0 }, { code: 0 }]);
+  assert.equal(h.commands().filter(c => c.includes("nucleus-sdk")).length, 1);
+  assert.equal(fs.readFileSync(path.join(h.root, "body"), "utf8").trim().split("\n").length, 3);
+  assert.deepEqual(await h.run(), { code: 0 });
+  assert.equal(h.commands().length, 8);
+});
+
+test("build and final inventory failures propagate and never run the check", async t => {
+  for (const fail of ["@workspace/api-server run build", "sovereign:integrity:check"]) {
+    const h = fixture(t, fail);
+    assert.deepEqual(await h.run(), { code: 23 });
+    assert.equal(fs.existsSync(path.join(h.root, "body")), false);
+    assert.equal(fs.existsSync(path.join(h.root, "ready")), false);
+  }
+});
+
+test("original check failures and evidence changes during checks are not hidden", async t => {
+  const h = fixture(t);
+  assert.deepEqual(await h.run("exit 17"), { code: 17 });
+  assert.deepEqual(await h.run("rm ready"), { code: 10 });
+  assert.equal(h.commands().filter(c => c.includes("nucleus-sdk")).length, 1);
+});
+
+test("a broken readiness tool is not interpreted as permission to rebuild", async t => {
+  const h = fixture(t, "", true);
+  assert.deepEqual(await h.run(), { code: 2 });
+  assert.deepEqual(h.commands(), []);
+  assert.equal(fs.existsSync(path.join(h.root, "body")), false);
+});
+
+test("an unavailable declared runner fails before builds or validation", async t => {
+  const h = fixture(t);
+  fs.rmSync(path.join(h.root, "artifacts/api-server/node_modules/.bin/tsx"));
+  assert.deepEqual(await h.run(), { code: 127 });
+  assert.deepEqual(h.commands(), []);
+});

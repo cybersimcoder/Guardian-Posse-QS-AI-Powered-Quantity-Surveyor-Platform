@@ -348,6 +348,7 @@ describe("Hub homepage — smoke", () => {
     expect(screen.getByTestId("hero-deployment-note").textContent).toContain("Offline capabilities depend on the installed package.");
     const nav = screen.getByRole("navigation", { name: "Guardian Posse company" });
     expect(within(nav).getAllByRole("link").map(link => link.textContent)).toEqual(["Guardian Posse Software", "About", "Services", "Nucleus · Data Centers", "Regulations", "Trust"]);
+    expect(within(nav).getByRole("link", { name: "Regulations" }).getAttribute("href")).toBe("/kojie-tools/regulations-library");
     expect(within(nav).getByRole("link", { name: "Guardian Posse — back to start" }).getAttribute("href")).toBe("/");
     expect(within(nav).getByRole("link", { name: "About" }).getAttribute("href")).toBe("/about");
     expect(screen.queryByTestId("landing-telemetry")).toBeNull();

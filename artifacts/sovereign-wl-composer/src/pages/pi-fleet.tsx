@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Activity, AlertTriangle, Check, ChevronDown, ChevronUp, Copy, Cpu,
   KeyRound, Loader2, Radio, RefreshCw, RotateCcw, Search, Server,
@@ -10,7 +10,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWorkspaceStore } from '@/lib/use-workspace';
-import { fleetIdentitySubject, sameFleetIdentity } from '@/lib/pi-fleet-identity.mjs';
+import { useCustomerSession } from '@/lib/customer-api';
+import { fleetScopeKey } from '@/lib/pi-fleet-identity.mjs';
+import { parseSignedPresence } from '@/lib/signed-fleet-read';
+import { createFleetRequest, FleetApiError } from '@/lib/fleet-request';
+import { isLocalOperatorAccessEnabled, getVerifiedLocalOperatorToken, LOCAL_OPERATOR_CHANGED_EVENT } from '@workspace/api-client-react';
 import { signedFleetSummary, signedReceiptStatusLabel } from '@/lib/signed-fleet-presentation.mjs';
 
 type Health = 'online' | 'stale' | 'dead';
@@ -70,7 +74,7 @@ type SignedNode = {
   nodeId: string;
   role: string | null;
   keyId: string;
-  status: 'online' | 'stale' | 'enrolled';
+  status: 'online' | 'stale' | 'enrolled' | 'revoked';
   lastVerifiedAt: string | null;
   lastReceivedAt: string | null;
   lastIssuedAt: string | null;
@@ -84,54 +88,33 @@ type SignedFleet = {
   freshnessSeconds: number;
 };
 
-class FleetApiError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
+function fleetReadFailure(cause: unknown) {
+  if (cause instanceof FleetApiError) {
+    if (cause.status === 401) return 'The server did not recognize a session for this source. Sign in here, or reopen the local Hub launcher for local custody.';
+    if (cause.status === 403) return 'Access denied for this account or workspace. Signing in is not workspace membership; ask the workspace owner to check access.';
+    if (cause.status === 409 || /local_hub|mac_hub/.test(cause.message)) return 'Local Hub source disconnected. Open Composer on the original Mac Hub with its retained database and local operator session; no enrollment has been changed.';
   }
+  return 'Source unavailable. Check the server connection and retry. This does not mean your account or Pi enrollment is invalid.';
 }
 
-function apiRoot() {
-  return '/api';
-}
-
-function authHeaders(): Record<string, string> {
-  const headers: Record<string, string> = { Accept: 'application/json', 'Content-Type': 'application/json' };
-  const token = localStorage.getItem('gp_token');
-  if (token) headers.Authorization = `Bearer ${token}`;
-  return headers;
-}
-
-function currentFleetIdentity() {
-  const token = localStorage.getItem('gp_token');
-  return { token, subject: fleetIdentitySubject(token) };
-}
-
-// WL's auth source is the existing gp_token, not the branding/workspace slug.
-// Storage/focus catch cross-tab switches; polling catches same-tab auth writers.
+// Local token changes invalidate presentation only. The server verifies every read.
 function subscribeAuth(onChange: () => void) {
   window.addEventListener('storage', onChange);
   window.addEventListener('focus', onChange);
+  window.addEventListener(LOCAL_OPERATOR_CHANGED_EVENT, onChange);
+  window.addEventListener('gp-auth-changed', onChange);
   const timer = window.setInterval(onChange, 500);
   return () => {
     window.removeEventListener('storage', onChange);
     window.removeEventListener('focus', onChange);
+    window.removeEventListener(LOCAL_OPERATOR_CHANGED_EVENT, onChange);
+    window.removeEventListener('gp-auth-changed', onChange);
     window.clearInterval(timer);
   };
 }
 
 function useFleetAuthToken() {
-  return useSyncExternalStore(subscribeAuth, () => localStorage.getItem('gp_token'), () => null);
-}
-
-async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${apiRoot()}${path}`, {
-    ...init,
-    credentials: 'include',
-    headers: { ...authHeaders(), ...(init?.headers ?? {}) },
-  });
-  const body = await response.json().catch(() => ({})) as T & { error?: string };
-  if (!response.ok) throw new FleetApiError(response.status, body.error ?? `HTTP ${response.status}`);
-  return body;
+  return useSyncExternalStore(subscribeAuth, () => localStorage.getItem('platform_token'), () => null);
 }
 
 function relativeTime(value: string | null) {
@@ -154,23 +137,44 @@ const commandLabels: Record<CommandType, string> = {
 };
 
 export default function PiFleetPage() {
-  const authToken = useFleetAuthToken();
-  // Remount all workspace fleet state on account changes too: no HCC snapshot,
-  // alerts or audit rows can survive a switch to another authenticated subject.
-  return <PiFleetContent key={authToken ?? 'signed-out'} authToken={authToken} />;
+  const session = useCustomerSession();
+  const localToken = useFleetAuthToken();
+  const { config } = useWorkspaceStore();
+  const local = isLocalOperatorAccessEnabled();
+  const [source, setSource] = useState<'cloud' | 'hub-local'>(local ? 'hub-local' : 'cloud');
+  const workspace = config.partnerRegistrySlug || config.workspaceSlug;
+  const subject = local ? localToken : session.isSignedIn ? session.userId : null;
+  const scope = fleetScopeKey(local ? 'platform' : 'clerk', subject,
+    JSON.stringify([workspace, config.workspaceSlug]), source, session.isLoaded);
+  // Updated during render, before effects: an old tree cannot publish late reads.
+  const current = useRef(scope);
+  current.current = scope;
+  return <PiFleetContent key={scope} authSubject={subject} local={local} source={source}
+    setSource={setSource} isCurrent={() => current.current === scope &&
+      (local ? localStorage.getItem('platform_token') === localToken : session.currentUserId() === session.userId)} />;
 }
 
-function PiFleetContent({ authToken }: { authToken: string | null }) {
+function PiFleetContent({ authSubject, local, source, setSource, isCurrent }: {
+  authSubject: string | null; local: boolean; source: 'cloud' | 'hub-local';
+  setSource: (source: 'cloud' | 'hub-local') => void; isCurrent: () => boolean;
+}) {
+  const session = useCustomerSession();
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const apiJson = createFleetRequest({ local,
+    isCurrent: () => !!authSubject && isCurrent() && mounted.current,
+    localToken: () => getVerifiedLocalOperatorToken('/api'),
+  });
   const { config, isLoaded } = useWorkspaceStore();
-  const authSubject = fleetIdentitySubject(authToken);
   const [snapshot, setSnapshot] = useState<FleetSnapshot | null>(null);
   const [signedResult, setSignedResult] = useState<{
-    identity: { subject: string | null; token: string | null };
     fleet: SignedFleet | null;
     error: string | null;
   } | null>(null);
   const [alerts, setAlerts] = useState<FleetAlert[]>([]);
   const [audit, setAudit] = useState<CommandReceipt[]>([]);
+  const [readErrors, setReadErrors] = useState<Record<string, string>>({});
+  const pending = useRef({ workspace: false, signed: false });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<FleetApiError | null>(null);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
@@ -188,12 +192,8 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
   const [copied, setCopied] = useState(false);
 
   const wlId = config.partnerRegistrySlug || config.workspaceSlug;
-  const identity = { subject: authSubject, token: authToken };
-  // Render guard is synchronous even before effects run: never show a former
-  // owner's result when the token changes but the WL slug remains the same.
-  const signedCurrent = sameFleetIdentity(signedResult?.identity ?? null, identity);
-  const signedFleet = signedCurrent ? signedResult?.fleet : null;
-  const signedFleetError = signedCurrent ? signedResult?.error : null;
+  const signedFleet = signedResult?.fleet;
+  const signedFleetError = signedResult?.error;
   const signedNodes = signedFleet?.nodes ?? [];
   const signedCounts = signedFleetSummary(signedNodes);
   const roleSignedCount = (pattern: RegExp) => signedNodes.filter((node) =>
@@ -201,67 +201,83 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
   ).length;
 
   const loadFleet = useCallback(async (quiet = false) => {
+    if (pending.current.workspace) return;
+    pending.current.workspace = true;
     if (!quiet) setLoading(true);
     try {
       const query = encodeURIComponent(wlId);
-      const [fleet, alertData, auditData] = await Promise.all([
-        apiJson<FleetSnapshot>(`/hcc/fleet?wlId=${query}`),
-        apiJson<{ alerts: FleetAlert[] }>(`/hcc/alerts?unacked=true&limit=50&wlId=${query}`),
-        apiJson<{ audit: CommandReceipt[] }>(`/hcc/audit?limit=100&wlId=${query}`),
+      async function read<T>(name: string, request: Promise<T>, accept: (value: T) => void, clear: () => void) {
+        try {
+          const value = await request;
+          if (!isCurrent() || !mounted.current) return;
+          accept(value);
+          setReadErrors(current => { const next = { ...current }; delete next[name]; return next; });
+        } catch (cause) {
+          if (!isCurrent() || !mounted.current) return;
+          clear();
+          setReadErrors(current => ({ ...current, [name]: fleetReadFailure(cause) }));
+          if (name === 'Fleet') setError(cause instanceof FleetApiError ? cause : new FleetApiError(0, 'Fleet connection unavailable'));
+        }
+      }
+      await Promise.all([
+        read('Fleet', apiJson<FleetSnapshot>(`/hcc/fleet?wlId=${query}`), fleet => {
+          setSnapshot(fleet); setError(null); setLastRefresh(new Date());
+        }, () => setSnapshot(null)),
+        read('Alerts', apiJson<{ alerts: FleetAlert[] }>(`/hcc/alerts?unacked=true&limit=50&wlId=${query}`),
+          value => setAlerts(value.alerts ?? []), () => setAlerts([])),
+        read('Audit', apiJson<{ audit: CommandReceipt[] }>(`/hcc/audit?limit=100&wlId=${query}`),
+          value => setAudit(value.audit ?? []), () => setAudit([])),
       ]);
-      setSnapshot(fleet);
-      setAlerts(alertData.alerts ?? []);
-      setAudit(auditData.audit ?? []);
-      setError(null);
-      setLastRefresh(new Date());
     } catch (cause) {
       setError(cause instanceof FleetApiError ? cause : new FleetApiError(0, 'fleet_service_unavailable'));
     } finally {
+      pending.current.workspace = false;
       setLoading(false);
     }
   }, [wlId]);
 
   const loadSignedFleet = useCallback(async () => {
-    const requestIdentity = currentFleetIdentity();
-    if (!requestIdentity.subject) {
+    if (!authSubject) {
       setSignedResult(null);
       return;
     }
+    if (pending.current.signed) return;
+    pending.current.signed = true;
     try {
-      // The backend enforces owner scope. Decoded token claims only guard UI state.
-      const fleet = await apiJson<SignedFleet>('/telemetry/signed-fleet/mine');
-      if (sameFleetIdentity(requestIdentity, currentFleetIdentity())) {
-        setSignedResult({ identity: requestIdentity, fleet, error: null });
+      const fleet = await apiJson<SignedFleet>(source === 'hub-local'
+        ? '/telemetry/hub-local/signed-fleet/mine' : '/telemetry/signed-fleet/mine');
+      parseSignedPresence(fleet);
+      if (isCurrent() && mounted.current) {
+        setSignedResult({ fleet, error: null });
       }
     } catch (cause) {
-      if (sameFleetIdentity(requestIdentity, currentFleetIdentity())) {
+      if (isCurrent() && mounted.current) {
         setSignedResult({
-          identity: requestIdentity,
           fleet: null,
-          error: cause instanceof FleetApiError && (cause.status === 401 || cause.status === 403)
-            ? 'Sign in with the Pi fleet owner account to view signed receipts.'
-            : 'Owner-scoped signed telemetry is unavailable. Try refreshing.',
+          error: fleetReadFailure(cause),
         });
       }
+    } finally {
+      pending.current.signed = false;
     }
-  }, []);
+  }, [authSubject, source]);
 
   useEffect(() => {
     // Invalidate immediately on auth change; async results from the old owner
     // cannot commit even if their HTTP response arrives later.
     setSignedResult(null);
-    if (!isLoaded || !authSubject) return;
+    if (!isLoaded || !authSubject || (!local && !session.isLoaded)) return;
     void loadSignedFleet();
     const timer = window.setInterval(() => void loadSignedFleet(), 5_000);
     return () => window.clearInterval(timer);
-  }, [isLoaded, authToken, authSubject, loadSignedFleet]);
+  }, [isLoaded, authSubject, loadSignedFleet, session.isLoaded, local]);
 
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded || !authSubject || (!local && !session.isLoaded)) { setLoading(false); return; }
     void loadFleet();
     const timer = window.setInterval(() => void loadFleet(true), 5_000);
     return () => window.clearInterval(timer);
-  }, [isLoaded, loadFleet]);
+  }, [isLoaded, loadFleet, authSubject, session.isLoaded, local]);
 
   const filteredNodes = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -339,7 +355,7 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
     window.setTimeout(() => setCopied(false), 2_000);
   }
 
-  if (!isLoaded) return null;
+  if (!isLoaded) return <div role="status" className="p-8 text-sm text-muted-foreground">Loading Composer browser session and workspace…</div>;
 
   const authFailure = error?.status === 401 || error?.status === 403;
   const operational = !!snapshot && !error;
@@ -367,6 +383,22 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
         </div>
       </div>
 
+      <Card className="mb-6"><CardContent className="p-5 space-y-3">
+        <label className="block text-sm font-semibold">Signed enrollment custody source
+          <select aria-label="Signed enrollment custody source" value={source} onChange={e => setSource(e.target.value as 'cloud' | 'hub-local')} className="ml-3 rounded border bg-background p-2">
+            <option value="cloud">Current server · owner receipts</option>
+            <option value="hub-local">Installed Mac Hub · retained enrollment</option>
+          </select>
+        </label>
+        <p className="text-sm text-muted-foreground">Pi 1 was reported enrolled on the Mac Hub. Cloud and local accounts are separate; an empty cloud result does not mean its retained local enrollment is missing. This source selector only reads; it never enrolls or rotates keys.</p>
+        {source === 'hub-local' && <p className="text-sm">Open this Composer page on the original Mac Hub using its configured local address and supported local operator session. The cloud preview cannot connect to your Mac’s local database. A missing connection does not revoke Pi 1. Do not re-enroll to repair visibility.</p>}
+        {!authSubject && <div role="alert">{!session.isLoaded ? 'Loading browser session…' : session.needsVerification ? 'Verify your Clerk email to use Composer.' : local ? 'Local operator session unavailable. Reopen the native Hub launcher.' : 'Sign in to Composer to read your owner-scoped fleet.'}
+          {!local && <Button variant="outline" onClick={() => session.openSignIn()}>Sign in to Composer</Button>}
+        </div>}
+        {!local && authSubject && <Button variant="outline" onClick={() => session.openUserProfile()}>Check Composer account</Button>}
+        <p className="text-xs text-muted-foreground">Reported role and configured products are not enrollment, recent presence, or command authority. Local signed receipt access does not grant cloud workspace membership. HCC command authority remains separately enforced.</p>
+      </CardContent></Card>
+      {Object.entries(readErrors).map(([name, message]) => <p role="alert" key={name} className="mb-3 text-sm">{name}: {message}</p>)}
       {authFailure && (
         <Card className="mb-6 border-amber-500/40 bg-amber-500/5">
           <CardContent className="p-5 flex gap-3">
@@ -374,11 +406,9 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
             <div>
                 <div className="font-semibold">Verified workspace access required</div>
               <p className="text-sm text-muted-foreground mt-1">
-                  Fleet status requires active Clerk membership in this workspace. Command dispatch, cancellation, and alert acknowledgment require the workspace superuser role.
+                  {fleetReadFailure(error)} Workspace HCC status requires active Clerk membership. Local Hub identity does not grant that membership. Command dispatch, cancellation, and alert acknowledgment require the workspace superuser role.
               </p>
-              <a href="/guardian-qs/" className="text-sm text-accent hover:underline mt-2 inline-block">
-                Sign in through Guardian QS
-              </a>
+               {!local && error?.status === 401 && <Button variant="outline" onClick={() => session.openSignIn()}>Reconnect Composer session</Button>}
             </div>
           </CardContent>
         </Card>
@@ -401,11 +431,11 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
       </p>
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
         {([
-          ['Fleet score', `${snapshot?.fleetScore ?? 0}/100`, ShieldCheck],
-          ['Registered', snapshot?.total ?? 0, Server],
-          ['Online', snapshot?.online ?? 0, Wifi],
-          ['Stale', snapshot?.stale ?? 0, AlertTriangle],
-          ['Offline', snapshot?.dead ?? 0, WifiOff],
+           ['Fleet score', snapshot ? `${snapshot.fleetScore}/100` : '—', ShieldCheck],
+           ['Registered', snapshot?.total ?? '—', Server],
+           ['Online', snapshot?.online ?? '—', Wifi],
+           ['Stale', snapshot?.stale ?? '—', AlertTriangle],
+           ['Offline', snapshot?.dead ?? '—', WifiOff],
         ] as Array<[string, string | number, LucideIcon]>).map(([label, value, Icon]) => (
           <Card key={String(label)} className="glass-panel">
             <CardContent className="p-4">
@@ -494,6 +524,7 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
               <Badge variant="success">Fresh signed receipts: {signedCounts.recent}</Badge>
               <Badge variant={signedCounts.stale > 0 ? 'warning' : 'outline'}>Stale / freshness gap: {signedCounts.stale}</Badge>
               <Badge variant="outline">Enrolled, no verified receipt: {signedCounts.enrolled}</Badge>
+              <Badge variant="outline">Revoked: {signedNodes.filter(n => n.status === 'revoked').length}</Badge>
               <span className="self-center text-muted-foreground">
                 Receipt window: {signedFleet.freshnessSeconds}s · captured {relativeTime(signedFleet.capturedAt)}
               </span>
@@ -531,7 +562,7 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
             )}
             {!signedFleet && (
               <div role="alert" className="flex flex-wrap items-center justify-between gap-3 px-3 py-4 text-sm text-muted-foreground">
-                <span>{!authSubject ? 'Sign in with the enrolled Pi fleet owner account to view signed receipts.' : signedFleetError || 'Loading owner-scoped signed telemetry…'}</span>
+                <span>{!authSubject ? 'Owner session required for this source; use the access controls above.' : signedFleetError || 'Loading owner-scoped signed telemetry…'}</span>
                 <Button variant="outline" size="sm" onClick={() => void loadSignedFleet()}>Retry owner-scoped receipts</Button>
               </div>
             )}
@@ -589,9 +620,9 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
               <Card>
                 <CardContent className="py-16 text-center">
                   <Server className="w-9 h-9 mx-auto text-muted-foreground/30 mb-3" />
-                  <div className="font-medium">{snapshot?.total ? 'No nodes match this filter' : 'No nodes enrolled in this workspace'}</div>
+                  <div className="font-medium">{!snapshot ? 'Workspace fleet not available' : snapshot.total ? 'No nodes match this filter' : 'No operational nodes returned by this workspace source'}</div>
                   <p className="text-sm text-muted-foreground mt-1">
-                    {snapshot?.total ? 'Change the filter or search query.' : 'Use Enroll / rotate to issue the first one-time node credential.'}
+                    {snapshot?.total ? 'Change the filter or search query.' : 'Check the selected source and workspace access. This is not evidence that the Mac Hub enrollment is missing; do not rotate or re-enroll to fix a connection.'}
                   </p>
                 </CardContent>
               </Card>

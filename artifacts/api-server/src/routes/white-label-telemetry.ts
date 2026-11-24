@@ -293,8 +293,12 @@ async function clerkIdentity(req: Request): Promise<{
   userId: string;
   email: string | null;
   emailVerified: boolean;
+  providerUnavailable?: boolean;
 } | null> {
-  const auth = getAuth(req);
+  // Native Hub requests may deliberately bypass optional Clerk decoration.
+  // They are not cloud workspace identities and must receive an ordinary denial.
+  let auth: ReturnType<typeof getAuth>;
+  try { auth = getAuth(req); } catch { return null; }
   // Only Clerk's verified auth context establishes the actor. User IDs copied
   // from arbitrary session claims are not a fallback identity source.
   const userId = auth.userId;
@@ -308,7 +312,7 @@ async function clerkIdentity(req: Request): Promise<{
     const email = emailVerified ? primary?.emailAddress?.trim().toLowerCase() ?? null : null;
     return { userId, email, emailVerified };
   } catch {
-    return { userId, email: null, emailVerified: false };
+    return { userId, email: null, emailVerified: false, providerUnavailable: true };
   }
 }
 
@@ -337,6 +341,10 @@ async function authorizeWorkspace(
   const identity = await clerkIdentity(req);
   if (!identity) {
     res.status(401).json({ error: "authentication_required" });
+    return null;
+  }
+  if (identity.providerUnavailable) {
+    res.status(503).json({ error: "workspace_identity_service_unavailable" });
     return null;
   }
 

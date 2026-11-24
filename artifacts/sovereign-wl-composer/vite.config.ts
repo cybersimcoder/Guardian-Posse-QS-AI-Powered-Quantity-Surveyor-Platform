@@ -31,10 +31,13 @@ if (!basePath) {
   );
 }
 
-export default defineConfig({
+export default defineConfig(async ({ command }) => ({
   base: basePath,
   publicDir: pilot ? false : undefined,
   define: {
+    // A hosted production proxy setting can be inherited by the workspace.
+    // The API's proxy is production-only; dev must load Clerk directly.
+    ...(command === 'serve' ? { 'import.meta.env.VITE_CLERK_PROXY_URL': JSON.stringify('') } : {}),
     ...(pilot ? { 'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify('') } : {}),
     'import.meta.env.VITE_GP_WL_PILOT_BUILD': JSON.stringify(pilot),
     'import.meta.env.VITE_GP_GUARDIAN_PORT': JSON.stringify(process.env.VITE_GP_GUARDIAN_PORT ?? '5173'),
@@ -101,4 +104,4 @@ export default defineConfig({
     host: '0.0.0.0',
     allowedHosts: true,
   },
-});
+}));

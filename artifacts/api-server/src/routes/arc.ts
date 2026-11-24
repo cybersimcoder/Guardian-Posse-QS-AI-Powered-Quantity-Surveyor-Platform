@@ -21,6 +21,8 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pool } from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
+import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
+import { requireWorkspaceAccess } from "./white-label-telemetry.js";
 
 const router = Router();
 const __filename = fileURLToPath(import.meta.url);
@@ -159,7 +161,7 @@ router.get("/arc/node-cert", (_req: Request, res: Response) => {
 //   Rotation (forceReenroll:true) unconditionally overwrites the existing secret
 //   and is subject to the same requireAdmin gate — making it an auditable,
 //   explicitly privileged operation.
-router.post("/arc/enroll", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+router.post("/arc/enroll", requireClerkAdminOrLegacyAuth, requireAdmin, async (req: Request, res: Response) => {
   const body    = req.body as Record<string, unknown>;
   const nodeId  = String(body?.nodeId ?? "").trim();
   const safeNode = nodeId.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 64);
@@ -173,6 +175,12 @@ router.post("/arc/enroll", requireAuth, requireAdmin, async (req: Request, res: 
   }
 
   const forceReenroll = body?.forceReenroll === true;
+  if (body?.wlId !== undefined) {
+    if (wlId === "unset") return res.status(400).json({ ok: false, error: "valid_workspace_required" });
+    const access = await requireWorkspaceAccess(req, res, wlId);
+    if (!access) return;
+    if (access.role !== "superuser") return res.status(403).json({ ok: false, error: "workspace_superuser_required_for_enrollment" });
+  }
 
   // Generate the new secret BEFORE touching the DB.  The UPSERT below decides
   // atomically (under a row lock) whether this new secret is stored or discarded.
@@ -194,6 +202,7 @@ router.post("/arc/enroll", requireAuth, requireAdmin, async (req: Request, res: 
            arc_hmac_secret = EXCLUDED.arc_hmac_secret,
             last_check_at   = EXCLUDED.last_check_at,
             wl_id           = EXCLUDED.wl_id
+         WHERE wup_node_states.wl_id IS NOT DISTINCT FROM EXCLUDED.wl_id
          RETURNING arc_hmac_secret`
       : `INSERT INTO wup_node_states
            (node_id, arc_hmac_secret, last_check_at, wl_id, current_version)
@@ -202,6 +211,7 @@ router.post("/arc/enroll", requireAuth, requireAdmin, async (req: Request, res: 
            arc_hmac_secret = COALESCE(wup_node_states.arc_hmac_secret, EXCLUDED.arc_hmac_secret),
             last_check_at   = EXCLUDED.last_check_at,
             wl_id           = EXCLUDED.wl_id
+         WHERE wup_node_states.wl_id IS NOT DISTINCT FROM EXCLUDED.wl_id
          RETURNING arc_hmac_secret`;
 
     result = await pool.query(sql, [safeNode, nodeArcSecret, wlId]) as typeof result;
@@ -215,7 +225,14 @@ router.post("/arc/enroll", requireAuth, requireAdmin, async (req: Request, res: 
   // If COALESCE preserved a pre-existing secret (≠ the one we generated), this
   // node was already enrolled.  Reject so the caller knows to use forceReenroll.
   const returnedSecret = (result.rows[0]?.arc_hmac_secret as string | undefined) ?? null;
-  if (!forceReenroll && returnedSecret && returnedSecret !== nodeArcSecret) {
+  if (!returnedSecret) {
+    return res.status(409).json({
+      ok: false,
+      error: "Enrollment unchanged: workspace custody conflicts with the requested binding. Verify the original source; credential rotation cannot change workspace custody.",
+      nodeId: safeNode,
+    });
+  }
+  if (!forceReenroll && returnedSecret !== nodeArcSecret) {
     return res.status(409).json({
       ok:    false,
       error: "Node already enrolled. Pass forceReenroll:true to rotate (requires admin authorization).",

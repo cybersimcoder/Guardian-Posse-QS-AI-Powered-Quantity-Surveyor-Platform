@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fleetIdentitySubject } from '../src/lib/pi-fleet-identity.mjs';
+import { fleetScopeKey } from '../src/lib/pi-fleet-identity.mjs';
 import { signedFleetSummary, signedReceiptStatusLabel } from '../src/lib/signed-fleet-presentation.mjs';
 
 const artifactRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,6 +19,7 @@ assert(existsSync(pagePath), 'the routed Pi Fleet page is missing');
 
 const appSource = readFileSync(appPath, 'utf8');
 const pageSource = readFileSync(pagePath, 'utf8');
+const requestSource = readFileSync(join(artifactRoot, 'src', 'lib', 'fleet-request.ts'), 'utf8');
 const hccPollSource = readFileSync(join(artifactRoot, '..', '..', 'scripts', 'offline', 'hcc-poll.sh'), 'utf8');
 
 assert(
@@ -42,14 +43,16 @@ assert(
   'the page no longer exposes governed ARC enrollment',
 );
 assert(
-  pageSource.includes("apiJson<SignedFleet>('/telemetry/signed-fleet/mine')"),
+  pageSource.includes("'/telemetry/signed-fleet/mine'") && pageSource.includes("'/telemetry/hub-local/signed-fleet/mine'"),
   'signed visibility must use the owner-scoped endpoint through authenticated apiJson',
 );
 assert(
-  pageSource.includes('sameFleetIdentity(requestIdentity, currentFleetIdentity())') &&
+  pageSource.includes('current.current === scope') &&
   pageSource.includes('setSignedResult(null)') &&
   pageSource.includes('useSyncExternalStore(subscribeAuth') &&
-  pageSource.includes("<PiFleetContent key={authToken ?? 'signed-out'}"),
+  pageSource.includes('<PiFleetContent key={scope}') &&
+  requestSource.includes("credentials: options.local ? 'omit' : 'include'") &&
+  !pageSource.includes('session.getToken') && !pageSource.includes('fleetIdentitySubject'),
   'account changes must clear and gate old in-flight signed results',
 );
 assert(
@@ -95,15 +98,11 @@ assert(
 );
 assert(signedReceiptStatusLabel('online') === 'Fresh signed receipt', 'fresh UI label is incorrect');
 assert(signedReceiptStatusLabel('stale') === 'Stale receipt / freshness gap', 'stale UI label is incorrect');
-assert(signedReceiptStatusLabel('enrolled') === 'Enrolled; no verified receipt', 'enrollment UI label is incorrect');
-const signedToken = (claims) => `header.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.signature`;
+assert(signedReceiptStatusLabel('enrolled') === 'Enrolled; offline / no verified receipt', 'enrollment UI label is incorrect');
+assert(signedReceiptStatusLabel('revoked').includes('revoked'), 'revocations must be explicit');
 assert(
-  fleetIdentitySubject(signedToken({ source: 'clerk', clerkUserId: 'user_owner_123' })) === 'clerk:user_owner_123',
-  'signed-fleet presentation should key Clerk sessions to their immutable subject',
-);
-assert(
-  fleetIdentitySubject(signedToken({ source: 'clerk', clerkUserId: 'owner@example.test' })) === null,
-  'email claims must not be treated as stable owner subjects',
+  fleetScopeKey('clerk', 'user_a', 'workspace', 'cloud', true) !== fleetScopeKey('platform', 'user_a', 'workspace', 'cloud', true),
+  'local and Clerk identities must remain separate',
 );
 const navigationSource = readFileSync(join(artifactRoot, 'src', 'lib', 'production-navigation.ts'), 'utf8');
 assert(
