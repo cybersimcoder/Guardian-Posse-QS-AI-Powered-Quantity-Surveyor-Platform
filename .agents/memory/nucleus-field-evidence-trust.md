@@ -5,6 +5,17 @@ description: Durable trust and crash-recovery rules for signed Nucleus field rec
 
 Production Nucleus field evidence requires administrator-enrolled Ed25519 public keys, retained historical credential records, and separate monotonic heartbeat and receipt streams. A sequence retry is safe only when it exactly matches the previously accepted signed event; altered sequence reuse must fail.
 
+Canonical stream membership must not substitute for authenticating the exact
+historical rows returned to an evidence reader.
+
+**Why:** A separately loaded approval or result can differ from the bytes checked
+by an earlier chain traversal. A valid stream ID list does not authenticate those
+later row values.
+
+**How to apply:** Verify each returned canonical row's keyed integrity as well as
+the full stream and exact job/admission/result bindings. Keep historical
+authentication separate from current execution authority.
+
 ## Requested Pi 1 encoder placement
 
 The user wants the production encoder on Sovereign Pi 1 whenever it is active,
