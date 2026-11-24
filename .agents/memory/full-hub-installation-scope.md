@@ -209,3 +209,20 @@ and recovery information, with complete catalogue coverage and source identity.
 Never imply a proposed product has qualified installation media. Site-specific
 authority, addresses and credentials cannot be invented to fill a workbook.
 Verify page-text coverage and exact source command preservation before delivery.
+
+## Cross-platform operator entry points
+
+Customer installation packaging should include desktop entry points and locally
+available QuickStart, stop and uninstall guidance for Mac, Windows and Linux,
+with product-specific starts for Jacob, SpiderClaw, white-label and other
+installed tools. This is the requested packaging direction, not evidence that
+every platform or product is qualified.
+
+**Why:** The operator raised this requirement before testing Windows and asked
+to review the lifecycle logic first.
+
+**How to apply:** Reuse the canonical operator manual, tailor instructions to
+the actual installed profile and verified runtime, and distinguish opening a
+window, starting services, stopping them, data-preserving deactivation and
+permanent deletion. Never expose a shortcut as evidence of product activation
+or substitute Mac lifecycle commands for a missing Windows implementation.
