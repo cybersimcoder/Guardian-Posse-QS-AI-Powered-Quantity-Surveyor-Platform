@@ -110,6 +110,28 @@ receipt lookup. The reporter resumes **kojie.works** afterward; a fresh
 If anything is blocked or unconfirmed, retain the evidence and do not rerun,
 delete queued packets or change the configuration to force success.
 
+### Pi 2 maintenance readback reported on 2026-11-24
+
+The operator returned a successful transient-unit exit (`0/SUCCESS`, runtime
+1.560 seconds). Final readback showed all three services active/running:
+the pentest and companion process IDs remained 1494 and 1498, while the resumed
+fleet reporter had process ID 8759. The reported public-key fingerprint was
+unchanged.
+
+The final identity readback reported receipt
+`dd1e1cabc1161a9887f6ac6e7238f64501dc1c16af7512db8b0612ea00c64bf2`.
+An independent read-only production lookup found this exact node/key receipt at
+sequence `30207`, issued `2026-11-24T23:34:30.791Z`, verified
+`2026-11-24T23:34:31.645Z`, accepted and marked `verified`, without an owner
+binding. This lookup did not independently reverify the signature.
+
+**The first probe JSON block was omitted from the pasted output.** Obtain its
+status, destination and receipt hash without rerunning the test. Because the
+legacy reporter resumes before `identity-status`, the latter can show a later
+legacy-host heartbeat instead of the one-receipt probe. Do not equate the hash
+above with guardianposse.com admission until it is paired with the actual probe
+result. Permanent migration and owner-scoped admission remain unverified.
+
 ## Ordered cutover gates
 
 1. **Keep existing reporting running.** Preserve all legacy domains, API paths,
