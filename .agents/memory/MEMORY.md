@@ -117,6 +117,7 @@
 - [MINT home-network product boundary](mint-home-network-product-boundary.md) — first Pi 5 candidate stays pilot-only until signed release and clean-hardware qualification gates pass.
 - [Perplexity Computer authorization boundary](perplexity-computer-authorization-boundary.md) — Agent API credentials do not grant Computer MCP access; require separate user OAuth before automated handoff.
 - [Guardian Posse SDVOSB status provenance](guardian-posse-sdvosb-status.md) — user confirmed current certified/verified SDVOSB status; no independent certification record was inspected.
+- [Public credential and TV claims](public-milestone-claims.md) — an exam pass is not an issued CCP badge; distinguish the producer’s episode listing from segment and affiliate evidence.
 - [BFS co-brand and recruiting scope](bfs-cobrand-recruiting-scope.md) — guide reference deleted; preserve approved artwork, recruiting-only navigation and explicit customer logo changes.
 - [Public landing telemetry](public-landing-telemetry-boundary.md) — real public metadata only; retain source/freshness and distinguish HTTP signals, committed receipts, task context and unsigned checksums.
 - [Public RTOS timing admission](rtos-public-timing-admission-boundary.md) — independently approved signed reports are not clock attestation, WCET qualification or execution authority.

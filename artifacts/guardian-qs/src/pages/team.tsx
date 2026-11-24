@@ -1,4 +1,5 @@
 import SiteMeta from "@/components/SiteMeta";
+import { CCP_EXAM_LABEL } from "@/components/home/CompanyMilestones";
 
 const bg = "#080b0d";
 const card = "#0f1316";
@@ -41,6 +42,7 @@ const TEAM: Member[] = [
     personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
     highlights: [
       { metric: "Founder", detail: "Founder & Managing Partner of Guardian Posse, LLC" },
+      { metric: "CCP", detail: CCP_EXAM_LABEL },
       { metric: "28", detail: "filed inventions — VeriGate, Verified Legal AI, Talent Scout, AutoSpec, formal proofs" },
       { metric: "16-yr", detail: "military veteran — video production & weapon systems video" },
     ],

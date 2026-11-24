@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { resolveHubUrl } from "@/lib/hubUrl";
 import { PRODUCTS, QUICK, SERVICES, TEAM } from "@/components/about/aboutData";
+import { CompanyMilestoneDetails } from "@/components/home/CompanyMilestones";
 import "@/components/about/about.css";
 
 type Product = "kojie" | "autospec" | "guardian-qs";
@@ -46,6 +47,8 @@ export function AboutPage({
           </nav>
         </div>
       </header>
+
+      <CompanyMilestoneDetails />
 
       <section className="gpq-light" aria-labelledby="gpq-eco">
         <div className="gpq-wrap">

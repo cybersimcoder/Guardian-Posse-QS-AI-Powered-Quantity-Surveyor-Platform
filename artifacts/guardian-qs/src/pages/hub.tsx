@@ -20,6 +20,7 @@ import GpStackModal from "@/components/GpStackModal";
 import AiGovernanceMap from "@/components/AiGovernanceMap";
 import { EcosystemDirectory } from "@/components/home/EcosystemDirectory";
 import { StartHere } from "@/components/home/StartHere";
+import { CompanyMilestoneStrip } from "@/components/home/CompanyMilestones";
 import { getApiBase } from "@/lib/api";
 import { START_PROJECT_HREF, rememberStartProjectIntent } from "@/lib/startProjectIntent";
 import { resolveHubUrl } from "@/lib/hubUrl";
@@ -1352,6 +1353,8 @@ export default function Hub() {
           </nav>
         </div>
       </section>
+
+      <CompanyMilestoneStrip />
 
       <section className="gp-forest-panel gp-nuclear-brand relative z-[1] border-b border-[color:var(--gp-nuclear-rule)]" data-testid="home-project-path">
         <div className="qs-landing-inner py-12">

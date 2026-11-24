@@ -31,6 +31,15 @@ async function getComponent() {
 }
 
 describe("AboutPage (about-content) — static smoke", () => {
+  it("separates the media feature, individual exam milestone and advisory roadmap", async () => {
+    const Cmp = await getComponent();
+    render(<Cmp activeProduct="guardian-qs" />);
+    expect(document.getElementById("company-milestones")).toBeTruthy();
+    expect(screen.getByTestId("card-tv-feature").textContent).toContain("Bloomberg Television");
+    expect(screen.getByTestId("card-tv-feature").textContent).not.toContain("Fox Business");
+    expect(screen.getByTestId("card-ccp-exam").textContent).toContain("not CMMC certification for Guardian Posse");
+    expect(screen.getByTestId("card-jacob-cmmc-roadmap").textContent).toContain("not completed training");
+  });
   it("renders without throwing with activeProduct='guardian-qs'", async () => {
     const Cmp = await getComponent();
     expect(() => render(<Cmp activeProduct="guardian-qs" />)).not.toThrow();

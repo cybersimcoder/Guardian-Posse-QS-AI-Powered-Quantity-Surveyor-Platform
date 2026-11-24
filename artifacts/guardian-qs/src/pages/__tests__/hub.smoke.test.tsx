@@ -160,6 +160,12 @@ afterEach(() => {
 });
 
 describe("Hub homepage — smoke", () => {
+  it("links the television feature and clearly labels the CCP exam milestone", () => {
+    render(<HubHarness />);
+    expect(screen.getByTestId("link-discoveries-today").getAttribute("href")).toBe("https://discoveriestoday.com/10-24-26/");
+    expect(screen.getByTestId("link-company-milestones").getAttribute("href")).toMatch(/\/about#company-milestones$/);
+    expect(screen.getByTestId("link-company-milestones").textContent).toContain("CMMC CCP exam passed");
+  });
   it("explains every ecosystem destination and retains the existing routes", () => {
     render(<HubHarness />);
     expect(screen.getByTestId("hero-ecosystem-positioning").textContent).toContain("Nuclear operators · DOE contractors · Engineering teams");
