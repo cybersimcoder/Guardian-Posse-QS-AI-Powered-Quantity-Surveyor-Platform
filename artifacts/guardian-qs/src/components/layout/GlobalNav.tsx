@@ -123,9 +123,7 @@ const DEPLOY_MENU: DropdownMenuDef = {
       label: "Observe current systems",
       items: [
         { name: "Hub & Edge Overview",         path: "/sovereign-hub",             icon: Layers },
-        { name: "Mac Hub Readiness & Telemetry", path: "/mac-hub-readiness",        icon: Cpu },
         { name: "Pi Fleet Telemetry",          path: "/pi-telemetry",              icon: Signal },
-        { name: "Governance & Compression",    path: "/hub-governance",            icon: Activity },
       ],
     },
     {

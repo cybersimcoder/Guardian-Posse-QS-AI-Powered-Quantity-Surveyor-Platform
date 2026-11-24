@@ -31,3 +31,15 @@ menus and requested a deliberate pairing consistent with the landing heading.
 
 **How to apply:** Cover desktop, mobile, portaled dropdowns and standalone
 calculator menus. Keep readability and actual route behavior unchanged.
+
+Keep **Governance & Compression** and **Mac Hub Readiness & Telemetry** out of
+the Edge Control Center dropdown, while retaining their underlying pages.
+Provide a direct **Edge Control Center** entry beside the QS landing's Pi/Hub
+topology graphic.
+
+**Why:** The operator explicitly requested a simpler dropdown and a direct
+landing-page entry at the diagram.
+
+**How to apply:** Preserve operational routes, data and authority checks; this
+is a navigation change, not removal of governance, compression or readiness
+functionality.

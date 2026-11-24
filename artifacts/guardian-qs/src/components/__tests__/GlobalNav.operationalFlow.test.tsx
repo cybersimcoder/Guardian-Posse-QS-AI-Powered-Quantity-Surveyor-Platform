@@ -40,8 +40,6 @@ describe("GlobalNav — operational flow curation", () => {
   it("retains the direct operational entry points that replace removed duplicates", () => {
     for (const retainedEntry of [
       "NRC Compliance Review",
-      "Mac Hub Readiness & Telemetry",
-      "Governance & Compression",
       "Start Secure Video Call",
       "Pi Fleet Telemetry",
       "Package Installer",
@@ -97,7 +95,9 @@ describe("GlobalNav — operational flow curation", () => {
   it("keeps Edge Control Center focused on observation and governed installation", () => {
     const deploy = navSource.slice(navSource.indexOf("const DEPLOY_MENU:"), navSource.indexOf("const SECURE_COMMS_MENU:"));
     expect(deploy).toContain('label: "Edge Control Center"');
-    expect(deploy).toContain('path: "/mac-hub-readiness"');
+    expect(deploy).not.toContain('path: "/mac-hub-readiness"');
+    expect(deploy).not.toContain('path: "/hub-governance"');
+    expect(deploy).toContain('path: "/sovereign-hub"');
     expect(deploy).toContain('path: "/pi-telemetry"');
     expect(deploy).toContain('path: "/sovereign-package-install"');
     expect(navSource).not.toContain("ROBOT_GOVERNANCE_GROUPS");

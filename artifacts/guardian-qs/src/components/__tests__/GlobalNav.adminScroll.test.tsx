@@ -132,6 +132,8 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     // Dropdown trigger buttons (all menus including admin-only ones)
     const buttonLabels = [
       /Edge Control Center/i,
+      /^Cybersecurity$/i,
+      /^Laser & Photonics$/i,
       /Nuclear/i,
       /Secure Comms/i,
       /Apps/i,
@@ -145,7 +147,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
         `Expected a button matching ${label}`
       ).toBeTruthy();
     }
-    for (const removed of [/^Project Management$/i, /^Robot Governance$/i, /^SpiderClaw$/i, /^Cybersecurity$/i]) {
+    for (const removed of [/^Project Management$/i, /^Robot Governance$/i, /^SpiderClaw$/i]) {
       expect(screen.queryByRole("button", { name: removed })).toBeNull();
     }
   });
@@ -207,10 +209,12 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
       fireEvent.click(screen.getByRole("button", { name: /Edge Control Center/i }));
     });
 
-    for (const name of ["Hub & Edge Overview", "Mac Hub Readiness & Telemetry",
-      "Pi Fleet Telemetry", "Governance & Compression", "Package Installer", "Customer Installation & Receipts"]) {
+    for (const name of ["Hub & Edge Overview",
+      "Pi Fleet Telemetry", "Package Installer", "Customer Installation & Receipts"]) {
       expect(screen.getByRole("link", { name: new RegExp(name) })).toBeTruthy();
     }
+    expect(screen.queryByRole("link", { name: /Mac Hub Readiness/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Governance & Compression/i })).toBeNull();
     expect(screen.getByRole("link", { name: /Customer Installation & Receipts/ }).getAttribute("href"))
       .toContain("/sovereign-wl-composer/setup");
     expect(screen.queryByText(/1 · Download Governance SDK/i)).toBeNull();
