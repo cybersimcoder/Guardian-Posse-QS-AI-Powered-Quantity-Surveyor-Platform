@@ -229,6 +229,21 @@ for signing if this recurs. Preserve operator-confirmed app login separately
 from missing automation authentication and downstream business-operation
 acceptance. Never transfer its credentials into this workspace.
 
+Recover surviving browser tabs before replacing an apparently lost Google
+session. Treat Console sign-in, Cloud Shell CLI authentication and VM SSH
+authorization as separate observations.
+
+**Why:** A stale sign-in tab coexisted with an authenticated Console/Cloud Shell
+tab. The surviving terminal initially had no authenticated CLI account; even
+after operator-completed CLI login and a verified POSIX profile, the existing
+SSH key path remained blocked.
+
+**How to apply:** Inspect existing tabs after handback before creating a fresh
+context. Check bounded CLI account status without reading credentials. A null
+nested projection does not prove absence: inspect the allowlisted parent array
+before inferring missing identity. Never infer VM access from Google sign-in
+or repair it by silently registering keys or expanding permissions.
+
 Cloud Shell connection loss does not establish that an already-started upgrade
 failed or stopped.
 

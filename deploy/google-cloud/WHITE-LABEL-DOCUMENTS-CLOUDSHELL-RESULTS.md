@@ -39,18 +39,47 @@ earlier operator-supplied inventory:
   Login profile or authorized POSIX account exists. The unfinished input was
   cancelled and the terminal left at an idle prompt.
 
-The helper used the existing Cloud Shell Unix login by default. That login is
-not necessarily the authorized VM login. Confirm the intended existing VM SSH
-username before choosing any access repair; do not guess identities, register
-keys or grant roles just to bypass this failure.
+The helper initially used the existing Cloud Shell Unix login by default. That
+login is not necessarily the authorized VM login.
+
+## Authorization recovery and verified login follow-up
+
+- Recovered a surviving Console/Cloud Shell tab rather than relying on a stale
+  sign-in tab. Console sign-in alone did not establish CLI authentication:
+  the CLI account list completed successfully with an empty array.
+- The operator completed the standard Cloud Shell CLI sign-in flow directly
+  in the browser/terminal. A subsequent bounded account-list read returned one
+  ACTIVE account matching the signed-in operator.
+- A narrow OS Login projection returned `null` with exit 0. A subsequent
+  array-level projection established one top-level `posixAccounts` entry:
+  a primary LINUX account with an existing Unix username. The null projection
+  was not evidence that the account was absent.
+- Reverified helper checksums and the exact VM instance ID, name, zone and
+  RUNNING state before using the observed username with the existing key,
+  strict host-key checking and IAP transport.
+- The first host-read wrapper failed while saving because it passed a string
+  rather than a Path to the report writer. Its SSH outcome was not retained
+  and remains unknown. A replacement bounded host read printed and saved its
+  outcome: `status: blocked`, `reason: command_failed`, `exit_code: 255`.
+- Replacement observation: `~/wl-host-obs.1CGpPj/host.json`. The wrapper exited
+  0 after saving; that is **not** a successful SSH or host observation.
+- The original inventory report was not overwritten, and the provider
+  inventory was not restarted. No host capacity or scanner data was obtained.
+
+CLI authentication and an existing POSIX login are now established, but the
+existing-key SSH path remains blocked. The latest exit 255 alone does not
+identify authentication, IAP, host trust or another transport cause. Do not
+reuse the earlier default-login diagnostic as proof of this attempt's cause,
+guess another identity, register keys or grant roles to bypass the failure.
 
 ## What did not change
 
-No pilot restart, package installation, new bucket/database/account, IAM or SSH
+No pilot restart, package installation, new bucket/database/cloud account, IAM or SSH
 metadata update, host-key replacement, ingress/DNS change, application signing,
 release transfer or deployment occurred. No credentials were copied into this
-repository. Ordinary Cloud Shell files and provider/SSH audit events may have
-been created.
+repository. Operator-completed CLI sign-in updated authentication state within
+Cloud Shell; ordinary local files and provider/SSH audit events may have been
+created.
 
 Host free capacity, scanner readiness, runtime/service readback, all-in costs,
 production owner/MFA, trusted release signing and actual browser/GCS,
