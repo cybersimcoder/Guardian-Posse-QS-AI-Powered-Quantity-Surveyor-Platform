@@ -398,7 +398,7 @@ function KojieServices() {
     <ServicesOverview contactHref="/guardianposse-grid/contact" softwareHref="/products" /></>;
 }
 function KojieNucleus() {
-  return <><SiteMeta title="Nucleus for Data Centers | Guardian Posse Software" description="Move less data. Prove the savings before you scale. Evaluate storage and transfer workloads with exact restoration where supported, counted delivery overhead and a customer-input business case." path="/nucleus" />
+  return <><SiteMeta title="Nucleus for Data Centers | Guardian Posse Software" description="Guardian Posse’s NC2 lossless data codec. Explore the interactive PCM Testbed, byte-exact restoration and storage and transfer workload evaluation." path="/nucleus" />
     <NucleusOverview detailHref="/sovereign-wl-composer/launch" integrityHref="/sovereign-wl-composer/nucleus-verigate" /></>;
 }
 function KojieEvidence() {

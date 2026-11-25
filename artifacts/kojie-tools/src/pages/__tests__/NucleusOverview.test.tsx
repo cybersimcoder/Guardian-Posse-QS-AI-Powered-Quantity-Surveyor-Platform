@@ -13,16 +13,20 @@ describe("public Nucleus offer", () => {
     rerender(<CompanyNav base="" compact current="/nucleus" />);
     expect(screen.getByRole("link", { name: "Nucleus · Data Centers" }).getAttribute("href")).toBe("/nucleus");
   });
-  it("offers an honest data-center pitch, contextual inquiry and unmeasured definitions", () => {
-    render(<NucleusOverview detailHref="/sovereign-wl-composer/launch" integrityHref="/sovereign-wl-composer/nucleus-verigate" />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Move less data. Prove the savings before you scale.");
+  it("features the selected Grid testbed without claiming a live customer feed", () => {
+    const { container } = render(<NucleusOverview detailHref="/sovereign-wl-composer/launch" integrityHref="/sovereign-wl-composer/nucleus-verigate" />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Move less data. Keep every byte.");
     expect(screen.getByText("Nucleus for Data Centers")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Open the interactive testbed/ }).getAttribute("href")).toBe("/guardianposse-grid/pcm-testbed");
+    expect(screen.getByTestId("nucleus-testbed-feature").textContent).toMatch(/Test fixtures and simulated state—not a live customer-data feed or an NC2 file benchmark/);
+    expect(container.querySelector("details")?.open).toBe(false);
+    expect([...container.querySelectorAll("p")].every(p => p.closest("details"))).toBe(true);
     const inquiry = screen.getByRole("link", { name: "Request a workload evaluation" }).getAttribute("href")!;
     expect(inquiry).toMatch(/^mailto:kojie@guardianposse.com\?/);
     const params = new URLSearchParams(inquiry.split("?")[1]);
     expect(params.get("subject")).toBe("Nucleus for Data Centers workload evaluation");
     expect(params.get("body")).toContain("do not include CUI");
-    expect(screen.getByRole("link", { name: /Read the technical specification/ }).getAttribute("href")).toBe("#nucleus-spec");
+    expect(container.querySelector('[data-testid="link-technical-spec"]')?.getAttribute("href")).toBe("#nucleus-spec");
     expect(document.getElementById("nucleus-spec")).toBeTruthy();
     expect(screen.getAllByText("Not yet measured")).toHaveLength(6);
     expect(screen.getByTestId("metric-delivered-bytes").textContent).toMatch(/decoder.*Codebook/);
@@ -34,9 +38,9 @@ describe("public Nucleus offer", () => {
     render(<NucleusOverview detailHref="/sovereign-wl-composer/launch" integrityHref="/sovereign-wl-composer/nucleus-verigate" />);
     expect(screen.getByRole("link", { name: /Open the Nucleus workspace/ }).getAttribute("href")).toBe("/sovereign-wl-composer/launch");
     expect(screen.getByRole("link", { name: /Discuss licensing/ }).getAttribute("href")).toBe("/guardianposse-grid/contact");
-    expect(screen.getByRole("link", { name: /data-path tooling/ }).getAttribute("href")).toBe("/network-nucleus");
+    expect(document.querySelector('a[href="/network-nucleus"]')).toBeTruthy();
     expect(screen.getByRole("link", { name: /integrity evaluation/ }).getAttribute("href")).toBe("/sovereign-wl-composer/nucleus-verigate");
-    expect(screen.getByText(/Node 20\+/)).toBeTruthy();
+    expect(screen.getAllByText(/Node 20\+/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Full Codebook evaluation binds/)).toBeTruthy();
     expect(document.body.textContent).toMatch(/30 dB/);
     expect(document.body.textContent).toMatch(/not encryption/);

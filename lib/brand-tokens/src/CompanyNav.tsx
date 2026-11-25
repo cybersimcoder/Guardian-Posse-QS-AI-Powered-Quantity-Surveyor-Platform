@@ -64,12 +64,69 @@ const DC_PATH: [string, string][] = [
 ];
 
 export function NucleusOverview({ detailHref, detailLabel = "Open the Nucleus workspace", integrityHref }: { detailHref: string; detailLabel?: string; integrityHref: string }) {
+  return <div className="gp-company-page gp-dc" data-testid="nucleus-overview">
+    <section className="gp-company-lead" aria-labelledby="nucleus-heading">
+      <div><span className="gp-company-label">Nucleus for Data Centers</span>
+        <h1 id="nucleus-heading">Move less data. Keep every byte.</h1>
+        <ul className="gp-dc-highlights">
+          <li>Guardian Posse’s NC2 lossless data codec</li>
+          <li>Byte-exact restoration, checked with SHA-256</li>
+          <li>Storage and transfer workload evaluation</li>
+        </ul>
+      </div>
+    </section>
+    <div className="gp-dc-body">
+      <section className="gp-dc-demo" aria-labelledby="nucleus-demo-heading" data-testid="nucleus-testbed-feature">
+        <span className="gp-dc-kicker">Interactive demonstration · Guardian Posse Grid</span>
+        <h2 id="nucleus-demo-heading">See the PCM Testbed</h2>
+        <ul className="gp-dc-list">
+          <li>Run browser-executed PCM checks</li>
+          <li>Inspect per-check results, timing and raw output where available</li>
+          <li>Test fixtures and simulated state—not a live customer-data feed or an NC2 file benchmark</li>
+        </ul>
+        <a className="gp-dc-primary" href="/guardianposse-grid/pcm-testbed" data-testid="link-pcm-testbed">Open the interactive testbed →</a>
+      </section>
+      <div className="gp-dc-fit-grid">
+        <section aria-labelledby="nucleus-codec-heading">
+          <h2 id="nucleus-codec-heading">Use the Nucleus codec</h2>
+          <ul className="gp-dc-list">
+            <li>NC2-LZ77 v2 · NC2F v1 · non-empty files up to 8 MiB</li>
+            <li>Compressed file, restored bytes, portable Node 20+ decoder and checksum receipt</li>
+            <li>Delivered-byte accounting, including decoder overhead</li>
+            <li>Expansion reported—not hidden as savings</li>
+            <li>Authorized hosted workspace or installed Hub; no silent cloud fallback</li>
+          </ul>
+          <a href={detailHref} data-testid="link-nucleus-workspace">{detailLabel} →</a>
+        </section>
+        <section aria-labelledby="nucleus-scope-heading">
+          <h2 id="nucleus-scope-heading">Know the scope</h2>
+          <ul className="gp-dc-list">
+            <li>Compression is not encryption and does not certify a system</li>
+            <li>Checksum receipts are not signatures or independent approval</li>
+            <li>No guaranteed savings or public customer-workload measurements</li>
+            <li>Signed Codebook evaluation stays separate from NC2 file jobs</li>
+            <li>Third-party FFmpeg video workflows are not GP’s Nucleus codec</li>
+            <li>No CUI in public or hosted tools</li>
+          </ul>
+          <a href={integrityHref}>Read the integrity evaluation →</a>
+        </section>
+      </div>
+      <details className="gp-dc-more">
+        <summary>Technical details &amp; optional cost estimator</summary>
+        <NucleusDetailedOverview />
+      </details>
+      <div className="gp-company-actions">
+        <a className="gp-dc-primary" href={NUCLEUS_EVALUATION_MAILTO} data-testid="link-request-evaluation">Request a workload evaluation</a>
+        <a href="/guardianposse-grid/contact">Discuss licensing and deployment →</a>
+      </div>
+    </div>
+  </div>;
+}
+
+function NucleusDetailedOverview() {
   return <div className="gp-company-page gp-dc">
-    <CompanyLead label="Nucleus for Data Centers" title="Move less data. Prove the savings before you scale."
-      description="Evaluate storage and transfer workloads with exact restoration where supported and evidence you can inspect. Every byte of delivery overhead is counted, and expansion is shown when it happens." />
+    <h2 className="gp-dc-detail-title">Workload evaluation &amp; technical disclosure</h2>
     <div className="gp-dc-cta" data-testid="section-dc-cta">
-      <a className="gp-dc-primary" href={NUCLEUS_EVALUATION_MAILTO} data-testid="link-request-evaluation">Request a workload evaluation</a>
-      <a href={detailHref} data-testid="link-nucleus-workspace">{detailLabel} →</a>
       <a href="#nucleus-spec" data-testid="link-technical-spec">Read the technical specification →</a>
       <p className="gp-dc-proof"><span>Byte-exact NC2 restoration</span><span>Delivered-byte accounting</span><span>Customer-set acceptance</span></p>
     </div>
@@ -117,7 +174,7 @@ export function NucleusOverview({ detailHref, detailLabel = "Open the Nucleus wo
         <article><h3><span>§5</span> Nucleus compression; PCM governance <span className="gp-dc-seal gp-dc-seal--disclosure">Disclosure</span></h3><p>Nucleus encodes and restores data. PCM records the policy disposition separately. Compression is not encryption, and successful checks are not an automatic compliance verdict. File-console receipts are server-retained SHA-256 checksums, not signatures or proof of independent approval.</p></article>
         <article><h3><span>§6</span> Codebook evaluation stays separate <span className="gp-dc-seal gp-dc-seal--proposed">Proposed per workload</span></h3><p>NC2 file jobs do not activate a Codebook or route all network traffic. Full Codebook evaluation binds exact signed artifacts and receiver evidence; production promotion requires independent workload acceptance and explicit authorization. GP’s Nucleus is not AtomBeam’s NeurPac, and no third-party patents are claimed as GP’s.</p></article>
         <article><h3><span>§7</span> Evidence status <span className="gp-dc-seal gp-dc-seal--disclosure">No public measurements</span></h3><p>No customer workload result or synthetic benchmark is published here. Customer-input projections are not measurements. Any future synthetic example must be labeled Synthetic and cannot establish performance on your data. Measured figures apply only to the stated profile, host and files, and may or may not require updates / revision as operational data arrives.</p></article>
-        <div className="gp-company-actions"><a href={integrityHref}>Read the integrity evaluation →</a><a href="/network-nucleus">Open authorized data-path tooling →</a><a href="/products">Compare catalogue offerings →</a><a href="/guardianposse-grid/contact">Discuss licensing and deployment →</a></div>
+        <div className="gp-company-actions"><a href="/network-nucleus">Open authorized data-path tooling →</a><a href="/products">Compare catalogue offerings →</a></div>
         <p className="gp-company-note">Do not submit CUI through the public or hosted console. No automatic private-file upload, network cutover, Codebook promotion, hardware acceptance, compliance certification or guaranteed savings is included.</p>
       </section>
     </div>
