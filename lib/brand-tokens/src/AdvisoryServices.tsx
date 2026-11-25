@@ -29,7 +29,20 @@ const advisoryScopes = [
   },
 ] as const;
 
-export function AdvisoryServices({ contactHref }: { contactHref: string }) {
+export function AdvisoryServices({ contactHref, compact = false }: { contactHref: string; compact?: boolean }) {
+  if (compact) return (
+    <section id="risk-governance-advisory" className="gps-group gps-advisory" aria-labelledby="advisory-heading">
+      <div className="gps-wrap gps-group-grid">
+        <header>
+          <p className="gps-kicker">Proposed services · Availability on request</p>
+          <h2 id="advisory-heading">Security management and IT risk advisory</h2>
+        </header>
+        <ul className="gps-items">
+          {advisoryScopes.map(item => <li key={item.title}><h3>{item.title}</h3></li>)}
+        </ul>
+      </div>
+    </section>
+  );
   return (
     <section id="risk-governance-advisory" className="gps-group gps-advisory" aria-labelledby="advisory-heading">
       <div className="gps-wrap">

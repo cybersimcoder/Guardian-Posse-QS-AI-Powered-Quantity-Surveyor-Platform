@@ -11,59 +11,51 @@ const groups = [
   {
     id: "cmmc",
     kind: "CMMC readiness",
-    title: "Get ready for CMMC with a clear plan",
-    lede: "Practical help understanding where you stand, what to fix, and how to prepare for assessment.",
+    title: "CMMC Readiness",
     items: [
-      ["CMMC consulting (CCP)", "Gap reviews, practice-by-practice walkthroughs, and remediation planning your team can actually follow."],
-      ["CCA advisory", "Review how the assessment objectives apply to your environment and what records could support them."],
-      ["Pre-assessment review", "A structured dry run against the requirements so open items surface before a formal assessment does."],
-      ["Ongoing readiness support", "Follow-through on policies, evidence organization, and plan-of-action items as your scope changes."],
+      "CMMC consulting (CCP)",
+      "CCA advisory",
+      "Pre-assessment review",
+      "Ongoing readiness support",
     ],
   },
   {
     id: "nist",
     kind: "Frameworks",
-    title: "NIST 800-series and FedRAMP preparation",
-    lede: "Translate control families into documentation, evidence, and day-to-day practice.",
+    title: "NIST & FedRAMP Preparation",
     items: [
-      ["NIST 800-series support", "Help interpreting and implementing SP 800-171, 800-53, and related guidance for your systems."],
-      ["FedRAMP preparation", "Readiness work: boundary definition, documentation, and control mapping. We prepare; authorization decisions rest with the government."],
+      "NIST 800-series support",
+      "FedRAMP preparation",
     ],
   },
   {
     id: "cloud",
     kind: "Infrastructure & testing",
-    title: "Cloud planning and authorized security testing",
-    lede: "Engineering-minded work, always under a written, confirmed scope.",
+    title: "Cloud & Security Testing",
     items: [
-      ["Managed cloud planning (MSP)", "Plan hosting, access and operating responsibilities against your requirements. Planning only; do not submit CUI."],
-      ["Penetration testing", "Authorized, multidisciplinary testing across network, application, and cloud surfaces, performed only within written rules of engagement."],
+      "Managed cloud planning (MSP)",
+      "Authorized penetration testing",
     ],
   },
   {
     id: "software",
     kind: "Software",
-    title: "Compliance software and custom tools",
-    lede: "The software side of the house, built for the people doing the work.",
+    title: "Software & Custom Tools",
     items: [
-      ["Compliance software", "Tools that help organize controls, evidence, and review history in one place."],
-      ["Custom apps and calculators", "Purpose-built applications and engineering calculators for operators and technical teams."],
+      "Compliance software",
+      "Custom apps and calculators",
     ],
   },
 ] as const;
 
 export function ServicesOverview({ contactHref, softwareHref }: ServicesOverviewProps) {
   return (
-    <div className="gps" data-testid="services-overview">
+    <div className="gps gps-catalogue" data-testid="services-overview">
       <section className="gps-hero">
         <div className="gps-wrap gps-hero-grid">
           <div>
             <p className="gps-kicker">Services</p>
-            <h1>Compliance readiness, <span>engineered</span> for regulated operators.</h1>
-            <p className="gps-lede">
-              Guardian Posse Software supports nuclear waste-management operators, DOE contractors, and
-              engineering teams with readiness consulting, security work, and practical software.
-            </p>
+            <h1>Professional <span>Services</span></h1>
             <div className="gps-actions">
               <a className="gps-btn primary" href={contactHref} data-testid="link-services-contact">Start a conversation</a>
               {softwareHref && (
@@ -87,7 +79,7 @@ export function ServicesOverview({ contactHref, softwareHref }: ServicesOverview
         </div>
       </section>
 
-      <AdvisoryServices contactHref={contactHref} />
+      <AdvisoryServices contactHref={contactHref} compact />
 
       {groups.map((g, gi) => (
         <section key={g.id} className="gps-group" data-testid={`section-services-${g.id}`}>
@@ -95,13 +87,11 @@ export function ServicesOverview({ contactHref, softwareHref }: ServicesOverview
             <header>
               <p className="gps-kicker">{String(gi + 1).padStart(2, "0")} / {g.kind}</p>
               <h2>{g.title}</h2>
-              <p>{g.lede}</p>
             </header>
             <ul className="gps-items">
-              {g.items.map(([name, body]) => (
+              {g.items.map(name => (
                 <li key={name}>
                   <h3>{name}</h3>
-                  <p>{body}</p>
                 </li>
               ))}
             </ul>
@@ -111,13 +101,7 @@ export function ServicesOverview({ contactHref, softwareHref }: ServicesOverview
 
       <section className="gps-close">
         <div className="gps-wrap">
-          <h2>Scope first. Then the work.</h2>
-          <p>
-            Every engagement starts by confirming scope, required qualifications, and authorization in writing.
-            We describe what we will do, not outcomes we cannot promise.
-            Readiness assistance is not a formal assessment or certification; formal assessments and
-            security testing require separately qualified personnel and explicit customer authority.
-          </p>
+          <h2>Service Inquiries</h2>
           <a className="gps-btn primary" href={contactHref} data-testid="link-services-contact-close">Talk about your scope</a>
         </div>
       </section>

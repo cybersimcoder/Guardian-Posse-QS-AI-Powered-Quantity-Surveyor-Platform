@@ -124,3 +124,13 @@ regulated teams in plain language, not internal chain or model terminology.
 **How to apply:** Describe potential savings without promising them. Keep
 historical verification demonstrations out of the public decision path and
 leave access controls and technical tooling separate from marketing.
+
+Keep the public Services page to professionally grouped service names, not
+long explanatory paragraphs.
+
+**Why:** The operator explicitly asked to remove all lengthy Services copy
+and list services only.
+
+**How to apply:** Preserve the service offerings and inquiry links. Keep any
+necessary proposed-service or availability qualifier brief; detailed engagement
+scope belongs outside the public service list.

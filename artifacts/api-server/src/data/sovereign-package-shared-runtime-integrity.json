@@ -93,7 +93,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/build-inputs.sha256",
-      "sha256": "1a75876980ff1fa6936924c9955fc34c0eb67f8f74ee6513e55638a9f6d040ef",
+      "sha256": "ea13aedb466d1c0d4bcaab90b8a8ee195226141b6855fe5ba7984a2c7758fcc1",
       "signature": {
         "status": "unsigned"
       }
@@ -278,6 +278,14 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-5Z2JKLV4.mjs",
       "sha256": "ab5d2f3e79c86e366a45a2595bfd25e09bf8901151cd4da0d9a99cd83d5fb791",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-65L5BFNY.mjs",
+      "sha256": "09f883dd35280f6cdf48412568299d78d5fdf57c54233ad2551537e07f964507",
       "signature": {
         "status": "unsigned"
       }
@@ -694,14 +702,6 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-LNFPU7SD.mjs",
       "sha256": "d68972ad387203963db39151070c7b961e5bb8bb64915a4b878d09b4194cba3c",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-LXAL2QVN.mjs",
-      "sha256": "33ee798f995c76aefeb70c2f3a2d01d31896cc7074fea27e4ae7dff404803e74",
       "signature": {
         "status": "unsigned"
       }
@@ -1349,7 +1349,7 @@
     {
       "kind": "api-bootstrap",
       "path": "artifacts/api-server/dist/index.mjs",
-      "sha256": "4a7eddde05c031c38d9b59107def2dc816a2f7b10deee1c847fda06ba3e3ffb3",
+      "sha256": "8d848bb8f674cbdac3e44b1650a962f45882fc2b9dec9a3d5b2e596bc52eafd8",
       "signature": {
         "status": "unsigned"
       }
@@ -1365,7 +1365,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/pi-telemetry-kit/pi-fleet-agent.mjs",
-      "sha256": "8dbf6539a2d6426df646fa6e4e246533b8100256bb18652475169f6fae45844f",
+      "sha256": "36067128e0125a8c70027e7eb3be9606a2a4bc10b52593c716440725a144ee64",
       "signature": {
         "status": "unsigned"
       }

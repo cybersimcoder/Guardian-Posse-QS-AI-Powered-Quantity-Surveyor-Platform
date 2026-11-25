@@ -37,7 +37,7 @@ describe("company navigation", () => {
   it("describes forecasted services without presenting the forecast as credentials or pricing", () => {
     render(<ServicesOverview contactHref="/guardianposse-grid/contact" />);
     const text = screen.getByTestId("services-overview").textContent;
-    for (const phrase of [/CCP/i, /CCA/i, /pre.assessment/i, /NIST 800/i, /FedRAMP/i, /penetration testing/i, /managed cloud/i, /compliance software/i, /do not submit CUI/i]) {
+    for (const phrase of [/CCP/i, /CCA/i, /pre.assessment/i, /NIST 800/i, /FedRAMP/i, /penetration testing/i, /managed cloud/i, /compliance software/i]) {
       expect(text).toMatch(phrase);
     }
     expect(text).not.toMatch(/profit & loss|\$\d|FedRAMP.authorized/i);

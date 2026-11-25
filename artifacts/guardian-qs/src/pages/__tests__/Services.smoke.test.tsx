@@ -1,7 +1,7 @@
 import React from "react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { fireEvent, render, cleanup, screen, within } from "@testing-library/react";
-import { ServicesOverview } from "@workspace/brand-tokens/services-overview";
+import { AdvisoryServices, ServicesOverview } from "@workspace/brand-tokens/services-overview";
 
 afterEach(() => {
   cleanup();
@@ -61,8 +61,8 @@ describe("Current public Services overview — human advisory", () => {
     return render(<ServicesOverview contactHref="/guardianposse-grid/contact" softwareHref="/products" />);
   }
 
-  it("keeps all four scopes proposed and attributes credentials only to the recorded human", () => {
-    renderOverview();
+  it("preserves detailed advisory scope outside the concise public overview", () => {
+    render(<AdvisoryServices contactHref="/guardianposse-grid/contact" />);
     const region = screen.getByRole("region", { name: "Security management and IT risk advisory" });
     const copy = region.textContent!;
     expect(copy).toContain("Proposed scopes · Capacity unconfirmed");
@@ -81,7 +81,7 @@ describe("Current public Services overview — human advisory", () => {
   });
 
   it("defines customer inputs, deliverables, and exclusions for every scope", () => {
-    renderOverview();
+    render(<AdvisoryServices contactHref="/guardianposse-grid/contact" />);
     const region = screen.getByRole("region", { name: "Security management and IT risk advisory" });
     const items = within(region).getAllByRole("listitem");
     expect(items).toHaveLength(4);
@@ -101,19 +101,24 @@ describe("Current public Services overview — human advisory", () => {
     expect(region.textContent).toContain("Do not send CUI");
   });
 
-  it("offers an inquiry rather than a booking and preserves existing services and software links", () => {
+  it("lists services only, retains proposed availability and preserves contact and software links", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     renderOverview();
     const region = screen.getByRole("region", { name: "Security management and IT risk advisory" });
-    expect(region.textContent).toContain("available delivery hours, conflicts, and schedule");
-    expect(region.textContent).toContain("mutually approved written statement of work");
-    expect(region.textContent).toContain("An inquiry is not a booking");
-    expect(region.textContent).toContain("Select Cybersecurity");
-    expect(within(region).getByRole("link", { name: /Ask about advisory/ }).getAttribute("href"))
-      .toBe("/guardianposse-grid/contact");
+    expect(region.textContent).toContain("Proposed services · Availability on request");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Professional Services");
+    expect(screen.getAllByRole("listitem")).toHaveLength(14);
+    for (const item of screen.getAllByRole("listitem")) {
+      expect(within(item).getAllByRole("heading")).toHaveLength(1);
+      expect(item.querySelector("p")).toBeNull();
+    }
+    const overview = screen.getByTestId("services-overview");
+    expect(overview.querySelectorAll("p:not(.gps-kicker)")).toHaveLength(0);
+    expect(screen.getByTestId("link-services-contact").getAttribute("href")).toBe("/guardianposse-grid/contact");
+    expect(screen.getByTestId("link-services-contact-close").getAttribute("href")).toBe("/guardianposse-grid/contact");
     expect(screen.getByTestId("link-services-software").getAttribute("href")).toBe("/products");
-    for (const name of ["CMMC consulting (CCP)", "FedRAMP preparation", "Penetration testing", "Custom apps and calculators"]) {
+    for (const name of ["CMMC consulting (CCP)", "FedRAMP preparation", "Authorized penetration testing", "Custom apps and calculators"]) {
       expect(screen.getByRole("heading", { name })).toBeTruthy();
     }
     expect(fetchMock).not.toHaveBeenCalled();
