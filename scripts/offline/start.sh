@@ -611,6 +611,13 @@ _nucleus_role_env() {
   NUCLEUS_CREDENTIAL_ID="$(node -e 'const s=require(process.argv[1]);if(!s.credentialId)process.exit(1);process.stdout.write(s.credentialId)' "$dir/credential-state.json")"
 }
 
+# Retained recovery tools pin _nucleus_role_env's credential setup bytes.
+_nucleus_mirror_env() {
+  if [ "$OS" = Darwin ] && [ -n "${NUCLEUS_TELEMETRY_MIRROR_ROOT:-}" ]; then
+    export NUCLEUS_TELEMETRY_MIRROR_CONFIG="${NUCLEUS_TELEMETRY_MIRROR_ROOT%/}/$1/mirror-config.json"
+  fi
+}
+
 if [ -f "$_NUCLEUS_CODEBOOK" ]; then
   echo "Starting Nucleus Encoder on http://localhost:${NUCLEUS_ENCODER_PORT} (codebook path configured; runtime load unverified) ..."
 else
@@ -620,6 +627,7 @@ fi
 
 (
   _nucleus_role_env encoder
+  _nucleus_mirror_env encoder
   _nucleus_command=(pnpm --filter @guardian-posse/nucleus-sdk run dev)
   if [ "$PREBUILT_ONLY" = 1 ]; then
     _nucleus_command=(node "$REPO_ROOT/lib/nucleus-sdk/dist/bin/nucleus-field.js")
@@ -635,6 +643,7 @@ ENCODER_PID=$!
 echo "Starting Nucleus Decoder on http://localhost:${NUCLEUS_DECODER_PORT} ..."
 (
   _nucleus_role_env decoder
+  _nucleus_mirror_env decoder
   _nucleus_command=(pnpm --filter @guardian-posse/nucleus-sdk run dev)
   if [ "$PREBUILT_ONLY" = 1 ]; then
     _nucleus_command=(node "$REPO_ROOT/lib/nucleus-sdk/dist/bin/nucleus-field.js")

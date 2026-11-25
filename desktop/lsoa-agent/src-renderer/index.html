@@ -45,7 +45,7 @@
         <article class="status-card">
           <div class="status-heading"><span class="status-dot" id="ollama-dot"></span><span>Local model</span></div>
           <strong id="ollama-status">Checking Ollama…</strong>
-          <p id="ollama-detail">No data leaves this app by default.</p>
+          <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
         </article>
         <article class="status-card">
           <div class="status-heading"><span class="status-dot green"></span><span>Evidence chain</span></div>
@@ -71,8 +71,8 @@
           <div id="conversation" class="conversation" aria-live="polite">
             <div class="welcome">
               <div class="welcome-icon">◈</div>
-              <h3>What are you working on?</h3>
-              <p>Ask a question or make a checklist with your local model.</p>
+              <h3>Ask Jacob for local advice</h3>
+              <p>Verify an installed Ollama model first. Answers may use bounded local regulation excerpts and are advisory only; they cannot approve or execute another action.</p>
               <div class="suggestions">
                 <button type="button" data-prompt="Summarize what this local LSOA installation is ready to do.">Explain this installation</button>
                 <button type="button" data-prompt="Create a concise checklist for reviewing a new project locally.">Create a checklist</button>
@@ -81,7 +81,7 @@
           </div>
           <form id="chat-form" class="composer">
             <label class="sr-only" for="instruction">Instruction for local LSOA</label>
-            <textarea id="instruction" rows="2" placeholder="Ask Jacob a question…" required></textarea>
+            <textarea id="instruction" rows="2" placeholder="Ask your selected local model…" required></textarea>
             <div class="composer-footer">
               <span id="composer-note">Local Ollama only · no automatic cloud fallback</span>
               <button id="send-btn" class="primary-button" type="submit">Send <span>↗</span></button>
@@ -180,7 +180,7 @@
         </section>
           <section class="panel config-panel">
             <div class="panel-heading compact">
-              <div><p class="eyebrow">CONFIGURATION</p><h2>Machine status</h2></div>
+              <div><p class="eyebrow">BRING YOUR OWN MODEL</p><h2>Local Ollama model</h2></div>
               <span class="lock">⌾</span>
             </div>
             <dl class="details">
@@ -194,9 +194,16 @@
             <details class="privacy-note">
               <summary>Exact model tag and fingerprint</summary>
               <p>Tag: <code id="config-model-tag">—</code></p>
-              <p>Fingerprint: <code id="config-model-digest">—</code></p>
+              <p>Reported fingerprint: <code id="config-model-digest">—</code></p>
+              <p>Expected fingerprint: <code id="config-model-expected">—</code></p>
               <p>The sentence is a memory aid, not a unique ID. Approval and audit checks use the full fingerprint.</p>
             </details>
+            <label for="local-model-picker">Installed model</label>
+            <select id="local-model-picker" disabled><option value="">Refresh to check Ollama</option></select>
+            <p class="privacy-note" id="local-model-candidate"></p>
+            <button id="local-model-approve" class="text-button" type="button" disabled>Review and approve model</button>
+            <p id="local-model-message" class="form-message" role="status"></p>
+            <p class="privacy-note">Use Ollama with cloud features disabled. Jacob sends inference only to loopback and does not fall back to another provider.</p>
             <p class="privacy-note">Curated excerpts are local reference context, not complete or authoritative source text. Secret values stay in your local configuration file and are never sent to the renderer.</p>
           </section>
 
@@ -355,7 +362,7 @@
         <div class="panel-heading">
           <div>
             <p class="eyebrow">GOVERNED SKILLS · REPLAY CUSTODY</p>
-            <h2 id="governance-heading">Skill qualification and replay</h2>
+            <h2 id="governance-heading">Local Machine Governor</h2>
           </div>
           <span id="governance-state" class="chip" role="status">Not loaded</span>
         </div>

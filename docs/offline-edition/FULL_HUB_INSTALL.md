@@ -132,6 +132,37 @@ can be reported as apply blockers while the old Hub is still running. Any
 source, custody, ownership or recovery mismatch is a hold, not permission to
 delete a marker, rotate a key or bypass a guard.
 
+#### Preserve an existing role-specific telemetry mirror
+
+An old launcher's local edits are not migrated. If the old Mac launcher sets
+`NUCLEUS_TELEMETRY_MIRROR_CONFIG` separately for the encoder and decoder, record
+that binding before cutover. Preserve the existing private configuration files,
+mirror journals and Keychain identities; do not regenerate them or copy their
+contents into Git or chat.
+
+The shared launcher supports the explicit opt-in setting
+`NUCLEUS_TELEMETRY_MIRROR_ROOT`. After separate configuration and cutover
+approval, set it in the destination's private `.env.offline` to the reviewed
+absolute parent directory containing `encoder/` and `decoder/`. For the
+standard per-user location, the shell assignment is:
+
+```sh
+NUCLEUS_TELEMETRY_MIRROR_ROOT="$HOME/Library/Application Support/GuardianPosse/Telemetry/mirrors"
+```
+
+This is a configuration example, not an instruction to activate telemetry now.
+On macOS, each role receives `<root>/<role>/mirror-config.json`, overriding an
+inherited shared `NUCLEUS_TELEMETRY_MIRROR_CONFIG` when the root is nonempty.
+An unset or empty root does not opt in or discover configurations automatically;
+Linux behavior is unchanged. This keeps an existing Mac's role-specific binding
+portable without silently enabling mirroring on other installations.
+
+Source download and state migration do not apply this setting or authorize
+delivery. The next publisher start with this setting can send telemetry, so
+review the destination and role/identity binding before approving startup.
+File presence is not proof of enrollment, delivery, acknowledgement or retained
+readback. Keep the old runtime recoverable until those checks are witnessed.
+
 During the separately approved maintenance window, quiesce work and use
 [HUB-STOP-UNINSTALL.md](../../scripts/offline/HUB-STOP-UNINSTALL.md) to preview and
 stop only the confirmed old runtime. The reviewed fresh lifecycle tool supports

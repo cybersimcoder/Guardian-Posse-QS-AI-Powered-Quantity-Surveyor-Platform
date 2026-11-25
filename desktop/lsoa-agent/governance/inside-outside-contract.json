@@ -32,6 +32,21 @@
     "cloudObservationRelay": "not enabled for this ingress journal",
     "unknownOutcome": "inspect retained Hub evidence before a newly approved attempt; never automatic replay"
   },
+  "connectorApproval": {
+    "schema": "guardian-posse.jacob-connector-approval.v1",
+    "implementedAction": "model.select-local",
+    "policyVersion": 1,
+    "approvalLifetimeSeconds": 120,
+    "authority": "main-process native consent by installation-operator; not a verified individual",
+    "scopeFields": ["provider", "endpoint", "model.name", "model.digest"],
+    "receiptBindings": ["actionId", "skillId", "skillHash", "runtimeHash", "inputHash", "meta.scope", "meta.actor", "meta.policyVersion", "meta.policyRevision", "meta.approvalExpiresAt", "phase", "timestamp", "priorHash", "chainHash"],
+    "commitRule": "Only a completed, keyed terminal event changes the selection; pause, revocation, expiry and competing selection are rechecked before commit.",
+    "verification": "local keyed ledger; inspect without executing or redeeming an approval",
+    "automaticRetry": false,
+    "advisoryOutputGrantsAuthority": false,
+    "externalConnectorExecutionQualified": false,
+    "physicalAcceptanceVerified": false
+  },
   "qualification": {
     "receiverAccepted": false,
     "productionReady": false,

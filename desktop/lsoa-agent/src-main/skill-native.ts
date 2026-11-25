@@ -3,7 +3,8 @@ import fs from "node:fs/promises";
 import { constants } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { SkillGovernance, type ApprovalRequest } from "./skill-governance";
+import { LOCAL_MODEL_ACTION, SkillGovernance, type ApprovalRequest } from "./skill-governance";
+import type { ModelScope } from "./local-model";
 
 const CHANNELS: Record<string, string> = {
   "agent:nucleus:configure": "agent.configuration", "agent:nucleus:connect": "agent.connection",
@@ -34,6 +35,15 @@ async function consent(id: string, request?: ApprovalRequest): Promise<"retain" 
     });
     return result.response === 1 ? "hash-only" : "deny";
   }
+  if (id === LOCAL_MODEL_ACTION && request?.scope) {
+    const { endpoint, model } = request.scope;
+    const result = await dialog.showMessageBox({
+      type: "question", title: "Jacob · Local Machine Governor", message: `Use ${model.name} for local inference?`,
+      detail: `Ollama: ${endpoint}\nManifest SHA-256: ${model.digest}\nAction: ${request.actionId}\n\nOnly Jacob’s model selection changes. No inference runs, no other action is approved, and no model is downloaded. Consent applies once, for up to two minutes. The exact selection and outcome are logged locally.`,
+      buttons: ["Deny", "Approve this selection"], defaultId: 0, cancelId: 0,
+    });
+    return result.response === 1 ? "hash-only" : "deny";
+  }
   if (id === "automation.dry-run") {
     const result = await dialog.showMessageBox({
       type: "question", title: "Jacob · Governance", message: "Record a Slack notification dry run?",
@@ -44,7 +54,8 @@ async function consent(id: string, request?: ApprovalRequest): Promise<"retain" 
   }
   const response = await dialog.showMessageBox({
     type: "question", title: "Governed LSOA action", message: `Authorize ${id}?`,
-    detail: `Request ${request?.actionId ?? "unknown"}\nSHA-256 ${request?.inputHash ?? "unknown"} · ${request?.byteCount ?? 0} bytes\n\nThis is installation-operator consent, not a verified personal identity. Optional replay inputs/results are encrypted and eligible for 24 hours, then removed when the app next checks custody. Enrollment/configuration/selected-key details are hash-only. No raw-input cloud relay. Model training still requires its independently approved plan.`,
+    detail: `Request ${request?.actionId ?? "unknown"}\nSHA-256 ${request?.inputHash ?? "unknown"} · ${request?.byteCount ?? 0} bytes${id === "local.chat" && request?.scope
+      ? `\n\nLocal inference only: ${request.scope.model.name} @ ${request.scope.endpoint}\nManifest SHA-256: ${request.scope.model.digest}\nThe answer cannot execute or authorize another action.` : ""}\n\nThis is installation-operator consent, not a verified personal identity. Optional replay inputs/results are encrypted and eligible for 24 hours, then removed when the app next checks custody. Enrollment/configuration/selected-key details are hash-only. No raw-input cloud relay. Model training still requires its independently approved plan.`,
     buttons: ["Deny", "Authorize, hashes only", "Authorize + encrypted retention"],
     defaultId: 0, cancelId: 0,
   });
@@ -62,7 +73,7 @@ export function createNativeSkillGovernance(root: () => string) {
   async function protectedKey(): Promise<Buffer> {
     if (!safeStorage.isEncryptionAvailable() ||
       (process.platform === "linux" && safeStorage.getSelectedStorageBackend() === "basic_text")) {
-      throw new Error("OS-protected key storage is unavailable. No governed execution or encrypted retention is permitted.");
+      throw new Error("OS-protected key storage is unavailable. Unlock your OS keychain or credential store and refresh. No governed execution or encrypted retention is permitted.");
     }
     if (!keyPromise) keyPromise = (async () => {
       const directory = root();

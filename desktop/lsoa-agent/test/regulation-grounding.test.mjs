@@ -59,8 +59,8 @@ test("local grounding retrieves deterministically and binds v2 receipts", () => 
 });
 
 test("Ollama remains loopback-only before local chat", () => {
-  assert.match(main, /const loopbackHost = \["127\.0\.0\.1", "::1", "localhost"\]/);
+  assert.match(main, /const loopbackHost = \["127\.0\.0\.1", "\[::1\]", "localhost"\]/);
   assert.match(main, /parsed\.protocol === "http:" && loopbackHost/);
-  assert.match(main, /const status = await getOllamaStatus\(config\)/);
+  assert.match(main, /const scope = requireModelScope\(await getOllamaStatus\(current, signal\)\)/);
   assert.doesNotMatch(main, /cloudFallbackEnabled:\s*true/);
 });
