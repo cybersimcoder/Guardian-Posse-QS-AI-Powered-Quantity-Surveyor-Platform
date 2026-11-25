@@ -140,3 +140,17 @@ the high-contrast light palette and keep warning colors distinct from branding.
 
 **Why:** The operator wants warmer branding without bringing back the
 readability problem that prompted the console refresh.
+
+Prioritize a small, independently deployable White Label product, with White
+Label as the only initial offering under a public Products menu. Do not require
+the other product codebases or expose nonfunctional controls in that release.
+Customer-instance provisioning and eventual CUI handling are desired outcomes,
+not established capabilities or admission.
+
+**Why:** The operator wants to turn the existing Google-hosted white-label
+application into a focused working product before expanding the catalogue.
+
+**How to apply:** Establish the first useful customer workflow and isolation
+model before implementation. Preserve the existing Google installation and
+other products; reduce the delivered package rather than delete their sources.
+Verify actual cloud controls and CUI scope separately from provider status.
