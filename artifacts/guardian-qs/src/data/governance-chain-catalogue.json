@@ -1149,19 +1149,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardianposse-grid:DoeDemoPage",
-      "name": "Doe Demo Page — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/doe-demo",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "DoeDemoPage",
-      "source": "artifacts/guardianposse-grid/src/pages/DoeDemoPage.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardianposse-grid:DroneOpsHub",
       "name": "Drone Ops Hub — Guardian Posse PCM^RTOS",
       "path": "/guardianposse-grid/drone-ops",
@@ -1630,19 +1617,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardianposse-grid:Home",
-      "name": "Home — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Home",
-      "source": "artifacts/guardianposse-grid/src/pages/Home.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardian-qs:Hub",
       "name": "Hub",
       "path": "/",
@@ -1715,19 +1689,6 @@
       "routeTemplates": [],
       "component": "HumanoidBridge",
       "source": "artifacts/guardianposse-grid/src/pages/HumanoidBridge.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
-      "id": "guardianposse-grid:HumanoidDemo",
-      "name": "Humanoid Demo — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/pcm-humanoid-demo",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "HumanoidDemo",
-      "source": "artifacts/guardianposse-grid/src/pages/HumanoidDemo.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": true,
@@ -4244,19 +4205,6 @@
       "routeTemplates": [],
       "component": "VirtualSwitchTestbed",
       "source": "artifacts/guardianposse-grid/src/pages/VirtualSwitchTestbed.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
-      "id": "guardianposse-grid:Visualizer",
-      "name": "Visualizer — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/visualizer",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Visualizer",
-      "source": "artifacts/guardianposse-grid/src/pages/Visualizer.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": true,
