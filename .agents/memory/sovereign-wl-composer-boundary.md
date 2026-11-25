@@ -154,3 +154,13 @@ application into a focused working product before expanding the catalogue.
 model before implementation. Preserve the existing Google installation and
 other products; reduce the delivered package rather than delete their sources.
 Verify actual cloud controls and CUI scope separately from provider status.
+
+The first White Label customer workflow is **store and share documents**,
+selected by the operator rather than compression or communications.
+
+**Why:** This gives the small product a concrete customer purpose beyond
+branding and workspace setup.
+
+**How to apply:** Prioritize durable file custody and authorized sharing.
+Keep CUI admission separate; this selection does not authorize migration of
+existing documents, new cloud infrastructure or public sharing.
