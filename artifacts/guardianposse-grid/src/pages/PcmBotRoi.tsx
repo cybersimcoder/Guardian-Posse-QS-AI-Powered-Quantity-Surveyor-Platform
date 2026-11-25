@@ -235,11 +235,6 @@ export default function PcmBotRoi() {
 
         {/* CTAs */}
         <div className="flex flex-wrap gap-4 mt-8">
-          <Link href="/pcm-humanoid-demo">
-            <span className="inline-flex items-center gap-2 bg-lime-400 text-black font-bold font-mono uppercase tracking-widest text-xs px-6 py-3 cursor-pointer hover:bg-lime-300 transition-colors">
-              Live Demo <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </Link>
           <Link href="/pcm-bot">
             <span className="font-mono text-xs uppercase tracking-widest border border-border text-muted-foreground px-5 py-3 hover:text-foreground transition-colors cursor-pointer inline-block">
               Family Hub →

@@ -1240,7 +1240,8 @@ export default function Hub() {
       />
 
 
-      <div className="relative z-10"><CompanyNav base={import.meta.env.BASE_URL} /></div>
+      <div className="relative z-10"><CompanyNav base={import.meta.env.BASE_URL}
+        hubLoginHref={`${import.meta.env.BASE_URL}sign-in?next=%2Fkojie`} /></div>
       <section data-testid="landing-hero" className="qs-landing-hero evidence-brand gp-nuclear-brand gp-forest-stage relative overflow-hidden">
         {/* Grid backdrop — fills the full card */}
         <div className="absolute inset-0 pointer-events-none opacity-35" data-testid="landing-pcm-layer">

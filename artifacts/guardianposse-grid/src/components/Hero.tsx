@@ -1,292 +1,52 @@
-import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { useActiveVertical } from '@/hooks/use-active-vertical';
-import { VerticalSwitcher } from '@/components/VerticalSwitcher';
-import { PcmCellGrid } from '@/components/PcmCellGrid';
-import { ChevronDown, Radio, Satellite, Film, ShieldCheck } from 'lucide-react';
-import { Trefoil } from '@workspace/brand-tokens/Trefoil';
+import { Link } from 'wouter';
 import { ProjectIntakeLink } from '@/components/ProjectIntakeLink';
+import { ArrowRight } from 'lucide-react';
+import { LOCAL_HUB_MODE } from '@/lib/api';
 
-function ScrollCue() {
-  const [visible, setVisible] = useState(true);
-  useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY < 120);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  return (
-    <a
-      href="#markets"
-      className={`hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex-col items-center gap-1 rounded-full border border-border bg-background/90 backdrop-blur-sm px-4 py-2 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 transition-opacity duration-300 ${visible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-      data-testid="link-scroll-cue"
-    >
-      <span className="text-sm">Scroll for platforms</span>
-      <ChevronDown className="w-4 h-4 animate-bounce motion-reduce:animate-none" />
-    </a>
-  );
-}
-
-// ── Satellite CRTA receipt feed ───────────────────────────────────────────────
-const CRTA_ROWS = [
-  { tag: 'FRAME-00412', hash: 'a3f9…c821', relay: 'SAT-RELAY-07', ok: true  },
-  { tag: 'FRAME-00413', hash: 'b12e…49d3', relay: 'SAT-RELAY-07', ok: true  },
-  { tag: 'FRAME-00414', hash: 'c08a…f17b', relay: 'GROUND-XMIT',  ok: true  },
-  { tag: 'FRAME-00415', hash: 'd55f…0ae2', relay: 'SAT-RELAY-07', ok: true  },
-  { tag: 'FRAME-00416', hash: 'e71c…3bc9', relay: 'SAT-RELAY-07', ok: false },
-  { tag: 'FRAME-00417', hash: 'f3a0…d442', relay: 'GROUND-XMIT',  ok: true  },
-  { tag: 'FRAME-00418', hash: '09b7…a110', relay: 'SAT-RELAY-07', ok: true  },
+const FLOW = [
+  { step: '01', label: 'Install', note: 'Operator-approved, step by step' },
+  { step: '02', label: 'Enroll', note: 'Add each Pi from the fleet view' },
+  { step: '03', label: 'Observe', note: 'Signed telemetry as reported' },
+  { step: '04', label: 'Verify', note: 'Check receipts and properties yourself' },
 ];
 
-function CrtaFeed() {
-  const reduce = useReducedMotion();
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (reduce) return;
-    const id = setInterval(() => setTick(t => t + 1), 1600);
-    return () => clearInterval(id);
-  }, [reduce]);
-  const rows = [
-    ...CRTA_ROWS.slice(tick % CRTA_ROWS.length),
-    ...CRTA_ROWS.slice(0, tick % CRTA_ROWS.length),
-  ];
-  return (
-    <div className="overflow-hidden relative h-[108px]" aria-hidden="true">
-      <div className="absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-card to-transparent z-10" />
-      <div className="absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-card to-transparent z-10" />
-      <motion.div
-        key={tick}
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="space-y-1.5"
-      >
-        {rows.slice(0, 4).map((r, i) => (
-          <div
-            key={`${tick}-${i}`}
-            className="flex items-center justify-between gap-2 text-[13px] font-mono"
-            style={{ opacity: 1 - i * 0.22 }}
-          >
-            <span className={r.ok ? 'text-primary font-bold w-28 shrink-0' : 'text-amber-400 font-bold w-28 shrink-0'}>
-              {r.tag}
-            </span>
-            <span className="text-muted-foreground/80 truncate flex-1">{r.hash}</span>
-            <span className={`text-[13px] shrink-0 ${r.ok ? 'text-primary/70' : 'text-amber-400/80'}`}>
-              {r.ok ? '✓ sealed' : '⚠ retx'}
-            </span>
-          </div>
-        ))}
-      </motion.div>
-    </div>
-  );
-}
-
-// ── Link stats — cycle bandwidth / latency ────────────────────────────────────
-const LINK_STATS = [
-  { label: 'Throughput', value: '18.4 Mbps', sub: 'Ka-band downlink' },
-  { label: 'Latency',    value: '612 ms',    sub: 'GEO round-trip'   },
-  { label: 'Compressed', value: '89.3%',     sub: 'NucleusRTOS codec' },
-];
-function LinkStats() {
-  const reduce = useReducedMotion();
-  const [idx, setIdx] = useState(0);
-  useEffect(() => {
-    if (reduce) return;
-    const id = setInterval(() => setIdx(i => (i + 1) % LINK_STATS.length), 2200);
-    return () => clearInterval(id);
-  }, [reduce]);
-  const s = LINK_STATS[idx];
-  return (
-    <motion.div
-      key={idx}
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="flex items-baseline gap-2"
-    >
-      <span className="text-2xl font-bold text-primary font-mono">{s.value}</span>
-      <span className="text-[13px] font-mono text-muted-foreground">{s.label} · {s.sub}</span>
-    </motion.div>
-  );
-}
-
-// ── Right panel ───────────────────────────────────────────────────────────────
-function SatelliteTelemetryPanel() {
-  const reduce = useReducedMotion();
-  return (
-    <div className="flex flex-col gap-5 items-center">
-      {/* GP Logo */}
-      <motion.div
-        initial={reduce ? false : { opacity: 0, scale: 0.88 }}
-        animate={reduce ? undefined : { opacity: 1, scale: 1 }}
-        transition={reduce ? undefined : { duration: 0.6, ease: 'easeOut' }}
-        className="relative"
-      >
-        <div className="absolute inset-0 rounded-full bg-primary/20 blur-[48px] scale-110 pointer-events-none" />
-        <img
-          src="/guardianposse-grid/guardian-posse-logo.png"
-          alt="Guardian Posse"
-          className="relative w-40 h-40 object-contain drop-shadow-[0_0_32px_rgba(0,229,255,0.35)]"
-        />
-      </motion.div>
-
-      {/* Telemetry panel */}
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 24 }}
-        animate={reduce ? undefined : { opacity: 1, y: 0 }}
-        transition={reduce ? undefined : { duration: 0.7, delay: 0.2 }}
-        className="w-full rounded-2xl border border-border bg-card/80 backdrop-blur-sm overflow-hidden shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]"
-      >
-        {/* Status bar */}
-        <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-2.5 bg-background/40">
-          <div className="flex items-center gap-2 text-[13px] font-mono uppercase tracking-[0.2em] text-primary/90">
-            <motion.span
-              className="inline-block w-2 h-2 rounded-full bg-primary"
-              animate={reduce ? undefined : { opacity: [1, 0.25, 1], scale: [1, 0.7, 1] }}
-              transition={reduce ? undefined : { duration: 0.9, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            VeriGate · Satellite Relay
-          </div>
-          <div className="flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-wider text-muted-foreground">
-            <Satellite className="w-3 h-3" />
-            <span>live</span>
-          </div>
-        </div>
-
-        {/* Video file metadata */}
-        <div className="px-4 pt-4 pb-3 border-b border-border/60">
-          <div className="flex items-center gap-1.5 text-[9.5px] font-mono uppercase tracking-[0.22em] text-muted-foreground mb-3">
-            <Film className="w-3 h-3" />
-            video payload · in transit
-          </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px] font-mono">
-            <div className="text-muted-foreground">File</div>
-            <div className="text-foreground truncate">ISR_FEED_2026-07-17.h264</div>
-            <div className="text-muted-foreground">Codec</div>
-            <div className="text-primary">H.264 · lossless chain</div>
-            <div className="text-muted-foreground">Frames</div>
-            <div className="text-foreground">30 fps · GOP=12</div>
-            <div className="text-muted-foreground">Raw size</div>
-            <div className="text-foreground">847 MB</div>
-            <div className="text-muted-foreground">Compressed</div>
-            <div className="text-primary font-bold">91 MB · 89.3% reduction</div>
-          </div>
-        </div>
-
-        {/* Live link stat */}
-        <div className="px-4 pt-3 pb-3 border-b border-border/60">
-          <div className="text-[9.5px] font-mono uppercase tracking-[0.22em] text-muted-foreground mb-2">
-            satellite link · live metric
-          </div>
-          <LinkStats />
-        </div>
-
-        {/* CRTA receipt feed */}
-        <div className="px-4 pt-3 pb-4">
-          <div className="flex items-center justify-between mb-2">
-            <div className="text-[9.5px] font-mono uppercase tracking-[0.22em] text-muted-foreground flex items-center gap-1.5">
-              <ShieldCheck className="w-3 h-3 text-primary" />
-              CRTA receipt chain · streaming
-            </div>
-            <div className="text-[13px] font-mono text-primary/70">sha384 · per-frame</div>
-          </div>
-          <CrtaFeed />
-        </div>
-      </motion.div>
-    </div>
-  );
-}
-
-// ── Hero ──────────────────────────────────────────────────────────────────────
 export function Hero() {
-  const { vertical } = useActiveVertical();
-  const reduce = useReducedMotion();
-
   return (
-    <section data-testid="grid-hero" className="gp-qs-brand gp-qs-surface gp-nuclear-brand relative min-h-[82vh] flex items-center overflow-hidden border-b border-border/50">
-      {/* PCM cell grid — full hero height so it flows through H1 and subtitles */}
-      <div className="absolute inset-0 pointer-events-none"><PcmCellGrid maxHeight={900} /></div>
-      {/* Gradient veil */}
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#0f172a] via-[#0f172a]/70 to-transparent" />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/4 blur-[140px] rounded-full pointer-events-none" />
-
-      {/* GP logo badge — decorative bottom-right */}
-      <motion.img
-        src="/guardianposse-grid/guardian-posse-logo.png"
-        alt="Guardian Posse"
-        className="absolute bottom-8 right-8 w-24 h-24 object-contain pointer-events-none hidden lg:block z-10 opacity-70"
-        initial={reduce ? false : { opacity: 0, scale: 0.75 }}
-        animate={reduce ? undefined : { opacity: 0.7, scale: 1 }}
-        transition={reduce ? undefined : { duration: 0.9, delay: 0.4, ease: 'easeOut' }}
-      />
-
-      <ScrollCue />
-
-      <div className="container relative z-10 mx-auto px-6 max-w-6xl pt-16 md:pt-20 pb-12">
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            animate={reduce ? undefined : { opacity: 1, y: 0 }}
-            transition={reduce ? undefined : { duration: 0.6 }}
-          >
-            {/* Hub-style eyebrow label */}
-            <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-[color:var(--gp-nuclear-rule)] bg-[#0f172a]">
-              <Trefoil size={20} />
-              <span className="text-base font-medium text-[color:var(--gp-nuclear-yellow)]">
-                Guardian Posse™ · Critical Infrastructure AI Governance
-              </span>
-            </div>
-
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold tracking-tight leading-tight mb-5">
-              {vertical.heroLine.split(' ').slice(0, -1).join(' ')}{' '}
-              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>
-                {vertical.heroLine.split(' ').slice(-1).join(' ')}
-              </span>
-              <br />
-              <span className="text-foreground/90">{vertical.heroAccent}</span>
-            </h1>
-
-            <p className="text-base md:text-lg text-slate-200 max-w-2xl mb-6 leading-relaxed">
-              {vertical.positioning}
+    <section data-testid="grid-hero" className="gp-qs-brand gw-stage relative border-b border-[var(--gp-nuclear-rule)]">
+      <div className="mx-auto max-w-[76rem] px-5 sm:px-8 pt-12 md:pt-16 pb-12">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-end">
+          <div className="min-w-0">
+            <p className="gw-eyebrow mb-4" data-testid="text-hero-mode">
+              {LOCAL_HUB_MODE ? 'Local Hub · this deployment' : 'Guardian Posse · Grid'}
             </p>
-
-            <div className="mb-8">
-              <div className="text-sm font-medium text-slate-300 mb-3">Switch vertical</div>
-              <VerticalSwitcher compact />
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3">
+            <h1 className="gw-display text-[2.4rem] sm:text-[3.2rem] leading-[1.04] text-foreground">
+              Install, run and evidence your<br className="hidden sm:block" />{' '}
+              <span className="text-[hsl(var(--gp-forest-gold))] italic">critical-infrastructure fleet.</span>
+            </h1>
+            <p className="mt-5 max-w-[38rem] text-[0.95rem] leading-relaxed text-muted-foreground">
+              Grid is where operators prepare installs, enroll Pi nodes, read the telemetry those nodes have signed,
+              and assemble governance evidence for reviewers. What you see here is what your deployment recorded.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/pi-fleet" className="gw-btn gw-btn-gold" data-testid="link-hero-fleet">
+                Open Pi Fleet <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link href="/installer-pi" className="gw-btn gw-btn-line" data-testid="link-hero-installer">Pi setup guidance</Link>
+              <Link href="/receipts" className="gw-btn gw-btn-line" data-testid="link-hero-receipts">Receipt ledger</Link>
               <ProjectIntakeLink />
-              <a
-                href="#markets"
-                className="gp-btn gp-btn-primary"
-              >
-                See Governance Demos
-              </a>
-              <a
-                href="#calculator"
-                className="gp-btn gp-btn-quiet"
-              >
-                Calculate ROI
-              </a>
-              <a
-                href={`${import.meta.env.BASE_URL}cyber-ai-governance`}
-                className="gp-btn gp-btn-link"
-              >
-                AI Governance Bridge →
-              </a>
             </div>
+          </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-slate-300">
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" /> CMMC · FedRAMP · NERC CIP · SOC 2
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" /> Audit events retained for human review
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary/60 shrink-0" /> White-label · Deploy in 24 hours
-              </span>
-            </div>
-          </motion.div>
+          <ol className="gw-panel divide-y divide-[hsl(var(--gp-forest-border)/0.7)]" aria-label="Operator workflow">
+            {FLOW.map(f => (
+              <li key={f.step} className="flex items-baseline gap-4 px-5 py-3.5">
+                <span className="font-mono text-[0.75rem] text-[hsl(var(--gp-forest-gold))]">{f.step}</span>
+                <span className="font-semibold text-[0.9rem] w-20 shrink-0">{f.label}</span>
+                <span className="text-[0.8rem] text-muted-foreground">{f.note}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

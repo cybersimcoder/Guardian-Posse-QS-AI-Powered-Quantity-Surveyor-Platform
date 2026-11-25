@@ -1,11 +1,12 @@
 @layer theme, base, components, utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Raleway:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@workspace/brand-tokens/a11y.css";
 @import "@workspace/brand-tokens/palette.css";
 @import "@workspace/brand-tokens/nuclear-baseline.css";
+@import "@workspace/brand-tokens/forest-chrome.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -56,45 +57,34 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Guardian Posse "neon-sign" brand palette (2026-07-02): Deep Shadow Blue
-   background, Neon Cyan primary highlight, Electric Blue borders/accents,
-   Amber Gold secondary (badges only). Guardian Posse keeps its own Outfit/Space
-   Mono type system and sharp (0rem) --radius — only the color system is
-   aligned with guardian-qs/kojie-tools/autospec/verified-legal-ai/kojie-talent-scout. */
+/* Grid chrome follows the approved QS forest/grid/gold presentation.
+   Verification-status colors and customer-owned palettes remain separate. */
 :root, .dark {
-  --background: 211 85% 4%;      /* very deep navy — near-black with blue cast */
-  --foreground: 0 0% 98%;
-
-  --border: 200 52% 28%;         /* more visible on dark bg */
-  --input: 205 50% 9%;           /* darkened input bg */
-  --ring: 186 100% 50%;          /* Neon Cyan */
-
-  --card: 211 72% 7%;            /* darkened card surface */
-  --card-foreground: 0 0% 98%;
-  --card-border: 205 60% 30%;    /* brighter border for contrast */
-
-  --popover: 211 72% 7%;
-  --popover-foreground: 0 0% 98%;
-  --popover-border: 205 60% 30%;
-
-  --primary: 186 100% 50%;       /* #00E5FF Neon Cyan */
-  --primary-foreground: 211 85% 4%;
-
-  --secondary: 205 45% 11%;      /* darkened secondary surface */
-  --secondary-foreground: 0 0% 98%;
-
-  --muted: 205 45% 11%;          /* darkened muted surface */
-  --muted-foreground: 210 25% 96%; /* bright near-white for readability */
-
-  --accent: 200 92% 49%;         /* #0AA6F1 Electric Blue */
-  --accent-foreground: 0 0% 100%;
-
+  /* QS forest/grid/gold chrome (mirrors guardian-qs landing.css) */
+  --background: 152 34% 7%;
+  --foreground: 150 20% 96%;
+  --border: 151 21% 27%;
+  --input: 151 28% 11%;
+  --ring: 47 91% 65%;
+  --card: 151 28% 11%;
+  --card-foreground: 150 20% 96%;
+  --card-border: 151 21% 27%;
+  --popover: 151 30% 9%;
+  --popover-foreground: 150 20% 96%;
+  --popover-border: 151 21% 30%;
+  --primary: 151 53% 66%;
+  --primary-foreground: 152 40% 8%;
+  --secondary: 151 20% 17%;
+  --secondary-foreground: 150 20% 96%;
+  --muted: 151 20% 17%;
+  --muted-foreground: 150 14% 80%;
+  --accent: 47 91% 65%;
+  --accent-foreground: 152 40% 8%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 98%;
-
-  --app-font-sans: 'Outfit', sans-serif;
-  --app-font-mono: 'Space Mono', monospace;
-  --radius: 0rem; /* Sharp edges for technical precision */
+  --app-font-sans: 'Inter', system-ui, sans-serif;
+  --app-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 0.625rem;
 }
 
 @layer base {
@@ -105,17 +95,17 @@
     font-size: clamp(18px, calc(15px + 0.85vw), 22px);
     /* Thin brand scrollbar — Talent Scout polish */
     scrollbar-width: thin;
-    scrollbar-color: rgba(0, 229, 255, 0.28) transparent;
+    scrollbar-color: hsl(151 53% 66% / .3) transparent;
   }
 
   ::-webkit-scrollbar { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.22); border-radius: 4px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.44); }
+  ::-webkit-scrollbar-thumb { background: hsl(151 53% 66% / .25); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(151 53% 66% / .45); }
 
   /* Brand selection highlight */
   ::selection {
-    background: rgba(0, 229, 255, 0.22);
+    background: hsl(47 91% 65% / .3);
     color: hsl(0 0% 100%);
   }
 
@@ -226,23 +216,8 @@
   pointer-events: none;
   z-index: 0;
 
-  /* Outer grid lines (32 px cells) */
-  background-image:
-    linear-gradient(to right, rgba(0, 229, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 229, 255, 0.055) 1px, transparent 1px),
-    /* Inner half-pitch accent lines — the "multi-level cell" sub-grid */
-    linear-gradient(to right, rgba(0, 229, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 229, 255, 0.018) 1px, transparent 1px),
-    /* Corner-dot glow at every major cell intersection */
-    radial-gradient(circle at center, rgba(0, 229, 255, 0.18) 1px, transparent 2px);
-  background-size:
-    32px 32px,
-    32px 32px,
-    16px 16px,
-    16px 16px,
-    32px 32px;
-
-  animation: pcm-cell-breathe 8s ease-in-out infinite;
+  background-image: var(--gp-forest-grid);
+  background-size: 32px 32px;
 }
 
 .text-gradient {
@@ -316,11 +291,8 @@
 
 /* Guardian QS-approved brand scope (mirrors QS .evidence-brand): applied only to
    the header, home hero/page and Pi operations bridge, never to diagrams. */
-.gp-qs-brand, .gp-qs-brand :where(h1,h2,h3,h4) {
-  font-family: 'Space Grotesk', 'Outfit', sans-serif;
-  letter-spacing: -0.01em;
-}
-.gp-qs-brand :where(h1,h2,h3,h4) { letter-spacing: -0.02em; font-weight: 700; }
+.gp-qs-brand { font-family: 'Inter', system-ui, sans-serif; }
+.gp-qs-brand :where(h1,h2,h3) { font-family: 'Cormorant Garamond', Georgia, serif; letter-spacing: -0.025em; font-weight: 700; }
 .gp-qs-brand :where(.font-mono, code) { font-family: var(--app-font-mono); }
 .gp-qs-surface { background-color: hsl(var(--background)); }
 .gp-qs-card { background-color: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
@@ -329,25 +301,26 @@
 /* ── Grid welcome + calm control system (scoped to Grid, mirrors QS Hub) ── */
 .gp-welcome {
   background-color: hsl(var(--background));
-  background-image: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(34, 211, 238, 0.08), transparent 70%);
+  background-image: var(--gp-forest-grid);
+  background-size: 32px 32px;
   color: #e2e8f0;
 }
-.gp-welcome-brand { font-family: 'Space Grotesk', 'Outfit', sans-serif; font-weight: 600; font-size: 0.95rem; color: #a5f3fc; }
-.gp-welcome-title { font-family: 'Space Grotesk', 'Outfit', sans-serif; font-weight: 700; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.02em; color: #f1f5f9; }
+.gp-welcome-brand { font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 0.95rem; color: #a5f3fc; }
+.gp-welcome-title { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 2.2rem; line-height: 1.15; letter-spacing: -0.02em; color: #f1f5f9; }
 .gp-welcome-note { border-radius: 1rem; padding: 1rem 1.25rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
 .gp-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   min-height: 2.75rem; padding: 0.65rem 1.4rem; border-radius: 0.75rem;
-  font-family: 'Space Grotesk', 'Outfit', sans-serif; font-weight: 600; font-size: 0.9rem;
+  font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 0.9rem;
   text-align: center; transition: background-color .2s ease, border-color .2s ease, color .2s ease;
 }
-.gp-btn-primary { background: #22d3ee; color: #0b1324; }
-.gp-btn-primary:hover { background: #67e8f9; }
+.gp-btn-primary { background: hsl(var(--gp-forest-gold)); color: hsl(152 40% 8%); }
+.gp-btn-primary:hover { background: hsl(47 95% 74%); }
 .gp-btn-quiet { background: hsl(var(--card) / 0.85); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); }
-.gp-btn-quiet:hover { border-color: rgba(34, 211, 238, 0.5); color: #f8fafc; }
+.gp-btn-quiet:hover { border-color: hsl(var(--gp-forest-gold) / .7); color: #f8fafc; }
 .gp-btn-link { color: #cbd5e1; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(148,163,184,.4); }
-.gp-btn-link:hover { color: #a5f3fc; }
-.gp-btn:focus-visible, .gp-focus:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+.gp-btn-link:hover { color: hsl(var(--gp-forest-mint)); }
+.gp-btn:focus-visible, .gp-focus:focus-visible { outline: 2px solid hsl(var(--gp-forest-gold)); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .gp-btn { transition: none; }
   .gp-qs-brand .animate-pulse { animation: none; }
@@ -355,7 +328,12 @@
 
 /* Signed-out welcome: opt-in green/yellow baseline, presentation only.
    Scoped to .gp-welcome.gp-nuclear-brand; auth behaviour and copy unchanged. */
-.gp-welcome.gp-nuclear-brand { border-top: 4px solid var(--gp-nuclear-yellow); }
+.gp-welcome.gp-nuclear-brand {
+  --gp-nuclear-yellow: hsl(var(--gp-forest-gold));
+  --gp-lsoa-green: hsl(var(--gp-forest-gold));
+  --gp-lsoa-green-soft: hsl(var(--gp-forest-mint));
+  border-top: 4px solid hsl(var(--gp-forest-gold));
+}
 .gp-welcome.gp-nuclear-brand .gp-welcome-brand { color: var(--gp-lsoa-green-soft); font-size: max(16px, 0.95rem); }
 .gp-welcome.gp-nuclear-brand .gp-welcome-accent { color: var(--gp-nuclear-yellow); }
 .gp-welcome.gp-nuclear-brand .gp-welcome-note { border-color: rgba(0, 200, 160, 0.45); border-left: 4px solid var(--gp-lsoa-green); }
@@ -363,3 +341,25 @@
 .gp-welcome.gp-nuclear-brand .gp-btn-primary { background: var(--gp-lsoa-green); color: var(--gp-nuclear-ink); }
 .gp-welcome.gp-nuclear-brand .gp-btn-primary:hover { background: var(--gp-lsoa-green-soft); }
 .gp-welcome.gp-nuclear-brand .gp-btn-quiet:hover { border-color: var(--gp-nuclear-yellow); }
+
+/* ── Grid operator workspace (forest / grid / gold) ───────────────────── */
+.gw-stage { background-color: hsl(var(--gp-forest-base)); background-image: var(--gp-forest-grid),
+  radial-gradient(ellipse at 8% 0%, hsl(var(--gp-forest-gold) / .09), transparent 34rem);
+  background-size: 32px 32px, 32px 32px, 32px 32px, auto; background-repeat: repeat, repeat, repeat, no-repeat; }
+.gw-display { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; letter-spacing: -.025em; }
+.gw-eyebrow { font-family: var(--app-font-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: hsl(var(--gp-forest-gold)); }
+.gw-panel { background: hsl(var(--gp-forest-panel)); border: 1px solid hsl(var(--gp-forest-border)); border-radius: .875rem; }
+.gw-link { display: block; border-radius: .6rem; border: 1px solid transparent; padding: .7rem .85rem; transition: background-color .15s ease, border-color .15s ease; }
+.gw-link:hover { background: hsl(var(--gp-forest-muted) / .7); border-color: hsl(var(--gp-forest-border)); }
+.gw-link:hover .gw-link-title { color: hsl(var(--gp-forest-gold)); }
+.gw-link-title { font-weight: 600; color: hsl(var(--foreground)); transition: color .15s ease; }
+.gw-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .6rem 1.2rem;
+  border-radius: .6rem; font-weight: 600; font-size: .9rem; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.gw-btn-gold { background: hsl(var(--gp-forest-gold)); color: hsl(152 40% 8%); }
+.gw-btn-gold:hover { background: hsl(47 95% 74%); }
+.gw-btn-line { border: 1px solid hsl(var(--gp-forest-border)); color: hsl(var(--foreground)); background: hsl(var(--gp-forest-panel) / .8); }
+.gw-btn-line:hover { border-color: hsl(var(--gp-forest-gold) / .7); }
+.gw-tag { font-family: var(--app-font-mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem;
+  border-radius: .3rem; border: 1px solid hsl(var(--gp-forest-border)); color: hsl(var(--muted-foreground)); white-space: nowrap; }
+.gw-focus:focus-visible, .gw-btn:focus-visible, .gw-link:focus-visible { outline: 2px solid hsl(var(--gp-forest-gold)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .gw-link, .gw-btn, .gw-link-title { transition: none; } }

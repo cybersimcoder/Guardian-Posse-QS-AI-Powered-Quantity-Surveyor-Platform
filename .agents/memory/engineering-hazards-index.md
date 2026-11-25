@@ -4,6 +4,7 @@ description: Focused runtime, dependency, serialization and source-validation le
 ---
 
 - [Native test environments](native-test-environment-boundaries.md) — align Electron boot fixtures; a crashing host inspector must not weaken lifecycle ownership checks.
+- [Workspace browser runtime](workspace-browser-runtime.md) — discover system Chromium when Playwright's expected browser cache is absent; do not download a duplicate automatically.
 
 - [Packaged cloud API qualification](cloud-api-cold-start-boundary.md) — test outside the workspace; isolated namespace quirks and metadata versus canonical-source custody.
 - [Package-manager runtimes](package-manager-runtime-selection.md) — a fixed pnpm shebang can differ from the Node runtime selected for child builds.

@@ -89,7 +89,7 @@ const NucleusChangeControl               = lazy(() => import("@/pages/NucleusCha
 const NucleusIncidentMgmt                = lazy(() => import("@/pages/NucleusIncidentMgmt"));
 const NucleusAiGovChain                  = lazy(() => import("@/pages/NucleusAiGovChain"));
 const NucleusDroneIsrGov                 = lazy(() => import("@/pages/NucleusDroneIsrGov"));
-const Visualizer                         = lazy(() => import("@/pages/Visualizer"));
+const RetiredDemo                        = lazy(() => import("@/pages/RetiredDemo"));
 const NucleusMaritimeGov                 = lazy(() => import("@/pages/NucleusMaritimeGov"));
 const NucleusVrDomainGov                 = lazy(() => import("@/pages/NucleusVrDomainGov"));
 const NucleusIsrIntelGov                 = lazy(() => import("@/pages/NucleusIsrIntelGov"));
@@ -204,7 +204,6 @@ const HumanoidRobotSpec                  = lazy(() => import("@/pages/HumanoidRo
 const HumanoidBridge                     = lazy(() => import("@/pages/HumanoidBridge"));
 const HumanoidGovernance                 = lazy(() => import("@/pages/HumanoidGovernance"));
 const HumanoidRtos                       = lazy(() => import("@/pages/HumanoidRtos"));
-const HumanoidDemo                       = lazy(() => import("@/pages/HumanoidDemo"));
 const Prosthetics                        = lazy(() => import("@/pages/Prosthetics"));
 const SurgicalRobot                      = lazy(() => import("@/pages/SurgicalRobot"));
 const SpaceRobot                         = lazy(() => import("@/pages/SpaceRobot"));
@@ -312,7 +311,6 @@ const SpiderClawProduct                  = lazy(() => import("@/pages/SpiderClaw
 const PenTestingPiProduct            = lazy(() => import("@/pages/PenTestingPiProduct"));
 const PiFleetDashboard                   = lazy(() => import("@/pages/PiFleetDashboard"));
 const DefenseCase                        = lazy(() => import("@/pages/DefenseCase"));
-const DoeDemoPage                        = lazy(() => import("@/pages/DoeDemoPage"));
 const InstallerPiPage                    = lazy(() => import("@/pages/InstallerPiPage"));
 const ZeroClawCompliance                 = lazy(() => import("@/pages/ZeroClawCompliance"));
 const AiGovernorHub                      = lazy(() => import("@/pages/AiGovernorHub"));
@@ -352,7 +350,7 @@ function Router() {
     <>
       <ScrollToTop />
       <Header clerkEnabled={!usesLocalGridIdentity() && !!clerkPubKey} />
-      <div className="pt-24 md:pt-32">
+      <div id="grid-content" tabIndex={-1} className="pt-24 md:pt-32">
         <Suspense fallback={<PageLoader />}>
           <Switch>
             <Route path="/exec-deck" component={ExecDeck} />
@@ -397,7 +395,7 @@ function Router() {
             <Route path="/cmmc-l1-readiness" component={CmmcL1Readiness} />
             <Route path="/governed-distribution" component={GovernedDistribution} />
             <Route path="/get-spiderclaw" component={GetSpiderclaw} />
-            <Route path="/visualizer" component={Visualizer} />
+            <Route path="/visualizer" component={RetiredDemo} />
             <Route path="/ot-network-defense" component={OtNetworkDefense} />
             <Route path="/ot-gap-bridge" component={OtGapBridge} />
             <Route path="/ai-governance-evidence" component={AiGovernanceEvidence} />
@@ -523,7 +521,7 @@ function Router() {
             <Route path="/pcm-humanoid-bridge" component={HumanoidBridge} />
             <Route path="/pcm-humanoid-governance" component={HumanoidGovernance} />
             <Route path="/pcm-humanoid-rtos" component={HumanoidRtos} />
-            <Route path="/pcm-humanoid-demo" component={HumanoidDemo} />
+            <Route path="/pcm-humanoid-demo" component={RetiredDemo} />
             <Route path="/pcm-prosthetics" component={Prosthetics} />
             <Route path="/pcm-surgical" component={SurgicalRobot} />
             <Route path="/pcm-space-robots" component={SpaceRobot} />
@@ -655,7 +653,7 @@ function Router() {
             <Route path="/pen-testing-pi" component={PenTestingPiProduct} />
             <Route path="/pi-fleet" component={PiFleetDashboard} />
             <Route path="/pi-fleet/defense-case" component={DefenseCase} />
-            <Route path="/doe-demo" component={DoeDemoPage} />
+            <Route path="/doe-demo" component={RetiredDemo} />
             <Route path="/loot-viewer" component={LootViewer} />
             <Route path="/installer-pi" component={InstallerPiPage} />
             {/* Platform auth — local accounts for offline / customer Hub deployments */}
@@ -714,7 +712,8 @@ function PostHogIdentifier() {
 // ── Site-wide auth gate ───────────────────────────────────────────────────────
 // Full-screen sign-in wall. Unauthenticated visitors cannot browse IP-rich
 // pages. Every authenticated access is logged to the audit trail.
-// Routes that are publicly accessible without sign-in (convention demos, etc.)
+// Existing public entry points. The former convention URL now shows a retirement
+// notice only; protected operational routes keep their existing access policy.
 const PUBLIC_PATHS = [
   "/contact", "/doe-demo", "/installer-pi", "/loot-viewer", "/gp-rtos", "/verigate", "/pen-testing-pi", "/spiderclaw-standalone",
   // Platform-auth pages use their own JWT system (no Clerk required)
@@ -797,7 +796,7 @@ function SiteAuthGate({ children }: { children: React.ReactNode }) {
     }).catch(() => {});
   }, [isSignedIn, user]);
 
-  // Public demo routes — no auth required
+  // Explicit existing public routes — no auth required.
   if (isPublicPath()) return <>{children}</>;
 
   // Loading: show dark screen (no flash)

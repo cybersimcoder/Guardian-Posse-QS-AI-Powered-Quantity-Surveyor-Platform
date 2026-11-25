@@ -13,7 +13,10 @@ describe("Grid operational handoffs", () => {
     expect(modal).toContain("No verified unattended installer");
   });
   it("routes native sibling-workspace navigation through the configured Hub handoff", () => {
-    expect(home).toContain("!LOCAL_HUB_MODE || !t.external");
+    expect(home).toContain("<GridSiblingLink href={item.href}");
+    const sibling = readFileSync("src/components/GridSiblingLink.tsx", "utf8");
+    expect(sibling).toContain("normalizeQsHubOrigin");
+    expect(sibling).toContain("installer-pi#pi-operations");
     expect(home).toContain("Open sibling workspaces through QS Hub");
     expect(modal).toContain('LOCAL_HUB_MODE ? `${BASE}installer-pi#pi-operations` : "/full-hub-install"');
   });

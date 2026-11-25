@@ -8,6 +8,8 @@
 .gp-company-links a{color:inherit;text-decoration:none;font-size:.9rem;font-weight:580;line-height:1.35;padding:.38rem .62rem;border-radius:.4rem;transition:background .18s,color .18s}
 .gp-company-links a:hover,.gp-company-links a[aria-current=page]{color:#ffdb7d;background:#26392a}
 .gp-company-nav a:focus-visible,.gp-company-page a:focus-visible{outline:2px solid #ffdb7d;outline-offset:3px}
+.gp-company-links .gp-company-login{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.45rem .9rem;border:1px solid #f7d85b;border-radius:.5rem;background:#f7d85b;color:#102018;font-weight:700;white-space:nowrap}
+.gp-company-links .gp-company-login:hover{background:#ffe68d;color:#102018}
 .gp-company-page{min-height:65vh;background:#101e17;color:#edf5ec}
 .gp-company-lead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.5rem;padding:clamp(2rem,6vw,5.2rem) max(1.25rem,calc((100% - 68rem)/2));background:radial-gradient(ellipse at 75% 0%,#263d2d,#101e17 65%);color:#f3f7f0;border-bottom:1px solid #365344}
 .gp-company-lead h1{font-size:clamp(2.1rem,5vw,4.2rem);line-height:1.05;letter-spacing:-.035em;font-weight:720;margin:.42em 0 .28em;text-wrap:balance}

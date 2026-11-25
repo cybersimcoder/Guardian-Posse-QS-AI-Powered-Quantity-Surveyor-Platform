@@ -1,6 +1,8 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { render, cleanup, screen, within } from "@testing-library/react";
+
+vi.mock("@/components/PageMeta", () => ({ PageMeta: () => null }));
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -10,7 +12,7 @@ vi.mock("@tanstack/react-query", () => ({
   QueryClientProvider: ({ children }: { children: React.ReactNode }) => <>({children})</>,
 }));
 vi.mock("wouter", () => ({
-  Link: ({ children, href }: { children: React.ReactNode; href: string }) => React.createElement("a", { href }, children),
+  Link: ({ children, href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => React.createElement("a", { href, ...props }, children),
   useLocation: () => ["/", vi.fn()],
   useParams:   () => ({}),
   useRoute:    () => [false, {}],
@@ -31,29 +33,21 @@ describe("guardianposse-grid Home — smoke", () => {
     expect(() => render(React.createElement(C))).not.toThrow();
   });
 
-  it("opens the contact form with the current direct email and failure guidance", async () => {
+  it("uses the real contact destination instead of a showcase modal", async () => {
     const { default: C } = await import("../Home");
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok: false } as Response);
     render(React.createElement(C));
-    fireEvent.click(screen.getByRole("button", { name: "Start a Conversation" }));
-    expect(screen.getByRole("link", { name: "kojie@guardianposse.com" }).getAttribute("href"))
-      .toBe("mailto:kojie@guardianposse.com");
-    fireEvent.change(screen.getByPlaceholderText("James Collins"), { target: { value: "Test" } });
-    fireEvent.change(screen.getByPlaceholderText("you@company.com"), { target: { value: "test@example.org" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send Message" }));
-    expect(await screen.findByText("Submission failed — please try emailing kojie@guardianposse.com directly.")).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalled();
-    fetchMock.mockRestore();
+    expect(screen.getByRole("link", { name: "Contact Guardian Posse" }).getAttribute("href")).toBe("/contact");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("retains Pi operations and the deployment modal's capability and deployment paths", async () => {
+  it("retains Pi operations and exposes real installation and verification paths", async () => {
     const { default: C } = await import("../Home");
     render(React.createElement(C));
     const operations = screen.getByRole("navigation", { name: "Pi operations" });
     expect(within(operations).getAllByRole("link").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: /^Nucleus PCM/ }));
-    expect(screen.getByRole("button", { name: "Capability" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Pi Deployment" }));
-    expect(await screen.findByText("Raspberry Pi Deployment", {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByTestId("link-home-installer-pi").getAttribute("href")).toBe("/installer-pi");
+    expect(screen.getByTestId("link-home-pi-fleet").getAttribute("href")).toBe("/pi-fleet");
+    expect(screen.getByTestId("link-home-receipts").getAttribute("href")).toBe("/receipts");
+    expect(screen.queryByText("See Governance Demos")).toBeNull();
   });
 });

@@ -12,7 +12,9 @@ export const COMPANY_SECTIONS = [
   { label: "Trust", path: "/trust" },
 ] as const;
 
-export function CompanyNav({ base, current, compact = false }: { base: string; current?: string; compact?: boolean }) {
+export function CompanyNav({ base, current, compact = false, hubLoginHref }: {
+  base: string; current?: string; compact?: boolean; hubLoginHref?: string;
+}) {
   const prefix = base.replace(/\/$/, "");
   return <nav className={`gp-company-nav${compact ? " gp-company-nav--compact" : ""}`} aria-label="Guardian Posse company">
     {!compact && <a className="gp-company-brand" href={`${prefix}/`} aria-label="Guardian Posse — back to start">
@@ -28,6 +30,9 @@ export function CompanyNav({ base, current, compact = false }: { base: string; c
           ? <>{section.short}<span className="gp-company-sr"> · Data Centers</span></>
           : section.label}
       </a>)}
+      {hubLoginHref && <a href={hubLoginHref} className="gp-company-login" data-testid="link-hub-login">
+        Log in to Hub
+      </a>}
     </div>
   </nav>;
 }

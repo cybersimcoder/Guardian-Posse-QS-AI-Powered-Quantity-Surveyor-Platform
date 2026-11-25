@@ -347,7 +347,9 @@ describe("Hub homepage — smoke", () => {
     expect(symbol.getAttribute("aria-hidden")).toBe("true");
     expect(screen.getByTestId("hero-deployment-note").textContent).toContain("Offline capabilities depend on the installed package.");
     const nav = screen.getByRole("navigation", { name: "Guardian Posse company" });
-    expect(within(nav).getAllByRole("link").map(link => link.textContent)).toEqual(["Guardian Posse Software", "About", "Services", "Nucleus · Data Centers", "Regulations", "Trust"]);
+    expect(within(nav).getAllByRole("link").map(link => link.textContent)).toEqual(["Guardian Posse Software", "About", "Services", "Nucleus · Data Centers", "Regulations", "Trust", "Log in to Hub"]);
+    expect(within(nav).getByRole("link", { name: "Log in to Hub" }).getAttribute("href"))
+      .toBe(`${import.meta.env.BASE_URL}sign-in?next=%2Fkojie`);
     expect(within(nav).getByRole("link", { name: "Regulations" }).getAttribute("href")).toBe("/kojie-tools/regulations-library");
     expect(within(nav).getByRole("link", { name: "Guardian Posse — back to start" }).getAttribute("href")).toBe("/");
     expect(within(nav).getByRole("link", { name: "About" }).getAttribute("href")).toBe("/about");
