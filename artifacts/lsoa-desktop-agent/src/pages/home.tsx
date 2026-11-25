@@ -186,7 +186,7 @@ const CONNECTIONS = [
     color: 'orange',
     name: 'Zapier planning',
     what: 'Governed dry-run · no external request',
-    how: 'The console can seal and validate an intended app and event. Live Zap creation and firing remain disabled until a user-owned connector is available in the native runtime.',
+    how: 'The web console validates plans only. The separate native test connector requires one-time approval for a user-owned Catch Hook. Fixture-tested only; HTTP acceptance does not prove a Zap ran.',
     keyPrompt: null,
     keyExample: null,
     optional: true,
@@ -195,8 +195,8 @@ const CONNECTIONS = [
     icon: <Terminal className="w-5 h-5" />,
     color: 'violet',
     name: 'MCP Tools',
-    what: 'Any tool on your local network',
-    how: 'Auto-discovers MCP servers via mDNS. No manual config.',
+    what: 'Explicit read-only connector · fixture-tested',
+    how: 'Configure one reviewed server and read-only tool with exact inputs in Jacob. No automatic discovery, universal MCP support, or user-owned connection qualification is claimed.',
     keyPrompt: null,
     keyExample: null,
     optional: false,
@@ -819,7 +819,7 @@ export default function Home() {
                   { key: 'ANTHROPIC_API_KEY', label: 'Anthropic', note: 'Claude models', optional: true },
                   { key: 'OLLAMA_BASE_URL', label: 'Ollama (local)', note: 'Default: localhost:11434', optional: false },
                   { key: 'M365_CLIENT_ID', label: 'Microsoft 365', note: 'From their Azure portal', optional: false },
-                  { key: 'No desktop credential', label: 'Zapier dry-run', note: 'Planning and receipt validation only; live Zapier calls remain disabled', optional: true },
+                  { key: 'No desktop credential', label: 'Zapier dry-run', note: 'Web planning and receipt validation only; native test dispatch is separate', optional: true },
                 ].map(({ key, label, note, optional }) => (
                   <div key={key} className="flex items-center gap-3 p-3 border border-white/8 bg-white/3 rounded-lg">
                     <div className="font-mono text-xs text-emerald-400 w-40 flex-shrink-0">{key}</div>

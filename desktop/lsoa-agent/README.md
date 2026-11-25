@@ -1,5 +1,24 @@
 # Guardian Posse LSOA desktop agent
 
+## Optional local MCP qualification helper
+
+Run `node desktop/lsoa-agent/scripts/mcp-local-test-server.mjs` in a separate
+terminal. The helper binds only to `http://127.0.0.1:18765/mcp`, advertises
+`read_test_status`, and accepts exactly `{"label":"jacob-test"}`. The expected
+text is `SYNTHETIC TEST ONLY: Jacob MCP read succeeded.`. No credentials are
+needed. It does not read files, execute commands, or make outbound requests.
+Browser origins and non-loopback Host headers are rejected, but other local
+processes can call this credentialless helper. It is not a production server
+or a general MCP implementation.
+
+Configure that exact endpoint, tool, and argument object in Jacob. Approve
+catalog discovery, then separately approve one read. Save the native receipt
+IDs and disconnect. The server console distinguishes catalog requests from
+tool execution. Control-C stops it; occupied ports fail without stopping
+another process. This qualifies only the synthetic exchange, not another
+server under development. Running curl is not a substitute for Jacob's
+approval and receipt flow.
+
 This package is the native application that the public `install.sh` bootstrap
 prepares for. It is separate from the Kojie Field Toolkit.
 
@@ -308,3 +327,44 @@ unchanged until the separate post-training review, exact Ollama import
 digest check, rollback test and operator approval have been completed.
 An actual MLX run and signed/notarized app release require an Apple Silicon
 Mac and cannot be certified by this Linux workspace.
+### Approved test connectors
+
+Jacob’s **Approved test connectors** panel is native-only. It does not inherit
+permission from model advice, Hub relay credentials, or web dry-run receipts.
+Destinations and request drafts are held in memory for this window session,
+not written to config files. The Governor keeps a keyed local receipt with
+hashes and limited outcome metadata; it does not retain the webhook URL or
+the remote response. Disconnect clears local configuration, invalidates
+pending approval, and attempts to abort in-flight requests. It cannot undo
+external requests already sent.
+
+- **Zapier:** Use your own isolated [Webhooks by Zapier Catch Hook](https://zapier.com/apps/webhook/integrations)
+  test Zap with no production actions. Paste the URL only into Jacob’s masked
+  field, then review it in the local approval dialog. **Dry run** generates a
+  test-only JSON event with a unique event ID and sends nothing. **Review and
+  send** requires a fresh approval and consumes the draft, even on denial or
+  failure. HTTP status and bounded response text are displayed. A success
+  status confirms only acceptance at the HTTP endpoint. Confirm a downstream
+  run separately in Zapier run history using the event ID. On a timeout or
+  connection loss, delivery is unknown; check history before making a new draft.
+- **MCP:** Configure a server you control or independently trust, one reviewed
+  read-only tool, and exact flat, non-sensitive arguments. Jacob supports
+  credentialless [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports)
+  version `2025-03-26` with JSON responses over HTTPS or numeric loopback HTTP.
+  OAuth, SSE, stdio, paginated catalogs and legacy Hub JSON-RPC are not
+  supported. The approved catalog check verifies the named tool’s advertised
+  read-only hint and records the entry’s fingerprint but does not call it.
+  A separately approved read checks the fingerprint again before sending the
+  exact call. Hints are not a security guarantee; verify the server and tool
+  independently. Responses are displayed as text and never fed to a model or
+  used to authorize another action.
+
+**Qualification:** `pnpm --filter @workspace/lsoa-agent run build` followed by
+`pnpm --filter @workspace/lsoa-agent exec node --test test/connectors.test.mjs`
+checks the Governor and real loopback HTTP exchanges with a Zap fixture and
+an MCP fixture. This is not a live Zapier or native release qualification.
+For live acceptance, use an approved desktop build, a user-owned isolated Zap
+and independently reviewed test MCP server. Record the build, local action
+IDs, redacted HTTP result, matching test-only Zap run history and expected MCP
+result. Disconnect both and verify that the old requests cannot send. Do not
+share hook URLs, credentials, or raw customer output.
