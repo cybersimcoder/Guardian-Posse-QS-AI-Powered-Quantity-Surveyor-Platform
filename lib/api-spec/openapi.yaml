@@ -48,6 +48,16 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /white-label-documents/state:
+    $ref: './white-label-documents.yaml#/paths/state'
+  /white-label-documents/command:
+    $ref: './white-label-documents.yaml#/paths/command'
+  /white-label-documents/uploads:
+    $ref: './white-label-documents.yaml#/paths/uploads'
+  /white-label-documents/{id}/complete:
+    $ref: './white-label-documents.yaml#/paths/complete'
+  /white-label-documents/{id}/download:
+    $ref: './white-label-documents.yaml#/paths/download'
   /white-label-customers/{slug}/deployment-profile:
     parameters:
       - name: slug

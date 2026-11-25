@@ -91,4 +91,14 @@ describe("API-wide offline Clerk regression guard", () => {
     expect(pilot).toContain("auth.sessionClaims?.azp !== `https://${initial.host}`");
     expect(pilot).toContain('email?.verification?.status !== "verified"');
   });
+  it("keeps the document-only deployment hosted-only without local identity adoption", () => {
+    const document = fs.readFileSync(path.join(root, "white-label-pilot/documents/start.ts"), "utf8");
+    expect(document).toContain("const auth = getCloudSession(req)");
+    expect(document).toContain('process.env.GP_AUTH_MODE?.trim() === "local"');
+    expect(document).toContain("Document deployment requires hosted Clerk identity");
+    expect(document).toContain("authorizedParties: [`https://${initial.host}`]");
+    expect(document).toContain("auth.sessionClaims?.azp !== `https://${initial.host}`");
+    expect(document).toContain('email?.verification?.status === "verified"');
+    expect(document).not.toContain("platformUserId");
+  });
 });

@@ -246,6 +246,11 @@ import rtosTelemetryRouter from "./rtos-telemetry.js";
 import radiologicalDemoRouter from "./radiological-demo.js";
 
 const router: IRouter = Router();
+// This product runs only in its separately bound minimal deployment. Never
+// silently adopt the shared platform database, storage or identity authority.
+router.use("/white-label-documents", (_req, res) => {
+  res.status(503).json({ error: "dedicated_document_deployment_not_configured" });
+});
 // Exact public projection before catch-all child guards and audit DB writes.
 // Existing telemetry, Governor and RTOS mutation authorization is untouched.
 router.use(landingTelemetryRouter);

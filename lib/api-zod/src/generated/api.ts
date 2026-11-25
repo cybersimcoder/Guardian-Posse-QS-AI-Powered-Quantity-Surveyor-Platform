@@ -8,6 +8,105 @@
 import * as zod from 'zod';
 
 
+export const GetWhiteLabelDocumentsResponse = zod.object({
+  "name": zod.string(),
+  "accent": zod.string(),
+  "nonCuiOnly": zod.boolean(),
+  "maxBytes": zod.int(),
+  "allowedExtensions": zod.array(zod.string()),
+  "me": zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['owner', 'contributor', 'reader']),
+  "status": zod.enum(['invited', 'active', 'revoked'])
+}),
+  "documents": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "size": zod.int(),
+  "sha256": zod.string(),
+  "status": zod.enum(['pending_upload', 'available', 'quarantined', 'deletion_pending', 'deleted']),
+  "createdAt": zod.string(),
+  "uploadedBy": zod.string(),
+  "canManage": zod.boolean(),
+  "grants": zod.array(zod.string())
+})),
+  "members": zod.array(zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['owner', 'contributor', 'reader']),
+  "status": zod.enum(['invited', 'active', 'revoked'])
+})),
+  "activity": zod.array(zod.object({
+  "id": zod.string(),
+  "at": zod.string(),
+  "actor": zod.string(),
+  "action": zod.string(),
+  "target": zod.string()
+}))
+})
+
+
+export const changeWhiteLabelDocumentsBodyNameMax = 160;
+
+export const changeWhiteLabelDocumentsBodyEmailMax = 254;
+
+
+
+export const ChangeWhiteLabelDocumentsBody = zod.object({
+  "action": zod.enum(['rename', 'delete', 'grant', 'revokeGrant', 'invite', 'revokeMember', 'branding']),
+  "id": zod.string().optional(),
+  "memberId": zod.string().optional(),
+  "name": zod.string().max(changeWhiteLabelDocumentsBodyNameMax).optional(),
+  "email": zod.string().max(changeWhiteLabelDocumentsBodyEmailMax).optional(),
+  "role": zod.enum(['reader', 'contributor']).optional(),
+  "accent": zod.string().optional(),
+  "nonCuiAcknowledged": zod.boolean()
+})
+
+export const ChangeWhiteLabelDocumentsResponse = zod.object({
+  "status": zod.enum(['committed', 'available', 'quarantined', 'deletion_pending', 'deleted'])
+})
+
+
+export const requestWhiteLabelDocumentUploadBodyNameMax = 160;
+
+export const requestWhiteLabelDocumentUploadBodySizeMax = 10485760;
+
+export const requestWhiteLabelDocumentUploadBodySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const RequestWhiteLabelDocumentUploadBody = zod.object({
+  "name": zod.string().max(requestWhiteLabelDocumentUploadBodyNameMax),
+  "size": zod.int().min(1).max(requestWhiteLabelDocumentUploadBodySizeMax),
+  "sha256": zod.string().regex(requestWhiteLabelDocumentUploadBodySha256RegExp),
+  "nonCuiAcknowledged": zod.boolean()
+})
+
+export const RequestWhiteLabelDocumentUploadResponse = zod.object({
+  "id": zod.string(),
+  "uploadUrl": zod.string(),
+  "expiresAt": zod.string(),
+  "headers": zod.record(zod.string(), zod.string())
+})
+
+
+export const CompleteWhiteLabelDocumentUploadParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const CompleteWhiteLabelDocumentUploadResponse = zod.object({
+  "status": zod.enum(['committed', 'available', 'quarantined', 'deletion_pending', 'deleted'])
+})
+
+
+export const DownloadWhiteLabelDocumentParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DownloadWhiteLabelDocumentResponse = zod.unknown()
+
+
 export const GetCustomerDeploymentProfileParams = zod.object({
   "slug": zod.coerce.string()
 })

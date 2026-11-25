@@ -137,6 +137,11 @@ import type {
   DcglRegulatoryRunList,
   DcglRegulatoryRunResponse,
   DeleteCandidatePocketImport200,
+  DocumentChangeResult,
+  DocumentUploadInput,
+  DocumentUploadTicket,
+  DocumentWorkspace,
+  DocumentWorkspaceChange,
   EmptyObjectInput,
   EngineeringReceiverQualificationEnvelope,
   EngineeringReceiverQualificationInput,
@@ -420,6 +425,358 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetWhiteLabelDocumentsUrl = () => {
+
+
+
+
+  return `/api/white-label-documents/state`
+}
+
+export const getWhiteLabelDocuments = async ( options?: Parameters<typeof customFetch>[1]): Promise<DocumentWorkspace> => {
+
+  return customFetch<DocumentWorkspace>(getGetWhiteLabelDocumentsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWhiteLabelDocumentsQueryKey = () => {
+    return [
+    `/api/white-label-documents/state`
+    ] as const;
+    }
+
+
+export const getGetWhiteLabelDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof getWhiteLabelDocuments>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelDocuments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWhiteLabelDocumentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWhiteLabelDocuments>>> = ({ signal }) => getWhiteLabelDocuments({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelDocuments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWhiteLabelDocumentsQueryResult = NonNullable<Awaited<ReturnType<typeof getWhiteLabelDocuments>>>
+export type GetWhiteLabelDocumentsQueryError = ErrorType<unknown>
+
+
+
+export function useGetWhiteLabelDocuments<TData = Awaited<ReturnType<typeof getWhiteLabelDocuments>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelDocuments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWhiteLabelDocumentsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getChangeWhiteLabelDocumentsUrl = () => {
+
+
+
+
+  return `/api/white-label-documents/command`
+}
+
+export const changeWhiteLabelDocuments = async (documentWorkspaceChange: DocumentWorkspaceChange, options?: Parameters<typeof customFetch>[1]): Promise<DocumentChangeResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<DocumentChangeResult>(getChangeWhiteLabelDocumentsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(documentWorkspaceChange)
+  }
+);}
+
+
+
+
+
+export const getChangeWhiteLabelDocumentsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeWhiteLabelDocuments>>, TError,ChangeWhiteLabelDocumentsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof changeWhiteLabelDocuments>>, TError,ChangeWhiteLabelDocumentsMutationVariables, TContext> => {
+
+const mutationKey = ['changeWhiteLabelDocuments'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof changeWhiteLabelDocuments>>, ChangeWhiteLabelDocumentsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  changeWhiteLabelDocuments(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ChangeWhiteLabelDocumentsMutationResult = NonNullable<Awaited<ReturnType<typeof changeWhiteLabelDocuments>>>
+    export type ChangeWhiteLabelDocumentsMutationBody = BodyType<DocumentWorkspaceChange>
+    export type ChangeWhiteLabelDocumentsMutationError = ErrorType<unknown>
+    export type ChangeWhiteLabelDocumentsMutationVariables = {data: BodyType<DocumentWorkspaceChange>}
+
+    export const useChangeWhiteLabelDocuments = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeWhiteLabelDocuments>>, TError,ChangeWhiteLabelDocumentsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof changeWhiteLabelDocuments>>,
+        TError,
+        ChangeWhiteLabelDocumentsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getChangeWhiteLabelDocumentsMutationOptions(options));
+    }
+
+export const getRequestWhiteLabelDocumentUploadUrl = () => {
+
+
+
+
+  return `/api/white-label-documents/uploads`
+}
+
+export const requestWhiteLabelDocumentUpload = async (documentUploadInput: DocumentUploadInput, options?: Parameters<typeof customFetch>[1]): Promise<DocumentUploadTicket> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<DocumentUploadTicket>(getRequestWhiteLabelDocumentUploadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(documentUploadInput)
+  }
+);}
+
+
+
+
+
+export const getRequestWhiteLabelDocumentUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>, TError,RequestWhiteLabelDocumentUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>, TError,RequestWhiteLabelDocumentUploadMutationVariables, TContext> => {
+
+const mutationKey = ['requestWhiteLabelDocumentUpload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>, RequestWhiteLabelDocumentUploadMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestWhiteLabelDocumentUpload(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestWhiteLabelDocumentUploadMutationResult = NonNullable<Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>>
+    export type RequestWhiteLabelDocumentUploadMutationBody = BodyType<DocumentUploadInput>
+    export type RequestWhiteLabelDocumentUploadMutationError = ErrorType<unknown>
+    export type RequestWhiteLabelDocumentUploadMutationVariables = {data: BodyType<DocumentUploadInput>}
+
+    export const useRequestWhiteLabelDocumentUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>, TError,RequestWhiteLabelDocumentUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>,
+        TError,
+        RequestWhiteLabelDocumentUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestWhiteLabelDocumentUploadMutationOptions(options));
+    }
+
+export const getCompleteWhiteLabelDocumentUploadUrl = (id: string,) => {
+
+
+
+
+  return `/api/white-label-documents/${id}/complete`
+}
+
+export const completeWhiteLabelDocumentUpload = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<DocumentChangeResult> => {
+
+  return customFetch<DocumentChangeResult>(getCompleteWhiteLabelDocumentUploadUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCompleteWhiteLabelDocumentUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>, TError,CompleteWhiteLabelDocumentUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>, TError,CompleteWhiteLabelDocumentUploadMutationVariables, TContext> => {
+
+const mutationKey = ['completeWhiteLabelDocumentUpload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>, CompleteWhiteLabelDocumentUploadMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  completeWhiteLabelDocumentUpload(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompleteWhiteLabelDocumentUploadMutationResult = NonNullable<Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>>
+
+    export type CompleteWhiteLabelDocumentUploadMutationError = ErrorType<unknown>
+    export type CompleteWhiteLabelDocumentUploadMutationVariables = {id: string}
+
+    export const useCompleteWhiteLabelDocumentUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>, TError,CompleteWhiteLabelDocumentUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>,
+        TError,
+        CompleteWhiteLabelDocumentUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCompleteWhiteLabelDocumentUploadMutationOptions(options));
+    }
+
+export const getDownloadWhiteLabelDocumentUrl = (id: string,) => {
+
+
+
+
+  return `/api/white-label-documents/${id}/download`
+}
+
+export const downloadWhiteLabelDocument = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadWhiteLabelDocumentUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadWhiteLabelDocumentQueryKey = (id: string,) => {
+    return [
+    `/api/white-label-documents/${id}/download`
+    ] as const;
+    }
+
+
+export const getDownloadWhiteLabelDocumentQueryOptions = <TData = Awaited<ReturnType<typeof downloadWhiteLabelDocument>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadWhiteLabelDocument>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadWhiteLabelDocumentQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadWhiteLabelDocument>>> = ({ signal }) => downloadWhiteLabelDocument(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadWhiteLabelDocument>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadWhiteLabelDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof downloadWhiteLabelDocument>>>
+export type DownloadWhiteLabelDocumentQueryError = ErrorType<unknown>
+
+
+
+export function useDownloadWhiteLabelDocument<TData = Awaited<ReturnType<typeof downloadWhiteLabelDocument>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadWhiteLabelDocument>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadWhiteLabelDocumentQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetCustomerDeploymentProfileUrl = (slug: string,) => {
 

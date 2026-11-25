@@ -5870,3 +5870,17 @@ mtime_ms = 1795541808810
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/94e067d3-44fe-4f07-b856-75b86854e45d/423ef275-9891-491b-8671-cda9b1af3780"
 storage_version_token = "1795541978191464"
 content_type = "text/html"
+
+[[outputs]]
+id = "PrZq8z0pbnFC1SIw2q4ZT"
+uri = "file://deploy/google-cloud/WHITE-LABEL-DOCUMENTS-ACCEPTANCE.md"
+type = "text"
+title = "White Label document acceptance report"
+description = "Updated exact candidate, 48 passing targeted checks, desktop/mobile workflow evidence, and live Google/signing/CUI blockers."
+logical_id = "836e10ff-6410-4b12-94f6-829621906b0f"
+content_hash = "sha256:0f0d4244021b784beb28ad68e544ae00ef454a64b47ab112e04e03ebf1ccf142"
+size = 7269
+mtime_ms = 1795585274390
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/836e10ff-6410-4b12-94f6-829621906b0f/eb8c7eb7-ba32-4f1c-9eaa-ff9829fbb8ed"
+storage_version_token = "1795585289864697"
+content_type = "text/markdown"

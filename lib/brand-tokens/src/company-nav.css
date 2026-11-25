@@ -1,3 +1,8 @@
+.gp-company-products { position: relative; }
+.gp-company-products summary { cursor: pointer; padding: 10px 12px; font: inherit; color: inherit; border-radius: 6px; }
+.gp-company-products summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.gp-company-products > div { position: absolute; top: 100%; right: 0; min-width: 170px; padding: 8px; background: #112a43; color: #fff; border: 1px solid #53718a; border-radius: 8px; z-index: 50; box-shadow: 0 8px 24px #0003; }
+.gp-company-products > div a { display: block; color: #fff !important; }
 .gp-company-nav,.gp-company-page,.gp-company-lead{font-family:var(--gp-font-ui,Inter,system-ui,sans-serif)}
 .gp-company-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.35rem 1.5rem;padding:.65rem max(1rem,calc((100% - 76rem)/2));background:#101e17;color:#f0f5eb;border-bottom:1px solid #365344}
 .gp-company-nav--compact{justify-content:flex-start;gap:.2rem;padding:.15rem 1rem;border-bottom:0}

@@ -8426,6 +8426,145 @@ export interface Pi2EvidenceList {
   evidence: Pi2EvidenceItem[];
 }
 
+export type DocumentMemberRole = typeof DocumentMemberRole[keyof typeof DocumentMemberRole];
+
+
+export const DocumentMemberRole = {
+  owner: 'owner',
+  contributor: 'contributor',
+  reader: 'reader',
+} as const;
+
+export type DocumentMemberStatus = typeof DocumentMemberStatus[keyof typeof DocumentMemberStatus];
+
+
+export const DocumentMemberStatus = {
+  invited: 'invited',
+  active: 'active',
+  revoked: 'revoked',
+} as const;
+
+export interface DocumentMember {
+  id: string;
+  email: string;
+  role: DocumentMemberRole;
+  status: DocumentMemberStatus;
+}
+
+export type WorkspaceDocumentStatus = typeof WorkspaceDocumentStatus[keyof typeof WorkspaceDocumentStatus];
+
+
+export const WorkspaceDocumentStatus = {
+  pending_upload: 'pending_upload',
+  available: 'available',
+  quarantined: 'quarantined',
+  deletion_pending: 'deletion_pending',
+  deleted: 'deleted',
+} as const;
+
+export interface WorkspaceDocument {
+  id: string;
+  name: string;
+  size: number;
+  sha256: string;
+  status: WorkspaceDocumentStatus;
+  createdAt: string;
+  uploadedBy: string;
+  canManage: boolean;
+  grants: string[];
+}
+
+export interface DocumentActivity {
+  id: string;
+  at: string;
+  actor: string;
+  action: string;
+  target: string;
+}
+
+export interface DocumentWorkspace {
+  name: string;
+  accent: string;
+  nonCuiOnly: boolean;
+  maxBytes: number;
+  allowedExtensions: string[];
+  me: DocumentMember;
+  documents: WorkspaceDocument[];
+  members: DocumentMember[];
+  activity: DocumentActivity[];
+}
+
+export type DocumentWorkspaceChangeAction = typeof DocumentWorkspaceChangeAction[keyof typeof DocumentWorkspaceChangeAction];
+
+
+export const DocumentWorkspaceChangeAction = {
+  rename: 'rename',
+  delete: 'delete',
+  grant: 'grant',
+  revokeGrant: 'revokeGrant',
+  invite: 'invite',
+  revokeMember: 'revokeMember',
+  branding: 'branding',
+} as const;
+
+export type DocumentWorkspaceChangeRole = typeof DocumentWorkspaceChangeRole[keyof typeof DocumentWorkspaceChangeRole];
+
+
+export const DocumentWorkspaceChangeRole = {
+  reader: 'reader',
+  contributor: 'contributor',
+} as const;
+
+export interface DocumentWorkspaceChange {
+  action: DocumentWorkspaceChangeAction;
+  id?: string;
+  memberId?: string;
+  /** @maxLength 160 */
+  name?: string;
+  /** @maxLength 254 */
+  email?: string;
+  role?: DocumentWorkspaceChangeRole;
+  accent?: string;
+  nonCuiAcknowledged: boolean;
+}
+
+export interface DocumentUploadInput {
+  /** @maxLength 160 */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 10485760
+     */
+  size: number;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sha256: string;
+  nonCuiAcknowledged: boolean;
+}
+
+export type DocumentUploadTicketHeaders = {[key: string]: string};
+
+export interface DocumentUploadTicket {
+  id: string;
+  uploadUrl: string;
+  expiresAt: string;
+  headers: DocumentUploadTicketHeaders;
+}
+
+export type DocumentChangeResultStatus = typeof DocumentChangeResultStatus[keyof typeof DocumentChangeResultStatus];
+
+
+export const DocumentChangeResultStatus = {
+  committed: 'committed',
+  available: 'available',
+  quarantined: 'quarantined',
+  deletion_pending: 'deletion_pending',
+  deleted: 'deleted',
+} as const;
+
+export interface DocumentChangeResult {
+  status: DocumentChangeResultStatus;
+}
+
 export interface CommsProject {
   id: number;
   name: string;

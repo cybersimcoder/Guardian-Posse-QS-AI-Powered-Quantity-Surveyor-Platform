@@ -1,0 +1,34 @@
+[Unit]
+Description=Guardian Posse White Label Documents - non-CUI candidate
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Template only: a reviewed exact-target candidate path and separate existing
+# service account must replace these placeholders before installation.
+User=gp-wl-documents
+Group=gp-wl-documents
+EnvironmentFile=/etc/gp-wl-documents/runtime.env
+ExecStart=/usr/bin/node /opt/gp-wl-documents/CANDIDATE/bin/server.mjs
+WorkingDirectory=/opt/gp-wl-documents/CANDIDATE
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadOnlyPaths=/etc/gp-wl-documents /var/lib/clamav
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+MemoryMax=768M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

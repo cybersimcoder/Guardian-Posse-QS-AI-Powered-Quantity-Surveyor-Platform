@@ -7,7 +7,6 @@ import { NucleusBusinessCase } from "./NucleusBusinessCase";
 export const COMPANY_SECTIONS = [
   { label: "About", path: "/about" },
   { label: "Services", path: "/services" },
-  { label: "Nucleus · Data Centers", short: "Nucleus", path: "/nucleus" },
   { label: "Regulations", path: "/regulations-library", href: "/kojie-tools/regulations-library" },
   { label: "Trust", path: "/trust" },
 ] as const;
@@ -26,10 +25,13 @@ export function CompanyNav({ base, current, compact = false, hubLoginHref }: {
         href={"href" in section ? section.href : `${prefix}${section.path}`}
         data-testid={`link-${section.path.slice(1)}`}
         aria-current={current === section.path ? "page" : undefined}>
-        {compact && "short" in section
-          ? <>{section.short}<span className="gp-company-sr"> · Data Centers</span></>
-          : section.label}
+        {section.label}
       </a>)}
+      <details className="gp-company-products">
+        <summary data-testid="menu-products">Products</summary>
+        <div><a href={`${prefix}/white-label`} data-testid="link-white-label"
+          aria-current={current === "/white-label" ? "page" : undefined}>White Label</a></div>
+      </details>
       {hubLoginHref && <a href={hubLoginHref} className="gp-company-login" data-testid="link-hub-login">
         Log in to Hub
       </a>}

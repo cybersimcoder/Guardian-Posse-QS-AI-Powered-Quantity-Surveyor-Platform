@@ -164,3 +164,15 @@ branding and workspace setup.
 **How to apply:** Prioritize durable file custody and authorized sharing.
 Keep CUI admission separate; this selection does not authorize migration of
 existing documents, new cloud infrastructure or public sharing.
+
+Document sharing must support prompt revocation on subsequent requests rather
+than promise recall of bytes already transferred. Do not introduce reusable
+download bearer links as a convenience without revisiting that requirement.
+
+**Why:** The document-first product is for named organization members; an
+unexpired download capability must not quietly outlive the owner's access
+decision. In-flight delivery and retained copies remain separate limitations.
+
+**How to apply:** Preserve an authenticated delivery authorization point when
+changing storage providers or optimizing downloads. Keep initial pilot limits,
+source qualification, real target acceptance and eventual CUI admission distinct.

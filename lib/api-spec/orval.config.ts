@@ -13,11 +13,45 @@ const titleTransformer: InputTransformerFn = (config) => {
   return config;
 };
 
+const documentsTransformer: InputTransformerFn = (config) => {
+  config.info.title = "Api";
+  config.paths = Object.fromEntries(Object.entries(config.paths ?? {}).filter(([key]) =>
+    key.startsWith("/white-label-documents/")));
+  return config;
+};
+
 export default defineConfig({
+  "documents-client": {
+    input: {
+      target: "./openapi.yaml",
+      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml"] } },
+      override: { transformer: documentsTransformer },
+    },
+    output: {
+      target: path.resolve(apiClientReactSrc, "documents/api.ts"),
+      client: "react-query", mode: "split", baseUrl: "/api", clean: true,
+      override: {
+        fetch: { includeHttpResponseReturnType: false },
+        mutator: { path: path.resolve(apiClientReactSrc, "custom-fetch.ts"), name: "customFetch" },
+      },
+    },
+  },
+  "documents-zod": {
+    input: {
+      target: "./openapi.yaml",
+      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml"] } },
+      override: { transformer: documentsTransformer },
+    },
+    output: {
+      target: path.resolve(apiZodSrc, "documents/api.ts"),
+      client: "zod", mode: "split", clean: true,
+      override: { zod: { version: 4 } },
+    },
+  },
   "api-client-react": {
     input: {
       target: "./openapi.yaml",
-      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml"] } },
+      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml"] } },
       override: {
         transformer: titleTransformer,
       },
@@ -44,7 +78,7 @@ export default defineConfig({
   zod: {
     input: {
       target: "./openapi.yaml",
-      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml"] } },
+      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml"] } },
       override: {
         transformer: titleTransformer,
       },

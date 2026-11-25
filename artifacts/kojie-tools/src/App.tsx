@@ -293,6 +293,7 @@ import PcmrtosDeck from "@/pages/PcmrtosDeck";
 import GeodesicTamperMetric from "@/pages/GeodesicTamperMetric";
 import CausalCodecChain from "@/pages/CausalCodecChain";
 import { CompanyNav, EvidenceOverview, NucleusOverview, TrustOverview } from "@workspace/brand-tokens/company-nav";
+import WhiteLabelOverview from "@workspace/brand-tokens/white-label-overview";
 import { ServicesOverview } from "@workspace/brand-tokens/services-overview";
 import SiteMeta from "@/components/SiteMeta";
 import About from "@/pages/About";
@@ -1043,6 +1044,9 @@ function App() {
   // Public product explanation only. No calculator, workspace, file, identity
   // or API operations are mounted here; their authorization remains unchanged.
   const marketingPath = window.location.pathname.replace(/\/+$/, "");
+  if (marketingPath === `${companyBase}/white-label`) {
+    return <ThemeProvider><CompanyNav base={companyBase} current="/white-label" /><SiteMeta title="White Label document room | Guardian Posse" description="A private, branded document room for named members. Non-CUI pilot only." path="/white-label" /><WhiteLabelOverview documentsHref="/sovereign-wl-composer/documents.html" /></ThemeProvider>;
+  }
   if (marketingPath === `${companyBase}/nucleus`) {
     return <ThemeProvider><CompanyNav base={companyBase} current="/nucleus" /><KojieNucleus /></ThemeProvider>;
   }

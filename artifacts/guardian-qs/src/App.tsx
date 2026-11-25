@@ -192,6 +192,7 @@ import RadiologicalSurveyDemo from "@/pages/radiological-survey-demo";
 import Team from "@/pages/team";
 import Family from "@/pages/family";
 import { CompanyNav, EvidenceOverview, NucleusOverview, TrustOverview } from "@workspace/brand-tokens/company-nav";
+import WhiteLabelOverview from "@workspace/brand-tokens/white-label-overview";
 import { ServicesOverview } from "@workspace/brand-tokens/services-overview";
 import SiteMeta from "@/components/SiteMeta";
 import NLSPartner from "@/pages/partners/nls";
@@ -1165,6 +1166,7 @@ function Router() {
   if (normalized === "/whitelabel-policy") return <PublicShell><WhitelabelPolicy /></PublicShell>;
   if (normalized === "/whitelabel-program") return <PublicShell><WhitelabelProgram /></PublicShell>;
   if (normalized === "/careers") return <PublicShell><Careers /></PublicShell>;
+  if (normalized === "/white-label") return <CompanyPage path="/white-label" title="White Label document room" description="Store and share original non-CUI documents with named organization members."><WhiteLabelOverview documentsHref="/sovereign-wl-composer/documents.html" /></CompanyPage>;
   if (normalized === "/products") return <PublicShell><Products /></PublicShell>;
   if (normalized === "/verigate-squared") return <AuthProvider><VeigateSquaredPricing /></AuthProvider>;
   if (normalized === "/services") return <CompanyPage path="/services" title="Services" description="CMMC and FedRAMP readiness, NIST support, security testing and purpose-built software."><ServicesOverview contactHref="/guardianposse-grid/contact" softwareHref={`${basePath}/products`} /></CompanyPage>;
