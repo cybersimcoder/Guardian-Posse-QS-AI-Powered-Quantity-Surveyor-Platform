@@ -13,7 +13,7 @@ vi.mock("wouter", () => ({
   useParams: () => ({}),
 }));
 
-let Cmp: React.ComponentType;
+let Cmp: React.ComponentType<{ showNavigation?: boolean }>;
 async function load() {
   if (!Cmp) { const m = await import("../about"); Cmp = m.default; }
   return Cmp;
@@ -28,5 +28,16 @@ describe("about — static smoke", () => {
     const C2 = await load();
     render(React.createElement(C2));
     expect(document.body.textContent?.length ?? 0).toBeGreaterThan(20);
+  });
+  it("provides one company menu when opened without the public wrapper", async () => {
+    const C = await load();
+    const view = render(<C />);
+    expect(view.getAllByRole("navigation", { name: "Guardian Posse company" })).toHaveLength(1);
+  });
+  it("leaves navigation to the public wrapper when requested", async () => {
+    const C = await load();
+    const view = render(<C showNavigation={false} />);
+    expect(view.queryByRole("navigation", { name: "Guardian Posse company" })).toBeNull();
+    expect(view.getByRole("heading", { level: 1 })).toBeTruthy();
   });
 });

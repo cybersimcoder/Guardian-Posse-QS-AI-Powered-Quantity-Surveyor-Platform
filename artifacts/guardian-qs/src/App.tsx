@@ -1151,7 +1151,7 @@ function Router() {
   // Installation documentation and source tools only; no private workspace access.
   if (normalized === "/full-hub-install") return <PublicShell><FullHubInstallPage /></PublicShell>;
 
-  if (normalized === "/about") return <CompanyPage path="/about"><About /></CompanyPage>;
+  if (normalized === "/about") return <CompanyPage path="/about"><About showNavigation={false} /></CompanyPage>;
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
   if (normalized === "/family") return <PublicShell><Family /></PublicShell>;
   if (normalized === "/office-governance-demo") return <PublicShell><OfficeGovernanceDemo /></PublicShell>;

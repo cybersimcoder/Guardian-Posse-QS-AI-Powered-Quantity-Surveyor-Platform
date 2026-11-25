@@ -23,8 +23,22 @@ try {
       await page.getByTestId("page-white-label").waitFor();
       assert.equal(await page.getByTestId("link-open-documents").getAttribute("href"), "/sovereign-wl-composer/documents.html");
       await page.screenshot({ path: `${out}/${base ? "kojie-tools" : "company"}-${width}.png`, fullPage: true });
+      // The company About route is public. The sibling calculator app retains
+      // its separate sign-in gate; do not bypass it to test the company shell.
+      if (!base) {
+        await page.getByTestId("link-about").click();
+        await page.waitForURL("**/about");
+        const navigation = page.getByRole("navigation", { name: "Guardian Posse company" });
+        await navigation.waitFor();
+        assert.equal(await navigation.count(), 1, "About must not repeat the company menu");
+        assert.equal(await page.getByTestId("menu-products").count(), 1);
+        await page.reload();
+        await navigation.waitFor();
+        assert.equal(await navigation.count(), 1,
+          "Direct About entry must also contain one company menu");
+      }
     }
     await page.close();
   }
-  process.stdout.write("Public Products menu, routes, protected-entry links and headline contrast passed at 1440px and 390px.\n");
+  process.stdout.write("Public Products menu, routes, protected-entry links, headline contrast and single About menu passed at 1440px and 390px.\n");
 } finally { await browser.close(); }
