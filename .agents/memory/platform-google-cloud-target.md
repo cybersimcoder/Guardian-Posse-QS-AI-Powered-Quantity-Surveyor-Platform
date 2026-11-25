@@ -6,6 +6,19 @@ description: Approved existing project, preservation rules, and synthetic-first 
 The operator requires automated cloud checks and execution rather than further
 piecemeal requests to run non-mutating readiness commands.
 
+For the separate White Label document staging path, the operator approved the
+plan and reiterated that they are intermittently available and cannot remain
+at Cloud Shell running repeated checks. Continue directly in chat without
+creating more project tasks for this work.
+
+**Why:** The operator reported that pinned tasks failed to close visibly and
+explicitly requested a workaround rather than another queue of tasks.
+
+**How to apply:** Prefer an already authenticated Cloud Shell route, bounded
+unattended runs, saved phase outcomes and one consolidated report. Do not
+confuse plan approval with a known all-in cost, target credentials, signed
+release or permission to weaken the isolation and governance gates.
+
 **Why:** After successful no-download manifest preparation, the operator
 explicitly said: “I'm not running any more checks that say It does not sign,
 install, restart, or change the VM.. Automate these checks and do them yourself.”
@@ -421,6 +434,21 @@ confirmed working by the operator on the VM.
 verify the exact file bytes once, and stream that in-memory copy through IAP to
 isolated Python. Do not re-upload an already verified large application ZIP
 or attribute assistant-truncated commands to operator error.
+
+Treat the Cloud Shell Unix login and the VM's admitted SSH identity as distinct.
+Do not respond to an SSH authentication rejection by automatically registering
+keys, changing IAM or replacing host trust.
+
+**Why:** An authenticated, target-bound Cloud Shell inventory succeeded while
+the existing key/default login pair was rejected. A later OS Login read did
+not establish an alternate identity, so the rejection's exact cause remained
+unproven.
+
+**How to apply:** Recover saved successful observations, classify the transport
+failure without retaining raw sensitive errors, and establish the existing
+authorized VM login before proposing access changes. Prefer uploaded readable
+helpers and short launch commands over long browser-entered heredocs; an
+incomplete diagnostic is not evidence of missing cloud resources or identities.
 
 The operator approved a separate USD 100/month synthetic pilot operating target,
 including signing, for one private 2-vCPU/8-GiB VM in us-central1, fresh local

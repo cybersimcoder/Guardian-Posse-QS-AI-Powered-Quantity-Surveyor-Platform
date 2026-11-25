@@ -5884,3 +5884,31 @@ mtime_ms = 1795585274390
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/836e10ff-6410-4b12-94f6-829621906b0f/eb8c7eb7-ba32-4f1c-9eaa-ff9829fbb8ed"
 storage_version_token = "1795585289864697"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "YTJbZnidfJxbVj8T-OM-o"
+uri = "file://deploy/google-cloud/WHITE-LABEL-DOCUMENTS-STAGING-CHANGE-ORDER.md"
+type = "text"
+title = "Private White Label document staging change order"
+description = "Planning-only inventory, isolated resource design, provider-based cost worksheet, signing and identity gates, and rollback. No Google changes are authorized or performed."
+logical_id = "03a0140d-8375-48f9-bfd1-bc4acf00dbef"
+content_hash = "sha256:109c080606dfc6e00afbfedae214dabc12e203acd3082bd9dd41565504c72a62"
+size = 14964
+mtime_ms = 1795624370554
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/03a0140d-8375-48f9-bfd1-bc4acf00dbef/bb3ded1c-6e29-4baf-842a-a60e2b4299e4"
+storage_version_token = "1795625032458221"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "bJFvZovMjhcwa0QKJazdZ"
+uri = "file://deploy/google-cloud/WHITE-LABEL-DOCUMENTS-CLOUDSHELL-RESULTS.md"
+type = "text"
+title = "White Label Cloud Shell execution results"
+description = "Direct provider inventory, saved run location, SSH authentication blocker and unchanged-pilot boundaries. No deployment performed."
+logical_id = "2db89f46-ebc7-459f-82ee-01f82428b36b"
+content_hash = "sha256:4c1805577c9ad9fa70e37a6456d29d1f41acc84df486aacd1c21f3c6fdfa6160"
+size = 3785
+mtime_ms = 1795628394305
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2db89f46-ebc7-459f-82ee-01f82428b36b/3e073e3a-5bbd-4f5d-911b-5cd73cec8380"
+storage_version_token = "1795628431621617"
+content_type = "text/markdown"
