@@ -18,6 +18,9 @@
   font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+.brand-jacob { display: block; width: 30px; height: 54px; object-fit: contain; flex-shrink: 0; }
+.jacob-character { display: block; width: 120px; height: auto; max-width: 100%; margin: 0 auto 16px; }
+
 * { box-sizing: border-box; }
 body { margin: 0; background: radial-gradient(ellipse at 70% -20%, #102625, transparent 55%), var(--bg); color: var(--text); }
 button, textarea, input { font: inherit; }

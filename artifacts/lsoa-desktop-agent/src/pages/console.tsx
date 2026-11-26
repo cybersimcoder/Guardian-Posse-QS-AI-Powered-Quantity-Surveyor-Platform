@@ -13,6 +13,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { buildSubjectMessages, retrieveSubjectSources, subjectPack, verifySubjectPack, type SubjectSource } from '@/lib/subject-grounding';
 import { modelDisplayName } from '../../../../desktop/lsoa-agent/src-main/model-display';
+import { JacobCharacter } from '../../../../lib/brand-tokens/src/JacobCharacter';
 
 const getApiUrl = (path: string) => {
   // Shared API is registered at /api in both preview and production.
@@ -359,17 +360,17 @@ export default function Console() {
       <div className="fixed inset-0 scanline pointer-events-none" />
 
       {/* Header */}
-      <header className="shrink-0 border-b border-border bg-card/80 backdrop-blur-md p-4 flex items-center justify-between z-10 relative">
-        <div className="flex items-center gap-4">
+      <header className="shrink-0 border-b border-border bg-card/80 backdrop-blur-md p-4 flex flex-wrap items-center justify-between gap-3 z-10 relative">
+        <div className="flex min-w-0 items-center gap-3">
           <Link href="/" className="text-muted-foreground hover:text-primary transition-colors" data-testid="link-home">
             <ArrowLeft className="w-5 h-5" />
           </Link>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-primary flex items-center gap-2" data-testid="text-header-title">
-              <Shield className="w-5 h-5" />
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-xl font-bold tracking-tight text-primary flex items-center gap-2" data-testid="text-header-title">
+              <JacobCharacter pose="wave" size={24} animate={false} shadow={false} alt="" data-testid="img-console-jacob-header" />
               LSOA GOVERNANCE CONSOLE
             </h1>
-            <p className="text-xs text-muted-foreground uppercase tracking-widest">Local Sovereign Operational Agent // Cockpit</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-widest">Jacob · Local Sovereign Operational Agent // Cockpit</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -476,9 +477,10 @@ export default function Console() {
           
           <div className="flex-1 overflow-y-auto p-4 space-y-6" ref={scrollRef}>
             {chat.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-muted-foreground opacity-50 space-y-4">
-                 <Terminal className="w-12 h-12" />
-                  <p className="text-sm">Awaiting a local-model instruction.</p>
+              <div className="flex flex-col items-center justify-center h-full text-muted-foreground space-y-4">
+                 <JacobCharacter pose="wave" size={96} shadow={false} />
+                 <p className="text-sm opacity-70">Awaiting a local-model instruction.</p>
+                 <p className="text-xs opacity-50 max-w-xs text-center">Jacob here. This web console is for planning only; the native app is where approved actions run.</p>
               </div>
             ) : (
               chat.map(msg => (

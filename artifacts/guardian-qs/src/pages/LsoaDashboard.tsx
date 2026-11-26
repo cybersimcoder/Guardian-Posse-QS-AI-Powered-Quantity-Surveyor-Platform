@@ -7,6 +7,7 @@
 import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { useState, useEffect, useCallback, useRef } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import { JacobCharacter } from "@workspace/brand-tokens/JacobCharacter";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import {
@@ -388,18 +389,18 @@ export default function LsoaDashboard() {
       `}</style>
 
       <SiteMeta
-        title="Desktop Agent Monitor — Guardian Posse Hub"
+        title="Jacob Desktop Agent Monitor — Guardian Posse Hub"
         description="Live view of your Local Sovereign Operator Agent — actions, security posture, and compliance coverage."
       />
 
       {/* ── Top bar ──────────────────────────────────────────────────────────── */}
       <div style={{ borderBottom: `1px solid ${BORDER}`, padding: "14px 28px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 36, height: 36, borderRadius: 10, background: TEALDIM, border: `1px solid ${TEALBDR}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <Monitor size={18} style={{ color: TEAL }} />
+          <div style={{ width: 40, height: 52, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            <JacobCharacter pose="wave" size={26} animate={false} shadow={false} alt="" data-testid="img-dashboard-jacob-header" />
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>Desktop Agent Monitor</div>
+            <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>Jacob · Desktop Agent Monitor</div>
             <div style={{ fontSize: "0.68rem", color: MUTED }}>Guardian Posse Hub · Local Sovereign Operator</div>
           </div>
         </div>
@@ -431,9 +432,10 @@ export default function LsoaDashboard() {
           <div style={{ maxWidth: 580, margin: "40px auto 0", display: "flex", flexDirection: "column", gap: 20 }}>
             {/* Hero */}
             <div style={{ textAlign: "center", marginBottom: 8 }}>
-              <div style={{ width: 64, height: 64, borderRadius: 18, background: TEALDIM, border: `1px solid ${TEALBDR}`, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
-                <Monitor size={28} style={{ color: TEAL }} />
+              <div style={{ display: "flex", justifyContent: "center", margin: "0 auto 16px" }}>
+                <JacobCharacter pose="wave" size={110} data-testid="img-dashboard-jacob" />
               </div>
+              <p style={{ color: TEAL, fontSize: "0.75rem", fontFamily: "monospace", letterSpacing: "0.08em", marginBottom: 8 }}>JACOB · DESKTOP AGENT</p>
               <h2 style={{ fontSize: "1.6rem", fontWeight: 800, marginBottom: 10 }}>Connect Your Desktop Agent</h2>
               <p style={{ color: MUTED, fontSize: "0.9rem", lineHeight: 1.7, maxWidth: 440, margin: "0 auto" }}>
                 Once connected, you'll see every action your agent takes — in real time, with a full tamper-proof audit trail.
