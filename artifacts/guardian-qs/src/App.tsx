@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider, useQueryClient, useQuery } from "@tan
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { HomeEntry } from "@/components/HomeEntry";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
 import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
@@ -1116,7 +1117,7 @@ function GatedRouter() {
   return <ClerkGate>{content}</ClerkGate>;
 }
 
-function Router() {
+function Router({ hostedSession = false }: { hostedSession?: boolean }) {
   const [location] = useLocation();
   // Strip the /guardian-qs artifact prefix when guardian-qs is accessed via
   // cross-artifact links (e.g. from kojie-tools at /guardian-qs/mint-networking).
@@ -1154,8 +1155,11 @@ function Router() {
     return null;
   }
 
-  // Root hub — always public (guardianposse.com, kojie.works, and all visitors)
-  if (normalized === "/" || normalized === "") return <Hub />;
+  // Visitors keep the public home. A confirmed hosted session enters the
+  // existing gated workspace; local/error fallbacks never call Clerk hooks.
+  if (normalized === "/" || normalized === "") {
+    return <HomeEntry hostedSession={hostedSession}><Hub /></HomeEntry>;
+  }
 
   // Installation documentation and source tools only; no private workspace access.
   if (normalized === "/full-hub-install") return <PublicShell><FullHubInstallPage /></PublicShell>;
@@ -1235,15 +1239,6 @@ function ClerkProviderWithRoutes() {
   const [currentLocation, setLocation] = useLocation();
   const brownFederalAuth = isBrownFederalAuthFlow();
 
-  // The existing root landing document is public, too. Keep the marketing CTA
-  // available without initializing identity; Router preserves domain redirects.
-  // Private workspace paths still pass through Clerk and the existing gate.
-  if (normalizedAppPath(currentLocation) === "/") {
-    return <QueryClientProvider client={queryClient}><TooltipProvider>
-      <Router /><Toaster />
-    </TooltipProvider></QueryClientProvider>;
-  }
-
   // Intentional fixed-reference public demo: renders without Clerk so it stays
   // available when authentication services are unavailable. No gated route is affected.
   if (normalizedAppPath(currentLocation) === "/radiological-survey-demo") {
@@ -1301,7 +1296,7 @@ function ClerkProviderWithRoutes() {
           <Switch>
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
-            <Route><Router /></Route>
+            <Route><Router hostedSession /></Route>
           </Switch>
           <Toaster />
         </TooltipProvider>
