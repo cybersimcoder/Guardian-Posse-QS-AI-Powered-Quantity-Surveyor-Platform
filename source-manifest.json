@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "b2a42695dfc40bb010ce74f3a98ad47605e4c7ad",
+  "workspaceCommit": "dd9f5fb98c08db1b4fe051bb738ee196e6ffe0de",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "37eadec74681b199e0b75d1b8b2289300a131f5d1182ad5fc8e3e013d49f18cd",
+  "inventorySha256": "f569204706811b2a10c517a26169f98125a089dac4dc159cf96ec8af795a7c96",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -17727,6 +17727,12 @@
       "sha256": "620c9ec463ccc2ba12e8489b1822e1667b0821a893190736cc79ec16934286bc"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/__tests__/JacobCharacter.test.tsx",
+      "mode": "100644",
+      "bytes": 3472,
+      "sha256": "da88b90248699e1373236fe4b0d0fdeb88233eebc6f06b66be347fde9d38146a"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/__tests__/KevAlertBanner.smoke.test.tsx",
       "mode": "100644",
       "bytes": 523,
@@ -18475,6 +18481,18 @@
       "mode": "100644",
       "bytes": 6726,
       "sha256": "50718a4096c8120d1eceebeba41b99fda0732d22f4c758e08a326ec458768dd9"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/home/CmmcEspPanel.css",
+      "mode": "100644",
+      "bytes": 5397,
+      "sha256": "9c47337507674bc623bb0f6a38c05e8bd7ea09edf06599d751f59c19e448b423"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/home/CmmcEspPanel.tsx",
+      "mode": "100644",
+      "bytes": 4488,
+      "sha256": "47fc1d9e092a7da83a15cbdeb1bc0ca11ded9d26070105214d6fd25edcf438c5"
     },
     {
       "path": "artifacts/guardian-qs/src/components/home/ecosystemData.ts",
@@ -21407,8 +21425,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/hub.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 17201,
-      "sha256": "3e3dff1316fc563fb29bad2b70fda5e04ef7f0bb7c9d841a63e2607c0cf786d7"
+      "bytes": 18271,
+      "sha256": "4f1688efcb06b91c1789f12c822a4a8a657890efc68735d7960b52701033707f"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/HubAutomations.smoke.test.tsx",
@@ -23231,8 +23249,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/hub.tsx",
       "mode": "100644",
-      "bytes": 80510,
-      "sha256": "e7c54909f179645e8bc01ec63137eded8b413166fbcc3d93dc913bbf05d9aed9"
+      "bytes": 82776,
+      "sha256": "3d2598b5aa1afea7df26438123f83609514cfbf4eeb71af61289335ec18e5839"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/HubAutomations.tsx",
@@ -23399,8 +23417,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/LsoaDashboard.tsx",
       "mode": "100644",
-      "bytes": 50094,
-      "sha256": "afa4b432b3a3b45bc8c91861b824a1383f5daa92ea0118ce74d16f4b41271859"
+      "bytes": 50270,
+      "sha256": "f07724a99b2e717b0693df0d014c403a606734ff8328f7dc712dcaeeddf0bed7"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/lt-checklist.tsx",
@@ -38021,14 +38039,14 @@
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/console.tsx",
       "mode": "100644",
-      "bytes": 29981,
-      "sha256": "f9d8c4b7cd4016ef29ddd07db777cb633483e67a83aab7e8ce975fe0ce9af232"
+      "bytes": 30409,
+      "sha256": "7c300ee13408ff6746220f9ece61ba4ee019dbdf7ed1d4150d8bb0664377daa9"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/home.tsx",
       "mode": "100644",
-      "bytes": 64690,
-      "sha256": "208c95c9061af31bf9ef06d687cd2888b27deddfc235ec6eca598ccbc57228e2"
+      "bytes": 65375,
+      "sha256": "e898d7b33edc2fa205bef9310ac5131fcc51afdbdb725eb2ec0497d83e06a31d"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/not-found.tsx",
@@ -39941,8 +39959,8 @@
     {
       "path": "desktop/lsoa-agent/README.md",
       "mode": "100644",
-      "bytes": 21884,
-      "sha256": "dca2bae1572eaf8dfc2cf827d0cf334ebd9009a2bed25ba41d2c30b17e9d0566"
+      "bytes": 24398,
+      "sha256": "ef4ea327f60809d3391d92fd9f53ee024cfe27aa254fbf071e75c0bacc0f9474"
     },
     {
       "path": "desktop/lsoa-agent/regulations/regulation-pack.json",
@@ -40065,6 +40083,12 @@
       "sha256": "7a2047061528803df3bd0c5660908d43829e7bcbe22c7522ccd80219725c89bf"
     },
     {
+      "path": "desktop/lsoa-agent/src-main/hub-authority.ts",
+      "mode": "100644",
+      "bytes": 2343,
+      "sha256": "dc9cf8398ef00cd51d58642ed6f8e8db50c043c8fe01eff41efa8491a021808e"
+    },
+    {
       "path": "desktop/lsoa-agent/src-main/hub-connection.ts",
       "mode": "100644",
       "bytes": 2302,
@@ -40079,8 +40103,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/main.ts",
       "mode": "100644",
-      "bytes": 66145,
-      "sha256": "066a7095f5a8501e23df5cb34ebb7107ea39fc949de5ee558a32e964998acbad"
+      "bytes": 73926,
+      "sha256": "39434331eac46fef03546967bdfb05a36416b3d6f74767c7237a06f462ca9fb7"
     },
     {
       "path": "desktop/lsoa-agent/src-main/model-approval.ts",
@@ -40093,6 +40117,12 @@
       "mode": "100644",
       "bytes": 2392,
       "sha256": "221650dbf1f47665a270770c9cbefd7c2e76fc5472c078ebbc62cfe0db93da9c"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-main/native-ipc.ts",
+      "mode": "100644",
+      "bytes": 801,
+      "sha256": "c81d914dbe7604ce32eb0e3749a5ec3155124e71930cb48182e7f7e9e503ec36"
     },
     {
       "path": "desktop/lsoa-agent/src-main/nucleus-ingress.ts",
@@ -40109,8 +40139,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/preload.ts",
       "mode": "100644",
-      "bytes": 5085,
-      "sha256": "365885ab9efcc4beb7afd3aaee90767364e90afc43cd4eb20ca34367332d27a4"
+      "bytes": 5173,
+      "sha256": "b621c43546c1d2dd6751353791f674e86ec1a548156b7b812ce4b2b7a495ad90"
     },
     {
       "path": "desktop/lsoa-agent/src-main/receipt-chain.ts",
@@ -40119,10 +40149,22 @@
       "sha256": "567213f5df053f5ddb606d56d1c07e6d22d4eaae2fddfd243ea3faef79ff11fc"
     },
     {
+      "path": "desktop/lsoa-agent/src-main/receipt-recovery.ts",
+      "mode": "100644",
+      "bytes": 2654,
+      "sha256": "8efa1d6254a46e98977c18f51c9f7be8704c14b391406c7bad764906bb3858f3"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-main/receipt-store.ts",
+      "mode": "100644",
+      "bytes": 2255,
+      "sha256": "3098d99086c97f507d7595cba0194f55cf06fdd3effb18d662708934c7b443fc"
+    },
+    {
       "path": "desktop/lsoa-agent/src-main/receipt-sync.ts",
       "mode": "100644",
-      "bytes": 4136,
-      "sha256": "6f1dde042c768458649473d976ee1849de839424d0390fdbb1f012673a5b78d4"
+      "bytes": 4450,
+      "sha256": "73664079fe9f9f1c6c2d3b1d83fa8183b0054d82f9759a76d093eb8e63dbbdf8"
     },
     {
       "path": "desktop/lsoa-agent/src-main/recruiting.ts",
@@ -40133,14 +40175,20 @@
     {
       "path": "desktop/lsoa-agent/src-main/skill-governance.ts",
       "mode": "100644",
-      "bytes": 34887,
-      "sha256": "90039444c118b2295f81f2600904880a0cbe2e85908056a5833771378aa03d7f"
+      "bytes": 36318,
+      "sha256": "c555d6f2b3536f21e1fbbf0366cea35709aca43db95ba916fb2ca1ea24779e4d"
     },
     {
       "path": "desktop/lsoa-agent/src-main/skill-native.ts",
       "mode": "100644",
       "bytes": 10419,
       "sha256": "b17d15d64716f92d5c3165015f36a0acfca71fdbf44db87139a451720eb504a9"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-main/spiderclaw-dashboard-preload.ts",
+      "mode": "100644",
+      "bytes": 194,
+      "sha256": "163272488ee2c38f940f310d6cde68b4b3c622dead19f38a0ac1496b6d3f7ef5"
     },
     {
       "path": "desktop/lsoa-agent/src-main/spiderclaw-observation.ts",
@@ -40175,8 +40223,14 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
       "mode": "100644",
-      "bytes": 59485,
-      "sha256": "cfc31391c5fb8c73a51135a8d876756b8eb7f3d7b11ce0cf0037f4936b38814d"
+      "bytes": 60116,
+      "sha256": "d6f010337440ca8438782d7879559b5e1b024d6e45cb75d421137b130354a4e6"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/assets/jacob-nuclear.webp",
+      "mode": "100644",
+      "bytes": 53324,
+      "sha256": "bde3ece912dbd79235a6f3b5f22d9a039845705818c71263717ccc5f75be709f"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/connectors.js",
@@ -40187,14 +40241,44 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/index.html",
       "mode": "100644",
-      "bytes": 36709,
-      "sha256": "c9e8c747e20d7794c7c2b03a3c56f109edffd4b6155debae29985940f4ac58b2"
+      "bytes": 37149,
+      "sha256": "d611321fac3962f415e1a0749377a4e013dce9f31f28396798a4351c84d5a50f"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/onboarding.js",
       "mode": "100644",
       "bytes": 1568,
       "sha256": "7e251c8fd7fa9846bc679d4ee65713f19839aa0adb2dc4877bbd88f0fea37445"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/spiderclaw-dashboard.css",
+      "mode": "100644",
+      "bytes": 1367,
+      "sha256": "c1965401c21024833d74e907c64271a6fb367771533ff62185d106afb6ad1848"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/spiderclaw-dashboard.html",
+      "mode": "100644",
+      "bytes": 4366,
+      "sha256": "e51dfa8e23629246d3beea9883d6fbcf4bf07f009e98571cd1b3a9f4b37c8d5c"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/spiderclaw-dashboard.js",
+      "mode": "100644",
+      "bytes": 2587,
+      "sha256": "d795a44c6ee919e5c968c83127e04d3acbc39e657ce8ebca9ef6d075331d7328"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/spiderclaw-layer-review-model.js",
+      "mode": "100644",
+      "bytes": 5818,
+      "sha256": "2b3f17bbd39dc7e330d31592bcf2953cca4c5eafa54a7d69806f9f8850ac88bd"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/spiderclaw-layer-review.js",
+      "mode": "100644",
+      "bytes": 2127,
+      "sha256": "51152d992cf0a0aab13e4d11a7e5911bc4880f82beab469355ddadabeb79a224"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/spreadsheet.js",
@@ -40205,8 +40289,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/style.css",
       "mode": "100644",
-      "bytes": 23635,
-      "sha256": "b2ed2fec53cba5d07db833084bf2513ae2b54fc6b0442efb3223cedec3e69f34"
+      "bytes": 23836,
+      "sha256": "6009bebf993b3b689c0c140af5aba87251042fc825e51b16dcd65e1eb081adca"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/workspace.js",
@@ -40231,6 +40315,12 @@
       "mode": "100644",
       "bytes": 9690,
       "sha256": "90f34ff6a1a60c3182ff0bf8c7ea7a841326a592e7d4c93895a2cc5a050071e2"
+    },
+    {
+      "path": "desktop/lsoa-agent/test/desktop-hardening.test.mjs",
+      "mode": "100644",
+      "bytes": 16494,
+      "sha256": "31bbdb11e70f9c4c9ff4e251199736fd5f2edcb5e27b5a1e52fb66af1167602c"
     },
     {
       "path": "desktop/lsoa-agent/test/hub-connection.test.mjs",
@@ -40259,8 +40349,8 @@
     {
       "path": "desktop/lsoa-agent/test/model-governor.integration.test.mjs",
       "mode": "100644",
-      "bytes": 7982,
-      "sha256": "e4f5a0f30a33950740583b0c085a061c336e500045932c2cbfc4228a44e07dd1"
+      "bytes": 8307,
+      "sha256": "774d897759f996f130e44883ecbbdefd3318a5adaf05568045c6558e6af3416d"
     },
     {
       "path": "desktop/lsoa-agent/test/nucleus-ingress-renderer.test.mjs",
@@ -40301,8 +40391,8 @@
     {
       "path": "desktop/lsoa-agent/test/receipt-sync.test.mjs",
       "mode": "100644",
-      "bytes": 7777,
-      "sha256": "916317bceb492024968b054c1071561283c8ddf2e019f195d1b550a839515b3a"
+      "bytes": 7856,
+      "sha256": "ec89705d0f958e6f641398d8014e5a4bcb150c4ba3dacb935b3cd9a697790e8d"
     },
     {
       "path": "desktop/lsoa-agent/test/receipt-v4.test.mjs",
@@ -40335,6 +40425,12 @@
       "sha256": "7fda914e494ab45bca192d1c6e681ed4e55b789103e42b73a049a927112f54b5"
     },
     {
+      "path": "desktop/lsoa-agent/test/renderer-branding.test.mjs",
+      "mode": "100644",
+      "bytes": 2205,
+      "sha256": "3df4629c83160755e128a5b1684c23e629729a3d2e67f6eaaf07a706efd26483"
+    },
+    {
       "path": "desktop/lsoa-agent/test/repack-macos-qa.test.py",
       "mode": "100644",
       "bytes": 8892,
@@ -40343,8 +40439,8 @@
     {
       "path": "desktop/lsoa-agent/test/security-contract.test.mjs",
       "mode": "100644",
-      "bytes": 3981,
-      "sha256": "726664f3131d456c8caaca09424640dd75f60129e80629df5f42bd485c6b9fd3"
+      "bytes": 4077,
+      "sha256": "533a879bb5e6a1cd916ec5c9788a10a3a9672b83c402141cd6bfd22e8f39921f"
     },
     {
       "path": "desktop/lsoa-agent/test/skill-governance-renderer.test.mjs",
@@ -40363,6 +40459,18 @@
       "mode": "100644",
       "bytes": 4786,
       "sha256": "03da6170c8b2d1843dd9f48f8c21dd01407af11c7308de2e6289503964583b0b"
+    },
+    {
+      "path": "desktop/lsoa-agent/test/spiderclaw-dashboard.test.mjs",
+      "mode": "100644",
+      "bytes": 2426,
+      "sha256": "133ddf1a73c26495df052e9b99600ff4305139fd84ac01f47f7ed343ab7e9a8b"
+    },
+    {
+      "path": "desktop/lsoa-agent/test/spiderclaw-layer-review.test.mjs",
+      "mode": "100644",
+      "bytes": 2760,
+      "sha256": "0660278a3c5397ffa42db6da63b4e54ccc6e337762388bb518c5f2188229394f"
     },
     {
       "path": "desktop/lsoa-agent/test/spiderclaw-observation.test.mjs",
@@ -40549,6 +40657,18 @@
       "mode": "100644",
       "bytes": 7580,
       "sha256": "a096253e1f5d951ef4d4d652987ea9f0648508225137c56131b57b9f69210c2e"
+    },
+    {
+      "path": "docs/offline-edition/JACOB_DESKTOP_HARDENING.md",
+      "mode": "100644",
+      "bytes": 4477,
+      "sha256": "1dfc40b8818b1d85811f5b01f7253c4edd576256a0bc61f4f5178a23775236a7"
+    },
+    {
+      "path": "docs/offline-edition/JACOB_PR_INTEGRATION.md",
+      "mode": "100644",
+      "bytes": 1881,
+      "sha256": "7893feecea111788fb3636b4761ac97d381242ad11d714f4b7ab292972cfd631"
     },
     {
       "path": "docs/offline-edition/LSOA_GOVERNANCE_CORPUS.md",
@@ -46697,14 +46817,32 @@
     {
       "path": "lib/brand-tokens/package.json",
       "mode": "100644",
-      "bytes": 636,
-      "sha256": "ec705b9f196cc1ec6938b6a6f512d8d55af028515ab4b8589e18d4ab05e1b35e"
+      "bytes": 688,
+      "sha256": "9439ef06cd1b45d8c615cfc60b259dd9aa72567ba6704a86cad3d2f2942354f4"
     },
     {
       "path": "lib/brand-tokens/src/a11y.css",
       "mode": "100644",
       "bytes": 3323,
       "sha256": "73878f0c8abc736cd892065ba4531de31ff4d42b3eacdea71b27da3ebd140153"
+    },
+    {
+      "path": "lib/brand-tokens/src/assets.d.ts",
+      "mode": "100644",
+      "bytes": 71,
+      "sha256": "d02bcee19f3c712901f94247cc5d6466edc74097d4887ce9ee20fc8da12c62f4"
+    },
+    {
+      "path": "lib/brand-tokens/src/assets/jacob-introduce.webp",
+      "mode": "100644",
+      "bytes": 59932,
+      "sha256": "f7d534cfcb21e90809e972b6611232dcae34c6d102d2d72285722ccb6993423e"
+    },
+    {
+      "path": "lib/brand-tokens/src/assets/jacob-wave.webp",
+      "mode": "100644",
+      "bytes": 35808,
+      "sha256": "d4217896015f73190643b28628f5fd2aedd4c3ab12b83ac5a26fce515ef2da90"
     },
     {
       "path": "lib/brand-tokens/src/Explainer.tsx",
@@ -46729,6 +46867,12 @@
       "mode": "100644",
       "bytes": 161,
       "sha256": "bd1f873ca2351bd12c2b8596af1f9b36bf5691c9fe1a1c1d4cd10d2d4d0f373e"
+    },
+    {
+      "path": "lib/brand-tokens/src/JacobCharacter.tsx",
+      "mode": "100644",
+      "bytes": 2499,
+      "sha256": "13db287fabc618e5991fa1a6f002b269dfed0641ccb916914cc57eda5bd237e2"
     },
     {
       "path": "lib/brand-tokens/src/JargonTip.tsx",
@@ -52871,14 +53015,14 @@
     {
       "path": "scripts/offline/production-repository/export-source.mjs",
       "mode": "100644",
-      "bytes": 9544,
-      "sha256": "b00a8bac9f3137ac06252578761a601cc5cdaccc52cacd9da0e92a2c4efcf62c"
+      "bytes": 9710,
+      "sha256": "b82e1982e0f09fe5058ee165f35550547c1b356590975b2fa48daaf96c60a694"
     },
     {
       "path": "scripts/offline/production-repository/export-source.test.mjs",
       "mode": "100644",
-      "bytes": 8809,
-      "sha256": "ed9180110fc6021444aaf2e5da283124c23d9b29b768127cb938350cc26a7524"
+      "bytes": 9338,
+      "sha256": "111adfa686fd657c16d74172bce1c8962a5489a53182b4b6782d51f967a95a81"
     },
     {
       "path": "scripts/offline/production-repository/README.md",

@@ -33,6 +33,9 @@ const GENERATED_PUBLIC_OUTPUTS = new Set([
 ]);
 const EXTRA = [
   "artifacts/guardianposse-grid/src/assets/pen-test-use-case.png",
+  "lib/brand-tokens/src/assets/jacob-introduce.webp",
+  "lib/brand-tokens/src/assets/jacob-wave.webp",
+  "desktop/lsoa-agent/src-renderer/assets/jacob-nuclear.webp",
   "docs/field-toolkit/verigate-howto.md",
   "docs/defense/ai-escape-reconciliation.md",
   "docs/defense/qualification-manifest.json",
