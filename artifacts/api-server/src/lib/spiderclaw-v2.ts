@@ -9,6 +9,7 @@ import { lstat, open, realpath } from "node:fs/promises";
 import path from "node:path";
 import { jacobKey, verifyJacob, type JacobConnection, type JacobRequest } from "./spiderclaw-jacob.js";
 import type { PiInventory } from "./spiderclaw-pi-inventory.js";
+import { networkSummary, type NetworkSummary } from "./spiderclaw-network-summary.js";
 
 export const V2_POLICY = "integrity-readonly-v2";
 const MAX_AGE = 24 * 60 * 60 * 1000;
@@ -36,7 +37,11 @@ type InventoryHandoff = {
   acknowledgement?: { handoffId: string; payloadDigest: string; recipientFingerprint: string; approvalId: string;
     acknowledgedAt: string; response: NonNullable<JacobConnection["response"]> };
 };
-type State = { schema: "spiderclaw-v2/1"; previews: Preview[]; baselines: Manifest[]; jobs: V2Job[]; piInventory?: InventoryHandoff[] };
+type NetworkHandoff = {
+  id: string; owner: string; scope: string; credentialDigest: string; summary: NetworkSummary;
+  connection: JacobConnection; expiresAt: number;
+};
+type State = { schema: "spiderclaw-v2/1"; previews: Preview[]; baselines: Manifest[]; jobs: V2Job[]; piInventory?: InventoryHandoff[]; networkReports?: NetworkHandoff[] };
 type Options = {
   directory: string; root: string; key: string; revoked?: () => string[];
   revokedCredentials?: () => string[];
@@ -339,6 +344,7 @@ export class SpiderClawV2 {
     });
   }
   private exchangePiInventory(record: InventoryHandoff, input: JacobRequest, localHubId: string | null) {
+    if (input.operation === "status") throw new V2Error(400, "Inventory status uses its existing owner route.");
     const connection = record.connection;
     if (!localHubId || record.inventory.hubId !== localHubId || !connection || !verifyJacob(input, connection, this.now())) {
       throw new V2Error(403, "Pi inventory recipient or Hub proof invalid.");
@@ -386,8 +392,11 @@ export class SpiderClawV2 {
    * No arbitrary source text, model output, paths or email cross this boundary. */
   exchangeJacob(input: JacobRequest, localHubId: string | null = null) {
     return this.transaction(state => {
+      const network = state.networkReports?.find(r => r.id === input.handoffId);
+      if (network) return this.exchangeNetwork(network, input, localHubId);
       const inventory = state.piInventory?.find(r => r.id === input.handoffId);
       if (inventory) return this.exchangePiInventory(inventory, input, localHubId);
+      if (input.operation === "status") throw new V2Error(400, "Network report status only.");
       const job = state.jobs.find(j => j.handoff?.approvalId === input.handoffId);
       const connection = job?.handoff?.connection as JacobConnection | undefined;
       if (!job || !connection || !verifyJacob(input, connection, this.now())) throw new V2Error(403, "Jacob recipient proof invalid, expired or replayed.");
@@ -437,5 +446,64 @@ export class SpiderClawV2 {
       this.sealHandoff(job!.handoff!);
       return { revokedAt: connection.revokedAt };
     });
+  }
+  private networkPayload(r: NetworkHandoff) {
+    return { schema: "spiderclaw-jacob-network-summary/1", handoffId: r.id,
+      workspaceScope: this.mac(["network-summary-scope/1", r.summary.hubId, r.scope]),
+      recipientFingerprint: r.connection.fingerprint, approvalId: r.connection.approvalId,
+      expiresAt: new Date(r.expiresAt).toISOString(), authority: "advisory-only", summary: r.summary };
+  }
+  prepareNetwork(owner: string, scope: string, credentialDigest: string, publicKey: string, summary: NetworkSummary) {
+    const recipient = jacobKey(publicKey);
+    const clean = networkSummary.parse(summary);
+    return this.transaction(state => {
+      this.authority(owner, credentialDigest);
+      const now = this.now();
+      if (!(Date.parse(clean.observedAt) <= now && Date.parse(clean.freshUntil) > now) ||
+          Date.parse(clean.freshUntil) !== Date.parse(clean.observedAt) + 120_000)
+        throw new V2Error(409, "Network observation stale; explicitly capture and approve a new record.");
+      const records = (state.networkReports ?? []).filter(r => r.expiresAt + MAX_AGE > now);
+      if (records.length >= 256) throw new V2Error(503, "Network report history at capacity.");
+      const record: NetworkHandoff = { id: randomUUID(), owner, scope, credentialDigest, summary: clean,
+        expiresAt: Date.parse(clean.freshUntil), connection: { ...recipient, credentialDigest,
+          approvedAt: this.iso(), approvalId: randomUUID(), nonces: [] } };
+      records.push(record); state.networkReports = records;
+      const payload = this.networkPayload(record);
+      return { handoffCode: `${record.id}.${digest(payload)}`, payload, fingerprint: recipient.fingerprint };
+    });
+  }
+  revokeNetwork(owner: string, scope: string, id: string) {
+    return this.transaction(state => {
+      const r = state.networkReports?.find(r => r.id === id && r.owner === owner && r.scope === scope);
+      if (!r) throw new V2Error(404, "Network handoff not found in this workspace.");
+      r.connection.revokedAt ??= this.iso();
+      return { status: "revoked" };
+    });
+  }
+  private exchangeNetwork(r: NetworkHandoff, input: JacobRequest, hubId: string | null) {
+    const c = r.connection;
+    this.authority(r.owner, r.credentialDigest);
+    if (!hubId || r.summary.hubId !== hubId || c.revokedAt || !verifyJacob(input, c, this.now()))
+      throw new V2Error(403, "Network recipient, consent or local Hub proof invalid.");
+    if (r.expiresAt <= this.now()) throw new V2Error(409, "Network report expired.");
+    const payload = this.networkPayload(r), payloadDigest = digest(payload);
+    if (input.payloadDigest !== payloadDigest || input.disposition && input.operation !== "acknowledge")
+      throw new V2Error(409, "Exact network approval code required.");
+    // Status is read-only but nonce-protected; bounded by the two-minute lifetime.
+    if (c.nonces.length >= 256) throw new V2Error(409, "Network handoff request limit.");
+    c.nonces.push(input.nonce);
+    if (input.operation === "status") return { status: c.acknowledgedAt ? "recipient-acknowledged" : "offered-not-acknowledged",
+      handoffId: r.id, payloadDigest, workspaceScope: payload.workspaceScope, expiresAt: payload.expiresAt };
+    if (c.acknowledgedAt) throw new V2Error(409, "Network handoff closed; no replay accepted.");
+    if (input.operation === "receive") {
+      c.payloadDigest = payloadDigest;
+      return { payload, payloadDigest, status: "offered-not-acknowledged" };
+    }
+    if (c.payloadDigest !== payloadDigest || input.disposition !== "network-reviewed")
+      throw new V2Error(409, "Exact offered network acknowledgement required.");
+    c.acknowledgedAt = this.iso();
+    c.response = { source: "Jacob local deterministic review", authority: "advisory-only", disposition: "network-reviewed" };
+    return { status: "recipient-acknowledged", acknowledgement: { handoffId: r.id, payloadDigest,
+      recipientFingerprint: c.fingerprint, approvalId: c.approvalId, response: c.response, acknowledgedAt: c.acknowledgedAt } };
   }
 }

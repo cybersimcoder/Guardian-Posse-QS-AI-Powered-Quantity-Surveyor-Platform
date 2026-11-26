@@ -66,5 +66,7 @@ const lsoaAgent = {
 contextBridge.exposeInMainWorld("lsoaAgent", lsoaAgent);
 contextBridge.exposeInMainWorld("jacobFindings", {
   identity: () => ipcRenderer.invoke("agent:jacob:identity"),
-  receive: (input: { api: string; handoffId: string; approved: boolean }) => ipcRenderer.invoke("agent:jacob:receive", input),
+  receive: (input: { api: string; handoffId: string; approved: boolean; networkScope?: string }) => ipcRenderer.invoke("agent:jacob:receive", input),
+  disconnect: () => ipcRenderer.invoke("agent:jacob:disconnect"),
+  networkStatus: () => ipcRenderer.invoke("agent:jacob:network-status"),
 });

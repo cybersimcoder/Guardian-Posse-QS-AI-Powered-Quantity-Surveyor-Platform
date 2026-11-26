@@ -4926,6 +4926,77 @@ export const GetNetworkNucleusEvidenceResponse = zod.object({
 
 
 /**
+ * @summary Approve bounded retained network metadata for one local Jacob recipient
+ */
+export const ApproveNetworkJacobHandoffParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const approveNetworkJacobHandoffBodyPublicKeyMax = 1024;
+
+
+
+export const ApproveNetworkJacobHandoffBody = zod.object({
+  "approved": zod.literal(true),
+  "publicKey": zod.string().min(1).max(approveNetworkJacobHandoffBodyPublicKeyMax)
+})
+
+export const approveNetworkJacobHandoffResponsePayloadWorkspaceScopeRegExp = new RegExp('^[a-f0-9]{64}$');
+export const approveNetworkJacobHandoffResponsePayloadSummaryFindingsDefaultInterfaceMax = 32;
+
+export const approveNetworkJacobHandoffResponsePayloadSummaryFindingsWiredInterfacesObservedMin = 0;
+export const approveNetworkJacobHandoffResponsePayloadSummaryFindingsWiredInterfacesObservedMax = 8;
+
+
+
+export const ApproveNetworkJacobHandoffResponse = zod.object({
+  "handoffCode": zod.string(),
+  "fingerprint": zod.string(),
+  "payload": zod.object({
+  "schema": zod.enum(['spiderclaw-jacob-network-summary/1']),
+  "handoffId": zod.uuid(),
+  "workspaceScope": zod.string().regex(approveNetworkJacobHandoffResponsePayloadWorkspaceScopeRegExp),
+  "recipientFingerprint": zod.string(),
+  "approvalId": zod.uuid(),
+  "expiresAt": zod.date(),
+  "authority": zod.enum(['advisory-only']),
+  "summary": zod.object({
+  "source": zod.enum(['local-hub-retained-network-observation']),
+  "hubId": zod.string(),
+  "deviceScope": zod.string(),
+  "recordId": zod.uuid(),
+  "sourceDigest": zod.string(),
+  "observedAt": zod.date(),
+  "freshUntil": zod.date(),
+  "verification": zod.enum(['retained-bytes-verified; source-unsigned']),
+  "findings": zod.object({
+  "defaultRoute": zod.enum(['observed', 'unavailable']),
+  "defaultInterface": zod.string().max(approveNetworkJacobHandoffResponsePayloadSummaryFindingsDefaultInterfaceMax).nullable(),
+  "wiredInterfacesObserved": zod.int().min(approveNetworkJacobHandoffResponsePayloadSummaryFindingsWiredInterfacesObservedMin).max(approveNetworkJacobHandoffResponsePayloadSummaryFindingsWiredInterfacesObservedMax).nullable()
+}),
+  "gaps": zod.array(zod.string())
+}).describe('Bounded default-route and interface-count projection; never raw traffic, IP addresses, or Pi identity.')
+})
+})
+
+
+/**
+ * @summary Withdraw network-report recipient consent in the current workspace
+ */
+export const RevokeNetworkJacobHandoffParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const RevokeNetworkJacobHandoffBody = zod.object({
+  "approved": zod.literal(true)
+})
+
+export const RevokeNetworkJacobHandoffResponse = zod.object({
+  "status": zod.enum(['revoked'])
+})
+
+
+/**
  * @summary Download the verified NC2 payload for an owner-scoped observation
  */
 export const DownloadNetworkNucleusPayloadParams = zod.object({

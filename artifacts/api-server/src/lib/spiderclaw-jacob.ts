@@ -5,8 +5,8 @@ export const jacobRequest = z.object({
   handoffId: z.string().uuid(),
   nonce: z.string().uuid(),
   timestamp: z.number().int(),
-  operation: z.enum(["receive", "acknowledge"]),
-  disposition: z.enum(["no-drift-observed", "review-drift", "review-unavailable", "inventory-reviewed"]).optional(),
+  operation: z.enum(["receive", "acknowledge", "status"]),
+  disposition: z.enum(["no-drift-observed", "review-drift", "review-unavailable", "inventory-reviewed", "network-reviewed"]).optional(),
   payloadDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   signature: z.string().regex(/^[A-Za-z0-9+/]+={0,2}$/).max(128),
 }).strict();

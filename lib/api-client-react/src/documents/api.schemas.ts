@@ -5,6 +5,105 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface NetworkJacobApproval {
+  approved: true;
+  /**
+     * @minLength 1
+     * @maxLength 1024
+     */
+  publicKey: string;
+}
+
+export interface NetworkJacobRevocation {
+  approved: true;
+}
+
+export type NetworkJacobHandoffPayloadSchema = typeof NetworkJacobHandoffPayloadSchema[keyof typeof NetworkJacobHandoffPayloadSchema];
+
+
+export const NetworkJacobHandoffPayloadSchema = {
+  'spiderclaw-jacob-network-summary/1': 'spiderclaw-jacob-network-summary/1',
+} as const;
+
+export type NetworkJacobHandoffPayloadAuthority = typeof NetworkJacobHandoffPayloadAuthority[keyof typeof NetworkJacobHandoffPayloadAuthority];
+
+
+export const NetworkJacobHandoffPayloadAuthority = {
+  'advisory-only': 'advisory-only',
+} as const;
+
+export type NetworkJacobHandoffPayloadSummarySource = typeof NetworkJacobHandoffPayloadSummarySource[keyof typeof NetworkJacobHandoffPayloadSummarySource];
+
+
+export const NetworkJacobHandoffPayloadSummarySource = {
+  'local-hub-retained-network-observation': 'local-hub-retained-network-observation',
+} as const;
+
+export type NetworkJacobHandoffPayloadSummaryVerification = typeof NetworkJacobHandoffPayloadSummaryVerification[keyof typeof NetworkJacobHandoffPayloadSummaryVerification];
+
+
+export const NetworkJacobHandoffPayloadSummaryVerification = {
+  'retained-bytes-verified;_source-unsigned': 'retained-bytes-verified; source-unsigned',
+} as const;
+
+export type NetworkJacobHandoffPayloadSummaryFindingsDefaultRoute = typeof NetworkJacobHandoffPayloadSummaryFindingsDefaultRoute[keyof typeof NetworkJacobHandoffPayloadSummaryFindingsDefaultRoute];
+
+
+export const NetworkJacobHandoffPayloadSummaryFindingsDefaultRoute = {
+  observed: 'observed',
+  unavailable: 'unavailable',
+} as const;
+
+export type NetworkJacobHandoffPayloadSummaryFindings = {
+  defaultRoute: NetworkJacobHandoffPayloadSummaryFindingsDefaultRoute;
+  /**
+     * @maxLength 32
+     * @nullable
+     */
+  defaultInterface: string | null;
+  /**
+     * @minimum 0
+     * @maximum 8
+     * @nullable
+     */
+  wiredInterfacesObserved: number | null;
+};
+
+/**
+ * Bounded default-route and interface-count projection; never raw traffic, IP addresses, or Pi identity.
+ */
+export type NetworkJacobHandoffPayloadSummary = {
+  source: NetworkJacobHandoffPayloadSummarySource;
+  hubId: string;
+  deviceScope: string;
+  recordId: string;
+  sourceDigest: string;
+  observedAt: string;
+  freshUntil: string;
+  verification: NetworkJacobHandoffPayloadSummaryVerification;
+  findings: NetworkJacobHandoffPayloadSummaryFindings;
+  gaps: string[];
+};
+
+export type NetworkJacobHandoffPayload = {
+  schema: NetworkJacobHandoffPayloadSchema;
+  handoffId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  workspaceScope: string;
+  recipientFingerprint: string;
+  approvalId: string;
+  expiresAt: string;
+  authority: NetworkJacobHandoffPayloadAuthority;
+  /** Bounded default-route and interface-count projection; never raw traffic, IP addresses, or Pi identity. */
+  summary: NetworkJacobHandoffPayloadSummary;
+};
+
+export interface NetworkJacobHandoff {
+  handoffCode: string;
+  fingerprint: string;
+  payload: NetworkJacobHandoffPayload;
+}
+
 export type CompressionMode = typeof CompressionMode[keyof typeof CompressionMode];
 
 

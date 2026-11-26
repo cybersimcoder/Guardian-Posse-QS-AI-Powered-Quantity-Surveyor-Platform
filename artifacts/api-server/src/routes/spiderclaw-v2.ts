@@ -95,6 +95,7 @@ const service = () => {
     revokedCredentials: () => (process.env.SPIDERCLAW_V2_REVOKED_CREDENTIAL_SHA256 ?? "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean),
   });
 };
+export { service as spiderClawV2Service };
 export default createSpiderClawV2Router(service);
 
 export function createSpiderClawPiInventoryRouter(service: () => SpiderClawV2, source = {

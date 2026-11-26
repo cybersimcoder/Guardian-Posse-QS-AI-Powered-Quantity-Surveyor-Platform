@@ -282,6 +282,9 @@ import type {
   NativeHubLogCollection,
   NativeHubLogState,
   NativeHubLogs,
+  NetworkJacobApproval,
+  NetworkJacobHandoff,
+  NetworkJacobRevocation,
   NetworkNucleusCollectionInput,
   NetworkNucleusEvidence,
   NetworkNucleusPath,
@@ -355,6 +358,7 @@ import type {
   RegulationsReference,
   RetainAurCustody201,
   ReviewLocalHubLearningCandidate200,
+  RevokeNetworkJacobHandoff200,
   RtosEvidenceInput,
   RtosTelemetryRun,
   RtosTimingSubmission,
@@ -10915,6 +10919,164 @@ export function useGetNetworkNucleusEvidence<TData = Awaited<ReturnType<typeof g
 
 
 
+
+export const getApproveNetworkJacobHandoffUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/network-nucleus/${id}/jacob`
+}
+
+/**
+ * @summary Approve bounded retained network metadata for one local Jacob recipient
+ */
+export const approveNetworkJacobHandoff = async (id: string,
+    networkJacobApproval: NetworkJacobApproval, options?: Parameters<typeof customFetch>[1]): Promise<NetworkJacobHandoff> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<NetworkJacobHandoff>(getApproveNetworkJacobHandoffUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(networkJacobApproval)
+  }
+);}
+
+
+
+
+
+export const getApproveNetworkJacobHandoffMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveNetworkJacobHandoff>>, TError,ApproveNetworkJacobHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveNetworkJacobHandoff>>, TError,ApproveNetworkJacobHandoffMutationVariables, TContext> => {
+
+const mutationKey = ['approveNetworkJacobHandoff'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveNetworkJacobHandoff>>, ApproveNetworkJacobHandoffMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  approveNetworkJacobHandoff(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveNetworkJacobHandoffMutationResult = NonNullable<Awaited<ReturnType<typeof approveNetworkJacobHandoff>>>
+    export type ApproveNetworkJacobHandoffMutationBody = BodyType<NetworkJacobApproval>
+    export type ApproveNetworkJacobHandoffMutationError = ErrorType<void>
+    export type ApproveNetworkJacobHandoffMutationVariables = {id: string;data: BodyType<NetworkJacobApproval>}
+
+    /**
+ * @summary Approve bounded retained network metadata for one local Jacob recipient
+ */
+export const useApproveNetworkJacobHandoff = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveNetworkJacobHandoff>>, TError,ApproveNetworkJacobHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof approveNetworkJacobHandoff>>,
+        TError,
+        ApproveNetworkJacobHandoffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveNetworkJacobHandoffMutationOptions(options));
+    }
+
+export const getRevokeNetworkJacobHandoffUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/network-nucleus/jacob/${id}/revoke`
+}
+
+/**
+ * @summary Withdraw network-report recipient consent in the current workspace
+ */
+export const revokeNetworkJacobHandoff = async (id: string,
+    networkJacobRevocation: NetworkJacobRevocation, options?: Parameters<typeof customFetch>[1]): Promise<RevokeNetworkJacobHandoff200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RevokeNetworkJacobHandoff200>(getRevokeNetworkJacobHandoffUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(networkJacobRevocation)
+  }
+);}
+
+
+
+
+
+export const getRevokeNetworkJacobHandoffMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>, TError,RevokeNetworkJacobHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>, TError,RevokeNetworkJacobHandoffMutationVariables, TContext> => {
+
+const mutationKey = ['revokeNetworkJacobHandoff'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>, RevokeNetworkJacobHandoffMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  revokeNetworkJacobHandoff(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeNetworkJacobHandoffMutationResult = NonNullable<Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>>
+    export type RevokeNetworkJacobHandoffMutationBody = BodyType<NetworkJacobRevocation>
+    export type RevokeNetworkJacobHandoffMutationError = ErrorType<void>
+    export type RevokeNetworkJacobHandoffMutationVariables = {id: string;data: BodyType<NetworkJacobRevocation>}
+
+    /**
+ * @summary Withdraw network-report recipient consent in the current workspace
+ */
+export const useRevokeNetworkJacobHandoff = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>, TError,RevokeNetworkJacobHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>,
+        TError,
+        RevokeNetworkJacobHandoffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeNetworkJacobHandoffMutationOptions(options));
+    }
 
 export const getDownloadNetworkNucleusPayloadUrl = (id: string,) => {
 

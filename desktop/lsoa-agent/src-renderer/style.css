@@ -1,4 +1,10 @@
 #config-model-digest { overflow-wrap: anywhere; }
+.jacob-panel { margin-top: 16px; }
+.jacob-panel p, .jacob-panel label { display: block; margin: 12px 0; font-size: 12px; line-height: 1.6; }
+.jacob-panel input[type="text"] { width: 100%; padding: 10px; background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+.jacob-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.6; }
+.jacob-panel button { padding: 9px; margin: 8px 8px 8px 0; }
+.jacob-panel #jacob-network-state { color: var(--amber); }
 :root {
   color-scheme: dark;
   --bg: #07100f;

@@ -2415,6 +2415,60 @@ paths:
         "404": { description: No retained record in this local account scope }
         "409": { description: Native host required }
         "503": { description: Integrity verification or storage failed }
+  /platform/network-nucleus/{id}/jacob:
+    post:
+      operationId: approveNetworkJacobHandoff
+      tags: [health]
+      summary: Approve bounded retained network metadata for one local Jacob recipient
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NetworkJacobApproval" }
+      responses:
+        "201":
+          description: Exact approved envelope and digest code; not delivered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NetworkJacobHandoff" }
+        "400": { description: Explicit approval and Ed25519 public key required }
+        "401": { description: Local platform bearer required }
+        "404": { description: Owner-scoped retained evidence missing }
+        "409": { description: "Expired evidence, invalid custody or unavailable local bridge" }
+        "503": { description: Local Hub unavailable }
+  /platform/network-nucleus/jacob/{id}/revoke:
+    post:
+      operationId: revokeNetworkJacobHandoff
+      tags: [health]
+      summary: Withdraw network-report recipient consent in the current workspace
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NetworkJacobRevocation" }
+      responses:
+        "200":
+          description: Consent withdrawn; future exchanges denied
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [revoked] }
+        "400": { description: Explicit revocation required }
+        "401": { description: Local platform bearer required }
+        "404": { description: Handoff not found in this workspace }
   /platform/network-nucleus/{id}/payload:
     get:
       operationId: downloadNetworkNucleusPayload
@@ -7159,6 +7213,61 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    NetworkJacobApproval:
+      type: object
+      additionalProperties: false
+      required: [approved, publicKey]
+      properties:
+        approved: { type: boolean, enum: [true] }
+        publicKey: { type: string, minLength: 1, maxLength: 1024 }
+    NetworkJacobRevocation:
+      type: object
+      additionalProperties: false
+      required: [approved]
+      properties:
+        approved: { type: boolean, enum: [true] }
+    NetworkJacobHandoff:
+      type: object
+      required: [handoffCode, fingerprint, payload]
+      properties:
+        handoffCode: { type: string }
+        fingerprint: { type: string }
+        payload:
+          type: object
+          required: [schema, handoffId, workspaceScope, recipientFingerprint, approvalId, expiresAt, authority, summary]
+          properties:
+            schema: { type: string, enum: ["spiderclaw-jacob-network-summary/1"] }
+            handoffId: { type: string, format: uuid }
+            workspaceScope: { type: string, pattern: "^[a-f0-9]{64}$" }
+            recipientFingerprint: { type: string }
+            approvalId: { type: string, format: uuid }
+            expiresAt: { type: string, format: date-time }
+            authority: { type: string, enum: [advisory-only] }
+            summary:
+              type: object
+              description: Bounded default-route and interface-count projection; never raw traffic, IP addresses, or Pi identity.
+              required: [source, hubId, deviceScope, recordId, sourceDigest, observedAt, freshUntil, verification, findings, gaps]
+              additionalProperties: false
+              properties:
+                source: { type: string, enum: [local-hub-retained-network-observation] }
+                hubId: { type: string }
+                deviceScope: { type: string }
+                recordId: { type: string, format: uuid }
+                sourceDigest: { type: string }
+                observedAt: { type: string, format: date-time }
+                freshUntil: { type: string, format: date-time }
+                verification: { type: string, enum: ["retained-bytes-verified; source-unsigned"] }
+                findings:
+                  type: object
+                  additionalProperties: false
+                  required: [defaultRoute, defaultInterface, wiredInterfacesObserved]
+                  properties:
+                    defaultRoute: { type: string, enum: [observed, unavailable] }
+                    defaultInterface: { type: [string, "null"], maxLength: 32 }
+                    wiredInterfacesObserved: { type: [integer, "null"], minimum: 0, maximum: 8 }
+                gaps:
+                  type: array
+                  items: { type: string }
     CompressionMode:
       type: string
       enum: [data-lossless, video-lossless, video-lossy]

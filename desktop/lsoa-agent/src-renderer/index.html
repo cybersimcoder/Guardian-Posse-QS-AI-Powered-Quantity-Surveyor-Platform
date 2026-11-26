@@ -60,6 +60,7 @@
               <h3>Ask Jacob for local advice</h3>
               <p>Verify an installed Ollama model first. Answers may use bounded local regulation excerpts and are advisory only; they cannot approve or execute another action.</p>
               <div class="suggestions">
+                <a class="secondary-button" href="#jacob-reporting">SpiderClaw network reports</a>
                 <button type="button" data-prompt="Summarize what this local LSOA installation is ready to do.">Explain this installation</button>
                 <button type="button" data-prompt="Create a concise checklist for reviewing a new project locally.">Create a checklist</button>
               </div>
@@ -398,15 +399,23 @@
         <div id="evidence-list" class="evidence-list"></div>
       </section>
 
-      <section class="panel">
-        <h2>Approved SpiderClaw findings and Pi inventory</h2>
+      <section class="panel jacob-panel" id="jacob-reporting">
+        <h2>SpiderClaw reports · network, findings and Pi inventory</h2>
         <p>Local deterministic advisory review only. No source upload, model call, remediation or relay enrollment.</p>
+        <p>For network reporting: open Network → Nucleus on your local Mac Hub, inspect a retained observation, and approve its sanitized Jacob handoff using this session's key. Copy its workspace scope and exact handoff code below. Fresh captures remain separate operator actions. Network reports use only loopback HTTP; they are never cloud-synced.</p>
         <button id="jacob-identity" type="button">Show this session's recipient key</button>
         <pre id="jacob-key" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
         <label>Approved Hub API URL <input id="jacob-api" type="url" placeholder="https://your-hub/api" /></label>
-        <label>Approved handoff ID or Pi inventory code <input id="jacob-handoff" type="text" autocomplete="off" spellcheck="false" /></label>
+        <label>Approved handoff ID or exact inventory/network code <input id="jacob-handoff" type="text" autocomplete="off" spellcheck="false" /></label>
+        <label><input id="jacob-network-mode" type="checkbox" />Receive a network summary through the existing local connection</label>
+        <label>Approved network workspace scope (copy from Hub) <input id="jacob-network-scope" type="text" autocomplete="off" spellcheck="false" maxlength="64" /></label>
         <label><input id="jacob-approved" type="checkbox" />I approve receiving and reviewing only this sanitized handoff.</label>
         <button id="jacob-receive" type="button">Receive and return advisory result</button>
+        <button id="jacob-network-refresh" type="button">Refresh network connection status</button>
+        <button id="jacob-disconnect" type="button">Disconnect and withdraw local consent</button>
+        <p id="jacob-network-state" role="status">Disconnected · no network report received in this session.</p>
+        <pre id="jacob-network-report" hidden></pre>
+        <details><summary>Original approved network envelope · inspect retained metadata</summary><pre id="jacob-network-evidence"></pre></details>
         <pre id="jacob-result" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
         <pre id="jacob-inventory" style="white-space:pre-wrap;overflow-wrap:anywhere" hidden></pre>
       </section>
