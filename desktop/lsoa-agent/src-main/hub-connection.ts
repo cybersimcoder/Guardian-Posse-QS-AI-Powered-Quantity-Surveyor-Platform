@@ -28,7 +28,7 @@ export function hubRegistrationError(status: number, data: unknown, api: string)
     return `Configured endpoint reached at ${target}, but registration failed at the server or gateway (HTTP ${status}). Verify the saved API/upstream port and check Hub logs and LSOA database/schema. Do not move a working listener or add Clerk keys to guess around the error.`;
   }
   if (status === 404) return `Hub reached at ${target}, but its LSOA session route is missing. Verify the API base and installed Hub version.`;
-  if (status === 401 || status === 403) return `Hub reached at ${target}; registration was denied (HTTP ${status}). Use the supported authorization/enrollment flow; do not copy shared server keys.`;
+  if (status === 401 || status === 403) return `Hub reached at ${target}; this Hub asked for extra authorization (HTTP ${status}). You do not need admin rights on your Mac. Ask your Hub administrator to approve this device, and never copy shared server keys.`;
   const error = typeof data === "object" && data !== null && "error" in data ? data.error : undefined;
   return `Guardian Hub registration failed (HTTP ${status})${typeof error === "string" ? `: ${error.slice(0, 240)}` : "."}`;
 }

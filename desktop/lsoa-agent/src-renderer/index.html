@@ -15,7 +15,7 @@
     <main class="shell">
       <header class="topbar">
         <div class="brand">
-          <div class="brand-mark">GP</div>
+          <img class="brand-mark" src="./jacob-icon.png" alt="" width="52" height="52" />
           <div>
             <p class="eyebrow">GUARDIAN POSSE</p>
             <h1>Jacob</h1>
@@ -36,9 +36,9 @@
 
       <div id="dashboard-view">
       <section class="dashboard-hero" aria-labelledby="dashboard-heading">
-        <p class="eyebrow">GUARDIAN POSSE · LOCAL DESKTOP AGENT</p>
-        <h2 id="dashboard-heading" tabindex="-1">Your local workspace</h2>
-        <p>Ask Jacob, check your Hub connection, and see what was recorded. Connecting a Hub is optional.</p>
+        <p class="eyebrow">WELCOME BACK</p>
+        <h2 id="dashboard-heading" tabindex="-1">Hi, I’m Jacob. Let’s get to work.</h2>
+        <p>I’m your private assistant on this Mac. Ask me a question, check a spreadsheet, or connect your Guardian Hub when you’re ready. Everything stays on your computer unless you choose otherwise.</p>
       </section>
 
       <section class="status-grid" aria-label="Agent status">
@@ -64,14 +64,14 @@
           <div class="panel-heading">
             <div>
               <p class="eyebrow">LOCAL CHAT</p>
-              <h2>Ask Jacob</h2>
+              <h2>Ask Jacob anything</h2>
             </div>
             <span id="model-chip" class="chip">Checking model…</span>
           </div>
           <div id="conversation" class="conversation" aria-live="polite">
             <div class="welcome">
               <div class="welcome-icon">◈</div>
-              <h3>Ask Jacob for local advice</h3>
+              <h3>What can I help you with today?</h3>
               <p>Verify an installed Ollama model first. Answers may use bounded local regulation excerpts and are advisory only; they cannot approve or execute another action.</p>
               <div class="suggestions">
                 <button type="button" data-prompt="Summarize what this local LSOA installation is ready to do.">Explain this installation</button>
@@ -92,17 +92,17 @@
         <aside class="side-column">
           <section class="panel hub-panel" aria-labelledby="hub-heading">
             <div class="panel-heading compact">
-              <div><p class="eyebrow">OPTIONAL CONNECTION</p><h2 id="hub-heading">Guardian Hub</h2></div>
+              <div><p class="eyebrow">WHEN YOU’RE READY</p><h2 id="hub-heading">Connect your Guardian Hub</h2></div>
               <span class="hub-symbol" aria-hidden="true">⌁</span>
             </div>
-            <p class="panel-copy">Check the saved Hub without sharing receipts or changing settings.</p>
+            <p class="panel-copy">Want to see if your Hub is reachable? This quick check shares nothing and changes nothing.</p>
             <div class="overwatch-actions">
-              <button id="overwatch-hub-health" class="secondary-button" type="button" disabled>Check saved Hub health</button>
+              <button id="overwatch-hub-health" class="secondary-button" type="button" disabled>Check my Hub connection</button>
             </div>
-            <p id="overwatch-hub-health-result" class="form-message hub-result" role="status">Hub health has not been checked.</p>
+            <p id="overwatch-hub-health-result" class="form-message hub-result" role="status">Not checked yet. Press the button whenever you like.</p>
             <details class="hub-settings">
-              <summary>Hub connection settings</summary>
-              <p class="panel-copy">Connect to a Hub you control to sync completed chat receipts. This does not grant terminal or production access.</p>
+              <summary>Set up or change my Hub</summary>
+              <p class="panel-copy">Connect to your team’s Hub to keep a shared record of your chats. Any team member can connect. Admin access isn’t needed, and connecting never gives anyone control of this Mac.</p>
               <label for="hub-url">Hub API address</label>
               <input id="hub-url" type="url" placeholder="https://your-guardian-hub.example/api" aria-describedby="hub-url-help" />
               <p id="hub-url-help" class="privacy-note">Use the API address ending in /api, not the Hub website or Ollama address. Remote Hubs require HTTPS. HTTP is allowed only on this computer’s loopback.</p>

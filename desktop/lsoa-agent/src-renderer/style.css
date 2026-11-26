@@ -260,3 +260,14 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .governance-panel 
 .panel-heading { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .footer { font-size: .9rem; }
 .form-message.success, .verification-message.good { color: var(--green); }
+
+/* Friendly, polished layer */
+.brand-mark { object-fit: cover; border-radius: 14px; box-shadow: 0 6px 18px rgba(242,169,0,.25); }
+.dashboard-hero { border-radius: 22px; padding: clamp(28px, 5vw, 48px); background: radial-gradient(ellipse at 85% 0%, rgba(242,169,0,.22), transparent 60%), linear-gradient(135deg, #1f1700, var(--panel) 65%); box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+.dashboard-hero h2 { letter-spacing: -.03em; }
+.status-card, .panel { border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.28); transition: transform .15s ease, border-color .15s ease; }
+.status-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+.primary-button, .secondary-button, .dashboard-nav a, .suggestions button { border-radius: 999px; transition: background .15s ease, color .15s ease, transform .1s ease; }
+.primary-button:active { transform: scale(.98); }
+.form-message.success::before { content: "✓ "; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
