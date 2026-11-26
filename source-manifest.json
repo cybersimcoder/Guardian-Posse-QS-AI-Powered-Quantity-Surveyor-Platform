@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "347de6fa31dbaaa1b725c5e09107ffd53b698fe4",
+  "workspaceCommit": "b2a42695dfc40bb010ce74f3a98ad47605e4c7ad",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "54594bee33470df3c5ccc3e4f2c0ea3221ef6bff6e17afad52e69c54da92907b",
+  "inventorySha256": "37eadec74681b199e0b75d1b8b2289300a131f5d1182ad5fc8e3e013d49f18cd",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40031,8 +40031,8 @@
     {
       "path": "desktop/lsoa-agent/scripts/verify-release-hash.mjs",
       "mode": "100644",
-      "bytes": 1789,
-      "sha256": "1840e9b59f8333ab70da3eed3d10721c0e3fc8a6756d3723c20a79549ec21ffe"
+      "bytes": 1983,
+      "sha256": "fc8bbd88fd555ac005a452fc71436cc5f2024130d04bf83a46a8ca506b98abb2"
     },
     {
       "path": "desktop/lsoa-agent/SECURITY.md",
