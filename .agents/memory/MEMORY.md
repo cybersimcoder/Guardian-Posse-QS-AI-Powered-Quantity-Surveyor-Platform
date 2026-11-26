@@ -160,3 +160,4 @@
 - [QS Hub tool menus](qs-hub-tool-menu-ownership.md) — Cybersecurity and Laser & Photonics are Hub-level domains; navigation ownership does not relocate implementations or expand authority.
 - [Connected platform qualification](connected-platform-qualification-vision.md) — preserve Layer 1–7 integration and renewed home-user goals without substituting design claims for release evidence.
 - [Published contact versus identity](published-contact-identity-boundary.md) — publish the guardianposse.com contact without migrating login, ownership, sender or historical identities.
+- [Sandbox and desktop development](sandbox-desktop-development-boundary.md) — shared baseline and CMMC Level 2 process; VPN connectivity never establishes authority or CUI admission.
