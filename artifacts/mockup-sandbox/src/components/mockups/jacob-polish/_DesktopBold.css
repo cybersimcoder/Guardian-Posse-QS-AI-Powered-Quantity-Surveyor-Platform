@@ -1,0 +1,131 @@
+@import "./_DesktopDirection.css";
+.jp-desktop-bold {
+  --desk-bg:#102328;--desk-panel:#17333a;--desk-panel2:#1b3c42;--desk-line:#41656a;--desk-text:#f1f2e9;--desk-muted:#c0d1ca;--desk-teal:#54c4b1;--desk-gold:#e3b34e;
+  background:radial-gradient(ellipse at 83% -5%,#3765527a,transparent 38%),linear-gradient(145deg,#102328,#142f34 55%,#173b3c);
+}
+.jp-desktop-bold :focus-visible { outline:3px solid #f0bf56;outline-offset:3px; }
+.jp-desktop-bold button,.jp-desktop-bold summary { transition:background-color .17s ease,color .17s ease,border-color .17s ease,transform .17s ease; }
+.jp-desktop-bold .desktop-shell { width:min(1530px,calc(100% - 64px)); }
+.jp-desktop-bold .jp-desktop-topbar { min-height:128px;border-bottom:1px solid #b4d3c22c; }
+.jp-desktop-bold .jp-desktop-brand { gap:1.25rem; }
+.jp-desktop-bold .jp-desktop-brand img { width:84px;height:118px;object-fit:contain;filter:drop-shadow(0 10px 16px #0004); }
+.jp-desktop-bold .jp-desktop-brand p { color:#b5decf;font-size:.78rem;letter-spacing:.17em; }
+.jp-desktop-bold .jp-desktop-brand h1 { color:#f5f1e3;font-size:2.3rem;line-height:1; }
+.jp-desktop-bold .jp-bold-revision { display:inline-block;margin:.55rem 0 0;border:1px solid #d3ad5a65;border-radius:4px;padding:.28rem .5rem;background:#d5a83b17;color:#f2d68f;font-size:.65rem;font-weight:800;letter-spacing:.05em; }
+.jp-desktop-bold .jp-desktop-header-actions { gap:.8rem; }
+.jp-desktop-bold .jp-preview-label { border-color:#bf974d;background:#bd91311b;color:#f1d898; }
+.jp-desktop-bold .jp-preview-label::before { background:#e3b34e; }
+.jp-desktop-bold .jp-desktop-intro { grid-template-columns:1fr auto;align-items:center;gap:2.5rem;padding:2rem 0 1.55rem; }
+.jp-desktop-bold .jp-eyebrow { color:#7fe0c7;letter-spacing:.16em;font-size:.72rem; }
+.jp-desktop-bold .jp-desktop-intro h2 { max-width:900px;color:#f2f0e4;font-size:clamp(2.7rem,5vw,4.5rem);line-height:.98;letter-spacing:-.06em; }
+.jp-desktop-bold .jp-desktop-intro h2 em { color:#70d1bc;font-style:normal; }
+.jp-desktop-bold .jp-desktop-intro p { max-width:820px;margin-top:.85rem;color:#ccdad1;font-size:1.08rem;line-height:1.6; }
+.jp-desktop-bold .jp-desktop-intro-note { max-width:330px;padding:1rem 1.15rem;border-color:#d9b24b8a;border-radius:4px;background:#d8a93118;color:#f0e2b9;font-size:.88rem; }
+.jp-desktop-bold .jp-desktop-status { gap:.85rem;margin:.35rem 0 1.25rem; }
+.jp-desktop-bold .jp-desktop-status-card { min-height:112px;align-items:center;padding:1.05rem 1.2rem;border-color:#466b6c;background:linear-gradient(145deg,#1b3a3e,#173136);box-shadow:0 12px 25px #07161935; }
+.jp-desktop-bold .jp-desktop-status-icon { width:46px;height:46px;border-radius:5px;background:#28534e;color:#7fe0c7; }
+.jp-desktop-bold .jp-desktop-status-card strong { color:#f1f2e9;font-size:1.06rem; }
+.jp-desktop-bold .jp-desktop-status-card p { color:#c8d7cf;font-size:.89rem; }
+.jp-desktop-bold .jp-desktop-workspace { grid-template-columns:minmax(0,1.45fr) minmax(350px,.78fr);gap:1rem; }
+.jp-desktop-bold .jp-desktop-panel { border:1px solid #41666a;border-radius:8px;background:linear-gradient(150deg,#18383d,#163036);box-shadow:0 18px 40px #07171940; }
+.jp-desktop-bold .jp-desktop-panel-heading { padding:1.2rem 1.4rem;border-bottom-color:#b4d3c222; }
+.jp-desktop-bold .jp-desktop-panel-heading h3 { color:#f1f0e6;font-size:1.36rem; }
+.jp-desktop-bold .jp-desktop-chip { border-color:#668b7d;border-radius:4px;background:#27473f;color:#d9eadf; }
+.jp-desktop-bold .jp-desktop-chat-body { min-height:420px;grid-template-columns:minmax(210px,.48fr) 1fr;gap:1.5rem;padding:1rem 1.5rem .9rem; }
+.jp-desktop-bold .jp-desktop-chat-figure { min-height:390px; }
+.jp-desktop-bold .jp-desktop-chat-figure img { max-height:400px;filter:drop-shadow(0 14px 18px #030c0c55); }
+.jp-desktop-bold .jp-desktop-welcome h4 { color:#f6f0dc;font-size:1.75rem;line-height:1.1;letter-spacing:-.045em; }
+.jp-desktop-bold .jp-desktop-welcome h4 em { color:#73d1be;font-style:normal; }
+.jp-desktop-bold .jp-desktop-welcome p { color:#cfdbd2;font-size:.98rem; }
+.jp-desktop-bold .jp-desktop-suggestions button { min-height:48px;border-color:#638b7e;border-radius:5px;background:#26463f;color:#e0eee5; }
+.jp-desktop-bold .jp-desktop-suggestions button:hover { border-color:#85d6c1;background:#315b50;transform:translateY(-1px); }
+.jp-desktop-bold .jp-desktop-composer { padding:1.15rem 1.4rem 1.35rem;border-top-color:#b4d3c222;background:#122a2e; }
+.jp-desktop-bold .jp-bold-prompt { gap:.5rem;margin:0; }
+.jp-desktop-bold .jp-bold-prompt span { color:#dce7dc;font-size:.85rem;font-weight:800; }
+.jp-desktop-bold .jp-desktop-composer textarea,.jp-desktop-bold .jp-desktop-field input,.jp-desktop-bold .jp-desktop-field select { border-color:#557575;border-radius:5px;background:#10272b;color:#f4f2e8; }
+.jp-desktop-bold .jp-desktop-composer textarea { min-height:100px; }
+.jp-desktop-bold .jp-desktop-composer textarea:focus,.jp-desktop-bold .jp-desktop-field input:focus { border-color:#79ddc5;outline:2px solid #79ddc566; }
+.jp-desktop-bold .jp-desktop-composer-footer small { max-width:440px;color:#c0d1c9; }
+  .jp-desktop-bold .jp-button-primary { background:#126e64;color:white; }
+  .jp-desktop-bold .jp-button-primary:hover { background:#105c54;transform:translateY(-1px); }
+.jp-desktop-bold .jp-button-quiet { border-color:#638078;color:#e2ebe1; }
+.jp-desktop-bold .jp-button-quiet:hover { background:#294840;border-color:#83c9b6;transform:translateY(-1px); }
+.jp-desktop-bold .jp-desktop-panel-content { padding:1.1rem 1.2rem 1.25rem; }
+.jp-desktop-bold .jp-desktop-model-summary { gap:.75rem; }
+.jp-desktop-bold .jp-desktop-model-summary dt,.jp-desktop-bold .jp-desktop-local { color:#c4d3ca; }
+.jp-desktop-bold .jp-desktop-model-summary dd { color:#f1f2e9; }
+.jp-desktop-bold .jp-desktop-field label { color:#e3e9df; }
+.jp-desktop-bold .jp-desktop-help { border-left-color:#e3b34e;background:#e3b34e18;color:#e9dfc3; }
+.jp-desktop-bold .jp-desktop-tool { border-color:#456b62;border-radius:5px;background:#1b3d3d;color:#ecf0e6; }
+.jp-desktop-bold .jp-desktop-tool:hover,.jp-desktop-bold .jp-desktop-tool[aria-expanded="true"] { border-color:#70c9b4;background:#285149;transform:translateY(-1px); }
+.jp-desktop-bold .jp-desktop-tool span { color:#c3d2ca; }
+.jp-desktop-bold .jp-desktop-tool-detail { border-color:#55766d;border-radius:5px;background:#12292c;color:#d2dfd6; }
+.jp-desktop-bold .jp-desktop-empty { border-color:#607c70;border-radius:5px;background:#12292c;color:#dce5da; }
+.jp-desktop-bold .jp-desktop-empty strong { color:#f0f1e7; }
+.jp-desktop-bold .jp-desktop-empty p { color:#c4d1c7; }
+.jp-desktop-bold .jp-desktop-section { margin-top:1.15rem; }
+.jp-desktop-bold .jp-desktop-disclosure { border-top-color:#b4d3c22e;color:#c9d6ce; }
+.jp-desktop-bold .jp-desktop-disclosure summary { color:#f0f1e7; }
+.jp-desktop-bold .jp-desktop-toast { border-color:#d6ab4d;border-radius:6px;background:#203b3b;color:#f6e7bd; }
+.jp-desktop-bold .jp-desktop-toast button { display:inline-flex;align-items:center;min-width:36px;min-height:36px;justify-content:center;color:#f4d486; }
+@media(max-width:1000px) {
+  .jp-desktop-bold .desktop-shell { width:calc(100% - 40px); }
+  .jp-desktop-bold .jp-desktop-intro { grid-template-columns:1fr; }
+  .jp-desktop-bold .jp-desktop-intro-note { max-width:none; }
+  .jp-desktop-bold .jp-desktop-workspace { grid-template-columns:1fr; }
+  .jp-desktop-bold .jp-desktop-side { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:650px) {
+  .jp-desktop-bold .desktop-shell { width:calc(100% - 24px); }
+  .jp-desktop-bold .jp-desktop-topbar { align-items:center;gap:.5rem;padding:.9rem 0; }
+  .jp-desktop-bold .jp-desktop-brand { gap:.6rem; }
+  .jp-desktop-bold .jp-desktop-brand img { width:56px;height:84px; }
+  .jp-desktop-bold .jp-desktop-brand p { font-size:.57rem;letter-spacing:.09em; }
+  .jp-desktop-bold .jp-desktop-brand h1 { font-size:1.45rem; }
+  .jp-desktop-bold .jp-bold-revision { max-width:200px;font-size:.55rem; }
+  .jp-desktop-bold .jp-desktop-header-actions { flex-direction:column;align-items:stretch;gap:.35rem; }
+  .jp-desktop-bold .jp-desktop-header-actions .jp-button { min-height:40px;padding:.45rem;font-size:.72rem; }
+  .jp-desktop-bold .jp-preview-label { padding:.2rem .32rem;font-size:.54rem;text-align:center; }
+  .jp-desktop-bold .jp-desktop-intro { padding:1.35rem 0 1rem;gap:1rem; }
+  .jp-desktop-bold .jp-desktop-intro h2 { font-size:2.55rem; }
+  .jp-desktop-bold .jp-desktop-intro p { font-size:.95rem; }
+  .jp-desktop-bold .jp-desktop-status { grid-template-columns:1fr;gap:.5rem; }
+  .jp-desktop-bold .jp-desktop-status-card { min-height:0;padding:.75rem .85rem; }
+  .jp-desktop-bold .jp-desktop-status-icon { width:38px;height:38px; }
+  .jp-desktop-bold .jp-desktop-chat-body { grid-template-columns:1fr;gap:.4rem;padding:.8rem .95rem; }
+  .jp-desktop-bold .jp-desktop-chat-figure { min-height:250px;height:250px; }
+  .jp-desktop-bold .jp-desktop-chat-figure img { max-height:255px; }
+  .jp-desktop-bold .jp-desktop-welcome h4 { font-size:1.5rem; }
+  .jp-desktop-bold .jp-desktop-suggestions { display:grid; }
+  .jp-desktop-bold .jp-desktop-composer { padding:.85rem; }
+  .jp-desktop-bold .jp-desktop-composer-footer { align-items:stretch;flex-direction:column; }
+  .jp-desktop-bold .jp-desktop-side { grid-template-columns:1fr; }
+  .jp-desktop-bold .jp-desktop-panel-heading { align-items:flex-start;gap:.55rem;padding:.95rem; }
+  .jp-desktop-bold .jp-desktop-panel-heading h3 { font-size:1.15rem; }
+  .jp-desktop-bold .jp-desktop-observe-grid,.jp-desktop-bold .jp-desktop-evidence { grid-template-columns:1fr;padding:.85rem; }
+  .jp-desktop-bold .jp-desktop-tool-list { grid-template-columns:1fr; }
+  .jp-desktop-bold .jp-desktop-tool { min-height:70px; }
+  .jp-desktop-bold .jp-desktop-actions { align-items:stretch; }
+  .jp-desktop-bold .jp-desktop-section .jp-desktop-panel-heading { flex-wrap:wrap; }
+}
+@media(max-width:360px) {
+  .jp-desktop-bold .desktop-shell { width:calc(100% - 18px); }
+  .jp-desktop-bold .jp-desktop-brand img { width:46px;height:72px; }
+  .jp-desktop-bold .jp-desktop-brand h1 { font-size:1.25rem; }
+  .jp-desktop-bold .jp-desktop-brand p { max-width:165px;font-size:.51rem; }
+  .jp-desktop-bold .jp-bold-revision { max-width:170px;font-size:.5rem; }
+  .jp-desktop-bold .jp-desktop-intro h2 { font-size:2.2rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .jp-desktop-bold button,.jp-desktop-bold summary { transition:none; }
+  .jp-desktop-bold button:hover { transform:none; }
+}
+.jp-desktop-bold .jp-desktop-intro h2 { font-weight:800; }
+.jp-desktop-bold :is(.jp-desktop-local,.jp-desktop-help,.jp-desktop-empty p,.jp-desktop-model-summary dt,.jp-desktop-model-summary dd,.jp-desktop-tool-detail,.jp-desktop-tool span,.jp-desktop-disclosure,.jp-desktop-composer-footer small) { font-size:1rem; }
+.jp-desktop-bold .jp-desktop-chat { display:flex; flex-direction:column; }
+@media(max-width:650px) {
+  .jp-desktop-bold .jp-desktop-composer { order:1; }
+  .jp-desktop-bold .jp-desktop-chat-body { order:2; }
+  .jp-desktop-bold .jp-desktop-topbar { flex-wrap:wrap; }
+  .jp-desktop-bold .jp-desktop-panel-heading { flex-wrap:wrap; }
+}

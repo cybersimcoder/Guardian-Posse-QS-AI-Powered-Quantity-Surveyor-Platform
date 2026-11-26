@@ -19,3 +19,33 @@ Current source extractions and proposed designs remain separate. Native source
 previews disable scripts, device bridges and controls. Proposed screens have
 local-only explanatory interactions and must not be used as live device,
 readiness, evidence, or certification information.
+
+## Bigger & bolder revision
+
+The bold revision tests whether stronger Jacob prominence, larger type, clearer
+project actions, and more decisive navy/teal/gold contrast make the Guardian
+Posse identity register immediately without compromising operator boundaries.
+Both screens remain disconnected, local-only design previews; no device, account,
+project, Hub, model, or evidence service is connected. CMMC language describes
+human-led preparation with responsibilities agreed in writing; independent
+assessment and certification remain independent.
+
+Comparison routes:
+
+- Current extracted Hub: `/__mockup/preview/jacob-polish/HubCurrent`
+- Earlier Hub proposal: `/__mockup/preview/jacob-polish/HubDirection`
+- Hub: `/__mockup/preview/jacob-polish/HubBold`
+- Current extracted native desktop: `/__mockup/preview/jacob-polish/DesktopCurrent`
+- Earlier desktop proposal: `/__mockup/preview/jacob-polish/DesktopDirection`
+- Jacob Desktop: `/__mockup/preview/jacob-polish/DesktopBold`
+
+The HubBold component also powers the 390 × 844 mobile canvas comparison.
+The existing current/proposed canvas frames and source files are retained.
+On small screens the Hub's project actions precede the artwork; the desktop
+prompt precedes its conversation artwork. No approval or rollout is implied.
+
+Verification: isolated TypeScript passed, and browser checks at widths 320,
+390, 768 and 1280 confirmed loaded images, no horizontal page/control overflow,
+local explanatory interactions, and no fetch/XHR or write requests. All four
+earlier current/proposed routes still render. These checks qualify the design
+previews only, not any installed Hub, model, device, or release.
