@@ -39,3 +39,17 @@ redirected storage endpoint. Check annotations remained readable.
 **How to apply:** Distinguish GitHub API authorization from log-storage transport.
 Use check-run annotations and job-step conclusions when logs are unavailable.
 Never forward GitHub authorization headers to a different redirect host.
+
+An unavailable connector credential does not establish that the configured Git
+transport or a separately authenticated GitHub browser session is unavailable.
+
+**Why:** The attached GitHub connector withheld credentials while the existing
+secure Git remote successfully fetched private refs and pushed review branches.
+A user-authenticated browser session separately supported PR creation.
+
+**How to apply:** Before declaring repository work blocked or requesting another
+reconnection, test the existing Git remote with a bounded read. Use Git for
+source operations and the authorized browser session for PR operations when
+those paths work. Preserve the canonical repository and branch, avoid force
+pushes, and check for concurrently merged PRs before opening or updating an
+integration candidate.
