@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "d306bc39156ac56ecd8a0eb393999229f3fd5a65",
+  "workspaceCommit": "38d6ea773530296c4bd8be19722e0097e645225e",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "fbb99271745f6a31194539c63204f72e0f81a1ad3743958729aafb47f5f51a9a",
+  "inventorySha256": "7722563936f8ecff180f213700135441a832df485063bbeb7d472b22e1cacc14",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -17453,8 +17453,8 @@
     {
       "path": "artifacts/guardian-qs/src/App.tsx",
       "mode": "100644",
-      "bytes": 72776,
-      "sha256": "bffeef440990dd27882b9cc903a8c4c140fd5bf6d0f8dbb4d6f8cdc304b1bba8"
+      "bytes": 72588,
+      "sha256": "e745df228918f6282cf0b1c0b3875c54acb1de2f488db00c2c204d0bfc26a5da"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/AccountEmailSettings.test.tsx",
@@ -18505,6 +18505,18 @@
       "mode": "100644",
       "bytes": 8502,
       "sha256": "98f433964b74f9815ec78422a1f6198b6f92108b67e1aca7e7b43bb7c7c3513e"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/HomeEntry.test.tsx",
+      "mode": "100644",
+      "bytes": 3127,
+      "sha256": "6ec1a7bf1ec074743d011ed4c4d3b7827b66c6a6817df05d5298e81990a7def8"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/HomeEntry.tsx",
+      "mode": "100644",
+      "bytes": 776,
+      "sha256": "c8cc8c17ae70c5e6bf8c85ffef5af207e46305d127085e453185d829e531df2b"
     },
     {
       "path": "artifacts/guardian-qs/src/components/HostedEdgeCompanionSetup.tsx",
@@ -40801,6 +40813,12 @@
       "mode": "100644",
       "bytes": 23347,
       "sha256": "9f493b721ec63c390a829d9021935642654c9ac8c9b10b19f8e265d3639a3eaf"
+    },
+    {
+      "path": "docs/offline-edition/SANDBOX_HOSTED_API_RECOVERY.md",
+      "mode": "100644",
+      "bytes": 2362,
+      "sha256": "ae4abbe44d1a7decba710eb1b2cbc8b008e88c95eeb8e51a1599b71110daf9a9"
     },
     {
       "path": "docs/offline-edition/SOVEREIGN_PI1_GPRTOS_INSTALLATION.md",
