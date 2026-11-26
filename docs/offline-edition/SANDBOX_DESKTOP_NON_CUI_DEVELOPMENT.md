@@ -133,7 +133,9 @@ silently shorten it or automatically delete historical records.
 | Desktop selection | Operator confirmed the registered MacBook Pro as the intended development desktop | Fresh receiver identity and application-level authorization |
 | Tailscale integration | Connected API inventory returned one authorized macOS device; detail read reported incoming connections not blocked by the device setting | Live reachability, effective ACL/grant behavior and receiver service; the device flag does not prove any of these |
 | Device freshness | Provider last-seen value: `2026-11-24T16:13:43Z` | Current online state; this historical value is not a fresh handshake |
-| Current Replit runtime | Tailscale binaries available; status command exited 1; no running `tailscaled` process or standard socket was observed, and bounded custom-socket discovery found none | Which runtime hosts the operator-reported VPN-connected sandbox; installed tools and API credentials are not a live data-plane connection |
+| Current Replit runtime | Tailscale binaries available; status command exited 1; no running `tailscaled` process or standard socket was observed, and bounded custom-socket discovery found none | Not the operator-selected VPN source; installed tools and API credentials do not establish a live data-plane connection |
+| Intended sandbox | Operator identified the deployment at `guardianposse.ai`, rather than this development runtime | Its actual desktop VPN route and existing receiver capabilities |
+| Sandbox public entry | Public landing page loaded; a browser visit to `/kojie` redirected to `/sign-in?next=%2Fkojie` | Existing-account sign-in, authorized Hub visibility and desktop connection evidence; the sign-in handoff timed out |
 | Application identity | Workspace management check reported managed Clerk; operator described a separate production login and `guardianposse.ai` sandbox connection | Exact intended production issuer, domain admission, subject/ownership mapping and real sign-in/readback |
 | Desktop baseline | Existing maintained Mac baseline procedure located | Installed source/release, local modifications, signed receipts, recovery and native acceptance |
 | Signed deployment | No deployment exchanged by this work | Candidate-specific QA approval, signatures, Apple notarization where applicable, receiver acceptance |
@@ -142,8 +144,10 @@ silently shorten it or automatically delete historical records.
 No desktop contact, live handshake, authentication migration, key export, VPN
 policy change, source push, installation or production promotion occurred during
 this preparation. No direct-IP fallback or network probe was attempted. The
-intended desktop is selected; the immediate gap is identifying the existing
-VPN-connected sandbox runtime and its approved receiver path. The current
-workspace's lack of an observed VPN client is not proof that another sandbox
-deployment lacks that connection. Do not enroll a replacement node, generate
-access keys or modify VPN policy without a separately bounded change decision.
+intended desktop and sandbox are selected. The immediate gap is completing
+existing-account sign-in at the designated sandbox to inspect its approved
+receiver path. Do not create a replacement user or change identity providers.
+The current workspace's lack of an observed VPN client is not proof that the
+designated deployment lacks that connection. Do not enroll a replacement node,
+generate access keys or modify VPN policy without a separately bounded change
+decision.
