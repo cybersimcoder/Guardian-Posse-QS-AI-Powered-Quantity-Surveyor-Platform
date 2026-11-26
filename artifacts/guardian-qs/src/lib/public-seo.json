@@ -1,0 +1,38 @@
+{
+  "/": {
+    "title": "Guardian Posse™ — Nuclear Waste Management",
+    "description": "Software for nuclear operators, DOE contractors, and engineering teams: project inputs, technical analysis, human review, and traceable evidence."
+  },
+  "/about": {
+    "title": "About Guardian Posse",
+    "description": "Learn about Guardian Posse and its software for nuclear operations, engineering, and governed evidence workflows."
+  },
+  "/products": {
+    "title": "Products | Guardian Posse",
+    "description": "Explore Guardian Posse software and paid calculator packages for nuclear, engineering, and governance workflows."
+  },
+  "/services": {
+    "title": "Services | Guardian Posse Software",
+    "description": "CMMC and FedRAMP readiness, NIST support, security testing and purpose-built software."
+  },
+  "/trust": {
+    "title": "Trust | Guardian Posse Software",
+    "description": "Review deployment options, evidence limits and compliance readiness."
+  },
+  "/audit-trail": {
+    "title": "Evidence | Guardian Posse Software",
+    "description": "Organize work for review and verify signed evidence where supported."
+  },
+  "/nucleus": {
+    "title": "Nucleus compression | Guardian Posse Software",
+    "description": "Byte-exact data compression and separately attributed video workflows with explicit custody."
+  },
+  "/white-label": {
+    "title": "White Label document room | Guardian Posse Software",
+    "description": "Store and share original non-CUI documents with named organization members."
+  },
+  "/legal": {
+    "title": "Legal | Guardian Posse",
+    "description": "Review Guardian Posse terms, privacy information, software licensing, and limits on use."
+  }
+}

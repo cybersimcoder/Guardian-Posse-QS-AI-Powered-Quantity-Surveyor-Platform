@@ -5954,3 +5954,17 @@ mtime_ms = 1795665136575
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5fed7d8-f38a-4dae-85f2-c81d4842be5d/13decd6a-b3f4-4cdb-ae52-8ae2d0c5d00e"
 storage_version_token = "1795665363543288"
 content_type = "image/png"
+
+[[outputs]]
+id = "8u8ofK8XtdtqX11k5HiPt"
+uri = "file://docs/google-search-readiness.md"
+type = "text"
+title = "Google Search readiness report"
+description = "Final before/after findings, production-build checks, lab measurements, and outstanding operator/Google evidence. Changes are not published."
+logical_id = "57c0a7d1-7615-4e38-afcb-bcc24888dc7e"
+content_hash = "sha256:9639dcf7e9eccb5966f58925da430fb518b525cf1a2ce1207dade65148b26c70"
+size = 11358
+mtime_ms = 1795673420058
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/57c0a7d1-7615-4e38-afcb-bcc24888dc7e/06141e3f-3ad5-400a-92b7-79f9fa54ae9b"
+storage_version_token = "1795673515821053"
+content_type = "text/markdown"

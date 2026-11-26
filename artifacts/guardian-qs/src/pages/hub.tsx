@@ -1236,7 +1236,7 @@ export default function Hub() {
       </div>
       <SiteMeta
         title="Guardian Posse™ — Nuclear Waste Management"
-        description="Software for nuclear operators, DOE contractors, and engineering teams: project inputs, technical analysis, human review, and traceable evidence. On-premises and air-gapped options depend on the installed package."
+        description="Software for nuclear operators, DOE contractors, and engineering teams: project inputs, technical analysis, human review, and traceable evidence."
         canonical="https://guardianposse.com/"
       />
 
@@ -1269,6 +1269,7 @@ export default function Hub() {
                 <img
                   src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
                   alt="Guardian Posse"
+                  width={80} height={80}
                   className="h-14 w-14 sm:h-20 sm:w-20 object-contain"
                 />
                 <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary">
@@ -1281,6 +1282,7 @@ export default function Hub() {
                 <img
                   src={`${import.meta.env.BASE_URL}brown-federal-services-logo-gold.png`}
                   alt="Brown Federal Services"
+                  width={80} height={80}
                   className="h-14 w-14 sm:h-20 sm:w-20 object-contain"
                 />
               </div>

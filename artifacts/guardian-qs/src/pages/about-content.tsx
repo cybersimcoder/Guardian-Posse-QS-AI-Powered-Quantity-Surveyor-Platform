@@ -26,10 +26,10 @@ export function AboutPage({
       <header className="gpq-hero gpq-dark">
         <div className="gpq-wrap">
           <div className="gpq-brand gpq-rise">
-            <img src={`${base}guardian-posse-logo.png`} alt="Guardian Posse" />
+            <img src={`${base}guardian-posse-logo.png`} alt="Guardian Posse" width={500} height={500} />
             <span className="gpq-name">Guardian Posse Software</span>
             <span className="gpq-and">working with</span>
-            <img src={`${base}brown-federal-services-logo-gold.png`} alt="Brown Federal Services" />
+            <img src={`${base}brown-federal-services-logo-gold.png`} alt="Brown Federal Services" width={520} height={443} />
           </div>
           <p className="gpq-kicker gpq-rise">About us</p>
           <h1 className="gpq-rise d2">Less repeat work. <span>Better records for review.</span></h1>

@@ -36,6 +36,22 @@ describe("NotFound — static smoke", () => {
     expect(document.body.textContent).toMatch(/404|Not Found/i);
   });
 
+  it("uses noindex without leaking it into the next page", async () => {
+    const robots = Object.assign(document.createElement("meta"), { name: "robots", content: "index, follow" });
+    const canonical = Object.assign(document.createElement("link"), { rel: "canonical", href: "https://guardianposse.com/" });
+    document.head.append(robots, canonical);
+    const Cmp = await getComponent();
+    const view = render(<Cmp />);
+    expect(robots.content).toBe("noindex, follow");
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.querySelector('a')?.getAttribute("href")).toBeTruthy();
+    view.unmount();
+    expect(robots.content).toBe("index, follow");
+    expect(document.querySelector('link[rel="canonical"]')).toBe(canonical);
+    robots.remove();
+    canonical.remove();
+  });
+
   it("does not render a runtime-error overlay", async () => {
     const Cmp = await getComponent();
     render(<Cmp />);

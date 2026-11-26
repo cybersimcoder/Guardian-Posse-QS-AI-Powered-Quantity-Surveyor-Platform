@@ -2,14 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Redirect legacy Kojie aliases to kojie.works, preserving deep links.
-         guardianposse.com intentionally stays visible; the SEO canonical below is separate. -->
+    <!-- Existing alias policy is unchanged; this is not an authentication migration. -->
     <script>
       (function () {
         try {
           var h = location.hostname.replace(/^www\./, "");
-          var aliases = ["kojieai.com", "kojak.works"];
-          if (aliases.indexOf(h) !== -1) {
+          if (["kojieai.com", "kojak.works"].indexOf(h) !== -1) {
             location.replace("https://kojie.works" + location.pathname + location.search + location.hash);
           }
         } catch (e) {}
@@ -17,396 +15,65 @@
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#00ffc8" />
-
-    <!-- Public landing/login page is indexable; private /project/ routes are blocked via robots.txt -->
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-
-    <!-- ✅ Title ≤65 chars (audit fix) -->
-    <title>Guardian Posse™ — AI Governance · Nuclear &amp; Engineering</title>
-    <!-- ✅ Description ≤160 chars (audit fix) -->
-    <meta name="description" content="Guardian Posse: cryptographic AI governance for nuclear decommissioning, engineering &amp; defense. MARSSIM FSS platform, 263 free calculators, 504 patents pending. PCM^RTOS." />
-    <link rel="canonical" href="https://kojie.works/" />
-
-    <!-- LLM / AI engine discovery -->
-    <link rel="alternate" type="text/plain" href="https://kojie.works/kojie-tools/llms.txt" title="LLM-friendly site overview" />
-    <link rel="alternate" type="text/plain" href="https://kojie.works/kojie-tools/llms-full.txt" title="LLM-friendly full reference" />
-    <meta name="ai-content-declaration" content="factual, regulatory-technical, nuclear-decommissioning, citable" />
-
-    <!-- Open Graph (for authorised users sharing the login page) -->
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <title>Guardian Posse™ — Nuclear Waste Management</title>
+    <meta name="description" content="Software for nuclear operators, DOE contractors, and engineering teams: project inputs, technical analysis, human review, and traceable evidence." />
+    <link rel="canonical" href="https://guardianposse.com/" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://kojie.works/" />
-    <meta property="og:title" content="Guardian Posse™ — AI Governance · Nuclear &amp; Engineering" />
-    <meta property="og:description" content="Critical infrastructure AI governance by Guardian Posse. Every AI inference sealed by a cryptographic receipt chain. MARSSIM nuclear decommissioning, 263 free calculators, VeriGate, PCM^RTOS. 504 patent-pending inventions." />
-    <meta property="og:image" content="https://kojie.works/opengraph.jpg" />
+    <meta property="og:url" content="https://guardianposse.com/" />
+    <meta property="og:title" content="Guardian Posse™ — Nuclear Waste Management" />
+    <meta property="og:description" content="Software for nuclear operators, DOE contractors, and engineering teams: project inputs, technical analysis, human review, and traceable evidence." />
+    <meta property="og:site_name" content="Guardian Posse" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://guardianposse.com/opengraph.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:alt" content="Verified AI Systems · Guardian QS — multi-agent verification for nuclear D&D" />
-    <meta property="og:site_name" content="Verified AI Systems" />
-    <meta property="og:locale" content="en_US" />
-
-    <!-- Twitter / X Card -->
+    <meta property="og:image:alt" content="Guardian Posse™ — Nuclear Waste Management" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@KojieWorks" />
-    <meta name="twitter:creator" content="@KojieWorks" />
-    <meta name="twitter:title" content="Guardian Posse™ — AI Governance · Nuclear &amp; Engineering" />
-    <meta name="twitter:description" content="Cryptographic AI governance for critical infrastructure. MARSSIM nuclear D&amp;D, 263 free calculators, VeriGate chain of custody, PCM^RTOS. 504 patent-pending inventions." />
-    <meta name="twitter:image" content="https://kojie.works/opengraph.jpg" />
-    <meta name="twitter:image:alt" content="Guardian QS — AI-powered MARSSIM nuclear decommissioning project management" />
-
-    <!-- Structured Data: Person — James Kojie Collins -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "James Kojie Collins",
-      "givenName": "James",
-      "additionalName": "Kojie",
-      "familyName": "Collins",
-      "alternateName": ["Kojie Collins", "Kojie", "James Collins"],
-      "url": "https://kojie.works",
-      "email": "kojie@guardianposse.com",
-      "jobTitle": "Founder & Principal Engineer",
-      "worksFor": {
-        "@type": "Organization",
-        "name": "Guardian Posse, LLC",
-        "url": "https://kojie.works",
-        "sameAs": ["https://gpcybersecurity.com"]
-      },
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Russellville",
-        "addressRegion": "AR",
-        "addressCountry": "US"
-      },
-      "description": "James Kojie Collins is a nuclear engineer, licensed radiation protection professional, electrical engineer, industrial automation specialist, and software engineer. He is the founder of Guardian Posse, LLC and built the Kojie.works engineering platform — 263 free engineering calculators (Kojie Tools), Guardian QS nuclear decommissioning project management, AutoSpec automation suite, and the Engineering Standards & Regulations Library. He also operates GPCybersecurity.com covering ICS/OT cybersecurity and nuclear facility cyber compliance (10 CFR 73.54, IEC 62443, NIST CSF 2.0).",
-      "knowsAbout": [
-        "Nuclear decommissioning",
-        "MARSSIM Final Status Survey",
-        "DCGL calculation",
-        "10 CFR 20 radiation protection",
-        "NRC licence termination",
-        "NUREG-1575",
-        "NUREG-1757",
-        "Arc flash analysis IEEE 1584-2018",
-        "Substation grounding IEEE 80-2013",
-        "NEC electrical code NFPA 70",
-        "IEC 62443 ICS cybersecurity",
-        "NIST CSF 2.0",
-        "10 CFR 73.54 nuclear cybersecurity",
-        "Industrial automation SCADA PLC",
-        "ISA 5.1 P&ID notation"
-      ],
-      "sameAs": [
-        "https://calendly.com/cpwe",
-        "https://gpcybersecurity.com",
-        "https://kojie.works/kojie-tools/"
-      ]
-    }
+    <meta name="twitter:title" content="Guardian Posse™ — Nuclear Waste Management" />
+    <meta name="twitter:description" content="Software for nuclear operators, DOE contractors, and engineering teams: project inputs, technical analysis, human review, and traceable evidence." />
+    <meta name="twitter:image" content="https://guardianposse.com/opengraph.jpg" />
+    <meta name="twitter:image:alt" content="Guardian Posse™ — Nuclear Waste Management" />
+    <!-- Identity only: no unverified credentials, offers, ratings or patent claims. -->
+    <script type="application/ld+json" id="public-identity">
+      {"@context":"https://schema.org","@graph":[
+        {"@type":"Organization","@id":"https://guardianposse.com/#organization","name":"Guardian Posse, LLC","url":"https://guardianposse.com/","logo":"https://guardianposse.com/guardian-posse-logo.png"},
+        {"@type":"WebSite","@id":"https://guardianposse.com/#website","name":"Guardian Posse","url":"https://guardianposse.com/","publisher":{"@id":"https://guardianposse.com/#organization"},"inLanguage":"en-US"}
+      ]}
     </script>
-
-    <!-- Structured Data: Organization -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Guardian Posse, LLC",
-      "alternateName": "Kojie.works",
-      "url": "https://kojie.works/",
-      "logo": "https://kojie.works/guardian-posse-logo.png",
-      "email": "kojie@guardianposse.com",
-      "founder": { "@type": "Person", "name": "James Kojie Collins" },
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Russellville",
-        "addressRegion": "AR",
-        "addressCountry": "US"
-      }
-    }
-    </script>
-
-    <!-- Structured Data: WebSite -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Kojie.works — Verified AI Systems",
-      "url": "https://kojie.works/",
-      "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" },
-      "inLanguage": "en-US"
-    }
-    </script>
-
-    <!-- Structured Data: WebPage -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      "name": "Guardian Posse™ — AI Governance · Nuclear & Engineering",
-      "url": "https://kojie.works/",
-      "description": "Guardian Posse: cryptographic AI governance for nuclear decommissioning, engineering & defense. MARSSIM FSS platform, 263 free calculators, 504 patent-pending inventions. PCM^RTOS.",
-      "isPartOf": { "@type": "WebSite", "url": "https://kojie.works/" },
-      "about": { "@type": "Organization", "name": "Guardian Posse, LLC" },
-      "inLanguage": "en-US",
-      "dateModified": "2026-08-13"
-    }
-    </script>
-
-    <!-- ✅ BreadcrumbList (audit fix) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Guardian Posse — Home", "item": "https://kojie.works/" },
-        { "@type": "ListItem", "position": 2, "name": "Guardian QS — Nuclear Decommissioning", "item": "https://kojie.works/dashboard" },
-        { "@type": "ListItem", "position": 3, "name": "Kojie Tools — 263 Engineering Calculators", "item": "https://kojie.works/kojie-tools/" },
-        { "@type": "ListItem", "position": 4, "name": "VeriGate · PCM^RTOS AI Governance", "item": "https://kojie.works/guardianposse-grid/" },
-        { "@type": "ListItem", "position": 5, "name": "PCM Integration Testbed — 110 Formal Proofs", "item": "https://kojie.works/guardianposse-grid/nucleus-testbed" }
-      ]
-    }
-    </script>
-
-    <!-- ✅ Service / ItemList (audit fix) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "ItemList",
-      "name": "Guardian Posse Products",
-      "url": "https://kojie.works/",
-      "itemListElement": [
-        {
-          "@type": "ListItem", "position": 1,
-          "item": {
-            "@type": "SoftwareApplication",
-            "name": "Guardian QS",
-            "description": "MARSSIM Final Status Survey platform for nuclear decommissioning. 4-agent AI consensus, DCGL tracking, NUREG-1575 statistical testing, cryptographic audit trail, NRC-ready FSS reports. Compliant with 10 CFR 20.1402 and NUREG-1575.",
-            "url": "https://kojie.works/dashboard",
-            "applicationCategory": "Nuclear Decommissioning Project Management",
-            "operatingSystem": "Web",
-            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-            "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" }
-          }
-        },
-        {
-          "@type": "ListItem", "position": 2,
-          "item": {
-            "@type": "SoftwareApplication",
-            "name": "Kojie Tools",
-            "description": "263 free engineering calculators: nuclear D&D (DCGL, MARSSIM WRS, ALARA), electrical (arc flash IEEE 1584, NEC), piping (ASME B31.3), project controls (EVM), and ICS cybersecurity. No account required.",
-            "url": "https://kojie.works/kojie-tools/",
-            "applicationCategory": "Engineering Calculator Suite",
-            "operatingSystem": "Web",
-            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-            "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" }
-          }
-        },
-        {
-          "@type": "ListItem", "position": 3,
-          "item": {
-            "@type": "SoftwareApplication",
-            "name": "VeriGate — PCM^RTOS AI Governance",
-            "description": "Hardware-rooted AI governance at RTOS speeds. PCM^RTOS stamps a cryptographic receipt on every AI decision before it leaves the chip — FreeRTOS, VxWorks, QNX, SafeRTOS. 504 patent-pending inventions. CMMC L2, NIST AI RMF, EU AI Act.",
-            "url": "https://kojie.works/guardianposse-grid/",
-            "applicationCategory": "Critical Infrastructure AI Governance",
-            "operatingSystem": "RTOS (FreeRTOS, VxWorks, QNX, SafeRTOS), Web",
-            "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" }
-          }
-        },
-        {
-          "@type": "ListItem", "position": 4,
-          "item": {
-            "@type": "SoftwareApplication",
-            "name": "AutoSpec",
-            "description": "Automation engineering calculators: SIL/PFD, LOPA, hazardous area classification, ISA-18.2 alarm rationalization, robot safety distance, VFD sizing, PID tuning.",
-            "url": "https://kojie.works/autospec/",
-            "applicationCategory": "Automation Engineering Calculators",
-            "operatingSystem": "Web",
-            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-            "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" }
-          }
-        }
-      ]
-    }
-    </script>
-
-    <!-- ✅ FAQPage (audit fix — AEO/AI citation readiness) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is Guardian Posse?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Guardian Posse, LLC is a critical infrastructure AI governance company founded by James Kojie Collins. It builds cryptographic receipt chains for every AI inference, nuclear decommissioning project management software (Guardian QS), 263 free engineering calculators (Kojie Tools), the PCM^RTOS RTOS-speed AI governance system, and VeriGate chain of custody. The company holds 504 patent-pending inventions." }
-        },
-        {
-          "@type": "Question",
-          "name": "What is PCM^RTOS?",
-          "acceptedAnswer": { "@type": "Answer", "text": "PCM^RTOS is a software wrapper that runs inside real-time operating systems (FreeRTOS, VxWorks, QNX, SafeRTOS) and stamps a cryptographic receipt on every AI decision before it leaves the chip. It captures live video telemetry streams, codec-compresses them (up to 90%+ smaller), and seals each frame into a tamper-evident CRTA chain — at hardware speed, with no latency penalty. The first RTOS-native AI governance system for critical infrastructure." }
-        },
-        {
-          "@type": "Question",
-          "name": "What is Guardian QS?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Guardian QS is the only purpose-built MARSSIM Final Status Survey (FSS) management platform for nuclear decommissioning licensees. It provides 4-agent AI consensus for NRC regulatory interpretation, automated NUREG-1575 statistical testing (Wilcoxon Rank Sum), cryptographic audit trail (HMAC-SHA-256 hash-chained receipts), and NRC-ready FSS report generation in NUREG-1575 Appendix H format. Compliant with 10 CFR 20.1402 and NUREG-1575 Rev. 1." }
-        },
-        {
-          "@type": "Question",
-          "name": "What is VeriGate?",
-          "acceptedAnswer": { "@type": "Answer", "text": "VeriGate is Guardian Posse's cryptographic verification gate that independently re-derives AI output identity from every inference using five evidence families: (A) codec lossless allowlist, (B) GOP Merkle commitment, (C) temporal pHash chain, (D) frame sequence gap detection, and (E) CRTA iterative frame-tag chain. VeriGate fails closed — it never trusts a self-reported receipt. Every verified output carries a chain receipt any auditor can re-derive." }
-        },
-        {
-          "@type": "Question",
-          "name": "How does Guardian Posse's multi-agent AI verification work?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Every AI inference is submitted to 4+ independent models simultaneously. Four math gates must all pass: Coefficient of Variation (CV ≤ 1.0%), Modified Z-score (|Mᵢ| ≤ 3.5), Fleiss' κ (≥ 0.75), and Quorum. Any failure surfaces as UNVERIFIED. Every verified output carries a sha256-chained cryptographic receipt — tamper-evident, persisted to durable storage, surfaced as a live audit chain." }
-        },
-        {
-          "@type": "Question",
-          "name": "Is Guardian QS compliant with MARSSIM and NRC requirements?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Guardian QS implements NUREG-1575 §9.3.3 Wilcoxon Rank Sum with mid-rank tie correction directly from the regulatory citation. Regulated numbers are computed deterministically from closed-form formulas — the AI layer never generates a regulated number. Every calculation is sealed with a cryptographic HMAC-SHA-256 receipt chain defensible in NRC audit. Targets 10 CFR 20.1402 license termination workflow." }
-        },
-        {
-          "@type": "Question",
-          "name": "What is the PCM Integration Testbed?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The PCM Integration Testbed at kojie.works/guardianposse-grid/nucleus-testbed is a browser-safe formal-property harness covering 110 PCM innovations — 73 PCM codec innovations (PCM-I through PCM-CVIII) and 37 Guardian Posse PCM^RTOS innovations. All 110 formal properties run live in the browser using WebCrypto. It demonstrates Video Telemetry at RTOS Speeds — every video telemetry frame sealed into a tamper-evident chain at hardware speed with no latency penalty." }
-        },
-        {
-          "@type": "Question",
-          "name": "How many patent-pending inventions does Guardian Posse have?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Guardian Posse has 504 patent-pending inventions (GP-#1 through GP-#504) covering AI governance, video codec governance, RTOS compliance, operational domain sovereignty (Drone/UAS, Maritime, VR/Synthetic, ISR Intelligence), post-quantum governance, federated governance, zero-knowledge governance proofs, and cross-domain operational sovereignty. 28 initial patent applications were filed on 2026-07-07 with the USPTO." }
-        },
-        {
-          "@type": "Question",
-          "name": "What engineering calculators does Kojie Tools provide?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Kojie Tools provides 263 free engineering calculators across nuclear D&D (DCGL, MARSSIM WRS, ALARA dose budget, air sample, NDA report), electrical (arc flash IEEE 1584-2018, grounding IEEE 80-2013, NEC), piping (ASME B31.3), project controls (EVM, Monte Carlo schedule risk), and ICS cybersecurity. Covers 178 engineering standards including NUREG-1575, 10 CFR 20, 10 CFR 835, IEEE 1584-2018, ASME B31.3, IEC 62443, and ISA-61511. No account required." }
-        },
-        {
-          "@type": "Question",
-          "name": "Is Guardian Posse seeking DOE and NRC nuclear program partnerships?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Guardian Posse is actively seeking DOE/EM contractor partnerships and NRC licensee deployments for Guardian QS and the nuclear telemetry VeriGate chain, which provides self-verifying FSS packages that satisfy NUREG-1575 chain-of-custody requirements automatically. The company is also seeking silicon and licensing partners for PCM^RTOS deployment on real critical infrastructure hardware. Contact: kojie@guardianposse.com or schedule at calendly.com/guardianposse/30min." }
-        }
-      ]
-    }
-    </script>
-
-    <!-- Favicons -->
     <link rel="icon" type="image/png" href="/guardian-posse-logo.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/guardian-posse-logo.png" />
-
-    <!-- Meta Pixel -->
+    <link rel="apple-touch-icon" href="/guardian-posse-logo.png" />
     <script>
       !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
       fbq('init','877133066350332');
       fbq('track','PageView');
     </script>
-
-    <!-- Fonts — async to avoid render-blocking LCP -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" /></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" /></noscript>
   </head>
   <body>
-    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=877133066350332&ev=PageView&noscript=1"/></noscript>
-    <!--
-      ── CRAWLER CONTENT ─────────────────────────────────────────────────────
-      Non-JS crawlers (AEO tools, Googlebot first-pass, AI citation engines)
-      read this noscript block. It mirrors the hero + FAQ content that React
-      renders for human visitors. This is what earns the H1, content-depth,
-      FAQ, and image-alt signals the audit flagged as missing.
-    -->
+    <!-- Accessible fallback for people without JavaScript, not alternate crawler claims. -->
     <noscript>
-      <div style="font-family:sans-serif;max-width:900px;margin:0 auto;padding:40px 20px;line-height:1.6">
-        <img
-          src="/guardian-posse-logo.png"
-          alt="Guardian Posse — Critical Infrastructure AI Governance"
-          width="120" height="120"
-          style="display:block;margin-bottom:24px"
-        />
-        <h1>Guardian Posse™ — AI Governance for Nuclear &amp; Engineering</h1>
-        <p>
-          <strong>Guardian Posse, LLC</strong> builds cryptographic AI governance for critical infrastructure.
-          Every AI inference is sealed by a cryptographic receipt chain. Every cybersecurity posture
-          is independently verified. Every compliance claim is independently re-derived —
-          not reported, not approximated. 504 patent-pending inventions. CMMC L2 · NIST AI RMF · EU AI Act.
-        </p>
-        <p>
-          <strong>PCM^RTOS</strong> — the first RTOS-native AI governance system — stamps a cryptographic
-          receipt on every AI decision before it leaves the chip, at hardware speed with no latency penalty.
-          Video telemetry at RTOS speeds. FreeRTOS, VxWorks, QNX, SafeRTOS.
-        </p>
-
-        <h2>Our Products</h2>
-        <ul>
-          <li><strong><a href="https://kojie.works/dashboard">Guardian QS</a></strong> — The only purpose-built MARSSIM Final Status Survey (FSS) platform for nuclear decommissioning licensees. 4-agent AI consensus, DCGL tracking, NUREG-1575 statistical testing, cryptographic audit trail, NRC-ready FSS reports. Compliant with 10 CFR 20.1402 and NUREG-1575 Rev. 1.</li>
-          <li><strong><a href="https://kojie.works/kojie-tools/">Kojie Tools</a></strong> — 263 free engineering calculators: nuclear D&amp;D (DCGL, MARSSIM WRS, ALARA), electrical (arc flash IEEE 1584-2018, NEC), piping (ASME B31.3), project controls (EVM), and ICS cybersecurity. No account required. Covers 178 engineering standards.</li>
-          <li><strong><a href="https://kojie.works/guardianposse-grid/">VeriGate · PCM^RTOS</a></strong> — Cryptographic chain of custody from sensor to legal review. 504 patent-pending inventions. RTOS-speed AI governance. CMMC L2, NIST AI RMF, EU AI Act ready.</li>
-          <li><strong><a href="https://kojie.works/autospec/">AutoSpec</a></strong> — Automation engineering calculators: SIL/PFD, LOPA, ISA-18.2 alarm rationalization, hazardous area classification, robot safety distance, VFD sizing, PID tuning.</li>
-          <li><strong><a href="https://kojie.works/verified-legal-ai/">Verified Legal AI</a></strong> — Every legal citation independently re-derived. Multi-agent verification catches hallucinated cites and overruled law. Chain of custody for legal reasoning.</li>
-        </ul>
-
-        <h2>Nuclear Decommissioning — Self-Verifying FSS Packages</h2>
-        <p>
-          For NRC license holders and DOE/EM contractors: every MARSSIM reading, ALARA dose event,
-          and contamination scan is cryptographically receipted the moment it leaves the calculator —
-          hash-anchored (SHA-256, hash-agile to CNSA 2.0 SHA-384/512) and CRTA-chained before any
-          network hop. Session boundaries are provably gap-free (Gap A). Multi-sensor co-location
-          is a mathematical proof, not a human attestation (Gap B). Any auditor can re-derive the
-          entire chain without trusting the device, the software, or the operator.
-          <a href="https://kojie.works/guardianposse-grid/nuclear-telemetry">Nuclear Telemetry — Live CRTA Chain →</a>
-        </p>
-
-        <h2>PCM^RTOS — Video Telemetry at RTOS Speeds</h2>
-        <p>
-          Think of a modern fighter jet, a nuclear plant, or a self-driving car — machines making
-          thousands of decisions per second, too fast for a human to review. PCM^RTOS rides inside
-          those real-time operating systems and stamps a cryptographic receipt on every AI decision
-          before it leaves the chip. Live video telemetry frames are sealed into a tamper-evident
-          chain at hardware speed with no latency penalty. 110 formal-property proofs. Live in browser.
-          <a href="https://kojie.works/guardianposse-grid/nucleus-testbed">PCM Integration Testbed — 110 live proofs →</a>
-        </p>
-
-        <h2>Frequently Asked Questions</h2>
-        <dl>
-          <dt><strong>What is Guardian Posse?</strong></dt>
-          <dd>Guardian Posse, LLC is a critical infrastructure AI governance company that builds cryptographic receipt chains for AI inferences, nuclear decommissioning project management (Guardian QS), 263 free engineering calculators (Kojie Tools), PCM^RTOS RTOS-speed AI governance, and VeriGate chain of custody. 504 patent-pending inventions.</dd>
-
-          <dt><strong>What is PCM^RTOS?</strong></dt>
-          <dd>PCM^RTOS is a software wrapper running inside real-time operating systems (FreeRTOS, VxWorks, QNX, SafeRTOS) that stamps a cryptographic receipt on every AI decision before it leaves the chip. It captures live video telemetry, codec-compresses frames (up to 90%+ compression), and seals each frame into a tamper-evident CRTA chain at hardware speed.</dd>
-
-          <dt><strong>What is Guardian QS?</strong></dt>
-          <dd>Guardian QS is the only purpose-built MARSSIM Final Status Survey management platform for nuclear decommissioning licensees. 4-agent AI consensus, automated NUREG-1575 statistical testing, cryptographic audit trail (HMAC-SHA-256), NRC-ready FSS reports. Compliant with 10 CFR 20.1402 and NUREG-1575 Rev. 1.</dd>
-
-          <dt><strong>What is VeriGate?</strong></dt>
-          <dd>VeriGate is Guardian Posse's cryptographic verification gate that independently re-derives AI output identity using five evidence families: codec lossless allowlist, GOP Merkle commitment, temporal pHash chain, frame sequence gap detection, and CRTA iterative frame-tag chain. Fails closed. Never trusts a self-reported receipt.</dd>
-
-          <dt><strong>How does multi-agent AI verification work?</strong></dt>
-          <dd>Every inference goes to 4+ independent AI models simultaneously. Four math gates must all pass: Coefficient of Variation (CV ≤ 1.0%), Modified Z-score (|Mᵢ| ≤ 3.5), Fleiss' κ (≥ 0.75), and Quorum. Any failure surfaces as UNVERIFIED. Every verified output gets a sha256-chained cryptographic receipt.</dd>
-
-          <dt><strong>Is Guardian QS MARSSIM-compliant?</strong></dt>
-          <dd>Guardian QS implements NUREG-1575 §9.3.3 Wilcoxon Rank Sum with mid-rank tie correction directly from the regulatory citation. Regulated numbers are computed deterministically — the AI layer never generates a regulated number. Every calculation is sealed with a cryptographic HMAC-SHA-256 receipt defensible in NRC audit.</dd>
-
-          <dt><strong>How many patent-pending inventions does Guardian Posse have?</strong></dt>
-          <dd>Guardian Posse has 504 patent-pending inventions (GP-#1 through GP-#504) covering AI governance, video codec governance, RTOS compliance, operational domain sovereignty, post-quantum governance, federated governance, and zero-knowledge governance proofs. 28 initial applications filed 2026-07-07 with the USPTO.</dd>
-
-          <dt><strong>What engineering standards does Kojie Tools cover?</strong></dt>
-          <dd>Kojie Tools covers 178 engineering standards including NUREG-1575, 10 CFR 20, 10 CFR 835, IEEE 1584-2018 (arc flash), IEEE 80-2013 (grounding), NFPA 70 (NEC), ASME B31.3, IEC 62443, NIST CSF 2.0, ISA-18.2, ISA-61511 (SIL), and more.</dd>
-
-          <dt><strong>Is Guardian Posse seeking DOE and NRC nuclear partnerships?</strong></dt>
-          <dd>Yes. Guardian Posse is actively seeking DOE/EM contractor partnerships and NRC licensee deployments for Guardian QS and the nuclear telemetry VeriGate chain. Also seeking silicon and licensing partners for PCM^RTOS on real hardware. Contact: kojie@guardianposse.com or schedule at calendly.com/guardianposse/30min.</dd>
-        </dl>
-
-        <h2>Contact</h2>
-        <p>
-          Guardian Posse, LLC · Russellville, AR · <a href="mailto:kojie@guardianposse.com">kojie@guardianposse.com</a> ·
-          <a href="https://calendly.com/guardianposse/30min">Schedule a 30-minute call</a> ·
-          <a href="https://gpcybersecurity.com">GP Cybersecurity</a>
-        </p>
-      </div>
+      <main style="font-family:sans-serif;max-width:900px;margin:auto;padding:40px 20px;line-height:1.6">
+        <h1>Nuclear Waste Management. Governed from Project to Evidence.</h1>
+        <p>Guardian Posse, LLC builds software for nuclear operators, DOE contractors, and engineering teams.</p>
+        <p>Connect project inputs, technical analysis, human review, and traceable evidence.
+          CMMC readiness and evidence support complement your nuclear and engineering work.</p>
+        <p>On-premises and air-gapped options are available. Offline capabilities depend on the installed package.
+          Cloud-connected tools require connectivity. Products and calculator packages are paid offerings.</p>
+        <nav aria-label="Company">
+          <a href="/products">Products</a> · <a href="/services">Services</a> ·
+          <a href="/about">About</a> · <a href="/trust">Trust</a> · <a href="/legal">Legal</a>
+        </nav>
+        <p>Enable JavaScript to use interactive tools and sign in. For enquiries:
+          <a href="mailto:kojie@guardianposse.com">kojie@guardianposse.com</a>.</p>
+      </main>
     </noscript>
-
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

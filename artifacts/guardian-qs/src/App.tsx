@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
-import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect, useLocation, matchRoute, useRouter } from "wouter";
 import { QueryClient, QueryClientProvider, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -195,6 +195,7 @@ import { CompanyNav, EvidenceOverview, NucleusOverview, TrustOverview } from "@w
 import WhiteLabelOverview from "@workspace/brand-tokens/white-label-overview";
 import { ServicesOverview } from "@workspace/brand-tokens/services-overview";
 import SiteMeta from "@/components/SiteMeta";
+import publicPages from "@/lib/public-seo.json";
 import NLSPartner from "@/pages/partners/nls";
 import BrownAiPartner from "@/pages/partners/brown-ai";
 import WhitelabelPolicy from "@/pages/partners/whitelabel-policy";
@@ -798,11 +799,8 @@ function CompanyPage({ path, title, description, children }: { path: string; tit
   </PublicShell>;
 }
 
-function GatedRouter() {
-  const content = (
-    <AuthProvider>
-        <AppLayout>
-          <NavLogger />
+function workspaceRoutes() {
+  return (
           <Switch>
             <Route path="/" component={Hub} />
             <Route path="/full-hub-install" component={FullHubInstallPage} />
@@ -1107,12 +1105,38 @@ function GatedRouter() {
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>
+  );
+}
+
+function GatedRouter() {
+  const [location] = useLocation();
+  const router = useRouter();
+  const routes = workspaceRoutes();
+  // Match the actual route table before applying auth. Unknown URLs must not
+  // masquerade as sign-in pages. Matching a route NEVER grants workspace access.
+  const known = React.Children.toArray(routes.props.children).some(child =>
+    React.isValidElement<{ path?: string }>(child) && child.props.path &&
+    matchRoute(router.parser, child.props.path, location)[0],
+  );
+  if (!known) return <NotFound />;
+  const content = (
+    <AuthProvider>
+        <AppLayout>
+          <NavLogger />
+          {routes}
         </AppLayout>
       </AuthProvider>
   );
   // Offline Pi: skip ClerkGate (no Clerk key, no internet — pass straight through)
   if (isOfflineMode) return content;
   return <ClerkGate>{content}</ClerkGate>;
+}
+
+function PublicCompanyMeta() {
+  const [location] = useLocation();
+  const path = normalizedAppPath(location);
+  const page = publicPages[path as keyof typeof publicPages];
+  return page ? <SiteMeta title={page.title} description={page.description} path={path} /> : null;
 }
 
 function Router() {
@@ -1326,6 +1350,7 @@ function App() {
   </main>;
   return (
     <WouterRouter base={basePath}>
+      <PublicCompanyMeta />
       {isOfflineMode ? <LocalOperatorGate apiUrl={`${getApiBase()}/api`} appName="Guardian QS"><OfflineApp /></LocalOperatorGate> : (
         <ClerkErrorBoundary>
           <ClerkProviderWithRoutes />

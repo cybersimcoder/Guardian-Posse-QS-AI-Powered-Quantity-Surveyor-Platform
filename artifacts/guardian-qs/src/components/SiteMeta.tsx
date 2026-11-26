@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import publicPages from "@/lib/public-seo.json";
 
 const BASE = "https://guardianposse.com";
 const DEFAULT_IMAGE = `${BASE}/opengraph.jpg`;
@@ -25,6 +26,13 @@ export default function SiteMeta({
   const scriptIds = useRef<string[]>([]);
 
   useEffect(() => {
+    const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+    const publicPage = publicPages[pathname as keyof typeof publicPages];
+    if (publicPage) {
+      title = publicPage.title;
+      description = publicPage.description;
+      canonical = `${BASE}${pathname}`;
+    }
     document.title = title;
 
     const setMeta = (nameOrProp: string, content: string, isProp = false) => {
@@ -51,7 +59,7 @@ export default function SiteMeta({
     setMeta("og:url", resolvedUrl, true);
     setMeta("og:image", image, true);
     setMeta("og:image:alt", title, true);
-    setMeta("og:site_name", "Verified AI Systems · Guardian QS", true);
+    setMeta("og:site_name", "Guardian Posse", true);
     setMeta("og:locale", "en_US", true);
 
     setMeta("twitter:card", "summary_large_image");

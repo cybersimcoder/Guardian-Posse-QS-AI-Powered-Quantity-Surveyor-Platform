@@ -27,5 +27,37 @@ publicDir = "artifacts/guardian-qs/dist/public"
 serve = "static"
 
 [[services.production.rewrites]]
+from = "/about"
+to = "/about/index.html"
+
+[[services.production.rewrites]]
+from = "/products"
+to = "/products/index.html"
+
+[[services.production.rewrites]]
+from = "/services"
+to = "/services/index.html"
+
+[[services.production.rewrites]]
+from = "/trust"
+to = "/trust/index.html"
+
+[[services.production.rewrites]]
+from = "/audit-trail"
+to = "/audit-trail/index.html"
+
+[[services.production.rewrites]]
+from = "/nucleus"
+to = "/nucleus/index.html"
+
+[[services.production.rewrites]]
+from = "/white-label"
+to = "/white-label/index.html"
+
+[[services.production.rewrites]]
+from = "/legal"
+to = "/legal/index.html"
+
+[[services.production.rewrites]]
 from = "/*"
 to = "/index.html"

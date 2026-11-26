@@ -11,7 +11,7 @@ export default function About({ showNavigation = true }: { showNavigation?: bool
         title="About | Guardian Posse Software"
         description="Software for nuclear waste management, DOE contractors and engineering teams. Reduce repeat work and keep records ready for review."
         path="/about"
-        canonical="https://kojie.works/about"
+        canonical="https://guardianposse.com/about"
       />
       {showNavigation && <CompanyNav base={import.meta.env.BASE_URL} current="/about" />}
       <AboutPage activeProduct="guardian-qs" navInternal={(p) => nav(p)} />

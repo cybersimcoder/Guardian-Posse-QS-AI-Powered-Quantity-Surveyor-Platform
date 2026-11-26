@@ -14,6 +14,28 @@ redirects. Keep this distinct from the search-engine canonical, other domains'
 redirect policies, authentication settings, API endpoints and integrations.
 Any wider domain or canonical migration requires its own scope and verification.
 
+For the public home and reviewed company pages, align initial and rendered SEO
+identity to guardianposse.com; do not treat the hosting service's primary URL as
+permission to change the operator's chosen identity.
+
+**Why:** The search-readiness review found the static shell and rendered pages
+asserting different canonical hosts. That conflict is distinct from the existing
+alias redirects and authentication domains.
+
+**How to apply:** Keep scoped company metadata consistent without bulk-replacing
+other product URLs. A local correction must not be called a live correction until
+the operator separately authorizes publishing and the deployed responses are checked.
+
+Static company documents must be selected before a SPA catch-all, including clean
+paths without a trailing slash.
+
+**Why:** A production preview served the home shell for clean company paths even
+though page-specific documents existed. Rendering later hid the source mismatch.
+
+**How to apply:** Verify the built clean-path HTTP response, not just generated
+files or development rendering. Preserve the fallback for real workspace and
+authentication routes, and recheck the published host separately.
+
 Guardian Posse's primary domain is **guardianposse.com**, not kojieai.com or
 kojie.works; this intended identity includes Pi cloud reporting.
 

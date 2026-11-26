@@ -14,6 +14,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:seo": "node --test scripts/public-seo.test.mjs && vitest run src/components/__tests__/SiteMeta.seo.test.tsx src/pages/__tests__/search-routing.test.tsx src/pages/__tests__/not-found.smoke.test.tsx",
     "test:watch": "vitest"
   },
   "dependencies": {
