@@ -21,5 +21,5 @@ test("HTTP server errors are distinguished from wrong API paths and denied autho
   assert.match(hubRegistrationError(500, {}, url), /reached.*server.*database\/schema/);
   assert.match(hubRegistrationError(503, {}, url), /Do not move a working listener/);
   assert.match(hubRegistrationError(404, {}, url), /route is missing/);
-  assert.match(hubRegistrationError(403, {}, url), /authorization\/enrollment/);
+  assert.match(hubRegistrationError(403, {}, url), /extra authorization/);
 });
