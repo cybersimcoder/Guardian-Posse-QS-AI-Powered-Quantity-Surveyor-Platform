@@ -551,7 +551,11 @@ async function refresh() {
       : (status.hubLastError || (config.hubEnabled ? "Hub unavailable; will retry." : "Connection is optional and user initiated."));
 
     $("evidence-status").textContent = `${status.evidenceCount} receipt${status.evidenceCount === 1 ? "" : "s"}`;
-    $("evidence-detail").textContent = status.evidenceValid ? "Local chain verifies cleanly." : "Chain needs review.";
+    $("evidence-detail").textContent = status.receiptRecovery?.status === "needs-review"
+      ? status.receiptRecovery.detail
+      : status.evidenceValid
+        ? (status.receiptRecovery?.detail || "Local chain verifies cleanly.")
+        : "Chain needs review.";
     renderEvidence(records);
     await refreshOverwatch(info.platform);
   } catch (error) {
@@ -729,6 +733,20 @@ $("overwatch-watch-disable").addEventListener("click", () => void setOverwatchWa
 $("overwatch-peer-refresh").addEventListener("click", refreshOverwatchPeerCatalog);
 $("overwatch-hub-health").addEventListener("click", checkHubHealth);
 $("spiderclaw-latest").addEventListener("click", showLatestSpiderClawObservation);
+const spiderClawOpen = $("spiderclaw-open");
+spiderClawOpen.hidden = typeof lsoaAgent.openSpiderClawDashboard !== "function";
+spiderClawOpen.addEventListener("click", async () => {
+  const status = $("spiderclaw-open-status");
+  status.textContent = "";
+  spiderClawOpen.disabled = true;
+  try {
+    await lsoaAgent.openSpiderClawDashboard();
+  } catch {
+    status.textContent = "Could not open the SpiderClaw dashboard.";
+  } finally {
+    spiderClawOpen.disabled = false;
+  }
+});
 const slackDryRunButton = $("slack-dry-run");
 const slackDryRunStatus = $("slack-dry-run-status");
 if (typeof lsoaAgent.recordSlackDryRun !== "function") {

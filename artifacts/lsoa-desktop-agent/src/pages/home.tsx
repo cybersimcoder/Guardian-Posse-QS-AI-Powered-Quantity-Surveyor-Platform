@@ -8,6 +8,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { JacobCharacter } from '../../../../lib/brand-tokens/src/JacobCharacter';
 
 // ── tiny helpers ─────────────────────────────────────────────────────────────
 function Tag({ children, color = 'primary' }: { children: React.ReactNode; color?: string }) {
@@ -337,7 +338,8 @@ export default function Home() {
       {/* ── HERO ──────────────────────────────────────────────────────────── */}
       <section className="relative px-6 md:px-12 lg:px-20 pt-20 pb-24 border-b border-white/8 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_-10%,rgba(0,200,140,0.08),transparent)]" />
-        <div className="max-w-5xl mx-auto relative">
+        <div className="max-w-5xl mx-auto relative grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div>
 
           {/* acronym badge */}
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
@@ -391,6 +393,13 @@ export default function Home() {
               Setting up the Hub instead?
             </a>
           </motion.div>
+          </div>
+          <figure className="mx-auto flex flex-col items-center md:mx-0">
+            <JacobCharacter pose="introduce" size={260} loading="eager" data-testid="img-jacob-hero" />
+            <figcaption className="mt-5 max-w-[16rem] rounded-xl border border-emerald-300/25 bg-emerald-300/[0.06] px-4 py-3 text-sm leading-relaxed text-white/80">
+              "Hi, I'm Jacob. I'll help you work with your local model and understand the next step. You make the call."
+            </figcaption>
+          </figure>
         </div>
       </section>
 

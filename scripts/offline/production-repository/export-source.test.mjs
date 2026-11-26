@@ -7,6 +7,18 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { eligible, unsafeContent, exportSource } from "./export-source.mjs";
 
+test("approved Jacob artwork survives source export without admitting arbitrary desktop media", () => {
+  for (const file of [
+    "lib/brand-tokens/src/assets/jacob-introduce.webp",
+    "lib/brand-tokens/src/assets/jacob-wave.webp",
+    "desktop/lsoa-agent/src-renderer/assets/jacob-nuclear.webp",
+  ]) {
+    assert.equal(eligible(file), true, file);
+  }
+  assert.equal(eligible("desktop/lsoa-agent/src-renderer/assets/private.webp"), false);
+  assert.equal(eligible("lib/brand-tokens/src/assets/unapproved.webp"), false);
+});
+
 test("defense build inputs are explicit source dependencies, not confidential report exports", () => {
   assert.equal(eligible("docs/defense/ai-escape-reconciliation.md"), true);
   assert.equal(eligible("docs/defense/qualification-manifest.json"), true);

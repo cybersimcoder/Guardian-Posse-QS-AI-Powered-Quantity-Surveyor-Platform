@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>SpiderClaw · Guardian Posse</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./spiderclaw-dashboard.css">
+    <script src="./spiderclaw-dashboard.js" defer></script>
+    <script src="./spiderclaw-layer-review-model.js" defer></script>
+    <script src="./spiderclaw-layer-review.js" defer></script>
+  </head>
+  <body>
+    <main class="shell spiderclaw-shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">GP</span>
+          <div><p class="eyebrow">GUARDIAN POSSE</p><h1>SpiderClaw</h1></div>
+        </div>
+        <span class="badge neutral">Read only</span>
+      </header>
+      <section class="dashboard-hero" aria-labelledby="overview">
+        <p class="eyebrow">LOCAL NETWORK OBSERVATIONS</p>
+        <h2 id="overview">Hub health at a glance</h2>
+        <p>Read the most recent check SpiderClaw ran on your configured Hub. This window never starts a check or changes settings.</p>
+      </section>
+      <div class="spiderclaw-overview">
+        <section class="panel" aria-labelledby="latest-heading">
+          <div class="panel-heading">
+            <div><p class="eyebrow">LATEST OBSERVATION</p><h2 id="latest-heading">Configured Hub check</h2></div>
+            <button id="read-latest" type="button" class="primary-button" disabled>Read latest check</button>
+          </div>
+          <div class="spiderclaw-status" role="status">
+            <strong id="observation-state">No observation loaded</strong>
+            <p id="observation-detail" class="panel-copy">Read the latest check to see its result.</p>
+            <p id="preview-note" class="panel-copy" hidden>Simulated data · no live Hub connected.</p>
+          </div>
+          <dl class="spiderclaw-signals">
+            <div><dt>DNS</dt><dd id="signal-dns">—</dd></div>
+            <div><dt>Connection</dt><dd id="signal-connection">—</dd></div>
+            <div><dt>TLS</dt><dd id="signal-tls">—</dd></div>
+            <div><dt>Health response</dt><dd id="signal-health">—</dd></div>
+          </dl>
+        </section>
+        <aside class="panel" aria-labelledby="scope-heading">
+          <p class="eyebrow">GOVERNANCE</p><h2 id="scope-heading">What this shows</h2>
+          <dl class="deck-facts">
+            <div><dt>Source</dt><dd>Same-device Hub</dd></div>
+            <div><dt>Freshness</dt><dd>60 seconds</dd></div>
+            <div><dt>Evidence</dt><dd>Unsigned observation</dd></div>
+          </dl>
+          <p class="panel-copy">If there’s no recent result, run the approved check in SpiderClaw, then read it here.</p>
+        </aside>
+      </div>
+      <section class="panel layer-review" aria-labelledby="layer-review-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">GOVERNANCE EVIDENCE · LOCAL REVIEW</p><h2 id="layer-review-heading">Layer 2 → Layer 3 review</h2></div>
+          <button id="clear-layer-review" class="secondary-button" type="button" disabled>Clear review</button>
+        </div>
+        <p class="panel-copy">Compare a topology snapshot with its baseline and read the recorded MINT qualification blockers. The selected JSON stays in this window. This is an unverified review, not a receipt or a qualification decision.</p>
+        <label class="layer-file">Choose a review export <input id="layer-review-file" type="file" accept=".json,application/json"></label>
+        <p id="layer-review-status" class="panel-copy" role="status">No export selected.</p>
+        <div id="layer-review-results" class="spiderclaw-overview" hidden>
+          <div><h3>Layer 2 · Topology changes</h3><p id="layer-two-summary" class="panel-copy"></p><ul id="layer-two-findings"></ul></div>
+          <div><h3>Layer 3 · MINT gate blockers</h3><p id="layer-three-summary" class="panel-copy"></p><ul id="layer-three-findings"></ul></div>
+        </div>
+      </section>
+      <footer class="footer"><span>Guardian Posse · SpiderClaw</span><span>No network controls in this window</span></footer>
+    </main>
+  </body>
+</html>

@@ -160,6 +160,19 @@ afterEach(() => {
 });
 
 describe("Hub homepage — smoke", () => {
+  it("introduces Jacob on the landing and in the scoped CMMC evidence card", () => {
+    render(<HubHarness />);
+    const introduction = screen.getByTestId("home-meet-jacob");
+    expect(within(introduction).getByRole("img", { name: /Jacob.*waving hello/ })).toBeTruthy();
+    expect(within(introduction).getByRole("link", { name: "Meet Jacob" }).getAttribute("href")).toBe("/lsoa-desktop-agent/");
+    expect(within(introduction).getByRole("link", { name: "Desktop Agent Monitor" }).getAttribute("href")).toBe("/lsoa-dashboard");
+    const esp = screen.getByRole("complementary");
+    expect(within(esp).getByRole("heading", { name: "Your external service provider for CMMC" })).toBeTruthy();
+    expect(within(esp).getByTestId("img-esp-jacob").querySelector("img")?.alt).toMatch(/evidence-review assistant/);
+    expect(within(esp).getByTestId("text-esp-jacob").textContent).toContain("Approved inputs. Human-reviewed findings.");
+    expect(within(esp).getByTestId("text-esp-scope").textContent).toContain("Assessment and certification remain independent.");
+  });
+
   it("explains every ecosystem destination and retains the existing routes", () => {
     render(<HubHarness />);
     expect(screen.getByTestId("hero-ecosystem-positioning").textContent).toContain("Nuclear operators · DOE contractors · Engineering teams");
