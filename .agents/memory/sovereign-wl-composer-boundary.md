@@ -165,6 +165,19 @@ branding and workspace setup.
 Keep CUI admission separate; this selection does not authorize migration of
 existing documents, new cloud infrastructure or public sharing.
 
+The operator subsequently selected **protected document exchange with email
+notices** for **ordinary business documents**. This extends the document-first
+workflow; it is not a request for a general mailbox, raw emailed attachments
+or CUI admission.
+
+**Why:** The operator wants customers to send and receive documents through the
+existing Google Cloud repository and explicitly chose protected exchange.
+
+**How to apply:** Keep files and authorization in the dedicated repository.
+Emails should notify recipients to open the protected workspace, not deliver
+file bytes or reusable access authority. Preserve existing storage and identity
+boundaries when repairing Products → White Label entry or post-login routing.
+
 Document sharing must support prompt revocation on subsequent requests rather
 than promise recall of bytes already transferred. Do not introduce reusable
 download bearer links as a convenience without revisiting that requirement.

@@ -1,0 +1,164 @@
+/* ────────────────────────────────────────────────────────────────────────────
+   @workspace/brand-tokens · Guardian Posse nuclear-yellow baseline (OPT-IN)
+   Nothing here applies unless an element carries `.gp-nuclear-brand`.
+   Customer white-label tenants that never add the class are unaffected, and
+   tenant palettes keep winning inside their own scopes.
+
+   Identity rules:
+   - LSOA / Jacob green (#00c8a0) stays the identity and focus-accent green.
+   - Nuclear yellow (#ffd23f) is a substantial BRAND colour: trefoil mark,
+     primary project CTA fill, step numbers, section rules. Always paired with
+     the deep navy for text (computed contrast 12.84:1). Never yellow text on white.
+   - The trefoil is a brand mark, not a hazard warning or certification seal.
+     Do not pair it with "CAUTION", magenta, or approval language.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+.jacob-polish-baseline {
+  --gp-lsoa-green: #00c8a0;          /* 8.31:1 on navy */
+  --gp-lsoa-green-soft: #5eead4;
+  --gp-nuclear-yellow: #ffd23f;
+  --gp-nuclear-yellow-strong: #ffc400;
+  --gp-nuclear-ink: #0b1324;          /* text on yellow / green fills */
+  --gp-nuclear-navy: #0f172a;         /* opaque surface */
+  --gp-nuclear-panel: #111c33;
+  --gp-nuclear-text: #f1f5f9;         /* 16.30:1 on navy */
+  --gp-nuclear-text-muted: #cbd5e1;   /* 12.02:1 on navy */
+  --gp-nuclear-rule: rgba(255, 210, 63, 0.38);
+}
+
+.gp-nuclear-brand {
+  color: var(--gp-nuclear-text);
+  /* Scoped identity tokens: LSOA green drives primary/ring chrome (links,
+     outlines, active states). Yellow stays CTA/section accent. Tenant
+     scopes never carry this class, so their --primary is untouched. */
+  --primary: 168 100% 39%;            /* #00c8a0 LSOA green */
+  --primary-foreground: 222 53% 9%;   /* ink on green fill */
+  --ring: 45 100% 62%;                /* yellow focus ring */
+  --accent: 168 100% 39%;
+  --accent-foreground: 222 53% 9%;
+}
+
+/* Small-text floor: secondary text >= 14px, body >= 16px. Matches arbitrary
+   and scale utilities by attribute so existing markup needs no edits. */
+.gp-nuclear-brand :where([class*="text-[7px]"], [class*="text-[8px]"], [class*="text-[9px]"],
+  [class*="text-[9.5px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"],
+  [class*="text-[13px]"], [class*="text-[0.6"], [class*="text-[0.7"], .text-xs) {
+  font-size: max(14px, 0.875rem);
+  line-height: 1.5;
+}
+.gp-nuclear-brand :where(.text-sm) { font-size: max(16px, 0.875rem); }
+.gp-nuclear-brand sup { font-size: max(11px, 0.6em); }
+
+/* Primary controls: 44px minimum target. */
+.gp-nuclear-brand :where(.gp-control, .gp-btn, .gp-btn-nuclear, .gp-btn-green-outline) {
+  min-height: 44px;
+}
+.gp-nuclear-brand :where(.gp-control-icon) { min-height: 44px; min-width: 44px; align-items: center; justify-content: center; }
+
+/* Green identity chrome rule for headers / section edges. */
+.gp-green-chrome { border-bottom: 3px solid var(--gp-lsoa-green); }
+.gp-green-chrome-top { border-top: 3px solid var(--gp-lsoa-green); }
+
+/* Readable body floor inside the scope: never below 16px. */
+.gp-nuclear-brand :where(p, li, dd, dt, summary, label, td, th) {
+  font-size: max(16px, 1em);
+  line-height: 1.6;
+}
+.gp-nuclear-brand :where(.text-muted-foreground, .text-slate-400, .text-slate-500) {
+  color: var(--gp-nuclear-text-muted);
+}
+
+/* Keyboard focus: yellow ring with navy halo, visible on every surface. */
+.gp-nuclear-brand :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--gp-nuclear-yellow);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--gp-nuclear-navy);
+  border-radius: 6px;
+}
+
+.gp-nuclear-eyebrow {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  color: var(--gp-nuclear-yellow);
+  font-weight: 600; font-size: max(16px, 0.95rem); letter-spacing: 0.02em;
+}
+
+.gp-trefoil { color: var(--gp-nuclear-yellow); flex-shrink: 0; }
+
+.gp-btn-nuclear {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.65rem 1.25rem; border-radius: 0.6rem;
+  background: var(--gp-nuclear-yellow); color: var(--gp-nuclear-ink);
+  font-weight: 700; font-size: max(16px, 1rem);
+  transition: background-color .18s ease;
+}
+.gp-btn-nuclear:hover { background: var(--gp-nuclear-yellow-strong); }
+.gp-btn-green-outline {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.65rem 1.25rem; border-radius: 0.6rem;
+  border: 2px solid var(--gp-lsoa-green); color: var(--gp-lsoa-green-soft);
+  font-weight: 600; font-size: max(16px, 1rem);
+  transition: background-color .18s ease;
+}
+.gp-btn-green-outline:hover { background: rgba(0, 200, 160, 0.12); }
+
+/* Project-first path: intake -> requirements -> tools -> review -> delivery */
+.gp-project-path {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.gp-project-step {
+  position: relative; display: flex; flex-direction: column; gap: 0.4rem;
+  padding: 1.1rem 1.1rem 1.2rem; border-radius: 0.75rem;
+  background: var(--gp-nuclear-panel);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-top: 4px solid var(--gp-nuclear-yellow);
+}
+.gp-project-step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; border-radius: 999px;
+  background: var(--gp-nuclear-yellow); color: var(--gp-nuclear-ink);
+  font-weight: 800; font-size: 16px;
+}
+/* Shared section type: explicit sans, no small-caps, so QS (serif display
+   defaults) and Grid render the same heading. */
+.gp-project-path-section, .gp-project-path-section :where(h2, h3, p, a, li) {
+  font-family: 'Space Grotesk', 'Outfit', 'DM Sans', system-ui, sans-serif;
+  font-variant: normal; font-variant-caps: normal; text-transform: none;
+}
+.gp-project-path-title { font-size: 1.75rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin: 0.5rem 0 1.25rem; }
+.gp-project-step h3 { font-size: 1.15rem; font-weight: 700; color: var(--gp-nuclear-text); margin: 0; }
+.gp-project-step a {
+  margin-top: auto; color: var(--gp-lsoa-green-soft); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.gp-project-step a:hover { color: var(--gp-nuclear-yellow); }
+
+.gp-scope-note {
+  border-left: 4px solid var(--gp-lsoa-green);
+  background: rgba(0, 200, 160, 0.07);
+  padding: 0.9rem 1.1rem; border-radius: 0 0.6rem 0.6rem 0;
+  color: var(--gp-nuclear-text);
+}
+
+/* Reusable document styling for financial / formal outputs (screen + print).
+   Styling only: never alters figures, rounding or calculation output. */
+.gp-doc {
+  background: #fffdf5; color: #1e293b;
+  font-size: 16px; line-height: 1.6;
+  border-top: 6px solid var(--gp-nuclear-yellow);
+}
+.gp-doc :where(h1, h2, h3) { color: var(--gp-nuclear-ink); }
+.gp-doc :where(h2) { border-bottom: 2px solid var(--gp-lsoa-green); padding-bottom: 0.25rem; }
+.gp-doc table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.gp-doc :where(th) { text-align: left; background: #f1f5f9; border-bottom: 2px solid #0f172a; }
+.gp-doc :where(td, th) { padding: 0.45rem 0.6rem; border-bottom: 1px solid #cbd5e1; }
+.gp-doc :where(td.num, th.num) { text-align: right; }
+@media print {
+  .gp-doc { border-top-color: #000; background: #fff; }
+  .gp-doc :where(a) { color: inherit; text-decoration: underline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-nuclear-brand *, .gp-btn-nuclear, .gp-btn-green-outline { transition: none !important; animation: none !important; }
+}

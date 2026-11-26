@@ -1,0 +1,35 @@
+.gp-company-products { position: relative; }
+.gp-company-products summary { cursor: pointer; padding: 10px 12px; font: inherit; color: inherit; border-radius: 6px; }
+.gp-company-products summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.gp-company-products > div { position: absolute; top: 100%; right: 0; min-width: 170px; padding: 8px; background: #112a43; color: #fff; border: 1px solid #53718a; border-radius: 8px; z-index: 50; box-shadow: 0 8px 24px #0003; }
+.gp-company-products > div a { display: block; color: #fff !important; }
+.gp-company-nav,.gp-company-page,.gp-company-lead{font-family:var(--gp-font-ui,Inter,system-ui,sans-serif)}
+.gp-company-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.35rem 1.5rem;padding:.65rem max(1rem,calc((100% - 76rem)/2));background:#101e17;color:#f0f5eb;border-bottom:1px solid #365344}
+.gp-company-nav--compact{justify-content:flex-start;gap:.2rem;padding:.15rem 1rem;border-bottom:0}
+.gp-company-brand,.gp-company-links{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem}
+.gp-company-brand{gap:.65rem;font-weight:720;white-space:nowrap;text-decoration:none;color:inherit}
+.gp-company-brand img{object-fit:contain}
+.gp-company-brand small{font-size:inherit;font-weight:450;color:#c8d7cb}
+.gp-company-links a{color:inherit;text-decoration:none;font-size:.9rem;font-weight:580;line-height:1.35;padding:.38rem .62rem;border-radius:.4rem;transition:background .18s,color .18s}
+.gp-company-links a:hover,.gp-company-links a[aria-current=page]{color:#ffdb7d;background:#26392a}
+.gp-company-nav a:focus-visible,.gp-company-page a:focus-visible{outline:2px solid #ffdb7d;outline-offset:3px}
+.gp-company-links .gp-company-login{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.45rem .9rem;border:1px solid #f7d85b;border-radius:.5rem;background:#f7d85b;color:#102018;font-weight:700;white-space:nowrap}
+.gp-company-links .gp-company-login:hover{background:#ffe68d;color:#102018}
+.gp-company-page{min-height:65vh;background:#101e17;color:#edf5ec}
+.gp-company-lead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.5rem;padding:clamp(2rem,6vw,5.2rem) max(1.25rem,calc((100% - 68rem)/2));background:radial-gradient(ellipse at 75% 0%,#263d2d,#101e17 65%);color:#f3f7f0;border-bottom:1px solid #365344}
+.gp-company-lead h1{font-size:clamp(2.1rem,5vw,4.2rem);line-height:1.05;letter-spacing:-.035em;font-weight:720;margin:.42em 0 .28em;text-wrap:balance}
+.gp-company-lead p:not(.gp-company-label){font-size:clamp(1rem,2vw,1.2rem);max-width:60ch;color:#d5e3d7;line-height:1.55}
+.gp-company-label{color:#ffda7a;text-transform:uppercase;font-size:.8rem;letter-spacing:.13em;font-weight:660}
+.gp-company-signal{display:flex;align-items:center;gap:.46rem;height:7rem;padding:1rem}
+.gp-company-signal i{display:block;width:.55rem;height:55%;background:#ecbb61;border-radius:.35rem;transform-origin:center;animation:gp-company-scan 1.25s ease-out both}
+.gp-company-signal i:nth-child(3n+1){height:92%}.gp-company-signal i:nth-child(3n+2){height:38%;background:#9bc0a4}
+@keyframes gp-company-scan{0%{transform:scaleY(.22);opacity:.28}58%{transform:scaleY(1.08);opacity:1}100%{transform:scaleY(1);opacity:.82}}
+.gp-company-body{max-width:72rem;margin:auto;padding:2rem 1.25rem 3.5rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+.gp-company-body article{background:#18291f;border:1px solid #365344;border-radius:.65rem;padding:1.35rem}
+.gp-company-body h2{font-size:1.28rem;font-weight:680;margin-bottom:.35rem}
+.gp-company-body p{color:#d4e4d6;line-height:1.55}
+.gp-company-actions,.gp-company-note{grid-column:1/-1}
+.gp-company-actions{display:flex;flex-wrap:wrap;gap:.65rem 1rem}
+.gp-company-actions a{color:#ffda7a;text-decoration:underline;text-underline-offset:.23rem}
+@media(max-width:620px){.gp-company-lead,.gp-company-body{grid-template-columns:1fr}.gp-company-signal{display:none}.gp-company-links a{padding-inline:.43rem}}
+@media(prefers-reduced-motion:reduce){.gp-company-nav a{transition:none}.gp-company-signal i{animation:none}}

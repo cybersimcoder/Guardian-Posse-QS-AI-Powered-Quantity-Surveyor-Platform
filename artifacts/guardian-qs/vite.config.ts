@@ -113,6 +113,8 @@ export default defineConfig({
       "Pragma": "no-cache",
     },
     proxy: {
+      // Isolated, development-only design previews; never part of the product build.
+      "/__mockup": { target: "http://127.0.0.1:3003", ws: true },
       // Replit path-based routing: /guardian-qs/* → /api-server/api/*
       "/api-server/api": {
         target: hubApiTarget,

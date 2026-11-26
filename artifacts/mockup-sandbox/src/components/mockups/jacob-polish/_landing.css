@@ -1,0 +1,52 @@
+.qs-landing {
+  /* This public landing keeps its branded dark surfaces in either shell theme. */
+  --background: var(--gp-forest-base);
+  --card: var(--gp-forest-panel);
+  --border: var(--gp-forest-border);
+  --muted: var(--gp-forest-muted);
+  --foreground: 210 40% 98%;
+  --muted-foreground: 214 24% 84%;
+  --qs-landing-orange: #ffb064;
+}
+
+.qs-landing-inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+/* Explicit, scoped rules survive production CSS ordering and shared headings. */
+.qs-landing .qs-landing-inner :is(h1, h2, h3) {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  text-align: left;
+}
+
+.qs-landing .qs-landing-inner h2 { line-height: 1.15; }
+.qs-landing .qs-landing-inner h3 { line-height: 1.25; }
+.qs-landing .qs-landing-inner { text-align: left; }
+
+.qs-landing-hero {
+  border-bottom: 1px solid var(--gp-nuclear-rule);
+}
+
+.qs-hero-layout { display: grid; grid-template-areas: "esp" "copy"; gap: 2rem; align-items: center; }
+.qs-hero-copy { grid-area: copy; min-width: 0; }
+.qs-hero-layout > .qs-esp { grid-area: esp; justify-self: center; }
+@media (min-width: 1100px) {
+  .qs-hero-layout { grid-template-areas: "copy esp"; grid-template-columns: minmax(0, 1.4fr) minmax(0, .9fr); gap: clamp(1.5rem, 3vw, 3rem); }
+}
+
+.qs-landing-white-label {
+  color: var(--qs-landing-orange);
+  border-color: color-mix(in srgb, var(--qs-landing-orange) 55%, transparent);
+  background-color: color-mix(in srgb, var(--qs-landing-orange) 9%, #101b1a);
+}
+
+.qs-landing-white-label:hover {
+  background-color: color-mix(in srgb, var(--qs-landing-orange) 16%, #101b1a);
+}

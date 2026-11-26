@@ -1,0 +1,41 @@
+/* ────────────────────────────────────────────────────────────────────────────
+   @workspace/brand-tokens · Guardian Posse "neon-sign" brand palette
+   Approved 2026-07-02. Single source of truth for brand-IDENTITY colors
+   (navbar, page background, CTA/Sign-In buttons, text accents, active
+   states) across guardian-qs, kojie-tools, and autospec.
+
+   Do NOT confuse this with the separate VERIFICATION-STATUS semantic
+   system in tokens.ts (brand.primary/gold/violet/danger/warn) — that
+   system communicates pass/fail/regulated-tier meaning on badges and is
+   intentionally a different concern from site chrome branding, even
+   though a couple of its hues now overlap with this palette.
+
+   Usage rules (do not violate):
+   - Neon Cyan   — primary highlight/glow, text accents, active states.
+   - Electric Blue — primary CTA color, paired with Neon Cyan in gradients,
+     borders/accents.
+   - Deep Shadow Blue — dominant background: navbar, body, dark surfaces.
+   - Amber Gold  — SECONDARY accent ONLY (stat callouts / badges). Never a
+     button fill.
+   - Purple      — TERTIARY accent ONLY, sparing single-use (e.g. one
+     dropdown tag). Never buttons or backgrounds.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+.jacob-polish-baseline {
+  --gp-neon-cyan: #00e5ff;
+  --gp-electric-blue: #0aa6f1;
+  --gp-deep-shadow-blue: #06182b;
+  --gp-amber-gold: #f2a900;
+  --gp-purple: #8b5cf6;
+
+  --gp-cta-gradient: linear-gradient(135deg, var(--gp-neon-cyan), var(--gp-electric-blue));
+  --gp-cta-text: var(--gp-deep-shadow-blue);
+}
+
+/* Drop-in utility for any CTA / Sign-In button that can't route through the
+   shared Button component's `default` variant (e.g. plain <a> or <button>
+   markup outside the design system). */
+.gp-cta-gradient {
+  background: var(--gp-cta-gradient);
+  color: var(--gp-cta-text);
+}

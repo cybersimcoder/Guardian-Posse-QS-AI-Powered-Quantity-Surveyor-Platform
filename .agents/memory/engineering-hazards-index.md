@@ -45,3 +45,4 @@ description: Focused runtime, dependency, serialization and source-validation le
 - [Artifact namespace migration](artifact-namespace-migration.md) — preserve immutable registry IDs; stop the old managed listener before moving its directory.
 - [Shared verifier CLI entrypoints](shared-verifier-cli-entrypoints.md) — bundled ESM imports must not mistake API startup for an offline verifier invocation.
 - [SQL export result encoding](sql-export-result-format.md) — JSON query values can arrive inside CSV; decode before parsing and log counts, not customer records.
+- [Isolated preview compatibility](isolated-preview-compatibility.md) — missing preview provisioning is not a reason to remove working services or change product dependency resolution.

@@ -32,3 +32,17 @@ configuration.
 operational controls, source authority, installers, release pins and qualification
 records. A visual source update is still a new native build candidate; never
 claim it inherits exact-byte release or physical-device acceptance.
+
+The Hub and Jacob screens should express a coherent Jacob-branded experience,
+with larger, more legible typography and controls, rather than treating the
+character as a small decorative addition.
+
+**Why:** The operator requested that “everything is bigger and branded” and
+selected Hub and Jacob screens as the initial scope, not an all-app redesign.
+They subsequently asked to “pop more and be bigger,” so modest scaling alone
+does not meet the intended visual impact.
+
+**How to apply:** Preserve approved character artwork and customer branding.
+Review proposed visual treatments separately from applying them to working
+interfaces; a request for a stronger brand is not approval of a specific mockup
+or permission to alter native releases.

@@ -1,0 +1,35 @@
+/* Shared Guardian Posse backdrop, matched to Talent Scout. Opt in on
+   product chrome; don't apply to custom tenant or status palettes. */
+.jacob-polish-baseline {
+  --gp-forest-base: 152 34% 7%;
+  --gp-forest-panel: 151 28% 11%;
+  --gp-forest-muted: 151 20% 17%;
+  --gp-forest-border: 151 21% 27%;
+  --gp-forest-mint: 151 53% 66%;
+  --gp-forest-gold: 47 91% 65%;
+  --gp-forest-grid:
+    radial-gradient(circle, hsl(var(--gp-forest-mint) / .17) 1px, transparent 2px),
+    linear-gradient(to right, hsl(var(--gp-forest-mint) / .075) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--gp-forest-mint) / .075) 1px, transparent 1px);
+}
+
+.gp-forest-stage {
+  background-color: hsl(var(--gp-forest-base));
+  background-image: var(--gp-forest-grid),
+    radial-gradient(ellipse at 10% 0%, hsl(var(--gp-forest-gold) / .10), transparent 36rem),
+    radial-gradient(ellipse at 85% 12%, hsl(var(--gp-forest-mint) / .08), transparent 45rem);
+  background-size: 32px 32px, 32px 32px, 32px 32px, auto, auto;
+  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat;
+}
+
+.gp-forest-panel { background-color: hsl(var(--gp-forest-panel)); }
+.gp-forest-gold { color: hsl(var(--gp-forest-gold)); }
+.gp-forest-mint { color: hsl(var(--gp-forest-mint)); }
+.gp-forest-display {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  letter-spacing: -.025em;
+}
+
+@media (forced-colors: active) {
+  .gp-forest-stage { background-image: none; }
+}
