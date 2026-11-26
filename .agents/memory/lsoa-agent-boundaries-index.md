@@ -14,4 +14,5 @@ description: Index of native LSOA release, local-model, compression, enrollment 
 - [Desktop enrollment](desktop-agent-enrollment-boundary.md) — single-use bootstrap tickets and independent enrolled-node credentials.
 - [Jacob recipient authority](jacob-recipient-authority.md) — approved advisory correspondence does not establish native identity, relay enrollment or execution authority.
 - [Desktop GUI evidence](desktop-gui-status-evidence.md) — recent authenticated reporting does not prove the GUI is running.
+- [Desktop recovery](lsoa-desktop-recovery-boundary.md) — recover only verifiable receipts without inference replay; Hub credentials stay destination-bound.
 - [Zapier dry-run boundary](lsoa-zapier-dry-run-boundary.md) — planning receipts never authorize live connector payloads.
