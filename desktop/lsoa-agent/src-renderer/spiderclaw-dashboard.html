@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="./style.css">
     <link rel="stylesheet" href="./spiderclaw-dashboard.css">
     <script src="./spiderclaw-dashboard.js" defer></script>
+    <script src="./spiderclaw-layer-review-model.js" defer></script>
+    <script src="./spiderclaw-layer-review.js" defer></script>
   </head>
   <body>
     <main class="shell spiderclaw-shell">
@@ -50,6 +52,19 @@
           <p class="panel-copy">If there’s no recent result, run the approved check in SpiderClaw, then read it here.</p>
         </aside>
       </div>
+      <section class="panel layer-review" aria-labelledby="layer-review-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">GOVERNANCE EVIDENCE · LOCAL REVIEW</p><h2 id="layer-review-heading">Layer 2 → Layer 3 review</h2></div>
+          <button id="clear-layer-review" class="secondary-button" type="button" disabled>Clear review</button>
+        </div>
+        <p class="panel-copy">Compare a topology snapshot with its baseline and read the recorded MINT qualification blockers. The selected JSON stays in this window. This is an unverified review, not a receipt or a qualification decision.</p>
+        <label class="layer-file">Choose a review export <input id="layer-review-file" type="file" accept=".json,application/json"></label>
+        <p id="layer-review-status" class="panel-copy" role="status">No export selected.</p>
+        <div id="layer-review-results" class="spiderclaw-overview" hidden>
+          <div><h3>Layer 2 · Topology changes</h3><p id="layer-two-summary" class="panel-copy"></p><ul id="layer-two-findings"></ul></div>
+          <div><h3>Layer 3 · MINT gate blockers</h3><p id="layer-three-summary" class="panel-copy"></p><ul id="layer-three-findings"></ul></div>
+        </div>
+      </section>
       <footer class="footer"><span>Guardian Posse · SpiderClaw</span><span>No network controls in this window</span></footer>
     </main>
   </body>

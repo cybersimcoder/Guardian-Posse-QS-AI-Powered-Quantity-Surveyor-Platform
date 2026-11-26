@@ -34,6 +34,57 @@ Hub settings changes close the window so a previous result cannot be
 mistaken for an observation of the newly selected Hub. No browser endpoint,
 VPN exposure, or remote control is added.
 
+### Review Layer 2 and Layer 3 evidence
+
+Use **Layer 2 → Layer 3 review** to open a deliberately prepared local JSON
+bundle. This is an import contract, not a switch collector or a Hub exporter.
+Use only authorized, redacted inputs and replace device and port names with
+stable aliases. The window never uploads, persists, verifies signatures,
+approves a gate, or infers that a topology change caused a Layer 3 problem.
+
+The bundle is limited to 128 KiB and uses this structure (dates are examples):
+
+```json
+{
+  "schema": "spiderclaw.layer-evidence-review.v1",
+  "baseline": {
+    "scope": "pilot-lab",
+    "observedAt": "2026-11-21T18:00:00.000Z",
+    "expiresAt": "2026-11-22T18:00:00.000Z",
+    "entries": [{ "device": "sensor-a", "port": "port-1", "vlan": 12 }]
+  },
+  "snapshot": {
+    "scope": "pilot-lab",
+    "observedAt": "2026-11-21T19:00:00.000Z",
+    "expiresAt": "2026-11-22T19:00:00.000Z",
+    "entries": [{ "device": "sensor-a", "port": "port-2", "vlan": 12 }]
+  },
+  "mint": {
+    "evaluatedAt": "2026-11-21T19:30:00.000Z",
+    "qualification": {
+      "manifestVersion": "1.0.0",
+      "status": "BLOCKED",
+      "qualified": false,
+      "gates": [{
+        "id": "signed-release-media",
+        "status": "blocked",
+        "missingEvidenceTypes": ["signed_release"],
+        "invalidEvidenceTypes": [],
+        "expiredEvidenceTypes": []
+      }]
+    }
+  }
+}
+```
+
+Use the full `qualification` object from an authorized MINT evaluation,
+not the illustrative gate list above. Record the evaluation time when it
+was actually obtained, not the import time. The window treats the supplied
+timestamps as unverified. It stops showing current comparisons after either
+declared topology expiry, 30 days for the baseline, or 24 hours for the
+snapshot, whichever comes first. Layer 3 reports become historical after
+24 hours in the viewer; MINT’s own per-gate validity rules remain authoritative.
+
 ## Local Spreadsheet Workspace
 
 The native GUI accepts **.xlsx and .csv** through the OS file picker. Select a
