@@ -41,6 +41,19 @@
         <p>I’m your private assistant on this Mac. Ask me a question, check a spreadsheet, or connect your Guardian Hub when you’re ready. Everything stays on your computer unless you choose otherwise.</p>
       </section>
 
+      <section class="panel setup-guide" aria-labelledby="setup-heading">
+        <div class="panel-heading compact">
+          <div><p class="eyebrow">GETTING STARTED</p><h2 id="setup-heading">Four quick steps to get set up</h2></div>
+          <span id="setup-progress" class="chip" role="status">0 of 4 done</span>
+        </div>
+        <ol class="setup-steps" id="setup-steps">
+          <li data-step="model"><span class="step-mark" aria-hidden="true">1</span><div><strong>Get your local model ready</strong><p>Jacob thinks on this Mac. Start Ollama and pick a model.</p></div><a class="secondary-button" href="#tools">Open model settings</a></li>
+          <li data-step="chat"><span class="step-mark" aria-hidden="true">2</span><div><strong>Say hello to Jacob</strong><p>Ask a question or try “Create a checklist” below.</p></div><button class="secondary-button" type="button" data-focus="instruction">Start a chat</button></li>
+          <li data-step="sheet"><span class="step-mark" aria-hidden="true">3</span><div><strong>Try a spreadsheet</strong><p>Pick an Excel or CSV file. Jacob reads it privately, and the file never leaves your Mac.</p></div><a class="secondary-button" href="#tools">Choose a file</a></li>
+          <li data-step="hub"><span class="step-mark" aria-hidden="true">4</span><div><strong>Connect your Guardian Hub <em>(optional)</em></strong><p>Share a record of your chats with your team. Any team member can do this.</p></div><button class="secondary-button" type="button" data-focus="hub-url">Set up Hub</button></li>
+        </ol>
+      </section>
+
       <section class="status-grid" aria-label="Agent status">
         <article class="status-card">
           <div class="status-heading"><span class="status-dot" id="ollama-dot"></span><span>Local model</span></div>
@@ -493,5 +506,6 @@
     <script src="./spreadsheet.js"></script>
     <script src="./workspace.js"></script>
     <script src="./connectors.js"></script>
+    <script src="./onboarding.js"></script>
   </body>
 </html>
