@@ -12,7 +12,7 @@
 import {
   app,
   BrowserWindow,
-  ipcMain,
+  ipcMain as electronIpcMain,
   session,
   dialog,
   shell,
@@ -24,6 +24,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { NativeConnectors } from "./connectors";
 import { isConnectorWindow } from "./connector-window";
+import { assertNativeDocument } from "./native-ipc";
 import { SpreadsheetWorkspace } from "./spreadsheet";
 import { readSpiderClawObservation } from "./spiderclaw-observation";
 import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
@@ -35,6 +36,9 @@ import { createNativeSkillGovernance, confirmControl } from "./skill-native";
 import { RecruitingClient, runRecruitingTask } from "./recruiting";
 import { NucleusIngress } from "./nucleus-ingress";
 import { normalizeHubApiUrl, hubRegistrationError } from "./hub-connection";
+import { HubAuthority, credentialForHub, credentialsByHub, retainHubCredential } from "./hub-authority";
+import { atomicPrivateWrite, readReceiptStore } from "./receipt-store";
+import { recoverCompletedChatReceipts, type ChatReceiptProjection } from "./receipt-recovery";
 import { buildSubjectMessages, cmmcAnswerWarnings, isCmmcAssessmentContext, retrieveSubjectSources } from "./subject-grounding";
 import { modelDisplayName, modelFingerprintSentence } from "./model-display";
 import { listLocalModels, checkLocalManifest, normalizeDigest, type InstalledModel, type ModelScope } from "./local-model";
@@ -65,6 +69,8 @@ type AgentState = {
   hubLastError?: string;
   hubLastConfirmedAt?: string;
   relayCredential?: string;
+  relayCredentialHubUrl?: string;
+  hubCredentials?: Record<string, string>;
 };
 
 type OllamaStatus = {
@@ -149,6 +155,7 @@ type ReceiptVerification = {
 };
 
 let mainWindow: BrowserWindow | null = null;
+let spiderClawWindow: BrowserWindow | null = null;
 let receiptWriteQueue: Promise<void> = Promise.resolve();
 const receiptChainQueue = new SerialReceiptQueue();
 const skills = createNativeSkillGovernance(() => paths().root);
@@ -158,6 +165,10 @@ const overwatch = createOverwatchService({ platform: process.platform,
     async () => effect(), { observe: true })).value,
 });
 const hubConfigGeneration = createGenerationCounter();
+const hubAuthority = new HubAuthority();
+const hubConnectionQueue = new SerialReceiptQueue();
+const stateWriteQueue = new SerialReceiptQueue();
+let receiptRecovery = { status: "ready", detail: "", recovered: 0, missing: [] as string[] };
 const spreadsheet = new SpreadsheetWorkspace({
   govern: async (id, input, effect, observe = false) => (await skills.runtime.run(
     id, input, ({ signal }) => effect(signal), { observe, forbidRetention: true },
@@ -311,7 +322,7 @@ async function writeConfigValue(key: string, value: string): Promise<void> {
     return `${key}=${value}`;
   });
   if (!replaced) next.push(`${key}=${value}`);
-  await fsp.writeFile(file, next.join("\n"), { mode: 0o600 });
+  await atomicPrivateWrite(file, next.join("\n"));
 }
 
 async function readState(): Promise<AgentState> {
@@ -327,10 +338,14 @@ async function readState(): Promise<AgentState> {
         hubLastConfirmedAt: typeof stored.hubLastConfirmedAt === "string" ? stored.hubLastConfirmedAt : undefined,
         relayCredential: typeof stored.relayCredential === "string"
           && /^[A-Za-z0-9_-]{43}$/.test(stored.relayCredential) ? stored.relayCredential : undefined,
+        relayCredentialHubUrl: typeof stored.relayCredentialHubUrl === "string" ? stored.relayCredentialHubUrl : undefined,
+        hubCredentials: credentialsByHub(stored as AgentState),
       };
     }
-  } catch {
-    // First launch or a deleted state file: create a fresh local session.
+    throw new Error("Local session state is invalid; preserve it for operator recovery.");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    // Only an actually absent state file is a new local session.
   }
   const state: AgentState = {
     sessionId: crypto.randomUUID(),
@@ -342,12 +357,20 @@ async function readState(): Promise<AgentState> {
 }
 
 async function writeState(state: AgentState): Promise<void> {
-  await fsp.writeFile(paths().state, `${JSON.stringify(state, null, 2)}\n`, { mode: 0o600 });
+  await atomicPrivateWrite(paths().state, `${JSON.stringify(state, null, 2)}\n`);
   try {
     await fsp.chmod(paths().state, 0o600);
   } catch {
     // Windows may not support POSIX permissions; state remains in the user home.
   }
+}
+
+async function updateState(change: (state: AgentState) => AgentState): Promise<AgentState> {
+  return stateWriteQueue.run(async () => {
+    const next = change(await readState());
+    await writeState(next);
+    return next;
+  });
 }
 
 async function fetchJson(
@@ -597,80 +620,73 @@ function hmac(key: Buffer, parts: unknown[]): string {
   return crypto.createHmac("sha256", key).update(JSON.stringify(parts)).digest("hex");
 }
 
+function isReceipt(value: unknown): value is Receipt {
+  const record = value as Partial<Receipt> | null;
+  const hash = (value: unknown) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+  return !!record && ["LSOA-LOCAL-RECEIPT-v1", "LSOA-LOCAL-RECEIPT-v2", "LSOA-LOCAL-RECEIPT-v3",
+    "LSOA-LOCAL-RECEIPT-v4", "LSOA-LOCAL-RECEIPT-v5"].includes(record.version ?? "") &&
+    Number.isSafeInteger(record.seq) && record.seq! > 0 &&
+    ["actionId", "sessionId", "timestamp", "instruction", "response", "modelName"].every(key =>
+      typeof (record as Record<string, unknown>)[key] === "string") &&
+    Number.isFinite(Date.parse(record.timestamp!)) && record.actionType === "chat" && record.modelProvider === "ollama" &&
+    [record.preSealHash, record.chainHash, record.resultHash, record.keyFingerprint].every(hash) &&
+    (record.priorHash === null || hash(record.priorHash));
+}
+
 async function readReceipts(): Promise<Receipt[]> {
   await ensureLocalHome();
-  try {
-    const text = await fsp.readFile(paths().receipts, "utf8");
-    return text
-      .split(/\r?\n/)
-      .filter(Boolean)
-      .map((line) => JSON.parse(line) as Receipt);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw new Error("The local evidence file could not be read.");
-  }
+  const view = await readReceiptStore<Receipt>(paths().receipts, isReceipt);
+  if (view.issue) throw new Error(view.issue);
+  return view.records;
 }
 
 async function appendReceipt(receipt: Receipt): Promise<void> {
   receiptWriteQueue = receiptWriteQueue.catch(() => {}).then(async () => {
     await ensureLocalHome();
-    await fsp.appendFile(paths().receipts, `${JSON.stringify(receipt)}\n`, { mode: 0o600 });
+    const latest = await readReceipts();
+    await atomicPrivateWrite(paths().receipts, [...latest, receipt].map(record => JSON.stringify(record)).join("\n") + "\n");
   });
   await receiptWriteQueue;
 }
 
 async function createReceipt(
-  instruction: string,
-  response: string,
-  config: Config,
-  state: AgentState,
-  pack: RegulationPack,
-  sources: RetrievedSource[],
-  governed?: { actionId: string; chainHash: string },
+  projection: ChatReceiptProjection,
+  governed: { actionId: string; chainHash: string; timestamp: string },
 ): Promise<Receipt> {
   return receiptChainQueue.run(async () => {
   const key = await getSealKey();
   const existing = await readReceipts();
+  const alreadyStored = existing.find(record => record.actionId === governed.actionId);
+  if (alreadyStored) {
+    if (alreadyStored.governanceActionHash !== governed.chainHash ||
+      alreadyStored.instructionHash !== projection.instructionHash || alreadyStored.resultHash !== projection.resultHash) {
+      throw new Error("Stored receipt conflicts with the authenticated completion.");
+    }
+    return alreadyStored;
+  }
+  const config = await readConfig();
   const prior = existing.at(-1);
-  const timestamp = new Date().toISOString();
-  const actionId = governed?.actionId ?? crypto.randomUUID();
+  const timestamp = governed.timestamp;
+  const actionId = governed.actionId;
   const seq = (prior?.seq ?? 0) + 1;
-  const retrievedSources = sources.map((source) => ({
-    sourceId: source.sourceId,
-    sourceHash: source.sourceHash,
-    citation: source.citation,
-    title: source.sourceTitle,
-  }));
-  const approvedModel = config.approvedModel && {
-    approvalId: config.approvedModel.approvalId,
-    preparationId: config.approvedModel.preparationId,
-    ollamaDigest: config.approvedModel.ollamaDigest,
-    adapterOutputSha256: config.approvedModel.adapterOutputSha256,
-    evaluationMetadataSha256: config.approvedModel.evaluationMetadataSha256,
-    postTrainingEvaluationSha256: config.approvedModel.postTrainingEvaluationSha256,
-  };
-  const safeInstruction = governed ? `Consent-bound input; sha256:${digest(instruction)}` : instruction;
-  const safeResponse = governed ? `Recorded AI output; sha256:${digest(response)}. Use governed replay verification for retained bytes.` : response;
-  const v5Fields = { actionId, sessionId: state.sessionId, actionType: "chat", instruction: safeInstruction,
-    response: safeResponse, timestamp, instructionHash: digest(instruction), governanceActionHash: governed?.chainHash,
-    regulationPackVersion: pack.packVersion, regulationPackHash: pack.packHash, retrievedSources, approvedModel };
-  const preSealHash = governed ? hmac(key, v5PreSealFields(v5Fields)) : hmac(key, [
-    actionId, state.sessionId, "chat", instruction, timestamp,
-    pack.packVersion, pack.packHash, retrievedSources.map((source) => [source.sourceId, source.sourceHash]),
-    approvedModel ?? null,
-  ]);
-  const resultHash = digest(response);
-  const chainHash = v4ChainHash(key, preSealHash, resultHash, config.model, prior?.chainHash ?? GENESIS);
+  const { retrievedSources, approvedModel, resultHash } = projection;
+  const safeInstruction = `Consent-bound input; sha256:${projection.instructionHash}`;
+  const safeResponse = `Recorded AI output; sha256:${resultHash}. Use governed replay verification for retained bytes.`;
+  const v5Fields = { actionId, sessionId: projection.sessionId, actionType: "chat", instruction: safeInstruction,
+    response: safeResponse, timestamp, instructionHash: projection.instructionHash, governanceActionHash: governed.chainHash,
+    regulationPackVersion: projection.regulationPackVersion, regulationPackHash: projection.regulationPackHash, retrievedSources, approvedModel };
+  const preSealHash = hmac(key, v5PreSealFields(v5Fields));
+  const chainHash = v4ChainHash(key, preSealHash, resultHash, projection.modelName, prior?.chainHash ?? GENESIS);
   const receipt: Receipt = {
-    version: governed ? "LSOA-LOCAL-RECEIPT-v5" : "LSOA-LOCAL-RECEIPT-v4",
+    version: "LSOA-LOCAL-RECEIPT-v5",
     actionId,
-    sessionId: state.sessionId,
+    sessionId: projection.sessionId,
     seq,
     actionType: "chat",
     timestamp,
     instruction: safeInstruction,
     modelProvider: "ollama",
-    modelName: config.model,
+    modelName: projection.modelName,
     response: safeResponse,
     resultHash,
     priorHash: prior?.chainHash ?? null,
@@ -678,11 +694,11 @@ async function createReceipt(
     chainHash,
     keyFingerprint: digest(key),
     relayStatus: config.hubEnabled ? "queued" : "not-queued",
-    regulationPackVersion: pack.packVersion,
-    regulationPackHash: pack.packHash,
+    regulationPackVersion: projection.regulationPackVersion,
+    regulationPackHash: projection.regulationPackHash,
     retrievedSources,
     approvedModel,
-    ...(governed ? { instructionHash: digest(instruction), governanceActionHash: governed.chainHash } : {}),
+    instructionHash: projection.instructionHash, governanceActionHash: governed.chainHash,
   };
   if (config.hubEnabled) receipt.relayEnvelope = makeReceiptRelayEnvelope(receipt);
   await appendReceipt(receipt);
@@ -692,7 +708,10 @@ async function createReceipt(
 
 async function verifyReceipts(): Promise<ReceiptVerification> {
   return receiptChainQueue.run(async () => {
-  const records = await readReceipts();
+  const view = await readReceiptStore<Receipt>(paths().receipts, isReceipt);
+  const records = view.records;
+  if (view.issue) return { valid: false, totalRecords: records.length,
+    broken: [{ seq: records.length + 1, actionId: "", reason: view.issue }] };
   const key = await getSealKey();
   const fingerprint = digest(key);
   const broken: ReceiptVerification["broken"] = [];
@@ -751,6 +770,29 @@ async function verifyReceipts(): Promise<ReceiptVerification> {
   });
 }
 
+const recoveryQueue = new SerialReceiptQueue();
+async function reconcileChatReceipts(): Promise<void> {
+  return recoveryQueue.run(async () => {
+    try {
+      const verification = await verifyReceipts();
+      if (!verification.valid) throw new Error(verification.broken[0]?.reason || "Receipt chain needs review.");
+      const completed = await skills.runtime.completedChatReceipts();
+      const result = await recoverCompletedChatReceipts(completed,
+        new Set((await readReceipts()).map(record => record.actionId)),
+        async chat => { await createReceipt(chat.projection, chat); });
+      receiptRecovery = { status: result.missing.length ? "needs-review" : "ready",
+        detail: result.missing.length
+          ? "Historical completed actions lack receipt recovery metadata. Original evidence is preserved; chat and relay are paused for operator review."
+          : result.recovered || receiptRecovery.recovered
+            ? "Receipts recovered from verified completions without rerunning inference." : "",
+        recovered: receiptRecovery.recovered + result.recovered, missing: result.missing };
+    } catch (error) {
+      receiptRecovery = { ...receiptRecovery, status: "needs-review",
+        detail: error instanceof Error ? error.message : "Local receipt recovery requires operator review." };
+    }
+  });
+}
+
 async function persistReceipts(records: Receipt[]): Promise<void> {
   receiptWriteQueue = receiptWriteQueue.catch(() => {}).then(async () => {
     await ensureLocalHome();
@@ -769,13 +811,7 @@ async function persistReceipts(records: Receipt[]): Promise<void> {
         relayError: update.relayError,
       };
     });
-    const temporary = `${file}.tmp`;
-    await fsp.writeFile(
-      temporary,
-      merged.map((record) => JSON.stringify(record)).join("\n") + (merged.length ? "\n" : ""),
-      { mode: 0o600 },
-    );
-    await fsp.rename(temporary, file);
+    await atomicPrivateWrite(file, merged.map((record) => JSON.stringify(record)).join("\n") + (merged.length ? "\n" : ""));
   });
   await receiptWriteQueue;
 }
@@ -783,17 +819,29 @@ async function persistReceipts(records: Receipt[]): Promise<void> {
 let receiptRelayRunning = false;
 async function retryQueuedReceipts(): Promise<void> {
   if (receiptRelayRunning || getTrainingStatus().phase === "running") return;
-  const config = await readConfig();
-  const state = await readState();
-  if (!config.hubEnabled || !hubFresh(state) || !state.hubUrl || !state.relayCredential) return;
   receiptRelayRunning = true;
+  const authority = hubAuthority.capture();
   try {
+    const config = await readConfig();
+    const state = await readState();
+    const hubUrl = normalizeHubApiUrl(config.hubUrl);
+    const relayCredential = credentialForHub(state, hubUrl);
+    if (!config.hubEnabled || !hubFresh(state) || state.hubUrl !== hubUrl || !relayCredential) return;
+    authority.assertCurrent();
+    await reconcileChatReceipts();
+    if (receiptRecovery.status !== "ready") return;
     const verification = await verifyReceipts();
     if (!verification.valid) throw new Error("Local receipt chain verification failed; relay stopped.");
     const records = await readReceipts();
     if (queueLocalReceipts(records)) await persistReceipts(records);
     await relayQueuedReceipts(records, async (envelope) => (await skills.runtime.run("receipt.relay",
       { hubUrlHash: digest(state.hubUrl!), envelope }, async ({ signal }) => {
+      authority.assertCurrent();
+      const current = await readConfig();
+      if (!current.hubEnabled || normalizeHubApiUrl(current.hubUrl) !== hubUrl) {
+        throw new Error("Hub connection settings changed; relay stopped.");
+      }
+      authority.assertCurrent();
       const { response, data } = await fetchJson(
         `${state.hubUrl}/lsoa/receipt-intake`,
         {
@@ -801,10 +849,11 @@ async function retryQueuedReceipts(): Promise<void> {
           headers: {
             "Content-Type": "application/json",
             "x-lsoa-session-id": envelope.sessionId,
-            Authorization: `Bearer ${state.relayCredential}`,
+            Authorization: `Bearer ${relayCredential}`,
           },
           body: JSON.stringify(envelope),
-          signal,
+          signal: AbortSignal.any([signal, authority.signal]),
+          redirect: "error",
         },
         REQUEST_TIMEOUT_MS,
       );
@@ -816,7 +865,7 @@ async function retryQueuedReceipts(): Promise<void> {
         sessionId: typeof ack.sessionId === "string" ? ack.sessionId : "",
         chainHash: typeof ack.chainHash === "string" ? ack.chainHash : "",
       };
-    }, { configuredMetadata: true, forbidRetention: true })).value, persistReceipts);
+    }, { configuredMetadata: true, forbidRetention: true })).value, persistReceipts, authority);
   } finally {
     receiptRelayRunning = false;
   }
@@ -830,12 +879,22 @@ async function localChat(instruction: string, original?: { sourceActionId: strin
     throw new Error("The original model fingerprint is missing or changed; recorded verification does not authorize new inference.");
   }
   const state = await readState();
+  await reconcileChatReceipts();
+  if (receiptRecovery.status !== "ready") throw new Error(receiptRecovery.detail);
   if (!(await verifyReceipts()).valid) throw new Error("Legacy receipt chain is invalid; recover evidence before new inference.");
+  const approved = config.approvedModel;
+  const chatReceipt = { sessionId: state.sessionId, modelName: config.model,
+    ...(approved ? { approvedModel: {
+      approvalId: approved.approvalId, preparationId: approved.preparationId, ollamaDigest: approved.ollamaDigest,
+      adapterOutputSha256: approved.adapterOutputSha256, evaluationMetadataSha256: approved.evaluationMetadataSha256,
+      postTrainingEvaluationSha256: approved.postTrainingEvaluationSha256,
+    } } : {}) };
   const action = await skills.runtime.run("local.chat", { instruction: instruction.trim(), model: config.model,
     modelScope, approvedModel: config.approvedModel?.approvalId ?? null, ...(original ? { replayOf: original.sourceActionId } : {}) },
-    async ({ signal }) => runLocalChat(instruction, config, signal, false, modelScope));
+    async ({ signal }) => runLocalChat(instruction, config, signal, false, modelScope), { chatReceipt });
   const chat = action.value;
-  const receipt = await createReceipt(instruction.trim(), chat.response, config, state, chat.pack, chat.sources, action.event);
+  const projection = action.event.meta?.receiptProjection as ChatReceiptProjection;
+  const receipt = await createReceipt(projection, action.event);
   if (config.hubEnabled && getTrainingStatus().phase !== "running") void retryQueuedReceipts().catch(() => {});
   return {
     response: chat.response,
@@ -877,13 +936,15 @@ async function publicStatus() {
   const config = await readModelConfig();
   const state = await readState();
   const ollama = await getOllamaStatus(config);
-  const evidence = await readReceipts();
+  await reconcileChatReceipts();
+  const evidence = (await readReceiptStore<Receipt>(paths().receipts, isReceipt)).records;
   const verification = await verifyReceipts();
   const pack = await loadRegulationPack();
   return {
     ollama: { ...ollama, modelFingerprintSentence: modelFingerprintSentence(ollama.modelDigest) },
     evidenceCount: evidence.length,
     evidenceValid: verification.valid,
+    receiptRecovery,
     hubConnected: config.hubEnabled && hubFresh(state),
     hubUrl: state.hubUrl,
     hubLastError: state.hubLastError,
@@ -894,6 +955,12 @@ async function publicStatus() {
 }
 
 async function connectHub() {
+  const authority = hubAuthority.capture();
+  return hubConnectionQueue.run(() => connectHubOnce(authority));
+}
+
+async function connectHubOnce(authority: ReturnType<HubAuthority["capture"]>) {
+  authority.assertCurrent();
   if (getTrainingStatus().phase === "running") throw new Error("Hub session refresh is paused during model training.");
   const config = await readModelConfig();
   if (!config.hubEnabled) throw new Error("Enable Hub connection explicitly before registering");
@@ -902,9 +969,12 @@ async function connectHub() {
     throw new Error("Enter an HTTPS Guardian Hub URL before connecting.");
   }
   const state = await readState();
-  const status = await getOllamaStatus(config);
+  const status = await getOllamaStatus(config, authority.signal);
+  authority.assertCurrent();
   const { response, data } = await fetchJson(`${hubUrl}/lsoa/session`, {
     method: "POST",
+    signal: authority.signal,
+    redirect: "error",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       sessionId: state.sessionId,
@@ -927,7 +997,7 @@ async function connectHub() {
   if (sessionReply.ok !== true || sessionReply.session?.session_id !== state.sessionId) {
     throw new Error("Guardian Hub did not confirm this agent's session");
   }
-  let relayCredential = state.relayCredential;
+  let relayCredential = credentialForHub(state, hubUrl);
   if (sessionReply.relayCredential !== undefined) {
     if (typeof sessionReply.relayCredential !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(sessionReply.relayCredential)) {
       throw new Error("Guardian Hub returned an invalid receipt relay credential");
@@ -943,21 +1013,26 @@ async function connectHub() {
   if (sessionReply.relayCredential !== undefined) {
     // Save a first-issued token immediately so a settings change racing the
     // connection cannot consume the one-time response without persisting it.
-    await writeState({ ...state, relayCredential });
+    await updateState(latest => retainHubCredential(latest, hubUrl, relayCredential!));
   }
   const current = await readConfig();
   if (!current.hubEnabled || normalizeHubApiUrl(current.hubUrl) !== hubUrl) {
     throw new Error("Hub connection settings changed while registration was pending");
   }
-  const next: AgentState = {
-    ...state,
+  authority.assertCurrent();
+  await updateState(latest => {
+    authority.assertCurrent();
+    return {
+    ...latest,
     hubConnected: true,
     hubUrl,
     hubLastError: undefined,
     hubLastConfirmedAt: new Date().toISOString(),
     relayCredential,
-  };
-  await writeState(next);
+    relayCredentialHubUrl: hubUrl,
+    hubCredentials: { ...credentialsByHub(latest), [hubUrl]: relayCredential! },
+  }; });
+  authority.assertCurrent();
   void retryQueuedReceipts().catch(() => {});
   return {
     ok: true,
@@ -975,19 +1050,11 @@ function hubFresh(state: AgentState): boolean {
 
 async function disconnectHub() {
   hubConfigGeneration.advance();
-  const state = await readState();
-  if (state.hubConnected && state.hubUrl) {
-    try {
-      await fetchJson(`${state.hubUrl}/lsoa/session/${encodeURIComponent(state.sessionId)}`, {
-        method: "GET",
-        headers: { Accept: "application/json" },
-      });
-    } catch {
-      // Disconnect is local-first; a failed informational check must not block it.
-    }
-  }
+  hubAuthority.revoke();
+  spiderClawWindow?.close();
   await writeConfigValue("GP_HUB_ENABLED", "false");
-  await writeState({ ...state, hubConnected: false, hubUrl: "", hubLastError: undefined, hubLastConfirmedAt: undefined });
+  await updateState(state => ({ ...state, hubCredentials: credentialsByHub(state),
+    hubConnected: false, hubUrl: "", hubLastError: undefined, hubLastConfirmedAt: undefined }));
   overwatch.clearBaseline("Guardian Hub disconnected; local watch continues only if explicitly enabled and uses a fresh baseline.");
   return { ok: true, hubConnected: false };
 }
@@ -996,6 +1063,7 @@ let hubRefreshRunning = false;
 async function refreshHubConnection(): Promise<void> {
   if (hubRefreshRunning || getTrainingStatus().phase === "running") return;
   hubRefreshRunning = true;
+  const generation = hubConfigGeneration.snapshot();
   try {
     const config = await readConfig();
     if (!config.hubEnabled) return;
@@ -1003,13 +1071,13 @@ async function refreshHubConnection(): Promise<void> {
       async () => { const state = await connectHub(); return state; },
       { configuredMetadata: true, forbidRetention: true });
   } catch (error) {
-    const state = await readState();
-    await writeState({
+    if (!hubConfigGeneration.isCurrent(generation)) return;
+    await updateState(state => hubConfigGeneration.isCurrent(generation) ? ({
       ...state,
       hubConnected: false,
       hubLastConfirmedAt: undefined,
       hubLastError: error instanceof Error ? error.message : "Hub registration failed",
-    });
+    }) : state);
   } finally {
     hubRefreshRunning = false;
   }
@@ -1091,6 +1159,18 @@ async function enrollSpiderClaw(payload: unknown) {
 
 function installIpcHandlers(): void {
   const connectorPage = pathToFileURL(path.join(__dirname, "renderer", "index.html")).href;
+  const dashboardPage = pathToFileURL(path.join(__dirname, "renderer", "spiderclaw-dashboard.html")).href;
+  // One registration boundary covers governed handlers, bypass/read handlers
+  // and the narrowly scoped secondary dashboard alike.
+  const ipcMain = {
+    handle(channel: string, handler: Parameters<typeof electronIpcMain.handle>[1]) {
+      electronIpcMain.handle(channel, (event, ...args) => {
+        assertNativeDocument(channel, event, mainWindow?.webContents, connectorPage,
+          spiderClawWindow?.webContents, dashboardPage);
+        return handler(event, ...args);
+      });
+    },
+  };
   const connectorHandle = (action: string, handler: (...args: unknown[]) => unknown) => {
     ipcMain.handle(`agent:connector:${action}`, (event, ...args: unknown[]) => {
       if (!isConnectorWindow(event.sender, event.senderFrame, mainWindow?.webContents, connectorPage)) {
@@ -1278,9 +1358,10 @@ function installIpcHandlers(): void {
     }, async (task, effect) => (await skills.runtime.run("recruiting.execute", task,
       async ({ signal }) => effect(signal), { forbidRetention: true })).value);
   });
-  ipc.handle("agent:evidence", () => readReceipts());
+  ipc.handle("agent:evidence", async () => (await readReceiptStore<Receipt>(paths().receipts, isReceipt)).records);
   ipc.handle("agent:evidence:verify", () => verifyReceipts());
   ipc.handle("agent:evidence:export", async () => {
+    await reconcileChatReceipts();
     const config = await publicConfig();
     const records = await readReceipts();
     const verification = await verifyReceipts();
@@ -1298,6 +1379,7 @@ function installIpcHandlers(): void {
         regulationPackHash: config.regulationPackHash,
       },
       verification,
+      receiptRecovery,
       evidence: records,
     };
   });
@@ -1309,10 +1391,12 @@ function installIpcHandlers(): void {
       throw new Error("Hub URL must use HTTPS, or HTTP on localhost for development.");
     }
     hubConfigGeneration.advance();
+    hubAuthority.revoke();
+    spiderClawWindow?.close();
     await writeConfigValue("GP_HUB_URL", hubUrl ? normalizeHubApiUrl(hubUrl) : "");
     await writeConfigValue("GP_HUB_ENABLED", enabled ? "true" : "false");
-    const state = await readState();
-    await writeState({ ...state, hubConnected: false, hubUrl: "", hubLastConfirmedAt: undefined });
+    await updateState(state => ({ ...state, hubCredentials: credentialsByHub(state),
+      hubConnected: false, hubUrl: "", hubLastConfirmedAt: undefined }));
     overwatch.clearBaseline("Guardian Hub settings changed; local watch will establish a new baseline on a later complete sample.");
     return publicConfig();
   });
@@ -1362,9 +1446,16 @@ function installIpcHandlers(): void {
       hubCheckInProgress = false;
     }
   });
+  ipcMain.handle("agent:overwatch:spiderclaw-open", async (event, ...args: unknown[]) => {
+    const parent = mainWindow;
+    if (!parent || event.sender !== parent.webContents || event.senderFrame !== parent.webContents.mainFrame || args.length) {
+      throw new Error("Only Jacob’s main window can open the SpiderClaw dashboard.");
+    }
+    await openSpiderClawDashboard(parent);
+  });
   let spiderClawReadInProgress = false;
-  ipc.handle("agent:overwatch:spiderclaw-latest", async (_event, ...args: unknown[]) => {
-    if (args.length) throw new Error("The SpiderClaw reader does not accept a target or request data.");
+  const readLatest = skills.govern("agent:overwatch:spiderclaw-latest", async (event) => {
+    if (event.sender.isDestroyed()) throw new Error("The requesting window was closed.");
     if (spiderClawReadInProgress) throw new Error("A SpiderClaw read is already running.");
     spiderClawReadInProgress = true;
     try {
@@ -1383,6 +1474,13 @@ function installIpcHandlers(): void {
     } finally {
       spiderClawReadInProgress = false;
     }
+  });
+  ipcMain.handle("agent:overwatch:spiderclaw-latest", (event, ...args: unknown[]) => {
+    if ((event.sender !== mainWindow?.webContents && event.sender !== spiderClawWindow?.webContents)
+      || event.senderFrame !== event.sender.mainFrame || args.length) {
+      throw new Error("Only Jacob and the SpiderClaw dashboard can read the latest observation.");
+    }
+    return readLatest(event);
   });
   ipc.handle("agent:overwatch:peer-refresh", async (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Peer catalog refresh does not accept URL or request data.");
@@ -1420,6 +1518,34 @@ function hardenRenderer(): void {
   });
 }
 
+async function openSpiderClawDashboard(parent: BrowserWindow): Promise<void> {
+  if (spiderClawWindow) {
+    if (spiderClawWindow.isMinimized()) spiderClawWindow.restore();
+    spiderClawWindow.focus();
+    return;
+  }
+  const window = new BrowserWindow({
+    parent, title: "SpiderClaw · Guardian Posse", backgroundColor: "#08100f",
+    width: 1040, height: 760, minWidth: 410, minHeight: 540, show: false,
+    webPreferences: {
+      preload: path.join(__dirname, "spiderclaw-dashboard-preload.js"),
+      contextIsolation: true, nodeIntegration: false, sandbox: true,
+      webviewTag: false, allowRunningInsecureContent: false,
+    },
+  });
+  spiderClawWindow = window;
+  window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  window.webContents.on("will-navigate", (event) => event.preventDefault());
+  window.on("closed", () => { spiderClawWindow = null; });
+  try {
+    await window.loadFile(path.join(__dirname, "renderer", "spiderclaw-dashboard.html"));
+    if (!window.isDestroyed()) window.show();
+  } catch (error) {
+    if (!window.isDestroyed()) window.destroy();
+    throw error;
+  }
+}
+
 async function createWindow(): Promise<void> {
   mainWindow = new BrowserWindow({
     width: 1320,
@@ -1438,9 +1564,10 @@ async function createWindow(): Promise<void> {
     },
   });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-  mainWindow.webContents.on("will-navigate", (event, url) => {
-    if (!url.startsWith("file:")) event.preventDefault();
-  });
+  // Hash tabs stay in the same document; every cross-document navigation is
+  // denied, including other local files that would inherit the preload.
+  mainWindow.webContents.on("will-navigate", (event) => event.preventDefault());
+  mainWindow.webContents.on("will-redirect", (event) => event.preventDefault());
   await mainWindow.loadFile(path.join(__dirname, "renderer", "index.html"));
   if (process.env.LSOA_DEV === "1") mainWindow.webContents.openDevTools({ mode: "detach" });
   mainWindow.on("closed", () => {
@@ -1455,6 +1582,7 @@ if (!gotLock) {
 } else {
   let quittingAfterTraining = false;
   app.on("before-quit", (event) => {
+    hubAuthority.revoke();
     connectors.stop();
     overwatch.stopWatch();
     spreadsheet.clear();
@@ -1475,6 +1603,7 @@ if (!gotLock) {
     // A persisted flag is historical; it is not evidence of a live connection.
     const state = await readState();
     await writeState({ ...state, hubConnected: false, hubLastConfirmedAt: undefined });
+    await reconcileChatReceipts();
     hardenRenderer();
     installIpcHandlers();
     await createWindow();

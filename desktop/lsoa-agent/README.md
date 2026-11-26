@@ -22,6 +22,18 @@ approval and receipt flow.
 This package is the native application that the public `install.sh` bootstrap
 prepares for. It is separate from the Kojie Field Toolkit.
 
+## SpiderClaw dashboard
+
+In Jacob, choose **Open SpiderClaw dashboard** under **Latest network
+observation**. The separate desktop window opens without contacting the Hub.
+**Read latest check** uses the existing governed, same-device reader.
+It does not run a check; when there is no recent result, use the approved
+check in SpiderClaw first. See the
+[reader setup and scope](../../lib/cyber-overwatch/README.md).
+Hub settings changes close the window so a previous result cannot be
+mistaken for an observation of the newly selected Hub. No browser endpoint,
+VPN exposure, or remote control is added.
+
 ## Local Spreadsheet Workspace
 
 The native GUI accepts **.xlsx and .csv** through the OS file picker. Select a
