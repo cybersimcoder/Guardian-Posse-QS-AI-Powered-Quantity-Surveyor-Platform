@@ -11,6 +11,10 @@ The operator explicitly selected **non-CUI development only** for both sides.
 Do not treat the broader CMMC alignment goal as authorization to admit CUI or
 copy production credentials into this development relationship.
 
+The operator selected the already registered MacBook Pro as the development
+desktop. Do not silently substitute a Mac mini, a cloud VM or a newly enrolled
+device for that target.
+
 **Why:** The goal is a controlled development relationship and reciprocal
 release evidence, not merely sending a deployment to another team. Previous
 production-versus-sandbox login problems make preserving identity and existing

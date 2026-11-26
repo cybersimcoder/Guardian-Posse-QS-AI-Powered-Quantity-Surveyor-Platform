@@ -130,8 +130,10 @@ silently shorten it or automatically delete historical records.
 | Item | Observation | What remains unknown |
 |---|---|---|
 | Data decision | Operator selected non-CUI development only | Actual source/input review and continued enforcement |
-| Tailscale integration | Connected API device inventory returned one authorized macOS device, labeled as a MacBook Pro | Whether it is the intended desktop, live reachability, source membership, ACL/grant behavior and receiver service |
+| Desktop selection | Operator confirmed the registered MacBook Pro as the intended development desktop | Fresh receiver identity and application-level authorization |
+| Tailscale integration | Connected API inventory returned one authorized macOS device; detail read reported incoming connections not blocked by the device setting | Live reachability, effective ACL/grant behavior and receiver service; the device flag does not prove any of these |
 | Device freshness | Provider last-seen value: `2026-11-24T16:13:43Z` | Current online state; this historical value is not a fresh handshake |
+| Current Replit runtime | Tailscale binaries available; status command exited 1; no running `tailscaled` process or standard socket was observed, and bounded custom-socket discovery found none | Which runtime hosts the operator-reported VPN-connected sandbox; installed tools and API credentials are not a live data-plane connection |
 | Application identity | Workspace management check reported managed Clerk; operator described a separate production login and `guardianposse.ai` sandbox connection | Exact intended production issuer, domain admission, subject/ownership mapping and real sign-in/readback |
 | Desktop baseline | Existing maintained Mac baseline procedure located | Installed source/release, local modifications, signed receipts, recovery and native acceptance |
 | Signed deployment | No deployment exchanged by this work | Candidate-specific QA approval, signatures, Apple notarization where applicable, receiver acceptance |
@@ -139,5 +141,9 @@ silently shorten it or automatically delete historical records.
 
 No desktop contact, live handshake, authentication migration, key export, VPN
 policy change, source push, installation or production promotion occurred during
-this preparation. The remaining immediate input is the operator's identification
-of the intended desktop and its existing approved receiver service.
+this preparation. No direct-IP fallback or network probe was attempted. The
+intended desktop is selected; the immediate gap is identifying the existing
+VPN-connected sandbox runtime and its approved receiver path. The current
+workspace's lack of an observed VPN client is not proof that another sandbox
+deployment lacks that connection. Do not enroll a replacement node, generate
+access keys or modify VPN policy without a separately bounded change decision.
