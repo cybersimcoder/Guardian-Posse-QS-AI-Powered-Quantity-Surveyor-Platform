@@ -368,3 +368,9 @@ and independently reviewed test MCP server. Record the build, local action
 IDs, redacted HTTP result, matching test-only Zap run history and expected MCP
 result. Disconnect both and verify that the old requests cannot send. Do not
 share hook URLs, credentials, or raw customer output.
+
+The [bounded qualification record](governance/connector-qualification.md)
+records the operator-run Catch Hook HTTP acceptance, successful synthetic MCP
+catalog/read and disconnect report. It distinguishes supplied receipts from
+operator reports and does not promote either to independently verified
+downstream completion or native release acceptance.
