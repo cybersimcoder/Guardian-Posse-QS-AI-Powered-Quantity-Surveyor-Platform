@@ -6,6 +6,7 @@ import Module, { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { pathToFileURL } from "node:url";
 import { JSDOM } from "jsdom";
 
 const require = createRequire(import.meta.url);
@@ -43,12 +44,14 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   const read = f => readFile(new URL(`../src-renderer/${f}`, import.meta.url), "utf8");
   const [html, script] = await Promise.all([read("index.html"), read("app.js")]);
   const handlers = new Map();
-  let dom, didLoad;
+  let dom, didLoad, currentContents;
   const fakeElectron = {
     app: { getPath: () => home, whenReady: () => Promise.resolve(), requestSingleInstanceLock: () => true, on() {} },
     session: { defaultSession: { webRequest: { onBeforeRequest() {} } } },
     ipcMain: { handle(channel, fn) { handlers.set(channel, fn); } },
-    ipcRenderer: { invoke: async (channel, ...args) => handlers.get(channel)({}, ...args) },
+    ipcRenderer: { invoke: async (channel, ...args) => handlers.get(channel)({
+      sender: currentContents, senderFrame: { ...currentContents.mainFrame },
+    }, ...args) },
     contextBridge: { exposeInMainWorld(key, value) { dom.window[key] = value; } },
     dialog: { showMessageBox: async input => { dialogs.push(input); return { response: nativeDecision }; } },
     safeStorage: {
@@ -57,9 +60,13 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
       encryptString: value => Buffer.from(value), decryptString: value => value.toString(),
     },
     BrowserWindow: class {
-      webContents = { setWindowOpenHandler() {}, on() {} };
+      webContents = { mainFrame: { processId: 123, routingId: 1, url: "" }, setWindowOpenHandler() {}, on() {} };
       on() {}
-      async loadFile() { didLoad(); }
+      async loadFile(file) {
+        this.webContents.mainFrame.url = pathToFileURL(file).href;
+        currentContents = this.webContents;
+        didLoad();
+      }
     },
   };
   const originalLoad = Module._load;

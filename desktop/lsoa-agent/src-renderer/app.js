@@ -551,7 +551,11 @@ async function refresh() {
       : (status.hubLastError || (config.hubEnabled ? "Hub unavailable; will retry." : "Connection is optional and user initiated."));
 
     $("evidence-status").textContent = `${status.evidenceCount} receipt${status.evidenceCount === 1 ? "" : "s"}`;
-    $("evidence-detail").textContent = status.evidenceValid ? "Local chain verifies cleanly." : "Chain needs review.";
+    $("evidence-detail").textContent = status.receiptRecovery?.status === "needs-review"
+      ? status.receiptRecovery.detail
+      : status.evidenceValid
+        ? (status.receiptRecovery?.detail || "Local chain verifies cleanly.")
+        : "Chain needs review.";
     renderEvidence(records);
     await refreshOverwatch(info.platform);
   } catch (error) {

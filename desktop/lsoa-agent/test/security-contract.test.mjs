@@ -80,5 +80,6 @@ test("Electron renderer hardening remains enabled", () => {
   assert.match(createWindow, /sandbox: true/);
   assert.match(createWindow, /webviewTag: false/);
   assert.match(createWindow, /setWindowOpenHandler\(\(\) => \(\{ action: "deny" \}\)\)/);
-  assert.match(createWindow, /if \(!url\.startsWith\("file:"\)\) event\.preventDefault\(\)/);
+  assert.match(createWindow, /on\("will-navigate", \(event\) => event\.preventDefault\(\)\)/);
+  assert.match(createWindow, /on\("will-redirect", \(event\) => event\.preventDefault\(\)\)/);
 });
