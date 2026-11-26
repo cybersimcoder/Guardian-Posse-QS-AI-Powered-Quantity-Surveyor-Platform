@@ -27,6 +27,7 @@ import { START_PROJECT_HREF, rememberStartProjectIntent } from "@/lib/startProje
 import { resolveHubUrl } from "@/lib/hubUrl";
 import { Trefoil } from "@workspace/brand-tokens/Trefoil";
 import { ProjectPath } from "@workspace/brand-tokens/ProjectPath";
+import { JacobCharacter } from "@workspace/brand-tokens/JacobCharacter";
 import { CompanyNav } from "@workspace/brand-tokens/company-nav";
 import "@/components/home/landing.css";
 import {
@@ -1363,6 +1364,28 @@ export default function Hub() {
       </section>
 
       <CompanyMilestoneStrip />
+
+      <section className="relative z-[1] overflow-hidden border-b border-teal-300/20 bg-[radial-gradient(ellipse_at_20%_60%,rgba(45,212,191,0.14),transparent_60%),#08151f]" aria-labelledby="meet-jacob-title" data-testid="home-meet-jacob">
+        <div className="qs-landing-inner grid items-center gap-8 py-12 md:grid-cols-[minmax(0,220px)_1fr] md:gap-12">
+          <div className="mx-auto md:mx-0">
+            <JacobCharacter pose="wave" size={200} data-testid="img-home-jacob" />
+          </div>
+          <div>
+            <p className="mb-2 text-xs font-mono uppercase tracking-widest text-teal-300">Desktop companion · Local-first</p>
+            <h2 id="meet-jacob-title" className="text-3xl font-bold md:text-4xl">Say hello to Jacob.</h2>
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-foreground/80">
+              Your model. Your machine. Your call. Jacob is your local desktop companion, helping you understand the next step while you stay in control. Review his advice and approve supported actions yourself.
+            </p>
+            <p className="mt-2 max-w-2xl text-sm text-foreground/60">Jacob provides advisory assistance, not compliance determinations or certification. Supported actions require your approval.</p>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <a href="/lsoa-desktop-agent/" data-testid="link-home-meet-jacob" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-teal-300 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-teal-200 focus-visible:ring-2 focus-visible:ring-white">
+                Meet Jacob <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a href="/lsoa-dashboard" data-testid="link-home-jacob-hub" className="text-sm font-semibold text-teal-200 underline underline-offset-4">Desktop Agent Monitor</a>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section className="gp-forest-panel gp-nuclear-brand relative z-[1] border-b border-[color:var(--gp-nuclear-rule)]" data-testid="home-project-path">
         <div className="qs-landing-inner py-12">

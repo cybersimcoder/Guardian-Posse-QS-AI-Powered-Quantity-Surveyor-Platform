@@ -160,6 +160,17 @@ afterEach(() => {
 });
 
 describe("Hub homepage — smoke", () => {
+  it("introduces the approved Jacob character and links his real product and Hub pages", () => {
+    render(<HubHarness />);
+    const introduction = screen.getByTestId("home-meet-jacob");
+    expect(within(introduction).getByRole("heading", { name: "Say hello to Jacob." })).toBeTruthy();
+    expect(within(introduction).getByRole("img", { name: /Jacob.*waving hello/ })).toBeTruthy();
+    expect(within(introduction).getByRole("link", { name: "Meet Jacob" }).getAttribute("href")).toBe("/lsoa-desktop-agent/");
+    expect(within(introduction).getByRole("link", { name: "Desktop Agent Monitor" }).getAttribute("href")).toBe("/lsoa-dashboard");
+    expect(within(introduction).getByText(/not compliance determinations or certification/)).toBeTruthy();
+    expect(screen.getByTestId("landing-brand-alliance")).toBeTruthy();
+  });
+
   it("introduces the CMMC external service provider in the hero without replacing project entry", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");

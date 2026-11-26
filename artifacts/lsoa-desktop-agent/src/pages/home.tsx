@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { SpiderClawNetworkingDownload } from '@/components/spiderclaw-networking-download';
+import { JacobCharacter } from '../../../../lib/brand-tokens/src/JacobCharacter';
 
 const API_PATH = '/api';
 const panel = 'rounded-xl border border-white/10 bg-white/[0.03] p-5';
@@ -75,7 +76,8 @@ export default function Home() {
 
   return <div className="min-h-screen bg-[#070a0d] text-white">
     <header className="border-b border-white/10 bg-[radial-gradient(ellipse_at_top,rgba(0,200,140,0.12),transparent_67%)]">
-      <div className={`${section} py-20 md:py-24`}>
+      <div className="mx-auto grid max-w-5xl items-center gap-10 px-6 py-16 md:grid-cols-[1fr_auto] md:px-10 md:py-20">
+      <div>
         <p className={eyebrow}>GUARDIAN POSSE · LOCAL SOVEREIGN OPERATOR AGENT</p>
         <h1 className="mb-6 text-5xl font-bold tracking-tight md:text-7xl">
           Meet Jacob.<br /><span className="text-emerald-400">Your Sovereign Desktop Agent.</span>
@@ -92,6 +94,13 @@ export default function Home() {
           <a href="/lsoa-dashboard" className="text-sm text-emerald-200 underline underline-offset-4">Guardian Hub</a>
           <a href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}console`} data-testid="link-console" className="text-sm text-emerald-200 underline underline-offset-4">Web planning console</a>
         </nav>
+      </div>
+      <figure className="mx-auto flex flex-col items-center md:mx-0">
+        <JacobCharacter pose="introduce" size={260} loading="eager" data-testid="img-jacob-hero" />
+        <figcaption className="mt-5 max-w-[16rem] rounded-xl border border-emerald-300/25 bg-emerald-300/[0.06] px-4 py-3 text-sm leading-relaxed text-white/80">
+          "Hi, I'm Jacob. I'll help you work with your local model and understand the next step. You make the call."
+        </figcaption>
+      </figure>
       </div>
     </header>
 
