@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "8affdf2dea9823fb5547ec575bacdb5e0c420050",
+  "workspaceCommit": "347de6fa31dbaaa1b725c5e09107ffd53b698fe4",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e93f33008c4e00a92363ec1364a774793946f9d9318badaf421d097588502f1a",
+  "inventorySha256": "54594bee33470df3c5ccc3e4f2c0ea3221ef6bff6e17afad52e69c54da92907b",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2165,8 +2165,8 @@
     {
       "path": "artifacts/api-server/src/data/sovereign-package-manifest.json",
       "mode": "100644",
-      "bytes": 58454,
-      "sha256": "79c559f4a62c4b83c2cbeec2f1612b94929691aed72d78c227412eda267a3af0"
+      "bytes": 59145,
+      "sha256": "2cc3ca8455bb782915187763013e4e1c27c6597bac130a1a7302caff8adcd9c6"
     },
     {
       "path": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
