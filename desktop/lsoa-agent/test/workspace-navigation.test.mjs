@@ -9,7 +9,7 @@ test("training is absent from the default dashboard and only polled while Model 
   const html = readRenderer("index.html");
   const dashboard = html.slice(html.indexOf('id="dashboard-view"'), html.indexOf('id="tools-view"'));
   assert.match(dashboard, /Ask Jacob/);
-  assert.match(dashboard, /Check saved Hub health/);
+  assert.match(dashboard, /Check my Hub connection/);
   assert.match(dashboard, /Chat receipts/);
   assert.doesNotMatch(dashboard, /training-start|governance-export|nucleus-run/);
   assert.match(html, /id="training-view" hidden/);

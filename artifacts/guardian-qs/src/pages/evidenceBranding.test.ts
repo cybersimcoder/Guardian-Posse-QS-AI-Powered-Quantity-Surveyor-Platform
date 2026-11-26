@@ -13,7 +13,7 @@ describe("Evidence-derived brand transfer", () => {
 
   it("keeps Guardian Posse primary and BFS artwork with full aspect", () => {
     expect(hub).toContain("guardian-posse-logo.png");
-    expect(hub).toMatch(/brown-federal-services-logo-transparent\.png[\s\S]{0,200}h-14 w-14 sm:h-16 sm:w-16 object-contain/);
+    expect(hub).toMatch(/brown-federal-services-logo-transparent\.png[\s\S]{0,200}h-14 w-14 sm:h-20 sm:w-20 object-contain/);
     expect(nav).toContain("img-bfs-logo");
     expect(nav).toContain("brown-federal-services-logo-transparent.png");
     expect(app).toContain("brown-federal-mark.svg");

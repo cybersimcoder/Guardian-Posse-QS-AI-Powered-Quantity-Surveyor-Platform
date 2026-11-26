@@ -9,6 +9,47 @@ const escapeHtml = (value) => String(value)
   .replaceAll("'", "&#039;");
 
 let busy = false;
+let modelSelectionBusy = false;
+let modelCandidates = [];
+let refreshSequence = 0;
+
+function showCandidate() {
+  const candidate = modelCandidates.find(item => item.name === $("local-model-picker").value);
+  $("local-model-candidate").textContent = candidate ? `Candidate SHA-256: ${candidate.digest}` : "";
+  $("local-model-approve").disabled = !candidate || modelSelectionBusy || typeof lsoaAgent.selectLocalModel !== "function";
+  return candidate;
+}
+
+function renderLocalModels(config, ollama) {
+  const picker = $("local-model-picker");
+  const previous = picker.value;
+  modelCandidates = Array.isArray(ollama.candidates) ? ollama.candidates : [];
+  picker.replaceChildren(new Option(config.approvedModel ? "Signed approval controls model selection" : "Choose an installed local model", ""),
+    ...modelCandidates.map(item => new Option(item.name, item.name)));
+  if (modelCandidates.some(item => item.name === previous)) picker.value = previous;
+  picker.disabled = !modelCandidates.length || modelSelectionBusy;
+  showCandidate();
+}
+
+$("local-model-picker").addEventListener("change", showCandidate);
+$("local-model-approve").addEventListener("click", async () => {
+  const candidate = showCandidate();
+  if (!candidate || modelSelectionBusy) return;
+  modelSelectionBusy = true;
+  $("local-model-picker").disabled = true;
+  showCandidate();
+  const message = $("local-model-message");
+  message.textContent = "Waiting for native approval…";
+  try {
+    const receipt = await lsoaAgent.selectLocalModel(candidate.name, candidate.digest);
+    message.textContent = `Selection recorded · action ${receipt.actionId}. Verify its receipt in the Local Machine Governor.`;
+  } catch (error) {
+    message.textContent = error.message || "No model selection was confirmed. Review the governor ledger.";
+  } finally {
+    modelSelectionBusy = false;
+    await Promise.all([refresh(), refreshGovernance()]);
+  }
+});
 
 function setDot(id, online) {
   const element = $(id);
@@ -460,6 +501,7 @@ async function refreshOverwatchPeerCatalog() {
 }
 
 async function refresh() {
+  const sequence = ++refreshSequence;
   try {
     const [config, status, records, info] = await Promise.all([
       lsoaAgent.getConfig(),
@@ -467,13 +509,15 @@ async function refresh() {
       lsoaAgent.getEvidence(),
       lsoaAgent.getAppInfo(),
     ]);
+    if (sequence !== refreshSequence) return;
     $("app-version").textContent = info.version;
     const modelName = config.modelDisplayName || config.model;
     $("config-model").textContent = modelName;
-    $("config-model-tag").textContent = config.model;
+    $("config-model-tag").textContent = status.ollama.model || config.model;
     const fingerprint = status.ollama.modelFingerprintSentence;
     $("config-model-fingerprint").textContent = fingerprint || "No exact model fingerprint was reported.";
     $("config-model-digest").textContent = fingerprint ? status.ollama.modelDigest : "Unavailable";
+    $("config-model-expected").textContent = status.ollama.expectedDigest || "No approved fingerprint";
     $("config-ollama").textContent = config.ollamaBaseUrl;
     $("config-path").textContent = config.configPath;
     $("config-session").textContent = config.sessionIdHint;
@@ -489,14 +533,16 @@ async function refresh() {
     if (!hubOptedIn) $("overwatch-hub-health-result").textContent = "To run a check, connect your Hub in the settings below.";
 
     setDot("ollama-dot", status.ollama.reachable && status.ollama.modelAvailable);
-    $("ollama-status").textContent = status.ollama.reachable
-      ? (status.ollama.modelAvailable
-        ? `${modelName}${config.approvedModel ? " · approved" : ""} ready`
-        : (config.approvedModel ? "Approved model blocked" : "Model not downloaded"))
-      : "Ollama offline";
+    const modelStates = { "runtime-unavailable": "Ollama unavailable", "missing-model": "Model missing",
+      "identity-mismatch": "Model identity mismatch", "identity-unverified": "Model identity unverified",
+      "selection-required": "Model selection required" };
+    $("ollama-status").textContent = status.ollama.modelAvailable
+      ? `${modelName} · manifest verified`
+      : (modelStates[status.ollama.state] || "Local model unavailable");
     $("ollama-detail").textContent = status.ollama.reachable
       ? (status.ollama.error || `${status.ollama.models.length} local model${status.ollama.models.length === 1 ? "" : "s"} detected · ${status.ollama.endpoint}`)
       : (status.ollama.error || "Start Ollama, then refresh.");
+    renderLocalModels(config, status.ollama);
 
     setDot("hub-dot", status.hubConnected);
     $("hub-status").textContent = status.hubConnected ? "Hub session reachable" : "Local-only";
@@ -509,6 +555,12 @@ async function refresh() {
     renderEvidence(records);
     await refreshOverwatch(info.platform);
   } catch (error) {
+    if (sequence !== refreshSequence) return;
+    setDot("ollama-dot", false);
+    renderLocalModels({}, {});
+    $("config-model-fingerprint").textContent = "Unavailable";
+    $("config-model-digest").textContent = "Unavailable";
+    $("config-model-expected").textContent = "Unavailable";
     $("ollama-status").textContent = "Status unavailable";
     $("ollama-detail").textContent = error.message || "Could not read local status.";
   }
@@ -525,7 +577,8 @@ async function send(event) {
   setLoading(true);
   try {
     const result = await lsoaAgent.chat(instruction);
-    addMessage("agent", result.response, "LSOA · local grounded response", result.retrievedSources, result.regulationPack);
+    const model = result.modelScope?.model;
+    addMessage("agent", result.response, model ? `Jacob · advisory · ${model.name} · SHA-256 ${model.digest}` : "Jacob · local advisory response", result.retrievedSources, result.regulationPack);
     $("composer-note").textContent = result.relayStatus === "delivered"
       ? "Local receipt recorded · Hub acknowledged receipt metadata"
       : result.relayStatus === "queued"
@@ -534,6 +587,7 @@ async function send(event) {
     await refresh();
   } catch (error) {
     addMessage("error", error.message || "The local agent could not complete that request.", "LSOA · action blocked");
+    void refresh();
   } finally {
     setLoading(false);
     input.focus();
@@ -922,8 +976,14 @@ function renderGovernance(state) {
   if (!recent.length) govEmpty(eventList, "No governed activity.");
   else eventList.replaceChildren(...recent.map((event) => govRow(
     [`#${event.seq} · ${event.skillId} · ${event.phase}`,
-      `action ${event.actionId} · input ${event.inputHash}${event.resultHash ? ` · result ${event.resultHash}` : ""} · ${event.retained && event.custodyAvailable !== false ? "encrypted input retained" : "no eligible retained input"} · ${event.timestamp} · chain ${String(event.chainHash || "").slice(0, 12)}`],
-    event.retained && event.custodyAvailable !== false ? [
+      `action ${event.actionId} · input ${event.inputHash}${event.resultHash ? ` · result ${event.resultHash}` : ""} · ${event.retained && event.custodyAvailable !== false ? "encrypted input retained" : "no eligible retained input"} · ${event.timestamp} · chain ${String(event.chainHash || "").slice(0, 12)}`,
+      ...(event.meta?.scope || event.meta?.modelScope ? [
+        `Policy v${event.meta.policyVersion} · ${event.meta.actor} · ${(event.meta.scope ?? event.meta.modelScope).endpoint} · ${(event.meta.scope ?? event.meta.modelScope).model.name} · SHA-256 ${(event.meta.scope ?? event.meta.modelScope).model.digest}${event.meta.reason ? ` · ${event.meta.reason}` : ""}`,
+      ] : [])],
+    event.skillId === "model.select-local" && ["completed", "failed", "denied"].includes(event.phase) ? [
+      { label: "Verify selection receipt", onClick: () => void governanceCall("verifyModelSelection", [event.actionId],
+        "Verifying selection receipt…", (r) => `Verified ${r.event.phase} · ${r.event.chainHash}. Nothing was executed again.`) },
+    ] : event.retained && event.custodyAvailable !== false ? [
       { label: "Verify replay", onClick: () => void governanceVerifyReplay(event.actionId) },
       ...(event.skillId === "local.chat" && event.phase === "completed"
         ? [{ label: "Repeat local prompt", onClick: () => void governanceRepeatChat(event.actionId) }] : []),
@@ -1012,7 +1072,7 @@ $("governance-pause").addEventListener("click", () => void governancePause(true)
 $("governance-resume").addEventListener("click", () => void governancePause(false));
 $("governance-refresh").addEventListener("click", () => void refreshGovernance());
 $("governance-ledger-verify").addEventListener("click", () => void governanceCall("verifySkillLedger", [],
-  "Verifying skill ledger…", (r) => `Ledger ${r.valid ? "valid" : "INVALID"} · ${r.eventCount} event${r.eventCount === 1 ? "" : "s"} · ${r.pending} pending.`));
+  "Verifying skill ledger…", (r) => `Ledger ${r.valid ? "valid" : "INVALID"} · ${r.eventCount} event${r.eventCount === 1 ? "" : "s"} · ${r.pending.length} pending. Interrupted actions are not retried.`));
 $("governance-export").addEventListener("click", async () => {
   const ids = Array.from(governanceSelected);
   if (!ids.length) return;

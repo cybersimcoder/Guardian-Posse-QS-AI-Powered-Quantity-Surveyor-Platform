@@ -33,6 +33,7 @@ extraResources:
     to: "training/artifacts/api-server/src/data/sovereign-package-manifest.json"
 
 mac:
+  icon: build/icon.png
   target:
     - target: dmg
       arch: [arm64]

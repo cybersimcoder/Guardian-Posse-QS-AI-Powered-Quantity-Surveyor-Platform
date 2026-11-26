@@ -2,9 +2,12 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import { constants } from "node:fs";
 import path from "node:path";
+import { isLocalTag, normalizeDigest, type ModelScope } from "./local-model";
 
+export const LOCAL_MODEL_ACTION = "model.select-local";
 export const APPROVAL_WINDOW_MS = 120_000;
-export type ApprovalRequest = { inputHash: string; byteCount: number; actionId: string; connectorReview?: string };
+export type ApprovalRequest = { inputHash: string; byteCount: number; actionId: string; scope?: ModelScope; connectorReview?: string };
+
 const CONNECTOR_SKILLS = ["connector.configure", "connector.zapier.send", "connector.mcp.discover", "connector.mcp.read"];
 
 export const sha256 = (value: string | Buffer) => crypto.createHash("sha256").update(value).digest("hex");
@@ -23,6 +26,7 @@ export const SKILLS = [
   { id: "host.listeners", risk: "read-only", replayMode: "recorded-observation" },
   { id: "host.security-posture", risk: "read-only", replayMode: "recorded-observation" },
   { id: "local.chat", risk: "local-inference", replayMode: "recorded-ai-output" },
+  { id: LOCAL_MODEL_ACTION, risk: "configuration", replayMode: "verify-only" },
   { id: "spreadsheet.load", risk: "source-custody", replayMode: "verify-only" },
   { id: "spreadsheet.question", risk: "local-inference", replayMode: "verify-only" },
   { id: "spreadsheet.watch", risk: "configuration", replayMode: "verify-only" },
@@ -152,11 +156,13 @@ export class SkillGovernance {
     } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
     return rows;
   }
-  private async append(value: Omit<Event, "schema" | "seq" | "timestamp" | "priorHash" | "chainHash">) {
+  private async append(value: Omit<Event, "schema" | "seq" | "timestamp" | "priorHash" | "chainHash">,
+    decide?: (rows: Event[], timestamp: number) => Partial<Pick<Event, "phase" | "meta" | "resultHash">>) {
     const task = this.queue.then(async () => {
       const rows = await this.records(), key = await this.options.key();
-      const body = { schema: "lsoa-skill-action-v1" as const, ...value, seq: rows.length + 1,
-        timestamp: new Date(this.now()).toISOString(), priorHash: rows.at(-1)?.chainHash ?? null };
+      const timestamp = this.now();
+      const body = { schema: "lsoa-skill-action-v1" as const, ...value, ...decide?.(rows, timestamp), seq: rows.length + 1,
+        timestamp: new Date(timestamp).toISOString(), priorHash: rows.at(-1)?.chainHash ?? null };
       const row = { ...body, chainHash: this.mac(body, key) };
       const handle = await fs.open(this.file("ledger.jsonl"), constants.O_WRONLY | constants.O_CREAT | constants.O_APPEND | constants.O_NOFOLLOW, 0o600);
       try {
@@ -202,7 +208,7 @@ export class SkillGovernance {
   }
   async verify() {
     const rows = await this.records();
-    const finished = new Set(rows.filter(r => ["completed", "failed", "interrupted"].includes(r.phase)).map(r => r.actionId));
+    const finished = new Set(rows.filter(r => ["completed", "failed", "interrupted", "denied"].includes(r.phase)).map(r => r.actionId));
     return { valid: true, eventCount: rows.length,
       pending: rows.filter(r => r.phase === "admitted" && !finished.has(r.actionId)).map(r => ({ actionId: r.actionId, skillId: r.skillId,
         state: this.active.has(r.actionId) ? "running" : "interrupted-or-uncommitted", automaticRetry: false })) };
@@ -239,11 +245,91 @@ export class SkillGovernance {
     return this.append({ actionId: id, skillId: "governance.control", skillHash: sha256("governance.control/v1"),
       runtimeHash: await this.options.runtimeHash(), phase: "control", inputHash: sha256(canonical(meta)), retained: false, meta: { control, ...meta } });
   }
+  async selectedLocalModel(): Promise<ModelScope | undefined> {
+    await this.queue;
+    const event = (await this.records()).reverse().find(row => row.skillId === LOCAL_MODEL_ACTION && row.phase === "completed");
+    return event?.meta?.scope as ModelScope | undefined;
+  }
+  /**
+   * A successful terminal record IS the configuration effect. Approval is scoped in
+   * main, never exposed as a token, and cannot be resumed/redeemed after restart.
+   */
+  async selectLocalModel(input: ModelScope, recheck: () => Promise<void>) {
+    const { endpoint, model, provider } = input;
+    if (provider !== "ollama" || !isLocalTag(model.name) || normalizeDigest(model.digest) !== model.digest) {
+      throw new Error("An exact local Ollama model and digest are required.");
+    }
+    const scope = { provider, endpoint, model: { name: model.name, digest: model.digest } };
+    const skill = SKILLS.find(s => s.id === LOCAL_MODEL_ACTION)!;
+    const common = { actionId: crypto.randomUUID(), skillId: skill.id, skillHash: skill.hash,
+      runtimeHash: await this.options.runtimeHash(), inputHash: sha256(canonical(scope)), retained: false };
+    const rows = await this.records();
+    const revision = (history: Event[]) => history.filter(row => row.phase === "control" &&
+      (row.meta?.control === "paused" || row.meta?.skillId === skill.id)).at(-1)?.seq ?? 0;
+    const selectionRevision = (history: Event[]) => history.filter(row => row.phase === "completed" && row.skillId === skill.id).at(-1)?.seq ?? 0;
+    const priorSelection = selectionRevision(rows);
+    const expiresAt = this.now() + APPROVAL_WINDOW_MS;
+    const meta = { scope, policyVersion: skill.version, policyRevision: revision(rows),
+      actor: "installation-operator", authority: "native-explicit-consent", approvalExpiresAt: new Date(expiresAt).toISOString() };
+    const allowed = (history: Event[]) => {
+      const policy = this.policy(history);
+      return !policy.paused && !policy.disabled.has(skill.id) && revision(history) === meta.policyRevision;
+    };
+    const deny = async (reason: string) => {
+      await this.append({ ...common, phase: "denied", meta: { ...meta, reason } });
+      throw new Error(`Model selection denied: ${reason}. No selection changed.`);
+    };
+    if (!allowed(rows)) return deny("governor paused or skill revoked");
+    const decision = await this.options.authorize(skill.id, { inputHash: common.inputHash,
+      byteCount: Buffer.byteLength(canonical(scope)), actionId: common.actionId, scope: JSON.parse(canonical(scope)) })
+      .catch(() => "deny" as const);
+    if (decision !== "hash-only") return deny("native approval not granted");
+    const guard = (history: Event[], timestamp: number) => timestamp >= expiresAt ? "approval expired"
+      : !allowed(history) ? "policy changed or skill revoked"
+      : selectionRevision(history) !== priorSelection ? "another model selection completed" : undefined;
+    const admission = await this.append({ ...common, phase: "admitted", meta }, (history, timestamp) => {
+      const reason = guard(history, timestamp);
+      return reason ? { phase: "denied", meta: { ...meta, reason } } : {};
+    });
+    if (admission.phase === "denied") throw new Error(`Model selection denied: ${admission.meta?.reason}.`);
+    const controller = new AbortController();
+    this.active.set(common.actionId, { skillId: skill.id, controller });
+    try {
+      try {
+        await recheck();
+        if (await this.options.runtimeHash() !== common.runtimeHash) throw new Error("Native artifact changed.");
+      } catch (error) {
+        await this.append({ ...common, phase: "failed", meta: { ...meta, reason: "model-or-runtime-recheck-failed" } });
+        throw error;
+      }
+      const terminal = await this.append({ ...common, phase: "completed", meta }, (history, timestamp) => {
+        const reason = controller.signal.aborted ? "stopped before selection" : guard(history, timestamp);
+        return reason ? { phase: "denied", meta: { ...meta, reason } } : { resultHash: common.inputHash };
+      });
+      if (terminal.phase === "denied") throw new Error(`Model selection denied: ${terminal.meta?.reason}.`);
+      return terminal;
+    } finally {
+      this.active.delete(common.actionId);
+    }
+  }
+  async verifyLocalModelSelection(id: string) {
+    actionId(id);
+    const rows = (await this.records()).filter(row => row.actionId === id && row.skillId === LOCAL_MODEL_ACTION);
+    const last = rows.at(-1);
+    if (!last || !["completed", "failed", "denied"].includes(last.phase) || !last.meta?.scope ||
+      sha256(canonical(last.meta.scope)) !== last.inputHash ||
+      (last.phase === "completed" && (rows.length !== 2 || rows[0].phase !== "admitted" ||
+        rows[0].inputHash !== last.inputHash || rows[0].skillHash !== last.skillHash ||
+        rows[0].runtimeHash !== last.runtimeHash || canonical(rows[0].meta) !== canonical(last.meta) ||
+        Date.parse(last.timestamp) >= Date.parse(String(last.meta.approvalExpiresAt)) ||
+        last.resultHash !== last.inputHash))) throw new Error("No verifiable terminal model selection receipt.");
+    return { verified: true, event: last, mode: "verify-recorded-only" };
+  }
   async run<T>(id: string, input: unknown, effect: (context: { actionId: string; signal: AbortSignal; assertAuthority: () => void }) => Promise<T>,
      options: { observe?: boolean; forbidRetention?: boolean; configuredMetadata?: boolean;
        connector?: { review: string; current: () => boolean; outcome?: (value: T) => Record<string, unknown> } } = {}): Promise<{ value: T; event: Event }> {
     const skill = SKILLS.find(s => s.id === id);
-    if (!skill) throw new Error("Unregistered skill cannot execute.");
+    if (!skill || id === LOCAL_MODEL_ACTION) throw new Error("Unregistered skill cannot execute through this path.");
     if (CONNECTOR_SKILLS.includes(id) !== !!options.connector) throw new Error("Exact native connector review is required.");
     if (options.observe && skill.risk !== "read-only") throw new Error("Standing observation authority is read-only.");
     if (options.configuredMetadata && !["receipt.relay", "agent.heartbeat"].includes(id)) throw new Error("Configured metadata authority cannot run other skills.");
@@ -251,6 +337,8 @@ export class SkillGovernance {
     const inputHash = sha256(serialized), runtimeHash = await this.options.runtimeHash();
     if (this.currentRuntime && this.currentRuntime !== runtimeHash) throw new Error("Loaded native runtime changed; restart and qualify the exact artifact.");
     this.currentRuntime = runtimeHash;
+    const chatMeta = id === "local.chat" && frozen.modelScope ? { modelScope: frozen.modelScope,
+      actor: "installation-operator", policyVersion: skill.version, advisory: true } : {};
     const common = { actionId: jobId, skillId: id, skillHash: skill.hash, runtimeHash, inputHash };
     const revision = (history: Event[]) => history.filter(r => r.phase === "control" &&
       (r.meta?.control === "paused" || r.meta?.skillId === id)).at(-1)?.seq ?? 0;
@@ -259,18 +347,19 @@ export class SkillGovernance {
       (revision(rows) === policyRevision && options.connector.current());
     let policy = this.policy(initial);
     if (policy.paused || policy.disabled.has(id)) {
-      await this.append({ ...common, phase: "denied", retained: false, meta: { reason: "paused-or-revoked" } });
+      await this.append({ ...common, phase: "denied", retained: false, meta: { ...chatMeta, reason: "paused-or-revoked" } });
       throw new Error(`Action denied: agent paused or skill revoked.${options.connector ? ` Local receipt: ${jobId}` : ""}`);
     }
     const admittedAt = this.now();
     const approval = options.observe || options.configuredMetadata ? "hash-only" : await this.options.authorize(id,
       { inputHash, byteCount: Buffer.byteLength(serialized), actionId: jobId,
-        ...(options.connector ? { connectorReview: options.connector.review } : {}) });
+        ...(options.connector ? { connectorReview: options.connector.review } : {}),
+        ...(id === "local.chat" && frozen.modelScope ? { scope: frozen.modelScope as ModelScope } : {}) });
     // Authority is rechecked after the native consent dialog, never inferred from renderer data.
     const afterApproval = await this.records();
     policy = this.policy(afterApproval);
     if (approval === "deny" || this.now() - admittedAt >= APPROVAL_WINDOW_MS || policy.paused || policy.disabled.has(id) || !current(afterApproval)) {
-      await this.append({ ...common, phase: "denied", retained: false, meta: { reason: "approval-denied-expired-or-revoked" } });
+      await this.append({ ...common, phase: "denied", retained: false, meta: { ...chatMeta, reason: "approval-denied-expired-or-revoked" } });
       throw new Error(options.connector ? `Connector approval was denied, expired, revoked or changed. Local receipt: ${jobId}`
         : "Action authorization was denied, expired or revoked.");
     }
@@ -293,7 +382,7 @@ export class SkillGovernance {
         await syncDirectory(this.options.root);
       }
       await this.append({ ...common, phase: "admitted", retained, ...(retained ? { expiresAt } : {}),
-         meta: { authority: options.observe ? "bounded-standing-read-only" : options.configuredMetadata ? "existing-opted-in-metadata-connection" : "native-explicit-consent", identity: "installation-operator",
+         meta: { ...chatMeta, authority: options.observe ? "bounded-standing-read-only" : options.configuredMetadata ? "existing-opted-in-metadata-connection" : "native-explicit-consent", identity: "installation-operator",
           replay: skill.replayMode, retentionMs: retained ? DAY : 0,
           ...(id === "local.chat" && typeof frozen.instruction === "string" ? { instructionHash: sha256(frozen.instruction) } : {}) } });
       const latestRows = await this.records(), latest = this.policy(latestRows);
@@ -319,7 +408,7 @@ export class SkillGovernance {
         });
       }
       const event = await this.append({ ...common, phase: controller.signal.aborted ? "interrupted" : "completed", resultHash, retained: custodyAvailable,
-         ...(custodyAvailable ? { expiresAt } : {}), meta: { effectsMayHaveOccurred: controller.signal.aborted,
+         ...(custodyAvailable ? { expiresAt } : {}), meta: { ...chatMeta, effectsMayHaveOccurred: controller.signal.aborted,
            ...(options.connector?.outcome ? { connectorOutcome: options.connector.outcome(value) } : {}),
           ...(id === "local.chat" && typeof (value as any)?.response === "string" ? { responseHash: sha256((value as any).response) } : {}) } });
       terminalWritten = true;
@@ -328,7 +417,7 @@ export class SkillGovernance {
     } catch (error) {
       // Error messages may contain prompts, source paths, credentials or model output.
       if (!terminalWritten) await this.append({ ...common, phase: controller.signal.aborted ? "interrupted" : "failed", retained,
-         ...(retained ? { expiresAt } : {}), meta: { errorHash: sha256(String(error)), effectsMayHaveOccurred: effectStarted } });
+         ...(retained ? { expiresAt } : {}), meta: { ...chatMeta, errorHash: sha256(String(error)), effectsMayHaveOccurred: effectStarted } });
       throw error;
     } finally { this.active.delete(jobId); }
   }
@@ -358,7 +447,7 @@ export class SkillGovernance {
     if (admission.skillId !== "local.chat" || rows.filter(r => r.actionId === id && r.phase !== "control").at(-1)?.phase !== "completed" ||
       typeof value.input?.instruction !== "string") throw new Error("Only completed retained local inference may be repeated.");
     if (admission.runtimeHash !== await this.options.runtimeHash()) throw new Error("Original native artifact changed; replay cannot silently substitute a different runtime.");
-    return { instruction: value.input.instruction as string, model: value.input.model as string,
+    return { instruction: value.input.instruction as string, model: value.input.model as string, modelScope: value.input.modelScope as ModelScope | undefined,
       approvedModel: value.input.approvedModel as string | null, sourceActionId: id };
   }
   async deleteReplay(id: string) {

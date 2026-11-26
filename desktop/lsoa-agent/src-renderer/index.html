@@ -15,7 +15,7 @@
     <main class="shell">
       <header class="topbar">
         <div class="brand">
-          <div class="brand-mark">GP</div>
+          <img class="brand-mark" src="./jacob-icon.png" alt="" width="52" height="52" />
           <div>
             <p class="eyebrow">GUARDIAN POSSE</p>
             <h1>Jacob</h1>
@@ -36,16 +36,29 @@
 
       <div id="dashboard-view">
       <section class="dashboard-hero" aria-labelledby="dashboard-heading">
-        <p class="eyebrow">GUARDIAN POSSE · LOCAL DESKTOP AGENT</p>
-        <h2 id="dashboard-heading" tabindex="-1">Your local workspace</h2>
-        <p>Ask Jacob, check your Hub connection, and see what was recorded. Connecting a Hub is optional.</p>
+        <p class="eyebrow">WELCOME BACK</p>
+        <h2 id="dashboard-heading" tabindex="-1">Hi, I’m Jacob. Let’s get to work.</h2>
+        <p>I’m your private assistant on this Mac. Ask me a question, check a spreadsheet, or connect your Guardian Hub when you’re ready. Everything stays on your computer unless you choose otherwise.</p>
+      </section>
+
+      <section class="panel setup-guide" aria-labelledby="setup-heading">
+        <div class="panel-heading compact">
+          <div><p class="eyebrow">GETTING STARTED</p><h2 id="setup-heading">Four quick steps to get set up</h2></div>
+          <span id="setup-progress" class="chip" role="status">0 of 4 done</span>
+        </div>
+        <ol class="setup-steps" id="setup-steps">
+          <li data-step="model"><span class="step-mark" aria-hidden="true">1</span><div><strong>Get your local model ready</strong><p>Jacob thinks on this Mac. Start Ollama and pick a model.</p></div><a class="secondary-button" href="#tools">Open model settings</a></li>
+          <li data-step="chat"><span class="step-mark" aria-hidden="true">2</span><div><strong>Say hello to Jacob</strong><p>Ask a question or try “Create a checklist” below.</p></div><button class="secondary-button" type="button" data-focus="instruction">Start a chat</button></li>
+          <li data-step="sheet"><span class="step-mark" aria-hidden="true">3</span><div><strong>Try a spreadsheet</strong><p>Pick an Excel or CSV file. Jacob reads it privately, and the file never leaves your Mac.</p></div><a class="secondary-button" href="#tools">Choose a file</a></li>
+          <li data-step="hub"><span class="step-mark" aria-hidden="true">4</span><div><strong>Connect your Guardian Hub <em>(optional)</em></strong><p>Share a record of your chats with your team. Any team member can do this.</p></div><button class="secondary-button" type="button" data-focus="hub-url">Set up Hub</button></li>
+        </ol>
       </section>
 
       <section class="status-grid" aria-label="Agent status">
         <article class="status-card">
           <div class="status-heading"><span class="status-dot" id="ollama-dot"></span><span>Local model</span></div>
           <strong id="ollama-status">Checking Ollama…</strong>
-          <p id="ollama-detail">No data leaves this app by default.</p>
+          <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
         </article>
         <article class="status-card">
           <div class="status-heading"><span class="status-dot green"></span><span>Evidence chain</span></div>
@@ -64,15 +77,15 @@
           <div class="panel-heading">
             <div>
               <p class="eyebrow">LOCAL CHAT</p>
-              <h2>Ask Jacob</h2>
+              <h2>Ask Jacob anything</h2>
             </div>
             <span id="model-chip" class="chip">Checking model…</span>
           </div>
           <div id="conversation" class="conversation" aria-live="polite">
             <div class="welcome">
               <div class="welcome-icon">◈</div>
-              <h3>What are you working on?</h3>
-              <p>Ask a question or make a checklist with your local model.</p>
+              <h3>What can I help you with today?</h3>
+              <p>Verify an installed Ollama model first. Answers may use bounded local regulation excerpts and are advisory only; they cannot approve or execute another action.</p>
               <div class="suggestions">
                 <button type="button" data-prompt="Summarize what this local LSOA installation is ready to do.">Explain this installation</button>
                 <button type="button" data-prompt="Create a concise checklist for reviewing a new project locally.">Create a checklist</button>
@@ -81,7 +94,7 @@
           </div>
           <form id="chat-form" class="composer">
             <label class="sr-only" for="instruction">Instruction for local LSOA</label>
-            <textarea id="instruction" rows="2" placeholder="Ask Jacob a question…" required></textarea>
+            <textarea id="instruction" rows="2" placeholder="Ask your selected local model…" required></textarea>
             <div class="composer-footer">
               <span id="composer-note">Local Ollama only · no automatic cloud fallback</span>
               <button id="send-btn" class="primary-button" type="submit">Send <span>↗</span></button>
@@ -92,17 +105,17 @@
         <aside class="side-column">
           <section class="panel hub-panel" aria-labelledby="hub-heading">
             <div class="panel-heading compact">
-              <div><p class="eyebrow">OPTIONAL CONNECTION</p><h2 id="hub-heading">Guardian Hub</h2></div>
+              <div><p class="eyebrow">WHEN YOU’RE READY</p><h2 id="hub-heading">Connect your Guardian Hub</h2></div>
               <span class="hub-symbol" aria-hidden="true">⌁</span>
             </div>
-            <p class="panel-copy">Check the saved Hub without sharing receipts or changing settings.</p>
+            <p class="panel-copy">Want to see if your Hub is reachable? This quick check shares nothing and changes nothing.</p>
             <div class="overwatch-actions">
-              <button id="overwatch-hub-health" class="secondary-button" type="button" disabled>Check saved Hub health</button>
+              <button id="overwatch-hub-health" class="secondary-button" type="button" disabled>Check my Hub connection</button>
             </div>
-            <p id="overwatch-hub-health-result" class="form-message hub-result" role="status">Hub health has not been checked.</p>
+            <p id="overwatch-hub-health-result" class="form-message hub-result" role="status">Not checked yet. Press the button whenever you like.</p>
             <details class="hub-settings">
-              <summary>Hub connection settings</summary>
-              <p class="panel-copy">Connect to a Hub you control to sync completed chat receipts. This does not grant terminal or production access.</p>
+              <summary>Set up or change my Hub</summary>
+              <p class="panel-copy">Connect to your team’s Hub to keep a shared record of your chats. Any team member can connect. Admin access isn’t needed, and connecting never gives anyone control of this Mac.</p>
               <label for="hub-url">Hub API address</label>
               <input id="hub-url" type="url" placeholder="https://your-guardian-hub.example/api" aria-describedby="hub-url-help" />
               <p id="hub-url-help" class="privacy-note">Use the API address ending in /api, not the Hub website or Ollama address. Remote Hubs require HTTPS. HTTP is allowed only on this computer’s loopback.</p>
@@ -180,7 +193,7 @@
         </section>
           <section class="panel config-panel">
             <div class="panel-heading compact">
-              <div><p class="eyebrow">CONFIGURATION</p><h2>Machine status</h2></div>
+              <div><p class="eyebrow">BRING YOUR OWN MODEL</p><h2>Local Ollama model</h2></div>
               <span class="lock">⌾</span>
             </div>
             <dl class="details">
@@ -194,9 +207,16 @@
             <details class="privacy-note">
               <summary>Exact model tag and fingerprint</summary>
               <p>Tag: <code id="config-model-tag">—</code></p>
-              <p>Fingerprint: <code id="config-model-digest">—</code></p>
+              <p>Reported fingerprint: <code id="config-model-digest">—</code></p>
+              <p>Expected fingerprint: <code id="config-model-expected">—</code></p>
               <p>The sentence is a memory aid, not a unique ID. Approval and audit checks use the full fingerprint.</p>
             </details>
+            <label for="local-model-picker">Installed model</label>
+            <select id="local-model-picker" disabled><option value="">Refresh to check Ollama</option></select>
+            <p class="privacy-note" id="local-model-candidate"></p>
+            <button id="local-model-approve" class="text-button" type="button" disabled>Review and approve model</button>
+            <p id="local-model-message" class="form-message" role="status"></p>
+            <p class="privacy-note">Use Ollama with cloud features disabled. Jacob sends inference only to loopback and does not fall back to another provider.</p>
             <p class="privacy-note">Curated excerpts are local reference context, not complete or authoritative source text. Secret values stay in your local configuration file and are never sent to the renderer.</p>
           </section>
 
@@ -355,7 +375,7 @@
         <div class="panel-heading">
           <div>
             <p class="eyebrow">GOVERNED SKILLS · REPLAY CUSTODY</p>
-            <h2 id="governance-heading">Skill qualification and replay</h2>
+            <h2 id="governance-heading">Local Machine Governor</h2>
           </div>
           <span id="governance-state" class="chip" role="status">Not loaded</span>
         </div>
@@ -486,5 +506,6 @@
     <script src="./spreadsheet.js"></script>
     <script src="./workspace.js"></script>
     <script src="./connectors.js"></script>
+    <script src="./onboarding.js"></script>
   </body>
 </html>
