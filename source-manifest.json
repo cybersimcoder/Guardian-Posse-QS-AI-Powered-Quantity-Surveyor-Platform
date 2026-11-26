@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "2891e448dda314d9355312fbae3190dddaf16c11",
+  "workspaceCommit": "86e55b03727102fb73ab7aab58d117b8470a0321",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "774fa36b039a82acf692db0210603ccca691803501c3f290533f60cb97898e50",
+  "inventorySha256": "fbb99271745f6a31194539c63204f72e0f81a1ad3743958729aafb47f5f51a9a",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40579,6 +40579,12 @@
       "mode": "100644",
       "bytes": 7580,
       "sha256": "a096253e1f5d951ef4d4d652987ea9f0648508225137c56131b57b9f69210c2e"
+    },
+    {
+      "path": "docs/offline-edition/JACOB_PR_INTEGRATION.md",
+      "mode": "100644",
+      "bytes": 1881,
+      "sha256": "7893feecea111788fb3636b4761ac97d381242ad11d714f4b7ab292972cfd631"
     },
     {
       "path": "docs/offline-edition/LSOA_GOVERNANCE_CORPUS.md",
