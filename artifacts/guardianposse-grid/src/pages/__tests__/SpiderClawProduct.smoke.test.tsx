@@ -11,26 +11,28 @@ const renderProduct = () => {
 };
 
 describe("SpiderClaw Standalone product page", () => {
-  it("introduces the network agent and links to evaluation and limitations", () => {
+  it("introduces the network agent with capability-led copy and useful links", () => {
     renderProduct();
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/SpiderClaw Standalone.*Your Network Agent/i);
     for (const [label, id, heading] of [
-      ["View evaluation kit", "evaluation-kit", "Generic Linux Kit: Evaluation Only"],
-      ["Read limitations", "limitations", "Honest Disclosure & Limitations"],
+      ["View evaluation kit", "evaluation-kit", "Start Your Linux Evaluation"],
+      ["How it works", "limitations", "Your Team Stays in Control"],
     ]) {
       expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", `#${id}`);
       expect(document.getElementById(id)).toContainElement(screen.getByRole("heading", { name: heading }));
     }
   });
 
-  it("distinguishes the unsigned generic evaluation kit from the unavailable accepted Pi3 release", () => {
+  it("keeps evaluation status and signature requirements clear", () => {
     const page = renderProduct();
 
     expect(page).toMatch(/Unsigned Evaluation Kit/i);
-    expect(page).toMatch(/accepted native production release is not available/i);
-    expect(page).toMatch(/not accepted Pi3 media/i);
-    expect(page).toMatch(/same-location SHA-256 sidecar.*does not authenticate a publisher/i);
+    expect(page).toMatch(/Pi3 production acceptance is pending/i);
+    expect(page).toMatch(/Pi-role releases follow their own acceptance path/i);
+    expect(page).toMatch(/Publisher authenticity requires an independently trusted signature/i);
+    expect(page).toMatch(/this evaluation kit is supplied unsigned/i);
+    expect(page).not.toMatch(/No Compliance Claims|No Automatic Findings|Honest Disclosure & Limitations|Adaptability Hedge/i);
   });
 
   it("preserves all five physical-host diagnostic roles and their pinned read-only helper", () => {
@@ -39,22 +41,21 @@ describe("SpiderClaw Standalone product page", () => {
     for (const role of ["machub", "pi1", "pi2", "spiderclaw-pi", "c2edge"]) {
       expect(page).toContain(`--role ${role} --expected-commit 3443b37908335e0e350aa75eac9dcc24de3dbf38`);
     }
-    expect(page).toMatch(/GitHub authentication and repository authorization are required/i);
-    expect(page).toMatch(/helper derives its source root from its script location; it has no --source-root argument/i);
-    expect(page).toMatch(/Each report intentionally returns NOT_RELEASE_READY/i);
-    expect(page).toMatch(/signed-release\/hardware acceptance and agent-governance evidence blocked/i);
-    expect(page).toMatch(/exit code 2 is that gate, not a failed install/i);
-    expect(page).toMatch(/this public page's current edits are not represented by the pin/i);
+    expect(page).toMatch(/Authorized repository members/i);
+    expect(page).toMatch(/helper derives its source root from its script location/i);
+    expect(page).toMatch(/Reports return NOT_RELEASE_READY and exit code 2/i);
+    expect(page).toMatch(/separate signed-release, hardware and agent-governance acceptance/i);
+    expect(page).toMatch(/current page copy and signed runtime releases have separate provenance/i);
   });
 
   it("protects the current Pi1 identity and limits Pi2 to approved passive scope", () => {
     const page = renderProduct();
 
-    expect(page).toMatch(/do not run the legacy standalone Pi1 reinstall/i);
-    expect(page).toMatch(/may remove installed \/opt\/spiderclaw contents/i);
-    expect(page).toMatch(/active testing still requires current, scoped, time-bounded, technique-specific authorization/i);
-    expect(page).toMatch(/install-pentest-pi\.sh mutates the host and is not a dry-run/i);
-    expect(page).toMatch(/new, fresh, dedicated ARM64 SpiderClaw collector/i);
+    expect(page).toMatch(/Preserve Pi1’s Sovereign identity and installed \/opt\/spiderclaw state/i);
+    expect(page).toMatch(/legacy standalone reinstall can remove those files/i);
+    expect(page).toMatch(/active testing requires current, scoped, time-bounded, technique-specific authorization/i);
+    expect(page).toMatch(/install-pentest-pi\.sh as a host-changing installer/i);
+    expect(page).toMatch(/fresh dedicated ARM64 collector with its own credentials and qualified native release/i);
   });
 
   it("requires owner-bound actions, terminal receipts, and reviewed compliance mappings", () => {
@@ -64,7 +65,8 @@ describe("SpiderClaw Standalone product page", () => {
     expect(page).toMatch(/verified actor\/node identity, current bounded authority, applicable policy, and explicit human approval/i);
     expect(page).toMatch(/completed, denied, failed, expired, or interrupted/i);
     expect(page).toMatch(/versioned mapping basis and human review state/i);
-    expect(page).toMatch(/unsupported adapters.*remain visible as NOT_READY/i);
+    expect(page).toMatch(/Gaps in adapters, approved mappings, signatures or terminal receipts remain NOT_READY/i);
+    expect(page).toMatch(/authorized assessors make compliance, certification and ATO decisions/i);
   });
 
   it("offers the real kit and sidecar URLs with checksum-first, inspect-before-execute commands", () => {
@@ -93,7 +95,20 @@ describe("SpiderClaw Standalone product page", () => {
     expect(page).toContain("sudo ss -ltnp 'sport = :8080'");
     expect(page).toContain("sudo bash install-spiderclaw.sh --model llama3.2:3b");
     expect(page).toContain("sudo /opt/spiderclaw-package/current/runtime/service/servicectl.sh status");
-    expect(page).toMatch(/--verify-install is an installed-file check, not a readiness probe/i);
+    expect(page).toMatch(/--verify-install checks installed file integrity/i);
+    expect(page).toMatch(/service status command checks runtime health/i);
     expect(page).toMatch(/signed: false/i);
+  });
+
+  it("keeps detailed host guidance and commands collapsed by default", () => {
+    renderProduct();
+
+    for (const label of ["Host roles & operator guide", "Evaluation setup & commands"]) {
+      const summary = screen.getByText(label);
+      expect(summary.tagName).toBe("SUMMARY");
+      expect(summary.closest("details")).not.toHaveAttribute("open");
+    }
+    expect(screen.getByText("Local diagnostics. Clear evidence. Operator-led control.").closest("details")).toBeNull();
+    expect(screen.getByRole("link", { name: "Plan Your Deployment" }).closest("details")).toBeNull();
   });
 });

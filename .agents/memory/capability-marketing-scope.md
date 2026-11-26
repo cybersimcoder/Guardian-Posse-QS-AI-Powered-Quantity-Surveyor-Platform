@@ -3,6 +3,17 @@ name: Capability marketing scope
 description: Guardian Posse's application-development and offline AI service positioning.
 ---
 
+Keep SpiderClaw's standalone product copy short, useful and capability-led.
+Replace repeated “not this / not that” disclaimers with what customers can do;
+retain concise release status and actionable installation requirements.
+
+**Why:** The operator explicitly asked to promote what SpiderClaw does rather
+than lead with negative wording.
+
+**How to apply:** Put practical benefits first and detailed operator guidance
+behind expandable sections. Keep unsigned/evaluation status and human approval
+requirements accurate; changing tone never expands product authority.
+
 Describe this offering as **Custom Application Development**, including
 purpose-built calculators and technical tools. Do not market Guardian Posse as
 providing project controls services.
