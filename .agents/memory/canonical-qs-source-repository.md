@@ -289,3 +289,15 @@ a review branch must never be presented as successful master qualification.
 and do not merge either without authorization. After the prerequisite lands,
 reconcile/retarget to master, refresh affected byte bindings and rerun the
 protected checks on the resulting exact commit before considering promotion.
+
+Sparse review checkouts must include the documents and source-register entries
+declared by desktop test manifests, even when those paths are outside the
+production source-export policy.
+
+**Why:** Desktop source-review and grounding checks can reference historical
+documents and research registers that are intentionally not exported. Missing
+checkout files caused fixture failures despite unchanged canonical bytes.
+
+**How to apply:** Materialize the manifests' referenced paths before running the
+complete desktop suite. Do not broaden export eligibility or weaken provenance
+tests just to compensate for a sparse checkout.
