@@ -1,6 +1,23 @@
-import { PiEnclave, PiCalculatorBridge } from "@workspace/kojie-tools/pi-pages";
+import { PentestPi, PiEnclave, PiCalculatorBridge } from "@workspace/kojie-tools/pi-pages";
 import { hubAuth } from "@/lib/hub-auth-mode";
+import { useAuth } from "@/lib/authContext";
+import { getApiBase } from "@/lib/api";
 import { Link } from "wouter";
+import { useRef } from "react";
+
+export function HubPentestPi() {
+  const auth = useAuth();
+  const identity = `${auth.authSource ?? ""}:${auth.userId ?? auth.userEmail ?? ""}:${auth.apiSessionEpoch ?? 0}`;
+  const lastReady = useRef<string | null>(null);
+  if (auth.isLoaded && auth.isSignedIn && auth.apiSessionStatus === "ready") lastReady.current = identity;
+  else if (!auth.isLoaded || !auth.isSignedIn || auth.apiSessionStatus === "error") lastReady.current = null;
+  return <PentestPi fleetApiBase={getApiBase()} fleetSession={{
+    identity,
+    ready: auth.isLoaded && auth.isSignedIn && (auth.apiSessionStatus === "ready" ||
+      (auth.apiSessionStatus === "loading" && lastReady.current === identity)),
+    getToken: auth.getApiToken ?? (async () => null),
+  }} />;
+}
 
 // Keep local platform identity separate from Clerk-owned fleet observations.
 // Enclave controls still require their existing enclave token/admin checks.
