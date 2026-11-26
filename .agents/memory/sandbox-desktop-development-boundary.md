@@ -7,6 +7,10 @@ The operator wants collaboration between the prototype sandbox and the
 VPN-connected desktop to establish a baseline and software development process
 in scope and in line with CMMC Level 2.
 
+The operator explicitly selected **non-CUI development only** for both sides.
+Do not treat the broader CMMC alignment goal as authorization to admit CUI or
+copy production credentials into this development relationship.
+
 **Why:** The goal is a controlled development relationship and reciprocal
 release evidence, not merely sending a deployment to another team. Previous
 production-versus-sandbox login problems make preserving identity and existing

@@ -5912,3 +5912,17 @@ mtime_ms = 1795628394305
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2db89f46-ebc7-459f-82ee-01f82428b36b/3e073e3a-5bbd-4f5d-911b-5cd73cec8380"
 storage_version_token = "1795628431621617"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "ceC2RHgCuJ9KC7PAlPsyU"
+uri = "file://docs/offline-edition/SANDBOX_DESKTOP_NON_CUI_DEVELOPMENT.md"
+type = "text"
+title = "Non-CUI Sandbox–Desktop Development Baseline"
+description = "Recorded development scope, identity boundaries, source review, QA, signing, reciprocal evidence and current connection gaps. This is a preparation record, not an accepted deployment or CMMC certification."
+logical_id = "401e3b7e-b918-40dc-8b31-8c7135ce51d8"
+content_hash = "sha256:9d30fca61f9775e5c4a1affeec5ee6656343d4a82f7325e482b0cf483f05f419"
+size = 9525
+mtime_ms = 1795651351270
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/401e3b7e-b918-40dc-8b31-8c7135ce51d8/8a7d6df4-b638-42a0-9e14-93caa3ef9398"
+storage_version_token = "1795651382103451"
+content_type = "text/markdown"
