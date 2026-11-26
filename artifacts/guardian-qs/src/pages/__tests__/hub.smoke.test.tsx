@@ -179,6 +179,8 @@ describe("Hub homepage — smoke", () => {
     expect(within(esp).getByText("Your team + Guardian Posse")).toBeTruthy();
     expect(within(esp).getByText("Shared responsibility")).toBeTruthy();
     expect(within(esp).getByText("Assessment preparation")).toBeTruthy();
+    expect(within(esp).getByTestId("img-esp-jacob").querySelector("img")?.alt).toMatch(/evidence-review assistant/);
+    expect(within(esp).getByTestId("text-esp-jacob").textContent).toContain("Approved inputs. Human-reviewed findings.");
     expect(esp.querySelector("svg[aria-hidden='true']")).toBeTruthy();
     expect(within(esp).getByTestId("text-esp-scope").textContent).toContain("Assessment and certification remain independent.");
     const contact = within(esp).getByRole("link", { name: /Discuss your CMMC scope/ });

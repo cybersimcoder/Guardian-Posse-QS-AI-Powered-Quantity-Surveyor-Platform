@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { JacobCharacter } from "@workspace/brand-tokens/JacobCharacter";
 import "./CmmcEspPanel.css";
 
 interface CmmcEspPanelProps {
@@ -15,7 +16,8 @@ export function CmmcEspPanel({ contactHref }: CmmcEspPanelProps) {
       <p className="qs-esp-copy">Clear responsibilities. Organized evidence. Human-led readiness.</p>
 
       <figure className="qs-esp-figure">
-        <svg viewBox="0 0 320 150" className="qs-esp-svg" aria-hidden="true" focusable="false">
+        <div className="qs-esp-stage">
+        <svg viewBox="0 0 372 150" className="qs-esp-svg" aria-hidden="true" focusable="false">
           <defs>
             <linearGradient id="qs-esp-gold" x1="0" x2="1">
               <stop offset="0" stopColor="#f5d16c" stopOpacity=".25" />
@@ -48,12 +50,24 @@ export function CmmcEspPanel({ contactHref }: CmmcEspPanelProps) {
           <rect x="264" y="76" width="30" height="3" rx="1.5" className="qs-esp-ink" />
           <rect x="264" y="84" width="24" height="3" rx="1.5" className="qs-esp-ink" />
           <rect x="264" y="92" width="18" height="3" rx="1.5" className="qs-esp-ink" />
+          {/* Jacob reviewing the prepared evidence */}
+          <rect x="250" y="54" width="58" height="58" rx="6" className="qs-esp-review" />
+          <path d="M340 50 L306 72" className="qs-esp-sight" />
+          <path d="M340 50 L306 98" className="qs-esp-sight" />
         </svg>
+        <div className="qs-esp-jacob">
+          <JacobCharacter pose="introduce" size={64} shadow={false} alt="Jacob, the Guardian Posse evidence-review assistant, gesturing toward the prepared evidence folder" data-testid="img-esp-jacob" />
+        </div>
+        </div>
         <figcaption className="qs-esp-steps">
           <span>Your team + Guardian Posse</span>
           <span>Shared responsibility</span>
           <span>Assessment preparation</span>
         </figcaption>
+        <p className="qs-esp-jacob-note" data-testid="text-esp-jacob">
+          <span className="qs-esp-jacob-label">Jacob · Evidence-review assistance</span>
+          <span>Approved inputs. Human-reviewed findings.</span>
+        </p>
       </figure>
 
       <a

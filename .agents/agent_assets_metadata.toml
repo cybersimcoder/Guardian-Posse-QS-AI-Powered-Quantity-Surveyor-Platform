@@ -5940,3 +5940,17 @@ mtime_ms = 1795664224827
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/82a581e0-6b1f-4995-9a37-8f49450d9983/26163af9-deb5-4da7-951a-ad953d5caeff"
 storage_version_token = "1795664264962668"
 content_type = "image/png"
+
+[[outputs]]
+id = "nkkvfIz_u_WKUsuHpeb6b"
+uri = "file://generated-artifacts/jacob-character/jacob-nuclear-transparent.png"
+type = "image"
+title = "Nuclear Jacob — Guardian Posse work vest"
+description = "The same Jacob character in yellow nuclear-workwear colors and a Guardian Posse vest. Integrated as a compact, offline-bundled image in the native app source; not a newly qualified desktop release."
+logical_id = "f5fed7d8-f38a-4dae-85f2-c81d4842be5d"
+content_hash = "sha256:5dcc5a840ca8987c79f7b665096235b77df392e1a4b9f9532d698915b5c68df5"
+size = 1561621
+mtime_ms = 1795665136575
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5fed7d8-f38a-4dae-85f2-c81d4842be5d/13decd6a-b3f4-4cdb-ae52-8ae2d0c5d00e"
+storage_version_token = "1795665363543288"
+content_type = "image/png"

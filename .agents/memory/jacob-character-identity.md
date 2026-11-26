@@ -18,3 +18,17 @@ Jacob's product surfaces. Preserve the distinction between a welcoming visual
 persona and actual device readiness, inference availability, execution
 permissions, assessor credentials, or compliance evidence. Do not let character
 copy imply capabilities that the underlying page does not provide.
+
+The native application's nuclear-workwear Jacob uses yellow/gold colors and a
+Guardian Posse vest while preserving the same approved character identity.
+His CMMC evidence-review presentation supports human review, not independent
+assessment or automatic authorization.
+
+**Why:** The operator requested this nuclear variant for the actual Jacob
+application, expressly conditional on protecting progress toward a baseline
+configuration.
+
+**How to apply:** Keep character changes presentation-only. Preserve native
+operational controls, source authority, installers, release pins and qualification
+records. A visual source update is still a new native build candidate; never
+claim it inherits exact-byte release or physical-device acceptance.

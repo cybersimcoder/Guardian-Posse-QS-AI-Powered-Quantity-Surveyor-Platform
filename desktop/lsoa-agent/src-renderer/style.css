@@ -24,7 +24,7 @@ button { cursor: pointer; }
 .topbar, .brand, .top-actions, .panel-heading, .status-heading, .composer-footer, .hub-actions, .evidence-actions, .footer { display: flex; align-items: center; }
 .topbar { justify-content: space-between; gap: 24px; margin-bottom: 30px; }
 .brand { gap: 14px; }
-.brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(99,230,178,.6); color: var(--green); letter-spacing: -.08em; font-weight: 800; font-size: 15px; box-shadow: 0 0 28px rgba(99,230,178,.12); }
+.brand-jacob { display: block; width: 30px; height: 54px; object-fit: contain; flex-shrink: 0; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 20px; letter-spacing: -.02em; }
 h2 { font-size: 18px; letter-spacing: -.02em; }
@@ -53,7 +53,7 @@ h3 { font-size: 19px; }
 .chip { color: var(--green); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; border-radius: 6px; }
 .conversation { flex: 1; min-height: 360px; padding: 34px 10px; overflow-y: auto; }
 .welcome { max-width: 540px; margin: 36px auto 0; text-align: center; }
-.welcome-icon { color: var(--green); font-size: 28px; margin-bottom: 18px; }
+.jacob-character { display: block; width: 120px; height: auto; max-width: 100%; margin: 0 auto 16px; }
 .welcome p { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 10px auto 22px; }
 .suggestions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
 .suggestions button { border: 1px solid var(--border); background: rgba(99,230,178,.04); color: var(--muted); border-radius: 7px; padding: 8px 10px; font-size: 11px; }
