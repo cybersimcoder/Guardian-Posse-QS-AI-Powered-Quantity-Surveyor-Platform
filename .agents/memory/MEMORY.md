@@ -20,6 +20,7 @@
 - [FPE-HARVEST-Pi governed demo boundary](fpe-harvest-pi-governed-demo.md) — demo controls are human-approved simulated state only; only fresh enrolled Ed25519 nodes qualify; evidence stays sanitized and advisory.
 - [Engineering hazards](engineering-hazards-index.md) — runtime/dependency quirks, PDF layout, source validation, Git filters, database serialization and structured AI output.
 - [Release and source promotion](release-engineering-index.md) — dependency upgrades, Git access, exact installer bytes, signatures and native qualification.
+- [Windows cloud signing](windows-cloud-signing.md) — operator selected Microsoft managed publisher signing; confirm Azure authority and charges without changing Google hosting.
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
 - [Historical GP family notes](family-notes-index.md) — topic pointers for Hub, Pi, RTOS, governance, codec, evidence, and security family decisions.
 - [MCP + ZEB public webhook routing](mcp-zeb-public-routing.md) — mount public HNS, MCP and Zapier routes before the unscoped protected router.
