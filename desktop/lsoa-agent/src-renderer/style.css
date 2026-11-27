@@ -25,6 +25,11 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 980px; background: radial-gradient(circle at 70% -20%, #153831 0, transparent 42%), var(--bg); color: var(--text); }
 button, textarea, input { font: inherit; }
+#chat-file-status { font-size: .8rem; line-height: 1.5; color: var(--muted); margin: 8px 0; }
+.chat-file-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
+.chat-file-row span { overflow-wrap: anywhere; min-width: 0; font-size: .85rem; }
+.chat-file-row button { flex-shrink: 0; }
+.composer-footer { flex-wrap: wrap; gap: 8px; }
 button { cursor: pointer; }
 .shell { width: min(1420px, 100%); margin: 0 auto; padding: 34px 42px 26px; }
 .topbar, .brand, .top-actions, .panel-heading, .status-heading, .composer-footer, .hub-actions, .evidence-actions, .footer { display: flex; align-items: center; }

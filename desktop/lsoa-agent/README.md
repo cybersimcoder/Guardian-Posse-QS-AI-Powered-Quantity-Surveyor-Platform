@@ -5,6 +5,35 @@ prepares for. It is separate from the Kojie Field Toolkit.
 
 ## Local Spreadsheet Workspace
 
+### Attach files directly to Jacob chat
+
+The chat composer's **Attach file** button opens the native OS picker. Select
+TXT, MD, CSV, TSV, JSON or LOG saved as UTF-8, or an XLSX workbook. Each selected
+file is read once into a session-memory snapshot. The composer shows its filename,
+source byte count and abbreviated SHA-256, with a **Remove** button. Ask a question
+and send; the selected snapshots are included in the same governed local-chat
+input, with the existing loopback-model and exact-model checks. Files stay selected
+for follow-up questions until removed, the window reloads or Jacob closes.
+Reattach a file to read changes made since selection.
+
+Limits: four files, 8 MiB per source, 48 KiB total extracted text, 8 KiB question,
+and 64 KiB encoded model input. Nothing is silently truncated. XLSX uses the same
+bounded worker described below, including populated cells, addresses, formulas
+and their stored values; formulas are **not** recalculated and stored values may
+be stale. Chat answers are interpretations, not verified calculations. PDF,
+Word, images, legacy XLS and macro-enabled workbooks are not supported by this
+attachment reader; export an approved excerpt to UTF-8 text or CSV instead.
+
+Selection does not send a prompt or activate watching/training. On Send, the
+existing native chat approval binds the exact composed input. Hash-only consent
+does not retain raw file contents in the ledger; choosing encrypted retention
+also retains that composed input under the existing time-limited replay policy.
+Original files are never copied into app storage or modified. Cloud receipt
+relay remains metadata-only. This change requires a new reviewed native build;
+it does not update an installed Windows app or approve a customer release.
+
+### Dedicated spreadsheet tools
+
 The native GUI accepts **.xlsx and .csv** through the OS file picker. Select a
 workbook, inspect its addressed preview, and select a sheet. Freeform questions
 use only the configured loopback Ollama model and a bounded cell extract; answers

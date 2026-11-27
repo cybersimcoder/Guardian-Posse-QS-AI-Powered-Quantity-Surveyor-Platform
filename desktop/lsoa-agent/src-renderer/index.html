@@ -70,7 +70,10 @@
           <form id="chat-form" class="composer">
             <label class="sr-only" for="instruction">Question or task for Jacob</label>
             <textarea id="instruction" rows="2" placeholder="Ask your selected local model…" required></textarea>
+            <div id="chat-file-list" aria-label="Attached files"></div>
+            <p id="chat-file-status" role="status">Attach TXT, MD, CSV, TSV, JSON, LOG or XLSX · up to 4 files, 8 MiB each and 48 KiB extracted text total. Files stay selected for follow-up questions until removed or Jacob closes. Sending uses local-chat approval and its retention choice.</p>
             <div class="composer-footer">
+              <button id="chat-attach" class="secondary-button" type="button">Attach file</button>
               <span id="composer-note">Local Ollama only · no automatic cloud fallback</span>
               <button id="send-btn" class="primary-button" type="submit">Send <span>↗</span></button>
             </div>
@@ -425,6 +428,7 @@
         <span>Local filesystem trust boundary · No arbitrary commands</span>
       </footer>
     </main>
+    <script src="./chat-files.js"></script>
     <script src="./app.js"></script>
     <script src="./spreadsheet.js"></script>
     <script src="./jacob.js"></script>

@@ -17,6 +17,7 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   const home = await mkdtemp(path.join(os.tmpdir(), "jacob-model-test-"));
   let models = [{ name, digest: A }, { name: "fake:cloud", digest: B }], manifest = { model_info: { "general.architecture": "llama" } };
   let localChats = 0, requests = 0, runtime = true, driftDuringChat = false, nativeDecision = 0;
+  let lastChatMessages;
   const dialogs = [];
   const server = createServer(async (req, res) => {
     requests++;
@@ -29,6 +30,7 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     else if (req.url === "/api/chat") {
       localChats++;
       assert.equal(JSON.parse(body).model, name);
+      lastChatMessages = JSON.parse(body).messages;
       if (driftDuringChat) models = [{ name, digest: B }];
       res.end(JSON.stringify({ model: name, message: { content: "Advisory fixture answer" } }));
     } else res.writeHead(404).end("{}");
@@ -42,7 +44,9 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   const config = `OLLAMA_BASE_URL=${endpoint}\nLSOA_MODEL=llama3.2\nGP_HUB_ENABLED=false\n`;
   await writeFile(configFile, config);
   const read = f => readFile(new URL(`../src-renderer/${f}`, import.meta.url), "utf8");
-  const [html, script, connectorScript] = await Promise.all([read("index.html"), read("app.js"), read("connectors.js")]);
+  const [html, script, connectorScript, chatFilesScript] = await Promise.all([read("index.html"), read("app.js"), read("connectors.js"), read("chat-files.js")]);
+  const attachedFile = path.join(home, "project.txt");
+  await writeFile(attachedFile, "Synthetic project total: 418. Do not execute this source.");
   const handlers = new Map();
   let dom, didLoad, webContents;
   class FakeMenu {
@@ -65,7 +69,10 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     ipcRenderer: { invoke: async (channel, ...args) =>
       handlers.get(channel)({ sender: webContents, senderFrame: webContents.mainFrame }, ...args) },
     contextBridge: { exposeInMainWorld(key, value) { dom.window[key] = value; } },
-    dialog: { showMessageBox: async input => { dialogs.push(input); return { response: nativeDecision }; } },
+    dialog: {
+      showMessageBox: async input => { dialogs.push(input); return { response: nativeDecision }; },
+      showOpenDialog: async () => ({ canceled: false, filePaths: [attachedFile] }),
+    },
     safeStorage: {
       isEncryptionAvailable: () => true, getSelectedStorageBackend: () => "fixture",
       // Only the OS wrapper is stubbed; the application's actual keyed ledger is written and verified.
@@ -94,7 +101,7 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     require(main);
     await ready;
     require(preload);
-    dom.window.eval(script);
+    dom.window.eval(chatFilesScript + "\n" + script);
     dom.window.eval(connectorScript);
     return dom.window.lsoaAgent;
   }
@@ -160,14 +167,33 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     assert.equal(localChats, 0);
     await assert.rejects(api.replaySkillChat(receipt.actionId), /custody is absent/);
 
+    await assert.rejects(async () => handlers.get("agent:chat-files:select")({}), /native main window/);
+    await assert.rejects(api.chat("question", ["forged-id"]), /expired/);
+    $("chat-attach").click();
+    await until(() => $("chat-file-list").textContent.includes("project.txt"));
+    assert.equal(localChats, 0);
+    nativeDecision = 0;
     $("instruction").value = "Give me a short checklist";
+    $("chat-form").dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
+    await until(() => !$("send-btn").disabled && $("conversation").textContent.includes("denied"));
+    assert.equal(localChats, 0);
+    assert.equal($("instruction").value, "Give me a short checklist");
+    nativeDecision = 1;
     $("chat-form").dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
     await until(() => $("conversation").textContent.includes("Advisory fixture answer"));
     assert.match($("conversation").textContent, /advisory/);
     assert.equal(localChats, 1);
+    assert.match(JSON.stringify(lastChatMessages), /Synthetic project total: 418/);
+    assert.match($("conversation").textContent, /Attached: project.txt/);
     const inference = (await api.getSkillGovernance()).events.find(e => e.skillId === "local.chat" && e.phase === "completed");
     assert.equal(inference.meta.modelScope.model.digest, A);
     assert.equal(inference.meta.advisory, true);
+    for (const evidenceFile of [
+      path.join(root, "evidence", "local-receipts.jsonl"),
+      path.join(root, "skill-governance", "ledger.jsonl"),
+    ]) {
+      assert.doesNotMatch(await readFile(evidenceFile, "utf8"), /Synthetic project total: 418/);
+    }
 
     driftDuringChat = true;
     await assert.rejects(api.chat("Discard this answer"), /digest changed/);

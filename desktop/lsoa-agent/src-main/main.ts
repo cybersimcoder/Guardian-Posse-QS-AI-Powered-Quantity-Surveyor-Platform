@@ -26,6 +26,8 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { SpreadsheetWorkspace } from "./spreadsheet";
+import { ChatAttachments, CHAT_FILE_EXTENSIONS } from "./chat-attachments";
+const chatAttachments = new ChatAttachments();
 import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
 import { v4ChainHash, v5PreSealFields } from "./receipt-chain";
 import { makeReceiptRelayEnvelope, queueLocalReceipts, relayQueuedReceipts, SerialReceiptQueue, type ReceiptRelayEnvelope } from "./receipt-sync";
@@ -1245,9 +1247,30 @@ function installIpcHandlers(): void {
   }));
   ipc.handle("agent:status", () => publicStatus());
   ipc.handle("agent:config", () => publicConfig());
-  ipc.handle("agent:chat", (_event, instruction: unknown) => {
+  const requireChatWindow = (event: Electron.IpcMainInvokeEvent) => {
+    if (!isConnectorWindow(event.sender, event.senderFrame, mainWindow?.webContents, connectorPage))
+      throw new Error("Chat files require Jacob's native main window.");
+  };
+  ipc.handle("agent:chat-files:select", async event => {
+    requireChatWindow(event);
+    const selected = await dialog.showOpenDialog(mainWindow!, {
+      title: "Attach a local file for Jacob",
+      buttonLabel: "Attach file",
+      properties: ["openFile"],
+      filters: [{ name: "Text and spreadsheets", extensions: CHAT_FILE_EXTENSIONS }],
+    });
+    if (selected.canceled || !selected.filePaths.length) return chatAttachments.list();
+    requireChatWindow(event);
+    return chatAttachments.add(selected.filePaths[0]);
+  });
+  ipc.handle("agent:chat-files:remove", (event, id: unknown) => {
+    requireChatWindow(event);
+    return chatAttachments.remove(id);
+  });
+  ipc.handle("agent:chat", (_event, instruction: unknown, attachmentIds: unknown = []) => {
+    requireChatWindow(_event);
     if (typeof instruction !== "string") throw new Error("Instruction must be text.");
-    return localChat(instruction);
+    return localChat(chatAttachments.compose(instruction, attachmentIds));
   });
   ipc.handle("agent:spreadsheet:status", () => spreadsheet.status());
   ipc.handle("agent:spreadsheet:clear", () => spreadsheet.clear());
@@ -1381,6 +1404,7 @@ function hardenRenderer(): void {
 }
 
 async function createWindow(): Promise<void> {
+  chatAttachments.clear();
   mainWindow = new BrowserWindow({
     width: 1320,
     height: 860,
@@ -1398,12 +1422,14 @@ async function createWindow(): Promise<void> {
     },
   });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  mainWindow.webContents.on("did-start-loading", () => chatAttachments.clear());
   mainWindow.webContents.on("will-navigate", (event, url) => {
     if (!url.startsWith("file:")) event.preventDefault();
   });
   await mainWindow.loadFile(path.join(__dirname, "renderer", "index.html"));
   if (process.env.LSOA_DEV === "1") mainWindow.webContents.openDevTools({ mode: "detach" });
   mainWindow.on("closed", () => {
+    chatAttachments.clear();
     connectors.stop();
     mainWindow = null;
   });

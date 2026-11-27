@@ -1,4 +1,4 @@
-/* global lsoaAgent */
+/* global lsoaAgent, chatFiles */
 
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value)
@@ -74,6 +74,7 @@ function addMessage(role, text, label = role === "user" ? "You" : "LSOA · local
 
 function setLoading(loading) {
   busy = loading;
+  chatFiles.setBusy(loading);
   $("send-btn").disabled = loading;
   $("send-btn").innerHTML = loading ? "Working…" : "Send <span>↗</span>";
 }
@@ -464,15 +465,17 @@ async function refresh() {
 
 async function send(event) {
   event.preventDefault();
-  if (busy) return;
+  if (busy || chatFiles.isPending()) return;
   const input = $("instruction");
   const instruction = input.value.trim();
   if (!instruction) return;
-  addMessage("user", instruction);
+  const attachmentIds = chatFiles.ids();
+  const attachmentNames = chatFiles.names();
+  addMessage("user", instruction, attachmentNames.length ? `Attached: ${attachmentNames.join(", ")}` : undefined);
   input.value = "";
   setLoading(true);
   try {
-    const result = await lsoaAgent.chat(instruction);
+    const result = await lsoaAgent.chat(instruction, attachmentIds);
     const model = result.modelScope?.model;
     addMessage("agent", result.response, model ? `Jacob · advisory · ${model.name} · SHA-256 ${model.digest}` : "Jacob · local advisory response", result.retrievedSources, result.regulationPack);
     $("composer-note").textContent = result.relayStatus === "delivered"
@@ -482,6 +485,7 @@ async function send(event) {
         : "Local receipt recorded · relay not queued";
     await refresh();
   } catch (error) {
+    if (!input.value) input.value = instruction;
     addMessage("error", error.message || "The local agent could not complete that request.", "LSOA · action blocked");
     void refresh();
   } finally {
