@@ -69,7 +69,7 @@ cp "$TEST_PS1" "$TMP_TEST"
 # Change the replacement RHS from "$Key=$Value" to "$Key=BROKEN_REPLACE_RHS"
 # inside the SYNC-MARKER region of the installer copy only.
 # Single-quoted sed: the shell does not expand $Key or $Value.
-sed -i 's/\$Key=\$Value/$Key=BROKEN_REPLACE_RHS/' "$TMP_WIN"
+sed -i 's/Set-InstallEnv \$EnvFile \$Key \$Value/Set-InstallEnv $EnvFile $Key "BROKEN_REPLACE_RHS"/' "$TMP_WIN"
 
 if ! diff \
     <(_extract_set_env_var_win "$TMP_WIN") \

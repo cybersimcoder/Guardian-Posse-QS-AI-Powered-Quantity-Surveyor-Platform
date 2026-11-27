@@ -1,7 +1,7 @@
 name: Hub installation workflow regressions
 on:
   pull_request:
-    paths: ["config/hub-installation-contract.json", "scripts/offline/**", "artifacts/guardian-qs/src/components/FullHubOperationsGuide.tsx", ".github/workflows/hub-installation-workflow.yml"]
+    paths: ["package.json", "scripts/workspace-preinstall.mjs", "config/hub-installation-contract.json", "config/hub-platform-guidance.json", "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md", "scripts/offline/**", "artifacts/guardian-qs/src/components/FullHubOperationsGuide.tsx", ".github/workflows/hub-installation-workflow.yml"]
   workflow_dispatch:
 jobs:
   regression:
@@ -20,3 +20,29 @@ jobs:
       - run: git diff --exit-code -- artifacts/guardianposse-grid/public/field-toolkit/
       - run: node --test scripts/offline/test-hub-agent-check.mjs
       - run: pnpm --filter @workspace/guardian-qs exec vitest run src/components/__tests__/FullHubInstallFlow.test.tsx src/components/__tests__/FullHubOperationsGuide.test.tsx
+  windows-installer-regressions:
+    name: Windows installer regressions (${{ matrix.shell }})
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Shared PowerShell helpers and safe fixture entry points
+        run: |
+          & .\scripts\offline\test-install-windows-pure.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Windows helper regression failed' }
+          & .\scripts\offline\test-install-windows-hub-env.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Hub configuration regression failed' }
+          & .\scripts\offline\test-install-windows.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Windows entry-point regression failed' }
+      - name: Database policy and release contract regressions
+        run: node --test scripts/offline/test-windows-install-database.mjs scripts/offline/test-windows-installer-contract.mjs

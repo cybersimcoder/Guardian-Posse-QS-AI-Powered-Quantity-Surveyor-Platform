@@ -1,5 +1,6 @@
 {pkgs}: {
   deps = [
+    pkgs.powershell
     pkgs.libreoffice
     pkgs.tailscale
     pkgs.poppler-utils

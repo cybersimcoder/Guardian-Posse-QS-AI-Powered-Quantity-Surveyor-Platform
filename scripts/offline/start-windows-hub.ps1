@@ -86,7 +86,8 @@ $hubPort  = Get-EnvVar "PORT"
 if ([string]::IsNullOrEmpty($hubPort)) { $hubPort = "8080" }
 $encPort  = Get-EnvVar "NUCLEUS_ENCODER_PORT"; if ([string]::IsNullOrEmpty($encPort)) { $encPort = "7340" }
 $decPort  = Get-EnvVar "NUCLEUS_DECODER_PORT"; if ([string]::IsNullOrEmpty($decPort)) { $decPort = "7341" }
-$gqsPort  = "5175"   # Guardian QS Vite dev server
+$gqsPort = Get-EnvVar "GUARDIAN_PORT"
+if ([string]::IsNullOrEmpty($gqsPort)) { $gqsPort = "5173" }
 
 # ── Detect LAN IP ─────────────────────────────────────────────────────────────
 # Must be the actual LAN IP so the status board shows URLs that Pi nodes and

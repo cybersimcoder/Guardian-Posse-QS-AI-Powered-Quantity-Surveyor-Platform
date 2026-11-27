@@ -255,6 +255,85 @@ OS policy. Preserve partial-install manifests and errors for scoped administrato
 recovery. A hung graceful drain stays incomplete; do not report a successful
 uninstall or use an unreviewed force command.
 
+### QS-07. Windows source-install safety and recovery
+
+**Scope:** the maintained `install-windows.ps1` and optional
+`install-windows-hub.ps1`, on an approved fresh Windows x64 target. Source fixes
+and mocked regressions do not qualify an installed Windows release.
+**Managed start/apply remains BLOCKED** by the separate application-shutdown gate.
+Do not substitute a legacy launcher to bypass it.
+
+1. **Approve source and host changes.** Use the exact independently reviewed
+   checkout, approved local execution policy, and an elevated native x64
+   PowerShell session. Record the commit, target, Windows/PowerShell versions,
+   existing services, intended database, free ports, and recovery plan. Preserve
+   working installations, customer data, Pi identities, keys and receipts.
+   Package installation can change machine-wide dependencies. The maintained
+   workspace requires the Node range and exact pnpm version in `package.json`;
+   incompatible existing tools are refused, not silently replaced. Missing
+   tools use an existing package manager or approved publisher-verified media.
+   Direct Ollama EXE download and downloaded Chocolatey bootstrap execution
+   are disabled. A missing pinned package is a stop, not a latest-version fallback.
+2. **Choose the database explicitly.** A supplied `-DbUrl` or existing
+   `.env.offline` target is preserved; it does not trigger unrelated local
+   PostgreSQL provisioning. Keep credentials out of command history and
+   shared output: configure a credential-bearing URL privately in the local
+   file, not in a pasted command. Without a target, local setup derives a TCP
+   URL with the explicit `-DbUser` role (default `postgres`) and asks for its
+   password without echo. Prefer a site-approved application role with only
+   required privileges; this installer does not invent or grant a role.
+   PostgreSQL vendor setup may display its own password/configuration dialog.
+   The obsolete `host=.` named-pipe assumption is refused. Remote URLs require
+   `sslmode=verify-full` and a trusted server certificate.
+3. **Approve schema mutation separately.** Default execution authenticates to
+   an already existing database without creating a database or applying schema.
+   For the approved fresh default database, the shared platform command above
+   uses `-ApplySchema -ConfirmDatabaseName guardian_posse_local`. A missing
+   database is created only for an auto-derived local target with that explicit
+   approval. For an existing/explicit target, provision the intended database
+   through its approved administration procedure first.
+   The exact application driver verifies database **and role** before schema
+   application. For a populated target, additionally supply `-DatabaseBackup`
+   with the nonempty local backup file and `-BackupVerified` only after a separate
+   recovery check. This is your attestation, not automated proof that the backup
+   can be restored. Review any schema prompts; there is no automatic force flag.
+4. **Preserve configuration and inspect results.** Connection failure leaves
+   the saved configuration unchanged. Writes preserve other settings, Unicode,
+   literal dollar signs, and line boundaries; duplicate managed keys and
+   read-only/reparse-point files are refused. Database URLs are withheld from
+   installer output. `.env.offline` access is restricted to the installation
+   account, SYSTEM and Administrators. An existing session secret is retained;
+   one is generated only when absent. Keep using the same installation account.
+   The exact configured model tag is checked, not just its model-family name.
+   `-NoModelPull` leaves missing-model readiness visible.
+5. **Treat optional Hub networking as a separate change.** Native Git for
+   Windows Bash is required for governed-manifest provisioning. The Hub
+   installer defaults to `HOST=127.0.0.1` and adds no inbound exceptions.
+   For an approved LAN candidate, use `-EnableLanAccess` and an assigned
+   private `-HubIp` when address selection is ambiguous. `-ExposeUi` separately
+   permits the configured UI port. Only LocalSubnet on Private/Domain profiles
+   is allowed; Ollama and Nucleus stay without inbound exceptions. Identifiable
+   older broad installer rules are disabled; unrelated or ambiguous rules are
+   not taken over. Explicit `-HubPort` updates `PORT`, the advertised address
+   and firewall together; omission preserves the configured port. `-NoHubInfo`
+   deliberately preserves the existing connection-info file; its addresses may
+   then be stale and must not be handed to a Pi as current. This does not enroll
+   nodes, grant execution authority or qualify Windows startup.
+6. **Handle failure without destructive retry.** Any failed external command
+   stops installation. Packages or a newly created database from earlier steps
+   may remain; no automatic uninstall, database deletion or schema rollback is
+   attempted. A schema failure may have partially applied changes: preserve its
+   output and use the approved database recovery procedure, not a source-only
+   rollback. `-UpdateUrl`/`-Repair` requires an explicit replacement `-DbUrl`,
+   already installed dependencies and a successful read-only application
+   connection before updating that one key; it never guesses away credentials.
+7. **Retain evidence honestly.** Successful preparation writes a BOM-free,
+   verified **NOT_READY** receipt. Hashes record integrity, not publisher
+   signatures. Retain exact source/tool identities and sanitized failures.
+   Windows-native package installation, authentication, ACL/firewall behavior,
+   physical restart, every product workflow and full application teardown still
+   require witnessed target acceptance before release approval.
+
 ## Start here — one manual, three levels
 
 This is the single operator starting point for the delivered Mac Hub and its

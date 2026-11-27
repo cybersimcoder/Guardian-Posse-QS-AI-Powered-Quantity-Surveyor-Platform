@@ -2,7 +2,7 @@
   "windows": {
     "title": "Windows · PowerShell 5.1+",
     "summary": "Windows is a separate source-install path, not an equivalent qualified Mac full-platform release. Use a complete, reviewed checkout of the canonical protected master. Approve its full commit and GitHub checks separately; a branch query is not source approval.",
-    "prerequisites": "Set $env:GP_SOURCE_ROOT to the verified absolute checkout path in this PowerShell session. Paths containing spaces are supported by Join-Path and the call operator. Do not paste Bash ${VAR:?} syntax into PowerShell. Base installation requires elevated PowerShell and can provision machine-wide dependencies, database/schema and local configuration; it is for an approved fresh target only. Check Node.js 22+ and pnpm 10.26.1 for current Hub builds, PostgreSQL client/service and Ollama/model availability. The older base installer checks Node 20+ only; passing that check is not current full-Hub qualification.",
+    "prerequisites": "Set $env:GP_SOURCE_ROOT to the verified absolute checkout path in this PowerShell session. Paths containing spaces are supported by Join-Path and the call operator. Native x64 Windows PowerShell 5.1+ is required. Approve machine-wide dependency changes on a fresh target. The installer enforces package.json's Node and exact pnpm policy, uses an existing winget/Chocolatey or approved vendor media, and never bootstraps a downloaded script or direct EXE. Configure PostgreSQL credentials locally; confirm the exact target before any schema application. See QS-07 in the operator manual for backups, repair and network opt-in.",
     "steps": [
       {
         "label": "Read-only source and tool inspection",
@@ -11,8 +11,8 @@
       },
       {
         "label": "Fresh base installation · changes host",
-        "command": "if ([string]::IsNullOrWhiteSpace($env:GP_SOURCE_ROOT)) { throw 'Set GP_SOURCE_ROOT to the verified absolute checkout path' }\n& powershell.exe -NoProfile -File (Join-Path $env:GP_SOURCE_ROOT 'scripts\\offline\\install-windows.ps1')\nif ($LASTEXITCODE -ne 0) { throw 'Base installation failed; preserve state and inspect locally' }",
-        "note": "Review the script and approve native administrator prompts and dependency downloads first. No ExecutionPolicy Bypass is prescribed; use the approved local execution policy. Do not rerun this to repair an existing Hub."
+        "command": "if ([string]::IsNullOrWhiteSpace($env:GP_SOURCE_ROOT)) { throw 'Set GP_SOURCE_ROOT to the verified absolute checkout path' }\n& powershell.exe -NoProfile -File (Join-Path $env:GP_SOURCE_ROOT 'scripts\\offline\\install-windows.ps1') -ApplySchema -ConfirmDatabaseName guardian_posse_local\nif ($LASTEXITCODE -ne 0) { throw 'Base installation failed; preserve state and inspect locally' }",
+        "note": "This command explicitly authorizes schema setup only for guardian_posse_local; use it only when that is your approved target. The local PostgreSQL password is entered without echo. An existing populated database additionally requires a nonempty backup file and -BackupVerified recovery attestation. Without -ApplySchema the installer only verifies an existing database; it does not create one. Dependencies use a frozen lockfile. No ExecutionPolicy Bypass is prescribed. Read QS-07 before running; setup success remains NOT_READY."
       },
       {
         "label": "Prebuilt frontend preparation · build only",
@@ -26,7 +26,7 @@
       }
     ],
     "update": "Windows update: no qualified full-platform automatic update/cutover is offered here. Stage a separately reviewed candidate, record exact source/build identity, retain a tested database restore and preserved keys/evidence, then obtain a platform-specific owner-approved cutover and recovery procedure. Do not use the Mac --migrate-from flags on Windows or copy build output over the working install.",
-    "limitations": "install-windows-hub.ps1 is an optional, separately authorized network/role mutation after base setup: it writes HOST=0.0.0.0, Hub settings and normally hub-info.env. It is not a required harmless preparation step. Legacy start-windows-hub.ps1 and start-windows.ps1 are not an escape from managed gates or equivalent full-platform supervision; preserve commissioned legacy controls. Their -Managed switches delegate to the blocked controller. No cold disconnected Windows installer, autostart, all-app coverage or native acceptance is established by this page."
+    "limitations": "install-windows-hub.ps1 is an optional, separately authorized role/configuration change after base setup; native Git Bash is required for manifest provisioning. Default HOST is loopback with no new inbound rules. Explicit -EnableLanAccess selects an assigned private IPv4 address and restricts the API to LocalSubnet on Private/Domain profiles; -ExposeUi separately adds the configured UI port. Ollama/Nucleus receive no inbound exception, and identifiable legacy broad rules are disabled. The configured PORT, advertised URL and firewall port are reconciled. Legacy startup is not an escape from managed gates or equivalent full-platform supervision; preserve commissioned controls. No cold disconnected installation, autostart, all-app coverage or native acceptance is established."
   },
   "linux": {
     "title": "Linux · Bash",

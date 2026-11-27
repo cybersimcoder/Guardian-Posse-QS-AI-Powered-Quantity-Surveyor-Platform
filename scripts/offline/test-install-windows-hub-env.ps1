@@ -56,48 +56,30 @@ function AssertNotContains([string]$text, [string]$pattern, [string]$label) {
     else { Fail $label; Write-Host "       unexpected: $pattern" -ForegroundColor DarkGray }
 }
 
-# ── Replicated functions from install-windows-hub.ps1 ────────────────────────
+# Exercise the maintained shared writer instead of a copied implementation.
+. (Join-Path $PSScriptRoot "windows-install-common.ps1")
+# ── Delegating wrappers from install-windows-hub.ps1 ────────────────────────
 # SYNC-MARKER-BEGIN: windows-hub-env-fns
 # (Keep identical to install-windows-hub.ps1 Set-EnvVar / Get-EnvVar)
 
 function Get-HubEnvVar([string]$Key, [string]$EnvFile) {
-    if (-not (Test-Path $EnvFile)) { return "" }
-    $content = Get-Content $EnvFile -Raw -ErrorAction SilentlyContinue
-    if ($null -eq $content) { return "" }
-    if ($content -match "(?m)^${Key}=`"?([^`"`n]+)`"?") { return $Matches[1] }
-    if ($content -match "(?m)^${Key}=(.*)$")             { return $Matches[1].Trim('"') }
-    return ""
+    return Get-InstallEnv $EnvFile $Key
 }
 
 function Set-HubEnvVar([string]$Key, [string]$Value, [string]$EnvFile) {
-    if (Test-Path $EnvFile) {
-        $fi = Get-Item $EnvFile
-        if ($fi.IsReadOnly) {
-            throw "READ_ONLY: .env.offline is read-only and cannot be updated."
-        }
-        $content = Get-Content $EnvFile -Raw -ErrorAction SilentlyContinue
-        if ($null -eq $content) { $content = "" }
-        if ($content -match "(?m)^${Key}=") {
-            $content = $content -replace "(?m)^${Key}=.*", "${Key}=${Value}"
-            Set-Content -Path $EnvFile -Value $content.TrimEnd() -NoNewline -Encoding UTF8
-        } else {
-            Add-Content -Path $EnvFile -Value "${Key}=${Value}" -Encoding UTF8
-        }
-    } else {
-        Add-Content -Path $EnvFile -Value "${Key}=${Value}" -Encoding UTF8
-    }
+    Set-InstallEnv $EnvFile $Key $Value
 }
 
 # The hub keys written by install-windows-hub.ps1 step 2
 # SYNC-MARKER: hub-keys-update (mirror of install-mac-hub.sh hub-keys-update; keep identical)
 $HUB_KEYS = [ordered]@{
-    "HOST"                  = "0.0.0.0"
+    "HOST"                  = "127.0.0.1"
     "NODE_ROLE"             = "hub"
     "PI_HUB_MODE"           = "1"
     "NUCLEUS_HUB"           = "1"
     "AI_PROVIDER_DEFAULT"   = "local"
-    "NUCLEUS_ENCODER_URL"   = "http://localhost:7340"
-    "NUCLEUS_DECODER_URL"   = "http://localhost:7341"
+    "NUCLEUS_ENCODER_URL"   = "http://127.0.0.1:7340"
+    "NUCLEUS_DECODER_URL"   = "http://127.0.0.1:7341"
 }
 # SYNC-MARKER-END: windows-hub-env-fns
 
@@ -133,11 +115,11 @@ foreach ($kv in $HUB_KEYS.GetEnumerator()) {
 }
 
 $lines2 = Get-Content $env2
-$nodeRoleCount = ($lines2 | Where-Object { $_ -match "^NODE_ROLE=" }).Count
+$nodeRoleCount = @($lines2 | Where-Object { $_ -match "^NODE_ROLE=" }).Count
 if ($nodeRoleCount -eq 1) { Pass "H2: NODE_ROLE not duplicated on idempotent re-write (count=1)" }
 else { Fail "H2: NODE_ROLE not duplicated on idempotent re-write (count=$nodeRoleCount)" }
 
-$hostCount = ($lines2 | Where-Object { $_ -match "^HOST=" }).Count
+$hostCount = @($lines2 | Where-Object { $_ -match "^HOST=" }).Count
 if ($hostCount -eq 1) { Pass "H2: HOST not duplicated on idempotent re-write (count=1)" }
 else { Fail "H2: HOST not duplicated on idempotent re-write (count=$hostCount)" }
 
@@ -176,7 +158,7 @@ Set-HubEnvVar -Key "NODE_ROLE" -Value "hub" -EnvFile $env5
 Set-HubEnvVar -Key "HOST"      -Value "0.0.0.0" -EnvFile $env5
 
 $c5 = Get-Content $env5 -Raw
-if (($c5 -split "`n" | Where-Object { $_ -match "^NODE_ROLE=" }).Count -eq 1) {
+if (@($c5 -split "`n" | Where-Object { $_ -match "^NODE_ROLE=" }).Count -eq 1) {
     Pass "H5: Set-HubEnvVar replaces existing key (no duplicate NODE_ROLE)"
 } else { Fail "H5: Set-HubEnvVar replaces existing key (no duplicate NODE_ROLE)" }
 if ($c5 -match "(?m)^NODE_ROLE=hub") { Pass "H5: NODE_ROLE updated to hub" }
