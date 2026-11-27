@@ -1,4 +1,5 @@
 appId: com.guardianposse.lsoa
+electronVersion: 43.8.1
 productName: Guardian Posse LSOA
 copyright: "Copyright (c) Guardian Posse"
 artifactName: "GuardianPosse-LSOA-${version}-mac-${arch}.${ext}"

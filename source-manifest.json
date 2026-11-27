@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "bfa183d2278eb4f6d33c83288e864bcaaf187b16",
+  "workspaceCommit": "5e00e27d8a10b280dc4095330ad74e307a65fc3d",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "1848cc2e1c2c391324a8df5ee469dc778eedb0161b31b2b7b84ec3e57b2c55cd",
+  "inventorySha256": "c1fe2b23f6ab8e3b046b09a6e56220268e9e0a02651b540948e39440e1810af1",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -39929,8 +39929,8 @@
     {
       "path": "desktop/lsoa-agent/electron-builder.yml",
       "mode": "100644",
-      "bytes": 2415,
-      "sha256": "f9f476a55ab4ced10f1ad96b7607a4a9c5dfc12c3465d8d21c4daced57e59e54"
+      "bytes": 2439,
+      "sha256": "25c29a7939dfa6531324f3f191f47334ea016584e9d21a75cc29d55a0be51310"
     },
     {
       "path": "desktop/lsoa-agent/governance/connector-qualification.md",
