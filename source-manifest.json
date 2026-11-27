@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "61620f3fbe5faed1b87abf7a1e6de5db05d10696",
+  "workspaceCommit": "145a927fdb02c2212301da60043e08763f67f32d",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "fe9efe971717536ca42331baaef5a01caf28cb5f4e3745a80f5eaf880d819d8a",
+  "inventorySha256": "9eeff0a0b3ed4d0ddcf07244dfdd5dcf9f75897b102ff70624007f6c3a9e11c7",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40217,8 +40217,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/training.ts",
       "mode": "100644",
-      "bytes": 21201,
-      "sha256": "0c61a3552d07ac5a0402bb9b1b1d66de7702916226b47af9b6b8e720ae60a89c"
+      "bytes": 21235,
+      "sha256": "b30b2c21d773c8cccacb1893a2f718f28bcc9353f74be4598b2b7de0d0388a22"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
@@ -40319,8 +40319,8 @@
     {
       "path": "desktop/lsoa-agent/test/desktop-hardening.test.mjs",
       "mode": "100644",
-      "bytes": 16494,
-      "sha256": "31bbdb11e70f9c4c9ff4e251199736fd5f2edcb5e27b5a1e52fb66af1167602c"
+      "bytes": 16528,
+      "sha256": "2e556bc6dbb4a9a8850a2c441490c1a38def7b056a723805f6d4e85c045fb584"
     },
     {
       "path": "desktop/lsoa-agent/test/hub-connection.test.mjs",
@@ -40337,8 +40337,8 @@
     {
       "path": "desktop/lsoa-agent/test/model-approval.test.mjs",
       "mode": "100644",
-      "bytes": 9171,
-      "sha256": "e899e18a2ea9b4161a746979cf4cfcc3d2caa2a98b9d4572d1cbe3871a1bb60b"
+      "bytes": 9219,
+      "sha256": "b69acfa5a7bd03c5de7f48053a25aa3652fc92d0b8830c3795009e2293adfce6"
     },
     {
       "path": "desktop/lsoa-agent/test/model-display.test.mjs",
@@ -40511,8 +40511,8 @@
     {
       "path": "desktop/lsoa-agent/test/web-subject-grounding.test.mjs",
       "mode": "100644",
-      "bytes": 2310,
-      "sha256": "e5a450dff77b53d914a97c124c2d0a20f98732e63971795d8e53f16dedcbbe3c"
+      "bytes": 2358,
+      "sha256": "d47056a78d5d148e31889ff39b91ce900769aff6523754fb83fc396393b93331"
     },
     {
       "path": "desktop/lsoa-agent/test/workspace-navigation.test.mjs",
