@@ -46,3 +46,16 @@ does not meet the intended visual impact.
 Review proposed visual treatments separately from applying them to working
 interfaces; a request for a stronger brand is not approval of a specific mockup
 or permission to alter native releases.
+
+Jacob should lead the operator-facing brand, with SpiderClaw using the same
+constructive Guardian Posse voice: explain what the products do, give current
+status and offer the next useful action. Avoid repetitive negative framing.
+
+**Why:** The operator reaffirmed that Jacob should lead and asked that Jacob
+and SpiderClaw “are talking the same way” with a tone about “what we do,” before
+continuing toward production Mac media.
+
+**How to apply:** Keep material limitations, actual failures and approval
+requirements explicit, but explain each where relevant with a practical recovery
+or next step. Brand and prompt consistency never establish device readiness or
+authorize release promotion.

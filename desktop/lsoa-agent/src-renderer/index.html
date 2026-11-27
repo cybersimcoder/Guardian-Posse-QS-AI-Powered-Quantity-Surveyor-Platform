@@ -8,7 +8,7 @@
     />
     <meta name="color-scheme" content="dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Guardian Posse LSOA</title>
+    <title>Jacob · Guardian Posse</title>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -17,8 +17,8 @@
         <div class="brand">
           <img class="brand-jacob" src="./assets/jacob-nuclear.webp" width="396" height="700" alt="" aria-hidden="true" />
           <div>
-            <p class="eyebrow">GUARDIAN POSSE · JACOB</p>
-            <h1>Local Sovereign Operator Agent</h1>
+            <p class="eyebrow">GUARDIAN POSSE · LOCAL SOVEREIGN OPERATOR AGENT</p>
+            <h1>Jacob</h1>
           </div>
         </div>
         <div class="top-actions">
@@ -50,7 +50,7 @@
           <div class="panel-heading">
             <div>
               <p class="eyebrow">LOCAL OPERATOR CONSOLE</p>
-              <h2>Ask your local agent</h2>
+              <h2>Work with Jacob</h2>
             </div>
             <span id="model-chip" class="chip">Checking model…</span>
           </div>
@@ -58,16 +58,17 @@
             <div class="welcome">
               <img class="jacob-character" src="./assets/jacob-nuclear.webp" width="396" height="700" alt="Jacob in yellow nuclear workwear and a Guardian Posse vest" decoding="async" />
               <h3>Ask Jacob for local advice</h3>
-              <p>Verify an installed Ollama model first. Answers may use bounded local regulation excerpts and are advisory only; they cannot approve or execute another action.</p>
+              <p>Turn a project question into a practical checklist, explain local reference material, or review an approved SpiderClaw report. Select and verify your installed Ollama model to get started.</p>
+              <p class="privacy-note">Answers are advisory only; they cannot approve or execute another action. You review and approve each separate governed action.</p>
               <div class="suggestions">
                 <a class="secondary-button" href="#jacob-reporting">SpiderClaw network reports</a>
-                <button type="button" data-prompt="Summarize what this local LSOA installation is ready to do.">Explain this installation</button>
+                <button type="button" data-prompt="Summarize what this local Jacob installation supports. Separate documented capabilities from runtime status that still needs checking, and give the next useful step.">Explain this installation</button>
                 <button type="button" data-prompt="Create a concise checklist for reviewing a new project locally.">Create a checklist</button>
               </div>
             </div>
           </div>
           <form id="chat-form" class="composer">
-            <label class="sr-only" for="instruction">Instruction for local LSOA</label>
+            <label class="sr-only" for="instruction">Question or task for Jacob</label>
             <textarea id="instruction" rows="2" placeholder="Ask your selected local model…" required></textarea>
             <div class="composer-footer">
               <span id="composer-note">Local Ollama only · no automatic cloud fallback</span>
@@ -111,7 +112,7 @@
               <div><p class="eyebrow">OPTIONAL SYNC</p><h2>Guardian Hub</h2></div>
               <span class="hub-symbol">⌁</span>
             </div>
-            <p class="panel-copy">Register this local session and sync completed chat receipts to a Hub you control. This does not grant Replit, production, or terminal access.</p>
+            <p class="panel-copy">Connect Jacob to a Hub you control to register this session and sync completed chat receipts. Hub sync is optional; production and terminal actions keep their own approval requirements.</p>
             <label for="hub-url">Hub URL</label>
             <input id="hub-url" type="url" placeholder="https://your-guardian-hub.example/api" aria-describedby="hub-url-help" />
             <p id="hub-url-help" class="privacy-note">Use the API listener from the Hub configuration, ending in /api — not UI ports 5173/5176 or Ollama port 11434. On this same computer HTTP loopback is allowed; remote Hubs require HTTPS. An HTTP 500 can come from the server or a misrouted gateway: verify the saved API/upstream port and Hub logs/schema. Do not move a working listener or add Clerk keys to guess around it.</p>

@@ -1387,7 +1387,7 @@ async function createWindow(): Promise<void> {
     minWidth: 980,
     minHeight: 680,
     backgroundColor: "#08100f",
-    title: "Guardian Posse LSOA",
+    title: "Jacob · Guardian Posse",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -1407,6 +1407,14 @@ async function createWindow(): Promise<void> {
     connectors.stop();
     mainWindow = null;
   });
+}
+
+function reportStartupFailure() {
+  dialog.showErrorBox(
+    "Jacob needs a startup check",
+    "Startup did not finish. Open the bundled QuickStart for recovery steps, check local folder access and available disk space, then reopen Jacob. Keep your existing configuration and evidence; a reset or reinstall is not the first recovery step.",
+  );
+  app.quit();
 }
 
 const gotLock = app.requestSingleInstanceLock();
@@ -1442,10 +1450,10 @@ if (!gotLock) {
     void refreshHubConnection();
     const hubHeartbeat = setInterval(() => { void refreshHubConnection(); }, 60_000);
     hubHeartbeat.unref();
-    app.on("activate", async () => {
-      if (BrowserWindow.getAllWindows().length === 0) await createWindow();
+    app.on("activate", () => {
+      if (BrowserWindow.getAllWindows().length === 0) void createWindow().catch(reportStartupFailure);
     });
-  });
+  }).catch(reportStartupFailure);
   app.on("window-all-closed", () => {
     if (process.platform !== "darwin") app.quit();
   });

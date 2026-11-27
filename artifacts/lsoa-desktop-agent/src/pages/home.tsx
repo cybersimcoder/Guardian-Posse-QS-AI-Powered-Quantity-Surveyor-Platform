@@ -83,8 +83,8 @@ export default function Home() {
           Meet Jacob.<br /><span className="text-emerald-400">Your Sovereign Desktop Agent.</span>
         </h1>
         <p className="max-w-2xl text-lg leading-relaxed text-white/70">
-          Choose an Ollama model on your machine. Review its identity in Jacob, and verify the local receipt before relying on the selection.
-          Model answers stay advisory; the native governor decides whether a supported action may run.
+          Turn project questions into practical checklists, understand local reference material, and review approved SpiderClaw reports with your own Ollama model.
+          Jacob helps you prepare the next step; you review the model identity and approve supported actions through the native governor.
         </p>
         <nav aria-label="Jacob product links" className="mt-8 flex flex-wrap items-center gap-4">
           <Button asChild className="bg-emerald-400 font-semibold text-black hover:bg-emerald-300">
@@ -106,14 +106,14 @@ export default function Home() {
 
     <section id="readiness" className={`${section} border-b border-white/10`} aria-labelledby="readiness-heading">
       <p className={eyebrow}>DEVICE READINESS</p>
-      <h2 id="readiness-heading" className="text-3xl font-bold">This page does not inspect your device.</h2>
-      <p role="status" className="my-4 font-semibold text-amber-300">Unavailable — no device check</p>
-      <p className="max-w-3xl text-white/65">Implemented means present in native source; it does not mean released, installed or accepted on a physical target. Verified requires current evidence for the identified device and exact build. Older evidence is stale; a bootstrap or browser handoff alone is not readiness.</p>
+      <h2 id="readiness-heading" className="text-3xl font-bold">Check readiness in the desktop app.</h2>
+      <p role="status" className="my-4 font-semibold text-amber-300">Desktop check required · device status not inspected here</p>
+      <p className="max-w-3xl text-white/65">Open your approved Jacob build to review the local model, connection and receipts. This public page does not inspect your device. “Implemented” describes native source; “verified” requires current evidence for your device and exact build. Older evidence or a browser handoff alone does not establish readiness.</p>
     </section>
 
     <section id="capabilities" className={section} aria-labelledby="capabilities-heading">
       <p className={eyebrow}>CAPABILITY STATUS</p>
-      <h2 id="capabilities-heading" className="mb-6 text-3xl font-bold">What Jacob does, and what it does not</h2>
+      <h2 id="capabilities-heading" className="mb-6 text-3xl font-bold">What you can do with Jacob</h2>
       <div className="grid gap-4 md:grid-cols-2">
         {capabilities.map(({ name, status, detail }) => <article className={panel} key={name}>
           <p className="text-xs font-mono uppercase text-emerald-300">{status}</p>
@@ -126,7 +126,7 @@ export default function Home() {
     <section id="install" className={`${section} border-y border-white/10`} aria-labelledby="install-heading">
       <p className={eyebrow}>DESKTOP INSTALLATION</p>
       <h2 id="install-heading" className="mb-3 text-3xl font-bold">Install and verify Jacob on your desktop</h2>
-      <p className="mb-6 text-white/70">This page does not offer an approved Jacob desktop binary. Ask your software administrator for approved media, its checksum manifest and the release instructions. A checksum alone does not authenticate the publisher.</p>
+      <p className="mb-6 text-white/70">Start with your software administrator’s approved media, checksum manifest and release instructions. This page provides installation guidance rather than approved desktop-binary downloads. Confirm the publisher’s signing identity as well as the checksum before installing.</p>
       <div className="grid gap-4 md:grid-cols-3">
         {targets.map(({ name, detail }) => <article className={panel} key={name}>
           <h3 className="mb-2 font-semibold">{name}</h3><p className="text-sm leading-relaxed text-white/70">{detail}</p>

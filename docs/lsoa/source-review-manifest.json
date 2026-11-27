@@ -4,8 +4,8 @@
   "runtimeAdmission": false,
   "baselinePack": {
     "path": "desktop/lsoa-agent/regulations/regulation-pack.json",
-    "packVersion": "2026.2.0",
-    "packHash": "5349c67c2d7bf1c475b79308ec2a27c36338c54ade2f6900086aa98dd76c9a66",
+    "packVersion": "2026.2.1",
+    "packHash": "2666cd53fa686056c2f45f4dafd465db08ba12230a77908ec84dfbca8d724bd8",
     "sourceCount": 12
   },
   "candidates": [
