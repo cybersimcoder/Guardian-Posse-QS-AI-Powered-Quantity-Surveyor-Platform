@@ -1,0 +1,79 @@
+name: LSOA Windows installer QA
+
+on:
+  pull_request:
+    paths:
+      - "desktop/lsoa-agent/**"
+      - ".github/workflows/lsoa-windows-installer-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installer:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Desktop test suite on Windows
+        shell: pwsh
+        run: |
+          pnpm --filter @workspace/lsoa-agent run build
+          cd desktop/lsoa-agent
+          node --test test/*.test.mjs 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/windows-test-suite.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows test suite failed.' }
+      - name: Build Windows installer and ZIP
+        run: pnpm --filter @workspace/lsoa-agent run dist:win:installer
+      - name: Silent install, verify, uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $rel = 'desktop/lsoa-agent/release'
+          $setup = Get-Item "$rel/GuardianPosse-LSOA-*-win-x64-setup.exe"
+          $zip = Get-Item "$rel/GuardianPosse-LSOA-*-win-x64.zip"
+          $log = Join-Path $env:RUNNER_TEMP 'windows-installer-qa.txt'
+          function Log($m) { $m | Tee-Object -FilePath $log -Append }
+          Log "OS: $([Environment]::OSVersion.VersionString) user=$env:USERNAME (CI runner, synthetic data only)"
+          Log "Source: $env:GITHUB_SHA"
+          foreach ($f in @($setup, $zip)) {
+            Log ("SHA256 " + (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant() + "  " + $f.Name)
+            Log ("Authenticode " + $f.Name + ": " + (Get-AuthenticodeSignature $f.FullName).Status)
+          }
+          node desktop/lsoa-agent/scripts/check-windows-x64-package.mjs $zip.FullName 2>&1 | ForEach-Object { Log $_ }
+          $dir = Join-Path $env:RUNNER_TEMP 'lsoa-installed'
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S', "/D=$dir" -Wait -PassThru
+          Log "Install exit: $($p.ExitCode)"
+          $exe = Join-Path $dir 'Guardian Posse LSOA.exe'
+          if (-not (Test-Path $exe)) { throw 'Installed executable missing.' }
+          Log ("Installed exe: " + (Get-Item $exe).Length + " bytes; asar sha256 " + (Get-FileHash (Join-Path $dir 'resources/app.asar')).Hash.ToLowerInvariant())
+          $u = Join-Path $dir 'Uninstall Guardian Posse LSOA.exe'
+          if (-not (Test-Path $u)) { throw 'Uninstaller missing.' }
+          $q = Start-Process -FilePath $u -ArgumentList '/S' -Wait -PassThru
+          Start-Sleep -Seconds 5
+          Log "Uninstall exit: $($q.ExitCode); exe remains: $(Test-Path $exe)"
+          if (Test-Path $exe) { throw 'Uninstall left executable behind.' }
+          Log 'PASS silent install, payload check, uninstall (not a GUI or installed-app QA)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lsoa-windows-installer-qa
+          path: |
+            desktop/lsoa-agent/release/*-setup.exe
+            desktop/lsoa-agent/release/*-win-x64.zip
+            ${{ runner.temp }}/windows-test-suite.txt
+            ${{ runner.temp }}/windows-installer-qa.txt
+          if-no-files-found: error
+          retention-days: 14

@@ -56,7 +56,21 @@ win:
   target:
     - target: zip
       arch: [x64]
+    - target: nsis
+      arch: [x64]
   artifactName: "GuardianPosse-LSOA-${version}-win-${arch}.${ext}"
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  shortcutName: "Guardian Posse LSOA"
+  uninstallDisplayName: "Guardian Posse LSOA"
+  deleteAppDataOnUninstall: false
+  artifactName: "GuardianPosse-LSOA-${version}-win-${arch}-setup.${ext}"
 
 dmg:
   title: "Guardian Posse LSOA"
