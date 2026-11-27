@@ -38,7 +38,7 @@
       <section class="dashboard-hero" aria-labelledby="dashboard-heading">
         <p class="eyebrow">WELCOME BACK</p>
         <h2 id="dashboard-heading" tabindex="-1">Hi, I’m Jacob. Let’s get to work.</h2>
-        <p>I’m your private assistant on this Mac. Ask me a question, check a spreadsheet, or connect your Guardian Hub when you’re ready. Everything stays on your computer unless you choose otherwise.</p>
+        <p>I’m your private assistant on this computer. Ask me a question, check a spreadsheet, or connect your Guardian Hub when you’re ready. Everything stays on your computer unless you choose otherwise.</p>
       </section>
 
       <section class="panel setup-guide" aria-labelledby="setup-heading">
@@ -161,6 +161,17 @@
         <p class="privacy-note">Answers are not model training and are not an audit opinion. Check cited cells against the source file before relying on them.</p>
       </section>
 
+      <section class="panel next-steps" aria-labelledby="next-steps-heading">
+        <p class="eyebrow">WHAT NEXT</p>
+        <h2 id="next-steps-heading">A typical session</h2>
+        <ol class="panel-copy">
+          <li>Check the model chip above the chat says it is ready.</li>
+          <li>Ask Jacob a question, or choose a workbook above and ask about its cells.</li>
+          <li>Review the chat receipts below. Nothing leaves this device unless you connect a Hub.</li>
+          <li>Open <a href="#governance">Governance</a> to review governed actions, connectors and the Hub data path.</li>
+        </ol>
+      </section>
+
       <section class="panel evidence-panel">
         <div class="panel-heading">
           <div><p class="eyebrow">SAVED ON THIS DEVICE</p><h2>Chat receipts</h2></div>
@@ -201,22 +212,7 @@
               <div><dt>Mode</dt><dd>Dry run only</dd></div>
               <div><dt>Live delivery</dt><dd>Not enabled</dd></div>
             </dl>
-            <p class="panel-copy">Manage permissions and verify the authenticated local ledger in <a href="#tools">Operator tools</a>.</p>
-          </section>
-          <section class="panel" aria-labelledby="action-deck-heading">
-            <p class="eyebrow">ACTION DECK</p>
-            <h3 id="action-deck-heading">Preview a Slack notification</h3>
-            <p class="panel-copy">Review this fixed Zapier plan. No Slack channel, message, account, or credentials are needed.</p>
-            <dl class="deck-facts">
-              <div><dt>App</dt><dd>Slack</dd></div>
-              <div><dt>Proposed action</dt><dd>Send channel message</dd></div>
-            </dl>
-            <button id="slack-dry-run" class="primary-button" type="button" disabled>Approve and record dry run</button>
-            <p id="slack-dry-run-status" class="form-message hub-result" role="status">No dry run has been requested.</p>
-            <details class="hub-settings" id="slack-dry-run-receipt" hidden>
-              <summary>Technical receipt details</summary>
-              <p id="slack-dry-run-reference" class="panel-copy"></p>
-            </details>
+            <p class="panel-copy">Governed skills, the local ledger, connectors and the Hub data path are all on this page.</p>
           </section>
         </div>
       <section class="panel governance-panel" aria-labelledby="governance-heading">
@@ -292,6 +288,60 @@
         </div>
         <pre id="connector-mcp-result" class="sheet-answer" role="status"></pre>
         <p class="privacy-note">Explicit server only; no network discovery. Supports credentialless Streamable HTTP with JSON responses. Tool annotations and output are untrusted and never grant authority.</p>
+      </section>
+
+      <section class="panel nucleus-panel" aria-labelledby="nucleus-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">GOVERNED DATA INGRESS · LOCAL HUB</p>
+            <h2 id="nucleus-heading">Inside agent to outside Hub</h2>
+          </div>
+          <span id="nucleus-state" class="chip" role="status">Not connected</span>
+        </div>
+        <ol class="nucleus-flow">
+          <li>Inside agent: you point text or one file</li>
+          <li>Local Hub outside: receives only after your approval</li>
+          <li>Nucleus compression</li>
+          <li>GP_RTOS proof</li>
+          <li>PCM / VeriGate review</li>
+        </ol>
+        <p class="panel-copy">Nothing is sent automatically and no folder is watched. Data must be operator-approved UTF-8 up to 256 KiB. It is staged in private app memory with an expiry; the renderer sees only byte count and hash. The Hub retains compression output; this app keeps hash-only observations. This path is separate from the cloud receipt relay above.</p>
+        <div class="hub-endpoints">
+          <div><label for="nucleus-hub-url">Local Hub URL (loopback HTTP, /api)</label><input id="nucleus-hub-url" type="url" placeholder="http://127.0.0.1:PORT/api" /></div>
+          <div><label for="nucleus-gui-url">Local GUI URL (loopback HTTP)</label><input id="nucleus-gui-url" type="url" placeholder="http://127.0.0.1:PORT" /></div>
+        </div>
+        <div class="overwatch-actions">
+          <button id="nucleus-save" class="secondary-button" type="button">Save local endpoints</button>
+          <button id="nucleus-connect" class="secondary-button" type="button">Connect to local Hub</button>
+        </div>
+        <label for="nucleus-text" class="nucleus-label">Point text (will be staged, not sent)</label>
+        <textarea id="nucleus-text" rows="3" placeholder="Paste operator-approved text"></textarea>
+        <div class="overwatch-actions">
+          <button id="nucleus-point-text" class="secondary-button" type="button">Stage text</button>
+          <button id="nucleus-point-file" class="secondary-button" type="button">Choose file to stage</button>
+        </div>
+        <p id="nucleus-staged" class="overwatch-note">Nothing staged.</p>
+        <div class="overwatch-actions">
+          <button id="nucleus-run" class="primary-button" type="button" disabled>Approve and send to local Hub</button>
+        </div>
+        <p id="nucleus-message" class="form-message" role="status" aria-live="polite"></p>
+        <div class="overwatch-grid">
+          <div>
+            <h3>Hash-only journal</h3>
+            <p id="nucleus-journal-note" class="overwatch-note">Journal not read.</p>
+            <div id="nucleus-journal" class="overwatch-list"><div class="empty-evidence">No ingress records.</div></div>
+          </div>
+          <div>
+            <h3>Review in local GUI</h3>
+            <p class="overwatch-note">Opens fixed views only. Journal verification checks local metadata hash linkage, not issuer signatures or receiver admission. Receiver accepted: no. Production ready: no.</p>
+            <div class="overwatch-actions">
+              <button class="secondary-button" type="button" data-nucleus-view="gp_rtos">GP_RTOS proof</button>
+              <button class="secondary-button" type="button" data-nucleus-view="pcm">PCM</button>
+              <button class="secondary-button" type="button" data-nucleus-view="verigate">VeriGate</button>
+              <button class="secondary-button" type="button" data-nucleus-view="governance">Governance</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       </div>
@@ -379,7 +429,7 @@
       </div>
       <div id="training-view" hidden>
       <section class="dashboard-hero" aria-labelledby="lab-heading">
-        <p class="eyebrow">GUARDIAN POSSE · LOCAL MODEL LAB</p>
+        <p class="eyebrow">GUARDIAN POSSE · LOCAL MODEL LAB · MAC ONLY</p>
         <h2 id="lab-heading" tabindex="-1">Model lab</h2>
         <p>Prepare encrypted drafts or train an approved adapter on an Apple Silicon Mac. This does not change Jacob’s chat model.</p>
       </section>
@@ -428,64 +478,11 @@
       </div>
 
       <div id="tools-extra" hidden>
-      <section class="panel nucleus-panel" aria-labelledby="nucleus-heading">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">GOVERNED DATA INGRESS · LOCAL HUB</p>
-            <h2 id="nucleus-heading">Inside agent to outside Hub</h2>
-          </div>
-          <span id="nucleus-state" class="chip" role="status">Not connected</span>
-        </div>
-        <ol class="nucleus-flow">
-          <li>Inside agent: you point text or one file</li>
-          <li>Local Hub outside: receives only after your approval</li>
-          <li>Nucleus compression</li>
-          <li>GP_RTOS proof</li>
-          <li>PCM / VeriGate review</li>
-        </ol>
-        <p class="panel-copy">Nothing is sent automatically and no folder is watched. Data must be operator-approved UTF-8 up to 256 KiB. It is staged in private app memory with an expiry; the renderer sees only byte count and hash. The Hub retains compression output; this app keeps hash-only observations. This path is separate from the cloud receipt relay above.</p>
-        <div class="hub-endpoints">
-          <div><label for="nucleus-hub-url">Local Hub URL (loopback HTTP, /api)</label><input id="nucleus-hub-url" type="url" placeholder="http://127.0.0.1:PORT/api" /></div>
-          <div><label for="nucleus-gui-url">Local GUI URL (loopback HTTP)</label><input id="nucleus-gui-url" type="url" placeholder="http://127.0.0.1:PORT" /></div>
-        </div>
-        <div class="overwatch-actions">
-          <button id="nucleus-save" class="secondary-button" type="button">Save local endpoints</button>
-          <button id="nucleus-connect" class="secondary-button" type="button">Connect to local Hub</button>
-        </div>
-        <label for="nucleus-text" class="nucleus-label">Point text (will be staged, not sent)</label>
-        <textarea id="nucleus-text" rows="3" placeholder="Paste operator-approved text"></textarea>
-        <div class="overwatch-actions">
-          <button id="nucleus-point-text" class="secondary-button" type="button">Stage text</button>
-          <button id="nucleus-point-file" class="secondary-button" type="button">Choose file to stage</button>
-        </div>
-        <p id="nucleus-staged" class="overwatch-note">Nothing staged.</p>
-        <div class="overwatch-actions">
-          <button id="nucleus-run" class="primary-button" type="button" disabled>Approve and send to local Hub</button>
-        </div>
-        <p id="nucleus-message" class="form-message" role="status" aria-live="polite"></p>
-        <div class="overwatch-grid">
-          <div>
-            <h3>Hash-only journal</h3>
-            <p id="nucleus-journal-note" class="overwatch-note">Journal not read.</p>
-            <div id="nucleus-journal" class="overwatch-list"><div class="empty-evidence">No ingress records.</div></div>
-          </div>
-          <div>
-            <h3>Review in local GUI</h3>
-            <p class="overwatch-note">Opens fixed views only. Journal verification checks local metadata hash linkage, not issuer signatures or receiver admission. Receiver accepted: no. Production ready: no.</p>
-            <div class="overwatch-actions">
-              <button class="secondary-button" type="button" data-nucleus-view="gp_rtos">GP_RTOS proof</button>
-              <button class="secondary-button" type="button" data-nucleus-view="pcm">PCM</button>
-              <button class="secondary-button" type="button" data-nucleus-view="verigate">VeriGate</button>
-              <button class="secondary-button" type="button" data-nucleus-view="governance">Governance</button>
-            </div>
-          </div>
-        </div>
-      </section>
 
 
       <section class="panel recruiting-panel" aria-labelledby="recruiting-heading">
         <div class="panel-heading">
-          <div><p class="eyebrow">OFFLINE RECRUITING</p><h2 id="recruiting-heading">Run queued recruiting tasks</h2></div>
+          <div><p class="eyebrow">OFFLINE RECRUITING · MAC ONLY</p><h2 id="recruiting-heading">Run queued recruiting tasks</h2></div>
           <span id="recruiting-state" class="chip" role="status">Not loaded</span>
         </div>
         <p class="panel-copy">Tasks are queued in the local Guardian CRM. Enter the loopback API URL for this install, choose one task and run it explicitly. Results are saved for operator review in the CRM; nothing is sent or run automatically.</p>

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "418814ba4c22a6385fa13ee9117cc3e9f0670924",
+  "workspaceCommit": "92bee4ee730f62313426b3bd7d23d0fe78481cee",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "4271e1be387039db2de251ed3a3e27bbf49a476993a105ffb6668d06cc593817",
+  "inventorySha256": "a0cfc9e7d305e02bf7d0b74ce40370e9af708a2ea4c7bcfd57679f094fe5153d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40223,8 +40223,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
       "mode": "100644",
-      "bytes": 60116,
-      "sha256": "d6f010337440ca8438782d7879559b5e1b024d6e45cb75d421137b130354a4e6"
+      "bytes": 58817,
+      "sha256": "ab5cc1a97d986d6b5c4fecc6e3d0f8446262041bb89fa4cbdd83fe0502ad849f"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/assets/jacob-nuclear.webp",
@@ -40241,8 +40241,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/index.html",
       "mode": "100644",
-      "bytes": 37152,
-      "sha256": "34860e9719765bf9a55b0ee7ede0e37558296353921e483593a689f6822089c4"
+      "bytes": 36802,
+      "sha256": "b9006341206387680a9aaa8a1acfa9f89f4a43466e305a48319255eb94086a3d"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/onboarding.js",
@@ -40373,8 +40373,8 @@
     {
       "path": "desktop/lsoa-agent/test/overwatch-renderer.test.mjs",
       "mode": "100644",
-      "bytes": 13937,
-      "sha256": "fa03c92ed1ee48cd42cca5449f9da6b4c1d78d03e3df7bdf10d340a97a190ca9"
+      "bytes": 12737,
+      "sha256": "da37e457f75dd62556b22586e29c111e528d6919b2c9f4de7a7d44cec8b32fa3"
     },
     {
       "path": "desktop/lsoa-agent/test/overwatch-staging.test.mjs",
@@ -40517,8 +40517,8 @@
     {
       "path": "desktop/lsoa-agent/test/workspace-navigation.test.mjs",
       "mode": "100644",
-      "bytes": 3302,
-      "sha256": "8d5a310ea3246ca9f7010b6e24018771eb2a2f9a7f6a791b335336ff61397885"
+      "bytes": 4056,
+      "sha256": "97618c82e76d92a54d83c0ec8a6693aeb220993016398ab05f9674726760610d"
     },
     {
       "path": "desktop/lsoa-agent/tsconfig.json",
