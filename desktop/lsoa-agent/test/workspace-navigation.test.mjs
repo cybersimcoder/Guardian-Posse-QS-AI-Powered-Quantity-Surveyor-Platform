@@ -62,3 +62,17 @@ test("training is absent from the default dashboard and only polled while Model 
   assert.equal(element("home-link").attributes.get("aria-current"), "page");
   assert.equal(refreshes, 1);
 });
+
+test("spreadsheet workspace sits with the chat and governance controls sit under Governance", () => {
+  const html = readRenderer("index.html");
+  const at = (marker) => html.indexOf(marker);
+  const dashboard = html.slice(at('id="dashboard-view"'), at('id="governance-view"'));
+  const governance = html.slice(at('id="governance-view"'), at('id="tools-view"'));
+  const tools = html.slice(at('id="tools-view"'), at('id="training-view"'));
+  assert.match(dashboard, /id="chat-form"/);
+  assert.match(dashboard, /id="sheet-select"/);
+  assert.match(dashboard, /id="sheet-ask"/);
+  assert.match(governance, /id="governance-heading"/);
+  assert.match(governance, /id="connector-heading"/);
+  assert.doesNotMatch(tools, /id="sheet-select"|id="governance-heading"|id="connector-heading"/);
+});
