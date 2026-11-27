@@ -191,7 +191,7 @@ export async function recoverTrainingWorkingInputs(workRoot: string): Promise<nu
   catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return 0; throw error; }
   const parent = await fsp.lstat(path.dirname(workRoot));
   if (!parent.isDirectory() || parent.isSymbolicLink()) throw new Error("Training recovery parent must not be a symlink.");
-  if (!stat.isDirectory() || stat.isSymbolicLink() || (stat.mode & 0o077)) throw new Error("Private training recovery directory is unsafe.");
+  if (!stat.isDirectory() || stat.isSymbolicLink() || (process.platform !== "win32" && (stat.mode & 0o077))) throw new Error("Private training recovery directory is unsafe.");
   let recovered = 0;
   for (const name of await fsp.readdir(workRoot)) {
     if (!/^corpus-[A-Za-z0-9]{6}$/.test(name)) throw new Error("Unexpected training recovery entry; preserve it for review.");
