@@ -30,7 +30,8 @@ jobs:
         with:
           node-version: 22.23.5
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - name: Install with a flat node_modules layout (NSIS cannot open paths over 260 characters)
+        run: pnpm install --frozen-lockfile --config.node-linker=hoisted
       - name: Desktop test suite on Windows
         shell: pwsh
         run: |
