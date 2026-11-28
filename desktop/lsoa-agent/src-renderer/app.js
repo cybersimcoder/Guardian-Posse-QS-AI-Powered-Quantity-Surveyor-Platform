@@ -198,7 +198,7 @@ async function showLatestSpiderClawObservation() {
     if (generation !== spiderClawGeneration) return;
     if (result.kind !== "observation") {
       output.textContent = ({
-        "not-configured": "The read-only feed is not configured. It requires a same-device Hub and a dedicated reader credential.",
+        "not-configured": "SpiderClaw is not linked to your local Hub yet. In Jacob, turn on the local Hub and add the Hub\u2019s read-only SpiderClaw key, then try again.",
         "access-denied": "The local Hub denied access. Ask the operator to check the reader configuration.",
         "no-recent-check": "SpiderClaw has no recent Hub check. Ask its operator to run the approved check.",
       })[result.kind] || "SpiderClaw’s observation feed could not be verified. Check the local Hub service.";
