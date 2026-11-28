@@ -39,6 +39,7 @@ import { isConnectorWindow } from "./connector-window";
 import { RecruitingClient, runRecruitingTask } from "./recruiting";
 import { NucleusIngress } from "./nucleus-ingress";
 import { normalizeHubApiUrl, hubRegistrationError } from "./hub-connection";
+import { openHubDashboard } from "./hub-dashboard";
 import { buildSubjectMessages, cmmcAnswerWarnings, isCmmcAssessmentContext, retrieveSubjectSources } from "./subject-grounding";
 import { modelDisplayName, modelFingerprintSentence } from "./model-display";
 import { listLocalModels, checkLocalManifest, normalizeDigest, type InstalledModel, type ModelScope } from "./local-model";
@@ -58,6 +59,7 @@ type Config = {
   selectedModel?: ModelScope;
   hubUrl: string;
   hubEnabled: boolean;
+  hubDashboardUrl: string;
   spiderClawNodeCredential?: string;
 };
 
@@ -264,6 +266,7 @@ async function readConfig(): Promise<Config> {
     approvedModel,
     hubUrl: values.GP_HUB_URL || values.GUARDIAN_HUB_URL || DEFAULT_HUB_URL,
     hubEnabled: values.GP_HUB_ENABLED === "true",
+    hubDashboardUrl: values.GP_HUB_DASHBOARD_URL || "",
     spiderClawNodeCredential: values.SPIDERCLAW_NODE_CREDENTIAL,
   };
 }
@@ -867,6 +870,7 @@ async function publicConfig() {
       : null,
     hubUrl: config.hubUrl,
     hubEnabled: config.hubEnabled,
+    hubDashboardUrl: config.hubDashboardUrl,
     hubConnected: config.hubEnabled && hubFresh(state),
     sessionIdHint: `${state.sessionId.slice(0, 8)}…`,
     platform: process.platform === "darwin" && process.arch === "arm64" ? "macOS Apple Silicon" : process.platform,
@@ -1344,6 +1348,10 @@ function installIpcHandlers(): void {
   });
   ipc.handle("agent:hub:connect", () => connectHub());
   ipc.handle("agent:hub:disconnect", () => disconnectHub());
+  ipc.handle("agent:hub:open-dashboard", (_event, value: unknown) => openHubDashboard(value, {
+    save: (url) => writeConfigValue("GP_HUB_DASHBOARD_URL", url),
+    open: (url) => shell.openExternal(url),
+  }));
   ipc.handle("agent:spiderclaw:enroll", (_event, payload: unknown) => enrollSpiderClaw(payload));
   ipc.handle("agent:overwatch:catalog", (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Overwatch catalog does not accept request data.");

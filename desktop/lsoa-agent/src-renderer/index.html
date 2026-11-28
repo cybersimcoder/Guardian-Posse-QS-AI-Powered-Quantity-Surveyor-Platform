@@ -124,6 +124,14 @@
               <button id="hub-disconnect" class="text-button" type="button">Disconnect</button>
             </div>
             <p id="hub-message" class="form-message" role="status"></p>
+            <h3>Hub dashboard</h3>
+            <label for="hub-dashboard-url">Hub web address</label>
+            <input id="hub-dashboard-url" type="url" placeholder="Enter your confirmed Hub web address" aria-describedby="hub-dashboard-help" />
+            <p id="hub-dashboard-help" class="privacy-note">Use the address where your Mac Hub website opens, not the API listener above. Jacob saves this address separately and opens /lsoa-dashboard in your browser. This does not connect or sync Jacob, enroll a device, or bypass the dashboard’s sign-in.</p>
+            <div class="hub-actions">
+              <button id="hub-dashboard-open" class="secondary-button" type="button" disabled>Open Hub dashboard</button>
+            </div>
+            <p id="hub-dashboard-message" class="form-message" role="status"></p>
           </section>
         </aside>
       </section>
@@ -429,6 +437,7 @@
       </footer>
     </main>
     <script src="./chat-files.js"></script>
+    <script src="./hub-dashboard.js"></script>
     <script src="./app.js"></script>
     <script src="./spreadsheet.js"></script>
     <script src="./jacob.js"></script>

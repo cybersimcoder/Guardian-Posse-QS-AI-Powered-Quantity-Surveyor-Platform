@@ -41,3 +41,13 @@ port without current evidence.
 **Why:** The gateway reported healthy external codecs while browser navigation
 to its dashboard path returned an nginx 404. That is a web-routing observation,
 not evidence of a failed codec or permission to replace the gateway.
+
+Jacob's native desktop Guardian Hub panel must also provide access to the Hub's
+`/lsoa-dashboard`, not just its optional API/session connection.
+
+**Why:** The operator explicitly requested this in the desktop app, clarifying
+that the existing website link was not the requested connection.
+
+**How to apply:** Preserve dashboard navigation and optional session sync as
+separate actions. Use the confirmed web listener, retain browser authentication,
+and never treat opening the dashboard as enrolling or connecting the agent.

@@ -49,6 +49,7 @@ const lsoaAgent = {
     ipcRenderer.invoke("agent:hub:config", payload),
   connectHub: () => ipcRenderer.invoke("agent:hub:connect"),
   disconnectHub: () => ipcRenderer.invoke("agent:hub:disconnect"),
+  openHubDashboard: (url: string) => ipcRenderer.invoke("agent:hub:open-dashboard", url),
   enrollSpiderClaw: (payload: { ticket: string; nodeId: string }) =>
     ipcRenderer.invoke("agent:spiderclaw:enroll", payload),
   getOverwatchCatalog: () => ipcRenderer.invoke("agent:overwatch:catalog"),
