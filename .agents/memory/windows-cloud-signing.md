@@ -16,3 +16,17 @@ validation requires the operator. This choice does not authorize publication,
 replacement of installed applications, or treating a signature as native
 workflow acceptance. Keep cloud application hosting independent of the signing
 provider; selecting Azure signing does not migrate the White Label Google host.
+
+Azure resource Owner does not by itself supply the signing-specific identity
+validation permission. Verify effective assignments rather than repeatedly
+changing the Owner role.
+
+**Why:** A read-only portal check found an inherited Owner assignment but no
+Artifact Signing Identity Verifier assignment; identity creation was disabled.
+The portal also required review and acceptance of updated signing terms.
+
+**How to apply:** In the observed portal layout, use the account Overview's
+Identity validation button when no direct sidebar item is visible. Request
+explicit approval before adding the Identity Verifier role, scope it to the
+signing account, and leave acceptance of legal terms and identity attestation
+to the authorized operator.
