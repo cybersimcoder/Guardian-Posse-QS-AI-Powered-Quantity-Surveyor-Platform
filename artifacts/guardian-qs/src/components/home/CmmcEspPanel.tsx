@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { JacobCharacter } from "@workspace/brand-tokens/JacobCharacter";
+import { LandingJacob } from "./LandingJacob";
 import "./CmmcEspPanel.css";
 
 interface CmmcEspPanelProps {
@@ -56,7 +56,7 @@ export function CmmcEspPanel({ contactHref }: CmmcEspPanelProps) {
           <path d="M340 50 L306 98" className="qs-esp-sight" />
         </svg>
         <div className="qs-esp-jacob">
-          <JacobCharacter pose="introduce" size={64} shadow={false} alt="Jacob, the Guardian Posse evidence-review assistant, gesturing toward the prepared evidence folder" data-testid="img-esp-jacob" />
+          <LandingJacob size={64} alt="Jacob, the Guardian Posse evidence-review assistant, in yellow-and-navy workwear, gesturing toward the prepared evidence folder" data-testid="img-esp-jacob" />
         </div>
         </div>
         <figcaption className="qs-esp-steps">

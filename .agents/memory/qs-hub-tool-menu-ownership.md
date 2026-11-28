@@ -43,3 +43,25 @@ landing-page entry at the diagram.
 **How to apply:** Preserve operational routes, data and authority checks; this
 is a navigation change, not removal of governance, compression or readiness
 functionality.
+
+Hub branding reviews should preserve the colorful Guardian Posse identity
+while making the interface look professional and organizing actions into a
+clear working sequence. Information-only stops should not interrupt that flow.
+
+**Why:** The operator described the desired impression as “Wow that looks
+super professional even with all the colors” and reaffirmed action-led pages.
+
+**How to apply:** Improve hierarchy and consistency rather than removing
+color. Preserve operational destinations and required disclosures; a visual
+prototype does not authorize deleting functionality or changing live routing.
+
+The operator approved applying the professional, colorful, action-led Hub
+direction to the working landing page, with the supplied yellow-and-navy Jacob.
+Keep company/reference material secondary to project entry and working tools.
+
+**Why:** The operator explicitly asked to proceed in that direction and accepted
+implementation on the working landing while retaining links and disclosures.
+
+**How to apply:** Carry the approved hierarchy forward without substituting
+prototype explanation buttons for working navigation or expanding this approval
+to native releases, permissions, or unrelated applications.

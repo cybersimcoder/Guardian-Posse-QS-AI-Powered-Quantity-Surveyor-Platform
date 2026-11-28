@@ -160,11 +160,38 @@ afterEach(() => {
 });
 
 describe("Hub homepage — smoke", () => {
+  it("leads with real workflow navigation and keeps reference links in the footer", () => {
+    render(<HubHarness />);
+    const nav = screen.getByRole("navigation", { name: "Hub workflow" });
+    expect(within(nav).getByRole("link", { name: "Projects" }).getAttribute("href")).toBe("#start-project");
+    expect(within(nav).getByRole("link", { name: "Tools" }).getAttribute("href")).toBe("#next-section");
+    expect(within(nav).getByRole("link", { name: "Hub & Pi setup" }).getAttribute("href")).toBe("#hub-infrastructure");
+    expect(within(nav).getByRole("link", { name: "Open Hub" }).getAttribute("href")).toBe(`${import.meta.env.BASE_URL}sign-in?next=%2Fkojie`);
+    const references = screen.getByRole("contentinfo", { name: "Company and reference resources" });
+    expect(within(references).getByRole("navigation", { name: "Guardian Posse company" })).toBeTruthy();
+    const entry = screen.getByTestId("home-start-here");
+    expect(entry.compareDocumentPosition(screen.getByTestId("home-meet-jacob")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(entry).getByTestId("project-flow-steps").querySelectorAll("li")).toHaveLength(4);
+    expect(screen.queryByText("Design preview · not connected")).toBeNull();
+  });
+
+  it("reopens the real hardware setup group from task navigation", () => {
+    render(<HubHarness />);
+    fireEvent.click(screen.getByTestId("button-toggle-library"));
+    expect(document.getElementById("hub-infrastructure")).toBeNull();
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Hub workflow" })).getByRole("link", { name: "Hub & Pi setup" }));
+    const hardware = document.getElementById("hub-infrastructure")!;
+    expect(hardware).toBeTruthy();
+    expect(within(hardware).getByRole("link", { name: "Add a Pi" }).getAttribute("href")).toBe("/guardianposse-grid/pi-fleet");
+    expect(within(hardware).getByRole("link", { name: "Edge Control Center" }).getAttribute("href")).toBe("/sovereign-hub");
+    expect(within(screen.getByTestId("landing-hero")).getByTestId("hero-start-project").getAttribute("href")).toBe("/dashboard?start=project");
+  });
   it("introduces the approved Jacob character and links his real product and Hub pages", () => {
     render(<HubHarness />);
     const introduction = screen.getByTestId("home-meet-jacob");
     expect(within(introduction).getByRole("heading", { name: "Say hello to Jacob." })).toBeTruthy();
-    expect(within(introduction).getByRole("img", { name: /Jacob.*waving hello/ })).toBeTruthy();
+    const jacob = within(introduction).getByRole("img", { name: /Jacob.*yellow-and-navy workwear/ });
+    expect(jacob.getAttribute("src")).toContain("jacob-nuclear-landing");
     expect(within(introduction).getByRole("link", { name: "Meet Jacob" }).getAttribute("href")).toBe("/lsoa-desktop-agent/");
     expect(within(introduction).getByRole("link", { name: "Desktop Agent Monitor" }).getAttribute("href")).toBe("/lsoa-dashboard");
     expect(within(introduction).getByText(/not compliance determinations or certification/)).toBeTruthy();
@@ -353,7 +380,7 @@ describe("Hub homepage — smoke", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
-      .toBe("Nuclear Waste Management. Governed from Project to Evidence.");
+      .toBe("Nuclear work, governed from project to evidence.");
     expect(screen.getByTestId("hero-deployment-options").textContent).toBe("On-Premises. Air-Gapped Options Available.");
     expect(within(hero).getByText(/Offline capabilities depend on the installed package/)).toBeTruthy();
     const symbol = within(within(hero).getByTestId("landing-brand-alliance")).getByTestId("gp-trefoil");

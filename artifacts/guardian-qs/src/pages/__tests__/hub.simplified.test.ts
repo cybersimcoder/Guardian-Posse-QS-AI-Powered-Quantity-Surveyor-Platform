@@ -19,7 +19,7 @@ describe("simplified public home", () => {
     expect(hub).toContain("{showLibrary && (");
     expect(hub).toContain("useState(true)");
     expect(hub).toContain("AI Governance");
-    expect(hub).toContain("AI Cybersecurity");
+    expect(hub).toContain("CMMC &amp; Cybersecurity");
   });
   it("catalogue focus ids exist and full inventory is retained", () => {
     const ids = new Set(PRODUCTS.map(p => p.id));

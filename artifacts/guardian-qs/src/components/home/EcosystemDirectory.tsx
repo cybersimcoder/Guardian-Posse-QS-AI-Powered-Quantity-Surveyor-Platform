@@ -51,7 +51,7 @@ export function EcosystemDirectory({ simulations }: { simulations: SimulationAct
           </header>
 
           {DESTINATION_GROUPS.map((g, gi) => (
-            <div key={g.id} className="grid gap-5 lg:grid-cols-[15rem_1fr]">
+            <div key={g.id} id={`hub-${g.id}`} data-destination-group={g.id} className="grid gap-5 lg:grid-cols-[15rem_1fr]">
               <div className="lg:pt-2">
                 <span className="font-mono text-xs text-foreground/40">{String(gi + 1).padStart(2, "0")}</span>
                 <h3 className="mt-1 text-lg font-bold leading-snug">{g.title}</h3>

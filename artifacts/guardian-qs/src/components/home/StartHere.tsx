@@ -49,7 +49,7 @@ export function StartHere({ onBrowse }: { onBrowse: () => void }) {
     >
       <div className="qs-landing-inner py-12">
         <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-primary mb-3">Start here · Projects first</p>
-        <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+        <div className="gp-hub-entry-layout">
           <div>
             <h2 id="start-here-title" className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
               Define the work. Build the evidence.
@@ -59,7 +59,7 @@ export function StartHere({ onBrowse }: { onBrowse: () => void }) {
               Use connected tools to analyze the work, then retain the decisions and evidence for human review.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="gp-hub-entry-actions mt-7">
               <a
                 href={START_PROJECT_HREF}
                 onClick={rememberStartProjectIntent}
@@ -114,8 +114,7 @@ export function StartHere({ onBrowse }: { onBrowse: () => void }) {
             )}
           </div>
 
-          <ol className="relative space-y-3" data-testid="project-flow-steps" aria-label="How a project works">
-            <span aria-hidden="true" className="absolute left-[1.15rem] top-4 bottom-4 w-px bg-gradient-to-b from-primary/60 via-primary/25 to-[#FFB800]/40" />
+          <ol className="gp-hub-flow" data-testid="project-flow-steps" aria-label="How a project works">
             {PROJECT_FLOW.map((s, i) => {
               const Icon = s.icon;
               return (
@@ -125,9 +124,9 @@ export function StartHere({ onBrowse }: { onBrowse: () => void }) {
                   whileInView={reduce ? undefined : { opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.45, delay: i * 0.09, ease: "easeOut" }}
-                  className="relative flex gap-4 rounded-xl border border-border/60 bg-[#0d1830] p-4"
+                  className="gp-hub-flow-step"
                 >
-                  <span className="relative z-[1] grid h-9 w-9 shrink-0 place-items-center rounded-full border border-primary/50 bg-[#081226] font-mono text-sm text-primary">{s.n}</span>
+                  <span>{s.n.padStart(2, "0")}</span>
                   <div>
                     <h3 className="flex items-center gap-2 text-base font-bold">
                       <Icon aria-hidden="true" className="h-4 w-4 text-[#FFB800]" />

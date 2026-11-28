@@ -20,6 +20,8 @@ import GpStackModal from "@/components/GpStackModal";
 import AiGovernanceMap from "@/components/AiGovernanceMap";
 import { EcosystemDirectory } from "@/components/home/EcosystemDirectory";
 import { StartHere } from "@/components/home/StartHere";
+import { HubWorkflowNav } from "@/components/home/HubWorkflowNav";
+import "@/components/home/hub-workflow.css";
 import { CompanyMilestoneStrip } from "@/components/home/CompanyMilestones";
 import { CmmcEspPanel } from "@/components/home/CmmcEspPanel";
 import { getApiBase } from "@/lib/api";
@@ -27,7 +29,7 @@ import { START_PROJECT_HREF, rememberStartProjectIntent } from "@/lib/startProje
 import { resolveHubUrl } from "@/lib/hubUrl";
 import { Trefoil } from "@workspace/brand-tokens/Trefoil";
 import { ProjectPath } from "@workspace/brand-tokens/ProjectPath";
-import { JacobCharacter } from "@workspace/brand-tokens/JacobCharacter";
+import { LandingJacob } from "@/components/home/LandingJacob";
 import { CompanyNav } from "@workspace/brand-tokens/company-nav";
 import "@/components/home/landing.css";
 import {
@@ -1229,9 +1231,9 @@ export default function Hub() {
   }, []);
 
   return (
-    <div className="qs-landing gp-nuclear-brand relative min-h-screen gp-forest-stage text-white">
+    <div className="qs-landing gp-nuclear-brand gp-hub-focused relative min-h-screen gp-forest-stage text-white">
       {/* Full-page PCM grid — fixed so it covers every section as the user scrolls */}
-      <div className="fixed inset-0 pointer-events-none z-0" aria-hidden>
+      <div className="gp-hub-grid fixed inset-0 pointer-events-none z-0" aria-hidden>
         <PcmCellGrid fillContainer />
       </div>
       <SiteMeta
@@ -1241,17 +1243,16 @@ export default function Hub() {
       />
 
 
-      <div className="relative z-10"><CompanyNav base={import.meta.env.BASE_URL}
-        hubLoginHref={`${import.meta.env.BASE_URL}sign-in?next=%2Fkojie`} /></div>
+      <HubWorkflowNav onBrowse={() => setShowLibrary(true)} />
       <section data-testid="landing-hero" className="qs-landing-hero evidence-brand gp-nuclear-brand gp-forest-stage relative overflow-hidden">
         {/* Grid backdrop — fills the full card */}
-        <div className="absolute inset-0 pointer-events-none opacity-35" data-testid="landing-pcm-layer">
+        <div className="absolute inset-0 pointer-events-none opacity-10" data-testid="landing-pcm-layer">
           <PcmCellGrid maxHeight={900} />
         </div>
 
         <div className="qs-landing-inner relative pt-8 pb-7 sm:pt-12 sm:pb-9">
           <div className="qs-hero-layout">
-          {/* Service positioning stays first on mobile and at right on desktop. */}
+          {/* Project entry leads on mobile; scope support stays alongside on desktop. */}
           <CmmcEspPanel contactHref={CALENDLY_URL} />
           <div className="qs-hero-copy">
           <motion.div
@@ -1291,8 +1292,8 @@ export default function Hub() {
               Nuclear operators · DOE contractors · Engineering teams
             </p>
             <h1 className="gp-forest-display max-w-4xl text-[clamp(2.25rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
-              Nuclear Waste Management.{" "}
-              <span className="gp-forest-gold block">Governed from Project to Evidence.</span>
+              Nuclear work,{" "}
+              <span className="gp-forest-gold">governed from project to evidence.</span>
             </h1>
           </motion.div>
 
@@ -1313,24 +1314,24 @@ export default function Hub() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.38 }}
-            className="grid gap-3 sm:flex sm:flex-wrap sm:items-stretch"
+            className="gp-hub-hero-actions grid gap-3 sm:flex sm:flex-wrap sm:items-stretch"
           >
             <a
               href={START_PROJECT_HREF}
               onClick={rememberStartProjectIntent}
               data-testid="hero-start-project"
-              className="gp-btn-nuclear !min-h-12"
+              className="gp-hub-button gp-hub-button-primary"
             >
               Start a project <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
               href="/dashboard"
               data-testid="hero-open-project"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[0.6rem] border border-primary/60 px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10"
+              className="gp-hub-button gp-hub-button-quiet"
             >
               Open an existing project
             </a>
-            <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="hero-white-label" className="qs-landing-white-label inline-flex min-h-12 items-center justify-center gap-2 rounded-[0.6rem] border px-5 py-2.5 text-sm font-semibold transition-colors">
+            <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="hero-white-label" className="gp-hub-button gp-hub-button-white">
               <Cloud className="h-4 w-4" aria-hidden="true" /> White Label <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </motion.div>
@@ -1365,12 +1366,14 @@ export default function Hub() {
         </div>
       </section>
 
+      <StartHere onBrowse={() => setShowLibrary(true)} />
+
       <CompanyMilestoneStrip />
 
       <section className="relative z-[1] overflow-hidden border-b border-teal-300/20 bg-[radial-gradient(ellipse_at_20%_60%,rgba(45,212,191,0.14),transparent_60%),#08151f]" aria-labelledby="meet-jacob-title" data-testid="home-meet-jacob">
         <div className="qs-landing-inner grid items-center gap-8 py-12 md:grid-cols-[minmax(0,220px)_1fr] md:gap-12">
           <div className="mx-auto md:mx-0">
-            <JacobCharacter pose="wave" size={200} data-testid="img-home-jacob" />
+            <LandingJacob size={200} data-testid="img-home-jacob" />
           </div>
           <div>
             <p className="mb-2 text-xs font-mono uppercase tracking-widest text-teal-300">Desktop companion · Local-first</p>
@@ -1390,15 +1393,14 @@ export default function Hub() {
       </section>
 
       <section className="gp-forest-panel gp-nuclear-brand relative z-[1] border-b border-[color:var(--gp-nuclear-rule)]" data-testid="home-project-path">
-        <div className="qs-landing-inner py-12">
+        <details className="qs-landing-inner py-6">
+          <summary>Project handoffs and deployment options</summary>
           <ProjectPath hrefs={{ intake: START_PROJECT_HREF }} resolve={resolveHubUrl} onIntake={rememberStartProjectIntent} />
           <p className="mt-4 text-base text-slate-300" data-testid="text-availability">
             Availability: the Guardian Posse cloud workspace, or a Hub installed on your own hardware at home or on site. Local Hubs work offline for the tools installed on them; cloud-only tools need a connection.
           </p>
-        </div>
+        </details>
       </section>
-
-      <StartHere onBrowse={() => setShowLibrary(true)} />
 
       <section className="relative z-[1] border-b border-cyan-400/25 bg-[#0b192b]" aria-labelledby="nuclear-air-title" data-testid="home-nuclear-air-monitoring">
         <div className="qs-landing-inner py-9 flex flex-col md:flex-row md:items-center gap-6">
@@ -1466,6 +1468,11 @@ export default function Hub() {
           ]}
         />
       )}
+
+      <footer className="gp-hub-company-resources" aria-label="Company and reference resources">
+        <p>Company, product information and reference resources</p>
+        <CompanyNav base={import.meta.env.BASE_URL} hubLoginHref={`${import.meta.env.BASE_URL}sign-in?next=%2Fkojie`} />
+      </footer>
 
       {/* ── AI Governer modal ── */}
       <ErrorBoundary label="AI Governer modal">

@@ -21,6 +21,10 @@ copy imply capabilities that the underlying page does not provide.
 
 The native application's nuclear-workwear Jacob uses yellow/gold colors and a
 Guardian Posse vest while preserving the same approved character identity.
+The operator also explicitly selected the uploaded yellow-and-navy workwear
+portrait for the Hub landing page. Use that supplied artwork there rather than
+generating a different character; this selection does not approve the separate
+full-page Hub redesign.
 His CMMC evidence-review presentation supports human review, not independent
 assessment or automatic authorization.
 
