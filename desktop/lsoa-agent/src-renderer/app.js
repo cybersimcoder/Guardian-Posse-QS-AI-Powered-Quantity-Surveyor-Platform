@@ -617,8 +617,8 @@ async function verify() {
 
 async function exportEvidence() {
   try {
-    const document = await lsoaAgent.exportEvidence();
-    const blob = new Blob([JSON.stringify(document, null, 2)], { type: "application/json" });
+    const evidence = await lsoaAgent.exportEvidence();
+    const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
