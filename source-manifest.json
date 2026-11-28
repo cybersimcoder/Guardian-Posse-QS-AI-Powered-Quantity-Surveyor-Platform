@@ -4,7 +4,7 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "92bee4ee730f62313426b3bd7d23d0fe78481cee",
+  "workspaceCommit": "a91bd212ca3bdffc4fcdc179e7f080721fd62058",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
   "inventorySha256": "a0cfc9e7d305e02bf7d0b74ce40370e9af708a2ea4c7bcfd57679f094fe5153d",
   "files": [
