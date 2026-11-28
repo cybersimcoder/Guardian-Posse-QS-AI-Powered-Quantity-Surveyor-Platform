@@ -92,7 +92,7 @@ async function temporary(run) {
 test("atomic receipt replacement keeps original bytes if replacement cannot begin", () => temporary(async root => {
   const file = path.join(root, "receipts.jsonl");
   await atomicPrivateWrite(file, '{"actionId":"one"}\n');
-  assert.equal((await fs.stat(file)).mode & 0o077, 0);
+  if (process.platform !== "win32") assert.equal((await fs.stat(file)).mode & 0o077, 0);
   await atomicPrivateWrite(file, '{"actionId":"one"}\n{"actionId":"two"}\n');
   assert.equal((await readReceiptStore(file)).records.length, 2);
   const link = path.join(root, "link.jsonl");

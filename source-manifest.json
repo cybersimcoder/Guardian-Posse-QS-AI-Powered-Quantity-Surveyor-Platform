@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "990335e0800d08217865dd9b8f3b119eb14bcf96",
+  "workspaceCommit": "a91bd212ca3bdffc4fcdc179e7f080721fd62058",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "795fb1ac1d95d03f07536005ab32a4f9dac7b8fb979c55341d5dc3ef66213796",
+  "inventorySha256": "a0cfc9e7d305e02bf7d0b74ce40370e9af708a2ea4c7bcfd57679f094fe5153d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -39929,8 +39929,8 @@
     {
       "path": "desktop/lsoa-agent/electron-builder.yml",
       "mode": "100644",
-      "bytes": 2012,
-      "sha256": "09efaaeaac8f19d89048861b1ae854facfa7216684109767e47b727fd65073ce"
+      "bytes": 2438,
+      "sha256": "6f9cc86b319643153d941a7dc93e08b3882a3f80b8266b3702e080951cde77eb"
     },
     {
       "path": "desktop/lsoa-agent/governance/connector-qualification.md",
@@ -39953,8 +39953,8 @@
     {
       "path": "desktop/lsoa-agent/package.json",
       "mode": "100644",
-      "bytes": 2002,
-      "sha256": "23fe92b0cd1ffd23142cafda36518112f651d1a61268ed64fa9ae602ea987ebe"
+      "bytes": 2103,
+      "sha256": "e093bce66f2e5d1e353f045c42f809cdc5d74aa1e467c12dd0f4210bd22d3472"
     },
     {
       "path": "desktop/lsoa-agent/README.md",
@@ -40217,14 +40217,14 @@
     {
       "path": "desktop/lsoa-agent/src-main/training.ts",
       "mode": "100644",
-      "bytes": 21201,
-      "sha256": "0c61a3552d07ac5a0402bb9b1b1d66de7702916226b47af9b6b8e720ae60a89c"
+      "bytes": 21269,
+      "sha256": "ca6f22dba30c5d5a8e6d5cb6979b18f94e36837761440a7e6d9ba6e68627e0c2"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
       "mode": "100644",
-      "bytes": 60116,
-      "sha256": "d6f010337440ca8438782d7879559b5e1b024d6e45cb75d421137b130354a4e6"
+      "bytes": 58817,
+      "sha256": "ab5cc1a97d986d6b5c4fecc6e3d0f8446262041bb89fa4cbdd83fe0502ad849f"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/assets/jacob-nuclear.webp",
@@ -40241,8 +40241,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/index.html",
       "mode": "100644",
-      "bytes": 37149,
-      "sha256": "d611321fac3962f415e1a0749377a4e013dce9f31f28396798a4351c84d5a50f"
+      "bytes": 36802,
+      "sha256": "b9006341206387680a9aaa8a1acfa9f89f4a43466e305a48319255eb94086a3d"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/onboarding.js",
@@ -40319,8 +40319,8 @@
     {
       "path": "desktop/lsoa-agent/test/desktop-hardening.test.mjs",
       "mode": "100644",
-      "bytes": 16494,
-      "sha256": "31bbdb11e70f9c4c9ff4e251199736fd5f2edcb5e27b5a1e52fb66af1167602c"
+      "bytes": 16528,
+      "sha256": "2e556bc6dbb4a9a8850a2c441490c1a38def7b056a723805f6d4e85c045fb584"
     },
     {
       "path": "desktop/lsoa-agent/test/hub-connection.test.mjs",
@@ -40337,8 +40337,8 @@
     {
       "path": "desktop/lsoa-agent/test/model-approval.test.mjs",
       "mode": "100644",
-      "bytes": 9171,
-      "sha256": "e899e18a2ea9b4161a746979cf4cfcc3d2caa2a98b9d4572d1cbe3871a1bb60b"
+      "bytes": 9219,
+      "sha256": "b69acfa5a7bd03c5de7f48053a25aa3652fc92d0b8830c3795009e2293adfce6"
     },
     {
       "path": "desktop/lsoa-agent/test/model-display.test.mjs",
@@ -40373,8 +40373,8 @@
     {
       "path": "desktop/lsoa-agent/test/overwatch-renderer.test.mjs",
       "mode": "100644",
-      "bytes": 13937,
-      "sha256": "fa03c92ed1ee48cd42cca5449f9da6b4c1d78d03e3df7bdf10d340a97a190ca9"
+      "bytes": 12737,
+      "sha256": "da37e457f75dd62556b22586e29c111e528d6919b2c9f4de7a7d44cec8b32fa3"
     },
     {
       "path": "desktop/lsoa-agent/test/overwatch-staging.test.mjs",
@@ -40511,14 +40511,14 @@
     {
       "path": "desktop/lsoa-agent/test/web-subject-grounding.test.mjs",
       "mode": "100644",
-      "bytes": 2310,
-      "sha256": "e5a450dff77b53d914a97c124c2d0a20f98732e63971795d8e53f16dedcbbe3c"
+      "bytes": 2358,
+      "sha256": "d47056a78d5d148e31889ff39b91ce900769aff6523754fb83fc396393b93331"
     },
     {
       "path": "desktop/lsoa-agent/test/workspace-navigation.test.mjs",
       "mode": "100644",
-      "bytes": 2512,
-      "sha256": "3e6728cb548796a74aea1e11045f0841cc5b3c711b3389d0c0975a90a54a20c0"
+      "bytes": 4056,
+      "sha256": "97618c82e76d92a54d83c0ec8a6693aeb220993016398ab05f9674726760610d"
     },
     {
       "path": "desktop/lsoa-agent/tsconfig.json",
