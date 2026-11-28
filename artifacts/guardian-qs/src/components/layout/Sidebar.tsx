@@ -433,7 +433,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Partner Registry",           path: "/white-label-registry",       icon: Building2 },
         { name: "WL Governance",             path: "/white-label-governance",     icon: GitMerge },
         { name: "Fleet Updates",             path: "/white-label-updates",        icon: RefreshCw },
-        { name: "Sovereign WL Composer",     path: "/sovereign-wl-composer/",     icon: Layers },
+        { name: "Governance WhiteLabel",     path: "/sovereign-wl-composer/",     icon: Layers },
         { name: "Sovereign Composer",        path: "/sovereign-composer",         icon: Layers },
       ],
     }] : []),

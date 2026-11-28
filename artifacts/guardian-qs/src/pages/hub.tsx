@@ -1332,7 +1332,7 @@ export default function Hub() {
               Open an existing project
             </a>
             <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="hero-white-label" className="gp-hub-button gp-hub-button-white">
-              <Cloud className="h-4 w-4" aria-hidden="true" /> White Label <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <Cloud className="h-4 w-4" aria-hidden="true" /> Governance WhiteLabel <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </motion.div>
           </div>

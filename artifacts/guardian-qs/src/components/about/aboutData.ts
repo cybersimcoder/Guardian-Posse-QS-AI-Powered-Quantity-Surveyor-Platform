@@ -19,7 +19,7 @@ export const PRODUCTS: EcoProduct[] = [
   { id: "fpe", name: "Forward Plan Engine", kind: "Planning software", description: "Software for laying out upcoming work and seeing how plans change over time.", path: "/forward-plan-engine/", action: "See Forward Plan Engine" },
   { id: "crm", name: "Guardian CRM", kind: "Business development", description: "Tracks contacts, opportunities and follow-ups for business development teams.", path: "/guardian-crm/", action: "Open Guardian CRM", note: "Sign-in may be required" },
   { id: "talent", name: "Talent Scout", kind: "Recruiting", description: "A job board plus tools for finding and following up with candidates.", path: "/talent-scout/", action: "Visit Talent Scout" },
-  { id: "wl", name: "White Label Composer", kind: "Your brand, our tools", description: "Put together a branded configuration of Guardian Posse tools for your organization.", path: "/sovereign-wl-composer/launch", action: "Launch the Composer" },
+  { id: "wl", name: "Governance WhiteLabel", kind: "Your brand, our tools", description: "Put together a branded configuration of Guardian Posse tools for your organization. Separate from the CMMC White Label tester product.", path: "/sovereign-wl-composer/launch", action: "Open Governance WhiteLabel" },
   { id: "jacob", name: "Jacob Desktop Agent", kind: "Product information", description: "Learn about Jacob, a desktop assistant designed to run on your own machine. This page is product information, not an installer.", path: "/lsoa-desktop-agent/", action: "Read about Jacob" },
 ];
 

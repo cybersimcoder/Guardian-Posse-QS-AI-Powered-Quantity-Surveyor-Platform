@@ -1045,7 +1045,7 @@ function App() {
   // or API operations are mounted here; their authorization remains unchanged.
   const marketingPath = window.location.pathname.replace(/\/+$/, "");
   if (marketingPath === `${companyBase}/white-label`) {
-    return <ThemeProvider><CompanyNav base={companyBase} current="/white-label" /><SiteMeta title="White Label document room | Guardian Posse" description="A private, branded document room for named members. Non-CUI pilot only." path="/white-label" /><WhiteLabelOverview documentsHref="/sovereign-wl-composer/documents.html" /></ThemeProvider>;
+    return <ThemeProvider><CompanyNav base={companyBase} current="/white-label" /><SiteMeta title="CMMC White Label | Guardian Posse" description="Protected document exchange for approved testers. Current pilot is non-CUI only; cloud CUI qualification is pending." path="/white-label" /><WhiteLabelOverview documentsHref={import.meta.env.VITE_WL_DOCUMENTS_WORKSPACE_URL} /></ThemeProvider>;
   }
   if (marketingPath === `${companyBase}/nucleus`) {
     return <ThemeProvider><CompanyNav base={companyBase} current="/nucleus" /><KojieNucleus /></ThemeProvider>;

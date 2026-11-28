@@ -38,6 +38,7 @@ it("persists across new connections, serializes writes, and restores metadata pl
     store: postgresDocumentStore(p, deploymentId, workspace), objects: fileObjects,
     deploymentId, scan: async () => "clean", assertAuthority() {},
     expectedOwner: owner,
+    notifications: { send: async () => ({ id: "disposable-provider-acceptance" }) },
   });
   try {
     await pg("initdb", ["-D", data, "--auth=trust", "--username=postgres", "--no-instructions"]);
@@ -49,12 +50,17 @@ it("persists across new connections, serializes writes, and restores metadata pl
     await pool.query(ddl);
     await pool.query("INSERT INTO wl_document_workspace(deployment_id,workspace,metadata) VALUES($1,$2,$3::jsonb)",
       [deploymentId, workspace, JSON.stringify(initialState("Persistent organization", owner))]);
+    // An older parser would silently strip the outbox on every read/write.
+    await expect(pool.query("UPDATE wl_document_workspace SET metadata=metadata-'notifications'"))
+      .rejects.toMatchObject({ constraint: "wl_document_exchange_writer" });
     const s = service(pool), content = Buffer.from("Original persisted non-CUI bytes\n");
     const ticket = await s.upload(owner, { name: "persistent.txt", size: content.length,
       sha256: sha256(content), nonCuiAcknowledged: true });
     await writeFile(path.join(objects, ticket.id), content);
     await s.complete(owner, ticket.id);
     await s.change(owner, { action: "invite", email: reader.email, role: "reader", nonCuiAcknowledged: true });
+    const invitation = (await s.snapshot(owner)).members.find(m => m.email === reader.email)!;
+    await s.change(owner, { action: "notify", memberId: invitation.id, nonCuiAcknowledged: true });
     const memberId = (await s.snapshot(reader)).me.id;
     await s.change(owner, { action: "grant", id: ticket.id, memberId, nonCuiAcknowledged: true });
     await Promise.all(Array.from({ length: 6 }, (_, i) => s.change(owner, {
@@ -63,6 +69,7 @@ it("persists across new connections, serializes writes, and restores metadata pl
     expect((await s.snapshot(owner)).activity.filter(a => a.action === "document_renamed")).toHaveLength(6);
     await pool.end();
     pool = new Pool({ connectionString: connection("documents_test") });
+    expect((await service(pool).snapshot(owner)).notifications?.[0].status).toBe("provider_accepted");
     expect((await service(pool).download(reader, ticket.id)).bytes.equals(content)).toBe(true);
     const restarted = await execFile("pnpm", ["exec", "tsx",
       new URL("./restart-check.test-support.ts", import.meta.url).pathname,
@@ -73,6 +80,7 @@ it("persists across new connections, serializes writes, and restores metadata pl
     await pg("createdb", ["-h", socket, "-p", "55439", "-U", "postgres", "documents_restore"]);
     await pg("pg_restore", ["--dbname", connection("documents_restore"), "--no-owner", path.join(backup, "database.dump")]);
     restored = new Pool({ connectionString: connection("documents_restore") });
+    expect((await service(restored).snapshot(owner)).notifications?.[0].status).toBe("provider_accepted");
     objectRoot = path.join(backup, "objects");
     expect((await service(restored).download(reader, ticket.id)).bytes.equals(content)).toBe(true);
     await service(restored).change(owner, { action: "revokeGrant", id: ticket.id, memberId, nonCuiAcknowledged: true });

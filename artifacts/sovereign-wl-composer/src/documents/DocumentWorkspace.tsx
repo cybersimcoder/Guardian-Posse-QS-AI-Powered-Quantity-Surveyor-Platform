@@ -14,6 +14,7 @@ import type {
   DocumentMember,
   WorkspaceDocument,
 } from '@workspace/api-client-react/documents-types';
+import { notificationLabels } from './notification-labels';
 
 const ACCENTS = [
   { id: 'navy', swatch: 'hsl(218 52% 24%)' },
@@ -120,7 +121,7 @@ export default function DocumentWorkspace() {
       <span className="gpd-mark" aria-hidden="true">{(ws?.name || 'GP').slice(0, 2).toUpperCase()}</span>
       <div className="gpd-bar-title">
         <strong data-testid="text-workspace-name">{ws?.name || 'Document room'}</strong>
-        <span>Guardian Posse White Label · private document room</span>
+        <span>CMMC White Label · private document room</span>
       </div>
       <div className="gpd-bar-spacer" />
       <div className="gpd-who">
@@ -175,6 +176,7 @@ export default function DocumentWorkspace() {
         </div>
         <aside className="gpd-col">
           <Members ws={ws} isOwner={isOwner} send={send} setConfirm={setConfirm} />
+          <NotificationStatus ws={ws} send={send} />
           {isOwner && <Branding ws={ws} send={send} />}
           <Activity ws={ws} />
         </aside>
@@ -186,6 +188,47 @@ export default function DocumentWorkspace() {
 
 type Send = (b: Omit<DocumentWorkspaceChange, 'nonCuiAcknowledged'>) => Promise<unknown>;
 
+function NotifyButton({ ws, send, memberId, documentId }: { ws: Workspace; send: Send; memberId: string; documentId?: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  return <span>
+    <Btn variant="ghost sm" busy={busy} disabled={!ws.notificationsConfigured} data-testid={`button-notify-${documentId ?? 'invite'}-${memberId}`}
+      onClick={async () => {
+        setBusy(true); setError('');
+        try { await send({ action: 'notify', memberId, ...(documentId ? { id: documentId } : {}) }); }
+        catch (e) { setError(errText(e)); } finally { setBusy(false); }
+      }}>Request email notice</Btn>
+    {error && <span role="alert" className="gpd-tiny">{error}</span>}
+  </span>;
+}
+
+function NotificationStatus({ ws, send }: { ws: Workspace; send: Send }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  return <Panel title="Protected email notices" testId="panel-notifications">
+    <div className="gpd-panel-body">
+      <p className="gpd-tiny">{ws.notificationsConfigured
+        ? 'Minimal notices contain only the sign-in address. Current membership and file permissions still apply.'
+        : 'Email is not configured for this deployment. No message will be sent. Approved sender, dedicated credential, recipients and target egress are required.'}</p>
+      <p className="gpd-tiny">Delivery/read evidence is not collected. A document download record means authorization, not confirmed receipt or reading. Failed/queued notices allow at most three attempts within one hour, at least one minute apart.</p>
+      {error && <p role="alert" className="gpd-note err">{error}</p>}
+      {(ws.notifications ?? []).slice().reverse().map(n => <div key={n.id} className="gpd-staged" data-testid={`notification-${n.id}`}>
+        <strong>{n.documentId ? 'Document notice' : 'Invitation notice'}</strong>
+        <div className="gpd-tiny">{ws.members.find(m => m.id === n.memberId)?.email ?? 'Authorized member'} · {when(n.createdAt)}</div>
+        <p role="status">{notificationLabels[n.status]}</p>
+        <span className="gpd-tiny">{n.attempts} attempts{n.failure ? ` · ${n.failure}` : ''}</span>
+        {ws.me.role === 'owner' && n.status !== 'provider_accepted' && n.attempts < 3 &&
+          Date.now() - Date.parse(n.createdAt) < 3600000 && <Btn variant="ghost sm" disabled={!ws.notificationsConfigured} busy={busy === n.id}
+            data-testid={`button-retry-notification-${n.id}`} onClick={async () => {
+              setBusy(n.id); setError('');
+              try { await send({ action: 'retryNotification', notificationId: n.id }); }
+              catch (e) { setError(errText(e)); } finally { setBusy(null); }
+            }}>Retry queued/failed notice</Btn>}
+      </div>)}
+    </div>
+  </Panel>;
+}
+
 /* ---------- upload ---------- */
 const STEPS = ['Hash', 'Request', 'Transfer', 'Verify'] as const;
 type Step = -1 | 0 | 1 | 2 | 3 | 4;
@@ -195,6 +238,7 @@ function Uploader({ ws, refresh }: { ws: Workspace; refresh: () => Promise<void>
   const complete = useCompleteWhiteLabelDocumentUpload();
   const [file, setFile] = useState<File | null>(null);
   const [ack, setAck] = useState(false);
+  const [returnFor, setReturnFor] = useState('');
   const [step, setStep] = useState<Step>(-1);
   const [msg, setMsg] = useState<{ kind: 'err' | 'ok'; text: string } | null>(null);
   const [over, setOver] = useState(false);
@@ -219,7 +263,8 @@ function Uploader({ ws, refresh }: { ws: Workspace; refresh: () => Promise<void>
       setStep(0);
       const sha256 = await sha256Hex(file);
       setStep(1);
-      const ticket = await request.mutateAsync({ data: { name: file.name, size: file.size, sha256, nonCuiAcknowledged: true } });
+      const ticket = await request.mutateAsync({ data: { name: file.name, size: file.size, sha256, nonCuiAcknowledged: true,
+        ...(returnFor ? { returnFor } : {}) } });
       id = ticket.id;
       await refresh();
       setStep(2);
@@ -231,7 +276,7 @@ function Uploader({ ws, refresh }: { ws: Workspace; refresh: () => Promise<void>
       if (result.status !== 'available') throw new Error(`Verification did not finish (status: ${result.status}).`);
       setStep(4);
       setMsg({ kind: 'ok', text: `${file.name} verified and available.` });
-      setFile(null); setAck(false);
+      setFile(null); setAck(false); setReturnFor('');
       if (inputRef.current) inputRef.current.value = '';
     } catch (e) {
       setStep(-1);
@@ -242,6 +287,13 @@ function Uploader({ ws, refresh }: { ws: Workspace; refresh: () => Promise<void>
   return (
     <Panel title="Add an original" count={`${allowed.join(' ')} · up to ${bytes(ws.maxBytes)}`} testId="panel-upload">
       <div className="gpd-panel-body">
+        <label className="gpd-label" htmlFor="return-for">Upload purpose</label>
+        <select id="return-for" className="gpd-select" value={returnFor} disabled={busy} onChange={e => setReturnFor(e.target.value)} data-testid="select-return-document">
+          <option value="">New original</option>
+          {ws.documents.filter(d => d.status === 'available').map(d =>
+            <option key={d.id} value={d.id}>Return a document for: {d.name}</option>)}
+        </select>
+        <p className="gpd-tiny">Returns are new scanned originals under your existing upload role. Owners can see them; no reader is upgraded and no file is overwritten.</p>
         <label className={`gpd-drop${over ? ' over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) pick(e.dataTransfer.files[0]); }}>
           <strong>{file ? file.name : 'Choose a file or drop it here'}</strong>
           <span>{file ? `${bytes(file.size)} · hashed in this browser before transfer` : 'The exact bytes are hashed, transferred, then verified by the server'}</span>
@@ -273,7 +325,7 @@ function Uploader({ ws, refresh }: { ws: Workspace; refresh: () => Promise<void>
 }
 
 /* ---------- register ---------- */
-type Filter = 'all' | 'available' | 'attention';
+type Filter = 'all' | 'available' | 'attention' | 'received' | 'shared';
 
 function Register({ ws, send, setConfirm }: { ws: Workspace; send: Send; setConfirm: (c: ConfirmState) => void }) {
   const [filter, setFilter] = useState<Filter>('all');
@@ -281,7 +333,9 @@ function Register({ ws, send, setConfirm }: { ws: Workspace; send: Send; setConf
   const docs = useMemo(() => ws.documents.filter((d) => d.status !== 'deleted'), [ws.documents]);
   const pending = docs.filter((d) => d.status === 'pending_upload');
   const attention = docs.filter((d) => d.status !== 'available');
-  const shown = filter === 'all' ? docs.filter((d) => d.status !== 'pending_upload') : filter === 'available' ? docs.filter((d) => d.status === 'available') : attention.filter((d) => d.status !== 'pending_upload');
+  const shown = filter === 'received' ? docs.filter(d => d.status === 'available' && d.uploadedBy !== ws.me.id)
+    : filter === 'shared' ? docs.filter(d => d.grants.length > 0)
+    : filter === 'all' ? docs.filter((d) => d.status !== 'pending_upload') : filter === 'available' ? docs.filter((d) => d.status === 'available') : attention.filter((d) => d.status !== 'pending_upload');
 
   return (
     <>
@@ -293,7 +347,7 @@ function Register({ ws, send, setConfirm }: { ws: Workspace; send: Send; setConf
       )}
       <Panel title="Documents" count={`${docs.length - pending.length} on record`} testId="panel-documents"
         right={<div className="gpd-filter" role="group" aria-label="Filter documents">
-          {(['all', 'available', 'attention'] as Filter[]).map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} data-testid={`filter-${f}`}>{f === 'attention' ? 'Needs attention' : f[0].toUpperCase() + f.slice(1)}</button>)}
+          {(['all', 'available', 'attention', 'received', ...(ws.me.role === 'owner' ? ['shared' as const] : [])] as Filter[]).map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} data-testid={`filter-${f}`}>{f === 'attention' ? 'Needs attention' : f[0].toUpperCase() + f.slice(1)}</button>)}
         </div>}>
         {shown.length === 0 ? (
           <div className="gpd-empty" data-testid="empty-documents">
@@ -356,7 +410,8 @@ function DocRow({ doc, ws, open, onToggle, send, setConfirm }: { doc: WorkspaceD
   useEffect(() => { setName(doc.name); }, [doc.name]);
 
   const memberLabel = (g: string) => ws.members.find((m) => m.id === g || m.email === g)?.email ?? g;
-  const grantable = ws.members.filter((m) => m.status === 'active' && m.role !== 'owner' && m.id !== doc.uploadedBy && !doc.grants.includes(m.id));
+  const grantable = ws.members.filter((m) => m.status === 'active' && m.role !== 'owner' && m.id !== doc.uploadedBy &&
+    (!doc.grants.includes(m.id) || Date.parse(doc.grantExpirations?.[m.id] ?? '') <= Date.now()));
 
   const download = async () => {
     setDl(true); setErr(null);
@@ -387,6 +442,7 @@ function DocRow({ doc, ws, open, onToggle, send, setConfirm }: { doc: WorkspaceD
         <span className="gpd-ext">{ext(doc.name).slice(1) || 'file'}</span>
         <div style={{ minWidth: 0 }}>
           <div className="gpd-doc-name" data-testid={`text-document-name-${doc.id}`}>{doc.name}</div>
+          {doc.returnFor && <div className="gpd-tiny">Returned for {ws.documents.find(d => d.id === doc.returnFor)?.name ?? 'an earlier authorized document'}</div>}
           <div className="gpd-doc-meta"><span>{bytes(doc.size)}</span><span>{ws.members.find(m => m.id === doc.uploadedBy)?.email ?? 'Organization member'}</span><span>{when(doc.createdAt)}</span>{isOwner && <span>{doc.grants.length} granted</span>}</div>
         </div>
         <Pill status={doc.status} testId={`status-document-${doc.id}`} />
@@ -410,10 +466,14 @@ function DocRow({ doc, ws, open, onToggle, send, setConfirm }: { doc: WorkspaceD
             <div className="gpd-access">
               {ws.members.filter((m) => m.role === 'owner' && m.status === 'active').map((m) => <span key={m.id} className="gpd-chip static">{m.email} · owner</span>)}
               {doc.grants.map((g) => (
-                <span key={g} className="gpd-chip" data-testid={`chip-grant-${doc.id}-${g}`}>{memberLabel(g)}
+                <div key={g} className="gpd-access-member">
+                <span className="gpd-chip" data-testid={`chip-grant-${doc.id}-${g}`}>{memberLabel(g)}
+                  {doc.grantExpirations?.[g] && <span> · expires {when(doc.grantExpirations[g])}</span>}
                   {isOwner && <button type="button" aria-label={`Revoke access for ${memberLabel(g)}`} disabled={revoking === g} data-testid={`button-revoke-grant-${doc.id}-${g}`}
                     onClick={() => act(() => send({ action: 'revokeGrant', id: doc.id, memberId: ws.members.find((m) => m.id === g || m.email === g)?.id ?? g }), (b) => setRevoking(b ? g : null), 'Access revoked.')}>×</button>}
                 </span>
+                {isOwner && doc.status === 'available' && <NotifyButton ws={ws} send={send} memberId={g} documentId={doc.id} />}
+                </div>
               ))}
               {isOwner && ws.members.filter(m => m.id === doc.uploadedBy && m.role === 'contributor' && m.status === 'active')
                 .map(m => <span key={m.id} className="gpd-chip static">{m.email} · contributor who uploaded</span>)}
@@ -424,7 +484,7 @@ function DocRow({ doc, ws, open, onToggle, send, setConfirm }: { doc: WorkspaceD
           </div>
           {isOwner && doc.status === 'available' && (
             <div style={{ display: 'grid', gap: '.6rem' }}>
-              <span className="gpd-label" style={{ marginBottom: 0 }}>Grant access</span>
+              <span className="gpd-label" style={{ marginBottom: 0 }}>Grant access for 7 days</span>
               {grantable.length === 0 ? <span className="gpd-tiny">No additional active members are eligible. Invited members must sign in first.</span> : (
                 <>
                   <label className="gpd-check">
@@ -488,7 +548,8 @@ function Members({ ws, isOwner, send, setConfirm }: { ws: Workspace; isOwner: bo
             <span className="gpd-avatar" aria-hidden="true">{m.email.slice(0, 2)}</span>
             <div style={{ minWidth: 0 }}>
               <div className="gpd-member-email">{m.email}{m.id === ws.me.id && <span className="gpd-tiny"> (you)</span>}</div>
-              <div className="gpd-member-sub"><span className="gpd-pill role">{m.role}</span><Pill status={m.status} testId={`status-member-${m.id}`} />{m.status === 'invited' && <span className="gpd-tiny">no email sent</span>}</div>
+              <div className="gpd-member-sub"><span className="gpd-pill role">{m.role}</span><Pill status={m.status} testId={`status-member-${m.id}`} /></div>
+              {isOwner && m.status === 'invited' && <NotifyButton ws={ws} send={send} memberId={m.id} />}
             </div>
             {isOwner && m.role !== 'owner' && m.status !== 'revoked' && (
               <Btn variant="danger ghost sm" data-testid={`button-revoke-member-${m.id}`} onClick={() => setConfirm({ title: 'Revoke membership?', body: `${m.email} will lose access to this room and every file granted to them.`, label: 'Revoke', danger: true, run: async () => { await send({ action: 'revokeMember', memberId: m.id }); } })}>Revoke</Btn>
@@ -509,7 +570,7 @@ function Members({ ws, isOwner, send, setConfirm }: { ws: Workspace; isOwner: bo
               <Btn type="submit" busy={busy} disabled={!email.trim()} data-testid="button-invite">Record invite</Btn>
             </div>
           </form>
-          <p className="gpd-tiny">No email is sent; share the room address yourself. Invitations expire after 7 days. Revoke and invite again if needed.</p>
+          <p className="gpd-tiny">Recording an invitation sends no email. Use its separate notice control if mail is configured. Invitations expire after 7 days. Revoke and invite again if needed.</p>
           {err && <div className="gpd-note err" role="alert">{err}</div>}
           {invited && (
             <div className="gpd-note info" role="status" data-testid="text-invite-recorded">

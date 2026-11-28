@@ -329,7 +329,7 @@ export const PRODUCTS: Product[] = [
     category: "WHITE LABEL · COMPOSER",
     accent: CYAN,
     icon: Globe,
-    name: "Sovereign WL Composer",
+    name: "Governance WhiteLabel",
     version: "Composer v1",
     tagline: "A Branded Workspace with Governed Product Visibility",
     oneLiner:
@@ -747,10 +747,10 @@ export default function Products() {
         <section className="mb-8 rounded-xl border border-cyan-500/30 bg-cyan-500/[0.035] p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-cyan-500/20 pb-4">
             <div>
-              <div className="mb-1 text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-300">White Label Program</div>
+              <div className="mb-1 text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-300">Governance WhiteLabel</div>
               <h2 className="text-lg font-semibold text-white">A branded workspace, scoped to licensed products</h2>
               <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
-                Sovereign WL Composer provides a branded workspace with reported Pi and security visibility and customer-owned user/key governance. Product access remains separately licensed and governed; possession of a key alone does not grant full product access. Governed compression is an available separately licensed capability, not automatically enabled. Composer visibility does not claim live enforcement.
+                Governance WhiteLabel (formerly Sovereign WL Composer) provides a branded workspace with reported Pi and security visibility and customer-owned user/key governance. It is separate from CMMC White Label, the approved-tester cloud document product. Product access remains separately licensed and governed; possession of a key alone does not grant full product access. Governed compression is an available separately licensed capability, not automatically enabled. Workspace visibility does not claim live enforcement.
               </p>
             </div>
             <div className="flex gap-2">

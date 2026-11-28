@@ -13,17 +13,113 @@ Clerk Organizations tenant, public signup-to-membership, or anonymous shares.
 The initial owner is pinned in the authority file and seeded by an explicit
 operator command. Owners cannot revoke themselves through the customer API.
 
-An owner records reader/contributor invitations; **no invitation email is sent**.
-The owner communicates the room URL out of band. Invitations expire in seven
+An owner records reader/contributor invitations; recording alone sends no mail.
+Separately requested minimal notices require the dedicated approved mail binding
+described below. The room URL may also be communicated out of band. Invitations expire in seven
 days, and first claim binds the verified Clerk subject. Revoked memberships do
 not reactivate on sign-in; a new explicit invitation is required. Owners grant
 each available file to active named members only.
+New grants expire after seven days; explicitly granting an expired grant renews
+it. Existing legacy grants without an expiry retain their original semantics.
+Email does not extend either an invitation or a grant.
 
 Readers download only granted files. Contributors additionally upload/manage
 their own files. Owners manage every file, members, grants and branding.
 Branding is a display name (80 characters) and one of three accessible accents.
-No logo upload, communications, AI, compression, native agents, recruiting,
+Contributors/owners can associate a newly uploaded original with an accessible
+available original as a return. Returns use the same upload limits, scanning,
+exact-byte custody and management roles; no overwrite or reader upgrade occurs.
+Owners can see all returns; sharing a return with another member still requires
+an explicit grant. Received/shared filters describe repository records, not email
+mailbox messages or confirmation that a human read a file.
+No logo upload, full mailbox, email attachments, AI, compression, native agents, recruiting,
 payments, provisioning or unrelated application runs in this package.
+
+## Public entry and sign-in
+
+The public site's build must explicitly configure the independently reviewed
+`VITE_WL_DOCUMENTS_WORKSPACE_URL` as `https://<approved-dedicated-host>/documents.html`.
+Only HTTPS with this exact path, no credentials, non-default port, query or
+fragment is accepted. No destination is inferred from the VM/project name.
+Without it, White Label shows a readiness blocker instead of the unusable
+shared Composer link. This setting is a reviewed destination, not an identity
+or authorization grant.
+
+The dedicated entry permits cross-site **top-level document GET navigation**
+from Products/email; cross-site API requests and iframe navigation remain
+denied. The document sign-in explicitly returns to its own fixed room entry,
+ignoring caller-supplied `next`/redirect destinations. Account changes get a new
+query cache immediately; repository read errors remain visible rather than
+returning visitors to a working-looking landing page. This candidate is still
+Clerk-only. These changes do not authorize converting the existing VM-local
+pilot to Clerk or adopting its accounts by email.
+
+## Protected transactional notices — disabled by default
+
+Only owners may request invitation/file notices to a named member. File notices
+require a currently available document and a current explicit grant; invitation
+notices require the existing unclaimed, unexpired owner invitation. Permission
+is checked at request/claim and immediately before the bounded transport call.
+An already authorized in-flight email cannot be recalled on later revocation,
+but its fixed room URL confers no document authority. Downloads always recheck
+current membership, expiry and grants.
+
+The existing shared Resend pattern was evaluated but is **not imported**: its
+sender and shared credentials are unrelated, and the installed SDK request
+options do not expose a timeout signal. The dedicated adapter uses Resend's
+fixed HTTPS endpoint with an eight-second abort and redirect rejection.
+No Gmail fallback, file bytes, filenames, public object URL, grant/token,
+credentials or user-supplied message is included in the notice.
+
+Mail activation requires independent target approval, including permitted
+egress for this service, and target-only configuration:
+
+- `WL_DOCUMENTS_RESEND_API_KEY`: dedicated document-product credential, not
+  `RESEND_API_KEY` or the owner's alert mailbox.
+- `WL_DOCUMENTS_NOTIFICATION_BINDING_FILE`: absolute protected JSON file,
+  mode 0640 or stricter, with this exact shape:
+
+  ```
+  {
+    "deploymentId": "<exact authority deployment UUID>",
+    "host": "<exact authority host>",
+    "approved": true,
+    "from": "<approved sender email>",
+    "recipients": ["<approved synthetic-test recipient email>"],
+    "egressOrigin": "https://api.resend.com"
+  }
+  ```
+
+This is a schema example, not an approved binding. No sender/recipient has been
+approved here. The initial mail pilot permits only the exact recipient
+allowlist. Membership is still mandatory; the allowlist never supplies it.
+Binding drift fails closed. File reads/ordinary uploads remain usable if mail
+is disabled or fails. Application configuration does not itself establish
+kernel/network egress enforcement or authorize changing installed isolation.
+
+Notices are durably queued inside the dedicated serialized PostgreSQL metadata,
+deduplicated by invitation or grant generation, and dispatched by the request.
+No background mail worker is installed. A queued notice after interruption
+requires an owner's visible retry. Each notice has at most three attempts,
+one minute apart, within one hour, using the same provider idempotency key.
+New notice limits are 20/hour per sender and 5/hour per recipient, with 1,000
+lifetime records. No history is silently discarded. Provider idempotency is
+relied on only inside that one-hour retry window.
+
+UI states distinguish **queued**, **provider-accepted** and **failed**.
+Delivery/read evidence is explicitly **not collected**; acceptance is not
+delivery or reading. No unauthenticated webhook can set delivery status.
+Stored provider IDs are omitted from member/browser responses.
+
+For an existing *confirmed dedicated document database*, a separately admitted
+operator upgrade may apply `share/upgrade-exchange.sql` while writes are
+suspended, after backup. This adds only an outbox-preservation constraint; it
+does not provision/migrate accounts, storage or unrelated application tables.
+New installations include the same guard. It prevents old metadata parsers
+from erasing notice history on rollback. Do not remove it to run an older
+writer: use an independently admitted exchange-aware rollback release, or
+leave the room closed. Retain signed release controls and backups separately.
+No upgrade SQL is run automatically by the service or package build.
 
 ## File custody and limitations
 

@@ -8,11 +8,14 @@ import { sha256 } from "../authority.js";
 import { MAX_BYTES, EXTENSIONS, memberSchema, canManage, canRead, document, ensure, event, filename, membership, type State } from "./model.js";
 import type { DocumentStore } from "./store.js";
 import type { DocumentObjects, MalwareScanner } from "./storage.js";
+import type { NotificationTransport } from "./notifications.js";
+import { notificationWorkflow } from "./notification-workflow.js";
 
 export function documentService(deps: {
   store: DocumentStore; objects: DocumentObjects; scan: MalwareScanner;
   deploymentId: string; assertAuthority: () => void;
   expectedOwner: Identity;
+  notifications?: NotificationTransport;
 }) {
   async function transaction<T>(identity: Identity, fn: (s: State) => Promise<T> | T): Promise<T> {
     deps.assertAuthority();
@@ -48,6 +51,7 @@ export function documentService(deps: {
     });
   }
   let activeTransfers = 0;
+  const notices = notificationWorkflow(transaction, deps.notifications);
   async function boundedTransfer<T>(fn: () => Promise<T>): Promise<T> {
     ensure(activeTransfers < 4, 429, "document_transfer_capacity_reached");
     activeTransfers++;
@@ -63,14 +67,22 @@ export function documentService(deps: {
           name: s.name, accent: s.accent, me: publicMember(m), nonCuiOnly: true,
           maxBytes: MAX_BYTES, allowedExtensions: EXTENSIONS,
           documents: visible.map(row => {
-            const { objectKey: _key, generation: _version, ...d } = row;
+            const { objectKey: _key, generation: _version, grantVersions: _grants, ...d } = row;
             return ({
             ...d, canManage: canManage(m, row),
             grants: m.role === "owner" ? d.grants : [],
+            grantExpirations: m.role === "owner" ? d.grantExpirations : {},
           }); }),
           members: (m.role === "owner" ? s.members : [m]).map(publicMember),
+          notificationsConfigured: !!deps.notifications,
+          notifications: s.notifications.filter(n => m.role === "owner" || n.memberId === m.id).map(n => ({
+            id: n.id, memberId: n.memberId, documentId: n.documentId, status: n.status,
+            attempts: n.attempts, createdAt: n.createdAt, failure: n.failure, deliveryEvidence: "not_collected",
+          })),
           activity: m.role === "owner" ? s.activity.slice(-200).reverse()
-            : s.activity.filter(e => e.actor === m.id).slice(-100).reverse(),
+            : s.activity.filter(e => e.actor === m.id || visible.some(d =>
+              d.id === e.target && ["access_granted", "upload_verified"].includes(e.action)))
+              .slice(-100).reverse(),
         });
       });
     },
@@ -80,12 +92,17 @@ export function documentService(deps: {
       const d = await transaction<ReturnType<typeof document>>(identity, s => {
         const m = membership(s, identity);
         ensure(m.role !== "reader", 403, "upload_role_required");
+        if (body.returnFor) {
+          const parent = document(s, body.returnFor);
+          ensure(parent.status === "available" && canRead(m, parent), 403, "return_document_access_required");
+        }
         ensure(s.documents.length < 500 && s.documents.filter(d => d.status !== "deleted")
           .reduce((n, d) => n + d.size, 0) + body.size <= 1024 * MAX_BYTES, 409, "document_capacity_reached");
         const id = randomUUID();
         const row = { id, name: filename(body.name), size: body.size, sha256: body.sha256,
           status: "pending_upload" as const, createdAt: new Date().toISOString(), uploadedBy: m.id,
-          objectKey: `wl-documents/${deps.deploymentId}/${id}`, generation: null, grants: [] };
+          objectKey: `wl-documents/${deps.deploymentId}/${id}`, generation: null, grants: [], grantVersions: {}, grantExpirations: {},
+          ...(body.returnFor ? { returnFor: body.returnFor } : {}) };
         s.documents.push(row);
         event(s, m, "upload_reserved", id);
         return { ...row };
@@ -95,6 +112,8 @@ export function documentService(deps: {
       await transaction(identity, s => {
         const m = membership(s, identity);
         ensure(canManage(m, document(s, d.id)) && document(s, d.id).status === "pending_upload", 403, "upload_revoked");
+        if (d.returnFor) ensure(canRead(m, document(s, d.returnFor)) &&
+          document(s, d.returnFor).status === "available", 403, "return_document_access_required");
       });
       return { id: d.id, ...ticket };
     },
@@ -120,6 +139,8 @@ export function documentService(deps: {
       return transaction<{ status: "available" | "quarantined" }>(identity, s => {
         const m = membership(s, identity), current = document(s, id);
         ensure(canManage(m, current) && current.status === "pending_upload", 409, "document_state_changed");
+        if (current.returnFor) ensure(canRead(m, document(s, current.returnFor)) &&
+          document(s, current.returnFor).status === "available", 403, "return_document_access_required");
         current.status = clean ? "available" : "quarantined";
         current.generation = object.generation;
         event(s, m, clean ? "upload_verified" : "upload_quarantined", id);
@@ -147,6 +168,12 @@ export function documentService(deps: {
     async change(identity: Identity, input: unknown) {
       const b = ChangeWhiteLabelDocumentsBody.strict().parse(input);
       ensure(b.nonCuiAcknowledged === true, 400, "non_cui_confirmation_required");
+      if (b.action === "notify" || b.action === "retryNotification") {
+        const id = b.action === "notify" ? await notices.queue(identity, b) : b.notificationId;
+        ensure(id, 400, "notification_id_required");
+        await notices.dispatch(identity, id);
+        return { status: "committed" as const };
+      }
       await transaction(identity, s => {
         const m = membership(s, identity);
         if (b.action === "branding") {
@@ -190,8 +217,14 @@ export function documentService(deps: {
             ensure(m.role === "owner" && d.status === "available", 403, "owner_and_available_document_required");
             const target = s.members.find(x => x.id === b.memberId && x.status === "active");
             ensure(target && target.role !== "owner" && target.id !== d.uploadedBy, 400, "eligible_active_member_required");
+            if (b.action === "grant" && d.grants.includes(target.id) && canRead(target, d)) return;
             d.grants = d.grants.filter(id => id !== target.id);
-            if (b.action === "grant") d.grants.push(target.id);
+            delete d.grantVersions[target.id];
+            delete d.grantExpirations[target.id];
+            if (b.action === "grant") {
+              d.grants.push(target.id); d.grantVersions[target.id] = randomUUID();
+              d.grantExpirations[target.id] = new Date(Date.now() + 7 * 86400_000).toISOString();
+            }
             event(s, m, b.action === "grant" ? "access_granted" : "access_revoked", d.id);
           }
         }

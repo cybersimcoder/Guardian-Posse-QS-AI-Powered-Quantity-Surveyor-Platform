@@ -287,7 +287,7 @@ describe("Hub homepage — smoke", () => {
   it("keeps the default landing on the two pillars with working links", () => {
     render(<HubHarness />);
     expect(screen.getByTestId("link-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
-    const whiteLabel = within(screen.getByTestId("landing-hero")).getByRole("link", { name: "White Label" });
+    const whiteLabel = within(screen.getByTestId("landing-hero")).getByRole("link", { name: "Governance WhiteLabel" });
     expect(whiteLabel.getAttribute("href")).toBe("/sovereign-wl-composer/launch");
     expect(screen.getByTestId("link-cyber-doc-upload").getAttribute("href")).toBe("/cyber-doc-upload");
     expect(screen.getByTestId("home-full-library")).toBeTruthy();
@@ -351,9 +351,9 @@ describe("Hub homepage — smoke", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
-  it("puts White Label alongside the two project actions, distinct from support links", () => {
+  it("puts Governance WhiteLabel alongside the two project actions, distinct from the CMMC product", () => {
     render(<HubHarness />);
-    const whiteLabel = within(screen.getByTestId("landing-hero")).getByRole("link", { name: "White Label" });
+    const whiteLabel = within(screen.getByTestId("landing-hero")).getByRole("link", { name: "Governance WhiteLabel" });
     expect(whiteLabel.getAttribute("href")).toBe("/sovereign-wl-composer/launch");
     expect(whiteLabel.parentElement).toBe(screen.getByTestId("hero-start-project").parentElement);
     expect(whiteLabel.parentElement).toBe(screen.getByTestId("hero-open-project").parentElement);
@@ -387,7 +387,7 @@ describe("Hub homepage — smoke", () => {
     expect(symbol.getAttribute("aria-hidden")).toBe("true");
     expect(screen.getByTestId("hero-deployment-note").textContent).toContain("Offline capabilities depend on the installed package.");
     const nav = screen.getByRole("navigation", { name: "Guardian Posse company" });
-    expect(within(nav).getAllByRole("link").map(link => link.textContent)).toEqual(["Guardian Posse Software", "About", "Services", "Regulations", "Trust", "White Label", "Log in to Hub"]);
+    expect(within(nav).getAllByRole("link").map(link => link.textContent)).toEqual(["Guardian Posse Software", "About", "Services", "Regulations", "Trust", "CMMC White Label", "Log in to Hub"]);
     expect(within(nav).getByRole("link", { name: "Log in to Hub" }).getAttribute("href"))
       .toBe(`${import.meta.env.BASE_URL}sign-in?next=%2Fkojie`);
     expect(within(nav).getByRole("link", { name: "Regulations" }).getAttribute("href")).toBe("/kojie-tools/regulations-library");

@@ -23,6 +23,7 @@ bundle start bin/server.mjs
 bundle prepare share/prepare.mjs
 bundle maintenance share/maintenance.mjs
 cp artifacts/api-server/src/white-label-pilot/documents/schema.sql "$stage/share/"
+cp artifacts/api-server/src/white-label-pilot/documents/upgrade-exchange.sql "$stage/share/"
 cp scripts/cloud/white-label-staging/document-product.service "$stage/share/"
 cp deploy/google-cloud/WHITE-LABEL-DOCUMENTS.md "$stage/share/OPERATIONS.md"
 cp deploy/google-cloud/WHITE-LABEL-DOCUMENTS-GAPS.md "$stage/share/READINESS-GAPS.md"

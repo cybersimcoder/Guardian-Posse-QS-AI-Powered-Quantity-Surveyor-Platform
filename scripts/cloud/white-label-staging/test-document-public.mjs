@@ -17,11 +17,19 @@ try {
       await page.getByTestId("menu-products").click();
       const menu = page.locator(".gp-company-products[open]");
       assert.equal(await menu.locator("a").count(), 1);
-      assert.equal(await menu.locator("a").innerText(), "White Label");
+      assert.equal(await menu.locator("a").innerText(), "CMMC White Label");
       assert.equal(await menu.locator("a").getAttribute("href"), `${base}/white-label`);
       await menu.locator("a").click();
       await page.getByTestId("page-white-label").waitFor();
-      assert.equal(await page.getByTestId("link-open-documents").getAttribute("href"), "/sovereign-wl-composer/documents.html");
+      const entry = page.getByTestId("link-open-documents");
+      if (await entry.count()) {
+        const url = new URL(await entry.getAttribute("href"));
+        assert.equal(url.protocol, "https:");
+        assert.equal(url.pathname, "/documents.html");
+        assert.equal(url.search + url.hash + url.username + url.password, "");
+      } else {
+        await page.getByTestId("documents-destination-unavailable").waitFor();
+      }
       await page.screenshot({ path: `${out}/${base ? "kojie-tools" : "company"}-${width}.png`, fullPage: true });
       // The company About route is public. The sibling calculator app retains
       // its separate sign-in gate; do not bypass it to test the company shell.

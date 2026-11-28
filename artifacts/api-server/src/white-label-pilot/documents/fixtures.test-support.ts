@@ -4,6 +4,7 @@ import { initialState, type State } from "./model.js";
 import type { DocumentStore } from "./store.js";
 import type { DocumentObjects } from "./storage.js";
 import { documentService } from "./service.js";
+import type { NotificationTransport } from "./notifications.js";
 export const owner = { subject: "owner_test", email: "owner@example.test" };
 export const reader = { subject: "reader_test", email: "reader@example.test" };
 export const contributor = { subject: "contributor_test", email: "contributor@example.test" };
@@ -44,14 +45,14 @@ export function testObjects() {
   };
   return { data, objects, failDelete: (v: boolean) => { failDelete = v; }, failRead: (v: boolean) => { failRead = v; } };
 }
-export function fixture(seed?: State) {
+export function fixture(seed?: State, notifications?: NotificationTransport) {
   const memory = memoryStore(seed), storage = testObjects();
   let suspended = false, scannerFailure = false, infected = false;
   const deploymentId = randomUUID();
   const seededOwner = seed?.members.find(m => m.role === "owner");
   const service = documentService({
     store: memory.store, objects: storage.objects, deploymentId,
-    expectedOwner: seededOwner ? { subject: seededOwner.subject!, email: seededOwner.email } : owner,
+    expectedOwner: seededOwner ? { subject: seededOwner.subject!, email: seededOwner.email } : owner, notifications,
     scan: async () => { if (scannerFailure) throw new Error("scanner_unavailable"); return infected ? "infected" : "clean"; },
     assertAuthority: () => { if (suspended) throw new Error("authority_suspended"); },
   });

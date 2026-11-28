@@ -17,4 +17,5 @@ export interface DocumentUploadInput {
   /** @pattern ^[a-f0-9]{64}$ */
   sha256: string;
   nonCuiAcknowledged: boolean;
+  returnFor?: string;
 }

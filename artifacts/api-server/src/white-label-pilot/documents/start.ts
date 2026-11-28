@@ -9,6 +9,7 @@ import { documentService } from "./service.js";
 import { postgresDocumentStore } from "./store.js";
 import { googleDocumentObjects, clamScanner } from "./storage.js";
 import { documentAuthority, required } from "./config.js";
+import { documentNotifications } from "./notifications.js";
 
 const readAuthority = documentAuthority(), initial = readAuthority();
 const publicDir = path.resolve(required("WL_DOCUMENTS_PUBLIC_DIR"));
@@ -33,6 +34,12 @@ frontend.get(["/", "/documents.html"], (_req, res) => { res.type("html").send(ht
 frontend.use("/assets", express.static(path.join(publicDir, "assets"), { index: false, redirect: false, dotfiles: "deny" }));
 const pool = new Pool({ connectionString: required("WL_DOCUMENTS_DATABASE_URL"), max: 4,
   connectionTimeoutMillis: 3000, statement_timeout: 15000 });
+const writerGuard = await pool.query(`SELECT EXISTS (
+  SELECT 1 FROM pg_constraint WHERE conrelid='wl_document_workspace'::regclass
+    AND conname='wl_document_exchange_writer' AND contype='c'
+) AS protected`);
+if (writerGuard.rows[0]?.protected !== true)
+  throw new Error("Document exchange requires the separately admitted metadata writer guard");
 const store = postgresDocumentStore(pool, initial.deploymentId, initial.workspace);
 const objects = googleDocumentObjects(bucketName, projectId);
 await objects.verifyBoundary(required("WL_DOCUMENTS_GOOGLE_PROJECT_NUMBER"), required("WL_DOCUMENTS_LOCATION"));
@@ -51,6 +58,7 @@ const app = createDocumentApp({
     store, objects, scan: clamScanner,
     deploymentId: initial.deploymentId,
     expectedOwner: initial.owner,
+    notifications: documentNotifications(initial.deploymentId, initial.host),
     assertAuthority: () => {
       const current = readAuthority();
       if (current.suspended || JSON.stringify(current) !== JSON.stringify(initial))

@@ -10,6 +10,7 @@ import type { DocumentWorkspaceChangeRole } from './documentWorkspaceChangeRole'
 
 export interface DocumentWorkspaceChange {
   action: DocumentWorkspaceChangeAction;
+  notificationId?: string;
   id?: string;
   memberId?: string;
   /** @maxLength 160 */

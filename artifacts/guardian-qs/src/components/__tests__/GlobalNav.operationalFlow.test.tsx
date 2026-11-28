@@ -58,11 +58,11 @@ describe("GlobalNav — operational flow curation", () => {
     expect(appSource).toContain('path="/pi-telemetry"');
   });
 
-  it("surfaces the standalone Sovereign WL Composer in Apps without adding it to Command", () => {
+  it("surfaces Governance WhiteLabel in Apps without confusing it with the CMMC tester product", () => {
     expect(navSource).toContain(
-      '{ name: "Sovereign WL Composer",    path: "/sovereign-wl-composer/",     icon: Layers,       external: true }',
+      '{ name: "Governance WhiteLabel",    path: "/sovereign-wl-composer/",     icon: Layers,       external: true }',
     );
-    expect(navSource.slice(navSource.indexOf('const COMMAND_MENU:'), navSource.indexOf('// ── Dropdown anchor'))).not.toContain('Sovereign WL Composer');
+    expect(navSource.slice(navSource.indexOf('const COMMAND_MENU:'), navSource.indexOf('// ── Dropdown anchor'))).not.toContain('Governance WhiteLabel');
   });
 
   it("includes Hub Governance among the requested Command destinations", () => {

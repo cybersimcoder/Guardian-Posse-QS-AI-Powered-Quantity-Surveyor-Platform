@@ -29,7 +29,9 @@ export const GetWhiteLabelDocumentsResponse = zod.object({
   "createdAt": zod.string(),
   "uploadedBy": zod.string(),
   "canManage": zod.boolean(),
-  "grants": zod.array(zod.string())
+  "grants": zod.array(zod.string()),
+  "grantExpirations": zod.record(zod.string(), zod.string()).optional(),
+  "returnFor": zod.string().optional()
 })),
   "members": zod.array(zod.object({
   "id": zod.string(),
@@ -43,7 +45,18 @@ export const GetWhiteLabelDocumentsResponse = zod.object({
   "actor": zod.string(),
   "action": zod.string(),
   "target": zod.string()
-}))
+})),
+  "notificationsConfigured": zod.boolean().optional(),
+  "notifications": zod.array(zod.object({
+  "id": zod.string(),
+  "memberId": zod.string(),
+  "documentId": zod.string().optional(),
+  "status": zod.enum(['queued', 'provider_accepted', 'failed']),
+  "attempts": zod.int(),
+  "createdAt": zod.string(),
+  "failure": zod.string().optional(),
+  "deliveryEvidence": zod.enum(['not_collected'])
+})).optional()
 })
 
 
@@ -54,7 +67,8 @@ export const changeWhiteLabelDocumentsBodyEmailMax = 254;
 
 
 export const ChangeWhiteLabelDocumentsBody = zod.object({
-  "action": zod.enum(['rename', 'delete', 'grant', 'revokeGrant', 'invite', 'revokeMember', 'branding']),
+  "action": zod.enum(['rename', 'delete', 'grant', 'revokeGrant', 'invite', 'revokeMember', 'branding', 'notify', 'retryNotification']),
+  "notificationId": zod.string().optional(),
   "id": zod.string().optional(),
   "memberId": zod.string().optional(),
   "name": zod.string().max(changeWhiteLabelDocumentsBodyNameMax).optional(),
@@ -80,7 +94,8 @@ export const RequestWhiteLabelDocumentUploadBody = zod.object({
   "name": zod.string().max(requestWhiteLabelDocumentUploadBodyNameMax),
   "size": zod.int().min(1).max(requestWhiteLabelDocumentUploadBodySizeMax),
   "sha256": zod.string().regex(requestWhiteLabelDocumentUploadBodySha256RegExp),
-  "nonCuiAcknowledged": zod.boolean()
+  "nonCuiAcknowledged": zod.boolean(),
+  "returnFor": zod.string().optional()
 })
 
 export const RequestWhiteLabelDocumentUploadResponse = zod.object({

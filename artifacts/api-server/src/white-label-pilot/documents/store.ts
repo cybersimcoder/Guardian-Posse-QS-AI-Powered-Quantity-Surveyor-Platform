@@ -22,8 +22,8 @@ export function postgresDocumentStore(pool: Pool, deploymentId: string, workspac
         if (rows.rows.length !== 1) throw new Error("document_database_binding_unavailable");
         const state = stateSchema.parse(rows.rows[0].metadata);
         const result = await fn(state);
-        await client.query("UPDATE wl_document_workspace SET metadata=$2::jsonb WHERE deployment_id=$1",
-          [deploymentId, JSON.stringify(stateSchema.parse(state))]);
+        await client.query("UPDATE wl_document_workspace SET metadata=$2::jsonb WHERE deployment_id=$1 AND workspace=$3",
+          [deploymentId, JSON.stringify(stateSchema.parse(state)), workspace]);
         await client.query("COMMIT");
         return result;
       } catch (error) {

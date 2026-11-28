@@ -30,7 +30,7 @@ export function CompanyNav({ base, current, compact = false, hubLoginHref }: {
       <details className="gp-company-products">
         <summary data-testid="menu-products">Products</summary>
         <div><a href={`${prefix}/white-label`} data-testid="link-white-label"
-          aria-current={current === "/white-label" ? "page" : undefined}>White Label</a></div>
+          aria-current={current === "/white-label" ? "page" : undefined}>CMMC White Label</a></div>
       </details>
       {hubLoginHref && <a href={hubLoginHref} className="gp-company-login" data-testid="link-hub-login">
         Log in to Hub

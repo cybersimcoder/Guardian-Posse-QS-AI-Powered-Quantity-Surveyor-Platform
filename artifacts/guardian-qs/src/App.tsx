@@ -1190,7 +1190,7 @@ function Router() {
   if (normalized === "/whitelabel-policy") return <PublicShell><WhitelabelPolicy /></PublicShell>;
   if (normalized === "/whitelabel-program") return <PublicShell><WhitelabelProgram /></PublicShell>;
   if (normalized === "/careers") return <PublicShell><Careers /></PublicShell>;
-  if (normalized === "/white-label") return <CompanyPage path="/white-label" title="White Label document room" description="Store and share original non-CUI documents with named organization members."><WhiteLabelOverview documentsHref="/sovereign-wl-composer/documents.html" /></CompanyPage>;
+  if (normalized === "/white-label") return <CompanyPage path="/white-label" title="CMMC White Label" description="Protected document exchange for approved testers. Current pilot is non-CUI only; cloud CUI qualification is pending."><WhiteLabelOverview documentsHref={import.meta.env.VITE_WL_DOCUMENTS_WORKSPACE_URL} /></CompanyPage>;
   if (normalized === "/products") return <PublicShell><Products /></PublicShell>;
   if (normalized === "/verigate-squared") return <AuthProvider><VeigateSquaredPricing /></AuthProvider>;
   if (normalized === "/services") return <CompanyPage path="/services" title="Services" description="CMMC and FedRAMP readiness, NIST support, security testing and purpose-built software."><ServicesOverview contactHref="/guardianposse-grid/contact" softwareHref={`${basePath}/products`} /></CompanyPage>;

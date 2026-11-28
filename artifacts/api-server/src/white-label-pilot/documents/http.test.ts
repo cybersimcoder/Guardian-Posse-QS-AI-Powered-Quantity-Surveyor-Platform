@@ -9,7 +9,8 @@ it("requires trusted host, exact mutation origin and verified identity; serves o
   const f = fixture();
   const app = createDocumentApp({ host: "documents.example.test", service: f.service,
     authenticate: (_req, _res, next) => next(),
-    resolveIdentity: async req => req.get("x-test-identity") === "owner" ? owner : null });
+    resolveIdentity: async req => req.get("x-test-identity") === "owner" ? owner : null,
+    frontend: (req, res, next) => req.path === "/documents.html" ? res.type("html").send("Document sign-in") : next() });
   const server = app.listen(0, "127.0.0.1"); await once(server, "listening");
   const port = (server.address() as { port: number }).port;
   const request = (path: string, init: RequestInit = {}) => new Promise<Response>((resolve, reject) => {
@@ -29,6 +30,11 @@ it("requires trusted host, exact mutation origin and verified identity; serves o
     expect((await request("/api/white-label-documents/state", { headers: { "x-test-identity": "" } })).status).toBe(401);
     expect((await request("/api/white-label-documents/command", { method: "POST", headers: { origin: "" } })).status).toBe(403);
     expect((await request("/api/white-label-documents/state", { headers: { "sec-fetch-site": "cross-site" } })).status).toBe(421);
+    const navigation = { origin: "", "sec-fetch-site": "cross-site", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" };
+    expect((await request("/documents.html", { headers: navigation })).status).toBe(200);
+    expect((await request("/api/white-label-documents/state", { headers: navigation })).status).toBe(421);
+    expect((await request("/documents.html", { headers: { ...navigation, "sec-fetch-dest": "iframe" } })).status).toBe(421);
+    expect((await request("/api/white-label-documents/state")).status).toBe(200);
     for (const path of ["/api/ai", "/api/storage/objects/x", "/api/white-label-pilot/evidence", "/api/projects"])
       expect((await request(path)).status).toBe(404);
     const content = Buffer.from("<script>alert('never executed')</script>\n");

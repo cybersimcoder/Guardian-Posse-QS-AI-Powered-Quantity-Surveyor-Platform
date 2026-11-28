@@ -151,6 +151,8 @@ html, body { margin: 0; background: #eef2f7; overflow-x: clip; }
 .gpd-access { display: flex; flex-wrap: wrap; gap: .35rem; }
 .gpd-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .25rem .2rem .55rem; border-radius: 99px; background: hsl(var(--sheet)); border: 1px solid hsl(var(--rule)); font-size: .74rem; }
 .gpd-chip.static { padding-right: .55rem; }
+.gpd-access-member { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; max-width: 100%; }
+.gpd-access-member .gpd-chip { flex-wrap: wrap; overflow-wrap: anywhere; max-width: 100%; }
 .gpd-chip button { border: 0; background: transparent; cursor: pointer; color: hsl(var(--ink-2)); font: .9rem/1 'Outfit', sans-serif; width: 1.3rem; height: 1.3rem; border-radius: 50%; }
 .gpd-chip button:hover:not(:disabled) { background: hsl(var(--bad-bg)); color: hsl(var(--bad)); }
 

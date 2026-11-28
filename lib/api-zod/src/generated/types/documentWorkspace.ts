@@ -7,6 +7,7 @@
  */
 import type { DocumentActivity } from './documentActivity';
 import type { DocumentMember } from './documentMember';
+import type { DocumentNotification } from './documentNotification';
 import type { WorkspaceDocument } from './workspaceDocument';
 
 export interface DocumentWorkspace {
@@ -19,4 +20,6 @@ export interface DocumentWorkspace {
   documents: WorkspaceDocument[];
   members: DocumentMember[];
   activity: DocumentActivity[];
+  notificationsConfigured?: boolean;
+  notifications?: DocumentNotification[];
 }

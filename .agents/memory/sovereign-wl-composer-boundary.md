@@ -3,7 +3,21 @@ name: Sovereign WL Composer product boundary
 description: Defines how the standalone white-label Composer integrates existing Guardian Posse products without weakening their security boundaries.
 ---
 
-The GP Sovereign WL Composer is a thin customer control plane for branding, module selection, readiness, and governed automation visibility. It should integrate existing products through stable links and adapters rather than copying their application, evidence, or transport implementations.
+The former GP Sovereign WL Composer is now named **Governance WhiteLabel**.
+It is distinct from **CMMC White Label**, the Products-menu cloud offering for
+selected testers. Earlier document-first, single-cloud-product and document
+exchange selections below refer to CMMC White Label, not to a requirement to
+deploy this governance console as that product.
+
+**Why:** The operator clarified the two identities on 2026-11-26 after their
+shared White Label naming caused routing and deployment confusion.
+
+**How to apply:** Preserve existing routes, storage and integration identifiers
+while distinguishing visible names and product entry points. See
+[the document product boundary](white-label-document-exchange-boundary.md) for
+the CMMC product's intended CUI end state and current non-CUI admission limit.
+
+Governance WhiteLabel is a thin customer control plane for branding, module selection, readiness, and governed automation visibility. It should integrate existing products through stable links and adapters rather than copying their application, evidence, or transport implementations.
 
 GuardianPosse.com is the user's cloud organization. Customer-facing links
 should lead to deployed customer white-label cloud instances. The previously

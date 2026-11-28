@@ -14,7 +14,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="gp-forest-panel md:hidden h-14 border-b flex items-center justify-between gap-2 px-3 shrink-0 text-slate-100 z-40">
         <Link href="/launch" className="flex min-w-0 items-center gap-2 text-sm font-bold" data-testid="link-shell-launch">
           <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="" className="size-7 shrink-0 object-contain" />
-          <span className="gp-forest-gold truncate">Guardian Posse</span>
+          <span className="gp-forest-gold truncate">Governance WhiteLabel</span>
         </Link>
         <div className="flex shrink-0 items-center gap-1">
         <AppearanceControl />

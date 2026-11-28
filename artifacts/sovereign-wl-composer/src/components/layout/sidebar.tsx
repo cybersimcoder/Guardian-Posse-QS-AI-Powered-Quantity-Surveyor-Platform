@@ -15,7 +15,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="gp-forest-panel hidden md:flex h-20 items-center px-5 border-b shrink-0 text-slate-100">
         <Link href="/launch" className="flex items-center gap-3">
           <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="" className="size-10 shrink-0 object-contain" />
-          <span><span className="gp-forest-gold block font-bold tracking-tight">Guardian Posse</span><span className="block text-xs text-slate-200">Cloud workspace console</span></span>
+          <span><span className="gp-forest-gold block font-bold tracking-tight">Guardian Posse</span><span className="block text-xs text-slate-200">Governance WhiteLabel</span></span>
         </Link>
       </div>
       

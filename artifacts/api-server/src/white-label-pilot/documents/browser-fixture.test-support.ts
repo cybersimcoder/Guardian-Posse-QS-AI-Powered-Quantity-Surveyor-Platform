@@ -4,8 +4,8 @@ import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { createDocumentApp } from "./http.js";
-import { fixture, owner, reader, outsider } from "./fixtures.test-support.js";
-const f = fixture(), publicDir = process.argv[2];
+import { fixture, owner, reader, contributor, outsider } from "./fixtures.test-support.js";
+const f = fixture(undefined, { send: async () => ({ id: "synthetic-mail-provider" }) }), publicDir = process.argv[2];
 if (!publicDir || !path.isAbsolute(publicDir) || !publicDir.includes("generated-artifacts"))
   throw new Error("Explicit generated fixture asset directory required");
 let origin = "";
@@ -27,7 +27,7 @@ frontend.post("/test-expire-reservations", async (_req, res) => {
   res.sendStatus(200);
 });
 frontend.get("/documents.html", (_req, res) => {
-  res.type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Disposable document acceptance fixture</title><link rel="stylesheet" href="/fixture.css"><body><div id="root"></div><script type="module" src="/fixture.js"></script></body></html>');
+  res.type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="gp-documents-clerk-publishable-key" content="pk_test_fixtureonly"><title>Disposable document acceptance fixture</title><link rel="stylesheet" href="/fixture.css"><body><div id="root"></div><script type="module" src="/fixture.js"></script></body></html>');
 });
 frontend.use(express.static(publicDir));
 const deps = { host: "", service: f.service, frontend,
@@ -35,7 +35,7 @@ const deps = { host: "", service: f.service, frontend,
   resolveIdentity: async (req: express.Request) => {
     const cookie = req.get("cookie") ?? "";
     return cookie.includes("fixtureIdentity=owner") ? owner : cookie.includes("fixtureIdentity=reader") ? reader :
-      cookie.includes("fixtureIdentity=outsider") ? outsider : null;
+      cookie.includes("fixtureIdentity=contributor") ? contributor : cookie.includes("fixtureIdentity=outsider") ? outsider : null;
   } };
 const app = createDocumentApp(deps);
 // Simulates only the trusted TLS ingress for this loopback test. This rewrite

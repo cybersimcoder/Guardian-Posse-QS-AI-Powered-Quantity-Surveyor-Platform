@@ -5,6 +5,7 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+import type { WorkspaceDocumentGrantExpirations } from './workspaceDocumentGrantExpirations';
 import type { WorkspaceDocumentStatus } from './workspaceDocumentStatus';
 
 export interface WorkspaceDocument {
@@ -17,4 +18,6 @@ export interface WorkspaceDocument {
   uploadedBy: string;
   canManage: boolean;
   grants: string[];
+  grantExpirations?: WorkspaceDocumentGrantExpirations;
+  returnFor?: string;
 }

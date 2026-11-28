@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "catalogueType": "commercial-inventory",
   "notice": "Commercial inventory only. Source categories do not establish install readiness, product entitlements, license grants, or current availability.",
-  "sourceHash": "f701971e258831b50ac6ca3bea96d7f88f57a9224c6608df4bf118b9f8a3e1f6",
+  "sourceHash": "be07a66958a8712dd195fa0cc0678de0369eae18dd65c98a31d300653915f19e",
   "offerings": [
     {
       "id": "guardian-qs",
@@ -152,7 +152,7 @@
     },
     {
       "id": "sovereign-wl",
-      "name": "Sovereign WL Composer",
+      "name": "Governance WhiteLabel",
       "description": "Configure a customer-branded workspace with visibility into reported Pi and security posture, customer-owned user and key governance, and governed compression as an available separately licensed capability.",
       "category": "WHITE LABEL · COMPOSER",
       "href": "/sovereign-wl-composer/launch",

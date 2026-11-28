@@ -17,4 +17,6 @@ export const DocumentWorkspaceChangeAction = {
   invite: 'invite',
   revokeMember: 'revokeMember',
   branding: 'branding',
+  notify: 'notify',
+  retryNotification: 'retryNotification',
 } as const;

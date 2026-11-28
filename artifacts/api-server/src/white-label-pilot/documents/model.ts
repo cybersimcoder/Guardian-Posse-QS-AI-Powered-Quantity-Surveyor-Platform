@@ -14,11 +14,23 @@ export const documentSchema = z.object({
   status: z.enum(["pending_upload", "available", "quarantined", "deletion_pending", "deleted"]),
   createdAt: z.string(), uploadedBy: z.uuid(), objectKey: z.string(),
   generation: z.string().nullable(), grants: z.array(z.string()),
+  grantVersions: z.record(z.string(), z.string()).default({}),
+  grantExpirations: z.record(z.string(), z.string()).default({}),
+  returnFor: z.uuid().optional(),
+});
+export const notificationSchema = z.object({
+  id: z.uuid(), actor: z.uuid(), memberId: z.uuid(), documentId: z.uuid().optional(),
+  // Bind a notice to one invitation/grant generation, not merely the same document URL.
+  scope: z.string(), status: z.enum(["queued", "provider_accepted", "failed"]),
+  attempts: z.number().int().min(0).max(3), createdAt: z.iso.datetime(),
+  lastAttemptAt: z.iso.datetime().optional(), failure: z.string().optional(),
+  providerId: z.string().optional(),
 });
 export const stateSchema = z.object({
   name: z.string(), accent: z.enum(["navy", "teal", "plum"]),
   members: z.array(memberSchema).max(100),
   documents: z.array(documentSchema).max(500),
+  notifications: z.array(notificationSchema).max(1000).default([]),
   activity: z.array(z.object({
     id: z.uuid(), at: z.string(), actor: z.string(), action: z.string(), target: z.string(),
   })).max(2000),
@@ -41,7 +53,7 @@ export function membership(s: State, identity: Identity): Member {
   let member = s.members.find(m => m.subject === identity.subject && m.status === "active" && m.email === identity.email);
   if (!member) {
     member = s.members.find(m => !m.subject && m.email === identity.email && m.status === "invited" &&
-      Date.now() - Date.parse(m.invitedAt) < 7 * 86400_000);
+      Date.now() >= Date.parse(m.invitedAt) && Date.now() - Date.parse(m.invitedAt) < 7 * 86400_000);
     ensure(member, 403, "organization_membership_required");
     // Explicit owner invitation, claimed only by this provider's verified primary email.
     ensure(!s.members.some(m => m.subject === identity.subject && m.status === "active"), 403, "identity_already_bound");
@@ -52,7 +64,8 @@ export function membership(s: State, identity: Identity): Member {
   return member;
 }
 export const canManage = (m: Member, d: Document) => m.role === "owner" || m.role === "contributor" && d.uploadedBy === m.id;
-export const canRead = (m: Member, d: Document) => canManage(m, d) || d.grants.includes(m.id);
+export const canRead = (m: Member, d: Document) => canManage(m, d) || d.grants.includes(m.id) &&
+  (!d.grantExpirations[m.id] || Date.parse(d.grantExpirations[m.id]) > Date.now());
 export function document(s: State, id: string): Document {
   const d = s.documents.find(d => d.id === id);
   ensure(d && d.status !== "deleted", 404, "document_not_found");
@@ -65,5 +78,5 @@ export function filename(value: string) {
 }
 export function initialState(name: string, owner: Identity): State {
   return { name, accent: "navy", members: [{ id: randomUUID(), ...owner, role: "owner", status: "active",
-    invitedAt: new Date().toISOString() }], documents: [], activity: [] };
+    invitedAt: new Date().toISOString() }], documents: [], activity: [], notifications: [] };
 }

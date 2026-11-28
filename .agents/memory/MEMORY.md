@@ -48,6 +48,7 @@
 - [Offline recruiting custody](offline-recruiting-custody.md) — all three Mac-local tasks save to CRM; native authorization never adopts cloud recruiting ownership.
 - [SACL route auth pattern](sacl-route-auth.md) — POST /api/agentic/report + GET /api/agentic/stream are legitimately public (Pi agents / Zapier); all other SACL routes (/reports /metrics /synthesize /intelligence /command /status) require requireAuth.
 - [White-label route isolation](white-label-route-document-isolation.md) — dedicated HTML plus branded auth, denial, and failure states prevent parent-brand leaks.
+- [CMMC White Label](white-label-document-exchange-boundary.md) — tester-only Google document product, separate from Governance WhiteLabel; CUI is the goal, not current admission.
 - [MARSSIM adjusted-reference WRS guidance](marssim-adjusted-reference-wrs.md) — rank survey data against each raw reference result plus DCGL_W; distinguish published MARSSIM Rev. 1 from Rev. 2 draft guidance.
 - [Ohio HB 96 operational readiness](ohio-hb96-operational-readiness.md) — covered Ohio political subdivisions need an adopted cyber program, timed incident reports, and public-sector deployment evidence.
 - [Approved corpus custody boundary](approved-corpus-custody.md) — retained corpus bytes require owner-scoped approval, encryption, verifiable provenance, deletion tombstones, and no generic-download path.
@@ -71,7 +72,7 @@
 - [Mac Hub field boundaries](mac-hub-boundaries-index.md) — native launch, toolchain, routing, local evidence, LAN discovery, UI freshness, and Edge heartbeat constraints.
 - [Governed Pi command lifecycle](governed-pi-command-lifecycle.md) — outbound commands use node credentials, leases, durable accept-before-effect journals, and terminal expiry/crash evidence.
 - [PQCB v2 trust boundary](pqcb-v2-trust-boundary.md) — authoritative signatures require pinned keys; v1 transition binds a snapshot but cannot retroactively verify legacy PQC signatures.
-- [Sovereign WL Composer boundary](sovereign-wl-composer-boundary.md) — thin white-label control plane; integrate governed products without copying or weakening their boundaries.
+- [Governance WhiteLabel](sovereign-wl-composer-boundary.md) — former Sovereign WL Composer; workspace console, distinct from the CMMC cloud document product.
 - [White-label customer identity boundary](white-label-customer-identity-boundary.md) — cloud superusers activate only with server-verified Clerk email, never a local platform-token email claim.
 - [GP and OTComply ownership](gpcybersecurity-owned-target.md) — user manages OTComply; GP pilot identity, editable source access, client mapping and receiver custody remain distinct.
 - [VCG live admission boundary](vcg-live-admission-boundary.md) — demo/paper/live are explicit; live admission is fail-closed behind durable operator controls and complete policy bounds.

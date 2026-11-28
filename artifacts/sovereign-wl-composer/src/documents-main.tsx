@@ -1,12 +1,13 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ClerkProvider, SignIn, useAuth } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import DocumentWorkspace from '@/documents/DocumentWorkspace';
 import '@/documents/documents.css';
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } } });
+// Fixed entry: ignore arbitrary redirect/next parameters, including stale shared-platform defaults.
+const roomEntry = `${window.location.origin}${import.meta.env.BASE_URL}documents.html`;
 
 let key: string | undefined;
 let initFailed = false;
@@ -27,7 +28,7 @@ function Frame({ children }: { children: ReactNode }) {
     <div className="gpd gpd-shell" data-accent="navy">
       <header className="gpd-gate-head">
         <span className="gpd-mark" aria-hidden="true">GP</span>
-        <span className="gpd-gate-brand">Guardian Posse <em>Document room</em></span>
+        <span className="gpd-gate-brand">Guardian Posse <em>CMMC White Label</em></span>
       </header>
       {children}
     </div>
@@ -52,14 +53,10 @@ function Closed({ id, title, body }: { id: string; title: string; body: string }
 /** Clears all cached workspace data whenever the signed-in identity changes. */
 function IdentityScope({ children }: { children: ReactNode }) {
   const { isLoaded, isSignedIn, userId } = useAuth();
-  const qc = useQueryClient();
-  const last = useRef<string | null | undefined>(undefined);
-  useEffect(() => {
-    if (!isLoaded) return;
-    const current = isSignedIn ? userId ?? null : null;
-    if (last.current !== undefined && last.current !== current) qc.clear();
-    last.current = current;
-  }, [isLoaded, isSignedIn, userId, qc]);
+  // Separate caches on the very first render after switching/expiring an identity.
+  const qc = useMemo(() => new QueryClient({ defaultOptions: { queries: {
+    retry: false, refetchOnWindowFocus: true,
+  } } }), [userId, isSignedIn]);
 
   if (!isLoaded) {
     return (
@@ -75,7 +72,7 @@ function IdentityScope({ children }: { children: ReactNode }) {
       <Frame>
         <main className="gpd-gate gpd-gate-split" data-testid="view-signed-out">
           <section className="gpd-gate-copy">
-            <p className="gpd-eyebrow">Private document room</p>
+            <p className="gpd-eyebrow">CMMC White Label · approved testers only</p>
             <h1>Every original file, and exactly who can open it.</h1>
             <p>Sign in with the email your organization's owner invited. Access is granted per file; nothing here is public.</p>
             <ul className="gpd-gate-list">
@@ -84,22 +81,20 @@ function IdentityScope({ children }: { children: ReactNode }) {
               <li>Every change recorded by the server</li>
             </ul>
           </section>
-          <section className="gpd-gate-signin"><SignIn routing="hash" /></section>
+          <section className="gpd-gate-signin"><SignIn routing="hash" forceRedirectUrl={roomEntry} signUpForceRedirectUrl={roomEntry} /></section>
         </main>
       </Frame>
     );
   }
-  return <>{children}</>;
+  return <QueryClientProvider key={userId} client={qc}>{children}</QueryClientProvider>;
 }
 
 function Root() {
   if (initFailed) return <Closed id="documents-init-failed" title="Document room unavailable" body="Sign-in could not start, so the document room stays closed. Reload the page or contact your administrator." />;
   if (!key) return <Closed id="documents-auth-unavailable" title="Sign-in unavailable" body="Identity sign-in is not configured for this deployment, so the document room stays closed. No demo data is shown. Contact your administrator." />;
   return (
-    <ClerkProvider publishableKey={key} localization={localization} appearance={appearance}>
-      <QueryClientProvider client={queryClient}>
-        <IdentityScope><DocumentWorkspace /></IdentityScope>
-      </QueryClientProvider>
+    <ClerkProvider publishableKey={key} localization={localization} appearance={appearance} signInForceRedirectUrl={roomEntry} signUpForceRedirectUrl={roomEntry} afterSignOutUrl={roomEntry}>
+      <IdentityScope><DocumentWorkspace /></IdentityScope>
     </ClerkProvider>
   );
 }

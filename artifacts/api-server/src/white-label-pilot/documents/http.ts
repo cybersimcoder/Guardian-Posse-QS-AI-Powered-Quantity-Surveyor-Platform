@@ -18,8 +18,11 @@ export function createDocumentApp(deps: {
       "X-Robots-Tag": "noindex, nofollow", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     });
+    const entryNavigation = (req.method === "GET" || req.method === "HEAD") &&
+      ["/", "/documents.html"].includes(req.path) &&
+      req.get("sec-fetch-mode") === "navigate" && req.get("sec-fetch-dest") === "document";
     if (req.get("host") !== deps.host || req.get("origin") && req.get("origin") !== `https://${deps.host}` ||
-      req.get("sec-fetch-site") === "cross-site") {
+      req.get("sec-fetch-site") === "cross-site" && !entryNavigation) {
       res.status(421).json({ error: "document_host_not_allowed" }); return;
     }
     if (req.method !== "GET" && req.method !== "HEAD" && req.get("origin") !== `https://${deps.host}`) {

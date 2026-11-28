@@ -8561,6 +8561,8 @@ export const WorkspaceDocumentStatus = {
   deleted: 'deleted',
 } as const;
 
+export type WorkspaceDocumentGrantExpirations = {[key: string]: string};
+
 export interface WorkspaceDocument {
   id: string;
   name: string;
@@ -8571,6 +8573,8 @@ export interface WorkspaceDocument {
   uploadedBy: string;
   canManage: boolean;
   grants: string[];
+  grantExpirations?: WorkspaceDocumentGrantExpirations;
+  returnFor?: string;
 }
 
 export interface DocumentActivity {
@@ -8579,6 +8583,33 @@ export interface DocumentActivity {
   actor: string;
   action: string;
   target: string;
+}
+
+export type DocumentNotificationStatus = typeof DocumentNotificationStatus[keyof typeof DocumentNotificationStatus];
+
+
+export const DocumentNotificationStatus = {
+  queued: 'queued',
+  provider_accepted: 'provider_accepted',
+  failed: 'failed',
+} as const;
+
+export type DocumentNotificationDeliveryEvidence = typeof DocumentNotificationDeliveryEvidence[keyof typeof DocumentNotificationDeliveryEvidence];
+
+
+export const DocumentNotificationDeliveryEvidence = {
+  not_collected: 'not_collected',
+} as const;
+
+export interface DocumentNotification {
+  id: string;
+  memberId: string;
+  documentId?: string;
+  status: DocumentNotificationStatus;
+  attempts: number;
+  createdAt: string;
+  failure?: string;
+  deliveryEvidence: DocumentNotificationDeliveryEvidence;
 }
 
 export interface DocumentWorkspace {
@@ -8591,6 +8622,8 @@ export interface DocumentWorkspace {
   documents: WorkspaceDocument[];
   members: DocumentMember[];
   activity: DocumentActivity[];
+  notificationsConfigured?: boolean;
+  notifications?: DocumentNotification[];
 }
 
 export type DocumentWorkspaceChangeAction = typeof DocumentWorkspaceChangeAction[keyof typeof DocumentWorkspaceChangeAction];
@@ -8604,6 +8637,8 @@ export const DocumentWorkspaceChangeAction = {
   invite: 'invite',
   revokeMember: 'revokeMember',
   branding: 'branding',
+  notify: 'notify',
+  retryNotification: 'retryNotification',
 } as const;
 
 export type DocumentWorkspaceChangeRole = typeof DocumentWorkspaceChangeRole[keyof typeof DocumentWorkspaceChangeRole];
@@ -8616,6 +8651,7 @@ export const DocumentWorkspaceChangeRole = {
 
 export interface DocumentWorkspaceChange {
   action: DocumentWorkspaceChangeAction;
+  notificationId?: string;
   id?: string;
   memberId?: string;
   /** @maxLength 160 */
@@ -8638,6 +8674,7 @@ export interface DocumentUploadInput {
   /** @pattern ^[a-f0-9]{64}$ */
   sha256: string;
   nonCuiAcknowledged: boolean;
+  returnFor?: string;
 }
 
 export type DocumentUploadTicketHeaders = {[key: string]: string};
