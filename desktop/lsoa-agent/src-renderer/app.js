@@ -27,6 +27,9 @@ function renderLocalModels(config, ollama) {
   picker.replaceChildren(new Option(config.approvedModel ? "Signed approval controls model selection" : "Choose an installed local model", ""),
     ...modelCandidates.map(item => new Option(item.name, item.name)));
   if (modelCandidates.some(item => item.name === previous)) picker.value = previous;
+  else if (ollama.modelAvailable && modelCandidates.some(item => item.name === (ollama.model || config.model))) {
+    picker.value = ollama.model || config.model;
+  }
   picker.disabled = !modelCandidates.length || modelSelectionBusy;
   showCandidate();
 }
@@ -404,14 +407,11 @@ async function refreshOverwatchPeerCatalog() {
 async function refresh() {
   const sequence = ++refreshSequence;
   try {
-    const [config, status, records, info] = await Promise.all([
+    const [config, status] = await Promise.all([
       lsoaAgent.getConfig(),
       lsoaAgent.getStatus(),
-      lsoaAgent.getEvidence(),
-      lsoaAgent.getAppInfo(),
     ]);
     if (sequence !== refreshSequence) return;
-    $("app-version").textContent = info.version;
     const modelName = config.modelDisplayName || config.model;
     $("config-model").textContent = modelName;
     $("config-model-tag").textContent = status.ollama.model || config.model;
@@ -448,10 +448,7 @@ async function refresh() {
       ? `Last confirmed ${new Date(status.hubLastConfirmedAt).toLocaleTimeString()} · ${status.hubUrl} · device identity not attested`
       : (status.hubLastError || (config.hubEnabled ? "Hub unavailable; will retry." : "Connection is optional and user initiated."));
 
-    $("evidence-status").textContent = `${status.evidenceCount} receipt${status.evidenceCount === 1 ? "" : "s"}`;
     $("evidence-detail").textContent = status.evidenceValid ? "Local chain verifies cleanly." : "Chain needs review.";
-    renderEvidence(records);
-    await refreshOverwatch(info.platform);
   } catch (error) {
     if (sequence !== refreshSequence) return;
     setDot("ollama-dot", false);
@@ -461,7 +458,42 @@ async function refresh() {
     $("config-model-expected").textContent = "Unavailable";
     $("ollama-status").textContent = "Status unavailable";
     $("ollama-detail").textContent = error.message || "Could not read local status.";
+    $("evidence-detail").textContent = "Chain verification status unavailable.";
+    // A failed model-status read must not leave the other status cards stale.
+    void refreshDashboardDetails(sequence);
+    return;
   }
+  void refreshDashboardDetails(sequence);
+}
+
+async function refreshDashboardDetails(sequence) {
+  // Evidence and app metadata must never turn off a verified local-model light.
+  // Process independently so a slow or failed auxiliary read cannot block it.
+  await Promise.all([
+    (async () => {
+      try {
+        const records = await lsoaAgent.getEvidence();
+        if (sequence !== refreshSequence) return;
+        $("evidence-status").textContent = `${records.length} receipt${records.length === 1 ? "" : "s"}`;
+        renderEvidence(records);
+      } catch (error) {
+        if (sequence !== refreshSequence) return;
+        $("evidence-status").textContent = "Evidence unavailable";
+        $("evidence-detail").textContent = error.message || "Could not read local receipts.";
+      }
+    })(),
+    (async () => {
+      try {
+        const info = await lsoaAgent.getAppInfo();
+        if (sequence !== refreshSequence) return;
+        $("app-version").textContent = info.version;
+        await refreshOverwatch(info.platform);
+      } catch {
+        if (sequence !== refreshSequence) return;
+        $("app-version").textContent = "Unavailable";
+      }
+    })(),
+  ]);
 }
 
 async function send(event) {
@@ -620,6 +652,7 @@ async function trainingAction(action) {
 
 $("chat-form").addEventListener("submit", send);
 $("refresh-btn").addEventListener("click", refresh);
+$("local-model-refresh").addEventListener("click", refresh);
 $("verify-btn").addEventListener("click", verify);
 $("export-btn").addEventListener("click", exportEvidence);
 $("hub-connect").addEventListener("click", connectHub);

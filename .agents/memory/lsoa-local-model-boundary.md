@@ -20,3 +20,13 @@ runtime itself.
 **How to apply:** Recheck exact origin, tag and digest before and after local
 inference; require fresh native consent for a changed selection. Keep the
 physical keychain/Ollama qualification separate from fixture coverage.
+
+Keep native Jacob's model readiness, selected model, model selector and recovery
+action together at the top of the dashboard, not behind operator tools.
+
+**Why:** The operator reported losing the green readiness light and having to
+find model selection elsewhere; operators would reasonably think the app broken.
+
+**How to apply:** Make the reason and next action visible beside the indicator.
+Unrelated tool failures must not imply a failed model; actual unknown or failed
+model checks must never retain an unjustified green light.
