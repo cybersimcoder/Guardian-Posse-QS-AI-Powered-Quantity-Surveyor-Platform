@@ -79,6 +79,55 @@ Keep these product profiles separate:
 
 ### QS-02. Use local desktop entries and help
 
+#### Existing Mac Hub: Jacob-branded update review
+
+Jacob's native application and the browser-based Hub are separate installations.
+A workspace preview or new source build does not update either installed product.
+The Jacob-branded Hub uses the approved yellow-and-navy artwork in the Hub and
+Desktop Agent Monitor. Existing model selection and readiness belong together
+at the top of the native Jacob dashboard; a healthy model does not establish
+Hub connectivity.
+
+1. **Observe before updating.** Identify the actual Mac frontend/API listeners,
+   their source directories, gateway and service owners using the read-only
+   checks in the existing Mac Hub update engineering reference. Do not infer
+   the active installation from a folder name, browser title, default port or
+   a LaunchAgent's presence. Preserve working local modifications and records.
+2. **Review the selected source only.** In the verified new source root, run:
+
+   ```sh
+   node scripts/offline/review-jacob-hub-update.mjs
+   ```
+
+   This reads a fixed public-source allowlist and checks only the presence of
+   known retired delivery paths. It prints exact selected-byte fingerprints,
+   creates no archive, performs no network requests and changes no configuration
+   or service. Exit zero means the source observation completed, **not READY**.
+   The selected source is not automatically the running source. Missing helpers
+   in an old installation are not a reason to pull over that installation.
+3. **Stop at release and recovery gates.** Do not deliver a new Hub candidate
+   until complete staged content, including nested exports and generated
+   documents, has passed the retired-material review. Absent top-level paths
+   alone are insufficient. Verify the complete release manifest, approved source
+   pin, native signing/notarization where applicable, preserved field fixes and
+   separately accepted local recovery before any maintenance downtime.
+4. **Approve the exact Mac change.** Use the maintained Mac installer/update
+   procedure for the verified installation profile, with explicit target,
+   expected effects, maintenance window and rollback. Do not use the white-label
+   signed updater for an unsigned source snapshot. Do not overwrite the existing
+   checkout, reuse its live database for a test, or add a second supervisor.
+5. **Accept the installed result.** After separately approved activation, check
+   actual served asset identity, existing sign-in and records, Hub/Monitor
+   navigation, selected local model and recovery behavior, offline operation and
+   the owned restart lifecycle. Keep the prior installation until acceptance.
+
+In Jacob's **Guardian Hub → Hub dashboard**, save the confirmed Mac Hub **web**
+address and choose **Open Hub dashboard**. It opens `/lsoa-dashboard` in the
+browser; it does not change the separate API URL, opt-in, synchronization,
+enrollment or sign-in. The Hub and Monitor links inside the browser stay on that
+Hub's own origin and deployment base. A separate updated native Jacob build is
+required if the installed application lacks these controls.
+
 The release builder runs `python3 scripts/offline/prepare-operator-kit.py`.
 It assembles this complete manual with provenance into the ignored
 `generated-artifacts/guardian-posse-operator-kit` directory. The kit is an overlay
