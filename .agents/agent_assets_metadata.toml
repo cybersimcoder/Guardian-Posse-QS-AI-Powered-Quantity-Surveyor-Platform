@@ -5968,3 +5968,17 @@ mtime_ms = 1795673420058
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/57c0a7d1-7615-4e38-afcb-bcc24888dc7e/06141e3f-3ad5-400a-92b7-79f9fa54ae9b"
 storage_version_token = "1795673515821053"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "vZxxwXYLUfI2Ld2BDkAbf"
+uri = "file://generated-artifacts/production-cleanup/review-d9QRf1/inventory.html"
+type = "html"
+title = "Production cleanup — exact file inventory"
+description = "Read-only review with exact filenames, sizes, reference leads, manual inputs and a separate optional screenshot/signing-ZIP group. No owner files have been removed."
+logical_id = "7018369d-2abf-4187-a1ba-9373d4583d4d"
+content_hash = "sha256:0833762f816050fef3d443cb69964c17e8e5c80b70f32ae50c4bb3d3ca0a25ef"
+size = 272961
+mtime_ms = 1795897660373
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7018369d-2abf-4187-a1ba-9373d4583d4d/1235b260-97c2-48f6-8886-403205324f7c"
+storage_version_token = "1795897705234725"
+content_type = "text/html"

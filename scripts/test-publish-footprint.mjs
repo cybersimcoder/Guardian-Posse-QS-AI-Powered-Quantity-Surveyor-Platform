@@ -23,6 +23,11 @@ try {
   write(".cache/tool.bin", "cache");
   write("generated-artifacts/review/nested/dependency.js", "workspace-only build copy");
   write("coverage/root-level.bin", "root coverage");
+  write(".agents/outputs/retained-report.json", "historical evidence stays local");
+  write(".agents/skills/explain-governance-records/SKILL.md", "runtime skill source stays");
+  write("nested/.agents/outputs/not-root.json", "anchored rule must not hide unrelated source");
+  write("artifacts/guardianposse-grid/public/field-toolkit/Guardian-Posse-Operator-Manual.html", "generated manual");
+  write("docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md", "canonical manual source");
   write(".replitignore", `${PUBLISH_IGNORE_RULES.join("\n")}\n`);
 
   const report = scanWorkspace({ workspace });
@@ -34,6 +39,13 @@ try {
   assert.equal(report.publishPayload.byCategory["release-staging"].files, 1);
   assert.equal(report.excludedFromPublish.byCategory["release-staging"].files, 1);
   assert.equal(report.excludedFromPublish.files >= 4, true, "root-level coverage follows Dockerignore ** semantics");
+  assert.equal(report.byArtifact[".agents"].files, 1, "Keep skill source, exclude internal report output");
+  assert.equal(report.byArtifact.nested.files, 1, "Root-anchored exclusions cannot hide nested source");
+  assert.equal(report.byArtifact.docs.files, 1, "Keep the canonical operator manual");
+  assert.equal(report.byArtifact["artifacts/guardianposse-grid"], undefined, "Generated manual follows its real exclusion");
+  const actualRules = fs.readFileSync(new URL("../.replitignore", import.meta.url), "utf8")
+    .split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#")).sort();
+  assert.deepEqual([...PUBLISH_IGNORE_RULES].sort(), actualRules, "Measure the actual committed publishing policy, not only a self-generated fixture");
 
   const archive = compressSource("screenshots", "tmp/workspace-archives/screenshots.tar.gz", { workspace });
   assert.equal(archive.source, "screenshots");

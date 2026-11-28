@@ -12,7 +12,7 @@ deploymentTarget = "autoscale"
 args = ["bash", "-lc", "pnpm --filter @workspace/api-server run build && bash scripts/prepare-deploy-node-runtime.sh"]
 env = { CI = "true" }
 [deployment.postBuild]
-args = ["bash", "-lc", "set -e; bash scripts/stage-api-production-runtime.sh; node scripts/cleanup-deployment-artifacts.mjs node_modules attached_assets .cache .local generated-artifacts desktop/lsoa-agent/release/mac-arm64 desktop/lsoa-agent/release/linux-unpacked desktop/lsoa-agent/release/linux-arm64-unpacked desktop/lsoa-agent/release/win-unpacked desktop/*/resources/web desktop/*/dist; pnpm store prune || true"]
+args = ["bash", "-lc", "set -e; bash scripts/stage-api-production-runtime.sh; node scripts/cleanup-deployment-artifacts.mjs node_modules attached_assets .cache .local generated-artifacts .agents/outputs desktop/lsoa-agent/release/mac-arm64 desktop/lsoa-agent/release/linux-unpacked desktop/lsoa-agent/release/linux-arm64-unpacked desktop/lsoa-agent/release/win-unpacked desktop/*/resources/web desktop/*/dist; pnpm store prune || true"]
 env = { CI = "true" }
 
 [workflows]

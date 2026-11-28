@@ -93,3 +93,12 @@ gcp-key.json
 
 # Isolated source/release candidates and qualification output.
 /generated-artifacts/
+
+# Reproducible test output only; do not hide application source or owner uploads.
+/artifacts/*/coverage/
+/artifacts/*/test-results/
+/artifacts/*/playwright-report/
+/desktop/lsoa-agent/coverage/
+/desktop/lsoa-agent/test-results/
+/desktop/lsoa-agent/playwright-report/
+/scripts/**/__pycache__/

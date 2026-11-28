@@ -32,6 +32,7 @@ const GENERATED_PATHS = [
   "desktop/*/dist",
 ];
 export const PUBLISH_IGNORE_RULES = [
+  "/artifacts/guardianposse-grid/public/field-toolkit/Guardian-Posse-Operator-Manual.html",
   ".git",
   ".cache",
   ".local",
@@ -40,6 +41,7 @@ export const PUBLISH_IGNORE_RULES = [
   ".pythonlibs",
   ".venv",
   "/generated-artifacts/",
+  "/.agents/outputs/",
   "desktop/lsoa-agent/release/mac-arm64",
   "desktop/lsoa-agent/release/linux-unpacked",
   "desktop/lsoa-agent/release/linux-arm64-unpacked",
@@ -55,6 +57,7 @@ export const PUBLISH_IGNORE_RULES = [
   "**/*.log",
   ".pi-bundle-cache.tar.gz",
   ".pi-bundle-cache.tar.gz.tmp",
+  ".pi-bundle-cache.tar.gz.web-sha256",
 ];
 const LOCAL_ONLY_DIRS = new Set([
   ".git",
@@ -241,6 +244,11 @@ function publishIgnoreReason(relative) {
   const segments = normalized.split("/");
   if (normalized.endsWith(".log")) return "**/*.log";
   for (const rule of PUBLISH_IGNORE_RULES) {
+    if (rule.startsWith("/")) {
+      const anchored = rule.replace(/^\/|\/$/g, "");
+      if (normalized === anchored || normalized.startsWith(`${anchored}/`)) return rule;
+      continue;
+    }
     if (rule.includes("*")) {
       if (globToRegExp(rule).test(normalized)) return rule;
     } else if (segments.includes(rule) || normalized === rule) {

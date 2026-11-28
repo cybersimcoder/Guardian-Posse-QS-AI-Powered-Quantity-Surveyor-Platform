@@ -39,3 +39,7 @@ desktop/*/dist
 
 # Isolated source/release candidates and qualification output.
 /generated-artifacts/
+
+# Retain internal reports, rendered document pages and historical source handoffs
+# in the workspace and checkpoints, not in the published application.
+/.agents/outputs/
