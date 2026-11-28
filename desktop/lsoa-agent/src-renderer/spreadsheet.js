@@ -6,7 +6,7 @@
   let gen = 0, busy = false, status = null, pollTimer = null;
   const say = (t, kind = "") => { g("sheet-message").textContent = t; g("sheet-message").className = `form-message ${kind}`; };
   const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
-  const errText = (e) => (e && e.message) || "Spreadsheet action failed.";
+  const errText = (e) => ((e && e.message) || "Spreadsheet action failed.").replace(/^Error invoking remote method '[^']*': (?:Error: )?/, "");
 
   function renderPreview() {
     const wrap = g("sheet-preview-wrap");

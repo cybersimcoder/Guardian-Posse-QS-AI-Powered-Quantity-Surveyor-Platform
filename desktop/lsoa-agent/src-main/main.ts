@@ -1578,6 +1578,7 @@ async function createWindow(): Promise<void> {
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
+  dialog.showErrorBox("Jacob is already open", "Another Jacob session holds this account's lock. Quit it from the menu bar or Dock, then reopen. If none is open, the lock is left over from a crash; restart this computer or sign out and in, then try again.");
   app.quit();
 } else {
   let quittingAfterTraining = false;

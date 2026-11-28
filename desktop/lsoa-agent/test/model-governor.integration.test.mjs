@@ -53,7 +53,7 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
       sender: currentContents, senderFrame: { ...currentContents.mainFrame },
     }, ...args) },
     contextBridge: { exposeInMainWorld(key, value) { dom.window[key] = value; } },
-    dialog: { showMessageBox: async input => { dialogs.push(input); return { response: nativeDecision }; } },
+    dialog: { showMessageBox: async input => { dialogs.push(input); return { response: nativeDecision }; }, showErrorBox: () => {} },
     safeStorage: {
       isEncryptionAvailable: () => true, getSelectedStorageBackend: () => "fixture",
       // Only the OS wrapper is stubbed; the application's actual keyed ledger is written and verified.

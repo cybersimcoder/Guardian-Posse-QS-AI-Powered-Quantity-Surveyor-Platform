@@ -188,7 +188,7 @@
           <div><p class="eyebrow">SPIDERCLAW · READ ONLY</p><h2 id="spiderclaw-network-heading">Latest network observation</h2></div>
           <div class="evidence-actions">
             <button id="spiderclaw-latest" class="secondary-button" type="button" disabled>Read latest Hub check</button>
-            <button id="spiderclaw-open" class="secondary-button" type="button" hidden>Open SpiderClaw dashboard</button>
+            <button id="spiderclaw-open" data-spiderclaw-open class="secondary-button" type="button" hidden>Open SpiderClaw dashboard</button>
           </div>
         </div>
         <p id="spiderclaw-open-status" class="form-message" role="status"></p>
@@ -334,7 +334,9 @@
           <div>
             <h3>Review in local GUI</h3>
             <p class="overwatch-note">Opens fixed views only. Journal verification checks local metadata hash linkage, not issuer signatures or receiver admission. Receiver accepted: no. Production ready: no.</p>
+            <p id="nucleus-view-note" class="overwatch-note"></p>
             <div class="overwatch-actions">
+              <button id="spiderclaw-open-governance" data-spiderclaw-open class="secondary-button" type="button" hidden>Open SpiderClaw dashboard</button>
               <button class="secondary-button" type="button" data-nucleus-view="gp_rtos">GP_RTOS proof</button>
               <button class="secondary-button" type="button" data-nucleus-view="pcm">PCM</button>
               <button class="secondary-button" type="button" data-nucleus-view="verigate">VeriGate</button>
