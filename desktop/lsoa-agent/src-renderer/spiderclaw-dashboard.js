@@ -6,7 +6,7 @@ const signals = ["dns", "connection", "tls", "health"];
 const labels = { passed: "Passed", failed: "Failed", unknown: "Inconclusive", "not-checked": "Not checked", "not-applicable": "Not applicable" };
 const headlines = { observed: "Expected Hub response confirmed", failed: "Hub check failed", blocked: "Hub check could not start", unknown: "Hub health is inconclusive" };
 const unavailable = {
-  "not-configured": ["Feed not configured", "SpiderClaw needs a read-only link to your local Hub. In Jacob, open Governance, turn on the local Hub, then add the Hub\u2019s read-only SpiderClaw key. Until then there is nothing to show here."],
+  "not-configured": ["Feed not configured", "SpiderClaw needs a read-only key shared with your local Hub. Set SPIDERCLAW_OBSERVATION_READ_TOKEN on the Hub and in Jacob\u2019s ~/.lsoa/config.env (same value), then restart both. There is no in-app field for it yet."],
   "access-denied": ["Read access denied", "Check the reader configuration on your local Hub."],
   "no-recent-check": ["No recent check", "Run the approved Hub check in SpiderClaw and read it again within 60 seconds."],
 };

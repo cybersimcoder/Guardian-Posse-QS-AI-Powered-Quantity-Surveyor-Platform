@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "4ad011d9371ca8603bd9c0da287c8e3fa0dd9dce",
+  "workspaceCommit": "9b06cd8f3af6d68ea9ce3c8f11ee52f23bc4d07e",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "dff5839c0ffe267e4ab1dc12258e495a59e4afe8e1f9a87f9302118a8d73a976",
+  "inventorySha256": "c36fd268b56975945a2660c5c2a07a2bcdaacb66ac2d250456001a951eb8c535",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40223,8 +40223,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
       "mode": "100644",
-      "bytes": 59465,
-      "sha256": "340dfd5273837440cb1f286492850b487e94759a10334345e66526387b7c13e6"
+      "bytes": 59489,
+      "sha256": "65d5d0d64984416c909182204387a4a4a7e8efad3ad5b63081c3ce679a0e71e7"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/assets/jacob-nuclear.webp",
@@ -40265,8 +40265,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/spiderclaw-dashboard.js",
       "mode": "100644",
-      "bytes": 2701,
-      "sha256": "93abe5a8dd4e22dd23154c4479f6feb0d6490bfeeedf7e4062b0f63f8591fe39"
+      "bytes": 2725,
+      "sha256": "46d716c45c01ece288d3d589a0694ddeb185d01c02a10b0f765bdb93ba9096f8"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/spiderclaw-layer-review-model.js",
