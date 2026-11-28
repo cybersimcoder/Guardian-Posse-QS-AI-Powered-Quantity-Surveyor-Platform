@@ -5,6 +5,25 @@ description: Critical brand/IP accuracy rules — Nucleus (GP's) vs NeurPac (Ato
 
 ## The Rule
 
+## Current product-retirement direction
+
+Remove the legacy third-party testbed and its obsolete documentation from
+current source and release delivery; do not merely rename its claims to Nucleus.
+The operator also requires DARPA proposal material excluded from releases and
+its obsolete documents deleted because of potential FCI. Potential FCI is an
+operator concern, not an independently established classification.
+
+**Why:** On 2026-11-28 the operator explicitly requested deletion rather than
+another keep-but-ignore cleanup for these materials.
+
+**How to apply:** Check actual staged releases and nested exports, not just
+navigation. Keep proposal contents out of chat and external processing.
+Preserve Nucleus functionality and truthful ownership. Do not rewrite signed
+evidence or immutable patent originals; identify any conflict separately.
+Current-source deletion does not establish erasure from old releases or history.
+
+## Ownership boundary
+
 **Nucleus ≠ NeurPac.**
 
 - **Nucleus** is GP's own compression engine built on the Raspberry Pi mesh.
