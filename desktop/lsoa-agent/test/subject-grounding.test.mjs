@@ -6,6 +6,21 @@ const require = createRequire(import.meta.url);
 const { retrieveSubjectSources, buildSubjectMessages } = require("../dist/subject-grounding.js");
 const pack = JSON.parse(fs.readFileSync(new URL("../regulations/regulation-pack.json", import.meta.url), "utf8"));
 
+test("Jacob has practical LoRA guidance without implying a real training run or activation", () => {
+  const messages = buildSubjectMessages("Can we test Jacob LoRA training?", pack);
+  const instructions = messages[0].content;
+  assert.match(instructions, /Apple Silicon macOS, local MLX-LM/);
+  assert.match(instructions, /train\.jsonl and valid\.jsonl/);
+  assert.match(instructions, /READY_TO_EXECUTE/);
+  assert.match(instructions, /Never request private keys in chat/);
+  assert.match(instructions, /code-only or mocked test cannot prove training works flawlessly/);
+  assert.match(instructions, /pre-training evaluation metadata is not post-training evaluation/);
+  assert.match(instructions, /exact adapter and imported Ollama digest, test rollback/);
+  assert.match(instructions, /unchanged base model/);
+  assert.match(instructions, /does not authorize using those bytes as a training corpus/);
+  assert.doesNotMatch(instructions, /training is working flawlessly|your model has been trained/i);
+});
+
 test("subject matching ignores conversational filler and substrings", () => {
   for (const question of ["please tell me about this", "hi", "what is the weather", "animation"]) {
     assert.deepEqual(retrieveSubjectSources(question, pack), [], question);
