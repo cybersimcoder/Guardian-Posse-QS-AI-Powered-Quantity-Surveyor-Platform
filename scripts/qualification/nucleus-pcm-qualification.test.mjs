@@ -44,6 +44,8 @@ test("a complete fixture pass still cannot claim native, release or production a
     assert.equal(result.activationAuthorized, false);
     assert.equal(result.stagedReleaseContent, "NOT_VERIFIED");
     assert.equal(result.nativeMac, "NOT_VERIFIED");
+    assert.equal(result.fileWorkspacePersistence, "NOT_VERIFIED");
+    assert.equal(result.separateFileWorkspaceQualification, "pnpm run qualify:nucleus-file-workspace-db");
     assert.equal(JSON.parse(fs.readFileSync(path.join(f.dir, "qualification.json"))).status, result.status);
     assert.throws(() => executeQualification({ root: f.dir, output: f.dir, steps: [{id:"test",format:"tap"}],
       snapshot: () => ({ sha256: "a" }), run: () => ({ status: 0, stdout: tap() }) }), /EEXIST/);

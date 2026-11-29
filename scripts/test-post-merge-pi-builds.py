@@ -12,6 +12,7 @@ class PostMergePiBuilds(unittest.TestCase):
         source = json.loads((ROOT / "package.json").read_text())["scripts"]["build:sovereign-release"]
         commands = source.split(" && ")
         required = [
+            "pnpm run qualify:nucleus-pcm",
             "pnpm run test:mac-nucleus-build",
             "pnpm run typecheck:libs",
             "pnpm --fail-if-no-match --filter @workspace/api-server run enclave:sbom",

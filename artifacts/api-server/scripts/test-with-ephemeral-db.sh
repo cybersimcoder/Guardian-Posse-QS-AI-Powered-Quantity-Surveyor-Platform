@@ -34,6 +34,8 @@ cleanup() {
   exit "$status"
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 if [[ ! "$PG_PORT" =~ ^[0-9]{1,5}$ ]] ||
    (( 10#$PG_PORT < 1 || 10#$PG_PORT > 65535 )); then

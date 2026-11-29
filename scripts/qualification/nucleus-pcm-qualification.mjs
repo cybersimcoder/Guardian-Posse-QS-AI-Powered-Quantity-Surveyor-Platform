@@ -134,6 +134,7 @@ export function executeQualification({ root, output, steps, snapshot = sourceSna
     scope: "ISOLATED_FIXTURES_NOT_CUSTOMER_WORKLOAD_OR_HARDWARE_ACCEPTANCE",
     nativeMac: "NOT_VERIFIED", pi1: "NOT_VERIFIED", deployedReceiver: "NOT_VERIFIED",
     physicalPcmHardware: "NOT_VERIFIED", fileWorkspacePersistence: "NOT_VERIFIED",
+    separateFileWorkspaceQualification: "pnpm run qualify:nucleus-file-workspace-db",
     stagedReleaseContent: "NOT_VERIFIED",
     productionReady: false, activationAuthorized: false,
     limitations: [

@@ -164,3 +164,4 @@
 - [Connected platform qualification](connected-platform-qualification-vision.md) — preserve Layer 1–7 integration and renewed home-user goals without substituting design claims for release evidence.
 - [Published contact versus identity](published-contact-identity-boundary.md) — publish the guardianposse.com contact without migrating login, ownership, sender or historical identities.
 - [Sandbox and desktop development](sandbox-desktop-development-boundary.md) — shared baseline and CMMC Level 2 process; VPN connectivity never establishes authority or CUI admission.
+- [File-workspace qualification](file-workspace-qualification-boundary.md) — disposable native PostgreSQL and synthetic inputs only; skipped cases fail, and video stays separately qualified.

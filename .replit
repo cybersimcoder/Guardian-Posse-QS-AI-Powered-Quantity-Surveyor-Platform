@@ -118,6 +118,10 @@ args = "test-kojie-tools"
 task = "workflow.run"
 args = "release-preparation-tests"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "nucleus-file-workspace-db"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -333,6 +337,17 @@ metadata = { isValidation = true }
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'node --test scripts/qualification/with-validation-budget.test.mjs && node --test scripts/qualification/test-release-validation-wrapper.mjs && python3 scripts/test-post-merge-pi-builds.py && bash -n scripts/qualification/with-prepared-release.sh'"
+
+[[workflows.workflow]]
+name = "nucleus-file-workspace-db"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm run test:nucleus-file-workspace-qualification && pnpm run qualify:nucleus-file-workspace-db'"
+
+[workflows.workflow.metadata]
+isValidation = true
 
 [agent]
 stack = "PNPM_WORKSPACE"

@@ -9,6 +9,9 @@
   },
   "scripts": {
     "qualify:nucleus-pcm": "node scripts/qualification/nucleus-pcm-qualification.mjs",
+    "qualify:nucleus-file-workspace-db": "node scripts/qualification/nucleus-file-workspace-qualification.mjs",
+    "qualify:nucleus-file-workspace-video": "node scripts/qualification/nucleus-file-workspace-qualification.mjs --video",
+    "test:nucleus-file-workspace-qualification": "node --test scripts/qualification/nucleus-file-workspace-qualification.test.mjs",
     "test:nucleus-pcm-qualification": "node --test scripts/qualification/nucleus-pcm-qualification.test.mjs",
     "check:release-content": "python3 scripts/release-content-gate.py --tracked-source .",
     "test:release-content": "python3 scripts/test-release-content-gate.py",

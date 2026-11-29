@@ -13,8 +13,12 @@ import { isProtectedPrivateObjectPath } from "../../routes/storage.js";
 import { readyJobs } from "./jobs.js";
 import { mediaCapability } from "./media.js";
 import { hash, type Mode } from "./policy.js";
+import { assertGovernorTestDatabase, governorTestPreflight } from "../../../scripts/guardian-governor-test-isolation.js";
+import { applicationLifecycle } from "../../lib/applicationLifecycle.js";
 
 const enabled = process.env.EPHEMERAL_DATABASE_TESTS === "1";
+const qualification = process.env.COMPRESSION_DATABASE_QUALIFICATION;
+if (qualification && !["nc2", "video"].includes(qualification)) throw new Error("Unknown compression qualification profile");
 const owner = randomUUID();
 const other = randomUUID();
 const viewer = randomUUID();
@@ -52,6 +56,10 @@ async function until(id: string, state: string) {
 }
 beforeAll(async () => {
   if (!enabled) return;
+  // Opt-in alone is not permission to write to a working database. Bind the
+  // connection to a private runner-owned cluster before any fixture mutation.
+  await governorTestPreflight();
+  await assertGovernorTestDatabase(pool);
   dir = await mkdtemp(join(tmpdir(), "compression-jobs-test-"));
   vi.stubEnv("GP_AUTH_MODE", "local");
   vi.stubEnv("GOVERNED_NUCLEUS_STATE_DIR", dir);
@@ -67,9 +75,13 @@ beforeAll(async () => {
 afterAll(async () => {
   if (!enabled) return;
   if (server) await new Promise<void>(resolve => server.close(() => resolve()));
+  // Stop and drain the real worker before deleting its private file custody.
+  await applicationLifecycle.shutdown();
+  await pool.end();
   if (dir) await rm(dir, { recursive: true, force: true });
   vi.unstubAllEnvs();
 });
+if (qualification !== "video") {
 it("keeps compression storage out of generic serving paths", () => {
   expect(isProtectedPrivateObjectPath("nucleus-compression/x/output")).toBe(true);
   expect(isProtectedPrivateObjectPath("x/../%4eucleus-Compression/x/input")).toBe(true);
@@ -85,10 +97,14 @@ it.skipIf(!enabled)("authenticates jobs, restores exact data, handles retries, c
     await lock.query("SELECT pg_advisory_lock(hashtext('wl-compression-worker:native'))");
     const { id: cancelled } = await json("", upload(Buffer.from("cancel me"), "data-lossless"), 202);
     expect((await json(`/${cancelled}/cancel`, { method: "POST" })).state).toBe("cancelled");
+    expect((await json(`/${cancelled}`)).receipt).toBeNull();
+    await json(`/${cancelled}/download/output`, {}, 404);
     const { id: stale } = await json("", upload(Buffer.from("interrupted"), "data-lossless"), 202);
     await lock.query("UPDATE wl_compression_jobs SET state='running',phase='encoding' WHERE id=$1", [stale]);
     await lock.query("SELECT pg_advisory_unlock(hashtext('wl-compression-worker:native'))");
     expect((await until(stale, "interrupted")).error).toContain("Worker stopped");
+    expect((await json(`/${stale}`)).receipt).toBeNull();
+    await json(`/${stale}/download/output`, {}, 404);
   } finally { lock.release(true); }
   const input = randomBytes(2048);
   const requestId = randomUUID();
@@ -96,6 +112,10 @@ it.skipIf(!enabled)("authenticates jobs, restores exact data, handles retries, c
   expect((await json("", upload(input, "data-lossless", requestId), 202)).id).toBe(job.id);
   await json("", upload(Buffer.from("different"), "data-lossless", requestId), 409);
   await json(`/${job.id}/download/output`, {}, 404, other);
+  await json(`/${job.id}/download/receipt`, {}, 404, other);
+  await json(`/${job.id}`, {}, 404, other);
+  await json(`/${job.id}/cancel`, { method: "POST" }, 404, other);
+  await json(`/${job.id}`, { method: "DELETE" }, 404, other);
   expect((await json("", {}, 200, other)).jobs).toEqual([]);
   const final = await until(job.id, "succeeded");
   expect(final.receipt.result.netSavingsBytes).toBe(-42 - final.receipt.result.decoderOverheadBytes);
@@ -124,9 +144,15 @@ it.skipIf(!enabled)("authenticates jobs, restores exact data, handles retries, c
   }
   await expect(stat(join(dir, "compression-jobs", job.id, "output"))).rejects.toHaveProperty("code", "ENOENT");
 }, 30_000);
+}
+if (qualification !== "nc2") {
 it.skipIf(!enabled)("runs both video modes through authorized upload, worker, result, and playable download", async context => {
   const caps = await mediaCapability();
-  if (!caps.ffv1 || !caps.x264) { context.skip(); return; }
+  if (!caps.ffv1 || !caps.x264) {
+    if (process.env.COMPRESSION_VIDEO_QUALIFICATION === "1")
+      throw new Error("Video qualification requires isolated FFmpeg/ffprobe with FFV1, libx264, PSNR and SSIM; no video acceptance established.");
+    context.skip(); return;
+  }
   execFileSync("ffmpeg", ["-nostdin", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=96x64:rate=10",
     "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=16000", "-t", "1", "-c:v", "ffv1", "-pix_fmt", "yuv420p", "-threads", "1",
     "-c:a", "pcm_s16le", "-metadata", "title=Generated qualification sample", join(dir, "source.mkv")]);
@@ -151,7 +177,9 @@ it.skipIf(!enabled)("runs both video modes through authorized upload, worker, re
   expect((await until(id, "cancelled")).receipt).toBeNull();
   await json(`/${id}/download/output`, {}, 404);
 }, 35_000);
+}
 
+if (qualification !== "video") {
 it.skipIf(!enabled)("rejects unsupported input, blocks expired or altered results, and rechecks named operator authority", async () => {
   const malformed = upload(Buffer.from("not a supported video"), "video-lossy", randomUUID(), 20);
   const cap = await mediaCapability();
@@ -196,8 +224,10 @@ it.skipIf(!enabled)("rejects unsupported input, blocks expired or altered result
     throw new Error("Worker did not reject the revoked operator's queued job.");
   } finally { await pool.query("UPDATE platform_users SET active=true WHERE id=$1", [owner]); }
 }, 30_000);
+}
 
 // Opt-in study: never reads operator-provided paths or submits to a remote host.
+if (!qualification) {
 it.skipIf(!enabled || process.env.COMPRESSION_SYNTHETIC_BENCHMARK !== "1")("measures synthetic workloads through the compression console API", async () => {
   const reportPath = process.env.COMPRESSION_SYNTHETIC_REPORT;
   if (!reportPath) throw new Error("Set COMPRESSION_SYNTHETIC_REPORT to a new private results file.");
@@ -301,3 +331,4 @@ it.skipIf(!enabled || process.env.COMPRESSION_SYNTHETIC_BENCHMARK !== "1")("meas
   await writeFile(reportPath, `${JSON.stringify({ kind: "synthetic-controls-only", measurements, rejection }, null, 2)}\n`,
     { flag: "wx", mode: 0o600 });
 }, 180_000);
+}
