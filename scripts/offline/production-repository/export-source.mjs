@@ -36,7 +36,6 @@ const EXTRA = [
   "lib/brand-tokens/src/assets/jacob-introduce.webp",
   "lib/brand-tokens/src/assets/jacob-wave.webp",
   "desktop/lsoa-agent/src-renderer/assets/jacob-nuclear.webp",
-  "docs/field-toolkit/verigate-howto.md",
   "docs/defense/ai-escape-reconciliation.md",
   "docs/defense/qualification-manifest.json",
   "docs/offline-edition/production-source-provenance.json",
@@ -60,6 +59,8 @@ const sha256 = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 export function eligible(file) {
   if (typeof file !== "string" || file.startsWith("/") || file.includes("\\") ||
       file.split("/").some(part => !part || part === "." || part === "..")) return false;
+  if (/darpa|neurpac|VeriGate-Bridge-Integration-Whitepaper|VG-HOW-001-VeriGate-Howto|valuation-2026/i.test(file) ||
+      file.split("/").some(part => /^(?:retained|source-copies|out|releases|release|research)$/i.test(part))) return false;
   if (PROCEDURES.has(file)) return true;
   if (PUBLIC_KEYS.has(file)) return true;
   if (GENERATED_PUBLIC_OUTPUTS.has(file)) return false;
@@ -117,6 +118,12 @@ export function exportSource(root, destination, extra = EXTRA, { includeWorkflow
     if (unsafeContent(bytes)) throw Error(`CONTENT_REVIEW_REQUIRED:${entry.path}`);
     inspected.push({ ...entry, bytes, sha256: sha256(bytes) });
   }
+  // Inspect exact admitted source before creating any destination.
+  const gate = path.resolve(HERE, "../../release-content-gate.py");
+  execFileSync("python3", [gate, "--selected-source", resolvedRoot], {
+    input: JSON.stringify(inspected.map(({ path, sha256 }) => ({ path, sha256 }))),
+    stdio: ["pipe", "pipe", "pipe"],
+  });
   // Complete preflight before creating any destination. No source is executed.
   const overrides = [
     { path: "README.md", source: "scripts/offline/production-repository/README.md" },
@@ -128,6 +135,9 @@ export function exportSource(root, destination, extra = EXTRA, { includeWorkflow
   for (const item of overrides) {
     const bytes = fs.readFileSync(path.join(resolvedRoot, item.source));
     if (unsafeContent(bytes)) throw Error("UNSAFE_REPOSITORY_METADATA");
+    execFileSync("python3", [gate, "--stdin-archive", item.path], {
+      input: bytes, stdio: ["pipe", "pipe", "pipe"],
+    });
     inspected.push({ path: item.path, mode: "100644", bytes, sha256: sha256(bytes) });
   }
   fs.mkdirSync(target, { recursive: true, mode: 0o700 });
@@ -159,6 +169,7 @@ export function exportSource(root, destination, extra = EXTRA, { includeWorkflow
         retainedPcmAcceptance: "NOT_VERIFIED", productionReady: false },
     };
     fs.writeFileSync(path.join(target, "source-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, { flag: "wx" });
+    execFileSync("python3", [gate, target], { stdio: ["ignore", "pipe", "pipe"] });
     return { destination: target, status: manifest.status, files: inventory.length,
       bytes: inventory.reduce((sum, entry) => sum + entry.bytes, 0), inventorySha256: manifest.inventorySha256 };
   } catch (error) {

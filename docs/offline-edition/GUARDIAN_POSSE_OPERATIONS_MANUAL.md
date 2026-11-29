@@ -3,6 +3,33 @@
 **Document:** GP-OPS-001 · **Revision:** 1.9 · **Issued:** 2026-11-12
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
+## Jacob-branded Hub update review
+
+The private `review/jacob-hub-refresh-20261129` branch is source preparation,
+not a customer release or an installed Mac update. Keep the observed working
+Hub and nginx gateway intact. Verify the branch's immutable commit, complete
+source inventory and release-content checks before any native build or downtime.
+Do not pull over the running checkout or copy its private configuration into
+the review candidate.
+
+Jacob's approved workwear artwork identifies the Hub and Desktop Agent Monitor.
+Inside Jacob, **Guardian Hub → Hub dashboard → Open Hub dashboard** saves a
+separate web address and opens `/lsoa-dashboard`. It does not change the API
+address, session, sync, enrollment or sign-in. An installed native app requires
+a separately built and accepted replacement to acquire this control.
+
+The native dashboard places local-model status, selection and refresh together.
+Unavailable evidence or app metadata does not itself invalidate a separately
+verified model observation. A real runtime/manifest failure remains visible.
+This is not proof of Hub connectivity or execution authority.
+
+Stage verified test source only in an unoccupied `$HOME/LATEST`, separately from
+the working Hub. Source staging does not authorize dependency installation,
+compilation, state migration, schema execution or service cutover. Preserve
+the old installation until recovery and target workflow acceptance succeed.
+Use the existing maintained Mac update procedure for separately approved
+activation; never apply an unsigned source snapshot with the signed updater.
+
 ## Start here — one manual, three levels
 
 This is the single operator starting point for the delivered Mac Hub and its

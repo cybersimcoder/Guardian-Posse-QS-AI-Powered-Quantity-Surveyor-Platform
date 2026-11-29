@@ -47,13 +47,14 @@ function validate({ stage, source, pin, home, pnpm, historicalHash }) {
       old.steps[1].id !== "frozen-dependency-install" || old.steps[1].status !== "FAILED")
     throw Error("STOP: only the exact failed frozen-install receipt may resume");
   const snapshot = core.inspectSource(source, pin, home);
+  const deliveredRows = core.deliveryRows(snapshot);
   const inventory = read(stage, "source-inventory.json");
   if (core.digest(inventory) !== old.sourceInventorySha256 ||
-      !inventory.equals(Buffer.from(JSON.stringify(snapshot.rows) + "\n")))
+      !inventory.equals(Buffer.from(JSON.stringify(deliveredRows) + "\n")))
     throw Error("STOP: original and retained source inventories differ");
   const stagedSource = path.join(stage, "source");
   ownedDirectory(stagedSource, true);
-  for (const row of snapshot.rows) {
+  for (const row of deliveredRows) {
     const bytes = core.readInput(stagedSource, row);
     if (core.digest(bytes) !== row.sha256) throw Error("STOP: staged source differs");
   }
@@ -87,7 +88,7 @@ function validate({ stage, source, pin, home, pnpm, historicalHash }) {
         receipt.steps.at(-1).status !== "FAILED")
       throw Error("STOP: earlier resume is incomplete or passed dependency installation");
   }
-  return { stage, source: stagedSource, snapshot, inventorySha256: old.sourceInventorySha256 };
+  return { stage, source: stagedSource, snapshot, deliveredRows, inventorySha256: old.sourceInventorySha256 };
 }
 function observeStopped(stage) {
   // Bounded native cwd observation, not a system-wide absence or security claim.

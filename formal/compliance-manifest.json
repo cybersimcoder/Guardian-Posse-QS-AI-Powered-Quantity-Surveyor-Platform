@@ -1,8 +1,8 @@
 {
-  "_comment": "Machine-readable mapping: DARPA metrics ↔ Isabelle theorem IDs ↔ runtime check families. This manifest drives the provedProperties field on every AttestationReceipt and the formalAssertions produced by the Outvoting-Prevention Monitor (OPM). Keep in sync with formal/*.thy and lib/verigate-edge/src/opm.ts.",
+  "_comment": "Machine-readable mapping of retained Isabelle theorem IDs to runtime check families. Historical receipt bytes are not rewritten when a research model is retired.",
   "version": "1.0.0",
   "isabelle": {
-    "session": "NeurPac_Formal",
+    "session": "VeriGate_Trust",
     "honestySession": "LegalVerify_Compliance",
     "honestySessions": ["LegalVerify_Compliance", "VeriGate_Trust"],
     "honestySessionComment": "Sorry-free, honesty-critical proofs live in their own sessions so they build independently of the LeapA/LeapB research-frontier sorry items. LegalVerify_Compliance holds the Verified Legal AI proofs (LCRA, Calibration, Compliance_Bundle, Calibration_Certification); VeriGate_Trust holds the VeriGate Trust Score proofs (VTS_Properties). Both are gated on every change by `pnpm --filter @workspace/scripts run proofs:check` (scripts/src/check-formal-proofs.ts) — the VTS theory was previously excluded because of an abandoned `oops`-discharged alternate statement, which has since been removed.",
@@ -46,43 +46,6 @@
       "assertedAtRuntime": true,
       "runtimeModule": "lib/verigate-edge/src/opm.ts",
       "opmTheoremId": "VTS_Properties.vts_severity_gate"
-    },
-    "NeurPac_Codebook.lossless": {
-      "file": "formal/LeapB/NeurPac_Codebook.thy",
-      "theorem": "lossless",
-      "claim": "decode_inv (cb_inv cb) (the (encode cb p)) = Some p  for any valid codebook and in-domain payload — bit-exact reconstruction",
-      "runtimeCheckFamilies": ["codebook","schema"],
-      "darpaMetric": "M1",
-      "sorryFree": true,
-      "assertedAtRuntime": false,
-      "runtimeEnforcement": "codebook id/version check (check 1) + schema check (check 2) verify the decoder is using the right codebook"
-    },
-    "NeurPac_SecurityReduction.HNDL_regime": {
-      "file": "formal/LeapB/NeurPac_SecurityReduction.thy",
-      "theorem": "HNDL_regime",
-      "claim": "For N_cw = 2^λ and q ≤ 2^(λ/2): birthday collision probability ≤ 2^(−λ/2), establishing the HNDL-immunity operating point",
-      "darpaMetric": "M3",
-      "sorryFree": true,
-      "assertedAtRuntime": false,
-      "runtimeEnforcement": "CRTA check (check 7) authenticates the codeword under the shared key, providing the q-query authentication that the bound characterises"
-    },
-    "NeurPac_Convergence.M2_achieved": {
-      "file": "formal/LeapA/NeurPac_Convergence.thy",
-      "theorem": "M2_achieved",
-      "claim": "Under the contraction assumption: penalty ≤ 0.15 × oracle_quality — the BAA M2 go/no-go gate is achievable within a bounded packet budget",
-      "darpaMetric": "M2",
-      "sorryFree": true,
-      "assertedAtRuntime": false,
-      "openDependency": "one_step_contraction (requires stochastic analysis of the NeurPac update rule — Leap A research)"
-    },
-    "NeurPac_SecurityReduction.IND_NeurPac": {
-      "file": "formal/LeapB/NeurPac_SecurityReduction.thy",
-      "theorem": "IND_NeurPac",
-      "claim": "Adv^{IND}_{NeurPac}(A, q, α) ≤ q·α + q·(q-1)/(2·N_cw)  for any adversary A",
-      "darpaMetric": "M3",
-      "sorryFree": false,
-      "openItems": ["birthday_bound_prob","hybrid_step"],
-      "pathToCompletion": "Import CryptHOL AFP session; discharge hybrid_step via the coupling lemma"
     },
     "VTS_Properties.vts_lift_factor": {
       "file": "formal/VeriGate/VTS_Properties.thy",
@@ -276,8 +239,7 @@
   },
   "receiptProvedProperties": [
     "VTS_Properties.vts_bounded",
-    "VTS_Properties.vts_cons_mono_second",
-    "NeurPac_Codebook.lossless"
+    "VTS_Properties.vts_cons_mono_second"
   ],
   "runtimeAssertedProperties": [
     "VTS_Properties.vts_severity_gate",

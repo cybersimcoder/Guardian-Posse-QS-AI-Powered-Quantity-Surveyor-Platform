@@ -96,7 +96,6 @@ const PAGE_LABELS: Record<string, string> = {
   '/exec-deck':                     'Executive Deck',
   '/roi':                           'ROI Calculator',
   '/architecture':                  'Architecture',
-  '/whitepaper':                    'Whitepaper',
   '/legal-verify':                  'Legal Verify',
 };
 

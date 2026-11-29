@@ -36,11 +36,11 @@ proof of externally enforced WORM custody. Regulatory mapping is not certificati
 
 The supplied July 9 relay implementation draft records configured credentials
 but failed HTML/non-JSON check-ins, and recommends local encryption/signing,
-audit chaining and default-deny process egress. Its NeurPac product framing is
+audit chaining and default-deny process egress. Its third-party product framing is
 incorrect for this application: use GP Nucleus / PCM. Current library references
 use lib/nucleus-pcm and @workspace/nucleus-pcm, not the draft's obsolete paths.
 Do not rename legacy protocol fields, stored keys or compatibility identifiers
-without a separate migration. NeurPac is a different, third-party product.
+without a separate migration. The retired codec is a different, third-party product.
 
 The draft's `registered`/configuration-based `live` test is insufficient:
 require fresh JSON check-in and receiver-bound retained acceptance evidence.

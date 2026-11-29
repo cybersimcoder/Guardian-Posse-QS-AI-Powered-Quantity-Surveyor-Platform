@@ -267,6 +267,10 @@ td,th{padding:9px;border:1px solid #d2dfe8;text-align:left;vertical-align:top;ov
     (OUT / "Guardian-Posse-Operator-Manual.md").write_text(markdown)
     target = OUT / "Guardian-Posse-Operator-Manual.html"
     target.write_text(document)
+    subprocess.run(["python3", str(ROOT / "scripts/release-content-gate.py"), str(target),
+                    str(OUT / "Guardian-Posse-Operator-Manual.md"),
+                    str(OUT / "manual-contents.json")],
+                   check=True, capture_output=True)
     return target
 
 

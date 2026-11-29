@@ -22,12 +22,9 @@ export const EXCEPTION = String.raw`  // Local offline readiness probe exception
 export const PRESERVED_CHANGED_PATHS = [
   ".nucleus/state/governed-compression-manifest.json",
   "artifacts/api-server/src/lib/offlineReadinessProbe.ts",
-  "artifacts/guardianposse-grid/public/bridge/VeriGate-Bridge-Integration-Whitepaper.pdf",
-  "artifacts/guardianposse-grid/public/field-toolkit/VG-HOW-001-VeriGate-Howto.pdf",
   "artifacts/guardianposse-grid/public/oscal/atombeam-cmmc-oscal.json",
   "artifacts/guardianposse-grid/public/testbed/nucleus-cmmc-mapping.pdf",
   "artifacts/guardianposse-grid/src/data/oscalExport.generated.json",
-  "artifacts/guardianposse-grid/src/data/whitepaperSource.generated.json",
   "pnpm-lock.yaml",
   "scripts/offline/start.sh",
 ];

@@ -45,11 +45,11 @@ const INTENTS: Record<
     label: 'Request the Governance Spec',
     title: 'Get the Governance Spec',
     subtitle:
-      'Receive the VeriGate technical specification (VG-SPEC-001) and the AI Governance receipt chain documentation — delivered to your inbox and auto-downloaded now.',
+      'Request the current VeriGate technical specification and AI Governance receipt-chain documentation.',
     cta: 'Send Me the Spec',
     source: 'cta-spec-sheet',
     magnet: 'verigate-spec',
-    specFile: 'testbed/pcm-measurement-report.pdf',
+    specFile: null,
     accent: 'border-sky-400/40',
   },
   pilot: {

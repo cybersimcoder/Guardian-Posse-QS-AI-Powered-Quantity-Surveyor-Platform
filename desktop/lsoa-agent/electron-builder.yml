@@ -4,6 +4,7 @@ productName: Guardian Posse LSOA
 copyright: "Copyright (c) Guardian Posse"
 artifactName: "GuardianPosse-LSOA-${version}-mac-${arch}.${ext}"
 asar: true
+afterPack: scripts/check-release-content.mjs
 asarUnpack:
   - "dist/spreadsheet-parser-worker.cjs"
 compression: maximum

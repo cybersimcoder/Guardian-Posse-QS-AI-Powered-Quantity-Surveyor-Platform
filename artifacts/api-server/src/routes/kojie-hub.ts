@@ -18,6 +18,7 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifiedFrontendIdentity } from "../../../../scripts/lib/pi-web-build-provenance.mjs";
 import { spawn } from "node:child_process";
+import { assertReleaseContent, rebaseOfflineApiSelfLink, pruneOfflineParserFixtures } from "../lib/releaseContentGate.js";
 import { pool } from "@workspace/db";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { makePiInstallerToken, validatePiInstallerToken } from "../services/piInstallerToken.js";
@@ -7473,7 +7474,11 @@ function _stageOfflineApiRuntime(workspaceRoot: string, deployedRuntime: string)
     deploy.on("error", reject);
     deploy.on("close", (code: number | null) => {
       if (code === 0 && fs.existsSync(path.join(deployedRuntime, "node_modules"))) {
-        resolve();
+        try {
+          rebaseOfflineApiSelfLink(workspaceRoot, deployedRuntime);
+          pruneOfflineParserFixtures(deployedRuntime);
+          resolve();
+        } catch (error) { reject(error); }
         return;
       }
       const output = Buffer.concat(stderr).toString().trim() ||
@@ -7591,7 +7596,13 @@ function _buildPiBundle(): Promise<string> {
       for (const entry of active) {
         const destination = path.join(stagingPath, entry.dest);
         fs.mkdirSync(path.dirname(destination), { recursive: true });
-        fs.cpSync(path.join(workspaceRoot, entry.src), destination, { recursive: true });
+        const source = path.join(workspaceRoot, entry.src);
+        fs.cpSync(source, destination, {
+          recursive: true,
+          filter: (file: string) => entry.src !== "scripts/spiderclaw-pi" ||
+            !/(?:^|[/\\])(?:dist|build|out|retained|source-copies|releases|node_modules)(?:[/\\]|$)/
+              .test(path.relative(source, file)),
+        });
       }
 
       fs.writeFileSync(
@@ -7647,6 +7658,7 @@ function _buildPiBundle(): Promise<string> {
         return `${digest}  ${relative}`;
       });
       fs.writeFileSync(path.join(stagingPath, "MANIFEST.sha256"), `${manifest.join("\n")}\n`);
+      assertReleaseContent(stagingPath);
     } catch (error) {
       cleanup();
       reject(new Error("Failed to stage standalone Pi bundle: " + (error as Error).message));
@@ -7685,6 +7697,7 @@ function _buildPiBundle(): Promise<string> {
           fs.unlinkSync(tmpPath);
           reject(new Error("Pi frontend inputs or outputs changed during archive construction")); return;
         }
+        assertReleaseContent(tmpPath);
         fs.renameSync(tmpPath, _PI_BUNDLE_CACHE);
         fs.writeFileSync(_PI_BUNDLE_CACHE + ".web-sha256", frontendIdentity + "\n");
         console.log(`[pi-bundle] cache ready: ${size.toLocaleString()} bytes → ${_PI_BUNDLE_CACHE}`);
@@ -7727,7 +7740,8 @@ function _getPiBundle(): Promise<string> {
         const cachedFrontendIdentity = fs.readFileSync(_PI_BUNDLE_CACHE + ".web-sha256", "utf8").trim();
         if (frontendIdentity && cachedFrontendIdentity === frontendIdentity
           && cacheMtime >= Math.max(distMtime, governanceMtime)) {
-          return Promise.resolve(_PI_BUNDLE_CACHE); // fresh — serve immediately
+          assertReleaseContent(_PI_BUNDLE_CACHE);
+          return Promise.resolve(_PI_BUNDLE_CACHE); // fresh and content checked
         }
         const staleSecs = Math.round((distMtime - cacheMtime) / 1000);
         console.log(`[pi-bundle] cache stale (dist is ${staleSecs}s newer) — rebuilding`);

@@ -15,6 +15,7 @@ function fixture(t) {
     fs.writeFileSync(path.join(root, p), bytes);
   };
   const files = { "pnpm-lock.yaml": "lockfileVersion: '9.0'\n", "package.json": "{}",
+    ".agents/memory/private-history.md": "synthetic excluded history\n",
     "lib/nucleus-sdk/package.json": JSON.stringify({ name: "@guardian-posse/nucleus-sdk",
       bin: { "nucleus-field": "dist/bin/nucleus-field.js" } }),
     "artifacts/api-server/package.json": '{"name":"@workspace/api-server"}',

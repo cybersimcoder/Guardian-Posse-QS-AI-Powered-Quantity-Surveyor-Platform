@@ -41,6 +41,37 @@
         <p>I’m your private assistant on this computer. Ask me a question, check a spreadsheet, or connect your Guardian Hub when you’re ready. Everything stays on your computer unless you choose otherwise.</p>
       </section>
 
+      <section id="local-model-panel" class="panel config-panel" aria-labelledby="local-model-heading">
+        <div class="panel-heading compact">
+          <div><p class="eyebrow">LOCAL INFERENCE · THIS COMPUTER</p><h2 id="local-model-heading">Local Ollama model</h2></div>
+          <button id="local-model-refresh" class="secondary-button" type="button">Refresh local model</button>
+        </div>
+        <div class="status-heading"><span class="status-dot" id="ollama-dot"></span><span>Local model</span></div>
+        <strong id="ollama-status">Checking Ollama…</strong>
+        <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
+        <label for="local-model-picker">Installed model</label>
+        <select id="local-model-picker" disabled><option value="">Refresh to check Ollama</option></select>
+        <p class="privacy-note" id="local-model-candidate"></p>
+        <button id="local-model-approve" class="text-button" type="button" disabled>Review and approve model</button>
+        <p id="local-model-message" class="form-message" role="status"></p>
+        <p class="privacy-note"><strong>Installed model fingerprint:</strong> <span id="config-model-fingerprint">Checking…</span></p>
+        <details class="privacy-note">
+          <summary>Exact model tag and fingerprint</summary>
+          <p>Tag: <code id="config-model-tag">—</code></p>
+          <p>Reported fingerprint: <code id="config-model-digest">—</code></p>
+          <p>Expected fingerprint: <code id="config-model-expected">—</code></p>
+          <p>The sentence is a memory aid, not a unique ID. Approval and audit checks use the full fingerprint.</p>
+        </details>
+        <dl class="details">
+          <div><dt>Model</dt><dd id="config-model">—</dd></div>
+          <div><dt>Ollama endpoint</dt><dd id="config-ollama">—</dd></div>
+          <div><dt>Config file</dt><dd id="config-path">—</dd></div>
+          <div><dt>Session</dt><dd id="config-session">—</dd></div>
+          <div><dt>Regulation pack</dt><dd id="config-regulations">—</dd></div>
+        </dl>
+        <p class="privacy-note">Use Ollama with cloud features disabled. Jacob sends inference only to loopback and does not fall back to another provider.</p>
+        <p class="privacy-note">Curated excerpts are local reference context, not complete or authoritative source text. Secret values stay in your local configuration file and are never sent to the renderer.</p>
+      </section>
       <section class="panel setup-guide" aria-labelledby="setup-heading">
         <div class="panel-heading compact">
           <div><p class="eyebrow">GETTING STARTED</p><h2 id="setup-heading">Four quick steps to get set up</h2></div>
@@ -55,11 +86,6 @@
       </section>
 
       <section class="status-grid" aria-label="Agent status">
-        <article class="status-card">
-          <div class="status-heading"><span class="status-dot" id="ollama-dot"></span><span>Local model</span></div>
-          <strong id="ollama-status">Checking Ollama…</strong>
-          <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
-        </article>
         <article class="status-card">
           <div class="status-heading"><span class="status-dot green"></span><span>Evidence chain</span></div>
           <strong id="evidence-status">Checking receipts…</strong>
@@ -113,6 +139,14 @@
               <button id="overwatch-hub-health" class="secondary-button" type="button" disabled>Check my Hub connection</button>
             </div>
             <p id="overwatch-hub-health-result" class="form-message hub-result" role="status">Not checked yet. Press the button whenever you like.</p>
+            <div class="hub-settings" aria-labelledby="hub-dashboard-heading">
+              <h3 id="hub-dashboard-heading">Hub dashboard</h3>
+              <label for="hub-dashboard-url">Hub web address</label>
+              <input id="hub-dashboard-url" type="url" placeholder="Enter your confirmed Hub web address" aria-describedby="hub-dashboard-help" />
+              <p id="hub-dashboard-help" class="privacy-note">Jacob saves this web address separately and opens /lsoa-dashboard in your browser. This does not change the API address, connection, sync, enrollment or sign-in.</p>
+              <button id="hub-dashboard-open" class="secondary-button" type="button" disabled>Open Hub dashboard</button>
+              <p id="hub-dashboard-message" class="form-message" role="status"></p>
+            </div>
             <details class="hub-settings">
               <summary>Set up or change my Hub</summary>
               <p class="panel-copy">Connect to your team’s Hub to keep a shared record of your chats. Any team member can connect. Admin access isn’t needed, and connecting never gives anyone control of this Mac.</p>
@@ -352,35 +386,6 @@
           <h2 id="tools-heading" tabindex="-1">Operator tools</h2>
           <p>Review this device, governed skills, and specialized local workflows.</p>
         </section>
-          <section class="panel config-panel">
-            <div class="panel-heading compact">
-              <div><p class="eyebrow">BRING YOUR OWN MODEL</p><h2>Local Ollama model</h2></div>
-              <span class="lock">⌾</span>
-            </div>
-            <dl class="details">
-              <div><dt>Model</dt><dd id="config-model">—</dd></div>
-              <div><dt>Ollama endpoint</dt><dd id="config-ollama">—</dd></div>
-              <div><dt>Config file</dt><dd id="config-path">—</dd></div>
-              <div><dt>Session</dt><dd id="config-session">—</dd></div>
-              <div><dt>Regulation pack</dt><dd id="config-regulations">—</dd></div>
-            </dl>
-            <p class="privacy-note"><strong>Installed model fingerprint:</strong> <span id="config-model-fingerprint">Checking…</span></p>
-            <details class="privacy-note">
-              <summary>Exact model tag and fingerprint</summary>
-              <p>Tag: <code id="config-model-tag">—</code></p>
-              <p>Reported fingerprint: <code id="config-model-digest">—</code></p>
-              <p>Expected fingerprint: <code id="config-model-expected">—</code></p>
-              <p>The sentence is a memory aid, not a unique ID. Approval and audit checks use the full fingerprint.</p>
-            </details>
-            <label for="local-model-picker">Installed model</label>
-            <select id="local-model-picker" disabled><option value="">Refresh to check Ollama</option></select>
-            <p class="privacy-note" id="local-model-candidate"></p>
-            <button id="local-model-approve" class="text-button" type="button" disabled>Review and approve model</button>
-            <p id="local-model-message" class="form-message" role="status"></p>
-            <p class="privacy-note">Use Ollama with cloud features disabled. Jacob sends inference only to loopback and does not fall back to another provider.</p>
-            <p class="privacy-note">Curated excerpts are local reference context, not complete or authoritative source text. Secret values stay in your local configuration file and are never sent to the renderer.</p>
-          </section>
-
       <section class="panel overwatch-panel" aria-labelledby="overwatch-heading">
         <div class="panel-heading">
           <div>
@@ -506,6 +511,7 @@
         <span>Local filesystem trust boundary · No arbitrary commands</span>
       </footer>
     </main>
+    <script src="./hub-dashboard.js"></script>
     <script src="./app.js"></script>
     <script src="./spreadsheet.js"></script>
     <script src="./workspace.js"></script>

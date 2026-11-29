@@ -164,7 +164,7 @@ function TermsOfService() {
             "Do not use the Platform to generate content that is unlawful, harassing, or infringing.",
             "Do not attempt to overwhelm, reverse-engineer, or circumvent the rate limits or authentication of the service.",
             "Do not represent the Platform's output as the advice of a licensed attorney.",
-            <>Do not use the Nucleus C2 telemetry pipeline (PCM-I through XII, CRTA chain, VeriGate gate) for any purpose other than authorized demonstration and evaluation under <H>DARPA HR001125S0013 (GP-DEFEND)</H>. This pipeline is a live production capability; misuse or unauthorized load generation is prohibited.</>,
+            <>Use the Nucleus C2 telemetry pipeline (PCM-I through XII, CRTA chain, VeriGate gate) only for authorized demonstration and evaluation. Misuse or unauthorized load generation is prohibited. Demonstration availability does not establish production qualification.</>,
           ]}
         />
       </Section>

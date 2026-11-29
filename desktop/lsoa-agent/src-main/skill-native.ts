@@ -13,6 +13,7 @@ const CHANNELS: Record<string, string> = {
   "training:select": "training.select", "agent:evidence:export": "evidence.export",
   "agent:hub:config": "agent.configuration", "agent:hub:connect": "agent.connection",
   "agent:hub:disconnect": "agent.connection", "agent:spiderclaw:enroll": "agent.enrollment",
+  "agent:hub:open-dashboard": "navigation.open",
   "agent:overwatch:watch:set": "agent.configuration", "agent:overwatch:peer-refresh": "agent.connection",
   "agent:overwatch:hub-health": "agent.connection", "agent:overwatch:spiderclaw-latest": "agent.connection",
 };
@@ -24,6 +25,7 @@ const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", 
   "agent:spreadsheet:select", "agent:spreadsheet:ask", "agent:spreadsheet:watch",
   "agent:spreadsheet:status", "agent:spreadsheet:clear"]);
 const SECRET_CHANNELS = new Set(["agent:spiderclaw:enroll", "agent:hub:config", "training:select",
+  "agent:hub:open-dashboard",
   "agent:overwatch:hub-health", "agent:overwatch:spiderclaw-latest"]);
 
 async function consent(id: string, request?: ApprovalRequest): Promise<"retain" | "hash-only" | "deny"> {

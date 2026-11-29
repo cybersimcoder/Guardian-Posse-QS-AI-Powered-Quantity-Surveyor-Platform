@@ -16,7 +16,7 @@ begin
  *                           sequence: n [, prevTag: τ_{n−1}]}))
  *
  * This closes a replay gap specific to humanoid sensorimotor streams: when the
- * NeurPac codec is rotation-invariant at the byte level, an adversary can
+ * underlying codec is rotation-invariant at the byte level, an adversary can
  * substitute R_n → R_n' without changing the encoded bytes — and therefore
  * without breaking a standard CRTA chain. Rotor CRTA binds R_n independently.
  *

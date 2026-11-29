@@ -17,9 +17,8 @@
 #   3. "NeurPac" (AtomBeam's codec brand) must not appear as user-visible
 #      rendered copy in pure GP artifacts (guardian-qs, guardian-crm,
 #      verified-legal-ai, kojie-tools, kojie-talent-scout,
-#      ai-governance-evidence, forward-plan-engine).  The guardianposse-grid
-#      artifact integrates with NeurPac as a third-party codec and is exempt.
-#      Annotate intentional exceptions with: {/* neurpac-brand-ok */}
+#      ai-governance-evidence, forward-plan-engine), including guardianposse-grid.
+#      No rendered product exemption remains after retirement.
 #
 #   4. "Sovereign Composer™" (with Unicode ™) is not trademarked — only
 #      "Sovereign Site Composer™" is.  Annotate exceptions with:
@@ -71,9 +70,9 @@ ALL_FILES=$(find \
     "$FORWARD_PLAN_SRC" \
     \( -name "*.tsx" -o -name "*.ts" \) 2>/dev/null | sort -u | grep -v '^$')
 
-# GP_PURE_FILES — all GP artifacts EXCEPT guardianposse-grid (which may legitimately
-# reference the NeurPac codec as a third-party integration).
+# GP_PURE_FILES — all GP artifacts, including Grid after product retirement.
 GP_PURE_FILES=$(find \
+    "$ATOMBEAM_GRID_SRC" \
     "$GUARDIAN_QS_SRC" \
     "$GUARDIAN_CRM_SRC" \
     "$VERIFIED_LEGAL_AI_SRC" \
@@ -96,8 +95,9 @@ CSS_FILES=$(find \
     "$FORWARD_PLAN_SRC" \
     -name "*.css" 2>/dev/null | sort -u | grep -v '^$')
 
-# GP_HTML_FILES — index.html in pure GP artifact roots (guardianposse-grid exempt)
+# GP_HTML_FILES — index.html in all guarded GP artifact roots.
 GP_HTML_FILES=$(find \
+    "artifacts/guardianposse-grid" \
     "artifacts/guardian-qs" \
     "artifacts/guardian-crm" \
     "artifacts/verified-legal-ai" \
@@ -290,10 +290,8 @@ fi
 
 # ── NeurPac brand guard for pure GP artifacts (#585) ─────────────────────────
 # Rule: "NeurPac" (AtomBeam's codec brand) must not appear as user-visible
-# rendered copy in pure GP artifacts.  The guardianposse-grid artifact (dir:
-# guardianposse-grid) is exempt because it integrates NeurPac as a third-party codec.
-# Import paths and URL paths to the NeurPac C2 API are excluded.
-# Annotate intentional exceptions with: {/* neurpac-brand-ok */}
+# rendered copy in any GP artifact. Installed machine protocol compatibility
+# is inventoried separately by the release-content gate, never as a UI product.
 NEURPAC_MATCHES=$(echo "$GP_PURE_FILES" | tr '\n' '\0' | xargs -0 awk '
 BEGIN { in_block = 0 }
 FNR == 1 { in_block = 0 }
@@ -318,12 +316,7 @@ FNR == 1 { in_block = 0 }
   }
   if (line ~ /^[[:space:]]*$/) { next }
   if (line ~ /^[[:space:]]*(\/\/|\*)/) next
-  if (index($0, "neurpac-brand-ok") > 0) next
-  # Skip import lines and fetch() URL strings that reference the API path
-  if (line ~ /^[[:space:]]*import /) next
-  if (line ~ /from[[:space:]]+["\x27]@workspace\/neurpac/) next
-  if (line ~ /neurpac\/c2\//) next
-  if (index(line, "NeurPac") > 0) print FILENAME ":" FNR ":" $0
+  if (index(tolower(line), "neurpac") > 0) print FILENAME ":" FNR
 }
 ' 2>/dev/null)
 
@@ -335,15 +328,14 @@ NEURPAC_HTML_MATCHES=""
 if [ -n "$GP_HTML_FILES" ]; then
   NEURPAC_HTML_MATCHES=$(echo "$GP_HTML_FILES" | tr '\n' '\0' | xargs -0 awk '
   {
-    if (index($0, "neurpac-brand-ok") > 0) next
-    if (index($0, "NeurPac") == 0) next
+    if (index(tolower($0), "neurpac") == 0) next
     # Strip URL-attribute values so only visible text is checked
     line = $0
     gsub(/href="[^"]*"/, "", line)
     gsub(/src="[^"]*"/, "", line)
     gsub(/item="[^"]*"/, "", line)
     gsub(/content="[^"]*neurpac[^"]*"/,"", line)
-    if (index(line, "NeurPac") > 0) print FILENAME ":" FNR ":" $0
+    if (index(tolower(line), "neurpac") > 0) print FILENAME ":" FNR
   }
   ' 2>/dev/null)
 fi
@@ -360,7 +352,7 @@ else
   echo ""
   echo "    Brand rule: Guardian Posse is the product brand. The guardianposse-grid"
   echo "    is GP's own PCM^RTOS platform; 'AtomBeam' must not appear as user-visible"
-  echo "    copy in any GP artifact. GP integrates NeurPac as a third-party codec."
+  echo "    copy in any GP artifact. The retired codec is not a current integration."
   echo ""
   echo "    Offending lines:"
   echo "$RENDERED_MATCHES" | sed 's/^/      /'
@@ -424,8 +416,8 @@ else
   echo "    Brand rule: 'NeurPac' is AtomBeam's codec brand — a third-party integration."
   echo "    It must not appear as a rendered label in guardian-qs, guardian-crm,"
   echo "    verified-legal-ai, kojie-tools, kojie-talent-scout, ai-governance-evidence,"
-  echo "    or forward-plan-engine. (The guardianposse-grid is exempt.)"
-  echo "    Import paths and API URL strings are excluded automatically."
+  echo "    forward-plan-engine, or guardianposse-grid."
+  echo "    Machine-event compatibility is audited separately; it is not a UI exemption."
   echo ""
   if [ -n "$NEURPAC_MATCHES" ]; then
     echo "    Offending lines (TS/TSX):"
@@ -436,9 +428,7 @@ else
     echo "$NEURPAC_HTML_MATCHES" | sed 's/^/      /'
   fi
   echo ""
-  echo "    To exempt an intentional reference, add on the same line:"
-  echo "      {/* neurpac-brand-ok */}  (TS/TSX)"
-  echo "      <!-- neurpac-brand-ok --> (HTML)"
+  echo "    Remove retired product copy; an annotation cannot restore it."
   echo ""
 fi
 

@@ -45,7 +45,7 @@ export function refreshSourceInventory(directory) {
     inventorySha256: crypto.createHash("sha256").update(JSON.stringify(files)).digest("hex"),
     files,
     legacyBoundary: "Tracked paths outside this source policy remain outside qualification; this inventory does not claim complete repository or runtime acceptance.",
-    changeScope: "Merged master source candidate, installation safeguards and dedicated production relay read protocol",
+    changeScope: "Private Jacob Hub source review, desktop dashboard controls and retired-content safeguards; not installed or production-qualified",
     gates: { ...previous.gates, sourceTests: "NOT_RECORDED", build: "NOT_RECORDED",
       secretScan: "HEURISTIC_ONLY", productionReady: false },
   };

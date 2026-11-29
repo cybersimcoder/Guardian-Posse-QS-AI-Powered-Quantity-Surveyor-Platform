@@ -615,44 +615,15 @@ export default function BridgeDemo() {
         {/* Downloads: integration white paper + freestanding edge gate */}
         <Article
           n="5"
-          title="Integration white paper & freestanding edge gate"
+          title="Freestanding edge gate"
           kicker="Engineering reference"
           seal={<Seal tone="built">Real files</Seal>}
         >
           <p>
-            The engineering work behind this demonstration is written up as a
-            downloadable white paper with a concrete, per-team integration
-            checklist (decoder, encoder, SDK/keys, core/ops) and the RTOS port
-            requirements. These are <strong className="text-foreground">real files in the repository</strong>, not mockups.
+            The freestanding edge gate remains available in the repository.
+            The former third-party integration white paper has been retired.
           </p>
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="block border border-primary/40 bg-primary/5 hover:bg-primary/10 transition-colors p-4 group">
-              <a
-                href="/guardianposse-grid/bridge/VeriGate-Bridge-Integration-Whitepaper.pdf"
-                download
-                data-testid="link-download-whitepaper"
-                className="block"
-              >
-                <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                  VG-BRIDGE-WP · rev. A
-                </div>
-                <div className="mt-1 font-mono font-bold text-primary group-hover:underline">
-                  ↓ Download white paper + checklist (PDF)
-                </div>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  Print-ready PDF: a plain-language big-picture explainer, the wire
-                  contract, a per-team checklist, and the RTOS validation ladder.
-                </div>
-              </a>
-              <a
-                href="/guardianposse-grid/bridge/VeriGate-Bridge-Integration-Whitepaper.md"
-                download
-                data-testid="link-download-whitepaper-md"
-                className="mt-2 inline-block font-mono text-xs text-muted-foreground hover:text-foreground underline"
-              >
-                or get the Markdown source
-              </a>
-            </div>
             <div className="block border border-border bg-background/40 p-4">
               <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
                 Freestanding edge gate · implemented & wired

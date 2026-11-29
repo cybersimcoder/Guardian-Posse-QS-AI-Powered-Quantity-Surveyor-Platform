@@ -62,7 +62,7 @@ export function RecordedPanel({ getToken }: { getToken: () => Promise<string | n
       checks including TLS, scanner negative controls, and delimiter-safe filesystem containment. A generic connection error is
       not a policy PASS. A SHAKE hash alone is not a post-quantum signature, and a hash chain alone
       does not prove WORM storage, physical isolation, or prevention of a vendor incident.</p>
-    <p>Nucleus is Guardian Posse’s compression engine, not NeurPac. The July relay draft used the
+    <p>Nucleus is Guardian Posse’s independently owned compression engine. The July relay draft used the
       wrong product name and obsolete library paths. Its historical HTML/check-in failures and
       configuration-based “live” test do not prove present receiver admission.
       Read relay telemetry separately; credentials, receiver identity and keys are not changed here.</p>

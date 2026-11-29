@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { sha256File } from "./lib/file-digest.mjs";
 
@@ -44,6 +45,11 @@ const snapshots = new Set([
 const apiFiles = filesBelow("artifacts/api-server/dist").filter(file => !snapshots.has(file));
 const webFiles = filesBelow("artifacts/ai-governance-evidence/dist/public");
 const sdkFiles = filesBelow("lib/nucleus-sdk/dist").filter((file) => file.endsWith(".js"));
+for (const delivery of ["artifacts/api-server/dist", "artifacts/ai-governance-evidence/dist/public",
+  "lib/nucleus-sdk/dist"]) {
+  execFileSync("python3", [path.join(root, "scripts/release-content-gate.py"), path.join(root, delivery)],
+    { stdio: "inherit" });
+}
 
 if (!apiFiles.includes("artifacts/api-server/dist/index.mjs")) {
   throw new Error("The API bootstrap is missing; build @workspace/api-server first.");

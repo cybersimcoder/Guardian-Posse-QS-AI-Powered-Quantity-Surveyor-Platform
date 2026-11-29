@@ -28,6 +28,8 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
       - name: Repository export policy
         run: |
+          python3 scripts/test-release-content-gate.py
+          python3 scripts/release-content-gate.py --tracked-source .
           node --test scripts/offline/production-repository/export-source.test.mjs scripts/offline/production-repository/verify-source.test.mjs scripts/offline/production-repository/build-inventory.test.mjs
           node scripts/offline/production-repository/verify-source.mjs .
       - name: Shared declarations

@@ -1,6 +1,9 @@
 import express from "express";
 import { describe, expect, it, vi } from "vitest";
 import type { AddressInfo } from "node:net";
+import { assertReleaseContent } from "../lib/releaseContentGate.js";
+
+vi.mock("../lib/releaseContentGate.js", () => ({ assertReleaseContent: vi.fn() }));
 
 const mocks = vi.hoisted(() => ({
   stripe: {
@@ -79,6 +82,21 @@ async function call(
 }
 
 describe("GP_RTOS Stripe routes", () => {
+  it("blocks developer download when retained release bytes fail inspection", async () => {
+    vi.mocked(assertReleaseContent).mockImplementationOnce(() => { throw new Error("blocked"); });
+    const response = await call("GET", "/gp-rtos/releases/developer");
+    expect(response.status).toBe(503);
+    expect(response.body.error).toBe("release_content_review_required");
+  });
+
+  it("blocks entitled Edge download when its actual archive fails inspection", async () => {
+    mocks.storage.getProductEntitlementStatus.mockResolvedValueOnce({ active: true });
+    vi.mocked(assertReleaseContent).mockImplementationOnce(() => { throw new Error("blocked"); });
+    const response = await call("GET", "/gp-rtos/releases/edge");
+    expect(response.status).toBe(503);
+    expect(response.body.error).toBe("release_content_review_required");
+  });
+
   it("lists only active recurring GP_RTOS product-family prices", async () => {
     mocks.stripe.prices.list.mockResolvedValueOnce({
       data: [

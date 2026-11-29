@@ -107,22 +107,32 @@ function inspectSource(source, pin, home) {
   if (indexRows.size !== rows.length) throw Error("STOP: source checkout is not clean");
   return { source, pin, rows };
 }
+function deliveryRows(snapshot) {
+  return snapshot.rows.filter(row =>
+    !/(?:^|\/)(?:patent-filing|retained|source-copies|out|releases|release|research)(?:\/|$)|darpa|neurpac|VeriGate-Bridge-Integration-Whitepaper|VG-HOW-001-VeriGate-Howto|valuation-2026/i.test(row.path) &&
+    !row.path.startsWith(".agents/memory/") && !row.path.startsWith(".agents/outputs/") &&
+    !["source-manifest.json", "gpcybersecurity-relay-implementation-plan.md",
+      "docs/offline-edition/macbook-review-source-inventory.json"].includes(row.path));
+}
 function stageSource(snapshot, home) {
   const stage = fs.mkdtempSync(path.join(directory(home), "GuardianPosseHub-isolated-build."));
   fs.chmodSync(stage, 0o700);
   try {
   const source = path.join(stage, "source"); fs.mkdirSync(source, { mode: 0o700 });
-  for (const row of snapshot.rows) {
+  const delivered = deliveryRows(snapshot);
+  for (const row of delivered) {
     const bytes = readInput(snapshot.source, row), target = path.join(source, row.path);
     fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 });
     if (row.mode === "120000") continue; // Only create the verified internal alias after regular files.
     fs.writeFileSync(target, bytes, { flag: "wx", mode: row.mode === "100755" ? 0o700 : 0o600 });
   }
-  for (const row of snapshot.rows.filter(x => x.mode === "120000"))
+  for (const row of delivered.filter(x => x.mode === "120000"))
     fs.symlinkSync(readInput(snapshot.source, row).toString(), path.join(source, row.path));
-  const inventory = Buffer.from(JSON.stringify(snapshot.rows) + "\n");
+  execFileSync("python3", [path.resolve(__dirname, "../release-content-gate.py"), source],
+    { stdio: ["ignore", "pipe", "pipe"] });
+  const inventory = Buffer.from(JSON.stringify(delivered) + "\n");
   fs.writeFileSync(path.join(stage, "source-inventory.json"), inventory, { flag: "wx", mode: 0o600 });
-  return { stage, source, inventorySha256: digest(inventory) };
+  return { stage, source, deliveredRows: delivered, inventorySha256: digest(inventory) };
   } catch (e) {
     fs.writeFileSync(path.join(stage, "staging-failed.json"), JSON.stringify({
       status: "SOURCE_STAGING_FAILED", sourceCommit: snapshot.pin, productionReady: false,
@@ -147,4 +157,4 @@ function products(source) {
   if (!result.length) throw Error("STOP: no product frontends");
   return result;
 }
-module.exports = { digest, directory, readInput, inspectSource, stageSource, products };
+module.exports = { digest, directory, readInput, inspectSource, deliveryRows, stageSource, products };

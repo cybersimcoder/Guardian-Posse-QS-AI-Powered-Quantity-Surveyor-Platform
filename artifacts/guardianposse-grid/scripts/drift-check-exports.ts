@@ -18,7 +18,6 @@
  * On failure the script prints a clear re-generate instruction and exits 1.
  */
 
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -141,29 +140,7 @@ for (const key of oscalKeys) {
   }
 }
 
-// ── 2. Whitepaper PDF source-hash drift ────────────────────────────────────
-// gen:whitepaper-pdf commits a sha256 of the markdown source alongside the PDF.
-// If someone edits the markdown without regenerating, the hashes diverge.
-
-console.log("\nChecking whitepaper PDF source drift…");
-
-const MD_PATH = resolve(ROOT, "public/bridge/VeriGate-Bridge-Integration-Whitepaper.md");
-const SIDECAR_PATH = resolve(ROOT, "src/data/whitepaperSource.generated.json");
-
-const currentMd = readFileSync(MD_PATH, "utf8");
-const currentMdHash = createHash("sha256").update(currentMd, "utf8").digest("hex");
-
-const sidecar = JSON.parse(readFileSync(SIDECAR_PATH, "utf8"));
-const committedMdHash: string = sidecar.markdownSha256;
-
-if (currentMdHash !== committedMdHash) {
-  fail(
-    "VeriGate-Bridge-Integration-Whitepaper.md has been edited but the PDF was not regenerated",
-    `current sha256=${currentMdHash}\ncommitted sha256=${committedMdHash}`,
-  );
-} else {
-  pass(`whitepaper markdown sha256 matches committed sidecar`);
-}
+// Retired integration whitepaper exports are no longer generated.
 
 // ── 3. OSCAL full document existence + shape drift ─────────────────────────
 // The summary drift (above) catches changes to readiness.ts that were not

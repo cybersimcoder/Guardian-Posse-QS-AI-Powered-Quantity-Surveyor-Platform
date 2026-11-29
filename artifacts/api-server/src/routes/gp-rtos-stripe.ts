@@ -4,6 +4,7 @@ import { getUncachableStripeClient } from "../stripeClient.js";
 import { stripeStorage } from "../stripeStorage.js";
 import { requireAuth } from "../middleware/security.js";
 import { fileURLToPath } from "node:url";
+import { assertReleaseContent as verifyReleaseContent } from "../lib/releaseContentGate.js";
 
 export const GP_RTOS_PRODUCT_FAMILY = "gp_rtos_sovereign_compliance";
 const GP_RTOS_PATH = "/guardianposse-grid/gp-rtos";
@@ -111,6 +112,8 @@ async function entitlement(req: Request, res: Response) {
 router.get(["/stripe/gp-rtos/entitlement", "/stripe/gp-rtos/status"], requireAuth, entitlement);
 
 router.get("/gp-rtos/releases/developer", (_req: Request, res: Response) => {
+  try { verifyReleaseContent(DEVELOPER_PACKAGE); }
+  catch { return res.status(503).json({ error: "release_content_review_required" }); }
   return res.download(DEVELOPER_PACKAGE, "gp-rtos-posix-proof-runtime-1.0.0-linux.tar.gz");
 });
 
@@ -123,6 +126,8 @@ router.get("/gp-rtos/releases/edge", requireAuth, async (req: Request, res: Resp
     if (!status.active) {
       return res.status(403).json({ error: "gp_rtos_edge_entitlement_required" });
     }
+    try { verifyReleaseContent(EDGE_PACKAGE); }
+    catch { return res.status(503).json({ error: "release_content_review_required" }); }
     return res.download(EDGE_PACKAGE, "gp-rtos-pcm-premium-1.0.0-linux.tar.gz");
   } catch (error) {
     console.error("[GP_RTOS] release entitlement error:", error);
