@@ -45,7 +45,7 @@ import { listLocalModels, checkLocalManifest, normalizeDigest, type InstalledMod
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
-const DEFAULT_MODEL = "llama3.2";
+const DEFAULT_MODEL = "llama3.1:8b";
 const DEFAULT_HUB_URL = "";
 const REQUEST_TIMEOUT_MS = 10_000;
 const CHAT_TIMEOUT_MS = 5 * 60 * 1000;
