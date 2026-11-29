@@ -5996,3 +5996,17 @@ mtime_ms = 1795919707672
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0ae67490-6156-43d4-8799-4159b25397d0/eaa7da6d-946b-4629-b359-e84d058f2640"
 storage_version_token = "1795919734992496"
 content_type = "text/html"
+
+[[outputs]]
+id = "gw0JIkR94OFkBt5aMp4Cq"
+uri = "file://generated-artifacts/nucleus-pcm-qualification-JSM4m6/qualification.html"
+type = "html"
+title = "Nucleus and PCM qualification results"
+description = "341 passing checks, source snapshot binding, and explicit remaining Mac/Pi and production acceptance limits."
+logical_id = "e7365915-7d5a-48fe-a20e-4e50b8994b1f"
+content_hash = "sha256:bdcc95dbd02f9b04dae2a4be79496f6bfaa7107e3563e24f5de4b91f9a13e184"
+size = 2777
+mtime_ms = 1795923323091
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e7365915-7d5a-48fe-a20e-4e50b8994b1f/66357c71-8895-4e6a-ae6f-bba81776912f"
+storage_version_token = "1795923323707495"
+content_type = "text/html"

@@ -691,6 +691,44 @@ Use **WI-NUC-03** for field health and the explicitly approved roundtrip.
 Require both preserved role identities, fresh owner-bound signed observations,
 exact-byte restoration, receiver acknowledgement and retained receipt verification.
 
+### Post-change Nucleus and PCM qualification
+
+In the maintained development or isolated source-build checkout, run:
+
+```sh
+pnpm run qualify:nucleus-pcm
+```
+
+The source and Sovereign release build commands require this check before
+their existing build steps. It builds the SDK, type-checks PCM and runs the
+SDK, PCM, signed-field receiver and governed-runtime tests with an isolated
+temporary home and without inheriting operator credentials or database
+connection settings. A failed, skipped, empty or unparseable test run blocks
+qualification. Missing tools are failures, not passes.
+The output reports selected source hashes before and after the run and writes
+`qualification.json` under a new `generated-artifacts/nucleus-pcm-qualification-*`
+directory. Logs and reports are local build output, not customer release content.
+
+`WORKSPACE_CHECKS_PASSED_NATIVE_NOT_VERIFIED` means these source checks passed;
+it never means production-ready. Path C uses real NC2 encoding, two loopback
+HTTP peers, independent fixture signing keys and synthetic capture. PCM
+library coverage includes surrogate hardware and mocked codec adapters.
+Neither establishes physical PCM hardware integration or a witnessed Pi run.
+The field receiver uses fixture storage; this command does not qualify the
+file-console database, hosted object storage or a complete staged release.
+Run the release-content gate separately on the actual staged delivery.
+
+For physical acceptance, keep the selected **Pi 1 source encoder → compressed
+transport → Mac Hub decoder** path and existing role credentials. After a
+separately approved release update, bind the actual source interface and
+approved capture window; stop at **60 seconds or 8 MiB**, whichever comes first.
+Do not infer capture permission from a workspace pass. Require exact restored
+hash and length, both signatures, the admission/source/acknowledgement/terminal
+bindings, and independent retained readback after restart. A receiver-only
+acknowledgement or lost response is incomplete, not success. Do not silently
+recapture a different input under the same admission to make it pass.
+Preserve the working installation until this acceptance succeeds.
+
 Integrated SpiderClaw is required and supervised under the Hub profile.
 Start with **WI-SC-01** below. It separates the integrated Mac path from a
 dedicated Linux collector and the Windows native service path.

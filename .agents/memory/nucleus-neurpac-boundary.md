@@ -21,6 +21,16 @@ navigation. Keep proposal contents out of chat and external processing.
 Preserve Nucleus functionality and truthful ownership. Do not rewrite signed
 evidence or immutable patent originals; identify any conflict separately.
 Current-source deletion does not establish erasure from old releases or history.
+
+Retirement must preserve the functioning Nucleus compression → PCM governance
+connection, not merely leave two separately passing libraries.
+
+**Why:** On 2026-11-28 the operator reiterated that Nucleus must keep working
+with PCM after the removal and authorized the necessary reliability work.
+
+**How to apply:** Exercise the connected data path and its failure handling.
+Keep workspace fixtures, physical-device acceptance and production readiness
+distinct; do not restore retired third-party material as a repair shortcut.
 Keep full checkout identity separate from delivery membership: reverify the
 entire original checkout, but compare staged build custody only with the
 filtered delivery inventory, including resumed builds.

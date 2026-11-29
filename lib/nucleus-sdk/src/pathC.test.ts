@@ -230,3 +230,75 @@ test("revoking authority while capture is running aborts it before transport",as
     assert.equal(aborted,true);assert.equal(sends,0);
   } finally {await s.close();f.cleanup();}
 });
+
+test("real NC2 peers preserve binary capture and reject altered transport or a misbound signed acknowledgement",async()=>{
+  for (const scenario of ["packed", "binary", "corrupt-transport", "misbound-ack", "lost-ack"]) {
+    const f=fixture();
+    const data=scenario==="packed" ? Buffer.alloc(8193,254) : randomBytes(8193);
+    const expectedHash=digest({hex:data.toString("hex")});
+    const receiverApp=express(); receiverApp.use(express.json({limit:"12mb"}));
+    const receiverConfig={...f.config,stateDirectory:path.join(f.dir,"receiver")};
+    const receiverContext={mode:"decoder" as const,nodeId:"mac-hub",privateKey:f.receiver.private,
+      apiToken:"fixture-token",config:()=>receiverConfig};
+    mountPathC(receiverApp,receiverContext);
+    const r=await listen(receiverApp);
+    let captures=0;
+    const sourceContext={
+      mode:"encoder" as const,nodeId:"pi-one",privateKey:f.source.private,apiToken:"fixture-token",
+      config:()=>f.config,
+      capture:async()=>{captures++;return {bytes:Buffer.from(data),
+        capture:{sourceInterface:"fixture0",stop:"byte-limit",fidelity:"UNQUALIFIED" as const}};},
+      send:async(_url:unknown,init?:RequestInit)=>{
+        const body=JSON.parse(String(init?.body));
+        if(scenario==="corrupt-transport"){
+          const changed=Buffer.from(body.compressed,"base64");changed[0]^=1;
+          body.compressed=changed.toString("base64");
+        }
+        const response=await fetch(`${r.url}/path-c/receive`,{...init,body:JSON.stringify(body)});
+        if(scenario==="lost-ack")throw Error("synthetic lost response after receiver commit");
+        if(scenario==="misbound-ack"){
+          assert.equal(response.status,200);
+          const ack=await response.json() as EvidenceBundle["acknowledgement"];
+          return Response.json(seal({...ack.body,sourceHash:"0".repeat(64)},f.receiver.private));
+        }
+        return response;
+      },
+    };
+    const app=express();app.use(express.json());mountPathC(app,sourceContext);
+    const s=await listen(app);
+    let restarted:Awaited<ReturnType<typeof listen>>|undefined;
+    try{
+      const response=await fetch(`${s.url}/path-c/capture`,json({admission:f.admission}));
+      const complete=scenario==="packed"||scenario==="binary";
+      assert.equal(response.status,complete?200:409,scenario);
+      const folder=path.join(f.config.stateDirectory,"source-capture_test_001");
+      assert.equal(fs.existsSync(path.join(folder,"evidence.json")),complete,scenario);
+      if(complete){
+        const result=await response.json() as {bundle:EvidenceBundle;verification:{verified:boolean}};
+        assert.equal(result.verification.verified,true);
+        assert.equal(result.bundle.source.body.strategy,scenario==="packed"?"packed":"raw-passthrough");
+        assert.equal(result.bundle.acknowledgement.body.restoredBytes,data.length);
+        assert.equal(result.bundle.source.body.inputHash,result.bundle.acknowledgement.body.restoredHash);
+        const retained=JSON.parse(fs.readFileSync(path.join(receiverConfig.stateDirectory,
+          "receiver-capture_test_001","acknowledgement.json"),"utf8"));
+        assert.deepEqual(retained,result.bundle.acknowledgement);
+        const fresh=express();fresh.use(express.json());mountPathC(fresh,sourceContext);
+        restarted=await listen(fresh);
+        const readback=await (await fetch(`${restarted.url}/path-c/evidence/capture_test_001`)).json() as any;
+        assert.equal(readback.verification.verified,true);
+        assert.deepEqual(readback.bundle,result.bundle);
+      }else{
+        assert.ok(fs.existsSync(path.join(folder,"failure.json")));
+        assert.equal((await fetch(`${s.url}/path-c/capture`,json({admission:f.admission}))).status,409);
+        assert.equal(captures,1,"failure must not silently recapture a different privacy-bound input");
+        if(scenario==="lost-ack"){
+          assert.ok(fs.existsSync(path.join(receiverConfig.stateDirectory,"receiver-capture_test_001","acknowledgement.json")));
+          const incomplete=await (await fetch(`${r.url}/path-c/evidence/capture_test_001`)).json() as any;
+          assert.equal(incomplete.terminalVerified,false);
+          assert.equal(incomplete.status,"INCOMPLETE");
+        }
+      }
+      assert.equal(digest({hex:data.toString("hex")}),expectedHash,"caller-owned fixture bytes remain unchanged");
+    }finally{await s.close();await r.close();await restarted?.close();f.cleanup();}
+  }
+});
