@@ -59,6 +59,7 @@ const sha256 = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 export function eligible(file) {
   if (typeof file !== "string" || file.startsWith("/") || file.includes("\\") ||
       file.split("/").some(part => !part || part === "." || part === "..")) return false;
+  if (file === "docs/offline-edition/macbook-review-source-inventory.json") return false;
   if (/darpa|neurpac|VeriGate-Bridge-Integration-Whitepaper|VG-HOW-001-VeriGate-Howto|valuation-2026/i.test(file) ||
       file.split("/").some(part => /^(?:retained|source-copies|out|releases|release|research)$/i.test(part))) return false;
   if (PROCEDURES.has(file)) return true;

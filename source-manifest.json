@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "d89cd90e47529041d682e970b0d2a34bba0d18a1",
+  "workspaceCommit": "ead0e42374943aac9544aaa8301eae2290adcf9a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "bb2d4e0abdeeab74a7c56f794c7266c0cb938932767d65d0d68c79032e901e05",
+  "inventorySha256": "14b1af36eb7d2b0dc34876e10864eaa8f189e1a0eae2c88c9db1fec4664b9db1",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40851,12 +40851,6 @@
       "sha256": "b92c323c86fd0650418d59feeb289ff7a97c557cb2a3818bc868e36fc19cd732"
     },
     {
-      "path": "docs/offline-edition/macbook-review-source-inventory.json",
-      "mode": "100644",
-      "bytes": 2281806,
-      "sha256": "afee7ea76c62389138e4e75314b778fce2c4950f60379e21e07d78c253846d58"
-    },
-    {
       "path": "docs/offline-edition/MACOS_APP.md",
       "mode": "100644",
       "bytes": 12494,
@@ -52961,14 +52955,14 @@
     {
       "path": "scripts/offline/production-repository/export-source.mjs",
       "mode": "100644",
-      "bytes": 10456,
-      "sha256": "8e5ea16d8268923d0c325ae223ac689b47c478bbb232cd79dbb8958b103699cc"
+      "bytes": 10546,
+      "sha256": "23af51a40cb61e898ff2c1deec4607dbc660269c03623816c7bb0cb17c606255"
     },
     {
       "path": "scripts/offline/production-repository/export-source.test.mjs",
       "mode": "100644",
-      "bytes": 10239,
-      "sha256": "9255e96adfe3ca5dca96019959ff2eb5cad80c1aa3227f679cf4dadf782b9141"
+      "bytes": 10304,
+      "sha256": "b3cf03a75bfc302cb22594a01fee2d4f087d1b0cc142b0a8200ce5656973c93d"
     },
     {
       "path": "scripts/offline/production-repository/README.md",

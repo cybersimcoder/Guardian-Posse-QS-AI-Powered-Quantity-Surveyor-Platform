@@ -121,7 +121,8 @@ function fixture() {
 test("retired paths and retained source copies are ineligible", () => {
   for (const file of ["artifacts/demo/public/DaRpA/proposal.md",
     "lib/copy/NeUrPaC-guide.md", "artifacts/demo/src/DARPA-Proposal.ts",
-    "artifacts/demo/retained/source/index.ts", "testbed/nucleus-harness/out/telemetry.jsonl"]) {
+    "artifacts/demo/retained/source/index.ts", "testbed/nucleus-harness/out/telemetry.jsonl",
+    "docs/offline-edition/macbook-review-source-inventory.json"]) {
     assert.equal(eligible(file), false, file);
   }
   assert.equal(eligible("lib/nucleus-pcm/src/index.ts"), true);
