@@ -191,6 +191,10 @@ async function buildAll() {
     await readFile(path.join(__dirname, "src/assets/edge-hosted-presence.cjs")),
   );
   await buildPi1Governance(workspaceRoot, path.join(distDir, "pi1-governance"));
+  await writeFile(path.join(distDir, "release-content-gate.py"),
+    await readFile(path.join(workspaceRoot, "scripts/release-content-gate.py")));
+  execFileSync("python3", [path.join(workspaceRoot, "scripts/release-content-gate.py"), distDir],
+    { stdio: "inherit" });
   assertApiBuildInputsUnchanged(workspaceRoot, inputDigest);
   await writeFile(path.join(distDir, "build-inputs.sha256"), `${inputDigest}\n`);
   console.log(`recorded API build-input fingerprint ${inputDigest.slice(0, 16)}…`);

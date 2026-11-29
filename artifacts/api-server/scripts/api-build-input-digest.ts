@@ -9,6 +9,7 @@ export const API_BUILD_INPUTS = [
   "scripts/spiderclaw-pi",
   "scripts/lib/pi-web-build-provenance.mjs",
   "scripts/lib/file-digest.mjs",
+  "scripts/release-content-gate.py",
   "scripts/pi-telemetry/pi-fleet-agent.mjs",
   "scripts/pi-telemetry/install-pi-fleet-agent.sh",
   "native/gp-rtos-harness/Makefile",

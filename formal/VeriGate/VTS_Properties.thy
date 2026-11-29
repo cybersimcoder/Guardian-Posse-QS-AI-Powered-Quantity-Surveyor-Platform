@@ -6,7 +6,7 @@ begin
   VeriGate Trust Score (VTS) — Isabelle/HOL machine-checked properties.
 
   The VTS combiner is the deterministic evidence aggregator at the core of the
-  Leap C verification gate (DARPA BAA HR001125S0013, Section 4.2).  It maps a
+  VeriGate verification gate. It maps a
   list of per-check (weight, reliability) pairs to a single trust score in [0,1]:
 
       T = exp( Σ wᵢ · ln rᵢ  /  Σ wᵢ )

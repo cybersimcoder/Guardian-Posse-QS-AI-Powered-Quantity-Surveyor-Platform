@@ -388,7 +388,7 @@ The new Global fleet panel is source work; it needs publication for cloud availa
 
 Do not use global view access to grant device commands or customer membership. Loopback installation-operator access also does not imply global super-admin authority. Local permissions should enable ordinary platform availability, while privileged authority remains explicit.
 
-Nucleus field events use the canonical /api/nucleus/field/heartbeat contract and actual Ed25519 enrollment. Historical /neurpac/field/heartbeat callers must be reviewed and updated; API keys alone are not signed node enrollment.
+Nucleus field events use the canonical /api/nucleus/field/heartbeat contract and actual Ed25519 enrollment. Historical field-heartbeat callers must be reviewed and updated; API keys alone are not signed node enrollment.
 
 For stale delivery, inspect the actual sender service, target URL, role/key binding, clock, sequence, durable queue, and receiver error. A stale receipt does not prove that a Pi is powered off.
 

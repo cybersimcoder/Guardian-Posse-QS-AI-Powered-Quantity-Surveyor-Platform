@@ -15,7 +15,7 @@ The current published contact is **kojie@guardianposse.com**. This is a contact-
 | Talent Scout | `src/pages/{Auth,Bundle,legal}.tsx`, `src/components/PaywallGate.tsx` | Updated invitation-help and public legal/sales contacts, not access rules. |
 | Verified Legal AI | `src/pages/{Legal,SecureLawInfrastructure}.tsx` | Updated current privacy and inquiry contacts. |
 | AutoSpec | `src/pages/legal.tsx` | Updated legal contact. |
-| Regenerating briefing templates | `artifacts/guardianposse-grid/scripts/gen-exec-deck.mjs`, `scripts/update_briefing_pptx.py` | Updated future briefing contact content; no historical or signed deck is rewritten. |
+| Regenerating briefing templates | `artifacts/guardianposse-grid/scripts/gen-exec-deck.mjs` | Updated future briefing contact content; no historical or signed deck is rewritten. |
 | Server-rendered/export templates | `artifacts/api-server/src/emailService.ts`, `src/routes/{documents,admin-otp}.ts`, `src/services/followupSequencer.ts` | Updated newly generated footer/signature contact text only. Actual sender addresses and delivery configuration remain unchanged; quoted historical messages are not rewritten. |
 | Desktop legal resources | `desktop/field-toolkit/resources/legal/{LICENSE.txt,SECURITY-BRIEF.md}` | Updated maintained support/security contacts; no packaged/signed release is modified. |
 
@@ -35,7 +35,7 @@ The current published contact is **kojie@guardianposse.com**. This is a contact-
 - Case-insensitive source inventory: `rg -n -i 'kojie@kojie\.works' artifacts lib scripts desktop patent-filing`.
 - Rendering and cross-product source guard: `pnpm --filter @workspace/guardianposse-grid exec vitest run src/components/GridFooter.test.tsx src/components/PublishedContact.contract.test.ts src/pages/__tests__/Home.smoke.test.tsx`.
 - Public desktop/mobile browser check: `pnpm --filter @workspace/scripts exec node check-published-contacts.mjs`. Grid requires sign-in: check its public sign-in page and the actual footer/CSS in a browser-only isolated component fixture, not the signed-in workspace. The contact modal and failed-submit guidance are rendering-tested. QS legal, Kojie Tools home and Verified Legal AI legal are checked anonymously. Authentication is never bypassed.
-- Briefings can be regenerated with `node artifacts/guardianposse-grid/scripts/gen-exec-deck.mjs` followed by `python3 scripts/update_briefing_pptx.py`. Fresh test outputs remain in ignored `.local/outputs/`; existing published/signed assets are untouched.
+- Briefings can be regenerated with `node artifacts/guardianposse-grid/scripts/gen-exec-deck.mjs`. Fresh test outputs remain in ignored `.local/outputs/`; existing published/signed assets are untouched.
 
 ## Verification outcome
 

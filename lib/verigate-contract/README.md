@@ -1,7 +1,7 @@
 # @workspace/verigate-contract
 
 The shared, versioned schema package for **verigate** — the edge verification
-gate for NeurPac-decoded autonomy data. Both tiers (the edge verifier in
+gate for decoded telemetry data. Both tiers (the edge verifier in
 `@workspace/verigate-edge` and the core consensus in `@workspace/api-server`)
 depend on this package, so a receipt produced at the edge is exactly the receipt
 the core verifies.

@@ -1,10 +1,10 @@
 {
   "schema": "gp.defense-test-source.v1",
-  "sourceSha256": "78d0f1f828d11137cb64ea030effe3a62fa76332c0665082e7d567683b46a8bf",
+  "sourceSha256": "747f9b9ef54e6070e7a3b0390dba17155689fd0bdb34c5655a13249c113cc511",
   "files": [
     {
       "path": "artifacts/api-server/scripts/api-build-input-digest.ts",
-      "sha256": "1a60463cf8e851310ea66ae26e6ff8122658e57f87397d7046438aa4f41fe9f5"
+      "sha256": "51d1d5782c40fca7f3bf90b3a75f7655388b08139bd7d43a30ce7d7662fb0f39"
     },
     {
       "path": "artifacts/api-server/src/enclave/egressGuard.ts",
@@ -52,7 +52,7 @@
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/DefenseRecordedChecks.tsx",
-      "sha256": "aedc7f2b4b7de76b74c807382cdd9a4bc044e25b5037283449eacc16f9d5ea19"
+      "sha256": "fa1d9b88e44e68eaed4733398e3124fd0871fbacfc1af07220aac37f61bbf812"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/DefenseTestProcedure.test.tsx",
@@ -72,7 +72,7 @@
     },
     {
       "path": "docs/defense/ai-escape-reconciliation.md",
-      "sha256": "ae72b925397e522ab835e19872092323891b7c9af629c75a3da93e7458b35519"
+      "sha256": "45ddf293f1a00a504026e90399c0d57765941fb78b0f7039cfb5c21c2cadd56a"
     },
     {
       "path": "lib/api-client-react/src/local-operator.ts",

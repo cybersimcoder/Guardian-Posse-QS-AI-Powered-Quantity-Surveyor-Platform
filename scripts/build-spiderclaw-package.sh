@@ -29,6 +29,8 @@ fs.writeFileSync(path.join(root,"release-manifest.json"),JSON.stringify({schema:
 const sbom={spdxVersion:"SPDX-2.3",SPDXID:"SPDXRef-DOCUMENT",name:`spiderclaw-${version}`,dataLicense:"CC0-1.0",documentNamespace:`https://guardianposse.com/spdx/spiderclaw-${version}`,creationInfo:{created:"1970-01-01T00:00:00Z",creators:["Organization: Guardian Posse","Tool: build-spiderclaw-package.sh"]},packages:[{SPDXID:"SPDXRef-Package",name:"spiderclaw",versionInfo:version,downloadLocation:"NOASSERTION",filesAnalyzed:true,licenseConcluded:"NOASSERTION",licenseDeclared:"NOASSERTION",copyrightText:"NOASSERTION"}],files:entries.map((x,i)=>({SPDXID:`SPDXRef-File-${i}`,fileName:x.path,checksums:[{algorithm:"SHA256",checksumValue:x.sha256}],licenseConcluded:"NOASSERTION",copyrightText:"NOASSERTION"})),relationships:entries.map((_,i)=>({spdxElementId:"SPDXRef-Package",relationshipType:"CONTAINS",relatedSpdxElement:`SPDXRef-File-${i}`}))};
 fs.writeFileSync(path.join(root,"sbom.spdx.json"),JSON.stringify(sbom,null,2)+"\n");
 NODE
+python3 "$ROOT/scripts/release-content-gate.py" "$DEST"
 tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner -C "$STAGE" -czf "$OUT/$NAME.tar.gz" "$NAME"
+python3 "$ROOT/scripts/release-content-gate.py" "$OUT/$NAME.tar.gz"
 (cd "$OUT" && sha256sum "$NAME.tar.gz" >"$NAME.tar.gz.sha256")
 echo "built $OUT/$NAME.tar.gz"

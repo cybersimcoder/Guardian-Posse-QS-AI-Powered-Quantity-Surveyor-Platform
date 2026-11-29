@@ -38,7 +38,6 @@ describe("Published contact contract", () => {
   it("keeps regenerating contact templates current without changing the outbound sender", () => {
     for (const path of [
       "artifacts/guardianposse-grid/scripts/gen-exec-deck.mjs",
-      "scripts/update_briefing_pptx.py",
       "artifacts/guardian-qs/src/lib/export-legal-pdf.ts",
       "artifacts/guardian-qs/src/lib/export-pdf.ts",
       "artifacts/guardian-qs/src/lib/export-reports.ts",

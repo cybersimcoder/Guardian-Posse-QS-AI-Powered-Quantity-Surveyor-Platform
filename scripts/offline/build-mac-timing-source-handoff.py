@@ -240,6 +240,10 @@ def build(root=ROOT, output_parent=None):
             member.uid = member.gid = 0
             archive.addfile(member, io.BytesIO(data))
     packed = gzip.compress(tar_bytes.getvalue(), mtime=0)
+    import subprocess
+    subprocess.run(["python3", str(Path(__file__).resolve().parents[1] / "release-content-gate.py"),
+                    "--stdin-archive", "source.tar.gz"], input=packed,
+                   capture_output=True, check=True)
     digest = sha256(packed)
     filename = f"GP-RTOS-Mac-Timing-Source-{digest[:12]}.tar.gz"
     parent = Path(output_parent) if output_parent else root / "generated-artifacts/mac-timing-source"

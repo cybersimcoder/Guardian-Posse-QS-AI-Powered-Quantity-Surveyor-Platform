@@ -93,7 +93,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/build-inputs.sha256",
-      "sha256": "f2ae9bdf3e1c336d41f8de25ff96bc22de711f289e1820287bee334543b88995",
+      "sha256": "4043364b878c86e7ad1e88e079af6ba04dfe03e5e51ed16e113752e2752ca7ce",
       "signature": {
         "status": "unsigned"
       }
@@ -326,6 +326,14 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-7OPHPXUB.mjs",
       "sha256": "5ffc5ab783145a35e176651a3915f6ae4b8a38a6fdebf9088d73635722ffd4ca",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-7XF6OBRC.mjs",
+      "sha256": "33b4c74118dde92059775269381c04caae08b0cdfb3a18b33e473d45477e68de",
       "signature": {
         "status": "unsigned"
       }
@@ -574,14 +582,6 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-HMCSFHIR.mjs",
       "sha256": "9aafbdccea5e4c423d72eb9379fff1349683e4c6a8d488dd9c4c29ffb9bcdae3",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-HMZ7DKLA.mjs",
-      "sha256": "129f28cf7a631b1b8293a49690b6ef18c108f20109f81e26b44742875186f2f4",
       "signature": {
         "status": "unsigned"
       }
@@ -1389,7 +1389,7 @@
     {
       "kind": "api-bootstrap",
       "path": "artifacts/api-server/dist/index.mjs",
-      "sha256": "de604695037512e5b1eea802c6f4f75dc1a090a83feb83fb8ed6a3db26f666a4",
+      "sha256": "419e0ccdbb41b1a031f45eb1f2d602d93592645f2a9c75383343ec6da5da42ed",
       "signature": {
         "status": "unsigned"
       }
@@ -1790,6 +1790,14 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/pi1-governance/verigate.mjs",
       "sha256": "d56b295638e1457534393d8bf88642a1e7d37188c5f0f2d528caff32e39e0f09",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/release-content-gate.py",
+      "sha256": "02f2bb8d9a3494321b7bfedfeab966277a92a4f3cd74f7ea1d9a2790f40acc40",
       "signature": {
         "status": "unsigned"
       }

@@ -30,8 +30,6 @@
 | `formal/LegalVerify/Calibration_Properties.thy` | 7 sorry-free theorems | #08 | First certified child instantiation of #09 |
 | `formal/LegalVerify/LCRA_Properties.thy` | 7 sorry-free theorems | #07 | Legal citation attestation chain |
 | `formal/VeriGate/VTS_Properties.thy` | 6 sorry-free theorems | #01 #02 #05 #06 | Edge attestation + adversarial duality |
-| `formal/LeapB/NeurPac_Codebook.thy` | lossless theorem | #01 | Codeword round-trip |
-| `formal/LeapB/NeurPac_SecurityReduction.thy` | HNDL_regime | #01 | Security reduction |
 | `formal/compliance-manifest.json` | Machine-readable theorem registry | All | Cross-product manifest |
 
 ### DARPA formal methods posture (Invention #09)

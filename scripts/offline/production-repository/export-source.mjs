@@ -33,7 +33,6 @@ const GENERATED_PUBLIC_OUTPUTS = new Set([
 ]);
 const EXTRA = [
   "artifacts/guardianposse-grid/src/assets/pen-test-use-case.png",
-  "docs/field-toolkit/verigate-howto.md",
   "docs/defense/ai-escape-reconciliation.md",
   "docs/defense/qualification-manifest.json",
   "docs/deployment/GOVERNANCE_BASELINE_RECONCILIATION.md",
@@ -59,9 +58,15 @@ const sha256 = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 export function eligible(file) {
   if (typeof file !== "string" || file.startsWith("/") || file.includes("\\") ||
       file.split("/").some(part => !part || part === "." || part === "..")) return false;
+  // Retired product/proposal paths and retained historical records never ship.
+  if (/neurpac|darpa|VeriGate-Bridge-Integration-Whitepaper|VG-HOW-001-VeriGate-Howto|valuation-2026/i.test(file) ||
+      /(?:^|\/)(?:out|retained|source-copies|releases|patent-filing)(?:\/|$)/i.test(file) ||
+      /^native\/atombeam-codec-harness\/freertos\/sow\//.test(file)) return false;
   if (PROCEDURES.has(file)) return true;
   if (PUBLIC_KEYS.has(file)) return true;
   if (GENERATED_PUBLIC_OUTPUTS.has(file)) return false;
+  if (file === "docs/offline-edition/macbook-review-source-inventory.json") return false;
+  if (file === "docs/field-toolkit/verigate-howto.md") return false;
   if (file.split("/").some(part => DENIED_PART.test(part))) return false;
   if (/(?:^|\/)(?:\.env(?:\..*)?|hub-info\.env|profile\.md)$|\.(?:pem|key|p12|pfx|sqlite|db|dump|bak|zip|tgz|gz|pdf|docx?|xlsx?|pptx?)$/i.test(file)) return false;
   if (EXTRA.includes(file)) return true;
@@ -104,6 +109,8 @@ export function exportSource(root, destination, extra = EXTRA, { includeWorkflow
   const inspected = [];
   for (const entry of [...selected.values()].sort((a, b) => a.path.localeCompare(b.path))) {
     const source = path.join(resolvedRoot, entry.path);
+    // A tracked deletion in a not-yet-committed cleanup is not exportable.
+    if (!fs.existsSync(source)) continue;
     const stat = fs.lstatSync(source);
     if (!stat.isFile() || !["100644", "100755"].includes(entry.mode) ||
         fs.realpathSync(source) !== source) throw Error("UNSAFE_SOURCE_METADATA");
@@ -129,6 +136,17 @@ export function exportSource(root, destination, extra = EXTRA, { includeWorkflow
     if (unsafeContent(bytes)) throw Error("UNSAFE_REPOSITORY_METADATA");
     inspected.push({ path: item.path, mode: "100644", bytes, sha256: sha256(bytes) });
   }
+  // Inspect the exact captured bytes before creating any new source handoff.
+  execFileSync("python3", [path.join(HERE, "../../release-content-gate.py"),
+    "--selected-source", resolvedRoot], {
+    input: JSON.stringify([
+      ...inspected.filter(entry => !overrides.some(item => item.path === entry.path))
+        .map(entry => ({ path: entry.path, sha256: entry.sha256 })),
+      ...overrides.map(item => ({ path: item.source,
+        sha256: inspected.find(entry => entry.path === item.path).sha256 })),
+    ]),
+    stdio: ["pipe", "pipe", "pipe"], maxBuffer: 4 * 1024 * 1024,
+  });
   fs.mkdirSync(target, { recursive: true, mode: 0o700 });
   const inventory = [];
   try {
@@ -158,6 +176,8 @@ export function exportSource(root, destination, extra = EXTRA, { includeWorkflow
         retainedPcmAcceptance: "NOT_VERIFIED", productionReady: false },
     };
     fs.writeFileSync(path.join(target, "source-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, { flag: "wx" });
+    execFileSync("python3", [path.join(HERE, "../../release-content-gate.py"), target],
+      { stdio: ["ignore", "pipe", "pipe"] });
     return { destination: target, status: manifest.status, files: inventory.length,
       bytes: inventory.reduce((sum, entry) => sum + entry.bytes, 0), inventorySha256: manifest.inventorySha256 };
   } catch (error) {
@@ -167,7 +187,7 @@ export function exportSource(root, destination, extra = EXTRA, { includeWorkflow
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.length < 3 || process.argv.length > 4 ||
+  if (process.argv.length < 3 || process.argv.length > 4 || process.argv[2].startsWith("-") ||
       (process.argv[3] && process.argv[3] !== "--include-workflow")) {
     throw Error("Usage: node export-source.mjs NEW_DESTINATION [--include-workflow]");
   }

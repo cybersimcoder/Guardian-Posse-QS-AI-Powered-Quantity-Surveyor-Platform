@@ -14,7 +14,6 @@
     "gen:verifier-intake": "tsx ./scripts/gen-verifier-intake.ts",
     "gen:verifier-assets": "tsx ./scripts/gen-verifier-assets.ts",
     "gen:verifier-signature": "tsx ./scripts/gen-verifier-signature.ts",
-    "gen:telemetry-fixture": "tsx ./scripts/gen-telemetry-fixture.ts",
     "seed:nuclear-suite": "tsx ./scripts/seed-nuclear-suite.ts",
     "seed:gp-rtos": "tsx ./scripts/seed-gp-rtos.ts",
     "verify:meza-offline": "node ./scripts/verify-meza-offline.mjs ./fixtures/gp-meza-26-30-lossless-fixed-v1.json",

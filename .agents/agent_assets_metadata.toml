@@ -5982,3 +5982,17 @@ mtime_ms = 1795897660373
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7018369d-2abf-4187-a1ba-9373d4583d4d/1235b260-97c2-48f6-8886-403205324f7c"
 storage_version_token = "1795897705234725"
 content_type = "text/html"
+
+[[outputs]]
+id = "pYkNMYgS3FbpWtNUF9CzD"
+uri = "file://generated-artifacts/retired-material-cleanup-report.html"
+type = "html"
+title = "Retired material cleanup inventory"
+description = "Metadata-only list of 37 deleted source files, seven excluded historical archives, verification results, and historical-copy limits."
+logical_id = "0ae67490-6156-43d4-8799-4159b25397d0"
+content_hash = "sha256:4ba293f49cfcf14bb75c41dc82d8a092ce48c44fe58873ba9f24c268348acc41"
+size = 6490
+mtime_ms = 1795919707672
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0ae67490-6156-43d4-8799-4159b25397d0/eaa7da6d-946b-4629-b359-e84d058f2640"
+storage_version_token = "1795919734992496"
+content_type = "text/html"

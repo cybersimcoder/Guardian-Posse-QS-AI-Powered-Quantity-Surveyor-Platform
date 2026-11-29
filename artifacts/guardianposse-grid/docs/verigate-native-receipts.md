@@ -64,9 +64,8 @@ by disposable test fixtures.
 
 ## Compatibility with installed native publishers
 
-The API supports exact legacy `POST /api/neurpac/field/heartbeat` and
-`POST /api/neurpac/field/receipt` aliases, including the `/api-server/api` preview
-prefix. They dispatch directly to the same signed Nucleus event handlers as
+The API retains two exact legacy machine-event POST aliases, including the preview
+prefix. These isolated compatibility paths dispatch to the same signed Nucleus event handlers as
 the canonical `/api/nucleus/field/...` paths; no HTTP redirect is involved.
 
 Both Clerk decoration passes exclude only these exact machine event POSTs

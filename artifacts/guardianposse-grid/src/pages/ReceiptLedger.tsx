@@ -308,28 +308,27 @@ export default function ReceiptLedger() {
           )}
         </div>
 
-        {/* Field Toolkit download */}
+        {/* Current operator guidance */}
         <div className="border border-primary/40 bg-primary/5 px-5 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary/92 mb-0.5">
-              Field Toolkit · VG-HOW-001 · Rev. A
+              Field Toolkit
             </div>
             <div className="font-semibold text-foreground text-sm">
-              How To: VeriGate Telemetry Verification &amp; Live Data Integration
+              Guardian Posse operations guidance
             </div>
             <div className="text-xs text-muted-foreground mt-0.5 max-w-xl">
-              Step-by-step guide: browser demo → 6-scenario smoke test → live Nucleus GQC SDK swap-in → RPi Docker deployment.
+              Installation and operational guidance; target qualification remains separate.
             </div>
           </div>
           <a
-            href="/guardianposse-grid/field-toolkit/VG-HOW-001-VeriGate-Howto.pdf"
-            download="VG-HOW-001-VeriGate-Howto.pdf"
+            href="/full-hub-install"
             className="inline-flex items-center gap-2 border border-primary/60 bg-primary/10 hover:bg-primary/20 px-4 py-2.5 text-sm font-semibold text-primary transition-colors whitespace-nowrap"
           >
             <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            Download PDF
+            Open installation guide
           </a>
         </div>
 

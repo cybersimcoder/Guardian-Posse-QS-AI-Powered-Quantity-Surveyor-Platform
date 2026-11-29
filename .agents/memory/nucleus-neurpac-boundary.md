@@ -21,6 +21,12 @@ navigation. Keep proposal contents out of chat and external processing.
 Preserve Nucleus functionality and truthful ownership. Do not rewrite signed
 evidence or immutable patent originals; identify any conflict separately.
 Current-source deletion does not establish erasure from old releases or history.
+Keep full checkout identity separate from delivery membership: reverify the
+entire original checkout, but compare staged build custody only with the
+filtered delivery inventory, including resumed builds.
+
+**Why:** Exclusions must neither weaken original-source integrity nor make an
+otherwise clean isolated build fail because intentionally omitted files are absent.
 
 ## Ownership boundary
 

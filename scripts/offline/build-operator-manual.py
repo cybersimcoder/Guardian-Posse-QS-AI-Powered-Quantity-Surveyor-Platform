@@ -397,6 +397,10 @@ if (copyButton) copyButton.addEventListener('click', async () => {
     }, ensure_ascii=False, indent=2) + "\n")
     target = OUT / "Guardian-Posse-Operator-Manual.html"
     target.write_text(document)
+    subprocess.run(["python3", str(ROOT / "scripts/release-content-gate.py"), str(target),
+                    str(OUT / "Guardian-Posse-Operator-Manual.md"),
+                    str(OUT / "manual-contents.json")],
+                   check=True, capture_output=True)
     return target
 
 

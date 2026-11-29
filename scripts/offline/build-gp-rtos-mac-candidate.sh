@@ -45,6 +45,7 @@ TMP="$(/usr/bin/mktemp -d "${TMPDIR:-/tmp/}gp-rtos-mac-candidate.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 /usr/bin/git -C "$ROOT" archive "$REV" native/gp-rtos-harness native/vendor/freertos-kernel |
   /usr/bin/tar -xf - -C "$TMP"
+/usr/bin/python3 "$ROOT/scripts/release-content-gate.py" "$TMP"
 # Git archives can contain tracked Linux build products with source-identical
 # timestamps. Never let make reuse them: compile into a new directory outside
 # the archived native tree. No retained checkout or historical output is cleaned.

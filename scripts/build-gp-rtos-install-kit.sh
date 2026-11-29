@@ -106,8 +106,10 @@ active link while retaining release files and receipts for operator review.
 EOF
 
 KIT="$RELEASE_OUT/$KIT_NAME.tar.gz"
+python3 "$ROOT/scripts/release-content-gate.py" "$STAGE/$KIT_NAME"
 tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner \
   -C "$STAGE" -czf "$KIT" "$KIT_NAME"
+python3 "$ROOT/scripts/release-content-gate.py" "$KIT"
 (cd "$RELEASE_OUT" && sha256sum "$(basename "$KIT")" >"$(basename "$KIT").sha256")
 
 # The preview proxy can transparently decompress .tar.gz responses. Publish

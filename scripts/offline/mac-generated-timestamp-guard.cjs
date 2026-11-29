@@ -1,9 +1,8 @@
 "use strict";
-// Only these two compiler metadata inputs contain a known volatile UTC timestamp.
+// Only this maintained compiler metadata input has a volatile UTC timestamp.
 // No reserialization, whitespace normalization, or broader generated-file exception.
 const PATHS = new Set([
   "artifacts/guardianposse-grid/src/data/oscalExport.generated.json",
-  "artifacts/guardianposse-grid/src/data/whitepaperSource.generated.json",
 ]);
 function isTimestampOnlyGeneratedChange(file, before, after) {
   if (!PATHS.has(file) || !Buffer.isBuffer(before) || !Buffer.isBuffer(after) ||

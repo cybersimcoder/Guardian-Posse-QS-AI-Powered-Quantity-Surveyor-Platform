@@ -49,7 +49,7 @@ begin
 
    Normalised wear n̂_j = estimatedCycles_j / mean(estimatedCycles).
    When n̂_j > θ_high the pattern is excluded from centroid election
-   by WearGatedEvolution.gate() (see lib/neurpac-pcm/src/innovations.ts).
+   by WearGatedEvolution.gate() (see lib/nucleus-pcm/src/innovations.ts).
 *)
 
 (*

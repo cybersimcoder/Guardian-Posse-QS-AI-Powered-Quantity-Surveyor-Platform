@@ -8,7 +8,7 @@ begin
  * Formalises the three core theorems for the GCQ algorithm
  * (Invention #34, Patent application filed 2026-07-07).
  *
- * The G_k^(1) lattice for NeurPac is the Hamming hypercube {0,1}^n. GCQ
+ * The G_k^(1) lattice in this model is the Hamming hypercube {0,1}^n. GCQ
  * replaces the Euclidean centroid step in LBG with the bitwise majority vote
  * (lattice centroid), which is the unique minimiser of total Hamming distance
  * within a cluster.
@@ -34,7 +34,7 @@ begin
  * re-optimised nearest-neighbour reassignment can never decrease the true
  * `total_distortion`; that stronger claim is a materially different question
  * about the shape of the true-distortion landscape and is left open. GCQ
- * remains, as stated in lib/neurpac-pcm/src/gcq.ts, a LOCAL-optimisation
+ * remains, as stated in lib/nucleus-pcm/src/gcq.ts, a LOCAL-optimisation
  * procedure only — global optimality is NP-hard (k-means hardness reduction).
  *)
 

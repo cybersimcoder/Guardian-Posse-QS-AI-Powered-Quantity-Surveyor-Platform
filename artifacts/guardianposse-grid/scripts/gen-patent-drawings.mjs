@@ -9,7 +9,7 @@
  * OUTPUT  patent-filing/applications/NN-slug-drawings.pdf
  *
  * The tooling lives here only because pdfkit is already a dependency of this
- * artifact (it backs gen-bridge-whitepaper-pdf.mjs). The drawing CONTENT lives
+ * artifact. The drawing CONTENT lives
  * under patent-filing/drawings/specs so it stays with the patent packets.
  *
  * Compliance target — 37 CFR 1.84 (utility drawings):

@@ -90,7 +90,6 @@ const COMPONENTS = [
   "PcmBridgeModal",
   "PcmCellGrid",
   "PiGovernanceModal",
-  "ProofMetrics",
   "RelayPulse",
   "RungBadge",
   "ScrollReveal",
