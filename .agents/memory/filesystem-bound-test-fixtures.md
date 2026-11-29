@@ -51,3 +51,13 @@ expects the source-admission guard to reject one.
 **How to apply:** Assert both spellings exist in the committed Git tree before
 asserting rejection. Retain collision rejection on every host; do not skip the
 test or weaken the source guard on macOS.
+
+Keep compiler-socket test fixtures under a short disposable temporary parent,
+independently of where qualification reports and the private test HOME live.
+
+**Why:** A long workspace-local TMPDIR can make positive Mac build fixtures
+correctly hit the socket-path refusal before reaching the behavior being tested.
+This is a fixture prerequisite, not justification to relax the runtime guard.
+
+**How to apply:** Scope a short TMPDIR to those synthetic tests only. Retain
+their reports separately and preserve tests that deliberately reject long paths.
