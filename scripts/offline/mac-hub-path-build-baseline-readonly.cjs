@@ -22,7 +22,8 @@ function collectNativeBaseline(deps = {}) {
   };
   let commands = 0;
   const run = (file, args) => {
-    if (++commands > 40) { out.commandLimitReached = true; return { ok: false, text: "" }; }
+    if (commands >= 40) { out.commandLimitReached = true; return { ok: false, text: "", budgetExceeded: true }; }
+    commands++;
     try { const r = execute(file, args, { env: { HOME: home, PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
       LANG: "C", LC_ALL: "C", GIT_OPTIONAL_LOCKS: "0", GIT_CONFIG_NOSYSTEM: "1",
       GIT_CONFIG_GLOBAL: "/dev/null", GIT_TERMINAL_PROMPT: "0" }, encoding: "utf8",
@@ -42,30 +43,7 @@ function collectNativeBaseline(deps = {}) {
     } catch (e) { return { status: e.code === "ENOENT" ? "MISSING" : "UNAVAILABLE" }; }
     finally { if (fd !== undefined) try { fs.closeSync(fd); } catch {} }
   };
-  out.scanScope = "DIRECT_CHILD_HUB_FOLDERS_IN_HOME_AND_BUILDS_ONLY";
-  out.folders = []; out.directoryScans = []; out.backupFoldersSkipped = 0;
-  for (const parent of [home, path.join(home, "Builds")]) {
-    const m = metadata(parent);
-    if (!m.directory || m.symlink) { out.directoryScans.push({ location: safePath(parent), status: "NOT_SCANNED", metadata: m }); continue; }
-    try {
-      const names = fs.readdirSync(parent).filter(n => /^GuardianPosseHub(?:[-_. ].*)?$/.test(n)).sort();
-      out.directoryScans.push({ location: safePath(parent), status: "SCANNED", truncated: names.length > 40 });
-      for (const name of names.slice(0, 40)) {
-        if (/(?:^|[-_. ])(?:recovery|backups?)(?:[-_. ]|$)/i.test(name)) { out.backupFoldersSkipped++; continue; }
-        const root = path.join(parent, name), m = metadata(root), row = { location: safePath(root), metadata: m };
-        if (m.directory && !m.symlink && m.ownerMatches && !m.groupOrOtherWritable) {
-          const g = run("/usr/bin/git", ["--no-pager", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-C", root, "rev-parse", "--show-toplevel", "HEAD"]);
-          const lines = g.text.trim().split(/\r?\n/);
-          row.head = g.ok && lines.length === 2 && lines[0] === root && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(lines[1]) ? lines[1] : "NOT_VERIFIED";
-          row.startScript = fingerprint(path.join(root, "scripts/offline/start.sh"));
-          row.fullHubStartScript = fingerprint(path.join(root, "scripts/offline/start-hub-full.sh"));
-          row.packageManifest = fingerprint(path.join(root, "package.json"));
-          row.apiBuildEntrypoint = metadata(path.join(root, "artifacts/api-server/dist/index.mjs"));
-        } else row.sourceInspection = "SKIPPED_UNSAFE_OR_NON_DIRECTORY";
-        out.folders.push(row);
-      }
-    } catch { out.directoryScans.push({ location: safePath(parent), status: "UNAVAILABLE" }); }
-  }
+  // Live observations take priority over optional historical-checkout inventory.
   const listed = run("/bin/launchctl", ["list"]);
   const serviceRows = listed.ok ? listed.text.split(/\r?\n/).map(s => s.trim().split(/\s+/))
     .filter(a => a.length === 3 && /^(?:-|\d+)$/.test(a[0]) && /^-?\d+$/.test(a[1]) &&
@@ -87,13 +65,45 @@ function collectNativeBaseline(deps = {}) {
     return { port, status: r.ok ? "OBSERVED" : "NOT_CONFIRMED",
       pids: r.ok ? [...new Set(r.text.split(/\r?\n/).filter(s => /^p\d+$/.test(s)).map(s => Number(s.slice(1))))] : [] };
   });
-  const pids = [...new Set([...out.services.map(s => s.pid), ...out.listeners.flatMap(s => s.pids)])].filter(p => Number.isSafeInteger(p) && p > 0);
+  const pids = [...new Set([...out.listeners.slice().reverse().flatMap(s => s.pids),
+    ...out.services.map(s => s.pid)])].filter(p => Number.isSafeInteger(p) && p > 0);
   out.processScopeTruncated = pids.length > 20;
   out.processWorkingDirectories = pids.slice(0, 20).map(pid => {
     const r = run("/usr/sbin/lsof", ["-a", "-p", String(pid), "-d", "cwd", "-Fn"]);
     return { pid, status: r.ok ? "OBSERVED" : "UNAVAILABLE",
       paths: r.ok ? r.text.split(/\r?\n/).filter(s => s.startsWith("n")).map(s => safePath(s.slice(1))) : [] };
   });
+  out.scanScope = deps.scanFolders === false ? "SERVICE_AND_KNOWN_LISTENER_METADATA_ONLY" :
+    "DIRECT_CHILD_HUB_FOLDERS_IN_HOME_AND_BUILDS_ONLY";
+  out.folders = []; out.directoryScans = []; out.backupFoldersSkipped = 0;
+  for (const parent of deps.scanFolders === false ? [] : [home, path.join(home, "Builds")]) {
+    const m = metadata(parent);
+    if (!m.directory || m.symlink) { out.directoryScans.push({ location: safePath(parent), status: "NOT_SCANNED", metadata: m }); continue; }
+    try {
+      const names = fs.readdirSync(parent).filter(n => /^GuardianPosseHub(?:[-_. ].*)?$/.test(n)).sort();
+      out.directoryScans.push({ location: safePath(parent), status: "SCANNED", truncated: names.length > 40 });
+      for (const name of names.slice(0, 40)) {
+        if (/(?:^|[-_. ])(?:recovery|backups?)(?:[-_. ]|$)/i.test(name)) { out.backupFoldersSkipped++; continue; }
+        const root = path.join(parent, name), m = metadata(root), row = { location: safePath(root), metadata: m };
+        if (m.directory && !m.symlink && m.ownerMatches && !m.groupOrOtherWritable) {
+          const g = run("/usr/bin/git", ["--no-pager", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-C", root, "rev-parse", "--show-toplevel", "HEAD"]);
+          const lines = g.text.trim().split(/\r?\n/);
+          row.head = g.ok && lines.length === 2 && lines[0] === root && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(lines[1]) ? lines[1] : "NOT_VERIFIED";
+          if (g.budgetExceeded) {
+            row.sourceInspection = "SKIPPED_COMMAND_BUDGET";
+            out.folders.push(row);
+            continue;
+          }
+          row.startScript = fingerprint(path.join(root, "scripts/offline/start.sh"));
+          row.fullHubStartScript = fingerprint(path.join(root, "scripts/offline/start-hub-full.sh"));
+          row.packageManifest = fingerprint(path.join(root, "package.json"));
+          row.apiBuildEntrypoint = metadata(path.join(root, "artifacts/api-server/dist/index.mjs"));
+        } else row.sourceInspection = "SKIPPED_UNSAFE_OR_NON_DIRECTORY";
+        out.folders.push(row);
+      }
+    } catch { out.directoryScans.push({ location: safePath(parent), status: "UNAVAILABLE" }); }
+  }
+  out.commandsAttempted = commands;
   return out;
 }
 

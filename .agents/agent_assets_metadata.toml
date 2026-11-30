@@ -6038,3 +6038,17 @@ mtime_ms = 1795997803904
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1c988b47-e2cf-4b7f-934f-f33c43a4ffc1/2b6ff8c8-b6e8-4d93-8560-fd55875ebff6"
 storage_version_token = "1795997828023024"
 content_type = "text/html"
+
+[[outputs]]
+id = "t_0jhSfEaS7HgGK_Opv5T"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-focused-runtime-baseline.html"
+type = "html"
+title = "Jacob Hub — focused running-service check"
+description = "Corrected read-only preflight. Prioritizes service and known listener metadata, with no folder scan, Git, file-body reads, database access or service changes."
+logical_id = "497a22bf-02b3-4842-b75e-5a4c4c2bfa80"
+content_hash = "sha256:6113b5d2e14fdba87d9f14cd9091f8478d4f41d3ea218ff780f59641568f0f36"
+size = 14288
+mtime_ms = 1795998041332
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/497a22bf-02b3-4842-b75e-5a4c4c2bfa80/762605a7-55ca-4ee6-8b27-e99973f3b5c9"
+storage_version_token = "1795998064824956"
+content_type = "text/html"
