@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "f36df16a23473e695b0b61d1f775efe4a43551b8",
+  "workspaceCommit": "60a768db45ab794bd3255773e6b65c9b1ef7c76b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "0e15490a7a57edbef35daf7997fd004b30aa4bf867ddbd6b71d2e50037c9104e",
+  "inventorySha256": "efeca2967f64abc81e45edf028b798e9e17ff44d460462c16e16a283336af7ee",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40583,8 +40583,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 64115,
-      "sha256": "41a74dfc3a20c612705dc546dc1d3a232fb4e09205daf9701fd97d9a47a17da6"
+      "bytes": 64675,
+      "sha256": "bd6c73870c23fd16f4eb2fa2bad2f812bdac8576221d30a53006655528f2a2b7"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -40631,8 +40631,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 364618,
-      "sha256": "674b6cfd1f3f0574d1db8e494c7ae0713539dcd10043b8631223be638cfbfc43"
+      "bytes": 371339,
+      "sha256": "5b012dc9f30bc94086f860249bbed32d37a54d48564b1b9952c86ed65d20faea"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -40895,8 +40895,8 @@
     {
       "path": "docs/offline-edition/README.md",
       "mode": "100644",
-      "bytes": 23347,
-      "sha256": "9f493b721ec63c390a829d9021935642654c9ac8c9b10b19f8e265d3639a3eaf"
+      "bytes": 24201,
+      "sha256": "669705008c749d8ad8f273766e82838e3338cf4cf4e483c271965f86ec1a02ab"
     },
     {
       "path": "docs/offline-edition/SOVEREIGN_PI1_GPRTOS_INSTALLATION.md",
@@ -41201,8 +41201,8 @@
     {
       "path": "INSTALL.md",
       "mode": "100644",
-      "bytes": 4402,
-      "sha256": "cd607efdf9858cf35c6336e1932e5ff53f4a175404ca7a0662e6c5734beeba1c"
+      "bytes": 2901,
+      "sha256": "bff995386d709b37e9f4003e16e9accad9c44cb3a8c91f4b439e22d8331d1beb"
     },
     {
       "path": "integrations/gp-relay-read-receiver/kojie_readonly_relay.py",
@@ -53039,8 +53039,8 @@
     {
       "path": "scripts/offline/production-repository/README.md",
       "mode": "100644",
-      "bytes": 5690,
-      "sha256": "7a0f30675d07abe046d97c172d92c1db21b14950e53b7855bf662b4316aaf40b"
+      "bytes": 6129,
+      "sha256": "e808826b5a1be43b9bdeff52e03b18083a709474a9a1511cb19f372433c90bd7"
     },
     {
       "path": "scripts/offline/production-repository/refresh-source-inventory.mjs",
@@ -54611,8 +54611,8 @@
     {
       "path": "scripts/offline/test-operator-manual.py",
       "mode": "100644",
-      "bytes": 39608,
-      "sha256": "4b408a9341bd313db24a30c1f753889db442c768747964c2feaf935d6c9e8737"
+      "bytes": 42447,
+      "sha256": "68b5c4b9763fe0721e6c42844ecad5685952d3f3f12f42218230e9195892f947"
     },
     {
       "path": "scripts/offline/test-package-cmmc-hub-acceptance.py",

@@ -1,5 +1,12 @@
 # Guardian Posse Sovereign Production Source
 
+> **Installation-source distinction:** the current Hub operator procedure selects
+> `cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`,
+> protected `master`. Start with
+> [GP-OPS-001](../../../docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+> The separate export repository described below is not a substitute installation
+> baseline. This document describes export tooling, not another operator sequence.
+
 Intended production release-source repository: `cybersimcoder/guardian-posse-hub-nucleus-production`,
 branch `main`. The fresh repository's initial source enters through a reviewed
 pull request; its metadata-only bootstrap is not the runnable source. Changes enter through reviewed pull requests; a source merge is

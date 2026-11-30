@@ -16,6 +16,55 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_documentation_reconciliation_preserves_canonical_scope(self):
+        for phrase in [
+            "Revision:** 2.2", "Documentation comparison baseline",
+            "60a768db45ab794bd3255773e6b65c9b1ef7c76b",
+            "not an\napproved installation pin",
+            "WI-AUD-HEALTH", "WI-AUD-EXPORT", "WI-AUD-WARN", "WI-AUD-KEYS",
+            "WI-CM-TX", "WI-CM-CLIENT", "WI-CM-RECORDS", "WI-CM-ATTEMPTS",
+            "Source-only prebuilt startup isolation",
+            "complete selected-source Hub frontend inventory",
+        ]:
+            self.assertIn(phrase, self.text)
+        self.assertNotIn("requires all twelve Hub frontends", self.text)
+        engineering = (manual.ROOT / manual.INSTALL).read_text()
+        self.assertIn("NUCLEUS_TELEMETRY_MIRROR_ROOT", engineering)
+        self.assertIn("four-session", engineering)
+        self.assertIn("witnessed isolated restore", engineering)
+
+    def test_mac_coordinates_are_session_only_and_do_not_approve_migration(self):
+        start = self.text.index("### I-03a.")
+        end = self.text.index("## I-04.", start)
+        coordinates = self.text[start:end]
+        for phrase in [
+            "No `etc`", "Terminal on the Mac", "export GP_SOURCE_ROOT",
+            "export GP_APPROVED_COMMIT", "export GP_OLD_ROOT",
+            "not a git repository", "`git init`", "does not validate the value",
+            "unset GP_APPROVED_COMMIT", "not source cleanliness",
+        ]:
+            self.assertIn(phrase, coordinates)
+        for block in re.findall(r"```sh\n(.*?)```", coordinates, re.S):
+            result = subprocess.run(["bash", "-n"], input=block, text=True,
+                                    capture_output=True, timeout=5)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("install.sh", coordinates)
+        recovery = self.text[self.text.index("### I-04a."):self.text.index("## I-05.")]
+        for phrase in ["archive schema", "witness restoration", "restore\n   not tested"]:
+            self.assertIn(phrase, recovery)
+
+    def test_root_directory_links_resolve_without_claiming_new_public_controls(self):
+        directory = (manual.ROOT / "INSTALL.md").read_text()
+        self.assertIn("directory, not another installation procedure", directory)
+        self.assertIn("build-operator-manual.py", directory)
+        self.assertIn("pnpm --filter @guardian-posse/nucleus-sdk run build", directory)
+        self.assertIn("Do not copy `dist` from another checkout", directory)
+        self.assertIn("does not add public download integration", directory)
+        self.assertNotIn("[INSTALL-LOCAL.md]", directory)
+        for target in re.findall(r"\]\(([^)]+)\)", directory):
+            if "://" not in target:
+                self.assertTrue((manual.ROOT / target.split("#")[0]).is_file(), target)
+
     def test_air_monitoring_restart_and_cleanup_preserve_target_acceptance_boundary(self):
         for phrase in [
             "WI-HUB-03", "check-air-monitoring-restart.ts --capture",

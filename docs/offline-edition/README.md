@@ -5,6 +5,18 @@
 > followed by daily SOPs and targeted tool work instructions. Other files in this
 > directory are maintained component sources or engineering references.
 
+The linked Markdown is the controlled assembly source. With the reviewed
+toolchain and matching approved dependencies present, first compile the SDK with
+`pnpm --filter @guardian-posse/nucleus-sdk run build`, then generate the complete
+HTML with `python3 scripts/offline/build-operator-manual.py` from that same
+repository root. The builder needs the compiled helpers' hashes; do not copy or
+reuse another checkout's `dist`. No runtime is started. Retain
+`generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html`
+for offline use. This documentation PR does not add public download controls.
+The manual's **I-03a** explains temporary Mac Terminal variables without an
+`etc` directory; **I-04a** keeps archive review and witnessed recovery ahead
+of migration approval. Source comparison alone does not approve installation.
+
 > **Detailed installation reference:** [FULL_HUB_INSTALL.md](FULL_HUB_INSTALL.md),
 > beginning with “Live master: download → installation → startup.”
 > Review and pin the original QS repository's protected `master`, stage a new
