@@ -4265,6 +4265,65 @@ export interface RecruitingMoodBoardDetail {
   [key: string]: unknown;
  }
 
+export type RecruitingPersonalFunnelView = typeof RecruitingPersonalFunnelView[keyof typeof RecruitingPersonalFunnelView];
+
+
+export const RecruitingPersonalFunnelView = {
+  pendingModeration: 'pendingModeration',
+  approvedJobs: 'approvedJobs',
+  activeScouts: 'activeScouts',
+  inboxPending: 'inboxPending',
+  inboxSent: 'inboxSent',
+  inboxReplies: 'inboxReplies',
+} as const;
+
+export type RecruitingPersonalFunnelRecordKind = typeof RecruitingPersonalFunnelRecordKind[keyof typeof RecruitingPersonalFunnelRecordKind];
+
+
+export const RecruitingPersonalFunnelRecordKind = {
+  job: 'job',
+  scout: 'scout',
+  message: 'message',
+} as const;
+
+export interface RecruitingPersonalFunnelRecord {
+  id: number;
+  kind: RecruitingPersonalFunnelRecordKind;
+  title: string;
+  status: string;
+  /** @nullable */
+  moderationStatus: string | null;
+  /** @nullable */
+  scoutId: number | null;
+  /** @nullable */
+  contactId: number | null;
+  /**
+     * Plain text or Markdown; never rendered as HTML.
+     * @nullable
+     */
+  body: string | null;
+  /** @nullable */
+  sentAt: string | null;
+  /** @nullable */
+  approvedBy: string | null;
+}
+
+export type RecruitingPersonalFunnelRecordsScope = typeof RecruitingPersonalFunnelRecordsScope[keyof typeof RecruitingPersonalFunnelRecordsScope];
+
+
+export const RecruitingPersonalFunnelRecordsScope = {
+  personal: 'personal',
+} as const;
+
+export interface RecruitingPersonalFunnelRecords {
+  scope: RecruitingPersonalFunnelRecordsScope;
+  capturedAt: string;
+  view: RecruitingPersonalFunnelView;
+  /** @minimum 0 */
+  total: number;
+  records: RecruitingPersonalFunnelRecord[];
+}
+
 export type RecruitingPersonalFunnelScope = typeof RecruitingPersonalFunnelScope[keyof typeof RecruitingPersonalFunnelScope];
 
 

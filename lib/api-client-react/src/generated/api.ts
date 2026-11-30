@@ -357,6 +357,8 @@ import type {
   RecruitingKpiSnapshot,
   RecruitingMoodBoardDetail,
   RecruitingPersonalFunnel,
+  RecruitingPersonalFunnelRecords,
+  RecruitingPersonalFunnelView,
   RegisterPhotoRequest,
   RegulationsReference,
   RetainAurCustody201,
@@ -13878,6 +13880,89 @@ export function useGetMyRecruitingFunnel<TData = Awaited<ReturnType<typeof getMy
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetMyRecruitingFunnelQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMyRecruitingFunnelRecordsUrl = (view: RecruitingPersonalFunnelView,) => {
+
+
+
+
+  return `/api/recruiting/my-funnel/${view}`
+}
+
+/**
+ * Read-only records using the identical ownership and current-status predicates
+ * as /recruiting/my-funnel. No date cutoff, boot demos, guest scope, or
+ * client-claimed owner. Messages require BOTH scout and contact ownership,
+ * including messages retained under paused or archived scouts.
+ * Each response contains one category only, with total equal to records.length
+ * in the same database snapshot. No approvals, sends, or history are changed.
+ * @summary Exact owner-scoped records behind one personal funnel count
+ */
+export const getMyRecruitingFunnelRecords = async (view: RecruitingPersonalFunnelView, options?: Parameters<typeof customFetch>[1]): Promise<RecruitingPersonalFunnelRecords> => {
+
+  return customFetch<RecruitingPersonalFunnelRecords>(getGetMyRecruitingFunnelRecordsUrl(view),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyRecruitingFunnelRecordsQueryKey = (view: RecruitingPersonalFunnelView,) => {
+    return [
+    `/api/recruiting/my-funnel/${view}`
+    ] as const;
+    }
+
+
+export const getGetMyRecruitingFunnelRecordsQueryOptions = <TData = Awaited<ReturnType<typeof getMyRecruitingFunnelRecords>>, TError = ErrorType<void>>(view: RecruitingPersonalFunnelView, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyRecruitingFunnelRecords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyRecruitingFunnelRecordsQueryKey(view);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyRecruitingFunnelRecords>>> = ({ signal }) => getMyRecruitingFunnelRecords(view, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: view !== null && view !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyRecruitingFunnelRecords>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyRecruitingFunnelRecordsQueryResult = NonNullable<Awaited<ReturnType<typeof getMyRecruitingFunnelRecords>>>
+export type GetMyRecruitingFunnelRecordsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Exact owner-scoped records behind one personal funnel count
+ */
+
+export function useGetMyRecruitingFunnelRecords<TData = Awaited<ReturnType<typeof getMyRecruitingFunnelRecords>>, TError = ErrorType<void>>(
+ view: RecruitingPersonalFunnelView, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyRecruitingFunnelRecords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyRecruitingFunnelRecordsQueryOptions(view,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

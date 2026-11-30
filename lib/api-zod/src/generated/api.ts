@@ -6086,6 +6086,43 @@ export const GetMyRecruitingFunnelResponse = zod.object({
 
 
 /**
+ * Read-only records using the identical ownership and current-status predicates
+ * as /recruiting/my-funnel. No date cutoff, boot demos, guest scope, or
+ * client-claimed owner. Messages require BOTH scout and contact ownership,
+ * including messages retained under paused or archived scouts.
+ * Each response contains one category only, with total equal to records.length
+ * in the same database snapshot. No approvals, sends, or history are changed.
+ * @summary Exact owner-scoped records behind one personal funnel count
+ */
+export const GetMyRecruitingFunnelRecordsParams = zod.object({
+  "view": zod.enum(['pendingModeration', 'approvedJobs', 'activeScouts', 'inboxPending', 'inboxSent', 'inboxReplies'])
+})
+
+export const getMyRecruitingFunnelRecordsResponseTotalMin = 0;
+
+
+
+export const GetMyRecruitingFunnelRecordsResponse = zod.object({
+  "scope": zod.enum(['personal']),
+  "capturedAt": zod.date(),
+  "view": zod.enum(['pendingModeration', 'approvedJobs', 'activeScouts', 'inboxPending', 'inboxSent', 'inboxReplies']),
+  "total": zod.int().min(getMyRecruitingFunnelRecordsResponseTotalMin),
+  "records": zod.array(zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['job', 'scout', 'message']),
+  "title": zod.string(),
+  "status": zod.string(),
+  "moderationStatus": zod.string().nullable(),
+  "scoutId": zod.int().nullable(),
+  "contactId": zod.int().nullable(),
+  "body": zod.string().nullable().describe('Plain text or Markdown; never rendered as HTML.'),
+  "sentAt": zod.string().nullable(),
+  "approvedBy": zod.string().nullable()
+}))
+})
+
+
+/**
  * Complete owner aggregates. Missing sources are null. Win rates describe current terminal pipeline cards, not financial ROI.
  * @summary Owner-scoped recruiting KPI snapshot
  */

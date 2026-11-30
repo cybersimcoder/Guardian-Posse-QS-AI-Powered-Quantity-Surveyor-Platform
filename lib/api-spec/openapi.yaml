@@ -3267,6 +3267,39 @@ paths:
           description: Session not permitted
         "503":
           description: Counts unavailable; must not be interpreted as zero
+  /recruiting/my-funnel/{view}:
+    get:
+      operationId: getMyRecruitingFunnelRecords
+      summary: Exact owner-scoped records behind one personal funnel count
+      security: [{ BearerAuth: [] }]
+      description: |
+        Read-only records using the identical ownership and current-status predicates
+        as /recruiting/my-funnel. No date cutoff, boot demos, guest scope, or
+        client-claimed owner. Messages require BOTH scout and contact ownership,
+        including messages retained under paused or archived scouts.
+        Each response contains one category only, with total equal to records.length
+        in the same database snapshot. No approvals, sends, or history are changed.
+      parameters:
+        - in: path
+          name: view
+          required: true
+          schema:
+            $ref: "#/components/schemas/RecruitingPersonalFunnelView"
+      responses:
+        "200":
+          description: Complete private record snapshot; never cached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitingPersonalFunnelRecords"
+        "400":
+          description: Unknown funnel view
+        "401":
+          description: Verified sign-in required
+        "403":
+          description: Session not permitted
+        "503":
+          description: Records unavailable; not an empty result
   /recruiting/kpis:
     get:
       operationId: getRecruitingKpis
@@ -9996,6 +10029,36 @@ components:
         sourcePath: { type: string }
         retrievedAt: { type: string, format: date-time }
         publishedAt: { type: [string, "null"] }
+    RecruitingPersonalFunnelView:
+      type: string
+      enum: [pendingModeration, approvedJobs, activeScouts, inboxPending, inboxSent, inboxReplies]
+    RecruitingPersonalFunnelRecord:
+      type: object
+      required: [id, kind, title, status, moderationStatus, scoutId, contactId, body, sentAt, approvedBy]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [job, scout, message] }
+        title: { type: string }
+        status: { type: string }
+        moderationStatus: { type: [string, "null"] }
+        scoutId: { type: [integer, "null"] }
+        contactId: { type: [integer, "null"] }
+        body: { type: [string, "null"], description: Plain text or Markdown; never rendered as HTML. }
+        sentAt: { type: [string, "null"] }
+        approvedBy: { type: [string, "null"] }
+    RecruitingPersonalFunnelRecords:
+      type: object
+      required: [scope, capturedAt, view, total, records]
+      properties:
+        scope: { type: string, enum: [personal] }
+        capturedAt: { type: string, format: date-time }
+        view:
+          $ref: "#/components/schemas/RecruitingPersonalFunnelView"
+        total: { type: integer, minimum: 0 }
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecruitingPersonalFunnelRecord"
     RecruitingPersonalFunnel:
       type: object
       required: [scope, capturedAt, pendingModeration, approvedJobs, activeScouts, inboxPending, inboxSent, inboxReplies]

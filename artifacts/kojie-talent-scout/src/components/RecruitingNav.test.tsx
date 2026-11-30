@@ -62,11 +62,21 @@ describe("recruiting count integrity", () => {
     await waitFor(() => expect(screen.getByRole("link", { name: "4 My live jobs" })).toBeTruthy());
     expect(fetcher.mock.calls[0][0]).toContain("/my-funnel");
     expect(fetcher.mock.calls[0][1].headers.Authorization).toBe("Bearer synthetic-a");
+    const categories = [
+      ["0 My pending jobs", "pendingModeration"], ["4 My live jobs", "approvedJobs"],
+      ["3 My active scouts", "activeScouts"], ["1 My drafts", "inboxPending"],
+      ["2 My sent messages", "inboxSent"], ["3 My inbound replies", "inboxReplies"],
+    ];
+    for (const [name, view] of categories) {
+      expect(screen.getByRole("link", { name }).getAttribute("href")).toMatch(new RegExp(`/app/my-funnel/${view}$`));
+    }
     fireEvent.click(screen.getByRole("button", { name: "Platform-wide" }));
     expect(screen.queryByRole("link", { name: "4 My live jobs" })).toBeNull();
     await waitFor(() => expect(screen.getByRole("link", { name: "4 Public board" })).toBeTruthy());
     expect(fetcher.mock.calls.at(-1)?.[0]).toContain("/nav-stats");
     expect(screen.getByRole("status").textContent).toContain("Platform-wide");
+    expect(screen.getByRole("link", { name: "4 Public board" }).getAttribute("href")).toMatch(/\/jobs$/);
+    expect(screen.getByRole("link", { name: "6 Draft Reviews" }).getAttribute("href")).toMatch(/\/app\/reviews\?section=email$/);
   });
 
   it("rejects stale server snapshots rather than displaying them as current", async () => {

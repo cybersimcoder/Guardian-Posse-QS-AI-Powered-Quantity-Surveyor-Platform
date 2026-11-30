@@ -49,6 +49,7 @@ import AiRiskRegister from "@/pages/app/AiRiskRegister";
 import MorningBrief from "@/pages/app/MorningBrief";
 import DraftReviews from "@/pages/app/DraftReviews";
 import Readiness from "@/pages/app/Readiness";
+import PersonalFunnel from "@/pages/app/PersonalFunnel";
 
 const queryClient = new QueryClient();
 
@@ -353,6 +354,7 @@ function Router() {
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route path="/app">{() => <Redirect to="/app/morning-brief" />}</Route>
       <Route path="/app/scouts">{() => <Protected><Scouts /></Protected>}</Route>
+      <Route path="/app/my-funnel/:view">{params => <Protected><PersonalFunnel view={params.view} /></Protected>}</Route>
       <Route path="/app/scouts/:id">{(params) => <Protected><ScoutDetail id={Number(params.id)} /></Protected>}</Route>
       <Route path="/app/inbox">{() => <Protected><LegacyInboxRedirect /></Protected>}</Route>
       <Route path="/app/reviews">{() => <Protected><DraftReviews /></Protected>}</Route>

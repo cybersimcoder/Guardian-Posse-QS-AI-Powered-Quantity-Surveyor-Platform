@@ -1,50 +1,38 @@
 import { Router } from "express";
 import { sql } from "drizzle-orm";
 import { db } from "@workspace/db";
-import { GetMyRecruitingFunnelResponse } from "@workspace/api-zod";
+import { GetMyRecruitingFunnelResponse, GetMyRecruitingFunnelRecordsParams, GetMyRecruitingFunnelRecordsResponse } from "@workspace/api-zod";
 import { requireAuth } from "../middleware/security.js";
+import { personalFunnelScope, personalFunnelViews } from "../lib/recruitingPersonalFunnel.js";
 
 const router = Router();
 
-router.get("/recruiting/my-funnel", (_req, res, next) => {
+router.use("/recruiting/my-funnel", (_req, res, next) => {
   // Also prevent caching denied and failed responses.
   res.setHeader("Cache-Control", "private, no-store");
   res.vary("Authorization");
   next();
-}, requireAuth, async (req, res) => {
+}, requireAuth, (req, res, next) => {
   // Deliberately NOT ownerOf/getUserEmail: their guest/claimed-email fallbacks
   // are part of other contracts, not authority to read this private funnel.
   const email = (req as typeof req & { verifiedEmail?: string }).verifiedEmail;
   const owner = typeof email === "string" ? email.trim().toLowerCase() : "";
   if (!owner || owner.startsWith("boot-seed") || owner.startsWith("guest:") || owner.startsWith("unverified:")) {
-    return res.status(401).json({ error: "verified_account_required" });
+    res.status(401).json({ error: "verified_account_required" });
+    return;
   }
+  res.locals.funnelOwner = owner;
+  next();
+});
+
+router.get("/recruiting/my-funnel", async (_req, res) => {
+  const owner = res.locals.funnelOwner as string;
   try {
     // A single statement gives all six counts the same database snapshot.
     // Boot demos use boot-seed* ownership, never reassigned by this read path.
-    const result = await db.execute(sql`
-      WITH own_jobs AS (
-        SELECT * FROM recruiting_jobs
-        WHERE lower(posted_by) = ${owner} AND posted_by NOT LIKE 'boot-seed%'
-      ), own_scouts AS (
-        SELECT * FROM recruiter_sequences
-        WHERE lower(created_by) = ${owner} AND created_by NOT LIKE 'boot-seed%'
-      ), own_messages AS (
-        SELECT m.* FROM recruiter_messages m
-        JOIN own_scouts s ON s.id = m.sequence_id
-        JOIN recruiting_contacts c ON c.id = m.contact_id
-        WHERE lower(c.owner_email) = ${owner}
-      )
-      SELECT
-        (SELECT count(*)::int FROM own_jobs WHERE moderation_status = 'pending') AS "pendingModeration",
-        (SELECT count(*)::int FROM own_jobs WHERE moderation_status = 'approved'
-          AND status IN ('open', 'published')) AS "approvedJobs",
-        (SELECT count(*)::int FROM own_scouts WHERE status = 'active') AS "activeScouts",
-        (SELECT count(*)::int FROM own_messages WHERE status = 'draft') AS "inboxPending",
-        (SELECT count(*)::int FROM own_messages WHERE status IN ('sent', 'replied')
-          AND sent_at IS NOT NULL) AS "inboxSent",
-        (SELECT count(*)::int FROM own_messages WHERE status = 'inbound') AS "inboxReplies"
-    `);
+    const counts = Object.entries(personalFunnelViews).map(([key, view]) =>
+      sql`(SELECT count(*)::int FROM ${view.from} WHERE ${view.where}) AS ${sql.identifier(key)}`);
+    const result = await db.execute(sql`${personalFunnelScope(owner)} SELECT ${sql.join(counts, sql`, `)}`);
     const rows = (result as { rows?: unknown[] }).rows ?? result;
     const row = (rows as Record<string, unknown>[])[0];
     const snapshot = GetMyRecruitingFunnelResponse.parse({
@@ -53,6 +41,36 @@ router.get("/recruiting/my-funnel", (_req, res, next) => {
     return res.json(snapshot);
   } catch {
     return res.status(503).json({ error: "recruiting_funnel_unavailable" });
+  }
+});
+
+router.get("/recruiting/my-funnel/:view", async (req, res): Promise<void> => {
+  const parsed = GetMyRecruitingFunnelRecordsParams.safeParse(req.params);
+  if (!parsed.success) {
+    res.status(400).json({ error: "invalid_funnel_view" });
+    return;
+  }
+  const view = personalFunnelViews[parsed.data.view];
+  const columns = view.kind === "job"
+    ? sql`title, moderation_status AS "moderationStatus", NULL::int AS "scoutId",
+        NULL::int AS "contactId", description AS body, NULL::text AS "sentAt", NULL::text AS "approvedBy"`
+    : view.kind === "scout"
+      ? sql`name AS title, NULL::text AS "moderationStatus", id AS "scoutId",
+          NULL::int AS "contactId", brief AS body, NULL::text AS "sentAt", NULL::text AS "approvedBy"`
+      : sql`subject AS title, NULL::text AS "moderationStatus", sequence_id AS "scoutId",
+          contact_id AS "contactId", body_md AS body, sent_at::text AS "sentAt", approved_by AS "approvedBy"`;
+  try {
+    const result = await db.execute(sql`${personalFunnelScope(res.locals.funnelOwner)}
+      SELECT id, ${view.kind}::text AS kind, status, ${columns}
+      FROM ${view.from} WHERE ${view.where} ORDER BY id DESC`);
+    const records = (result as { rows?: unknown[] }).rows ?? result;
+    if (!Array.isArray(records)) throw new Error("Invalid record result");
+    res.json(GetMyRecruitingFunnelRecordsResponse.parse({
+      scope: "personal", capturedAt: new Date(), view: parsed.data.view,
+      total: records.length, records,
+    }));
+  } catch {
+    res.status(503).json({ error: "recruiting_funnel_records_unavailable" });
   }
 });
 

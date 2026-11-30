@@ -3,6 +3,7 @@ import { ChevronRight, Globe2, Users, Inbox } from "lucide-react";
 import { recruitingHeaders, getRecruitingSessionId } from "@/lib/recruitingApi";
 import { useSession } from "@/lib/auth";
 import { getGetMyRecruitingFunnelUrl, type RecruitingPersonalFunnel } from "@workspace/api-client-react";
+import { personalFunnelPath } from "@/lib/personalFunnelViews";
 
 const fields = ["approvedJobs", "activeScouts", "inboxPending", "inboxSent", "inboxReplies"] as const;
 type Stats = Record<(typeof fields)[number], number>;
@@ -76,12 +77,12 @@ export function RecruitingNav({ current }: { current?: "moderation" | "board" | 
 
   const stats = mine?.stats;
   const steps = personal ? [
-    { key: "moderation", icon: Globe2, label: "My pending jobs", count: stats?.pendingModeration, href: "/jobs" },
-    { key: "board", icon: Globe2, label: "My live jobs", count: stats?.approvedJobs, href: "/jobs" },
-    { key: "scouts", icon: Users, label: "My active scouts", count: stats?.activeScouts, href: "/app/scouts" },
-    { key: "inbox", icon: Inbox, label: "My drafts", count: stats?.inboxPending, href: "/app/reviews?section=email" },
-    { key: "sent", icon: Inbox, label: "My sent messages", count: stats?.inboxSent, href: "/app/reviews?section=email" },
-    { key: "replies", icon: Inbox, label: "My inbound replies", count: stats?.inboxReplies, href: "/app/reviews?section=email" },
+    { key: "moderation", icon: Globe2, label: "My pending jobs", count: stats?.pendingModeration, href: personalFunnelPath("pendingModeration") },
+    { key: "board", icon: Globe2, label: "My live jobs", count: stats?.approvedJobs, href: personalFunnelPath("approvedJobs") },
+    { key: "scouts", icon: Users, label: "My active scouts", count: stats?.activeScouts, href: personalFunnelPath("activeScouts") },
+    { key: "inbox", icon: Inbox, label: "My drafts", count: stats?.inboxPending, href: personalFunnelPath("inboxPending") },
+    { key: "sent", icon: Inbox, label: "My sent messages", count: stats?.inboxSent, href: personalFunnelPath("inboxSent") },
+    { key: "replies", icon: Inbox, label: "My inbound replies", count: stats?.inboxReplies, href: personalFunnelPath("inboxReplies") },
   ] : [
     { key: "board", icon: Globe2, label: "Public board", count: stats?.approvedJobs, href: "/jobs" },
     { key: "scouts", icon: Users, label: "Active scouts", count: stats?.activeScouts, href: "/app/scouts" },
