@@ -28,6 +28,18 @@ a workspace package whose complete tree did not match its governance PR.
 reviewed canonical branch. Distinguish source/build qualification, protected
 merge approval, publisher signing and actual Google target acceptance.
 
+The same source-bound build rule applies to manuals that embed compiled helper
+fingerprints. Compile those helpers from the review candidate; never borrow
+another checkout's built output merely to make documentation assembly pass.
+
+**Why:** A clean canonical documentation review required compiled SDK helpers,
+while finding a compiler through an ancestor workspace did not make the
+candidate's declared package dependencies available.
+
+**How to apply:** Prepare dependencies against the candidate's frozen lockfile
+with installation hooks disabled, compile its required documentation inputs,
+and distinguish these checks from runtime, signing and hardware acceptance.
+
 Validate UI and approval behavior against the canonical checkout's compiler,
 regression and hosted-admission contracts, not only workspace smoke tests.
 Preserve canonical-only safeguards and update every assertion affected by an
