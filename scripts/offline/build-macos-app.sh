@@ -96,7 +96,9 @@ if ! security find-identity -v -p codesigning 2>/dev/null | grep -q "$CERT_IDENT
   die "No '$CERT_IDENTITY' certificate found in Keychain Access.\nSee the Prerequisites section at the top of this script."
 fi
 ok "Signing certificate found"
-export CSC_NAME="$CERT_IDENTITY: $(security find-identity -v -p codesigning | grep "$CERT_IDENTITY" | head -1 | awk -F'"' '{print $2}' | sed 's/'"$CERT_IDENTITY"': //')"
+# electron-builder selects the certificate type itself and rejects a CSC_NAME that keeps the "Developer ID Application:" prefix.
+export CSC_NAME="$(security find-identity -v -p codesigning | grep "$CERT_IDENTITY" | head -1 | awk -F'"' '{print $2}' | sed 's/^'"$CERT_IDENTITY"': //')"
+[ -n "$CSC_NAME" ] || die "Could not read the Developer ID Application identity name from the Keychain."
 export APPLE_TEAM_ID
 ok "CSC_NAME='$CSC_NAME'"
 
