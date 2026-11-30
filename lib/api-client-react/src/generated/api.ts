@@ -30,6 +30,8 @@ import type {
   AirUploadReservation,
   AnalysisJob,
   AnalyzePhotoRequest,
+  AskEvidenceJacob200,
+  AskEvidenceJacobBody,
   AskQuestionRequest,
   AssessmentPilotInput,
   AssessmentPilotResult,
@@ -26692,4 +26694,83 @@ export const useQualifyEngineeringEvidenceReceiver = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getQualifyEngineeringEvidenceReceiverMutationOptions(options));
+    }
+
+export const getAskEvidenceJacobUrl = () => {
+
+
+
+
+  return `/api/evidence/jacob/ask`
+}
+
+/**
+ * Uses curated public reference summaries and an optional catalog requirement. No customer evidence is read, attached, assessed, or changed. Source locators and reviewed excerpts are distinguished. This is not source admission, model qualification, or a formal assessment.
+ * @summary Ask Jacob a general evidence-preparation question
+ */
+export const askEvidenceJacob = async (askEvidenceJacobBody: AskEvidenceJacobBody, options?: Parameters<typeof customFetch>[1]): Promise<AskEvidenceJacob200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<AskEvidenceJacob200>(getAskEvidenceJacobUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(askEvidenceJacobBody)
+  }
+);}
+
+
+
+
+
+export const getAskEvidenceJacobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askEvidenceJacob>>, TError,AskEvidenceJacobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof askEvidenceJacob>>, TError,AskEvidenceJacobMutationVariables, TContext> => {
+
+const mutationKey = ['askEvidenceJacob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof askEvidenceJacob>>, AskEvidenceJacobMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  askEvidenceJacob(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AskEvidenceJacobMutationResult = NonNullable<Awaited<ReturnType<typeof askEvidenceJacob>>>
+    export type AskEvidenceJacobMutationBody = BodyType<AskEvidenceJacobBody>
+    export type AskEvidenceJacobMutationError = ErrorType<void>
+    export type AskEvidenceJacobMutationVariables = {data: BodyType<AskEvidenceJacobBody>}
+
+    /**
+ * @summary Ask Jacob a general evidence-preparation question
+ */
+export const useAskEvidenceJacob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askEvidenceJacob>>, TError,AskEvidenceJacobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof askEvidenceJacob>>,
+        TError,
+        AskEvidenceJacobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAskEvidenceJacobMutationOptions(options));
     }

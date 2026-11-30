@@ -1,4 +1,5 @@
 import { FrameworkEvidencePage, FrameworkMeta } from '@/components/FrameworkEvidencePage';
+import { Link } from 'wouter';
 
 export const FW: FrameworkMeta = {
   id: 'fedramp',
@@ -8,6 +9,7 @@ export const FW: FrameworkMeta = {
   accentColor: '#38BDF8',
   asOfDate: 'November 3, 2026 (mapping review)',
   hubId: 'fedramp-hub',
+  referenceOnly: true,
   description:
     'Design-reference mappings for FedRAMP Moderate authorization preparation, not a live assessment or authorization. Static status labels do not establish control satisfaction. Each family identifies proposed or applicable receipt primitives and the target-specific artifacts an assessor would need to examine.',
   families: [
@@ -289,5 +291,31 @@ export const FW: FrameworkMeta = {
 };
 
 export default function FedRampEvidence() {
-  return <FrameworkEvidencePage fw={FW} />;
+  return <main className="min-h-screen bg-background pt-24 pb-12">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
+      <header>
+        <p className="font-mono text-xs uppercase tracking-widest text-primary">Jacob Evidence · FedRAMP</p>
+        <h1 className="mt-3 text-3xl font-semibold">Prepare evidence for your cloud offering.</h1>
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">Confirm the offering boundary, Rev5 or 20x pathway, stakeholder responsibilities and applicable rules before collecting. A CMMC finding, template status or file hash is not a FedRAMP program decision.</p>
+      </header>
+      <section aria-label="FedRAMP source transition" className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-sm leading-relaxed">
+        <h2 className="font-semibold">Current rules and retained legacy work are separate</h2>
+        <p className="mt-2 text-muted-foreground">Checked November 30, 2026: the publisher labels the old templates as legacy reference material and directs readers to the 2026 Consolidated Rules. Confirm pathway-specific applicability and dates; no existing mapping, artifact or package has been converted or deleted.</p>
+        <div className="mt-3 flex flex-wrap gap-4 text-primary underline"><a href="https://www.fedramp.gov/2026/" target="_blank" rel="noreferrer">2026 rules</a><a href="https://www.fedramp.gov/2026/timeline/" target="_blank" rel="noreferrer">Transition dates</a><a href="https://www.fedramp.gov/legacy/" target="_blank" rel="noreferrer">Legacy documentation</a></div>
+      </section>
+      <section aria-label="FedRAMP collection workflow" className="grid gap-3 sm:grid-cols-2">
+        {[
+          ["/dashboard", "1. Select your authorized project", "Use the existing project and assessment boundary; selection is not permission to collect."],
+          ["/jacob?track=fedramp&topic=fedramp", "2. Prepare with Jacob", "Build a source-linked evidence request and understand independent-assessor responsibilities."],
+          ["/evidence-collection-center", "3. Gather and retain evidence", "Use existing intake and saved documents. Keep original source, owner, project and time context."],
+          ["/nuclear-compliance", "4. Review and package", "Use the existing qualification/review workbench. Confirm supported framework and exact objectives; it does not automatically implement 2026 FedRAMP rules."],
+        ].map(([href, title, text]) => <Link key={href} href={href} className="rounded-xl border border-border bg-card p-5 hover:border-primary/60"><h2 className="font-semibold text-primary">{title}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></Link>)}
+      </section>
+      <details className="rounded-xl border border-border bg-card">
+        <summary className="cursor-pointer p-5 font-semibold">Retained Rev5 reference mappings and exports</summary>
+        <p className="px-5 text-sm leading-relaxed text-amber-200" role="note">Historical mapping labels below, including recorded MET, remain visible for traceability. They are not accepted customer evidence, a current assessment, or a complete 2026 rule set. Reference exports must be reviewed before reuse.</p>
+        <FrameworkEvidencePage fw={FW} />
+      </details>
+    </div>
+  </main>;
 }

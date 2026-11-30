@@ -7125,6 +7125,52 @@ paths:
         "401": { description: Authentication required }
         "403": { description: Project access denied }
         "503": { description: Qualification or receipt retention unavailable }
+  /evidence/jacob/ask:
+    post:
+      operationId: askEvidenceJacob
+      summary: Ask Jacob a general evidence-preparation question
+      description: Uses curated public reference summaries and an optional catalog requirement. No customer evidence is read, attached, assessed, or changed. Source locators and reviewed excerpts are distinguished. This is not source admission, model qualification, or a formal assessment.
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [question, track, topicId, publicQuestionConfirmed]
+              properties:
+                question: { type: string, minLength: 5, maxLength: 1000 }
+                track: { type: string, enum: [cmmc-l1, cmmc-l2, fedramp] }
+                topicId: { type: string, enum: [scope, methods, documents, hashing, dfars, dodi, cloud, gaps, fedramp] }
+                requirementId: { type: string, maxLength: 40 }
+                publicQuestionConfirmed: { type: boolean, enum: [true] }
+      responses:
+        "200":
+          description: Unaccepted AI preparation advice with known public source identifiers
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answer, gather, examine, interview, test, gaps, sourceIds, notice, generatedAt, assessmentDecision, evidenceRead, providerMode]
+                properties:
+                  answer: { type: string, minLength: 1, maxLength: 6000 }
+                  gather: { type: array, maxItems: 10, items: { type: string, maxLength: 1500 } }
+                  examine: { type: string, maxLength: 2500 }
+                  interview: { type: string, maxLength: 2500 }
+                  test: { type: string, maxLength: 2500 }
+                  gaps: { type: array, minItems: 1, maxItems: 10, items: { type: string, maxLength: 1500 } }
+                  sourceIds: { type: array, minItems: 1, maxItems: 20, items: { type: string, maxLength: 60 } }
+                  notice: { type: string }
+                  generatedAt: { type: string, format: date-time }
+                  assessmentDecision: { type: boolean, enum: [false] }
+                  evidenceRead: { type: boolean, enum: [false] }
+                  providerMode: { type: string, enum: [local, hosted] }
+        "400": { description: "Invalid public question, topic, or requirement" }
+        "401": { description: Authentication required }
+        "429": { description: Too many requests }
+        "502": { description: AI returned unsupported citations or an invalid answer }
+        "503": { description: Configured AI service unavailable; use the reference guide }
 components:
   securitySchemes:
     HubObservationReader:

@@ -18,6 +18,8 @@ import { getApiBase } from '@/lib/api';
 
 import Home from '@/pages/Home';
 import Dashboard from '@/pages/Dashboard';
+import JacobEvidence from '@/pages/JacobEvidence';
+import { JacobEvidenceQuestion } from '@/components/JacobEvidenceQuestion';
 import ProjectGovernance from '@/pages/ProjectGovernance';
 import Registry from '@/pages/Registry';
 import Packages from '@/pages/Packages';
@@ -859,6 +861,7 @@ function Router({ clerkMode = false }: { clerkMode?: boolean }) {
       <Switch>
         <Route path="/" component={() => <AuthHomeRoute clerk={clerkMode} />} />
         <Route path="/start" component={Home} />
+        <Route path="/jacob">{() => <JacobEvidence questionPanel={context => <JacobEvidenceQuestion {...context} />} />}</Route>
         {!clerkMode && <Route path="/auth/complete" component={OfflineCompletionPage} />}
         <Route path="/dashboard">
           {() => <AuthRoute clerk={clerkMode} component={Dashboard} />}

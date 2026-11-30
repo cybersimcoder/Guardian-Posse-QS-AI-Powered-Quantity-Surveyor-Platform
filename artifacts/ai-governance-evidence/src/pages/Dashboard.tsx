@@ -438,6 +438,12 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen pt-16">
+      <div className="border-b border-primary/20 bg-primary/5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm sm:px-6">
+          <p><strong>Jacob Evidence</strong> · Choose your project here, then gather CMMC or FedRAMP evidence without moving existing records.</p>
+          <Link href="/jacob" className="font-semibold text-primary underline underline-offset-4">Get evidence guidance from Jacob</Link>
+        </div>
+      </div>
       {/* Hero */}
       <section className="evidence-masthead py-8 sm:py-12 border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">

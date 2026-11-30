@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { ArrowRight, ClipboardCheck, Database, FolderOpen, LockKeyhole, Network } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Database, FolderOpen, LockKeyhole, Network, Sparkles } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ReceiverQualificationPanel from "./ReceiverQualificationPanel";
 import RouteGuide from "./RouteGuide";
@@ -41,17 +41,23 @@ export default function EvidenceCollectionWorkspace({ intake, documents, custody
     <header className="evidence-masthead border-b border-border">
       <div className="mx-auto grid max-w-6xl items-end gap-6 px-4 py-9 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="space-y-3">
-          <p className="text-xs font-mono tracking-widest uppercase text-primary">Guardian Posse · Evidence Collection</p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Governance &amp; cybersecurity evidence.</h1>
+          <p className="text-xs font-mono tracking-widest uppercase text-primary">Jacob Evidence · Collection workspace</p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Keep every source. Make the next request clearer.</h1>
           <p className="max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed">
             Collect from identified sources. Keep custody explicit. Review independently.
             Enforce the approved bounds before an action proceeds.
           </p>
         </div>
-        <Link href="/dashboard" data-testid="link-workspace-projects"
-          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
-          <FolderOpen aria-hidden="true" className="size-4" /> Select project &amp; pilot
-        </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/jacob" data-testid="link-workspace-jacob"
+              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md border border-primary/40 bg-primary/10 px-4 text-sm font-semibold text-primary hover:bg-primary/15">
+              <Sparkles aria-hidden="true" className="size-4" /> Ask Jacob for a source-based guide
+            </Link>
+            <Link href="/dashboard" data-testid="link-workspace-projects"
+              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+              <FolderOpen aria-hidden="true" className="size-4" /> Select project &amp; pilot
+            </Link>
+          </div>
       </div>
     </header>
     <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-6 space-y-6">

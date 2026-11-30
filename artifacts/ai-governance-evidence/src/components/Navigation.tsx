@@ -97,11 +97,11 @@ export default function Navigation() {
       <nav className="fixed top-0 left-0 right-0 z-50 border-b border-sidebar-border bg-sidebar text-sidebar-foreground" aria-label="Main">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-2 sm:gap-4">
-            <Link href="/start" aria-label="Guardian Posse Evidence — back to start" className="flex items-center gap-2 sm:gap-3 group shrink-0" data-testid="link-brand">
+            <Link href="/start" aria-label="Jacob Evidence — back to start" className="flex items-center gap-2 sm:gap-3 group shrink-0" data-testid="link-brand">
               <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="" className="size-8 sm:size-9 shrink-0 object-contain" />
               <div className="flex flex-col leading-tight">
-                <span className="text-sm font-semibold tracking-tight text-foreground">Guardian Posse<sup className="text-[10px]">®</sup></span>
-                <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-mono">Evidence</span>
+                <span className="text-sm font-semibold tracking-tight text-foreground">Jacob Evidence</span>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-mono">by Guardian Posse<sup className="text-[8px]">®</sup></span>
               </div>
             </Link>
 

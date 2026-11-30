@@ -13,6 +13,7 @@ import { Router } from "express";
 import { requireAuth } from "../middleware/security.js";
 import { buildPoamWorkbook, buildEvidenceWorkbook, derivePoamItems, buildPoamSchedule, type HubControl } from "../services/evidenceHubEngine.js";
 import { writePostureSnapshot } from "./evidence-hub-trend.js";
+import { markFedrampReferenceWorkbook } from "../services/fedrampReferenceWorkbook.js";
 import * as fs   from "node:fs";
 import * as path from "node:path";
 import * as os   from "node:os";
@@ -193,6 +194,7 @@ router.get("/export/poam.xlsx", requireAuth, async (req, res) => {
   const notes    = readJson<Record<string, string[]>>(NOTES_PATH, {});
   const schedule = readJson<Record<string, string>>(SCHEDULE_PATH, {});
   const wb = buildPoamWorkbook({ frameworkName: "FedRAMP Moderate", frameworkId: "FEDRAMP", controls: CONTROLS, notes, schedule });
+  markFedrampReferenceWorkbook(wb);
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   res.setHeader("Content-Disposition", `attachment; filename="gp-fedramp-poam-${new Date().toISOString().slice(0,10)}.xlsx"`);
   await wb.xlsx.write(res);
@@ -203,6 +205,7 @@ router.get("/export/poam.xlsx", requireAuth, async (req, res) => {
 
 router.get("/export/evidence.xlsx", requireAuth, async (req, res) => {
   const wb = buildEvidenceWorkbook({ frameworkName: "FedRAMP Moderate", controls: CONTROLS });
+  markFedrampReferenceWorkbook(wb);
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   res.setHeader("Content-Disposition", `attachment; filename="gp-fedramp-evidence-${new Date().toISOString().slice(0,10)}.xlsx"`);
   await wb.xlsx.write(res);

@@ -9738,3 +9738,84 @@ export type ListGuardianGovernorProposalsParams = {
  */
 projectId: number;
 };
+
+export type AskEvidenceJacobBodyTrack = typeof AskEvidenceJacobBodyTrack[keyof typeof AskEvidenceJacobBodyTrack];
+
+
+export const AskEvidenceJacobBodyTrack = {
+  'cmmc-l1': 'cmmc-l1',
+  'cmmc-l2': 'cmmc-l2',
+  fedramp: 'fedramp',
+} as const;
+
+export type AskEvidenceJacobBodyTopicId = typeof AskEvidenceJacobBodyTopicId[keyof typeof AskEvidenceJacobBodyTopicId];
+
+
+export const AskEvidenceJacobBodyTopicId = {
+  scope: 'scope',
+  methods: 'methods',
+  documents: 'documents',
+  hashing: 'hashing',
+  dfars: 'dfars',
+  dodi: 'dodi',
+  cloud: 'cloud',
+  gaps: 'gaps',
+  fedramp: 'fedramp',
+} as const;
+
+export type AskEvidenceJacobBody = {
+  /**
+     * @minLength 5
+     * @maxLength 1000
+     */
+  question: string;
+  track: AskEvidenceJacobBodyTrack;
+  topicId: AskEvidenceJacobBodyTopicId;
+  /** @maxLength 40 */
+  requirementId?: string;
+  publicQuestionConfirmed: true;
+};
+
+export type AskEvidenceJacob200ProviderMode = typeof AskEvidenceJacob200ProviderMode[keyof typeof AskEvidenceJacob200ProviderMode];
+
+
+export const AskEvidenceJacob200ProviderMode = {
+  local: 'local',
+  hosted: 'hosted',
+} as const;
+
+export type AskEvidenceJacob200 = {
+  /**
+     * @minLength 1
+     * @maxLength 6000
+     */
+  answer: string;
+  /**
+     * @maxItems 10
+     * @items.maxLength 1500
+     */
+  gather: string[];
+  /** @maxLength 2500 */
+  examine: string;
+  /** @maxLength 2500 */
+  interview: string;
+  /** @maxLength 2500 */
+  test: string;
+  /**
+     * @minItems 1
+     * @maxItems 10
+     * @items.maxLength 1500
+     */
+  gaps: string[];
+  /**
+     * @minItems 1
+     * @maxItems 20
+     * @items.maxLength 60
+     */
+  sourceIds: string[];
+  notice: string;
+  generatedAt: string;
+  assessmentDecision: false;
+  evidenceRead: false;
+  providerMode: AskEvidenceJacob200ProviderMode;
+};

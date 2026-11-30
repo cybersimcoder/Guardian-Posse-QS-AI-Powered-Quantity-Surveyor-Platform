@@ -6,14 +6,16 @@ const rise = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } };
 const stagger = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08 } } };
 
 const WORKFLOWS = [
-  { n: '01', icon: Database, title: 'Collect evidence', href: '/evidence-collection-center', cta: 'Open collection center',
+  { n: '01', icon: Database, title: 'CMMC evidence collection', href: '/cmmc-l2', cta: 'Open CMMC workspace',
     body: 'Gather governance and cybersecurity artifacts from authorized sources. Each record keeps its origin, timestamp and hash so provenance can be reviewed later.' },
-  { n: '02', icon: ShieldCheck, title: 'Enforce with the AI Governor', href: '/ai-governor', cta: 'Open AI Governor',
+  { n: '02', icon: ShieldCheck, title: 'FedRAMP reference mappings', href: '/fedramp', cta: 'Explore retained mappings',
+    body: 'Keep existing reference mappings visible while checking the applicable path, dates and current published rules. Reference mappings are not a live customer assessment.' },
+  { n: '03', icon: Radio, title: 'Collect and preserve', href: '/evidence-collection-center', cta: 'Open collection center',
+    body: 'Use the intake and documents you already trust. Records keep their origin and custody; collection status is not an assessment decision.' },
+  { n: '04', icon: Lock, title: 'Enforce with the AI Governor', href: '/ai-governor', cta: 'Open AI Governor',
     body: 'Apply policy-authored engineering bounds and exact-payload authority to Governor-managed deterministic actions. Evidence authenticity and independent acceptance remain separate checks.' },
-  { n: '03', icon: Radio, title: 'Cybersecurity sources', href: '/collect', cta: 'View source feeds',
-    body: 'Inbound feeds that supply the collection workflow, such as vulnerability catalogs and tool exports, with their source stated.' },
-  { n: '04', icon: Lock, title: 'Protected connections', href: '/evidence-collection-center?tab=connections', cta: 'Sign in to connect',
-    body: 'Connection settings and engineering evidence endpoints live behind authentication. Nothing is shown here without a verified session.' },
+  { n: '05', icon: Radio, title: 'Cybersecurity sources', href: '/collect', cta: 'View source feeds',
+    body: 'Inspect inbound feeds that can support collection, such as vulnerability catalogs and tool exports, with their source stated.' },
 ];
 
 const LIFECYCLE = [
@@ -32,27 +34,27 @@ export default function Home() {
         <motion.div initial="hidden" animate="visible" variants={stagger}
           className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 sm:pt-28 sm:pb-32">
           <motion.p variants={rise} className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary mb-6">
-            <Shield className="w-4 h-4" /> Guardian Posse® operator workspace
+            <Shield className="w-4 h-4" /> Jacob Evidence · Published by Guardian Posse®
           </motion.p>
           <motion.h1 variants={rise} className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.02] max-w-4xl">
-            Evidence collection, with its{' '}
+            CMMC and FedRAMP evidence, with its{' '}
             <span className="text-primary italic" style={{ fontFamily: 'Georgia, serif' }}>provenance</span> intact.
           </motion.h1>
           <motion.p variants={rise} className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-2xl leading-relaxed">
-            Collect governance and cybersecurity evidence, review where it came from, and require explicit authority before anything acts on it.
+            Understand what to collect for a CMMC or FedRAMP review—without losing the records and technical tools you already trust.
           </motion.p>
           <motion.div variants={rise} className="mt-10 flex flex-col sm:flex-row gap-3">
-            <Link href="/evidence-collection-center" data-testid="link-hero-collection"
+            <Link href="/jacob" data-testid="link-hero-collection"
               className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-primary text-primary-foreground rounded font-semibold hover:bg-primary/90 transition-all">
-              Collect evidence <ArrowRight className="w-4 h-4" />
+              Ask Jacob for a guide <ArrowRight className="w-4 h-4" />
             </Link>
             <Link href="/dashboard" data-testid="link-hero-projects"
               className="inline-flex items-center justify-center px-7 py-3.5 bg-secondary border border-border rounded font-semibold hover:bg-sidebar-accent transition-colors">
-              Select project &amp; pilot
+              Open your workspace
             </Link>
-            <Link href="/evidence-collection-center?tab=governance" data-testid="link-hero-review"
+            <Link href="/evidence-collection-center" data-testid="link-hero-review"
               className="inline-flex items-center justify-center px-7 py-3.5 bg-secondary border border-border rounded font-semibold hover:bg-sidebar-accent transition-colors">
-              Review &amp; verify
+              Keep collecting
             </Link>
           </motion.div>
           <motion.p variants={rise} className="mt-8 text-xs text-muted-foreground/80 font-mono max-w-2xl">
@@ -63,8 +65,8 @@ export default function Home() {
 
       <section className="py-16 sm:py-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Four workflows</h2>
-          <p className="text-muted-foreground mb-10 max-w-xl">Browse workflow entry points here. Project data and protected tools require sign-in and the applicable access permissions.</p>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">A clearer path through evidence</h2>
+          <p className="text-muted-foreground mb-10 max-w-xl">Jacob explains what an assessor may examine, interview about, and test. Your organization’s records remain in the existing, access-controlled tools.</p>
           <div className="divide-y divide-border/60 border-y border-border/60">
             {WORKFLOWS.map((w, i) => {
               const Icon = w.icon;
@@ -115,8 +117,8 @@ export default function Home() {
           <div className="text-sm text-muted-foreground leading-relaxed space-y-3">
             <p>Evidence records support assessment preparation and do not constitute certification, an authorization decision, or legal advice.</p>
             <p>
-              Looking for product information? See the{' '}
-              <a href="/products" className="text-primary underline underline-offset-2" data-testid="link-products">products catalogue</a>.
+              Start with the public, source-based{' '}
+              <Link href="/jacob" className="text-primary underline underline-offset-2" data-testid="link-jacob-guide">Jacob evidence guide</Link>.
             </p>
           </div>
         </div>

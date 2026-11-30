@@ -19,6 +19,7 @@
  * submitting an official SPRS entry.
  */
 
+export * from "./evidenceCoach";
 export type PracticeStatus = "MET" | "PARTIAL" | "NOT_MET" | "NA" | "INHERITED";
 export type EvidenceMethod = "Examine" | "Interview" | "Test";
 

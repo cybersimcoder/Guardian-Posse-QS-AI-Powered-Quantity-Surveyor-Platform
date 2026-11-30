@@ -1,11 +1,11 @@
 export interface NavItem { label: string; href: string; hint?: string; external?: boolean }
 
-/** Governance workflows; source inspection lives within collection. */
+/** Four simple destinations; detailed tools remain in the supporting Reference menu. */
 export const PRIMARY_NAV: NavItem[] = [
-  { label: 'Projects', href: '/dashboard', hint: 'Select an authorized project and pilot' },
-  { label: 'Collect evidence', href: '/evidence-collection-center', hint: 'Open intake and saved documents' },
-  { label: 'Review & verify', href: '/evidence-collection-center?tab=governance', hint: 'Find qualification and source review tools' },
-  { label: 'Connections', href: '/evidence-collection-center?tab=connections', hint: 'Protected; sign-in required' },
+  { label: 'Workspace', href: '/dashboard', hint: 'Select an authorized project and pilot' },
+  { label: 'CMMC', href: '/cmmc-l2', hint: 'CMMC evidence collection' },
+  { label: 'FedRAMP', href: '/fedramp', hint: 'Retained framework references' },
+  { label: 'Ask Jacob', href: '/jacob', hint: 'Public source-based evidence guidance' },
 ];
 
 /** Restrained supporting area. Routes remain registered; only menu exposure is reduced. */
@@ -15,6 +15,9 @@ export const SUPPORT_NAV: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Evidence workspace', href: '/evidence/workspace' },
       { label: 'How evidence works', href: '/evidence' },
+      { label: 'Collection & documents', href: '/evidence-collection-center' },
+      { label: 'Review & verify', href: '/evidence-collection-center?tab=governance' },
+      { label: 'Protected connections', href: '/evidence-collection-center?tab=connections' },
       { label: 'Platform readiness', href: '/platform-readiness' },
       { label: 'Project governance', href: '/project-governance' },
       { label: 'AI Governor', href: '/ai-governor' },

@@ -4,7 +4,7 @@ import { PRIMARY_NAV, SUPPORT_NAV, allNavItems, FORBIDDEN_NAV_PATTERNS, isActive
 describe('navigation config', () => {
   it('keeps the primary menu to four governance workflows', () => {
     expect(PRIMARY_NAV.map(i => i.href)).toEqual([
-      '/dashboard', '/evidence-collection-center', '/evidence-collection-center?tab=governance', '/evidence-collection-center?tab=connections',
+      '/dashboard', '/cmmc-l2', '/fedramp', '/jacob',
     ]);
   });
   it('has no demo, simulation, lab or patent entrypoints', () => {
@@ -29,14 +29,14 @@ describe('navigation config', () => {
     expect(isActivePath('/', '/ai-governor')).toBe(false);
   });
   it.each([
-    ['', 'Collect evidence'],
-    ['?tab=collection', 'Collect evidence'],
-    ['?tab=custody', 'Collect evidence'],
+    ['', 'Collection & documents'],
+    ['?tab=collection', 'Collection & documents'],
+    ['?tab=custody', 'Collection & documents'],
     ['?tab=governance', 'Review & verify'],
-    ['?tab=connections', 'Connections'],
-    ['?tab=connections-other', 'Collect evidence'],
-  ])('marks exactly one primary link for search %s', (search, expected) => {
-    const active = PRIMARY_NAV.filter(item => isPrimaryActive('/evidence-collection-center', search, item.href));
+    ['?tab=connections', 'Protected connections'],
+    ['?tab=connections-other', 'Collection & documents'],
+  ])('retains distinct collection destinations for search %s', (search, expected) => {
+    const active = SUPPORT_NAV.flatMap(group => group.items).filter(item => isPrimaryActive('/evidence-collection-center', search, item.href));
     expect(active.map(item => item.label)).toEqual([expected]);
   });
 });

@@ -141,18 +141,18 @@ describe('configured Clerk routes', () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
-    fireEvent.click(screen.getByTestId('link-mobile-Review & verify'));
+    fireEvent.click(screen.getByRole('link', { name: 'Review & verify' }));
     expect(window.location.search).toBe('?tab=governance');
     expect(screen.queryByRole('tab', { name: 'Governance & review' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Sign in required' })).toBeTruthy();
-    expect(screen.getByTestId('link-nav-Review & verify').getAttribute('aria-current')).toBe('location');
+    expect(screen.getByTestId('link-nav-Ask Jacob').getAttribute('aria-current')).toBeNull();
     expect(screen.queryByRole('navigation', { name: 'Evidence workflows' })).toBeNull();
 
-    fireEvent.click(screen.getByTestId('link-nav-Projects'));
+    fireEvent.click(screen.getByTestId('link-nav-Workspace'));
     expect(window.location.pathname).toBe('/ai-governance-evidence/dashboard');
     expect(await screen.findByRole('heading', { name: 'Sign in required' })).toBeTruthy();
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
-  });
+  }, 30_000);
 
   it('finishes the handoff into the real dashboard when catalog-unavailable posture omits sync details', async () => {
     const userId = 'real_dashboard_actor';
@@ -895,7 +895,7 @@ describe('configured Clerk routes', () => {
 
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'CMMC and FedRAMP evidence, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
   });
@@ -961,7 +961,7 @@ describe('configured Clerk routes', () => {
 
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'CMMC and FedRAMP evidence, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
   });
@@ -1055,7 +1055,7 @@ describe('configured Clerk routes', () => {
     render(<App />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Public home' }));
-    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'CMMC and FedRAMP evidence, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
   });
 });

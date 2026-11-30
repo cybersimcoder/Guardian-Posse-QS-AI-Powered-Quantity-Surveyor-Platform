@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/ai-governance-evidence/"
-title = "AI Governance Evidence"
+title = "Jacob Evidence — CMMC & FedRAMP"
 version = "1.0.0"
 id = "artifacts/ai-governance-evidence"
 router = "path"

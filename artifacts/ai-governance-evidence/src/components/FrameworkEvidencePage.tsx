@@ -42,6 +42,8 @@ export interface FrameworkFamily {
 }
 
 export interface FrameworkMeta {
+  /** Retained mappings, never a current customer compliance result. */
+  referenceOnly?: boolean;
   id: string;
   name: string;
   version: string;
@@ -60,7 +62,8 @@ export interface FrameworkMeta {
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
-function StatusChip({ status }: { status: ControlStatus }) {
+function StatusChip({ status, referenceOnly }: { status: ControlStatus; referenceOnly?: boolean }) {
+  if (referenceOnly) return <span className="rounded border border-border px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">Recorded {status} · reference</span>;
   if (status === 'MET') return (
     <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-900/40 text-emerald-400 border border-emerald-700/30 whitespace-nowrap">
       <CheckCircle2 className="w-2.5 h-2.5" /> MET
@@ -155,7 +158,7 @@ function FamilyBlock({
   hubId?: string;
   poamNotes: Record<string, string[]>;
   addNote: (id: string, text: string) => void;
-  fwMeta: { id: string; name: string; version: string; badgeLabel: string };
+  fwMeta: { id: string; name: string; version: string; badgeLabel: string; referenceOnly?: boolean };
 }) {
   const [open, setOpen] = useState(false);
   const [docxBusy, setDocxBusy] = useState<Record<string, boolean>>({});
@@ -259,7 +262,7 @@ function FamilyBlock({
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <code className="text-[11px] font-mono font-bold text-primary">{ctrl.id}</code>
                         <span className="text-sm font-medium text-foreground">{ctrl.title}</span>
-                        <StatusChip status={ctrl.status} />
+                        <StatusChip status={ctrl.status} referenceOnly={fwMeta.referenceOnly} />
                         {ctrl.poamId && (
                           <span className="text-[10px] font-mono text-yellow-400/70">{ctrl.poamId}</span>
                         )}
@@ -399,6 +402,7 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
 
   // Binder-compatible fw shape (matches BinderFramework)
   const fwBinder: BinderFramework = {
+    referenceOnly: fw.referenceOnly,
     id: fw.id, name: fw.name, version: fw.version,
     badgeLabel: fw.badgeLabel, accentColor: fw.accentColor,
     asOfDate: fw.asOfDate,
@@ -500,9 +504,9 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
           <div className="mt-6 grid grid-cols-2 sm:grid-cols-5 gap-3">
             {[
               { label: 'Total Controls', value: String(total), color: 'text-foreground', filterKey: 'ALL' as string | null },
-              { label: 'MET', value: String(met), color: 'text-emerald-400', filterKey: 'MET' as string | null },
+              { label: fw.referenceOnly ? 'Recorded MET' : 'MET', value: String(met), color: fw.referenceOnly ? 'text-muted-foreground' : 'text-emerald-400', filterKey: 'MET' as string | null },
               { label: 'PARTIAL', value: String(partial), color: 'text-orange-400', filterKey: 'PARTIAL' as string | null },
-              { label: 'Posture Score', value: `${score}%`, color: scoreColor, filterKey: null },
+              { label: fw.referenceOnly ? 'Reference mapping ratio' : 'Posture Score', value: `${score}%`, color: fw.referenceOnly ? 'text-muted-foreground' : scoreColor, filterKey: null },
               { label: 'Open POAMs', value: String(poam), color: 'text-yellow-400', filterKey: 'OPEN-POAM' as string | null },
             ].map(s => {
               const isActive = s.filterKey !== null && filter === s.filterKey;
@@ -535,7 +539,7 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
 
           {/* Static-data provenance label */}
           <p className="mt-2 text-[11px] text-muted-foreground font-mono">
-            Per evidence mapping as of {fw.asOfDate ?? 'current build'} · Scores computed from static control arrays in this file
+            {fw.referenceOnly ? 'Retained reference only — not a customer assessment. ' : ''}Per evidence mapping as of {fw.asOfDate ?? 'current build'} · Ratios computed from static control arrays in this file
           </p>
         </div>
 
@@ -650,7 +654,7 @@ export function FrameworkEvidencePage({ fw }: { fw: FrameworkMeta }) {
               hubId={fw.hubId}
               poamNotes={poamNotes}
               addNote={addNote}
-              fwMeta={{ id: fw.id, name: fw.name, version: fw.version, badgeLabel: fw.badgeLabel }}
+              fwMeta={{ id: fw.id, name: fw.name, version: fw.version, badgeLabel: fw.badgeLabel, referenceOnly: fw.referenceOnly }}
             />
           ))}
         </div>

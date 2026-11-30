@@ -65,6 +65,7 @@ export interface ArtifactDocItem {
 export interface FrameworkControlDoc {
   kind: 'framework';
   framework: {
+    referenceOnly?: boolean;
     id: string;
     name: string;
     version: string;
@@ -648,6 +649,9 @@ const METHOD_DESC: Record<string, string> = {
 
 export async function buildFrameworkEvidenceDoc(opts: FrameworkControlDoc): Promise<Blob> {
   const { framework, family, control, poamNotes = [] } = opts;
+  if (framework.referenceOnly) return buildReferenceMappingDoc(framework, [{
+    ...family, controls: [control],
+  }], { [control.id]: poamNotes }, 'Retained control reference');
   const docId = docNum(framework.id, control.id);
   const ts = nowIso();
   const hasGap = control.status !== 'MET';
@@ -1253,6 +1257,7 @@ export interface BinderFamily {
 }
 
 export interface BinderFramework {
+  referenceOnly?: boolean;
   id: string;
   name: string;
   version: string;
@@ -1260,6 +1265,34 @@ export interface BinderFramework {
   accentColor: string;
   asOfDate?: string;
   families: BinderFamily[];
+}
+
+/** Reference exports preserve recorded text without the normal implementation/attestation boilerplate. */
+async function buildReferenceMappingDoc(
+  fw: { name: string; version: string; asOfDate?: string },
+  families: Array<{ abbrev: string; name: string; controls: Array<{ id: string; title: string; status: string; mechanism: string; gpReceipt: string; artifact: string }> }>,
+  notes: Record<string, string[]>,
+  title: string,
+): Promise<Blob> {
+  const children: Array<Paragraph | Table> = [
+    h1(title), body(`${fw.name} · ${fw.version}`),
+    body('RETAINED REFERENCE ONLY. This is not accepted customer evidence, an assessment finding, a certification, or a FedRAMP program decision. All recorded status and mechanism text is preserved historical mapping content, not verified implementation. No compliance attestation is included.'),
+    body('Recheck current FedRAMP rules, pathway, applicable dates, actual offering boundary, objectives and customer-specific evidence before reuse. Official references: https://www.fedramp.gov/2026/ and https://www.fedramp.gov/legacy/ . No automatic 2026 conversion has been performed.'),
+    body(`Recorded mapping date: ${fw.asOfDate ?? 'Not established'}. Export generated: ${nowIso()}; generation is not a new review.`),
+  ];
+  for (const family of families) {
+    children.push(h1(`${family.abbrev} — ${family.name}`));
+    for (const control of family.controls) children.push(
+      h3(`☐ ${control.id} — ${control.title}`),
+      body(`Recorded mapping status (not a customer finding): ${control.status}`),
+      body(`Recorded mechanism claim — requires verification: ${control.mechanism}`),
+      body(`Referenced receipt primitive: ${control.gpReceipt}`),
+      body(`Proposed/referenced artifact: ${control.artifact}`),
+      ...((notes[control.id] ?? []).map(note => body(`Retained note: ${note}`))),
+      body('Human review: applicability ___ / objective and source edition ___ / actual evidence and owner ___ / review date ___ / conclusion ___'),
+    );
+  }
+  return Packer.toBlob(new Document({ sections: [{ children }] }));
 }
 
 export interface BinderCmmcPractice {
@@ -1798,6 +1831,7 @@ export async function buildFrameworkBinderDoc(
   };
 
   const allControls = filteredFw.families.flatMap(f => f.controls);
+  if (fw.referenceOnly) return buildReferenceMappingDoc(fw, filteredFw.families, poamNotes, `Retained reference mapping — ${filterLabel}`);
   const total   = allControls.length;
   const met     = allControls.filter(c => c.status === 'MET').length;
   const partial = allControls.filter(c => c.status === 'PARTIAL').length;
@@ -1868,6 +1902,7 @@ export async function buildFrameworkBinderDoc(
 // ── buildFrameworkChecklistDoc ─────────────────────────────────────────────────
 
 export async function buildFrameworkChecklistDoc(fw: BinderFramework): Promise<Blob> {
+  if (fw.referenceOnly) return buildReferenceMappingDoc(fw, fw.families, {}, 'Draft review checklist — retained reference mappings');
   const allControls = fw.families.flatMap(f => f.controls);
   const total   = allControls.length;
   const met     = allControls.filter(c => c.status === 'MET').length;

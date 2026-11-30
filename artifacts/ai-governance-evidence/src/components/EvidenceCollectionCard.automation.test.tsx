@@ -6,6 +6,7 @@ import { EvidenceCollectionCard } from "./EvidenceCollectionCard";
 vi.mock("@/lib/api", () => ({
   getApiBase: () => "/proxy", apiHeaders: () => ({ Authorization: "Bearer fixture-only" }),
 }));
+vi.mock("@/lib/cyberSourcesApi", () => ({ useSessionScope: () => "fixture-actor" }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const json = (data: unknown, status = 200) => ({ ok: status < 400, status, json: async () => data }) as Response;
 function setup(failCollection = false, failInventory = false, noProject = false) {

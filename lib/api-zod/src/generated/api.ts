@@ -11735,3 +11735,60 @@ export const QualifyEngineeringEvidenceReceiverResponse = zod.object({
 }),zod.null()]),
   "receiptId": zod.int().nullable()
 })
+
+
+/**
+ * Uses curated public reference summaries and an optional catalog requirement. No customer evidence is read, attached, assessed, or changed. Source locators and reviewed excerpts are distinguished. This is not source admission, model qualification, or a formal assessment.
+ * @summary Ask Jacob a general evidence-preparation question
+ */
+export const askEvidenceJacobBodyQuestionMin = 5;
+export const askEvidenceJacobBodyQuestionMax = 1000;
+
+export const askEvidenceJacobBodyRequirementIdMax = 40;
+
+
+
+export const AskEvidenceJacobBody = zod.object({
+  "question": zod.string().min(askEvidenceJacobBodyQuestionMin).max(askEvidenceJacobBodyQuestionMax),
+  "track": zod.enum(['cmmc-l1', 'cmmc-l2', 'fedramp']),
+  "topicId": zod.enum(['scope', 'methods', 'documents', 'hashing', 'dfars', 'dodi', 'cloud', 'gaps', 'fedramp']),
+  "requirementId": zod.string().max(askEvidenceJacobBodyRequirementIdMax).optional(),
+  "publicQuestionConfirmed": zod.literal(true)
+})
+
+export const askEvidenceJacobResponseAnswerMax = 6000;
+
+export const askEvidenceJacobResponseGatherItemMax = 1500;
+
+export const askEvidenceJacobResponseGatherMax = 10;
+
+export const askEvidenceJacobResponseExamineMax = 2500;
+
+export const askEvidenceJacobResponseInterviewMax = 2500;
+
+export const askEvidenceJacobResponseTestMax = 2500;
+
+export const askEvidenceJacobResponseGapsItemMax = 1500;
+
+export const askEvidenceJacobResponseGapsMax = 10;
+
+export const askEvidenceJacobResponseSourceIdsItemMax = 60;
+
+export const askEvidenceJacobResponseSourceIdsMax = 20;
+
+
+
+export const AskEvidenceJacobResponse = zod.object({
+  "answer": zod.string().min(1).max(askEvidenceJacobResponseAnswerMax),
+  "gather": zod.array(zod.string().max(askEvidenceJacobResponseGatherItemMax)).max(askEvidenceJacobResponseGatherMax),
+  "examine": zod.string().max(askEvidenceJacobResponseExamineMax),
+  "interview": zod.string().max(askEvidenceJacobResponseInterviewMax),
+  "test": zod.string().max(askEvidenceJacobResponseTestMax),
+  "gaps": zod.array(zod.string().max(askEvidenceJacobResponseGapsItemMax)).min(1).max(askEvidenceJacobResponseGapsMax),
+  "sourceIds": zod.array(zod.string().max(askEvidenceJacobResponseSourceIdsItemMax)).min(1).max(askEvidenceJacobResponseSourceIdsMax),
+  "notice": zod.string(),
+  "generatedAt": zod.date(),
+  "assessmentDecision": zod.literal(false),
+  "evidenceRead": zod.literal(false),
+  "providerMode": zod.enum(['local', 'hosted'])
+})

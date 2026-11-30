@@ -49,6 +49,7 @@
     "@whop/sdk": "^0.0.42",
     "@workspace/admin-emails": "workspace:*",
     "@workspace/api-zod": "workspace:*",
+    "@workspace/cmmc-l2-practices": "workspace:*",
     "@workspace/cyber-overwatch": "workspace:*",
     "@workspace/db": "workspace:*",
     "@workspace/governance-documents": "workspace:*",
