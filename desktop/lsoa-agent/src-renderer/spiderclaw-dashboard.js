@@ -6,9 +6,9 @@
   const labels = { passed: "Passed", failed: "Failed", unknown: "Inconclusive", "not-checked": "Not checked", "not-applicable": "Not applicable" };
   const headlines = { observed: "Expected Hub response confirmed", failed: "Hub check failed", blocked: "Hub check could not start", unknown: "Hub health is inconclusive" };
   const unavailable = {
-    "not-configured": ["Feed not configured", "A compatible same-device Hub and a dedicated reader credential are required. The operator must separately provision SPIDERCLAW_OBSERVATION_READ_TOKEN in the Hub and Jacob's local configuration with the same value. There is no in-app field; do not paste credentials into chat. This read changes no settings or services."],
+    "not-configured": ["Feed not configured", "A compatible same-device Hub and a dedicated expiring reader credential are required. The operator must separately provision SPIDERCLAW_OBSERVATION_READ_TOKEN in the Hub and Jacob's local configuration, and bind its expiry and Hub ID on the Hub. Never use a node or relay credential or paste credentials into chat. This read changes no settings or services."],
     "access-denied": ["Read access denied", "Ask the operator to check the local reader configuration."],
-    "no-recent-check": ["No recent check", "Run the approved Hub check in SpiderClaw and read it again within 60 seconds."],
+    "no-recent-check": ["No recent check", "Run the existing full Hub health check through the approved local workflow, then read again within 60 seconds. Reading here does not run probes."],
   };
   let expiry;
   const show = (title, description, values) => {
@@ -35,7 +35,7 @@
       }
       const time = Date.parse(result.checkedAt), remaining = 60_000 - (Date.now() - time);
       if (!Number.isFinite(time) || remaining <= 0 || time > Date.now() + 5000) { stale(); return; }
-      show(headlines[result.status] ?? "Hub health is inconclusive", `Checked ${new Date(time).toLocaleString()}. This is not a signed receipt.`, result.signals);
+      show(headlines[result.status] ?? "Hub health is inconclusive", `Checked ${new Date(time).toLocaleString()}. Source: local SpiderClaw Hub check. Service-probe feeds do not test DNS, HTTP connection or TLS. This is not a signed receipt or a compliance determination.`, result.signals);
       expiry = setTimeout(stale, remaining);
     } catch {
       show("No result confirmed", "The read was denied or could not finish. This window did not run a check.");

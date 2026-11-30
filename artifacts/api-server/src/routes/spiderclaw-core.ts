@@ -13,6 +13,9 @@
  * Offline administrators may use the existing signed local session without
  * Clerk. Provider credentials, intake queues and relay actions are not public
  * bootstrap capabilities.
+ * Jacob's unsigned latest-Hub-check projection is in
+ * spiderclaw-hub-observation.ts, mounted before browser authentication in app.ts.
+ * It reads existing Hub health results; it does not use this pipeline's keys.
  */
 import { Router, type Request, type Response } from "express";
 import * as fs from "node:fs";

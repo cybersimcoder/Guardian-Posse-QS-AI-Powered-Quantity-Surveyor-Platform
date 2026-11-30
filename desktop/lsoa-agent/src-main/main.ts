@@ -1117,6 +1117,8 @@ function installIpcHandlers(): void {
       const generation = hubConfigGeneration.snapshot();
       const config = await readConfig();
       if (!config.hubEnabled) return { kind: "not-configured" };
+      if (config.spiderClawObservationReadToken &&
+          config.spiderClawObservationReadToken === config.spiderClawNodeCredential) return { kind: "not-configured" };
       const base = normalizeHubApiUrl(config.hubUrl);
       const result = await readSpiderClawObservation(base, config.spiderClawObservationReadToken);
       const latest = await readConfig();

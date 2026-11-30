@@ -8,6 +8,32 @@
 import * as zod from 'zod';
 
 
+/**
+ * Direct native loopback only. Dedicated expiring reader bearer bound to the configured local Hub. No queries or customer content. Unsigned, not compliance or execution authority.
+ * @summary Read the existing same-device Hub health snapshot without running probes
+ */
+export const getSpiderclawHubObservationResponseObservationCheckedAtRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$');
+
+
+export const GetSpiderclawHubObservationResponse = zod.object({
+  "source": zod.literal("spiderclaw"),
+  "signedReceipt": zod.literal(false),
+  "sourceDetail": zod.literal("existing-local-hub-health-service-probes"),
+  "deviceScope": zod.literal("same-device-hub-only"),
+  "maxAgeMs": zod.literal(60000),
+  "observation": zod.object({
+  "checkedAt": zod.string().regex(getSpiderclawHubObservationResponseObservationCheckedAtRegExp),
+  "status": zod.enum(['observed', 'failed', 'unknown', 'blocked']),
+  "signals": zod.object({
+  "dns": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "connection": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "tls": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "health": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked'])
+})
+}).nullable()
+})
+
+
 export const GetWhiteLabelDocumentsResponse = zod.object({
   "name": zod.string(),
   "accent": zod.string(),

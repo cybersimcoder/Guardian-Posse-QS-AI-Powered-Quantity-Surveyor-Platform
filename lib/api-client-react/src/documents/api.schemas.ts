@@ -5,6 +5,87 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type SpiderclawHubObservationObservationStatus = typeof SpiderclawHubObservationObservationStatus[keyof typeof SpiderclawHubObservationObservationStatus];
+
+
+export const SpiderclawHubObservationObservationStatus = {
+  observed: 'observed',
+  failed: 'failed',
+  unknown: 'unknown',
+  blocked: 'blocked',
+} as const;
+
+export type SpiderclawHubObservationObservationSignalsDns = typeof SpiderclawHubObservationObservationSignalsDns[keyof typeof SpiderclawHubObservationObservationSignalsDns];
+
+
+export const SpiderclawHubObservationObservationSignalsDns = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type SpiderclawHubObservationObservationSignalsConnection = typeof SpiderclawHubObservationObservationSignalsConnection[keyof typeof SpiderclawHubObservationObservationSignalsConnection];
+
+
+export const SpiderclawHubObservationObservationSignalsConnection = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type SpiderclawHubObservationObservationSignalsTls = typeof SpiderclawHubObservationObservationSignalsTls[keyof typeof SpiderclawHubObservationObservationSignalsTls];
+
+
+export const SpiderclawHubObservationObservationSignalsTls = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type SpiderclawHubObservationObservationSignalsHealth = typeof SpiderclawHubObservationObservationSignalsHealth[keyof typeof SpiderclawHubObservationObservationSignalsHealth];
+
+
+export const SpiderclawHubObservationObservationSignalsHealth = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type SpiderclawHubObservationObservationSignals = {
+  dns: SpiderclawHubObservationObservationSignalsDns;
+  connection: SpiderclawHubObservationObservationSignalsConnection;
+  tls: SpiderclawHubObservationObservationSignalsTls;
+  health: SpiderclawHubObservationObservationSignalsHealth;
+};
+
+/**
+ * @nullable
+ */
+export type SpiderclawHubObservationObservation = {
+  /** @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$ */
+  checkedAt: string;
+  status: SpiderclawHubObservationObservationStatus;
+  signals: SpiderclawHubObservationObservationSignals;
+} | null;
+
+export interface SpiderclawHubObservation {
+  source: 'spiderclaw';
+  signedReceipt: false;
+  sourceDetail: 'existing-local-hub-health-service-probes';
+  deviceScope: 'same-device-hub-only';
+  maxAgeMs: 60000;
+  /** @nullable */
+  observation: SpiderclawHubObservationObservation;
+}
+
 export interface NetworkJacobApproval {
   approved: true;
   /**

@@ -370,6 +370,7 @@ import type {
   SpiderClawOverwatchObservationEnvelope,
   SpiderClawOverwatchObserveInput,
   SpiderClawOverwatchPublicCatalog,
+  SpiderclawHubObservation,
   SpiderclawWorkspaceSettings,
   StaffedEmployeeArchive,
   StaffedEmployeeInput,
@@ -429,6 +430,84 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetSpiderclawHubObservationUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/latest-hub-check`
+}
+
+/**
+ * Direct native loopback only. Dedicated expiring reader bearer bound to the configured local Hub. No queries or customer content. Unsigned, not compliance or execution authority.
+ * @summary Read the existing same-device Hub health snapshot without running probes
+ */
+export const getSpiderclawHubObservation = async ( options?: Parameters<typeof customFetch>[1]): Promise<SpiderclawHubObservation> => {
+
+  return customFetch<SpiderclawHubObservation>(getGetSpiderclawHubObservationUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSpiderclawHubObservationQueryKey = () => {
+    return [
+    `/api/spiderclaw/overwatch/latest-hub-check`
+    ] as const;
+    }
+
+
+export const getGetSpiderclawHubObservationQueryOptions = <TData = Awaited<ReturnType<typeof getSpiderclawHubObservation>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawHubObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSpiderclawHubObservationQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSpiderclawHubObservation>>> = ({ signal }) => getSpiderclawHubObservation({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawHubObservation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSpiderclawHubObservationQueryResult = NonNullable<Awaited<ReturnType<typeof getSpiderclawHubObservation>>>
+export type GetSpiderclawHubObservationQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the existing same-device Hub health snapshot without running probes
+ */
+
+export function useGetSpiderclawHubObservation<TData = Awaited<ReturnType<typeof getSpiderclawHubObservation>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawHubObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSpiderclawHubObservationQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetWhiteLabelDocumentsUrl = () => {
 

@@ -11,6 +11,16 @@ Shared catalogue parity proves matching metadata, not signed node identity, curr
 
 **How to apply:** Distinguish local observations, catalogue parity, trusted identity, authorization, dispatched action, and independently verified effect. Treat failed, stale, truncated, or unclassified observations as gaps. Preserve outbound-only native networking rather than adding competing local listeners.
 
+Observation-feed development does not authorize native installation, installed
+service changes or credential provisioning; each needs separate operator approval.
+
+**Why:** The operator explicitly separated connecting Jacob's compatible feed
+from making changes on the installed Hub.
+
+**How to apply:** Use disposable compatible Hubs for source qualification.
+Report real-device activation as unperformed until separately authorized;
+never reuse enrollment, node or relay authority for observation reads.
+
 Supported enrolled Pis and Mac minis must automatically start their installed
 services and advertise discovery when powered on. Production governance and
 cybersecurity must support actual authorized changes, not monitoring alone.

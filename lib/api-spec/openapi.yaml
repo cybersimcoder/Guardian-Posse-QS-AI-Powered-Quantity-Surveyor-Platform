@@ -48,6 +48,27 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /spiderclaw/overwatch/latest-hub-check:
+    get:
+      operationId: getSpiderclawHubObservation
+      security: [{ HubObservationReader: [] }]
+      summary: Read the existing same-device Hub health snapshot without running probes
+      description: Direct native loopback only. Dedicated expiring reader bearer bound to the configured local Hub. No queries or customer content. Unsigned, not compliance or execution authority.
+      responses:
+        "200":
+          description: Allowlisted snapshot, or null when absent or at least sixty seconds old
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpiderclawHubObservation"
+        "401":
+          description: Missing, invalid or expired dedicated reader credential
+        "403":
+          description: Nonlocal, proxied or cross-scope request
+        "405":
+          description: Only GET is accepted
+        "503":
+          description: Native reader feed not configured
   /white-label-documents/state:
     $ref: './white-label-documents.yaml#/paths/state'
   /white-label-documents/command:
@@ -7106,6 +7127,10 @@ paths:
         "503": { description: Qualification or receipt retention unavailable }
 components:
   securitySchemes:
+    HubObservationReader:
+      type: http
+      scheme: bearer
+      bearerFormat: Dedicated expiring same-device observation reader
     BearerAuth:
       type: http
       scheme: bearer
@@ -7213,6 +7238,32 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    SpiderclawHubObservation:
+      type: object
+      additionalProperties: false
+      required: [source, signedReceipt, sourceDetail, deviceScope, maxAgeMs, observation]
+      properties:
+        source: { type: string, const: spiderclaw }
+        signedReceipt: { type: boolean, const: false }
+        sourceDetail: { type: string, const: existing-local-hub-health-service-probes }
+        deviceScope: { type: string, const: same-device-hub-only }
+        maxAgeMs: { type: integer, const: 60000 }
+        observation:
+          type: [object, "null"]
+          additionalProperties: false
+          required: [checkedAt, status, signals]
+          properties:
+            checkedAt: { type: string, pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$' }
+            status: { type: string, enum: [observed, failed, unknown, blocked] }
+            signals:
+              type: object
+              additionalProperties: false
+              required: [dns, connection, tls, health]
+              properties:
+                dns: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }
+                connection: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }
+                tls: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }
+                health: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }
     NetworkJacobApproval:
       type: object
       additionalProperties: false
