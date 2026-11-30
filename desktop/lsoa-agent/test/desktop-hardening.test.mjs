@@ -125,7 +125,7 @@ async function loadDesktop(home) {
   const adapter = {
     app: { getPath: () => home, requestSingleInstanceLock: () => false, quit() {} },
     ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) },
-    dialog: { showMessageBox: async () => ({ response: 1 }) },
+    dialog: { showMessageBox: async () => ({ response: 1 }), showErrorBox: () => {} },
     safeStorage: { isEncryptionAvailable: () => true, getSelectedStorageBackend: () => "fixture-only",
       encryptString: value => Buffer.from(value), decryptString: value => value.toString() },
   };

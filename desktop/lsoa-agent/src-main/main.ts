@@ -45,7 +45,7 @@ import { listLocalModels, checkLocalManifest, normalizeDigest, type InstalledMod
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
-const DEFAULT_MODEL = "llama3.2";
+const DEFAULT_MODEL = "llama3.1:8b";
 const DEFAULT_HUB_URL = "";
 const REQUEST_TIMEOUT_MS = 10_000;
 const CHAT_TIMEOUT_MS = 5 * 60 * 1000;
@@ -1578,6 +1578,7 @@ async function createWindow(): Promise<void> {
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
+  dialog.showErrorBox("Jacob is already open", "Another Jacob session holds this account's lock. Quit it from the menu bar or Dock, then reopen. If none is open, the lock is left over from a crash; restart this computer or sign out and in, then try again.");
   app.quit();
 } else {
   let quittingAfterTraining = false;

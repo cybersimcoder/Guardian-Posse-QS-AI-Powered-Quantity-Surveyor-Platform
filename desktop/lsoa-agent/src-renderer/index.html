@@ -188,7 +188,7 @@
           <div><p class="eyebrow">SPIDERCLAW · READ ONLY</p><h2 id="spiderclaw-network-heading">Latest network observation</h2></div>
           <div class="evidence-actions">
             <button id="spiderclaw-latest" class="secondary-button" type="button" disabled>Read latest Hub check</button>
-            <button id="spiderclaw-open" class="secondary-button" type="button" hidden>Open SpiderClaw dashboard</button>
+            <button id="spiderclaw-open" data-spiderclaw-open class="secondary-button" type="button" hidden>Open SpiderClaw dashboard</button>
           </div>
         </div>
         <p id="spiderclaw-open-status" class="form-message" role="status"></p>
@@ -314,11 +314,12 @@
           <button id="nucleus-save" class="secondary-button" type="button">Save local endpoints</button>
           <button id="nucleus-connect" class="secondary-button" type="button">Connect to local Hub</button>
         </div>
-        <label for="nucleus-text" class="nucleus-label">Point text (will be staged, not sent)</label>
+        <p class="overwatch-note"><strong>Upload your network diagram</strong> or paste notes, and Jacob will stage them for your asset inventory or SSP work. Nothing leaves this computer until you approve sending it to your local Hub.</p>
+        <label for="nucleus-text" class="nucleus-label">Or paste text (staged, not sent)</label>
         <textarea id="nucleus-text" rows="3" placeholder="Paste operator-approved text"></textarea>
         <div class="overwatch-actions">
           <button id="nucleus-point-text" class="secondary-button" type="button">Stage text</button>
-          <button id="nucleus-point-file" class="secondary-button" type="button">Choose file to stage</button>
+          <button id="nucleus-point-file" class="secondary-button" type="button">Upload network diagram or file</button>
         </div>
         <p id="nucleus-staged" class="overwatch-note">Nothing staged.</p>
         <div class="overwatch-actions">
@@ -334,7 +335,9 @@
           <div>
             <h3>Review in local GUI</h3>
             <p class="overwatch-note">Opens fixed views only. Journal verification checks local metadata hash linkage, not issuer signatures or receiver admission. Receiver accepted: no. Production ready: no.</p>
+            <p id="nucleus-view-note" class="overwatch-note"></p>
             <div class="overwatch-actions">
+              <button id="spiderclaw-open-governance" data-spiderclaw-open class="secondary-button" type="button" hidden>Open SpiderClaw dashboard</button>
               <button class="secondary-button" type="button" data-nucleus-view="gp_rtos">GP_RTOS proof</button>
               <button class="secondary-button" type="button" data-nucleus-view="pcm">PCM</button>
               <button class="secondary-button" type="button" data-nucleus-view="verigate">VeriGate</button>
