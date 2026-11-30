@@ -19,6 +19,16 @@ persona and actual device readiness, inference availability, execution
 permissions, assessor credentials, or compliance evidence. Do not let character
 copy imply capabilities that the underlying page does not provide.
 
+Where an icon represents Jacob, use the approved Jacob character rather than a
+letter-J tile or generic assistant icon, including shared mobile and desktop
+navigation and application identity assets.
+
+**Why:** The user explicitly requested the character everywhere Jacob has an
+icon, highlighting the mobile header's letter tile as the example.
+
+**How to apply:** Reuse the approved artwork with appropriate sizing and contrast;
+preserve unrelated functional icons and customer or partner logos.
+
 The native application's nuclear-workwear Jacob uses yellow/gold colors and a
 Guardian Posse vest while preserving the same approved character identity.
 The operator also explicitly selected the uploaded yellow-and-navy workwear
