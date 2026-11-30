@@ -13,6 +13,18 @@ that will never load and hide its useful failure behind a test timeout.
 an all-tests-finished process-exit option can expose failures obscured by handles,
 but does not establish GUI or physical-platform acceptance.
 
+File-ordered Node test output can stop before a stalled worker while later
+workers have already completed. Isolate the next file under an external deadline
+before attributing the hang to the last printed assertion.
+
+**Why:** A rejected native startup left a fixture waiting for `loadFile` and
+holding its HTTP listener open; the aggregate output hid the useful startup
+failure until the worker was isolated.
+**How to apply:** Route the original startup rejection into the fixture's bounded
+readiness wait, register resource cleanup when resources are acquired, and prove
+natural process exit. Keep unknown native actions fail-closed; correct a missing
+governance classification rather than bypassing registration in the test.
+
 Recheck the host's listener inspector directly before diagnosing product
 lifecycle failures. The workspace-provided Linux `lsof` has been observed
 aborting with allocator corruption even for an unused-port query.
