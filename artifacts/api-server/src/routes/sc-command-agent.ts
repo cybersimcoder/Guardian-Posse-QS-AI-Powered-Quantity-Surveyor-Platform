@@ -5,7 +5,7 @@
  */
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { execFile as nodeExecFile } from "node:child_process";
-import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import os from "node:os";
 import cyberOverwatch from "@workspace/cyber-overwatch";
@@ -72,15 +72,99 @@ router.get("/native/overwatch/catalog", (_req, res) => {
 
 let hubHealthInProgress = false;
 let lastHubCheck: Awaited<ReturnType<typeof cyberOverwatch.checkConfiguredHub>> | null = null;
-router.get("/overwatch/latest-hub-check", requireLocalOverwatchActivation, (req, res) => {
+const observerSha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+const observerTable = `CREATE TABLE IF NOT EXISTS spiderclaw_observer_pairing (
+  id SMALLINT PRIMARY KEY CHECK (id = 1),
+  credential_hash TEXT NOT NULL,
+  paired_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+)`;
+
+function loopbackBrowserFreeRequest(req: Request, res: Response): boolean {
+  res.setHeader("Cache-Control", "no-store");
+  if (!/^(?:127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/.test(req.get("Host") ?? "")) {
+    res.status(403).json({ error: "loopback_host_required" });
+    return false;
+  }
+  if (req.get("Origin") || req.get("X-SpiderClaw-Pairing") !== "jacob") {
+    res.status(403).json({ error: "desktop_app_pairing_required" });
+    return false;
+  }
+  if (Object.keys(req.query).length || (req.body !== undefined && (!isRecord(req.body) || Object.keys(req.body).length))) {
+    res.status(400).json({ error: "pairing_does_not_accept_parameters" });
+    return false;
+  }
+  return true;
+}
+
+// One read-only observation reader may be paired per Hub. The credential is
+// returned once and only its hash is kept. The first local caller wins, so the
+// operator must pair before untrusted local programs run; revoke needs the
+// credential itself, or the operator can delete the single row.
+router.post("/overwatch/observer/pair", requireLocalOverwatchActivation, async (req, res) => {
+  if (!loopbackBrowserFreeRequest(req, res)) return;
+  try {
+    await pool.query(observerTable);
+    const credential = randomBytes(32).toString("base64url");
+    const inserted = await pool.query(
+      "INSERT INTO spiderclaw_observer_pairing (id, credential_hash) VALUES (1, $1) ON CONFLICT (id) DO NOTHING RETURNING id",
+      [observerSha256(credential)],
+    );
+    if (!inserted.rows[0]) {
+      res.status(409).json({ error: "observer_already_paired" });
+      return;
+    }
+    res.status(201).json({ credential, credentialType: "observation-reader" });
+  } catch {
+    res.status(503).json({ error: "observer_pairing_unavailable" });
+  }
+});
+
+router.delete("/overwatch/observer/pair", requireLocalOverwatchActivation, async (req, res) => {
+  if (!loopbackBrowserFreeRequest(req, res)) return;
+  const token = req.get("Authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
+  if (!token) {
+    res.status(401).json({ error: "observation_reader_required" });
+    return;
+  }
+  try {
+    await pool.query(observerTable);
+    const removed = await pool.query(
+      "DELETE FROM spiderclaw_observer_pairing WHERE id = 1 AND credential_hash = $1 RETURNING id",
+      [observerSha256(token)],
+    );
+    if (!removed.rows[0]) {
+      res.status(401).json({ error: "observation_reader_required" });
+      return;
+    }
+    res.status(204).end();
+  } catch {
+    res.status(503).json({ error: "observer_pairing_unavailable" });
+  }
+});
+
+async function observationReaderAllowed(token: string | undefined): Promise<boolean> {
+  if (!token) return false;
+  const expected = process.env.SPIDERCLAW_OBSERVATION_READ_TOKEN ?? "";
+  if (/^[A-Za-z0-9_-]{43}$/.test(expected) && timingSafeEqual(Buffer.from(expected), Buffer.from(token))) return true;
+  try {
+    await pool.query(observerTable);
+    const row = await pool.query("SELECT credential_hash FROM spiderclaw_observer_pairing WHERE id = 1");
+    const hash = row.rows[0]?.credential_hash as string | undefined;
+    return !!hash && /^[a-f0-9]{64}$/.test(hash)
+      && timingSafeEqual(Buffer.from(hash), Buffer.from(observerSha256(token)));
+  } catch {
+    return false;
+  }
+}
+
+router.get("/overwatch/latest-hub-check", requireLocalOverwatchActivation, async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   if (!/^(?:127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/.test(req.get("Host") ?? "")) {
     res.status(403).json({ error: "loopback_host_required" });
     return;
   }
-  const expected = process.env.SPIDERCLAW_OBSERVATION_READ_TOKEN ?? "";
   const token = req.get("Authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
-  if (!/^[A-Za-z0-9_-]{43}$/.test(expected) || !token || !timingSafeEqual(Buffer.from(expected), Buffer.from(token))) {
+  if (!(await observationReaderAllowed(token))) {
     res.status(401).json({ error: "observation_reader_required" });
     return;
   }

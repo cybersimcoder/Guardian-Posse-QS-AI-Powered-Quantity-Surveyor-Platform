@@ -1083,6 +1083,42 @@ async function refreshHubConnection(): Promise<void> {
   }
 }
 
+async function pairSpiderClawReader(disconnect: boolean) {
+  const config = await readConfig();
+  if (!config.hubEnabled) return { kind: "hub-not-connected" } as const;
+  let url: URL;
+  try { url = new URL(normalizeHubApiUrl(config.hubUrl)); } catch { return { kind: "hub-not-connected" } as const; }
+  if (url.protocol !== "http:" || !["127.0.0.1", "[::1]"].includes(url.hostname) || url.pathname !== "/api") {
+    return { kind: "hub-not-local" } as const;
+  }
+  url.pathname = "/api/spiderclaw/overwatch/observer/pair";
+  const headers: Record<string, string> = { "X-SpiderClaw-Pairing": "jacob" };
+  if (disconnect) {
+    if (!config.spiderClawObservationReadToken) return { kind: "disconnected" } as const;
+    headers.Authorization = `Bearer ${config.spiderClawObservationReadToken}`;
+  }
+  try {
+    const response = await fetch(url, { method: disconnect ? "DELETE" : "POST", headers, redirect: "error", signal: AbortSignal.timeout(5000) });
+    if (disconnect) {
+      if (response.status === 204 || response.status === 401) {
+        await writeConfigValue("SPIDERCLAW_OBSERVATION_READ_TOKEN", "");
+        return { kind: "disconnected" } as const;
+      }
+      return { kind: "unavailable" } as const;
+    }
+    if (response.status === 409) return { kind: "already-paired" } as const;
+    if (response.status === 503 || response.status === 404) return { kind: "hub-not-ready" } as const;
+    if (response.status !== 201) return { kind: "unavailable" } as const;
+    const body = await response.json() as { credential?: unknown; credentialType?: unknown };
+    if (typeof body.credential !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(body.credential)
+      || body.credentialType !== "observation-reader") return { kind: "unavailable" } as const;
+    await writeConfigValue("SPIDERCLAW_OBSERVATION_READ_TOKEN", body.credential);
+    return { kind: "connected" } as const;
+  } catch {
+    return { kind: "unavailable" } as const;
+  }
+}
+
 async function enrollSpiderClaw(payload: unknown) {
   if (getTrainingStatus().phase === "running") throw new Error("Hub enrollment is paused during model training.");
   const value = payload as { ticket?: unknown; nodeId?: unknown };
@@ -1402,6 +1438,18 @@ function installIpcHandlers(): void {
   });
   ipc.handle("agent:hub:connect", () => connectHub());
   ipc.handle("agent:hub:disconnect", () => disconnectHub());
+  ipc.handle("agent:spiderclaw:pair-reader", (event, ...args: unknown[]) => {
+    if (event.sender !== mainWindow?.webContents || event.senderFrame !== event.sender.mainFrame || args.length) {
+      throw new Error("Only Jacob\u2019s main window can connect SpiderClaw.");
+    }
+    return pairSpiderClawReader(false);
+  });
+  ipc.handle("agent:spiderclaw:unpair-reader", (event, ...args: unknown[]) => {
+    if (event.sender !== mainWindow?.webContents || event.senderFrame !== event.sender.mainFrame || args.length) {
+      throw new Error("Only Jacob\u2019s main window can disconnect SpiderClaw.");
+    }
+    return pairSpiderClawReader(true);
+  });
   ipc.handle("agent:spiderclaw:enroll", (_event, payload: unknown) => enrollSpiderClaw(payload));
   ipc.handle("agent:overwatch:catalog", (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Overwatch catalog does not accept request data.");
