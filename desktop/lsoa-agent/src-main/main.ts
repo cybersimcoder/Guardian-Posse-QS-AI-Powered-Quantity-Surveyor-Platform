@@ -1119,6 +1119,46 @@ async function pairSpiderClawReader(disconnect: boolean) {
   }
 }
 
+const PI_SIGNIN_PARTITION = "persist:jacob-hub-signin";
+let piSignInWindow: BrowserWindow | null = null;
+
+function piSession() { return session.fromPartition(PI_SIGNIN_PARTITION); }
+
+async function openPiSignIn() {
+  const endpoint = await piHubEndpoint("telemetry/nodes");
+  if (!endpoint) return { kind: "hub-not-connected" } as const;
+  if (endpoint.url.protocol !== "https:") return { kind: "not-needed" } as const;
+  if (piSignInWindow && !piSignInWindow.isDestroyed()) {
+    piSignInWindow.focus();
+    return { kind: "opened", host: endpoint.host } as const;
+  }
+  const window = new BrowserWindow({
+    parent: mainWindow ?? undefined, title: `Sign in · ${endpoint.host}`, backgroundColor: "#0b0d10",
+    width: 520, height: 720, show: false,
+    webPreferences: { partition: PI_SIGNIN_PARTITION, contextIsolation: true, nodeIntegration: false,
+      sandbox: true, webviewTag: false, allowRunningInsecureContent: false },
+  });
+  piSignInWindow = window;
+  const httpsOnly = (url: string) => { try { return new URL(url).protocol === "https:"; } catch { return false; } };
+  window.webContents.setWindowOpenHandler(({ url }) => ({ action: httpsOnly(url) ? "allow" : "deny" }));
+  window.webContents.on("will-navigate", (event, url) => { if (!httpsOnly(url)) event.preventDefault(); });
+  window.on("closed", () => { piSignInWindow = null; });
+  try {
+    await window.loadURL(`https://${endpoint.host}/`);
+    if (!window.isDestroyed()) window.show();
+  } catch {
+    if (!window.isDestroyed()) window.destroy();
+    return { kind: "unavailable", host: endpoint.host } as const;
+  }
+  return { kind: "opened", host: endpoint.host } as const;
+}
+
+async function signOutPis() {
+  piSignInWindow?.close();
+  await piSession().clearStorageData();
+  return { kind: "signed-out" } as const;
+}
+
 async function piHubEndpoint(path: string): Promise<{ url: URL; host: string; local: boolean } | null> {
   const config = await readConfig();
   if (!config.hubEnabled) return null;
@@ -1134,7 +1174,7 @@ async function readPiRoster() {
   const endpoint = await piHubEndpoint("telemetry/nodes");
   if (!endpoint) return { kind: "hub-not-connected" } as const;
   try {
-    const response = await fetch(endpoint.url, { redirect: "error", signal: AbortSignal.timeout(6000) });
+    const response = await piSession().fetch(endpoint.url.toString(), { redirect: "error", signal: AbortSignal.timeout(6000) });
     if (response.status === 401 || response.status === 403) {
       return { kind: "sign-in-needed", host: endpoint.host, local: endpoint.local } as const;
     }
@@ -1163,7 +1203,7 @@ async function createPiSetupCode() {
   if (!endpoint) return { kind: "hub-not-connected" } as const;
   const nodeId = `pi-${crypto.randomBytes(4).toString("hex")}`;
   try {
-    const response = await fetch(endpoint.url, {
+    const response = await piSession().fetch(endpoint.url.toString(), {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
       headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nodeId }),
     });
@@ -1519,6 +1559,18 @@ function installIpcHandlers(): void {
       throw new Error("Only Jacob\u2019s main window can read the Pi list.");
     }
     return readPiRoster();
+  });
+  ipc.handle("agent:pis:sign-in", (event, ...args: unknown[]) => {
+    if (event.sender !== mainWindow?.webContents || event.senderFrame !== event.sender.mainFrame || args.length) {
+      throw new Error("Only Jacob\u2019s main window can open Hub sign-in.");
+    }
+    return openPiSignIn();
+  });
+  ipc.handle("agent:pis:sign-out", (event, ...args: unknown[]) => {
+    if (event.sender !== mainWindow?.webContents || event.senderFrame !== event.sender.mainFrame || args.length) {
+      throw new Error("Only Jacob\u2019s main window can sign out of the Hub.");
+    }
+    return signOutPis();
   });
   ipc.handle("agent:pis:setup-code", (event, ...args: unknown[]) => {
     if (event.sender !== mainWindow?.webContents || event.senderFrame !== event.sender.mainFrame || args.length) {

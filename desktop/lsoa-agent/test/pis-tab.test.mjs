@@ -70,10 +70,12 @@ test("problems read as plain sentences, not status codes", async () => {
   const window = { lsoaAgent: { getPiRoster: async () => ({ kind: "sign-in-needed", host: "guardianposse.com", local: false }), createPiSetupCode: async () => ({ kind: "unavailable", host: "127.0.0.1:8080", local: true }) } };
   vm.runInNewContext(read("pis.js"), { window, document, navigator: {}, setInterval: () => 1, clearInterval() {}, Date });
   await window.refreshPis();
+  assert.equal(document.getElementById("pis-signin").hidden, false);
   assert.match(document.getElementById("pis-note").textContent, /Sign in to the cloud \(guardianposse\.com\)/);
   document.getElementById("pis-get-code").listeners.click();
   await flush();
   const message = document.getElementById("pis-error").textContent;
   assert.match(message, /couldn’t reach your Hub on this computer/);
   assert.doesNotMatch(message, /\b(401|403|HTTP)\b/);
+  assert.equal(document.getElementById("pis-signin").hidden, false);
 });

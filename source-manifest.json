@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "9dc1e5347b3f4d20f2477d68d332446444f3f250",
+  "workspaceCommit": "f36df16a23473e695b0b61d1f775efe4a43551b8",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "61b1e17f70bee028ea2b735a73520ed0d7a9cc6c1ff7330bb101f9493b29b4e7",
+  "inventorySha256": "0e15490a7a57edbef35daf7997fd004b30aa4bf867ddbd6b71d2e50037c9104e",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40103,8 +40103,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/main.ts",
       "mode": "100644",
-      "bytes": 80992,
-      "sha256": "11695907ab03a6f60d0b93d4cf76b2b0f09850e9501cbf3fea7a11092cd066a0"
+      "bytes": 83434,
+      "sha256": "0220b63a35a7fa97f7fca6a90aad0d16ced76fadf6e00531bcf10d380113cb66"
     },
     {
       "path": "desktop/lsoa-agent/src-main/model-approval.ts",
@@ -40139,8 +40139,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/preload.ts",
       "mode": "100644",
-      "bytes": 5473,
-      "sha256": "d2ff4e62afd8ef5e4a201faa916aea0538fe3bef1ead071307987b83885dabc6"
+      "bytes": 5598,
+      "sha256": "9c3adf37f15bccf8f65d9a76514d24abaa490dbeaf7d84382f750ab32d78ef6a"
     },
     {
       "path": "desktop/lsoa-agent/src-main/receipt-chain.ts",
@@ -40181,8 +40181,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/skill-native.ts",
       "mode": "100644",
-      "bytes": 10723,
-      "sha256": "d6e39c371c4e47d5527490d15aba68b3b5606041261a65239010afc747578675"
+      "bytes": 10849,
+      "sha256": "5abe01f8a3c4e5640852a6fa2882f035abc27e365b4670d4c1c65d26ad278b11"
     },
     {
       "path": "desktop/lsoa-agent/src-main/spiderclaw-dashboard-preload.ts",
@@ -40241,14 +40241,20 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/index.html",
       "mode": "100644",
-      "bytes": 40088,
-      "sha256": "14d5070762f03324ea9d7bdbb16187151db692c8b38ce889ca7b85f4be6af830"
+      "bytes": 40289,
+      "sha256": "b43d33057a996803fea2eb4ea736276d1f3a67862e7db366cc206cea8aeb9f1b"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/onboarding.js",
       "mode": "100644",
       "bytes": 1568,
       "sha256": "7e251c8fd7fa9846bc679d4ee65713f19839aa0adb2dc4877bbd88f0fea37445"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/pis.js",
+      "mode": "100644",
+      "bytes": 5990,
+      "sha256": "16c54a411d212b88d2ac3da4c9d79ddb643a764118ad9271d1c9f4b6e23573a9"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/spiderclaw-dashboard.css",
@@ -40387,6 +40393,12 @@
       "mode": "100644",
       "bytes": 12512,
       "sha256": "15a7b29355bf7265e79ba874ece2e89ee2245227b84e01d7d843836077a0f206"
+    },
+    {
+      "path": "desktop/lsoa-agent/test/pis-tab.test.mjs",
+      "mode": "100644",
+      "bytes": 4010,
+      "sha256": "ac226c16fce8b25ec74bb6e4b5a7c716ad3e9714b7c92dc34cbda23a0e1cc705"
     },
     {
       "path": "desktop/lsoa-agent/test/receipt-sync.test.mjs",

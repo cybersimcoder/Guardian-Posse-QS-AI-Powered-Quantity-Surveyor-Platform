@@ -21,10 +21,11 @@
     return result.local ? "your Hub on this computer" : `the cloud (${result.host})`;
   }
 
-  function showError(message) {
+  function showError(message, signIn = false) {
     const el = $("pis-error");
     el.textContent = message || "";
     el.hidden = !message;
+    $("pis-signin-wizard").hidden = !message || !signIn;
   }
 
   function problem(result) {
@@ -37,6 +38,7 @@
     const list = $("pis-list");
     list.replaceChildren();
     const note = $("pis-note");
+    $("pis-signin").hidden = result.kind !== "sign-in-needed";
     if (result.kind !== "ok") {
       $("pis-count").textContent = "Not available";
       $("pis-count").className = "chip amber";
@@ -108,7 +110,7 @@
     try {
       const result = await api.createPiSetupCode();
       if (result.kind !== "ready") {
-        showError(problem(result));
+        showError(problem(result), result.kind === "sign-in-needed");
         $("pis-get-code").disabled = false;
         return;
       }
@@ -131,6 +133,19 @@
       busy = false;
     }
   }
+
+  async function signIn() {
+    try {
+      const result = await api.openPiSignIn();
+      if (result.kind === "opened") {
+        $("pis-note").textContent = `Sign in to ${result.host} in the window that just opened. Jacob updates here when you’re done.`;
+      } else showError(problem(result));
+    } catch {
+      showError("Jacob couldn’t open the sign-in window. Try again.");
+    }
+  }
+  $("pis-signin").addEventListener("click", () => void signIn());
+  $("pis-signin-wizard").addEventListener("click", () => void signIn());
 
   $("pis-add").addEventListener("click", () => {
     $("pis-wizard").hidden = false;
