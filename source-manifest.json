@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "60a768db45ab794bd3255773e6b65c9b1ef7c76b",
+  "workspaceCommit": "69b166262ee9c5c193a861328f402ddf30a093d2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "efeca2967f64abc81e45edf028b798e9e17ff44d460462c16e16a283336af7ee",
+  "inventorySha256": "190e309a54f7c918d770312905768610da715781a4ed3ded638d5c3966f2ae7d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -48125,20 +48125,20 @@
     {
       "path": "lib/nucleus-sdk/src/telemetryMirror.ts",
       "mode": "100644",
-      "bytes": 14116,
-      "sha256": "c78b431f040c30269db04f63aa1338092b85801f586203a0836fb751d0898eb9"
+      "bytes": 14194,
+      "sha256": "5359ad7a721f9886316f6e99ec0fdaf346294f027703c97b866a68ec2686db5c"
     },
     {
       "path": "lib/nucleus-sdk/src/telemetryMirrorFiles.test.ts",
       "mode": "100644",
-      "bytes": 2196,
-      "sha256": "cc3b0f3e063866946d042d04782b09e037f7ecff955552e7d6e635c5ad2c74b0"
+      "bytes": 3884,
+      "sha256": "d1b23016becabca2ad23942967e280d7ceeb8a139203e4f113d183541166e27d"
     },
     {
       "path": "lib/nucleus-sdk/src/telemetryMirrorFiles.ts",
       "mode": "100644",
-      "bytes": 4619,
-      "sha256": "f992d856572bd7817fab513df5fcb11aa545f5d49ca921c154de0bd9286b4e5d"
+      "bytes": 5146,
+      "sha256": "0463097f5b19e32183ba92a4b9c0c423b089dab1bbfd90e7889d48ceefc1f9d6"
     },
     {
       "path": "lib/nucleus-sdk/src/telemetryMirrorQualification.test.ts",
