@@ -4,7 +4,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { FileOfflineEventQueueStore } from "./offlineEventQueue.js";
 import { TelemetryMirror, mirrorDestination, type MirrorIdentity, type TelemetryMirrorConfig } from "./telemetryMirror.js";
 
-type Metadata = { version: 1; destination: string; nodeId: string; credentialId: string; journalDirectory: string; maxEvents: number };
+type Metadata = { version: 1; destination: string; nodeId: string; credentialId: string; journalDirectory: string; maxEvents: number; startSequence?: Record<"heartbeat" | "receipt", number> };
 
 function privatePath(file: string, directory = false, maxBytes = 65536): void {
   const stat = lstatSync(file);
@@ -17,13 +17,17 @@ function privatePath(file: string, directory = false, maxBytes = 65536): void {
 function metadata(file: string, identity: MirrorIdentity): Metadata {
   privatePath(file);
   const value = JSON.parse(readFileSync(file, "utf8"));
-  const allowed = ["version", "destination", "nodeId", "credentialId", "journalDirectory", "maxEvents"];
+  const allowed = ["version", "destination", "nodeId", "credentialId", "journalDirectory", "maxEvents", "startSequence"];
   if (!value || Object.keys(value).some(key => !allowed.includes(key)) || value.version !== 1 ||
       value.nodeId !== identity.nodeId || value.credentialId !== identity.credentialId ||
       typeof value.journalDirectory !== "string" || !isAbsolute(value.journalDirectory) ||
       resolve(value.journalDirectory) !== value.journalDirectory ||
       !Number.isSafeInteger(value.maxEvents ?? 1000) || (value.maxEvents ?? 1000) < 1 || (value.maxEvents ?? 1000) > 10000)
     throw Error("Mirror metadata must bind the existing node/credential to a new absolute journal directory");
+  const start = value.startSequence;
+  if (start !== undefined && (!start || typeof start !== "object" || Object.keys(start).some(key => !["heartbeat", "receipt"].includes(key)) ||
+      !Number.isSafeInteger(start.heartbeat ?? 0) || !Number.isSafeInteger(start.receipt ?? 0) || (start.heartbeat ?? 0) < 0 || (start.receipt ?? 0) < 0))
+    throw Error("Mirror startSequence must hold non-negative integer heartbeat/receipt counters");
   const parent = dirname(value.journalDirectory);
   privatePath(parent, true);
   if (realpathSync(parent) !== parent) throw Error("Mirror parent directory may not be redirected through a symlink");
@@ -66,7 +70,7 @@ export async function prepareTelemetryMirror(file: string, identity: MirrorIdent
     try { writeFileSync(fd, `${key.toString("hex")}\n`); fsyncSync(fd); } finally { closeSync(fd); }
     const mirror = new TelemetryMirror({ destination: meta.destination, key,
       store: new FileOfflineEventQueueStore(join(meta.journalDirectory, "events.enc")), maxEvents: meta.maxEvents }, identity);
-    await mirror.initialize();
+    await mirror.initialize(meta.startSequence);
   } finally { release(); }
 }
 
