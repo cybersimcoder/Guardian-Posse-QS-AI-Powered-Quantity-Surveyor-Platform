@@ -1,7 +1,31 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.9 · **Issued:** 2026-11-12
+**Document:** GP-OPS-001 · **Revision:** 2.2 · **Issued:** 2026-11-29
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
+
+## Where to find the complete manual
+
+This Markdown is the controlled assembly source, not the complete offline export.
+With the reviewed toolchain and matching approved dependencies already available,
+the maintainer generates the complete HTML from the full repository root:
+
+```sh
+pnpm --filter @guardian-posse/nucleus-sdk run build
+python3 scripts/offline/build-operator-manual.py
+```
+
+The SDK must be compiled first because the manual embeds hashes of compiled
+helpers. Do not copy `dist` from another checkout or use stale output. Missing
+dependencies are a stop, not permission for unreviewed package installation.
+Compilation does not start Nucleus, initialize keys or operate services.
+
+Open or save
+`generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html`.
+It includes the installation engineering reference, daily SOPs, work instructions
+and linked contents. The builder displays instructions; it does not execute them.
+Retain the complete HTML with the approved source/release for disconnected use.
+This documentation-only change does not add the separate workspace's public
+manual-download integration or new installation-page buttons.
 
 ## Start here — one manual, three levels
 
@@ -56,7 +80,22 @@ in this manual do not grant installation, database, stop/start or cutover author
 
 ## I-00. Pick the installation test and verify the input
 
-**Readiness snapshot — 2026-11-19:** the
+**Documentation comparison baseline — 2026-11-29:**
+canonical `master` at
+[`60a768db45ab794bd3255773e6b65c9b1ef7c76b`](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/commit/60a768db45ab794bd3255773e6b65c9b1ef7c76b)
+includes the merged Jacob changes from PRs 155 and 156. That hash identifies
+the source reviewed for this documentation reconciliation; it is **not an
+approved installation pin** or evidence that a Mac contains those changes.
+Recheck live source and its exact applicable check results at I-02.
+
+Canonical retained-state installer refusal, opt-in role-specific telemetry
+configuration, and the existing native-runtime/audit/CM work instructions are
+preserved. A separate workspace has additional QuickStart, platform-controller
+and public-download changes; those implementations are not imported by this PR.
+Do not assume either source tree's instructions prove feature parity with the
+other tree or with the installed Mac.
+
+**Historical readiness snapshot — 2026-11-19:** the
 [canonical `master` commit reviewed for this handoff](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/commit/c65b42c8301ca8180a6ede61eb4d5e9f44d72b49)
 had passing GitHub checks and Vercel status. Recheck the live commit at I-02.
 This is source evidence, not an approved installer or a target result.
@@ -67,12 +106,13 @@ This is source evidence, not an approved installer or a target result.
 | Source-based commissioning rehearsal | Only on a separately approved clean Apple Silicon test Mac, follow I-01 through I-05, then I-07 through I-13. Skip I-06 on a fresh target. For strict offline, use I-05's same-target preparation and reverify the source pin before I-07. | No approved exact commit or target, missing offline prerequisites, or existing Hub state. Do not use the fresh path to migrate a working Mac. |
 | Signed package installation test | **BLOCKED — no verified installer download for this handoff.** Obtain the exact package link from the approved release custodian, the independently trusted checksum and signer reference, and the test target approval. Verify the package, notarization staple, and Gatekeeper decision using [the exact final-package validation instructions](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/blob/c65b42c8301ca8180a6ede61eb4d5e9f44d72b49/scripts/offline/core-release/PACKAGING.md#exact-final-package-validation) before opening it. | Missing package, trust input, or a failed verification. Do not substitute a preview, an unsigned build, or unrelated release assets. |
 
-The packaging work is still in the open draft stack beginning with
+Historical packaging review references begin with
 [PR119](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/119).
 Review [native packaging inputs (PR124)](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/124),
 [first-launch preflight (PR125)](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/125),
 and [layout checks (PR126)](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/126)
-as source changes only. Do not use these branches as the production install source.
+as source changes only. These links do not establish their current review state
+or supply an approved installer. Do not use these branches as the production install source.
 The current AppKit package design places a launcher in `/Applications`; it does
 not provision or enroll a fresh Hub. A successful package install and a clean-Hub
 commissioning pass are separate results.
@@ -148,6 +188,51 @@ directly from the maintained source-staging procedure; it does not run an instal
 Require `SOURCE_PIN_VERIFIED` with the approved commit. Failure is a stop;
 a retained directory is not success. Record the verified root and source identity.
 
+### I-03a. Set the coordinates in Mac Terminal
+
+These are non-secret shell variables, not files or directories. No `etc`
+directory, `sudo`, Replit environment setting or edit to `.env.offline` is needed.
+Use **Terminal on the Mac**, as the normal installation operator, and keep that
+same Terminal session open. The source-staging child process does not set these
+variables in its parent shell.
+
+| Variable | Value to supply |
+|---|---|
+| `GP_SOURCE_ROOT` | Actual absolute path to the separately staged and verified **new** full Git checkout. |
+| `GP_APPROVED_COMMIT` | Independently reviewed and approved full 40-character source commit. Reading HEAD or copying the comparison hash in I-00 does not approve it. |
+| `GP_OLD_ROOT` | Actual absolute path to the existing runtime, confirmed from its service/listener observations. Required only for migration; different from the new source root. |
+
+Run each applicable line separately, answer its prompt, and press Return before
+running the next line. Supply actual values, not the prompt text:
+
+```sh
+printf 'Verified NEW checkout absolute path: '; IFS= read -r GP_SOURCE_ROOT; export GP_SOURCE_ROOT
+printf 'Independently APPROVED full commit: '; IFS= read -r GP_APPROVED_COMMIT; export GP_APPROVED_COMMIT
+printf 'Confirmed EXISTING runtime absolute path, migration only: '; IFS= read -r GP_OLD_ROOT; export GP_OLD_ROOT
+```
+
+`export NAME="value"` is the equivalent assignment syntax; do not put spaces
+around `=`. Use an absolute path or `"$HOME/..."`; a quoted `"~/..."` does not
+expand to the home directory. These exports are temporary session settings;
+opening another Terminal does not automatically restore them. Do not persist
+migration coordinates in `.zshrc`, commit them, or use this procedure for secrets.
+
+Display only these non-secret coordinates and inspect the selected Git checkout:
+
+```sh
+printf 'New source: %s\nApproved commit: %s\nExisting runtime: %s\n' "${GP_SOURCE_ROOT:-NOT SET}" "${GP_APPROVED_COMMIT:-NOT SET}" "${GP_OLD_ROOT:-NOT SET}"
+git -C "${GP_SOURCE_ROOT:?Verified new checkout required}" rev-parse --show-toplevel HEAD
+```
+
+The Git output must identify the intended new checkout and approved commit.
+It is metadata, not source cleanliness, inventory verification or installation
+approval. If a ZIP download reports “not a git repository,” stop; do not run
+`git init` to manufacture provenance. Use the complete reviewed Git staging
+procedure. `${NAME:?message}` in later commands stops an unset/empty variable;
+it does not validate the value, grant approval or verify recovery.
+Clear a superseded pin with `unset GP_APPROVED_COMMIT`, then independently review
+the replacement. Do not silently adopt a newly advanced master.
+
 Before target promotion, the reviewed change also passes the Linux source gate
 in **WI-QUAL-01** through the normal protected pull request. That gate does not
 replace the Mac and Pi qualification steps below.
@@ -172,6 +257,32 @@ For an existing Hub, inventory its actual listeners, launchd jobs, gateway,
 database, external custody, models, Nucleus credentials, receipts and Pi bindings.
 Retain an approved consistent database backup and witness an isolated restore.
 File migration does not back up PostgreSQL.
+
+### I-04a. Fresh database backup on an existing Mac
+
+1. Obtain backup-only approval separately from restore or installation approval.
+   Bind the current API working directory, observed cluster/database fingerprints
+   and exact server version. A client version does not establish the server
+   version. Do not upgrade a working database to satisfy an old procedure.
+2. Use the reviewed pinned-backup handoff for the observed server profile.
+   Retain same-major dump/restore tools with matching actual versions and the
+   existing selected Node, services and database. Missing tools, safe ACLs,
+   protected storage or free space are stops, not repair permission.
+3. Confirm exclusion of the private recovery folder from cloud sync and external
+   export before consenting to local backup. This is operator attestation,
+   not independent enforcement evidence. Keep archives, schema-review material
+   and private receipt contents out of chat, Git and releases.
+4. Retain the new private directory and sanitized unsigned receipt. Never
+   overwrite an older backup; preserve partial files on failure.
+5. Readability and matching hashes do not establish recoverability. Review the
+   executable archive schema, obtain separate isolated-restore approval and
+   witness restoration into an approved isolated target before recovery
+   acceptance. Cluster roles, application files, models and signing keys remain
+   separate recovery scopes.
+6. `--backup-restore-confirmed` is an operator attestation, not a backup or
+   restore operation. A receipt that says archive review pending or restore
+   not tested cannot satisfy it. Backup completion does not authorize schema
+   changes, migration, startup, downtime or production acceptance.
 
 For a retained archive whose executable schema still requires private review,
 use the targeted [Mac archive consolidated read-only review](MAC_ARCHIVE_CONSOLIDATED_REVIEW.md)
@@ -287,7 +398,7 @@ For non-production evaluation without that option, the lightweight check explici
 theory sources and runs SMT; it does not invoke Isabelle even if installed.
 That source-only result is not kernel verification or physical acceptance.
 
-The production-baseline profile requires all twelve Hub frontends rather than
+The production-baseline profile requires the complete selected-source Hub frontend inventory rather than
 silently accepting an inherited core-only setting. The following inventory is
 generated from the maintained transport checker, not a separate hand-typed list.
 Ports are checker defaults: record actual commissioned configuration and

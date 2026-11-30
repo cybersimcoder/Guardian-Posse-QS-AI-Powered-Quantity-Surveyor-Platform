@@ -1,5 +1,13 @@
 # Guardian Posse — Offline / Air-Gap Deployment Runbook
 
+> **Legacy container engineering reference, not the native Hub operator manual.**
+> Start installation and daily operation with
+> [GP-OPS-001](../offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+> This file describes the separate container stack; do not run its commands
+> over a working native Mac Hub or treat its older authentication/air-gap
+> assumptions as current qualification. The verification-only enclave has a
+> different boundary documented in [its own engineering reference](../../deploy/airgap/README.md).
+
 **Version:** 1.0 · July 2026  
 **Audience:** Facility IT admin, nuclear operator, or Brown Federal Services AI integration engineer
 

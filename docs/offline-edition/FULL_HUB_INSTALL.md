@@ -189,6 +189,15 @@ fully unloaded and configured ports clear. Do not uninstall the old program.
 
 ### 4. Install once through the normal entry point
 
+First complete **I-03a** in
+[the operator manual](GUARDIAN_POSSE_OPERATIONS_MANUAL.md) to set the temporary
+Mac Terminal coordinates. They do not belong in an `etc` directory or an
+application configuration file. Setting a commit variable is not source approval.
+Complete archive review and a witnessed isolated restore before using
+`--backup-restore-confirmed`; readable dumps and matching checksums alone do
+not satisfy the recovery attestation. Keep the existing runtime unchanged
+until the separately approved source, recovery and scoped-stop gates pass.
+
 On macOS, retained Hub markers in the selected checkout make plain `install.sh`
 stop instead of silently choosing the generic installer. The checked markers are
 `.env.offline`, `hub-info.env`, `.guardian-posse`, `.nucleus`, and `.spiderclaw`;
