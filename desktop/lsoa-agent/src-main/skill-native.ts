@@ -14,6 +14,7 @@ const CHANNELS: Record<string, string> = {
   "agent:hub:config": "agent.configuration", "agent:hub:connect": "agent.connection",
   "agent:hub:disconnect": "agent.connection", "agent:spiderclaw:enroll": "agent.enrollment",
   "agent:spiderclaw:pair-reader": "agent.enrollment", "agent:spiderclaw:unpair-reader": "agent.enrollment",
+  "agent:pis:setup-code": "agent.enrollment", "agent:pis:sign-in": "agent.connection", "agent:pis:sign-out": "agent.connection", "agent:pis:roster": "agent.connection",
   "agent:overwatch:watch:set": "agent.configuration", "agent:overwatch:peer-refresh": "agent.connection",
   "agent:overwatch:hub-health": "agent.connection", "agent:overwatch:spiderclaw-latest": "agent.connection",
 };
@@ -24,7 +25,7 @@ const READS = new Set(["app:info", "agent:status", "agent:config", "agent:eviden
 const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", "agent:recruiting:run",
   "agent:spreadsheet:select", "agent:spreadsheet:ask", "agent:spreadsheet:watch",
   "agent:spreadsheet:status", "agent:spreadsheet:clear"]);
-const SECRET_CHANNELS = new Set(["agent:spiderclaw:enroll", "agent:spiderclaw:pair-reader", "agent:spiderclaw:unpair-reader", "agent:hub:config", "training:select",
+const SECRET_CHANNELS = new Set(["agent:pis:sign-in", "agent:pis:sign-out", "agent:pis:setup-code", "agent:pis:roster", "agent:spiderclaw:enroll", "agent:spiderclaw:pair-reader", "agent:spiderclaw:unpair-reader", "agent:hub:config", "training:select",
   "agent:overwatch:hub-health", "agent:overwatch:spiderclaw-latest"]);
 
 async function consent(id: string, request?: ApprovalRequest): Promise<"retain" | "hash-only" | "deny"> {

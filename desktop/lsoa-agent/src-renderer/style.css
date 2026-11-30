@@ -284,3 +284,22 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .governance-panel 
 .step-mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: #111; font-weight: 800; font-size: 1.1rem; }
 .setup-steps .secondary-button { text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
 @media (max-width: 740px) { .setup-steps li { grid-template-columns: 44px 1fr; } .setup-steps .secondary-button { grid-column: 1 / -1; justify-content: center; } }
+
+.pis-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.pis-bar h3 { margin: 0; }
+.pis-spacer { flex: 1; }
+.pis-list { display: flex; flex-direction: column; gap: 10px; }
+.pis-row { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--panel-raised); border: 1px solid var(--border); border-radius: 12px; }
+.pis-row small { display: block; color: var(--muted); }
+.pis-grow { flex: 1; min-width: 0; }
+.pis-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: #6b7782; }
+.pis-reporting .pis-dot { background: var(--green); box-shadow: 0 0 10px var(--green); }
+.pis-waiting .pis-dot { background: var(--amber); }
+.chip.amber { color: var(--amber); border: 1px solid rgba(244,200,107,.4); padding: 2px 8px; }
+.pis-note { color: var(--muted); font-size: .9rem; margin: 10px 0 0; }
+.pis-error { color: var(--red); font-weight: 600; margin: 12px 0 0; }
+.pis-steps { list-style: none; padding: 0; margin: 14px 0 0; counter-reset: pis; }
+.pis-steps li { counter-increment: pis; display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+.pis-steps li::before { content: counter(pis); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--panel-raised); border: 1px solid var(--gold); display: grid; place-items: center; color: var(--gold-soft); font-weight: 700; }
+.pis-steps p { margin: 4px 0 10px; color: var(--muted); }
+.pis-command { background: #06080a; border: 1px dashed var(--gold); border-radius: 10px; padding: 12px; font: .85rem ui-monospace, Menlo, monospace; color: var(--gold-soft); white-space: pre-wrap; word-break: break-all; margin: 8px 0; }
