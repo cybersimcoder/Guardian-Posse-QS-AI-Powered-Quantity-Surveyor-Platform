@@ -6010,3 +6010,17 @@ mtime_ms = 1795923323091
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e7365915-7d5a-48fe-a20e-4e50b8994b1f/66357c71-8895-4e6a-ae6f-bba81776912f"
 storage_version_token = "1795923323707495"
 content_type = "text/html"
+
+[[outputs]]
+id = "_plC9H9ud_VUVrzb_Gu-D"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-read-only-preflight.html"
+type = "html"
+title = "Jacob Hub — read-only production preflight"
+description = "Open locally, copy the command, and run it on the MacBook Pro. No installation or service changes. Return only the final sanitized JSON."
+logical_id = "91d50d38-eea7-49cf-8c9d-2e859dcdffde"
+content_hash = "sha256:737a718542e3ca4acacd147b5607f66f100bb1631db175bbb761392476d8e995"
+size = 23733
+mtime_ms = 1795997544900
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/91d50d38-eea7-49cf-8c9d-2e859dcdffde/a89e66c0-aff1-4d16-a530-c7851e3a5eed"
+storage_version_token = "1795997566616238"
+content_type = "text/html"
