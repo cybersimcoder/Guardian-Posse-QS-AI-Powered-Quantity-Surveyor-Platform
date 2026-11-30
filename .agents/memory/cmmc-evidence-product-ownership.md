@@ -5,6 +5,23 @@ description: Product boundary for the consolidated CMMC Level 2 evidence workflo
 
 AI Governance Evidence owns CMMC Level 2 collection, review, control linkage, receipt verification, and binder-ready package generation. Guardian QS may link or redirect to that workspace but must not grow a second CMMC evidence implementation.
 
+Lead this existing application with CMMC and FedRAMP evidence collection and
+connect it to Jacob. Simplify the customer journey without deleting artifacts,
+evidence history, existing framework records or verification details.
+
+**Why:** The operator explicitly requested consolidation around CMMC and
+FedRAMP, preservation of all artifacts and evidence, and Jacob assistance with
+gathering the customer's own evidence and understanding the process from a
+CCA perspective.
+
+**How to apply:** Keep framework-specific scope, assessment authority and
+evidence decisions separate while sharing collection and navigation. Jacob's
+reference scope includes official Level 1 and 2 assessment guides, applicable
+DFARS and DoD instructions, CMMC supplementary instructions, and hashing
+guidance. Reverify editions and applicability rather than claiming complete
+current regulatory knowledge; follow the existing specialist source-admission
+and human-assessment boundaries.
+
 Keep Evidence navigation focused on governance, not product marketing or a broad
 framework directory. Cybersecurity source inspection belongs inside collection,
 not as another top-level workflow. Preserve AI Governor unchanged.
