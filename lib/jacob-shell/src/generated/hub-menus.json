@@ -1,0 +1,598 @@
+[
+  {
+    "id": "nuclear",
+    "label": "Nuclear",
+    "links": [
+      {
+        "label": "PSDAR Builder",
+        "href": "/psdar-builder"
+      },
+      {
+        "label": "LTP Builder",
+        "href": "/ltp-builder"
+      },
+      {
+        "label": "Funding Plan",
+        "href": "/funding-plan"
+      },
+      {
+        "label": "LT Checklist",
+        "href": "/lt-checklist"
+      },
+      {
+        "label": "Certifications 5082",
+        "href": "/certifications-5082"
+      },
+      {
+        "label": "License Termination Rpt",
+        "href": "/license-termination-report"
+      },
+      {
+        "label": "License Amendment Req",
+        "href": "/license-amendment-request"
+      },
+      {
+        "label": "PSDAR Annual Update",
+        "href": "/psdar-annual-update"
+      },
+      {
+        "label": "NRC Compliance Review",
+        "href": "/nrc-compliance-review"
+      },
+      {
+        "label": "Occupational Dose",
+        "href": "/occupational-dose"
+      },
+      {
+        "label": "DAC Calculator",
+        "href": "/calc/dac-calculator"
+      },
+      {
+        "label": "Air Sample Calculator",
+        "href": "/calc/air-sample-calculator"
+      },
+      {
+        "label": "Dose Rate & Stay Time",
+        "href": "/calc/dose-rate-stay-time"
+      },
+      {
+        "label": "Smear Analysis",
+        "href": "/calc/smear-analysis-calculator"
+      },
+      {
+        "label": "RWP Builder",
+        "href": "/calc/rwp-builder"
+      },
+      {
+        "label": "ALARA Calculator",
+        "href": "/calc/alara-calculator"
+      },
+      {
+        "label": "Contamination Mapper",
+        "href": "/calc/contamination-mapper"
+      },
+      {
+        "label": "Respiratory Protection",
+        "href": "/calc/respiratory-protection-advisor"
+      },
+      {
+        "label": "Scan Planner",
+        "href": "/calc/scan-planner"
+      },
+      {
+        "label": "Occupational Dose Ledger",
+        "href": "/calc/occupational-dose-ledger"
+      },
+      {
+        "label": "All Nuclear Calculators",
+        "href": "/kojie-tools/"
+      },
+      {
+        "label": "MARSSIM Software",
+        "href": "/calc/marssim-software"
+      },
+      {
+        "label": "Hotspot Evaluator",
+        "href": "/calc/hotspot-evaluator"
+      },
+      {
+        "label": "Smear / Swipe Rollup",
+        "href": "/calc/smear-rollup"
+      },
+      {
+        "label": "Sum of Fractions",
+        "href": "/calc/sum-of-fractions"
+      },
+      {
+        "label": "MDA Calculator",
+        "href": "/calc/mda-calculator"
+      }
+    ]
+  },
+  {
+    "id": "deploy",
+    "label": "Edge Control Center",
+    "links": [
+      {
+        "label": "Hub & Edge Overview",
+        "href": "/sovereign-hub"
+      },
+      {
+        "label": "Pi Fleet Telemetry",
+        "href": "/pi-telemetry"
+      },
+      {
+        "label": "Package Installer",
+        "href": "/sovereign-package-install"
+      },
+      {
+        "label": "Customer Installation & Receipts",
+        "href": "/sovereign-wl-composer/setup"
+      }
+    ]
+  },
+  {
+    "id": "secure-comms",
+    "label": "Secure Comms",
+    "links": [
+      {
+        "label": "PQC Inventory Scanner",
+        "href": "/calc/pqc-inventory"
+      },
+      {
+        "label": "PQC Migration Roadmap",
+        "href": "/calc/pqc-migration-roadmap"
+      },
+      {
+        "label": "PQC Bandwidth Estimator",
+        "href": "/calc/pqc-bandwidth"
+      },
+      {
+        "label": "PQC Suite Recommender",
+        "href": "/calc/pqc-suite-recommender"
+      },
+      {
+        "label": "KAT Verifier (PQC)",
+        "href": "/calc/kat-verifier"
+      },
+      {
+        "label": "HNDL Adversary Cost",
+        "href": "/calc/hndl-adversary-cost"
+      },
+      {
+        "label": "Crypto Agility Scorecard",
+        "href": "/calc/crypto-agility-scorecard"
+      },
+      {
+        "label": "Start Secure Video Call",
+        "href": "/guardianposse-grid/secure-meet/start"
+      },
+      {
+        "label": "SecureMeet Rooms",
+        "href": "/guardianposse-grid/secure-meet"
+      },
+      {
+        "label": "Secure Comms Hub",
+        "href": "/guardianposse-grid/secure-comms"
+      },
+      {
+        "label": "PQ Messenger",
+        "href": "/guardianposse-grid/pq-messenger"
+      },
+      {
+        "label": "Sovereign Messenger",
+        "href": "/guardianposse-grid/sovereign-messenger-service"
+      },
+      {
+        "label": "PQC Video Stream",
+        "href": "/guardianposse-grid/pqc-video-stream"
+      }
+    ]
+  },
+  {
+    "id": "ecosystem",
+    "label": "Apps",
+    "links": [
+      {
+        "label": "PCM^RTOS Grid",
+        "href": "/guardianposse-grid/"
+      },
+      {
+        "label": "Forward Plan Engine",
+        "href": "/forward-plan-engine/"
+      },
+      {
+        "label": "Governance WhiteLabel",
+        "href": "/sovereign-wl-composer/"
+      },
+      {
+        "label": "Guardian CRM",
+        "href": "/guardian-crm/"
+      },
+      {
+        "label": "Verified Legal AI",
+        "href": "/verified-legal-ai/"
+      },
+      {
+        "label": "AI Governance Evidence",
+        "href": "/ai-governance-evidence/"
+      },
+      {
+        "label": "Kojie Nuclear Tools",
+        "href": "/kojie-tools/"
+      },
+      {
+        "label": "Talent Scout",
+        "href": "/talent-scout/"
+      },
+      {
+        "label": "Sovereign Desktop Agent",
+        "href": "/lsoa-desktop-agent/"
+      },
+      {
+        "label": "Dashboard",
+        "href": "/dashboard"
+      },
+      {
+        "label": "Governed AI Workspace",
+        "href": "/ai-workspace"
+      },
+      {
+        "label": "Nuclear Compliance",
+        "href": "/nuclear-compliance"
+      },
+      {
+        "label": "Connection Fabric",
+        "href": "/connection-fabric"
+      }
+    ]
+  },
+  {
+    "id": "sovereignty",
+    "label": "Sovereignty",
+    "links": [
+      {
+        "label": "Sovereign Platform Network",
+        "href": "/sovereign-platform-network"
+      },
+      {
+        "label": "Encrypt Codeword Session",
+        "href": "/codeword-encryption"
+      },
+      {
+        "label": "Network → Nucleus Data Path",
+        "href": "/network-nucleus"
+      },
+      {
+        "label": "AI Intelligence Router",
+        "href": "/sovereign-ai-router"
+      },
+      {
+        "label": "MINT Receipt Verification",
+        "href": "/mint-networking"
+      },
+      {
+        "label": "Evidence Collection Center",
+        "href": "/evidence-collection-center"
+      },
+      {
+        "label": "Hub Logs",
+        "href": "/log-agg?view=native"
+      },
+      {
+        "label": "SIEM Receipt Bridge",
+        "href": "/siem-bridge"
+      }
+    ]
+  },
+  {
+    "id": "command",
+    "label": "⌘ Command",
+    "links": [
+      {
+        "label": "Site Command Center",
+        "href": "/site-command-center"
+      },
+      {
+        "label": "Kojie Hub",
+        "href": "/kojie"
+      },
+      {
+        "label": "Hub Governance",
+        "href": "/hub-governance"
+      },
+      {
+        "label": "CRTA Certificates",
+        "href": "/crta-certificates"
+      },
+      {
+        "label": "GP Relay Telemetry",
+        "href": "/hub-governance"
+      },
+      {
+        "label": "Governance Chains",
+        "href": "/governance-chains"
+      },
+      {
+        "label": "VeriGate Admission Prep",
+        "href": "/verigate-admission"
+      },
+      {
+        "label": "Live Telemetry",
+        "href": "/hub-governance"
+      },
+      {
+        "label": "PCM & Codebooks",
+        "href": "/pcm4-stack"
+      },
+      {
+        "label": "Fleet Telemetry",
+        "href": "/fleet-live"
+      },
+      {
+        "label": "Site Composer",
+        "href": "/sovereign-site-composer"
+      },
+      {
+        "label": "Settings",
+        "href": "/settings"
+      }
+    ]
+  },
+  {
+    "id": "cybersecurity",
+    "label": "Cybersecurity",
+    "links": [
+      {
+        "label": "🔌 Pi Installer Enclave",
+        "href": "/pi-enclave"
+      },
+      {
+        "label": "SovereignPi Standalone Demo",
+        "href": "/sovereign-pi-demo"
+      },
+      {
+        "label": "🔴 Pen Testing Pi — Hak5 Command Center",
+        "href": "/pentest-pi"
+      },
+      {
+        "label": "Pen Testing Hub — FAM-PTH/PTI",
+        "href": "/pentest-hub"
+      },
+      {
+        "label": "🎯 Cybersecurity Demo Station",
+        "href": "/kojie-tools/demo-station"
+      },
+      {
+        "label": "SpiderClaw Compliance — GP-#138–#143",
+        "href": "/kojie-tools/zeroclaw-compliance"
+      },
+      {
+        "label": "NIST CSF 2.0 Maturity Assessor",
+        "href": "/kojie-tools/nist-csf-assessment"
+      },
+      {
+        "label": "IEC 62443 Security Level Assessor",
+        "href": "/kojie-tools/iec62443-sl-assessor"
+      },
+      {
+        "label": "PQC Inventory & Math-Map",
+        "href": "/kojie-tools/pqc-inventory"
+      },
+      {
+        "label": "PQC Migration Roadmap",
+        "href": "/kojie-tools/pqc-migration-roadmap"
+      },
+      {
+        "label": "PQC Bandwidth & Latency",
+        "href": "/kojie-tools/pqc-bandwidth"
+      },
+      {
+        "label": "Crypto-Agility Scorecard",
+        "href": "/kojie-tools/crypto-agility-scorecard"
+      },
+      {
+        "label": "PQC Hybrid Suite Recommender",
+        "href": "/kojie-tools/pqc-suite-recommender"
+      },
+      {
+        "label": "HNDL Adversary Cost Model",
+        "href": "/kojie-tools/hndl-adversary-cost"
+      },
+      {
+        "label": "FIPS 203/204/205 KAT Verifier",
+        "href": "/kojie-tools/kat-verifier"
+      },
+      {
+        "label": "NIST AI RMF Governance Scorer",
+        "href": "/kojie-tools/nist-ai-rmf"
+      },
+      {
+        "label": "10 CFR 73.54 CDA Screener",
+        "href": "/kojie-tools/nuclear-cyber-screener"
+      },
+      {
+        "label": "Spectral Proof Composition",
+        "href": "/kojie-tools/spectral-pcm"
+      },
+      {
+        "label": "Geodesic Tamper Metric",
+        "href": "/kojie-tools/geodesic-tamper-metric"
+      },
+      {
+        "label": "Causal Codec Chain",
+        "href": "/kojie-tools/causal-codec-chain"
+      },
+      {
+        "label": "PCM Evidence Connector",
+        "href": "/kojie-tools/pcm-evidence-connector"
+      },
+      {
+        "label": "NERC CIP-002 BES Classifier",
+        "href": "/kojie-tools/nerc-cip-classifier"
+      },
+      {
+        "label": "CVSS v3.1 Calculator",
+        "href": "/kojie-tools/cvss-calculator"
+      },
+      {
+        "label": "Password Entropy",
+        "href": "/kojie-tools/password-entropy"
+      },
+      {
+        "label": "NIST 800-171 Tracker",
+        "href": "/kojie-tools/nist-800-171"
+      },
+      {
+        "label": "JWT Decoder",
+        "href": "/kojie-tools/jwt-decoder"
+      },
+      {
+        "label": "Hash Generator (SHA)",
+        "href": "/kojie-tools/hash-generator"
+      },
+      {
+        "label": "HTTP Security Headers",
+        "href": "/kojie-tools/http-security-headers"
+      },
+      {
+        "label": "IP Address Classifier",
+        "href": "/kojie-tools/ip-classifier"
+      },
+      {
+        "label": "Port Risk Reference",
+        "href": "/kojie-tools/port-risk"
+      },
+      {
+        "label": "G-Code Security Scanner",
+        "href": "/kojie-tools/machinist-gcode-scanner"
+      },
+      {
+        "label": "PCAP Analyzer",
+        "href": "/pcap-analyzer"
+      }
+    ]
+  },
+  {
+    "id": "laser",
+    "label": "Laser & Photonics",
+    "links": [
+      {
+        "label": "Free-Space Optical Governance Hub",
+        "href": "/kojie-tools/laser-photonics"
+      },
+      {
+        "label": "Photonic Eigenspace Governance",
+        "href": "/kojie-tools/laser-photonics"
+      },
+      {
+        "label": "Constellation Geodesic Receipt",
+        "href": "/kojie-tools/laser-photonics"
+      },
+      {
+        "label": "Photonic CRTA Chain",
+        "href": "/kojie-tools/laser-photonics"
+      },
+      {
+        "label": "RTOS PAT Scheduler",
+        "href": "/kojie-tools/laser-photonics"
+      },
+      {
+        "label": "Causal Constellation Chain",
+        "href": "/kojie-tools/laser-photonics"
+      },
+      {
+        "label": "QKD-Bound PCM Receipt",
+        "href": "/kojie-tools/laser-photonics"
+      },
+      {
+        "label": "Optical Channel Attestation",
+        "href": "/kojie-tools/laser-photonics"
+      },
+      {
+        "label": "OT-AI Command Provenance Hub",
+        "href": "/kojie-tools/ot-ai-command"
+      },
+      {
+        "label": "AI Command Provenance Receipt",
+        "href": "/kojie-tools/ot-ai-command"
+      },
+      {
+        "label": "Safety Function Bypass Auth",
+        "href": "/kojie-tools/ot-ai-command"
+      },
+      {
+        "label": "Return-to-Service Receipt",
+        "href": "/kojie-tools/ot-ai-command"
+      },
+      {
+        "label": "Physical Consequence Boundary",
+        "href": "/kojie-tools/ot-ai-command"
+      },
+      {
+        "label": "Watchdog Governance Oracle Hub",
+        "href": "/kojie-tools/watchdog-governance"
+      },
+      {
+        "label": "Watchdog Governance Receipt",
+        "href": "/kojie-tools/watchdog-governance"
+      },
+      {
+        "label": "Failure Inception Receipt",
+        "href": "/kojie-tools/watchdog-governance"
+      },
+      {
+        "label": "Recovery Governance Receipt",
+        "href": "/kojie-tools/watchdog-governance"
+      },
+      {
+        "label": "Watchdog Audit Genesis",
+        "href": "/kojie-tools/watchdog-governance"
+      },
+      {
+        "label": "Physics-Informed AI Receipt Hub",
+        "href": "/kojie-tools/physics-informed-ai"
+      },
+      {
+        "label": "Physics-Residual AI Receipt",
+        "href": "/kojie-tools/physics-informed-ai"
+      },
+      {
+        "label": "Conservation Law Witness",
+        "href": "/kojie-tools/physics-informed-ai"
+      },
+      {
+        "label": "Physics-Invariant AI Integrity",
+        "href": "/kojie-tools/physics-informed-ai"
+      },
+      {
+        "label": "Physics-Drift Receipt",
+        "href": "/kojie-tools/physics-informed-ai"
+      },
+      {
+        "label": "Nucleus Codec Deployment SDK",
+        "href": "/kojie-tools/nucleus-deployment-sdk"
+      },
+      {
+        "label": "Nucleus Audit Engine",
+        "href": "/kojie-tools/nucleus-audit-engine"
+      },
+      {
+        "label": "AuthentiAAD Education Governance",
+        "href": "/kojie-tools/authentiaad-audit"
+      },
+      {
+        "label": "AuthentiAAD SDK Install Guide",
+        "href": "/kojie-tools/authentiaad-sdk"
+      },
+      {
+        "label": "AuthentiAAD Speed Accelerator",
+        "href": "/kojie-tools/authentiaad-speed"
+      },
+      {
+        "label": "PCMrtos Monetization Deck",
+        "href": "/kojie-tools/pcmrtos-deck"
+      }
+    ]
+  }
+]

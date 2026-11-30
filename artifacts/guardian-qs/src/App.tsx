@@ -11,6 +11,9 @@ import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
 import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
 import { AuthProvider, useAuth } from "@/lib/authContext";
+import { findJacobModule, JacobModuleFrame } from "@/components/JacobModuleFrame";
+import { clearJacobModuleCaches } from "@/lib/jacob-query-cache";
+import { jacobSessionTransition } from "@/lib/jacob-session-transition";
 import CybersecurityResponses from "@/pages/CybersecurityResponses";
 import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
@@ -208,6 +211,7 @@ import ProjectToolLauncher from "@/pages/ProjectToolLauncher";
 import GovernanceOperations from "@/pages/GovernanceOperations";
 import AdminPanel from "@/pages/admin";
 import JacobEntry from "@/pages/JacobEntry";
+import JacobTools from "@/pages/JacobTools";
 import DatabaseIntelligence from "@/pages/DatabaseIntelligence";
 import ProjectTimeline from "@/pages/timeline";
 import ProjectCalendar from "@/pages/calendar";
@@ -738,19 +742,30 @@ function ClerkGate({ children }: { children: React.ReactNode }) {
 
 function ClerkQueryClientCacheInvalidator() {
   const { addListener } = useClerk();
+  const { isLoaded } = useUser();
   const qc = useQueryClient();
-  const prevUserIdRef = useRef<string | null | undefined>(undefined);
+  const prevUserIdRef = useRef<string | undefined>(undefined);
+  const lastVerifiedSession = useRef<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = addListener(({ user }) => {
-      const userId = user?.id ?? null;
-      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
+    if (!isLoaded) return;
+    const unsubscribe = addListener(({ user, session }) => {
+      const transition = jacobSessionTransition(
+        prevUserIdRef.current, lastVerifiedSession.current,
+        user?.id ?? null, session?.id ?? null,
+      );
+      if (transition.clearCaches) {
         qc.clear();
+        clearJacobModuleCaches();
       }
-      prevUserIdRef.current = userId;
+      // Reset dormant legacy credential stores only on another verified session.
+      // Clerk itself must finish sign-out before its configured redirect.
+      if (transition.reload) window.location.replace(`${basePath}/jacob`);
+      prevUserIdRef.current = transition.key;
+      lastVerifiedSession.current = transition.lastVerified;
     });
     return unsubscribe;
-  }, [addListener, qc]);
+  }, [isLoaded, addListener, qc]);
 
   return null;
 }
@@ -804,10 +819,11 @@ function CompanyPage({ path, title, description, children }: { path: string; tit
 function workspaceRoutes() {
   return (
           <Switch>
-            <Route path="/" component={Hub} />
+            <Route path="/" component={JacobEntry} />
             <Route path="/full-hub-install" component={FullHubInstallPage} />
             <Route path="/dashboard" component={Dashboard} />
             <Route path="/jacob" component={JacobEntry} />
+            <Route path="/jacob/tools" component={JacobTools} />
             <Route path="/cybersecurity-responses" component={CybersecurityResponses} />
             <Route path="/signin">{() => <Redirect to="/dashboard" />}</Route>
             <Route path="/intelligence" component={IntelligenceShowcase} />
@@ -1172,8 +1188,21 @@ function Router() {
     return null;
   }
 
-  // Root hub — always public (guardianposse.com, kojie.works, and all visitors)
-  if (normalized === "/" || normalized === "") return <Hub />;
+  // Jacob is the single application entry. Preserve the full former Hub as a
+  // reference, rather than deleting its information during consolidation.
+  if (normalized === "/" || normalized === "") return <Redirect to={`/jacob${window.location.search}${window.location.hash}`} />;
+  if (normalized === "/guardian-hub" || normalized === "/hub-reference") return <Hub />;
+
+  if (normalized === "/talent-scout" || normalized.startsWith("/talent-scout/")) {
+    return <Redirect to={`/kojie-talent-scout${normalized.slice("/talent-scout".length)}${window.location.search}${window.location.hash}`} />;
+  }
+  const jacobModule = findJacobModule(normalized);
+  if (jacobModule) {
+    // Each real domain implementation retains its own guards/session bridges.
+    // This does not impose QS entitlements on public product information or
+    // transfer a QS/local identity into another product's owned records.
+    return <AuthProvider><NavLogger /><JacobModuleFrame moduleId={jacobModule.id} clerkProvided={!isOfflineMode} clerkPublishableKey={clerkPubKey} /></AuthProvider>;
+  }
 
   // Installation documentation and source tools only; no private workspace access.
   if (normalized === "/full-hub-install") return <PublicShell><FullHubInstallPage /></PublicShell>;

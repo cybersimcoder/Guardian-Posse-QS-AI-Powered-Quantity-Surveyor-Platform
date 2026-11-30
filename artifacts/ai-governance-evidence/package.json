@@ -84,6 +84,7 @@
     "@clerk/themes": "^2.4.57",
     "@react-pdf/renderer": "^4.5.1",
     "@workspace/governance-documents": "workspace:*",
+    "@workspace/jacob-shell": "workspace:*",
     "docx": "^9.6.1",
     "exceljs": "^4.4.0"
   }

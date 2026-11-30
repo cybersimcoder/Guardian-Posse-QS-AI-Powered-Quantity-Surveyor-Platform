@@ -3,14 +3,27 @@ name: Jacob unified product release
 description: User direction for one Jacob experience and reduced customer-facing signing burden.
 ---
 
-Provide one Jacob entry point with consistent branding, onboarding, navigation and connection status. Preserve modular tools and all existing actions, calculations, integrations and permissions. Connect onboarding → connections → project selection → actions → results and history, and coordinate desktop/cloud compatibility rather than requiring a single executable.
+The user now wants actual consolidation into one simple Jacob application/codebase, using the Guardian Hub tabs and their destination pages as the reference. Jacob is the entry point, not merely a launcher for separate apps. Preserve the actual page information, actions, calculations, integrations and permissions as modular internals.
 
-**Why:** The user is preparing signing and cloud deployment and considers ten separately signed applications too burdensome. They directed us to start with a unified entry/release and unify implementations only if needed.
+**Why:** The user is preparing signing and cloud deployment, considers ten separately signed applications too burdensome, and explicitly directed a strong consolidation attempt even though it changes the previous incremental approach.
 
-**How to apply:** Favor the existing packaging and workflow paths over a wholesale codebase merge. Distinguish the number of codebases from customer-facing applications and embedded native signing requirements. This direction does not authorize native signing, publication or changes to working installations.
+**How to apply:** Consolidate the active frontend and common experience rather than adding more cross-app launch links. Keep recoverable compatibility paths while migrating real implementations. Distinguish one frontend codebase from native signing requirements; this direction does not authorize signing, publishing, customer-data migration or changes to working native installations.
 
 Do not automatically adopt legacy unscoped browser drafts into the unified Jacob entry. Preserve the original import tools until an account-bound migration is separately reviewed.
 
 **Why:** A shared browser draft can belong to a different signed-in account or workflow. Unifying navigation does not establish ownership of imported material, and preserving existing integrations does not require silent cross-account reuse.
 
 **How to apply:** Require attributable inputs and explicit review before carrying legacy browser material into a new project or identity.
+
+Legacy module credential globals can survive SPA unmounting; clearing query
+caches alone does not reset them. However, a transient null SDK session is not
+proof that remote sign-out has finished.
+
+**Why:** Immediate document navigation on the null-session event interrupted
+real SDK sign-out. Browser verification succeeded after allowing revocation
+and its configured redirect to finish.
+
+**How to apply:** Clear caches promptly, retain the last verified session across
+transient null states, and reset dormant credentials on a different verified
+session without interrupting first sign-in or sign-out. Do not infer native
+identity compatibility from hosted-session testing.

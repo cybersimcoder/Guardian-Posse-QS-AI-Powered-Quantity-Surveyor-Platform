@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "Guardian Posse QS"
+title = "Jacob — Unified Workspace"
 version = "1.0.0"
 id = "artifacts/guardian-qs"
 router = "path"

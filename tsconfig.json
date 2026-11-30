@@ -3,6 +3,17 @@
   "compileOnSave": false,
   "files": [],
   "references": [
+    { "path": "./lib/jacob-shell" },
+    { "path": "./lib/jacob-ai-governance-evidence" },
+    { "path": "./lib/jacob-autospec" },
+    { "path": "./lib/jacob-forward-plan-engine" },
+    { "path": "./lib/jacob-guardian-crm" },
+    { "path": "./lib/jacob-guardianposse-grid" },
+    { "path": "./lib/jacob-kojie-talent-scout" },
+    { "path": "./lib/jacob-kojie-tools" },
+    { "path": "./lib/jacob-lsoa-desktop-agent" },
+    { "path": "./lib/jacob-sovereign-wl-composer" },
+    { "path": "./lib/jacob-verified-legal-ai" },
     {
       "path": "./lib/governance-documents"
     },

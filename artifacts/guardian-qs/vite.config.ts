@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 import { publicSeoPlugin } from "./scripts/public-seo.mjs";
+import { jacobAliasTarget, jacobModulesPlugin, jacobScopedStyles } from "../../scripts/jacob/vite-modules";
 
 const rawPort = process.env.PORT;
 const port = rawPort && !Number.isNaN(Number(rawPort)) && Number(rawPort) > 0
@@ -49,6 +50,7 @@ const brownFederalDocumentPlugin: Plugin = {
 export default defineConfig({
   base: basePath,
   plugins: [
+    jacobModulesPlugin(),
     react(),
     tailwindcss({ optimize: false }),
     runtimeErrorOverlay(),
@@ -79,9 +81,7 @@ export default defineConfig({
         find: /^@\/(.*)$/,
         replacement: "$1",
         customResolver(source, importer) {
-          const target = importer && importer.includes(`${path.sep}artifacts${path.sep}kojie-tools${path.sep}`)
-            ? path.resolve(import.meta.dirname, "..", "kojie-tools", "src", source)
-            : path.resolve(import.meta.dirname, "src", source);
+          const target = jacobAliasTarget(source, importer) ?? path.resolve(import.meta.dirname, "src", source);
           return this.resolve(target, importer, { skipSelf: true }).then(
             (resolved) => resolved || { id: target },
           );
@@ -92,8 +92,9 @@ export default defineConfig({
         replacement: path.resolve(import.meta.dirname, "..", "..", "attached_assets"),
       },
     ],
-    dedupe: ["react", "react-dom"],
+    dedupe: ["react", "react-dom", "@clerk/react", "@tanstack/react-query"],
   },
+  css: { postcss: { plugins: [jacobScopedStyles()] } },
   root: path.resolve(import.meta.dirname),
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),

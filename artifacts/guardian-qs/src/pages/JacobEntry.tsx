@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useSearch } from "wouter";
 import {
-  ArrowRight, ArrowUpRight, CircleAlert, FolderOpen, Lock, MessageSquareText, Network,
+  ArrowRight, CircleAlert, FolderOpen, Lock, MessageSquareText, Network,
   Plus, RefreshCw, Ruler, FileText, History, Gauge, MonitorCog, Settings2,
 } from "lucide-react";
 import { useGetJacobRelease, getGetJacobReleaseQueryKey, type GetJacobRelease200 } from "@workspace/api-client-react";
@@ -10,7 +10,6 @@ import { NewProjectModal } from "@/components/NewProjectModal";
 import SiteMeta from "@/components/SiteMeta";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
-import { resolveHubUrl } from "@/lib/hubUrl";
 import jacobArtwork from "@/assets/jacob-nuclear-landing.png";
 import "./JacobEntry.css";
 
@@ -125,9 +124,9 @@ export default function JacobEntry() {
       <header className="jx-hero">
         <img className="jx-hero__art" src={jacobArtwork} alt="Jacob, the Guardian Posse workstation companion, in yellow-and-navy workwear" width={478} height={845} draggable={false} />
         <div className="jx-hero__body">
-          <p className="jx-eyebrow">Jacob · operator-owned engineering companion</p>
-          <h1 className="jx-title">One entry. Separate authorities.</h1>
-          <p className="jx-lede">Pick a project you are authorized for, open the existing Guardian QS actions for it, and read its recorded stats and history. Each other product keeps its own project and session.</p>
+          <p className="jx-eyebrow">Jacob workspace</p>
+          <h1 className="jx-title">Pick a project. Do the work.</h1>
+          <p className="jx-lede">Jacob lists the projects the server confirms for your account, opens their actions, and shows what has been recorded.</p>
           <ol className="jx-steps" aria-label="Jacob workflow">
             {STEPS.map((s, i) => (
               <li key={s} data-state={(i === 0 && ready) || (i === 2 && selected) ? "done" : i === step ? "current" : "todo"} aria-current={i === step ? "step" : undefined}>
@@ -136,7 +135,6 @@ export default function JacobEntry() {
             ))}
           </ol>
         </div>
-        <ReleasePanel q={releaseQ} />
       </header>
 
       {!auth.isLoaded || (auth.isSignedIn && auth.apiSessionStatus === "loading") ? (
@@ -258,7 +256,7 @@ export default function JacobEntry() {
             )}
           </section>
 
-          <aside className="jx-side">
+          <aside className="jx-side" aria-label="Connections and other tools">
             <section className="jx-card" aria-labelledby="jx-conn-h">
               <h2 id="jx-conn-h" className="jx-card__title"><Network size={16} aria-hidden="true" /> Connections</h2>
               <p className="jx-muted">These links open configuration views. They do not prove a connection exists, enroll a device or send anything.</p>
@@ -276,25 +274,30 @@ export default function JacobEntry() {
               </ul>
             </section>
             <section className="jx-card" aria-labelledby="jx-other-h">
-              <h2 id="jx-other-h" className="jx-card__title">Other product tools</h2>
-              <p className="jx-muted">Separate products with their own project and session. The selection above is not carried over.</p>
+              <h2 id="jx-other-h" className="jx-card__title">More tools in Jacob</h2>
+              <p className="jx-muted">These pages run inside Jacob. Each tool keeps its original project records and permissions; the selection above does not merge those records.</p>
               <ul className="jx-links" role="list">
-                <li><Link href="/kojie" data-testid="link-kojie-hub">Kojie Hub (all tools)</Link></li>
-                <li><a href={resolveHubUrl("/kojie-tools/")} data-testid="link-sibling-kojie-tools">Kojie AI tools <ArrowUpRight size={12} aria-hidden="true" /></a></li>
-                <li><a href={resolveHubUrl("/forward-plan-engine/")} data-testid="link-sibling-fpe">Forward Plan Engine <ArrowUpRight size={12} aria-hidden="true" /></a></li>
-                <li><a href={resolveHubUrl("/guardian-crm/")} data-testid="link-sibling-crm">Guardian Posse CRM <ArrowUpRight size={12} aria-hidden="true" /></a></li>
-                <li><a href={resolveHubUrl("/verified-legal-ai/")} data-testid="link-sibling-legal">Verified Legal AI <ArrowUpRight size={12} aria-hidden="true" /></a></li>
-                <li><a href={resolveHubUrl("/ai-governance-evidence/")} data-testid="link-sibling-evidence">AI Governance Evidence <ArrowUpRight size={12} aria-hidden="true" /></a></li>
-                <li><a href={resolveHubUrl("/guardianposse-grid/")} data-testid="link-sibling-grid">Guardian Posse Grid <ArrowUpRight size={12} aria-hidden="true" /></a></li>
-                <li><a href={resolveHubUrl("/talent-scout/")} data-testid="link-sibling-scout">Kojie Talent Scout <ArrowUpRight size={12} aria-hidden="true" /></a></li>
-                <li><a href={resolveHubUrl("/sovereign-wl-composer/")} data-testid="link-sibling-whitelabel">Governance WhiteLabel <ArrowUpRight size={12} aria-hidden="true" /></a></li>
-                <li><a href={resolveHubUrl("/lsoa-desktop-agent/")} data-testid="link-sibling-desktop">Desktop Agent product page <ArrowUpRight size={12} aria-hidden="true" /></a></li>
-                <li className="jx-muted">AutoSpec is profile-dependent; use its commissioned Hub installation. A catalogue entry does not establish local availability.</li>
+                <li><Link href="/jacob/tools" data-testid="link-kojie-hub">All Jacob tools</Link></li>
+                <li><Link href="/kojie-tools/" data-testid="link-sibling-kojie-tools">Engineering tools</Link></li>
+                <li><Link href="/forward-plan-engine/" data-testid="link-sibling-fpe">Forward Plan Engine</Link></li>
+                <li><Link href="/guardian-crm/" data-testid="link-sibling-crm">Guardian Posse CRM</Link></li>
+                <li><Link href="/verified-legal-ai/" data-testid="link-sibling-legal">Verified Legal AI</Link></li>
+                <li><Link href="/ai-governance-evidence/" data-testid="link-sibling-evidence">AI Governance Evidence</Link></li>
+                <li><Link href="/guardianposse-grid/" data-testid="link-sibling-grid">Guardian Posse Grid</Link></li>
+                <li><Link href="/kojie-talent-scout/" data-testid="link-sibling-scout">Talent Scout</Link></li>
+                <li><Link href="/sovereign-wl-composer/" data-testid="link-sibling-whitelabel">Governance WhiteLabel</Link></li>
+                <li><Link href="/lsoa-desktop-agent/" data-testid="link-sibling-desktop">Desktop companion</Link></li>
+                <li><Link href="/autospec/" data-testid="link-autospec">Automation</Link></li>
               </ul>
             </section>
           </aside>
         </div>
       )}
+
+      <details className="jx-release-wrap">
+        <summary data-testid="button-toggle-release">Release metadata</summary>
+        <ReleasePanel q={releaseQ} />
+      </details>
 
       <NewProjectModal
         key={identityKey}

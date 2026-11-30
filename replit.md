@@ -1,4 +1,4 @@
-# Verified AI Systems — Multi-Product Engineering Platform
+# Jacob — Unified Workspace
 
 ## Patent Portfolio (STRICT-HONESTY — public-facing math labels)
 
@@ -77,10 +77,10 @@ The system is designed to serve law firms using enterprise AI platforms
 
 ## Overview
 
-**Master brand: Verified AI Systems** by Guardian Posse, LLC.
-Tagline: *"We eliminate hallucinations in AI using multi-agent verification."*
+**Application brand: Jacob** by Guardian Posse, LLC.
+Entry point: `/` → `/jacob`. One workspace for projects, tools, connections and history.
 
-Product lines — all backed by the same multi-agent-verified AI stack:
+Feature areas and retained routes, served by the single Jacob frontend:
 
 | Product | Audience | URL |
 |---|---|---|
@@ -89,12 +89,15 @@ Product lines — all backed by the same multi-agent-verified AI stack:
 | **Kojie Talent Scout** | Engineering recruiting | `/kojie-talent-scout` |
 | **Kojie Tools** | Engineering calculators (nuclear, electrical, mechanical, ICS) | `/kojie-tools` |
 | **AutoSpec** | Industrial automation (VFD, IEEE 519, NEMA WK²) | `/autospec` |
-| **Guardian QS** | Nuclear D&D project management (MARSSIM, NRC) | `/guardian-qs` |
+| **Jacob (including Guardian QS)** | Unified workspace and nuclear D&D project management | `/` |
 
-**Brand lockup pattern (Step 2 visual system):** Atom-icon-square + product
+**Legacy module lockup pattern:** Atom-icon-square + product
 wordmark + gold "A VERIFIED AI SYSTEMS PRODUCT" tagline (#d4a843, 9px
 font-mono, uppercase, tracking-widest).  Footers across all apps + email
 templates use "Verified AI Systems · Guardian Posse, LLC · Kansas City, KS".
+Jacob's entry and shared navigation use Jacob branding. Domain names, legal
+notices, and customer-specific branding are not permission to rename identities,
+transfer record ownership, or change a customer's approved brand.
 
 ---
 
@@ -129,6 +132,22 @@ The application is a pnpm monorepo.  The frontend is React + Vite; the API
 server is Express.  Data persistence is PostgreSQL with Drizzle ORM.  Orval
 Codegen generates API clients and Zod schemas.  GCS handles object storage.
 
+### Single-application boundary
+
+- `artifacts/guardian-qs` is the active Jacob frontend; the API remains its
+  separate backend service. Do not restore a frontend service per tool.
+- The other tools' canonical source is in `lib/jacob-*/src`; their original
+  artifact source paths are compatibility symlinks, not duplicate codebases.
+  Original configs and public resources remain available for compatibility.
+- Shared navigation includes the Guardian Hub's reference menus and a generated,
+  searchable source-route catalogue. Original domain controls are retained.
+- Keep calculations, actions, backend data ownership, and permission checks.
+  Sharing an interface does not merge identities or authorize another tenant.
+- This consolidation does not establish native signing, installer completeness,
+  or hardware acceptance. Qualify native exports against the canonical sources
+  and unified build before releasing them. Never regenerate historical recovery
+  pins merely to make source freshness checks pass.
+
 ### Monorepo layout
 
 ```
@@ -138,14 +157,12 @@ artifacts/
       legalVerifyEngine.ts       — 2-pass legal verification + LCRA chain
       legalVerifyCalibration.ts  — Platt calibration (Invention #08)
       plattCalibration.ts        — sigmoid / Platt primitives
-  verified-legal-ai/    — Law platform React app
-  guardianposse-grid/        — Guardian Posse Nucleus Grid (VeriGate + Nucleus Codec demo)
-  kojie-talent-scout/   — Talent Scout React app
-  kojie-tools/          — Engineering calculators React app
-  autospec/             — AutoSpec React app
-  guardian-qs/          — Guardian QS React app
+  guardian-qs/          — Active Jacob frontend (including existing QS pages)
+  other tool folders/   — Compatibility configs/public assets; src links to lib
 
 lib/
+  jacob-shell/           — Shared Jacob navigation, host context and route catalogue
+  jacob-*/src/           — Canonical source for the ten integrated tool modules
   verigate-contract/    — Shared contract types + CRTA + LCRA + VTS schemas
     src/
       crta.ts           — Codeword Round-Trip Attestation (Invention #01)

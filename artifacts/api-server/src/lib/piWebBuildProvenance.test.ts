@@ -23,6 +23,7 @@ function fixture(app = "guardian-qs", base = "/") {
     "lib/shared/src/index.ts", "lib/shared/dist/index.js", "lib/shared/package.json",
     "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.base.json",
     "scripts/lib/pi-web-build-provenance.mjs", "scripts/lib/file-digest.mjs",
+    "scripts/jacob/module-ids.mjs",
   ]) write(file);
   if (app === "guardian-qs") {
     write("artifacts/kojie-tools/public/shared.txt", "shared public asset");

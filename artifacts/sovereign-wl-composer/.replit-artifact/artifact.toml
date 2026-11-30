@@ -1,28 +1,8 @@
+services = []
 kind = "web"
-previewPath = "/sovereign-wl-composer/"
-title = "Governance WhiteLabel"
+previewPath = "/legacy-preview/sovereign-wl-composer/"
+title = "Jacob source reference — Customer workspaces"
 description = "Guardian Posse governance workspace console, formerly Sovereign WL Composer. Configure branding, governed product selection and customer workspace operations. Separate from the CMMC White Label cloud tester document product; configuration does not establish CUI admission."
 version = "1.0.0"
 id = "artifacts/sovereign-wl-composer"
 router = "path"
-
-[[services]]
-name = "web"
-paths = [ "/sovereign-wl-composer/" ]
-localPort = 22959
-
-[services.development]
-run = "pnpm --filter @workspace/sovereign-wl-composer run dev"
-
-[services.production]
-build = [ "pnpm", "--filter", "@workspace/sovereign-wl-composer", "run", "build" ]
-serve = "static"
-publicDir = "artifacts/sovereign-wl-composer/dist/public"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
-
-[services.env]
-PORT = "22959"
-BASE_PATH = "/sovereign-wl-composer/"

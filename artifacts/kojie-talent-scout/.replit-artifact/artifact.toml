@@ -1,6 +1,7 @@
+services = []
 kind = "web"
-previewPath = "/talent-scout/"
-title = "Kojie Talent Scout"
+previewPath = "/legacy-preview/kojie-talent-scout/"
+title = "Jacob source reference — Recruiting"
 version = "1.0.0"
 id = "artifacts/kojie-talent-scout"
 router = "path"
@@ -8,24 +9,3 @@ router = "path"
 [[integratedSkills]]
 name = "react-vite"
 version = "1.0.0"
-
-[[services]]
-name = "web"
-paths = [ "/talent-scout/" ]
-localPort = 22649
-
-[services.development]
-run = "pnpm --filter @workspace/kojie-talent-scout run dev"
-
-[services.production]
-build = [ "pnpm", "--filter", "@workspace/kojie-talent-scout", "run", "build" ]
-publicDir = "artifacts/kojie-talent-scout/dist/public"
-serve = "static"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
-
-[services.env]
-PORT = "22649"
-BASE_PATH = "/talent-scout/"

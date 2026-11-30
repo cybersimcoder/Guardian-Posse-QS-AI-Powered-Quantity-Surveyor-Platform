@@ -11,11 +11,11 @@
 .jx-eyebrow { font-family: 'Space Mono', monospace; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--jx-amber); margin: 0; }
 .jx-muted { color: var(--jx-dim); font-size: .8rem; }
 .jx-hero {
-  display: grid; grid-template-columns: auto 1fr minmax(15rem, 19rem); gap: 1.5rem; align-items: center;
+  display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: center;
   padding: 1.25rem 1.5rem; border-radius: 1rem; border: 1px solid var(--jx-line);
   background: linear-gradient(90deg, rgba(242,169,0,.14) 0 6px, transparent 6px), linear-gradient(135deg, rgba(14,33,66,.95), rgba(6,16,34,.97));
 }
-.jx-hero__art { width: 6.5rem; height: auto; border-radius: .75rem; transition: transform 220ms cubic-bezier(.2,.7,.3,1); }
+.jx-hero__art { width: 4.75rem; height: auto; border-radius: .75rem; transition: transform 220ms cubic-bezier(.2,.7,.3,1); }
 .jx-hero:hover .jx-hero__art { transform: translateY(-3px); }
 .jx-title { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 700; letter-spacing: -.02em; margin: .3rem 0 .4rem; }
 .jx-lede { color: var(--jx-dim); max-width: 46rem; font-size: .92rem; line-height: 1.5; }
@@ -35,7 +35,7 @@
 .jx-release dd[data-state="candidate"], .jx-release dd[data-state="unknown"] { color: var(--jx-amber); }
 .jx-components { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .2rem; font-size: .72rem; }
 .jx-components li { display: flex; justify-content: space-between; gap: .5rem; border-top: 1px dashed rgba(159,176,198,.2); padding-top: .2rem; }
-.jx-grid { display: grid; grid-template-columns: minmax(14rem, 18rem) 1fr minmax(15rem, 19rem); gap: 1rem; align-items: start; }
+.jx-grid { display: grid; grid-template-columns: minmax(14rem, 19rem) 1fr; gap: 1rem; align-items: start; }
 .jx-card { background: rgba(10, 24, 48, .92); border: 1px solid rgba(159,176,198,.16); border-radius: .9rem; padding: 1rem 1.1rem; }
 .jx-card h2, .jx-card__title { font-size: .95rem; font-weight: 700; display: flex; align-items: center; gap: .45rem; margin: 0 0 .4rem; }
 .jx-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; margin-bottom: .75rem; }
@@ -73,7 +73,8 @@
 .jx-history li { display: grid; grid-template-columns: auto 1fr auto; gap: .6rem; align-items: center; padding: .35rem 0; border-bottom: 1px solid rgba(159,176,198,.1); }
 .jx-history__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jx-tag { font-family: 'Space Mono', monospace; font-size: .62rem; text-transform: uppercase; padding: .1rem .4rem; border-radius: .3rem; background: rgba(242,169,0,.15); color: var(--jx-amber); }
-.jx-side { display: grid; gap: 1rem; }
+.jx-side { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.4fr; gap: 1rem; }
+.jx-side .jx-links { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
 .jx-links { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .15rem; }
 .jx-links a { display: flex; align-items: center; gap: .45rem; font-size: .82rem; padding: .35rem .4rem; border-radius: .4rem; color: var(--jx-ink); transition: background 140ms, color 140ms; }
 .jx-links a:hover { background: rgba(242,169,0,.1); color: var(--jx-amber); }
@@ -87,9 +88,17 @@
 .jx-skel.row { height: 2.3rem; } .jx-skel.stat { height: 3rem; margin: 0; } .jx-skel.w60 { width: 60%; } .jx-skel.w40 { width: 40%; }
 @keyframes jx-shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .jx-skel { animation: none; } .jx * { transition: none !important; } }
-@media (max-width: 1100px) { .jx-grid { grid-template-columns: 1fr 1fr; } .jx-side { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } .jx-hero { grid-template-columns: auto 1fr; } .jx-release { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 1px solid var(--jx-line); padding-top: .8rem; } }
+
 @media (max-width: 767px) { .jx-grid, .jx-side { grid-template-columns: 1fr; } .jx-hero { grid-template-columns: 1fr; } .jx-hero__art { width: 4.5rem; } }
 
 .jx-return { display: inline-flex; align-items: center; gap: .35rem; font-family: 'Space Mono', monospace; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; padding: .2rem .55rem; border-radius: 999px; border: 1px solid rgba(242,169,0,.45); color: var(--gp-amber-gold, #f2a900); transition: background 150ms; }
 .jx-return:hover { background: rgba(242,169,0,.12); }
 .jx-return:focus-visible { outline: 2px solid var(--gp-amber-gold, #f2a900); outline-offset: 2px; }
+
+.jx-release-wrap { border: 1px solid rgba(159,176,198,.16); border-radius: .9rem; background: rgba(10,24,48,.6); }
+.jx-release-wrap > summary { cursor: pointer; padding: .7rem 1.1rem; font-family: 'Space Mono', monospace; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--jx-dim); list-style-position: inside; border-radius: .9rem; }
+.jx-release-wrap > summary:hover { color: var(--jx-ink); }
+.jx-release-wrap > summary:focus-visible { outline: 2px solid var(--jx-amber); outline-offset: 2px; }
+.jx-release-wrap .jx-release { border: 0; padding: 0 1.1rem 1rem; max-width: 34rem; }
+.jx-work .jx-card__head h2 { font-size: 1.2rem; }
+@media (max-width: 1000px) { .jx-grid, .jx-side { grid-template-columns: 1fr; } .jx-side { grid-column: auto; } }

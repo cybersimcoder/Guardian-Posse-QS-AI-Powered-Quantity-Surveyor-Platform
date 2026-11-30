@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { sha256File } from "./file-digest.mjs";
+import { MODULE_IDS } from "../jacob/module-ids.mjs";
 
 const SCHEMA = "gp.pi-web-build.v1";
 const MARKER = "pi-web-build.json";
@@ -46,8 +47,30 @@ export function frontendInputDigest(root, app) {
       .map(file => path.join(appPath, file)),
     "lib", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.base.json",
     "scripts/lib/pi-web-build-provenance.mjs", "scripts/lib/file-digest.mjs",
+    "scripts/jacob",
   ];
   const excluded = new Set();
+  for (const id of MODULE_IDS) {
+    const canonical = path.join("lib", `jacob-${id}`);
+    if (!fs.existsSync(path.join(root, canonical, "package.json"))) continue;
+    const original = path.join("artifacts", id);
+    const sourceAlias = path.join(original, "src");
+    if (fs.readlinkSync(path.join(root, sourceAlias)) !== path.relative(original, path.join(canonical, "src"))) {
+      throw new Error("Unexpected Jacob compatibility source alias");
+    }
+    // Canonical source is hashed through lib. Validate this exact compatibility
+    // alias instead of following arbitrary source links.
+    excluded.add(sourceAlias);
+    const publicAlias = path.join(canonical, "public");
+    if (fs.existsSync(path.join(root, publicAlias))) {
+      const target = path.join(original, "public");
+      if (fs.readlinkSync(path.join(root, publicAlias)) !== path.relative(canonical, target)) {
+        throw new Error("Unexpected Jacob public asset alias");
+      }
+      excluded.add(publicAlias);
+      inputs.push(target);
+    }
+  }
   if (app === "guardian-qs") {
     // This existing, fixed repository alias supplies QS's shared public assets.
     // Validate the literal link and hash the actual target; never skip its bytes

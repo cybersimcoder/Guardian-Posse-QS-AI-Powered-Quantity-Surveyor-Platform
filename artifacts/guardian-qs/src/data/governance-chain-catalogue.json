@@ -1617,19 +1617,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardian-qs:Hub",
-      "name": "Hub",
-      "path": "/",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Hub",
-      "source": "artifacts/guardian-qs/src/pages/hub.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": false,
-      "requiresContext": false
-    },
-    {
       "id": "guardian-qs:HubGovernance",
       "name": "Hub Governance",
       "path": "/hub-governance",

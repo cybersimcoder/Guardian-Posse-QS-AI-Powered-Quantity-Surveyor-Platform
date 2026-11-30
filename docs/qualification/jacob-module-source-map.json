@@ -1,0 +1,89 @@
+{
+  "schema": "jacob.source-consolidation.v1",
+  "mode": "applied",
+  "evidence": "unsigned source-transfer checksums only",
+  "nativeSigning": "NOT_PERFORMED",
+  "deployment": "NOT_PERFORMED",
+  "modules": [
+    {
+      "id": "ai-governance-evidence",
+      "canonicalSource": "lib/jacob-ai-governance-evidence/src",
+      "compatibilitySource": "artifacts/ai-governance-evidence/src",
+      "state": "canonical",
+      "files": 244,
+      "checksum": "9f001b0334d21166f72705d3b131485728a3cbd3d5c9a9178e902ece5cc0409e"
+    },
+    {
+      "id": "autospec",
+      "canonicalSource": "lib/jacob-autospec/src",
+      "compatibilitySource": "artifacts/autospec/src",
+      "state": "canonical",
+      "files": 108,
+      "checksum": "2552546ee3c20970bb8344164f7ba03ba0c4d5142d0c84066debcbf6722d7188"
+    },
+    {
+      "id": "forward-plan-engine",
+      "canonicalSource": "lib/jacob-forward-plan-engine/src",
+      "compatibilitySource": "artifacts/forward-plan-engine/src",
+      "state": "canonical",
+      "files": 127,
+      "checksum": "bcbde49e6b55c171d586f94db5861a9fd35225f892cdbb87eb1f5bf424949d2e"
+    },
+    {
+      "id": "guardian-crm",
+      "canonicalSource": "lib/jacob-guardian-crm/src",
+      "compatibilitySource": "artifacts/guardian-crm/src",
+      "state": "canonical",
+      "files": 206,
+      "checksum": "a314625cddc4dcd715acb8c04876b0c503d5e521685ad6060e2f5075f59aa73b"
+    },
+    {
+      "id": "guardianposse-grid",
+      "canonicalSource": "lib/jacob-guardianposse-grid/src",
+      "compatibilitySource": "artifacts/guardianposse-grid/src",
+      "state": "canonical",
+      "files": 911,
+      "checksum": "a0ed24a450bc0180d672fc7403c9f962be25b8925f437785f683aeb28945d757"
+    },
+    {
+      "id": "kojie-talent-scout",
+      "canonicalSource": "lib/jacob-kojie-talent-scout/src",
+      "compatibilitySource": "artifacts/kojie-talent-scout/src",
+      "state": "canonical",
+      "files": 197,
+      "checksum": "540ca12b00e8d27318cb683aeead652896cbf586d24ca45f5d84c3693ad0b580"
+    },
+    {
+      "id": "kojie-tools",
+      "canonicalSource": "lib/jacob-kojie-tools/src",
+      "compatibilitySource": "artifacts/kojie-tools/src",
+      "state": "canonical",
+      "files": 898,
+      "checksum": "4b929f12d88fa10638652a05462f620878e5dfdb2fd1911fc3ef5c37ab3bc12a"
+    },
+    {
+      "id": "lsoa-desktop-agent",
+      "canonicalSource": "lib/jacob-lsoa-desktop-agent/src",
+      "compatibilitySource": "artifacts/lsoa-desktop-agent/src",
+      "state": "canonical",
+      "files": 68,
+      "checksum": "a7c2118b1c545022fd9fbc9d606253284f4b53670b55f5816f08cc56f8551794"
+    },
+    {
+      "id": "sovereign-wl-composer",
+      "canonicalSource": "lib/jacob-sovereign-wl-composer/src",
+      "compatibilitySource": "artifacts/sovereign-wl-composer/src",
+      "state": "canonical",
+      "files": 146,
+      "checksum": "aa51c979fbdd2c20dfb8f7cbaa16113a55ca2578ee84c68cd0d60445ecf12485"
+    },
+    {
+      "id": "verified-legal-ai",
+      "canonicalSource": "lib/jacob-verified-legal-ai/src",
+      "compatibilitySource": "artifacts/verified-legal-ai/src",
+      "state": "canonical",
+      "files": 126,
+      "checksum": "00a298911767cdc04e49728ab85067f847770b54d26ac1dc6d4c45467ccfa174"
+    }
+  ]
+}

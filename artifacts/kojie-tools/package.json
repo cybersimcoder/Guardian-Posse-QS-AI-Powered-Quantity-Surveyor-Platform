@@ -103,6 +103,7 @@
     "@workspace/admin-emails": "workspace:*",
     "@workspace/brand-tokens": "workspace:*",
     "@workspace/i18n": "workspace:*",
+    "@workspace/jacob-shell": "workspace:*",
     "@workspace/nucleus-pcm": "workspace:*",
     "html-to-image": "^1.11.13",
     "html2canvas": "^1.4.1",

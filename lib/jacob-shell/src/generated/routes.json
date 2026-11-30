@@ -1,0 +1,7070 @@
+[
+  {
+    "module": "guardian-qs",
+    "href": "/",
+    "label": "Jacob Entry",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/abm-dashboard",
+    "label": "Adversarial Behavior Monitor",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/acm-dashboard",
+    "label": "Access Control Management",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/adams-search",
+    "label": "Adams Search",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/admin",
+    "label": "Admin Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/agent-watchback",
+    "label": "Agent Watchback",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ai-console",
+    "label": "AIConsole",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence",
+    "label": "Ai Governance Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/about",
+    "label": "About",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/agent-activity",
+    "label": "Agent Activity",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/ai-governor",
+    "label": "Ai Governor",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/assessment-readiness",
+    "label": "Assessment Readiness",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/auth/complete",
+    "label": "Clerk Completion Page",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/buying-triggers",
+    "label": "Buying Triggers",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/cato-monitor",
+    "label": "Cato Monitor",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/cmmc-l2",
+    "label": "Cmmc L2",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/cmmc-monitor",
+    "label": "Cmmc Monitor",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/collect",
+    "label": "Collect",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/compliance-automation",
+    "label": "Compliance Automation",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/compliance-evidence-audit",
+    "label": "Compliance Evidence Audit",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/compliance-overview",
+    "label": "Compliance Overview",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/connection-fabric",
+    "label": "Connection Fabric",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/cui-enclave",
+    "label": "Cui Enclave",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/dashboard",
+    "label": "Dashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/evidence",
+    "label": "Evidence Orientation",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/evidence-collection-center",
+    "label": "Evidence Collection Center",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/evidence-hub",
+    "label": "Evidence Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/evidence-provenance",
+    "label": "Evidence Provenance",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/evidence/workspace",
+    "label": "Workspace",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/executive-report",
+    "label": "Executive Report",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/fedramp",
+    "label": "Fed Ramp Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/framework-operations",
+    "label": "Framework Operations",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/gap-analysis",
+    "label": "Gap Analysis",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/geospatial-integration",
+    "label": "Geospatial Integration",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/hak5-pentest",
+    "label": "Hak5 Pentest",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/hipaa",
+    "label": "Hipaa Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/iso-27001",
+    "label": "Iso27001 Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/live-evidence",
+    "label": "Live Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/nerc-cip",
+    "label": "Nerc Cip Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/nist-800-171",
+    "label": "Nist800171 Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/nist-ai-rmf",
+    "label": "Nist Ai Rmf",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/nuclear-compliance",
+    "label": "Nuclear Compliance",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/oscal-ssp",
+    "label": "Oscal Ssp",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/packages",
+    "label": "Packages",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/packs",
+    "label": "Relay Packs",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/pci-dss",
+    "label": "Pci Dss Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/platform-readiness",
+    "label": "Platform Readiness",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/primitives",
+    "label": "Primitives",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/project-governance",
+    "label": "Project Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/registry",
+    "label": "Registry",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/report-studio",
+    "label": "Report Studio",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/score/:token",
+    "label": "Cmmc Score Card",
+    "contextRequired": true
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/soc2",
+    "label": "Soc2 Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/spiderclaw-compliance-portal",
+    "label": "Spiderclaw Compliance Portal",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/spiderclaw-compliance-repo",
+    "label": "Spiderclaw Compliance Repo",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/start",
+    "label": "Home",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/verticals",
+    "label": "Verticals",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/zeroclaw-compliance",
+    "label": "Zeroclaw Compliance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ai-governer",
+    "label": "AIGoverner",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ai-risk-register",
+    "label": "Ai Risk Register",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ai-task-scheduler",
+    "label": "Ai Task Scheduler",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ai-transparency",
+    "label": "Ai Transparency",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ai-workspace",
+    "label": "Governed AIWorkspace",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/air-dashboard",
+    "label": "AIRisk Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/arc-certification",
+    "label": "Arc Certification",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/artrails-bridge",
+    "label": "Artails Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/assessor-report-gen",
+    "label": "Assessor Report Gen Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/attest/:receiptId",
+    "label": "Attestation Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/audit-evidence",
+    "label": "Audit Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/automations",
+    "label": "Automations",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec",
+    "label": "Home",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/about",
+    "label": "About",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/accel-time",
+    "label": "Accel Time",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/alarm-rationalization",
+    "label": "Alarm Rationalization",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/api521-flare",
+    "label": "Api521 Flare",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/braking-resistor",
+    "label": "Braking Resistor",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/cobot-pfl",
+    "label": "Cobot Pfl",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/control-valve-cv",
+    "label": "Control Valve Cv",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/epa-rmp-screening",
+    "label": "Epa Rmp Screening",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/harmonic-thd",
+    "label": "Harmonic Thd",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/haz-area-class",
+    "label": "Haz Area Class",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/iec60079-14-install",
+    "label": "Iec6007914 Install",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/inertia",
+    "label": "Inertia",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/isa106-proc-auto",
+    "label": "Isa106 Proc Auto",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/legal",
+    "label": "Legal",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/lopa",
+    "label": "Lopa",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/motion-profile",
+    "label": "Motion Profile",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/motor-load",
+    "label": "Motor Load",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/panel-heat",
+    "label": "Panel Heat",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/pid-tuning",
+    "label": "Pid Tuning",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/power-factor",
+    "label": "Power Factor",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/pro",
+    "label": "Pro",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/psm-applicability",
+    "label": "Psm Applicability",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/psv-sizing",
+    "label": "Psv Sizing",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/ro-desal",
+    "label": "Ro Desal",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/robot-joint",
+    "label": "Robot Joint",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/robot-safety-distance",
+    "label": "Robot Safety Distance",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/sff-hft",
+    "label": "Sff Hft",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/sil-pfd",
+    "label": "Sil Pfd",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/starter-selector",
+    "label": "Soft Starter Selector",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/vfd-sizer",
+    "label": "Vfd Sizer",
+    "contextRequired": false
+  },
+  {
+    "module": "autospec",
+    "href": "/autospec/wue",
+    "label": "Wue",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/avm-dashboard",
+    "label": "Asset Vulnerability Manager",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/bci-chain",
+    "label": "Bci Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/bcm-dashboard",
+    "label": "Business Continuity Management",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/bcr-dashboard",
+    "label": "Business Continuity Recovery",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/bfs-partner-capstone",
+    "label": "Bfs Partner Capstone",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/blogs",
+    "label": "Blogs",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/c2edge-hub",
+    "label": "C2 Edge Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/calendar",
+    "label": "Project Calendar",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/certifications-5082",
+    "label": "Certifications5082",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/cgm-chain",
+    "label": "Cgm Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/chain-builder",
+    "label": "Chain Builder",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/cied-chain",
+    "label": "Cied Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/cld-dashboard",
+    "label": "Cloud Security Posture",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/cmg-dashboard",
+    "label": "Compliance Management Gateway",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/cmmc-evidence",
+    "label": "Cmmc Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/cmmc-monitor",
+    "label": "Cmmc Monitor",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/codebook-sovereignty",
+    "label": "Sovereign Codebook Suite",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/codesearcher-bridge",
+    "label": "Code Searcher Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/codeword-encryption",
+    "label": "Sovereign Codeword Encryption",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/command-log",
+    "label": "Command Log",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/community",
+    "label": "Community",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/connection-fabric",
+    "label": "Guardian Connection Fabric",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/contractor-forensics",
+    "label": "Contractor Forensics",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/cpm-dashboard",
+    "label": "Continuous Compliance Monitor",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/cri-dashboard",
+    "label": "Cyber Risk Intelligence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/crm-patent-chain",
+    "label": "Crm Patent Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/crta-certificates",
+    "label": "Crta Certificates",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/csc-dashboard",
+    "label": "Cyber Situational Compass",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/csp-dashboard",
+    "label": "Csp Posture Dash",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ctf-alignment",
+    "label": "Ctf Alignment",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ctp-dashboard",
+    "label": "Continuous Threat Protection",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/cyb-dashboard",
+    "label": "Cybersecurity Operations Center",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/cyber-doc-upload",
+    "label": "Cyber Doc Upload",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/cybersecurity-responses",
+    "label": "Cybersecurity Responses",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/dashboard",
+    "label": "Dashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/database-intelligence",
+    "label": "Database Intelligence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/dce-dashboard",
+    "label": "Data Center Environment Security",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/demo-live",
+    "label": "Demo Live Page",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/demo-live/cmmc",
+    "label": "Demo Live Cmmc Page",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/demo-station",
+    "label": "Demo Station",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/dgv-dashboard",
+    "label": "Data Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/dlp-dashboard",
+    "label": "Data Loss Prevention",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/doc-intelligence",
+    "label": "Doc Intelligence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/documents",
+    "label": "Documents",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/dpr-dashboard",
+    "label": "Data Privacy Rights",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/drone-command",
+    "label": "Drone Command Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/edr-dashboard",
+    "label": "Endpoint Detection Response",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ehr-chain",
+    "label": "Ehr Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/eia-dashboard",
+    "label": "Edge Intelligence Aggregator",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/emergency-management",
+    "label": "Emergency Management",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/epr-dashboard",
+    "label": "Endpoint Protection Response",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/erm-dashboard",
+    "label": "Enterprise Risk Management",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/evidence-collection-center",
+    "label": "Evidence Collection Center",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/evidence-packages",
+    "label": "Evidence Packages",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/evidence-relay",
+    "label": "Evidence Relay Dashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/fam-dac",
+    "label": "Fam Dac",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/family-demo",
+    "label": "Family Demo",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/field-mode",
+    "label": "Field Mode",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/financial-infrastructure",
+    "label": "Financial Infrastructure",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/fleet-command-crypto",
+    "label": "Fleet Command Crypto Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/fleet-live",
+    "label": "Fleet Live Dashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/fleet-ops-panel",
+    "label": "Fleet Ops Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine",
+    "label": "Dashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/agentic",
+    "label": "Agentic Intelligence",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/baseline-studio",
+    "label": "Baseline Studio",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/clients",
+    "label": "Client Portfolio",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/intelligence",
+    "label": "Project Intelligence",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/pi-connect",
+    "label": "Pi Connect",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/pi-fleet",
+    "label": "Pi Fleet",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/pi-fleet/defense-case",
+    "label": "Pi Fleet Defense",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects",
+    "label": "Projects List",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects/:id",
+    "label": "Project Overview",
+    "contextRequired": true
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects/:id/actions",
+    "label": "Action Queue",
+    "contextRequired": true
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects/:id/activities",
+    "label": "Activity Register",
+    "contextRequired": true
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects/:id/ai-governer",
+    "label": "Ai Governor",
+    "contextRequired": true
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects/:id/export",
+    "label": "Export Center",
+    "contextRequired": true
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects/:id/forward-plan",
+    "label": "Forward Plan",
+    "contextRequired": true
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects/:id/harvest-demo",
+    "label": "Harvest Demo",
+    "contextRequired": true
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects/:id/interrelations",
+    "label": "Interrelations",
+    "contextRequired": true
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects/:id/simulation",
+    "label": "Simulation",
+    "contextRequired": true
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects/:id/spend-forensics",
+    "label": "Spend Forensics",
+    "contextRequired": true
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/projects/:id/variance",
+    "label": "Variance Analysis",
+    "contextRequired": true
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/revenue",
+    "label": "Product Revenue",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/samples/x326",
+    "label": "X326 Sample",
+    "contextRequired": false
+  },
+  {
+    "module": "forward-plan-engine",
+    "href": "/forward-plan-engine/upgrades",
+    "label": "Upgrades",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/frn-dashboard",
+    "label": "Forensics Response Node",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/full-hub-install",
+    "label": "Full Hub Install Page",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/funding-plan",
+    "label": "Funding Plan",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/gov-agent-chain",
+    "label": "Gov Agent Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/governance-chains",
+    "label": "Governance Chains",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/governance-operations",
+    "label": "Governance Operations",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/govrnd-council",
+    "label": "Govrnd Council Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/govrnd-cross-chain",
+    "label": "Gpcc Cross Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/govrnd-hive-mind",
+    "label": "Gpgv Hive Mind",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/gp-friends",
+    "label": "Gp Friends",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/gp-home-network",
+    "label": "Withdrawn Home Networking",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/gp-rtos-ai",
+    "label": "Gp Rtos Ai Sovereignty",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/grc-dashboard",
+    "label": "Grc Dashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/grcm-dashboard",
+    "label": "Governance Risk Compliance Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/grid-sovereignty",
+    "label": "Grid Sovereignty",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm",
+    "label": "Guardian Crm",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/activities",
+    "label": "Activities",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/agent-comms",
+    "label": "Agent Comms",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/audit",
+    "label": "Audit",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/brief",
+    "label": "Brief",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/candidates",
+    "label": "Candidates",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/candidates/:id",
+    "label": "Candidates",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/clients",
+    "label": "Clients",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/clients/:id",
+    "label": "Clients",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/cm-process",
+    "label": "CMProcess",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/cm-standards",
+    "label": "CMStandards",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/communications",
+    "label": "Communications",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/contacts",
+    "label": "Contacts",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/contacts/:id",
+    "label": "Contacts",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/convention",
+    "label": "Convention",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/deals",
+    "label": "Deals",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/deals/:id",
+    "label": "Deals",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/doc-intelligence",
+    "label": "Doc Intelligence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/follow-ups",
+    "label": "Follow Ups",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/leads",
+    "label": "Leads",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/meetings",
+    "label": "Meetings",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/meetings/:id",
+    "label": "Meetings",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/offline-recruiting",
+    "label": "Offline Recruiting",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/pi-node-status",
+    "label": "Pi Node Status",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/pipeline",
+    "label": "Pipeline",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/platform-alignment",
+    "label": "Platform Alignment",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/projects",
+    "label": "Projects",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/projects/:id",
+    "label": "Projects",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/recruiting-moderation",
+    "label": "Recruiting Moderation",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/sales-ai",
+    "label": "Sales Ai",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/secure-comms",
+    "label": "Secure Comms",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/sovereign-pi",
+    "label": "Sovereign Pi",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/strategy-import-review",
+    "label": "Strategy Import Review",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/work-orders",
+    "label": "Work Orders",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-crm",
+    "href": "/guardian-crm/work-orders/:id",
+    "label": "Work Orders",
+    "contextRequired": true
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid",
+    "label": "Home",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/accept-invite",
+    "label": "Accept Invite",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/accreditation",
+    "label": "Accreditation Matrix",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/acoustic-sensor-receipt",
+    "label": "Acoustic Sensor Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/acoustic-ultrasound-chain",
+    "label": "Acoustic Ultrasound Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-explainability-chain",
+    "label": "Ai Explainability Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-gov-graphic-a",
+    "label": "Ai Gov Graphic A",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-gov-graphic-b",
+    "label": "Ai Gov Graphic B",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-gov-graphic-c",
+    "label": "Ai Gov Graphic C",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-governance-chain",
+    "label": "Ai Governance Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-governance-continuity",
+    "label": "Ai Governance Continuity",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-governance-evidence",
+    "label": "Ai Governance Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-governance-kernel",
+    "label": "Ai Gov Kernel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-governance-pentest",
+    "label": "Ai Governance Pentest",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-governance-roadmap",
+    "label": "Ai Governance Roadmap",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-governed-compression",
+    "label": "Ai Governer Codec",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-governer",
+    "label": "Ai Governer",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-governer-cyber",
+    "label": "Ai Governer Cyber",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-governer-deployment",
+    "label": "Ai Governer Deployment",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-governor",
+    "label": "Ai Governor Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-incident-chain",
+    "label": "Ai Incident Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-inference-governance",
+    "label": "Ai Inference Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-mission-auth",
+    "label": "Ai Mission Auth",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ai-procurement-chain",
+    "label": "Ai Procurement Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/aigoverner-governance",
+    "label": "Ai Governer Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/aigoverner-rtos",
+    "label": "Ai Governer Rtos",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/aigoverner-rtos-fips",
+    "label": "Ai Governer Rtos Fips",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/aigoverner-rtos-maritime",
+    "label": "Ai Governer Rtos Maritime",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/air-sea-evidence-fusion",
+    "label": "Air Sea Evidence Fusion Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ais-track-integrity",
+    "label": "Ais Track Integrity",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/alara-dose-chain",
+    "label": "Alara Dose Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/alarm-management-chain",
+    "label": "Alarm Management Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/artrails-bridge",
+    "label": "Artails Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ato-roi-calculator",
+    "label": "Ato Roi Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/autonomous-update",
+    "label": "Autonomous Update Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/av-chain",
+    "label": "Autonomous Vehicle",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/bo-agent-dashboard",
+    "label": "Compliance Agent Dashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/bridge",
+    "label": "Bridge Demo",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/bridge-chain",
+    "label": "Bridge Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/brown-ai-fde",
+    "label": "Brown Ai Fde",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/business-operations-parser",
+    "label": "Business Operations Parser",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/bvlos-chain",
+    "label": "Bvlos Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/c2-link-intelligence",
+    "label": "C2 Link Intelligence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/cfr-50-59-screen",
+    "label": "Cfr5059 Screen",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/chain-evidence",
+    "label": "Chain Evidence Explorer",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/change-control-chain",
+    "label": "Change Control Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/civilian-relay-auth",
+    "label": "Civilian Relay Auth",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/cmmc",
+    "label": "Cmmc Readiness",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/cmmc-c3pao",
+    "label": "Cmmc C3pao",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/cmmc-l1-readiness",
+    "label": "Cmmc L1 Readiness",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/codec-sovereignty",
+    "label": "Codec Sovereignty",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/colorado-river-chain",
+    "label": "Colorado River",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/comms-chain",
+    "label": "Comms Chain Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/compliance",
+    "label": "Compliance Console",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/compliance-hub",
+    "label": "Compliance Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/compliance-mesh-orchestration",
+    "label": "Compliance Mesh Orchestration",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/config-mgmt-evidence",
+    "label": "Config Mgmt Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/contact",
+    "label": "Contact",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/continuous-ato",
+    "label": "Continuous Ato",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/cross-site-lineage-imprint",
+    "label": "Cross Site Lineage Imprint",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/cross-spine-normalization",
+    "label": "Cross Spine Normalization Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/cyber-ai-governance",
+    "label": "Cyber Ai Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/cyber-insurance",
+    "label": "Cyber Insurance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/dark-mission-receipt",
+    "label": "Dark Mission Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/data-center-chain",
+    "label": "Data Center Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/data-release-authorization",
+    "label": "Data Release Authorization Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/decom-cost-assurance",
+    "label": "Decom Cost Assurance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/distributed-arch",
+    "label": "Distributed Arch Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/doe-demo",
+    "label": "Retired Demo",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/drone-ops",
+    "label": "Drone Ops Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/drone-swarm",
+    "label": "Drone Swarm",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/drone-swarm-ai-governance",
+    "label": "Drone Swarm Ai Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/drones",
+    "label": "Drones",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/electrical-grid-chain",
+    "label": "Electrical Grid Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/electronic-warfare-chain",
+    "label": "Electronic Warfare Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/emergency-recovery-receipt",
+    "label": "Emergency Recovery Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/exec-deck",
+    "label": "Exec Deck",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/fed-ato-package",
+    "label": "Fed Ato Package",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/fips-readiness",
+    "label": "Fips Readiness",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/firmware-supply-chain",
+    "label": "Firmware Supply Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/food-safety-chain",
+    "label": "Food Safety Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/full-chain-audit",
+    "label": "Full Chain Audit",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/get-spiderclaw",
+    "label": "Get Spiderclaw",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/govern-benchmark",
+    "label": "Gover Benchmark",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/governance-coherence",
+    "label": "Governance Coherence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/governance-spine",
+    "label": "Governance Spine",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/governed-distribution",
+    "label": "Governed Distribution",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/governed-evidence-chain",
+    "label": "Governed Evidence Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/gp-governer-council",
+    "label": "Gp Governer Council",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/gp-relay-live",
+    "label": "Gp Relay Live",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/gp-rtos",
+    "label": "Gp Rtos Core",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/gpnuclear-rtos",
+    "label": "Gp Nuclear Rtos",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/grid-roi-calculator",
+    "label": "Grid Roi Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/home-network",
+    "label": "Withdrawn Home Networking",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/incident-response-evidence",
+    "label": "Incident Response Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/inference-crta",
+    "label": "Inference Crta",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/infrastructure-ai-governance",
+    "label": "Infrastructure Ai Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/installer-pi",
+    "label": "Installer Pi Page",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/isa-62443-loop-chain",
+    "label": "Isa62443 Loop Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/it-ot-bridge",
+    "label": "It Ot Bridge Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/itar-provenance",
+    "label": "Itar Provenance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/laser-photonics",
+    "label": "Laser Photonics",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/law-compliance-bridge",
+    "label": "Law Compliance Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/layer2-topology-forensics",
+    "label": "Layer2 Topology Forensics",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/legal-ai-governance",
+    "label": "Legal Ai Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/legal-ai-governer-bridge",
+    "label": "Legal Ai Governer Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/license-termination-chain",
+    "label": "License Termination Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/lifecycle-evidence-spine",
+    "label": "Lifecycle Evidence Spine",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/linac",
+    "label": "Linac Optical Lab",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/local-hub-evidence",
+    "label": "Local Hub Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/local-training-governance",
+    "label": "Local Training Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/log-aggregation-suite",
+    "label": "Log Aggregation Suite",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/loot-viewer",
+    "label": "Loot Viewer",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/lopa-process-safety",
+    "label": "Lopa Process Safety",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/lwqp-checkpoint",
+    "label": "Lwqp Checkpoint Verifier",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/maritime",
+    "label": "Maritime",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/maritime-chain",
+    "label": "Maritime Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/maritime-exclusion-zone-drone",
+    "label": "Maritime Exclusion Zone Drone Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/maritime-mesh-relay",
+    "label": "Maritime Mesh Relay",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/maritime-ops",
+    "label": "Maritime Ops Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/medical-device-chain",
+    "label": "Medical Device",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/mission-amendment-receipt",
+    "label": "Mission Amendment Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/mission-coverage-plan",
+    "label": "Mission Coverage Plan",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/model-drift-chain",
+    "label": "Model Drift Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/multinational-relay-bridge",
+    "label": "Multinational Relay Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nuclear-ai-governance",
+    "label": "Nuclear Ai Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nuclear-cap",
+    "label": "Nuclear Cap",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nuclear-ops",
+    "label": "Nuclear Ops Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nuclear-rtos-security",
+    "label": "Nuclear Rtos Security",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nuclear-telemetry",
+    "label": "Nuclear Telemetry",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nuclear-water-wells",
+    "label": "Nuclear Water Wells",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-ai-gov-chain",
+    "label": "Nucleus Ai Gov Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-ai-integrity",
+    "label": "Nucleus Ai Integrity",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-aigoverner-rtos",
+    "label": "Nucleus Ai Governer Rtos",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-authority-bridge",
+    "label": "Nucleus Authority Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-autonomous-update",
+    "label": "Nucleus Autonomous Update",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-c2-deploy",
+    "label": "Nucleus C2 Deploy",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-change-control",
+    "label": "Nucleus Change Control",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-ci-gov",
+    "label": "Nucleus Ci Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-codec",
+    "label": "Nucleus Codec",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-codec-gov",
+    "label": "Nucleus Codec Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-compression",
+    "label": "Nucleus Compression",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-continuous-gov",
+    "label": "Nucleus Continuous Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-cross-domain-ops",
+    "label": "Nucleus Cross Domain Ops",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-cybersecurity",
+    "label": "Nucleus Cybersecurity",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-deployment-auth",
+    "label": "Nucleus Deploy Auth",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-distributed-legal",
+    "label": "Nucleus Distributed Legal",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-drone-isr-gov",
+    "label": "Nucleus Drone Isr Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-embedded-ai",
+    "label": "Nucleus Embedded Ai",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-evidence-chain",
+    "label": "Nucleus Evidence Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-federated-gov",
+    "label": "Nucleus Federated Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-field-topology",
+    "label": "Nucleus Field Topology",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-full-chain-core",
+    "label": "Nucleus Full Chain Core",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-full-chain-extended",
+    "label": "Nucleus Full Chain Extended",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-gcq",
+    "label": "Nucleus Gcq",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-human-oversight",
+    "label": "Nucleus Human Oversight",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-image-gov",
+    "label": "Nucleus Image Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-incident-mgmt",
+    "label": "Nucleus Incident Mgmt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-isr-intel-gov",
+    "label": "Nucleus Isr Intel Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-legal-execution",
+    "label": "Nucleus Legal Execution",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-lifecycle-spine",
+    "label": "Nucleus Lifecycle Spine",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-llm-governance",
+    "label": "Nucleus Llm Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-local-agent",
+    "label": "Nucleus Local Agent",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-maritime-gov",
+    "label": "Nucleus Maritime Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-multi-agent",
+    "label": "Nucleus Multi Agent",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-native-codec",
+    "label": "Nucleus Native Codec",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-nuclear-rtos",
+    "label": "Nucleus Nuclear Rtos",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-ot-ai-command",
+    "label": "Nucleus Ot Ai Command Prov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-ot-gov",
+    "label": "Nucleus Ot Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-otcomply-bridge",
+    "label": "Nucleus Ot Comply Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-physics-ai",
+    "label": "Nucleus Physics Ai",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-post-quantum",
+    "label": "Nucleus Post Quantum",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-pq-evidence",
+    "label": "Nucleus Post Quantum Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-privilege-preservation",
+    "label": "Nucleus Privilege Preservation",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-recovery-supply",
+    "label": "Nucleus Recovery Supply",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-retro-gov",
+    "label": "Nucleus Retro Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-rtos-maritime",
+    "label": "Nucleus Rtos Maritime",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-rtos-sdk",
+    "label": "Nucleus Rtos Sdk",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-sap-bridge",
+    "label": "Nucleus Sap Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-supply-chain",
+    "label": "Nucleus Supply Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-telemetry",
+    "label": "Nucleus Telemetry",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-testbed",
+    "label": "Nucleus Testbed",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-video-codec",
+    "label": "Nucleus Video Codec",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-vr-domain-gov",
+    "label": "Nucleus Vr Domain Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-watchdog-gov",
+    "label": "Nucleus Watchdog Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-zeroclaw-gov",
+    "label": "Nucleus Zeroclaw Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/nucleus-zk-proofs",
+    "label": "Nucleus Zk Proofs",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/offline-business-ops",
+    "label": "Offline Business Ops",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/offline-compliance-chain",
+    "label": "Offline Compliance Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/offline-governance-proof",
+    "label": "Offline Governance Proof",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/on-prem-ai-inference",
+    "label": "On Prem Ai Inference",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/on-prem-deploy",
+    "label": "On Prem Deploy",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/operator-testimony-receipt",
+    "label": "Operator Testimony Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/orbital-reconvergence",
+    "label": "Orbital Reconvergence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ot-compliance-l2",
+    "label": "Ot Compliance L2",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ot-gap-bridge",
+    "label": "Ot Gap Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ot-govern",
+    "label": "Ot Govern",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ot-managed-compliance",
+    "label": "Ot Managed Compliance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ot-network-defense",
+    "label": "Ot Network Defense",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ot-network-sovereignty",
+    "label": "OTNetwork Sovereignty",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/patent-wall",
+    "label": "Patent Wall",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-authority-continuity",
+    "label": "Authority Continuity",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-bot",
+    "label": "Pcm Bot",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-bot-roi",
+    "label": "Pcm Bot Roi",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-c2",
+    "label": "Nucleus C2 Demo",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-calculators",
+    "label": "Pcm Calculators",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-cybersecurity",
+    "label": "Pcm Cybersecurity",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-deployment",
+    "label": "Nucleus Deployment Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-how-it-works",
+    "label": "Nucleus How It Works",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-humanoid",
+    "label": "Humanoid Robot",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-humanoid-bridge",
+    "label": "Humanoid Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-humanoid-demo",
+    "label": "Retired Demo",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-humanoid-governance",
+    "label": "Humanoid Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-humanoid-rtos",
+    "label": "Humanoid Rtos",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-humanoid-spec",
+    "label": "Humanoid Robot Spec",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-operational",
+    "label": "Nucleus Operational Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-prosthetics",
+    "label": "Prosthetics",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-space-robots",
+    "label": "Space Robot",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-surgical",
+    "label": "Surgical Robot",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-telemetry",
+    "label": "Nucleus Codec Telemetry",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-testbed",
+    "label": "Nucleus Testbed",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pcm-underwater-rov",
+    "label": "Underwater Rov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pen-testing-pi",
+    "label": "Pen Testing Pi Product",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/personal-hub-networking",
+    "label": "Personal Hub Networking",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/physics-informed-ai",
+    "label": "Nucleus Physics Ai",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pi-fleet",
+    "label": "Pi Fleet Dashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pi-fleet/defense-case",
+    "label": "Defense Case",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pi-upgrades",
+    "label": "Pi Upgrades",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pipeline",
+    "label": "Live Pipeline",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pipeline-leak-chain",
+    "label": "Pipeline Leak Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/platform-login",
+    "label": "Platform Login",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/platform-setup",
+    "label": "Platform Setup",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/policy-library",
+    "label": "Policy Library",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/power-grid-chain",
+    "label": "Power Grid",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pq-messenger",
+    "label": "Pq Messenger",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pq-messenger-bridge",
+    "label": "Pq Messenger Bridge Page",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pqc-manifest",
+    "label": "Pqc Manifest",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pqc-migration-evidence",
+    "label": "Pqc Migration Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/pqc-video-stream",
+    "label": "Pqc Video Stream Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/precision-evidence-protocol",
+    "label": "Precision Evidence Protocol",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/quantum-readiness",
+    "label": "Quantum Readiness",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/radcon-field-receipts",
+    "label": "Radcon Field Receipts",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/railroad-chain",
+    "label": "Railroad Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/raptor-chain",
+    "label": "Raptor Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/receipts",
+    "label": "Receipt Ledger",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/recovery-verification",
+    "label": "Recovery Verification Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/review-authority-access",
+    "label": "Review Authority Access",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/ring-topology-agent-receipt",
+    "label": "Ring Topology Agent Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/risk-register",
+    "label": "Risk Register",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/roi-automotive",
+    "label": "Roi Automotive",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/roi-nuclear",
+    "label": "Roi Nuclear",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/roi-recruiting",
+    "label": "Roi Recruiting",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/roi-space",
+    "label": "Roi Space",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/roi-subsea",
+    "label": "Roi Subsea",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/roi-vr",
+    "label": "Roi Vr",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/rtos",
+    "label": "Rtos Gate",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/rtos-agnostic-wrapper",
+    "label": "Rtos Agnostic Wrapper",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/rtos-compliance",
+    "label": "Rtos Compliance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/rtos-sdk",
+    "label": "Rtos Sdk Check",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/rtospcm",
+    "label": "Rtos Pcm",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/sap-capability-brief",
+    "label": "Sap Capability Brief",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/satellite-observed-dark",
+    "label": "Satellite Observed Dark Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/satellite-relay-node",
+    "label": "Satellite Relay Node",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/satellite-telemetry",
+    "label": "Satellite Telemetry",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/sbir-capability",
+    "label": "Sbir Capability",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/scada-chain",
+    "label": "Scada Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/schedule-pattern-intelligence",
+    "label": "Schedule Pattern Intelligence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/secure-comms",
+    "label": "Secure Comms Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/secure-meet",
+    "label": "Secure Comms Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/secure-meet/prejoin/:roomId",
+    "label": "Secure Meet Pre Join",
+    "contextRequired": true
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/secure-meet/room/:roomId",
+    "label": "Secure Meet Room",
+    "contextRequired": true
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/secure-meet/start",
+    "label": "Secure Meet Landing",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/security-briefing",
+    "label": "Security Posture Briefing",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/seismic-chain",
+    "label": "Seismic Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/sil-functional-safety",
+    "label": "Sil Functional Safety",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/soc2-readiness",
+    "label": "Soc2 Readiness",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/sovereign-detection-response",
+    "label": "Sovereign Detection Response",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/sovereign-messenger-service",
+    "label": "Sovereign Messenger Service",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/sovereign-platform-network",
+    "label": "Sovereign Platform Network",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/sovereign-recovery-continuity",
+    "label": "Sovereign Recovery Continuity",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/sovereign-video-engine",
+    "label": "Sovereign Video Engine",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/sovereignpi-series",
+    "label": "Sovereign Pi Series",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/special-access-programs",
+    "label": "Special Access Programs",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/spiderclaw",
+    "label": "Spider Claw",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/spiderclaw-autoreport",
+    "label": "Spider Claw Auto Report",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/spiderclaw-compliance",
+    "label": "Zero Claw Compliance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/spiderclaw-standalone",
+    "label": "Spider Claw Product",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/starship-loading-chain",
+    "label": "Starship Loading",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/supply-chain-evidence",
+    "label": "Supply Chain Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/tamper-evidence-receipt",
+    "label": "Tamper Evidence Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/team",
+    "label": "Team Matrix",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/thermal-frame-chain",
+    "label": "Thermal Frame Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/training-data-chain",
+    "label": "Training Data Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/user-management",
+    "label": "User Management",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/vcg-integration",
+    "label": "Vcg Integration",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/vcg-sdk",
+    "label": "Vcg Sdk",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/vcg-supercharge",
+    "label": "Vcg Supercharge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/verigate",
+    "label": "Verigate Product",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/verigate-first-use-case",
+    "label": "Nucleus First Use Case",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/verigate-pi-testbed",
+    "label": "Verigate Pi Testbed",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/verigate-sovereign-bridge",
+    "label": "Verigate Sovereign Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/vessel-launched-drone-auth",
+    "label": "Vessel Launched Drone Authorization Receipt",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/video-codec-announcement",
+    "label": "Video Codec Announcement",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/virtual-switch-testbed",
+    "label": "Virtual Switch Testbed",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/visualizer",
+    "label": "Retired Demo",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/vr-ai-accountability",
+    "label": "Vr Ai Accountability",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/vr-frame-anchor",
+    "label": "Vr Frame Anchor",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/watchdog-governance",
+    "label": "Nucleus Watchdog Gov",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/water-conservation",
+    "label": "Water Conservation",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/water-deluge-chain",
+    "label": "Water Deluge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/water-treatment-chain",
+    "label": "Water Treatment",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/work-permit-receipt-chain",
+    "label": "Work Permit Receipt Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/wsv-continuity",
+    "label": "Wsv Continuity",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/zero-trust-architecture",
+    "label": "Zero Trust Architecture",
+    "contextRequired": false
+  },
+  {
+    "module": "guardianposse-grid",
+    "href": "/guardianposse-grid/zeroclaw",
+    "label": "Spider Claw",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/hak5-bunny",
+    "label": "Hak5 Bunny Wizard",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/hipaa-governance",
+    "label": "Hipaa Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/hn-logs",
+    "label": "Hn Logs",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/home-network-sovereignty",
+    "label": "Withdrawn Home Networking",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/hub-automations",
+    "label": "Hub Automations",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/hub-governance",
+    "label": "Hub Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/hub-network-control",
+    "label": "Hub Network Control Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/hub-provision-panel",
+    "label": "Hub Provision Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/hub-token-authority",
+    "label": "Hub Token Authority Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/iap-dashboard",
+    "label": "Identity Access Provisioning",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/idm-dashboard",
+    "label": "Identity Access Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ins-dashboard",
+    "label": "Insider Threat Surveillance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/inside-outside-posture",
+    "label": "Inside Outside Posture",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/insider-threat",
+    "label": "Insider Threat Anomaly Platform",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/intelligence",
+    "label": "Intelligence Showcase",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/irm-dashboard",
+    "label": "Incident Response Management",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/jacob",
+    "label": "Jacob Entry",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/jacob/tools",
+    "label": "Jacob Tools",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/kev-catalog",
+    "label": "Kev Catalog",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/knowledge-graph",
+    "label": "Knowledge Graph",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/kojie",
+    "label": "Kojie Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout",
+    "label": "Home",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app",
+    "label": "App",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/calls",
+    "label": "Calls",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/candidate-packs",
+    "label": "Candidate Packs",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/candidate-packs/:id",
+    "label": "Candidate Packs",
+    "contextRequired": true
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/compliance-brief",
+    "label": "Compliance Brief",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/employees",
+    "label": "Employees",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/feedback",
+    "label": "Feedback",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/finder",
+    "label": "Finder",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/inbox",
+    "label": "Inbox",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/mood-boards",
+    "label": "Mood Boards",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/mood-boards/:id",
+    "label": "Mood Boards",
+    "contextRequired": true
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/morning-brief",
+    "label": "Morning Brief",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/pipeline",
+    "label": "Pipeline",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/readiness",
+    "label": "Readiness",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/reviews",
+    "label": "Reviews",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/risk-register",
+    "label": "Risk Register",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/scorecard",
+    "label": "Scorecard",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/scouts",
+    "label": "Scouts",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/scouts/:id",
+    "label": "Scouts",
+    "contextRequired": true
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/sources",
+    "label": "Sources",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/spiderclaw",
+    "label": "Spiderclaw",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/spiderclaw-deploy",
+    "label": "Spiderclaw Deploy",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/spiderclaw-ops",
+    "label": "Spiderclaw Ops",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/spiderclaw-pipeline",
+    "label": "Spiderclaw Pipeline",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/spiderclaw-posture",
+    "label": "Spiderclaw Posture",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/vault",
+    "label": "Vault",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/brown-ai",
+    "label": "Brown Ai",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/bundle",
+    "label": "Bundle",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/compliance-and-cleared-hiring",
+    "label": "Bundle",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/how-it-works",
+    "label": "How It Works",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/jobs",
+    "label": "Jobs",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/legal",
+    "label": "Legal",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/match",
+    "label": "Match",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/offline-recruiting",
+    "label": "Offline Recruiting Entry",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/vertical/:slug",
+    "label": "Vertical",
+    "contextRequired": true
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools",
+    "label": "Home",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/about",
+    "label": "About",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/accel-time",
+    "label": "Accel Time",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/activation-inverse-solver",
+    "label": "Activation Inverse Solver",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/adaptive-survey-adequacy",
+    "label": "Adaptive Survey Adequacy",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/admin/analytics",
+    "label": "Admin Analytics",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/ai-rack-density-cooling",
+    "label": "AIRack Density Cooling Sizer",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/air-sample-calculator",
+    "label": "Air Sample Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/alara-calculator",
+    "label": "Alara Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/alara-dose-budget",
+    "label": "Alara Dose Budget",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/alarm-rationalization",
+    "label": "Alarm Rationalization",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/api-754-classifier",
+    "label": "Api754 Classifier",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/api-gravity-converter",
+    "label": "APIGravity Converter",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/api-retry-backoff",
+    "label": "Api Retry Backoff",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/api521-flare",
+    "label": "Api521 Flare",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/arc-flash-calculator",
+    "label": "Arc Flash Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/audit-trail",
+    "label": "Kojie Evidence",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/authentiaad-audit",
+    "label": "Authentiaad Audit",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/authentiaad-sdk",
+    "label": "Authentiaad Sdk",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/authentiaad-speed",
+    "label": "Authentiaad Speed",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/base-converter",
+    "label": "Base Converter",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/baseline-comparison",
+    "label": "Baseline Comparison",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/bayesian-source-term",
+    "label": "Bayesian Source Term",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/beam-calculator",
+    "label": "Beam Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/bearing-life-calculator",
+    "label": "Bearing Life Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/bess-sizing",
+    "label": "Bess Sizing Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/blog",
+    "label": "Blog List",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/blog/:slug",
+    "label": "Blog Post",
+    "contextRequired": true
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/bow-tie-analyzer",
+    "label": "Bow Tie Analyzer",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/braking-resistor",
+    "label": "Braking Resistor",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/brine-mineral-recovery",
+    "label": "Brine Mineral Recovery",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/carpenter-board-feet",
+    "label": "Carpenter Board Feet",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/carpenter-crown-molding",
+    "label": "Carpenter Crown Molding",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/carpenter-fastener-torque",
+    "label": "Carpenter Fastener Torque",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/carpenter-joist-boring",
+    "label": "Carpenter Joist Boring",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/carpenter-paint-calculator",
+    "label": "Carpenter Paint Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/carpenter-post-footing",
+    "label": "Carpenter Post Footing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/carpenter-rafter-calculator",
+    "label": "Carpenter Rafter Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/carpenter-stair-calculator",
+    "label": "Carpenter Stair Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/cask-decay-heat-thermal",
+    "label": "Cask Decay Heat Thermal",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/causal-codec-chain",
+    "label": "Causal Codec Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/cfr-5059-screener",
+    "label": "CFR5059 Screener",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/cfr-part-11-assessor",
+    "label": "Cfr Part11 Assessor",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/change-control",
+    "label": "Change Control",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/chilled-water-system",
+    "label": "Chilled Water System Calc",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/ci-pipeline",
+    "label": "CIPipeline Analyzer",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/cobot-pfl",
+    "label": "Cobot Pfl",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/collective-dose-sequencer",
+    "label": "Collective Dose Sequencer",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/column-buckling",
+    "label": "Column Buckling",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/compliance-checker",
+    "label": "Compliance Checker",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/compressor-calculator",
+    "label": "Compressor Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/concrete-mix-design",
+    "label": "Concrete Strength Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/conduit-fill-calculator",
+    "label": "Conduit Fill Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/config-management",
+    "label": "Config Management",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/confined-space-classifier",
+    "label": "Confined Space Classifier",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/construction-feasibility",
+    "label": "Construction Feasibility",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/construction-management",
+    "label": "Construction Management",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/containerized-dc-power-balance",
+    "label": "Containerized DCPower Balance",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/contamination-mapper",
+    "label": "Contamination Area Mapper",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/control-loop-response",
+    "label": "Control Loop Response",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/control-valve-cv",
+    "label": "Control Valve Cv",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/cooling-tower-sizing",
+    "label": "Cooling Tower Sizing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/cron-builder",
+    "label": "Cron Builder",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/crypto-agility-scorecard",
+    "label": "Crypto Agility Scorecard",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/cutting-segmentation-selector",
+    "label": "Cutting Segmentation Selector",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/cvss-calculator",
+    "label": "CVSSCalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dac-calculator",
+    "label": "Dac Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/data-center-tco",
+    "label": "Data Center TCO",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/data-normalizer",
+    "label": "Nuclear Data Normalizer",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/data-transfer-time",
+    "label": "Data Transfer Time",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-availability-mtbf",
+    "label": "DCAvailability MTBF",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-capex-per-mw",
+    "label": "Data Center Capex Per MW",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-commissioning-planner",
+    "label": "DCCommissioning Planner",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-cooling-calculator",
+    "label": "DCCooling Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-diligence-gates",
+    "label": "Data Center Diligence Gate Tracker",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-grid-feasibility",
+    "label": "Grid Feasibility Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-incentive-stack",
+    "label": "Data Center Incentive Stack",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-load-bank-sizing",
+    "label": "DCLoad Bank Sizing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-noi-valuation-bridge",
+    "label": "Data Center NOIValuation Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-redundancy-sizing",
+    "label": "DCRedundancy Sizing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-site-ranking-composite",
+    "label": "Data Center Site Ranking Composite",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dc-tier-classifier",
+    "label": "Data Center Tier Classifier",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dcgl-calculator",
+    "label": "Dcgl Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/decay-class-demotion",
+    "label": "Decay Class Demotion",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/decay-storage",
+    "label": "Decay Storage Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/decom-cost-estimate",
+    "label": "Decom Cost Estimate",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/decon-method-selector",
+    "label": "Decon Method Selector",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/demo-station",
+    "label": "Demo Station",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/direct-liquid-cooling",
+    "label": "Direct Liquid Cooling Calc",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dora-metrics",
+    "label": "Dora Metrics",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dose-rate-stay-time",
+    "label": "Dose Rate Stay Time",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/dp-flow-calculator",
+    "label": "DPFlow Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/drum-atmosphere-o2-co2",
+    "label": "Drum Atmosphere Oxygen CO2",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/du-metal-properties",
+    "label": "Du Metal Properties",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/duf6-deconversion-mass-balance",
+    "label": "Duf6 Deconversion",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/eac-calculator",
+    "label": "EACCalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/earthwork-volume",
+    "label": "Earthwork Volume",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/economizer-analysis",
+    "label": "Economizer Analysis",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/eoq-calculator",
+    "label": "EOQCalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/epa-rmp-screening",
+    "label": "Epa Rmp Screening",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/evm-calculator",
+    "label": "EVMCalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/evm-dashboard",
+    "label": "EVMDashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/expense-ai",
+    "label": "Expense AI",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/fan-sizing",
+    "label": "Fan Sizing Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/fastener-torque-calculator",
+    "label": "Fastener Torque Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/fault-current-calculator",
+    "label": "Fault Current Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/fda-pathway-selector",
+    "label": "Fda Pathway Selector",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/fiber-carrier-proximity",
+    "label": "Fiber Carrier Proximity Screener",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/fiber-link-budget",
+    "label": "Fiber Link Budget",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/fissile-mass-criticality-screen",
+    "label": "Fissile Mass Criticality Screen",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/float-burn-rate",
+    "label": "Float Burn Rate Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/fluid-properties",
+    "label": "Fluid Properties",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/foundation-settlement",
+    "label": "Foundation Settlement",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/gas-generator-fleet-topology",
+    "label": "Gas Generator Fleet Topology",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/gas-z-factor",
+    "label": "Gas ZFactor",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/gear-drive-calculator",
+    "label": "Gear Drive Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/generator-sizing-calculator",
+    "label": "Generator Sizing Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/geodesic-tamper-metric",
+    "label": "Geodesic Tamper Metric",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/geothermal-directional-drilling",
+    "label": "Geothermal Directional Drilling",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/git-command-builder",
+    "label": "Git Command Builder",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/grounding-system-design",
+    "label": "Grounding System Design",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/groundwater-dose-model",
+    "label": "Groundwater Dose Model",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/h2s-safety-calculator",
+    "label": "H2 SSafety Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/harmonic-thd",
+    "label": "Harmonic Thd",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hash-generator",
+    "label": "Hash Generator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/haz-area-class",
+    "label": "Haz Area Class",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hazen-williams",
+    "label": "Hazen Williams",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hazop-worksheet",
+    "label": "Hazop Worksheet",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/heat-exchanger-lmtd",
+    "label": "Heat Exchanger LMTD",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hf-byproduct-hazard-screen",
+    "label": "Hf Byproduct Hazard Screen",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hndl-adversary-cost",
+    "label": "HNDLAdversary Cost",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hot-cell-decommissioning",
+    "label": "Hot Cell Decommissioning",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hotspot-evaluator",
+    "label": "Hotspot Evaluator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/http-security-headers",
+    "label": "HTTPSecurity Headers",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hvac-bend-allowance",
+    "label": "HVACBend Allowance",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hvac-cfm-calculator",
+    "label": "HVACCFMCalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hvac-cooling-load",
+    "label": "Hvac Cooling Load",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hvac-duct-pressure-drop",
+    "label": "HVACDuct Pressure Drop",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hvac-duct-sizing",
+    "label": "HVACDuct Sizing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hvac-refrigerant-saturation",
+    "label": "HVACRefrigerant Saturation",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/hydraulic-cylinder-calculator",
+    "label": "Hydraulic Cylinder Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/idea-engineering",
+    "label": "Idea Engineering",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/iec60079-14-install",
+    "label": "Iec6007914 Install",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/iec62443-sl-assessor",
+    "label": "Iec62443 Sl Assessor",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/industrial-ethernet",
+    "label": "Industrial Ethernet",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/ip-classifier",
+    "label": "IPClassifier",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/isa106-proc-auto",
+    "label": "Isa106 Proc Auto",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/iso-10993-biocompat",
+    "label": "Iso10993 Biocompat",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/iso-14644-cleanroom",
+    "label": "Iso14644 Cleanroom",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/iso-14971-risk-matrix",
+    "label": "Iso14971 Risk Matrix",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/jenkins-capacity",
+    "label": "Jenkins Capacity",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/jenkinsfile-generator",
+    "label": "Jenkinsfile Generator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/jwt-decoder",
+    "label": "JWTDecoder",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/k8s-resource-planner",
+    "label": "K8s Resource Planner",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/kat-verifier",
+    "label": "KATVerifier",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/labor-rate-calculator",
+    "label": "Labor Rate Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/laser-decon-feasibility",
+    "label": "Laser Decon Feasibility",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/laser-photonics",
+    "label": "Laser Photonics",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/lead-on-pipe-calculator",
+    "label": "Lead On Pipe Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/leaded-glass-disposal",
+    "label": "Leaded Glass Disposal",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/legal/prior-art",
+    "label": "Prior Art",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/linac-governance",
+    "label": "Linac Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/line-balancing",
+    "label": "Line Balancing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/load-test-calculator",
+    "label": "Load Test Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/loop-datasheets",
+    "label": "Loop Datasheets",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/loop-performance-log",
+    "label": "Loop Performance Log",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/loop-power-budget",
+    "label": "Loop Power Budget",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/loop-scaling-calculator",
+    "label": "Loop Scaling Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/lopa-calc",
+    "label": "Lopa Calc",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-alara",
+    "label": "Machinist Alara Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-engine-builder",
+    "label": "Machinist Engine Builder",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-feeds-speeds",
+    "label": "Machinist Feeds And Speeds",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-gcode-scanner",
+    "label": "Machinist GCode Scanner",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-gcode-translator",
+    "label": "Machinist GCode Translator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-knurling",
+    "label": "Machinist Knurling",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-pipe-threading",
+    "label": "Machinist Pipe Threading",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-router-wood",
+    "label": "Machinist Router Wood",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-spindle-power",
+    "label": "Machinist Spindle Power",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-tap-drill",
+    "label": "Machinist Tap Drill",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-taper-calculator",
+    "label": "Machinist Taper Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-thread-repair",
+    "label": "Machinist Thread Repair",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/machinist-wood-lathe",
+    "label": "Machinist Wood Lathe",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/manipulator-failure-dose",
+    "label": "Manipulator Failure Dose",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/mannings-equation",
+    "label": "Mannings Equation",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/marsame-offline",
+    "label": "Marsame Offline",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/marssim-software",
+    "label": "Mars Sim Landing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/math-verification",
+    "label": "Math Verification",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/mda-calculator",
+    "label": "MDACalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/meta-prompt-builder",
+    "label": "Meta Prompt Builder",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/modbus-rtu-timing",
+    "label": "Modbus RTUTiming",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/motion-profile",
+    "label": "Motion Profile Builder",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/motor-circuit-calculator",
+    "label": "Motor Circuit Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/motor-drive-assets",
+    "label": "Motor Drive Assets",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/motor-load",
+    "label": "Motor Load",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/motor-starting-analysis",
+    "label": "Motor Starting Analysis",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/mtbf-calculator",
+    "label": "MTBFCalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/multi-nuclide-shielding",
+    "label": "Multi Nuclide Photon Shielding",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/multi-source-shielding",
+    "label": "Multi Source Shielding",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nda-report",
+    "label": "Nondestructive Assay Report",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nerc-cip-classifier",
+    "label": "Nerc Cip Classifier",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/neshaps-stack-screener",
+    "label": "Neshaps Stack Screener",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/network-pps",
+    "label": "Network PPSCalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nfpa72-detector-spacing",
+    "label": "NFPA72 Detector Spacing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/niosh-lifting-equation",
+    "label": "NIOSHLifting",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nist-800-171",
+    "label": "NIST171 Tracker",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nist-ai-rmf",
+    "label": "Nist Ai Rmf",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nist-csf-assessment",
+    "label": "Nist Csf Assessor",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nuclear-cyber-screener",
+    "label": "Nuclear Cyber Screener",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nuclear-suite",
+    "label": "Nuclear Suite",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nucleus",
+    "label": "Kojie Nucleus",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nucleus-audit-engine",
+    "label": "Nucleus Audit Engine",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nucleus-deployment-sdk",
+    "label": "Nucleus Deployment SDK",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/nudat-lookup",
+    "label": "Nudat Lookup",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/occupational-dose-ledger",
+    "label": "Occupational Dose Ledger",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/oee-calculator",
+    "label": "OEECalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/oee-dashboard",
+    "label": "OEEDashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/on-site-generation",
+    "label": "On Site Generation Calc",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/op-amp-gain",
+    "label": "Op Amp Gain",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/ot-ai-command",
+    "label": "Ot Ai Command Provenance",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/panel-heat",
+    "label": "Panel Heat",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/panel-schedule-builder",
+    "label": "Panel Schedule Builder",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/password-entropy",
+    "label": "Password Entropy Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pcap-analyzer",
+    "label": "Pcap Analyzer",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pcb-trace-width",
+    "label": "PCBTrace Width",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pcm-evidence-connector",
+    "label": "Pcm Evidence Connector",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pcmrtos-deck",
+    "label": "Pcmrtos Deck",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pentest-hub",
+    "label": "Pentest Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pentest-pi",
+    "label": "Pentest Pi",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/physics-informed-ai",
+    "label": "Physics Informed Ai",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pi-calculator-bridge",
+    "label": "Pi Calculator Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pi-enclave",
+    "label": "Pi Enclave",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pid-tuning",
+    "label": "PIDTuning",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pid-tuning-as",
+    "label": "Pid Tuning Autospec",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pipe-expansion-loop",
+    "label": "Pipe Expansion Loop",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pipe-wall-thickness",
+    "label": "Pipe Wall Thickness",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pipefitter-drain-roughin",
+    "label": "Pipefitter Drain Rough In",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pipefitter-fitting-makeup",
+    "label": "Pipefitter Fitting Makeup",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pipefitter-hanger-spacing",
+    "label": "Pipefitter Hanger Spacing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pipefitter-pipe-offset",
+    "label": "Pipefitter Pipe Offset",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pipefitter-pipe-sizing",
+    "label": "Pipefitter Pipe Sizing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pipefitter-pipe-slope",
+    "label": "Pipefitter Pipe Slope",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pipefitter-rolling-offset",
+    "label": "Pipefitter Rolling Offset",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pipeline-pressure-drop",
+    "label": "Pipeline Pressure Drop",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/plc-io-sizing",
+    "label": "PLCIOSizing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/plutonium-shipment-regulatory-map",
+    "label": "Plutonium Shipment Reg Map",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/poe-budget",
+    "label": "Po EBudget",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/port-risk",
+    "label": "Port Risk Reference",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/power-factor-calc",
+    "label": "Power Factor Calc",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/power-factor-correction",
+    "label": "Power Factor Correction",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pqc-bandwidth",
+    "label": "PQCBandwidth",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pqc-inventory",
+    "label": "PQCInventory",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pqc-migration-roadmap",
+    "label": "PQCMigration Roadmap",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pqc-suite-recommender",
+    "label": "PQCSuite Recommender",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/precipitation-idf",
+    "label": "Precipitation IDF",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pressure-vessel-design",
+    "label": "Pressure Vessel Design",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/process-capability",
+    "label": "Process Capability",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/products",
+    "label": "Products",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/project-status-report",
+    "label": "Project Status Report",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/project-workspace",
+    "label": "Project Workspace",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/psm-applicability",
+    "label": "Psm Applicability",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/psv-sizing",
+    "label": "PSVSizing Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/psv-sizing-as",
+    "label": "Psv Sizing Autospec",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/psychrometric-calculator",
+    "label": "Psychrometric Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pue-calculator",
+    "label": "PUECalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/pump-calculator",
+    "label": "Pump Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/queuing-calculator",
+    "label": "Queuing Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/rack-capacity-planner",
+    "label": "Rack Capacity Planner",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/radiation-shielding-calculator",
+    "label": "Radiation Shielding Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/radiation-unit-converter",
+    "label": "Radiation Unit Converter",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/radioactive-decay-calculator",
+    "label": "Radioactive Decay Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/raid-calculator",
+    "label": "Raid Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/rc-time-constant",
+    "label": "RCTime Constant",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/reactor-water-sizing",
+    "label": "Reactor Water Sizing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/reality-capture-capacity",
+    "label": "Reality Capture Capacity",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/recruiting",
+    "label": "Recruiting",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/regulations-library",
+    "label": "Regulations Library",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/report-builder",
+    "label": "Report Builder",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/resistor-color-code",
+    "label": "Resistor Color Code",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/respiratory-protection-advisor",
+    "label": "Respiratory Protection Advisor",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/retaining-wall",
+    "label": "Retaining Wall",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/risk-register",
+    "label": "Risk Register",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/rlc-resonance",
+    "label": "RLCResonance Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/rmf-hub",
+    "label": "Rmf Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/ro-desal",
+    "label": "Ro Desal",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/robot-joint-torque",
+    "label": "Robot Joint Torque",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/robot-safety-distance",
+    "label": "Robot Safety Distance",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/rp",
+    "label": "Rp Knowledge",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/rs485-bus-design",
+    "label": "RS485 Bus Design",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/rtd-calculator",
+    "label": "RTDCalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/rwp-builder",
+    "label": "Rwp Builder",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/s-curve-generator",
+    "label": "SCurve Generator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/sample-size-calculator",
+    "label": "Sample Size Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/scada-tag-bandwidth",
+    "label": "SCADATag Bandwidth",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/scada-tag-register",
+    "label": "SCADATag Register",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/scan-planner",
+    "label": "Scan Planner",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/scenario-comparator",
+    "label": "Scenario Comparator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/schedule-compression",
+    "label": "Schedule Compression Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/seismic-hazard",
+    "label": "Seismic Hazard",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/semver-calculator",
+    "label": "Semver Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/services",
+    "label": "Kojie Services",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/servo-inertia",
+    "label": "Servo Inertia",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/sff-hft",
+    "label": "Sff Hft",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/shaft-key-calculator",
+    "label": "Shaft Key Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/shielding-calculator",
+    "label": "Shielding Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/sign-test-calculator",
+    "label": "Sign Test Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/sil-pfd",
+    "label": "Sil Pfd",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/site-power-screener",
+    "label": "Site Power Screener",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/sla-uptime",
+    "label": "Sla Uptime Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/smear-analysis-calculator",
+    "label": "Smear Analysis Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/smear-converter",
+    "label": "Smear Converter",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/smear-rollup",
+    "label": "Smear Swipe Rollup",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/soft-starter-selector",
+    "label": "Soft Starter Selector",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/soil-bearing-capacity",
+    "label": "Soil Bearing Capacity",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/soil-gw-remediation",
+    "label": "Soil Gw Remediation",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/soil-profile",
+    "label": "Soil Profile",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/source-geometry-calculator",
+    "label": "Source Geometry Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/specific-activity-calculator",
+    "label": "Specific Activity Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/spectral-pcm",
+    "label": "Spectral Pcm",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/spring-design-calculator",
+    "label": "Spring Design Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/sprint-planner",
+    "label": "Sprint Planner",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/steam-pipe-sizing",
+    "label": "Steam Pipe Sizing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/steel-section-properties",
+    "label": "Steel Section Properties",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/subnet-calculator",
+    "label": "Subnet Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/sum-of-fractions",
+    "label": "Sum Of Fractions Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/takt-time-calculator",
+    "label": "Takt Time Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/tcp-throughput",
+    "label": "TCPThroughput Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/tcpi-calculator",
+    "label": "TCPICalculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/team",
+    "label": "Team",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/tech-stack-advisor",
+    "label": "Tech Stack Advisor",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/thermal-expansion-calculator",
+    "label": "Thermal Expansion Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/thermocouple-calculator",
+    "label": "Thermocouple Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/three-point-estimate",
+    "label": "Three Point Estimate",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/timecard-ai",
+    "label": "Timecard AI",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/timeline-estimator",
+    "label": "Timeline Estimator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/timer-555-calculator",
+    "label": "Timer555 Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/tolerance-calculator",
+    "label": "Tolerance Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/transformer-sizing",
+    "label": "Transformer Sizing",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/transport-index-calculator",
+    "label": "Transport Index Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/tru-drum-h2-radiolysis",
+    "label": "Tru Drum H2 Radiolysis",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/trust",
+    "label": "Kojie Trust",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/uf4-metallothermic-reduction",
+    "label": "Uf4 Metallothermic Reduction",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/unit-rate-calculator",
+    "label": "Unit Rate Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/ups-runtime-calculator",
+    "label": "UPSRuntime Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/ups-transfer-time",
+    "label": "UPSTransfer Time",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/vfd-sizer",
+    "label": "Vfd Sizer",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/vlsm-planner",
+    "label": "VLSMPlanner",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/voip-bandwidth",
+    "label": "Vo IPBandwidth Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/voltage-divider",
+    "label": "Voltage Divider",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/voltage-drop-calculator",
+    "label": "Voltage Drop Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/volume-estimator",
+    "label": "Volume Estimator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/volumetric-activation-estimator",
+    "label": "Volumetric Activation Estimator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/wall-framing-calculator",
+    "label": "Wall Framing Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/waste-classification",
+    "label": "Waste Class Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/watchdog-governance",
+    "label": "Watchdog Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/water-consumption-estimator",
+    "label": "Water Consumption Estimator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/wbgt-heat-stress",
+    "label": "Wbgt Heat Stress Calc",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/wellhead-gas-to-power",
+    "label": "Wellhead Gas To Power",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/wifi-path-loss",
+    "label": "Wi Fi Path Loss Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/wire-sizing-calculator",
+    "label": "Wire Sizing Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/wrs-calculator",
+    "label": "Wrs Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/wue-calc",
+    "label": "Wue Calc",
+    "contextRequired": false
+  },
+  {
+    "module": "kojie-tools",
+    "href": "/kojie-tools/zeroclaw-compliance",
+    "label": "Zero Claw Compliance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/lan-network-analyst",
+    "label": "Lan Network Analyst",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/license-amendment-request",
+    "label": "License Amendment Request",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/license-termination-report",
+    "label": "License Termination Report",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/local-account",
+    "label": "Local Hub Access",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/local-action-guard",
+    "label": "Local Action Guard",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/local-agent-protocol",
+    "label": "Local Agent Protocol",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/local-channel-hub",
+    "label": "Local Channel Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/log-agg",
+    "label": "Log Agg Page",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/loot",
+    "label": "Loot Captures",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/lsoa-dashboard",
+    "label": "Lsoa Dashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "lsoa-desktop-agent",
+    "href": "/lsoa-desktop-agent",
+    "label": "Home",
+    "contextRequired": false
+  },
+  {
+    "module": "lsoa-desktop-agent",
+    "href": "/lsoa-desktop-agent/admin",
+    "label": "Admin",
+    "contextRequired": false
+  },
+  {
+    "module": "lsoa-desktop-agent",
+    "href": "/lsoa-desktop-agent/console",
+    "label": "Console",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/lt-checklist",
+    "label": "LTChecklist",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ltp-builder",
+    "label": "LTPBuilder",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/mac-hub-moc",
+    "label": "Mac Hub Mission Ops Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/mac-hub-readiness",
+    "label": "Mac Hub Readiness Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/medical-breakthroughs",
+    "label": "Medical Breakthroughs",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/mint-networking",
+    "label": "Mint Networking",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ncm-dashboard",
+    "label": "Network Config Monitor",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/network-nucleus",
+    "label": "Network Nucleus",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/nrc-compliance-review",
+    "label": "NRCCompliance Review",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/nrm-dashboard",
+    "label": "Network Risk Monitor",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/nsm-dashboard",
+    "label": "Network Security Monitoring",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/nuclear-compliance",
+    "label": "Nuclear Compliance Workspace",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/nuclear-project-tools/:tool",
+    "label": "Nuclear Project Tools",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/nucleus-codec-attestation",
+    "label": "Sovereign Nucleus Codec Attestation",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/nucleus-kiss-suite",
+    "label": "Nucleus Kiss Suite",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/occupational-dose",
+    "label": "Occupational Dose",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/orm-dashboard",
+    "label": "Operational Risk Management",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/orm2-dashboard",
+    "label": "Operational Risk Management2",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/otw-dashboard",
+    "label": "Operator Threat Watch",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pam-dashboard",
+    "label": "Privileged Access Management",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pcap-analyzer",
+    "label": "Pcap Analyzer",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pcm-friend-chain",
+    "label": "Pcm Friend Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pcm4-stack",
+    "label": "Pcm4 Sovereignty Stack",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pentest-hub",
+    "label": "Pentest Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pentest-pi",
+    "label": "Pentest Pi",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/phm-dashboard",
+    "label": "Privacy Health Monitor",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pht-dashboard",
+    "label": "Phishing Human Threat",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pi-calculator-bridge",
+    "label": "Hub Pi Calculator Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pi-crossover-provision",
+    "label": "Pi Crossover Provision",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pi-enclave",
+    "label": "Hub Pi Enclave",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pi-identity-attestation",
+    "label": "Pi Identity Attestation Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pi-roi-calculator",
+    "label": "Pi Roi Calculator",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pi-telemetry",
+    "label": "Pi Telemetry",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/pq-key-rotation",
+    "label": "Pq Key Rotation Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/program",
+    "label": "Program Dashboard",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/project-controls-hub",
+    "label": "Project Controls Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/project-data-hub",
+    "label": "Project Data Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/project/:id/air-monitoring",
+    "label": "Project Air Monitoring",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id",
+    "label": "Project Detail",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/air-monitoring",
+    "label": "Project Air Monitoring",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/alara",
+    "label": "ALARADashboard",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/ask",
+    "label": "Ask Question",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/asset-register",
+    "label": "Asset Register",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/baseline-compare",
+    "label": "Baseline Compare Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/baselines",
+    "label": "Baselines Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/char-survey",
+    "label": "Char Survey",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/claims",
+    "label": "Progress Claims",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/cm-vault",
+    "label": "CMVault",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/compliance-trail",
+    "label": "Compliance Trail Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/contingency-plan",
+    "label": "Contingency Plan",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/controls",
+    "label": "Project Controls",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/cybersecurity",
+    "label": "Cybersecurity",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/dwp",
+    "label": "DWPPage",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/enclave",
+    "label": "Project Enclave",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/fssr",
+    "label": "FSSRPage",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/hsa",
+    "label": "HSABuilder",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/intel-notes",
+    "label": "Intel Notes",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/issue-log",
+    "label": "Issue Log",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/llrw-manifest",
+    "label": "LLRWManifest",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/loop-datasheets",
+    "label": "Loop Datasheets",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/loop-performance",
+    "label": "Loop Performance",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/marsame",
+    "label": "Marsame Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/marssim",
+    "label": "Marssim Survey",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/measurements",
+    "label": "Measurements Dashboard",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/monte-carlo",
+    "label": "Monte Carlo Analysis",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/monthly-report",
+    "label": "Monthly Report",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/oee-dashboard",
+    "label": "Oee Dashboard",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/parts-inventory",
+    "label": "Parts Inventory Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/pcm-cmii",
+    "label": "Pcm Cmii Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/pcm-spine",
+    "label": "Pcm Spine Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/photos",
+    "label": "Project Photos",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/pm-schedules",
+    "label": "Pm Schedules Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/predictive-signals",
+    "label": "Predictive Signals",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/remediation-verify",
+    "label": "Remediation Verify",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/report",
+    "label": "Project Report",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/restricted-release",
+    "label": "Restricted Release",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/rfi-log",
+    "label": "RFILog",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/risk",
+    "label": "Risk Register",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/risk-report",
+    "label": "Risk Report",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/rp-annual-report",
+    "label": "RPAnnual Report",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/rwp",
+    "label": "Rwp Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/submittals",
+    "label": "Submittal Register",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/supply-chain",
+    "label": "Supply Chain",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/survey-plan",
+    "label": "Survey Plan",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/survey-units",
+    "label": "Survey Units Report",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/tag-register",
+    "label": "Tag Register",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/timeline",
+    "label": "Project Timeline",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/variations",
+    "label": "Variations Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/waste-char",
+    "label": "Waste Char",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/projects/:id/work-orders",
+    "label": "Work Orders Page",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/psdar-annual-update",
+    "label": "PSDARannual Update",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/psdar-builder",
+    "label": "PSDARBuilder",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/psy-chain",
+    "label": "Psy Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/quadradisic-compute",
+    "label": "Quadradisic Compute",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/recruiting",
+    "label": "Recruiting",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/reg-assist",
+    "label": "Reg Assist",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/reg-tracker",
+    "label": "Reg Update Feed",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/reports",
+    "label": "Reports",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/roles",
+    "label": "Roles",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/roles/:slug",
+    "label": "Role Landing",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/rx-chain",
+    "label": "Rx Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/safety-beacon",
+    "label": "Safety Beacon",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/saw-dashboard",
+    "label": "Security Awareness Training",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/schedule-snapshot",
+    "label": "Schedule Snapshot",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/scm-dashboard",
+    "label": "Supply Chain Security Monitor",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/score/:token",
+    "label": "Score Card",
+    "contextRequired": true
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/scr-dashboard",
+    "label": "Security Compliance Reporting",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/scripts-directory",
+    "label": "Scripts Directory",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sct-dashboard",
+    "label": "Supply Chain Third Party Risk",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sdk-console",
+    "label": "Sdk Console",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sec-dashboard",
+    "label": "Security Event Correlation",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/settings",
+    "label": "Settings",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sfx-chain",
+    "label": "Sfx Chain",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/siem-bridge",
+    "label": "Siem Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/signin",
+    "label": "Signin",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/site-command-center",
+    "label": "Site Command Center",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/site-composer-preview",
+    "label": "Site Composer Preview",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/site-intelligence",
+    "label": "Site Intelligence Brief",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/soc-dashboard",
+    "label": "Sovereign Operations Center",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-ai-router",
+    "label": "Sovereign Ai Router",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-composer",
+    "label": "Sovereign Composer",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-config",
+    "label": "Sovereign Config Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-desktop-agent",
+    "label": "Sovereign Desktop Agent",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-dogfooding",
+    "label": "Sovereign Dogfooding Gate",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-exchange",
+    "label": "Sovereign Exchange",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-governance",
+    "label": "Sovereign Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-hub",
+    "label": "Sovereign Hub Page",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-messenger-service",
+    "label": "Sovereign Messenger Service",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-package-install",
+    "label": "Sovereign Package Install",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-pi-demo",
+    "label": "Sovereign Pi Demo",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-platform-network",
+    "label": "Sovereign Platform Network",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-site-composer",
+    "label": "Sovereign Site Composer",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-threat",
+    "label": "Sovereign Threat Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-visibility",
+    "label": "Sovereign Visibility",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sovereign-vulnerability",
+    "label": "Sovereign Vulnerability Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "sovereign-wl-composer",
+    "href": "/sovereign-wl-composer",
+    "label": "Sovereign Wl Composer",
+    "contextRequired": false
+  },
+  {
+    "module": "sovereign-wl-composer",
+    "href": "/sovereign-wl-composer/brand",
+    "label": "Brand Page",
+    "contextRequired": false
+  },
+  {
+    "module": "sovereign-wl-composer",
+    "href": "/sovereign-wl-composer/communications",
+    "label": "Communications",
+    "contextRequired": false
+  },
+  {
+    "module": "sovereign-wl-composer",
+    "href": "/sovereign-wl-composer/customer-access",
+    "label": "Customer Access Page",
+    "contextRequired": false
+  },
+  {
+    "module": "sovereign-wl-composer",
+    "href": "/sovereign-wl-composer/governance",
+    "label": "Governance Page",
+    "contextRequired": false
+  },
+  {
+    "module": "sovereign-wl-composer",
+    "href": "/sovereign-wl-composer/launch",
+    "label": "Launch Page",
+    "contextRequired": false
+  },
+  {
+    "module": "sovereign-wl-composer",
+    "href": "/sovereign-wl-composer/nucleus-verigate",
+    "label": "Nucleus Veri Gate Page",
+    "contextRequired": false
+  },
+  {
+    "module": "sovereign-wl-composer",
+    "href": "/sovereign-wl-composer/pi-fleet",
+    "label": "Pi Fleet Page",
+    "contextRequired": false
+  },
+  {
+    "module": "sovereign-wl-composer",
+    "href": "/sovereign-wl-composer/setup",
+    "label": "Setup Page",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-agent-hub",
+    "label": "Spiderclaw Agent Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-cmmc-coach",
+    "label": "Spiderclaw Cmmc Coach",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-cmmc-l2",
+    "label": "Spiderclaw Cmmc L2",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-context-meter",
+    "label": "Spiderclaw Context Meter",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-hak5",
+    "label": "Spiderclaw Hak5 Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-jobs",
+    "label": "Spiderclaw Jobs",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-offline-ops",
+    "label": "Spiderclaw Offline Ops",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-rag",
+    "label": "Spiderclaw Rag",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-relay",
+    "label": "Spiderclaw Relay Chat",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-shootout",
+    "label": "Spiderclaw Shootout",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-skill-packs",
+    "label": "Spiderclaw Skill Packs",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/spiderclaw-v2",
+    "label": "Spiderclaw V2",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/sra-dashboard",
+    "label": "Security Risk Assessment",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/srm-dashboard",
+    "label": "Security Risk Metrics",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ssc-access-admin",
+    "label": "Ssc Access Admin",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ssm-dashboard",
+    "label": "Supply Chain Security Monitor",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/stc-dashboard",
+    "label": "Sovereign Threat Classifier",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/tai-dashboard",
+    "label": "Threat Actor Intelligence",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/tamper-proof-attestation",
+    "label": "Tamper Proof Attestation Panel",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/thr-dashboard",
+    "label": "Threat Hunting Platform",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/tim-dashboard",
+    "label": "Threat Intelligence Marketplace",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/tvm-dashboard",
+    "label": "Third Party Vendor Monitor",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/vcg-bridge",
+    "label": "Veri Gate Sovereign Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/vcg-supercharge",
+    "label": "Vcg Supercharge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/vcg-trade-governance",
+    "label": "Vcg Trade Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai",
+    "label": "Home",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/ai-governance",
+    "label": "Ai Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/certification",
+    "label": "Certification",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/contract-review",
+    "label": "Contract Review",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/corpus",
+    "label": "Corpus Gate",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/demo",
+    "label": "Demo Gate",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/governer-bridge",
+    "label": "Governer Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/hipaa-contracts",
+    "label": "Hipaa Contracts",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/legal",
+    "label": "Legal",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/mutation-analysis",
+    "label": "Mutation Analysis",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/process",
+    "label": "Process",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/replay",
+    "label": "Replay Gate",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/secure-law-infrastructure",
+    "label": "Secure Law Infrastructure",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/tax-intelligence",
+    "label": "Tax Intelligence Gate",
+    "contextRequired": false
+  },
+  {
+    "module": "verified-legal-ai",
+    "href": "/verified-legal-ai/verify",
+    "label": "Verify",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/verigate-admission",
+    "label": "Veri Gate Admission",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/verigate-sovereign-bridge",
+    "label": "Veri Gate Sovereign Bridge",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/vpr-dashboard",
+    "label": "Vulnerability Prioritization",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/white-label-governance",
+    "label": "White Label Governance",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/white-label-registry",
+    "label": "White Label Registry Page",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/white-label-updates",
+    "label": "White Label Updates",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/workstation-mesh",
+    "label": "Workstation Mesh",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/zapier-evidence",
+    "label": "Zapier Evidence Inbox",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/zeroclaw-platforms",
+    "label": "Zero Claw Platform Hub",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/ztn-dashboard",
+    "label": "Zero Trust Network",
+    "contextRequired": false
+  }
+]

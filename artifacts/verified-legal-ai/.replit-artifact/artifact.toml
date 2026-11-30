@@ -1,6 +1,7 @@
+services = []
 kind = "web"
-previewPath = "/verified-legal-ai/"
-title = "Verified Legal AI"
+previewPath = "/legacy-preview/verified-legal-ai/"
+title = "Jacob source reference — Legal"
 version = "1.0.0"
 id = "artifacts/verified-legal-ai"
 router = "path"
@@ -8,24 +9,3 @@ router = "path"
 [[integratedSkills]]
 name = "react-vite"
 version = "1.0.0"
-
-[[services]]
-name = "web"
-paths = [ "/verified-legal-ai/" ]
-localPort = 24298
-
-[services.development]
-run = "pnpm --filter @workspace/verified-legal-ai run dev"
-
-[services.production]
-build = [ "pnpm", "--filter", "@workspace/verified-legal-ai", "run", "build" ]
-publicDir = "artifacts/verified-legal-ai/dist/public"
-serve = "static"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
-
-[services.env]
-PORT = "24298"
-BASE_PATH = "/verified-legal-ai/"

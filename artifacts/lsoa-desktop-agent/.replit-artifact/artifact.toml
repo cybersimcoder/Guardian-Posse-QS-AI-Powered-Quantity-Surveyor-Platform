@@ -1,28 +1,8 @@
+services = []
 kind = "web"
-previewPath = "/lsoa-desktop-agent/"
-title = "GP Sovereign Desktop Agent — Public Product Page"
+previewPath = "/legacy-preview/lsoa-desktop-agent/"
+title = "Jacob source reference — Desktop companion"
 description = "Public-facing (no login required) product page for the GP Sovereign Desktop Agent invention. Explains the local-first AI governance agent, the two-perspective Pi network security model, the ten capability modules, local model support, and an early access signup form. Dark branded design consistent with Guardian Posse visual identity."
 version = "1.0.0"
 id = "artifacts/lsoa-desktop-agent"
 router = "path"
-
-[[services]]
-name = "web"
-paths = [ "/lsoa-desktop-agent/" ]
-localPort = 18698
-
-[services.development]
-run = "pnpm --filter @workspace/lsoa-desktop-agent run dev"
-
-[services.production]
-build = [ "pnpm", "--filter", "@workspace/lsoa-desktop-agent", "run", "build" ]
-serve = "static"
-publicDir = "artifacts/lsoa-desktop-agent/dist/public"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
-
-[services.env]
-PORT = "18698"
-BASE_PATH = "/lsoa-desktop-agent/"

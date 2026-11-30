@@ -1,0 +1,27 @@
+{
+  "name": "@workspace/jacob-shell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./src/index.ts" },
+    "./areas": { "types": "./dist/areas.d.ts", "default": "./src/areas.ts" },
+    "./context": { "types": "./dist/context.d.ts", "default": "./src/context.tsx" },
+    "./routes": "./src/generated/routes.json"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "dependencies": {
+    "lucide-react": "catalog:",
+    "wouter": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "~5.9.2"
+  }
+}

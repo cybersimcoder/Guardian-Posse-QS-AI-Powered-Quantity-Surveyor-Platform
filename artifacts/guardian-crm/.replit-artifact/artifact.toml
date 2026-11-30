@@ -1,31 +1,11 @@
 kind = "web"
-previewPath = "/guardian-crm/"
-title = "Guardian Posse CRM — Provable Business Development"
+previewPath = "/legacy-preview/guardian-crm/"
+title = "Jacob source reference — Business"
 version = "1.0.0"
 id = "artifacts/guardian-crm"
 router = "path"
+services = []
 
 [[integratedSkills]]
 name = "react-vite"
 version = "1.0.0"
-
-[[services]]
-name = "web"
-paths = [ "/guardian-crm/" ]
-localPort = 24585
-
-[services.development]
-run = "pnpm --filter @workspace/guardian-crm run dev"
-
-[services.production]
-build = [ "pnpm", "--filter", "@workspace/guardian-crm", "run", "build" ]
-publicDir = "artifacts/guardian-crm/dist/public"
-serve = "static"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
-
-[services.env]
-PORT = "24585"
-BASE_PATH = "/guardian-crm/"
