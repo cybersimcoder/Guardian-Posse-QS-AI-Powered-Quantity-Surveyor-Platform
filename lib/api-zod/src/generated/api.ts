@@ -6049,6 +6049,43 @@ export const GetRecruitingMoodBoardDetailResponse = zod.object({
 
 
 /**
+ * Read-only current-state counts, not conversions or wins. All retained history is
+ * eligible without a date cutoff; each row counts once in its current status.
+ * Jobs require posted_by matching the verified owner. Scouts require created_by
+ * matching that owner. Messages require BOTH scout and contact ownership.
+ * Boot-seeded demo owners are excluded. No guest or client-claimed email scope.
+ * Drafts, sent outbound messages and inbound replies are separate row counts,
+ * never unique people or a summed funnel total. Approvals are not sends.
+ * The public /recruiting/nav-stats contract and disclosure policy are unchanged.
+ * @summary Verified recruiter's own current funnel counts
+ */
+export const getMyRecruitingFunnelResponsePendingModerationMin = 0;
+
+export const getMyRecruitingFunnelResponseApprovedJobsMin = 0;
+
+export const getMyRecruitingFunnelResponseActiveScoutsMin = 0;
+
+export const getMyRecruitingFunnelResponseInboxPendingMin = 0;
+
+export const getMyRecruitingFunnelResponseInboxSentMin = 0;
+
+export const getMyRecruitingFunnelResponseInboxRepliesMin = 0;
+
+
+
+export const GetMyRecruitingFunnelResponse = zod.object({
+  "scope": zod.enum(['personal']),
+  "capturedAt": zod.date(),
+  "pendingModeration": zod.int().min(getMyRecruitingFunnelResponsePendingModerationMin).describe('Own job rows awaiting moderation, regardless of job status.'),
+  "approvedJobs": zod.int().min(getMyRecruitingFunnelResponseApprovedJobsMin).describe('Own approved job rows currently open or published.'),
+  "activeScouts": zod.int().min(getMyRecruitingFunnelResponseActiveScoutsMin).describe('Own active non-demo scout rows; paused and archived excluded.'),
+  "inboxPending": zod.int().min(getMyRecruitingFunnelResponseInboxPendingMin).describe('Message rows in draft status with both scout and contact owned; approvals excluded.'),
+  "inboxSent": zod.int().min(getMyRecruitingFunnelResponseInboxSentMin).describe('Outbound message rows in sent or replied status with a recorded sent_at and both owners matching.'),
+  "inboxReplies": zod.int().min(getMyRecruitingFunnelResponseInboxRepliesMin).describe('Inbound message rows with both owners matching; not outbound replied status.')
+})
+
+
+/**
  * Complete owner aggregates. Missing sources are null. Win rates describe current terminal pipeline cards, not financial ROI.
  * @summary Owner-scoped recruiting KPI snapshot
  */

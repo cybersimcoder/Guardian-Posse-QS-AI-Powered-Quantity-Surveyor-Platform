@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, Globe2, Users, Inbox } from "lucide-react";
-import { API_BASE, recruitingHeaders, getRecruitingSessionId } from "@/lib/recruitingApi";
+import { recruitingHeaders, getRecruitingSessionId } from "@/lib/recruitingApi";
 import { useSession } from "@/lib/auth";
+import { getGetMyRecruitingFunnelUrl, type RecruitingPersonalFunnel } from "@workspace/api-client-react";
 
 const fields = ["approvedJobs", "activeScouts", "inboxPending", "inboxSent", "inboxReplies"] as const;
 type Stats = Record<(typeof fields)[number], number>;
-type Snapshot = { owner: string; token: string | null; stats: Stats; at: number };
+type Snapshot = { owner: string; token: string | null; scope: string; stats: Stats & Partial<RecruitingPersonalFunnel>; at: number };
 const BASE = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
 
 function parseStats(value: unknown): Stats {
@@ -13,18 +14,22 @@ function parseStats(value: unknown): Stats {
   return Object.fromEntries(fields.map(field => [field, (value as Stats)[field]])) as Stats;
 }
 
-/** Public platform-wide counts; reset the request lifecycle on account changes.
- * Unavailable is distinct from a verified zero, and these are not personal KPIs.
+/** Separate personal and public snapshots; reset on account or scope changes.
+ * Unavailable is distinct from a verified zero. Counts are not outcome KPIs.
  */
 export function RecruitingNav({ current }: { current?: "moderation" | "board" | "scouts" | "inbox" }) {
   const session = useSession();
   const owner = session?.email.toLowerCase() ?? `guest:${getRecruitingSessionId()}`;
   const token = session?.token ?? null;
+  const [view, setView] = useState<"personal" | "platform">("personal");
+  const personal = !!session && view === "personal";
+  const scope = personal ? "personal" : "platform";
+  const scopeLabel = personal ? "Personal" : "Platform-wide";
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [failure, setFailure] = useState<{ owner: string; token: string | null } | null>(null);
+  const [failure, setFailure] = useState<{ owner: string; token: string | null; scope: string } | null>(null);
   const [retry, setRetry] = useState(0);
-  const mine = snapshot?.owner === owner && snapshot.token === token ? snapshot : null;
-  const failed = failure?.owner === owner && failure.token === token;
+  const mine = snapshot?.owner === owner && snapshot.token === token && snapshot.scope === scope ? snapshot : null;
+  const failed = failure?.owner === owner && failure.token === token && failure.scope === scope;
 
   useEffect(() => {
     let cancelled = false;
@@ -35,15 +40,29 @@ export function RecruitingNav({ current }: { current?: "moderation" | "board" | 
       active = controller;
       const timeout = setTimeout(() => controller.abort(), 10_000);
       try {
-        const response = await fetch(`${API_BASE}/api/recruiting/nav-stats`, { headers: recruitingHeaders(), signal: controller.signal });
+        // Both are owned by the API artifact's registered /api prefix, not the
+        // frontend path or the historical /api-server alias.
+        const response = await fetch(personal ? getGetMyRecruitingFunnelUrl() : "/api/recruiting/nav-stats", {
+          headers: recruitingHeaders(token ? { Authorization: `Bearer ${token}` } : undefined),
+          cache: "no-store", signal: controller.signal,
+        });
         if (!response.ok) {
           if (!cancelled && [401, 403].includes(response.status)) setSnapshot(null);
           throw Error("Counts unavailable");
         }
-        const stats = parseStats(await response.json());
-        if (!cancelled) { setSnapshot({ owner, token, stats, at: Date.now() }); setFailure(null); }
+        const body = await response.json();
+        const stats: Stats & Partial<RecruitingPersonalFunnel> = parseStats(body);
+        if (personal) {
+          if (body.scope !== "personal" || !Number.isSafeInteger(body.pendingModeration) || body.pendingModeration < 0
+            || typeof body.capturedAt !== "string" || !Number.isFinite(Date.parse(body.capturedAt))
+            || Date.parse(body.capturedAt) < Date.now() - 60_000 || Date.parse(body.capturedAt) > Date.now() + 10_000) {
+            throw Error("Invalid or stale personal snapshot");
+          }
+          Object.assign(stats, { pendingModeration: body.pendingModeration, capturedAt: body.capturedAt });
+        }
+        if (!cancelled) { setSnapshot({ owner, token, scope, stats, at: personal ? Date.parse(body.capturedAt) : Date.now() }); setFailure(null); }
       } catch {
-        if (!cancelled) setFailure({ owner, token });
+        if (!cancelled) setFailure({ owner, token, scope });
       } finally {
         clearTimeout(timeout);
         if (!cancelled) poll = setTimeout(load, 30_000);
@@ -51,16 +70,28 @@ export function RecruitingNav({ current }: { current?: "moderation" | "board" | 
     };
     void load();
     return () => { cancelled = true; clearTimeout(poll); active?.abort(); };
-  }, [owner, token, retry]);
+  }, [owner, token, retry, personal, scope]);
+
+  const state = failed ? mine ? `Last known ${scopeLabel.toLowerCase()} counts · refresh failed` : `${scopeLabel} counts unavailable` : mine ? `${scopeLabel} recruiting counts · refresh every 30s` : `Loading ${scopeLabel.toLowerCase()} recruiting counts`;
 
   const stats = mine?.stats;
-  const steps = [
+  const steps = personal ? [
+    { key: "moderation", icon: Globe2, label: "My pending jobs", count: stats?.pendingModeration, href: "/jobs" },
+    { key: "board", icon: Globe2, label: "My live jobs", count: stats?.approvedJobs, href: "/jobs" },
+    { key: "scouts", icon: Users, label: "My active scouts", count: stats?.activeScouts, href: "/app/scouts" },
+    { key: "inbox", icon: Inbox, label: "My drafts", count: stats?.inboxPending, href: "/app/reviews?section=email" },
+    { key: "sent", icon: Inbox, label: "My sent messages", count: stats?.inboxSent, href: "/app/reviews?section=email" },
+    { key: "replies", icon: Inbox, label: "My inbound replies", count: stats?.inboxReplies, href: "/app/reviews?section=email" },
+  ] : [
     { key: "board", icon: Globe2, label: "Public board", count: stats?.approvedJobs, href: "/jobs" },
     { key: "scouts", icon: Users, label: "Active scouts", count: stats?.activeScouts, href: "/app/scouts" },
     { key: "inbox", icon: Inbox, label: "Draft Reviews", count: stats ? stats.inboxPending + stats.inboxSent + stats.inboxReplies : undefined, href: "/app/reviews?section=email" },
   ];
-  const state = failed ? mine ? "Last known platform-wide counts · refresh failed" : "Platform-wide counts unavailable" : mine ? "Platform-wide recruiting counts · refresh every 30s" : "Loading platform-wide recruiting counts";
   return <section className="mb-5" aria-label="Recruiting funnel">
+    {session && <div className="flex gap-3 mb-2 text-xs" aria-label="Count scope">
+      <button aria-pressed={personal} onClick={() => setView("personal")}>My funnel</button>
+      <button aria-pressed={!personal} onClick={() => setView("platform")}>Platform-wide</button>
+    </div>}
     <div className="flex items-center gap-2 flex-wrap">
       {steps.map((step, index) => <div key={step.key} className="flex items-center gap-2">
         <a href={`${BASE}${step.href}`} aria-current={current === step.key ? "page" : undefined}
@@ -77,5 +108,14 @@ export function RecruitingNav({ current }: { current?: "moderation" | "board" | 
       {state}{mine && failed ? ` · observed ${new Date(mine.at).toLocaleTimeString()}` : ""}
       {failed && <button className="ml-2 underline text-foreground" onClick={() => setRetry(value => value + 1)}>Retry counts</button>}
     </p>
+    {personal && <details className="mt-2 text-xs text-muted-foreground">
+      <summary>What these counts mean</summary>
+      <p>Current state across your retained records, with no date cutoff; boot-seeded demos excluded.
+        Pending jobs await moderation. Live jobs are approved and open or published.
+        Active scouts exclude paused and archived scouts. Drafts await review; approved drafts are not sends.
+        Sent counts outbound sent/replied rows with a recorded send time. Replies count inbound rows, not people.
+        Messages require both scout and contact ownership. These are separate row counts, not conversion rates or wins.
+        This view does not change approvals or history.</p>
+    </details>}
   </section>;
 }

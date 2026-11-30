@@ -4265,6 +4265,48 @@ export interface RecruitingMoodBoardDetail {
   [key: string]: unknown;
  }
 
+export type RecruitingPersonalFunnelScope = typeof RecruitingPersonalFunnelScope[keyof typeof RecruitingPersonalFunnelScope];
+
+
+export const RecruitingPersonalFunnelScope = {
+  personal: 'personal',
+} as const;
+
+export interface RecruitingPersonalFunnel {
+  scope: RecruitingPersonalFunnelScope;
+  capturedAt: string;
+  /**
+     * Own job rows awaiting moderation, regardless of job status.
+     * @minimum 0
+     */
+  pendingModeration: number;
+  /**
+     * Own approved job rows currently open or published.
+     * @minimum 0
+     */
+  approvedJobs: number;
+  /**
+     * Own active non-demo scout rows; paused and archived excluded.
+     * @minimum 0
+     */
+  activeScouts: number;
+  /**
+     * Message rows in draft status with both scout and contact owned; approvals excluded.
+     * @minimum 0
+     */
+  inboxPending: number;
+  /**
+     * Outbound message rows in sent or replied status with a recorded sent_at and both owners matching.
+     * @minimum 0
+     */
+  inboxSent: number;
+  /**
+     * Inbound message rows with both owners matching; not outbound replied status.
+     * @minimum 0
+     */
+  inboxReplies: number;
+}
+
 export type RecruitingKpiSnapshotSourceState = typeof RecruitingKpiSnapshotSourceState[keyof typeof RecruitingKpiSnapshotSourceState];
 
 

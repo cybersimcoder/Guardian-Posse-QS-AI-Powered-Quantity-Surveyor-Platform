@@ -2,17 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { RecruitingNav } from "./RecruitingNav";
 
-const identity = vi.hoisted(() => ({ email: "synthetic-a@example.test", token: "synthetic-a" }));
-vi.mock("@/lib/auth", () => ({ useSession: () => identity }));
-vi.mock("@/lib/recruitingApi", () => ({ API_BASE: "", recruitingHeaders: () => ({}), getRecruitingSessionId: () => "synthetic-guest" }));
-const counts = { approvedJobs: 4, activeScouts: 3, inboxPending: 1, inboxSent: 2, inboxReplies: 3 };
-const response = (data: unknown = counts, status = 200) => ({ ok: status < 400, status, json: async () => data });
-beforeEach(() => { identity.email = "synthetic-a@example.test"; identity.token = "synthetic-a"; });
+const identity = vi.hoisted(() => ({ signedIn: true, email: "synthetic-a@example.test", token: "synthetic-a" }));
+vi.mock("@/lib/auth", () => ({ useSession: () => identity.signedIn ? identity : null }));
+vi.mock("@/lib/recruitingApi", () => ({ API_BASE: "", recruitingHeaders: (extra: object) => ({ ...extra }), getRecruitingSessionId: () => "synthetic-guest" }));
+const counts = { scope: "personal", pendingModeration: 0, approvedJobs: 4, activeScouts: 3, inboxPending: 1, inboxSent: 2, inboxReplies: 3 };
+const response = (data: unknown = counts, status = 200) => ({ ok: status < 400, status, json: async () => ({ capturedAt: new Date().toISOString(), ...data as object }) });
+beforeEach(() => { identity.signedIn = true; identity.email = "synthetic-a@example.test"; identity.token = "synthetic-a"; });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("recruiting count integrity", () => {
   it("distinguishes unavailable counts from genuine zero counts and supports retry", async () => {
-    const fetcher = vi.fn().mockRejectedValueOnce(Error("offline")).mockResolvedValue(response({ approvedJobs: 0, activeScouts: 0, inboxPending: 0, inboxSent: 0, inboxReplies: 0 }));
+    const fetcher = vi.fn().mockRejectedValueOnce(Error("offline")).mockResolvedValue(response({ ...counts, approvedJobs: 0, activeScouts: 0, inboxPending: 0, inboxSent: 0, inboxReplies: 0 }));
     vi.stubGlobal("fetch", fetcher);
     render(<RecruitingNav />);
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("counts unavailable"));
@@ -32,14 +32,14 @@ describe("recruiting count integrity", () => {
     vi.useFakeTimers();
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(response()).mockResolvedValue(response({}, status)));
     await act(async () => { render(<RecruitingNav />); });
-    expect(screen.getByRole("status").textContent).toContain("Platform-wide recruiting counts");
+    expect(screen.getByRole("status").textContent).toContain("Personal recruiting counts");
     await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
     if (status === 500) {
       expect(screen.getByRole("status").textContent).toContain("Last known");
-      expect(screen.getByRole("link", { name: "4 Public board" })).toBeTruthy();
+      expect(screen.getByRole("link", { name: "4 My live jobs" })).toBeTruthy();
     } else {
       expect(screen.getByRole("status").textContent).toContain("counts unavailable");
-      expect(screen.queryByRole("link", { name: "4 Public board" })).toBeNull();
+      expect(screen.queryByRole("link", { name: "4 My live jobs" })).toBeNull();
     }
   });
 
@@ -50,8 +50,56 @@ describe("recruiting count integrity", () => {
     const view = render(<RecruitingNav />);
     identity.email = "synthetic-b@example.test"; identity.token = "synthetic-b";
     view.rerender(<RecruitingNav />);
-    await waitFor(() => expect(screen.getByRole("link", { name: "9 Public board" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("link", { name: "9 My live jobs" })).toBeTruthy());
     await act(async () => { finish(response()); });
-    expect(screen.queryByRole("link", { name: "4 Public board" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "4 My live jobs" })).toBeNull();
+  });
+
+  it("keeps the public aggregate contract separate from personal counts", async () => {
+    const fetcher = vi.fn().mockResolvedValue(response());
+    vi.stubGlobal("fetch", fetcher);
+    render(<RecruitingNav />);
+    await waitFor(() => expect(screen.getByRole("link", { name: "4 My live jobs" })).toBeTruthy());
+    expect(fetcher.mock.calls[0][0]).toContain("/my-funnel");
+    expect(fetcher.mock.calls[0][1].headers.Authorization).toBe("Bearer synthetic-a");
+    fireEvent.click(screen.getByRole("button", { name: "Platform-wide" }));
+    expect(screen.queryByRole("link", { name: "4 My live jobs" })).toBeNull();
+    await waitFor(() => expect(screen.getByRole("link", { name: "4 Public board" })).toBeTruthy());
+    expect(fetcher.mock.calls.at(-1)?.[0]).toContain("/nav-stats");
+    expect(screen.getByRole("status").textContent).toContain("Platform-wide");
+  });
+
+  it("rejects stale server snapshots rather than displaying them as current", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ ...counts, capturedAt: "2000-01-01T00:00:00Z" })));
+    render(<RecruitingNav />);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("counts unavailable"));
+    expect(screen.queryByRole("link", { name: "4 My live jobs" })).toBeNull();
+  });
+
+  it("never requests personal data for guests or restores it after logout", async () => {
+    let finish: (value: ReturnType<typeof response>) => void = () => {};
+    const fetcher = vi.fn().mockReturnValueOnce(new Promise(resolve => { finish = resolve; }))
+      .mockResolvedValue(response({ ...counts, approvedJobs: 8 }));
+    vi.stubGlobal("fetch", fetcher);
+    const view = render(<RecruitingNav />);
+    identity.signedIn = false;
+    view.rerender(<RecruitingNav />);
+    await waitFor(() => expect(screen.getByRole("link", { name: "8 Public board" })).toBeTruthy());
+    expect(screen.queryByRole("button", { name: "My funnel" })).toBeNull();
+    expect(fetcher.mock.calls.at(-1)?.[0]).toContain("/nav-stats");
+    await act(async () => { finish(response()); });
+    expect(screen.queryByRole("link", { name: "4 My live jobs" })).toBeNull();
+    expect(screen.getByRole("link", { name: "8 Public board" })).toBeTruthy();
+  });
+
+  it("shows an unavailable state when a personal request times out", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn((_url, options) => new Promise((_resolve, reject) => {
+      options.signal.addEventListener("abort", () => reject(Error("timeout")));
+    })));
+    await act(async () => { render(<RecruitingNav />); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(screen.getByRole("status").textContent).toContain("Personal counts unavailable");
+    expect(screen.queryByRole("link", { name: "0 My live jobs" })).toBeNull();
   });
 });

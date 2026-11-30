@@ -852,6 +852,8 @@ export * from './recruitingCareerResumeSource';
 export * from './recruitingKpiSnapshot';
 export * from './recruitingKpiSnapshotSourceState';
 export * from './recruitingMoodBoardDetail';
+export * from './recruitingPersonalFunnel';
+export * from './recruitingPersonalFunnelScope';
 export * from './recruitingSourceKpi';
 export * from './registerPhotoRequest';
 export * from './registerPhotoRequestPhotoCategory';

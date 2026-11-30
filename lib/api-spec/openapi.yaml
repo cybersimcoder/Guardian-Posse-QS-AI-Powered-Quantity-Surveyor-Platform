@@ -3240,6 +3240,33 @@ paths:
           description: Owner identity required
         "404":
           description: No board visible to this owner
+  /recruiting/my-funnel:
+    get:
+      operationId: getMyRecruitingFunnel
+      summary: Verified recruiter's own current funnel counts
+      security: [{ BearerAuth: [] }]
+      description: |
+        Read-only current-state counts, not conversions or wins. All retained history is
+        eligible without a date cutoff; each row counts once in its current status.
+        Jobs require posted_by matching the verified owner. Scouts require created_by
+        matching that owner. Messages require BOTH scout and contact ownership.
+        Boot-seeded demo owners are excluded. No guest or client-claimed email scope.
+        Drafts, sent outbound messages and inbound replies are separate row counts,
+        never unique people or a summed funnel total. Approvals are not sends.
+        The public /recruiting/nav-stats contract and disclosure policy are unchanged.
+      responses:
+        "200":
+          description: Complete private snapshot; never cached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitingPersonalFunnel"
+        "401":
+          description: Verified sign-in required
+        "403":
+          description: Session not permitted
+        "503":
+          description: Counts unavailable; must not be interpreted as zero
   /recruiting/kpis:
     get:
       operationId: getRecruitingKpis
@@ -9969,6 +9996,36 @@ components:
         sourcePath: { type: string }
         retrievedAt: { type: string, format: date-time }
         publishedAt: { type: [string, "null"] }
+    RecruitingPersonalFunnel:
+      type: object
+      required: [scope, capturedAt, pendingModeration, approvedJobs, activeScouts, inboxPending, inboxSent, inboxReplies]
+      properties:
+        scope: { type: string, enum: [personal] }
+        capturedAt: { type: string, format: date-time }
+        pendingModeration:
+          type: integer
+          minimum: 0
+          description: Own job rows awaiting moderation, regardless of job status.
+        approvedJobs:
+          type: integer
+          minimum: 0
+          description: Own approved job rows currently open or published.
+        activeScouts:
+          type: integer
+          minimum: 0
+          description: Own active non-demo scout rows; paused and archived excluded.
+        inboxPending:
+          type: integer
+          minimum: 0
+          description: Message rows in draft status with both scout and contact owned; approvals excluded.
+        inboxSent:
+          type: integer
+          minimum: 0
+          description: Outbound message rows in sent or replied status with a recorded sent_at and both owners matching.
+        inboxReplies:
+          type: integer
+          minimum: 0
+          description: Inbound message rows with both owners matching; not outbound replied status.
     RecruitingKpiSnapshot:
       type: object
       required: [capturedAt, days, since, personnelTotal, personnelAdditions, positionsIdentified, positionsPosted, wins, losses, winPercent, sourceState, sourcesTruncated, sources]

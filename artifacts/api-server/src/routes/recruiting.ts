@@ -53,8 +53,10 @@ import { applyVaultAnnotation, vaultAnnotations, vaultAnnotationMatch, vaultDocu
 import { extractPdfResumeText } from "../services/resumeTextExtraction.js";
 import { readRecruitingKpis } from "../services/recruitingKpis.js";
 import { getCandidatePipeline } from "../services/scoutVaultIntelligence.js";
+import personalFunnelRouter from "./recruiting-personal-funnel.js";
 
 const router = Router();
+router.use(personalFunnelRouter);
 
 const APOLLO_KEY = process.env.APOLLO_API_KEY ?? null;
 const HUNTER_KEY = process.env.HUNTER_API_KEY ?? null;

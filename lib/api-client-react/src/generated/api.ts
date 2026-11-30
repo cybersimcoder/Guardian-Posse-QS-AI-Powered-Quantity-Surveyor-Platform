@@ -356,6 +356,7 @@ import type {
   RecruitingCareerResumeDetail,
   RecruitingKpiSnapshot,
   RecruitingMoodBoardDetail,
+  RecruitingPersonalFunnel,
   RegisterPhotoRequest,
   RegulationsReference,
   RetainAurCustody201,
@@ -13792,6 +13793,91 @@ export function useGetRecruitingMoodBoardDetail<TData = Awaited<ReturnType<typeo
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetRecruitingMoodBoardDetailQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMyRecruitingFunnelUrl = () => {
+
+
+
+
+  return `/api/recruiting/my-funnel`
+}
+
+/**
+ * Read-only current-state counts, not conversions or wins. All retained history is
+ * eligible without a date cutoff; each row counts once in its current status.
+ * Jobs require posted_by matching the verified owner. Scouts require created_by
+ * matching that owner. Messages require BOTH scout and contact ownership.
+ * Boot-seeded demo owners are excluded. No guest or client-claimed email scope.
+ * Drafts, sent outbound messages and inbound replies are separate row counts,
+ * never unique people or a summed funnel total. Approvals are not sends.
+ * The public /recruiting/nav-stats contract and disclosure policy are unchanged.
+ * @summary Verified recruiter's own current funnel counts
+ */
+export const getMyRecruitingFunnel = async ( options?: Parameters<typeof customFetch>[1]): Promise<RecruitingPersonalFunnel> => {
+
+  return customFetch<RecruitingPersonalFunnel>(getGetMyRecruitingFunnelUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyRecruitingFunnelQueryKey = () => {
+    return [
+    `/api/recruiting/my-funnel`
+    ] as const;
+    }
+
+
+export const getGetMyRecruitingFunnelQueryOptions = <TData = Awaited<ReturnType<typeof getMyRecruitingFunnel>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyRecruitingFunnel>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyRecruitingFunnelQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyRecruitingFunnel>>> = ({ signal }) => getMyRecruitingFunnel({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyRecruitingFunnel>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyRecruitingFunnelQueryResult = NonNullable<Awaited<ReturnType<typeof getMyRecruitingFunnel>>>
+export type GetMyRecruitingFunnelQueryError = ErrorType<void>
+
+
+/**
+ * @summary Verified recruiter's own current funnel counts
+ */
+
+export function useGetMyRecruitingFunnel<TData = Awaited<ReturnType<typeof getMyRecruitingFunnel>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyRecruitingFunnel>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyRecruitingFunnelQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
