@@ -6,6 +6,7 @@ export interface JacobReleaseContract {
   entryPath: string;
   bundleId: string;
   desktopRelease: string;
+  frontendDelivery?: { mode: string; id: string; output: string; moduleIds: string[] };
   components: { id: string; kind: string; signing: string; delivery: string }[];
   compatibility: { desktopRelease: string; cloudRelease: string; protocolVersion: number; qualification: string }[];
 }

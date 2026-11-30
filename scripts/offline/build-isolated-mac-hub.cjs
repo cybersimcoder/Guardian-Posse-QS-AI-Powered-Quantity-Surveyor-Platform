@@ -6,6 +6,7 @@ const { digest, directory, readInput, inspectSource, deliveryRows, stageSource, 
   require("./mac-isolated-build-source.cjs");
 const { isGeneratedTimestampPath, isTimestampOnlyGeneratedChange } = require("./mac-generated-timestamp-guard.cjs");
 const { ensureStagedNucleusLauncher } = require("./ensure-staged-nucleus-launcher.cjs");
+const jacob = require("../jacob/packaging-inputs.cjs");
 const REQUIRED_PNPM = "10.26.1";
 // Darwin sockaddr_un.sun_path has 104 bytes, including its terminating NUL.
 // tsx adds a UID directory and PID socket name to TMPDIR.
@@ -38,6 +39,8 @@ function childEnvironment(stage, parent = process.env) {
     COREPACK_ENABLE_NETWORK: "0", COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
     COREPACK_ENABLE_PROJECT_SPEC: "0", CI: "true", NODE_ENV: "production",
     TZ: "UTC", LC_ALL: "C", LANG: "C", PORT: "5173", BASE_PATH: "/",
+    VITE_GP_AUTH_MODE: "local", VITE_GP_LOCAL_OPERATOR_ACCESS: "loopback",
+    VITE_CLERK_PUBLISHABLE_KEY: "",
   };
   // An explicitly selected existing cache may locate pnpm; it grants no application secrets.
   if (parent.COREPACK_HOME) env.COREPACK_HOME = parent.COREPACK_HOME;
@@ -244,6 +247,13 @@ function build({ snapshot, home, pnpm, run = runner, retained }) {
     fs.writeFileSync(path.join(records, "build-artifact-inventory.json"), inventory, { flag: "wx", mode: 0o600 });
     report.artifactInventorySha256 = digest(inventory); report.artifactCount = artifacts.length;
     report.frontendCount = frontends.length;
+    if (jacob.delivery(source)) {
+      const d = jacob.delivery(source), record = JSON.parse(jacob.regular(source, `${d.output}/jacob-desktop-build.json`));
+      report.jacobDelivery = { frontendCount: 1, moduleCount: d.moduleIds.length,
+        releaseId: d.releaseId, desktopRelease: d.desktopRelease,
+        frontendInputSha256: record.inputSha256, runtimeDependencyClosure: "NOT_VERIFIED",
+        nativeAcceptance: "NOT_VERIFIED" };
+    }
     report.status = targets.some(x => x.status === "FAILED") ? "NATIVE_BUILD_FAILED" : "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED";
     write(); return report;
   } catch (e) {

@@ -88,7 +88,7 @@ def configuration(project, runtime, tools, out, identity, electron_version):
             # electron-builder accepts the certificate hash as a qualifier.
             # A full "Developer ID Application:" name is explicitly rejected.
             "identity": identity.upper(), "hardenedRuntime": True, "notarize": False,
-            "icon": str(project / "assets/icon.png"),
+            "icon": str(project / ("assets/jacob.icns" if jacob and jacob.get("frontendDelivery") else "assets/icon.png")),
             "timestamp": "http://timestamp.apple.com/ts01",
             "entitlements": str(project / "assets/entitlements.mac.plist"),
             "entitlementsInherit": str(project / "assets/entitlements.mac.plist"),
@@ -114,7 +114,7 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
     runtime_public = public_files_under(observed, "hub-runtime")
     assets_public = public_files_under(observed, "shell/assets")
     tool_public = tool_observed.get("reviewedPublicSourceFiles", {})
-    shell, runtime, retained = validate_inputs(inputs, commit)
+    shell, runtime, retained = validate_inputs(inputs, commit, dependencies=True)
     node = file_below(tools, "node")
     cli = file_below(tools, "builder/node_modules/electron-builder/cli.js")
     metadata = json.loads(regular_bytes(
@@ -176,7 +176,7 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
         version_tuple(package["version"])
         write_json(project / "package.json", {
             "name": "guardian-posse-hub", "version": package["version"],
-            "description": "Guardian Posse Hub desktop shell candidate",
+            "description": "Jacob · Guardian Posse full local Hub desktop candidate",
             "main": "main.js", "private": True,
         })
         # Copy tools too: signing/build tools never receive retained source or
@@ -239,6 +239,8 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
                       artifact=APP_NAME, node=node_version,
                       appInventorySha256=file_digest(result / "app-inventory.json")[1],
                       retainedArtifactCount=retained["artifactCount"])
+        if retained.get("jacobDelivery"):
+            report["jacobDelivery"] = retained["jacobDelivery"]
         write_json(result / "app-build-receipt.json", report)
         phase = "publish_local_candidate_directory"
         publish(result, output)

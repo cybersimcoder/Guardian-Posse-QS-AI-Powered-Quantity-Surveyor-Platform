@@ -6,6 +6,7 @@ import re
 
 from build_mac_hub_pkg import PLATFORMS
 from packaging_inputs import digest, directory, regular_bytes
+from jacob_runtime import contract as unified_contract, verify_alias, validate_unified
 
 SHELL_FILES = ("main.js", "managed-hub.cjs", "owner-window.cjs", "preload.js",
                "owner-access-error.html", "setup.html", "model-switcher.html",
@@ -134,17 +135,7 @@ def verify_rows(runtime, raw):
             raise ValueError("duplicate retained path")
         seen.add(relative)
         if row.get("mode") == "120000":
-            # Same one internal source alias admitted by the isolated builder.
-            if relative != "artifacts/guardian-qs/public/kojie-tools":
-                raise ValueError("unapproved retained source link")
-            parent = directory(runtime / "artifacts/guardian-qs/public")
-            link = parent / "kojie-tools"
-            import os
-            if not link.is_symlink() or os.readlink(link) != "../../kojie-tools/public":
-                raise ValueError("retained source alias changed")
-            if link.resolve(strict=True) != directory(runtime / "artifacts/kojie-tools/public"):
-                raise ValueError("retained source alias escaped")
-            data = os.readlink(link).encode()
+            data = verify_alias(runtime, relative).encode()
             observed = (len(data), digest(data))
         else:
             observed = file_digest(file_below(runtime, relative))
@@ -153,7 +144,7 @@ def verify_rows(runtime, raw):
     return len(rows)
 
 
-def validate_inputs(inputs, expected_commit):
+def validate_inputs(inputs, expected_commit, dependencies=False):
     if not re.fullmatch(r"[a-f0-9]{40}", expected_commit):
         raise ValueError("approved retained source commit required")
     if {p.name for p in inputs.iterdir()} != {"shell", "hub-runtime", "build-records"}:
@@ -171,7 +162,8 @@ def validate_inputs(inputs, expected_commit):
                 "scripts/offline/configure-mac-hub-startup.cjs",
                 "scripts/offline/lib/hub-platform-sources.sh", "package.json", "pnpm-lock.yaml",
                 "artifacts/api-server/dist/index.mjs", "lib/nucleus-sdk/dist/index.js"]
-    required += [f"artifacts/{app}/dist/public/index.html" for app in PLATFORMS]
+    platforms = ("guardian-qs",) if unified_contract(runtime) else PLATFORMS
+    required += [f"artifacts/{app}/dist/public/index.html" for app in platforms]
     for relative in required:
         if not file_below(runtime, relative).stat().st_size:
             raise ValueError("incomplete Hub runtime")
@@ -194,4 +186,12 @@ def validate_inputs(inputs, expected_commit):
     if count != report.get("artifactCount"):
         raise ValueError("retained artifact count mismatch")
     jacob_release_input(shell, runtime)
+    unified = validate_unified(runtime, dependencies)
+    if unified:
+        if report.get("frontendCount") != 1 or report.get("jacobDelivery") != unified:
+            raise ValueError("unified frontend build receipt mismatch")
+        for name in ("jacob-1024.png", "jacob.icns", "jacob.ico"):
+            if regular_bytes(file_below(shell, "assets/" + name), 4 * 1024**2) != regular_bytes(
+                    file_below(runtime, "lib/brand-tokens/assets/jacob/" + name), 4 * 1024**2):
+                raise ValueError("Jacob shell icon differs from approved retained artwork")
     return shell, runtime, report

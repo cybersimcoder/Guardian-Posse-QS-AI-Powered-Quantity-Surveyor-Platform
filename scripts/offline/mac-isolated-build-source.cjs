@@ -2,6 +2,7 @@
 // Read-only source inspection and private staging. Never fetches or modifies Git.
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const { execFileSync } = require("node:child_process");
+const jacob = require("../jacob/packaging-inputs.cjs");
 const digest = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const blobId = bytes => crypto.createHash("sha1")
   .update(Buffer.concat([Buffer.from(`blob ${bytes.length}\0`), bytes])).digest("hex");
@@ -37,9 +38,8 @@ function readInput(source, row) {
   const p = path.join(source, row.path), s = fs.lstatSync(p);
   let bytes;
   if (row.mode === "120000") {
-    if (row.path !== "artifacts/guardian-qs/public/kojie-tools" || !s.isSymbolicLink() ||
-        fs.readlinkSync(p) !== "../../kojie-tools/public")
-      throw Error("STOP: unapproved source link");
+    try { jacob.verifyAlias(source, row.path); }
+    catch { throw Error("STOP: unapproved source link"); }
     const target = fs.realpathSync(p);
     if (!target.startsWith(source + path.sep)) throw Error("STOP: source link escaped checkout");
     bytes = Buffer.from(fs.readlinkSync(p));
@@ -108,10 +108,13 @@ function inspectSource(source, pin, home) {
 }
 function deliveryRows(snapshot) {
   return snapshot.rows.filter(row =>
+    // Canonical application source is not historical research material.
+    (row.path.startsWith("lib/jacob-") && row.path.includes("/src/")) ||
+    (
     !/(?:^|\/)(?:patent-filing|retained|source-copies|out|releases|release|research)(?:\/|$)|darpa|neurpac|VeriGate-Bridge-Integration-Whitepaper|VG-HOW-001-VeriGate-Howto|valuation-2026/i.test(row.path) &&
     !row.path.startsWith(".agents/memory/") && !row.path.startsWith(".agents/outputs/") &&
     !["source-manifest.json", "gpcybersecurity-relay-implementation-plan.md",
-      "docs/offline-edition/macbook-review-source-inventory.json"].includes(row.path));
+      "docs/offline-edition/macbook-review-source-inventory.json"].includes(row.path)));
 }
 function stageSource(snapshot, home) {
   const stage = fs.mkdtempSync(path.join(directory(home), "GuardianPosseHub-isolated-build."));
@@ -140,6 +143,13 @@ function stageSource(snapshot, home) {
   }
 }
 function products(source) {
+  if (jacob.delivery(source)) {
+    jacob.checkSource(source);
+    const p = JSON.parse(jacob.regular(source, "artifacts/guardian-qs/package.json"));
+    if (p.name !== "@workspace/guardian-qs" || !p.scripts?.build)
+      throw Error("STOP: unified Jacob frontend build missing");
+    return [{ dir: "guardian-qs", name: p.name, basePath: "/", output: "artifacts/guardian-qs/dist/public" }];
+  }
   const result = [], seen = new Set();
   for (const dir of fs.readdirSync(path.join(source, "artifacts")).sort()) {
     const root = path.join(source, "artifacts", dir), pkg = path.join(root, "package.json");

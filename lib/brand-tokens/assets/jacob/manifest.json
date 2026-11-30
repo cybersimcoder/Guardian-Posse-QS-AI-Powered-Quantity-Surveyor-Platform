@@ -37,6 +37,9 @@
     "lib/brand-tokens/assets/jacob/jacob.ico": "a0c070592bdb34a1653cad59778b99d548cdbfb11ea3456729307b5b329411bd",
     "lib/brand-tokens/src/assets/jacob-icon-128.png": "d5b34331d0927ae6be1755193af5887bb6101708c1ac6314bbb132b22257bd04",
     "lib/brand-tokens/src/assets/jacob-icon-256.png": "1e4ba578b8af0658074dcdaed48818dd1ae4ad35c4059758c68a7a9d84503fff",
-    "lib/brand-tokens/src/assets/jacob-workwear.webp": "885653bd51b46579bf3ad19198da60aa117ca79fc31dc8161e6abccc775430dd"
+    "lib/brand-tokens/src/assets/jacob-workwear.webp": "885653bd51b46579bf3ad19198da60aa117ca79fc31dc8161e6abccc775430dd",
+    "scripts/offline/macos-app/assets/jacob-1024.png": "2ebc49cea59c6624d6399c2fd42d28288662035799bd763e3445f910ca5071a8",
+    "scripts/offline/macos-app/assets/jacob.icns": "6ea9836d42187d5ec31b80c8364d79c87f4ccdfeb2e669dd547e0d6be8d9703d",
+    "scripts/offline/macos-app/assets/jacob.ico": "a0c070592bdb34a1653cad59778b99d548cdbfb11ea3456729307b5b329411bd"
   }
 }

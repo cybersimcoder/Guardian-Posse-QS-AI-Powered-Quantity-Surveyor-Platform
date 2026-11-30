@@ -1453,6 +1453,10 @@ WEB_SURFACES=(
   "http://localhost:5183/lsoa-desktop-agent/"
   "http://localhost:5184/autospec/"
 )
+if [ -f "$REPO_ROOT/scripts/jacob/packaging-inputs.cjs" ]; then
+  # Complete unified source was checked before host operations above.
+  WEB_SURFACES=("http://localhost:${GUARDIAN_PORT:-5173}/jacob")
+fi
 for _web_surface in "${WEB_SURFACES[@]}"; do
   if ! _poll_url "$_web_surface" 30; then
     _web_ready=false

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "check:jacob-release": "node scripts/offline/check-jacob-release.mjs",
-    "test:jacob-release": "node --test scripts/offline/test-jacob-release.mjs",
+    "test:jacob-release": "node --test scripts/offline/test-jacob-release.mjs scripts/offline/test-jacob-packaging.cjs && python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_jacob_runtime.py'",
     "qualify:nucleus-pcm": "node scripts/qualification/nucleus-pcm-qualification.mjs",
     "qualify:nucleus-file-workspace-db": "node scripts/qualification/nucleus-file-workspace-qualification.mjs",
     "qualify:nucleus-file-workspace-video": "node scripts/qualification/nucleus-file-workspace-qualification.mjs --video",

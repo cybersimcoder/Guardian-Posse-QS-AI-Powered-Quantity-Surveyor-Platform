@@ -71,10 +71,8 @@ const ASSETS_DIR = path.join(__dirname, "assets");
 
 // On Windows prefer the .ico for the tray; fall back to .png.
 const ICON_PATH = IS_WIN
-  ? (fs.existsSync(path.join(ASSETS_DIR, "icon.ico"))
-      ? path.join(ASSETS_DIR, "icon.ico")
-      : path.join(ASSETS_DIR, "icon.png"))
-  : path.join(ASSETS_DIR, "icon.png");
+  ? path.join(ASSETS_DIR, "jacob.ico")
+  : path.join(ASSETS_DIR, "jacob-1024.png");
 
 // Ports used by the two services (must match .env.offline / start scripts)
 const API_PORT = 8080;
@@ -91,7 +89,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     dialog.showErrorBox(
       "Already Running",
-      "Guardian Posse is already running. Check the system-tray icon."
+      "Jacob is already running. Check the system-tray icon."
     );
     app.exit(0);
   });
@@ -498,7 +496,7 @@ function openSetupWindow() {
     width: 620,
     height: 460,
     resizable: false,
-    title: "Guardian Posse — First-Run Setup",
+    title: "Jacob — First-Run Setup",
     icon: ICON_PATH,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -567,7 +565,7 @@ function openModelSwitcherWindow() {
     minWidth: 480,
     minHeight: 480,
     resizable: true,
-    title: "Guardian Posse — Change Local Model",
+    title: "Jacob — Change Local Model",
     icon: ICON_PATH,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -801,7 +799,7 @@ function startServers() {
       const captured = stderrChunks.join("").trim();
       const detail = captured
         ? captured
-        : `Guardian Posse did not respond on ${APP_URL} within 90 seconds.\n\nCheck that Ollama and PostgreSQL are running.`;
+        : `Jacob did not respond on ${APP_URL} within 90 seconds.\n\nCheck that Ollama and PostgreSQL are running.`;
       dialog.showErrorBox("App did not start", detail);
     }
   });
@@ -994,7 +992,7 @@ function setApplicationMenu() {
         { role: "unhide" },
         { type: "separator" },
         {
-          label: "Quit Guardian Posse",
+          label: "Quit Jacob",
           accelerator: "CmdOrCtrl+Q",
           click() {
             stopServers();
@@ -1089,7 +1087,7 @@ function setApplicationMenu() {
         { type: "separator" },
         { role: "front" },
         {
-          label: "Open Guardian Posse",
+          label: "Open Jacob",
           accelerator: "CmdOrCtrl+1",
           click() {
             if (appReady) focusOrOpenAppWindow();
@@ -1116,7 +1114,7 @@ app.whenReady().then(() => {
   // System tray
   const icon = nativeImage.createFromPath(ICON_PATH);
   tray = new Tray(IS_WIN ? icon : icon.resize({ width: 16, height: 16 }));
-  tray.setToolTip("Guardian Posse");
+  tray.setToolTip("Jacob · Guardian Posse");
   tray.setContextMenu(buildTrayMenu());
   tray.on("click", () => {
     if (appReady) focusOrOpenAppWindow();
@@ -1156,8 +1154,8 @@ app.on("second-instance", () => {
   } else {
     dialog.showMessageBox({
       type: "info",
-      title: "Guardian Posse",
-      message: "Guardian Posse is already running.",
+      title: "Jacob",
+      message: "Jacob is already running.",
       detail: "Check the system-tray icon to open the app or quit.",
       buttons: ["OK"],
     });

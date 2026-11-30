@@ -4,10 +4,12 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { validateJacobRelease, jacobCompatibility } from "../../lib/verigate-contract/src/jacob-release.mjs";
+import packaging from "../jacob/packaging-inputs.cjs";
 
 export function checkJacobSource(root = fileURLToPath(new URL("../../", import.meta.url))) {
   const contract = validateJacobRelease(JSON.parse(fs.readFileSync(path.join(root,
     "lib/verigate-contract/src/jacob-release.json"), "utf8")));
+  const delivered = packaging.checkSource(root);
   const builder = JSON.parse(fs.readFileSync(path.join(root, "scripts/offline/macos-app/electron-builder.json"), "utf8"));
   if (builder.appId !== contract.bundleId) throw Error("Jacob release must preserve the established bundle ID");
   const inventory = contract.components.filter(row => row.kind === "web-assets").map(row => row.id).sort();
@@ -18,7 +20,8 @@ export function checkJacobSource(root = fileURLToPath(new URL("../../", import.m
     if (!fs.existsSync(path.join(root, "artifacts", id, "package.json"))) throw Error(`Missing web component: ${id}`);
   }
   return { schema: contract.schema, releaseId: contract.releaseId, status: "SOURCE_CONTRACT_VALID_NOT_RELEASE_ACCEPTED",
-    customerFacingHubApps: 1, webModules: inventory.length, nativeSigning: "NOT_PERFORMED",
+    customerFacingHubApps: 1, deliveredFrontends: 1, moduleCapabilities: delivered.moduleIds.length,
+    webModules: inventory.length, nativeSigning: "NOT_PERFORMED",
     compatibility: jacobCompatibility(contract, contract.desktopRelease, contract.releaseId), releaseReady: false };
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

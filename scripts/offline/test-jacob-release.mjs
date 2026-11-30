@@ -8,6 +8,8 @@ const contract = JSON.parse(fs.readFileSync(new URL("../../lib/verigate-contract
 test("full-Hub inventory is complete without eleven Apple applications", () => {
   const result = checkJacobSource();
   assert.equal(result.webModules, 11);
+  assert.equal(result.deliveredFrontends, 1);
+  assert.equal(result.moduleCapabilities, 10);
   assert.equal(result.customerFacingHubApps, 1);
   assert.equal(result.releaseReady, false);
   assert.equal(result.nativeSigning, "NOT_PERFORMED");
@@ -32,6 +34,8 @@ test("no label can manufacture qualified compatibility or change application ide
     c => { c.compatibility = []; },
     c => { c.compatibility[0] = null; },
     c => { c.compatibility[0].cloudRelease = "different-source"; },
+    c => { c.frontendDelivery.moduleIds.pop(); },
+    c => { c.frontendDelivery.output = "../../outside"; },
   ]) {
     const changed = structuredClone(contract); mutate(changed);
     assert.throws(() => validateJacobRelease(changed));

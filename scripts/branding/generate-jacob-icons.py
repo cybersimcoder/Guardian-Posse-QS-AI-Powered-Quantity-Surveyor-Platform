@@ -40,6 +40,8 @@ def assets(root):
     result[f"{NATIVE}/jacob.ico"] = encoded(
         master, "ICO", sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
     result[f"{NATIVE}/jacob.icns"] = encoded(master, "ICNS")
+    for name in ("jacob-1024.png", "jacob.ico", "jacob.icns"):
+        result[f"scripts/offline/macos-app/assets/{name}"] = result[f"{NATIVE}/{name}"]
     result["lib/brand-tokens/src/assets/jacob-workwear.webp"] = workwear
     result["lib/brand-tokens/src/assets/jacob-icon-128.png"] = pngs[128]
     result["lib/brand-tokens/src/assets/jacob-icon-256.png"] = pngs[256]

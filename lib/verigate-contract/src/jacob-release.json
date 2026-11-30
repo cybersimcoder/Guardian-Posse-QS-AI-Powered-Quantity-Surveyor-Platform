@@ -1,11 +1,21 @@
 {
   "schema": "gp.jacob.release.v1",
-  "releaseId": "jacob-suite-2026.11.30-candidate.1",
+  "releaseId": "jacob-suite-2026.11.30-candidate.2",
   "protocolVersion": 1,
   "qualification": "candidate",
   "entryPath": "/jacob",
   "bundleId": "works.kojie.guardian-posse-offline",
   "desktopRelease": "hub-shell-1.0.0",
+  "frontendDelivery": {
+    "mode": "single-frontend",
+    "id": "guardian-qs",
+    "output": "artifacts/guardian-qs/dist/public",
+    "moduleIds": [
+      "ai-governance-evidence", "autospec", "forward-plan-engine", "guardian-crm",
+      "guardianposse-grid", "kojie-talent-scout", "kojie-tools",
+      "lsoa-desktop-agent", "sovereign-wl-composer", "verified-legal-ai"
+    ]
+  },
   "components": [
     { "id": "hub-shell", "kind": "native-app", "signing": "Apple Developer ID Application; nested code verification; notarization acceptance separate", "delivery": "one-customer-app" },
     { "id": "hub-installer", "kind": "installer", "signing": "Apple Developer ID Installer; notarization and stapling", "delivery": "coordinated-installer" },
@@ -34,7 +44,7 @@
   "compatibility": [
     {
       "desktopRelease": "hub-shell-1.0.0",
-      "cloudRelease": "jacob-suite-2026.11.30-candidate.1",
+      "cloudRelease": "jacob-suite-2026.11.30-candidate.2",
       "protocolVersion": 1,
       "qualification": "candidate"
     }

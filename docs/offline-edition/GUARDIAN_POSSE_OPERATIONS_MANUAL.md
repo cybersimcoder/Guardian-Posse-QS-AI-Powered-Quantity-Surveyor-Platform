@@ -423,7 +423,9 @@ ID, filesystem app name, data stores, keys and service owner during review.
    or an action completed. Native Jacob's local history remains in its own client.
 5. **Review one release inventory.** `pnpm check:jacob-release` compares the
    canonical component inventory with the full-Hub packaging floor, currently
-   eleven web modules. These web assets need release integrity, not eleven
+   eleven capability surfaces: the primary workspace plus ten integrated modules.
+   Current source delivers **one** `guardian-qs/dist/public` frontend, not eleven
+   independent frontend builds. These web assets need release integrity, not eleven
    separate Apple app signatures. Embedded native executables still need
    verification; the coordinated installer and payload manifest retain their
    distinct signing authorities. Run this source check in the selected source
@@ -441,6 +443,11 @@ ID, filesystem app name, data stores, keys and service owner during review.
       bytes and historical receipts were preserved, not regenerated.
 - [ ] One Hub shell with the established bundle identity; separate native Jacob,
       helpers, services, Pi agents and prerequisites are explicitly inventoried.
+- [ ] Unified `jacob-desktop-build.json`, matching source/output inventories,
+      native-loopback build profile and complete module public resources checked.
+- [ ] Declared API/SDK/preview-server dependency graph is present and confined;
+      optional/peer/native behavior and actual offline runtime remain separately
+      witnessed. A source-only stage intentionally lacks installed dependencies.
 - [ ] Application and nested-code signature results; Installer identity,
       notarization, stapling and release-manifest trust checked independently.
 - [ ] Actual desktop/cloud versions and protocol observed; source candidate
@@ -449,6 +456,53 @@ ID, filesystem app name, data stores, keys and service owner during review.
       reload/history, account isolation and offline behavior accepted on target.
 - [ ] Existing native Jacob/Pi state, recovery and keys preserved; migration,
       native signing, publication and installation require separate approval.
+
+### QS-08a. Updated unified Mac package preparation
+
+Use **WI-SIGN-04** and its maintained app-only supplement, not the legacy DMG
+source-snapshot flow. The filesystem app remains `Guardian Posse.app`, bundle
+ID `works.kojie.guardian-posse-offline`, with Jacob's display name and approved
+character icons. Do not call `app.setName`, rename state directories, transfer
+credentials or adopt the separate `com.guardianposse.lsoa` companion.
+
+1. Preserve the working Mac/Pi installations, source pins, database recovery
+   evidence, keys, local ledgers and supervisor owner. Select a new approved
+   source candidate; never rewrite historical 11/12-frontend receipts or recovery
+   authorizations into single-frontend evidence.
+2. In the selected complete source, run `pnpm check:jacob-release` and
+   `pnpm test:jacob-release`. These inspect source and disposable fixtures; they
+   do not start an application, sign, install, migrate data or contact a device.
+3. On the separately authorized non-root Apple Silicon build host, use the
+   existing `build-isolated-mac-hub.cjs --plan` then explicit `--build` procedure
+   with the independently approved source commit and existing absolute pnpm
+   executable. The new contract selects one Jacob frontend, SDK, API and native
+   governance monitor. The source/module inventory still includes every tool.
+4. Inspect the returned build receipt, source/postbuild/artifact inventories and
+   `jacobDelivery`. The frontend build record binds exact input/output checksums,
+   source desktop/cloud candidate IDs and local/loopback auth flags. A hosted
+   Clerk build or disabled operator profile cannot pass native packaging.
+5. Use the maintained staging/review handoffs. They copy only inventoried bytes
+   and literal confined compatibility links into a new private stage. They do
+   not automatically stage dependencies. Missing API, SDK, Vite or declared
+   transitive dependencies must stop signing/package assembly until separately
+   reviewed and supplied. SpiderClaw delivery/checks and the monitor/SDK CLI
+   remain required, not silently omitted.
+6. Only after separate signer/network approval, follow WI-SIGN-04 for native
+   app signing and the coordinated PKG path for Installer signing/notarization.
+   Verify nested executables separately. Neither a single frontend nor its
+   checksums makes one outer signature sufficient for all native code.
+7. Before cutover, witness the actual Mac artifact's architecture, Gatekeeper,
+   offline start, `/jacob` and representative tools on the same UI origin,
+   connection errors, local account/installation attribution, approval denial,
+   save/reload/history, Nucleus, required SpiderClaw and recovery. Electron
+   stays manual; the existing Hub supervisor stays independently owned.
+
+**Status boundary:** Linux source checks and fixtures are synthetic, not native
+Mac execution. Target acceptance, observed cloud compatibility, signing,
+notarization, installation and physical recovery remain **NOT_VERIFIED** until
+the release custodian retains the corresponding operator evidence. Windows/
+Linux Hub qualification and the separately enrolled LSOA companion are not
+silently included in this Apple Silicon package.
 
 ## Start here — one manual, three levels
 

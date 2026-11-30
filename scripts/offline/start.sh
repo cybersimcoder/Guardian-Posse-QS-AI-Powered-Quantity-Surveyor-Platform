@@ -115,7 +115,12 @@ NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
 # Fail an incomplete full-platform delivery before starting any owned service.
 # Core-only remains an explicit non-baseline profile, not a cloud fallback.
-if [[ "${CORE_ONLY:-0}" != "1" ]]; then
+_JACOB_SINGLE_FRONTEND=0
+if [ -f "$REPO_ROOT/scripts/jacob/packaging-inputs.cjs" ]; then
+  source "$REPO_ROOT/scripts/offline/lib/hub-platform-sources.sh"
+  gp_hub_require_platform_sources "$REPO_ROOT" || exit 20
+  _JACOB_SINGLE_FRONTEND=1
+elif [[ "${CORE_ONLY:-0}" != "1" ]]; then
   source "$REPO_ROOT/scripts/offline/lib/hub-platform-sources.sh"
   gp_hub_require_platform_sources "$REPO_ROOT" || exit 20
 fi
@@ -635,6 +640,16 @@ echo "  -> Nucleus field startup attempted; the readiness receipt below determin
 GUARDIAN_DIST="$REPO_ROOT/artifacts/guardian-qs/dist/public/index.html"
 GUARDIAN_BASE_MARKER="$REPO_ROOT/artifacts/guardian-qs/dist/public/.hub-base-path"
 _guardian_source_fingerprint() {
+  if [ "$_JACOB_SINGLE_FRONTEND" = 1 ]; then
+    node --input-type=module - "$REPO_ROOT" <<'JACOB_FINGERPRINT'
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+const root = process.argv[2];
+const { frontendInputDigest } = await import(pathToFileURL(path.join(root, "scripts/lib/pi-web-build-provenance.mjs")));
+console.log(frontendInputDigest(root, "guardian-qs"));
+JACOB_FINGERPRINT
+    return
+  fi
   find "$REPO_ROOT/artifacts/guardian-qs/src" \
     "$REPO_ROOT/lib/api-client-react/src" \
     "$REPO_ROOT/artifacts/guardian-qs/package.json" \
@@ -690,7 +705,7 @@ WEB_PID=$!
 SIBLING_PIDS=()
 _SIBLING_COUNT=0
 
-if [[ "${CORE_ONLY:-0}" != "1" ]]; then
+if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ]; then
   # Each entry: "pkg-name:port:base-path"
   SIBLING_CONFIG=(
     "forward-plan-engine:5174:/forward-plan-engine/"
@@ -776,7 +791,11 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     _SIBLING_COUNT=$((_SIBLING_COUNT + 1))
   done
 else
-  echo "(CORE_ONLY=1: sibling applications are not started; Apps links remain local and will be unavailable unless separately running)"
+  if [ "$_JACOB_SINGLE_FRONTEND" = 1 ]; then
+    echo "Jacob serves all ten integrated modules on the Guardian UI origin; no sibling frontend processes are needed."
+  else
+    echo "(CORE_ONLY=1: sibling applications are not started; Apps links remain local and will be unavailable unless separately running)"
+  fi
 fi
 
 # ── Common installation readiness gate + receipt ──────────────────────────────
@@ -842,7 +861,7 @@ if [ "$_web_ready" = true ]; then
     sleep 1
   done
 fi
-if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_web_ready" = true ]; then
+if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ] && [ "$_web_ready" = true ]; then
   for _entry in "${SIBLING_CONFIG[@]}"; do
     _rest="${_entry#*:}"
     _port="${_rest%%:*}"
@@ -970,8 +989,9 @@ _receipt_composer_mode="composer-unavailable"
 if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   _receipt_composer_mode="composer-started"
 fi
+if [ "$_JACOB_SINGLE_FRONTEND" = 1 ]; then _receipt_composer_mode="composer-unified"; fi
 node "$REPO_ROOT/scripts/offline/receipt-gui-links.mjs" "$GUARDIAN_PORT" "/" "$_receipt_composer_mode"
-if [[ "${CORE_ONLY:-0}" != "1" ]]; then
+if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ]; then
   echo "  Forward Plan Engine:    http://localhost:5174/forward-plan-engine/"
   echo "  PCM^RTOS Grid:          http://localhost:5176/guardianposse-grid/"
   echo "  Guardian CRM:           http://localhost:5177/guardian-crm/"

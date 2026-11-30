@@ -218,8 +218,11 @@ test("child environment has private HOME/cache, no credentials, and no inherited
     DATABASE_URL: "synthetic", SSH_AUTH_SOCK: "synthetic", ADMIN_KEY: "synthetic",
     VITE_CLERK_PUBLISHABLE_KEY: "synthetic", NODE_OPTIONS: "synthetic", BASE_PATH: "/wrong/",
     COREPACK_HOME: "/explicit/tool/cache" });
-  for (const k of ["DATABASE_URL", "SSH_AUTH_SOCK", "ADMIN_KEY", "VITE_CLERK_PUBLISHABLE_KEY", "NODE_OPTIONS"])
+  for (const k of ["DATABASE_URL", "SSH_AUTH_SOCK", "ADMIN_KEY", "NODE_OPTIONS"])
     assert.equal(k in e, false);
+  assert.equal(e.VITE_CLERK_PUBLISHABLE_KEY, "");
+  assert.equal(e.VITE_GP_AUTH_MODE, "local");
+  assert.equal(e.VITE_GP_LOCAL_OPERATOR_ACCESS, "loopback");
   assert.equal(e.HOME, "/synthetic/stage/build-home");
   assert.equal(e.LC_ALL, "C"); assert.equal(e.LANG, "C");
   assert.equal(e.COREPACK_HOME, "/explicit/tool/cache"); assert.equal(e.COREPACK_ENABLE_NETWORK, "0");
@@ -294,7 +297,12 @@ test("a temporary-path refusal retains a failure receipt before any package exec
   assert.equal(f.git("status", "--porcelain"), "");
 });
 function fullFrontendFixture(t) {
-  const apps = products(path.resolve(__dirname, "../.."));
+  // Exercise retained multi-frontend source independently of today's delivery mode.
+  const apps = ["guardian-qs", ...require("../jacob/module-ids.json")].map(dir => ({
+    dir, name: `@workspace/${dir}`, basePath: dir === "guardian-qs" ? "/" :
+      dir === "kojie-talent-scout" ? "/talent-scout/" : `/${dir}/`,
+    output: `artifacts/${dir}/dist/public`,
+  }));
   const extra = Object.fromEntries(apps.flatMap(app => [
     [`artifacts/${app.dir}/package.json`, JSON.stringify({ name: app.name, scripts: { build: "vite build" } })],
     [`artifacts/${app.dir}/vite.config.ts`, "// synthetic twelve-frontend fixture\n"],

@@ -17,6 +17,7 @@ NAME = "mac-hub-arm64.pkg"
 PLATFORMS = ("guardian-qs", "forward-plan-engine", "guardianposse-grid", "guardian-crm",
              "verified-legal-ai", "ai-governance-evidence", "kojie-tools",
              "kojie-talent-scout", "sovereign-wl-composer", "lsoa-desktop-agent", "autospec")
+# PLATFORMS is the immutable historical capability floor, not delivered units.
 
 
 def native_run(args):
@@ -42,7 +43,9 @@ def validate_layout(inputs, observed=None):
                 "scripts/offline/configure-mac-hub-startup.cjs",
                 "scripts/offline/lib/hub-platform-sources.sh", "pnpm-lock.yaml", "package.json",
                 "artifacts/api-server/dist/index.mjs", "lib/nucleus-sdk/dist/index.js"]
-    required += [f"artifacts/{name}/dist/public/index.html" for name in PLATFORMS]
+    from jacob_runtime import contract, validate_unified
+    required += [f"artifacts/{name}/dist/public/index.html" for name in (
+        ("guardian-qs",) if contract(hub) else PLATFORMS)]
     for item in required:
         p = hub / item
         if p.is_symlink() or not p.is_file() or not p.stat().st_size:
@@ -56,6 +59,15 @@ def validate_layout(inputs, observed=None):
         raise ValueError("app executable missing")
     if not isinstance(info.get("CFBundleIdentifier"), str) or not info["CFBundleIdentifier"]:
         raise ValueError("bundle identity missing")
+    unified = validate_unified(hub, dependencies=True)
+    if unified:
+        if info["CFBundleIdentifier"] != contract(hub)["bundleId"]:
+            raise ValueError("unified Jacob application identity differs")
+        embedded = directory(app / "Contents/Resources/app")
+        validate_unified(embedded, dependencies=True)
+        embedded_public = public_files_under(observed, "app/" + app.name + "/Contents/Resources/app")
+        if inventory(embedded, embedded_public) != inventory(hub, public_files_under(observed, "hub-runtime")):
+            raise ValueError("embedded Jacob runtime differs from installer runtime")
     return app, hub, binary
 
 
@@ -130,6 +142,9 @@ def build(inputs, manifest, pin, output, version, apple_policy=None, apple_polic
                       packageSignature="unsigned", notarization="not-performed",
                       activation="not-performed", version=version)
         report.update(applePolicySha256=apple_policy_pin, appSignatureValidation=app_validation)
+        from jacob_runtime import validate_unified
+        if validate_unified(hub):
+            report["jacobDelivery"] = validate_unified(hub)
         write_json(result / "packaging-receipt.json", report)
         publish(result, output)
     return report
