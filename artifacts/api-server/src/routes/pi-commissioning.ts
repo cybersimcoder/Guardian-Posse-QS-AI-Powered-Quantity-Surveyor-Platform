@@ -454,7 +454,7 @@ async function fullFleetResponse(): Promise<{ statuses: CommissioningFleetStatus
 
 // All commissioning reads and writes are admin-only. The outer index router
 // also has the normal authenticated protectedRouter wall.
-router.use(requireAuth, requireAdmin);
+router.use("/pi-commissioning", requireAuth, requireAdmin);
 
 router.get("/pi-commissioning", async (_req: Request, res: Response) => {
   try {

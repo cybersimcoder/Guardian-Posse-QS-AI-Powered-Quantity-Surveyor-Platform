@@ -29,6 +29,9 @@ test("no label can manufacture qualified compatibility or change application ide
     c => { c.components.push(c.components[0]); },
     c => { c.components[0].signing = ""; },
     c => { c.compatibility.push(c.compatibility[0]); },
+    c => { c.compatibility = []; },
+    c => { c.compatibility[0] = null; },
+    c => { c.compatibility[0].cloudRelease = "different-source"; },
   ]) {
     const changed = structuredClone(contract); mutate(changed);
     assert.throws(() => validateJacobRelease(changed));

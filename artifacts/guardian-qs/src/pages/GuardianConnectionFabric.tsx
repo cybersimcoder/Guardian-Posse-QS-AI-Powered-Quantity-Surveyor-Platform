@@ -35,7 +35,7 @@ export default function GuardianConnectionFabric() {
   const [location, navigate] = useLocation();
   const requestedProject = new URLSearchParams(useSearch()).get("project");
 
-  const { data: projects, isLoading: loadingProjects } = useGetProjects();
+  const { data: projects, isLoading: loadingProjects, error: projectsError, refetch: retryProjects } = useGetProjects();
   // ?project=<id> is honoured only when it matches the server-authorized list.
   const projectList: any[] = Array.isArray(projects) ? projects : [];
   const candidateId = requestedProject ?? (chosenProjectId === null ? null : String(chosenProjectId));
@@ -103,7 +103,13 @@ export default function GuardianConnectionFabric() {
                     ))}
                   </SelectContent>
                 </Select>
-                {requestedProject && !loadingProjects && !urlProject && (
+                {projectsError && (
+                  <div className="text-xs text-destructive" role="alert" data-testid="status-fabric-projects-error">
+                    Project access could not be confirmed. Retained project details are hidden.
+                    <button type="button" className="ml-2 underline" onClick={() => retryProjects()}>Retry</button>
+                  </div>
+                )}
+                {requestedProject && !loadingProjects && !projectsError && !urlProject && (
                   <p className="text-xs text-destructive" role="status" data-testid="status-fabric-project-rejected">
                     Project {requestedProject} is not in your authorized project list.
                   </p>

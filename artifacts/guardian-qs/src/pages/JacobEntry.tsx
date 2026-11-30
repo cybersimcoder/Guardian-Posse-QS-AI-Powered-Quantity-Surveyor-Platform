@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useSearch } from "wouter";
 import {
@@ -59,22 +59,38 @@ export default function JacobEntry() {
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
   const search = useSearch();
-  const [showNew, setShowNew] = useState(false);
+  const [newProjectScope, setNewProjectScope] = useState<string | null>(null);
   const requested = new URLSearchParams(search).get("project");
 
   const ready = auth.isSignedIn && auth.apiSessionStatus === "ready" && !!auth.userId;
   const identity = [auth.userId ?? null, auth.authSource ?? null, auth.apiSessionEpoch ?? null] as const;
+  const identityKey = JSON.stringify(identity);
+  const currentIdentity = useRef<string | null>(identityKey);
+  useLayoutEffect(() => {
+    currentIdentity.current = identityKey;
+    return () => { currentIdentity.current = null; };
+  }, [identityKey]);
+  const showNew = ready && newProjectScope === identityKey;
   const projectsKey = ["jacob", "projects", ...identity];
 
   const projectsQ = useQuery<ProjectRow[]>({
     queryKey: projectsKey,
-    queryFn: () => getJson<ProjectRow[]>("/api/projects"),
+    queryFn: async () => {
+      const rows = await getJson<unknown>("/api/projects");
+      if (!Array.isArray(rows) || rows.some(p => !p || !Number.isSafeInteger(p.id) || p.id <= 0)) {
+        throw new Error("Project list unavailable: unexpected server response.");
+      }
+      return rows as ProjectRow[];
+    },
     enabled: ready,
     retry: false,
     staleTime: 0,
     refetchInterval: 30_000,
   });
-  const projects = useMemo(() => (Array.isArray(projectsQ.data) ? projectsQ.data : []), [projectsQ.data]);
+  // React Query retains data after a failed refetch. Retained data must not be
+  // treated as current project admission after a denial or unavailable lookup.
+  const projects = useMemo(() => ready && projectsQ.isSuccess ? projectsQ.data : [],
+    [ready, projectsQ.isSuccess, projectsQ.data]);
   const selected = requested ? projects.find((p) => String(p.id) === requested) ?? null : null;
   const selectedId = selected?.id ?? null;
   const rejected = !!requested && projectsQ.isSuccess && !selected;
@@ -146,7 +162,7 @@ export default function JacobEntry() {
           <section className="jx-card jx-projects" aria-labelledby="jx-projects-h">
             <div className="jx-card__head">
               <h2 id="jx-projects-h"><FolderOpen size={16} aria-hidden="true" /> Authorized projects</h2>
-              <button type="button" className="jx-btn jx-btn--ghost" onClick={() => setShowNew(true)} data-testid="button-jacob-new-project"><Plus size={14} aria-hidden="true" /> New</button>
+              <button type="button" className="jx-btn jx-btn--ghost" disabled={!ready} onClick={() => setNewProjectScope(identityKey)} data-testid="button-jacob-new-project"><Plus size={14} aria-hidden="true" /> New</button>
             </div>
             {projectsQ.isLoading ? (
               <div aria-busy="true" data-testid="status-projects-loading">{[0, 1, 2].map((i) => <div key={i} className="jx-skel row" />)}</div>
@@ -160,7 +176,7 @@ export default function JacobEntry() {
             ) : projects.length === 0 ? (
               <div className="jx-empty" data-testid="status-projects-empty">
                 <p>No projects are assigned to this account yet.</p>
-                <button type="button" className="jx-btn jx-btn--primary" onClick={() => setShowNew(true)}>Create first project</button>
+                <button type="button" className="jx-btn jx-btn--primary" disabled={!ready} onClick={() => setNewProjectScope(identityKey)}>Create first project</button>
               </div>
             ) : (
               <ul className="jx-plist" role="list">
@@ -281,9 +297,18 @@ export default function JacobEntry() {
       )}
 
       <NewProjectModal
+        key={identityKey}
         open={showNew}
-        onClose={() => setShowNew(false)}
-        onCreated={(p) => { queryClient.invalidateQueries({ queryKey: projectsKey }); select(p.id); }}
+        navigateOnCreated={false}
+        loadLegacyKnowledgeBank={false}
+        onClose={() => { if (currentIdentity.current === identityKey) setNewProjectScope(null); }}
+        onCreated={(p) => {
+          // A request from a former account or unmounted page may finish late.
+          if (currentIdentity.current !== identityKey) return;
+          setNewProjectScope(null);
+          queryClient.invalidateQueries({ queryKey: projectsKey });
+          select(p.id);
+        }}
       />
     </div>
   );

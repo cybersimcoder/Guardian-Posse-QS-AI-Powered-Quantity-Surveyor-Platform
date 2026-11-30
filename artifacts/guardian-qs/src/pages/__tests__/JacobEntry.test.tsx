@@ -1,16 +1,20 @@
 // @vitest-environment jsdom
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 
 const authState: any = {};
+const modal = vi.hoisted(() => ({ props: null as any }));
 vi.mock("@/lib/authContext", () => ({ useAuth: () => authState }));
 vi.mock("@/lib/api", () => ({ getApiBase: () => "", apiHeaders: () => ({ "Content-Type": "application/json" }) }));
 vi.mock("@/components/SiteMeta", () => ({ default: () => null }));
-vi.mock("@/components/NewProjectModal", () => ({ NewProjectModal: () => null }));
+vi.mock("@/components/NewProjectModal", () => ({ NewProjectModal: (props: any) => {
+  modal.props = props;
+  return props.open ? <div data-testid="new-project-dialog">New project</div> : null;
+} }));
 vi.mock("@workspace/api-client-react", () => ({
   getGetJacobReleaseQueryKey: () => ["/api/jacob-release"],
   useGetJacobRelease: () => ({
@@ -32,13 +36,66 @@ function mount(path = "/jacob") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const ui = () => <QueryClientProvider client={qc}><Router hook={loc.hook} searchHook={loc.searchHook}><JacobEntry /></Router></QueryClientProvider>;
   const r = render(ui());
-  return { loc, rerender: () => r.rerender(ui()) };
+  return { loc, qc, rerender: () => r.rerender(ui()), unmount: r.unmount };
 }
 
 beforeEach(() => { for (const k of Object.keys(authState)) delete authState[k]; });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("Jacob entry", () => {
+  it("hides cached project data and actions when a later access lookup fails", async () => {
+    setAuth("u1");
+    let denied = false;
+    vi.stubGlobal("fetch", vi.fn((url: string) => url === "/api/projects"
+      ? denied ? json({ error: "auth_required" }, 401) : json([{ id: 7, name: "Private project" }])
+      : json({ status: [], claims: [] })));
+    const { qc } = mount("/jacob?project=7");
+    expect(await screen.findByTestId("text-selected-project")).toBeTruthy();
+    denied = true;
+    await act(async () => { await qc.invalidateQueries({ queryKey: ["jacob", "projects"] }); });
+    expect(await screen.findByTestId("status-projects-error")).toBeTruthy();
+    expect(screen.queryByText("Private project")).toBeNull();
+    expect(screen.queryByTestId("link-action-ask")).toBeNull();
+    expect(screen.queryByTestId("panel-stats")).toBeNull();
+    expect(screen.queryByTestId("panel-fabric-status")).toBeNull();
+  });
+
+  it("reports a malformed project response instead of inventing an empty account", async () => {
+    setAuth("u1");
+    vi.stubGlobal("fetch", vi.fn(() => json({ projects: [{ id: 7 }] })));
+    mount();
+    expect((await screen.findByTestId("status-projects-error")).textContent).toMatch(/unexpected server response/);
+    expect(screen.queryByTestId("status-projects-empty")).toBeNull();
+  });
+
+  it("closes the create dialog on account changes and ignores late creation callbacks", async () => {
+    setAuth("u1");
+    vi.stubGlobal("fetch", vi.fn(() => json([])));
+    const { rerender, loc } = mount();
+    fireEvent.click(await screen.findByTestId("button-jacob-new-project"));
+    expect(screen.getByTestId("new-project-dialog")).toBeTruthy();
+    const old = modal.props;
+    expect(old.navigateOnCreated).toBe(false);
+    expect(old.loadLegacyKnowledgeBank).toBe(false);
+    setAuth("u2", 2);
+    rerender();
+    expect(screen.queryByTestId("new-project-dialog")).toBeNull();
+    await act(async () => { old.onCreated({ id: 99, name: "Former account" }); });
+    expect(loc.history?.at(-1)).toBe("/jacob");
+    fireEvent.click(screen.getByTestId("button-jacob-new-project"));
+    await act(async () => { old.onClose(); });
+    expect(screen.getByTestId("new-project-dialog")).toBeTruthy();
+  });
+
+  it("ignores a completed creation after the Jacob page has unmounted", async () => {
+    setAuth("u1");
+    vi.stubGlobal("fetch", vi.fn(() => json([])));
+    const { unmount, loc } = mount();
+    const completed = modal.props.onCreated;
+    unmount();
+    await act(async () => { completed({ id: 99, name: "Late project" }); });
+    expect(loc.history?.at(-1)).toBe("/jacob");
+  });
   it("selects an authorized project and hands off to real project routes", async () => {
     setAuth("u1");
     vi.stubGlobal("fetch", vi.fn((url: string) => {

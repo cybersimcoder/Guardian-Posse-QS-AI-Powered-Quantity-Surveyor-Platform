@@ -5,7 +5,7 @@ import { getApiBase, apiHeaders } from "@/lib/api";
 export function useGetProjects() {
   const auth = useAuth();
   const ready = auth.isSignedIn && auth.apiSessionStatus === "ready";
-  return useQuery({
+  const query = useQuery({
     // Identity/session scoped so an account switch never reuses another user's list.
     queryKey: ["fabric-projects", auth.userId ?? null, auth.authSource ?? null, auth.apiSessionEpoch ?? null],
     enabled: ready,
@@ -16,9 +16,15 @@ export function useGetProjects() {
         credentials: "include",
       });
       if (!res.ok) throw new Error("Failed to fetch projects");
-      return res.json();
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.some(p => !p || !Number.isSafeInteger(p.id) || p.id <= 0)) {
+        throw new Error("Project list unavailable: unexpected server response");
+      }
+      return rows;
     },
   });
+  // Disabled queries and failed refetches can retain previous successful data.
+  return { ...query, data: ready && query.isSuccess ? query.data : undefined };
 }
 
 export function useGetFabricStatus(projectId: number | null) {

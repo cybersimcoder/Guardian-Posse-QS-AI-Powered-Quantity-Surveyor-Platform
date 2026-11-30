@@ -1,6 +1,7 @@
 import { useReducedMotion } from "framer-motion";
 import { motion } from "framer-motion";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
+import { jacobReturnPath } from "@/lib/jacob-navigation";
 import { ShieldCheck, ArrowLeft } from "lucide-react";
 import "@/pages/JacobEntry.css";
 import { VoiceChatWidget } from "@/components/VoiceChatWidget";
@@ -25,6 +26,7 @@ function shouldSuppressAmbient(location: string): boolean {
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const search = useSearch();
   const reduce = useReducedMotion();
   const projectMatch = location.match(/^\/projects\/([^/]+)(?:\/|$)/);
   const projectId = projectMatch?.[1];
@@ -59,7 +61,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <StageHeader />
         {location !== "/jacob" && location !== "/" && (
           <div className="relative z-10 mb-3 flex justify-end">
-            <Link href={projectId && /^\d+$/.test(projectId) ? `/jacob?project=${projectId}` : "/jacob"} className="jx-return" data-testid="link-return-jacob">
+            <Link href={jacobReturnPath(location, search)} className="jx-return" data-testid="link-return-jacob">
               <ArrowLeft className="w-3 h-3" aria-hidden="true" /> Jacob
             </Link>
           </div>

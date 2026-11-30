@@ -7,7 +7,8 @@ import { resolveSovereignReleaseBinding } from "../lib/sovereignPackage.js";
 import { resolveTrainingPackBinding } from "../services/fpeTrainingPackBinding.js";
 
 export const sovereignDogfoodingRouter = Router();
-sovereignDogfoodingRouter.use(requireAuth, requireAdmin);
+// This router is composed unscoped before customer project routes.
+sovereignDogfoodingRouter.use("/sovereign-dogfooding", requireAuth, requireAdmin);
 const actor = (req: any) => getUserEmail(req) ?? "";
 const id = () => randomUUID();
 const validDigest = (value: unknown) => typeof value === "string" && /^[a-f0-9]{64}$/i.test(value);
