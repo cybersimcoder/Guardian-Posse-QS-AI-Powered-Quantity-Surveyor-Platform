@@ -473,9 +473,24 @@ permission to edit the working Mac:
 | Difference | Required operator treatment |
 |---|---|
 | Canonical plain Mac installer refuses retained checkout markers; the workspace dispatcher has not been reconciled to that refusal. | Never use plain `install.sh` on an existing Hub as a migration shortcut. Do not assume every downloaded revision implements the same guard. An explicit migration still needs all recovery, source and service gates. |
-| Canonical launcher documents opt-in `NUCLEUS_TELEMETRY_MIRROR_ROOT`; the workspace launcher does not implement that setting. | Preserve each existing encoder/decoder mirror binding and private evidence. Do not set the option expecting support here or activate telemetry by copying a newer configuration example. |
 | Application inventory and platform implementations differ between sources. | Use the complete inventory generated from the selected candidate's maintained checker. A hand-typed frontend count, a visible menu or this document does not prove an application was built or accepted. |
 | Canonical manual has additional native-layout/dependency and audit/CM engineering instructions. | Retain those source-specific instructions in the pinned canonical reference; they are not automatically capabilities of this workspace or the installed Mac. Verify the corresponding implementation, tests, trust inputs and authority before use. |
+
+**Telemetry source hold resolved, target acceptance still required.** The
+workspace now matches the narrowly scoped `_nucleus_mirror_env` helper and its
+encoder/decoder call sites in the comparison baseline above. Synthetic source
+tests passed for both roles, spaces, trailing slash, unset/empty settings and
+unchanged Linux behavior. On macOS only, a nonempty
+`NUCLEUS_TELEMETRY_MIRROR_ROOT` selects `<root>/<role>/mirror-config.json`.
+When that root is unset or empty, existing role-specific
+`NUCLEUS_TELEMETRY_MIRROR_CONFIG` bindings remain unchanged; Linux never applies
+the root override. This is opt-in support, not an instruction to enable it.
+Credential setup and historical diagnostic/recovery byte pins remain unchanged;
+see the [source reconciliation and pin review](../../scripts/offline/nucleus-mirror-source-reconciliation.md).
+No private configuration was read, credentials rotated, traffic captured or real
+service restarted for this reconciliation. Preserve private evidence and each
+role's identity. Actual delivery and retained readback still require separately
+approved target acceptance; source checks do not establish either.
 
 The complete compared canonical document remains available as the
 [immutable source-specific engineering reference](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/blob/60a768db45ab794bd3255773e6b65c9b1ef7c76b/docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md).

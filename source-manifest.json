@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "05cefc17f7bd4daba87a5accf12c1c7fa99344b5",
+  "workspaceCommit": "3bfc8d550f56087990b47843be75b7a94ea16b73",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "80b755a94d7096f85caf9e4c0c7098b306ff264a559ba460a14e92edafabbba1",
+  "inventorySha256": "01e93f37f6e0d000b716ab60c839472ccb9d5d94884df29703a8e2d1577de27c",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -41399,8 +41399,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 63253,
-      "sha256": "7112548602394a450c69facc85626ea116d02ee20e71c257f964e43e9503ad33"
+      "bytes": 63524,
+      "sha256": "e55fbfd39996a44ac0e3da07d83ac48507a7586f93beb5e244c9ab57a530d25c"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -41447,8 +41447,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 339017,
-      "sha256": "6c30ac6f433f8696114ec223016e6414db6ab127400ae02b431f4aac17f3d2d3"
+      "bytes": 339850,
+      "sha256": "f7f4c13b5f0cc1815500f9015492c9b470e821e2f6bce24d44bdd44ab3ab4bbd"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -54831,6 +54831,12 @@
       "sha256": "cea757a07a1278781f6bd4ec49f1599847aa325c4dc54b69c800ad9a194a1cf5"
     },
     {
+      "path": "scripts/offline/nucleus-mirror-source-reconciliation.md",
+      "mode": "100644",
+      "bytes": 3740,
+      "sha256": "1f2ab64edfd5e083b52a65a5b5e5ed4339527b1f0273c2c1b55e4790edefec0f"
+    },
+    {
       "path": "scripts/offline/offline-authentication-repair.md",
       "mode": "100644",
       "bytes": 3648,
@@ -55451,8 +55457,8 @@
     {
       "path": "scripts/offline/start.sh",
       "mode": "100755",
-      "bytes": 46737,
-      "sha256": "325c1fec5c046d2408bb147d3ba5060353a400a154652419fb36b845457a57b0"
+      "bytes": 47082,
+      "sha256": "484b5c9a1a23511fc282ec26ee0706109ec9058053310cf2b06804f3ef320866"
     },
     {
       "path": "scripts/offline/stop.sh",
@@ -56603,8 +56609,8 @@
     {
       "path": "scripts/offline/test-native-capability-source.sh",
       "mode": "100644",
-      "bytes": 2034,
-      "sha256": "5163bedab22c5d1c3d778fbc392f85127f2f151ccf9be2407e16c4706ca4f7ae"
+      "bytes": 2090,
+      "sha256": "70dcece751bf6d04c2ac5d23448a99d8e15d1fded62e9af7411959ac059dfac4"
     },
     {
       "path": "scripts/offline/test-network-address.sh",
@@ -56625,6 +56631,12 @@
       "sha256": "30d02da3861253cb494f24c43782b7fe0694e155b691670796db057983071afe"
     },
     {
+      "path": "scripts/offline/test-nucleus-mirror-env.cjs",
+      "mode": "100644",
+      "bytes": 3424,
+      "sha256": "8bd3367ec97b75590b05c8824352494564f2f5a0bccddfd951c8c227dd87f6a6"
+    },
+    {
       "path": "scripts/offline/test-nucleus-optional-codebook.sh",
       "mode": "100644",
       "bytes": 1541,
@@ -56633,8 +56645,8 @@
     {
       "path": "scripts/offline/test-operator-manual.py",
       "mode": "100644",
-      "bytes": 41475,
-      "sha256": "9893de5001ddd1e59b2d0184e76fe2338acead82b1699aab48334ab1a3ae5ac8"
+      "bytes": 41806,
+      "sha256": "cde0365014888e1c52510133cdc97de687243be558bb0eae09255821270ed27a"
     },
     {
       "path": "scripts/offline/test-operator-packaging.py",

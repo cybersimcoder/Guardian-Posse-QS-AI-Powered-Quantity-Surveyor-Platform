@@ -13,6 +13,7 @@ printf '%s\n' \
   'No service activation, publisher signing, enrollment or network scan is authorized.'
 
 python3 scripts/offline/test-operator-manual.py
+node --test scripts/offline/test-nucleus-mirror-env.cjs
 node --test scripts/offline/test-operator-setup.mjs
 python3 scripts/offline/test-operator-packaging.py
 python3 scripts/offline/test-gp-rtos-refreshed-source-transfer.py

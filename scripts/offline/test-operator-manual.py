@@ -22,7 +22,8 @@ class OperatorManualTests(unittest.TestCase):
             "60a768db45ab794bd3255773e6b65c9b1ef7c76b",
             "documentation comparison baseline", "source reconciliation holds",
             "workspace dispatcher has not been reconciled",
-            "workspace launcher does not implement",
+            "Telemetry source hold resolved, target acceptance still required",
+            "Actual delivery and retained readback still require separately",
             "immutable source-specific engineering reference",
             "witnessed isolated restore", "Complete **WI-FORMAL-01**",
             "complete selected-source Hub frontend inventory",
@@ -32,7 +33,10 @@ class OperatorManualTests(unittest.TestCase):
         self.assertNotIn("requires all twelve Hub frontends", self.text)
         engineering = (manual.ROOT / manual.INSTALL).read_text()
         self.assertIn("Preserve role-specific telemetry bindings", engineering)
-        self.assertIn("current workspace launcher does not", engineering)
+        self.assertIn("An unset or empty root preserves existing", engineering)
+        self.assertIn("Linux behavior is unchanged", engineering)
+        self.assertNotIn("workspace launcher does not implement", self.text)
+        self.assertNotIn("current workspace launcher does not", engineering)
         self.assertIn("four-session", engineering)
 
     def test_mac_coordinates_are_session_only_and_do_not_approve_migration(self):

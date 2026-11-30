@@ -139,10 +139,14 @@ binding, private mirror configuration, journals and Keychain identities before
 cutover. An old launcher's local code edits are not migrated with state. Do not
 regenerate credentials or put private configuration contents in chat or Git.
 
-The compared canonical source supports an explicit opt-in
-`NUCLEUS_TELEMETRY_MIRROR_ROOT`; the current workspace launcher does not. See the
-source-applicability table in **I-00** of the operator manual before applying any
-such setting. Preserve existing binding evidence now; configure a new launcher
+The workspace launcher now supports the compared canonical macOS-only opt-in
+`NUCLEUS_TELEMETRY_MIRROR_ROOT`: a nonempty root selects each role's
+`<root>/<role>/mirror-config.json`. An unset or empty root preserves existing
+`NUCLEUS_TELEMETRY_MIRROR_CONFIG` bindings; Linux behavior is unchanged.
+Synthetic source tests passed, resolving only the telemetry source hold.
+See the source-applicability discussion in **I-00** of the operator manual.
+This does not enable mirroring or approve target acceptance.
+Preserve existing binding evidence now; configure a new launcher
 only after its exact implementation, destination, role/identity mapping and
 separate cutover authority have been reviewed. A later start can send telemetry.
 Configuration presence never proves delivery, acknowledgement or retained readback.
