@@ -1,7 +1,13 @@
 /* global lsoaAgent */
 
 const $ = (id) => document.getElementById(id);
-const cleanError = (error) => String((error && error.message) || "").replace(/^Error invoking remote method '[^']*': (?:Error: )?/, "");
+const rawError = (error) => String((error && error.message) || "").replace(/^Error invoking remote method '[^']*': (?:Error: )?/, "");
+const cleanError = (error) => {
+  const text = rawError(error);
+  if (/fetch failed|ECONNREFUSED|Failed to fetch|NetworkError/i.test(text)) return "Jacob could not reach that service. Check that it is running on this computer, then try again.";
+  if (/decrypting the ciphertext|safeStorage/i.test(text)) return "Jacob could not unlock its saved secure key on this account. Nothing was sent. Reconnect the service, or ask your administrator to reinstall Jacob for this account.";
+  return text;
+};
 const escapeHtml = (value) => String(value)
   .replaceAll("&", "&amp;")
   .replaceAll("<", "&lt;")
@@ -16,7 +22,7 @@ let refreshSequence = 0;
 
 function showCandidate() {
   const candidate = modelCandidates.find(item => item.name === $("local-model-picker").value);
-  $("local-model-candidate").textContent = candidate ? `Candidate SHA-256: ${candidate.digest}` : "";
+  $("local-model-candidate").textContent = candidate ? `Candidate model SHA-256: ${candidate.digest}` : "";
   $("local-model-approve").disabled = !candidate || modelSelectionBusy || typeof lsoaAgent.selectLocalModel !== "function";
   return candidate;
 }
@@ -198,8 +204,8 @@ async function showLatestSpiderClawObservation() {
     if (generation !== spiderClawGeneration) return;
     if (result.kind !== "observation") {
       output.textContent = ({
-        "not-configured": "SpiderClaw needs a read-only key shared with your local Hub. Set SPIDERCLAW_OBSERVATION_READ_TOKEN on the Hub and in ~/.lsoa/config.env (same value), then restart both.",
-        "access-denied": "The local Hub denied access. Ask the operator to check the reader configuration.",
+        "not-configured": "SpiderClaw is not connected yet. Select Connect SpiderClaw above. No key is needed.",
+        "access-denied": "The local Hub did not accept this connection. Select Disconnect, then Connect SpiderClaw again.",
         "no-recent-check": "SpiderClaw has no recent Hub check. Ask its operator to run the approved check.",
       })[result.kind] || "SpiderClaw’s observation feed could not be verified. Check the local Hub service.";
       return;
@@ -583,7 +589,7 @@ async function send(event) {
   try {
     const result = await lsoaAgent.chat(instruction);
     const model = result.modelScope?.model;
-    addMessage("agent", result.response, model ? `Jacob · advisory · ${model.name} · SHA-256 ${model.digest}` : "Jacob · local advisory response", result.retrievedSources, result.regulationPack);
+    addMessage("agent", result.response, model ? `Jacob · advisory · ${model.name} · Model SHA-256 ${model.digest}` : "Jacob · local advisory response", result.retrievedSources, result.regulationPack);
     $("composer-note").textContent = result.relayStatus === "delivered"
       ? "Local receipt recorded · Hub acknowledged receipt metadata"
       : result.relayStatus === "queued"
@@ -1142,3 +1148,30 @@ async function runRecruiting() {
 }
 $("recruiting-refresh").addEventListener("click", () => void listRecruiting());
 $("recruiting-run").addEventListener("click", () => void runRecruiting());
+
+{
+  const messages = {
+    connected: ["SpiderClaw is connected. You can read its latest Hub check.", "success"],
+    "already-paired": ["This Hub already has a SpiderClaw connection from another install. Ask the Hub operator to clear it, then connect again.", "error"],
+    "hub-not-connected": ["Connect your Hub first, then connect SpiderClaw.", "error"],
+    "hub-not-local": ["SpiderClaw connects only to a Hub on this computer.", "error"],
+    "hub-not-ready": ["The Hub needs the SpiderClaw update before it can connect. Nothing was changed.", "error"],
+    unavailable: ["Jacob could not connect SpiderClaw. Check that the Hub is running on this computer.", "error"],
+    disconnected: ["SpiderClaw is disconnected on this computer.", "success"],
+  };
+  const say = (result) => {
+    const [text, kind] = messages[result?.kind] || messages.unavailable;
+    const out = $("spiderclaw-open-status");
+    out.textContent = text;
+    out.className = `form-message ${kind}`;
+  };
+  const wire = (id, method) => $(id).addEventListener("click", async () => {
+    const api = lsoaAgent[method];
+    if (typeof api !== "function") return say({ kind: "unavailable" });
+    $("spiderclaw-connect").disabled = true; $("spiderclaw-disconnect").disabled = true;
+    try { say(await api()); } catch (error) { $("spiderclaw-open-status").textContent = cleanError(error); }
+    finally { $("spiderclaw-connect").disabled = false; $("spiderclaw-disconnect").disabled = false; }
+  });
+  wire("spiderclaw-connect", "pairSpiderClawReader");
+  wire("spiderclaw-disconnect", "unpairSpiderClawReader");
+}
