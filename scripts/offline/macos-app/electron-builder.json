@@ -75,7 +75,9 @@
   "win": {
     "target": ["nsis"],
     "icon": "assets/icon.ico",
-    "publisherName": "Kojie.Works",
+    "signtoolOptions": {
+      "publisherName": "Kojie.Works"
+    },
     "verifyUpdateCodeSignature": true
   },
 
