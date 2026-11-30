@@ -6066,3 +6066,17 @@ mtime_ms = 1795998481680
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/97c5cb53-af70-4ef7-b83d-902037387ec3/25273219-c662-44be-98ab-3f6c0c2e6974"
 storage_version_token = "1795998513251271"
 content_type = "text/html"
+
+[[outputs]]
+id = "XxptqPyjlW9PnWqDdHVCn"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-backup-integrity-and-binding.html"
+type = "html"
+title = "Jacob Hub — backup integrity and database binding"
+description = "Approved read-only verification for the four observed backup sets. Checks local hashes and API-bound database identity before and after hashing. No customer-table queries, backup creation, restore or service changes."
+logical_id = "abef3a0e-d962-4d7c-9a44-01f630c7cc1b"
+content_hash = "sha256:a4c37af10f082ffc30150c88e69b0cc4ea91e8a2439c4cf44b60751305630dd6"
+size = 39525
+mtime_ms = 1795999368476
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/abef3a0e-d962-4d7c-9a44-01f630c7cc1b/6547df3f-39ba-4540-8fe3-53aeab062a86"
+storage_version_token = "1795999460425315"
+content_type = "text/html"

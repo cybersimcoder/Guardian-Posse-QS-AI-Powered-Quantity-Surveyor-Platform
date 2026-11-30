@@ -14,6 +14,8 @@ function fixture(overrides = {}) {
     let stdout;
     if (exe === "/usr/bin/which") stdout = "/fixture/psql\n";
     else if (exe === "lsof" && args.includes("-iTCP:18080")) stdout = "p40\ncnode\n";
+    else if (exe === "lsof" && args.includes("cwd")) stdout = "p40\nu501\nfcwd\nn" +
+      (overrides.cwd || "/fixture/hub/artifacts/api-server") + "\n";
     else if (exe === "lsof" && args.includes("-iTCP:5432")) stdout = "p50\ncpostgres\n";
     else if (exe === "lsof" && args.includes("-U")) stdout = "p50\nn/private/tmp/.s.PGSQL.5432\n";
     else if (exe === "lsof") {
@@ -25,6 +27,9 @@ function fixture(overrides = {}) {
     else if (exe === "/fixture/psql") {
       if (overrides.accessDenied) return { status: 2, stdout: "private-value", stderr: "private-value" };
       if (options.input.includes("pg_stat_activity")) stdout = JSON.stringify(overrides.binding || binding);
+      else if (options.input.includes("'readOnly'")) stdout = JSON.stringify({
+        database: "fixture_hub", databaseOid: "123", readOnly: "on", cluster: "123456789",
+        ...overrides.identity });
       else if (options.input.includes("'accountCount'")) stdout = JSON.stringify(overrides.count || { safe: true, accountCount: "8" });
       else stdout = JSON.stringify({ database: "fixture_hub", databaseOid: "123",
         tables: overrides.tables ?? [table] });
@@ -120,6 +125,30 @@ test("missing table stays distinct from a zero account count", async () => {
   const zero = await c.collect(fixture({ count: { safe: true, accountCount: "0" } }).deps);
   assert.equal(zero.accountCount, 0);
   assert.equal(zero.accountTablePresent, true);
+});
+test("identity-only mode binds the observed API cwd and queries no customer tables or account counts", async () => {
+  const f = fixture(), out = await c.collect({ ...f.deps, metadataOnly: true,
+    expectedApiWorkingDirectory: "/fixture/hub/artifacts/api-server", clientPath: "/fixture/psql" });
+  assert.equal(out.status, "BOUND_API_DATABASE_IDENTITY_METADATA_OBSERVED");
+  assert.equal(out.customerTableQueries, false);
+  assert.equal(out.accountCount, undefined);
+  assert.equal(out.apiWorkingDirectoryMatch, true);
+  assert.equal(f.calls.filter(call => call.args.includes("cwd")).length, 2);
+  assert.equal(f.calls.some(call => call.exe === "/usr/bin/which"), false);
+  const queries = f.calls.filter(call => call.exe === "/fixture/psql");
+  assert.equal(queries.length, 3);
+  assert.ok(queries.every(call => !/platform_users|accountCount|pg_class/.test(call.options.input)));
+});
+test("identity-only mode refuses missing cwd approval, wrong source, unavailable cluster and cross-session drift", async () => {
+  const args = { metadataOnly: true, expectedApiWorkingDirectory: "/fixture/hub/artifacts/api-server" };
+  await assert.rejects(c.collect({ ...fixture().deps, metadataOnly: true }),
+    error => error.code === "API_WORKING_DIRECTORY_BINDING_REQUIRED");
+  for (const [overrides, code] of [
+    [{ cwd: "/fixture/other-hub/artifacts/api-server" }, "API_WORKING_DIRECTORY_MISMATCH"],
+    [{ binding: { ...binding, cluster: null } }, "CLUSTER_IDENTITY_UNAVAILABLE"],
+    [{ identity: { cluster: "999" } }, "BOUND_IDENTITY_SESSION_MISMATCH"],
+    [{ identity: { readOnly: "off" } }, "BOUND_IDENTITY_SESSION_MISMATCH"]
+  ]) await assert.rejects(c.collect({ ...fixture(overrides).deps, ...args }), error => error.code === code);
 });
 test("RLS, ambiguous tables, access denial and replaced socket fail closed", async () => {
   for (const [options, code] of [
