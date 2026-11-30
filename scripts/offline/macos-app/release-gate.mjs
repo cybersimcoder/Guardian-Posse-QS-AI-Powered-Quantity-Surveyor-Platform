@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { checkJacobSource } from "../check-jacob-release.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packageJsonPath = path.join(here, "package.json");
@@ -37,6 +38,7 @@ export function releaseGateFailures({
   arch = process.arch,
 } = {}) {
   const failures = [];
+  try { checkJacobSource(); } catch (error) { failures.push(error.message); }
   if (!atLeast(packageJson.devDependencies?.electron, "39.8.10")) {
     failures.push("Electron must be at least 39.8.10.");
   }

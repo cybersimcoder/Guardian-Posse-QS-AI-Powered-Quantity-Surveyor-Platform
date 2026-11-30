@@ -9636,6 +9636,47 @@ export type GetCrmAuditTrailParams = {
 limit?: number;
 };
 
+export type GetJacobReleaseParams = {
+/**
+ * @maxLength 100
+ */
+desktopRelease?: string;
+};
+
+export type GetJacobRelease200Qualification = typeof GetJacobRelease200Qualification[keyof typeof GetJacobRelease200Qualification];
+
+
+export const GetJacobRelease200Qualification = {
+  candidate: 'candidate',
+} as const;
+
+export type GetJacobRelease200CompatibilityStatus = typeof GetJacobRelease200CompatibilityStatus[keyof typeof GetJacobRelease200CompatibilityStatus];
+
+
+export const GetJacobRelease200CompatibilityStatus = {
+  unknown: 'unknown',
+  incompatible: 'incompatible',
+  candidate: 'candidate',
+  qualified: 'qualified',
+} as const;
+
+export type GetJacobRelease200ComponentsItem = {
+  id: string;
+  kind: string;
+  signing: string;
+  delivery: string;
+};
+
+export type GetJacobRelease200 = {
+  schema: string;
+  releaseId: string;
+  protocolVersion: number;
+  qualification: GetJacobRelease200Qualification;
+  entryPath: string;
+  compatibilityStatus: GetJacobRelease200CompatibilityStatus;
+  components: GetJacobRelease200ComponentsItem[];
+};
+
 export type ListPhotosParams = {
 building?: string;
 wing?: string;

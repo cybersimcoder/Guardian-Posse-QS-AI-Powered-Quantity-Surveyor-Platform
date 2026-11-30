@@ -166,7 +166,7 @@ describe("Hub homepage — smoke", () => {
     expect(within(nav).getByRole("link", { name: "Projects" }).getAttribute("href")).toBe("#start-project");
     expect(within(nav).getByRole("link", { name: "Tools" }).getAttribute("href")).toBe("#next-section");
     expect(within(nav).getByRole("link", { name: "Hub & Pi setup" }).getAttribute("href")).toBe("#hub-infrastructure");
-    expect(within(nav).getByRole("link", { name: "Open Hub" }).getAttribute("href")).toBe(`${import.meta.env.BASE_URL}sign-in?next=%2Fkojie`);
+    expect(within(nav).getByRole("link", { name: "Open Hub" }).getAttribute("href")).toBe(`${import.meta.env.BASE_URL}sign-in?next=%2Fjacob`);
     const references = screen.getByRole("contentinfo", { name: "Company and reference resources" });
     expect(within(references).getByRole("navigation", { name: "Guardian Posse company" })).toBeTruthy();
     const entry = screen.getByTestId("home-start-here");

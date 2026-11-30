@@ -184,6 +184,8 @@ import type {
   GetCustomerCommunicationsProjects200,
   GetCybersecuritySourcesParams,
   GetGovernanceProvenanceParams,
+  GetJacobRelease200,
+  GetJacobReleaseParams,
   GetLocalGovernorEvidenceParams,
   GetLocalHubLearningCensus200,
   GetLocalHubLearningPacks200,
@@ -17688,6 +17690,90 @@ export function useGetCrmAuditVerification<TData = Awaited<ReturnType<typeof get
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetCrmAuditVerificationQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetJacobReleaseUrl = (params?: GetJacobReleaseParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/jacob-release?${stringifiedParams}` : `/api/jacob-release`
+}
+
+/**
+ * @summary Public Jacob release inventory and bounded compatibility observation
+ */
+export const getJacobRelease = async (params?: GetJacobReleaseParams, options?: Parameters<typeof customFetch>[1]): Promise<GetJacobRelease200> => {
+
+  return customFetch<GetJacobRelease200>(getGetJacobReleaseUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJacobReleaseQueryKey = (params?: GetJacobReleaseParams,) => {
+    return [
+    `/api/jacob-release`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetJacobReleaseQueryOptions = <TData = Awaited<ReturnType<typeof getJacobRelease>>, TError = ErrorType<unknown>>(params?: GetJacobReleaseParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobRelease>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJacobReleaseQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJacobRelease>>> = ({ signal }) => getJacobRelease(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJacobRelease>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJacobReleaseQueryResult = NonNullable<Awaited<ReturnType<typeof getJacobRelease>>>
+export type GetJacobReleaseQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Public Jacob release inventory and bounded compatibility observation
+ */
+
+export function useGetJacobRelease<TData = Awaited<ReturnType<typeof getJacobRelease>>, TError = ErrorType<unknown>>(
+ params?: GetJacobReleaseParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobRelease>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJacobReleaseQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

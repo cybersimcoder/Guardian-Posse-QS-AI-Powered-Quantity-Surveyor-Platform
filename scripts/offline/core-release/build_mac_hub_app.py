@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import time
 
-from mac_app_inputs import SHELL_FILES, file_below, file_digest, validate_inputs
+from mac_app_inputs import SHELL_FILES, file_below, file_digest, validate_inputs, verify_nested_macos_code, jacob_release_input
 from packaging_inputs import (directory, inventory, output_parent, publish,
                               regular_bytes, verify, write_json, public_files_under)
 
@@ -72,6 +72,7 @@ def identity_name(text, identity, team):
 def configuration(project, runtime, tools, out, identity, electron_version):
     # Never merge arbitrary hooks, publishers, scripts or rebuild settings from
     # the legacy configuration. Reuse its maintained shell, not its DMG workflow.
+    jacob = jacob_release_input(project, runtime)
     return {
         "appId": "works.kojie.guardian-posse-offline", "productName": "Guardian Posse",
         "directories": {"app": str(project), "output": str(out)},
@@ -81,6 +82,8 @@ def configuration(project, runtime, tools, out, identity, electron_version):
         "npmRebuild": False, "nodeGypRebuild": False, "buildDependenciesFromSource": False,
         "forceCodeSigning": True, "publish": [],
         "mac": {
+            "extendInfo": ({"CFBundleDisplayName": "Jacob", "GPJacobRelease": jacob["releaseId"]}
+                           if jacob else {}),
             "target": [{"target": "dir", "arch": ["arm64"]}],
             # electron-builder accepts the certificate hash as a qualifier.
             # A full "Developer ID Application:" name is explicitly rejected.
@@ -200,6 +203,7 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
         requirement = ('anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
                        f' and certificate leaf = H"{identity}" and certificate leaf[subject.OU] = "{team}"')
         command(["/usr/bin/codesign", "--verify", "--deep", "--strict", "-R", requirement, str(app)])
+        report["nestedCodeVerification"] = verify_nested_macos_code(app, command)
         displayed = command(["/usr/bin/codesign", "--display", "--verbose=4", str(app)])
         if (not re.search(r"^Timestamp=(?!none\s*$|unavailable\s*$).+", displayed, re.M | re.I) or
                 not re.search(r"flags=0x[a-f0-9]+\([^)]*\bruntime\b", displayed, re.I) or

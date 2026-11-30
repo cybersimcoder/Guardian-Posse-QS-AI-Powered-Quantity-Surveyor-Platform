@@ -8,6 +8,8 @@
     "pnpm": "10.26.1"
   },
   "scripts": {
+    "check:jacob-release": "node scripts/offline/check-jacob-release.mjs",
+    "test:jacob-release": "node --test scripts/offline/test-jacob-release.mjs",
     "qualify:nucleus-pcm": "node scripts/qualification/nucleus-pcm-qualification.mjs",
     "qualify:nucleus-file-workspace-db": "node scripts/qualification/nucleus-file-workspace-qualification.mjs",
     "qualify:nucleus-file-workspace-video": "node scripts/qualification/nucleus-file-workspace-qualification.mjs --video",

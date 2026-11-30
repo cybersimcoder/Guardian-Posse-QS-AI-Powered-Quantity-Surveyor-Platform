@@ -207,6 +207,7 @@ import KnowledgeGraph from "@/pages/knowledge-graph";
 import ProjectToolLauncher from "@/pages/ProjectToolLauncher";
 import GovernanceOperations from "@/pages/GovernanceOperations";
 import AdminPanel from "@/pages/admin";
+import JacobEntry from "@/pages/JacobEntry";
 import DatabaseIntelligence from "@/pages/DatabaseIntelligence";
 import ProjectTimeline from "@/pages/timeline";
 import ProjectCalendar from "@/pages/calendar";
@@ -505,6 +506,7 @@ function AuthShell({
   children: React.ReactNode;
   brownFederal?: boolean;
 }) {
+  const jacob = safePostAuthPath() === "/jacob";
   if (brownFederal) {
     return (
       <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 overflow-hidden bg-[#050D1A] px-4 py-12">
@@ -533,9 +535,9 @@ function AuthShell({
 
       <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-3 text-center">
         <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-16 h-16 object-contain" />
-        <span data-testid="text-auth-brand" className="font-bold text-2xl tracking-tight text-white">Guardian Posse™</span>
+        <span data-testid="text-auth-brand" className="font-bold text-2xl tracking-tight text-white">{jacob ? "Jacob · Guardian Posse™" : "Guardian Posse™"}</span>
         <span className="gp-forest-gold inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest">
-          Secure sign-in · Guardian QS workspace
+          Secure sign-in · {jacob ? "Jacob workspace" : "Guardian QS workspace"}
         </span>
       </a>
 
@@ -805,6 +807,7 @@ function workspaceRoutes() {
             <Route path="/" component={Hub} />
             <Route path="/full-hub-install" component={FullHubInstallPage} />
             <Route path="/dashboard" component={Dashboard} />
+            <Route path="/jacob" component={JacobEntry} />
             <Route path="/cybersecurity-responses" component={CybersecurityResponses} />
             <Route path="/signin">{() => <Redirect to="/dashboard" />}</Route>
             <Route path="/intelligence" component={IntelligenceShowcase} />
@@ -1243,6 +1246,7 @@ class ClerkErrorBoundary extends React.Component<
 function ClerkProviderWithRoutes() {
   const [currentLocation, setLocation] = useLocation();
   const brownFederalAuth = isBrownFederalAuthFlow();
+  const jacobAuth = safePostAuthPath() === "/jacob";
 
   // The existing root landing document is public, too. Keep the marketing CTA
   // available without initializing identity; Router preserves domain redirects.
@@ -1289,14 +1293,14 @@ function ClerkProviderWithRoutes() {
       localization={{
         signIn: {
           start: {
-            title: brownFederalAuth ? "Sign in to Brown Federal Services" : "Sign in to Guardian QS",
-            subtitle: brownFederalAuth ? "Access your connected pilot workspace" : "Access your nuclear D&D project workspace",
+            title: brownFederalAuth ? "Sign in to Brown Federal Services" : jacobAuth ? "Sign in to Jacob" : "Sign in to Guardian QS",
+            subtitle: brownFederalAuth ? "Access your connected pilot workspace" : jacobAuth ? "Your projects, connections, actions and history" : "Access your nuclear D&D project workspace",
           },
         },
         signUp: {
           start: {
             title: brownFederalAuth ? "Activate your pilot account" : "Create your account",
-            subtitle: brownFederalAuth ? "Create an account, then activate an eligible workspace subscription" : "Start your Guardian QS trial today",
+            subtitle: brownFederalAuth ? "Create an account, then activate an eligible workspace subscription" : jacobAuth ? "Start in Jacob; existing workspace permissions still apply" : "Start your Guardian QS trial today",
           },
         },
       }}

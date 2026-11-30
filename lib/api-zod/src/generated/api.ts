@@ -7803,6 +7803,33 @@ export const GetCrmAuditVerificationResponse = zod.object({
 
 
 /**
+ * @summary Public Jacob release inventory and bounded compatibility observation
+ */
+export const getJacobReleaseQueryDesktopReleaseMax = 100;
+
+
+
+export const GetJacobReleaseQueryParams = zod.object({
+  "desktopRelease": zod.coerce.string().max(getJacobReleaseQueryDesktopReleaseMax).optional()
+})
+
+export const GetJacobReleaseResponse = zod.object({
+  "schema": zod.string(),
+  "releaseId": zod.string(),
+  "protocolVersion": zod.int(),
+  "qualification": zod.enum(['candidate']),
+  "entryPath": zod.string(),
+  "compatibilityStatus": zod.enum(['unknown', 'incompatible', 'candidate', 'qualified']),
+  "components": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.string(),
+  "signing": zod.string(),
+  "delivery": zod.string()
+}))
+})
+
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({

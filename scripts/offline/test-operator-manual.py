@@ -16,9 +16,18 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_jacob_entry_never_substitutes_source_metadata_for_release_acceptance(self):
+        for phrase in [
+            "QS-08. One Jacob entry and coordinated release",
+            "eleven web modules", "not eleven",
+            "The current\n   contract admits no qualified pairs",
+            "Existing native Jacob/Pi state",
+        ]:
+            self.assertIn(phrase, self.text)
+
     def test_documentation_reconciliation_keeps_source_dependent_holds_explicit(self):
         for phrase in [
-            "Revision:** 2.2", "I-00. Choose the rehearsal",
+            "Revision:** 2.3", "I-00. Choose the rehearsal",
             "60a768db45ab794bd3255773e6b65c9b1ef7c76b",
             "documentation comparison baseline", "source reconciliation holds",
             "workspace dispatcher has not been reconciled",

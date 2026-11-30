@@ -2,6 +2,9 @@
   "appId": "works.kojie.guardian-posse-offline",
   "productName": "Guardian Posse",
   "copyright": "Copyright © 2024 Kojie.Works",
+  "extraMetadata": {
+    "description": "Jacob · Guardian Posse unified Hub entry"
+  },
 
   "directories": {
     "buildResources": "assets",
@@ -13,6 +16,7 @@
     "managed-hub.cjs",
     "owner-window.cjs",
     "owner-access-error.html",
+    "reconnecting.html",
     "preload.js",
     "setup.html",
     "model-switcher.html",
@@ -48,6 +52,7 @@
       { "target": "zip", "arch": ["arm64"] }
     ],
     "category": "public.app-category.productivity",
+    "extendInfo": { "CFBundleDisplayName": "Jacob" },
     "icon": "assets/icon.icns",
     "hardenedRuntime": true,
     "gatekeeperAssess": false,

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -31,9 +31,20 @@ import {
 
 export default function GuardianConnectionFabric() {
   const { toast } = useToast();
-  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
-  
+  const [chosenProjectId, setChosenProjectId] = useState<number | null>(null);
+  const [location, navigate] = useLocation();
+  const requestedProject = new URLSearchParams(useSearch()).get("project");
+
   const { data: projects, isLoading: loadingProjects } = useGetProjects();
+  // ?project=<id> is honoured only when it matches the server-authorized list.
+  const projectList: any[] = Array.isArray(projects) ? projects : [];
+  const candidateId = requestedProject ?? (chosenProjectId === null ? null : String(chosenProjectId));
+  const urlProject = candidateId ? projectList.find((p: any) => String(p.id) === candidateId) : undefined;
+  const selectedProjectId: number | null = urlProject ? Number(urlProject.id) : null;
+  const setSelectedProjectId = (id: number) => {
+    setChosenProjectId(id);
+    navigate(`${location}?project=${id}`, { replace: true });
+  };
   const { data: fabricStatusData, isLoading: loadingStatus, error: statusError } = useGetFabricStatus(selectedProjectId);
   const { data: auditData, isLoading: loadingAudit } = useGetFabricAudit(selectedProjectId);
 
@@ -92,6 +103,11 @@ export default function GuardianConnectionFabric() {
                     ))}
                   </SelectContent>
                 </Select>
+                {requestedProject && !loadingProjects && !urlProject && (
+                  <p className="text-xs text-destructive" role="status" data-testid="status-fabric-project-rejected">
+                    Project {requestedProject} is not in your authorized project list.
+                  </p>
+                )}
               </div>
             </div>
           </CardContent>

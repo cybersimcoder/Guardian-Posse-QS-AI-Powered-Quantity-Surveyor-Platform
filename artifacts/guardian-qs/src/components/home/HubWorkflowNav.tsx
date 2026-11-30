@@ -12,7 +12,7 @@ export function HubWorkflowNav({ onBrowse }: { onBrowse: () => void }) {
         <a href="#next-section" onClick={onBrowse}>Tools</a>
         <a href="#hub-infrastructure" onClick={onBrowse}>Hub &amp; Pi setup</a>
         <a href="#meet-jacob-title">Jacob</a>
-        <a className="gp-hub-nav-continue" href={`${import.meta.env.BASE_URL}sign-in?next=%2Fkojie`}>
+        <a className="gp-hub-nav-continue" href={`${import.meta.env.BASE_URL}sign-in?next=%2Fjacob`}>
           Open Hub <ArrowRight size={16} aria-hidden="true" />
         </a>
       </nav>

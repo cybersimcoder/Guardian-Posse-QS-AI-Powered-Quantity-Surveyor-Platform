@@ -325,6 +325,15 @@ router.put("/projects/:id", async (req, res) => {
 
 router.get("/projects/:id/stats", async (req, res) => {
   const projectId = Number(req.params.id);
+  if (!Number.isSafeInteger(projectId) || projectId <= 0) {
+    return res.status(400).json({ error: "Invalid project ID" });
+  }
+  // Counts are project data too. A validated UI selection is not server authority.
+  const project = await checkProjectAccess(projectId, req);
+  if (!project) {
+    if (!getUserEmail(req)) return res.status(401).json({ error: "auth_required" });
+    return res.status(404).json({ error: "not_found", message: "Project not found" });
+  }
 
   const [{ totalPhotos }] = await db
     .select({ totalPhotos: count() })

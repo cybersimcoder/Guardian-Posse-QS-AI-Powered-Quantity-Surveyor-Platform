@@ -1,7 +1,8 @@
 import { useReducedMotion } from "framer-motion";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, ArrowLeft } from "lucide-react";
+import "@/pages/JacobEntry.css";
 import { VoiceChatWidget } from "@/components/VoiceChatWidget";
 import { VerificationBar } from "@/components/VerificationBar";
 import { CalcPinButton } from "@/components/CalcPinButton";
@@ -56,6 +57,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <main ref={mainRef} className="gp-forest-stage flex-1 overflow-y-auto p-4 md:p-8 relative">
         {!shouldSuppressAmbient(location) && <AmbientStage intensity="subtle" />}
         <StageHeader />
+        {location !== "/jacob" && location !== "/" && (
+          <div className="relative z-10 mb-3 flex justify-end">
+            <Link href={projectId && /^\d+$/.test(projectId) ? `/jacob?project=${projectId}` : "/jacob"} className="jx-return" data-testid="link-return-jacob">
+              <ArrowLeft className="w-3 h-3" aria-hidden="true" /> Jacob
+            </Link>
+          </div>
+        )}
 
         {reduce ? (
           <div>

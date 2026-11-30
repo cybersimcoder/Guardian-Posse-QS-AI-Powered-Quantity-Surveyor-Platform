@@ -11,6 +11,80 @@ SHELL_FILES = ("main.js", "managed-hub.cjs", "owner-window.cjs", "preload.js",
                "owner-access-error.html", "setup.html", "model-switcher.html",
                "reconnecting.html")
 
+def verify_nested_macos_code(app, run):
+    """Verify discovered Mach-O files individually, including Resources helpers.
+
+    Parent seal verification remains mandatory. Do not re-sign vendor files or
+    follow aliases; callers separately validate the complete input link graph.
+    """
+    import os
+    import stat
+    magic = {bytes.fromhex(value) for value in (
+        "feedface", "cefaedfe", "feedfacf", "cffaedfe",
+        "cafebabe", "bebafeca", "cafebabf", "bfbafeca")}
+    app = Path(app)
+    count, visited = 0, 0
+    for folder, directories, files in os.walk(app, followlinks=False):
+        directories[:] = sorted(name for name in directories
+                                 if not (Path(folder) / name).is_symlink())
+        for name in sorted(files):
+            visited += 1
+            if visited > 250000:
+                raise ValueError("nested code inventory bound exceeded")
+            item = Path(folder) / name
+            before = item.lstat()
+            if stat.S_ISLNK(before.st_mode):
+                continue
+            if not stat.S_ISREG(before.st_mode):
+                raise ValueError("unsupported nested code entry")
+            fd = os.open(item, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(fd, "rb") as stream:
+                current = os.fstat(stream.fileno())
+                if (current.st_ino, current.st_size, current.st_mtime_ns) != (
+                        before.st_ino, before.st_size, before.st_mtime_ns):
+                    raise ValueError("nested code changed during discovery")
+                header = stream.read(4)
+            if header not in magic:
+                continue
+            count += 1
+            if count > 2048:
+                raise ValueError("nested code verification bound exceeded")
+            run(["/usr/bin/codesign", "--verify", "--strict", str(item)])
+            after = item.lstat()
+            if (after.st_ino, after.st_size, after.st_mtime_ns) != (
+                    before.st_ino, before.st_size, before.st_mtime_ns):
+                raise ValueError("nested code changed during verification")
+    return {"machOFilesVerified": count, "scope": "discovered regular Mach-O files; no alias traversal",
+            "publisherQualification": "separate", "signedOrExecuted": False}
+
+def jacob_release_input(shell, runtime):
+    """New Jacob shells require matching candidate metadata; legacy bytes stay legacy."""
+    main = regular_bytes(file_below(shell, "main.js"), 2 * 1024**2)
+    if b'entryPath: "jacob"' not in main:
+        return None
+    contract = json.loads(regular_bytes(file_below(runtime,
+        "lib/verigate-contract/src/jacob-release.json"), 256 * 1024))
+    if (contract.get("schema") != "gp.jacob.release.v1" or
+            contract.get("qualification") != "candidate" or
+            contract.get("protocolVersion") != 1 or contract.get("entryPath") != "/jacob" or
+            contract.get("bundleId") != "works.kojie.guardian-posse-offline" or
+            not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,99}", contract.get("releaseId", ""))):
+        raise ValueError("invalid Jacob release input")
+    shell_version = json.loads(regular_bytes(file_below(shell, "package.json"), 1024**2)).get("version")
+    if contract.get("desktopRelease") != "hub-shell-" + str(shell_version):
+        raise ValueError("Jacob shell version differs from release contract")
+    web = [row["id"] for row in contract.get("components", []) if row.get("kind") == "web-assets"]
+    if sorted(web) != sorted(PLATFORMS):
+        raise ValueError("Jacob release inventory differs from full Hub")
+    pairs = contract.get("compatibility")
+    if not isinstance(pairs, list) or not any(
+            pair.get("desktopRelease") == contract["desktopRelease"] and
+            pair.get("cloudRelease") == contract["releaseId"] and
+            pair.get("protocolVersion") == 1 and pair.get("qualification") == "candidate"
+            for pair in pairs):
+        raise ValueError("missing candidate Jacob compatibility record")
+    return contract
+
 
 def file_below(root, relative):
     if (not isinstance(relative, str) or not relative or "\\" in relative or
@@ -119,4 +193,5 @@ def validate_inputs(inputs, expected_commit):
             count = n
     if count != report.get("artifactCount"):
         raise ValueError("retained artifact count mismatch")
+    jacob_release_input(shell, runtime)
     return shell, runtime, report

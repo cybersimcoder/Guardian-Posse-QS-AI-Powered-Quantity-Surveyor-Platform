@@ -1,9 +1,15 @@
+import { useAuth } from "@/lib/authContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getApiBase, apiHeaders } from "@/lib/api";
 
 export function useGetProjects() {
+  const auth = useAuth();
+  const ready = auth.isSignedIn && auth.apiSessionStatus === "ready";
   return useQuery({
-    queryKey: ["projects"],
+    // Identity/session scoped so an account switch never reuses another user's list.
+    queryKey: ["fabric-projects", auth.userId ?? null, auth.authSource ?? null, auth.apiSessionEpoch ?? null],
+    enabled: ready,
+    retry: false,
     queryFn: async () => {
       const res = await fetch(`${getApiBase()}/api/projects`, {
         headers: apiHeaders(),
@@ -16,8 +22,11 @@ export function useGetProjects() {
 }
 
 export function useGetFabricStatus(projectId: number | null) {
+  const auth = useAuth();
   return useQuery({
-    queryKey: ["fabric-status", projectId],
+    queryKey: ["fabric-status", projectId, auth.userId ?? null, auth.authSource ?? null, auth.apiSessionEpoch ?? null],
+    staleTime: 0,
+    refetchInterval: 30_000,
     queryFn: async () => {
       const res = await fetch(`${getApiBase()}/api/guardian-fabric/v1/projects/${projectId}/status`, {
         headers: apiHeaders(),
@@ -26,7 +35,7 @@ export function useGetFabricStatus(projectId: number | null) {
       if (!res.ok) throw new Error("Failed to fetch fabric status");
       return res.json();
     },
-    enabled: !!projectId,
+    enabled: !!projectId && auth.isSignedIn && auth.apiSessionStatus === "ready",
   });
 }
 
@@ -303,8 +312,11 @@ export function useProjectEvidence() {
 }
 
 export function useGetFabricAudit(projectId: number | null) {
+  const auth = useAuth();
   return useQuery({
-    queryKey: ["fabric-audit", projectId],
+    queryKey: ["fabric-audit", projectId, auth.userId ?? null, auth.authSource ?? null, auth.apiSessionEpoch ?? null],
+    staleTime: 0,
+    refetchInterval: 30_000,
     queryFn: async () => {
       const res = await fetch(`${getApiBase()}/api/guardian-fabric/v1/projects/${projectId}/audit`, {
         headers: apiHeaders(),
@@ -313,6 +325,6 @@ export function useGetFabricAudit(projectId: number | null) {
       if (!res.ok) throw new Error("Failed to fetch fabric audit");
       return res.json();
     },
-    enabled: !!projectId,
+    enabled: !!projectId && auth.isSignedIn && auth.apiSessionStatus === "ready",
   });
 }

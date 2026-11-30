@@ -4379,6 +4379,41 @@ paths:
         "500":
           description: Audit verification unavailable
 
+  /jacob-release:
+    get:
+      operationId: getJacobRelease
+      tags: [health]
+      summary: Public Jacob release inventory and bounded compatibility observation
+      parameters:
+        - in: query
+          name: desktopRelease
+          schema: { type: string, maxLength: 100 }
+      responses:
+        "200":
+          description: Source release metadata, not native acceptance or authorization
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema, releaseId, protocolVersion, qualification, entryPath, compatibilityStatus, components]
+                properties:
+                  schema: { type: string }
+                  releaseId: { type: string }
+                  protocolVersion: { type: integer }
+                  qualification: { type: string, enum: [candidate] }
+                  entryPath: { type: string }
+                  compatibilityStatus: { type: string, enum: [unknown, incompatible, candidate, qualified] }
+                  components:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, kind, signing, delivery]
+                      properties:
+                        id: { type: string }
+                        kind: { type: string }
+                        signing: { type: string }
+                        delivery: { type: string }
+
   /healthz:
     get:
       operationId: healthCheck

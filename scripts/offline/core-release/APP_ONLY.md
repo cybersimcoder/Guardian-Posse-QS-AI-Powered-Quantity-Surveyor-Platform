@@ -6,6 +6,37 @@ This is its release-engineering supplement, not a second installation SOP.
 
 ## Boundary
 
+### One Jacob entry, modular Hub runtime
+
+Newly prepared Jacob shells open the existing authenticated Hub at `/jacob`
+within its commissioned base path. The display name is **Jacob**; the bundle
+identifier, `Guardian Posse.app` filesystem name, signing authority, state
+locations and existing native Jacob installation are unchanged. This is a
+Hub entry-point update, not an automatic merger with the standalone native app.
+
+The complete Hub includes eleven web modules, not eleven independently signed
+Apple apps. See the canonical release inventory at
+`lib/verigate-contract/src/jacob-release.json`; `pnpm check:jacob-release` checks
+its source coverage against the actual full-Hub packaging floor. The legacy
+release gate runs this same check. The app-only builder requires this metadata
+in the reviewed runtime for a new Jacob shell, checks shell-version and candidate
+pairing, and embeds its release ID in the app's Info.plist. Old retained builds
+without that input are **not** silently relabeled or changed to make them fit.
+
+The record describes a source candidate. It does not attest the running
+installation, exact deployed cloud build, native signing or compatibility
+qualification. `/api/jacob-release` exposes only this public metadata; absent
+desktop observations remain unknown. Candidate version matches never become
+qualified merely by comparing version strings.
+
+The app-only and final-package app checks additionally discover regular Mach-O
+files under the app, including helpers, libraries and native modules in Resources,
+and run individual strict signature verification. Parent deep/seal verification
+remains mandatory. Internal aliases are not followed by discovery; the existing
+whole-input link/integrity checks remain in force. This neither signs those files
+nor grants vendor publisher acceptance. If signing would alter approved runtime
+bytes, stop for separately reviewed pre-signing; never bypass byte inventories.
+
 The maintained entrypoint is `scripts/offline/build-macos-app.sh --app-only`.
 It dispatches to the app-only helper **before** any legacy DMG setup, temporary
 marker, dependency installation, notarization or upload. The legacy no-argument

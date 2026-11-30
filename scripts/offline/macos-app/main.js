@@ -189,7 +189,7 @@ function buildTrayMenu() {
 
   const items = [
     {
-      label: "Open Guardian Posse",
+      label: "Open Jacob",
       click: () => focusOrOpenAppWindow(),
       enabled: appReady,
     },
@@ -268,7 +268,7 @@ function openAppWindow() {
     height: 820,
     minWidth: 900,
     minHeight: 600,
-    title: "Guardian Posse",
+    title: "Jacob · Guardian Posse",
     icon: ICON_PATH,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -279,7 +279,7 @@ function openAppWindow() {
     },
   });
 
-  const loadOwnerWindow = createOwnerWindowLoader({ repoRoot: REPO_ROOT, appURL: APP_URL });
+  const loadOwnerWindow = createOwnerWindowLoader({ repoRoot: REPO_ROOT, appURL: APP_URL, entryPath: "jacob" });
   loadOwnerWindow(mainWindow);
 
   // ------------------------------------------------------------------

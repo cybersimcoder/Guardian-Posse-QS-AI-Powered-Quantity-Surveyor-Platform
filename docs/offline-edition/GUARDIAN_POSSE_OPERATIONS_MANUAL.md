@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 2.2 · **Issued:** 2026-11-29
+**Document:** GP-OPS-001 · **Revision:** 2.3 · **Issued:** 2026-11-30
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Where to find this manual
@@ -395,6 +395,60 @@ Do not substitute a legacy launcher to bypass it.
    Windows-native package installation, authentication, ACL/firewall behavior,
    physical restart, every product workflow and full application teardown still
    require witnessed target acceptance before release approval.
+
+### QS-08. One Jacob entry and coordinated release
+
+**Source candidate only.** Newly built Hub shells use Jacob's display name and
+open `/jacob` on their commissioned Hub. This does not replace the separate
+native Jacob installation, change its local ledger, create identities, or prove
+that a working Mac received this source update. Preserve the established bundle
+ID, filesystem app name, data stores, keys and service owner during review.
+
+1. **Start with the same identity.** Open Jacob's workspace using the existing
+   Hub sign-in or approved native owner handoff. The public **Open Jacob** link
+   uses that sign-in flow; it never grants a role. Onboarding describes supported
+   scope, not enrollment or acceptance.
+2. **Review connections.** Use the existing connection configuration and Desktop
+   Agent Monitor. Review actual project-scoped connection observations and their
+   errors/freshness. Opening setup does not connect a service, authorize a
+   command, establish device identity, or enable cloud-only ownership locally.
+3. **Select the customer's project.** Choose only from the current identity's
+   server-returned projects or use the existing new-project flow. Jacob carries
+   the selected identifier into supported project actions and results/history.
+   Separate product workspaces retain their own project/session scopes; select
+   their context explicitly rather than assuming a shared project ID.
+4. **Perform and review.** Existing tools retain their calculations, approval
+   controls, save behavior and history. Missing authorization, connection or
+   evidence stays visible. A navigation link is not proof a tool was installed
+   or an action completed. Native Jacob's local history remains in its own client.
+5. **Review one release inventory.** `pnpm check:jacob-release` compares the
+   canonical component inventory with the full-Hub packaging floor, currently
+   eleven web modules. These web assets need release integrity, not eleven
+   separate Apple app signatures. Embedded native executables still need
+   verification; the coordinated installer and payload manifest retain their
+   distinct signing authorities. Run this source check in the selected source
+   only; it performs no signing, installation or publication.
+6. **Keep compatibility evidence bounded.** The public release observation
+   reports source release/protocol and component classes. Missing versions are
+   unknown; an exact candidate pairing is not a measured pairing. The current
+   contract admits no qualified pairs. Actual Mac signature/notarization,
+   runtime/dependency closure, cloud build identity and clean-machine acceptance
+   must be retained separately before customer delivery.
+
+**Configuration-management checklist — record with the site card:**
+
+- [ ] Exact approved source/build inventories and Jacob release ID; old retained
+      bytes and historical receipts were preserved, not regenerated.
+- [ ] One Hub shell with the established bundle identity; separate native Jacob,
+      helpers, services, Pi agents and prerequisites are explicitly inventoried.
+- [ ] Application and nested-code signature results; Installer identity,
+      notarization, stapling and release-manifest trust checked independently.
+- [ ] Actual desktop/cloud versions and protocol observed; source candidate
+      matching was not reported as qualified compatibility.
+- [ ] Authorized project setup, connection errors, existing actions, result
+      reload/history, account isolation and offline behavior accepted on target.
+- [ ] Existing native Jacob/Pi state, recovery and keys preserved; migration,
+      native signing, publication and installation require separate approval.
 
 ## Start here — one manual, three levels
 
