@@ -96,6 +96,9 @@ if ! security find-identity -v -p codesigning 2>/dev/null | grep -q "$CERT_IDENT
   die "No '$CERT_IDENTITY' certificate found in Keychain Access.\nSee the Prerequisites section at the top of this script."
 fi
 ok "Signing certificate found"
+export CSC_NAME="$CERT_IDENTITY: $(security find-identity -v -p codesigning | grep "$CERT_IDENTITY" | head -1 | awk -F'"' '{print $2}' | sed 's/'"$CERT_IDENTITY"': //')"
+export APPLE_TEAM_ID
+ok "CSC_NAME='$CSC_NAME'"
 
 # ── Step 0: Validate the committed iconset ───────────────────────────────────
 bold "0. Validating committed Apple iconset"
@@ -162,15 +165,6 @@ if command -v iconutil >/dev/null 2>&1; then
 else
   warn "iconutil not found — skipping .icns generation (build may lack a proper app icon)"
 fi
-echo
-
-# ── Step 3: Set APPLE_TEAM_ID in electron-builder config ─────────────────────
-bold "3. Injecting Team ID into build config"
-# electron-builder reads CSC_NAME / APPLE_TEAM_ID from the environment;
-# we export them so the builder picks them up without editing the JSON.
-export CSC_NAME="$CERT_IDENTITY: $(security find-identity -v -p codesigning | grep "$CERT_IDENTITY" | head -1 | awk -F'"' '{print $2}' | sed 's/'"$CERT_IDENTITY"': //')"
-export APPLE_TEAM_ID
-ok "CSC_NAME='$CSC_NAME'"
 echo
 
 # ── Step 4: Build the signed Apple Silicon .app and .dmg
