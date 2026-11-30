@@ -397,13 +397,6 @@ type = "image"
 title = "talent scout worthy performance"
 
 [[outputs]]
-id = "4ZbGlFAvrDV0xRBmd7ig8"
-uri = "file://exports/linkedin-post.md"
-type = "text"
-title = "Kojie.works LinkedIn Post — 3 Variations + Posting Tips"
-logical_id = "616ecf3e-4628-4ebc-8738-1f5844ca10ae"
-
-[[outputs]]
 id = "m63j8Mm-3v6N_Nozu8qMa"
 uri = "file://attached_assets/screenshots/dab40d80-630e-4461-a5bf-3f8950a96b5b-00-sd7zm5w68ash_janeway_replit_dev_mockup_preview_kojie-hero_MathVerificationLayer.png"
 type = "image"
