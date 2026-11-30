@@ -332,7 +332,7 @@ export default function HowItWorks() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SiteMeta
-        title="How Talent Scout Works — Step-by-Step Onboarding"
+        title="How Jacob Talent Scout Works — Step-by-Step Onboarding"
         description="A step-by-step guide to Talent Scout: how recruiters work the AI Scout workspace (sign in, Scorecard, Scouts, Lead Finder, Pipeline, Learning) and how candidates get matched, browse the job board, and apply."
         path="/how-it-works"
       />
@@ -381,7 +381,7 @@ export default function HowItWorks() {
               New here? Start in two minutes
             </div>
             <h1 className="text-4xl md:text-6xl font-display font-bold mb-6 leading-[1.05]">
-              How Talent Scout{" "}
+              How Jacob Talent Scout{" "}
               <span className="gold-text italic">works</span>
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">

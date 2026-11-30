@@ -1,18 +1,10 @@
-const BASE = import.meta.env.BASE_URL ?? "/";
-
 export function TalentScoutLogo() {
   return (
     <div className="flex items-center gap-2.5 shrink-0">
-      <img
-        src={`${BASE}guardian-posse-logo.png`}
-        alt=""
-        className="h-8 w-8 object-contain shrink-0"
-      />
+      <span aria-hidden="true" className="brand-monogram inline-grid h-9 w-9 place-items-center rounded-xl bg-teal-800 font-brand text-xl text-white">J</span>
       <div className="flex flex-col gap-0.5 leading-none">
-        <span className="font-brand text-lg font-semibold tracking-tight">Talent Scout</span>
-        <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-          Guardian Posse<span className="text-primary">™</span>
-        </span>
+        <b className="font-brand text-lg font-semibold tracking-tight">Jacob</b>
+        <small className="text-[11px] font-medium tracking-wide text-muted-foreground">TALENT SCOUT</small>
       </div>
     </div>
   );

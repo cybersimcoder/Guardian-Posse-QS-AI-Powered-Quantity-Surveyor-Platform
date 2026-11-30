@@ -32,7 +32,8 @@ export default function SiteMeta({
   const scriptIds = useRef<string[]>([]);
 
   useEffect(() => {
-    document.title = title;
+    const brandedTitle = title.includes("Jacob Talent Scout") ? title : title.replace(/\bTalent Scout\b/g, "Jacob Talent Scout");
+    document.title = brandedTitle;
 
     const setMeta = (nameOrProp: string, content: string, isProp = false) => {
       const attr = isProp ? "property" : "name";
@@ -54,20 +55,20 @@ export default function SiteMeta({
 
     setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
 
-    setMeta("og:title", title, true);
+    setMeta("og:title", brandedTitle, true);
     setMeta("og:description", description, true);
     setMeta("og:type", "website", true);
     setMeta("og:url", resolvedUrl, true);
     setMeta("og:image", image, true);
-    setMeta("og:image:alt", title, true);
+    setMeta("og:image:alt", brandedTitle, true);
     setMeta("og:site_name", "Talent Scout", true);
     setMeta("og:locale", "en_US", true);
 
     setMeta("twitter:card", "summary_large_image");
-    setMeta("twitter:title", title);
+    setMeta("twitter:title", brandedTitle);
     setMeta("twitter:description", description);
     setMeta("twitter:image", image);
-    setMeta("twitter:image:alt", title);
+    setMeta("twitter:image:alt", brandedTitle);
     setMeta("twitter:site", "@KojieWorks");
 
     let linkEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;

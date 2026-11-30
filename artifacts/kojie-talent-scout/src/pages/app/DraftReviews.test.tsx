@@ -5,6 +5,7 @@ import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { readFileSync } from "node:fs";
 import { legacyInboxToReviews, parseSection } from "@/lib/reviewRoutes";
+import { recruitingNavigation } from "@/components/layout/recruitingNavigation";
 import DraftReviews, { LegacyInboxRedirect } from "./DraftReviews";
 
 vi.mock("@/components/layout/AppLayout", () => ({ AppLayout: ({ children }: any) => <div>{children}</div> }));
@@ -29,9 +30,10 @@ const wrap = (path: string, ui: React.ReactNode) => {
 
 describe("Draft Reviews consolidation", () => {
   it("menu has Draft Reviews once, no Inbox or Sources", () => {
-    const src = readFileSync("src/components/layout/AppLayout.tsx", "utf8");
-    expect(src.match(/label: "Draft Reviews"/g)?.length).toBe(1);
-    expect(src).not.toMatch(/label: "Inbox"|label: "Sources"/);
+    const labels = recruitingNavigation(true).flatMap(section => section.items.map(item => item.label));
+    expect(labels.filter(label => label === "Draft Reviews")).toHaveLength(1);
+    expect(labels).not.toContain("Inbox");
+    expect(labels).not.toContain("Sources");
     expect(readFileSync("src/App.tsx", "utf8")).toContain('path="/app/sources"');
   });
   it("maps legacy inbox links preserving context", () => {

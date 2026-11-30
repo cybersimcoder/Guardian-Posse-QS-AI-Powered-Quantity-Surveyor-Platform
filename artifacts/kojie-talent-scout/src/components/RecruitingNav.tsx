@@ -1,100 +1,81 @@
 import { useEffect, useState } from "react";
-import { ChevronRight, ShieldCheck, Globe2, Users, Inbox } from "lucide-react";
-import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
+import { ChevronRight, Globe2, Users, Inbox } from "lucide-react";
+import { API_BASE, recruitingHeaders, getRecruitingSessionId } from "@/lib/recruitingApi";
+import { useSession } from "@/lib/auth";
 
-type Stats = {
-  pendingModeration: number;
-  approvedJobs: number;
-  activeScouts: number;
-  inboxPending: number;
-  inboxSent: number;
-  inboxReplies: number;
-};
+const fields = ["approvedJobs", "activeScouts", "inboxPending", "inboxSent", "inboxReplies"] as const;
+type Stats = Record<(typeof fields)[number], number>;
+type Snapshot = { owner: string; token: string | null; stats: Stats; at: number };
+const BASE = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
 
-const EMPTY: Stats = {
-  pendingModeration: 0, approvedJobs: 0, activeScouts: 0,
-  inboxPending: 0, inboxSent: 0, inboxReplies: 0,
-};
+function parseStats(value: unknown): Stats {
+  if (!value || typeof value !== "object" || !fields.every(field => Number.isSafeInteger((value as Stats)[field]) && (value as Stats)[field] >= 0)) throw Error("Invalid count response");
+  return Object.fromEntries(fields.map(field => [field, (value as Stats)[field]])) as Stats;
+}
 
-/**
- * Cross-app recruiting nav strip.
- *
- * Renders the four-step funnel — Moderation → Public Board → Scouts → Draft Reviews —
- * with live counts on every chip. Mounted in three places so the user always
- * sees the same numbers regardless of which surface they're on:
- *   • guardian-qs Recruiting Moderation page
- *   • talent-scout AppLayout (above the per-page content)
- *   • talent-scout public Jobs page
+/** Public platform-wide counts; reset the request lifecycle on account changes.
+ * Unavailable is distinct from a verified zero, and these are not personal KPIs.
  */
 export function RecruitingNav({ current }: { current?: "moderation" | "board" | "scouts" | "inbox" }) {
-  const [s, setS] = useState<Stats>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
+  const session = useSession();
+  const owner = session?.email.toLowerCase() ?? `guest:${getRecruitingSessionId()}`;
+  const token = session?.token ?? null;
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [failure, setFailure] = useState<{ owner: string; token: string | null } | null>(null);
+  const [retry, setRetry] = useState(0);
+  const mine = snapshot?.owner === owner && snapshot.token === token ? snapshot : null;
+  const failed = failure?.owner === owner && failure.token === token;
 
   useEffect(() => {
     let cancelled = false;
-    const load = () => {
-      fetch(`${API_BASE}/api/recruiting/nav-stats`, { headers: apiHeaders() })
-        .then((r) => (r.ok ? r.json() : EMPTY))
-        .then((d) => { if (!cancelled) { setS({ ...EMPTY, ...d }); setLoaded(true); } })
-        .catch(() => { if (!cancelled) setLoaded(true); });
+    let poll: ReturnType<typeof setTimeout>;
+    let active: AbortController | undefined;
+    const load = async () => {
+      const controller = new AbortController();
+      active = controller;
+      const timeout = setTimeout(() => controller.abort(), 10_000);
+      try {
+        const response = await fetch(`${API_BASE}/api/recruiting/nav-stats`, { headers: recruitingHeaders(), signal: controller.signal });
+        if (!response.ok) {
+          if (!cancelled && [401, 403].includes(response.status)) setSnapshot(null);
+          throw Error("Counts unavailable");
+        }
+        const stats = parseStats(await response.json());
+        if (!cancelled) { setSnapshot({ owner, token, stats, at: Date.now() }); setFailure(null); }
+      } catch {
+        if (!cancelled) setFailure({ owner, token });
+      } finally {
+        clearTimeout(timeout);
+        if (!cancelled) poll = setTimeout(load, 30_000);
+      }
     };
-    load();
-    const t = setInterval(load, 30_000);
-    return () => { cancelled = true; clearInterval(t); };
-  }, []);
+    void load();
+    return () => { cancelled = true; clearTimeout(poll); active?.abort(); };
+  }, [owner, token, retry]);
 
+  const stats = mine?.stats;
   const steps = [
-    { key: "board",      icon: Globe2,      label: "Public board",     count: s.approvedJobs,       sub: "approved jobs",
-      href: "/talent-scout/jobs",                  accent: "teal" as "teal" | "amber" },
-    { key: "scouts",     icon: Users,       label: "Active scouts",    count: s.activeScouts,       sub: "sequences",
-      href: "/talent-scout/app/scouts",            accent: "teal" as "teal" | "amber" },
-    { key: "inbox",      icon: Inbox,       label: "Draft Reviews",          count: s.inboxPending + s.inboxSent + s.inboxReplies,
-      sub: `${s.inboxPending} pending · ${s.inboxSent} sent · ${s.inboxReplies} replies`,
-      href: "/talent-scout/app/reviews?section=email",             accent: "teal" as "teal" | "amber" },
+    { key: "board", icon: Globe2, label: "Public board", count: stats?.approvedJobs, href: "/jobs" },
+    { key: "scouts", icon: Users, label: "Active scouts", count: stats?.activeScouts, href: "/app/scouts" },
+    { key: "inbox", icon: Inbox, label: "Draft Reviews", count: stats ? stats.inboxPending + stats.inboxSent + stats.inboxReplies : undefined, href: "/app/reviews?section=email" },
   ];
-
-  return (
-    <div className="mb-5 -mx-1">
-      <div className="flex items-center gap-1 sm:gap-2 flex-wrap text-[12px]">
-        {steps.map((step, i) => {
-          const isCurrent = current === step.key;
-          const Icon = step.icon;
-
-          const baseStyle = step.accent === "amber"
-            ? { border: "1px solid rgba(242,169,0,0.40)", background: "rgba(242,169,0,0.07)", color: "rgba(255,220,120,0.90)" }
-            : { border: "1px solid hsl(var(--scout-green) / .25)", background: "hsl(var(--scout-green) / .06)", color: "var(--color-scout-green)" };
-
-          const curStyle = isCurrent
-            ? { boxShadow: step.accent === "amber" ? "0 0 16px hsl(var(--primary) / .20)" : "0 0 16px hsl(var(--scout-green) / .16)",
-                borderColor: step.accent === "amber" ? "hsl(var(--primary) / .70)" : "hsl(var(--scout-green) / .55)" }
-            : {};
-
-          return (
-            <div key={step.key} className="flex items-center gap-1 sm:gap-2">
-              <a
-                href={step.href}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg transition-all hover:brightness-110"
-                style={{ ...baseStyle, ...curStyle }}
-                title={`${step.label} — ${step.sub}`}
-              >
-                <Icon className="w-3.5 h-3.5 opacity-90" />
-                <span className="font-mono tabular-nums text-base font-semibold leading-none">
-                  {loaded ? step.count : "·"}
-                </span>
-                <span className="hidden sm:inline text-[11px] uppercase tracking-wider opacity-85">
-                  {step.label}
-                </span>
-              </a>
-              {i < steps.length - 1 && (
-                <ChevronRight className="w-3.5 h-3.5" style={{ color: "rgba(255,255,255,0.98)" }} />
-              )}
-            </div>
-          );
-        })}
-      </div>
-      <p className="mt-1.5 text-[10px] font-mono uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.98)" }}>
-        Recruiting funnel · counts refresh every 30s · click any chip to jump
-      </p>
+  const state = failed ? mine ? "Last known platform-wide counts · refresh failed" : "Platform-wide counts unavailable" : mine ? "Platform-wide recruiting counts · refresh every 30s" : "Loading platform-wide recruiting counts";
+  return <section className="mb-5" aria-label="Recruiting funnel">
+    <div className="flex items-center gap-2 flex-wrap">
+      {steps.map((step, index) => <div key={step.key} className="flex items-center gap-2">
+        <a href={`${BASE}${step.href}`} aria-current={current === step.key ? "page" : undefined}
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm border border-border text-foreground hover:border-primary"
+          title={`${step.label} — ${state}`}>
+          <step.icon className="h-4 w-4" aria-hidden="true" />
+          <span className="font-mono tabular-nums">{step.count ?? (failed ? "—" : "…")}</span>
+          <span>{step.label}</span>
+        </a>
+        {index < steps.length - 1 && <ChevronRight className="h-3 w-3 text-muted-foreground" aria-hidden="true" />}
+      </div>)}
     </div>
-  );
+    <p className="mt-2 text-xs text-muted-foreground" role="status">
+      {state}{mine && failed ? ` · observed ${new Date(mine.at).toLocaleTimeString()}` : ""}
+      {failed && <button className="ml-2 underline text-foreground" onClick={() => setRetry(value => value + 1)}>Retry counts</button>}
+    </p>
+  </section>;
 }

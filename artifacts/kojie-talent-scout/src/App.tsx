@@ -122,7 +122,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
 
       <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-2 text-center">
         <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-12 h-12 object-contain" />
-        <span className="font-serif font-semibold text-xl tracking-tight text-white">Talent Scout</span>
+        <span className="font-serif font-semibold text-xl tracking-tight text-white">Jacob Talent Scout</span>
         <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/50">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
           Guardian Posse™ · AI Recruiting Platform
@@ -395,7 +395,7 @@ function ClerkProviderWithRoutes() {
       localization={{
         signIn: {
           start: {
-            title: "Access Talent Scout",
+            title: "Access Jacob Talent Scout",
             subtitle: "Sign in to manage your recruiting scouts",
           },
         },

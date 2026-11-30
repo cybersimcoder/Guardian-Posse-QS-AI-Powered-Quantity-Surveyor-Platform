@@ -21,11 +21,12 @@ describe("kojie-talent-scout Home — smoke", () => {
     const { default: C } = await import("../Home");
     expect(() => render(<C />)).not.toThrow();
   });
-  it("uses the Talent Scout wordmark and leads with DOE and nuclear recruiting", async () => {
+  it("uses the Jacob Talent Scout wordmark and retains DOE and nuclear recruiting", async () => {
     const { default: C } = await import("../Home");
     render(<C />);
     const header = within(screen.getByRole("banner"));
-    expect(header.getByText("Talent Scout")).toBeTruthy();
+    expect(header.getByText("Jacob")).toBeTruthy();
+    expect(header.getByText("TALENT SCOUT")).toBeTruthy();
     expect(header.queryByText(/verified ai systems|kojie talent scout/i)).toBeNull();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/DOE projects and the nuclear industry/);
     expect(screen.getByText(/Talent Scout helps recruiters source and compare/).textContent).toContain("Department of Energy");

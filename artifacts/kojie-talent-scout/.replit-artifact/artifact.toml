@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/talent-scout/"
-title = "Kojie Talent Scout"
+title = "Jacob Talent Scout"
 version = "1.0.0"
 id = "artifacts/kojie-talent-scout"
 router = "path"

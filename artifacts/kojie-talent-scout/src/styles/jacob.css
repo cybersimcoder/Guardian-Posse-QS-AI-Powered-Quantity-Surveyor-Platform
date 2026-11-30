@@ -1,0 +1,29 @@
+@import "./jacob-approved.css";
+
+/* Keep the existing operational tools and their semantic colors intact. */
+.jacob-operational {
+  background: hsl(var(--background)); color: hsl(var(--foreground));
+  padding: clamp(16px, 3vw, 28px); border-radius: 14px; min-width: 0;
+  overflow-x: auto; margin-top: 26px;
+}
+.jacob-nav-item, .jacob-brand, .help-link, .publisher, .primary-button, .text-action { text-decoration: none; }
+.jacob-nav-item { flex-shrink: 0; }
+.jacob-account { display: grid; gap: 5px; padding: 8px 10px; font-size: 11px; }
+.jacob-account span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jacob-guide-link { color: var(--j-teal-dark); background: transparent; border: 0; text-decoration: underline; cursor: pointer; font-size: 12px; }
+.jacob-guide-disclosure { color: #48635a; font-size: 11px; line-height: 1.6; margin-top: 16px; }
+.jacob-vault-link { margin-left: 16px; }
+.jacob-compact-guide { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding: 16px 20px; border: 1px solid var(--j-line); border-radius: 12px; background: #eaf0e3; }
+.jacob-compact-guide > div { flex: 1 1 250px; }
+.jacob-compact-guide p { font-size: 12px; line-height: 1.6; margin: 4px 0 0; }
+.jacob-compact-guide a, .jacob-compact-guide button { display: inline-flex; align-items: center; gap: 5px; color: var(--j-teal-dark); font-size: 12px; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+.jacob-guide .hero-copy h1 { font-size: clamp(32px, 3.7vw, 50px); }
+.jacob-guide .primary-button { color: #fffef8; }
+@media (max-width: 680px) {
+  .jacob-guide .hero-copy h1 { font-size: 35px; }
+  .jacob-guide .hero-panel { min-height: 440px; }
+  .jacob-guide .hero-sub { max-width: 250px; }
+  .jacob-guide .hero-copy { z-index: 2; }
+  .jacob-vault-link { margin-left: 0; display: flex; }
+  .jacob-topline .jacob-guide-link { font-size: 11px; }
+}

@@ -450,7 +450,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SiteMeta
-        title="Talent Scout — Recruiting for DOE and Nuclear Projects"
+        title="Jacob Talent Scout — Recruiting for DOE and Nuclear Projects"
         description="Source and compare candidates for DOE projects and nuclear work in environmental cleanup, decommissioning, radiation protection, and reactor engineering."
         path="/"
         keywords="Worthy Lattice recruiting, Worthy-Performance Ontology, behavior engineering model recruiting, BEM rubric hiring, ACORN test recruiter, Thomas Gilbert performance engineering, Gilbert worthy performance, W=A/B recruiting, competency ontology software, skills ontology recruiting, AEDT-compliant recruiting, NYC LL144 hiring tool, EU AI Act recruiting, nuclear engineering recruiting, MARSSIM surveyor jobs, DCGL release criteria, DOE EM contractor hiring, 10 CFR 50 design basis hiring, SMR talent pipeline, reactor engineer jobs, ICS cybersecurity engineer jobs, OT cybersecurity hiring, IEC 62443 engineer, NIST CSF 2.0 jobs, 10 CFR 73.54 hiring, physician recruiter software, hospitalist sourcing tool, NP PA recruiting platform, locum tenens AI, multi-vertical recruiting platform, public job board aggregator, Greenhouse Lever Workable SmartRecruiters Ashby aggregator, AI recruiting agent, Apollo Hunter sourcing, decommissioning workforce planning"
@@ -460,7 +460,7 @@ export default function Home() {
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Kojie.works", item: "https://kojie.works/" },
-              { "@type": "ListItem", position: 2, name: "Talent Scout", item: "https://kojie.works/talent-scout/" },
+              { "@type": "ListItem", position: 2, name: "Jacob Talent Scout", item: "https://kojie.works/talent-scout/" },
             ],
           },
         ]}
@@ -505,7 +505,12 @@ export default function Home() {
             >
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1 text-xs font-mono uppercase tracking-[0.15em] text-muted-foreground mb-8">
                 <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                Guardian Posse™ · Talent Scout
+                Guardian Posse™ · Jacob Talent Scout
+              </div>
+
+              <div className="flex items-center gap-4 mb-6">
+                <img src={`${import.meta.env.BASE_URL}images/jacob-wave.webp`} alt="Jacob, your Talent Scout guide" className="h-28 w-16 object-contain shrink-0" />
+                <p className="max-w-sm text-sm text-muted-foreground">Meet Jacob, your guide from the role and resume to a considered next step. Existing recruiting tools, with you in charge of every decision.</p>
               </div>
 
               <h1 className="font-brand text-4xl md:text-6xl lg:text-7xl font-medium tracking-tight mb-6 leading-[1.08]">
@@ -513,7 +518,7 @@ export default function Home() {
               </h1>
 
               <p className="text-lg md:text-xl text-muted-foreground mb-7 font-sans leading-relaxed max-w-xl">
-                Talent Scout helps recruiters source and compare candidates for U.S. Department of Energy
+                Jacob Talent Scout helps recruiters source and compare candidates for U.S. Department of Energy
                 projects and nuclear work, including environmental cleanup, deactivation and decommissioning,
                 radiation protection, and reactor engineering. Review what each candidate has actually done
                 against the requirements of the role, instead of relying on résumé keyword matches alone.

@@ -63,3 +63,28 @@ continuing toward production Mac media.
 requirements explicit, but explain each where relevant with a practical recovery
 or next step. Brand and prompt consistency never establish device readiness or
 authorize release promotion.
+
+Talent Scout is also to become its own Jacob-branded application within the
+existing monorepo, using the existing web app rather than a new Mac application.
+Jacob-guided onboarding and navigation should retain the recruiting logic and
+connected workflows while confirmed gaps are repaired.
+
+**Why:** The operator explicitly requested this product rebrand and selected
+“Existing web app” when distinguishing it from desktop packaging.
+
+**How to apply:** Extend the approved character identity to Talent Scout without
+duplicating candidate records, changing legal publisher identities, replacing
+customer-specific branding, or treating guidance as outreach authorization.
+This is a Talent Scout scope expansion, not approval to redesign every product.
+
+The operator approved the source-based Jacob Talent Scout web direction with
+warm paper/sage surfaces and teal branding, rather than imposing the older
+dark-only product presentation on the new workspace navigation and guide.
+
+**Why:** The operator reviewed the desktop and phone proposals and explicitly
+answered “Apply this direction.”
+
+**How to apply:** Preserve this product-specific approved direction and the
+approved full-body Jacob identity. Keep existing operational tools readable and
+their semantic colors intact; this approval does not change other products'
+palettes or customer-specific branding.
