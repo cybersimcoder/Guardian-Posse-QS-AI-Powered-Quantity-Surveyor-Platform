@@ -30,6 +30,7 @@
       <nav class="dashboard-nav" aria-label="Jacob workspace">
         <a id="home-link" href="#dashboard" aria-current="page">Dashboard</a>
         <a id="governance-link" href="#governance">Governance</a>
+        <a id="pis-link" href="#pis">Pis</a>
         <a id="tools-link" href="#tools">Operator tools</a>
         <a id="training-link" href="#training">Model lab</a>
       </nav>
@@ -351,6 +352,53 @@
 
       </div>
 
+      <div id="pis-view" hidden>
+        <section class="dashboard-hero" aria-labelledby="pis-heading">
+          <p class="eyebrow">YOUR PIS</p>
+          <h2 id="pis-heading" tabindex="-1">Pis connected to Jacob</h2>
+          <p>Everything enrolled shows here first. Status comes from each Pi’s latest verified report.</p>
+        </section>
+        <section class="panel" aria-labelledby="pis-roster-heading">
+          <div class="pis-bar">
+            <h3 id="pis-roster-heading">Enrolled</h3>
+            <span id="pis-count" class="chip" role="status">Checking…</span>
+            <span class="pis-spacer"></span>
+            <button id="pis-add" class="primary-button" type="button">+ Add a Pi</button>
+          </div>
+          <div id="pis-list" class="pis-list" aria-live="polite"></div>
+          <p id="pis-note" class="pis-note"></p>
+        </section>
+        <section id="pis-wizard" class="panel" aria-labelledby="pis-wizard-heading" hidden>
+          <h3 id="pis-wizard-heading" tabindex="-1">Add a Pi</h3>
+          <p class="pis-note">No forms. Three steps, about two minutes.</p>
+          <ol class="pis-steps">
+            <li>
+              <div>
+                <strong>Get your one-time code</strong>
+                <p>Jacob asks your Hub for a setup code that works once and expires in 30 minutes.</p>
+                <button id="pis-get-code" class="primary-button" type="button">Get setup code</button>
+              </div>
+            </li>
+            <li id="pis-step-paste" hidden>
+              <div>
+                <strong>Paste this on the Pi</strong>
+                <p>Open a terminal on the Pi, or use its keyboard and monitor, then paste. Run the line below, then paste the code when it asks. The code stays hidden as you paste it.</p>
+                <pre id="pis-command" class="pis-command" tabindex="0"></pre>
+                <button id="pis-copy-code" class="secondary-button" type="button">Copy code</button>
+                <span id="pis-expiry" class="pis-note" role="timer"></span>
+              </div>
+            </li>
+            <li id="pis-step-wait" hidden>
+              <div>
+                <strong>Wait for it to appear</strong>
+                <p>Jacob checks every few seconds. When the Pi’s first verified report arrives, it turns green above. Nothing else to do.</p>
+              </div>
+            </li>
+          </ol>
+          <p id="pis-error" class="pis-error" role="alert" hidden></p>
+        </section>
+      </div>
+
       <div id="tools-view" hidden>
         <section class="dashboard-hero" aria-labelledby="tools-heading">
           <p class="eyebrow">GUARDIAN POSSE · OPERATOR WORKSPACE</p>
@@ -513,6 +561,7 @@
     </main>
     <script src="./app.js"></script>
     <script src="./spreadsheet.js"></script>
+    <script src="./pis.js"></script>
     <script src="./workspace.js"></script>
     <script src="./connectors.js"></script>
     <script src="./onboarding.js"></script>

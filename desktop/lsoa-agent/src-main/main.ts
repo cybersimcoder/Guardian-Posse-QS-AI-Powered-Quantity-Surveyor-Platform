@@ -1119,6 +1119,70 @@ async function pairSpiderClawReader(disconnect: boolean) {
   }
 }
 
+async function piHubEndpoint(path: string): Promise<{ url: URL; host: string; local: boolean } | null> {
+  const config = await readConfig();
+  if (!config.hubEnabled) return null;
+  let base: URL;
+  try { base = new URL(normalizeHubApiUrl(config.hubUrl)); } catch { return null; }
+  if (base.pathname !== "/api") return null;
+  const url = new URL(base);
+  url.pathname = `/api/${path}`;
+  return { url, host: base.host, local: ["127.0.0.1", "[::1]", "localhost"].includes(base.hostname) };
+}
+
+async function readPiRoster() {
+  const endpoint = await piHubEndpoint("telemetry/nodes");
+  if (!endpoint) return { kind: "hub-not-connected" } as const;
+  try {
+    const response = await fetch(endpoint.url, { redirect: "error", signal: AbortSignal.timeout(6000) });
+    if (response.status === 401 || response.status === 403) {
+      return { kind: "sign-in-needed", host: endpoint.host, local: endpoint.local } as const;
+    }
+    if (!response.ok) return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    const body = await response.json() as { nodes?: unknown };
+    if (!Array.isArray(body.nodes)) return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    const now = Date.now();
+    const pis = body.nodes.flatMap((row: unknown) => {
+      const node = row as Record<string, unknown>;
+      if (typeof node?.node_id !== "string" || node.role === "hub") return [];
+      const lastSeen = typeof node.last_seen === "string" && Number.isFinite(Date.parse(node.last_seen))
+        ? Date.parse(node.last_seen) : null;
+      const status = lastSeen === null ? "waiting"
+        : node.status === "online" && now - lastSeen <= 150_000 ? "reporting" : "offline";
+      const label = typeof node.label === "string" && node.label.trim() ? node.label.trim().slice(0, 80) : node.node_id;
+      return [{ nodeId: node.node_id.slice(0, 128), label, status, lastSeenAt: lastSeen }];
+    });
+    return { kind: "ok", host: endpoint.host, local: endpoint.local, pis } as const;
+  } catch {
+    return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+  }
+}
+
+async function createPiSetupCode() {
+  const endpoint = await piHubEndpoint("telemetry/pi2/bootstrap-tokens");
+  if (!endpoint) return { kind: "hub-not-connected" } as const;
+  const nodeId = `pi-${crypto.randomBytes(4).toString("hex")}`;
+  try {
+    const response = await fetch(endpoint.url, {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nodeId }),
+    });
+    if (response.status === 401 || response.status === 403) {
+      return { kind: "sign-in-needed", host: endpoint.host, local: endpoint.local } as const;
+    }
+    if (response.status !== 201) return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    const body = await response.json() as { enrollmentToken?: unknown; expiresAt?: unknown; nodeId?: unknown };
+    if (typeof body.enrollmentToken !== "string" || !/^[A-Za-z0-9._-]{40,400}$/.test(body.enrollmentToken)
+      || body.nodeId !== nodeId || typeof body.expiresAt !== "string" || !Number.isFinite(Date.parse(body.expiresAt))) {
+      return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    }
+    return { kind: "ready", nodeId, code: body.enrollmentToken, expiresAt: Date.parse(body.expiresAt),
+      host: endpoint.host, local: endpoint.local } as const;
+  } catch {
+    return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+  }
+}
+
 async function enrollSpiderClaw(payload: unknown) {
   if (getTrainingStatus().phase === "running") throw new Error("Hub enrollment is paused during model training.");
   const value = payload as { ticket?: unknown; nodeId?: unknown };
@@ -1449,6 +1513,18 @@ function installIpcHandlers(): void {
       throw new Error("Only Jacob\u2019s main window can disconnect SpiderClaw.");
     }
     return pairSpiderClawReader(true);
+  });
+  ipc.handle("agent:pis:roster", (event, ...args: unknown[]) => {
+    if (event.sender !== mainWindow?.webContents || event.senderFrame !== event.sender.mainFrame || args.length) {
+      throw new Error("Only Jacob\u2019s main window can read the Pi list.");
+    }
+    return readPiRoster();
+  });
+  ipc.handle("agent:pis:setup-code", (event, ...args: unknown[]) => {
+    if (event.sender !== mainWindow?.webContents || event.senderFrame !== event.sender.mainFrame || args.length) {
+      throw new Error("Only Jacob\u2019s main window can create a Pi setup code.");
+    }
+    return createPiSetupCode();
   });
   ipc.handle("agent:spiderclaw:enroll", (_event, payload: unknown) => enrollSpiderClaw(payload));
   ipc.handle("agent:overwatch:catalog", (_event, payload: unknown) => {
