@@ -16,6 +16,42 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_documentation_reconciliation_keeps_source_dependent_holds_explicit(self):
+        for phrase in [
+            "Revision:** 2.2", "I-00. Choose the rehearsal",
+            "60a768db45ab794bd3255773e6b65c9b1ef7c76b",
+            "documentation comparison baseline", "source reconciliation holds",
+            "workspace dispatcher has not been reconciled",
+            "workspace launcher does not implement",
+            "immutable source-specific engineering reference",
+            "witnessed isolated restore", "Complete **WI-FORMAL-01**",
+            "complete selected-source Hub frontend inventory",
+        ]:
+            self.assertIn(phrase, self.text)
+        self.assertNotIn("requires all eleven active Hub frontends", self.text)
+        self.assertNotIn("requires all twelve Hub frontends", self.text)
+        engineering = (manual.ROOT / manual.INSTALL).read_text()
+        self.assertIn("Preserve role-specific telemetry bindings", engineering)
+        self.assertIn("current workspace launcher does not", engineering)
+        self.assertIn("four-session", engineering)
+
+    def test_mac_coordinates_are_session_only_and_do_not_approve_migration(self):
+        start = self.text.index("### I-03a.")
+        end = self.text.index("## I-04.", start)
+        coordinates = self.text[start:end]
+        for phrase in [
+            "No `etc`", "Terminal on the Mac", "export GP_SOURCE_ROOT",
+            "export GP_APPROVED_COMMIT", "export GP_OLD_ROOT",
+            "not a git repository", "`git init`", "does not validate the value",
+            "unset GP_APPROVED_COMMIT", "not source cleanliness",
+        ]:
+            self.assertIn(phrase, coordinates)
+        for block in re.findall(r"```sh\n(.*?)```", coordinates, re.S):
+            result = subprocess.run(["bash", "-n"], input=block, text=True,
+                                    capture_output=True, timeout=5)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("install.sh", coordinates)
+
     def test_air_monitoring_restart_and_cleanup_preserve_target_acceptance_boundary(self):
         for phrase in [
             "WI-HUB-03", "check-air-monitoring-restart.ts --capture",

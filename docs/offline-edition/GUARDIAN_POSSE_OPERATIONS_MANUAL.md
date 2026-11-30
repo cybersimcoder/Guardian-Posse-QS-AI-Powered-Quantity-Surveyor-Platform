@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 2.1 · **Issued:** 2026-11-29
+**Document:** GP-OPS-001 · **Revision:** 2.2 · **Issued:** 2026-11-29
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Where to find this manual
@@ -447,6 +447,52 @@ in this manual do not grant installation, database, stop/start or cutover author
 
 # Part I — Installation & commissioning
 
+## I-00. Choose the rehearsal and check source applicability
+
+This documentation reconciliation reviewed canonical `master` at
+[`60a768db45ab794bd3255773e6b65c9b1ef7c76b`](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/commit/60a768db45ab794bd3255773e6b65c9b1ef7c76b),
+which includes the merged Jacob changes from PRs 155 and 156. This is a
+**documentation comparison baseline**, not an approved installation pin, a
+claim that every workspace change is on GitHub, or a verified installed release.
+Recheck live source and applicable checks at I-02 before approving any candidate.
+Do not automatically put this historical comparison hash into an installer.
+
+| Rehearsal | Input and scope | Stop condition |
+|---|---|---|
+| Read-only source rehearsal | Follow I-02 and I-03, identify the target and existing state at I-04, and stop before provisioning, migration or installation. | Unapproved source, mismatched pin, occupied destination or unknown service ownership. |
+| Fresh source commissioning | Only on a separately approved clean Apple Silicon test Mac, follow I-01 through I-05, then I-07 onward. Prepare same-target offline dependencies first if disconnected. | Existing Hub state, missing prerequisites or no approved exact source/target. A new folder on a working Mac is not a fresh machine. |
+| Existing-Hub migration | Preserve the old runtime and field fixes; require reviewed archive contents, a witnessed isolated restore and explicit maintenance approval before I-06/I-07. | Backup-only completion, unreviewed archive, untested restore, unknown custody or active old services. |
+| Signed package installation | Obtain independently approved exact media, checksum, signer/notarization evidence and target approval from the release custodian. Follow the packaging validation instructions delivered with that same source/release. | Missing trust inputs or failed package checks. A source build, preview, ZIP download or unrelated Jacob package is not full-Hub installer acceptance. |
+
+### Source differences that documentation cannot resolve
+
+The workspace and the compared canonical source are not interchangeable runtime
+releases. The following differences remain **source reconciliation holds**, not
+permission to edit the working Mac:
+
+| Difference | Required operator treatment |
+|---|---|
+| Canonical plain Mac installer refuses retained checkout markers; the workspace dispatcher has not been reconciled to that refusal. | Never use plain `install.sh` on an existing Hub as a migration shortcut. Do not assume every downloaded revision implements the same guard. An explicit migration still needs all recovery, source and service gates. |
+| Canonical launcher documents opt-in `NUCLEUS_TELEMETRY_MIRROR_ROOT`; the workspace launcher does not implement that setting. | Preserve each existing encoder/decoder mirror binding and private evidence. Do not set the option expecting support here or activate telemetry by copying a newer configuration example. |
+| Application inventory and platform implementations differ between sources. | Use the complete inventory generated from the selected candidate's maintained checker. A hand-typed frontend count, a visible menu or this document does not prove an application was built or accepted. |
+| Canonical manual has additional native-layout/dependency and audit/CM engineering instructions. | Retain those source-specific instructions in the pinned canonical reference; they are not automatically capabilities of this workspace or the installed Mac. Verify the corresponding implementation, tests, trust inputs and authority before use. |
+
+The complete compared canonical document remains available as the
+[immutable source-specific engineering reference](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/blob/60a768db45ab794bd3255773e6b65c9b1ef7c76b/docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+Its source-only startup/layout/dependency prototypes, audit health/export/warning
+and key-registry instructions, and CM transaction/client/record/attempt sections
+are retained there rather than copied as executable instructions for a different
+source tree. For disconnected engineering review, retain that reference privately
+with the exact source under its own provenance; do not present it as a second
+current operator sequence. Reading this reference requires connectivity unless
+it was separately retained; the complete local manual is not proof that those
+additional implementations or reference bytes were delivered.
+
+On any rehearsal failure, retain the exact target/source identity, first failing
+step and sanitized evidence privately. Leave the result BLOCKED or FAILED.
+Do not reset identities, remove markers, stop unrelated services or retry with
+broader authority to obtain a pass.
+
 ## I-01. Establish the site card and change authority
 
 Start **NOT_STARTED**. Use **IN_PROGRESS / PASS / BLOCKED / FAILED** per item.
@@ -512,6 +558,51 @@ directly from the maintained source-staging procedure; it does not run an instal
 Require `SOURCE_PIN_VERIFIED` with the approved commit. Failure is a stop;
 a retained directory is not success. Record the verified root and source identity.
 
+### I-03a. Set the coordinates in Mac Terminal
+
+These are non-secret shell variables, not files or directories. No `etc`
+directory, `sudo`, Replit environment setting or edit to `.env.offline` is needed.
+Use **Terminal on the Mac**, as the normal installation operator, and keep that
+same Terminal session open. The source-staging child process does not set these
+variables in its parent shell.
+
+| Variable | Value to supply |
+|---|---|
+| `GP_SOURCE_ROOT` | Actual absolute path to the separately staged and verified **new** full Git checkout. |
+| `GP_APPROVED_COMMIT` | Independently reviewed and approved full 40-character source commit. Reading HEAD or copying the comparison hash in I-00 does not approve it. |
+| `GP_OLD_ROOT` | Actual absolute path to the existing runtime, confirmed from its service/listener observations. Required only for migration; different from the new source root. |
+
+Run each applicable line separately, answer its prompt, and press Return before
+running the next line. Supply actual values, not the prompt text:
+
+```sh
+printf 'Verified NEW checkout absolute path: '; IFS= read -r GP_SOURCE_ROOT; export GP_SOURCE_ROOT
+printf 'Independently APPROVED full commit: '; IFS= read -r GP_APPROVED_COMMIT; export GP_APPROVED_COMMIT
+printf 'Confirmed EXISTING runtime absolute path, migration only: '; IFS= read -r GP_OLD_ROOT; export GP_OLD_ROOT
+```
+
+`export NAME="value"` is the equivalent assignment syntax; do not put spaces
+around `=`. Use an absolute path or `"$HOME/..."`; a quoted `"~/..."` does not
+expand to the home directory. These exports are temporary session settings;
+opening another Terminal does not automatically restore them. Do not persist
+migration coordinates in `.zshrc`, commit them, or use this procedure for secrets.
+
+Display only these non-secret coordinates and inspect the selected Git checkout:
+
+```sh
+printf 'New source: %s\nApproved commit: %s\nExisting runtime: %s\n' "${GP_SOURCE_ROOT:-NOT SET}" "${GP_APPROVED_COMMIT:-NOT SET}" "${GP_OLD_ROOT:-NOT SET}"
+git -C "${GP_SOURCE_ROOT:?Verified new checkout required}" rev-parse --show-toplevel HEAD
+```
+
+The Git output must identify the intended new checkout and approved commit.
+It is metadata, not source cleanliness, inventory verification or installation
+approval. If a ZIP download reports “not a git repository,” stop; do not run
+`git init` to manufacture provenance. Use the complete reviewed Git staging
+procedure. `${NAME:?message}` in later commands stops an unset/empty variable;
+it does not validate the value, grant approval or verify recovery.
+Clear a superseded pin with `unset GP_APPROVED_COMMIT`, then independently review
+the replacement. Do not silently adopt a newly advanced master.
+
 Before target promotion, the reviewed change also passes the Linux source gate
 in **WI-QUAL-01** through the normal protected pull request. That gate does not
 replace the Mac and Pi qualification steps below.
@@ -520,6 +611,14 @@ replace the Mac and Pi qualification steps below.
 
 **Fresh** means no working Hub services or state to adopt, not merely a new
 directory. An operational Mac must follow the migration branch.
+
+A new clone or successful source build does not prove that the browser reaches
+that clone. Confirm the active service root, gateway destination and delivered
+UI identity before accepting an update. Do not clear caches, restart services
+or replace the gateway merely because the page still looks old. The retained
+markers `.env.offline`, `hub-info.env`, `.guardian-posse`, `.nucleus` and
+`.spiderclaw`, including directories and dangling links, are evidence to preserve,
+not files to delete to make an installer choose the fresh path.
 
 For an existing Hub, inventory its actual listeners, launchd jobs, gateway,
 database, external custody, models, Nucleus credentials, receipts and Pi bindings.
@@ -650,10 +749,17 @@ command. There is no implicit online fallback. The backup flag is an operator
 attestation, not a backup/restore operation.
 
 The critical `--production-baseline` profile enforces the full proof gate even
-if the explicit `--with-isabelle` is omitted. These commands require verified native Isabelle2024
+if the explicit `--with-isabelle` is omitted. Complete **WI-FORMAL-01**
+preparation first. These commands require verified native Isabelle2024
 and its dependencies. Set `ISABELLE_BIN` to the actual executable. A source audit,
 SMT-only result or skipped proof cannot satisfy `--with-isabelle`. Do not download
-a toolchain implicitly on a disconnected target.
+a toolchain implicitly on a disconnected target. Required four-session kernel
+and SMT failures stop acceptance.
+
+For a separately approved non-production source-only evaluation, the lightweight
+audit does not become kernel verification merely because Isabelle is installed.
+Its audit/SMT results do not authorize production installation or hardware
+acceptance; do not substitute an evaluation path to bypass the required proof gate.
 
 Before installation, run `node scripts/offline/audit-first-install-coverage.mjs`
 from the reviewed source. Follow
@@ -661,7 +767,7 @@ from the reviewed source. Follow
 The audit checks source coverage only; it does not execute installation or prove
 live sessions, signed release media, receipt acceptance or native RTOS service operation.
 
-The production-baseline profile requires all eleven active Hub frontends rather than
+The production-baseline profile requires the complete selected-source Hub frontend inventory rather than
 silently accepting an inherited core-only setting. The following inventory is
 generated from the maintained transport checker, not a separate hand-typed list.
 Ports are checker defaults: record actual commissioned configuration and

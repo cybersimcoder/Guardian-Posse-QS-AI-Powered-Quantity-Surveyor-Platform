@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "14efa946c699538114e1c880652975b55f42d3ab",
+  "workspaceCommit": "900d1714b5e22aa70848488632e3daab6f260a84",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "1fd804bbe14ae45a73f81413ea7847967ffab0941a24920fcdbf9e48eee4d0c6",
+  "inventorySha256": "1c192bff88c81e37c805ae889008ebed21728d14ca6a72e87df550e882abd1d4",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2003,8 +2003,8 @@
     {
       "path": "artifacts/api-server/src/app.ts",
       "mode": "100644",
-      "bytes": 54090,
-      "sha256": "827d16982a177419bee53e6cb74d64f7eb336c9ad13fbb8d663f0e78c7417bfe"
+      "bytes": 54368,
+      "sha256": "8e82af3455d4f762429cb2d7ea80637716d654f90b270ec08f010f615f1b5bce"
     },
     {
       "path": "artifacts/api-server/src/assets/edge-hosted-presence.cjs",
@@ -2064,13 +2064,13 @@
       "path": "artifacts/api-server/src/data/sovereign-package-manifest.json",
       "mode": "100644",
       "bytes": 58454,
-      "sha256": "735b0719c4602ded4f362feb2e0af5cb478ae00e71207ba25b43eb84c462a504"
+      "sha256": "6faafcf140afcc069694cac97d1ceff23498ecf556ff17db0dd29246f76b1663"
     },
     {
       "path": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
       "mode": "100644",
       "bytes": 67491,
-      "sha256": "f215eec074fc4384c47c98e70012d9ac6aec95092a14c3c8045788deba92daf3"
+      "sha256": "cfd4cf30ea4f533dbb00fc9c8e89ddcdaeed6d293d04f67a24f90511be92eb01"
     },
     {
       "path": "artifacts/api-server/src/emailService.ts",
@@ -6473,8 +6473,8 @@
     {
       "path": "artifacts/api-server/src/routes/hubHealth.ts",
       "mode": "100644",
-      "bytes": 7884,
-      "sha256": "a53ab3fdc59d4f87934ab5402128135e680ead64cce60faa94293490b2d840e5"
+      "bytes": 8343,
+      "sha256": "7171a6684093923872d1119d9379e357e2674af97375105b4dfcd25a70582755"
     },
     {
       "path": "artifacts/api-server/src/routes/iap.ts",
@@ -9431,8 +9431,8 @@
     {
       "path": "artifacts/api-server/src/routes/spiderclaw-core.ts",
       "mode": "100644",
-      "bytes": 78295,
-      "sha256": "fad7c0ddbd189bfdcf51520878ba8834b056e2f26e91ed62b54478de62c84f88"
+      "bytes": 78511,
+      "sha256": "b41702f4f47759be1ec4c01e4cefa3899275d3e32ff96266c6f675b5225ae3df"
     },
     {
       "path": "artifacts/api-server/src/routes/spiderclaw-field.smoke.test.ts",
@@ -9445,6 +9445,18 @@
       "mode": "100644",
       "bytes": 4280,
       "sha256": "2d0b72ef24db16277b8f2d0841226cf9ee8e4e151e37e24a42d75fb7ee71bcd5"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/spiderclaw-hub-observation.test.ts",
+      "mode": "100644",
+      "bytes": 8189,
+      "sha256": "ee4a8e1844f2c6b30359f48cdc4b91e6247ca369896b397df8e85c58c47142bd"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/spiderclaw-hub-observation.ts",
+      "mode": "100644",
+      "bytes": 3791,
+      "sha256": "b7bdf174cbca74f945bb06752ac2d504a84756e8b412124ced2dd92f4d18695c"
     },
     {
       "path": "artifacts/api-server/src/routes/spiderclaw-install.smoke.test.ts",
@@ -13891,6 +13903,12 @@
       "mode": "100644",
       "bytes": 5503,
       "sha256": "ad90df3b843008fea5391ff37db15664c31ad76b4ca25c2e1fda83f64ec3bff6"
+    },
+    {
+      "path": "artifacts/api-server/src/services/spiderclawHubObservation.ts",
+      "mode": "100644",
+      "bytes": 1220,
+      "sha256": "6f5685ffc5752268410c2c0f3521a4ce4b5a808113d980526027278cc9baf0a5"
     },
     {
       "path": "artifacts/api-server/src/services/spiderclawRelayRead.test.ts",
@@ -25878,7 +25896,7 @@
       "path": "artifacts/guardianposse-grid/src/data/oscalExport.generated.json",
       "mode": "100644",
       "bytes": 266,
-      "sha256": "ed7ec5f1deb3ba6f5ecf6084a5d9ac10c13b2ceaa9367f72e6a37ed81e836094"
+      "sha256": "1aabfbf8f228f9bdaaefc6a295c74c6de5a69a05c7a6ce3499f48498670a5e36"
     },
     {
       "path": "artifacts/guardianposse-grid/src/data/pcmAdapter.ts",
@@ -40781,8 +40799,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/main.ts",
       "mode": "100644",
-      "bytes": 68714,
-      "sha256": "3d7d539e06db2c04b3ce6ff1c80c3656e3a5e292ecdcd56e6770a8f0d10c4251"
+      "bytes": 68885,
+      "sha256": "ca700355be1b225b5a679de6b2ad8bdb766b10eeb597b32453382a00bad037ec"
     },
     {
       "path": "desktop/lsoa-agent/src-main/model-approval.ts",
@@ -40955,8 +40973,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/spiderclaw-dashboard.js",
       "mode": "100644",
-      "bytes": 3001,
-      "sha256": "08535be61dfedd3b8d3f9c39753ee03ee296ecf2ddd53ecda4806c2e796360bc"
+      "bytes": 3234,
+      "sha256": "3669f1b7653587e2e9f42886ba8859ac60ba3c11ff878888e08dedc211b540e5"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/spiderclaw-shortcuts.js",
@@ -41207,8 +41225,8 @@
     {
       "path": "desktop/lsoa-agent/test/source-review-manifest.test.mjs",
       "mode": "100644",
-      "bytes": 4786,
-      "sha256": "03da6170c8b2d1843dd9f48f8c21dd01407af11c7308de2e6289503964583b0b"
+      "bytes": 8774,
+      "sha256": "27666aa58c11620fe8f24dfab03260c613b4ba49aebc174afae5e584581714ec"
     },
     {
       "path": "desktop/lsoa-agent/test/spiderclaw-observation.test.mjs",
@@ -41333,8 +41351,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 61326,
-      "sha256": "7f146a083ba3b70cfde959f5fe5f8e40e4855f65c5a8be61e6185f16b92313ac"
+      "bytes": 63253,
+      "sha256": "7112548602394a450c69facc85626ea116d02ee20e71c257f964e43e9503ad33"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -41381,8 +41399,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 330471,
-      "sha256": "4e0467b6b6510c80b77bf79fa9e90d997fbcd70839576e877b4fe736a639c36d"
+      "bytes": 339017,
+      "sha256": "6c30ac6f433f8696114ec223016e6414db6ab127400ae02b431f4aac17f3d2d3"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -41621,8 +41639,8 @@
     {
       "path": "docs/offline-edition/README.md",
       "mode": "100644",
-      "bytes": 23639,
-      "sha256": "334ebb4fbf320e6d6ec1faa1e1c06d708be5fe64b26cac6a1e8da107200187b5"
+      "bytes": 24024,
+      "sha256": "5cf32a85078a9ab5d6aac8659695c2af79b99442dc546c1d17a01b8cee920bf8"
     },
     {
       "path": "docs/offline-edition/SANDBOX_DESKTOP_NON_CUI_DEVELOPMENT.md",
@@ -41879,8 +41897,8 @@
     {
       "path": "INSTALL.md",
       "mode": "100644",
-      "bytes": 1961,
-      "sha256": "cbebedd4041d8ff8384ccb1cc03da206a65613e4cd27ef3255768335eba3e961"
+      "bytes": 2190,
+      "sha256": "10f6f68efb626b0921f565930e480b51729cdbd797519431eb11e4b1981f595a"
     },
     {
       "path": "integrations/gp-relay-read-receiver/kojie_readonly_relay.py",
@@ -41945,8 +41963,8 @@
     {
       "path": "lib/api-client-react/src/documents/api.schemas.ts",
       "mode": "100644",
-      "bytes": 233630,
-      "sha256": "9d3d187e35c3a02c0119d2b7bdb3a6743bf8d51fc971c61303d65f53431f11c6"
+      "bytes": 236390,
+      "sha256": "45ae338bab9820a6b7a4552743ca943bc4a65c9cde2e845d5806d070c9c7aea3"
     },
     {
       "path": "lib/api-client-react/src/documents/api.ts",
@@ -41957,14 +41975,14 @@
     {
       "path": "lib/api-client-react/src/generated/api.schemas.ts",
       "mode": "100644",
-      "bytes": 250666,
-      "sha256": "56a5fbf1e0af162218994fe447c7127a13dec9cf19f7af758dd5a92999eab921"
+      "bytes": 253426,
+      "sha256": "a0fab960c212bf7429f762ba06f22304b42a1c327bcf15dc29f0dc64ebdf58bd"
     },
     {
       "path": "lib/api-client-react/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 924903,
-      "sha256": "8072c4d849140bfa5f8d26bcf384e543dad25278497ce6e0cefc251c160d0fe0"
+      "bytes": 927446,
+      "sha256": "0e784215d66dcbafa3f6c059e2473fd5feec7106677e653956bed814ee2f160f"
     },
     {
       "path": "lib/api-client-react/src/index.ts",
@@ -42017,8 +42035,8 @@
     {
       "path": "lib/api-spec/openapi.yaml",
       "mode": "100644",
-      "bytes": 517510,
-      "sha256": "efdcadfbdd58ff13ad075a2f8a52efdddb7958fd8dbeeac8f3de562aa0e4f995"
+      "bytes": 520072,
+      "sha256": "ea37a62be83e6afd01e4067624edf64c3d500089b7e332fa025a3f77eb24f147"
     },
     {
       "path": "lib/api-spec/orval.config.ts",
@@ -42053,8 +42071,8 @@
     {
       "path": "lib/api-zod/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 447607,
-      "sha256": "66c3189ea89232134d1a53ccdc79fb5aca9ffbae44f4345388edffe4119e834e"
+      "bytes": 448927,
+      "sha256": "9e0f97366a21ef13fbbd88e1ee3225bc54010dc5a4dc2e5aa76ecacfb56b1d75"
     },
     {
       "path": "lib/api-zod/src/generated/types/addWhiteLabelGovernanceNote201.ts",
@@ -45317,8 +45335,8 @@
     {
       "path": "lib/api-zod/src/generated/types/index.ts",
       "mode": "100644",
-      "bytes": 46878,
-      "sha256": "196e73ec9020300a41f44e47d3fb83a28ab13f5a91667478b396a6e86bf9cbeb"
+      "bytes": 47370,
+      "sha256": "6d6e6d3248d1c6d124dc7d69441bfc891ad8ad513584a25e2952dc630df329bf"
     },
     {
       "path": "lib/api-zod/src/generated/types/intakeRecruitingReceivedApplication200.ts",
@@ -47353,6 +47371,54 @@
       "mode": "100644",
       "bytes": 261,
       "sha256": "9214f91e4217c67d065a763e10d6eea039501bf5233aa7035e34641a6450c40a"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/spiderclawHubObservation.ts",
+      "mode": "100644",
+      "bytes": 545,
+      "sha256": "a9003274cfb3fc7d453fd50389c1290bda7fde7eafe5c79ab9e03416d8f6d36f"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/spiderclawHubObservationObservation.ts",
+      "mode": "100644",
+      "bytes": 662,
+      "sha256": "2616c7a10d7d31ff8e0d18f760e0be02972bc658f98e23e163890f458071c35f"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/spiderclawHubObservationObservationSignals.ts",
+      "mode": "100644",
+      "bytes": 954,
+      "sha256": "0072195ad8cdd47653f2d803977424f82c3fe24c182d74849681d7d2e0bca4ba"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/spiderclawHubObservationObservationSignalsConnection.ts",
+      "mode": "100644",
+      "bytes": 575,
+      "sha256": "17bfd4d1319a4ee2a24c41f74dd868dd2b37e1e45897f497b4634277984f1312"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/spiderclawHubObservationObservationSignalsDns.ts",
+      "mode": "100644",
+      "bytes": 547,
+      "sha256": "d8c94fc2da4167e18645a28e32e0526ba98242bb70ffa863b1f06ea99265cc5e"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/spiderclawHubObservationObservationSignalsHealth.ts",
+      "mode": "100644",
+      "bytes": 559,
+      "sha256": "e1dd83aed97730df76d2900b616021d2d2f2a4f65ee85bfaf0370e2004adb857"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/spiderclawHubObservationObservationSignalsTls.ts",
+      "mode": "100644",
+      "bytes": 547,
+      "sha256": "80a49039c66650121075d655b27aa1b8a72ab78bd4cd182facbcd3d189160c24"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/spiderclawHubObservationObservationStatus.ts",
+      "mode": "100644",
+      "bytes": 487,
+      "sha256": "55d291440397572232a226325a82d47ced23734830646e2e7a6e63f59144d74e"
     },
     {
       "path": "lib/api-zod/src/generated/types/spiderClawOverwatchCatalog.ts",
@@ -54887,8 +54953,8 @@
     {
       "path": "scripts/offline/production-repository/README.md",
       "mode": "100644",
-      "bytes": 5690,
-      "sha256": "7a0f30675d07abe046d97c172d92c1db21b14950e53b7855bf662b4316aaf40b"
+      "bytes": 6129,
+      "sha256": "e808826b5a1be43b9bdeff52e03b18083a709474a9a1511cb19f372433c90bd7"
     },
     {
       "path": "scripts/offline/production-repository/refresh-source-inventory.mjs",
@@ -56519,8 +56585,8 @@
     {
       "path": "scripts/offline/test-operator-manual.py",
       "mode": "100644",
-      "bytes": 39458,
-      "sha256": "d5ba728eecc682a67d3edfc4dd426a175c2220c153d933528a6efa34caa3b8cf"
+      "bytes": 41475,
+      "sha256": "9893de5001ddd1e59b2d0184e76fe2338acead82b1699aab48334ab1a3ae5ac8"
     },
     {
       "path": "scripts/offline/test-operator-packaging.py",

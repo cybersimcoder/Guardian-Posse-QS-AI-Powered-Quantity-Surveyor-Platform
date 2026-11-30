@@ -10,6 +10,12 @@ manual** reads the assembled HTML; **Download the canonical operator manual**
 retains the same complete document for offline use. The Markdown linked above
 is the controlled assembly source, not a stand-alone export.
 
+The manual's **I-00** records the compared canonical source and unresolved
+implementation differences; documentation reconciliation is not source
+promotion or an installation approval. **I-03a** explains the temporary Mac
+Terminal variables without requiring an `etc` directory or configuration edit.
+Finish archive review and witnessed recovery before attesting migration readiness.
+
 > **Detailed installation reference:** [FULL_HUB_INSTALL.md](FULL_HUB_INSTALL.md),
 > beginning with “Live master: download → installation → startup.”
 > Review and pin the original QS repository's protected `master`, stage a new

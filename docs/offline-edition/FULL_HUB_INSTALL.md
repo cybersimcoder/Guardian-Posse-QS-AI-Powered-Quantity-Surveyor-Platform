@@ -132,6 +132,21 @@ can be reported as apply blockers while the old Hub is still running. Any
 source, custody, ownership or recovery mismatch is a hold, not permission to
 delete a marker, rotate a key or bypass a guard.
 
+#### Preserve role-specific telemetry bindings before migration
+
+Record any existing encoder/decoder-specific `NUCLEUS_TELEMETRY_MIRROR_CONFIG`
+binding, private mirror configuration, journals and Keychain identities before
+cutover. An old launcher's local code edits are not migrated with state. Do not
+regenerate credentials or put private configuration contents in chat or Git.
+
+The compared canonical source supports an explicit opt-in
+`NUCLEUS_TELEMETRY_MIRROR_ROOT`; the current workspace launcher does not. See the
+source-applicability table in **I-00** of the operator manual before applying any
+such setting. Preserve existing binding evidence now; configure a new launcher
+only after its exact implementation, destination, role/identity mapping and
+separate cutover authority have been reviewed. A later start can send telemetry.
+Configuration presence never proves delivery, acknowledgement or retained readback.
+
 During the separately approved maintenance window, quiesce work and use
 [HUB-STOP-UNINSTALL.md](../../scripts/offline/HUB-STOP-UNINSTALL.md) to preview and
 stop only the confirmed old runtime. The reviewed fresh lifecycle tool supports
@@ -157,6 +172,21 @@ PostgreSQL/Ollama or start a second stack. Migration requires old Hub/tray jobs
 fully unloaded and configured ports clear. Do not uninstall the old program.
 
 ### 4. Install once through the normal entry point
+
+First complete the operator manual's **I-00 source-applicability check** and
+**I-03a Mac Terminal coordinates**. A new folder does not establish a fresh Mac.
+Canonical retained-state refusal and workspace dispatch are not yet the same;
+never run plain installation over a configured working Hub or remove markers
+to bypass that distinction. Explicit repair is not migration authorization.
+
+**Full proof verification is required.** Complete **WI-FORMAL-01** in
+[the operator manual](GUARDIAN_POSSE_OPERATIONS_MANUAL.md) before the production
+baseline commands below. `--production-baseline` requires the Isabelle gate
+even without an explicit proof flag. Pre-stage verified native Isabelle2024,
+set `ISABELLE_BIN` to its actual executable, and retain successful four-session
+kernel and SMT results. `--with-isabelle` makes that requirement visible; it
+does not download the toolchain. Source-only audits, SMT-only results and
+skipped sessions cannot substitute for it, including in strict-offline mode.
 
 These are **mutating installation commands**, not dry runs. Online installation
 can provision prerequisites, change schema/configuration and register/start
