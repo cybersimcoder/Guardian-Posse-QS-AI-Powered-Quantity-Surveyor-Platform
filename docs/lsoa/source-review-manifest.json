@@ -29,6 +29,15 @@
     },
     {
       "id": "gp-codec-historical-conflict",
+      "sourceDisposition": "RETIRED_SOURCE_TOMBSTONE",
+      "retirementReview": {
+        "decision": "APPROVED_HISTORICAL_TOMBSTONE",
+        "authority": "Authorized owner approval in the task conversation",
+        "approvalRecord": "docs/lsoa/source-review.md#historical-source-retirement",
+        "reason": "Historical conflicting source is absent from workspace HEAD; retain inventory provenance without restoring its contents.",
+        "bytesAvailable": false,
+        "scope": "Inventory retirement only; no source admission, hash refresh or installer-reference reapproval."
+      },
       "domain": "gp-software",
       "title": "Guardian Posse Codec Position Statement",
       "documentPath": "docs/nucleus-codec-position.md",
