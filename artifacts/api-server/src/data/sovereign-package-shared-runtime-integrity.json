@@ -12,32 +12,32 @@
   "artifacts": [
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/cmmc-scorecard-pdf-CawjcVAy.js",
-      "sha256": "4a6b7bf0f35f6d2b39a2d63ab8117487e1d0cd105f6dc1ed465e56f6bf9381b9",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/cmmc-scorecard-pdf-DzrFWSU9.js",
+      "sha256": "194d47880416be9c3988a4d5901ee338a1115c8ebd0bc791e32cd59e1a0e92da",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-D77XxIBU.js",
-      "sha256": "58a52edf8b69b260b0a927a4bfec51519faab253101981b844a3ed98b7d1a84d",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-86rMuRdj.js",
+      "sha256": "a2317213a24d42d777c86e552878dc8e16fb2fc85ca57c27ded5d884a17f2cc6",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-D9xBS2-v.css",
-      "sha256": "91603958b0b2b4e19df2c8d026c3d1ed80a6af8eb02f15611aafba6e375fa8d0",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-wETe__QR.css",
+      "sha256": "b1cd4aaffa8e17dee0e90511fcf3c57b32347b691cff58227d3368c5824210fb",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/react-pdf.browser-DUWQLez9.js",
-      "sha256": "1911cb65759cb85daa2b88f935dd95ad8a7cff23c8306ede129a002658a98e00",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/react-pdf.browser-B6CB3bFN.js",
+      "sha256": "fbf93518f7848283c253ef956378ee7ffdb46dfcdb648458e749e07042853fa8",
       "signature": {
         "status": "unsigned"
       }
@@ -59,9 +59,17 @@
       }
     },
     {
+      "kind": "web-bundle",
+      "path": "artifacts/ai-governance-evidence/dist/public/images/jacob-wave.webp",
+      "sha256": "d4217896015f73190643b28628f5fd2aedd4c3ab12b83ac5a26fce515ef2da90",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
       "kind": "web-entrypoint",
       "path": "artifacts/ai-governance-evidence/dist/public/index.html",
-      "sha256": "84eccb599d80f6aac85ac597f9df6cf8bb0d52e14ab665ef77090a7264ff95b2",
+      "sha256": "c8475447c6ab23357152037c4a1f21cf0a67fc10c5b009e5c94475f8c2ca8ad2",
       "signature": {
         "status": "unsigned"
       }
@@ -93,7 +101,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/build-inputs.sha256",
-      "sha256": "d14bb0d38b66141b99e80d49822abe7dcdb33b359d2c51d5413e881aa965f5f5",
+      "sha256": "d412c95831a3af94c482ba6d586f57245d305d10f366af545000394328b71f4e",
       "signature": {
         "status": "unsigned"
       }
@@ -244,14 +252,6 @@
     },
     {
       "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-5IFQNUHJ.mjs",
-      "sha256": "bc7bb6dd51254348120688f7cf9359689c85d90b2d191a17f66ec3ea3ddb86b6",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-5IH5KRZ7.mjs",
       "sha256": "c32d3655c3e9669422c61606a73a45b1553a38295675302aca55328ef7930d71",
       "signature": {
@@ -302,6 +302,14 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-6L6DGYA6.mjs",
       "sha256": "aebba2bcd469be0f92f49c61d5f255e7e47508ef9dd13050c1c91aa174c81b8b",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-6OASVH64.mjs",
+      "sha256": "74ba673ad84edef6dec4e0f23fc29a03249b5e83c222c2c85d8f34d916b806fb",
       "signature": {
         "status": "unsigned"
       }
@@ -380,6 +388,14 @@
     },
     {
       "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-B4O3Z5EI.mjs",
+      "sha256": "0258bda6afde0591ab005fc12c11b7891303a7ea285970a7e3224bece0550590",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-BRKIGI7J.mjs",
       "sha256": "c9317cec10fb5f4d9863f5b4882443211baf604c8ab013974e25b0bba117d666",
       "signature": {
@@ -412,16 +428,16 @@
     },
     {
       "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-CYQZB23V.mjs",
-      "sha256": "450b5827084ca4de5656fb29bc1f1975173b1b6685c75e3759c89d9350dfd975",
+      "path": "artifacts/api-server/dist/chunk-COXLAVL5.mjs",
+      "sha256": "76e6554b00375a47835ca77c824c3853f1f63bbcb081819ddc710188adbaca7c",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-D7X4XCYP.mjs",
-      "sha256": "0aecd235bf7380097e8ff23acaabc4981a6cf5d2f75267802591d83e15a2e0c8",
+      "path": "artifacts/api-server/dist/chunk-CYQZB23V.mjs",
+      "sha256": "450b5827084ca4de5656fb29bc1f1975173b1b6685c75e3759c89d9350dfd975",
       "signature": {
         "status": "unsigned"
       }
@@ -470,6 +486,14 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-EG4RGF32.mjs",
       "sha256": "aff330fd6c365df67c57d9cb8b848927843ecb3df9ddb81b29ebda50d3e8d322",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-EI7PSCLX.mjs",
+      "sha256": "ee142d352a4593018846ee7b9dda54be0631e9f28e664dd6e18e33e985895146",
       "signature": {
         "status": "unsigned"
       }
@@ -580,22 +604,6 @@
     },
     {
       "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-ICASVWBP.mjs",
-      "sha256": "24ef5eee71f752246dec7507cfab64577dab966f410d84155104f00a2b2325f2",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-ICYCCNG7.mjs",
-      "sha256": "914ce4184edc7b5b0f04fbb845d931f3db995465a7257b9638cf0563ef0d5dd0",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-ILAKY3YZ.mjs",
       "sha256": "ce1ec28df3af4836487cd61867639c3915c6fd737b08b1e9cd660964aa013b73",
       "signature": {
@@ -700,6 +708,14 @@
     },
     {
       "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-LBAZVRTQ.mjs",
+      "sha256": "661403946b92f76260805a50101632058451f708234262d1a226dbfec1f7b8e0",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-LGZNGBAR.mjs",
       "sha256": "2186bb3739e5304ece07ee33a532646771ff3e81ec022e0343922fb988122ebe",
       "signature": {
@@ -788,6 +804,22 @@
     },
     {
       "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-O3Y2BIKQ.mjs",
+      "sha256": "5e788a52f57a57de7e382ea1bceb394c99bf71c0177dd5bfba8526febf4b8ce6",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-OF63ZIKX.mjs",
+      "sha256": "c0c3f4cf6b7399704029757d810f265c4c098da00f37823d693f397a5864863b",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-PC7OKPB3.mjs",
       "sha256": "2a3288c66ae2aaf0d4a1abf5178c73a5944f5aed811bfac7816b5cab34fb9d01",
       "signature": {
@@ -812,6 +844,14 @@
     },
     {
       "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-PMCVEB2Q.mjs",
+      "sha256": "6eb7ec8abcbff3ac8dd7153b4b52da4f44a735deac77f5543acccba68bb1b715",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-PUMONLKQ.mjs",
       "sha256": "03deaf205af2cee50b47451f10182fb25c21ece90d5c267359877923394fcc81",
       "signature": {
@@ -828,14 +868,6 @@
     },
     {
       "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-QCZ3HX6U.mjs",
-      "sha256": "f0cf8b079cddec52db1caad8d32ebbf4dede042cdd48765748cbbb84186067ab",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-QFYUE4UT.mjs",
       "sha256": "61eb5b9360a295792b7ce38085f9a242c0aa164d59b8a6ad27b82a27a6719101",
       "signature": {
@@ -846,14 +878,6 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-QIE26JLS.mjs",
       "sha256": "39a7323ac35aefd1a81ca6f3fd76fb71847ac3f98c91cce4793ca15084e0d6ba",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-QKCBFMA7.mjs",
-      "sha256": "5b09e6a51b563c60189c85d32ed1408dfbc856ea7a869ddb451ad3780bf7360d",
       "signature": {
         "status": "unsigned"
       }
@@ -1108,14 +1132,6 @@
     },
     {
       "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-WAHQHLBP.mjs",
-      "sha256": "f7e0bbb4cdae2a118dc998e6aaf0e9c2c967d1bf1143ce4d7ff38da1816f1a13",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-WHYV7RGC.mjs",
       "sha256": "41fa668ff16d26b223a7486c2dbbe783fc3efb7ce515a502dc264782988aff51",
       "signature": {
@@ -1174,14 +1190,6 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-X7GXWYAK.mjs",
       "sha256": "9209f8c2565be2781172a7ee69f3fee046c249d1bb3f11241c57f97bf66de869",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-XKLVX5RD.mjs",
-      "sha256": "8e971bf90625d327cb4754d47b98e67724efb46bf3daa35937854941d2c58978",
       "signature": {
         "status": "unsigned"
       }
@@ -1389,7 +1397,7 @@
     {
       "kind": "api-bootstrap",
       "path": "artifacts/api-server/dist/index.mjs",
-      "sha256": "400c04f8fdab40d1830ff0ab42986852fb5281a6ccf89cf0e3a518be2df1b1dc",
+      "sha256": "47845f836d9bb8d69b11a5eec04409d7e755e1ee943ab82b19e078174cce8fe1",
       "signature": {
         "status": "unsigned"
       }

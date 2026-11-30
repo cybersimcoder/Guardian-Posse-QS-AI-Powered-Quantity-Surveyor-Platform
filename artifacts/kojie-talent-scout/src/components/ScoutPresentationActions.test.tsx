@@ -7,7 +7,7 @@ vi.mock("@/lib/scoutPresentation", () => ({
   scoutPrintHtml: vi.fn(() => "<html>Saved scout</html>"),
 }));
 vi.mock("@/lib/recruitingApi", () => ({
-  API_BASE: "/api-server", recruitingHeaders: () => ({ Authorization: "Bearer fixture" }),
+  API_BASE: "", recruitingHeaders: () => ({ Authorization: "Bearer fixture" }),
 }));
 vi.mock("wouter", () => ({ Link: ({ href, children }: any) => <a href={href}>{children}</a> }));
 beforeEach(() => {
@@ -45,7 +45,7 @@ describe("scout presentation controls", () => {
     fireEvent.click(screen.getByText("Import scout snapshot"));
     await screen.findByText("Open presentation pack");
     const [url, init] = fetchMock.mock.calls[2];
-    expect(url).toBe("/api-server/api/recruiting/candidate-packs/9");
+    expect(url).toBe("/api/recruiting/candidate-packs/9");
     expect(init.method).toBe("PUT");
     expect(JSON.parse(init.body)).toEqual({ description: "Existing client notes\n\nSCOUT SNAPSHOT — Saved",
       expected_description: "Existing client notes" });

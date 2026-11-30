@@ -13,14 +13,10 @@
 // page was effectively looking at an empty guest workspace while their real
 // data lived under the email-keyed tenant.
 
-// See artifacts/kojie-talent-scout/src/lib/api.ts for the full explanation of
-// why this base differs between dev and prod. TL;DR: in dev the workspace
-// proxy strips `/api-server/*`; in prod the api-server is the root service
-// and `/api-server/*` falls through to a SPA static handler returning HTML.
-const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
-export const API_BASE = (import.meta as any).env?.PROD
-  ? ""
-  : BASE.replace("/talent-scout", "/api-server");
+// Callers of this helper already include /api/ in their endpoint paths.
+// Keep them same-origin in preview, production and installed Hub workspaces:
+// /api is the registered API mount, not a child of the frontend's BASE_URL.
+export const API_BASE = "";
 
 const SESSION_KEY = "ts_recruiting_session";
 
