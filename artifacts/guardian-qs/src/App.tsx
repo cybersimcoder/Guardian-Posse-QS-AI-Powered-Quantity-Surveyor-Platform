@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { JacobIdentity } from "@workspace/brand-tokens/JacobIdentity";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
@@ -538,7 +539,9 @@ function AuthShell({
     <div data-testid="auth-shell-default" className="gp-forest-stage evidence-brand relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden">
 
       <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-3 text-center">
-        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-16 h-16 object-contain" />
+        {jacob
+          ? <JacobIdentity size={64} className="rounded-xl" data-testid="img-auth-jacob-identity" />
+          : <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-16 h-16 object-contain" />}
         <span data-testid="text-auth-brand" className="font-bold text-2xl tracking-tight text-white">{jacob ? "Jacob · Guardian Posse™" : "Guardian Posse™"}</span>
         <span className="gp-forest-gold inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest">
           Secure sign-in · {jacob ? "Jacob workspace" : "Guardian QS workspace"}

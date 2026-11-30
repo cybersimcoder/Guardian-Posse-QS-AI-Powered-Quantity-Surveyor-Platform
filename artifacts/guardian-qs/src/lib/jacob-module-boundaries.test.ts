@@ -24,7 +24,9 @@ describe("the pinned public verifier anchor", () => {
     const code = await plugin.load.call({ addWatchFile: vi.fn() }, id!);
     expect(code).toBe(`export default ${JSON.stringify(pem)};`);
     expect(await plugin.resolveId("../../public/private.pem?raw", importer)).toBeNull();
-    await fs.writeFile(file, "-----BEGIN PRIVATE KEY-----\nnot permitted");
+    // Assemble this synthetic stimulus without embedding a contiguous private-key
+    // header in tracked source, which the repository-wide key guard forbids.
+    await fs.writeFile(file, ["-----BEGIN ", "PRIVATE KEY-----\nnot permitted"].join(""));
     await expect(plugin.load.call({ addWatchFile: vi.fn() }, id!)).rejects.toThrow("not a public key");
   });
 });

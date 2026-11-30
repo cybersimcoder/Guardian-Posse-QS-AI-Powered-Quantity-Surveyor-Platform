@@ -43,9 +43,11 @@ until ready; do
       prepared=1
       echo "[validation-builds] Preparing matching development builds; no release signatures or device effects."
       pnpm --filter @guardian-posse/nucleus-sdk run build
+      # Grid's export producer updates canonical shared source/public bytes.
+      # Run it before any frontend that fingerprints the unified library tree.
+      PORT=8081 BASE_PATH=/guardianposse-grid/ pnpm --filter @workspace/guardianposse-grid run build
       PORT=5000 BASE_PATH=/ai-governance-evidence/ pnpm --filter @workspace/ai-governance-evidence run build
       PORT=5000 BASE_PATH=/ pnpm --filter @workspace/guardian-qs run build
-      PORT=8081 BASE_PATH=/guardianposse-grid/ pnpm --filter @workspace/guardianposse-grid run build
       pnpm --filter @workspace/api-server run enclave:sbom
       pnpm --filter @workspace/api-server run build
       pnpm run sovereign:integrity

@@ -489,12 +489,13 @@ pnpm --filter db push-force
 # certifying whichever outputs happen to be left from an earlier checkout.
 pnpm --fail-if-no-match --filter @workspace/api-server run enclave:sbom
 pnpm --fail-if-no-match --filter @guardian-posse/nucleus-sdk run build
+# Export shared Grid inputs before compiling their unified frontend consumers.
+BASE_PATH=/guardianposse-grid/ PORT=8081 pnpm --filter @workspace/guardianposse-grid run build
 BASE_PATH=/ai-governance-evidence/ pnpm --fail-if-no-match --filter @workspace/ai-governance-evidence run build
 # The Pi archive packages both SPAs and refuses stale/missing builds. The Grid
 # build generates its exports before capturing provenance. Use the Pi bases.
 # These are workspace build outputs, not installation or activation on a Pi.
 BASE_PATH=/ pnpm --filter @workspace/guardian-qs run build
-BASE_PATH=/guardianposse-grid/ PORT=8081 pnpm --filter @workspace/guardianposse-grid run build
 # Build the API only after shared build inputs have settled. It also refreshes
 # verifier assets under the existing verifier signing policy.
 pnpm --fail-if-no-match --filter @workspace/api-server run build

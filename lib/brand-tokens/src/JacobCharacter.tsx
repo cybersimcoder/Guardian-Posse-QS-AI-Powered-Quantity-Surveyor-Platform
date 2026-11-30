@@ -1,11 +1,10 @@
-import introduceSrc from "./assets/jacob-introduce.webp";
-import waveSrc from "./assets/jacob-wave.webp";
+import workwearSrc from "./assets/jacob-workwear.webp";
 
 export type JacobPose = "introduce" | "wave";
 
 const SOURCES: Record<JacobPose, { src: string; w: number; h: number }> = {
-  introduce: { src: introduceSrc, w: 451, h: 766 },
-  wave: { src: waveSrc, w: 294, h: 544 },
+  introduce: { src: workwearSrc, w: 478, h: 845 },
+  wave: { src: workwearSrc, w: 478, h: 845 },
 };
 
 const CSS = `
@@ -44,8 +43,8 @@ export function JacobCharacter({
 }: JacobCharacterProps) {
   const s = SOURCES[pose];
   const label = alt ?? (pose === "wave"
-    ? "Jacob, the Guardian Posse desktop companion, waving hello"
-    : "Jacob, the Guardian Posse desktop companion, gesturing as he introduces himself");
+    ? "Jacob, the Guardian Posse desktop companion, in yellow-and-navy workwear, greeting you"
+    : "Jacob, the Guardian Posse desktop companion, in yellow-and-navy workwear, introducing himself");
   return (
     <span className={`jacob-char ${className ?? ""}`} style={{ width: size, maxWidth: "100%" }} data-animate={animate ? "true" : "false"} data-testid={testId ?? `img-jacob-${pose}`}>
       <style>{CSS}</style>

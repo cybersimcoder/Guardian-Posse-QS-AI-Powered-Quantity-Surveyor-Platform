@@ -103,7 +103,14 @@ describe("SovereignPi commissioning contract", () => {
     const source = await import("node:fs/promises").then((fs) => fs.readFile(
       new URL("./pi-commissioning.ts", import.meta.url), "utf8",
     ));
-    expect(source).toMatch(/router\.use\(requireAuth,\s*requireAdmin\)/);
+    const guard = /router\.use\("\/pi-commissioning",\s*requireAuth,\s*requireAdmin\)/.exec(source);
+    expect(guard).not.toBeNull();
+    const endpoints = [...source.matchAll(/router\.(?:get|post|put|patch|delete)\(\s*["']([^"']+)["']/g)];
+    expect(endpoints.length).toBeGreaterThan(0);
+    for (const endpoint of endpoints) {
+      expect(endpoint[1]).toMatch(/^\/pi-commissioning(?:\/|$)/);
+      expect(guard?.index).toBeLessThan(endpoint.index);
+    }
     expect(source).toContain('router.get("/pi-commissioning/report"');
     expect(source).toContain('router.post("/pi-commissioning/health-sweep"');
   });

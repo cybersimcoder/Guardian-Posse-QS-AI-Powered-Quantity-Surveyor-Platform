@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { ChevronDown, Menu, X } from "lucide-react";
+import { JacobIdentity } from "@workspace/brand-tokens/JacobIdentity";
 import { JACOB_AREAS } from "./areas";
 import "./jacob-shell.css";
 
@@ -59,12 +60,12 @@ export function JacobWorkspaceShell({ children, currentPath, accountLabel, onSig
             {drawer ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
             <span className="jws-sr">{drawer ? "Close navigation" : "Open navigation"}</span>
           </button>
-          <Link href="/jacob" className="jws-brand" data-testid="link-jacob-home"><span className="jws-brand__mark" aria-hidden="true">J</span>Jacob</Link>
+          <Link href="/jacob" className="jws-brand" data-testid="link-jacob-home"><JacobIdentity size="2.5rem" className="jws-brand__mark" data-testid="img-jacob-identity-bar" /><span>Jacob</span></Link>
         </header>
 
         <nav id="jws-rail" className="jws-rail" aria-label="Jacob workspace">
           <Link href="/jacob" className="jws-brand jws-brand--rail" data-testid="link-jacob-home-rail">
-            <span className="jws-brand__mark" aria-hidden="true">J</span>
+            <JacobIdentity size="2.5rem" className="jws-brand__mark" data-testid="img-jacob-identity-rail" />
             <span><strong>Jacob</strong><small>Guardian Posse workspace</small></span>
           </Link>
           <div className="jws-areas">

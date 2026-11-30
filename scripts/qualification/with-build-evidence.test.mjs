@@ -45,9 +45,9 @@ test("missing evidence is prepared in producer order before the original check",
   assert.deepEqual(await h.run(), { code: 0 });
   assert.deepEqual(h.commands(), [
     "--filter @guardian-posse/nucleus-sdk run build",
+    "--filter @workspace/guardianposse-grid run build",
     "--filter @workspace/ai-governance-evidence run build",
     "--filter @workspace/guardian-qs run build",
-    "--filter @workspace/guardianposse-grid run build",
     "--filter @workspace/api-server run enclave:sbom",
     "--filter @workspace/api-server run build",
     "run sovereign:integrity", "run sovereign:integrity:check",

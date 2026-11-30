@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
 import { render, cleanup, screen, fireEvent, within } from "@testing-library/react";
-import { TEAM } from "../../../../guardianposse-grid/src/data/team";
+import { TEAM } from "../../../../jacob-guardianposse-grid/src/data/team";
 
 vi.mock("wouter", () => ({
   Link: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a>,

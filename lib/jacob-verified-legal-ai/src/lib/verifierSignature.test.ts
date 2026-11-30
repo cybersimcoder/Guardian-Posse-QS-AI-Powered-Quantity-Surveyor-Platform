@@ -27,7 +27,7 @@ import type { VerifierHash, VerifierHashesSignature } from "@/lib/api";
 
 // The server's canonical message builder — the single source of truth the
 // browser mirror must match byte-for-byte.
-import { buildVerifierHashesSigningMessage as buildServerMessage } from "../../../api-server/src/services/legalVerifyVerifierSigning";
+import { buildVerifierHashesSigningMessage as buildServerMessage } from "../../../../artifacts/api-server/src/services/legalVerifyVerifierSigning";
 
 // The committed signature + public key + the real verifier sha256s the signature
 // actually covers. These are the version-controlled anchor the browser trusts.
@@ -36,11 +36,11 @@ import {
   VERIFIER_HASHES_KEY_ID,
   VERIFIER_HASHES_SIGNATURE_B64,
   VERIFIER_SIGNATURE_ALGORITHM,
-} from "../../../api-server/src/services/legalVerifyVerifierSignature.generated";
+} from "../../../../artifacts/api-server/src/services/legalVerifyVerifierSignature.generated";
 import {
   VERIFY_BUNDLE_HTML_SHA256,
   VERIFY_BUNDLE_MJS_SHA256,
-} from "../../../api-server/src/services/legalVerifyVerifierAssets.generated";
+} from "../../../../artifacts/api-server/src/services/legalVerifyVerifierAssets.generated";
 
 const DRIFT =
   "Browser signing-message mirror (verifierSignature.ts) has drifted from the " +

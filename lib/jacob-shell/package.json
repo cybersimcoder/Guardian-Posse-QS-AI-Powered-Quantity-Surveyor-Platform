@@ -4,9 +4,18 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./src/index.ts" },
-    "./areas": { "types": "./dist/areas.d.ts", "default": "./src/areas.ts" },
-    "./context": { "types": "./dist/context.d.ts", "default": "./src/context.tsx" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./src/index.ts"
+    },
+    "./areas": {
+      "types": "./dist/areas.d.ts",
+      "default": "./src/areas.ts"
+    },
+    "./context": {
+      "types": "./dist/context.d.ts",
+      "default": "./src/context.tsx"
+    },
     "./routes": "./src/generated/routes.json"
   },
   "peerDependencies": {
@@ -14,6 +23,7 @@
     "react-dom": "^19.1.0"
   },
   "dependencies": {
+    "@workspace/brand-tokens": "workspace:*",
     "lucide-react": "catalog:",
     "wouter": "catalog:"
   },

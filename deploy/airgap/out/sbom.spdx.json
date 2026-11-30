@@ -3,13 +3,13 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "verification-enclave-source-sbom",
-  "documentNamespace": "urn:kojie:sbom:source:1796053757138",
+  "documentNamespace": "urn:kojie:sbom:source:1796070246541",
   "creationInfo": {
-    "created": "2026-11-30T15:49:17.138Z",
+    "created": "2026-11-30T20:24:06.541Z",
     "creators": [
       "Tool: enclave-source-sbom"
     ],
-    "comment": "SOURCE / dependency SBOM generated from the repo + node_modules. Scope: workspace packages and their direct runtime dependencies; not full transitive or native ABI closure. SOURCE_INPUT_SHA256=112bd0fbe4ede7e0273f1a53d263b33f52840f5e7c08016915d7f93540a0b201. NOT the built-image SBOM — the authoritative production SBOM is produced by deploy/airgap/build-airgap.sh (syft over the Docker image)."
+    "comment": "SOURCE / dependency SBOM generated from the repo + node_modules. Scope: workspace packages and their direct runtime dependencies; not full transitive or native ABI closure. SOURCE_INPUT_SHA256=84f030453d1d8c2341e3ef438d4a8b0b04e1eed353b9337ea98acf64251d84a8. NOT the built-image SBOM — the authoritative production SBOM is produced by deploy/airgap/build-airgap.sh (syft over the Docker image)."
   },
   "packages": [
     {
@@ -365,6 +365,46 @@
       "comment": "installed (node_modules)"
     },
     {
+      "SPDXID": "SPDXRef-Package--replit-vite-plugin-cartographer-0.5.0",
+      "name": "@replit/vite-plugin-cartographer",
+      "versionInfo": "0.5.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--replit-vite-plugin-dev-banner-0.1.2",
+      "name": "@replit/vite-plugin-dev-banner",
+      "versionInfo": "0.1.2",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--replit-vite-plugin-runtime-error-modal-0.0.6",
+      "name": "@replit/vite-plugin-runtime-error-modal",
+      "versionInfo": "0.0.6",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--tailwindcss-typography-0.5.19",
+      "name": "@tailwindcss/typography",
+      "versionInfo": "0.5.19",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--tailwindcss-vite-4.2.1",
+      "name": "@tailwindcss/vite",
+      "versionInfo": "4.2.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
       "SPDXID": "SPDXRef-Package--tanstack-react-query-5.90.21",
       "name": "@tanstack/react-query",
       "versionInfo": "5.90.21",
@@ -381,6 +421,38 @@
       "comment": "installed (node_modules)"
     },
     {
+      "SPDXID": "SPDXRef-Package--testing-library-dom-10.4.1",
+      "name": "@testing-library/dom",
+      "versionInfo": "10.4.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--testing-library-jest-dom-6.9.1",
+      "name": "@testing-library/jest-dom",
+      "versionInfo": "6.9.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--testing-library-jest-dom-7.0.1",
+      "name": "@testing-library/jest-dom",
+      "versionInfo": "7.0.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--testing-library-react-16.3.2",
+      "name": "@testing-library/react",
+      "versionInfo": "16.3.2",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
       "SPDXID": "SPDXRef-Package--types-d3-7.4.3",
       "name": "@types/d3",
       "versionInfo": "7.4.3",
@@ -392,6 +464,14 @@
       "SPDXID": "SPDXRef-Package--types-multer-2.2.0",
       "name": "@types/multer",
       "versionInfo": "2.2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--types-node-25.3.5",
+      "name": "@types/node",
+      "versionInfo": "25.3.5",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "installed (node_modules)"
@@ -421,8 +501,32 @@
       "comment": "installed (node_modules)"
     },
     {
+      "SPDXID": "SPDXRef-Package--types-react-19.2.14",
+      "name": "@types/react",
+      "versionInfo": "19.2.14",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--types-react-dom-19.2.3",
+      "name": "@types/react-dom",
+      "versionInfo": "19.2.3",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
       "SPDXID": "SPDXRef-Package--typescript-eslint-parser-8.62.1",
       "name": "@typescript-eslint/parser",
+      "versionInfo": "8.62.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--typescript-eslint-utils-8.62.1",
+      "name": "@typescript-eslint/utils",
       "versionInfo": "8.62.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -456,6 +560,30 @@
       "SPDXID": "SPDXRef-Package--uppy-react-5.2.0",
       "name": "@uppy/react",
       "versionInfo": "5.2.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--vitejs-plugin-react-5.1.4",
+      "name": "@vitejs/plugin-react",
+      "versionInfo": "5.1.4",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--vitest-coverage-v8-4.1.12",
+      "name": "@vitest/coverage-v8",
+      "versionInfo": "4.1.12",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--vitest-ui-4.1.12",
+      "name": "@vitest/ui",
+      "versionInfo": "4.1.12",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "installed (node_modules)"
@@ -616,6 +744,94 @@
       "SPDXID": "SPDXRef-Package--workspace-integrations-openai-ai-server-0.0.0",
       "name": "@workspace/integrations-openai-ai-server",
       "versionInfo": "0.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-jacob-ai-governance-evidence-0.1.0",
+      "name": "@workspace/jacob-ai-governance-evidence",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-jacob-autospec-0.1.0",
+      "name": "@workspace/jacob-autospec",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-jacob-forward-plan-engine-0.1.0",
+      "name": "@workspace/jacob-forward-plan-engine",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-jacob-guardian-crm-0.1.0",
+      "name": "@workspace/jacob-guardian-crm",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-jacob-guardianposse-grid-0.1.0",
+      "name": "@workspace/jacob-guardianposse-grid",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-jacob-kojie-talent-scout-0.1.0",
+      "name": "@workspace/jacob-kojie-talent-scout",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-jacob-kojie-tools-0.1.0",
+      "name": "@workspace/jacob-kojie-tools",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-jacob-lsoa-desktop-agent-0.1.0",
+      "name": "@workspace/jacob-lsoa-desktop-agent",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-jacob-shell-0.1.0",
+      "name": "@workspace/jacob-shell",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-jacob-sovereign-wl-composer-0.1.0",
+      "name": "@workspace/jacob-sovereign-wl-composer",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-jacob-verified-legal-ai-0.1.0",
+      "name": "@workspace/jacob-verified-legal-ai",
+      "versionInfo": "0.1.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "workspace package"
@@ -808,6 +1024,22 @@
       "SPDXID": "SPDXRef-Package-embla-carousel-react-8.6.0",
       "name": "embla-carousel-react",
       "versionInfo": "8.6.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-esbuild-0.28.2",
+      "name": "esbuild",
+      "versionInfo": "0.28.2",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-eslint-9.39.4",
+      "name": "eslint",
+      "versionInfo": "9.39.4",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "installed (node_modules)"
@@ -1245,6 +1477,22 @@
       "comment": "installed (node_modules)"
     },
     {
+      "SPDXID": "SPDXRef-Package-tailwindcss-4.2.1",
+      "name": "tailwindcss",
+      "versionInfo": "4.2.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tsx-4.21.0",
+      "name": "tsx",
+      "versionInfo": "4.21.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
       "SPDXID": "SPDXRef-Package-tw-animate-css-1.4.0",
       "name": "tw-animate-css",
       "versionInfo": "1.4.0",
@@ -1264,6 +1512,22 @@
       "SPDXID": "SPDXRef-Package-vaul-1.1.2",
       "name": "vaul",
       "versionInfo": "1.1.2",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-vite-7.3.7",
+      "name": "vite",
+      "versionInfo": "7.3.7",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "installed (node_modules)"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-vitest-4.1.12",
+      "name": "vitest",
+      "versionInfo": "4.1.12",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "installed (node_modules)"

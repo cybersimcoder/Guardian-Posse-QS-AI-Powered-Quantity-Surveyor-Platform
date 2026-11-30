@@ -27,3 +27,24 @@ and its configured redirect to finish.
 transient null states, and reset dormant credentials on a different verified
 session without interrupting first sign-in or sign-out. Do not infer native
 identity compatibility from hosted-session testing.
+
+Compatibility source symlinks do not preserve the apparent directory for
+relative imports inside a relocated module.
+
+**Why:** Node and Vite resolved the canonical source location; legacy feature
+suites then failed on sibling test imports even though the unified frontend
+built successfully.
+
+**How to apply:** Review cross-module relative imports against their real source
+locations and run the retained feature suites, including standalone Node tests.
+A production build does not exercise test-only imports.
+
+Run the Grid export producer before the unified frontend consumers.
+
+**Why:** Grid exports update canonical shared source/public bytes, including
+generation metadata. Running that producer after Jacob compiled immediately
+invalidated Jacob's exact-input build provenance.
+
+**How to apply:** Keep producer-before-consumer order in both release and
+validation preparation. Preserve the byte-hash guard; do not exclude changing
+inputs or refresh historical acceptance pins to conceal a stale build.

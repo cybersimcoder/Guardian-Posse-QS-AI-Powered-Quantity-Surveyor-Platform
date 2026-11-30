@@ -82,6 +82,12 @@ was not bypassed.
 
 ## Remaining qualification and limits
 
+The later character-identity update is documented in
+`docs/qualification/jacob-character-assets.md`. Its new artwork is source- and
+component-checked, not covered by the earlier combined-build result above.
+Rebuild the unified frontend from the final source candidate before desktop
+packaging; do not reuse a prior exact-byte acceptance record.
+
 1. The AI-dependent New Project modal was not run end-to-end because no AI
    call was authorized for this test. The retained project fixture used the
    real project API instead. No paid AI action was invoked.
