@@ -6052,3 +6052,17 @@ mtime_ms = 1795998041332
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/497a22bf-02b3-4842-b75e-5a4c4c2bfa80/762605a7-55ca-4ee6-8b27-e99973f3b5c9"
 storage_version_token = "1795998064824956"
 content_type = "text/html"
+
+[[outputs]]
+id = "AKKmK_ZTBvpFu8ycIkUQn"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-recovery-evidence-metadata.html"
+type = "html"
+title = "Jacob Hub — recovery evidence metadata"
+description = "Read-only recovery inspection: two known recovery locations, sanitized backup receipt metadata and file attributes. No database connection, dump contents, backup creation, restoration or service changes."
+logical_id = "97c5cb53-af70-4ef7-b83d-902037387ec3"
+content_hash = "sha256:6fa8c4a75a9d154597a4e6ad442eb6043de7b0bae433b5abae1179b36c034719"
+size = 14046
+mtime_ms = 1795998481680
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/97c5cb53-af70-4ef7-b83d-902037387ec3/25273219-c662-44be-98ab-3f6c0c2e6974"
+storage_version_token = "1795998513251271"
+content_type = "text/html"
