@@ -40,13 +40,15 @@ import { RecruitingClient, runRecruitingTask } from "./recruiting";
 import { NucleusIngress } from "./nucleus-ingress";
 import { normalizeHubApiUrl, hubRegistrationError } from "./hub-connection";
 import { openHubDashboard } from "./hub-dashboard";
+import { SpiderClawDashboard } from "./spiderclaw-dashboard";
+import { readSpiderClawObservation } from "./spiderclaw-observation";
 import { buildSubjectMessages, cmmcAnswerWarnings, isCmmcAssessmentContext, retrieveSubjectSources } from "./subject-grounding";
 import { modelDisplayName, modelFingerprintSentence } from "./model-display";
 import { listLocalModels, checkLocalManifest, normalizeDigest, type InstalledModel, type ModelScope } from "./local-model";
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
-const DEFAULT_MODEL = "llama3.2";
+const DEFAULT_MODEL = "llama3.1:8b";
 const DEFAULT_HUB_URL = "";
 const REQUEST_TIMEOUT_MS = 10_000;
 const CHAT_TIMEOUT_MS = 5 * 60 * 1000;
@@ -61,6 +63,7 @@ type Config = {
   hubEnabled: boolean;
   hubDashboardUrl: string;
   spiderClawNodeCredential?: string;
+  spiderClawObservationReadToken?: string;
 };
 
 type AgentState = {
@@ -154,6 +157,7 @@ type ReceiptVerification = {
 };
 
 let mainWindow: BrowserWindow | null = null;
+const spiderClawDashboard = new SpiderClawDashboard();
 let receiptWriteQueue: Promise<void> = Promise.resolve();
 const receiptChainQueue = new SerialReceiptQueue();
 const skills = createNativeSkillGovernance(() => paths().root);
@@ -268,6 +272,7 @@ async function readConfig(): Promise<Config> {
     hubEnabled: values.GP_HUB_ENABLED === "true",
     hubDashboardUrl: values.GP_HUB_DASHBOARD_URL || "",
     spiderClawNodeCredential: values.SPIDERCLAW_NODE_CREDENTIAL,
+    spiderClawObservationReadToken: values.SPIDERCLAW_OBSERVATION_READ_TOKEN,
   };
 }
 
@@ -1096,6 +1101,41 @@ async function enrollSpiderClaw(payload: unknown) {
 }
 
 function installIpcHandlers(): void {
+  ipcMain.handle("agent:overwatch:spiderclaw-open", async (event, ...args: unknown[]) => {
+    const parent = mainWindow;
+    if (!parent || args.length || !spiderClawDashboard.acceptsMain(event, parent)) {
+      throw new Error("Only Jacob's packaged main document can open the SpiderClaw dashboard.");
+    }
+    await spiderClawDashboard.open(parent);
+  });
+  let spiderClawReadInProgress = false;
+  const readLatest = skills.govern("agent:overwatch:spiderclaw-latest", async (event) => {
+    if (event.sender.isDestroyed()) throw new Error("The requesting window was closed.");
+    if (spiderClawReadInProgress) throw new Error("A SpiderClaw read is already running.");
+    spiderClawReadInProgress = true;
+    try {
+      const generation = hubConfigGeneration.snapshot();
+      const config = await readConfig();
+      if (!config.hubEnabled) return { kind: "not-configured" };
+      const base = normalizeHubApiUrl(config.hubUrl);
+      const result = await readSpiderClawObservation(base, config.spiderClawObservationReadToken);
+      const latest = await readConfig();
+      if (!hubConfigGeneration.isCurrent(generation) || !latest.hubEnabled
+        || normalizeHubApiUrl(latest.hubUrl) !== base
+        || latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken) {
+        throw new Error("SpiderClaw settings changed during the read.");
+      }
+      return result;
+    } finally {
+      spiderClawReadInProgress = false;
+    }
+  });
+  ipcMain.handle("agent:overwatch:spiderclaw-latest", (event, ...args: unknown[]) => {
+    if (args.length || !spiderClawDashboard.acceptsReader(event, mainWindow)) {
+      throw new Error("Only Jacob and the packaged SpiderClaw dashboard can read this observation.");
+    }
+    return readLatest(event);
+  });
   const connectorPage = pathToFileURL(path.join(__dirname, "renderer", "index.html")).href;
   const connectorHandle = (action: string, handler: (...args: unknown[]) => unknown) => {
     ipcMain.handle(`agent:connector:${action}`, (event, ...args: unknown[]) => {
@@ -1453,6 +1493,10 @@ function reportStartupFailure() {
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
+  dialog.showErrorBox(
+    "Jacob is already open",
+    "Another Jacob session holds this account's lock. Quit that session from the menu bar or Dock, then reopen. If no session is visible, check Activity Monitor or sign out and back in before retrying. Keep your existing configuration and evidence.",
+  );
   app.quit();
 } else {
   let quittingAfterTraining = false;

@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 const lsoaAgent = {
+  openSpiderClawDashboard: () => ipcRenderer.invoke("agent:overwatch:spiderclaw-open"),
+  readLatestSpiderClawObservation: () => ipcRenderer.invoke("agent:overwatch:spiderclaw-latest"),
   getConnectors: () => ipcRenderer.invoke("agent:connector:status"),
   configureConnector: (kind: "zapier" | "mcp", url: string, tool?: string, args?: string) =>
     ipcRenderer.invoke("agent:connector:configure", kind, url, tool, args),

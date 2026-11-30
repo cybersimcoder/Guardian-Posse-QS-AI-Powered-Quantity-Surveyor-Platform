@@ -149,6 +149,8 @@ jobs:
               exit 1
             fi
             echo "status=unsigned" >> "$GITHUB_OUTPUT"
+            # Partial signing credentials must not leak into manual unsigned QA.
+            unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
             export CSC_IDENTITY_AUTO_DISCOVERY=false
             pnpm --filter @workspace/lsoa-agent run dist:mac
           fi

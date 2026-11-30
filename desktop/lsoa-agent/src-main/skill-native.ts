@@ -10,10 +10,12 @@ const CHANNELS: Record<string, string> = {
   "agent:nucleus:configure": "agent.configuration", "agent:nucleus:connect": "agent.connection",
   "agent:nucleus:point-text": "nucleus.stage", "agent:nucleus:point-file": "nucleus.stage",
   "agent:nucleus:run": "nucleus.execute", "agent:nucleus:view": "navigation.open",
+  "agent:hub:open-dashboard": "navigation.open",
   "training:select": "training.select", "agent:evidence:export": "evidence.export",
   "agent:hub:config": "agent.configuration", "agent:hub:connect": "agent.connection",
   "agent:hub:disconnect": "agent.connection", "agent:spiderclaw:enroll": "agent.enrollment",
   "agent:overwatch:watch:set": "agent.configuration", "agent:overwatch:peer-refresh": "agent.connection",
+  "agent:overwatch:spiderclaw-latest": "agent.connection",
 };
 const READS = new Set(["app:info", "agent:status", "agent:config", "agent:evidence", "agent:evidence:verify",
   "agent:nucleus:status", "training:status", "agent:overwatch:catalog", "agent:overwatch:skill",
@@ -23,7 +25,8 @@ const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", 
   "agent:chat-files:select", "agent:chat-files:remove",
   "agent:spreadsheet:select", "agent:spreadsheet:ask", "agent:spreadsheet:watch",
   "agent:spreadsheet:status", "agent:spreadsheet:clear"]);
-const SECRET_CHANNELS = new Set(["agent:spiderclaw:enroll", "agent:hub:config", "training:select"]);
+const SECRET_CHANNELS = new Set(["agent:spiderclaw:enroll", "agent:hub:config", "training:select",
+  "agent:overwatch:spiderclaw-latest"]);
 
 async function consent(id: string, request?: ApprovalRequest): Promise<"retain" | "hash-only" | "deny"> {
   if (request?.connectorReview) {

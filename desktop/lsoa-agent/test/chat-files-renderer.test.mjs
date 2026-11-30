@@ -48,7 +48,8 @@ test("chat sends selected opaque IDs, shows source names and preserves a failed 
   input.focus = () => {};
   const start = app.indexOf("async function send(event)");
   const end = app.indexOf("\nasync function ", start + 10);
-  vm.runInContext(app.slice(start, end), context);
+  const errorHelper = app.split("\n").find(line => line.startsWith("const cleanError ="));
+  vm.runInContext(errorHelper + "\n" + app.slice(start, end), context);
   await vm.runInContext("send({preventDefault(){}})", context);
   assert.equal(sent[0], "Read my project");
   assert.deepEqual(Array.from(sent[1]), ["chosen"]);

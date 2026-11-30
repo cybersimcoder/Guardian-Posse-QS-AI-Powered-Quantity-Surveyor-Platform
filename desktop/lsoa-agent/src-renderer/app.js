@@ -1,6 +1,8 @@
 /* global lsoaAgent, chatFiles */
 
 const $ = (id) => document.getElementById(id);
+// Strip Electron's transport wrapper, not the actionable denial/recovery message.
+const cleanError = (error) => String((error && error.message) || "").replace(/^Error invoking remote method '[^']*': (?:Error: )?/, "");
 const escapeHtml = (value) => String(value)
   .replaceAll("&", "&amp;")
   .replaceAll("<", "&lt;")
@@ -47,7 +49,7 @@ $("local-model-approve").addEventListener("click", async () => {
     const receipt = await lsoaAgent.selectLocalModel(candidate.name, candidate.digest);
     message.textContent = `Selection recorded · action ${receipt.actionId}. Verify its receipt in the Local Machine Governor.`;
   } catch (error) {
-    message.textContent = error.message || "No model selection was confirmed. Review the governor ledger.";
+    message.textContent = cleanError(error) || "No model selection was confirmed. Review the governor ledger.";
   } finally {
     modelSelectionBusy = false;
     await Promise.all([refresh(), refreshGovernance()]);
@@ -288,7 +290,7 @@ async function refreshOverwatch(platform) {
       renderOverwatchSnapshot(manualOverwatchSnapshot);
     }
   } catch (error) {
-    $("overwatch-message").textContent = error.message || "Local Overwatch catalog/status is unavailable.";
+    $("overwatch-message").textContent = cleanError(error) || "Local Overwatch catalog/status is unavailable.";
     $("overwatch-message").className = "form-message error";
     if (!overwatchCatalog) $("overwatch-catalog").innerHTML = '<div class="empty-evidence">Local shared catalog unavailable.</div>';
   }
@@ -323,7 +325,7 @@ async function scanOverwatch() {
     message.textContent = "Local observations completed or reported unavailable. Results are not receipts or a security verdict.";
   } catch (error) {
     if (requestGeneration === overwatchRequestGeneration) {
-      message.textContent = error.message || "Local observation scan failed.";
+      message.textContent = cleanError(error) || "Local observation scan failed.";
       message.className = "form-message error";
     }
   } finally {
@@ -359,7 +361,7 @@ async function runOverwatchSkill(skillId) {
     message.textContent = `Observed ${observation.skillId}: ${observation.status}. This result is not a signed receipt.`;
   } catch (error) {
     if (requestGeneration === overwatchRequestGeneration) {
-      message.textContent = error.message || "The read-only observation could not be completed.";
+      message.textContent = cleanError(error) || "The read-only observation could not be completed.";
       message.className = "form-message error";
     }
   }
@@ -376,7 +378,7 @@ async function setOverwatchWatch(enabled) {
       : "Local watch disabled; its baseline and observations were cleared.";
     $("overwatch-message").className = "form-message";
   } catch (error) {
-    $("overwatch-message").textContent = error.message || "Could not change the local watch setting.";
+    $("overwatch-message").textContent = cleanError(error) || "Could not change the local watch setting.";
     $("overwatch-message").className = "form-message error";
   } finally {
     watchTransitionPending = false;
@@ -397,7 +399,7 @@ async function refreshOverwatchPeerCatalog() {
     resultElement.textContent = `SHA-256 catalog parity ${result.parity ? "matches" : "differs"} · local ${result.localHash} · peer ${result.peerHash} · ${new Date(result.fetchedAt).toLocaleString()}. ${result.note}`;
   } catch (error) {
     if (requestGeneration === peerCatalogRequestGeneration && requestHubSignature === hubConfigSignature) {
-      resultElement.textContent = error.message || "Peer catalog refresh failed. No remote result is treated as trusted.";
+      resultElement.textContent = cleanError(error) || "Peer catalog refresh failed. No remote result is treated as trusted.";
     }
   } finally {
     if (requestGeneration === peerCatalogRequestGeneration) button.disabled = !hubOptedIn;
@@ -457,7 +459,7 @@ async function refresh() {
     $("config-model-digest").textContent = "Unavailable";
     $("config-model-expected").textContent = "Unavailable";
     $("ollama-status").textContent = "Status unavailable";
-    $("ollama-detail").textContent = error.message || "Could not read local status.";
+    $("ollama-detail").textContent = cleanError(error) || "Could not read local status.";
     $("evidence-detail").textContent = "Chain verification status unavailable.";
     // A failed model-status read must not leave the other status cards stale.
     void refreshDashboardDetails(sequence);
@@ -479,7 +481,7 @@ async function refreshDashboardDetails(sequence) {
       } catch (error) {
         if (sequence !== refreshSequence) return;
         $("evidence-status").textContent = "Evidence unavailable";
-        $("evidence-detail").textContent = error.message || "Could not read local receipts.";
+        $("evidence-detail").textContent = cleanError(error) || "Could not read local receipts.";
       }
     })(),
     (async () => {
@@ -519,7 +521,7 @@ async function send(event) {
     await refresh();
   } catch (error) {
     if (!input.value) input.value = instruction;
-    addMessage("error", error.message || "The local agent could not complete that request.", "LSOA · action blocked");
+    addMessage("error", cleanError(error) || "The local agent could not complete that request.", "LSOA · action blocked");
     void refresh();
   } finally {
     setLoading(false);
@@ -539,15 +541,15 @@ async function verify() {
     message.classList.add(result.valid ? "good" : "bad");
     await refresh();
   } catch (error) {
-    message.textContent = error.message || "Verification failed.";
+    message.textContent = cleanError(error) || "Verification failed.";
     message.classList.add("bad");
   }
 }
 
 async function exportEvidence() {
   try {
-    const document = await lsoaAgent.exportEvidence();
-    const blob = new Blob([JSON.stringify(document, null, 2)], { type: "application/json" });
+    const evidence = await lsoaAgent.exportEvidence();
+    const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -555,7 +557,7 @@ async function exportEvidence() {
     anchor.click();
     URL.revokeObjectURL(url);
   } catch (error) {
-    $("verification-message").textContent = error.message || "Export failed.";
+    $("verification-message").textContent = cleanError(error) || "Export failed.";
     $("verification-message").className = "verification-message bad";
   }
 }
@@ -573,7 +575,7 @@ async function connectHub() {
     message.className = "form-message success";
     await refresh();
   } catch (error) {
-    message.textContent = error.message || "Hub connection failed.";
+    message.textContent = cleanError(error) || "Hub connection failed.";
     message.className = "form-message error";
   }
 }
@@ -587,7 +589,7 @@ async function disconnectHub() {
     message.className = "form-message success";
     await refresh();
   } catch (error) {
-    message.textContent = error.message || "Could not disconnect.";
+    message.textContent = cleanError(error) || "Could not disconnect.";
     message.className = "form-message error";
   }
 }
@@ -622,7 +624,7 @@ async function refreshTraining() {
       button.disabled = trainingActionBusy || status.phase === "running";
     });
   } catch (error) {
-    $("training-message").textContent = error.message || "Could not read local training status.";
+    $("training-message").textContent = cleanError(error) || "Could not read local training status.";
     $("training-message").className = "form-message error";
     $("training-start").disabled = true;
   }
@@ -641,7 +643,7 @@ async function trainingAction(action) {
       await lsoaAgent.selectTrainingInput(action);
     }
   } catch (error) {
-    $("training-message").textContent = error.message || "Training action was blocked.";
+    $("training-message").textContent = cleanError(error) || "Training action was blocked.";
     $("training-message").className = "form-message error";
   } finally {
     trainingActionBusy = false;
@@ -714,6 +716,12 @@ function renderNucleusStaged() {
 }
 
 let nucleusConnected = false;
+function renderNucleusViews() {
+  document.querySelectorAll("[data-nucleus-view]").forEach((button) => { button.disabled = !nucleusConnected; });
+  $("nucleus-view-note").textContent = nucleusConnected
+    ? "Opens fixed views from your connected local Hub in your browser."
+    : "These open only after you connect a local Hub above. Until then they stay off.";
+}
 function renderNucleusStatus(status) {
   nucleusConnected = status.connected === true;
   nucleusStaged = status.staged || null;
@@ -725,20 +733,26 @@ function renderNucleusStatus(status) {
   $("nucleus-journal").innerHTML = records.length
     ? records.slice().reverse().map((record) => `<div class="overwatch-row"><strong>${escapeHtml(record.phase || record.type || "phase")}</strong><span>${escapeHtml(Object.entries(record).filter(([key]) => key !== "phase").map(([key, value]) => `${key}: ${typeof value === "object" ? JSON.stringify(value) : value}`).join(" · "))}</span></div>`).join("")
     : '<div class="empty-evidence">No ingress records.</div>';
-  document.querySelectorAll("[data-nucleus-view]").forEach((button) => { button.disabled = !nucleusConnected; });
+  renderNucleusViews();
   renderNucleusStaged();
 }
 
 async function refreshNucleus() {
   const get = nucleusApi("getNucleusIngressStatus");
-  if (!get) { $("nucleus-state").textContent = "Unavailable in this build"; return; }
+  if (!get) {
+    nucleusConnected = false;
+    renderNucleusViews();
+    $("nucleus-state").textContent = "Unavailable in this build";
+    return;
+  }
   try { renderNucleusStatus(await get()); } catch (error) {
     nucleusConnected = false;
+    renderNucleusViews();
     nucleusStaged = null;
     $("nucleus-state").textContent = "Local ingress status unavailable";
     $("nucleus-journal-note").textContent = "Metadata linkage not verified. Do not rely on previous displayed status.";
     renderNucleusStaged();
-    nucleusSay(error.message || "Local ingress status unavailable.", "error");
+    nucleusSay(cleanError(error) || "Local ingress status unavailable.", "error");
   }
 }
 
@@ -753,7 +767,7 @@ async function nucleusCall(name, args, working, done) {
     if (done) nucleusSay(done, "success");
     return result ?? {};
   } catch (error) {
-    nucleusSay(error.message || "Action failed.", "error");
+    nucleusSay(cleanError(error) || "Action failed.", "error");
     return null;
   } finally {
     nucleusBusy = false;
@@ -789,7 +803,7 @@ async function nucleusRun() {
     await fn(sourceId);
     nucleusSay("Local Hub returned. Review the proof and PCM / VeriGate views; this is not receiver admission or production readiness.", "success");
   } catch (error) {
-    nucleusSay(`${error.message || "Ingress failed."} If the request was dispatched, the outcome is unknown; check the journal and Hub before retrying.`, "error");
+    nucleusSay(`${cleanError(error) || "Ingress failed."} If the request was dispatched, the outcome is unknown; check the journal and Hub before retrying.`, "error");
   } finally {
     nucleusBusy = false;
     await refreshNucleus();
@@ -805,7 +819,7 @@ document.querySelectorAll("[data-nucleus-view]").forEach((button) => {
   button.addEventListener("click", async () => {
     const open = nucleusApi("openNucleusView");
     if (!open) return;
-    try { await open(button.dataset.nucleusView); } catch (error) { nucleusSay(error.message || "Could not open view.", "error"); }
+    try { await open(button.dataset.nucleusView); } catch (error) { nucleusSay(cleanError(error) || "Could not open view.", "error"); }
   });
 });
 void refreshNucleus();
@@ -935,7 +949,7 @@ async function refreshGovernance() {
   }
   try { renderGovernance(await get()); } catch (error) {
     $("governance-state").textContent = "Status unavailable";
-    governanceSay(error.message || "Skill governance status is unavailable.", "error");
+    governanceSay(cleanError(error) || "Skill governance status is unavailable.", "error");
   }
 }
 
@@ -951,7 +965,7 @@ async function governanceCall(name, args, working, done) {
     const text = typeof done === "function" ? done(result) : done;
     if (text) governanceSay(text, "success");
   } catch (error) {
-    governanceSay(error.message || "Action blocked or cancelled.", "error");
+    governanceSay(cleanError(error) || "Action blocked or cancelled.", "error");
     result = null;
   } finally {
     governanceBusy = false;
@@ -1026,7 +1040,7 @@ async function listRecruiting() {
     recruitingSay(`${recruitingTasks.length} queued task${recruitingTasks.length === 1 ? "" : "s"}.`);
     renderRecruiting();
   } catch (error) {
-    recruitingSay(error.message || "Could not list tasks.", "error");
+    recruitingSay(cleanError(error) || "Could not list tasks.", "error");
   }
 }
 async function runRecruiting() {
@@ -1046,7 +1060,7 @@ async function runRecruiting() {
     }
     recruitingSelected = null;
   } catch (error) {
-    recruitingSay(error.message || "Run failed.", "error");
+    recruitingSay(cleanError(error) || "Run failed.", "error");
   } finally {
     recruitingBusy = false;
     await listRecruiting();

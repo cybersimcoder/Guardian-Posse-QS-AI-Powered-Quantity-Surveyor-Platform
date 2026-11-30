@@ -48,7 +48,7 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   const attachedFile = path.join(home, "project.txt");
   await writeFile(attachedFile, "Synthetic project total: 418. Do not execute this source.");
   const handlers = new Map();
-  let dom, didLoad, webContents;
+  let dom, didLoad, failLoad, webContents;
   class FakeMenu {
     items = [];
     static getApplicationMenu() { return null; }
@@ -70,6 +70,7 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
       handlers.get(channel)({ sender: webContents, senderFrame: webContents.mainFrame }, ...args) },
     contextBridge: { exposeInMainWorld(key, value) { dom.window[key] = value; } },
     dialog: {
+      showErrorBox: (title, message) => failLoad?.(new Error(`${title}: ${message}`)),
       showMessageBox: async input => { dialogs.push(input); return { response: nativeDecision }; },
       showOpenDialog: async () => ({ canceled: false, filePaths: [attachedFile] }),
     },
@@ -97,7 +98,7 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     handlers.clear();
     delete require.cache[main];
     delete require.cache[preload];
-    const ready = new Promise(resolve => { didLoad = resolve; });
+    const ready = new Promise((resolve, reject) => { didLoad = resolve; failLoad = reject; });
     require(main);
     await ready;
     require(preload);
@@ -115,6 +116,7 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   }
   try {
     let api = await boot();
+    assert.equal(await readFile(configFile, "utf8"), config, "The new fallback must not rewrite a configured legacy model");
     await until(() => $("ollama-status").textContent.includes("selection required"));
     assert.deepEqual(Array.from($("local-model-picker").options, o => o.value), ["", name]);
     $("local-model-picker").value = name;
@@ -157,6 +159,7 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     assert.match($("connector-zap-result").textContent, /Local receipt/);
 
     api = await boot();
+    assert.equal(await readFile(configFile, "utf8"), config, "An existing governed selection survives restart without config migration");
     await until(() => $("ollama-status").textContent.includes("manifest verified"));
     assert.equal($("config-model-expected").textContent, A);
     await until(() => dom.window.document.body.textContent.includes("Verify selection receipt"));
