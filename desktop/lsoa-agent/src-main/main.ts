@@ -1026,6 +1026,169 @@ async function refreshHubConnection(): Promise<void> {
   }
 }
 
+async function pairSpiderClawReader(disconnect: boolean) {
+  const generation = hubConfigGeneration.snapshot();
+  const config = await readConfig();
+  if (!config.hubEnabled) return { kind: "hub-not-connected" } as const;
+  let url: URL;
+  try { url = new URL(normalizeHubApiUrl(config.hubUrl)); } catch { return { kind: "hub-not-connected" } as const; }
+  if (url.protocol !== "http:" || !["127.0.0.1", "[::1]"].includes(url.hostname) || url.pathname !== "/api" ||
+      url.username || url.password || url.search || url.hash) {
+    return { kind: "hub-not-local" } as const;
+  }
+  url.pathname = "/api/spiderclaw/overwatch/observer/pair";
+  const headers: Record<string, string> = { "X-SpiderClaw-Pairing": "jacob" };
+  if (disconnect) {
+    if (!config.spiderClawObservationReadToken) return { kind: "disconnected" } as const;
+    headers.Authorization = `Bearer ${config.spiderClawObservationReadToken}`;
+  }
+  try {
+    const response = await fetch(url, { method: disconnect ? "DELETE" : "POST", headers, redirect: "error", signal: AbortSignal.timeout(5000) });
+    const latest = await readConfig();
+    if (!hubConfigGeneration.isCurrent(generation) || !latest.hubEnabled ||
+        normalizeHubApiUrl(latest.hubUrl) !== normalizeHubApiUrl(config.hubUrl) ||
+        latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken) {
+      return { kind: "settings-changed" } as const;
+    }
+    if (disconnect) {
+      if (response.status === 204 || response.status === 401) {
+        await writeConfigValue("SPIDERCLAW_OBSERVATION_READ_TOKEN", "");
+        return { kind: "disconnected" } as const;
+      }
+      return { kind: "unavailable" } as const;
+    }
+    if (response.status === 409) return { kind: "already-paired" } as const;
+    if (response.status === 503 || response.status === 404) return { kind: "hub-not-ready" } as const;
+    if (response.status !== 201) return { kind: "unavailable" } as const;
+    const body = await response.json() as { credential?: unknown; credentialType?: unknown; expiresAt?: unknown };
+    if (!hubConfigGeneration.isCurrent(generation)) return { kind: "settings-changed" } as const;
+    if (typeof body.credential !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(body.credential)
+      || body.credentialType !== "observation-reader") return { kind: "unavailable" } as const;
+    if (typeof body.expiresAt !== "string" || !Number.isFinite(Date.parse(body.expiresAt)) ||
+        Date.parse(body.expiresAt) <= Date.now()) return { kind: "hub-not-ready" } as const;
+    await writeConfigValue("SPIDERCLAW_OBSERVATION_READ_TOKEN", body.credential);
+    return { kind: "connected" } as const;
+  } catch {
+    return { kind: "unavailable" } as const;
+  }
+}
+
+const PI_SIGNIN_PARTITION = "persist:jacob-hub-signin";
+let piSignInWindow: BrowserWindow | null = null;
+let piSignInHost = "";
+function piSession() { return session.fromPartition(PI_SIGNIN_PARTITION); }
+
+async function piHubEndpoint(endpointPath: string) {
+  const config = await readConfig();
+  if (!config.hubEnabled) return null;
+  const normalized = normalizeHubApiUrl(config.hubUrl);
+  if (!isAllowedHubUrl(normalized)) return null;
+  const base = new URL(normalized);
+  if (base.pathname !== "/api" || base.username || base.password || base.search || base.hash) return null;
+  const url = new URL(base);
+  url.pathname = `/api/${endpointPath}`;
+  return { url, host: base.host, local: ["127.0.0.1", "[::1]", "localhost"].includes(base.hostname) };
+}
+
+async function openPiSignIn() {
+  const endpoint = await piHubEndpoint("telemetry/nodes");
+  if (!endpoint) return { kind: "hub-not-connected" } as const;
+  if (endpoint.url.protocol !== "https:") return { kind: "not-needed" } as const;
+  if (piSignInWindow && !piSignInWindow.isDestroyed() && piSignInHost !== endpoint.host) {
+    piSignInWindow.close();
+  }
+  if (piSignInWindow && !piSignInWindow.isDestroyed()) {
+    piSignInWindow.focus();
+    return { kind: "opened", host: endpoint.host } as const;
+  }
+  const window = new BrowserWindow({
+    parent: mainWindow ?? undefined, title: `Sign in · ${endpoint.host}`, backgroundColor: "#0b0d10",
+    width: 520, height: 720, show: false,
+    webPreferences: { partition: PI_SIGNIN_PARTITION, contextIsolation: true, nodeIntegration: false,
+      sandbox: true, webviewTag: false, allowRunningInsecureContent: false },
+  });
+  piSignInWindow = window;
+  piSignInHost = endpoint.host;
+  const httpsOnly = (value: string) => { try { return new URL(value).protocol === "https:"; } catch { return false; } };
+  // Auth pages have no preload or access to the operator's main-window IPC.
+  window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  window.webContents.on("will-navigate", (event, value) => { if (!httpsOnly(value)) event.preventDefault(); });
+  window.on("closed", () => { piSignInWindow = null; });
+  try {
+    await window.loadURL(`https://${endpoint.host}/`);
+    if (!window.isDestroyed()) window.show();
+  } catch {
+    if (!window.isDestroyed()) window.destroy();
+    return { kind: "unavailable", host: endpoint.host } as const;
+  }
+  return { kind: "opened", host: endpoint.host } as const;
+}
+
+async function signOutPis() {
+  piSignInWindow?.close();
+  await piSession().clearStorageData();
+  return { kind: "signed-out" } as const;
+}
+
+async function readPiRoster() {
+  const generation = hubConfigGeneration.snapshot();
+  const endpoint = await piHubEndpoint("telemetry/nodes");
+  if (!endpoint) return { kind: "hub-not-connected" } as const;
+  try {
+    const response = await piSession().fetch(endpoint.url.toString(), { redirect: "error", signal: AbortSignal.timeout(6000) });
+    if (response.status === 401 || response.status === 403) {
+      return { kind: "sign-in-needed", host: endpoint.host, local: endpoint.local } as const;
+    }
+    if (!response.ok) return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    const body = await response.json() as { nodes?: unknown };
+    if (!hubConfigGeneration.isCurrent(generation)) return { kind: "hub-not-connected" } as const;
+    if (!Array.isArray(body.nodes)) return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    const now = Date.now();
+    const pis = body.nodes.flatMap((row: unknown) => {
+      if (typeof row !== "object" || row === null) return [];
+      const node = row as Record<string, unknown>;
+      if (typeof node.node_id !== "string" || node.role === "hub") return [];
+      const lastSeen = typeof node.last_seen === "string" && Number.isFinite(Date.parse(node.last_seen))
+        ? Date.parse(node.last_seen) : null;
+      const status = lastSeen === null ? "waiting"
+        : node.status === "online" && now >= lastSeen && now - lastSeen <= 150_000 ? "reporting" : "offline";
+      const label = typeof node.label === "string" && node.label.trim() ? node.label.trim().slice(0, 80) : node.node_id;
+      return [{ nodeId: node.node_id.slice(0, 128), label, status, lastSeenAt: lastSeen }];
+    });
+    return { kind: "ok", host: endpoint.host, local: endpoint.local, pis } as const;
+  } catch {
+    return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+  }
+}
+
+async function createPiSetupCode() {
+  const generation = hubConfigGeneration.snapshot();
+  const endpoint = await piHubEndpoint("telemetry/pi2/bootstrap-tokens");
+  if (!endpoint) return { kind: "hub-not-connected" } as const;
+  const nodeId = `pi-${crypto.randomBytes(4).toString("hex")}`;
+  try {
+    const response = await piSession().fetch(endpoint.url.toString(), {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nodeId }),
+    });
+    if (response.status === 401 || response.status === 403) {
+      return { kind: "sign-in-needed", host: endpoint.host, local: endpoint.local } as const;
+    }
+    if (response.status !== 201) return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    const body = await response.json() as { enrollmentToken?: unknown; expiresAt?: unknown; nodeId?: unknown };
+    if (!hubConfigGeneration.isCurrent(generation)) return { kind: "hub-not-connected" } as const;
+    if (typeof body.enrollmentToken !== "string" || !/^[A-Za-z0-9._-]{40,400}$/.test(body.enrollmentToken)
+      || body.nodeId !== nodeId || typeof body.expiresAt !== "string" || !Number.isFinite(Date.parse(body.expiresAt))
+      || Date.parse(body.expiresAt) <= Date.now()) {
+      return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    }
+    return { kind: "ready", nodeId, code: body.enrollmentToken, expiresAt: Date.parse(body.expiresAt),
+      host: endpoint.host, local: endpoint.local } as const;
+  } catch {
+    return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+  }
+}
+
 async function enrollSpiderClaw(payload: unknown) {
   if (getTrainingStatus().phase === "running") throw new Error("Hub enrollment is paused during model training.");
   const value = payload as { ticket?: unknown; nodeId?: unknown };
@@ -1101,6 +1264,20 @@ async function enrollSpiderClaw(payload: unknown) {
 }
 
 function installIpcHandlers(): void {
+  const mainOnlyHandle = (channel: string, operation: () => unknown) => {
+    ipcMain.handle(channel, (event, ...args: unknown[]) => {
+      if (args.length || !mainWindow || !spiderClawDashboard.acceptsMain(event, mainWindow)) {
+        throw new Error("Only Jacob's packaged main document can use this control.");
+      }
+      return skills.govern(channel, operation)(event);
+    });
+  };
+  mainOnlyHandle("agent:spiderclaw:pair-reader", () => pairSpiderClawReader(false));
+  mainOnlyHandle("agent:spiderclaw:unpair-reader", () => pairSpiderClawReader(true));
+  mainOnlyHandle("agent:pis:roster", () => readPiRoster());
+  mainOnlyHandle("agent:pis:sign-in", () => openPiSignIn());
+  mainOnlyHandle("agent:pis:sign-out", () => signOutPis());
+  mainOnlyHandle("agent:pis:setup-code", () => createPiSetupCode());
   ipcMain.handle("agent:overwatch:spiderclaw-open", async (event, ...args: unknown[]) => {
     const parent = mainWindow;
     if (!parent || args.length || !spiderClawDashboard.acceptsMain(event, parent)) {

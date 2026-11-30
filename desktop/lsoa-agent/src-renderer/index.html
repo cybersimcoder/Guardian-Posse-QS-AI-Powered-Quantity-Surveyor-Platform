@@ -27,6 +27,11 @@
         </div>
       </header>
 
+      <nav class="dashboard-nav" aria-label="Jacob workspace">
+        <a id="home-link" href="#dashboard" aria-current="page">Dashboard</a>
+        <a id="governance-link" href="#governance">Governance</a>
+        <a id="pis-link" href="#pis">Pis</a>
+      </nav>
       <section class="panel config-panel local-model-panel" id="local-model-panel" aria-labelledby="local-model-title">
         <div class="panel-heading compact">
           <div><p class="eyebrow">DASHBOARD · LOCAL MODEL</p><h2 id="local-model-title">Local Ollama model</h2></div>
@@ -443,6 +448,53 @@
         <pre id="jacob-result" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
         <pre id="jacob-inventory" style="white-space:pre-wrap;overflow-wrap:anywhere" hidden></pre>
       </section>
+      <section class="panel" aria-labelledby="spiderclaw-reader-heading">
+        <h2 id="spiderclaw-reader-heading">SpiderClaw · read-only connection</h2>
+        <p class="panel-copy">Connect Jacob to this computer's explicitly enabled local Hub. No manually copied API key is needed. This does not authorize commands.</p>
+        <div class="hub-actions">
+          <button id="spiderclaw-connect" class="secondary-button" type="button">Connect SpiderClaw</button>
+          <button id="spiderclaw-disconnect" class="secondary-button" type="button">Disconnect</button>
+        </div>
+        <p id="spiderclaw-open-status" class="form-message" role="status"></p>
+      </section>
+      <div id="pis-view" hidden>
+        <section class="panel" aria-labelledby="pis-heading">
+          <p class="eyebrow">YOUR PIS</p>
+          <h2 id="pis-heading" tabindex="-1">Pis connected to Jacob</h2>
+          <p class="panel-copy">Status comes from the selected Hub's latest report metadata, not independent device attestation.</p>
+          <div class="pis-bar">
+            <h3>Enrolled</h3><span id="pis-count" class="chip" role="status">Checking…</span>
+            <button id="pis-add" class="primary-button" type="button">+ Add a Pi</button>
+            <button id="pis-signout" class="secondary-button" type="button">Sign out</button>
+          </div>
+          <div id="pis-list" class="pis-list" aria-live="polite"></div>
+          <p id="pis-note" class="pis-note"></p>
+          <button id="pis-signin" class="secondary-button" type="button" hidden>Sign in</button>
+        </section>
+        <section id="pis-wizard" class="panel" aria-labelledby="pis-wizard-heading" hidden>
+          <h3 id="pis-wizard-heading" tabindex="-1">Add a Pi · Pi 2 enrollment</h3>
+          <p class="pis-note">This flow uses the Hub's Pi 2 bootstrap service. It does not install software, enroll Sovereign Pi 1 or C2 Edge, or reconfigure an existing Pi.</p>
+          <ol class="pis-steps">
+            <li><strong>Get your one-time code</strong>
+              <p>An authorized Hub operator can request a code. Its actual expiry appears below.</p>
+              <button id="pis-get-code" class="primary-button" type="button">Get setup code</button>
+            </li>
+            <li id="pis-step-paste" hidden><strong>Prepare the Pi, then enroll</strong>
+              <p>Use the reviewed Pi 2 installation procedure first. Its installed fleet agent must use node ID <strong id="pis-node-id"></strong> and this same Hub.
+                Do not run this against a differently configured or already-enrolled Pi. No configuration is changed by Jacob.</p>
+              <p>On that prepared Pi, run this in Bash, then paste the copied code at the hidden prompt:</p>
+              <pre id="pis-command" class="pis-command" tabindex="0"></pre>
+              <button id="pis-copy-code" class="secondary-button" type="button" disabled>Copy code</button>
+              <span id="pis-expiry" class="pis-note" role="timer"></span>
+            </li>
+            <li id="pis-step-wait" hidden><strong>Wait for the first report</strong>
+              <p>The roster refreshes every five seconds while this tab is open. Reporting presence is not hardware acceptance.</p>
+            </li>
+          </ol>
+          <p id="pis-error" class="pis-error" role="alert" hidden></p>
+          <button id="pis-signin-wizard" class="secondary-button" type="button" hidden>Sign in</button>
+        </section>
+      </div>
       <footer class="footer">
         <span>LSOA v<span id="app-version">0.1.0</span> · Native desktop application</span>
         <span>Local filesystem trust boundary · No arbitrary commands</span>
@@ -454,6 +506,9 @@
     <script src="./spiderclaw-shortcuts.js"></script>
     <script src="./spreadsheet.js"></script>
     <script src="./jacob.js"></script>
+    <script src="./pis.js"></script>
+    <script src="./workspace.js"></script>
+    <script src="./spiderclaw-connect.js"></script>
     <script src="./connectors.js"></script>
   </body>
 </html>

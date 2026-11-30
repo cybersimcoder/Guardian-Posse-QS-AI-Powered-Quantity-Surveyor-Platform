@@ -39,6 +39,7 @@ import { mountFullHubDelivery } from "./routes/full-hub-delivery.js";
 import { publicTelemetryBoundary } from "./middleware/publicTelemetryBoundary.js";
 import { CLOUD_PILOT_BUILD } from "./lib/cloudPilotBootPolicy.js";
 import spiderclawHubObservationRouter from "./routes/spiderclaw-hub-observation.js";
+import spiderclawObserverPairingRouter from "./routes/spiderclaw-observer.js";
 
 const app: Express = express();
 app.use(publicTelemetryBoundary);
@@ -64,9 +65,11 @@ app.get("/.well-known/guardian-posse", (_req: Request, res: Response) => {
 // it streams raw bytes upstream to Clerk. No-op in development; only active
 // in production (see clerkProxyMiddleware.ts).
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
-// One fixed native read, with independent expiring credentials and direct
-// loopback checks. Must precede Clerk and unrelated catch-all route guards.
+// Fixed native observation read and explicit same-device reader pairing.
+// Both preserve finite expiry/direct-loopback/Hub identity, and precede
+// browser decoration and unrelated catch-all route guards.
 app.use(spiderclawHubObservationRouter);
+app.use(spiderclawObserverPairingRouter);
 
 // Trust the Replit / reverse-proxy X-Forwarded-For header so that
 // express-rate-limit can correctly identify client IPs in production.

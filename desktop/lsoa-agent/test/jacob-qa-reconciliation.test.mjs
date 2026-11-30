@@ -138,7 +138,7 @@ test("dashboard reads only on click, expires observations and clears old signals
   expire();
   assert.equal(get("observation-state").textContent, "Observation expired");
   assert.equal(get("signal-health").textContent, "—");
-  for (const [kind, label] of [["not-configured", "Feed not configured"], ["access-denied", "Read access denied"],
+  for (const [kind, label] of [["not-configured", "Feed not connected"], ["access-denied", "Read access denied"],
     ["no-recent-check", "No recent check"], ["unavailable", "Feed unavailable"]]) {
     result = { kind };
     get("read-latest").click();

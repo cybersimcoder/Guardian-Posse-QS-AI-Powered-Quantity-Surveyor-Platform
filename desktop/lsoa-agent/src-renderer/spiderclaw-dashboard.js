@@ -6,7 +6,7 @@
   const labels = { passed: "Passed", failed: "Failed", unknown: "Inconclusive", "not-checked": "Not checked", "not-applicable": "Not applicable" };
   const headlines = { observed: "Expected Hub response confirmed", failed: "Hub check failed", blocked: "Hub check could not start", unknown: "Hub health is inconclusive" };
   const unavailable = {
-    "not-configured": ["Feed not configured", "A compatible same-device Hub and a dedicated expiring reader credential are required. The operator must separately provision SPIDERCLAW_OBSERVATION_READ_TOKEN in the Hub and Jacob's local configuration, and bind its expiry and Hub ID on the Hub. Never use a node or relay credential or paste credentials into chat. This read changes no settings or services."],
+    "not-configured": ["Feed not connected", "In Jacob's main window, select Connect SpiderClaw for the same-device Hub. No manual key copy is needed. The Hub must explicitly enable local operations. Pairing grants only observation reads, not node, relay or command authority. This read changes no settings or services."],
     "access-denied": ["Read access denied", "Ask the operator to check the local reader configuration."],
     "no-recent-check": ["No recent check", "Run the existing full Hub health check through the approved local workflow, then read again within 60 seconds. Reading here does not run probes."],
   };

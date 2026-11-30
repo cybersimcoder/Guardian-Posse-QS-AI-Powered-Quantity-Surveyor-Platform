@@ -22,6 +22,23 @@
   font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+.dashboard-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.dashboard-nav a { padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted); text-decoration: none; }
+.dashboard-nav a[aria-current] { color: var(--green); border-color: var(--green); }
+.pis-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 16px 0; }
+.pis-list { display: flex; flex-direction: column; gap: 10px; }
+.pis-row { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--panel-raised); border: 1px solid var(--border); border-radius: 12px; }
+.pis-row small { display: block; color: var(--muted); }
+.pis-grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pis-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--muted); }
+.pis-reporting .pis-dot { background: var(--green); }
+.pis-waiting .pis-dot { background: var(--amber); }
+.chip.amber { color: var(--amber); }
+.pis-note { color: var(--muted); font-size: .9rem; margin: 10px 0; }
+.pis-error { color: var(--red); margin: 12px 0; }
+.pis-steps li { padding: 12px 0; border-top: 1px solid var(--border); }
+.pis-steps p { margin: 6px 0 10px; color: var(--muted); }
+.pis-command { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border: 1px dashed var(--green); }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 980px; background: radial-gradient(circle at 70% -20%, #153831 0, transparent 42%), var(--bg); color: var(--text); }
 button, textarea, input { font: inherit; }

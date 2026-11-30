@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "900d1714b5e22aa70848488632e3daab6f260a84",
+  "workspaceCommit": "05cefc17f7bd4daba87a5accf12c1c7fa99344b5",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "1c192bff88c81e37c805ae889008ebed21728d14ca6a72e87df550e882abd1d4",
+  "inventorySha256": "80b755a94d7096f85caf9e4c0c7098b306ff264a559ba460a14e92edafabbba1",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2003,8 +2003,8 @@
     {
       "path": "artifacts/api-server/src/app.ts",
       "mode": "100644",
-      "bytes": 54368,
-      "sha256": "8e82af3455d4f762429cb2d7ea80637716d654f90b270ec08f010f615f1b5bce"
+      "bytes": 54544,
+      "sha256": "b1795971431c9581b123796a12b902ea752674099599e185f43bce5fefd2189b"
     },
     {
       "path": "artifacts/api-server/src/assets/edge-hosted-presence.cjs",
@@ -9455,8 +9455,8 @@
     {
       "path": "artifacts/api-server/src/routes/spiderclaw-hub-observation.ts",
       "mode": "100644",
-      "bytes": 3791,
-      "sha256": "b7bdf174cbca74f945bb06752ac2d504a84756e8b412124ced2dd92f4d18695c"
+      "bytes": 5513,
+      "sha256": "aca458c025488d95570545e8832bac61a71efb1d9f940207c3633f7ca6e1d86f"
     },
     {
       "path": "artifacts/api-server/src/routes/spiderclaw-install.smoke.test.ts",
@@ -9469,6 +9469,18 @@
       "mode": "100644",
       "bytes": 10910,
       "sha256": "8cb83ca6f187cc666c075b9463b541cfe900682d168c623efbf85a51433f1215"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/spiderclaw-observer.test.ts",
+      "mode": "100644",
+      "bytes": 7760,
+      "sha256": "806e31c39faf662533928d0bd918bf5fe60829176c05133aec023b2620378872"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/spiderclaw-observer.ts",
+      "mode": "100644",
+      "bytes": 2662,
+      "sha256": "d6b614f93db386d2dcaed02a4af6a2e83055bc6d994238389dbe123276b43e4b"
     },
     {
       "path": "artifacts/api-server/src/routes/spiderclaw-pipeline-auth.test.ts",
@@ -13909,6 +13921,12 @@
       "mode": "100644",
       "bytes": 1220,
       "sha256": "6f5685ffc5752268410c2c0f3521a4ce4b5a808113d980526027278cc9baf0a5"
+    },
+    {
+      "path": "artifacts/api-server/src/services/spiderclawObserverPairing.ts",
+      "mode": "100644",
+      "bytes": 3132,
+      "sha256": "54471ab8993a963caa4e3814b152ba58f4928ebb12195ec6055f23fa3939a954"
     },
     {
       "path": "artifacts/api-server/src/services/spiderclawRelayRead.test.ts",
@@ -40799,8 +40817,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/main.ts",
       "mode": "100644",
-      "bytes": 68885,
-      "sha256": "ca700355be1b225b5a679de6b2ad8bdb766b10eeb597b32453382a00bad037ec"
+      "bytes": 78569,
+      "sha256": "7855258546cec80965b6681ef16af1ac528c330b4d07124e66c4a786d2b650ac"
     },
     {
       "path": "desktop/lsoa-agent/src-main/model-approval.ts",
@@ -40835,8 +40853,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/preload.ts",
       "mode": "100644",
-      "bytes": 5717,
-      "sha256": "b8f41348c9c4fc7c376ddb62e15d651c0e1abd13bc047e46c8d25d421dd26b53"
+      "bytes": 6142,
+      "sha256": "f03392e95ee953578c8a0fdf9fc92d25b378c150939dfc41a194800e2f8bb766"
     },
     {
       "path": "desktop/lsoa-agent/src-main/receipt-chain.ts",
@@ -40865,8 +40883,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/skill-native.ts",
       "mode": "100644",
-      "bytes": 9955,
-      "sha256": "fcbc136ad92c3cea6e57595ad472b97394a7132048bc473a2550ac3b62587461"
+      "bytes": 10389,
+      "sha256": "8b3b6a88b882a63e3a29cc95206011f45ada0ce9fdd58bffd358fbdecc33232f"
     },
     {
       "path": "desktop/lsoa-agent/src-main/spiderclaw-dashboard-preload.ts",
@@ -40931,8 +40949,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
       "mode": "100644",
-      "bytes": 54140,
-      "sha256": "def51b66b76f4d8f18a1ab45fede965474351901968bb056bb7a171e0ff50302"
+      "bytes": 54631,
+      "sha256": "ff83ac2f77647088c95e0e12108edaa67aaf50815c2a39603654eb27ffdeb014"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/chat-files.js",
@@ -40955,14 +40973,26 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/index.html",
       "mode": "100644",
-      "bytes": 35853,
-      "sha256": "a2c15d6534c30fbcb783ceeedd572ef667a921bdf080f3f810c65f9d9a6a511f"
+      "bytes": 39735,
+      "sha256": "24e53630d3e6735708a2642b849598f1686a32f48b04983d57a30d2b904e8872"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/jacob.js",
       "mode": "100644",
       "bytes": 7557,
       "sha256": "26e196cd4b693fc30b56ce427a994e5ce08471e39d9fd4182aa31b26df10dbc2"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/pis.js",
+      "mode": "100644",
+      "bytes": 6144,
+      "sha256": "a09fc8b9c5f142b3948c3ecd7fcf6d182756237d57c139eef2183cfb0ca621d9"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/spiderclaw-connect.js",
+      "mode": "100644",
+      "bytes": 1666,
+      "sha256": "868c609689efd9bd39d396fe20cc09ea78c366c6785f40bdaf4fce7ff63f238f"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/spiderclaw-dashboard.html",
@@ -40973,8 +41003,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/spiderclaw-dashboard.js",
       "mode": "100644",
-      "bytes": 3234,
-      "sha256": "3669f1b7653587e2e9f42886ba8859ac60ba3c11ff878888e08dedc211b540e5"
+      "bytes": 3149,
+      "sha256": "50f53b39dcd06e4774629d91f291a9217c89bffddab08bbb17c95d69508e7119"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/spiderclaw-shortcuts.js",
@@ -40991,8 +41021,14 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/style.css",
       "mode": "100644",
-      "bytes": 16368,
-      "sha256": "a02c8a3e482c87e2601f926821e0dbc75c5ec52dd1938d7d32fa25bab6dd7e56"
+      "bytes": 17713,
+      "sha256": "67b842c3c34a7cf322e773403772d4690d8becbfdae133316988ec3925e430bd"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/workspace.js",
+      "mode": "100644",
+      "bytes": 1753,
+      "sha256": "49440db7f9da0b31b65eb6eb707dd37904130fb71c10124b8f38223778504c09"
     },
     {
       "path": "desktop/lsoa-agent/test/chat-attachments.test.mjs",
@@ -41003,8 +41039,8 @@
     {
       "path": "desktop/lsoa-agent/test/chat-files-renderer.test.mjs",
       "mode": "100644",
-      "bytes": 4017,
-      "sha256": "ba96fda3b8b1471bae3fd5999813cd40e388a2a539f0160df5b75107503358a1"
+      "bytes": 4027,
+      "sha256": "b3151699e5288747d20cc866e78e8bebe7d599aea94588b72bf3fbf34df94dc5"
     },
     {
       "path": "desktop/lsoa-agent/test/cmmc-subject-grounding.test.mjs",
@@ -41061,10 +41097,16 @@
       "sha256": "0c53454ec14a8ff4505348582daabf45f61fc6fa180fb9450ad4434a34f74afc"
     },
     {
+      "path": "desktop/lsoa-agent/test/jacob-pi-bridge.test.mjs",
+      "mode": "100644",
+      "bytes": 6508,
+      "sha256": "97b40491410b87ca5e8e8ea9bb2e228ec5cff2300f8a6b27838fc3186cf8038c"
+    },
+    {
       "path": "desktop/lsoa-agent/test/jacob-qa-reconciliation.test.mjs",
       "mode": "100644",
-      "bytes": 8870,
-      "sha256": "059d5410cd0ddec0364cd06fc8aa4da961f391b55a00d080823440e3dfd83822"
+      "bytes": 8869,
+      "sha256": "9c6c06d957d9625782e2b7eecd42950b63bcf24dc4b9dd30c9590f2976e106e8"
     },
     {
       "path": "desktop/lsoa-agent/test/local-model-dashboard.test.mjs",
@@ -41149,6 +41191,12 @@
       "mode": "100644",
       "bytes": 12512,
       "sha256": "15a7b29355bf7265e79ba874ece2e89ee2245227b84e01d7d843836077a0f206"
+    },
+    {
+      "path": "desktop/lsoa-agent/test/pis-tab.test.mjs",
+      "mode": "100644",
+      "bytes": 3588,
+      "sha256": "9c75337059f9683225a01aecff627be72b8856fdf6af48d1bb2a2e16d622d3a2"
     },
     {
       "path": "desktop/lsoa-agent/test/receipt-sync.test.mjs",

@@ -70,3 +70,14 @@ direct property access preserved the intended test behavior.
 
 **How to apply:** Test both launcher configuration and missing-address recovery,
 and distinguish the transform's behavior from an application logic failure.
+
+Use raw Node HTTP requests for hostile-Host negative controls, and verify the
+request actually delivered the intended authority.
+
+**Why:** In this environment, native fetch normalized an explicitly supplied
+Host header back to the URL authority. A rebinding test therefore exercised a
+valid local request instead of the intended denial.
+
+**How to apply:** Preserve the endpoint's Host check. Change the fixture's
+transport, not its expected denial, and keep browser-origin refusal separate
+from socket and Host authorization.

@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { Router, type Request } from "express";
 import { hubObservationStore } from "../services/spiderclawHubObservation.js";
 import { GetSpiderclawHubObservationResponse } from "@workspace/api-zod";
+import { readPairedObserver, type PairedReaderResult } from "../services/spiderclawObserverPairing.js";
 
 export const HUB_OBSERVATION_PATH = "/api/spiderclaw/overwatch/latest-hub-check";
 const validId = (value: string | undefined): value is string => Boolean(value && /^[A-Za-z0-9._:-]{2,128}$/.test(value));
@@ -36,13 +37,40 @@ export function createHubObservationRouter(
     ],
   }),
   now = Date.now,
+  pairedReader?: (hubId: string, token: string | undefined, time: number) => Promise<PairedReaderResult>,
 ) {
   const router = Router({ strict: true, caseSensitive: true });
-  router.all(HUB_OBSERVATION_PATH, (req, res) => {
+  router.all(HUB_OBSERVATION_PATH, async (req, res) => {
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
     if (req.method !== "GET") { res.setHeader("Allow", "GET"); res.status(405).json({ error: "read_only_feed" }); return; }
     const config = configuration();
+    // Keyless pairing authenticates the SAME existing store and exact native
+    // route. It does not add another collection path or bypass directLoopback.
+    if (!config.token && pairedReader) {
+      if (!nativeHost() || !validId(config.hubId)) {
+        res.status(503).json({ error: "observation_feed_not_configured" }); return;
+      }
+      if (!directLoopback(req) || req.url.includes("?") || req.headers["transfer-encoding"] ||
+          (req.headers["content-length"] !== undefined && req.headers["content-length"] !== "0")) {
+        res.status(403).json({ error: "same_device_read_required" }); return;
+      }
+      const supplied = req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
+      if (supplied && config.transportCredentials.some(value => value && value === supplied)) {
+        res.status(401).json({ error: "observation_read_denied" }); return;
+      }
+      const allowed = await pairedReader(config.hubId, supplied, now());
+      if (allowed !== "allowed") {
+        res.status(allowed === "denied" ? 401 : 503).json({ error: "observation_read_denied" }); return;
+      }
+      res.json(GetSpiderclawHubObservationResponse.parse({
+        source: "spiderclaw", signedReceipt: false,
+        sourceDetail: "existing-local-hub-health-service-probes",
+        deviceScope: "same-device-hub-only", maxAgeMs: 60000,
+        observation: store.read(config.hubId, now()),
+      }));
+      return;
+    }
     if (!nativeHost() || !validId(config.hubId) || !validId(config.credentialHubId) ||
         !/^[A-Za-z0-9_-]{43}$/.test(config.token ?? "") ||
         !Number.isFinite(Date.parse(config.expiresAt ?? "")) ||
@@ -69,4 +97,4 @@ export function createHubObservationRouter(
   });
   return router;
 }
-export default createHubObservationRouter();
+export default createHubObservationRouter(undefined, undefined, undefined, undefined, readPairedObserver);

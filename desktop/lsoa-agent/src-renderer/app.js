@@ -2,7 +2,13 @@
 
 const $ = (id) => document.getElementById(id);
 // Strip Electron's transport wrapper, not the actionable denial/recovery message.
-const cleanError = (error) => String((error && error.message) || "").replace(/^Error invoking remote method '[^']*': (?:Error: )?/, "");
+const rawError = (error) => String((error && error.message) || "").replace(/^Error invoking remote method '[^']*': (?:Error: )?/, "");
+const cleanError = (error) => {
+  const text = rawError(error);
+  if (/fetch failed|ECONNREFUSED|Failed to fetch|NetworkError/i.test(text)) return "Jacob could not reach that service. Check that it is running, then try again.";
+  if (/decrypting the ciphertext|safeStorage/i.test(text)) return "Jacob could not unlock its saved secure key for this account. Nothing was sent. Reconnect the service or ask the administrator to review this account's installation.";
+  return text;
+};
 const escapeHtml = (value) => String(value)
   .replaceAll("&", "&amp;")
   .replaceAll("<", "&lt;")
@@ -17,7 +23,7 @@ let refreshSequence = 0;
 
 function showCandidate() {
   const candidate = modelCandidates.find(item => item.name === $("local-model-picker").value);
-  $("local-model-candidate").textContent = candidate ? `Candidate SHA-256: ${candidate.digest}` : "";
+  $("local-model-candidate").textContent = candidate ? `Candidate model SHA-256: ${candidate.digest}` : "";
   $("local-model-approve").disabled = !candidate || modelSelectionBusy || typeof lsoaAgent.selectLocalModel !== "function";
   return candidate;
 }
@@ -512,7 +518,7 @@ async function send(event) {
   try {
     const result = await lsoaAgent.chat(instruction, attachmentIds);
     const model = result.modelScope?.model;
-    addMessage("agent", result.response, model ? `Jacob · advisory · ${model.name} · SHA-256 ${model.digest}` : "Jacob · local advisory response", result.retrievedSources, result.regulationPack);
+    addMessage("agent", result.response, model ? `Jacob · advisory · ${model.name} · Model SHA-256 ${model.digest}` : "Jacob · local advisory response", result.retrievedSources, result.regulationPack);
     $("composer-note").textContent = result.relayStatus === "delivered"
       ? "Local receipt recorded · Hub acknowledged receipt metadata"
       : result.relayStatus === "queued"

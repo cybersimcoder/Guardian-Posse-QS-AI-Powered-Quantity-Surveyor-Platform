@@ -69,6 +69,18 @@ recommended automatic-correction option.
 parameters. Preserve existing boot supervision, but never let an agent, model,
 discovery announcement or transport credential manufacture human consent.
 
+Keyless observation pairing must preserve native same-device restrictions,
+finite expiry, exact Hub identity and the existing observation source. It removes
+manual credential copying, not the reader's trust boundaries.
+
+**Why:** The canonical desktop pairing feature used a simpler reader while
+this workspace already had a stricter early-mounted observation feed. Adding a
+second route would be shadowed on the exact path and could weaken alternate paths.
+
+**How to apply:** Authenticate paired readers at the existing feed; never add an
+independent collector or downgrade the manual-credential path. Read requests
+must not initialize schema, and legacy unbound pairings require operator review.
+
 The operator expects the installed Sovereign Hub's twelve bounded-agent tiles
 to support evidence collection and inspection, not just a connected status or
 passive capability catalogue.
