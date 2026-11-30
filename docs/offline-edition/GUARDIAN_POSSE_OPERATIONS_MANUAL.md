@@ -513,6 +513,33 @@ database, external custody, models, Nucleus credentials, receipts and Pi binding
 Retain an approved consistent database backup and witness an isolated restore.
 File migration does not back up PostgreSQL.
 
+### I-04a. Fresh database backup on an existing Mac
+
+1. Obtain backup-only approval separately from restore or installation approval.
+   Bind the current API working directory, observed cluster/database fingerprints
+   and exact server version. A client path or version does not establish the
+   server version. Do not upgrade a working database to satisfy an old procedure.
+2. Use the reviewed, self-contained pinned-backup handoff for that observed
+   profile. The maintenance procedure has explicit server profiles for 16.14
+   and 15.18; the latter requires API-directory-bound identity-only observations.
+   This is backup-procedure support, not general release qualification.
+3. Keep the existing selected Node, services and database unchanged. Require an
+   existing same-major dump/restore pair with matching actual versions, protected
+   source and backup volumes, private ownership/access, safe ACLs and free space.
+   Missing tools or protections are stops, not installation or repair permission.
+4. Confirm the recovery folder's exclusion from cloud sync and external export
+   before typing `MAC_LOCAL_BACKUP_ONLY`. This is operator attestation, not
+   independent enforcement evidence. The new local archive contains sensitive
+   data; keep it and all schema-review material out of chat, Git and releases.
+5. Retain the new random private directory, archive, full ownership/grant review
+   material and unsigned receipt. Never overwrite earlier backups. Return only
+   the sanitized receipt; preserve partial files on failure.
+6. Archive readability and matching hashes do not establish recoverability.
+   Review the executable schema and obtain separate isolated-restore approval.
+   Cluster roles, application files, models and signing keys remain separate
+   recovery scopes. No upgrade, service restart, cutover or production acceptance
+   follows from backup completion.
+
 For a retained archive whose executable schema still requires private review,
 use the targeted [Mac archive consolidated read-only review](MAC_ARCHIVE_CONSOLIDATED_REVIEW.md)
 work instruction. Its lexical inventory never grants restore or recovery approval.

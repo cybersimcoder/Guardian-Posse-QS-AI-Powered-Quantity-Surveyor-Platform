@@ -6080,3 +6080,17 @@ mtime_ms = 1795999368476
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/abef3a0e-d962-4d7c-9a44-01f630c7cc1b/6547df3f-39ba-4540-8fe3-53aeab062a86"
 storage_version_token = "1795999460425315"
 content_type = "text/html"
+
+[[outputs]]
+id = "ZFgREknUgwESjBd9NJEwD"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-fresh-postgresql15-backup.html"
+type = "html"
+title = "Jacob Hub — fresh PostgreSQL 15 backup"
+description = "Approved backup-only procedure pinned to the observed API directory, database identity and PostgreSQL 15.18 server. Requires existing PostgreSQL 15 backup tools and protected local storage. Does not restore, upgrade or restart the Hub."
+logical_id = "cf7626dc-d67c-4228-a809-58ded015b3dd"
+content_hash = "sha256:f2646e9feca119688b105e8b341a08d66baed89684586c2556e23a72a8d510d0"
+size = 80752
+mtime_ms = 1796000208296
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/cf7626dc-d67c-4228-a809-58ded015b3dd/efd07b5f-9828-4c46-a4ac-bf0ce3361455"
+storage_version_token = "1796000398681579"
+content_type = "text/html"
