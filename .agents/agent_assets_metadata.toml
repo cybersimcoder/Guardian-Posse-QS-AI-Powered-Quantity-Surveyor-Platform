@@ -6024,3 +6024,17 @@ mtime_ms = 1795997544900
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/91d50d38-eea7-49cf-8c9d-2e859dcdffde/a89e66c0-aff1-4d16-a530-c7851e3a5eed"
 storage_version_token = "1795997566616238"
 content_type = "text/html"
+
+[[outputs]]
+id = "z3XJf9c0MZJ-P739iZeZr"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-api-listener-baseline.html"
+type = "html"
+title = "Jacob Hub — API listener and startup baseline"
+description = "Read-only qualification step 2. Identifies known listener PIDs and working directories, selected startup jobs and bounded Hub source metadata. No restart, installation or database access."
+logical_id = "1c988b47-e2cf-4b7f-934f-f33c43a4ffc1"
+content_hash = "sha256:d6e86695a927ee93037794bce81fdffa325245a7064b38b0ace9b5074af156a1"
+size = 14119
+mtime_ms = 1795997803904
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1c988b47-e2cf-4b7f-934f-f33c43a4ffc1/2b6ff8c8-b6e8-4d93-8560-fd55875ebff6"
+storage_version_token = "1795997828023024"
+content_type = "text/html"
