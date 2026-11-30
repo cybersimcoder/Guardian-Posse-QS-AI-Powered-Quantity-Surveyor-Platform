@@ -58,6 +58,23 @@ describe("InstallationStart", () => {
     expect(screen.getByRole("link", { name: /canonical operator manual/ }).getAttribute("href"))
       .toBe("/guardianposse-grid/field-toolkit/Guardian-Posse-Operator-Manual.html");
   });
+  it("keeps one complete manual prominent and available across every platform", () => {
+    setup();
+    const manual = screen.getByTestId("primary-operator-manual");
+    expect(manual.textContent).toContain("GP-OPS-001");
+    expect(manual.textContent).toContain("not additional installation sequences");
+    const open = screen.getByRole("link", { name: "Open the complete operator manual" });
+    const download = screen.getByRole("link", { name: /canonical operator manual/ });
+    expect(open.getAttribute("href")).toBe(download.getAttribute("href"));
+    expect(open.getAttribute("target")).toBe("_blank");
+    expect(open.getAttribute("rel")).toContain("noopener");
+    expect(download.hasAttribute("download")).toBe(true);
+    for (const name of [/MacBook Pro/, /Mac mini/, /Windows/, /Linux/]) {
+      fireEvent.click(screen.getByRole("radio", { name }));
+      expect(screen.getAllByTestId("primary-operator-manual")).toHaveLength(1);
+      expect(screen.getByRole("link", { name: "Open the complete operator manual" })).toBe(open);
+    }
+  });
   it("uses maintained role-specific Pi sources, not the legacy full-Pi-Hub download", () => {
     const { adv } = setup();
     for (const role of ["pi1", "pi2"] as const) {

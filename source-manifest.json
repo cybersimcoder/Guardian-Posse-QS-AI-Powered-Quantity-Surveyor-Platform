@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "95299d4c64e8dc85f192d3b424de3b3a1da192b1",
+  "workspaceCommit": "14efa946c699538114e1c880652975b55f42d3ab",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "ed08bdc80641bf738084ea87686e09d904f8bf4dcd4b0b4b1592c986f8afa364",
+  "inventorySha256": "1fd804bbe14ae45a73f81413ea7847967ffab0941a24920fcdbf9e48eee4d0c6",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -18479,8 +18479,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/FullHubInstallFlow.tsx",
       "mode": "100644",
-      "bytes": 11135,
-      "sha256": "d9512bfe69c66241b703104e91de6b22a7b772a02e8aa9a6432ed0eeffa39dd0"
+      "bytes": 11133,
+      "sha256": "5d40785a22cee9d9cddaae96252ee83c18392ff2f43b289b2602167197ad5968"
     },
     {
       "path": "artifacts/guardian-qs/src/components/FullHubInstallPage.css",
@@ -18491,8 +18491,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/FullHubOperationsGuide.tsx",
       "mode": "100644",
-      "bytes": 22572,
-      "sha256": "ee89ef6a848dc5631f2e7fcfbd4f78b7b1d7f1b231bd593696f6104ca2888409"
+      "bytes": 22579,
+      "sha256": "0c11a789e196b378a2bb244f2ba337026f9261bd4bfd1c284ee1ee5c2fd22557"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GenerateClaimModal.tsx",
@@ -18731,14 +18731,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/InstallationStart.test.tsx",
       "mode": "100644",
-      "bytes": 5165,
-      "sha256": "aab37c74ea59f00e7a8775b47cba9777da835a28654624d72ad896032d83e9e4"
+      "bytes": 6220,
+      "sha256": "3f1bd11a4645edb3ca3050a18fb44e6c37f67e931000ec5bf3d0c1b995650d6b"
     },
     {
       "path": "artifacts/guardian-qs/src/components/InstallationStart.tsx",
       "mode": "100644",
-      "bytes": 12341,
-      "sha256": "a5c8e1193b1e162562a077476b0e15fe33ad439ee868df929e904e8dd3d9270d"
+      "bytes": 13564,
+      "sha256": "da17b825d8713a0737a4d46f21bd5f02cb88dafcb13b0d8a137e83f4f7123a42"
     },
     {
       "path": "artifacts/guardian-qs/src/components/JacobHubIdentity.css",
@@ -41381,8 +41381,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 326939,
-      "sha256": "236dc54b2ce9419ed3e1259afc804a54cdcda05a5c095273e953678eec87b040"
+      "bytes": 330471,
+      "sha256": "4e0467b6b6510c80b77bf79fa9e90d997fbcd70839576e877b4fe736a639c36d"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -41621,8 +41621,8 @@
     {
       "path": "docs/offline-edition/README.md",
       "mode": "100644",
-      "bytes": 23347,
-      "sha256": "9f493b721ec63c390a829d9021935642654c9ac8c9b10b19f8e265d3639a3eaf"
+      "bytes": 23639,
+      "sha256": "334ebb4fbf320e6d6ec1faa1e1c06d708be5fe64b26cac6a1e8da107200187b5"
     },
     {
       "path": "docs/offline-edition/SANDBOX_DESKTOP_NON_CUI_DEVELOPMENT.md",
@@ -41877,16 +41877,10 @@
       "sha256": "5c31aaafc14bd9c43119ef438e4293fdcd7b8da87c78ac82f81b13212dc235b4"
     },
     {
-      "path": "INSTALL-LOCAL.md",
-      "mode": "100644",
-      "bytes": 27793,
-      "sha256": "ae4c34ad7f6e35f9d500559cef6ff2a16c80eee6d4676f5da4d7977cd68d48cb"
-    },
-    {
       "path": "INSTALL.md",
       "mode": "100644",
-      "bytes": 4402,
-      "sha256": "cd607efdf9858cf35c6336e1932e5ff53f4a175404ca7a0662e6c5734beeba1c"
+      "bytes": 1961,
+      "sha256": "cbebedd4041d8ff8384ccb1cc03da206a65613e4cd27ef3255768335eba3e961"
     },
     {
       "path": "integrations/gp-relay-read-receiver/kojie_readonly_relay.py",
@@ -54881,8 +54875,8 @@
     {
       "path": "scripts/offline/production-repository/export-source.mjs",
       "mode": "100644",
-      "bytes": 11019,
-      "sha256": "a09f459fc1800cacc04218481ac2994c9bcb3140e5b1da09aab8d0419e6ac7ad"
+      "bytes": 10999,
+      "sha256": "4fb168400003ce6e53de1ee0532c2c203e87425e637a3d49fe2947dfd2012cce"
     },
     {
       "path": "scripts/offline/production-repository/export-source.test.mjs",
@@ -55835,8 +55829,8 @@
     {
       "path": "scripts/offline/test-live-branch-install-guide.mjs",
       "mode": "100644",
-      "bytes": 6148,
-      "sha256": "d5f5119af201c93ab174755ae58565e9f7dc58b0a3d93fab9ba49491d9a90bb6"
+      "bytes": 7369,
+      "sha256": "97c1faadd10a4e23a026ffef1c5dc9abae0d64c53ff202b1aa7597ef42426377"
     },
     {
       "path": "scripts/offline/test-local-hub-auth.cjs",

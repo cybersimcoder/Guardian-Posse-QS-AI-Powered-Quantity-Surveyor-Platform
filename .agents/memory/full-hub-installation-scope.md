@@ -10,10 +10,17 @@ assessments and Nucleus key operations.
 
 **Why:** On 2026-11-02, the operator identified the proliferation of separate
 installation handoffs as confusing and explicitly requested this hierarchy.
+On 2026-11-29, the operator again raised the confusion and explicitly approved
+consolidating valid instructions and deleting verified obsolete guides.
 
 **How to apply:** Deliver one assembled manual as the operator starting point.
 Keep underlying engineering references and historical evidence, but do not
 present them as competing installation sequences or silently delete them.
+After checking references and retaining useful instructions in the controlled
+manual, delete confirmed superseded handoffs rather than preserving competing
+copies or creating another standalone manual. Distinct platform instructions,
+recovery records and historical source inventories are not obsolete merely
+because they are old.
 Separate action authority and physical qualification from documentation readiness.
 
 The operator selected “KojieHub-linked apps and existing Pis,” not the entire

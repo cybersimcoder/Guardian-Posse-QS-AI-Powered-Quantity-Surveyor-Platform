@@ -5,6 +5,11 @@
 > followed by daily SOPs and targeted tool work instructions. Other files in this
 > directory are maintained component sources or engineering references.
 
+The public Hub entry is `/full-hub-install`: **Open the complete operator
+manual** reads the assembled HTML; **Download the canonical operator manual**
+retains the same complete document for offline use. The Markdown linked above
+is the controlled assembly source, not a stand-alone export.
+
 > **Detailed installation reference:** [FULL_HUB_INSTALL.md](FULL_HUB_INSTALL.md),
 > beginning with “Live master: download → installation → startup.”
 > Review and pin the original QS repository's protected `master`, stage a new

@@ -101,8 +101,8 @@ test("normal installation, migration, startup and recovery remain separately bou
 
 test("maintained installation entry documents identify the canonical process", () => {
   assert.equal(eligible("INSTALL.md"), true, "referenced public setup guide is a source dependency");
-  assert.equal(eligible("INSTALL-LOCAL.md"), true, "referenced public setup guide is a source dependency");
-  for (const file of ["../../INSTALL.md", "../../INSTALL-LOCAL.md",
+  assert.equal(eligible("INSTALL-LOCAL.md"), false, "removed competing setup guide must not ship");
+  for (const file of ["../../INSTALL.md",
     "../../docs/offline-edition/README.md", "./HUB-INSTALLATION-RUNBOOK.md"]) {
     const copy = readFileSync(new URL(file, import.meta.url), "utf8");
     assert.match(copy, /FULL_HUB_INSTALL\.md/);
@@ -121,5 +121,28 @@ test("maintained installation entry documents identify the canonical process", (
     assert.equal(eligible(publicPath), false);
     assert.match(readFileSync(new URL("./publish-hub-workflow.mjs", import.meta.url), "utf8"),
       /HUB-INSTALLATION-RUNBOOK\.md/);
+  }
+});
+
+test("one manual replaces removed handoffs without losing maintained reference links", () => {
+  for (const file of ["../../INSTALL-LOCAL.md", "../../docs/mac-hub-reinstall-recruiting.html"]) {
+    assert.equal(existsSync(new URL(file, import.meta.url)), false,
+      "superseded standalone instructions must not return to current delivery");
+  }
+  const indexUrl = new URL("../../INSTALL.md", import.meta.url);
+  const index = readFileSync(indexUrl, "utf8");
+  assert.match(index, /directory, not another installation procedure/);
+  assert.match(index, /GUARDIAN_POSSE_OPERATIONS_MANUAL\.md/);
+  assert.doesNotMatch(index, /\]\([^)]*INSTALL-LOCAL\.md/);
+  for (const match of index.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+    if (!/^https?:/.test(match[1])) {
+      assert.ok(existsSync(new URL(match[1], indexUrl)), `missing supporting reference: ${match[1]}`);
+    }
+  }
+  const master = readFileSync(new URL(
+    "../../docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md", import.meta.url), "utf8");
+  for (const retained of ["WI-APP-01", "needs_review", "three task types", "save lease",
+    "Historical source/recovery", "Removed competing handoffs"]) {
+    assert.ok(master.includes(retained), `consolidated manual lost ${retained}`);
   }
 });

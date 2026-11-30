@@ -1,70 +1,32 @@
-# Guardian Posse Platform — Installation Guide
+# Guardian Posse — Installation: start here
 
-> **Single Mac Hub operator manual:** start with
-> [Installation, Operations & Work Instructions](docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
-> It orders installation, RTOS harness qualification, daily SOPs and targeted
-> tool actions. The older detailed installation reference below is supporting
-> material, not an additional operator sequence.
+**The operator manual is
+[Installation, Operations & Work Instructions](docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md)
+(GP-OPS-001).** This file is a directory, not another installation procedure.
 
-> **Supporting Mac Hub installation/update reference:**
-> [Full native Mac Hub — live master through startup](docs/offline-edition/FULL_HUB_INSTALL.md).
-> Review and pin the original QS repository's protected `master`, download into
-> a new unoccupied root, choose fresh installation or approved existing-Hub
-> migration, then install, start and verify. Preserve database recovery, nginx,
-> keys and existing Pi roles. The older generic/Pi paths below are not the Mac
-> Hub upgrade procedure; do not run them over a working Hub.
+In the Hub, open `/full-hub-install` and choose **Open the complete operator
+manual** or **Download the canonical operator manual**. The complete HTML file
+contains installation, daily SOPs and work instructions for offline reading.
+The Markdown source contains assembly markers and is not the complete export.
 
-Guardian Posse is a governed AI platform for regulatory compliance, secure communications, and evidence chain management. You can run it on a **Raspberry Pi** (plug-in-and-forget field node) or on your **own computer** (laptop or server with internet).
+## Supporting references — not extra operator manuals
 
----
+| Need | Maintained reference |
+|---|---|
+| Mac installation or existing-Hub migration | [Full Hub installation engineering](docs/offline-edition/FULL_HUB_INSTALL.md) |
+| Daily use after commissioning | [Daily SOP source](docs/offline-edition/DAILY_OPERATOR_SOP.md) |
+| Windows/Linux native desktop agent | [Desktop-specific instructions](docs/offline-edition/LSOA_WINDOWS_LINUX_INSTALL.md) |
+| Sovereign Pi 1 | [Role-specific installation and acceptance](docs/offline-edition/SOVEREIGN_PI1_GPRTOS_INSTALLATION.md) |
+| Lifecycle and data-preserving uninstall | [Stop/uninstall engineering contract](scripts/offline/HUB-STOP-UNINSTALL.md) |
 
-## Which path is right for you?
+Review and pin the canonical QS repository's protected `master`, stage a new
+unoccupied source root, and follow the manual's fresh-install or approved
+migration procedure. Preserve the working Hub, tested database recovery,
+nginx, keys and existing Pi roles. Windows/Linux instructions and their current
+restrictions are in the manual's own platform sections; Mac parity is not implied.
 
-| | Raspberry Pi | Local Machine |
-|---|---|---|
-| **Best for** | Always-on field node, delivering the platform to others | Development, demos, personal use |
-| **Hardware needed** | Raspberry Pi 5 (8 GB), SD card, PSU | macOS, Linux, or Windows computer |
-| **Setup time** | ~25 minutes (mostly automatic) | ~15 minutes |
-| **Internet required after setup?** | No — runs fully offline | No — runs fully offline once set up |
-| **AI model** | Automatically selected for your board's RAM | `llama3.1` (configurable) |
-| **Guide** | [INSTALL-RASPBERRY-PI.md](INSTALL-RASPBERRY-PI.md) | [INSTALL-LOCAL.md](INSTALL-LOCAL.md) |
-
----
-
-## What you will end up with
-
-After following either guide, the following services will be running on your device:
-
-| Service | What it does | Default URL |
-|---------|-------------|-------------|
-| **Guardian Posse QS** | Main platform interface | `http://localhost:5173` (local) or `http://spiderclaw.local/` (Pi) |
-| **Guardian Posse PCM^RTOS** | PCM / RTOS governance hub | `http://spiderclaw.local/guardianposse-grid/` (Pi) |
-| **Nuclear Tools** | Decommissioning calculators | `http://spiderclaw.local/nuclear/` (Pi) |
-| **Verified Legal AI** | Document verification | `http://spiderclaw.local/verified-legal-ai/` (Pi) |
-| **API Server** | Backend — handles all data, AI queries, audit logs | `http://localhost:8080/api/` (local) |
-| **Ollama** | Local AI model runtime — no data leaves your device | Internal only |
-
-## Optional integrations (no restart required)
-
-Once the platform is running, open **Settings → Credentials & Secrets** in the browser to enable any of these without editing files:
-
-| Integration | What it unlocks | Where to set |
-|------------|----------------|-------------|
-| **Gmail** (App Password) | Gmail Triage automation — AI classifies unread email, drafts urgent replies | Settings → Credentials & Secrets → Google Workspace |
-| **Google Sheets** (Service Account JSON) | Sheets Pipeline — read rows, AI-enrich, return results | Settings → Credentials & Secrets → Google Workspace |
-| **Resend API Key** | Email delivery for automation results and notifications | Settings → Credentials & Secrets → Email & Notifications |
-| **OpenAI API Key** | Hosted AI mode — higher quality than local Ollama for complex drafts | Settings → Credentials & Secrets → AI Provider |
-
-### Automations & Chain Builder
-
-After setting Gmail credentials, go to **Automations** (sidebar) to run:
-
-- **Gmail Triage** — classify unread emails as urgent/routine/ignore, get AI draft replies for urgent ones
-- **Calendar Prep Brief** — AI-generated daily meeting brief
-- **Google Sheets Pipeline** — AI-normalize or classify rows from a Sheet
-- **Gmail → Sheet Pipeline** — end-to-end: inbox → classify → sheet rows
-
-Go to **Chain Builder** (sidebar) to compose your own multi-step workflows — AI classify, draft, enrich, extract, score, plus filter/condition/map steps — saved to the database and rerunnable on demand.
+Historical handoffs and source inventories are not current installation
+instructions. A source build or healthy endpoint is not physical acceptance.
 
 ---
 

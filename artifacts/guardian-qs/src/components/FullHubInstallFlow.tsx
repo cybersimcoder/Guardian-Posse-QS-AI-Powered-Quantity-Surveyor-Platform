@@ -103,7 +103,7 @@ bash scripts/offline/install.sh --full-hub --help`}</pre>
       <div className="flex flex-wrap gap-3">
         <a className="text-emerald-300 underline" href={downloadUrl("install-mac-hub.sh")} download>Native installer source</a>
         <a className="text-emerald-300 underline" href={downloadUrl("check-full-hub-links.mjs")} download>Read-only link checker</a>
-        <a className="text-emerald-300 underline" href={downloadUrl("FULL_HUB_INSTALL.md")} download>Installation and Pi acceptance guide</a>
+        <a className="text-emerald-300 underline" href={downloadUrl("FULL_HUB_INSTALL.md")} download>Installation engineering reference</a>
         <a className="text-emerald-300 underline" href={`${endpoint}/SHA256SUMS`} download>SHA-256 checksums</a>
       </div>
       <ol className="list-decimal space-y-3 pl-5">

@@ -1,7 +1,20 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 2.0 · **Issued:** 2026-11-24
+**Document:** GP-OPS-001 · **Revision:** 2.1 · **Issued:** 2026-11-29
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
+
+## Where to find this manual
+
+In the Hub, open `/full-hub-install` and choose **Open the complete operator
+manual** or **Download the canonical operator manual**. Both use the same
+assembled, self-contained HTML document, including the installation engineering
+reference, daily SOPs and work instructions. Keep that complete file with the
+approved release for disconnected use.
+
+This Markdown file is the maintained assembly source. Do not hand it out alone
+as the complete offline manual: its assembly markers are resolved by the
+maintained builder. Supporting files listed under Document control are not
+additional installation sequences to execute.
 
 ## QuickStart — choose your installed profile
 
@@ -5242,6 +5255,38 @@ and retain the outcome.
 **Stop/escalate:** unexplained execution, missing result, stop failure or scope
 breach. Preserve evidence; do not retry with broader privileges or a new campaign.
 
+## WI-APP-01 — Verify local recruiting results without sending outreach
+
+**Host:** the commissioned Mac Hub, local CRM and native Jacob/LSOA application.
+**Authority:** approved local recruiting tasks and installation-operator review
+only. Use disposable fixtures before any separately approved real résumé.
+
+1. Open Talent Scout's local recruiting handoff or CRM's Offline Recruiting
+   view on the actual commissioned sibling application URL. Do not assume that
+   sibling applications share the Hub's frontend port.
+2. Queue a labelled résumé-profile, role-matching or outreach-draft task.
+   Supply résumé text and, for matching or outreach, the role/job text required
+   by that workflow. This local task handoff takes text; do not assume it
+   parses PDF/DOCX uploads.
+3. In the existing native Jacob application, verify the literal loopback Hub
+   API URL ending in `/api`, local model and connection approval. List queued
+   tasks, select one and authorize its governed execution. Do not install a
+   second application instance or introduce a cloud-model fallback.
+4. Verify the result was saved to the dedicated CRM recruiting task as
+   `needs_review`. This means saved, not approved, and does not automatically
+   create a general Contacts record. Review/edit, approve as authorized, reload
+   CRM and check persistence for each of the three task types.
+5. Retain the outcome. Cancellation revokes the CRM save lease; an already
+   running model can continue until the native governance stop control takes
+   effect. Treat an interrupted or expired task with an unknown outcome as
+   failed, not successfully saved or safe to retry automatically.
+
+**Limits:** no automatic internet sourcing, email dispatch, hiring decision,
+cloud recruiting ownership transfer or independently verified human identity is
+implied. Missing controls are an unsupported installed-version gap, not authority
+to update the working Mac. Preserve its source, records, keys, service ownership
+and recovery artifacts through separately approved migration and acceptance.
+
 ## WI-REC-01 — Preserve evidence and hand over an unresolved failure
 
 **Host:** affected device; evidence retained under the site's custody policy.
@@ -5273,6 +5318,21 @@ Supporting source references are for the maintainer, not extra operator guides:
 - `scripts/offline/MAC-HUB-CODEBOOK-PUBLICATION.md` — controlled codebook publication.
 - `scripts/offline/provision-nucleus-credentials.mjs` — non-rotating provisioning implementation.
 - `artifacts/api-server/src/routes/pentest-pi.ts` — campaign/receipt API contract.
+
+### Removed competing handoffs
+
+The generic root `INSTALL-LOCAL.md` and one-time
+`docs/mac-hub-reinstall-recruiting.html` handoff have been removed from current
+source delivery. The former repeated platform setup outside the current
+profile-specific gates; the latter retained an old source baseline and
+candidate-publication instructions. Use this manual's platform guidance and
+preservation-first installation procedure instead; its local recruiting work
+instruction retains the useful handoff steps.
+
+`INSTALL.md` is only the repository's short directory to this manual.
+Do not recreate the removed files as copied manuals. Historical source/recovery
+inventories and acceptance evidence retain their original bytes and may still
+name an old file; those observations are not current installation instructions.
 
 ## Appendix — Critical-stack first-install checklist
 

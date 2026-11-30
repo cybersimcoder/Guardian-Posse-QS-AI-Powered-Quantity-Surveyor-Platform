@@ -51,7 +51,7 @@ function ConsolidatedWorkflow() {
   const [sel, setSel] = useState(keys[0]);
   const prof = profiles[sel];
   return <section className="space-y-3 rounded-lg border border-emerald-800/50 p-4" data-testid="hub-consolidated-workflow" aria-labelledby="hub-workflow-heading">
-    <h3 id="hub-workflow-heading" className="font-semibold text-emerald-300">Consolidated installation workflow</h3>
+    <h3 id="hub-workflow-heading" className="font-semibold text-emerald-300">Supporting installation engineering tools</h3>
     <p>One explicit, evidence-bound workflow for Hub operators and their agents, replacing days of manual repair commands. The contract is machine-readable; it is not a signature or compliance certificate.</p>
     <div role="group" aria-label="Profile" className="flex flex-wrap gap-2" data-testid="hub-profile-choices">
       {keys.map(k => <button key={k} type="button" aria-pressed={sel === k} onClick={() => setSel(k)}
