@@ -15,7 +15,7 @@ function fixture(root) {
   put("lib/brand-tokens/assets/jacob/manifest.json", {});
   put("artifacts/guardian-qs/package.json", {name:"@workspace/guardian-qs",scripts:{build:"fixture"}});
   put("artifacts/api-server/package.json", {dependencies:{express:"fixture"}});
-  put("lib/nucleus-sdk/package.json", {bin:{"nucleus-field":"dist/bin/nucleus-field.js"}});
+  put("lib/nucleus-sdk/package.json", {name:"@guardian-posse/nucleus-sdk",bin:{"nucleus-field":"dist/bin/nucleus-field.js"}});
   put("artifacts/guardian-qs/index.html", "<!doctype html>");
   for (const p of ["brown-federal-demo/index.html", "brown-federal-workspace/index.html"])
     put(`artifacts/guardian-qs/${p}`, "<!doctype html>");

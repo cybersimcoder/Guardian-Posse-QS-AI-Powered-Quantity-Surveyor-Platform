@@ -61,7 +61,8 @@ are a new candidate and do not inherit prior exact-byte native acceptance.
 
 ## Verification
 
-- Regeneration check matched all 33 retained output files.
+- The original UI pass checked 33 retained outputs; the maintained Mac shell now
+  adds three matching PNG/ICO/ICNS copies, for 36 generated outputs.
 - Six asset-inventory/native-renderer checks and ten React identity/character
   checks passed, including local resource identity, navigation destinations,
   drawer controls and preserved operational wording.

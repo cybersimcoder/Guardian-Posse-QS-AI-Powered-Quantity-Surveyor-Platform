@@ -511,7 +511,8 @@ function AuthShell({
   children: React.ReactNode;
   brownFederal?: boolean;
 }) {
-  const jacob = safePostAuthPath() === "/jacob";
+  // The shared application is Jacob; customer-branded access stays separate below.
+  const jacob = true;
   if (brownFederal) {
     return (
       <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 overflow-hidden bg-[#050D1A] px-4 py-12">
@@ -548,6 +549,13 @@ function AuthShell({
         </span>
       </a>
 
+      <section className="relative z-10 max-w-xl text-center" aria-label="What Jacob does">
+        <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Engineering AI tools for the field.</h1>
+        <p className="mt-3 text-sm leading-relaxed text-slate-300">
+          Support compliance auditing and software-driven compliance with engineering
+          calculations, organized evidence and human-reviewed results.
+        </p>
+      </section>
       <div className="relative z-10">{children}</div>
       <SdvosbBadge className="relative z-10" />
     </div>
@@ -1278,7 +1286,7 @@ class ClerkErrorBoundary extends React.Component<
 function ClerkProviderWithRoutes() {
   const [currentLocation, setLocation] = useLocation();
   const brownFederalAuth = isBrownFederalAuthFlow();
-  const jacobAuth = safePostAuthPath() === "/jacob";
+  const jacobAuth = !brownFederalAuth;
 
   // The existing root landing document is public, too. Keep the marketing CTA
   // available without initializing identity; Router preserves domain redirects.

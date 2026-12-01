@@ -1,5 +1,27 @@
 # Prepare the signed app prerequisite, without a DMG or installation
 
+## Unified Jacob source candidate
+
+The current release contract selects **one delivered frontend**, including all
+ten integrated modules. The eleven historical platform identifiers remain a
+capability inventory, not eleven independently built web applications. Sources
+without this new contract retain their historical checks; old receipts/pins
+are never rewritten to authorize the new layout.
+
+The maintained builder requires exact canonical source aliases, all module
+public resources, a local/loopback frontend build record, matching source and
+artifact inventories, the required SpiderClaw scripts, compiled SDK CLI and
+governance monitor. It checks declared API/SDK/Vite transitive dependencies
+without executing retained source. Optional/peer/native runtime behavior remains
+separately unverified. A source-only stage does not automatically contain runtime
+dependencies and cannot be promoted by removing those checks.
+
+Customer-facing display and icons are Jacob; `Guardian Posse.app`, its existing
+bundle ID, user state locations and independent supervisor ownership remain
+unchanged. The review/staging handoffs carry the same runtime validator. Exact
+native artifact execution, signing, notarization and target acceptance still
+require the separate approved Mac procedure. Linux checks are not Mac acceptance.
+
 Start with **WI-SIGN-04** in
 [`GUARDIAN_POSSE_OPERATIONS_MANUAL.md`](../../../docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md#wi-sign-04--prepare-an-isolated-signed-app-candidate).
 This is its release-engineering supplement, not a second installation SOP.

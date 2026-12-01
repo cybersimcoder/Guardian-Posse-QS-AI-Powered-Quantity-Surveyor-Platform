@@ -48,3 +48,26 @@ invalidated Jacob's exact-input build provenance.
 **How to apply:** Keep producer-before-consumer order in both release and
 validation preparation. Preserve the byte-hash guard; do not exclude changing
 inputs or refresh historical acceptance pins to conceal a stale build.
+
+Keep historical capability/listener inventories distinct from the current
+delivered frontend count when preparing the native package.
+
+**Why:** Reducing the customer-facing application count must not erase tool
+coverage or reinterpret an older exact-byte acceptance/recovery authorization.
+The existing native application identity also protects established state paths;
+customer-facing Jacob naming is not permission to migrate them.
+
+**How to apply:** Qualify a fresh unified candidate separately, preserve the
+existing native identity and working installation, and require explicit evidence
+for dependencies, nested signatures and target execution. Source checks,
+relocation fixtures and cloud UI behavior cannot establish Mac acceptance.
+
+Exercise every embedded audit payload's real import graph in isolated Python.
+
+**Why:** Host-refusal tests can stop before imports, while checkout-based tests
+can supply a missing module that the self-contained operator command lacks.
+
+**How to apply:** Keep embedded dependency order complete in every handoff mode
+when adding shared imports, and test the actual emitted, hash-checked loader
+with `python -I` outside the checkout. Import success is not native execution
+or offline dependency-closure acceptance.

@@ -470,7 +470,8 @@ credentials or adopt the separate `com.guardianposse.lsoa` companion.
    source candidate; never rewrite historical 11/12-frontend receipts or recovery
    authorizations into single-frontend evidence.
 2. In the selected complete source, run `pnpm check:jacob-release` and
-   `pnpm test:jacob-release`. These inspect source and disposable fixtures; they
+   `pnpm test:jacob-release`. These inspect source and disposable fixtures,
+   including isolated loading of all three retained-audit command payloads; they
    do not start an application, sign, install, migrate data or contact a device.
 3. On the separately authorized non-root Apple Silicon build host, use the
    existing `build-isolated-mac-hub.cjs --plan` then explicit `--build` procedure

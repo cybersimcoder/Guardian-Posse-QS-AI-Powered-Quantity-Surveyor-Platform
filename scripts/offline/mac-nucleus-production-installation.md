@@ -16,6 +16,17 @@ to a cloud worker.
 
 ## Maintained source propagation
 
+**Unified Jacob candidate:** new isolated Mac builds select one frontend with ten
+integrated tool modules, not a listener/build per tool. SDK, API, Nucleus,
+required SpiderClaw and the governance monitor remain separately inventoried.
+Use [QS-08a in the operations manual](../../docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md#qs-08a-updated-unified-mac-package-preparation)
+and WI-SIGN-04 for preparation, fresh source/output receipts and local-loopback
+profile checks. The wider Sovereign qualification build below still exercises
+reference products; it is not the native package's frontend count. Preserve
+older exact-byte receipts, source pins, working installations and recovery
+authority. Neither source adaptation nor a passing fixture establishes actual
+Mac execution, complete native dependencies, signing or operational acceptance.
+
 - `install-mac-hub.sh` selects or provisions scoped Node 22+ and pnpm 10.26.1 online, disables
   workspace hooks early, freezes both online/offline dependency installation,
   forbids blanket dependency-hook approval, checks native esbuild and runs the

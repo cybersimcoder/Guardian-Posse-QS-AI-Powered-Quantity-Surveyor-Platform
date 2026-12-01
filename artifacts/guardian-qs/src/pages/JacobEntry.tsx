@@ -120,13 +120,13 @@ export default function JacobEntry() {
 
   return (
     <div className="jx" data-testid="page-jacob">
-      <SiteMeta title="Jacob | Guardian Posse QS" description="Operator-owned engineering companion entry." path="/jacob" />
+      <SiteMeta title="Jacob | Engineering AI tools for the field" description="Engineering AI tools for the field. Support compliance auditing and software-driven compliance with calculations, organized evidence and human-reviewed results." path="/jacob" />
       <header className="jx-hero">
         <img className="jx-hero__art" src={jacobArtwork} alt="Jacob, the Guardian Posse workstation companion, in yellow-and-navy workwear" width={478} height={845} draggable={false} />
         <div className="jx-hero__body">
-          <p className="jx-eyebrow">Jacob workspace</p>
+          <p className="jx-eyebrow">Engineering AI tools for the field</p>
           <h1 className="jx-title">Pick a project. Do the work.</h1>
-          <p className="jx-lede">Jacob lists the projects the server confirms for your account, opens their actions, and shows what has been recorded.</p>
+          <p className="jx-lede">Support compliance auditing and software-driven compliance with engineering calculations, organized evidence and human-reviewed results. Configure connections, choose a project, perform the work and review its recorded history.</p>
           <ol className="jx-steps" aria-label="Jacob workflow">
             {STEPS.map((s, i) => (
               <li key={s} data-state={(i === 0 && ready) || (i === 2 && selected) ? "done" : i === step ? "current" : "todo"} aria-current={i === step ? "step" : undefined}>

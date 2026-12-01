@@ -1,5 +1,30 @@
 # Jacob single-application consolidation
 
+## Unified desktop release preparation update
+
+The maintained Mac app-only path now selects one complete Jacob frontend, not
+one build per historical tool. Capability inventory, canonical module resources,
+literal confined compatibility aliases, native local/loopback profile, source
+and artifact checksums, required SpiderClaw delivery, SDK CLI and monitor remain
+checked. Follow the existing operations manual's QS-08a/WI-SIGN-04 and app-only
+engineering supplement. Real Mac build/signing/install/recovery and observed
+desktop/cloud compatibility are still **NOT_VERIFIED**.
+
+The entry and shared sign-in explain “Engineering AI tools for the field,” with
+compliance auditing and software-driven compliance support. Customer-branded
+access remains separate; no permissions or record ownership were merged.
+
+Release dependency remediation keeps the current major lines: cross-spawn 7.1.0,
+minimatch 11.0.8 and ws 8.23.0. Tar is deliberately pinned to 7.5.21, outside the
+reported `>=7.5.22 <8.0.0` regression, rather than making an unqualified major
+installer dependency upgrade. Re-audit exact final lockfile bytes; these choices
+are not waivers or proof of native packaging behavior.
+
+Preview startup no longer reconciles shared managed Stripe endpoints, because
+the library may remove another origin's webhook. Production initialization,
+schema migrations, read backfill and existing checkout/webhook handlers stay
+intact. This change does not restore or certify any prior remote configuration.
+
 ## Scope
 
 This pass consolidates the hosted frontend implementations into the Jacob
@@ -103,8 +128,10 @@ packaging; do not reuse a prior exact-byte acceptance record.
    dependency reduction remain performance work, not a proven optimization.
 5. Existing module copy and capability claims were preserved as source
    information; rendering them is not independent verification of those claims.
-6. Native export/install scripts still require adaptation and exact-byte
-   qualification against this unified build. No Mac, Windows or Pi install,
+6. Native export/install scripts required adaptation after this earlier UI pass;
+   the maintained Mac preparation now selects the single frontend and checks its
+   resources, auth profile and inventories. Exact-byte target qualification is
+   still required. No Mac, Windows or Pi install,
    operating-system signature, notarization, or hardware test was performed.
    Embedded executables can still need their own required signatures.
 7. The full workspace/release/API build was not executed in this final pass;

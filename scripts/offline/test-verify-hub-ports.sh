@@ -29,6 +29,27 @@ while [ "$#" -gt 2 ]; do shift; done
 [ "${1:-}" = "127.0.0.1" ]
 NC
 chmod +x "$TMP/bin/uname" "$TMP/bin/nc"
+printf '#!/bin/sh\nexit 0\n' > "$TMP/bin/lsof"
+chmod +x "$TMP/bin/lsof"
+
+if [ -f "$SCRIPT_DIR/../jacob/packaging-inputs.cjs" ]; then
+  UNIFIED_OUT="$(env PATH="$TMP/bin:$PATH" PORT=5174 CORE_ONLY=0 \
+    bash "$VERIFY" --quiet --hub-ip 192.168.99.99 2>&1 || true)"
+  if grep -q 'Forward Plan Engine\|selected Hub services share port 5174' <<<"$UNIFIED_OUT"; then
+    echo "FAIL: unified diagnostics reserved a dormant sibling listener" >&2
+    exit 1
+  fi
+  grep -q 'Nucleus Codec Encoder' <<<"$UNIFIED_OUT" || {
+    printf '%s\n' "$UNIFIED_OUT" >&2
+    echo "FAIL: unified diagnostics omitted the codec listener" >&2; exit 1;
+  }
+fi
+# Exercise the complete historical listener/probe contract in a disposable
+# source tree rather than weakening the old-source acceptance assertions.
+mkdir -p "$TMP/legacy/scripts/offline/lib"
+cp "$VERIFY" "$TMP/legacy/scripts/offline/verify-hub-ports.sh"
+cp "$SCRIPT_DIR/lib/network-address.sh" "$SCRIPT_DIR/lib/hub-port-config.sh" "$TMP/legacy/scripts/offline/lib/"
+VERIFY="$TMP/legacy/scripts/offline/verify-hub-ports.sh"
 
 ok()   { echo "  PASS  $*"; PASS=$((PASS+1)); }
 fail() { echo "  FAIL  $*"; FAIL=$((FAIL+1)); }

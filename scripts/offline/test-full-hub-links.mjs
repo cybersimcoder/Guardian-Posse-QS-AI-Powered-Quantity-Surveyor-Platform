@@ -44,7 +44,7 @@ test("reports auth denials, redirects, wrong media and connection failures indep
     if (p === 5179) return new Response("{}", { headers: { "content-type": "application/json" } });
     return response(200, url);
   };
-  const report = await checkFullHubLinks({ request });
+  const report = await checkFullHubLinks({ request, unified: false });
   assert.equal(report.transportStatus, "FAIL");
   assert.equal(report.links.find(x => x.port === 5174).state, "AUTH_REQUIRED");
   assert.equal(report.links.find(x => x.port === 5176).state, "AUTH_REQUIRED");
@@ -65,7 +65,7 @@ test("accepts explicit local port configuration and never follows redirects or s
     return response(200, url);
   } });
   assert.ok(seen.includes("http://127.0.0.1:18080/api/healthz"));
-  assert.ok(seen.includes("http://127.0.0.1:55173/"));
+  assert.ok(seen.includes("http://127.0.0.1:55173/jacob"));
   for (const value of [0, 65536, "8080/path", "secret", undefined]) {
     if (value !== undefined) await assert.rejects(checkFullHubLinks({ apiPort: value }));
   }
