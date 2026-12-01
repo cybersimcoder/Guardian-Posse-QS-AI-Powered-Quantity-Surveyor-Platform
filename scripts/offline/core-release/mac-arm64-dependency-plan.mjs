@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { isolatedWorkspacePlan } from "./locked-workspace-plan.mjs";
 import { insist } from "./production-dependency-inputs.mjs";
 
-const LOCK = "dd5fad5b276f5fc8262a25c6e4dad09821ae01b792e90627cc1ac4161c14a919";
+const LOCK = "9a23ef705ee942d63bf431322432ca5175e096c6eb00e80145133e665b2c69cf";
 const NODE_POLICY = "e2c8edb637b0296ec4c89b59b50949a8699b3e4f9774fd81faa8202aa6e6c226";
 const BINDINGS = [
   "sourceCommit", "buildSourceCommit", "sourceInventorySha256", "rootManifestSha256",
