@@ -352,6 +352,15 @@
       "addedAt": "2026-08-13",
       "reviewedAt": "2026-08-13",
       "expires": "2026-11-13"
+    },
+    {
+      "id": "GHSA-25mm-r35j-6hgm",
+      "package": "tar",
+      "severity": "high",
+      "reason": "node-tar 7.5.22 reached only through electron-builder > app-builder-lib (build-time packaging tool, never shipped in the app or run on customer data). The fix is tar 8, a major upgrade inside the packaging toolchain that needs its own retest of the signed macOS build. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-01",
+      "reviewedAt": "2026-12-01",
+      "expires": "2027-03-01"
     }
   ]
 }

@@ -27,7 +27,7 @@ const files = [
 export function isolatedContentScope() {
   return {
     sourceCommit: "95342caa4488df5faa8bd62ce59a665c7ee7bf40",
-    rootLockSha256: "dd5fad5b276f5fc8262a25c6e4dad09821ae01b792e90627cc1ac4161c14a919",
+    rootLockSha256: "9a23ef705ee942d63bf431322432ca5175e096c6eb00e80145133e665b2c69cf",
     provenanceReportSha256: "e4981a58946cbb4cb0ec2e2d4d4be9eb4fa76db73b379e94370e15047d71ea97",
     omissionBasis: "UNEXPORTED_DECLARATION_NO_LITERAL_FIXTURES_REFERENCE_IN_SIBLING_JS_TS_JSON_NOT_RUNTIME_CLOSURE",
     rules: files.map(([index, suffix, size, sha256, markerCount]) => {
