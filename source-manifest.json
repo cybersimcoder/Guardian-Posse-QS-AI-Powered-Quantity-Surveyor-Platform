@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "6a650a4bb9cb485a023f2aa980d074a760abe08c",
+  "workspaceCommit": "ffe220d9b9fd28a69f78c1f7af0602e62a5b68a7",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "5ca5f659aabc6aaccb3ae58ac23087ac049b8b13d1cf0332a78fc7073d70ef86",
+  "inventorySha256": "e15b738f56db63384f8ff7d3e75e57e5c8c4eade7ab7d58aa9d122673aaf6531",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -49265,14 +49265,14 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 8802,
-      "sha256": "a989e07f5d760896c21915de00954e9369e032770b9d176fa98d2c519f40726b"
+      "bytes": 8939,
+      "sha256": "abac0475a9681595a7d72b25f0f6c2db9accbe809d5e5ee7e874724cd1e7f855"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 626957,
-      "sha256": "dd5fad5b276f5fc8262a25c6e4dad09821ae01b792e90627cc1ac4161c14a919"
+      "bytes": 627075,
+      "sha256": "9a23ef705ee942d63bf431322432ca5175e096c6eb00e80145133e665b2c69cf"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -57065,8 +57065,8 @@
     {
       "path": "security/audit-allowlist.json",
       "mode": "100644",
-      "bytes": 14492,
-      "sha256": "72c4d53ced70baeeadf1358e280bd30adce7f4df5ac7040d4285741da1a16e79"
+      "bytes": 15029,
+      "sha256": "afb1b3ce250439706be935d29a30f706efdaf5767e686aaa6a98fb6f6054b13b"
     },
     {
       "path": "testbed/nucleus-harness/GATED.md",
