@@ -5,6 +5,10 @@ description: User direction for one Jacob experience and reduced customer-facing
 
 The user now wants actual consolidation into one simple Jacob application/codebase, using the Guardian Hub tabs and their destination pages as the reference. Jacob is the entry point, not merely a launcher for separate apps. Preserve the actual page information, actions, calculations, integrations and permissions as modular internals.
 
+The desktop installation must contain the whole unified Jacob application with
+the native Jacob agent, preserving the existing Hub connection—not merely a
+standalone companion or links to separate applications.
+
 **Why:** The user is preparing signing and cloud deployment, considers ten separately signed applications too burdensome, and explicitly directed a strong consolidation attempt even though it changes the previous incremental approach.
 
 **How to apply:** Consolidate the active frontend and common experience rather than adding more cross-app launch links. Keep recoverable compatibility paths while migrating real implementations. Distinguish one frontend codebase from native signing requirements; this direction does not authorize signing, publishing, customer-data migration or changes to working native installations.

@@ -3,13 +3,13 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "verification-enclave-source-sbom",
-  "documentNamespace": "urn:kojie:sbom:source:1796169346140",
+  "documentNamespace": "urn:kojie:sbom:source:1796177777008",
   "creationInfo": {
-    "created": "2026-12-01T23:55:46.140Z",
+    "created": "2026-12-02T02:16:17.008Z",
     "creators": [
       "Tool: enclave-source-sbom"
     ],
-    "comment": "SOURCE / dependency SBOM generated from the repo + node_modules. Scope: workspace packages and their direct runtime dependencies; not full transitive or native ABI closure. SOURCE_INPUT_SHA256=61dace22e581cc5ce386d38c26ab13b5e438a7ab063f85a2c94a5b2d5bd34ace. NOT the built-image SBOM — the authoritative production SBOM is produced by deploy/airgap/build-airgap.sh (syft over the Docker image)."
+    "comment": "SOURCE / dependency SBOM generated from the repo + node_modules. Scope: workspace packages and their direct runtime dependencies; not full transitive or native ABI closure. SOURCE_INPUT_SHA256=991cad2843cae6eed207e79023ba4846b714f9b08086f5d88314973c6c5a3ea3. NOT the built-image SBOM — the authoritative production SBOM is produced by deploy/airgap/build-airgap.sh (syft over the Docker image)."
   },
   "packages": [
     {
@@ -1541,9 +1541,9 @@
       "comment": "installed (node_modules)"
     },
     {
-      "SPDXID": "SPDXRef-Package-ws-8.23.0",
+      "SPDXID": "SPDXRef-Package-ws-8.23.1",
       "name": "ws",
-      "versionInfo": "8.23.0",
+      "versionInfo": "8.23.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "installed (node_modules)"
