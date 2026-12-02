@@ -1,0 +1,211 @@
+name: Jacob v1.1 controlled desktop candidates
+# No tag, push, PR, schedule, automatic publication or unsigned fallback.
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        type: choice
+        options: [mac-app, mac-finalize, windows-installer]
+        required: true
+      source_commit:
+        description: Reviewed exact commit present in this repository
+        required: true
+      input_pin:
+        description: Independently approved input inventory SHA256
+        required: true
+      tools_pin:
+        description: Independently approved native tools inventory SHA256
+        required: true
+      approve_network:
+        description: Approve signing, timestamp and selected notarization network calls
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: jacob-desktop-${{ inputs.phase }}
+  cancel-in-progress: false
+jobs:
+  source-admission:
+    if: inputs.approve_network
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      deployments: read
+    env:
+      # Repository-scoped, independently approved non-secret pin. Not an input
+      # default and not a self-computed approval. Missing configuration refuses.
+      APPROVED_SOURCE_COMMIT: ${{ vars.JACOB_RELEASE_SOURCE_COMMIT }}
+      EXPECTED_COMMIT: ${{ inputs.source_commit }}
+      WORKFLOW_COMMIT: ${{ github.workflow_sha }}
+      WORKFLOW_REF: ${{ github.workflow_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify live canonical source and actual signing protections before using a native host
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const { checkAdmission } = require('./scripts/offline/jacob-source-admission.cjs');
+            const result = await checkAdmission({
+              request: github.request.bind(github),
+              eventName: context.eventName,
+              repository: `${context.repo.owner}/${context.repo.repo}`,
+              ref: context.ref,
+              sourceCommit: process.env.EXPECTED_COMMIT,
+              workflowCommit: process.env.WORKFLOW_COMMIT,
+              workflowRef: process.env.WORKFLOW_REF,
+              approvedCommit: process.env.APPROVED_SOURCE_COMMIT,
+              approveNetwork: context.payload.inputs?.approve_network === 'true',
+              readLocal: file => fs.readFileSync(file),
+            });
+            fs.mkdirSync('generated-artifacts', { recursive: true });
+            fs.writeFileSync('generated-artifacts/jacob-source-admission.json', JSON.stringify(result, null, 2) + '\n');
+      - name: Retain source evidence separately from native signatures
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacob-source-admission
+          path: generated-artifacts/jacob-source-admission.json
+          if-no-files-found: error
+          retention-days: 14
+  mac:
+    needs: source-admission
+    if: inputs.approve_network && inputs.phase != 'windows-installer'
+    runs-on: [self-hosted, macOS, ARM64, jacob-signing]
+    environment: jacob-native-signing
+    timeout-minutes: 100
+    env:
+      EXPECTED_COMMIT: ${{ inputs.source_commit }}
+      INPUT_PIN: ${{ inputs.input_pin }}
+      TOOLS_PIN: ${{ inputs.tools_pin }}
+      JACOB_MAC_INPUTS: ${{ vars.JACOB_MAC_INPUTS }}
+      JACOB_MAC_INPUT_MANIFEST: ${{ vars.JACOB_MAC_INPUT_MANIFEST }}
+      JACOB_MAC_TOOLS: ${{ vars.JACOB_MAC_TOOLS }}
+      JACOB_MAC_TOOLS_MANIFEST: ${{ vars.JACOB_MAC_TOOLS_MANIFEST }}
+      APPLE_APPLICATION_SHA1: ${{ vars.JACOB_APPLE_APPLICATION_SHA1 }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      ELECTRON_VERSION: ${{ vars.JACOB_ELECTRON_VERSION }}
+      REVIEWED_APP: ${{ vars.JACOB_REVIEWED_APP }}
+      REVIEWED_APP_MANIFEST: ${{ vars.JACOB_REVIEWED_APP_MANIFEST }}
+      NOTARY_PROFILE: ${{ vars.JACOB_NOTARY_KEYCHAIN_PROFILE }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_commit }}
+          persist-credentials: false
+      - name: Require exact approved source and a signing environment
+        shell: bash
+        env:
+          WORKFLOW_COMMIT: ${{ github.sha }}
+          APPROVED_REPOSITORY: ${{ vars.JACOB_RELEASE_SOURCE_REPOSITORY }}
+          CURRENT_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$EXPECTED_COMMIT" = "$WORKFLOW_COMMIT"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+          test "$APPROVED_REPOSITORY" = "$CURRENT_REPOSITORY"
+          test -n "$APPLE_APPLICATION_SHA1"
+          test -n "$APPLE_TEAM_ID"
+      - name: Prepare a signed app from separately qualified complete inputs
+        if: inputs.phase == 'mac-app'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p generated-artifacts
+          python3 -B scripts/offline/core-release/build_mac_hub_app.py \
+            --inputs "$JACOB_MAC_INPUTS" --manifest "$JACOB_MAC_INPUT_MANIFEST" --expected-manifest "$INPUT_PIN" \
+            --tools "$JACOB_MAC_TOOLS" --tools-manifest "$JACOB_MAC_TOOLS_MANIFEST" --expected-tools-manifest "$TOOLS_PIN" \
+            --expected-source-commit "$EXPECTED_COMMIT" --identity-sha1 "$APPLE_APPLICATION_SHA1" \
+            --team-id "$APPLE_TEAM_ID" --electron-version "$ELECTRON_VERSION" \
+            --output generated-artifacts/jacob-mac-app --approve-app-signing-and-timestamp-network
+      - name: Notarize a separately reviewed signed application
+        if: inputs.phase == 'mac-finalize'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p generated-artifacts
+          python3 -B scripts/offline/core-release/finalize_jacob_mac.py \
+            --app "$REVIEWED_APP" --manifest "$REVIEWED_APP_MANIFEST" --pin "$INPUT_PIN" \
+            --identity-sha1 "$APPLE_APPLICATION_SHA1" --team-id "$APPLE_TEAM_ID" \
+            --keychain-profile "$NOTARY_PROFILE" --output generated-artifacts/jacob-mac-archives \
+            --approve-notarization-network
+      - name: Retain candidate evidence only
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacob-1.1-mac-candidate
+          path: |
+            generated-artifacts/jacob-mac-archives
+            generated-artifacts/jacob-mac-app/*.json
+          if-no-files-found: error
+          retention-days: 14
+  windows:
+    needs: source-admission
+    if: inputs.approve_network && inputs.phase == 'windows-installer'
+    runs-on: [self-hosted, Windows, X64, jacob-signing]
+    environment: jacob-native-signing
+    timeout-minutes: 100
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      EXPECTED_COMMIT: ${{ inputs.source_commit }}
+      INPUT_PIN: ${{ inputs.input_pin }}
+      TOOLS_PIN: ${{ inputs.tools_pin }}
+      RUNTIME: ${{ vars.JACOB_WINDOWS_RUNTIME }}
+      RUNTIME_MANIFEST: ${{ vars.JACOB_WINDOWS_RUNTIME_MANIFEST }}
+      NATIVE_TOOLS: ${{ vars.JACOB_WINDOWS_TOOLS }}
+      TOOLS_MANIFEST: ${{ vars.JACOB_WINDOWS_TOOLS_MANIFEST }}
+      JACOB_AZURE_ENDPOINT: ${{ vars.JACOB_AZURE_ENDPOINT }}
+      JACOB_AZURE_ACCOUNT: ${{ vars.JACOB_AZURE_ACCOUNT }}
+      JACOB_AZURE_PROFILE: ${{ vars.JACOB_AZURE_PROFILE }}
+      JACOB_PUBLISHER_NAME: ${{ vars.JACOB_PUBLISHER_NAME }}
+      ELECTRON_VERSION: ${{ vars.JACOB_ELECTRON_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_commit }}
+          persist-credentials: false
+      - name: Require exact approved source and existing Azure configuration
+        shell: pwsh
+        env:
+          WORKFLOW_COMMIT: ${{ github.sha }}
+          APPROVED_REPOSITORY: ${{ vars.JACOB_RELEASE_SOURCE_REPOSITORY }}
+          CURRENT_REPOSITORY: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:EXPECTED_COMMIT -cne $env:WORKFLOW_COMMIT -or
+              (git rev-parse HEAD) -cne $env:EXPECTED_COMMIT -or
+              !$env:APPROVED_REPOSITORY -or $env:APPROVED_REPOSITORY -cne $env:CURRENT_REPOSITORY) { throw 'Source not admitted' }
+          foreach ($name in @('JACOB_AZURE_ENDPOINT','JACOB_AZURE_ACCOUNT','JACOB_AZURE_PROFILE','JACOB_PUBLISHER_NAME')) {
+            if (![Environment]::GetEnvironmentVariable($name)) { throw 'Existing Azure signing configuration missing' }
+          }
+      - name: Authenticate to the existing Azure signer without a client secret
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build and verify the full Jacob installer through Azure signing
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory -Force generated-artifacts | Out-Null
+          python -B scripts/offline/core-release/build_windows_jacob.py `
+            --runtime "$env:RUNTIME" --manifest "$env:RUNTIME_MANIFEST" --pin "$env:INPUT_PIN" `
+            --tools "$env:NATIVE_TOOLS" --tools-manifest "$env:TOOLS_MANIFEST" --tools-pin "$env:TOOLS_PIN" `
+            --commit "$env:EXPECTED_COMMIT" --output generated-artifacts/jacob-windows `
+            --publisher "$env:JACOB_PUBLISHER_NAME" --endpoint "$env:JACOB_AZURE_ENDPOINT" `
+            --account "$env:JACOB_AZURE_ACCOUNT" --profile "$env:JACOB_AZURE_PROFILE" `
+            --electron-version "$env:ELECTRON_VERSION" --approve-signing-network
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jacob-1.1-windows-signed-candidate
+          path: generated-artifacts/jacob-windows
+          if-no-files-found: error
+          retention-days: 14
