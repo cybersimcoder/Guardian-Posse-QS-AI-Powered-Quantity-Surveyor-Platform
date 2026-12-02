@@ -208,16 +208,27 @@ component/entry tests, 11 CUI-client/smoke tests and four disposable PostgreSQL
 tests passed without skipped cases. Library, API and Jacob TypeScript checks
 passed. These are source/fixture results, not installed-device qualification.
 
-The real-browser collection journey remains **NOT_VERIFIED**. After explicit
-operator approval, a temporary development trial was granted only to the
-synthetic account. The trial endpoint confirmed active access, but the Clerk
-gate still rendered Subscription Required: it reads the subscription endpoint,
-which does not include the separate trial status. No project was created and
-no billing, production, authentication or existing-user record was changed.
-The synthetic account's trial was removed and must remain disabled between
-attempts. Correct the trial-status integration with operator approval before
-continuing the same browser qualification; never bypass the gate or adopt an
+The real-browser collection journey remains **NOT_VERIFIED**. An
+operator-approved temporary synthetic development trial exposed a trial-status
+integration bug. With separate approval, the Clerk gate was corrected to read
+both existing entitlement sources, accept literal active statuses only and
+discard cancelled identity queries. Ten new access regressions passed alongside
+the 14 Jacob component/entry tests and the Jacob type check. The browser then
+passed the subscription gate, but its API session exchange failed with a
+network error before project data loaded. Reconnect did not restore access.
+No project was created and no billing, production or existing-user record was
+changed. The synthetic account's trial was removed and must remain disabled
+between attempts. Resolve the exchange transport blocker before claiming
+end-to-end collection acceptance; never bypass authentication or adopt an
 operator identity.
+
+A bounded comparison using the same synthetic bearer found that the
+cookie-free exchange failed with `Failed to fetch`, while a same-origin
+credentialed exchange returned HTTP 200. No response token value was retained.
+This suggests a preview transport dependency but does not establish its cause.
+The product's exchange policy was not changed by the diagnostic. Any proposed
+transport correction must preserve explicit bearer verification and identity
+binding; a diagnostic response is not collection-workflow acceptance.
 
 The boundary store is declared in the shared database schema. Provision it
 through the normal development/publish or offline schema setup before serving

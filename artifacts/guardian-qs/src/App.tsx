@@ -15,6 +15,7 @@ import { AuthProvider, useAuth } from "@/lib/authContext";
 import { findJacobModule, JacobModuleFrame } from "@/components/JacobModuleFrame";
 import { clearJacobModuleCaches } from "@/lib/jacob-query-cache";
 import { jacobSessionTransition } from "@/lib/jacob-session-transition";
+import { loadWorkspaceAccess } from "@/lib/workspace-access";
 import CybersecurityResponses from "@/pages/CybersecurityResponses";
 import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
@@ -712,17 +713,12 @@ function ClerkGate({ children }: { children: React.ReactNode }) {
   const API_BASE = getApiBase();
 
   const { data: subData, isLoading: subLoading } = useQuery({
-    queryKey: ["subscription-status", user?.primaryEmailAddress?.emailAddress],
+    queryKey: ["subscription-status", user?.id, user?.primaryEmailAddress?.emailAddress],
     enabled: !!user && isLoaded,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const email = user!.primaryEmailAddress?.emailAddress ?? "";
-      if (isAdminEmail(email)) return { active: true, isAdmin: true };
-      const res = await fetch(
-        `${API_BASE}/api/stripe/subscription-status?email=${encodeURIComponent(email)}`,
-        { credentials: "include" },
-      );
-      if (!res.ok) return { active: false, isAdmin: false };
-      return res.json() as Promise<{ active: boolean; trialActive?: boolean; isAdmin?: boolean }>;
+      if (isAdminEmail(email)) return { active: true, trialActive: false, isAdmin: true };
+      return loadWorkspaceAccess(API_BASE, email, signal);
     },
     staleTime: 60_000,
   });

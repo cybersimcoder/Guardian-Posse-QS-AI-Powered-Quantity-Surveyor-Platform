@@ -102,3 +102,17 @@ desktop receiver and ownership mapping before exchanging deployment material.
 Preserve existing accounts and records; do not merge by email or move DNS on
 the strength of this report. Keep private Apple signing keys at their approved
 signer and exchange signed artifacts and public verification evidence instead.
+
+Diagnose preview transport failures separately from identity rejection. A
+browser network error without an API response is not proof that Clerk rejected
+the credential.
+
+**Why:** In a synthetic browser comparison, the same exchange failed with
+cookie-free fetch but returned HTTP 200 with same-origin credentials. That
+observed difference did not establish the gateway's underlying cause or
+qualify the protected workflow.
+
+**How to apply:** Compare status and redirect metadata without recording tokens.
+Do not silently enable ambient-cookie authority to make testing pass. Any
+transport change must preserve explicit bearer verification, identity binding
+and account-switch invalidation; recheck the real protected destination.
