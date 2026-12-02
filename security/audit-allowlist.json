@@ -505,6 +505,24 @@
       "addedAt": "2026-12-02",
       "reviewedAt": "2026-12-02",
       "expires": "2027-03-01"
+    },
+    {
+      "id": "GHSA-xm6h-2993-3ch9",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time tooling only (electron-builder, pnpm). Fixed only in tar 8.0.0, a major upgrade to be tested separately. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-02",
+      "reviewedAt": "2026-12-02",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "GHSA-9hmx-4f52-v64x",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time tooling only (electron-builder, pnpm). Fixed only in tar 8.0.0, a major upgrade to be tested separately. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-02",
+      "reviewedAt": "2026-12-02",
+      "expires": "2027-03-01"
     }
   ]
 }
