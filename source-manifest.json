@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "63820197d08016c7b0dec0755ca9d2987b60b7fe",
+  "workspaceCommit": "01146accfad8159b60498b95cb5d28676d3fc396",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "ed5df0ebfa60d323d2e2afb5ea4517773dddab9037af4c97bd537a46751323c3",
+  "inventorySha256": "1536de8fa46853adc67134ecb3c604c41b86e26b9d7516cf695f4cf5b6356eea",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -50309,8 +50309,8 @@
     {
       "path": "scripts/offline/build-macos-app.sh",
       "mode": "100755",
-      "bytes": 16301,
-      "sha256": "3aea71dbbf9a6b02b55a8eff85ec583fce474fbc7e8cca98808f57b29c78afa0"
+      "bytes": 15784,
+      "sha256": "5ca06be1b63415bf8ec859976ff5951b07323d1c8647b025a7c75e17b974002a"
     },
     {
       "path": "scripts/offline/build-operator-manual.py",
@@ -57065,8 +57065,8 @@
     {
       "path": "security/audit-allowlist.json",
       "mode": "100644",
-      "bytes": 15029,
-      "sha256": "afb1b3ce250439706be935d29a30f706efdaf5767e686aaa6a98fb6f6054b13b"
+      "bytes": 18101,
+      "sha256": "4e2d5ec726c9fbd36c79bd1ad760f9ae07c910edd3676c26fa1fbd1a88942a04"
     },
     {
       "path": "testbed/nucleus-harness/GATED.md",
