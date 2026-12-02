@@ -192,7 +192,7 @@ echo
 NEW_APP_PATHS=()
 while IFS= read -r app_path; do
   NEW_APP_PATHS+=("$app_path")
-done < <(find "$DIST_DIR" -type d -name '*.app' -newer "$BUILD_MARKER" -print)
+done < <(find "$DIST_DIR" -type d -name '*.app' -newer "$BUILD_MARKER" -prune -print)
 [ "${#NEW_APP_PATHS[@]}" -eq 1 ] \
   || die "Expected exactly one app bundle created by this build; found ${#NEW_APP_PATHS[@]}."
 APP_PATH="${NEW_APP_PATHS[0]}"
