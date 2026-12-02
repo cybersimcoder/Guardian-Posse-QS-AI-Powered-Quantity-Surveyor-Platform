@@ -433,6 +433,78 @@
       "addedAt": "2026-12-02",
       "reviewedAt": "2026-12-02",
       "expires": "2027-03-01"
+    },
+    {
+      "id": "GHSA-wpwg-r92p-fjjh",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time tooling only (electron-builder, pnpm). Fixed only in tar 8.0.0, a major upgrade to be tested separately. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-02",
+      "reviewedAt": "2026-12-02",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "GHSA-rgjp-p5j7-w36x",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time tooling only (electron-builder, pnpm). Fixed only in tar 8.0.0, a major upgrade to be tested separately. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-02",
+      "reviewedAt": "2026-12-02",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "GHSA-qv2w-fc3h-pm27",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time tooling only (electron-builder, pnpm). Fixed only in tar 8.0.0, a major upgrade to be tested separately. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-02",
+      "reviewedAt": "2026-12-02",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "GHSA-mpg7-vg3p-wc3m",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time tooling only (electron-builder, pnpm). Fixed only in tar 8.0.0, a major upgrade to be tested separately. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-02",
+      "reviewedAt": "2026-12-02",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "GHSA-ffhw-4r4q-5cwv",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time tooling only (electron-builder, pnpm). Fixed only in tar 8.0.0, a major upgrade to be tested separately. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-02",
+      "reviewedAt": "2026-12-02",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "GHSA-7c32-79xj-j3jp",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time tooling only (electron-builder, pnpm). Fixed only in tar 8.0.0, a major upgrade to be tested separately. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-02",
+      "reviewedAt": "2026-12-02",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "GHSA-72fp-85cc-g945",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time tooling only (electron-builder, pnpm). Fixed only in tar 8.0.0, a major upgrade to be tested separately. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-02",
+      "reviewedAt": "2026-12-02",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "GHSA-ph3c-p786-j4rp",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time tooling only (electron-builder, pnpm). Fixed only in tar 8.0.0, a major upgrade to be tested separately. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-02",
+      "reviewedAt": "2026-12-02",
+      "expires": "2027-03-01"
     }
   ]
 }
