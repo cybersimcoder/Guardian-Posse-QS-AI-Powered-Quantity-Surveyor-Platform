@@ -60,6 +60,11 @@ export interface JacobArea {
   links: readonly JacobLink[];
 }
 
+/** Everyday public tools, available without expanding a domain menu. */
+export const JACOB_QUICK_LINKS: readonly JacobLink[] = [
+  { label: "Air Monitoring Sandbox", href: "/air-monitoring-sandbox", description: "Nuclear · browser-only sandbox, separate from saved project work and approved site reporting." },
+];
+
 /** Short primary flow: start, work, engineer, prove, connect. */
 const PRIMARY_AREAS: readonly JacobArea[] = [
   { id: "workspace", label: "Start", links: [
@@ -100,11 +105,11 @@ function dedupe(areas: readonly JacobArea[], seen = new Set<string>()): JacobAre
 }
 
 /** Active primary navigation. No generated Hub menu merge. */
-export const JACOB_AREAS: readonly JacobArea[] = dedupe(PRIMARY_AREAS);
+export const JACOB_AREAS: readonly JacobArea[] = dedupe(PRIMARY_AREAS, new Set(JACOB_QUICK_LINKS.map(l => canonicalHref(l.href))));
 
 const ENGINEERING_MENUS: Record<string, string> = { nuclear: "Nuclear", cybersecurity: "Cybersecurity", laser: "Laser & Photonics" };
 /** Retained engineering catalogue (nuclear, cybersecurity, laser), deduplicated against the primary menu. */
 export const JACOB_ENGINEERING_CATALOGUE: readonly JacobArea[] = dedupe(
   referenceMenus.filter(m => m.id in ENGINEERING_MENUS).map(m => ({ id: `catalogue-${m.id}`, label: ENGINEERING_MENUS[m.id], links: m.links })),
-  new Set(JACOB_AREAS.flatMap(a => a.links.map(l => canonicalHref(l.href)))),
+  new Set([...JACOB_QUICK_LINKS, ...JACOB_AREAS.flatMap(a => a.links)].map(l => canonicalHref(l.href))),
 );

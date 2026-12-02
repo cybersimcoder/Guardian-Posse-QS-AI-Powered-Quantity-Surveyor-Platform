@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import routes from "../generated/routes.json";
-import { JACOB_AREAS, JACOB_ENGINEERING_CATALOGUE, JACOB_MODULES, JACOB_VISIBLE_MODULES, canonicalHref, filterVisibleRoutes, isHiddenHref } from "../areas";
+import { JACOB_AREAS, JACOB_ENGINEERING_CATALOGUE, JACOB_QUICK_LINKS, JACOB_MODULES, JACOB_VISIBLE_MODULES, canonicalHref, filterVisibleRoutes, isHiddenHref } from "../areas";
 
-const all = [...JACOB_AREAS, ...JACOB_ENGINEERING_CATALOGUE].flatMap(a => a.links);
+const all = [...JACOB_QUICK_LINKS, ...[...JACOB_AREAS, ...JACOB_ENGINEERING_CATALOGUE].flatMap(a => a.links)];
 describe("Jacob navigation", () => {
+  it("makes the Nuclear sandbox a single direct everyday destination", () => {
+    expect(JACOB_QUICK_LINKS).toContainEqual(expect.objectContaining({ label: "Air Monitoring Sandbox", href: "/air-monitoring-sandbox" }));
+    expect(all.filter(l => canonicalHref(l.href) === "/air-monitoring-sandbox")).toHaveLength(1);
+  });
   it("has globally unique canonical destinations", () => {
     const c = all.map(l => canonicalHref(l.href));
     expect(new Set(c).size).toBe(c.length);

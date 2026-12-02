@@ -11,16 +11,34 @@ vi.mock("@workspace/brand-tokens/JacobIdentity", () => ({
   JacobIdentity: () => <span aria-label="Jacob character" />,
 }));
 afterEach(cleanup);
-function mount(children?: React.ReactNode, onSignOut = vi.fn()) {
-  const loc = memoryLocation({ path: "/jacob" });
-  render(<Router hook={loc.hook}>
+function mount(children?: React.ReactNode, onSignOut = vi.fn(), base = "") {
+  const loc = memoryLocation({ path: `${base}/jacob`, record: true });
+  render(<Router hook={loc.hook} base={base}>
     <JacobWorkspaceShell accountLabel="fixture operator" onSignOut={onSignOut}>
       {children ?? <p>Workspace content</p>}
     </JacobWorkspaceShell>
   </Router>);
-  return { onSignOut };
+  return { onSignOut, loc };
 }
 describe("Jacob's concise navigation", () => {
+  it("offers the sandbox directly without opening an Engineering submenu", () => {
+    mount();
+    const link = screen.getByRole("link", { name: "Air Monitoring Sandbox" });
+    expect(link.getAttribute("href")).toBe("/air-monitoring-sandbox");
+    expect(link.getAttribute("title")).toContain("Nuclear");
+    expect(link.closest(".jws-menu__panel")).toBeNull();
+    expect(link.tabIndex).toBe(0);
+  });
+  it.each(["", "/installed"])("closes the mobile drawer and navigates to the sandbox under base '%s'", base => {
+    const { loc } = mount(undefined, vi.fn(), base);
+    fireEvent.click(screen.getByTestId("button-jacob-menu"));
+    const link = screen.getByRole("link", { name: "Air Monitoring Sandbox" });
+    expect(link.getAttribute("href")).toBe(`${base}/air-monitoring-sandbox`);
+    fireEvent.click(link);
+    expect(loc.history?.at(-1)).toBe(`${base}/air-monitoring-sandbox`);
+    expect(screen.getByTestId("jacob-shell").getAttribute("data-drawer")).toBe("closed");
+    expect(link.getAttribute("aria-current")).toBe("page");
+  });
   it("renders no duplicate destinations including home and tool shortcuts", () => {
     mount();
     const destinations = Array.from(screen.getByTestId("jacob-shell").querySelectorAll<HTMLAnchorElement>("header a"))

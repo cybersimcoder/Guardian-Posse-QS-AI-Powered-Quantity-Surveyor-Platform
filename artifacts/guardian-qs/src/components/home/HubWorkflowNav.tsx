@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { JACOB_QUICK_LINKS } from "@workspace/jacob-shell/areas";
 
 export function HubWorkflowNav({ onBrowse }: { onBrowse: () => void }) {
   return (
@@ -9,6 +10,10 @@ export function HubWorkflowNav({ onBrowse }: { onBrowse: () => void }) {
       </a>
       <nav aria-label="Hub workflow">
         <a href="#start-project">Projects</a>
+        {JACOB_QUICK_LINKS.map(link => (
+          <a key={link.href} href={`${import.meta.env.BASE_URL}${link.href.replace(/^\//, "")}`}
+            title={link.description}>{link.label}</a>
+        ))}
         <a href="#next-section" onClick={onBrowse}>Tools</a>
         <a href="#hub-infrastructure" onClick={onBrowse}>Hub &amp; Pi setup</a>
         <a href="#meet-jacob-title">Jacob</a>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { JacobIdentity } from "@workspace/brand-tokens/JacobIdentity";
-import { JACOB_AREAS, JACOB_ENGINEERING_CATALOGUE, canonicalHref, type JacobArea } from "./areas";
+import { JACOB_AREAS, JACOB_ENGINEERING_CATALOGUE, JACOB_QUICK_LINKS, canonicalHref, type JacobArea } from "./areas";
 import "./jacob-shell.css";
 
 export interface JacobWorkspaceShellProps {
@@ -22,7 +22,7 @@ function isActive(href: string, path: string) {
 function bestMatch(rawPath: string): string | null {
   const path = canonicalHref(rawPath);
   let best: string | null = null;
-  for (const a of ALL_AREAS) for (const l of a.links) {
+  for (const l of [...JACOB_QUICK_LINKS, ...ALL_AREAS.flatMap(a => a.links)]) {
     if (isActive(l.href, path) && (!best || canonicalHref(l.href).length > canonicalHref(best).length)) best = l.href;
   }
   return best;
@@ -97,6 +97,14 @@ export function JacobWorkspaceShell({ children, currentPath, accountLabel, onSig
               <X size={18} aria-hidden="true" /> Close menu
             </button>
             <ul className="jws-menus" role="list">
+              {JACOB_QUICK_LINKS.map(l => (
+                <li key={l.href} className="jws-menu" data-active={l.href === activeHref || undefined}>
+                  <Link href={l.href} className="jws-menu__head jws-quick-link" title={l.description}
+                    aria-current={l.href === activeHref ? "page" : undefined}
+                    data-testid={`link-quick-${slug(l.href)}`}
+                    onClick={() => { setDrawer(false); setOpen(null); }}>{l.label}</Link>
+                </li>
+              ))}
               {JACOB_AREAS.map((area) => menu(area.id, area.label, area.id === "engineering" ? (
                 <>
                 <div className="jws-engineering-core">{linkList(area)}</div>
