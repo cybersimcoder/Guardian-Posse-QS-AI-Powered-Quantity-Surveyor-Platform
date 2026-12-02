@@ -1,34 +1,12 @@
 import { pool } from "@workspace/db";
 import { boundaryError, emptyBoundary, type BoundaryState } from "./jacobCmmcBoundary.js";
 
-let initialized: Promise<void> | null = null;
-async function ensureStore() {
-  if (!initialized) initialized = (async () => {
-    const client = await pool.connect();
-    try {
-      await client.query("BEGIN");
-      await client.query("SET LOCAL statement_timeout = '5000'");
-      await client.query("SET LOCAL lock_timeout = '2000'");
-      // Serialize schema creation across API processes, not only this module.
-      await client.query("SELECT pg_advisory_xact_lock(719283440)");
-      await client.query(`CREATE TABLE IF NOT EXISTS jacob_cmmc_boundaries (
-        project_id INTEGER NOT NULL REFERENCES qs_projects(id) ON DELETE CASCADE,
-        account_scope TEXT NOT NULL, state JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        PRIMARY KEY (project_id, account_scope))`);
-      await client.query("COMMIT");
-    } catch (error) { await client.query("ROLLBACK"); throw error; }
-    finally { client.release(); }
-  })().catch(error => { initialized = null; throw error; });
-  return initialized;
-}
-
 /** Existing project ownership plus a separate verified account namespace.
  * An administrator or an identically named identity from another auth system
  * does not acquire this account's private state. No shared RAG ownership joins. */
 export async function transactBoundary<T>(
   projectId: number, email: string, accountScope: string, change: (state: BoundaryState) => { state: BoundaryState; result: T },
 ): Promise<T> {
-  await ensureStore();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");

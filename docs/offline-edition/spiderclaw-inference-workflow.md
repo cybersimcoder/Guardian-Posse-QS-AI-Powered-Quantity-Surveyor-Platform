@@ -208,12 +208,21 @@ component/entry tests, 11 CUI-client/smoke tests and four disposable PostgreSQL
 tests passed without skipped cases. Library, API and Jacob TypeScript checks
 passed. These are source/fixture results, not installed-device qualification.
 
-The real-browser attempt remains **NOT_VERIFIED** for the signed-in collection
-journey: the synthetic account signed in but reached the existing Subscription
-Required gate. No project, entitlement, billing record or user data was changed
-by that attempt. An explicitly authorized development test entitlement is
-needed to continue the same browser session; never bypass the gate or adopt an
+The real-browser collection journey remains **NOT_VERIFIED**. After explicit
+operator approval, a temporary development trial was granted only to the
+synthetic account. The trial endpoint confirmed active access, but the Clerk
+gate still rendered Subscription Required: it reads the subscription endpoint,
+which does not include the separate trial status. No project was created and
+no billing, production, authentication or existing-user record was changed.
+The synthetic account's trial was removed and must remain disabled between
+attempts. Correct the trial-status integration with operator approval before
+continuing the same browser qualification; never bypass the gate or adopt an
 operator identity.
+
+The boundary store is declared in the shared database schema. Provision it
+through the normal development/publish or offline schema setup before serving
+requests; handlers do not create or repair tables. A missing table must retain
+the explicit storage-unavailable state rather than report an empty workspace.
 
 Earlier broad validation overlapped API generation while its live output
 directories were temporarily empty. Those missing-module results are not a
