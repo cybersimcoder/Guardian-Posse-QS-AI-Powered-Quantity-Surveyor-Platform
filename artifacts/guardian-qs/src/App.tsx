@@ -836,6 +836,7 @@ function workspaceRoutes() {
             <Route path="/" component={JacobEntry} />
             <Route path="/full-hub-install" component={FullHubInstallPage} />
             <Route path="/dashboard" component={Dashboard} />
+            <Route path="/projects" component={Dashboard} />
             <Route path="/jacob" component={JacobEntry} />
             <Route path="/jacob/tools" component={JacobTools} />
             <Route path="/cybersecurity-responses" component={CybersecurityResponses} />

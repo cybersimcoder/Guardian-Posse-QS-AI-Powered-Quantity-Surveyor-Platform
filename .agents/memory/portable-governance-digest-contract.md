@@ -18,6 +18,16 @@ export digest, browser verifier, standalone verifier, and deterministic fixtures
 the retained immutable preimages, keep later finalization facts separate, and continue
 to label unsigned results as structural consistency rather than authenticated provenance.
 
+New receipt paths need at least one disposable PostgreSQL round trip through the real
+keyed verifier, not only mocked database fixtures.
+
+**Why:** Mocked JSON rows can preserve JavaScript insertion order and let an
+order-dependent digest pass; actual JSONB readback exposed this despite passing unit tests.
+
+**How to apply:** Check retained-field binding and keyed readback after persistence,
+plus a recomputed-checksum attack. Never change a shared legacy digest function's
+serialization merely to repair a new receipt format.
+
 A valid receipt chain and recomputed bundle digest do not automatically verify
 the mutable projection beside that chain. Bind displayed result data to its
 exact primary outcome, including project, action, payload, and policy identity.

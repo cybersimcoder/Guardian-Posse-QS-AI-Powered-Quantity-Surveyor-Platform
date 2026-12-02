@@ -6133,6 +6133,12 @@
   },
   {
     "module": "guardian-qs",
+    "href": "/projects",
+    "label": "Projects",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
     "href": "/projects/:id",
     "label": "Project Detail",
     "contextRequired": true

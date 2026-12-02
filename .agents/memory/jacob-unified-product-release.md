@@ -9,6 +9,17 @@ The desktop installation must contain the whole unified Jacob application with
 the native Jacob agent, preserving the existing Hub connection—not merely a
 standalone companion or links to separate applications.
 
+The user wants Jacob in both cloud and on-premises installations to organize
+complex issues into simple, automatable workflows, with a signed application as
+an explicit delivery goal.
+
+**Why:** The user explicitly reiterated this product purpose while asking to
+continue release work.
+
+**How to apply:** Prioritize continuity from project selection through actions,
+results and history; keep cloud behavior and native installation acceptance
+separately demonstrated.
+
 **Why:** The user is preparing signing and cloud deployment, considers ten separately signed applications too burdensome, and explicitly directed a strong consolidation attempt even though it changes the previous incremental approach.
 
 **How to apply:** Consolidate the active frontend and common experience rather than adding more cross-app launch links. Keep recoverable compatibility paths while migrating real implementations. Distinguish one frontend codebase from native signing requirements; this direction does not authorize signing, publishing, customer-data migration or changes to working native installations.

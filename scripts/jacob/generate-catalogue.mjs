@@ -53,7 +53,8 @@ export async function generateCatalogue({ check = false } = {}) {
             ? component.expression.text : null;
           const tail = route.split("/").filter(part => part && !part.startsWith(":")).pop();
           if (!found.has(href)) found.set(href, {
-            module: id, href, label: humanize(name ?? tail ?? id),
+            module: id, href,
+            label: id === "guardian-qs" && route === "/projects" ? "Projects" : humanize(name ?? tail ?? id),
             contextRequired: /[:?]/.test(route),
           });
         }

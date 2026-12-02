@@ -12,7 +12,8 @@ vi.mock("../middleware/security.js", () => ({
     res.status(403).json({ error: "Admin fixture unavailable" }),
   requireAuth: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
-vi.mock("../lib/inferenceAudit.js", () => ({ logInference: vi.fn() }));
+vi.mock("../lib/inferenceAudit.js", () => ({ logInference: vi.fn().mockResolvedValue({ status: "RECORDED" }) }));
+vi.mock("../lib/spiderclawInferencePolicy.js", () => ({ authorizeSpiderclawInference: vi.fn().mockResolvedValue("synthetic:authorization") }));
 const { recordInternalAgentActivity, recordInternalActivityInvocation } = vi.hoisted(() => ({
   recordInternalAgentActivity: vi.fn(), recordInternalActivityInvocation: vi.fn(),
 }));

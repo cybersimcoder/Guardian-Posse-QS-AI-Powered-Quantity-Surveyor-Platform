@@ -11,6 +11,8 @@ import os from "node:os";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { logInference } from "../lib/inferenceAudit.js";
+import { spiderclawInferenceActor } from "../lib/spiderclawIdentity.js";
+import { authorizeSpiderclawInference } from "../lib/spiderclawInferencePolicy.js";
 import { getUserEmail, requireAdmin, requireAuth, verifyToken } from "../middleware/security.js";
 import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
 import { approvedReadOnlyCommand } from "../lib/spiderclaw-readonly-command.js";
@@ -263,13 +265,7 @@ router.post("/agent/command/propose", async (req, res) => {
     const ep = resolveOpenAICompatEndpoint({ forceLocal: true });
     const start = Date.now();
 
-    let proposed = "";
-    let proposalModel = ep.model;
-    try {
-      const r = await fetch(`${ep.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
-        body: JSON.stringify({
+    const inferenceInput = JSON.stringify({
           model: ep.model,
           messages: [
             {
@@ -283,33 +279,56 @@ router.post("/agent/command/propose", async (req, res) => {
           ],
           max_tokens: 150,
           temperature: 0.1,
-        }),
+        });
+    const actor = spiderclawInferenceActor(req);
+    const authorizationRequestId = await authorizeSpiderclawInference({
+      actor, route: "sc-command/propose", requestBody: inferenceInput,
+      provider: ep.isLocal ? "local" : "configured-hosted",
+    });
+    let proposed = "";
+    let proposalModel = ep.model;
+    try {
+      const r = await fetch(`${ep.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
+        body: inferenceInput,
         signal: AbortSignal.timeout(60_000),
       });
       if (!r.ok) throw new Error(`model_http_${r.status}`);
       const data = await r.json() as { choices?: { message?: { content?: string } }[] };
       proposed = (data.choices?.[0]?.message?.content ?? "").trim().replace(/^```\w*\n?/, "").replace(/\n?```$/, "").trim();
     } catch {
+      await logInference({ userLabel: actor ?? "unattributed", model: ep.model,
+        route: "sc-command/propose", prompt: inferenceInput, response: "MODEL_REQUEST_FAILED",
+        durationMs: Date.now() - start, sourceKind: "model", outcome: "failed", authorizationRequestId });
       proposed = deterministicReadOnlyCommand(task);
       proposalModel = "deterministic-readonly-command-v1";
     }
 
     const gate = checkCommand(proposed);
 
-    await logInference({
+    const inferenceAudit = await logInference({
+      userLabel: actor ?? "unattributed",
       model: proposalModel,
       route: "sc-command/propose",
-      prompt: task,
+      prompt: inferenceInput || JSON.stringify({ task, context, mode: "deterministic-readonly-command-v1" }),
       response: proposed,
       durationMs: Date.now() - start,
+      sourceKind: proposalModel === "deterministic-readonly-command-v1" ? "deterministic" : "model",
+      ...(proposalModel !== "deterministic-readonly-command-v1" ? { authorizationRequestId } : {}),
     });
+    if (inferenceAudit.status !== "RECORDED") {
+      await activity(operation, [{ actionType: "ERROR", status: "FAILURE", errorCode: "AUDIT_RETENTION_UNAVAILABLE" },
+        { actionType: "RUN_COMPLETED", status: "FAILURE", errorCode: "AUDIT_RETENTION_UNAVAILABLE" }]);
+      return void res.status(503).json({ error: "Proposal audit could not be retained. No executable proposal is released.", inferenceAudit });
+    }
     await activity(operation, [
       { actionType: "PROMPT_SUBMITTED", status: "SUCCESS", prompt: task, input: context },
       { actionType: "POLICY_DECISION", status: gate.allowed ? "SUCCESS" : "DENIED", policyDecision: gate.allowed ? "ALLOWED" : "DENIED" },
       { actionType: "OUTPUT_PRODUCED", status: "SUCCESS", output: proposed }, { actionType: "RUN_COMPLETED", status: gate.allowed ? "SUCCESS" : "DENIED", latencyMs: Date.now() - start },
     ]);
 
-    res.json({ proposed, gate, task });
+    res.json({ proposed, gate, task, inferenceAudit });
   } catch (e) {
     await activity(operation, [{ actionType: "ERROR", status: "FAILURE", errorCode: "PROPOSE_FAILED" }, { actionType: "RUN_COMPLETED", status: "FAILURE", errorCode: "PROPOSE_FAILED" }]);
     res.status((e as any).status ?? 500).json({ error: (e as Error).message });

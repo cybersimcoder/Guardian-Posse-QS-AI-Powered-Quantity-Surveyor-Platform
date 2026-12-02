@@ -22,7 +22,8 @@ vi.mock("../services/internalAgentActivityRecorder.js", () => ({
   recordInternalActivityInvocation: vi.fn(async () => undefined),
   recordInternalAgentActivity: vi.fn(async () => undefined),
 }));
-vi.mock("../lib/inferenceAudit.js", () => ({ logInference: vi.fn() }));
+vi.mock("../lib/inferenceAudit.js", () => ({ logInference: vi.fn().mockResolvedValue({ status: "RECORDED" }) }));
+vi.mock("../lib/spiderclawInferencePolicy.js", () => ({ authorizeSpiderclawInference: vi.fn().mockResolvedValue("synthetic:authorization") }));
 
 const { default: router } = await import("./sc-command-agent.js");
 const app = express();

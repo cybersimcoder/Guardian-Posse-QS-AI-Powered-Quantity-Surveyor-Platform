@@ -1,8 +1,10 @@
 import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { useState, useEffect, useCallback } from "react";
 import { apiHeaders, getApiBase } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 import { isOfflineHub } from "@/lib/hubUrl";
 import { SpiderclawOperatorGuide } from "@/components/SpiderclawOperatorGuide";
+import SpiderclawInferenceWorkflow from "@/components/SpiderclawInferenceWorkflow";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 import { modelDisplayName, modelFingerprintSentence } from "../../../../desktop/lsoa-agent/src-main/model-display";
 
@@ -47,9 +49,10 @@ interface CommandExecResult { id: number; command: string; stdout: string; stder
 interface CommandHistoryRow { id: number; created_at: string; task_description: string; proposed_command: string; executed: boolean; exit_code: number | null; output_hash: string | null; allowed: boolean; deny_reason: string | null; duration_ms: number; }
 interface DbDoctor { dbSize: string; activeConnections: number; bloatTables: { relname: string; dead_pct: string; total_size: string }[]; largestTables: { relname: string; total_size: string }[]; unusedIndexes: { indexrelname: string; idx_scan: string; table_size: string }[]; recommendations: string[]; health: string; }
 interface FirewallReport { source: string; rules: string; risk?: string; findings?: string[]; recommendations?: string[]; }
-interface Briefing { id: number; date_key: string; narrative: string; action_items: string[]; model: string; token_count: number; created_at: string; output_hash?: string; receipt_tag?: string; }
-interface AuditRow { id: number; created_at: string; user_label: string; model: string; route: string; prompt_hash: string; response_hash: string; duration_ms: number; token_count: number; }
-interface AuditStats { total_inferences: string; unique_models: string; avg_duration_ms: string; total_tokens: string; }
+interface Briefing { id: number | string; date_key: string; narrative: string; action_items: string[]; model: string; token_count: number; created_at: string; output_hash?: string; receipt_tag?: string; inferenceAudit?: { status: string; governance: string }; }
+interface AuditRow { id: number; created_at: string; user_label: string; model: string; route: string; prompt_hash: string; response_hash: string; duration_ms: number; token_count: number; source_kind?: string; outcome?: string; }
+interface AuditStats { total_inferences: string; unique_models: string; avg_duration_ms: string | null; total_tokens: string; }
+interface AuditVerification { id: number; bindingValid: boolean; governance: string; receiverAdmission: string; explanation: string; }
 
 // ── Shared helpers ─────────────────────────────────────────────────────────────
 
@@ -111,6 +114,11 @@ function StatusTab() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const refresh = () => { void load(); };
+    window.addEventListener("spiderclaw-audit-updated", refresh);
+    return () => window.removeEventListener("spiderclaw-audit-updated", refresh);
+  }, [load]);
 
   async function runProbe() {
     setProbing(true);
@@ -198,6 +206,8 @@ function StatusTab() {
             <div className="min-w-0">
               <p className="text-sm font-medium">{item.label}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
+              {item.id === "rag" && <a className="mt-1 inline-block text-xs underline" href="/spiderclaw-rag">Review local corpus and authorized document intake</a>}
+              {item.id === "jobs" && <a className="mt-1 inline-block text-xs underline" href="/spiderclaw-jobs">Review scheduled jobs</a>}
             </div>
           </li>
         ))}
@@ -440,6 +450,7 @@ function BriefingTab() {
   const [generating, setGenerating] = useState(false);
   const [selected, setSelected] = useState<Briefing | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [legacyView, setLegacyView] = useState(false);
 
   const loadLatest = useCallback(async () => {
     setLoading(true); setError(null);
@@ -451,6 +462,7 @@ function BriefingTab() {
       setBriefing(latest);
       setSelected(latest);
       setHistory(prior ?? []);
+      setLegacyView(false);
     } catch (e) { setError((e as Error).message); }
     finally { setLoading(false); }
   }, []);
@@ -463,7 +475,9 @@ function BriefingTab() {
       const d = await agentRequest<Briefing>("/briefing/generate", { method: "POST" });
       if (!d) throw new Error("No briefing receipt was returned");
       setBriefing(d); setSelected(d);
-      setHistory(prev => [d, ...prev.filter(h => h.date_key !== d.date_key)]);
+      setHistory(prev => [d, ...(legacyView ? [] : prev).filter(h => h.id !== d.id)].slice(0, 30));
+      setLegacyView(false);
+      window.dispatchEvent(new Event("spiderclaw-audit-updated"));
     } catch (e) { setError((e as Error).message); }
     finally { setGenerating(false); }
   }
@@ -488,6 +502,15 @@ function BriefingTab() {
         {/* History sidebar */}
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground font-mono uppercase tracking-widest mb-2">History</p>
+          <button className="mb-2 text-left text-xs underline" onClick={async () => {
+            setError(null);
+            try {
+              const prior = await agentRequest<Briefing[]>("/briefing/history?scope=legacy");
+              setHistory(prior ?? []); setSelected(null); setLegacyView(true);
+            } catch (cause) { setError(cause instanceof Error ? cause.message : "Legacy history unavailable"); }
+          }}>Review legacy history · owner only</button>
+          <button className="mb-2 block text-left text-xs underline" onClick={loadLatest}>Return to current operator history</button>
+          {legacyView && <p className="mb-2 text-xs text-amber-200">Unattributed legacy records. Owner read only; this does not assign ownership or authenticate historical checksums.</p>}
           {history.map(h => (
             <button
               key={h.id}
@@ -543,31 +566,57 @@ function AuditTab() {
   const [filterModel, setFilterModel] = useState("");
   const [filterRoute, setFilterRoute] = useState("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [verification, setVerification] = useState<AuditVerification | null>(null);
+  const [verifying, setVerifying] = useState(false);
   const LIMIT = 50;
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const params = new URLSearchParams({ limit: String(LIMIT), offset: String(offset) });
       if (filterModel) params.set("model", filterModel);
       if (filterRoute) params.set("route", filterRoute);
       const d = await agentRequest<{ rows: AuditRow[]; total: number; stats: AuditStats }>(`/inference-audit?${params}`);
       if (d) { setRows(d.rows); setTotal(d.total); setStats(d.stats); }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Audit unavailable");
     } finally { setLoading(false); }
   }, [offset, filterModel, filterRoute]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const refresh = () => { void load(); };
+    window.addEventListener("spiderclaw-audit-updated", refresh);
+    return () => window.removeEventListener("spiderclaw-audit-updated", refresh);
+  }, [load]);
+  async function verifyRow(id: number) {
+    setVerifying(true); setVerification(null); setError(null);
+    try { setVerification(await agentRequest<AuditVerification>(`/inference-audit?verifyId=${id}`)); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Verification unavailable"); }
+    finally { setVerifying(false); }
+  }
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">Current API-session principal only. Deterministic output is retained but is not model inference.</p>
+        <button className="rounded border border-border px-3 py-1.5 text-sm" disabled={loading} onClick={load}>Refresh audit</button>
+      </div>
+      {error && <div role="alert" className="rounded border border-amber-500/40 p-3 text-sm text-amber-200">{error} Earlier observations, if displayed, were not refreshed.</div>}
+      {verification && <div role="status" className="rounded border border-border p-3 text-sm">
+        Record {verification.id}: binding {verification.bindingValid ? "matches" : "unverified / invalid"} · governance {verification.governance} · receiver {verification.receiverAdmission}.
+        <p className="mt-1 text-xs text-muted-foreground">{verification.explanation}</p>
+      </div>}
       {/* Stats */}
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: "Total Inferences", value: parseInt(stats.total_inferences ?? "0").toLocaleString() },
+            { label: "Model attempts", value: parseInt(stats.total_inferences ?? "0").toLocaleString() },
             { label: "Unique Models", value: stats.unique_models },
-            { label: "Avg Duration", value: `${stats.avg_duration_ms}ms` },
-            { label: "Total Tokens", value: parseInt(stats.total_tokens ?? "0").toLocaleString() },
+            { label: "Mean model duration", value: stats.avg_duration_ms == null ? "—" : `${stats.avg_duration_ms} ms` },
+            { label: "Reported tokens", value: parseInt(stats.total_tokens ?? "0").toLocaleString() },
           ].map(s => (
             <div key={s.label} className="border border-border rounded px-3 py-2">
               <p className="text-xs text-muted-foreground">{s.label}</p>
@@ -586,9 +635,9 @@ function AuditTab() {
 
       {loading ? (
         <p className="text-sm text-muted-foreground animate-pulse">Loading…</p>
-      ) : rows.length === 0 ? (
+      ) : rows.length === 0 && !error ? (
         <div className="border border-border rounded p-6 text-center text-sm text-muted-foreground">
-          No inferences logged yet. Audit entries are created automatically each time you use RAG, Relay Chat, Command Proposer, or Briefing generation.
+          No observations in this operator scope. Run the model check above, or use RAG, Relay Chat, Command Proposer or Briefing generation. Deterministic results are labeled separately. Legacy unscoped records are preserved, not automatically assigned to this session.
         </div>
       ) : (
         <>
@@ -596,7 +645,7 @@ function AuditTab() {
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="border-b border-border text-muted-foreground">
-                  {["Time", "Model", "Route", "Prompt#", "Response#", "Duration", "Tokens"].map(h => (
+                  {["Time", "Model", "Route", "Input hash", "Output hash", "Duration", "Tokens", "Source / outcome", "Receipt"].map(h => (
                     <th key={h} className="text-left py-2 pr-4 font-mono uppercase tracking-widest">{h}</th>
                   ))}
                 </tr>
@@ -607,10 +656,12 @@ function AuditTab() {
                     <td className="py-2 pr-4 text-muted-foreground">{fmt(row.created_at)}</td>
                     <td className="py-2 pr-4" title={`Recorded engine: ${row.model}`}>{modelDisplayName(row.model)}</td>
                     <td className="py-2 pr-4 font-mono text-muted-foreground">{row.route}</td>
-                    <td className="py-2 pr-4 font-mono text-muted-foreground/60">{row.prompt_hash}</td>
-                    <td className="py-2 pr-4 font-mono text-muted-foreground/60">{row.response_hash}</td>
+                    <td title={row.prompt_hash} className="py-2 pr-4 font-mono text-muted-foreground/60">{row.prompt_hash.slice(0, 16)}…</td>
+                    <td title={row.response_hash} className="py-2 pr-4 font-mono text-muted-foreground/60">{row.response_hash.slice(0, 16)}…</td>
                     <td className="py-2 pr-4">{row.duration_ms}ms</td>
                     <td className="py-2 pr-4">{row.token_count}</td>
+                    <td className="py-2 pr-4">{row.source_kind ?? "legacy-unclassified"} / {row.outcome ?? "unknown"}</td>
+                    <td className="py-2 pr-4"><button className="underline disabled:opacity-50" disabled={verifying} onClick={() => verifyRow(row.id)}>Verify</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -724,7 +775,7 @@ const TABS: { id: Tab; label: string; badge?: string }[] = [
   { id: "ctf",      label: "CTF Alignment", badge: "NEW" },
 ];
 
-export default function SpiderclawAgentHub() {
+function SpiderclawAgentHubContent() {
   const initialTab = typeof window !== "undefined"
     ? new URLSearchParams(window.location.search).get("tab")
     : null;
@@ -750,6 +801,9 @@ export default function SpiderclawAgentHub() {
         </p>
       </div>
 
+      <div className="mb-6">
+        <SpiderclawInferenceWorkflow runningOnHub={runningOnHub} request={agentRequest} onOpenTab={setTab} />
+      </div>
       <div className="mb-6"><SpiderclawOperatorGuide area="agent" /></div>
       {!runningOnHub && (
         <div className="mb-6 flex items-center justify-between gap-4 rounded border border-cyan-500/35 bg-cyan-500/8 px-4 py-3">
@@ -808,4 +862,23 @@ export default function SpiderclawAgentHub() {
       )}
     </div>
   );
+}
+
+export default function SpiderclawAgentHub() {
+  const auth = useAuth();
+  const [restoreError, setRestoreError] = useState("");
+  if (auth.apiSessionStatus !== "ready") return (
+    <section className="rounded border border-amber-400/35 p-5 text-sm" data-testid="spiderclaw-api-session-required">
+      <h1 className="text-xl text-white">SpiderClaw inference and governance</h1>
+      <p className="mt-2">Restore this account’s API session before reading local evidence or running an action. No model call has been made.</p>
+      {auth.reconnectApiSession && <button className="mt-3 rounded border border-border px-3 py-2"
+        onClick={async () => {
+          setRestoreError("");
+          try { await auth.reconnectApiSession?.(); }
+          catch { setRestoreError("Session restoration failed. Check the current account and API connection, then retry."); }
+        }}>Restore API session</button>}
+      {restoreError && <p role="alert" className="mt-2 text-amber-200">{restoreError}</p>}
+    </section>
+  );
+  return <SpiderclawAgentHubContent key={`${auth.authSource}:${auth.userId ?? ""}`} />;
 }

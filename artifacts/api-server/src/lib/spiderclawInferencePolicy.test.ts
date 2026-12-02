@@ -1,0 +1,47 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createHash } from "node:crypto";
+const append = vi.hoisted(() => vi.fn());
+vi.mock("./governance-action.js", () => ({ appendGovernanceAction: append }));
+import { authorizeSpiderclawInference } from "./spiderclawInferencePolicy.js";
+
+const input = { actor: "legacy:synthetic-operator", route: "sc-rag/query" as const, provider: "local" as const,
+  requestBody: JSON.stringify({ model: "synthetic", messages: [{ role: "user", content: "synthetic" }], max_tokens: 100 }) };
+beforeEach(() => { append.mockReset().mockResolvedValue({ rowId: 17 }); });
+
+describe("bounded SpiderClaw provider policy", () => {
+  it("retains a principal- and exact-byte-bound decision without granting host or receiver authority", async () => {
+    expect(await authorizeSpiderclawInference(input)).toMatch(/:authorization$/);
+    expect(append).toHaveBeenCalledWith(expect.objectContaining({
+      actor: input.actor, target: input.route, phase: "authorization", decision: "allowed",
+      payloadHashes: { inputHash: createHash("sha256").update(input.requestBody).digest("hex") },
+      context: expect.objectContaining({ commandAuthority: false, receiverAdmission: "NOT_VERIFIED" }),
+    }));
+  });
+  it.each([null, "", "unverified:operator", "unattributed"])("rejects unverified principal %s", async actor => {
+    await expect(authorizeSpiderclawInference({ ...input, actor })).rejects.toMatchObject({ status: 401 });
+    expect(append).not.toHaveBeenCalled();
+  });
+  it("does not authorize a hosted fallback for local operational material", async () => {
+    await expect(authorizeSpiderclawInference({ ...input, provider: "configured-hosted" })).rejects.toMatchObject({ status: 403 });
+    expect(append).not.toHaveBeenCalled();
+  });
+  it("enforces token bounds, request size and valid request bytes", async () => {
+    await expect(authorizeSpiderclawInference({ ...input, requestBody: JSON.stringify({ model: "x", messages: [{}], max_tokens: 801 }) })).rejects.toMatchObject({ status: 400 });
+    await expect(authorizeSpiderclawInference({ ...input, requestBody: "x".repeat(262145) })).rejects.toMatchObject({ status: 413 });
+    await expect(authorizeSpiderclawInference({ ...input, requestBody: "invalid" })).rejects.toMatchObject({ status: 400 });
+    expect(append).not.toHaveBeenCalled();
+  });
+  it.each([null, "error"])("fails closed when governance cannot confirm retention %s", async mode => {
+    if (mode === null) append.mockResolvedValueOnce({ rowId: null });
+    else append.mockRejectedValueOnce(Error("unavailable"));
+    await expect(authorizeSpiderclawInference(input)).rejects.toMatchObject({ status: 503 });
+  });
+  it("allows hosted use only for the fixed synthetic check, never arbitrary supplied content", async () => {
+    const diagnostic = { ...input, route: "sc-audit/model-check" as const, provider: "configured-hosted" as const,
+      requestBody: JSON.stringify({ model: "x", max_tokens: 40, messages: [{ role: "user", content: "private document" }] }) };
+    await expect(authorizeSpiderclawInference(diagnostic)).rejects.toMatchObject({ status: 403 });
+    await expect(authorizeSpiderclawInference({ ...diagnostic, requestBody: JSON.stringify({
+      model: "x", max_tokens: 40, messages: [{ role: "user", content: "Reply with the words Jacob audit check. Challenge: 00000000-0000-4000-8000-000000000001" }],
+    }) })).resolves.toMatch(/:authorization$/);
+  });
+});
