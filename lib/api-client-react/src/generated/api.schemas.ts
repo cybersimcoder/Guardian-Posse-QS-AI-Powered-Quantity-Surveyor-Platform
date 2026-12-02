@@ -8606,6 +8606,46 @@ export interface Pi2EvidenceList {
   evidence: Pi2EvidenceItem[];
 }
 
+export type JacobCmmcCommandOperation = typeof JacobCmmcCommandOperation[keyof typeof JacobCmmcCommandOperation];
+
+
+export const JacobCmmcCommandOperation = {
+  configure: 'configure',
+  asset: 'asset',
+  flow: 'flow',
+  'remove-asset': 'remove-asset',
+  'remove-flow': 'remove-flow',
+  collect: 'collect',
+  review: 'review',
+  export: 'export',
+} as const;
+
+export type JacobCmmcCommandClassification = typeof JacobCmmcCommandClassification[keyof typeof JacobCmmcCommandClassification];
+
+
+export const JacobCmmcCommandClassification = {
+  synthetic: 'synthetic',
+  'approved-non-cui': 'approved-non-cui',
+} as const;
+
+export type JacobCmmcCommandDestination = typeof JacobCmmcCommandDestination[keyof typeof JacobCmmcCommandDestination];
+
+
+export const JacobCmmcCommandDestination = {
+  'project-store': 'project-store',
+  'approved-download': 'approved-download',
+} as const;
+
+export interface JacobCmmcCommand {
+  operation: JacobCmmcCommandOperation;
+  /** @minimum 0 */
+  revision: number;
+  requestId: string;
+  classification: JacobCmmcCommandClassification;
+  destination: JacobCmmcCommandDestination;
+  [key: string]: unknown;
+ }
+
 export type DocumentMemberRole = typeof DocumentMemberRole[keyof typeof DocumentMemberRole];
 
 
@@ -8978,6 +9018,10 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type GetJacobCmmcWorkspace200 = { [key: string]: unknown };
+
+export type CommandJacobCmmcWorkspace200 = { [key: string]: unknown };
 
 export type ListAurCustody200 = {
   snapshots: AurCustodySnapshot[];

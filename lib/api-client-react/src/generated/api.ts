@@ -72,6 +72,7 @@ import type {
   CnRefineInput,
   CnSummaryInput,
   CnUsage,
+  CommandJacobCmmcWorkspace200,
   CommsAction,
   CommsProjectBinding,
   CommsView,
@@ -184,6 +185,7 @@ import type {
   GetCustomerCommunicationsProjects200,
   GetCybersecuritySourcesParams,
   GetGovernanceProvenanceParams,
+  GetJacobCmmcWorkspace200,
   GetJacobRelease200,
   GetJacobReleaseParams,
   GetLocalGovernorEvidenceParams,
@@ -238,6 +240,7 @@ import type {
   ImportFpeFileBody,
   IntakeRecruitingReceivedApplication200,
   IntakeRecruitingReceivedApplicationBody,
+  JacobCmmcCommand,
   LandingTelemetry,
   LinkRecruitingHistoricalPipelineResume200,
   LinkRecruitingHistoricalPipelineResumeBody,
@@ -432,6 +435,163 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetJacobCmmcWorkspaceUrl = (projectId: number,) => {
+
+
+
+
+  return `/api/jacob-cmmc/projects/${projectId}`
+}
+
+/**
+ * @summary Read private non-CUI boundary proposals and collection history
+ */
+export const getJacobCmmcWorkspace = async (projectId: number, options?: Parameters<typeof customFetch>[1]): Promise<GetJacobCmmcWorkspace200> => {
+
+  return customFetch<GetJacobCmmcWorkspace200>(getGetJacobCmmcWorkspaceUrl(projectId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJacobCmmcWorkspaceQueryKey = (projectId: number,) => {
+    return [
+    `/api/jacob-cmmc/projects/${projectId}`
+    ] as const;
+    }
+
+
+export const getGetJacobCmmcWorkspaceQueryOptions = <TData = Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError = ErrorType<void>>(projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJacobCmmcWorkspaceQueryKey(projectId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>> = ({ signal }) => getJacobCmmcWorkspace(projectId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: projectId !== null && projectId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJacobCmmcWorkspaceQueryResult = NonNullable<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>>
+export type GetJacobCmmcWorkspaceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read private non-CUI boundary proposals and collection history
+ */
+
+export function useGetJacobCmmcWorkspace<TData = Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError = ErrorType<void>>(
+ projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJacobCmmcWorkspaceQueryOptions(projectId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCommandJacobCmmcWorkspaceUrl = (projectId: number,) => {
+
+
+
+
+  return `/api/jacob-cmmc/projects/${projectId}`
+}
+
+/**
+ * Strict command validation. Configure, propose topology, collect fixed projections, review or export. No arbitrary content, files, URLs, scan commands or CUI are accepted. Optimistic revision and idempotency keys prevent duplicate effects.
+ * @summary Execute a bounded non-CUI workspace command
+ */
+export const commandJacobCmmcWorkspace = async (projectId: number,
+    jacobCmmcCommand: JacobCmmcCommand, options?: Parameters<typeof customFetch>[1]): Promise<CommandJacobCmmcWorkspace200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CommandJacobCmmcWorkspace200>(getCommandJacobCmmcWorkspaceUrl(projectId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(jacobCmmcCommand)
+  }
+);}
+
+
+
+
+
+export const getCommandJacobCmmcWorkspaceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, TError,CommandJacobCmmcWorkspaceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, TError,CommandJacobCmmcWorkspaceMutationVariables, TContext> => {
+
+const mutationKey = ['commandJacobCmmcWorkspace'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, CommandJacobCmmcWorkspaceMutationVariables> = (props) => {
+          const {projectId,data} = props ?? {};
+
+          return  commandJacobCmmcWorkspace(projectId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommandJacobCmmcWorkspaceMutationResult = NonNullable<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>>
+    export type CommandJacobCmmcWorkspaceMutationBody = BodyType<JacobCmmcCommand>
+    export type CommandJacobCmmcWorkspaceMutationError = ErrorType<void>
+    export type CommandJacobCmmcWorkspaceMutationVariables = {projectId: number;data: BodyType<JacobCmmcCommand>}
+
+    /**
+ * @summary Execute a bounded non-CUI workspace command
+ */
+export const useCommandJacobCmmcWorkspace = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, TError,CommandJacobCmmcWorkspaceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>,
+        TError,
+        CommandJacobCmmcWorkspaceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommandJacobCmmcWorkspaceMutationOptions(options));
+    }
 
 export const getGetSpiderclawHubObservationUrl = () => {
 

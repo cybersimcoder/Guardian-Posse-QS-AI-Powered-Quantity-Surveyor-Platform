@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import jacobArtwork from "@/assets/jacob-nuclear-landing.png";
 import "./JacobEntry.css";
+import "./JacobCmmcBoundary.css";
 
 class HttpError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -142,6 +143,11 @@ export default function JacobEntry() {
           </ol>
         </div>
       </header>
+
+      <Link href={selectedId ? `/cmmc-desktop-boundary?project=${selectedId}` : "/cmmc-desktop-boundary"} className="jx-cmmc-cta" data-testid="link-cmmc-boundary">
+        <span><strong>CMMC desktop boundary</strong> · propose scope, collect approved non-CUI inputs, review.</span>
+        <ArrowRight size={15} aria-hidden="true" />
+      </Link>
 
       <JacobDesktopFlow />
 

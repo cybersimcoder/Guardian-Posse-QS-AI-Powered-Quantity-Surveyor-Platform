@@ -85,13 +85,10 @@ function cuiTokenHeaders(): Record<string, string> {
   const token = localStorage.getItem("gp_session_token") ?? localStorage.getItem("gp_token");
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
-const CUI_ENCLAVE_ORIGIN = String(import.meta.env.VITE_CUI_ENCLAVE_ORIGIN ?? "").replace(/\/+$/, "");
-function cuiUrl(path: string): string {
-  if (!CUI_ENCLAVE_ORIGIN) throw new Error("CUI enclave is unavailable: VITE_CUI_ENCLAVE_ORIGIN is not configured.");
-  if (!/^https:\/\//.test(CUI_ENCLAVE_ORIGIN) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(CUI_ENCLAVE_ORIGIN)) {
-    throw new Error("CUI enclave origin must use HTTPS.");
-  }
-  return `${CUI_ENCLAVE_ORIGIN}/api${path}`;
+function cuiUrl(_path: string): string {
+  // No admitted organizational boundary exists; do not transmit even filenames,
+  // digests, purpose text or document bytes while qualification is incomplete.
+  throw new Error("CUI custody and export blocked pending organizational boundary qualification. No data was sent.");
 }
 
 function CuiCustodyView() {
@@ -137,6 +134,7 @@ function CuiCustodyView() {
   const ingest = async (file: File) => {
     setBusy(true); setMessage("");
     try {
+      cuiUrl("/cui-exchange/documents"); // deny BEFORE FileReader touches bytes
       const content = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Could not read file"));
@@ -175,14 +173,14 @@ function CuiCustodyView() {
           <Lock className="w-5 h-5 text-emerald-300 mt-0.5" />
           <div>
             <div className="text-sm font-semibold text-emerald-200">CUI Enclave Document Exchange</div>
-            <p className="text-xs text-white/55 leading-relaxed mt-1">Authenticated custody, local-only mapping, AES-256-GCM envelope encryption, lossless Nucleus processing, and reviewer-gated release. Compression and receipts are integrity evidence—not encryption or certification.</p>
+            <p className="text-xs text-white/55 leading-relaxed mt-1">CUI actions are blocked pending complete installed-boundary evidence, validated cryptography and organizational approval. Existing encryption and custody code does not establish admission. Compression and receipts are not encryption or certification.</p>
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input value={purpose} onChange={e => setPurpose(e.target.value)} className="flex-1 min-w-[240px] rounded border border-white/10 bg-black/20 px-3 py-2 text-xs text-white" aria-label="CUI purpose" />
           <label className={`inline-flex items-center gap-2 rounded border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-xs text-emerald-200 cursor-pointer ${busy ? "opacity-50 pointer-events-none" : ""}`}>
             <UploadCloud className="w-3.5 h-3.5" /> Ingest supported document
-            <input type="file" className="hidden" accept=".pdf,.docx,.txt,.md,.csv,.json" disabled={busy} onChange={e => { const file = e.currentTarget.files?.[0]; if (file) void ingest(file); e.currentTarget.value = ""; }} />
+            <input type="file" className="hidden" accept=".pdf,.docx,.txt,.md,.csv,.json" disabled aria-label="CUI ingestion blocked pending organizational qualification" onChange={e => { const file = e.currentTarget.files?.[0]; if (file) void ingest(file); e.currentTarget.value = ""; }} />
           </label>
           <button onClick={() => void refresh().catch(error => setMessage(error instanceof Error ? error.message : "Refresh failed"))} className="rounded border border-white/10 px-3 py-2 text-xs text-white/60 hover:text-white"><RefreshCw className="w-3.5 h-3.5 inline mr-1" />Refresh</button>
         </div>

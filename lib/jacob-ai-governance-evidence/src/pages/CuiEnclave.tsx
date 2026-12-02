@@ -136,33 +136,7 @@ export default function CuiEnclave() {
 
   const handleIngest = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIngestError('');
-    if (!ingestFile) {
-      setIngestError('Please select a file.');
-      return;
-    }
-    if (ingestFile.size > 1_500_000) {
-      setIngestError('The enclave accepts files up to 1.5 MB.');
-      return;
-    }
-    if (!ingestPurpose.trim()) {
-      setIngestError('Please provide a purpose.');
-      return;
-    }
-    try {
-      const b64 = await fileToBase64(ingestFile);
-      await ingestDoc.mutateAsync({
-        filename: ingestFile.name,
-        mimeType: ingestFile.type || 'application/octet-stream',
-        content: b64,
-        purpose: ingestPurpose
-      });
-      setIngestModalOpen(false);
-      setIngestFile(null);
-      setIngestPurpose('');
-    } catch (err: any) {
-      setIngestError(err.message || 'Failed to ingest document');
-    }
+    setIngestError("CUI ingestion is blocked pending organizational boundary qualification. Do not select real CUI.");
   };
 
   // Transfer Modal State
@@ -329,12 +303,12 @@ export default function CuiEnclave() {
               <div className="flex items-center gap-2 mb-3">
                 <Lock className="w-4 h-4 text-sky-500" />
                 <span className="text-[10px] font-mono font-bold text-sky-500 uppercase tracking-widest">
-                  Secure Workspace
+                  Custody qualification
                 </span>
               </div>
               <h1 className="text-3xl font-bold tracking-tight mb-2 text-slate-100">CUI Enclave</h1>
               <p className="text-sm text-slate-400 max-w-2xl leading-relaxed">
-                Controlled workspace for authenticated compliance operators to ingest, analyze, map, seal, and transfer Controlled Unclassified Information.
+                Custody implementation awaiting complete installed-boundary evidence and organizational approval. CUI ingestion, custody reads, transfer and export are blocked.
               </p>
             </div>
             <div className="flex flex-col items-end gap-3 shrink-0">
@@ -884,7 +858,7 @@ export default function CuiEnclave() {
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1.5">File Payload</label>
             <input 
-              type="file" 
+              type="file" disabled aria-label="CUI file input blocked pending organizational qualification"
               onChange={e => setIngestFile(e.target.files?.[0] || null)}
               accept=".pdf,.docx,.txt,.md,.csv,.json"
               className="w-full text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-sky-500/10 file:text-sky-400 hover:file:bg-sky-500/20 cursor-pointer border border-border/50 rounded-lg bg-background"

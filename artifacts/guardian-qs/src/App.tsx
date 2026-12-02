@@ -212,6 +212,7 @@ import ProjectToolLauncher from "@/pages/ProjectToolLauncher";
 import GovernanceOperations from "@/pages/GovernanceOperations";
 import AdminPanel from "@/pages/admin";
 import JacobEntry from "@/pages/JacobEntry";
+import JacobCmmcBoundary from "@/pages/JacobCmmcBoundary";
 import JacobTools from "@/pages/JacobTools";
 import DatabaseIntelligence from "@/pages/DatabaseIntelligence";
 import ProjectTimeline from "@/pages/timeline";
@@ -838,6 +839,7 @@ function workspaceRoutes() {
             <Route path="/dashboard" component={Dashboard} />
             <Route path="/projects" component={Dashboard} />
             <Route path="/jacob" component={JacobEntry} />
+            <Route path="/cmmc-desktop-boundary" component={JacobCmmcBoundary} />
             <Route path="/jacob/tools" component={JacobTools} />
             <Route path="/cybersecurity-responses" component={CybersecurityResponses} />
             <Route path="/signin">{() => <Redirect to="/dashboard" />}</Route>

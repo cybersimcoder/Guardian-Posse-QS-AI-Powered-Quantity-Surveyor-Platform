@@ -48,6 +48,8 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /jacob-cmmc/projects/{projectId}:
+    $ref: './jacob-cmmc.yaml#/paths/workspace'
   /spiderclaw/overwatch/latest-hub-check:
     get:
       operationId: getSpiderclawHubObservation

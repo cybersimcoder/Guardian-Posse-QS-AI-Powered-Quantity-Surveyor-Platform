@@ -117,3 +117,106 @@ observations are synthetic fixtures signed only with the disposable test stream
 key. They are not evidence that the installed Hub, a real model or VeriGate
 receiver was exercised. The connected Hub still needs an authorized live run
 with its own retained results and receiver verification.
+
+## Jacob desktop CMMC boundary — bounded pilot
+
+From **Jacob → CMMC desktop boundary**, select an owned project, approve a scope
+and classification, propose assets/flows, collect a supported source, review the
+result and explicitly approve an individual projection download. Nothing collects
+on page load. This is a project-and-account-private workflow, not a new shared
+RAG store or an identity migration. Automatic installation-operator access does
+not supply the account authority required to approve scope.
+
+The service accepts only fixed enums and generated identifiers:
+
+- **Synthetic**: a labeled fixed fixture; never a network observation.
+- **Approved non-CUI**: explicitly approved, minimal boolean API-process posture.
+  This is the process serving the request, **not** proof of the installed desktop,
+  Hub, firewall, router or Pentesting Pi. It contains no paths, addresses,
+  allowlists, credentials, document bytes, names or hashes.
+- **Installed Hub / Pentesting Pi**: unavailable without a separately approved,
+  project-bound local observation adapter. An attempted collection records a
+  blocked result; it does not call a cloud substitute, scan a device or repair it.
+
+Proposed Jacob desktops, Hub, firewall/router roles, interfaces, zones and flows
+remain **operator-proposed / enforcement not verified**. No rule is installed;
+an “allowed” flow is a proposal, not a claim that a firewall permits it. Keep the
+Pentesting Pi in its separately authorized assessment/management scope. This
+feature never changes device roles, keys, networking, services or scan authority.
+The fixed inventory intentionally cannot record hostnames, IPs or free-form
+infrastructure descriptions; those may themselves be controlled information.
+
+POST `/api/jacob-cmmc/projects/:projectId` validates classification, recipient
+destination, source approval, exact approval identity, revision and idempotency
+key on the server. Writes are atomic and serialized in PostgreSQL; ownership is
+checked in the same transaction. Same-email identities from different auth
+systems do not acquire one another's private boundary state. Administrators do
+not bypass project ownership. Conflicting edits require reload. A transport or
+storage interruption means **commit not confirmed**, not “saved”; reload before
+retrying. Exact duplicate commands do not create another collection.
+
+History retains the bounded commands and original observations, including blocked
+attempts and prior proposal/review revisions. It is **not signed evidence or a
+tamper-proof ledger**. Bounded limits fail explicitly rather than pruning history.
+A scope reapproval invalidates prior collections for review/export even when
+approved in the same millisecond. Recollect and review the new scope.
+
+Downloads require a collected, reviewed observation no older than 15 minutes,
+the matching approved scope/classification and a new explicit download approval.
+They contain only the fixed observation projection and review, not the workspace,
+asset inventory, account/project identifiers, document names or hashes. This
+allowlist is why the export is eligible for this non-CUI pilot; absence of
+plaintext alone never makes an arbitrary metadata package non-CUI.
+
+### CUI is not admitted
+
+Local/LAN transport, a paid identity plan, code signing, installation, an enclave
+label, FIPS mode alone or successful health checks do not authorize CUI custody.
+The existing custody implementation's direct-peer mTLS and installed zero-egress
+checks are necessary but insufficient: validated-cryptography evidence, the
+complete installed boundary and organizational acceptance remain unestablished.
+
+Accordingly CUI ingestion, custody reads, transfer and metadata export are blocked.
+The native enclave denies controlled routes **before JSON parsing**, including
+both `/api` and `/api-server/api` mounts; status can report only the pending
+admission. The browser never falls back to the general API, and unqualified
+actions stop before file reading or transmitting content/names/hashes. Internal
+custody tests use the existing `NODE_ENV=test` plus `CUI_TEST_ENCLAVE=true` harness;
+that combination is rejected in production and is never installation evidence.
+Do not test this pilot with real CUI.
+
+Cloud authentication remains a control-plane service, not a raw-CUI repository.
+CMMC Level 2 references use the canonical **110 NIST SP 800-171 Rev. 2**
+requirements; candidate control mappings are not objective satisfaction,
+assessment results or certification. Scope and shared responsibilities require
+written agreement; evidence is human-reviewed and assessment stays independent.
+
+Release readiness is still **candidate / native qualification pending**. Follow
+the existing Full Hub install and Jacob release inventory handoffs. This work
+does not finish Apple signing/notarization, Windows Azure signing, offline runtime
+closure or clean-desktop qualification.
+
+Focused regression commands (synthetic/disposable inputs only):
+
+```
+pnpm --filter @workspace/api-server exec vitest run src/services/jacobCmmcBoundary.test.ts src/enclave/cuiAdmission.test.ts src/routes/cui-exchange.test.ts --maxWorkers=1
+bash artifacts/api-server/scripts/test-with-ephemeral-db.sh src/routes/jacob-cmmc.postgres.test.ts
+```
+
+Verification snapshot for this source pass: 36 API/custody tests, 14 Jacob
+component/entry tests, 11 CUI-client/smoke tests and four disposable PostgreSQL
+tests passed without skipped cases. Library, API and Jacob TypeScript checks
+passed. These are source/fixture results, not installed-device qualification.
+
+The real-browser attempt remains **NOT_VERIFIED** for the signed-in collection
+journey: the synthetic account signed in but reached the existing Subscription
+Required gate. No project, entitlement, billing record or user data was changed
+by that attempt. An explicitly authorized development test entitlement is
+needed to continue the same browser session; never bypass the gate or adopt an
+operator identity.
+
+Earlier broad validation overlapped API generation while its live output
+directories were temporarily empty. Those missing-module results are not a
+completed release qualification. Generation completed and the scoped checks
+above passed; fresh coordinated release checks are still required for the
+eventual admitted signing source.

@@ -24,7 +24,7 @@ export default defineConfig({
   "documents-client": {
     input: {
       target: "./openapi.yaml",
-      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml"] } },
+      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml", "./jacob-cmmc.yaml"] } },
       override: { transformer: documentsTransformer },
     },
     output: {
@@ -39,7 +39,7 @@ export default defineConfig({
   "documents-zod": {
     input: {
       target: "./openapi.yaml",
-      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml"] } },
+      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml", "./jacob-cmmc.yaml"] } },
       override: { transformer: documentsTransformer },
     },
     output: {
@@ -51,7 +51,7 @@ export default defineConfig({
   "api-client-react": {
     input: {
       target: "./openapi.yaml",
-      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml"] } },
+      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml", "./jacob-cmmc.yaml"] } },
       override: {
         transformer: titleTransformer,
       },
@@ -78,7 +78,7 @@ export default defineConfig({
   zod: {
     input: {
       target: "./openapi.yaml",
-      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml"] } },
+      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml", "./jacob-cmmc.yaml"] } },
       override: {
         transformer: titleTransformer,
       },

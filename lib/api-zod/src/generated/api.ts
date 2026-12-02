@@ -9,6 +9,47 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read private non-CUI boundary proposals and collection history
+ */
+export const getJacobCmmcWorkspacePathProjectIdMax = 2147483647;
+
+
+
+export const GetJacobCmmcWorkspaceParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1).max(getJacobCmmcWorkspacePathProjectIdMax)
+})
+
+export const GetJacobCmmcWorkspaceResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * Strict command validation. Configure, propose topology, collect fixed projections, review or export. No arbitrary content, files, URLs, scan commands or CUI are accepted. Optimistic revision and idempotency keys prevent duplicate effects.
+ * @summary Execute a bounded non-CUI workspace command
+ */
+export const commandJacobCmmcWorkspacePathProjectIdMax = 2147483647;
+
+
+
+export const CommandJacobCmmcWorkspaceParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1).max(commandJacobCmmcWorkspacePathProjectIdMax)
+})
+
+export const commandJacobCmmcWorkspaceBodyRevisionMin = 0;
+
+
+
+export const CommandJacobCmmcWorkspaceBody = zod.object({
+  "operation": zod.enum(['configure', 'asset', 'flow', 'remove-asset', 'remove-flow', 'collect', 'review', 'export']),
+  "revision": zod.int().min(commandJacobCmmcWorkspaceBodyRevisionMin),
+  "requestId": zod.uuid(),
+  "classification": zod.enum(['synthetic', 'approved-non-cui']),
+  "destination": zod.enum(['project-store', 'approved-download'])
+})
+
+export const CommandJacobCmmcWorkspaceResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
  * Direct native loopback only. Dedicated expiring reader bearer bound to the configured local Hub. No queries or customer content. Unsigned, not compliance or execution authority.
  * @summary Read the existing same-device Hub health snapshot without running probes
  */

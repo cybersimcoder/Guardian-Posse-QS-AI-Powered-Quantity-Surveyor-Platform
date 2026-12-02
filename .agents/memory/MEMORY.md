@@ -167,3 +167,4 @@
 - [File-workspace qualification](file-workspace-qualification-boundary.md) — disposable native PostgreSQL and synthetic inputs only; skipped cases fail, and video stays separately qualified.
 - [Launcher recovery pins](launcher-recovery-pin-boundary.md) — retained target byte pins are historical authority boundaries, not freshness markers to regenerate for source edits.
 - [Jacob unified product release](jacob-unified-product-release.md) — consolidate the real frontend, not just a launcher; preserve actions and permissions; qualify native packaging separately.
+- [API generation and validation](api-generation-validation-boundary.md) — failed generation can clean shared output before validation; coordinate consumers and rebuild declarations afterward.

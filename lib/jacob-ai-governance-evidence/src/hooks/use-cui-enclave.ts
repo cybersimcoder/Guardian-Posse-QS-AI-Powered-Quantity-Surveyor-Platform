@@ -1,9 +1,16 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getApiBase, apiHeaders } from '@/lib/api';
+import { apiHeaders } from '@/lib/api';
 
-function cuiApiBase(): string {
+function cuiApiBase(statusOnly = false): string {
+  if (!statusOnly) throw new Error("CUI custody reads and exports are blocked pending organizational boundary qualification.");
   const dedicated = import.meta.env.VITE_CUI_ENCLAVE_URL?.trim();
-  return dedicated ? dedicated.replace(/\/$/, '') : getApiBase();
+  if (!dedicated) throw new Error("Dedicated CUI enclave unavailable. General API fallback is forbidden.");
+  const url = new URL(dedicated);
+  const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if ((!loopback && url.protocol !== "https:") || url.username || url.password || url.search || url.hash || url.pathname !== "/") {
+    throw new Error("Dedicated CUI enclave must be an HTTPS origin or native loopback origin.");
+  }
+  return url.origin;
 }
 
 async function parseResponse(res: Response, fallback: string) {
@@ -12,20 +19,17 @@ async function parseResponse(res: Response, fallback: string) {
   throw new Error(body?.code ?? body?.error ?? fallback);
 }
 
-async function post(path: string, body?: unknown) {
-  const res = await fetch(`${cuiApiBase()}${path}`, {
-    method: 'POST',
-    headers: apiHeaders(),
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
-  return parseResponse(res, 'CUI enclave operation failed');
+async function post(_path: string, _body?: unknown): Promise<never> {
+  // No organization-approved installed boundary exists yet. Reject before
+  // sending content, filenames or hashes; never probe by uploading a document.
+  throw new Error("CUI actions are blocked pending organizational boundary qualification. No data was sent.");
 }
 
 export function useCuiStatus() {
   return useQuery({
     queryKey: ['cui-status'],
     queryFn: async () => {
-      const res = await fetch(`${cuiApiBase()}/api/cui-exchange/status`, { headers: apiHeaders() });
+      const res = await fetch(`${cuiApiBase(true)}/api/cui-exchange/status`, { headers: apiHeaders() });
       return parseResponse(res, 'CUI enclave unavailable');
     },
     refetchInterval: 15000,

@@ -126,6 +126,7 @@ import nucleusFieldRouter from "./nucleus-field.js";
 import nucleusProxyRouter from "./nucleus-proxy.js";
 import nucleusFieldServerRouter from "./nucleus-field-server.js";
 import nuclearEvidenceBrokerRouter from "./nuclear-evidence-broker.js";
+import jacobCmmcRouter from "./jacob-cmmc.js";
 import complianceFoundationRouter from "./compliance-foundation.js";
 import adminSettingsRouter from "./admin-settings";
 import adminOtpRouter     from "./admin-otp";
@@ -1452,6 +1453,7 @@ router.use(piComplianceIntelligenceRouter);
 // Reference-only compliance broker: proposes and independently reviews
 // verified direct evidence; it never asserts automatic compliance.
 router.use(nuclearEvidenceBrokerRouter);
+router.use(jacobCmmcRouter);
 protectedRouter.use(complianceFoundationRouter);
 
 // ── CMMC Hardware & Software Inventory (CM.L2-3.4.1 / CM.L2-3.4.2) ─────────
