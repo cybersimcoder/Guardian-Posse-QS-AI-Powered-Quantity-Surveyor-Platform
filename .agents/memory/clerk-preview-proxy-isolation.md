@@ -113,6 +113,8 @@ observed difference did not establish the gateway's underlying cause or
 qualify the protected workflow.
 
 **How to apply:** Compare status and redirect metadata without recording tokens.
-Do not silently enable ambient-cookie authority to make testing pass. Any
-transport change must preserve explicit bearer verification, identity binding
-and account-switch invalidation; recheck the real protected destination.
+The approved transport correction permits same-origin gateway cookies, not
+ambient-cookie identity authority. Keep bearer verification independent of
+cookies, bind the result to the selected identity, and retain account-switch
+invalidation. Recheck the real protected destination rather than only exchange
+success; a synthetic browser pass is not published/native acceptance.

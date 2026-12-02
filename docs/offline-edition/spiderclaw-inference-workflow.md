@@ -196,6 +196,11 @@ the existing Full Hub install and Jacob release inventory handoffs. This work
 does not finish Apple signing/notarization, Windows Azure signing, offline runtime
 closure or clean-desktop qualification.
 
+Preview runtime logging also reported explicitly unsigned audit/AUR records.
+No fallback signing key was generated. Retained workspace history is not a
+cryptographically authenticated audit receipt; audit-signing authority and
+receipt verification need their own qualification before such a claim.
+
 Focused regression commands (synthetic/disposable inputs only):
 
 ```
@@ -203,32 +208,41 @@ pnpm --filter @workspace/api-server exec vitest run src/services/jacobCmmcBounda
 bash artifacts/api-server/scripts/test-with-ephemeral-db.sh src/routes/jacob-cmmc.postgres.test.ts
 ```
 
-Verification snapshot for this source pass: 36 API/custody tests, 14 Jacob
-component/entry tests, 11 CUI-client/smoke tests and four disposable PostgreSQL
-tests passed without skipped cases. Library, API and Jacob TypeScript checks
-passed. These are source/fixture results, not installed-device qualification.
+Verification snapshot: **102 focused tests passed without skipped cases**:
+36 CMMC API/custody, 12 server exchange, 13 client exchange, 10 trial-access,
+14 Jacob component/entry, 13 CUI-client/component/smoke and four disposable PostgreSQL
+tests. Library/database, API and Jacob TypeScript checks passed. These are
+source/fixture results, not installed-device qualification.
 
-The real-browser collection journey remains **NOT_VERIFIED**. An
-operator-approved temporary synthetic development trial exposed a trial-status
-integration bug. With separate approval, the Clerk gate was corrected to read
-both existing entitlement sources, accept literal active statuses only and
-discard cancelled identity queries. Ten new access regressions passed alongside
-the 14 Jacob component/entry tests and the Jacob type check. The browser then
-passed the subscription gate, but its API session exchange failed with a
-network error before project data loaded. Reconnect did not restore access.
-No project was created and no billing, production or existing-user record was
-changed. The synthetic account's trial was removed and must remain disabled
-between attempts. Resolve the exchange transport blocker before claiming
-end-to-end collection acceptance; never bypass authentication or adopt an
-operator identity.
+The CUI page is also covered with the exact production admission-only status
+response and an incomplete success response. Neither contains crypto/custody
+metadata; both render pending qualification without a crash or enabled custody
+actions. Process success is never organizational admission.
 
-A bounded comparison using the same synthetic bearer found that the
-cookie-free exchange failed with `Failed to fetch`, while a same-origin
-credentialed exchange returned HTTP 200. No response token value was retained.
-This suggests a preview transport dependency but does not establish its cause.
-The product's exchange policy was not changed by the diagnostic. Any proposed
-transport correction must preserve explicit bearer verification and identity
-binding; a diagnostic response is not collection-workflow acceptance.
+The synthetic signed-in browser journey **passed**: explicit scope approval,
+two proposed assets, one proposed HTTPS flow, one synthetic collection, review,
+approved projection download and full reload with retained history. Reload
+preserved seven operations without duplicate collection. The downloaded
+projection excluded project/account/inventory identifiers. CUI remained denied;
+installed Hub/Pi readers remained visibly unavailable. The 390px viewport
+retained usable controls without horizontal overflow. The test-created project
+was deleted and its absence confirmed; the temporary development trial was
+removed. No real CUI, installed-device collection, scans, billing changes or
+production changes were involved. The browser did not exercise the 15-minute
+staleness boundary; server regressions cover that rule.
+
+Two operator-approved access corrections enabled this qualification. The Clerk
+gate now reads the existing subscription and trial sources, requires literal
+active statuses and discards cancelled identity queries. The session exchange
+uses same-origin transport with redirects disallowed; a bounded comparison
+had shown cookie-free transport failing before an API response. Cookies alone
+are not authority: the server independently verifies the supplied Clerk session
+bearer without cookies, checks it against the middleware's verified subject and
+session, resolves that user's verified email, and returns identity bindings that
+the client checks against its selected user/session before publishing a token.
+Foreign exchange origins, cookie-only requests, mismatches and late identity
+results fail closed. Do not infer the preview gateway's underlying cause from
+the transport comparison or treat this result as published/native acceptance.
 
 The boundary store is declared in the shared database schema. Provision it
 through the normal development/publish or offline schema setup before serving

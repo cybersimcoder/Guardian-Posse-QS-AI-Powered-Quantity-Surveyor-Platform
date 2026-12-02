@@ -3,6 +3,7 @@ import { exchangeApiSession } from "./apiSessionExchange";
 afterEach(() => vi.useRealTimers());
 const args = () => ({
   identity: "verified-session-a", getIdentity: () => "verified-session-a",
+  expectedUserId: "user_fixture", expectedSessionId: "sess_fixture",
   getToken: async () => "fixture-provider-token", url: "/api/auth/clerk-exchange",
 });
 describe("verified API session recovery", () => {
@@ -17,11 +18,14 @@ describe("verified API session recovery", () => {
     resolve("late-fixture-provider-token"); await Promise.resolve(); await Promise.resolve();
     expect(send).not.toHaveBeenCalled();
   });
-  it("exchanges the selected identity without cookies or cached bearer reuse", async () => {
-    const send = vi.fn().mockResolvedValue(new Response(JSON.stringify({ token: "fixture-api-token" })));
+  it("exchanges the selected bearer with same-origin transport and matching identity", async () => {
+    const send = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      token: "fixture-api-token", clerkUserId: "user_fixture", clerkSessionId: "sess_fixture",
+    })));
     expect(await exchangeApiSession({ ...args(), fetcher: send })).toBe("fixture-api-token");
     expect(send).toHaveBeenCalledWith("/api/auth/clerk-exchange", expect.objectContaining({
-      credentials: "omit", cache: "no-store", headers: { Authorization: "Bearer fixture-provider-token" },
+      credentials: "same-origin", cache: "no-store", redirect: "error",
+      headers: { Authorization: "Bearer fixture-provider-token" },
     }));
   });
   it.each([[401, "session_expired"], [403, "access_denied"], [503, "api_unavailable"]])(
@@ -56,5 +60,20 @@ describe("verified API session recovery", () => {
     await expect(exchangeApiSession({ ...args(),
       fetcher: vi.fn().mockResolvedValue(new Response('{"token":42}')) }))
       .rejects.toMatchObject({ code: "invalid_response" });
+  });
+  it.each([
+    { clerkUserId: "other_user", clerkSessionId: "sess_fixture" },
+    { clerkUserId: "user_fixture", clerkSessionId: "other_session" },
+    {},
+  ])("rejects mismatched or missing response identity: %j", async subject => {
+    await expect(exchangeApiSession({ ...args(), fetcher: vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ token: "not-published", ...subject }))) }))
+      .rejects.toMatchObject({ code: "identity_changed" });
+  });
+  it("does not send the bearer to a foreign exchange origin", async () => {
+    const send = vi.fn();
+    await expect(exchangeApiSession({ ...args(), url: "https://untrusted.example.test/api/auth/clerk-exchange",
+      fetcher: send })).rejects.toMatchObject({ code: "access_denied" });
+    expect(send).not.toHaveBeenCalled();
   });
 });

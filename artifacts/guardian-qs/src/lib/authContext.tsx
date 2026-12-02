@@ -117,6 +117,7 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const token = await exchangeApiSession({
         identity: requestedIdentity, getIdentity: () => currentIdentity.current,
+        expectedUserId: sessionUserId!, expectedSessionId: sessionId!,
         getToken: () => providerToken.current(), url: `${getApiBase()}/api/auth/clerk-exchange`,
       });
       if (currentIdentity.current !== requestedIdentity) return null;
@@ -140,7 +141,7 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
     const clearFlight = () => { if (flight.current?.promise === promise) flight.current = null; };
     void promise.then(clearFlight, clearFlight);
     return promise;
-  }, [identity]);
+  }, [identity, sessionUserId, sessionId]);
 
   useEffect(() => {
     if (!isLoaded) return;

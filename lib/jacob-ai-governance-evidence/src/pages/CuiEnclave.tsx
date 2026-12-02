@@ -196,11 +196,17 @@ export default function CuiEnclave() {
     }
   };
 
-  const status = statusData?.ok ? statusData : null;
-  const docs = docsData?.documents || [];
-  const transfers = transfersData?.transfers || [];
-  const recipients = recipientsData?.recipients || [];
-  const enclaveVerified = Boolean(status?.ok && status?.enclave);
+  // Production may report only admission, deliberately omitting custody and
+  // crypto metadata. Do not interpret an HTTP success as a full status record.
+  const status = statusData?.ok && statusData.crypto ? statusData : null;
+  // No organizationally admitted installed boundary exists in this release.
+  // Neither an endpoint's success flag nor its process posture grants custody.
+  const custodyQualified = false;
+  // A denied refresh must not display an older React Query custody snapshot.
+  const docs = custodyQualified ? (docsData?.documents || []) : [];
+  const transfers = custodyQualified ? (transfersData?.transfers || []) : [];
+  const recipients = custodyQualified ? (recipientsData?.recipients || []) : [];
+  const enclaveVerified = Boolean(custodyQualified && status?.ok && status?.enclave);
   const selectedRecipient = recipients.find((recipient: any) => recipient.id === transferRecipient);
   const posture = postureData?.enclave && postureData?.egress ? postureData : null;
   const postureReady = Boolean(
@@ -349,6 +355,16 @@ export default function CuiEnclave() {
                 </p>
                 <p className="text-[10px] font-mono text-red-300/80 mt-2">{statusErrorDetail instanceof Error ? statusErrorDetail.message : 'cui_enclave_unavailable'}</p>
               </div>
+            </div>
+          )}
+
+          {statusData?.ok && !custodyQualified && (
+            <div role="alert" className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-5">
+              <h2 className="text-sm font-semibold text-amber-200">CUI custody qualification pending</h2>
+              <p className="mt-1 text-xs text-slate-300">
+                The status endpoint responded, but organizational approval and validated-cryptography
+                evidence are not established. Custody actions remain blocked; no document data is loaded.
+              </p>
             </div>
           )}
 
