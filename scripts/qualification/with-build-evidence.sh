@@ -3,8 +3,15 @@
 # Original checks still run unchanged. This never installs, signs, or deploys.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+lock_mode=shared
+if [[ "${1:-}" == "--exclusive" ]]; then
+  # Tamper/recovery suites temporarily modify delivered bytes. They must not
+  # overlap a reader's readiness check, validation body, or final freshness check.
+  lock_mode=exclusive
+  shift
+fi
 if (( $# == 0 )); then
-  echo "Usage: with-build-evidence.sh <validation command> [args...]" >&2
+  echo "Usage: with-build-evidence.sh [--exclusive] <validation command> [args...]" >&2
   exit 64
 fi
 
@@ -28,10 +35,11 @@ ready() {
 }
 prepared=0
 
-# Readers share prepared outputs. Only the preparer can replace them. Recheck
+# Read-only checks share outputs; declared tamper suites hold the writer lock.
+# Only the preparer can replace outputs. Recheck
 # after acquiring the lock: concurrent validation jobs must not queue repeated
 # builds behind a long-running test that is already reading current outputs.
-flock --shared 9
+flock --"$lock_mode" 9
 until ready; do
   flock --unlock 9
   if flock --exclusive --nonblock 9; then
@@ -54,9 +62,9 @@ until ready; do
       pnpm run sovereign:integrity:check
       "$state_runner" scripts/qualification/build-evidence-state.mts
     fi
-    flock --shared 9
+    flock --"$lock_mode" 9
   else
-    flock --shared 9
+    flock --"$lock_mode" 9
   fi
 done
 "$@"

@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
 
 function fixture(t, fail = "", brokenState = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "validation-evidence-"));
@@ -25,8 +26,9 @@ printf '%s\\n' "$*" >> "$EVIDENCE_TEST_ROOT/commands"
 if [[ -n "$EVIDENCE_TEST_FAIL" && "$*" == *"$EVIDENCE_TEST_FAIL"* ]]; then exit 23; fi
 if [[ "$*" == "run sovereign:integrity:check" ]]; then touch "$EVIDENCE_TEST_ROOT/ready"; fi
 `, { mode: 0o700 });
-  const run = (command = 'test -f ready && echo checked >> body; sleep 0.1') => new Promise(resolve => {
-    const child = spawn("bash", ["scripts/qualification/with-build-evidence.sh", "sh", "-c",
+  const run = (command = 'test -f ready && echo checked >> body; sleep 0.1', exclusive = false) => new Promise(resolve => {
+    const child = spawn("bash", ["scripts/qualification/with-build-evidence.sh",
+      ...(exclusive ? ["--exclusive"] : []), "sh", "-c",
       command], {
       cwd: root, env: { PATH: `${root}/bin:${process.env.PATH}`, EVIDENCE_TEST_ROOT: root,
         EVIDENCE_TEST_FAIL: fail, EVIDENCE_TEST_BROKEN: brokenState ? "yes" : "no" },
@@ -39,6 +41,35 @@ if [[ "$*" == "run sovereign:integrity:check" ]]; then touch "$EVIDENCE_TEST_ROO
     ? fs.readFileSync(path.join(root, "commands"), "utf8").trim().split("\n") : [];
   return { root, run, commands };
 }
+
+async function awaitMarker(root, name) {
+  for (let attempt = 0; attempt < 300; attempt++) {
+    if (fs.existsSync(path.join(root, name))) return;
+    await delay(10);
+  }
+  assert.fail(`Timed out waiting for ${name}`);
+}
+
+test("readers cannot observe temporary changes from an exclusive tamper suite", async t => {
+  const h = fixture(t);
+  fs.writeFileSync(path.join(h.root, "ready"), "");
+  const writer = h.run("touch tampered writer-started; sleep 0.3; rm tampered", true);
+  await awaitMarker(h.root, "writer-started");
+  const reader = h.run("test ! -f tampered && echo checked >> body");
+  assert.deepEqual(await Promise.all([writer, reader]), [{ code: 0 }, { code: 0 }]);
+  assert.equal(fs.readFileSync(path.join(h.root, "body"), "utf8"), "checked\n");
+  assert.deepEqual(h.commands(), []);
+});
+
+test("an exclusive tamper suite waits for an existing reader to finish", async t => {
+  const h = fixture(t);
+  fs.writeFileSync(path.join(h.root, "ready"), "");
+  const reader = h.run("touch reader-active reader-started; sleep 0.3; test ! -f tampered && rm reader-active");
+  await awaitMarker(h.root, "reader-started");
+  const writer = h.run("test ! -f reader-active && touch tampered; sleep 0.1; rm tampered", true);
+  assert.deepEqual(await Promise.all([reader, writer]), [{ code: 0 }, { code: 0 }]);
+  assert.deepEqual(h.commands(), []);
+});
 
 test("missing evidence is prepared in producer order before the original check", async t => {
   const h = fixture(t);

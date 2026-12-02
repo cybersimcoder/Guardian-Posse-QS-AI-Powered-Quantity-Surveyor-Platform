@@ -21,6 +21,18 @@ function mount(children?: React.ReactNode, onSignOut = vi.fn(), base = "") {
   return { onSignOut, loc };
 }
 describe("Jacob's concise navigation", () => {
+  it.each(["", "/installed"])("offers one top-level desktop download and closes its drawer under '%s'", base => {
+    const { loc } = mount(undefined, vi.fn(), base);
+    fireEvent.click(screen.getByTestId("button-jacob-menu"));
+    const links = screen.getAllByRole("link", { name: "Jacob Desktop Download" });
+    expect(links).toHaveLength(1);
+    expect(links[0].closest(".jws-menu__panel")).toBeNull();
+    expect(links[0].getAttribute("href")).toBe(`${base}/lsoa-desktop-agent/`);
+    expect(links[0].getAttribute("title")).toContain("bootstrap");
+    fireEvent.click(links[0]);
+    expect(loc.history?.at(-1)).toBe(`${base}/lsoa-desktop-agent/`);
+    expect(screen.getByTestId("jacob-shell").getAttribute("data-drawer")).toBe("closed");
+  });
   it("offers the sandbox directly without opening an Engineering submenu", () => {
     mount();
     const link = screen.getByRole("link", { name: "Air Monitoring Sandbox" });

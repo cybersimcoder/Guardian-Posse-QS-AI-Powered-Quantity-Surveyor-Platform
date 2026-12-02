@@ -1,65 +1,66 @@
-// ── Batch module-integrity smoke — guardianposse-grid SecureMeet pages ─────────────
-
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import SecureMeetPreJoin from "../SecureMeet/PreJoin";
 import SecureMeetLanding from "../SecureMeet/Landing";
 import SecureMeetRoom from "../SecureMeet/Room";
-
+import { saveMeetingPreferences } from "../SecureMeet/meetingFlow";
+const { navigate } = vi.hoisted(() => ({ navigate: vi.fn() }));
 vi.mock("wouter", () => ({
-  useLocation: () => ["/", vi.fn()],
-  useParams:   () => ({ roomId: "test-room" }),
-  useRoute:    () => [false, {}],
-  Link:        ({ children }: any) => children,
-  Route:       ({ children }: any) => children,
-  Switch:      ({ children }: any) => children,
+  useLocation: () => ["/", navigate], useParams: () => ({ roomId: "test-room" }),
+  Link: ({ children, href }: any) => <a href={href}>{children}</a>,
 }));
-vi.mock("@clerk/clerk-react", () => ({
-  useUser:      () => ({ isSignedIn: false, user: null }),
-  useAuth:      () => ({ isSignedIn: false, getToken: vi.fn() }),
-  SignInButton:  ({ children }: any) => children,
-  SignedIn:      () => null,
-  SignedOut:     ({ children }: any) => children,
-  UserButton:    () => null,
-}));
-vi.mock("framer-motion", () => ({
-  motion: new Proxy({}, { get: (_t, tag) => (p: any) => p.children ?? null }),
-  AnimatePresence: ({ children }: any) => children,
-  useAnimation:    () => ({ start: vi.fn() }),
-  useInView:       () => false,
-}));
-// mock getUserMedia so it fails predictably for our tests
-if (!global.navigator) {
-  (global as any).navigator = {};
+vi.mock("@workspace/brand-tokens/JacobIdentity", () => ({ JacobIdentity: () => <span>Jacob</span> }));
+afterEach(() => { cleanup(); sessionStorage.clear(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+function denyMedia() {
+  const getUserMedia = vi.fn(() => Promise.reject(new DOMException("denied", "NotAllowedError")));
+  vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
+  return getUserMedia;
 }
-Object.defineProperty(global.navigator, 'mediaDevices', {
-  value: {
-    getUserMedia: vi.fn(() => Promise.reject(new Error("Camera access denied"))),
-    getDisplayMedia: vi.fn(() => Promise.reject(new Error("Screen access denied"))),
-  },
-  writable: true,
-  configurable: true,
-});
-
-describe("guardianposse-grid pages/SecureMeet — module-integrity batch smoke", () => {
-  it("SecureMeet/Landing — has no MBBG-CR background claim", async () => {
+describe("Secure Meet actual entry journey", () => {
+  it("does not claim post-quantum media protection or submit notification requests", () => {
+    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
     render(<SecureMeetLanding />);
-    expect(screen.queryByText(/MBBG-CR/i)).toBeNull();
-    expect(screen.queryByText(/Background/i)).toBeNull();
+    expect(screen.getByRole("button", { name: /Start meeting/ })).toBeTruthy();
+    expect(screen.queryByText(/Every session sealed/i)).toBeNull();
+    expect(screen.getAllByText(/unavailable/i).length).toBeGreaterThan(0);
+    expect(fetcher).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Start meeting/ }));
+    expect(navigate.mock.calls.at(-1)?.[0]).toMatch(/^\/secure-meet\/prejoin\/[a-f0-9-]{36}$/);
   });
-
-  it("SecureMeet/PreJoin — has no background selector and shows camera failure", async () => {
+  it("rejects invalid pasted links rather than navigating to another origin", () => {
+    render(<SecureMeetLanding />);
+    fireEvent.change(screen.getByLabelText("Meeting code or invite link"), { target: { value: "https://evil.example/secure-meet/room/test-room" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Join$/ }));
+    expect(screen.getByRole("alert")).toBeTruthy();
+  });
+  it("requests devices only explicitly, recovers from denial with listen only, and preserves choices", async () => {
+    const get = denyMedia();
     render(<SecureMeetPreJoin />);
-    expect(screen.queryByText(/MBBG-CR/i)).toBeNull();
-    expect(screen.queryByText(/Virtual Background/i)).toBeNull();
-    // Since getUserMedia is mocked to reject, it should render the failure UI
-    expect(await screen.findByText("Camera / Mic Access Denied")).not.toBeNull();
+    expect(get).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Enable or apply device choices" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("permission was denied");
+    expect((screen.getByRole("button", { name: "Join meeting" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Listen only" }));
+    fireEvent.click(screen.getByRole("button", { name: "Join meeting" }));
+    expect(JSON.parse(sessionStorage.getItem("jacob-meet-devices:test-room")!)).toMatchObject({ mic: false, cam: false });
+    expect(navigate).toHaveBeenLastCalledWith("/secure-meet/room/test-room");
+    expect(get).toHaveBeenCalledTimes(1);
   });
-
-  it("SecureMeet/Room — has no background transcript claim and shows camera failure", async () => {
+  it("a direct room URL without recent preferences never starts capture", () => {
+    const get = denyMedia(); render(<SecureMeetRoom />);
+    expect(screen.getByRole("button", { name: "Go to device preview" })).toBeTruthy();
+    expect(get).not.toHaveBeenCalled();
+  });
+  it("room denial is visible, leave remains available, and no fake transcript or recording is generated", async () => {
+    denyMedia();
+    vi.stubGlobal("RTCPeerConnection", class {});
+    saveMeetingPreferences("test-room", { mic: true, cam: false, name: "Synthetic participant" });
     render(<SecureMeetRoom />);
-    expect(screen.queryByText(/MBKG-CR sealed/i)).toBeNull();
-    // getUserMedia is rejected here too, should have the Retry button
-    expect(await screen.findByRole("button", { name: "Retry" })).not.toBeNull();
+    expect((await screen.findByRole("alert")).textContent).toContain("permission was denied");
+    expect(screen.getByRole("button", { name: "Recording unavailable" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByText(/Meeting secured with ML-KEM/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Leave meeting" }));
+    expect(sessionStorage.getItem("jacob-meet-devices:test-room")).toBeNull();
+    expect(navigate).toHaveBeenLastCalledWith("/secure-comms");
   });
 });

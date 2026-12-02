@@ -4,6 +4,10 @@ import { JACOB_AREAS, JACOB_ENGINEERING_CATALOGUE, JACOB_QUICK_LINKS, JACOB_MODU
 
 const all = [...JACOB_QUICK_LINKS, ...[...JACOB_AREAS, ...JACOB_ENGINEERING_CATALOGUE].flatMap(a => a.links)];
 describe("Jacob navigation", () => {
+  it("makes the accurate desktop download destination a single direct priority link", () => {
+    expect(JACOB_QUICK_LINKS).toContainEqual(expect.objectContaining({ label: "Jacob Desktop Download", href: "/lsoa-desktop-agent/" }));
+    expect(all.filter(l => canonicalHref(l.href) === "/lsoa-desktop-agent")).toHaveLength(1);
+  });
   it("makes the Nuclear sandbox a single direct everyday destination", () => {
     expect(JACOB_QUICK_LINKS).toContainEqual(expect.objectContaining({ label: "Air Monitoring Sandbox", href: "/air-monitoring-sandbox" }));
     expect(all.filter(l => canonicalHref(l.href) === "/air-monitoring-sandbox")).toHaveLength(1);

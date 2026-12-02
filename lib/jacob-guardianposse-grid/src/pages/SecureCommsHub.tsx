@@ -33,6 +33,8 @@ import {
 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 import { PageMeta } from "@/components/PageMeta";
+import { JacobIdentity } from "@workspace/brand-tokens/JacobIdentity";
+import "./SecureMeet/secure-meet.css";
 
 async function sha16(s: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -702,83 +704,84 @@ export default function SecureCommsHub() {
   }, [selectedCap, contextId]);
 
   return (
-    <div className="min-h-screen bg-[#050A14] text-white relative overflow-hidden">
+    <div className="jm-page relative">
       <PageMeta
-        title="Secure Comms Hub — Post-Quantum Sovereign Communications | Guardian Posse"
-        description="Post-quantum secure communications hub with CRTA receipt chain, PQ Messenger, VeriGate-sealed meeting rooms, and zero-trust sovereignty across 91 inventions."
+        title="Secure Comms | Jacob"
+        description="Start or join a video meeting, open authorized project communications, and reach your messenger from one readable workspace."
         path="/secure-comms"
       />
-      <div className="pcm-grid-bg" />
-      <aside className="relative z-10 mx-auto max-w-4xl px-4 pt-8 text-sm text-white">
-        <p className="rounded border border-white/20 bg-black/40 p-4">
-          Customer operations: <a className="underline" href="/sovereign-wl-composer/communications">open tenant-authorized, non-CUI project communications</a>.
-          {" "}The demonstrations and codec receipts below are not evidence that email was delivered or a video call connected.
-          Customer communications require verified workspace membership and separate recipient/content authorization. CUI stays blocked.
-        </p>
-      </aside>
-
-      {/* ── Hero ─────────────────────────────────────────────────────────────── */}
-      <section className="relative z-10 pt-20 pb-12 px-4 text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8] text-xs font-mono mb-6">
-          <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          🔴 Secure Meet (Live) · 12 Families · GP-#769–#1170 · 111 Inventions
+      <header className="jm-header">
+        <div className="jm-header-inner">
+          <div className="jm-brand">
+            <JacobIdentity size={40} className="rounded-lg" data-testid="img-jacob-identity" />
+            <div>
+              <div className="jm-brand-name">Secure Comms</div>
+              <div className="jm-brand-sub">Meetings, project messages and messenger</div>
+            </div>
+          </div>
         </div>
-        <h1 className="text-4xl md:text-6xl font-black leading-tight mb-4">
-          Guardian Posse™<br />
-          <span className="text-[#00FFC8]">Secure Communications Suite</span>
-        </h1>
-        <p className="text-lg text-white/85 max-w-2xl mx-auto mb-8">
-          111 post-quantum sovereign communications inventions across twelve families — covering PQ platform governance,
-          end-to-end comms hardening, video codec governance, live meeting governance, background/browser security,
-          calendar invite sovereignty, AI meeting governance, recording compliance chains, meeting email governance,
-          frequency sovereignty (FHSS/anti-jam/TEMPEST/CNSA 2.0/NRC comms/STANAG 5068),
-          and the Sovereign Messenger Service (VeriGate thread seal · GP relay · air-gap bridge · BFS + GP co-managed).
-          Every layer sealed as a CRTA chain receipt.
-        </p>
+        <p className="jm-notice" role="note"><b>Non-CUI only.</b> Customer communications require verified workspace membership and separate recipient and content authorization. CUI stays blocked.</p>
+      </header>
 
-        {/* Family navigation */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-w-2xl mx-auto mb-8 text-left">
-          {[
-            { label: "FAM-PQM", gp: "#769", count: 1, desc: "PQ Platform Master", href: "/pq-messenger", color: "#A78BFA" },
-            { label: "FAM-SC",  gp: "#770–779", count: 10, desc: "PQ Comms Stack", href: "#fam-sc", color: "#00FFC8" },
-            { label: "FAM-SC2", gp: "#780–789", count: 10, desc: "E2E Hardening", href: "#fam-sc2", color: "#00FFC8" },
-            { label: "FAM-VC",  gp: "#790–799", count: 10, desc: "Video Codec Gov", href: "/nucleus-video-codec", color: "#F59E0B" },
-            { label: "FAM-ML",  gp: "#800–809", count: 10, desc: "Live Meeting Gov",    href: "#fam-ml", color: "#00E5FF" },
-            { label: "FAM-MB",  gp: "#810–819", count: 10, desc: "Browser/BG Gov",      href: "#fam-mb", color: "#00E5FF" },
-            { label: "FAM-CI",  gp: "#820–829", count: 10, desc: "Calendar Invite Gov",   href: "#fam-ci", color: "#60A5FA" },
-            { label: "FAM-AG",  gp: "#830–839", count: 10, desc: "AI Meeting Gov",        href: "#fam-ag", color: "#A78BFA" },
-            { label: "FAM-RC",  gp: "#840–849", count: 10, desc: "Recording Compliance",  href: "#fam-rc", color: "#F59E0B" },
-            { label: "FAM-ME",  gp: "#850–859",   count: 10, desc: "Email Governance",       href: "#fam-me", color: "#34D399" },
-            { label: "FAM-FS",  gp: "#1151–1160", count: 10, desc: "Frequency Sovereignty",  href: "#fam-fs",  color: "#F97316" },
-            { label: "FAM-SMC", gp: "#1161–1170", count: 10, desc: "Sovereign Messenger C2", href: "#fam-smc", color: "#818CF8" },
-          ].map(f => (
-            <a key={f.label} href={f.href}
-              className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06] transition-all">
-              <span className="text-[13px] font-mono font-bold" style={{ color: f.color }}>{f.label}</span>
-              <span className="text-[13px] font-mono text-white/60">GP-{f.gp} · {f.count} inv.</span>
-              <span className="text-[13px] text-white/85 mt-0.5">{f.desc}</span>
-            </a>
-          ))}
-        </div>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Link href="/secure-meet/start"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-[#00FFC8] text-black font-black text-base hover:bg-[#00E5B0] transition-colors">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
-            Launch Live Meeting
-          </Link>
-          <Link href="/pq-messenger"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white font-semibold text-sm hover:border-[#00FFC8]/50 hover:text-white transition-colors">
-            PQ Messenger Hub
-            <ChevronRight className="w-4 h-4" />
-          </Link>
-          <Link href="/nucleus-pq-evidence"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white font-semibold text-sm hover:border-[#00E5FF]/50 hover:text-white transition-colors">
-            PQ Evidence Chain
-            <ChevronRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </section>
+      <div className="jm-container">
+        <section className="jm-hero">
+          <div>
+            <p className="jm-eyebrow">Jacob · Communications</p>
+            <h1>Get the crew on the same page. <span>Quickly.</span></h1>
+            <p className="jm-lede">Start a meeting, send an authorized project message, or pick up a messenger thread. Jacob helps you prepare the next step; you decide what gets shared.</p>
+          </div>
+        </section>
 
+        <nav aria-label="Communication destinations" className="jm-cards">
+          <Link href="/secure-meet/start" className="jm-card-link jm-feature" data-testid="link-start-meeting">
+            <Video aria-hidden="true" className="w-6 h-6" style={{ color: "var(--jm-emerald)" }} />
+            <strong>Start or join a meeting</strong>
+            <span className="jm-muted">Browser video with a camera check first. Share a link or calendar invite.</span>
+          </Link>
+          <a href="/sovereign-wl-composer/communications" className="jm-card-link" data-testid="link-project-communications">
+            <Mail aria-hidden="true" className="w-6 h-6" style={{ color: "var(--jm-gold)" }} />
+            <strong>Project communications</strong>
+            <span className="jm-muted">Tenant-authorized, non-CUI messages to approved recipients.</span>
+          </a>
+          <Link href="/pq-messenger" className="jm-card-link" data-testid="link-messenger">
+            <Send aria-hidden="true" className="w-6 h-6" style={{ color: "var(--jm-emerald)" }} />
+            <strong>Messenger</strong>
+            <span className="jm-muted">Open the messenger hub and its copy-and-paste bridge.</span>
+          </Link>
+        </nav>
+
+        <details className="jm-panel jm-advanced" data-testid="details-advanced">
+          <summary><ChevronRight aria-hidden="true" className="jm-chevron w-5 h-5" /> Advanced: controlled documents, research catalogue and demonstrations</summary>
+          <p className="jm-note" style={{ marginTop: "0.75rem" }}>
+            Everything below is reference and demonstration material. The invention definitions are research descriptions, not evidence of installed features.
+            Demonstration hashes are not proof that a message was delivered, a call connected, or post-quantum protection was applied.
+          </p>
+          <nav aria-label="Research families" className="grid grid-cols-2 sm:grid-cols-3 gap-2 my-4 text-left">
+            {[
+              { label: "FAM-PQM", desc: "PQ Platform Master", href: "/pq-messenger" },
+              { label: "FAM-SC", desc: "PQ Comms Stack", href: "#fam-sc" },
+              { label: "FAM-SC2", desc: "E2E Hardening", href: "#fam-sc2" },
+              { label: "FAM-VC", desc: "Video Codec Gov", href: "/nucleus-video-codec" },
+              { label: "FAM-ML", desc: "Live Meeting Gov", href: "#fam-ml" },
+              { label: "FAM-MB", desc: "Browser/BG Gov", href: "#fam-mb" },
+              { label: "FAM-CI", desc: "Calendar Invite Gov", href: "#fam-ci" },
+              { label: "FAM-AG", desc: "AI Meeting Gov", href: "#fam-ag" },
+              { label: "FAM-RC", desc: "Recording Compliance", href: "#fam-rc" },
+              { label: "FAM-ME", desc: "Email Governance", href: "#fam-me" },
+              { label: "FAM-FS", desc: "Frequency Sovereignty", href: "#fam-fs" },
+              { label: "FAM-SMC", desc: "Sovereign Messenger C2", href: "#fam-smc" },
+            ].map(f => (
+              <a key={f.label} href={f.href} className="jm-card-link" style={{ padding: "0.7rem" }}>
+                <span className="font-mono text-[13px]" style={{ color: "var(--jm-emerald)" }}>{f.label}</span>
+                <span className="text-[14px]">{f.desc}</span>
+              </a>
+            ))}
+          </nav>
+          <div className="flex flex-wrap gap-3 mb-2">
+            <Link href="/nucleus-pq-evidence" className="jm-button">Evidence chain reference <ChevronRight aria-hidden="true" /></Link>
+            <Link href="/pq-messenger-bridge" className="jm-button">Governance bridge <ChevronRight aria-hidden="true" /></Link>
+          </div>
+      <div className="relative" style={{ background: "#050A14", borderRadius: 12, marginTop: "1rem" }}>
       <CuiTransferConsole />
 
       {/* ── FAM-SC: 10 inventions ─────────────────────────────────────────────── */}
@@ -928,10 +931,10 @@ export default function SecureCommsHub() {
       <section className="relative z-10 py-14 px-4 bg-white/[0.02] border-y border-white/10">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-8">
-            <span className="text-xs font-mono text-[#00FFC8]/70 uppercase tracking-widest">FAM-SC + FAM-SC2 · Live Browser Demo</span>
-            <h2 className="text-2xl font-bold text-white mt-2">Generate Any SC Receipt — In the Browser</h2>
+            <span className="text-xs font-mono text-[#00FFC8]/70 uppercase tracking-widest">Demonstration only</span>
+            <h2 className="text-2xl font-bold text-white mt-2">Demonstration: hash a sample record in your browser</h2>
             <p className="text-sm text-white/85 mt-2">
-              Select any FAM-SC / FAM-SC2 capability and run the CRTA receipt chain live using WebCrypto SHA-256.
+              Select any FAM-SC / FAM-SC2 capability and compute sample SHA-256 values. This is not a signature and does not secure any communication.
             </p>
           </div>
 
@@ -997,7 +1000,7 @@ export default function SecureCommsHub() {
       <section className="relative z-10 py-10 px-4">
         <div className="max-w-3xl mx-auto">
           <div className="text-[13px] font-mono text-[#00FFC8]/70 uppercase tracking-widest mb-4">
-            Active Receipt Chains — Session-Level
+            Reference receipt identifiers (not active in this session)
           </div>
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 grid grid-cols-1 sm:grid-cols-2 gap-2">
             {[
@@ -1033,33 +1036,12 @@ export default function SecureCommsHub() {
         </div>
       </section>
 
-      {/* ── CTA ───────────────────────────────────────────────────────────────── */}
-      <section className="relative z-10 py-14 px-4 text-center border-t border-white/10">
-        <h2 className="text-3xl font-black mb-4 text-white">The complete E2E PQC comms stack — in production today.</h2>
-        <p className="text-white/85 mb-8 max-w-xl mx-auto text-sm">
-          91 inventions across 10 families. All FAM-SC + FAM-SC2 + FAM-ML + FAM-MB + FAM-CI + FAM-AG + FAM-RC + FAM-ME
-          capabilities are chain-receipt backed and auditable without plaintext access.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Link
-            href="/nucleus-pq-evidence"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-[#00FFC8] text-black font-black text-base hover:bg-[#00E5B0] transition-colors"
-          >
-            <Zap className="w-5 h-5" />
-            Post-Quantum Evidence Chain
-          </Link>
-          <Link
-            href="/pq-messenger-bridge"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg border border-white/20 text-white font-semibold text-base hover:border-[#00FFC8]/50 hover:text-white transition-colors"
-          >
-            Governance Bridge
-            <ChevronRight className="w-5 h-5" />
-          </Link>
-        </div>
-        <div className="mt-8 text-xs text-white/60 font-mono">
-          FAM-SC + FAM-SC2 · GP-#770–#789 · FAM-ML · GP-#800–#809 · FAM-MB · GP-#810–#819 · FAM-CI · GP-#820–#829 · FAM-AG · GP-#830–#839 · FAM-RC · GP-#840–#849 · FAM-ME · GP-#850–#859 · all 91 preparing
-        </div>
+      <section className="relative z-10 py-10 px-4 text-center border-t border-white/10">
+        <p className="text-sm text-white/85 max-w-xl mx-auto">Research catalogue: GP-#769 to GP-#1170. These definitions describe proposed capabilities and are not a statement of what is installed or verified in this workspace.</p>
       </section>
+      </div>
+        </details>
+      </div>
     </div>
   );
 }

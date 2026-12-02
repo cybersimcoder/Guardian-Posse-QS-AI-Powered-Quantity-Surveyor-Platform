@@ -63,6 +63,7 @@ export interface JacobArea {
 /** Everyday public tools, available without expanding a domain menu. */
 export const JACOB_QUICK_LINKS: readonly JacobLink[] = [
   { label: "Air Monitoring Sandbox", href: "/air-monitoring-sandbox", description: "Nuclear · browser-only sandbox, separate from saved project work and approved site reporting." },
+  { label: "Jacob Desktop Download", href: "/lsoa-desktop-agent/", description: "Desktop installation guidance and public bootstrap downloads; signed full-app releases require separate qualification." },
 ];
 
 /** Short primary flow: start, work, engineer, prove, connect. */

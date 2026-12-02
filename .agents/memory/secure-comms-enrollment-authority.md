@@ -23,6 +23,22 @@ workspace launch. Preserve unresolved-send evidence for operator reconciliation,
 and never describe provider acceptance, codec receipts or video signaling as
 recipient delivery.
 
+## Browser meeting authority
+
+Keep link-access, non-CUI video separate from tenant-owned communications. A
+signed-in frontend does not establish the identity or workspace membership of
+the remote WebRTC participant. Browser event observations are not signed
+governance evidence.
+
+**Why:** The requested professional calling flow preserves existing permission
+boundaries; silently upgrading a guest-link protocol to trusted enterprise or
+CUI communications would change those boundaries without qualification.
+
+**How to apply:** Require separate qualification for owner-bound admission,
+revocable invitations and cross-network media. Keep unsupported automation
+visible with a reason, rather than generating simulated transcripts, recording
+seals or delivery receipts to make the flow appear complete.
+
 Provider deadlines must cancel pre-dispatch work, not merely stop awaiting it.
 
 **Why:** A timed-out identity lookup can finish after authority locks have been

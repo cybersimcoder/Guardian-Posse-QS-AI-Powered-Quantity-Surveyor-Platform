@@ -16,9 +16,9 @@ export function buildInviteBundle(roomId: string, roomUrl: string): string {
     `Join: ${roomUrl}`,
     `Issued: ${now}`,
     "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-    "Sealed with ML-KEM-768 + ML-DSA-65",
-    "CILS-CR · MLLS-CR · FAM-CI GP-#820 · FAM-ML GP-#800",
-    "VeriGate × Guardian Posse™",
+    "Non-CUI link-access meeting; share only with intended participants.",
+    "Participant identity, PQC media protection and signed governance receipts are not verified.",
+    "Copying an invitation is not proof of recipient delivery.",
   ].join("\n");
 }
 

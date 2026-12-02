@@ -1,66 +1,45 @@
-/**
- * useMeetingSignal — WebSocket signaling client for GP Secure Meet
- * Connects to /meet/signal/:roomId on the api-server.
- */
-import { useEffect, useRef, useState, useCallback } from "react";
+/** Link-access signaling only: not verified participant identity or CUI admission. */
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type SignalMessage =
   | { type: "joined"; participantId: string; roomId: string; isInitiator: boolean; peers: string[] }
-  | { type: "peer-joined"; participantId: string }
-  | { type: "peer-left"; participantId: string }
-  | { type: "offer"; fromId: string; sdp: RTCSessionDescriptionInit }
-  | { type: "answer"; fromId: string; sdp: RTCSessionDescriptionInit }
+  | { type: "peer-joined" | "peer-left"; participantId: string }
+  | { type: "offer" | "answer"; fromId: string; sdp: RTCSessionDescriptionInit }
   | { type: "ice-candidate"; fromId: string; candidate: RTCIceCandidateInit }
-  | { type: "ready"; fromId: string }
   | { type: "error"; code: string };
 
-function getSignalUrl(roomId: string): string {
-  const proto = window.location.protocol === "https:" ? "wss" : "ws";
-  const host = window.location.host;
-  return import.meta.env.PROD
-    ? `${proto}://${host}/api/meet/signal/${roomId}`
-    : `${proto}://${host}/api-server/api/meet/signal/${roomId}`;
+export function getSignalUrl(roomId: string): string {
+  const url = new URL(`/api/meet/signal/${encodeURIComponent(roomId)}`, window.location.origin);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  return url.href;
 }
-
-export function useMeetingSignal(
-  roomId: string | null,
-  onMessage: (msg: SignalMessage) => void,
-) {
-  const wsRef = useRef<WebSocket | null>(null);
+export function useMeetingSignal(roomId: string | null, onMessage: (m: SignalMessage) => void) {
+  const socket = useRef<WebSocket | null>(null);
+  const handler = useRef(onMessage); handler.current = onMessage;
   const [connected, setConnected] = useState(false);
-  const onMessageRef = useRef(onMessage);
-  onMessageRef.current = onMessage;
-
+  const [error, setError] = useState("");
   useEffect(() => {
+    setConnected(false); setError("");
     if (!roomId) return;
-
-    const url = getSignalUrl(roomId);
-    const ws = new WebSocket(url);
-    wsRef.current = ws;
-
-    ws.onopen = () => setConnected(true);
-    ws.onclose = () => setConnected(false);
-    ws.onerror = (e) => console.error("[signal] WS error", e);
-    ws.onmessage = (e) => {
-      try {
-        const msg = JSON.parse(e.data) as SignalMessage;
-        onMessageRef.current(msg);
-      } catch {}
+    let active = true;
+    const ws = new WebSocket(getSignalUrl(roomId));
+    socket.current = ws;
+    const timeout = setTimeout(() => { if (active && ws.readyState !== WebSocket.OPEN) {
+      setError("Signaling did not connect. Return to preview and retry."); ws.close();
+    } }, 15_000);
+    ws.onopen = () => { clearTimeout(timeout); if (active) setConnected(true); };
+    ws.onclose = () => { clearTimeout(timeout); if (active) { setConnected(false); setError("Signaling disconnected. Return to preview and rejoin."); } };
+    ws.onerror = () => { if (active) setError("Signaling is unavailable. Return to preview and retry."); };
+    ws.onmessage = e => {
+      if (!active || typeof e.data !== "string" || e.data.length > 65_536) return;
+      try { handler.current(JSON.parse(e.data) as SignalMessage); }
+      catch { setError("An invalid signaling message was rejected."); }
     };
-
-    return () => {
-      ws.close();
-      wsRef.current = null;
-      setConnected(false);
-    };
+    return () => { active = false; clearTimeout(timeout); ws.onclose = null; ws.onmessage = null; ws.close(); if (socket.current === ws) socket.current = null; };
   }, [roomId]);
-
   const send = useCallback((msg: object) => {
-    const ws = wsRef.current;
-    if (ws?.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify(msg));
-    }
+    if (socket.current?.readyState !== WebSocket.OPEN) throw new Error("Signaling is not connected");
+    socket.current.send(JSON.stringify(msg));
   }, []);
-
-  return { connected, send };
+  return { connected, error, send };
 }

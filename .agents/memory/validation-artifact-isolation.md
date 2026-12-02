@@ -1,0 +1,20 @@
+---
+name: Validation artifact isolation
+description: Prevent intentional package-tamper tests from racing read-only release checks.
+---
+
+Treat a suite that temporarily changes delivered development bytes as a writer,
+even when it restores every file successfully. Hold exclusive access across
+readiness, the suite body and the final freshness check. Read-only consumers can
+share access with each other.
+
+**Why:** A package-tamper integration test restored its files correctly and passed,
+but a concurrent release check observed the deliberately altered archive and
+reported stale integrity evidence. Every check passed independently. Refreshing
+accepted hashes would conceal the race rather than fix it.
+
+**How to apply:** Declare mutating validations explicitly at the outer build
+wrapper, before child processes start. Keep preparation locking, readiness
+rechecks and failure propagation. Verify both reader-before-writer and
+writer-before-reader ordering. Do not repin historical recovery authority or
+weaken integrity checks to make concurrent validation pass.

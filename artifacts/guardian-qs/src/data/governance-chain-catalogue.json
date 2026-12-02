@@ -3529,19 +3529,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardianposse-grid:SecureMeetLanding",
-      "name": "Secure Meet Landing — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/secure-meet/start",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "SecureMeetLanding",
-      "source": "artifacts/guardianposse-grid/src/pages/SecureMeet/Landing.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardian-qs:SecurityAwarenessTraining",
       "name": "Security Awareness Training",
       "path": "/saw-dashboard",
@@ -4354,14 +4341,13 @@
       "requiresContext": false
     }
   ],
-  "excludedDynamicRoutes": 6,
-  "contextRouteTemplates": 8,
+  "excludedDynamicRoutes": 5,
+  "contextRouteTemplates": 7,
   "unresolvedSourceReferences": [
     "/ai-governance-evidence/score/:token",
     "/forward-plan-engine/projects/:id/ai-governer",
     "/forward-plan-engine/projects/:id/export",
     "/forward-plan-engine/projects/:id/spend-forensics",
-    "/guardianposse-grid/secure-meet/room/:roomId",
     "/score/:token"
   ]
 }

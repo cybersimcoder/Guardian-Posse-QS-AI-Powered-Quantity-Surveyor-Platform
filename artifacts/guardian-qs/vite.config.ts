@@ -121,6 +121,7 @@ export default defineConfig({
       // Replit path-based routing: /guardian-qs/* → /api-server/api/*
       "/api-server/api": {
         target: hubApiTarget,
+        ws: true,
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api-server/, ""),
       },
@@ -128,6 +129,7 @@ export default defineConfig({
       // and all API calls land at /api/*. Proxy them directly to the API server.
       "/api": {
         target: hubApiTarget,
+        ws: true,
         changeOrigin: true,
       },
     },
@@ -145,11 +147,13 @@ export default defineConfig({
     proxy: {
       "/api-server/api": {
         target: hubApiTarget,
+        ws: true,
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api-server/, ""),
       },
       "/api": {
         target: hubApiTarget,
+        ws: true,
         changeOrigin: true,
       },
     },
