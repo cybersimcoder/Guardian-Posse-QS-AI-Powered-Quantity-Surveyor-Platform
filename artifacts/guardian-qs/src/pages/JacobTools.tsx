@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import routes from "@workspace/jacob-shell/routes";
-import { JACOB_MODULES } from "@workspace/jacob-shell/areas";
-import { GlobalNav } from "@/components/layout/GlobalNav";
+import { JACOB_VISIBLE_MODULES, filterVisibleRoutes } from "@workspace/jacob-shell/areas";
+
+const visibleRoutes = filterVisibleRoutes(routes);
 
 export default function JacobTools() {
   const [query, setQuery] = useState("");
   const [area, setArea] = useState("");
   const [contextRoutes, setContextRoutes] = useState(false);
-  const matches = useMemo(() => routes.filter(route =>
+  const matches = useMemo(() => visibleRoutes.filter(route =>
     (!area || route.module === area) &&
     (contextRoutes || !route.contextRequired) &&
     `${route.label} ${route.href}`.toLowerCase().includes(query.trim().toLowerCase()),
@@ -31,7 +32,7 @@ export default function JacobTools() {
         <select className="rounded-lg border border-border bg-card p-3" value={area} onChange={event => setArea(event.target.value)}>
           <option value="">All areas</option>
           <option value="guardian-qs">Workspace</option>
-          {JACOB_MODULES.map(module => <option key={module.id} value={module.id}>{module.title}</option>)}
+          {JACOB_VISIBLE_MODULES.map(module => <option key={module.id} value={module.id}>{module.title}</option>)}
         </select>
       </label>
     </div>
@@ -49,11 +50,5 @@ export default function JacobTools() {
     </div>
     {!matches.length && <p>No source routes match this search. The original Hub menus remain below.</p>}
     {matches.length > 60 && <p className="text-sm text-muted-foreground">Showing the first 60 matches. Refine the search or select an area.</p>}
-    <details className="rounded-xl border border-border p-4">
-      <summary className="cursor-pointer font-medium">Original Hub menus and controls</summary>
-      <p className="text-sm text-muted-foreground py-3">Retained during consolidation, including existing account and administrator controls.</p>
-      <GlobalNav />
-      <Link className="inline-block mt-4 underline" href="/guardian-hub">Open the previous Hub reference</Link>
-    </details>
   </section>;
 }

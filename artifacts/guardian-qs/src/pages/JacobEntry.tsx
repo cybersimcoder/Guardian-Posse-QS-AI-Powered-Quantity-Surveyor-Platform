@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useGetJacobRelease, getGetJacobReleaseQueryKey, type GetJacobRelease200 } from "@workspace/api-client-react";
 import { NewProjectModal } from "@/components/NewProjectModal";
+import { JacobDesktopFlow } from "@/components/JacobDesktopFlow";
 import SiteMeta from "@/components/SiteMeta";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -51,7 +52,13 @@ function toHistory(t: Timeline | undefined): HistoryEvent[] {
   return rows.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "")).slice(0, 8);
 }
 
-const STEPS = ["Sign in", "Connections", "Project", "Actions", "Results"];
+const STEPS = [
+  { label: "Connect desktop", href: "/connection-fabric" },
+  { label: "Choose project", href: "/projects" },
+  { label: "Run a tool", href: "/kojie-tools" },
+  { label: "Collect evidence", href: "/audit-evidence" },
+  { label: "Review results", href: "/log-agg" },
+];
 
 export default function JacobEntry() {
   const auth = useAuth();
@@ -116,7 +123,6 @@ export default function JacobEntry() {
 
   const select = (id: number | null) => navigate(id === null ? "/jacob" : `/jacob?project=${id}`, { replace: true });
   const history = toHistory(timelineQ.data);
-  const step = !ready ? 0 : selected ? 3 : 2;
 
   return (
     <div className="jx" data-testid="page-jacob">
@@ -125,17 +131,19 @@ export default function JacobEntry() {
         <img className="jx-hero__art" src={jacobArtwork} alt="Jacob, the Guardian Posse workstation companion, in yellow-and-navy workwear" width={478} height={845} draggable={false} />
         <div className="jx-hero__body">
           <p className="jx-eyebrow">Engineering AI tools for the field</p>
-          <h1 className="jx-title">Pick a project. Do the work.</h1>
-          <p className="jx-lede">Support compliance auditing and software-driven compliance with engineering calculations, organized evidence and human-reviewed results. Configure connections, choose a project, perform the work and review its recorded history.</p>
+          <h1 className="jx-title">Jacob. Your engineering workspace.</h1>
+          <p className="jx-lede">Engineering AI tools for the field. Compliance auditing and software-driven compliance, with evidence you can review. Connect your desktop, choose a project and follow the steps.</p>
           <ol className="jx-steps" aria-label="Jacob workflow">
             {STEPS.map((s, i) => (
-              <li key={s} data-state={(i === 0 && ready) || (i === 2 && selected) ? "done" : i === step ? "current" : "todo"} aria-current={i === step ? "step" : undefined}>
-                <span>{String(i + 1).padStart(2, "0")}</span>{s}
+              <li key={s.href}>
+                <a href={s.href}><span>{String(i + 1).padStart(2, "0")}</span>{s.label}</a>
               </li>
             ))}
           </ol>
         </div>
       </header>
+
+      <JacobDesktopFlow />
 
       {!auth.isLoaded || (auth.isSignedIn && auth.apiSessionStatus === "loading") ? (
         <section className="jx-card" aria-busy="true" data-testid="status-session-loading"><div className="jx-skel w60" /><div className="jx-skel w40" /></section>
@@ -275,16 +283,10 @@ export default function JacobEntry() {
             </section>
             <section className="jx-card" aria-labelledby="jx-other-h">
               <h2 id="jx-other-h" className="jx-card__title">More tools in Jacob</h2>
-              <p className="jx-muted">These pages run inside Jacob. Each tool keeps its original project records and permissions; the selection above does not merge those records.</p>
+              <p className="jx-muted">Tools retain their own records and permissions. Choose a project or find an engineering action.</p>
               <ul className="jx-links" role="list">
                 <li><Link href="/jacob/tools" data-testid="link-kojie-hub">All Jacob tools</Link></li>
                 <li><Link href="/kojie-tools/" data-testid="link-sibling-kojie-tools">Engineering tools</Link></li>
-                <li><Link href="/forward-plan-engine/" data-testid="link-sibling-fpe">Forward Plan Engine</Link></li>
-                <li><Link href="/guardian-crm/" data-testid="link-sibling-crm">Guardian Posse CRM</Link></li>
-                <li><Link href="/verified-legal-ai/" data-testid="link-sibling-legal">Verified Legal AI</Link></li>
-                <li><Link href="/ai-governance-evidence/" data-testid="link-sibling-evidence">AI Governance Evidence</Link></li>
-                <li><Link href="/guardianposse-grid/" data-testid="link-sibling-grid">Guardian Posse Grid</Link></li>
-                <li><Link href="/kojie-talent-scout/" data-testid="link-sibling-scout">Talent Scout</Link></li>
                 <li><Link href="/sovereign-wl-composer/" data-testid="link-sibling-whitelabel">Governance WhiteLabel</Link></li>
                 <li><Link href="/lsoa-desktop-agent/" data-testid="link-sibling-desktop">Desktop companion</Link></li>
                 <li><Link href="/autospec/" data-testid="link-autospec">Automation</Link></li>

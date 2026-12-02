@@ -143,7 +143,9 @@ it.skipIf(!enabled)("authenticates jobs, restores exact data, handles retries, c
     await new Promise(r => setTimeout(r, 100));
   }
   await expect(stat(join(dir, "compression-jobs", job.id, "output"))).rejects.toHaveProperty("code", "ENOENT");
-}, 30_000);
+// The two state polls permit 15s each and purge permits 10s, before HTTP/codec
+// assertions. Keep those bounds intact; allow the whole sequence to finish.
+}, 60_000);
 }
 if (qualification !== "nc2") {
 it.skipIf(!enabled)("runs both video modes through authorized upload, worker, result, and playable download", async context => {

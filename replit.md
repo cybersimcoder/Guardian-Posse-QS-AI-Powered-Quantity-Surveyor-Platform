@@ -143,6 +143,9 @@ Codegen generates API clients and Zod schemas.  GCS handles object storage.
   searchable source-route catalogue. Original domain controls are retained.
 - Keep calculations, actions, backend data ownership, and permission checks.
   Sharing an interface does not merge identities or authorize another tenant.
+- Jacob desktop is the front end, with logging and evidence collection/intelligence
+  workflows. Keep menus simple and deduplicated. Hide CRM, Talent Scout and Legal
+  AI from navigation/search without deleting any action page or engineering tool.
 - This consolidation does not establish native signing, installer completeness,
   or hardware acceptance. Qualify native exports against the canonical sources
   and unified build before releasing them. Never regenerate historical recovery
@@ -186,8 +189,8 @@ patent-filing/
 ```
 
 ### UI/UX Decisions
-- **Color Scheme**: Primary: Teal (#00c8a0), Gold (#d4a843). Background: Dark (#080b0d, #0f1316).
-- **Fonts**: Space Mono (measurements), Inter (body), Cormorant Garamond (display), JetBrains Mono (technical).
+- **Main platform branding**: Match the live `/services` page and its readable top navigation: forest backgrounds, gold actions and bright-white headings. Preserve domain-specific status colors and approved customer branding.
+- **Fonts**: Reuse the shared Services font tokens for Jacob; retain measurement and technical monospaced fonts in engineering tools.
 - **Verification Bar**: Thin sticky header strip across all apps — pulsing teal dot, `VERIFIED AI` label, `4× agent consensus · CV ≤ 1.0% · Fleiss' κ ≥ 0.75 · sha256 receipted`.
 
 ### Technical Implementations & Feature Specifications

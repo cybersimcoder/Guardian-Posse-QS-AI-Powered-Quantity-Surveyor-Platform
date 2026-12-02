@@ -404,6 +404,23 @@ native Jacob installation, change its local ledger, create identities, or prove
 that a working Mac received this source update. Preserve the established bundle
 ID, filesystem app name, data stores, keys and service owner during review.
 
+**Current Jacob navigation:** the short top menu uses **Start**, **Engineering**,
+**Evidence**, and **Hub & comms**, with a retained engineering catalogue and
+**All tools & controls** search. CRM, recruiting and Legal AI are hidden from
+these menus/search, not deleted; their action routes, records and permissions
+remain intact. Terms/privacy disclosures remain accessible.
+
+**Desktop action flow:** connect the desktop → choose an authorized project →
+run an engineering tool → approve sources and explicitly collect evidence →
+review evidence/history or log intelligence. Normal desktop startup enables
+rotating service logs; open **Hub logs** to check retained entries. The entry
+page reads collection approvals and current local skill-pack metadata without
+reading raw service logs, approving sources, ingesting packs or executing jobs.
+Hosted history is not live desktop activity. Current packs indicate corpus
+availability, not model readiness or execution authority; the Agent Hub performs
+its existing runtime and permission checks. Collection errors do not disable
+independent skill visibility or engineering tools.
+
 1. **Start with the same identity.** Open Jacob's workspace using the existing
    Hub sign-in or approved native owner handoff. The public **Open Jacob** link
    uses that sign-in flow; it never grants a role. Onboarding describes supported

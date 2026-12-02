@@ -22,7 +22,7 @@ function LaunchHeading({ children }: { children?: React.ReactNode }) {
   return <header className="gp-forest-stage flex flex-wrap items-start justify-between gap-4 rounded-2xl border p-5 text-slate-100 sm:p-7">
     <div>
       <p className="gp-forest-gold mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest"><Cloud size={16} aria-hidden="true" /> Cloud console</p>
-      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Governance WhiteLabel</h1>
+      <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl" style={{ color: "#ffffff" }}>Governance WhiteLabel</h1>
       <p className="mt-3 max-w-2xl text-base text-slate-200">Create or resume a governance workspace, approve its configuration, and open it for authorized members. This console is separate from the CMMC White Label cloud tester product.</p>
     </div>
     {children}

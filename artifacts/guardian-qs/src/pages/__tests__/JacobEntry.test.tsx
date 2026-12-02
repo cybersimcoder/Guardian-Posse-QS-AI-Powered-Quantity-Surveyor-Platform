@@ -11,6 +11,7 @@ const modal = vi.hoisted(() => ({ props: null as any }));
 vi.mock("@/lib/authContext", () => ({ useAuth: () => authState }));
 vi.mock("@/lib/api", () => ({ getApiBase: () => "", apiHeaders: () => ({ "Content-Type": "application/json" }) }));
 vi.mock("@/components/SiteMeta", () => ({ default: () => null }));
+vi.mock("@/components/JacobDesktopFlow", () => ({ JacobDesktopFlow: () => null }));
 vi.mock("@/components/NewProjectModal", () => ({ NewProjectModal: (props: any) => {
   modal.props = props;
   return props.open ? <div data-testid="new-project-dialog">New project</div> : null;

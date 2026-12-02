@@ -6,7 +6,7 @@ export function JacobToolNavigation({ label, children }: { label: string; childr
   const hosted = useJacobHost();
   if (!hosted) return <>{children}</>;
   return <details className="jws-tool-controls" data-testid="jacob-domain-controls">
-    <summary>{label} navigation & controls</summary>
+    <summary data-testid="summary-jacob-domain-controls">{label} controls</summary>
     <div className="jws-tool-controls__body">{children}</div>
   </details>;
 }

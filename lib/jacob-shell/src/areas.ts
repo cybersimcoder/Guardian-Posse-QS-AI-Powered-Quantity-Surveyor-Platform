@@ -12,7 +12,7 @@ export interface JacobModule {
   description: string;
 }
 
-/** One application, with the existing domain implementations as modules. */
+/** Packaging inventory: all ten modules stay here and keep their routes. */
 export const JACOB_MODULES: readonly JacobModule[] = [
   { id: "guardianposse-grid", title: "Grid & governance", path: "/guardianposse-grid", description: "Existing PCM, Nucleus, receipt and secure-communications tools." },
   { id: "kojie-tools", title: "Engineering tools", path: "/kojie-tools", description: "Existing nuclear, cybersecurity, laser and engineering calculations." },
@@ -26,69 +26,85 @@ export const JACOB_MODULES: readonly JacobModule[] = [
   { id: "lsoa-desktop-agent", title: "Desktop companion", path: "/lsoa-desktop-agent", description: "Jacob desktop information and existing console surfaces; native authority stays separate." },
 ];
 
+/** Presentation-only filter. Routes and permissions are untouched. */
+export const JACOB_HIDDEN_MODULE_IDS: ReadonlySet<string> = new Set(["guardian-crm", "kojie-talent-scout", "talent-scout", "verified-legal-ai"]);
+const HIDDEN_PREFIXES = ["/guardian-crm", "/kojie-talent-scout", "/talent-scout", "/verified-legal-ai"];
+
+/** Canonical path: no query/hash, no trailing slash (except root), lower case. */
+export function canonicalHref(href: string): string {
+  const base = href.split(/[?#]/)[0].toLowerCase();
+  return base.length > 1 ? base.replace(/\/+$/, "") || "/" : base;
+}
+/** True for CRM, Talent Scout and Legal AI presentation entries. /legal terms and privacy stay visible. */
+export function isHiddenHref(href: string): boolean {
+  const c = canonicalHref(href);
+  return HIDDEN_PREFIXES.some(p => c === p || c.startsWith(p + "/"));
+}
+/** Modules shown in menus, tool search and browse filters. */
+export const JACOB_VISIBLE_MODULES: readonly JacobModule[] = JACOB_MODULES.filter(m => !JACOB_HIDDEN_MODULE_IDS.has(m.id));
+/** Filter catalogue routes (e.g. generated routes.json) for presentation. */
+export function filterVisibleRoutes<T extends { href: string; module?: string }>(routes: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return routes.filter(r => {
+    if (isHiddenHref(r.href) || (r.module && JACOB_HIDDEN_MODULE_IDS.has(r.module))) return false;
+    const c = canonicalHref(r.href);
+    if (seen.has(c)) return false;
+    seen.add(c); return true;
+  });
+}
+
+export interface JacobLink { label: string; href: string; description?: string }
 export interface JacobArea {
   id: string;
   label: string;
-  links: readonly { label: string; href: string; description?: string }[];
+  links: readonly JacobLink[];
 }
 
-/** Derived from the Guardian Hub's existing domains, not new capabilities. */
+/** Short primary flow: start, work, engineer, prove, connect. */
 const PRIMARY_AREAS: readonly JacobArea[] = [
-  { id: "workspace", label: "Workspace", links: [
-    { label: "Start with Jacob", href: "/jacob" },
-    { label: "Find a tool", href: "/jacob/tools" },
+  { id: "workspace", label: "Start", links: [
     { label: "Projects", href: "/projects" },
-    { label: "Connections", href: "/connection-fabric" },
-    { label: "Documents & reports", href: "/documents" },
     { label: "Planning", href: "/forward-plan-engine" },
-    { label: "Business", href: "/guardian-crm" },
-    { label: "Recruiting", href: "/kojie-talent-scout" },
-  ] },
-  { id: "nuclear", label: "Nuclear", links: [
-    { label: "Nuclear compliance", href: "/nuclear-compliance" },
-    { label: "Calculators", href: "/kojie-tools" },
-    { label: "License termination", href: "/ltp-builder" },
-    { label: "Decommissioning plan", href: "/psdar-builder" },
-    { label: "Radiological surveys", href: "/calc/marssim-software" },
+    { label: "Documents & reports", href: "/documents" },
   ] },
   { id: "engineering", label: "Engineering", links: [
     { label: "All engineering tools", href: "/kojie-tools" },
+    { label: "Nuclear compliance", href: "/nuclear-compliance" },
+    { label: "Radiological surveys", href: "/calc/marssim-software" },
+    { label: "License termination", href: "/ltp-builder" },
+    { label: "Decommissioning plan", href: "/psdar-builder" },
     { label: "Automation", href: "/autospec" },
   ] },
-  { id: "edge", label: "Hub & edge", links: [
-    { label: "Hub overview", href: "/sovereign-hub" },
-    { label: "Pi fleet", href: "/pi-telemetry" },
-    { label: "Grid & Nucleus", href: "/guardianposse-grid" },
-    { label: "Desktop companion", href: "/lsoa-desktop-agent" },
-    { label: "Hub logs", href: "/log-agg?view=native" },
-  ] },
-  { id: "communications", label: "Communications", links: [
-    { label: "Secure communications", href: "/guardianposse-grid/secure-comms" },
-    { label: "Meeting rooms", href: "/guardianposse-grid/secure-meet" },
-    { label: "Messages", href: "/guardianposse-grid/pq-messenger" },
-  ] },
-  { id: "governance", label: "Governance", links: [
-    { label: "Governance chains", href: "/governance-chains" },
+  { id: "governance", label: "Evidence", links: [
     { label: "Evidence collection", href: "/evidence-collection-center" },
     { label: "Compliance evidence", href: "/ai-governance-evidence" },
+    { label: "Governance chains", href: "/governance-chains" },
     { label: "Customer workspaces", href: "/sovereign-wl-composer" },
-    { label: "Legal tools", href: "/verified-legal-ai" },
+  ] },
+  { id: "edge", label: "Hub & comms", links: [
+    { label: "Grid & Nucleus", href: "/guardianposse-grid" },
+    { label: "Secure communications", href: "/guardianposse-grid/secure-comms" },
+    { label: "Hub overview", href: "/sovereign-hub" },
+    { label: "Agent Hub", href: "/spiderclaw-agent-hub" },
+    { label: "Connections", href: "/connection-fabric" },
     { label: "Settings", href: "/settings" },
   ] },
 ];
 
-const referenceArea: Record<string, string> = {
-  nuclear: "nuclear", deploy: "edge", "secure-comms": "communications",
-  ecosystem: "workspace", sovereignty: "governance", command: "governance",
-};
-/** Retain the actual Hub's complete static menu, including its two tool domains. */
-export const JACOB_AREAS: readonly JacobArea[] = (() => {
-  const result = PRIMARY_AREAS.map(area => ({ ...area, links: [...area.links] }));
-  for (const menu of referenceMenus) {
-    const id = referenceArea[menu.id] ?? menu.id;
-    let area = result.find(candidate => candidate.id === id);
-    if (!area) { area = { id, label: menu.label, links: [] }; result.push(area); }
-    for (const link of menu.links) if (!area.links.some(existing => existing.href === link.href)) area.links.push(link);
-  }
-  return result;
-})();
+function dedupe(areas: readonly JacobArea[], seen = new Set<string>()): JacobArea[] {
+  return areas.map(a => ({ ...a, links: a.links.filter(l => {
+    const c = canonicalHref(l.href);
+    if (isHiddenHref(l.href) || seen.has(c)) return false;
+    seen.add(c); return true;
+  }) })).filter(a => a.links.length > 0);
+}
+
+/** Active primary navigation. No generated Hub menu merge. */
+export const JACOB_AREAS: readonly JacobArea[] = dedupe(PRIMARY_AREAS);
+
+const ENGINEERING_MENUS: Record<string, string> = { nuclear: "Nuclear", cybersecurity: "Cybersecurity", laser: "Laser & Photonics" };
+/** Retained engineering catalogue (nuclear, cybersecurity, laser), deduplicated against the primary menu. */
+export const JACOB_ENGINEERING_CATALOGUE: readonly JacobArea[] = dedupe(
+  referenceMenus.filter(m => m.id in ENGINEERING_MENUS).map(m => ({ id: `catalogue-${m.id}`, label: ENGINEERING_MENUS[m.id], links: m.links })),
+  new Set(JACOB_AREAS.flatMap(a => a.links.map(l => canonicalHref(l.href)))),
+);
