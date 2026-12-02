@@ -54,6 +54,9 @@ const alwaysExternal = [];
 async function buildAll() {
   const distDir = path.resolve(__dirname, "dist");
   const workspaceRoot = path.resolve(__dirname, "../..");
+  execFileSync(process.execPath, ["scripts/generate-pi-desktop-assets.mjs"], {
+    cwd: workspaceRoot, stdio: "inherit",
+  });
   // Do not ship a stale declared-source fingerprint.
   execFileSync(process.execPath, ["scripts/qualification/defense-case-manifest.mjs", "--check"], {
     cwd: workspaceRoot, stdio: "inherit",

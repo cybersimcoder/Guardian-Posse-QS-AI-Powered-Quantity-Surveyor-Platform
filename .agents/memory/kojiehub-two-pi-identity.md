@@ -81,3 +81,12 @@ and repair the harness rather than wait for another dedicated Pi.
 Require verified delivery and target observations before claiming the runtime
 is installed. Hosted POSIX checks remain separate from native GP_RTOS appliance
 acceptance, and local verifier availability does not itself grant action authority.
+
+Pi installers must create desktop icons for launching the GUI during scripted
+installation, not require a separate post-install step.
+
+**Why:** The user explicitly requested automatic desktop shortcut installation.
+
+**How to apply:** Preserve the intended Pi role and desktop account. Do not
+invent a GUI or fabricate a desktop on agent-only/headless targets; use an
+approved address supplied during installation and report skipped cases honestly.

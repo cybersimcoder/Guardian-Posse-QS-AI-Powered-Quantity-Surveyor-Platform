@@ -733,6 +733,8 @@ phase4_keys
 phase5_service
 phase6_web
 phase7_launch
+bash "$(helper_path install-desktop-shortcut.sh)" pi1 \
+  "$([ "$API_ONLY" = true ] || printf '%s' 'http://127.0.0.1/')"
 phase7_governance_gate
 write_installation_readiness_receipt
 phase8_isabelle

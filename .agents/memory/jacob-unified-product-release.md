@@ -148,3 +148,13 @@ communications pass.
 **How to apply:** Start with Secure Comms and its calling pages, preserve actions
 and permissions, and do not infer permission for an unrelated global restyle or
 claim that the download page already supplies qualified signed installers.
+
+Keep the cloud entry very simple: Jacob and a login button, rather than opening
+straight into login. Include the user's cyan-and-gold Guardian Posse eagle
+artwork with “Overwatch” and “Guardian Posse Cyber Pi2” on this welcome page.
+
+**Why:** The user requested a minimal public landing page before login, then
+explicitly selected it as the location for the Guardian Posse Cyber Pi2 visual.
+
+**How to apply:** Keep the introduction separate from protected workspace access;
+preserve the installed Hub's local-access flow and existing permissions.

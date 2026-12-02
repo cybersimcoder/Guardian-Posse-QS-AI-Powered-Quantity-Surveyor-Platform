@@ -213,6 +213,7 @@ import ProjectToolLauncher from "@/pages/ProjectToolLauncher";
 import GovernanceOperations from "@/pages/GovernanceOperations";
 import AdminPanel from "@/pages/admin";
 import JacobEntry from "@/pages/JacobEntry";
+import JacobWelcome from "@/pages/JacobWelcome";
 import JacobCmmcBoundary from "@/pages/JacobCmmcBoundary";
 import JacobTools from "@/pages/JacobTools";
 import DatabaseIntelligence from "@/pages/DatabaseIntelligence";
@@ -1201,9 +1202,12 @@ function Router() {
     return null;
   }
 
-  // Jacob is the single application entry. Preserve the full former Hub as a
-  // reference, rather than deleting its information during consolidation.
-  if (normalized === "/" || normalized === "") return <Redirect to={`/jacob${window.location.search}${window.location.hash}`} />;
+  // Cloud visitors choose when to log in. Installed Hubs retain their existing
+  // local entry; the workspace at /jacob remains behind its original gates.
+  if (normalized === "/" || normalized === "") {
+    if (isOfflineMode) return <Redirect to={`/jacob${window.location.search}${window.location.hash}`} />;
+    return <JacobWelcome loginHref={`${basePath}/sign-in?next=%2Fjacob`} />;
+  }
   if (normalized === "/guardian-hub" || normalized === "/hub-reference") return <Hub />;
 
   if (normalized === "/talent-scout" || normalized.startsWith("/talent-scout/")) {

@@ -3,13 +3,16 @@
 
 import argparse
 import fcntl
+import hashlib
 import ipaddress
 import os
+import pwd
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -25,6 +28,8 @@ LABELS = {
     "pi2": "Guardian Posse · Pi 2 Pen Testing",
     "generic": "Guardian Posse Pi",
 }
+# Exact maintained predecessor, not permission to replace customized launchers.
+PREVIOUS_LAUNCHERS = {"0e19eb5dc109098275873cb90dcbc831696a5aa232fb63ad91322c1e9c8040c4"}
 
 
 def validate_url(url):
@@ -120,7 +125,8 @@ def manage(action, url, role="generic"):
             if (root.is_symlink() or not root.is_dir() or root.stat().st_uid != os.getuid()
                     or {p.name for p in root.iterdir()} != MANAGED
                     or owned_file(shortcut) not in {entry(root, key) for key in LABELS}
-                    or owned_file(root / "launcher.py") != SCRIPT.read_bytes()
+                    or (owned_file(root / "launcher.py") != SCRIPT.read_bytes()
+                        and hashlib.sha256(owned_file(root / "launcher.py")).hexdigest() not in PREVIOUS_LAUNCHERS)
                     or owned_file(root / ICON) != SCRIPT.with_name(ICON).read_bytes()):
                 raise ValueError("Conflicting or changed launcher files were preserved. Review them manually.")
             if action == "remove":
@@ -165,6 +171,90 @@ def manage(action, url, role="generic"):
         print(f"Installed the Guardian Posse Pi shortcut: {shortcut}")
     finally:
         os.close(fd)
+
+
+def install_automatically(url, role, desktop_user=None):
+    """Installer entry: select a real desktop account, never root's desktop."""
+    if not url:
+        print("PI_DESKTOP_SKIPPED: this profile declares no GUI URL. "
+              "An approved GP_DESKTOP_APP_URL may be supplied during installation.")
+        return 0
+    validate_url(url)
+    if os.geteuid() == 0:
+        selected = desktop_user or os.environ.get("SUDO_USER")
+        if selected == "root":
+            if desktop_user:
+                raise ValueError("Select a non-root desktop user for this installation.")
+            selected = None
+        candidates = [account for account in pwd.getpwall()
+                      if 1000 <= account.pw_uid < 65534
+                      and Path(account.pw_dir).is_absolute()
+                      and Path(account.pw_dir).is_dir()
+                      and Path(account.pw_dir).stat().st_uid == account.pw_uid
+                      and Path(account.pw_shell).name not in ("nologin", "false")]
+        if selected:
+            candidates = [account for account in candidates if account.pw_name == selected]
+            if not candidates:
+                raise ValueError("The selected desktop user is not an eligible local account.")
+        if not candidates:
+            print("PI_DESKTOP_SKIPPED: no desktop account exists on this headless target.")
+            return 0
+        if len(candidates) != 1:
+            raise ValueError("Multiple local users exist. Set GP_DESKTOP_USER for this installation.")
+        account = candidates[0]
+        runner = shutil.which("runuser", path="/usr/sbin:/usr/bin:/sbin:/bin")
+        if not runner:
+            raise ValueError("runuser is required to install the shortcut without root ownership.")
+        # The source checkout may be below /root. Stage read-only helper bytes
+        # where the selected user can read them, without giving them write access.
+        with tempfile.TemporaryDirectory(prefix="gp-pi-desktop-") as stage:
+            directory = Path(stage)
+            helper = directory / SCRIPT.name
+            helper.write_bytes(SCRIPT.read_bytes())
+            helper.chmod(0o644)
+            icon = directory / ICON
+            icon.write_bytes(SCRIPT.with_name(ICON).read_bytes())
+            icon.chmod(0o644)
+            directory.chmod(0o755)
+            return subprocess.run([
+                runner, "-u", account.pw_name, "--", "env", "-i",
+                f"HOME={account.pw_dir}", f"USER={account.pw_name}",
+                f"LOGNAME={account.pw_name}", "PATH=/usr/local/bin:/usr/bin:/bin",
+                "LANG=C.UTF-8", sys.executable, str(helper), "install-auto",
+                "--url", url, "--role", role,
+            ], check=False).returncode
+    if desktop_user and desktop_user != pwd.getpwuid(os.getuid()).pw_name:
+        raise ValueError("Run the installer as the selected desktop user or through sudo.")
+    # SSH installation on a Desktop OS still creates the icon. An active
+    # DISPLAY is not required, but an actual separate desktop folder is.
+    home = Path.home()
+    tool = shutil.which("xdg-user-dir")
+    raw = subprocess.check_output([tool, "DESKTOP"], text=True).rstrip("\n") if tool else str(home / "Desktop")
+    folder = Path(raw)
+    if folder.is_absolute() and (not exists(folder) or folder.resolve() == home.resolve()):
+        print("PI_DESKTOP_SKIPPED: no desktop folder exists on this headless target.")
+        return 0
+    manage("install", url, role)
+    return 0
+
+
+def hub_gui_url(env_file):
+    """Read only a literal frontend port; never execute a shell configuration."""
+    port = os.environ.get("GUARDIAN_PORT")
+    if not port:
+        bindings = [line for line in Path(env_file).read_text(encoding="utf-8").splitlines()
+                    if re.match(r"^\s*(?:export\s+)?GUARDIAN_PORT\s*=", line)]
+        if len(bindings) > 1:
+            raise ValueError("Multiple GUI port bindings exist. Supply GP_DESKTOP_APP_URL during installation.")
+        if bindings:
+            match = re.fullmatch(r"""\s*(?:export\s+)?GUARDIAN_PORT\s*=\s*(['"]?)([0-9]+)\1\s*(?:#.*)?""", bindings[0])
+            if not match:
+                raise ValueError("GUI port is not a literal. Supply GP_DESKTOP_APP_URL during installation.")
+            port = match[2]
+    port = port or "5173"  # Same maintained frontend default as offline/start.sh.
+    if not re.fullmatch(r"[0-9]{1,5}", port) or not 1 <= int(port) <= 65535:
+        raise ValueError("GUI port is invalid. Supply GP_DESKTOP_APP_URL during installation.")
+    return f"http://127.0.0.1:{int(port)}/"
 
 
 def show_error(message):
@@ -217,11 +307,21 @@ def main():
     install = commands.add_parser("install")
     install.add_argument("--url", required=True)
     install.add_argument("--role", choices=LABELS, default="generic")
+    automatic = commands.add_parser("install-auto", help="Create the shortcut as part of installation.")
+    automatic.add_argument("--url", default=os.environ.get("GP_DESKTOP_APP_URL", ""))
+    automatic.add_argument("--role", choices=LABELS, default="generic")
+    automatic.add_argument("--desktop-user", default=os.environ.get("GP_DESKTOP_USER"))
+    automatic.add_argument("--hub-env-file", help="Read the offline Hub's literal GUI port.")
     commands.add_parser("remove")
     commands.add_parser("open", help=argparse.SUPPRESS)
     args = parser.parse_args()
     try:
-        if sys.platform != "linux" or os.geteuid() == 0:
+        if sys.platform != "linux":
+            raise ValueError("Pi desktop shortcuts require Linux.")
+        if args.action == "install-auto":
+            url = args.url or (hub_gui_url(args.hub_env_file) if args.hub_env_file else "")
+            return install_automatically(url, args.role, args.desktop_user)
+        if os.geteuid() == 0:
             raise ValueError("Run on Linux as the intended desktop user, without sudo.")
         if args.action != "open":
             manage(args.action, getattr(args, "url", None), getattr(args, "role", "generic"))

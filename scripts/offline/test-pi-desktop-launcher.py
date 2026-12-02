@@ -1,4 +1,5 @@
 import os
+import importlib.util
 from pathlib import Path
 import shutil
 import stat
@@ -7,12 +8,17 @@ import sys
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from xml.etree import ElementTree
 
 
 SOURCE = Path(__file__).with_name("install-pi-desktop-launcher.py").resolve()
+SPEC = importlib.util.spec_from_file_location("pi_desktop_launcher", SOURCE)
+LAUNCHER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(LAUNCHER)
 NAME = "guardian-posse-pi-launcher"
 
 
@@ -71,6 +77,75 @@ class LauncherTest(unittest.TestCase):
     def install(self, url=None, role="generic"):
         result = self.cli("install", "--url", url or self.url + "/", "--role", role)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_installer_creates_shortcut_without_a_display_or_browser_launch(self):
+        result = self.cli("install-auto", "--role", "pi1", "--url", self.url + "/")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.shortcut.exists())
+        self.assertEqual(self.shortcut.stat().st_uid, os.getuid())
+        self.assertFalse(self.called.exists())
+
+    def test_headless_install_does_not_create_a_fake_desktop(self):
+        self.desktop.rmdir()
+        result = self.cli("install-auto", "--role", "pi2", "--url", self.url + "/")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("PI_DESKTOP_SKIPPED", result.stdout)
+        self.assertFalse(self.desktop.exists())
+        self.assertFalse(self.root.exists())
+
+    def test_agent_only_profile_reports_no_gui_instead_of_a_dead_shortcut(self):
+        result = self.cli("install-auto", "--role", "pi2", "--url", "")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("profile declares no GUI URL", result.stdout)
+        self.assertFalse(self.shortcut.exists())
+
+    def test_offline_hub_uses_its_configured_frontend_port_without_sourcing_env(self):
+        config = self.home / "synthetic-hub.env"
+        config.write_text('GUARDIAN_PORT="5189" # commissioned port\n')
+        with patch.dict(os.environ, {"GUARDIAN_PORT": ""}):
+            self.assertEqual(LAUNCHER.hub_gui_url(config), "http://127.0.0.1:5189/")
+        with patch.dict(os.environ, {"GUARDIAN_PORT": "5191"}):
+            self.assertEqual(LAUNCHER.hub_gui_url(config), "http://127.0.0.1:5191/")
+        marker = self.home / "must-not-run"
+        config.write_text(f"GUARDIAN_PORT=$(touch '{marker}')\n")
+        with patch.dict(os.environ, {"GUARDIAN_PORT": ""}):
+            with self.assertRaisesRegex(ValueError, "not a literal"):
+                LAUNCHER.hub_gui_url(config)
+        self.assertFalse(marker.exists())
+
+    def test_automatic_install_preserves_conflicting_shortcuts(self):
+        self.shortcut.write_text("operator-managed shortcut")
+        result = self.cli("install-auto", "--role", "pi1", "--url", self.url + "/")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.shortcut.read_text(), "operator-managed shortcut")
+
+    def test_root_install_drops_to_selected_desktop_user_with_clean_environment(self):
+        account = SimpleNamespace(pw_uid=os.getuid(), pw_name="desktop-owner",
+                                  pw_dir=str(self.home), pw_shell="/bin/bash")
+        def launch(command, **kwargs):
+            self.assertEqual(command[:4], ["/usr/sbin/runuser", "-u", "desktop-owner", "--"])
+            self.assertIn("-i", command)
+            self.assertIn("HOME=" + str(self.home), command)
+            self.assertNotIn("DISPLAY", " ".join(command))
+            staged = Path(command[-6])
+            self.assertEqual(staged.read_bytes(), SOURCE.read_bytes())
+            self.assertTrue(staged.with_name(NAME + ".svg").exists())
+            self.assertEqual(stat.S_IMODE(staged.parent.stat().st_mode), 0o755)
+            return SimpleNamespace(returncode=0)
+        with patch.object(LAUNCHER.os, "geteuid", return_value=0), \
+             patch.object(LAUNCHER.pwd, "getpwall", return_value=[account]), \
+             patch.object(LAUNCHER.shutil, "which", return_value="/usr/sbin/runuser"), \
+             patch.object(LAUNCHER.subprocess, "run", side_effect=launch):
+            self.assertEqual(LAUNCHER.install_automatically(self.url, "pi1", "desktop-owner"), 0)
+
+    def test_root_install_refuses_an_ambiguous_desktop_owner(self):
+        accounts = [SimpleNamespace(pw_uid=os.getuid(), pw_name=name,
+                     pw_dir=str(self.home), pw_shell="/bin/bash") for name in ("one", "two")]
+        with patch.object(LAUNCHER.os, "geteuid", return_value=0), \
+             patch.object(LAUNCHER.pwd, "getpwall", return_value=accounts), \
+             patch.dict(os.environ, {"SUDO_USER": ""}):
+            with self.assertRaisesRegex(ValueError, "Multiple local users"):
+                LAUNCHER.install_automatically(self.url, "pi1")
 
     def test_pi1_local_entry_and_exact_repeat(self):
         url = self.url + "/"

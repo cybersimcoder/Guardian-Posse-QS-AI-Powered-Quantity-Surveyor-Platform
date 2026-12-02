@@ -1256,10 +1256,11 @@ It must target the approved service with the correct credential type. Never
 type a token into a command argument, export it into this manual, print the
 configuration, use verbose curl, or reuse another role's credentials.
 
-## WI-PI-DESKTOP-01 — Add or remove the Guardian Posse Pi shortcut
+## WI-PI-DESKTOP-01 — Automatic Guardian Posse Pi shortcuts and recovery
 
 **Host:** Existing Raspberry Pi OS Desktop. **Authority:** the intended desktop
-user, without `sudo`. **Prerequisites:** Python 3.9+, `xdg-open`, a default
+user. Installers run their shortcut step as that user, not as root.
+**Prerequisites:** Python 3.9+, `xdg-open`, a default
 browser, and the user's existing desktop folder. For visible launch errors,
 the desktop needs `zenity`, `xmessage`, or `notify-send`.
 
@@ -1269,7 +1270,33 @@ the desktop needs `zenity`, `xmessage`, or `notify-send`.
    select a setup wizard, command API, or public fallback. Use HTTPS unless
    the destination is localhost, a private IP, or a `.local` hostname. Do not
    include credentials, queries, fragments, or sign-in links.
-2. In a terminal in the reviewed source checkout, run:
+2. Run the reviewed Pi installer normally. Shortcut creation is part of
+   installation; do **not** run a separate post-install shortcut command.
+   The full Pi 1 web installer uses its local nginx GUI. The dedicated
+   Pi 2 Pen Testing installer uses its configured local C2 web port; this is
+   the existing static C2 shell, not a claim of a local Node API or live metrics.
+   A Pi installed through the offline full-Hub path uses its configured
+   `GUARDIAN_PORT` (default 5173).
+
+   `sudo` installations select the invoking desktop user. First-boot/root
+   installations can select a single eligible local account. For multiple
+   accounts, set `GP_DESKTOP_USER` to the intended existing account **during
+   installation** and preserve that variable through sudo. Never choose root.
+   `GP_DESKTOP_APP_URL` supplies the approved GUI address during installation
+   when a profile has no local GUI, or overrides the default for a commissioned
+   custom address. It must contain no credentials, queries or fragments.
+   Agent-only profiles without an approved GUI URL report `PI_DESKTOP_SKIPPED`;
+   they never create a dead shortcut to a telemetry API or invent a cloud fallback.
+   Headless/Lite systems without an existing desktop folder also report a skip;
+   installing a desktop OS is a separate decision.
+
+   The installer works over SSH without an active display and does not launch
+   a browser during shortcut creation. Conflicting/customized shortcuts are
+   preserved and reported, not overwritten. A desktop's normal launcher trust
+   prompt may still appear; no global desktop security setting is disabled.
+
+   **Manual recovery only:** For a separately reviewed repair of an older
+   installation, the original user-level helper remains available:
 
    ```sh
    printf 'Approved app URL for this Pi: '
