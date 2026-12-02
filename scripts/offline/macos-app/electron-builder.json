@@ -59,6 +59,7 @@
 
   "dmg": {
     "title": "Guardian Posse — Offline Edition",
+    "sign": true,
     "icon": "assets/icon.icns",
     "iconSize": 80,
     "contents": [
