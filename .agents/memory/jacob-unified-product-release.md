@@ -136,3 +136,15 @@ the packaged filesystem layout in regressions. Keep outer application and
 installer signing enabled, retain exact runtime inventory checks, and compare
 an external verifier with its archived original before invocation. These source
 checks never replace native signing or clean-machine qualification.
+
+Use the LSOA Jacob desktop-agent page as the branding reference when updating
+Secure Comms. Make its text and backgrounds readable, enlarge the video
+experience and organize it into a working flow. Expose Jacob Desktop Download
+as a main menu destination.
+
+**Why:** The user explicitly requested this direction for the next branding and
+communications pass.
+
+**How to apply:** Start with Secure Comms and its calling pages, preserve actions
+and permissions, and do not infer permission for an unrelated global restyle or
+claim that the download page already supplies qualified signed installers.
