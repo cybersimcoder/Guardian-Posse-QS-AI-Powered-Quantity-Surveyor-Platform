@@ -1,11 +1,23 @@
 {
   "schema": "gp.jacob.release.v1",
-  "releaseId": "jacob-suite-2026.11.30-candidate.2",
+  "releaseId": "jacob-suite-1.1.0-candidate.1",
   "protocolVersion": 1,
   "qualification": "candidate",
   "entryPath": "/jacob",
   "bundleId": "works.kojie.guardian-posse-offline",
-  "desktopRelease": "hub-shell-1.0.0",
+  "desktopRelease": "hub-shell-1.1.0",
+  "desktopDelivery": {
+    "version": "1.1.0",
+    "platforms": ["darwin-arm64", "win32-x64"],
+    "mode": "full-application",
+    "nativeAgent": {
+      "version": "0.1.0",
+      "bundleId": "com.guardianposse.lsoa",
+      "manifest": "desktop/jacob-native-agent/payload.json",
+      "activation": "explicit-native-menu",
+      "isolation": "separate-electron-process"
+    }
+  },
   "frontendDelivery": {
     "mode": "single-frontend",
     "id": "guardian-qs",
@@ -34,7 +46,7 @@
     { "id": "nucleus-sdk", "kind": "library", "signing": "release-manifest integrity; native modules require code verification", "delivery": "embedded" },
     { "id": "spiderclaw", "kind": "service", "signing": "role-local release and receipt authorities; not a web link", "delivery": "commissioned-profile-only" },
     { "id": "gp-rtos", "kind": "native-helper", "signing": "exact native executable signature and independent timing acceptance", "delivery": "separately-qualified-optional" },
-    { "id": "jacob-native", "kind": "native-app", "signing": "existing independent native signing; no automatic adoption", "delivery": "existing-installation-preserved" },
+    { "id": "jacob-native", "kind": "native-app", "signing": "nested native publisher verification; existing identity and state preserved", "delivery": "bundled-isolated-helper-explicit-launch", "version": "0.1.0" },
     { "id": "pi-fleet", "kind": "device-agent", "signing": "independent pinned release signature and node identity", "delivery": "existing-pi-roles-preserved" },
     { "id": "node", "kind": "external-prerequisite", "signing": "approved vendor provenance and native executable validation", "delivery": "reviewed-toolchain" },
     { "id": "postgresql", "kind": "external-prerequisite", "signing": "site-approved vendor distribution", "delivery": "commissioned-dependency" },
@@ -43,8 +55,8 @@
   ],
   "compatibility": [
     {
-      "desktopRelease": "hub-shell-1.0.0",
-      "cloudRelease": "jacob-suite-2026.11.30-candidate.2",
+      "desktopRelease": "hub-shell-1.1.0",
+      "cloudRelease": "jacob-suite-1.1.0-candidate.1",
       "protocolVersion": 1,
       "qualification": "candidate"
     }

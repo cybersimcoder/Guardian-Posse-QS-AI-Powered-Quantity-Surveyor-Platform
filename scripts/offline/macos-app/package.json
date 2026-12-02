@@ -1,7 +1,7 @@
 {
   "name": "guardian-posse-offline",
-  "version": "1.0.0",
-  "description": "Guardian Posse — Offline Local-Model Edition",
+  "version": "1.1.0",
+  "description": "Jacob — full unified desktop and local agent",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -12,7 +12,7 @@
     "build": "bash ../build-macos-app.sh",
     "build:dmg": "bash ../build-macos-app.sh",
     "build:mas": "echo 'Mac App Store packaging is unsupported for the offline installer.' >&2; exit 1",
-    "build:win": "electron-builder --win nsis --config electron-builder.json",
+    "build:win": "echo 'Use the controlled Jacob desktop workflow with reviewed complete runtime inputs and Azure signing.' >&2; exit 1",
     "build:all": "echo 'Build signed macOS and Windows artifacts through their separate controlled release workflows.' >&2; exit 1"
   },
   "dependencies": {},

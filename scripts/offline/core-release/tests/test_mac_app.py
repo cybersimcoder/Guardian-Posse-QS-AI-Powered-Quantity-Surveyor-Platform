@@ -16,6 +16,7 @@ import build_mac_hub_app as app
 from build_mac_hub_pkg import PLATFORMS
 from mac_app_inputs import SHELL_FILES, file_digest, verify_rows
 from packaging_inputs import digest, inventory, write_json
+from mac_app_inputs import validate_inputs
 
 COMMIT = "1" * 40
 IDENTITY = "a" * 40
@@ -113,6 +114,9 @@ class MacAppTests(unittest.TestCase):
         self.assertEqual(args[args.index("--publish") + 1], "never")
         config = json.loads(Path(args[-1]).read_text())
         self.assertFalse(config["mac"]["notarize"])
+        ignored = config["mac"]["signIgnore"][0]
+        self.assertRegex("/Guardian Posse.app/Contents/Resources/app/desktop/agent.app", ignored)
+        self.assertNotRegex("/Guardian Posse.app/Contents/Resources/app.asar", ignored)
         self.assertTrue(config["forceCodeSigning"])
         self.assertEqual(config["mac"]["identity"], IDENTITY.upper())
         self.assertEqual(config["publish"], [])
@@ -126,6 +130,11 @@ class MacAppTests(unittest.TestCase):
         self.put(candidate / "Contents/Info.plist", plistlib.dumps({"CFBundleExecutable": "Guardian Posse"}))
         self.put(candidate / "Contents/MacOS/Guardian Posse", b"SYNTHETIC NOT DISTRIBUTABLE", 0o755)
         shutil.copytree(config["extraResources"][0]["from"], candidate / "Contents/Resources/app", symlinks=True)
+        verifier = config["extraResources"][1]
+        self.assertEqual(verifier["to"], "jacob-desktop/verify-windows-signatures.ps1")
+        target = candidate / "Contents/Resources" / verifier["to"]
+        target.parent.mkdir()
+        shutil.copyfile(verifier["from"], target)
         return ""
 
     def build(self, **changes):
@@ -147,6 +156,55 @@ class MacAppTests(unittest.TestCase):
         self.assertEqual({p.name for p in self.kw["output"].iterdir()},
                          {app.APP_NAME, "app-inventory.json", "app-build-receipt.json"})
         self.assertFalse(list(self.root.glob(".gp-app-only-*")))
+
+    def test_actual_producer_shaped_frontend_receipt_accepts_independent_native_assembly(self):
+        runtime, shell = self.inputs / "hub-runtime", self.inputs / "shell"
+        subprocess.run(["node", str(HERE / "tests/fixtures/unified-jacob.cjs"), str(runtime)], check=True)
+        self.put(shell / "main.js", b'entryPath: "jacob"')
+        self.put(shell / "package.json", b'{"version":"1.1.0"}')
+        for name in ("jacob-1024.png", "jacob.icns", "jacob.ico"):
+            artwork = b"SYNTHETIC_JACOB_ARTWORK_NOT_DISTRIBUTABLE"
+            self.put(runtime / "lib/brand-tokens/assets/jacob" / name, artwork)
+            self.put(shell / "assets" / name, artwork)
+        records = self.inputs / "build-records"
+        rows = json.loads((records / "build-artifact-inventory.json").read_bytes())
+        for row in rows:
+            size, hashed = file_digest(runtime / row["path"])
+            row.update(bytes=size, sha256=hashed)
+        raw = json.dumps(rows).encode()
+        for name in ("build-artifact-inventory.json", "postbuild-source-inventory.json"):
+            (records / name).write_bytes(raw)
+        receipt_path = records / "build-receipt.json"
+        receipt = json.loads(receipt_path.read_bytes())
+        # Evaluate the actual maintained producer's assignment, not a fabricated
+        # receipt generated from the consumer's expanded observation.
+        script = """
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const source=fs.readFileSync(process.argv[1],'utf8'),root=process.argv[2];
+const c=JSON.parse(fs.readFileSync(path.join(root,'lib/verigate-contract/src/jacob-release.json')));
+const d={...c.frontendDelivery,releaseId:c.releaseId,desktopRelease:c.desktopRelease};
+const record=JSON.parse(fs.readFileSync(path.join(root,d.output,'jacob-desktop-build.json')));
+const start=source.indexOf('report.jacobDelivery = {'),end=source.indexOf(';',start);
+if(start<0||end<0)throw Error('Producer contract moved; review this integration fixture');
+const sandbox={d,record,report:{}};
+vm.runInNewContext(source.slice(start,end+1),sandbox);
+process.stdout.write(JSON.stringify(sandbox.report.jacobDelivery));
+"""
+        receipt["jacobDelivery"] = json.loads(subprocess.check_output(
+            ["node", "-e", script, str(HERE.parent / "build-isolated-mac-hub.cjs"), str(runtime)]))
+        receipt.update(frontendCount=1, artifactInventorySha256=digest(raw),
+                       postbuildSourceInventorySha256=digest(raw))
+        receipt_path.write_text(json.dumps(receipt))
+        original_receipt = receipt_path.read_bytes()
+        self.assertNotIn("nativeAgent", receipt["jacobDelivery"])
+        _, _, observed = validate_inputs(self.inputs, COMMIT, dependencies=True)
+        self.assertEqual(observed, receipt)
+        self.assertEqual(receipt_path.read_bytes(), original_receipt)
+        native = runtime / "desktop/jacob-native-agent/app/Guardian Posse LSOA.app/Contents/Resources/app.asar"
+        native.write_bytes(b"TAMPERED")
+        with self.assertRaisesRegex(ValueError, "native agent bytes"):
+            validate_inputs(self.inputs, COMMIT, dependencies=True)
+        self.assertEqual(receipt_path.read_bytes(), original_receipt)
         self.assertTrue(all("notarytool" not in a and "productsign" not in a for a, _ in self.calls))
 
     def test_approval_and_native_host_required_before_any_tool(self):

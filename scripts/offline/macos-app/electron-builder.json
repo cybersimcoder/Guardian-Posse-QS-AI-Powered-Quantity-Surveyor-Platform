@@ -15,6 +15,10 @@
     "main.js",
     "managed-hub.cjs",
     "owner-window.cjs",
+    "desktop-origin.cjs",
+    "native-agent.cjs",
+    "runtime-home.cjs",
+    "verify-windows-signatures.ps1",
     "owner-access-error.html",
     "reconnecting.html",
     "preload.js",
@@ -80,7 +84,7 @@
 
   "win": {
     "target": ["nsis"],
-    "icon": "assets/icon.ico",
+    "icon": "assets/jacob.ico",
     "signtoolOptions": {
       "publisherName": "Kojie.Works"
     },
@@ -91,12 +95,12 @@
     "oneClick": false,
     "perMachine": false,
     "allowToChangeInstallationDirectory": true,
-    "installerIcon": "assets/icon.ico",
-    "uninstallerIcon": "assets/icon.ico",
-    "installerHeaderIcon": "assets/icon.ico",
+    "installerIcon": "assets/jacob.ico",
+    "uninstallerIcon": "assets/jacob.ico",
+    "installerHeaderIcon": "assets/jacob.ico",
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "Guardian Posse"
+    "shortcutName": "Jacob"
   },
 
   "publish": [

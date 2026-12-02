@@ -81,7 +81,7 @@ async function runMain(supervised) {
 }
 test("actual Electron lifecycle attaches to managed Hub, blocks local model mutations and leaves Hub alive on quit", async () => {
   const { app, calls } = await runMain({ mode: "managed", loaded: true, url: "http://localhost:5180" });
-  assert.deepEqual(calls.urls, ["http://localhost:5180"]);
+  assert.deepEqual(calls.urls, ["http://localhost:5180/jacob"]);
   calls.ipc.get("model-switcher-pull")(null, "test-model");
   app.quit();
   assert.equal(calls.spawn.length, 0);

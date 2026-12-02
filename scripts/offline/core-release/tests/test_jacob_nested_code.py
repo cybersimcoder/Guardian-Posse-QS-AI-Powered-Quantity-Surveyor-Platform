@@ -20,6 +20,7 @@ class NestedCodeTests(unittest.TestCase):
                 jacob_release_input(shell, runtime)
             source = Path(__file__).resolve().parents[4] / "lib/verigate-contract/src/jacob-release.json"
             data = json.loads(source.read_text())
+            (shell / "package.json").write_text(json.dumps({"version": data["desktopDelivery"]["version"]}))
             target = runtime / "lib/verigate-contract/src/jacob-release.json"
             target.parent.mkdir(parents=True)
             target.write_text(json.dumps(data))

@@ -24,8 +24,10 @@ describe("Jacob public source release observation", () => {
     expect(data).not.toHaveProperty("userId");
   });
   it("keeps reported exact pairs candidate and unknown releases unknown", async () => {
-    expect(await (await fetch(`${base}/api/jacob-release?desktopRelease=hub-shell-1.0.0`)).json())
+    expect(await (await fetch(`${base}/api/jacob-release?desktopRelease=hub-shell-1.1.0`)).json())
       .toMatchObject({ compatibilityStatus: "candidate", qualification: "candidate" });
+    expect(await (await fetch(`${base}/api/jacob-release?desktopRelease=hub-shell-1.0.0`)).json())
+      .toMatchObject({ compatibilityStatus: "unknown" });
     expect(await (await fetch(`${base}/api/jacob-release?desktopRelease=other`)).json())
       .toMatchObject({ compatibilityStatus: "unknown" });
     expect((await fetch(`${base}/api/jacob-release?desktopRelease=${"x".repeat(101)}`)).status).toBe(400);

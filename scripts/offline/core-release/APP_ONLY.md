@@ -34,7 +34,12 @@ Newly prepared Jacob shells open the existing authenticated Hub at `/jacob`
 within its commissioned base path. The display name is **Jacob**; the bundle
 identifier, `Guardian Posse.app` filesystem name, signing authority, state
 locations and existing native Jacob installation are unchanged. This is a
-Hub entry-point update, not an automatic merger with the standalone native app.
+full-app candidate. The v1.1 contract additionally requires an inventoried,
+platform-matching native agent in `desktop/jacob-native-agent/app`, with its
+own original bundle identity and state. The native **Open native agent skills…**
+menu verifies and launches those bundled bytes in a separate Electron process.
+No installed companion is automatically adopted and no IPC/session authority
+is shared with ordinary Hub pages.
 
 The complete Hub includes eleven web modules, not eleven independently signed
 Apple apps. See the canonical release inventory at
@@ -70,11 +75,20 @@ shell. It does not compile the twelve frontends again or adopt the installed
 LSOA app. It never launches its output, runs an installer, enrolls an owner,
 starts services, modifies system trust, creates a signing key or exports one.
 
-The existing shell's normal first-run/managed-Hub behavior is **not changed**.
-Launching a resulting app later can enter its existing installation/startup
-workflow when no managed Hub is detected. App creation does not authorize that
-launch. Review installation and customer lifecycle separately. Existing
-supervisor attachment is not proof of functional owner access.
+Managed-Hub attachment and supervisor ownership remain unchanged. New standalone
+v1.1 launches require a runtime-input binding embedded by the controlled builder
+and explicit user confirmation before preparing a fresh private working copy in
+application data. Setup must not write `.env.offline` or build output inside the
+signed Resources tree. A differently bound or partial existing copy is not
+replaced or migrated. Windows supervisor discovery remains unqualified.
+App creation does not authorize launch, setup provisioning or migration.
+Existing supervisor attachment is not proof of functional owner access.
+
+The old whole-checkout DMG path and direct Windows build command are blocked for
+v1.1. Use **WI-SIGN-41** in the canonical operator manual for the full-candidate
+assembly, read-only preflight, separate signed-app review, notarization and
+Azure Windows path. Input inventories are proposals until separately approved;
+they are not production release signatures.
 
 **Source preparation only:** this helper has Linux-hosted synthetic regressions.
 It has not produced or qualified a native signed app. Apple signing, secure

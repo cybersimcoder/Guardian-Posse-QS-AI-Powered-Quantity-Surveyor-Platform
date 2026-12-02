@@ -6,9 +6,10 @@ import re
 
 from build_mac_hub_pkg import PLATFORMS
 from packaging_inputs import digest, directory, regular_bytes
-from jacob_runtime import contract as unified_contract, verify_alias, validate_unified
+from jacob_runtime import contract as unified_contract, verify_alias, validate_unified, frontend_build_evidence
 
-SHELL_FILES = ("main.js", "managed-hub.cjs", "owner-window.cjs", "preload.js",
+SHELL_FILES = ("main.js", "managed-hub.cjs", "owner-window.cjs", "desktop-origin.cjs",
+               "native-agent.cjs", "runtime-home.cjs", "verify-windows-signatures.ps1", "preload.js",
                "owner-access-error.html", "setup.html", "model-switcher.html",
                "reconnecting.html")
 
@@ -186,9 +187,11 @@ def validate_inputs(inputs, expected_commit, dependencies=False):
     if count != report.get("artifactCount"):
         raise ValueError("retained artifact count mismatch")
     jacob_release_input(shell, runtime)
-    unified = validate_unified(runtime, dependencies)
+    unified = validate_unified(runtime, dependencies, platform="darwin")
     if unified:
-        if report.get("frontendCount") != 1 or report.get("jacobDelivery") != unified:
+        # Native assembly is independently bound by the approved complete input
+        # inventory/payload record. Never add it to or rewrite the older receipt.
+        if report.get("frontendCount") != 1 or report.get("jacobDelivery") != frontend_build_evidence(unified):
             raise ValueError("unified frontend build receipt mismatch")
         for name in ("jacob-1024.png", "jacob.icns", "jacob.ico"):
             if regular_bytes(file_below(shell, "assets/" + name), 4 * 1024**2) != regular_bytes(

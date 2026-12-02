@@ -3,7 +3,7 @@
 const fs = require("node:fs"), path = require("node:path");
 const packaging = require("../../../../jacob/packaging-inputs.cjs");
 const contract = require("../../../../../lib/verigate-contract/src/jacob-release.json");
-function fixture(root) {
+function fixture(root, { nativeAgent = true } = {}) {
   function put(p, data) {
     const target = path.join(root, p); fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, typeof data === "string" ? data : JSON.stringify(data));
@@ -37,6 +37,17 @@ function fixture(root) {
   for (const p of ["scripts/offline/install-spiderclaw.sh","scripts/offline/check-spiderclaw-field-status.mjs",
     "isolated-governance-monitor/hub-governance-monitor.mjs","lib/nucleus-sdk/dist/bin/nucleus-field.js"])
     put(p, "synthetic prerequisite");
+  // Inventory-only fixture: NEVER a native app, signature or execution result.
+  if (nativeAgent) {
+  const native = "desktop/jacob-native-agent";
+  const file = "Guardian Posse LSOA.app/Contents/Resources/app.asar";
+  const bytes = "SYNTHETIC_NOT_AN_EXECUTABLE";
+  put(`${native}/app/${file}`, bytes);
+  put(`${native}/payload.json`, {schema:"gp.jacob.native-agent.v1",platform:"darwin",
+    architecture:"arm64",entry:"Guardian Posse LSOA.app",version:"0.1.0",bundleId:"com.guardianposse.lsoa",
+    files:[{path:file,type:"file",size:Buffer.byteLength(bytes),
+      sha256:require("node:crypto").createHash("sha256").update(bytes).digest("hex")}]});
+  }
   put("artifacts/api-server/node_modules/express/package.json",{dependencies:{cookie:"fixture"}});
   put("artifacts/api-server/node_modules/express/node_modules/cookie/package.json",{});
   put("artifacts/guardian-qs/node_modules/vite/package.json",{});

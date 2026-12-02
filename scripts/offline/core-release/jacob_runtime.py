@@ -5,11 +5,20 @@ import os
 from pathlib import Path
 import re
 
-from packaging_inputs import regular_bytes
+from desktop_payload import regular_bytes, validate_agent
 
 MODULES = ("ai-governance-evidence", "autospec", "forward-plan-engine", "guardian-crm",
            "guardianposse-grid", "kojie-talent-scout", "kojie-tools",
            "lsoa-desktop-agent", "sovereign-wl-composer", "verified-legal-ai")
+
+
+def frontend_build_evidence(delivery):
+    """Project only the existing frontend producer contract, never assembly facts."""
+    keys = ("frontendCount", "moduleCount", "releaseId", "desktopRelease",
+            "frontendInputSha256", "runtimeDependencyClosure", "nativeAcceptance")
+    if not isinstance(delivery, dict) or set(delivery) != {*keys, "nativeAgent"}:
+        raise ValueError("unexpected unified evidence shape")
+    return {key: delivery[key] for key in keys}
 
 
 def regular(root, relative):
@@ -131,7 +140,7 @@ def dependency_floor(root):
     return len(seen)
 
 
-def validate_unified(root, dependencies=False):
+def validate_unified(root, dependencies=False, platform=None):
     c = contract(root)
     if not c:
         return None
@@ -175,6 +184,8 @@ def validate_unified(root, dependencies=False):
                     raise ValueError("module public resource missing or changed")
     if dependencies:
         dependency_floor(root)
+    native_agent = validate_agent(root, platform)
     return {"frontendCount": 1, "moduleCount": len(MODULES), "releaseId": c["releaseId"],
             "desktopRelease": c["desktopRelease"], "frontendInputSha256": record["inputSha256"],
+            "nativeAgent": native_agent,
             "runtimeDependencyClosure": "NOT_VERIFIED", "nativeAcceptance": "NOT_VERIFIED"}

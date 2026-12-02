@@ -11,7 +11,7 @@ from review_mac_app_stage import validate_expected
 from review_mac_app_dependencies import public_candidates
 
 HERE = Path(__file__).resolve().parent
-MODULES = ("packaging_inputs", "build_mac_hub_pkg", "jacob_runtime", "mac_app_inputs", "review_mac_app_stage")
+MODULES = ("packaging_inputs", "build_mac_hub_pkg", "desktop_payload", "jacob_runtime", "mac_app_inputs", "review_mac_app_stage")
 
 
 def build(expected, dependencies=False):

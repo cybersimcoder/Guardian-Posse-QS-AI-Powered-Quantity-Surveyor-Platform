@@ -38,6 +38,9 @@ export function releaseGateFailures({
   arch = process.arch,
 } = {}) {
   const failures = [];
+  if (packageJson.version === "1.1.0") {
+    failures.push("Full Jacob v1.1 must use the controlled desktop candidate workflow and reviewed complete runtime; the legacy whole-checkout DMG path is blocked.");
+  }
   try { checkJacobSource(); } catch (error) { failures.push(error.message); }
   if (!atLeast(packageJson.devDependencies?.electron, "39.8.10")) {
     failures.push("Electron must be at least 39.8.10.");

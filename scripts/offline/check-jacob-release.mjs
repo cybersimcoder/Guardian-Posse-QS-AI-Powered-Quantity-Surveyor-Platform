@@ -11,6 +11,11 @@ export function checkJacobSource(root = fileURLToPath(new URL("../../", import.m
     "lib/verigate-contract/src/jacob-release.json"), "utf8")));
   const delivered = packaging.checkSource(root);
   const builder = JSON.parse(fs.readFileSync(path.join(root, "scripts/offline/macos-app/electron-builder.json"), "utf8"));
+  const shell = JSON.parse(fs.readFileSync(path.join(root, "scripts/offline/macos-app/package.json"), "utf8"));
+  const agent = JSON.parse(fs.readFileSync(path.join(root, "desktop/lsoa-agent/package.json"), "utf8"));
+  if (contract.desktopDelivery && (contract.desktopRelease !== `hub-shell-${shell.version}` ||
+      contract.desktopDelivery.nativeAgent.version !== agent.version))
+    throw Error("Desktop or native-agent component version drift");
   if (builder.appId !== contract.bundleId) throw Error("Jacob release must preserve the established bundle ID");
   const inventory = contract.components.filter(row => row.kind === "web-assets").map(row => row.id).sort();
   const pkgSource = fs.readFileSync(path.join(root, "scripts/offline/core-release/build_mac_hub_pkg.py"), "utf8");

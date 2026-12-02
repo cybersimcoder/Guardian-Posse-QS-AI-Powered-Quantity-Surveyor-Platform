@@ -87,3 +87,41 @@ retaining every action page and engineering capability.
 **How to apply:** Filter presentation, not the raw module/release inventory or
 permissions. Keep operational status evidence-based and distinguish installed
 desktop activity from cloud-visible history.
+
+Keep the Hub web renderer and privileged native agent in separate processes and
+sessions even when delivered in the same installer. Keep standalone runtime
+configuration outside the signed application resources; changed or partial
+private runtime copies require explicit recovery rather than automatic reseeding.
+
+**Why:** One desktop installation is a delivery decision, not a merger of
+network-hardening policies, privileged IPC, owner keys or established state.
+Setup writes would also invalidate a signed resource tree.
+
+**How to apply:** Integrate through an explicit verified native launch path,
+retain native identity/approval controls, and preserve installed supervisor
+ownership and historical byte approvals.
+
+Keep frontend-build evidence and subsequent desktop-assembly evidence separate.
+
+**Why:** Native payloads are added after the frontend producer has sealed its
+receipt. Comparing a later expanded observation to that original record rejects
+valid assemblies; rewriting the receipt would erase the custody boundary.
+
+**How to apply:** Validate the original producer's exact fields against its
+unchanged receipt, then independently validate native assembly against the new
+approved complete-input inventory and payload record. Test the full consumer
+path, not just isolated metadata validators.
+
+Preserve approved runtime bytes through every packaging phase, including
+extra-resource copying. Give external processes real resource files, not
+Electron archive paths.
+
+**Why:** A native builder may re-sign executables while copying resources,
+before its final application-signing phase. PowerShell and other ordinary
+processes cannot read Electron's virtual ASAR filesystem.
+
+**How to apply:** Exercise the qualified builder's actual copy transformer and
+the packaged filesystem layout in regressions. Keep outer application and
+installer signing enabled, retain exact runtime inventory checks, and compare
+an external verifier with its archived original before invocation. These source
+checks never replace native signing or clean-machine qualification.

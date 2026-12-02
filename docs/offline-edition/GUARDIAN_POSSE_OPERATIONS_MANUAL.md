@@ -5609,3 +5609,138 @@ server keys, enables storage, proves full capture or authorizes replay.
 No physical acceptance, release signing, source promotion or hosted publication is
 implied by issuing this manual. Installation and service configurations may or may
 not require updates / revision as operational data arrives.
+
+## WI-SIGN-41 — Prepare the full Jacob desktop candidate
+
+**Scope:** Jacob desktop v1.1 uses this workspace's unified application, not a
+separate imported v1.1 repository. One installation contains the complete
+frontend, reviewed Hub runtime and an isolated native Jacob helper. The helper
+retains its actual component version (currently 0.1.0), application identity,
+`.lsoa` configuration, seal and receipt history. Product-version equality is
+neither required nor evidence of compatibility. This procedure prepares
+candidates; it does not supersede Mac runtime or clean-Mac qualification.
+
+1. **Preserve the working installation.** Select separate native build and
+   disposable acceptance computers. Do not overwrite a Hub, copy its database,
+   export Keychain/DPAPI credentials, rotate keys or regenerate historical pins.
+   Existing Pi roles and supervisor ownership are unchanged.
+2. **Admit the source before execution.** The canonical source-integration
+   repository remains
+   `cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`,
+   branch `master`. The workspace is the selected v1.1 source, not proof that
+   those changes are available there. Verify the reviewed exact commit through
+   authorized GitHub access and protected checks before staging remotely or
+   dispatching a native job. Do not substitute the production repository,
+   silently merge branches or provide a runnable handoff with an unavailable pin.
+3. **Run the read-only audit:** `pnpm check:jacob-desktop`. It reports secret
+   **presence only**, resource presence, selected-filesystem free space and
+   whether local identity files exist. It never opens key material or proves
+   matching keys, a connected Hub, database recovery, bucket ownership or signer
+   permissions. `MISSING`, `INACCESSIBLE` and `UNVERIFIED` are distinct outcomes.
+   Running it in Replit says nothing about the Mac/Windows target's storage.
+4. **Resolve storage by feature and profile.** The local file workspace, approved
+   database and cloud Object Storage are separate custody paths. Cloud uploads
+   need the intended `DEFAULT_OBJECT_STORAGE_BUCKET_ID`,
+   `PUBLIC_OBJECT_SEARCH_PATHS` and `PRIVATE_OBJECT_DIR` plus actual access.
+   Do not provision an empty replacement bucket, copy cloud application keys
+   into the installer or introduce the Replit storage sidecar into an offline
+   installation. Missing cloud configuration blocks those features, not unrelated
+   engineering calculations. Verify existing encrypted data against its
+   established keys through the approved installation, without exporting them.
+5. **Build matching inputs.** Use the frozen qualified source/toolchain and
+   established isolated-build procedures. Build the SDK before dependent API/
+   frontend work, then generate the current operator manual before packaging
+   the native agent. The frontend must have the native-loopback build record.
+   The native helper must pass its existing compiled-source/content checks
+   and be built for the same reviewed source on its actual target OS.
+   Use a complete native `--dir` package, not a ZIP renamed as a directory.
+   Keep models and externally authorized integrations explicitly separate.
+6. **Inventory before assembly.** The read-only
+   `desktop_payload.py --inventory` interface emits the portable
+   `gp.jacob.desktop-inputs.v1` code inventory to stdout. Keep its saved file
+   outside its input tree. Individually approved public environment templates
+   and public trust keys require exact path/digest declarations through
+   `--reviewed-public-files`; private keys and state are refused. Hashes observe
+   bytes; they do not approve them. Independently review both runtime and agent
+   inventory pins before using `prepare_jacob_desktop.py`.
+7. **Assemble a new proposed tree.** The preparation helper takes separate
+   runtime and native-agent directories, their independently supplied inventory
+   paths/pins, the exact reviewed commit, target platform and a new output path.
+   Windows also requires the approved publisher CN through `--publisher`.
+   It verifies real unified assets, declared dependencies and native resources,
+   copies into a fresh stage and emits `hub-runtime/`, a **proposed** inventory
+   and a non-ready receipt. Review the new combined tree independently.
+   Do not relabel the base build receipt or feed a self-computed hash back as
+   independent approval. Mac app inputs still require matching build records,
+   approved source/public-file declarations and the native closure gate.
+8. **Configure authorized signing hosts.** The manual-only
+   `release-jacob-desktop.yml` workflow requires the exact admitted source,
+   pre-provisioned native tools/inputs and a separately protected
+   `jacob-native-signing` environment with required reviewers and allowed refs.
+   Configure `JACOB_RELEASE_SOURCE_REPOSITORY` explicitly. Never run this
+   workflow for untrusted pull requests or on the working Hub.
+   - **Mac:** retain the existing Developer ID Application identity in Keychain;
+     supply only its approved public SHA-1 selector, Team ID and exact tool
+     versions. The `mac-app` phase produces a signed **unnotarized candidate**.
+     Review that app and its exact external inventory separately. Only then
+     select `mac-finalize`, using the approved app inventory pin and existing
+     notarytool Keychain profile. It copies rather than modifies the approved
+     app, notarizes/staples the copy and DMG, verifies Gatekeeper and retains
+     new post-stapling inventory/archive hashes. No Installer certificate is
+     implied by this DMG path; PKG signing remains its separate procedure.
+   - **Windows:** use the existing Azure Artifact Signing account/profile.
+     Verify identity validation, region endpoint, approved certificate CN and
+     the effective **Artifact Signing Certificate Profile Signer** role.
+     Subscription Owner is not evidence of those gates. Configure short-lived
+     GitHub/Azure OIDC and non-secret environment variables rather than a client
+     secret. Electron Builder's Azure backend signs the application and NSIS
+     installer/uninstaller path; the native verification gate discovers PE files
+     regardless of extension and checks signatures/timestamps, main publisher
+     and x64 application architecture. NSIS's x86 bootstrapper is permitted
+     only for the exact named installer;
+     both application executables still require x64. Vendor payloads must pass
+     approved native signature policy; unexpected byte changes fail packaging.
+     Actual installed-uninstaller/clean-Windows behavior remains unwitnessed.
+   - Native commands fail closed on missing authority, input drift or invalid
+     signatures. No unsigned fallback or automatic public release exists.
+     Provider/role provisioning, legal attestations and new charges need
+     separate operator approval. Absence of repository-level secrets does not
+     establish that OIDC or the host Keychain is missing.
+9. **Commission explicitly, then follow the workflow.** Open Jacob → verify
+   connections → select the project → perform approved actions → review results
+   and history. Use **Open native agent skills…** for local agent actions.
+   The helper runs in its own Electron process/session; web pages receive no
+   privileged native-agent IPC. Live monitoring/logging still requires its
+   existing explicit controls and approvals; packaging does not activate it.
+   A managed Mac Hub is attached without changing or stopping its supervisor.
+   Standalone setup requires confirmation and a new private working copy bound
+   to the approved input pin; it never writes configuration into the signed app.
+   Different/partial runtime copies stop for review instead of being overwritten.
+   Windows supervisor discovery, service closure and target behavior remain
+   separate qualification gates. Cancel if an existing Hub was not recognized.
+10. **Retain the CM checklist.** Keep source/ref and tool approval, input pins,
+    native helper version/platform/source evidence, governance/compliance adapter
+    observations, owner/approval/denial results, dependency/native ABI evidence,
+    signer identity/chain/timestamps, notarization/stapling/Gatekeeper or Windows
+    Authenticode observations, exact final hashes and save/reload/history/recovery
+    results. Keep pre-stapling and post-stapling records separately. Source tests,
+    signed archives and version metadata do not establish clean-machine
+    acceptance, CUI admission, live connection, certification or publication.
+
+Portable source regression: `pnpm test:jacob-desktop`.
+Linux fixtures never substitute for native Mac/Windows signing or hardware tests.
+
+Frontend receipts describe the original frontend producer only. Native assembly
+is checked separately against the newly approved complete-input inventory; never
+rewrite an earlier receipt to add later assembly facts. Windows validation must
+also pass with Unix-only filesystem constants absent. The maintained source
+archive-parser override is `tar` 8.0.4 (Node 22 or newer), retaining the project's
+release-age policy and verified CommonJS archive compatibility. This source
+dependency audit does not qualify separately provisioned native tooling.
+
+On Windows, the controlled builder excludes only the exact approved runtime
+executable paths from extra-resource re-signing. Outer application, installer
+and uninstaller signing stay enabled, and the original runtime inventory must
+still match afterward. Both controlled packages deliver the PowerShell verifier
+as a real resource outside ASAR; Jacob checks it against the archived original
+before invoking PowerShell. Missing or changed verifier bytes stop the action.

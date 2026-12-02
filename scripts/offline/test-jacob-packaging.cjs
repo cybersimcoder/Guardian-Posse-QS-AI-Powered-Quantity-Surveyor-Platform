@@ -10,7 +10,7 @@ test("pinned canonical source and compatibility links stage without the checkout
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"jacob-source-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const source=path.join(root,"checkout"), home=path.join(root,"home");
-  fs.mkdirSync(source); fs.mkdirSync(home); fixture(source);
+  fs.mkdirSync(source); fs.mkdirSync(home); fixture(source, {nativeAgent:false});
   // Ignored dependency/build bytes are not source provenance.
   for(const id of ["api-server","guardian-qs"]) fs.rmSync(path.join(source,`artifacts/${id}/node_modules`),{recursive:true});
   fs.rmSync(path.join(source,"artifacts/guardian-qs/dist"),{recursive:true});

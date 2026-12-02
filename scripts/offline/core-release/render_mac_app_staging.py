@@ -15,6 +15,7 @@ FILES = (
     "scripts/offline/core-release/build_mac_hub_pkg.py",
     "scripts/offline/core-release/mac_app_inputs.py",
     "scripts/offline/core-release/jacob_runtime.py",
+    "scripts/offline/core-release/desktop_payload.py",
     "scripts/offline/core-release/build_mac_hub_app.py",
     "scripts/offline/core-release/stage_mac_hub_app.py",
     "scripts/offline/core-release/APP_ONLY.md",

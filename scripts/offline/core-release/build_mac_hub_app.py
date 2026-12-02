@@ -77,11 +77,18 @@ def configuration(project, runtime, tools, out, identity, electron_version):
         "appId": "works.kojie.guardian-posse-offline", "productName": "Guardian Posse",
         "directories": {"app": str(project), "output": str(out)},
         "asar": True, "files": [*SHELL_FILES, "assets/**", "!assets/icon.iconset/**"],
-        "extraResources": [{"from": str(runtime), "to": "app", "filter": ["**/*"]}],
+        "extraResources": [{"from": str(runtime), "to": "app", "filter": ["**/*"]},
+                           {"from": str(project / "verify-windows-signatures.ps1"),
+                            "to": "jacob-desktop/verify-windows-signatures.ps1"}],
         "electronDist": str(tools / "electron"), "electronVersion": electron_version,
         "npmRebuild": False, "nodeGypRebuild": False, "buildDependenciesFromSource": False,
         "forceCodeSigning": True, "publish": [],
         "mac": {
+            # Runtime bytes, including the isolated agent, were separately
+            # approved and signed. The outer builder must not re-sign them.
+            # Post-build inventory equality and every nested Mach-O signature
+            # remain mandatory; this is not permission to include unsigned code.
+            "signIgnore": [r"(?:^|/)Contents/Resources/app(?:/|$)"],
             "extendInfo": ({"CFBundleDisplayName": "Jacob", "GPJacobRelease": jacob["releaseId"]}
                            if jacob else {}),
             "target": [{"target": "dir", "arch": ["arm64"]}],
@@ -177,7 +184,7 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
         write_json(project / "package.json", {
             "name": "guardian-posse-hub", "version": package["version"],
             "description": "Jacob · Guardian Posse full local Hub desktop candidate",
-            "main": "main.js", "private": True,
+            "main": "main.js", "private": True, "jacobRuntimeInputPin": pin,
         })
         # Copy tools too: signing/build tools never receive retained source or
         # toolchain directories as writable build destinations.
