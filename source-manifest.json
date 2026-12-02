@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "01146accfad8159b60498b95cb5d28676d3fc396",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "8904d90beb0da1b6898f227b2ce8622c98f581450b369a5d4bfbb4030ad1b433",
+  "inventorySha256": "1536de8fa46853adc67134ecb3c604c41b86e26b9d7516cf695f4cf5b6356eea",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -52697,8 +52697,8 @@
     {
       "path": "scripts/offline/macos-app/electron-builder.json",
       "mode": "100644",
-      "bytes": 2484,
-      "sha256": "090ca48b29490b2604280af805536dc79e1f874c780e406961a6fadec635ec76"
+      "bytes": 2459,
+      "sha256": "dc6313a2efbceca5142d92cc8422a0c2fac6e8bc12fbca0b19bb1290045bd5fc"
     },
     {
       "path": "scripts/offline/macos-app/gen-iconset.sh",
@@ -57065,8 +57065,8 @@
     {
       "path": "security/audit-allowlist.json",
       "mode": "100644",
-      "bytes": 15029,
-      "sha256": "afb1b3ce250439706be935d29a30f706efdaf5767e686aaa6a98fb6f6054b13b"
+      "bytes": 18101,
+      "sha256": "4e2d5ec726c9fbd36c79bd1ad760f9ae07c910edd3676c26fa1fbd1a88942a04"
     },
     {
       "path": "testbed/nucleus-harness/GATED.md",
