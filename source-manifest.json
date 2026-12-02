@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "83dac74403d53dabb950601cd873868203bbf76e",
+  "workspaceCommit": "01146accfad8159b60498b95cb5d28676d3fc396",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "aea5739f56c2be20a06fb21f3b0109a8ed8be2c8a89184223b74dfe8356307ef",
+  "inventorySha256": "1536de8fa46853adc67134ecb3c604c41b86e26b9d7516cf695f4cf5b6356eea",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -57065,8 +57065,8 @@
     {
       "path": "security/audit-allowlist.json",
       "mode": "100644",
-      "bytes": 15029,
-      "sha256": "afb1b3ce250439706be935d29a30f706efdaf5767e686aaa6a98fb6f6054b13b"
+      "bytes": 18101,
+      "sha256": "4e2d5ec726c9fbd36c79bd1ad760f9ae07c910edd3676c26fa1fbd1a88942a04"
     },
     {
       "path": "testbed/nucleus-harness/GATED.md",
