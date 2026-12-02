@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "7f00ecc7ffc329c6084045a5ee057d3cfe861665",
+  "workspaceCommit": "85430d8fb5cb9cb2d4d9dbf9766cbbc2edb34f65",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "3b45c23bbd7f3dc2468bd1c62680596eaffc319f0a58622ae7ef1b23b47ed367",
+  "inventorySha256": "863fb23c8139e005e383358c935cd8855ccdc11bbff0473eef7f2bd3cb0a8795",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40683,6 +40683,12 @@
       "sha256": "7893feecea111788fb3636b4761ac97d381242ad11d714f4b7ab292972cfd631"
     },
     {
+      "path": "docs/offline-edition/JACOB_SOURCE_ADMISSION.md",
+      "mode": "100644",
+      "bytes": 9278,
+      "sha256": "95a6f0d156308b4e61465ecf7d6592745a070df58915a403274f64bdbcdf845b"
+    },
+    {
       "path": "docs/offline-edition/LSOA_GOVERNANCE_CORPUS.md",
       "mode": "100644",
       "bytes": 6203,
@@ -52015,6 +52021,18 @@
       "mode": "100644",
       "bytes": 11738,
       "sha256": "4fca47618481826662b532f31100849c1b11f6a46795420b94e3ee74d17f4135"
+    },
+    {
+      "path": "scripts/offline/jacob-source-admission.cjs",
+      "mode": "100644",
+      "bytes": 5561,
+      "sha256": "771f7a1bb93ef9be45ab98c683665d187b881f707deb4af43bd78a6fde837958"
+    },
+    {
+      "path": "scripts/offline/jacob-source-admission.test.cjs",
+      "mode": "100644",
+      "bytes": 8207,
+      "sha256": "14fdfde4c078082221e64bfac47a6e69716251709b35ce36ce7bedca4227b654"
     },
     {
       "path": "scripts/offline/launch-dashboard.sh",
