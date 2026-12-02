@@ -71,3 +71,15 @@ can supply a missing module that the self-contained operator command lacks.
 when adding shared imports, and test the actual emitted, hash-checked loader
 with `python -I` outside the checkout. Import success is not native execution
 or offline dependency-closure acceptance.
+
+Keep Jacob's active menus succinct and free of duplicate destinations. Hide CRM,
+Talent Scout and Legal AI from navigation and search, without deleting action
+pages or any engineering tools. Jacob desktop is the front end, including
+logging and evidence-collection/intelligence workflows.
+
+**Why:** The user explicitly requested this simpler operational scope while
+retaining every action page and engineering capability.
+
+**How to apply:** Filter presentation, not the raw module/release inventory or
+permissions. Keep operational status evidence-based and distinguish installed
+desktop activity from cloud-visible history.

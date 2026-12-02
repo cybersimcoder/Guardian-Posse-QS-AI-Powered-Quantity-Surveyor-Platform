@@ -352,6 +352,15 @@
       "addedAt": "2026-08-13",
       "reviewedAt": "2026-08-13",
       "expires": "2026-11-13"
+    },
+    {
+      "id": "GHSA-25mm-r35j-6hgm",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time tooling only (electron-builder); no patched version available in the dependency chain. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-01",
+      "reviewedAt": "2026-12-01",
+      "expires": "2027-03-01"
     }
   ]
 }

@@ -66,11 +66,12 @@ export class TelemetryMirror {
   }
 
   /** Explicit preparation only: refuses an occupied store; makes no network call. */
-  async initialize(): Promise<void> {
+  async initialize(start?: Partial<Counters>): Promise<void> {
     await this.serial(async () => {
       if (await this.cfg.store.read()) throw Error("Refusing to overwrite an existing mirror journal");
+      const base = { heartbeat: start?.heartbeat ?? 0, receipt: start?.receipt ?? 0 };
       const state: State = { version: 1, binding: this.binding,
-        issued: { heartbeat: 0, receipt: 0 }, accepted: { heartbeat: 0, receipt: 0 },
+        issued: { ...base }, accepted: { ...base },
         lastAcknowledgedAt: null, events: [] };
       await this.persist(state);
       this.state = state;
