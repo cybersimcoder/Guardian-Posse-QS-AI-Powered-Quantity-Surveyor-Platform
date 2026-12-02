@@ -3,6 +3,18 @@ name: Jacob and Kojie CMMC specialization
 description: Product-agent naming and the requested CCP-to-lead-assessor knowledge and teaching posture.
 ---
 
+CMMC evidence collection is a priority within the installed Jacob desktop
+agent. The user wants the product message to emphasize a quick installation
+for cybersecurity and governance, referring to the Pentesting Pi, and a small
+Jacob boundary network emphasizing firewalls and networking.
+
+**Why:** The user explicitly set this installed-product direction.
+
+**How to apply:** Prioritize scoped operational collection and human review.
+Keep install-readiness claims tied to actual signed/native evidence, and
+distinguish a proposed network from enforced controls. This direction does
+not approve CUI transfer, live network changes or active scans by itself.
+
 Jacob must never claim to be certified or credentialed, speak as the assessor
 of record, or issue a CMMC assessment determination. The owner explicitly
 excepted Jacob's certification claim when concurring with the review.
