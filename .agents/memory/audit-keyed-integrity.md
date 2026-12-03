@@ -130,3 +130,14 @@ claiming authentication. Keep preview, production and installed-desktop
 authority scopes explicit; do not distribute a cloud key in desktop/Pi packages.
 Any later move to a managed authority requires its own configuration and
 qualification rather than a silent fallback or upgrade.
+
+Different environment-specific key labels do not prove independent key material.
+Secret-presence checks can include project-shared values, so existence in both
+preview and production is not evidence of separately provisioned authorities.
+
+**Why:** Secure project provisioning made an audit secret visible to both
+environment checks even though their public signing labels were different.
+
+**How to apply:** Establish production key provenance separately and verify the
+actual deployed runtime before claiming isolation or production readiness.
+Do not infer published-process configuration from editor secret availability.
