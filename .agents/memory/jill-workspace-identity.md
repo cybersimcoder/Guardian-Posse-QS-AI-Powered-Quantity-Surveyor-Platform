@@ -26,6 +26,16 @@ an account, ownership, permission, model-admission or device-authority change.
 Do not duplicate customer records or fork engineering behavior for Jill.
 Preserve customer-approved palettes and meaningful warning/status colors.
 
+Keep the public entry simple: Jacob and Jill and their selection controls must
+be visible immediately on desktop and phone. Do not put marketing or desktop
+release explanations before the choice.
+
+**Why:** The user repeated that the landing page should be simple and show
+“choose jacob or jill in view when they land.”
+
+**How to apply:** Preserve the guarded selection/sign-in behavior; link to
+separate desktop guidance rather than expanding the welcome into a brochure.
+
 Jill's Pi reporting must show actual source and governance status, not just
 informational or synthetic panels. A heartbeat at another approved receiver
 does not establish that the current cloud or installed-Hub database has admitted
