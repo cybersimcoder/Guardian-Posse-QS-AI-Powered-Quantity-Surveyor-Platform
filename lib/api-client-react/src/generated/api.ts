@@ -241,6 +241,10 @@ import type {
   IntakeRecruitingReceivedApplication200,
   IntakeRecruitingReceivedApplicationBody,
   JacobCmmcCommand,
+  JillNetworkCatalog,
+  JillNetworkGuidanceInput,
+  JillNetworkResult,
+  JillReportingConfiguration,
   LandingTelemetry,
   LinkRecruitingHistoricalPipelineResume200,
   LinkRecruitingHistoricalPipelineResumeBody,
@@ -435,6 +439,239 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetJillReportingStatusUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/reporting-status`
+}
+
+/**
+ * @summary Approved Pi reporting origins and audit configuration, not receiver admission
+ */
+export const getJillReportingStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<JillReportingConfiguration> => {
+
+  return customFetch<JillReportingConfiguration>(getGetJillReportingStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJillReportingStatusQueryKey = () => {
+    return [
+    `/api/spiderclaw/jill/networking/reporting-status`
+    ] as const;
+    }
+
+
+export const getGetJillReportingStatusQueryOptions = <TData = Awaited<ReturnType<typeof getJillReportingStatus>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillReportingStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJillReportingStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJillReportingStatus>>> = ({ signal }) => getJillReportingStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJillReportingStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJillReportingStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getJillReportingStatus>>>
+export type GetJillReportingStatusQueryError = ErrorType<void>
+
+
+/**
+ * @summary Approved Pi reporting origins and audit configuration, not receiver admission
+ */
+
+export function useGetJillReportingStatus<TData = Awaited<ReturnType<typeof getJillReportingStatus>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillReportingStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJillReportingStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetJillNetworkCatalogUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/catalog`
+}
+
+/**
+ * @summary Reference networking guidance, never device observations
+ */
+export const getJillNetworkCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<JillNetworkCatalog> => {
+
+  return customFetch<JillNetworkCatalog>(getGetJillNetworkCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJillNetworkCatalogQueryKey = () => {
+    return [
+    `/api/spiderclaw/jill/networking/catalog`
+    ] as const;
+    }
+
+
+export const getGetJillNetworkCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJillNetworkCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJillNetworkCatalog>>> = ({ signal }) => getJillNetworkCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJillNetworkCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getJillNetworkCatalog>>>
+export type GetJillNetworkCatalogQueryError = ErrorType<void>
+
+
+/**
+ * @summary Reference networking guidance, never device observations
+ */
+
+export function useGetJillNetworkCatalog<TData = Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJillNetworkCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRequestJillNetworkGuidanceUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/guidance`
+}
+
+/**
+ * No probes, network changes, hosted inference or CUI admission. The channel audit retains hashes and metadata, not raw questions or replies; local-model service logging is configured separately. Local-model consultation requires approved non-CUI input and durable model authorization. History uses the existing principal-scoped inference-audit reader with route sc-jill/networking/.
+ * @summary Request logged advisory guidance on the installed Hub
+ */
+export const requestJillNetworkGuidance = async (jillNetworkGuidanceInput: JillNetworkGuidanceInput, options?: Parameters<typeof customFetch>[1]): Promise<JillNetworkResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<JillNetworkResult>(getRequestJillNetworkGuidanceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(jillNetworkGuidanceInput)
+  }
+);}
+
+
+
+
+
+export const getRequestJillNetworkGuidanceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, TError,RequestJillNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, TError,RequestJillNetworkGuidanceMutationVariables, TContext> => {
+
+const mutationKey = ['requestJillNetworkGuidance'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, RequestJillNetworkGuidanceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestJillNetworkGuidance(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestJillNetworkGuidanceMutationResult = NonNullable<Awaited<ReturnType<typeof requestJillNetworkGuidance>>>
+    export type RequestJillNetworkGuidanceMutationBody = BodyType<JillNetworkGuidanceInput>
+    export type RequestJillNetworkGuidanceMutationError = ErrorType<void>
+    export type RequestJillNetworkGuidanceMutationVariables = {data: BodyType<JillNetworkGuidanceInput>}
+
+    /**
+ * @summary Request logged advisory guidance on the installed Hub
+ */
+export const useRequestJillNetworkGuidance = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, TError,RequestJillNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestJillNetworkGuidance>>,
+        TError,
+        RequestJillNetworkGuidanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestJillNetworkGuidanceMutationOptions(options));
+    }
 
 export const getGetJacobCmmcWorkspaceUrl = (projectId: number,) => {
 

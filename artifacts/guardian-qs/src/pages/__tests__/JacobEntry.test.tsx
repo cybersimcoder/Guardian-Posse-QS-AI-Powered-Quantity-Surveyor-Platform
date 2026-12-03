@@ -12,6 +12,7 @@ vi.mock("@/lib/authContext", () => ({ useAuth: () => authState }));
 vi.mock("@/lib/api", () => ({ getApiBase: () => "", apiHeaders: () => ({ "Content-Type": "application/json" }) }));
 vi.mock("@/components/SiteMeta", () => ({ default: () => null }));
 vi.mock("@/components/JacobDesktopFlow", () => ({ JacobDesktopFlow: () => null }));
+vi.mock("@/components/JillSpiderclawChannel", () => ({ default: () => <div data-testid="jill-network-channel">Jill networking</div> }));
 vi.mock("@/components/NewProjectModal", () => ({ NewProjectModal: (props: any) => {
   modal.props = props;
   return props.open ? <div data-testid="new-project-dialog">New project</div> : null;
@@ -41,9 +42,23 @@ function mount(path = "/jacob") {
 }
 
 beforeEach(() => { for (const k of Object.keys(authState)) delete authState[k]; });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); window.localStorage.removeItem("gp.agent-appearance"); vi.unstubAllGlobals(); });
 
 describe("Jacob entry", () => {
+  it("shows specialized networking guidance only in Jill's appearance without changing project routes", async () => {
+    setAuth("u1"); vi.stubGlobal("fetch", vi.fn(() => json([])));
+    window.localStorage.setItem("gp.agent-appearance", "jill");
+    mount();
+    expect(screen.getByTestId("jill-network-channel")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("networking and security");
+    expect(screen.getByTestId("link-cmmc-boundary").getAttribute("href")).toBe("/cmmc-desktop-boundary");
+  });
+  it("keeps Jacob's original workspace without Jill-only networking controls", () => {
+    setAuth("u1"); vi.stubGlobal("fetch", vi.fn(() => json([])));
+    mount();
+    expect(screen.queryByTestId("jill-network-channel")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Jacob. Your engineering workspace.");
+  });
   it("hides cached project data and actions when a later access lookup fails", async () => {
     setAuth("u1");
     let denied = false;

@@ -7,6 +7,8 @@ import { SpiderclawOperatorGuide } from "@/components/SpiderclawOperatorGuide";
 import SpiderclawInferenceWorkflow from "@/components/SpiderclawInferenceWorkflow";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 import { modelDisplayName, modelFingerprintSentence } from "../../../../desktop/lsoa-agent/src-main/model-display";
+import { useAgentChoice } from "@/lib/agent-choice";
+import JillSpiderclawChannel from "@/components/JillSpiderclawChannel";
 
 const API = getApiBase();
 
@@ -776,6 +778,7 @@ const TABS: { id: Tab; label: string; badge?: string }[] = [
 ];
 
 function SpiderclawAgentHubContent() {
+  const { agent } = useAgentChoice();
   const initialTab = typeof window !== "undefined"
     ? new URLSearchParams(window.location.search).get("tab")
     : null;
@@ -801,6 +804,7 @@ function SpiderclawAgentHubContent() {
         </p>
       </div>
 
+      {agent === "jill" && <JillSpiderclawChannel runningOnHub={runningOnHub} />}
       <div className="mb-6">
         <SpiderclawInferenceWorkflow runningOnHub={runningOnHub} request={agentRequest} onOpenTab={setTab} />
       </div>

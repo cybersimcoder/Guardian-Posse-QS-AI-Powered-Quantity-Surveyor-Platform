@@ -11,6 +11,10 @@ export interface JacobWorkspaceShellProps {
   accountLabel?: string;
   onSignOut?: () => void;
   onSignIn?: () => void;
+  /** Presentation only. Does not change routes, skills or access controls. */
+  agent?: "jacob" | "jill";
+  agentArtwork?: string;
+  onAgentChange?: (agent: "jacob" | "jill") => void;
 }
 
 const ALL_AREAS: readonly JacobArea[] = [...JACOB_AREAS, ...JACOB_ENGINEERING_CATALOGUE];
@@ -29,7 +33,8 @@ function bestMatch(rawPath: string): string | null {
 }
 const slug = (href: string) => canonicalHref(href).replace(/\W+/g, "-").replace(/^-|-$/g, "") || "root";
 
-export function JacobWorkspaceShell({ children, currentPath, accountLabel, onSignOut, onSignIn }: JacobWorkspaceShellProps) {
+export function JacobWorkspaceShell({ children, currentPath, accountLabel, onSignOut, onSignIn, agent = "jacob", agentArtwork, onAgentChange }: JacobWorkspaceShellProps) {
+  const agentName = agent === "jill" ? "Jill" : "Jacob";
   const [location] = useLocation();
   const path = currentPath ?? location;
   const activeHref = bestMatch(path);
@@ -78,20 +83,22 @@ export function JacobWorkspaceShell({ children, currentPath, accountLabel, onSig
   );
 
   return (
-    <div className="jws" data-drawer={drawer ? "open" : "closed"} data-testid="jacob-shell">
+    <div className="jws" data-agent={agent} data-drawer={drawer ? "open" : "closed"} data-testid="jacob-shell">
       <a className="jws-skip" href="#jws-content">Skip to content</a>
       <header className="jws-top">
         <div className="jws-top__inner">
           <Link href="/jacob" className="jws-brand" data-testid="link-jacob-home">
-            <JacobIdentity size="2.5rem" className="jws-brand__mark" data-testid="img-jacob-identity-bar" />
-            <span><strong>Jacob</strong><small>Guardian Posse <span>Software</span></small></span>
+            {agent === "jill"
+              ? agentArtwork ? <img src={agentArtwork} alt="" aria-hidden="true" className="jws-brand__mark jws-agent-art" /> : <span aria-hidden="true">J</span>
+              : <JacobIdentity size="2.5rem" className="jws-brand__mark" data-testid="img-jacob-identity-bar" />}
+            <span><strong>{agentName}</strong><small>Guardian Posse <span>Software</span></small></span>
           </Link>
           <button ref={toggleRef} type="button" className="jws-toggle" aria-expanded={drawer} aria-controls="jws-rail"
             onClick={() => setDrawer((d) => !d)} data-testid="button-jacob-menu">
             {drawer ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             <span className="jws-sr">{drawer ? "Close navigation" : "Open navigation"}</span>
           </button>
-          <nav id="jws-rail" ref={navRef} className="jws-nav" aria-label="Jacob workspace">
+          <nav id="jws-rail" ref={navRef} className="jws-nav" aria-label={`${agentName} workspace`}>
             <button type="button" className="jws-drawer-close" data-testid="button-jacob-close-menu"
               onClick={() => { setDrawer(false); setOpen(null); toggleRef.current?.focus(); }}>
               <X size={18} aria-hidden="true" /> Close menu
@@ -120,6 +127,11 @@ export function JacobWorkspaceShell({ children, currentPath, accountLabel, onSig
               ) : linkList(area), area.id === "engineering"))}
             </ul>
             <div className="jws-identity">
+              {onAgentChange && <label className="jws-agent-picker">Agent
+                <select aria-label="Choose your agent" value={agent} onChange={(event) => onAgentChange(event.target.value === "jill" ? "jill" : "jacob")}>
+                  <option value="jacob">Jacob</option><option value="jill">Jill</option>
+                </select>
+              </label>}
               <Link href="/jacob/tools" className="jws-cta" data-testid="link-jacob-all-tools">All tools & controls</Link>
               {accountLabel && <p className="jws-account" data-testid="text-jacob-account">{accountLabel}</p>}
               {onSignOut && <button type="button" className="jws-plain" onClick={onSignOut} data-testid="button-jacob-sign-out">Sign out</button>}

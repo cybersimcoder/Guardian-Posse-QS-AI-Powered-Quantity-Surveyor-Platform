@@ -1,0 +1,40 @@
+---
+name: Jill workspace identity
+description: Jill is a purple/fuchsia agent choice with Jacob's complete skills, not a reduced-feature workspace.
+---
+
+Jill is a distinct female agent identity alongside Jacob, not a replacement.
+She must offer all of Jacob's skills with purple/violet and fuchsia styling,
+not a reduced-feature preview or a separate capability stack. Both characters
+belong on the main welcome page beneath Guardian Posse Overwatch. The caption
+is “Choose your agent,” not “Guardian Posse Cyber Pi2.”
+
+Jacob specializes in CMMC readiness; Jill specializes in networking and security.
+In Jill's workspace, emphasize Layer 2/Layer 3 networking, firewall review and
+full-platform guidance with SpiderClaw, including a clear communication/activity
+channel and useful context for Jacob's evidence collection. Represent the cloud
+guidance examples as a sandbox, separately labeling actual authenticated cloud
+reporting and observations of the installed desktop.
+
+**Why:** The user clarified that someone may prefer Jill and purple while
+retaining all of Jacob's skills, explicitly requested the chooser caption, and
+asked for Jill's networking specialization and collaboration with SpiderClaw.
+
+**How to apply:** Keep the identities visually distinct while reusing the same
+guarded workspace and tools. Agent choice is an appearance preference, never
+an account, ownership, permission, model-admission or device-authority change.
+Do not duplicate customer records or fork engineering behavior for Jill.
+Preserve customer-approved palettes and meaningful warning/status colors.
+
+Jill's Pi reporting must show actual source and governance status, not just
+informational or synthetic panels. A heartbeat at another approved receiver
+does not establish that the current cloud or installed-Hub database has admitted
+that device or received its evidence.
+
+**Why:** The operator prioritized working governance linkage and Jill recognizing
+the existing Pi reporting path across multiple owned domains.
+
+**How to apply:** Keep legacy operational presence, signed identity/freshness and
+authenticated governance as separate facts. Missing or denied account-scoped
+readback means unavailable here, not a globally offline Pi. Agent choice never
+grants cross-domain owner joins or command authority.

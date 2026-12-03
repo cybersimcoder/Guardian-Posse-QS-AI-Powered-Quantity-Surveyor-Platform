@@ -73,7 +73,9 @@ test("cloud change and rollback preserve exact key, queued bytes, chain and othe
 test("wrong identity, LAN/customer/path destinations and absent confirmation fail unchanged", async () => {
   fixture(); const raw=fs.readFileSync(config,"utf8");
   for(const target of ["http://192.168.1.20:8080","https://customer.example","https://guardianposse.com/api-server",
-    "https://guardianposse.com.untrusted.example","https://user@guardianposse.com"]) {
+    "https://guardianposse.com.untrusted.example","https://user@guardianposse.com",
+    "https://gpjacob.com.attacker.example","https://www.gpjacob.com","https://gpjacob.com:8443",
+    "http://gpjacob.com","https://gpjacob.com/api","https://gpjacob.com?receiver=other"]) {
     assert.throws(()=>plan(from,target));
   }
   assert.throws(()=>agent.reportingMigrationPlan(from,to,"other",fingerprint));
@@ -81,6 +83,25 @@ test("wrong identity, LAN/customer/path destinations and absent confirmation fai
   await assert.rejects(agent.migrateReportingOrigin(from,to,node,fingerprint,plan().configSha256,""));
   assert.equal(fs.readFileSync(config,"utf8"),raw);
   assert.deepEqual(fs.readdirSync(root).sort(),["chain.json","identity-ed25519.pem","spool"]);
+});
+test("explicit Jacob destination and rollback preserve identity, queued bytes and chain without claiming admission", async () => {
+  for (const source of [from, to]) {
+    fixture();
+    const c = JSON.parse(fs.readFileSync(config)); c.apiBaseUrl = source;
+    fs.writeFileSync(config, JSON.stringify(c), { mode: 0o600 });
+    fs.writeFileSync(path.join(root, "spool", "00000000000000000005.json"), '{"retained":"exact signed bytes"}\n', { mode: 0o600 });
+    const original = snapshot();
+    const p = plan(source, "https://gpjacob.com");
+    assert.equal(p.networkAttempted, false);
+    assert.equal(p.receiverAdmission, "NOT_VERIFIED");
+    await change(p);
+    assert.equal(JSON.parse(fs.readFileSync(config)).apiBaseUrl, "https://gpjacob.com");
+    assert.deepEqual(snapshot(), original);
+    assert.equal(agent.identityStatus().freshSignedHeartbeatAccepted, false);
+    await change(plan("https://gpjacob.com", source));
+    assert.equal(JSON.parse(fs.readFileSync(config)).apiBaseUrl, source);
+    assert.deepEqual(snapshot(), original);
+  }
 });
 test("configuration changed after planning is not overwritten", async () => {
   fixture(); const p=plan();

@@ -4,6 +4,7 @@
 - [Canonical QS source repository](canonical-qs-source-repository.md) — use the original Guardian Posse QS repository's master, not the separate production repository's main.
 - [Jacob and Kojie CMMC specialization](jacob-kojie-cmmc-specialization.md) — LSOA is Jacob; preserve collection while developing source-grounded CCP and lead-assessor support.
 - [Jacob character identity](jacob-character-identity.md) — approved full-body workwear companion replaces Jacob identity placeholders; preserve functional icons and never imply authority.
+- [Jill workspace identity](jill-workspace-identity.md) — purple/fuchsia agent choice with all Jacob skills; both characters share the welcome under Overwatch.
 - [Alderwake narrative scope](alderwake-instructional-style.md) — supplied historical answers govern; keep source tracking and preparation framing out of Ruth's story.
 - [Government cloud deployments](government-cloud-deployments-index.md) — Google target and pilot budget, Azure CUI scope, and PostgreSQL host configuration lessons.
 - [Capability marketing scope](capability-marketing-scope.md) — market custom application development and calculators, not project controls services.
@@ -109,7 +110,7 @@
 - [KojieHub Pi role identity](kojiehub-two-pi-identity.md) — preserve Sovereign Pi 1 and HaK5 Pi 2; intended SpiderClaw Pi 3 needs separate identity and enforcement acceptance.
 - [GP_RTOS commercial boundary](gp-rtos-commercial-product-boundary.md) — approved product ladder and pricing; current release is POSIX proof, while native appliance evidence remains proposed.
 - [Canonical product catalogue](canonical-product-catalogue.md) — `/products` is authoritative; Grid menus are operational, excluding Products/ROI while retaining their pages and logic.
-- [Public domain identity](public-domain-identity.md) — guardianposse.com stays visible; preserve auth, APIs and other domains without an unrelated canonical migration.
+- [Guardian Posse and Jacob domains](public-domain-identity.md) — guardianposse.com is the company domain; gpjacob.com is Jacob production; approved Pi origins do not share identity or custody.
 - [AI Governor execution boundary](ai-governor-execution-boundary.md) — exact actions use project locks, revocable authority, one-time leases, and transaction-bound receipts; v1 adapters have no external side effects.
 - [Math and intelligence decision layers](math-intelligence-product-requirement.md) — preserve actual decision-path use; menu presence is not integration evidence.
 - [GP_RTOS Mac SDK observation](gp-rtos-mac-sdk-observation.md) — explicit macOS SDK selection made the on-Mac hosted harness run; five roundtrips are not production acceptance.

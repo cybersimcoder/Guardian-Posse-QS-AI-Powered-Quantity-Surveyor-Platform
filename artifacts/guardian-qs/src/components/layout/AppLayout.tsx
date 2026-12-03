@@ -7,6 +7,8 @@ import { useSharedJacobClerk, useSharedJacobClerkKey } from "@workspace/jacob-sh
 import { JacobEngineeringLocale } from "@workspace/jacob-kojie-tools/locale";
 import { jacobReturnPath } from "@/lib/jacob-navigation";
 import { useAuth } from "@/lib/authContext";
+import { useAgentChoice } from "@/lib/agent-choice";
+import jillArtwork from "@/assets/jill-companion.webp";
 import "@/pages/JacobEntry.css";
 import { VoiceChatWidget } from "@/components/VoiceChatWidget";
 import { VerificationBar } from "@/components/VerificationBar";
@@ -22,6 +24,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const search = useSearch();
   const reduce = useReducedMotion();
   const auth = useAuth();
+  const { agent, name, chooseAgent, error: agentError } = useAgentChoice();
   const sharedClerk = useSharedJacobClerk();
   const sharedClerkKey = useSharedJacobClerkKey();
   const identityKey = auth.isLoaded
@@ -47,14 +50,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <JacobHostProvider clerkProvided={sharedClerk} clerkPublishableKey={sharedClerkKey} identityKey={identityKey}>
     <div className={`qs-forest-shell ${isPcmNuclearRoute(location) ? "gp-pcm-theme gp-pcm-calculators " : ""}bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary`}>
       <JacobWorkspaceShell currentPath={location} accountLabel={accountLabel}
+        agent={agent} agentArtwork={jillArtwork} onAgentChange={chooseAgent}
         onSignOut={auth.isSignedIn ? auth.signOut : undefined}
         onSignIn={!auth.isSignedIn ? auth.requestSignIn : undefined}>
         {location !== "/" && location !== "/jacob" && <VerificationBar />}
         <main ref={mainRef} className="flex-1 overflow-y-auto p-4 md:p-8 relative">
+          {agentError && <p role="status" className="mb-3 rounded border p-3">{agentError}</p>}
           {location !== "/jacob" && location !== "/" && (
             <div className="relative z-10 mb-3 flex justify-start">
               <Link href={jacobReturnPath(location, search)} className="jx-return" data-testid="link-return-jacob">
-                <ArrowLeft className="w-3 h-3" aria-hidden="true" /> Jacob
+                <ArrowLeft className="w-3 h-3" aria-hidden="true" /> {name}
               </Link>
             </div>
           )}

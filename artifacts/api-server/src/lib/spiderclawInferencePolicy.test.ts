@@ -25,6 +25,14 @@ describe("bounded SpiderClaw provider policy", () => {
     await expect(authorizeSpiderclawInference({ ...input, provider: "configured-hosted" })).rejects.toMatchObject({ status: 403 });
     expect(append).not.toHaveBeenCalled();
   });
+  it("bounds Jill's actual model consultation without granting network execution", async () => {
+    const jill = { ...input, route: "sc-jill/network-guide" as const };
+    await expect(authorizeSpiderclawInference(jill)).resolves.toMatch(/:authorization$/);
+    await expect(authorizeSpiderclawInference({ ...jill, provider: "configured-hosted" })).rejects.toMatchObject({ status: 403 });
+    await expect(authorizeSpiderclawInference({ ...jill, requestBody: JSON.stringify({
+      model: "synthetic", max_tokens: 601, messages: [{ role: "user", content: "synthetic" }],
+    }) })).rejects.toMatchObject({ status: 400 });
+  });
   it("enforces token bounds, request size and valid request bytes", async () => {
     await expect(authorizeSpiderclawInference({ ...input, requestBody: JSON.stringify({ model: "x", messages: [{}], max_tokens: 801 }) })).rejects.toMatchObject({ status: 400 });
     await expect(authorizeSpiderclawInference({ ...input, requestBody: "x".repeat(262145) })).rejects.toMatchObject({ status: 413 });

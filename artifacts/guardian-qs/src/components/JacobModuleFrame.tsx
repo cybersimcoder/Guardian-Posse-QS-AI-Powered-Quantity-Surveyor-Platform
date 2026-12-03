@@ -3,6 +3,8 @@ import { useLocation } from "wouter";
 import { JacobHostProvider, JacobWorkspaceShell, useJacobDocumentModule } from "@workspace/jacob-shell";
 import { JACOB_MODULES, type JacobModuleId } from "@workspace/jacob-shell/areas";
 import { useAuth } from "@/lib/authContext";
+import { useAgentChoice } from "@/lib/agent-choice";
+import jillArtwork from "@/assets/jill-companion.webp";
 
 const modules: Record<JacobModuleId, ReturnType<typeof lazy<ComponentType>>> = {
   "ai-governance-evidence": lazy(() => import("@workspace/jacob-ai-governance-evidence/app")),
@@ -35,6 +37,7 @@ class ModuleErrorBoundary extends Component<{ children: ReactNode }, { error: st
 }
 
 export function JacobModuleFrame({ moduleId, clerkProvided, clerkPublishableKey }: { moduleId: JacobModuleId; clerkProvided: boolean; clerkPublishableKey?: string }) {
+  const { agent, chooseAgent, error: agentError } = useAgentChoice();
   const [location] = useLocation();
   const auth = useAuth();
   const identityKey = auth.isLoaded
@@ -44,11 +47,13 @@ export function JacobModuleFrame({ moduleId, clerkProvided, clerkPublishableKey 
   const Module = modules[moduleId];
   return <JacobHostProvider clerkProvided={clerkProvided} clerkPublishableKey={clerkPublishableKey} identityKey={identityKey}>
     <JacobWorkspaceShell currentPath={location} accountLabel={auth.userEmail}
+      agent={agent} agentArtwork={jillArtwork} onAgentChange={chooseAgent}
       onSignOut={auth.isSignedIn ? auth.signOut : undefined}
       onSignIn={!auth.isSignedIn ? auth.requestSignIn : undefined}>
       <section className={`flex-1 overflow-auto ${["guardianposse-grid", "kojie-tools"].includes(moduleId) ? "gp-pcm-theme" : ""}`}
         aria-label={JACOB_MODULES.find(module => module.id === moduleId)?.title}
         data-jacob-module={moduleId} data-testid={`jacob-module-${moduleId}`}>
+        {agentError && <p role="status" className="m-3 rounded border p-3">{agentError}</p>}
         <ModuleErrorBoundary key={`${moduleId}:${identityKey ?? "loading"}`}>
           <Suspense fallback={<p role="status" className="p-6">Opening your tool…</p>}>
             <Module />

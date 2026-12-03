@@ -6087,3 +6087,17 @@ mtime_ms = 1796000208296
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/cf7626dc-d67c-4228-a809-58ded015b3dd/569b9988-b982-4d2f-ab46-d0c5fa6c86d7"
 storage_version_token = "1796000514608644"
 content_type = "text/html"
+
+[[outputs]]
+id = "6xpDuao_TVqsZsrX0sJ5f"
+uri = "file://artifacts/mockup-sandbox/public/images/jill-workspace/jill-companion.webp"
+type = "image"
+title = "Jill — Guardian Posse companion"
+description = "Jill’s character for her separate landing page and workspace, in violet-and-fuchsia workwear."
+logical_id = "aca53d32-0c4b-4bbb-ba2c-551035e3ba11"
+content_hash = "sha256:59e0e8a38217b1754b6652171455ba76c6715bcfa445a6923f01ab0f418a0841"
+size = 42936
+mtime_ms = 1796253354565
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/aca53d32-0c4b-4bbb-ba2c-551035e3ba11/9a03c425-8eaf-49fe-9ef1-0e1b3b61b197"
+storage_version_token = "1796253786942696"
+content_type = "image/webp"

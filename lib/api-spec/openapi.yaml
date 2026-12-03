@@ -48,6 +48,64 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /spiderclaw/jill/networking/reporting-status:
+    get:
+      operationId: getJillReportingStatus
+      tags: [cyber-overwatch]
+      security: [{ BearerAuth: [] }]
+      summary: Approved Pi reporting origins and audit configuration, not receiver admission
+      responses:
+        "200":
+          description: Safe configuration metadata; no keys, device claims or historical re-signing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JillReportingConfiguration'
+        "401":
+          description: Verified API-session principal required
+  /spiderclaw/jill/networking/catalog:
+    get:
+      operationId: getJillNetworkCatalog
+      tags: [cyber-overwatch]
+      security: [{ BearerAuth: [] }]
+      summary: Reference networking guidance, never device observations
+      responses:
+        "200":
+          description: Bounded reference plans for Jill and SpiderClaw
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JillNetworkCatalog'
+        "401":
+          description: Verified API-session principal required
+  /spiderclaw/jill/networking/guidance:
+    post:
+      operationId: requestJillNetworkGuidance
+      tags: [cyber-overwatch]
+      security: [{ BearerAuth: [] }]
+      summary: Request logged advisory guidance on the installed Hub
+      description: No probes, network changes, hosted inference or CUI admission. The channel audit retains hashes and metadata, not raw questions or replies; local-model service logging is configured separately. Local-model consultation requires approved non-CUI input and durable model authorization. History uses the existing principal-scoped inference-audit reader with route sc-jill/networking/.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JillNetworkGuidanceInput'
+      responses:
+        "200":
+          description: Completed guidance with a retained audit reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JillNetworkResult'
+        "400":
+          description: Invalid topic, mode or non-CUI consent
+        "401":
+          description: Verified API-session principal required
+        "403":
+          description: Provider policy denied; no hosted fallback
+        "503":
+          description: Installed Hub, local model, authorization or audit storage unavailable
   /jacob-cmmc/projects/{projectId}:
     $ref: './jacob-cmmc.yaml#/paths/workspace'
   /spiderclaw/overwatch/latest-hub-check:
@@ -7275,6 +7333,85 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    JillReportingConfiguration:
+      type: object
+      required: [capturedAt, source, approvedOrigins, jacobProductionOrigin, audit, receiverAdmission]
+      properties:
+        capturedAt: { type: string }
+        source: { type: string, const: current-api-configuration }
+        approvedOrigins: { type: array, items: { type: string } }
+        jacobProductionOrigin: { type: string }
+        receiverAdmission: { type: string, const: NOT_VERIFIED }
+        audit:
+          type: object
+          required: [authority, configured, qualification, historicalUnsignedRewritten]
+          properties:
+            authority: { type: string }
+            configured: { type: boolean }
+            qualification: { type: string, const: NOT_VERIFIED }
+            historicalUnsignedRewritten: { type: boolean, const: false }
+    JillNetworkTopic:
+      type: string
+      enum: [layer2, layer3, firewall, evidence, platform]
+    JillNetworkPlan:
+      type: object
+      additionalProperties: false
+      required: [id, title, focus, steps, collect, cautions, destination]
+      properties:
+        id: { $ref: '#/components/schemas/JillNetworkTopic' }
+        title: { type: string }
+        focus: { type: string }
+        steps: { type: array, items: { type: string } }
+        collect: { type: array, items: { type: string } }
+        cautions: { type: array, items: { type: string } }
+        destination: { type: string }
+    JillNetworkCatalog:
+      type: object
+      required: [plans, deviceObserved]
+      properties:
+        plans:
+          type: array
+          items: { $ref: '#/components/schemas/JillNetworkPlan' }
+        deviceObserved: { type: boolean, const: false }
+    JillNetworkGuidanceInput:
+      type: object
+      additionalProperties: false
+      required: [topic, mode]
+      properties:
+        topic: { $ref: '#/components/schemas/JillNetworkTopic' }
+        mode: { type: string, enum: [reference, local-model] }
+        question: { type: string, minLength: 1, maxLength: 2000 }
+        approvedNonCui: { type: boolean, const: true }
+    JillNetworkEvidence:
+      type: object
+      required: [status, governance, receiverAdmission]
+      properties:
+        status: { type: string, enum: [RECORDED, UNAVAILABLE] }
+        id: { type: integer }
+        eventId: { type: string }
+        receiptHash: { type: string }
+        governance: { type: string, enum: [LINKED, UNAVAILABLE, NOT_ATTEMPTED] }
+        receiverAdmission: { type: string, const: NOT_VERIFIED }
+    JillNetworkResult:
+      type: object
+      required: [topic, answer, plan, source, model, generatedAt, deviceObserved, changesExecuted, rawContentRetained, evidence]
+      properties:
+        topic: { $ref: '#/components/schemas/JillNetworkTopic' }
+        answer: { type: string }
+        plan: { $ref: '#/components/schemas/JillNetworkPlan' }
+        source: { type: string, enum: [reference-guide, local-model, synthetic-sandbox] }
+        model: { type: [string, "null"] }
+        generatedAt: { type: string }
+        deviceObserved: { type: boolean, const: false }
+        changesExecuted: { type: boolean, const: false }
+        rawContentRetained:
+          type: boolean
+          const: false
+          description: Applies to the channel audit store, not independent local-model service logging.
+        evidence:
+          anyOf:
+            - { $ref: '#/components/schemas/JillNetworkEvidence' }
+            - { type: "null" }
     SpiderclawHubObservation:
       type: object
       additionalProperties: false

@@ -12,6 +12,10 @@ import SiteMeta from "@/components/SiteMeta";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import jacobArtwork from "@/assets/jacob-nuclear-landing.png";
+import jillArtwork from "@/assets/jill-companion.webp";
+import { useAgentChoice } from "@/lib/agent-choice";
+import { isOfflineHub } from "@/lib/hubUrl";
+import JillSpiderclawChannel from "@/components/JillSpiderclawChannel";
 import "./JacobEntry.css";
 import "./JacobCmmcBoundary.css";
 
@@ -62,6 +66,7 @@ const STEPS = [
 ];
 
 export default function JacobEntry() {
+  const { agent, name } = useAgentChoice();
   const auth = useAuth();
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
@@ -127,14 +132,16 @@ export default function JacobEntry() {
 
   return (
     <div className="jx" data-testid="page-jacob">
-      <SiteMeta title="Jacob | Engineering AI tools for the field" description="Engineering AI tools for the field. Support compliance auditing and software-driven compliance with calculations, organized evidence and human-reviewed results." path="/jacob" />
+      <SiteMeta title={`${name} | Engineering AI tools for the field`} description="Engineering AI tools for the field. Support compliance auditing and software-driven compliance with calculations, organized evidence and human-reviewed results." path="/jacob" />
       <header className="jx-hero">
-        <img className="jx-hero__art" src={jacobArtwork} alt="Jacob, the Guardian Posse workstation companion, in yellow-and-navy workwear" width={478} height={845} draggable={false} />
+        <img className="jx-hero__art" src={agent === "jill" ? jillArtwork : jacobArtwork} alt={agent === "jill" ? "Jill, the Guardian Posse workstation companion, in purple workwear" : "Jacob, the Guardian Posse workstation companion, in yellow-and-navy workwear"} width={agent === "jill" ? 1024 : 478} height={agent === "jill" ? 1024 : 845} draggable={false} />
         <div className="jx-hero__body">
           <p className="jx-eyebrow">Engineering AI tools for the field</p>
-          <h1 className="jx-title">Jacob. Your engineering workspace.</h1>
-          <p className="jx-lede">Engineering AI tools for the field. Compliance auditing and software-driven compliance, with evidence you can review. Connect your desktop, choose a project and follow the steps.</p>
-          <ol className="jx-steps" aria-label="Jacob workflow">
+          <h1 className="jx-title">{name}. Your {agent === "jill" ? "networking and security" : "engineering"} workspace.</h1>
+          <p className="jx-lede">{agent === "jill"
+            ? "Layer 2 and Layer 3 networking, firewall review and platform guidance with SpiderClaw. Help organize source-bound evidence for Jacob’s CMMC readiness work, with the same full toolset and human review."
+            : "Engineering AI tools for the field. Compliance auditing and software-driven compliance, with evidence you can review. Connect your desktop, choose a project and follow the steps."}</p>
+          <ol className="jx-steps" aria-label={`${name} workflow`}>
             {STEPS.map((s, i) => (
               <li key={s.href}>
                 <a href={s.href}><span>{String(i + 1).padStart(2, "0")}</span>{s.label}</a>
@@ -143,6 +150,8 @@ export default function JacobEntry() {
           </ol>
         </div>
       </header>
+
+      {agent === "jill" && <JillSpiderclawChannel runningOnHub={isOfflineHub()} />}
 
       <Link href={selectedId ? `/cmmc-desktop-boundary?project=${selectedId}` : "/cmmc-desktop-boundary"} className="jx-cmmc-cta" data-testid="link-cmmc-boundary">
         <span><strong>CMMC desktop boundary</strong> · propose scope, collect approved non-CUI inputs, review.</span>
@@ -158,7 +167,7 @@ export default function JacobEntry() {
           <Lock className="jx-ico" aria-hidden="true" />
           <div>
             <h2>Sign in to see your projects</h2>
-            <p>Jacob only lists projects the server confirms for your account. Nothing is shown or remembered before that.</p>
+            <p>{name} only lists projects the server confirms for your account. Nothing is shown or remembered before that.</p>
             <button type="button" className="jx-btn jx-btn--primary" onClick={() => auth.requestSignIn?.()} disabled={!auth.requestSignIn} data-testid="button-jacob-signin">Sign in <ArrowRight size={15} aria-hidden="true" /></button>
           </div>
         </section>

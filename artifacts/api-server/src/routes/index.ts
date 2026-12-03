@@ -1248,6 +1248,7 @@ import scContextMeterRouter from "./sc-context-meter.js";
 import scAgentEquipmentRouter from "./sc-agent-equipment.js";
 import scDailyBriefingRouter from "./sc-daily-briefing.js";
 import scInferenceAuditRouter from "./sc-inference-audit.js";
+import scJillNetworkingRouter from "./sc-jill-networking.js";
 router.use("/spiderclaw", scRagRouter);
 router.use("/spiderclaw", scShootoutRouter);
 router.use("/spiderclaw", scJobsRouter);
@@ -1257,6 +1258,7 @@ router.use("/spiderclaw", scContextMeterRouter);
 router.use("/spiderclaw", scAgentEquipmentRouter);
 router.use("/spiderclaw", scDailyBriefingRouter);
 router.use("/spiderclaw", scInferenceAuditRouter);
+router.use("/spiderclaw", scJillNetworkingRouter);
 // FAM-GOA UX: CMMC L1 Coach (17/17 control coverage)
 import scCmmcCoachRouter from "./sc-cmmc-coach.js";
 router.use("/spiderclaw", scCmmcCoachRouter);

@@ -15,6 +15,32 @@
   background: var(--jws-base); color: var(--jws-ink);
 }
 .jws-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.jws-agent-art { width: 2.5rem; height: 2.5rem; object-fit: contain; }
+.jws-agent-picker { display: grid; gap: 2px; color: var(--jws-soft); font-size: 12px; }
+.jws-agent-picker select { min-height: 36px; border: 1px solid var(--jws-line); border-radius: 7px; padding: 3px 7px; background: var(--jws-panel); color: var(--jws-ink); font: inherit; font-size: 14px; }
+.jws-agent-picker select:focus-visible { outline: 2px solid var(--jws-focus); outline-offset: 2px; }
+/* Scope appearance to the workspace, not customer brands or semantic status colors. */
+.jws[data-agent="jill"] {
+  --gp-forest-base: 274 35% 10%;
+  --gp-forest-panel: 275 30% 15%;
+  --gp-forest-border: 280 26% 38%;
+  --jws-gold: #f2a4eb;
+  --gp-forest-mint: 290 70% 80%;
+  --jws-nav: #25152f;
+  --jws-nav-ink: #fff1ff;
+  --jws-ink: #fff1ff;
+  --jws-soft: #e3cce9;
+  --jws-focus: #f5a4ec;
+  --background: 274 35% 10%;
+  --foreground: 290 60% 97%;
+  --card: 275 30% 15%;
+  --card-foreground: 290 60% 97%;
+  --primary: 310 84% 80%;
+  --primary-foreground: 274 35% 10%;
+  --muted: 275 24% 20%;
+  --muted-foreground: 285 30% 82%;
+  --border: 280 26% 38%;
+}
 .jws-skip { position: absolute; left: .5rem; top: -3rem; z-index: 100; background: var(--jws-gold); color: var(--jws-base); padding: .4rem .8rem; border-radius: .4rem; font-weight: 700; }
 .jws-skip:focus { top: .5rem; }
 

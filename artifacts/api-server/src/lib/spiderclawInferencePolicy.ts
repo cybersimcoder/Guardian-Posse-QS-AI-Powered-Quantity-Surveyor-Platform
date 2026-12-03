@@ -8,6 +8,7 @@ const RULES = {
   "sc-relay-chat/send": { tokens: 600, hosted: false },
   "sc-command/propose": { tokens: 150, hosted: false },
   "sc-daily-briefing": { tokens: 800, hosted: false },
+  "sc-jill/network-guide": { tokens: 600, hosted: false },
 } as const;
 export type GovernedInferenceRoute = keyof typeof RULES;
 

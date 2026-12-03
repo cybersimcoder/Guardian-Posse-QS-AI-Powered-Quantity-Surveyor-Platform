@@ -49,3 +49,17 @@ Verification: isolated TypeScript passed, and browser checks at widths 320,
 local explanatory interactions, and no fetch/XHR or write requests. All four
 earlier current/proposed routes still render. These checks qualify the design
 previews only, not any installed Hub, model, device, or release.
+
+## Jill workspace welcome
+
+`jill-workspace/Current` extracts the existing Jacob welcome as a preserved
+reference. `jill-workspace/Jill` is a separate violet/fuchsia companion concept,
+with the unchanged Guardian Posse eagle and Overwatch above Jill. Its Log in
+button opens a local explanatory dialog; it does not authenticate or connect
+to any account, project, model or device. Jacob's live entry is unchanged.
+
+The proposed Jill artwork is an optimized WebP in the sandbox's public images.
+The full-resolution generation intermediate stays under ignored
+`generated-artifacts/jill-workspace/`, outside release exports and Git.
+Desktop and phone layouts were visually checked, and the isolated TypeScript
+check passed. This does not establish a running Jill inference agent.

@@ -2,7 +2,7 @@
 import { pathToFileURL } from "node:url";
 
 export const CLOUD_ORIGINS = [
-  "https://guardianposse.com", "https://kojie.works", "https://kojieai.com",
+  "https://guardianposse.com", "https://gpjacob.com", "https://kojie.works", "https://kojieai.com",
 ];
 const CHECKS = [
   ["/api/healthz", 200],

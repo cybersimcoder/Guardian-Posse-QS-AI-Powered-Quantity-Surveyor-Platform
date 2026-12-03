@@ -5,6 +5,117 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type JillReportingConfigurationAudit = {
+  authority: string;
+  configured: boolean;
+  qualification: 'NOT_VERIFIED';
+  historicalUnsignedRewritten: false;
+};
+
+export interface JillReportingConfiguration {
+  capturedAt: string;
+  source: 'current-api-configuration';
+  approvedOrigins: string[];
+  jacobProductionOrigin: string;
+  receiverAdmission: 'NOT_VERIFIED';
+  audit: JillReportingConfigurationAudit;
+}
+
+export type JillNetworkTopic = typeof JillNetworkTopic[keyof typeof JillNetworkTopic];
+
+
+export const JillNetworkTopic = {
+  layer2: 'layer2',
+  layer3: 'layer3',
+  firewall: 'firewall',
+  evidence: 'evidence',
+  platform: 'platform',
+} as const;
+
+export interface JillNetworkPlan {
+  id: JillNetworkTopic;
+  title: string;
+  focus: string;
+  steps: string[];
+  collect: string[];
+  cautions: string[];
+  destination: string;
+}
+
+export interface JillNetworkCatalog {
+  plans: JillNetworkPlan[];
+  deviceObserved: false;
+}
+
+export type JillNetworkGuidanceInputMode = typeof JillNetworkGuidanceInputMode[keyof typeof JillNetworkGuidanceInputMode];
+
+
+export const JillNetworkGuidanceInputMode = {
+  reference: 'reference',
+  'local-model': 'local-model',
+} as const;
+
+export interface JillNetworkGuidanceInput {
+  topic: JillNetworkTopic;
+  mode: JillNetworkGuidanceInputMode;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  question?: string;
+  approvedNonCui?: true;
+}
+
+export type JillNetworkEvidenceStatus = typeof JillNetworkEvidenceStatus[keyof typeof JillNetworkEvidenceStatus];
+
+
+export const JillNetworkEvidenceStatus = {
+  RECORDED: 'RECORDED',
+  UNAVAILABLE: 'UNAVAILABLE',
+} as const;
+
+export type JillNetworkEvidenceGovernance = typeof JillNetworkEvidenceGovernance[keyof typeof JillNetworkEvidenceGovernance];
+
+
+export const JillNetworkEvidenceGovernance = {
+  LINKED: 'LINKED',
+  UNAVAILABLE: 'UNAVAILABLE',
+  NOT_ATTEMPTED: 'NOT_ATTEMPTED',
+} as const;
+
+export interface JillNetworkEvidence {
+  status: JillNetworkEvidenceStatus;
+  id?: number;
+  eventId?: string;
+  receiptHash?: string;
+  governance: JillNetworkEvidenceGovernance;
+  receiverAdmission: 'NOT_VERIFIED';
+}
+
+export type JillNetworkResultSource = typeof JillNetworkResultSource[keyof typeof JillNetworkResultSource];
+
+
+export const JillNetworkResultSource = {
+  'reference-guide': 'reference-guide',
+  'local-model': 'local-model',
+  'synthetic-sandbox': 'synthetic-sandbox',
+} as const;
+
+export interface JillNetworkResult {
+  topic: JillNetworkTopic;
+  answer: string;
+  plan: JillNetworkPlan;
+  source: JillNetworkResultSource;
+  /** @nullable */
+  model: string | null;
+  generatedAt: string;
+  deviceObserved: false;
+  changesExecuted: false;
+  /** Applies to the channel audit store, not independent local-model service logging. */
+  rawContentRetained: false;
+  evidence: JillNetworkEvidence | null;
+}
+
 export type SpiderclawHubObservationObservationStatus = typeof SpiderclawHubObservationObservationStatus[keyof typeof SpiderclawHubObservationObservationStatus];
 
 

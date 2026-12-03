@@ -1029,7 +1029,7 @@ export function prepareIdentity() {
 }
 /** Read-only operator view. Does not generate a key, enroll, or contact the API. */
 const CLOUD_REPORTING_ORIGINS = new Set([
-  "https://guardianposse.com", "https://kojie.works", "https://kojieai.com",
+  "https://guardianposse.com", "https://gpjacob.com", "https://kojie.works", "https://kojieai.com",
 ]);
 
 /** Read-only and deliberately separate from enrollment/identity preparation. */
@@ -1045,9 +1045,8 @@ export function reportingMigrationPlan(from, to, expectedNodeId, expectedFingerp
         !url.username && !url.password && !url.search && !url.hash;
     } catch { return false; }
   };
-  if (!cloudRoot(from) || !cloudRoot(to) || from === to ||
-      ![from.replace(/\/$/, ""), to.replace(/\/$/, "")].includes("https://guardianposse.com")) {
-    throw new Error("only an explicit Guardian Posse cloud-alias migration or rollback is supported; local/custom upstreams are unchanged");
+  if (!cloudRoot(from) || !cloudRoot(to) || new URL(from).origin === new URL(to).origin) {
+    throw new Error("only an explicit approved reporting-origin migration or rollback is supported; local/custom upstreams are unchanged");
   }
   if (c.apiBaseUrl !== from || c.nodeId !== expectedNodeId || c.enrolled !== true ||
       c.keyId !== `${c.nodeId}-ed25519`) throw new Error("retained enrollment or source destination mismatch");

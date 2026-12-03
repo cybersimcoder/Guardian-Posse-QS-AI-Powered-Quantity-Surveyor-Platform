@@ -18,3 +18,16 @@ wrapper, before child processes start. Keep preparation locking, readiness
 rechecks and failure propagation. Verify both reader-before-writer and
 writer-before-reader ordering. Do not repin historical recovery authority or
 weaken integrity checks to make concurrent validation pass.
+
+## Keep small checks separate from release preparation
+
+Do not use the build-evidence preparer merely to lock a small declaration check.
+
+**Why:** Preparation can rebuild multiple applications and regenerate published
+reference assets before running the requested command. A short typecheck timeout
+can therefore interrupt an unrelated build instead of measuring the typecheck.
+
+**How to apply:** Use the validation budget for focused UI tests. For a
+declaration-only check, acquire the existing build-output lock without invoking
+release preparation. Reserve full preparation for checks that actually consume
+the prepared artifacts, and allow its complete build time.

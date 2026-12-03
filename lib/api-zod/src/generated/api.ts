@@ -9,6 +9,85 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Approved Pi reporting origins and audit configuration, not receiver admission
+ */
+export const GetJillReportingStatusResponse = zod.object({
+  "capturedAt": zod.string(),
+  "source": zod.literal("current-api-configuration"),
+  "approvedOrigins": zod.array(zod.string()),
+  "jacobProductionOrigin": zod.string(),
+  "receiverAdmission": zod.literal("NOT_VERIFIED"),
+  "audit": zod.object({
+  "authority": zod.string(),
+  "configured": zod.boolean(),
+  "qualification": zod.literal("NOT_VERIFIED"),
+  "historicalUnsignedRewritten": zod.literal(false)
+})
+})
+
+
+/**
+ * @summary Reference networking guidance, never device observations
+ */
+export const GetJillNetworkCatalogResponse = zod.object({
+  "plans": zod.array(zod.object({
+  "id": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "title": zod.string(),
+  "focus": zod.string(),
+  "steps": zod.array(zod.string()),
+  "collect": zod.array(zod.string()),
+  "cautions": zod.array(zod.string()),
+  "destination": zod.string()
+})),
+  "deviceObserved": zod.literal(false)
+})
+
+
+/**
+ * No probes, network changes, hosted inference or CUI admission. The channel audit retains hashes and metadata, not raw questions or replies; local-model service logging is configured separately. Local-model consultation requires approved non-CUI input and durable model authorization. History uses the existing principal-scoped inference-audit reader with route sc-jill/networking/.
+ * @summary Request logged advisory guidance on the installed Hub
+ */
+export const requestJillNetworkGuidanceBodyQuestionMax = 2000;
+
+
+
+export const RequestJillNetworkGuidanceBody = zod.object({
+  "topic": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "mode": zod.enum(['reference', 'local-model']),
+  "question": zod.string().min(1).max(requestJillNetworkGuidanceBodyQuestionMax).optional(),
+  "approvedNonCui": zod.literal(true).optional()
+})
+
+export const RequestJillNetworkGuidanceResponse = zod.object({
+  "topic": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "answer": zod.string(),
+  "plan": zod.object({
+  "id": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "title": zod.string(),
+  "focus": zod.string(),
+  "steps": zod.array(zod.string()),
+  "collect": zod.array(zod.string()),
+  "cautions": zod.array(zod.string()),
+  "destination": zod.string()
+}),
+  "source": zod.enum(['reference-guide', 'local-model', 'synthetic-sandbox']),
+  "model": zod.string().nullable(),
+  "generatedAt": zod.string(),
+  "deviceObserved": zod.literal(false),
+  "changesExecuted": zod.literal(false),
+  "rawContentRetained": zod.literal(false).describe('Applies to the channel audit store, not independent local-model service logging.'),
+  "evidence": zod.union([zod.object({
+  "status": zod.enum(['RECORDED', 'UNAVAILABLE']),
+  "id": zod.int().optional(),
+  "eventId": zod.string().optional(),
+  "receiptHash": zod.string().optional(),
+  "governance": zod.enum(['LINKED', 'UNAVAILABLE', 'NOT_ATTEMPTED']),
+  "receiverAdmission": zod.literal("NOT_VERIFIED")
+}),zod.null()])
+})
+
+
+/**
  * @summary Read private non-CUI boundary proposals and collection history
  */
 export const getJacobCmmcWorkspacePathProjectIdMax = 2147483647;

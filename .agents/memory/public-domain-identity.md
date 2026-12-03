@@ -37,7 +37,8 @@ files or development rendering. Preserve the fallback for real workspace and
 authentication routes, and recheck the published host separately.
 
 Guardian Posse's primary domain is **guardianposse.com**, not kojieai.com or
-kojie.works; this intended identity includes Pi cloud reporting.
+kojie.works; this intended company identity includes Pi cloud reporting but is
+not the exclusive receiver for separately identified products.
 
 **Why:** The operator explicitly identified the primary-domain mismatch after
 personally confirming working Pi reporting at kojie.works.
@@ -90,3 +91,20 @@ the main Guardian Posse domain or move its identity store.
 **How to apply:** Clarify the subdomain's purpose before proposing routing,
 authentication or hosting changes. Treat reported creation separately from
 public DNS resolution, HTTPS qualification and application admission.
+
+Jacob's unified workspace has its own production domain, **gpjacob.com**.
+The operator wants approved reporting domains across Governance WhiteLabel, the
+Hub and offline Jacob, rather than forcing every product through the company
+site's canonical hostname.
+
+**Why:** The operator explicitly identified gpjacob.com as this application's
+production domain while asking to retain working Pi reporting and make its
+governance linkage visible to Jill.
+
+**How to apply:** Preserve an explicitly selected Jacob receiver instead of
+normalizing it back to the company domain. An approved origin never establishes
+shared enrollment, identity, signing authority or custody across independent
+databases. Keep receipt chains receiver-scoped; do not broadcast one retained
+sequence to multiple receivers. Separately qualify admission and owner readback
+before any installed Pi cutover. This product-domain decision does not migrate
+the company website, Clerk authority or other products' canonical identities.
