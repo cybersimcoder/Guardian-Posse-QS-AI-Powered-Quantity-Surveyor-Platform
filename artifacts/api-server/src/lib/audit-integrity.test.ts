@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   signAuditRecord,
   verifyAuditRecord,
@@ -13,6 +13,21 @@ import { sigGenerateKeyPair, toHex } from "./pqcCrypto.js";
 const KEY = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
 // Pin the envelope identity so the MAC is reproducible across calls.
 const ENV = { nonce: "11111111-1111-4111-8111-111111111111", signedAt: "2026-06-04T00:00:00.000Z" };
+
+// Undefined explicit keys mean "use the configured authority", not "unsigned".
+// Keep all tests independent of an operator's real signing configuration and
+// restore it even when an assertion throws. Never disable the running API key.
+beforeEach(() => {
+  vi.stubEnv("AUDIT_KEY_AUTHORITY", "local");
+  vi.stubEnv("AUDIT_SIGNING_KEY", "");
+  vi.stubEnv("AUDIT_SIGNING_KEY_ID", "env");
+  vi.stubEnv("AUDIT_SIGNING_KEY_RING", "[]");
+  vi.stubEnv("AUDIT_HMAC_ALG", "sha384");
+  for (const name of ["AUDIT_PQC_SECRET_KEY", "AUDIT_PQC_PUBLIC_KEY", "AUDIT_PQC_KEY_ID", "AUDIT_REQUIRE_PQC"]) {
+    vi.stubEnv(name, undefined);
+  }
+});
+afterEach(() => vi.unstubAllEnvs());
 
 function record(overrides: Partial<SignableAuditRecord> = {}): SignableAuditRecord {
   return {
@@ -36,7 +51,7 @@ function record(overrides: Partial<SignableAuditRecord> = {}): SignableAuditReco
   };
 }
 
-describe("audit-integrity — HMAC-SHA256 authenticated origin", () => {
+describe("audit-integrity — HMAC authenticated origin", () => {
   it("is deterministic for the same record, key, and envelope identity (known-answer)", async () => {
     const a = await signAuditRecord(record(), KEY, ENV);
     const b = await signAuditRecord(record(), KEY, ENV);
@@ -74,6 +89,16 @@ describe("audit-integrity — HMAC-SHA256 authenticated origin", () => {
     const integrity = await signAuditRecord(record(), KEY);
     const result = await verifyAuditRecord(record(), integrity, KEY);
     expect(result).toEqual({ keyed: true, valid: true, reason: "authenticated" });
+  });
+
+  it("uses an explicitly configured synthetic authority when no key argument is supplied", async () => {
+    vi.stubEnv("AUDIT_SIGNING_KEY", KEY);
+    vi.stubEnv("AUDIT_SIGNING_KEY_ID", "synthetic-configured-key");
+    const integrity = await signAuditRecord(record());
+    expect(integrity).toMatchObject({ keyed: true, keyId: "synthetic-configured-key", alg: "HMAC-SHA384" });
+    expect(await verifyAuditRecord(record(), integrity)).toMatchObject({ keyed: true, valid: true });
+    vi.stubEnv("AUDIT_SIGNING_KEY", "different-public-synthetic-key");
+    expect(await verifyAuditRecord(record(), integrity)).toMatchObject({ keyed: true, valid: false });
   });
 
   it("excludes its own integrity envelope from the MAC (symmetric verify)", async () => {
@@ -175,12 +200,6 @@ describe("audit-integrity — HMAC-SHA256 authenticated origin", () => {
 });
 
 describe("audit-integrity — hash-agile CNSA 2.0 upgrade (AUDIT_HMAC_ALG)", () => {
-  const prevAlg = process.env.AUDIT_HMAC_ALG;
-  afterEach(() => {
-    if (prevAlg === undefined) delete process.env.AUDIT_HMAC_ALG;
-    else process.env.AUDIT_HMAC_ALG = prevAlg;
-  });
-
   it("signs at SHA-384 by default (CNSA 2.0 is now the system default)", async () => {
     delete process.env.AUDIT_HMAC_ALG;
     const integrity = await signAuditRecord(record(), KEY, ENV);
@@ -218,17 +237,15 @@ describe("audit-integrity — hash-agile CNSA 2.0 upgrade (AUDIT_HMAC_ALG)", () 
   });
 
   it("a mixed-algorithm chain (legacy sha256 head, sha384 tail) verifies end to end via verifyAuditChain", async () => {
-    const prevKey = process.env.AUDIT_SIGNING_KEY;
-    const prevKeyId = process.env.AUDIT_SIGNING_KEY_ID;
-    try {
       // verifyAuditChain calls verifyAuditRecord without an explicit key, so
       // it resolves the signing key via env — same as production.
       process.env.AUDIT_SIGNING_KEY = KEY;
       process.env.AUDIT_SIGNING_KEY_ID = "env";
 
-      delete process.env.AUDIT_HMAC_ALG;
+      process.env.AUDIT_HMAC_ALG = "sha256";
       const rec0 = record({ eventType: "compliance:part.delete_forced" });
       const integrity0 = await signAuditRecord(rec0, KEY, { ...ENV, prevMac: GENESIS_PREV_MAC });
+      expect(integrity0.alg).toBe("HMAC-SHA256");
 
       process.env.AUDIT_HMAC_ALG = "sha384";
       const rec1 = record({ eventType: "compliance:part.restore" });
@@ -237,6 +254,7 @@ describe("audit-integrity — hash-agile CNSA 2.0 upgrade (AUDIT_HMAC_ALG)", () 
         signedAt: "2026-06-04T00:01:00.000Z",
         prevMac: integrity0.mac!,
       });
+      expect(integrity1.alg).toBe("HMAC-SHA384");
 
       const chain = await verifyAuditChain([
         { id: 1, record: rec0, integrity: integrity0 },
@@ -244,20 +262,10 @@ describe("audit-integrity — hash-agile CNSA 2.0 upgrade (AUDIT_HMAC_ALG)", () 
       ]);
       expect(chain.valid).toBe(true);
       expect(chain.count).toBe(2);
-    } finally {
-      if (prevKey === undefined) delete process.env.AUDIT_SIGNING_KEY;
-      else process.env.AUDIT_SIGNING_KEY = prevKey;
-      if (prevKeyId === undefined) delete process.env.AUDIT_SIGNING_KEY_ID;
-      else process.env.AUDIT_SIGNING_KEY_ID = prevKeyId;
-    }
   });
 });
 
 describe("audit-integrity — local key-ring rotation", () => {
-  const prevKey = process.env.AUDIT_SIGNING_KEY;
-  const prevKeyId = process.env.AUDIT_SIGNING_KEY_ID;
-  const prevRing = process.env.AUDIT_SIGNING_KEY_RING;
-
   it("parses a well-formed key ring", () => {
     const ring = parseKeyRing('[{"keyId":"2026-q1","key":"aaa"},{"keyId":"2026-q2","key":"bbb"}]');
     expect(ring.get("2026-q1")).toBe("aaa");
@@ -288,12 +296,6 @@ describe("audit-integrity — local key-ring rotation", () => {
     const result = await verifyAuditRecord(rec, integrity);
     expect(result).toEqual({ keyed: true, valid: true, reason: "authenticated" });
 
-    if (prevKey === undefined) delete process.env.AUDIT_SIGNING_KEY;
-    else process.env.AUDIT_SIGNING_KEY = prevKey;
-    if (prevKeyId === undefined) delete process.env.AUDIT_SIGNING_KEY_ID;
-    else process.env.AUDIT_SIGNING_KEY_ID = prevKeyId;
-    if (prevRing === undefined) delete process.env.AUDIT_SIGNING_KEY_RING;
-    else process.env.AUDIT_SIGNING_KEY_RING = prevRing;
   });
 
   it("still fails a record whose keyId is not the current key and not in the ring", async () => {
@@ -311,12 +313,6 @@ describe("audit-integrity — local key-ring rotation", () => {
     expect(result.valid).toBe(false);
     expect(result.reason).toMatch(/cannot verify/);
 
-    if (prevKey === undefined) delete process.env.AUDIT_SIGNING_KEY;
-    else process.env.AUDIT_SIGNING_KEY = prevKey;
-    if (prevKeyId === undefined) delete process.env.AUDIT_SIGNING_KEY_ID;
-    else process.env.AUDIT_SIGNING_KEY_ID = prevKeyId;
-    if (prevRing === undefined) delete process.env.AUDIT_SIGNING_KEY_RING;
-    else process.env.AUDIT_SIGNING_KEY_RING = prevRing;
   });
 });
 
@@ -327,14 +323,6 @@ describe("audit-integrity — additive ML-DSA-65 (post-quantum) overlay", () => 
     "AUDIT_PQC_KEY_ID",
     "AUDIT_REQUIRE_PQC",
   ] as const;
-  const snap = Object.fromEntries(PQC_ENV_KEYS.map((k) => [k, process.env[k]]));
-  afterEach(() => {
-    for (const k of PQC_ENV_KEYS) {
-      if (snap[k] === undefined) delete process.env[k];
-      else process.env[k] = snap[k];
-    }
-  });
-
   it("carries no pqc field when the overlay is not configured", async () => {
     for (const k of PQC_ENV_KEYS) delete process.env[k];
     const integrity = await signAuditRecord(record(), KEY, ENV);
@@ -378,12 +366,9 @@ describe("audit-integrity — additive ML-DSA-65 (post-quantum) overlay", () => 
 
   it("fails before returning an unsigned envelope when PQC is required and classical signing is unavailable", async () => {
     for (const k of PQC_ENV_KEYS) delete process.env[k];
-    const previousSigningKey = process.env.AUDIT_SIGNING_KEY;
     delete process.env.AUDIT_SIGNING_KEY;
     process.env.AUDIT_REQUIRE_PQC = "1";
     await expect(signAuditRecord(record())).rejects.toThrow(/hybrid audit signing/);
-    if (previousSigningKey === undefined) delete process.env.AUDIT_SIGNING_KEY;
-    else process.env.AUDIT_SIGNING_KEY = previousSigningKey;
   });
 
   it("fails when classical signing works but required PQC signing is unavailable", async () => {

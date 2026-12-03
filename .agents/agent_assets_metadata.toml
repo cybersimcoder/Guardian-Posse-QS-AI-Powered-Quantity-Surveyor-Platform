@@ -6101,3 +6101,17 @@ mtime_ms = 1796253354565
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/aca53d32-0c4b-4bbb-ba2c-551035e3ba11/9a03c425-8eaf-49fe-9ef1-0e1b3b61b197"
 storage_version_token = "1796253786942696"
 content_type = "image/webp"
+
+[[outputs]]
+id = "LATIHuFDtRReb9ea-focd"
+uri = "file://docs/customer-trial/meeting-brief.html"
+type = "html"
+title = "Updated Mac networking meeting brief"
+description = "Final source and unsigned build checks passed; includes 104 focused checks, demo plan, trial handoff and native-release boundaries. Authenticated rehearsal remains pending test-only access approval."
+logical_id = "77faf1ed-fe8b-4c79-ab6d-17fcccc6d05a"
+content_hash = "sha256:c213d58d0a85efabb8916df04d313d2377c115dda073152d37c2b0e8078f522b"
+size = 15424
+mtime_ms = 1796330487920
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/77faf1ed-fe8b-4c79-ab6d-17fcccc6d05a/97bb04fa-95c5-45f6-af7d-993428a88fd9"
+storage_version_token = "1796330497360348"
+content_type = "text/html"

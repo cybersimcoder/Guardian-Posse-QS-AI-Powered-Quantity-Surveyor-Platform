@@ -10,9 +10,10 @@ beforeEach(() => { chooseAgent("jacob"); localStorage.clear(); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); chooseAgent("jacob"); localStorage.clear(); });
 
 describe("public Jacob welcome", () => {
-  it("offers both agents below Overwatch with the same protected login destination", () => {
+  it("leads with the approved purpose and offers both agents with the same protected login destination", () => {
     render(<JacobWelcome loginHref="/sign-in?next=%2Fjacob" />);
-    expect(screen.getByRole("heading", { name: "Jacob", level: 1 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Turn complex work into clear, traceable workflows", level: 1 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Jacob", level: 2 })).toBeTruthy();
     expect(screen.getByAltText("Jacob character")).toBeTruthy();
     expect(screen.getByAltText("Jill character")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Jill", level: 2 })).toBeTruthy();
@@ -21,15 +22,36 @@ describe("public Jacob welcome", () => {
     expect(screen.queryByText("Guardian Posse Cyber Pi2")).toBeNull();
     expect(screen.getByAltText("Guardian Posse eagle emblem")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "OVERWATCH", level: 2 })).toBeTruthy();
-    expect(screen.getByText("Choose your agent")).toBeTruthy();
-    expect(screen.getAllByRole("link")).toHaveLength(2);
-    for (const name of ["Choose Jacob", "Choose Jill"]) {
+    for (const name of ["Choose Jacob", "Choose Jill", "Try in browser", "Log in", "Log in to evaluate"]) {
       expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/sign-in?next=%2Fjacob");
+    }
+    expect(screen.getByRole("link", { name: "Desktop options" }).getAttribute("href")).toBe("#desktop");
+    expect(screen.getByRole("link", { name: "Review desktop status and scripts" }).getAttribute("href")).toBe("/lsoa-desktop-agent/");
+    expect(screen.getByRole("link", { name: "operator manual" }).getAttribute("href")).toBe("/full-hub-install");
+    expect(screen.getByRole("link", { name: "Request an assisted preview" }).getAttribute("href")).toMatch(/^mailto:kojie@guardianposse\.com\?/);
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.getAttribute("href")).not.toMatch(/localhost|replit\.dev|\.(sh|ps1|dmg|exe|pkg)$/);
     }
     expect(document.title).toBe("Jacob");
     const overwatch = screen.getByRole("region", { name: "Guardian Posse Overwatch" });
     expect(overwatch.compareDocumentPosition(screen.getByRole("region", { name: "Jacob workspace" }))
       & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("states desktop release status truthfully without promising installs or free access", () => {
+    render(<JacobWelcome loginHref="/sign-in?next=%2Fjacob" />);
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("approved account");
+    expect(text).toContain("Candidate · not yet released");
+    expect(text).toContain("do not install or start the Jacob app");
+    expect(text).toContain("is not qualified");
+    expect(text).toContain("Humans keep authority");
+    expect(text).not.toMatch(/free trial|instant access|certified|CUI|notarized and released/i);
+    expect(localStorage.getItem(AGENT_CHOICE_KEY)).toBeNull();
+    document.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    fireEvent.click(screen.getByRole("link", { name: "Try in browser" }));
+    // Try in browser respects the current preference rather than choosing one.
+    expect(localStorage.getItem(AGENT_CHOICE_KEY)).toBeNull();
   });
 
   it("retains the supplied deployment prefix on the login destination", () => {
@@ -38,6 +60,10 @@ describe("public Jacob welcome", () => {
       expect(screen.getByRole("link", { name }).getAttribute("href"))
         .toBe("/guardian-qs/sign-in?next=%2Fjacob");
     }
+    expect(screen.getByRole("link", { name: "Try in browser" }).getAttribute("href")).toBe("/guardian-qs/sign-in?next=%2Fjacob");
+    expect(screen.getByRole("link", { name: "Review desktop status and scripts" }).getAttribute("href")).toBe("/guardian-qs/lsoa-desktop-agent/");
+    expect(screen.getByRole("link", { name: "operator manual" }).getAttribute("href")).toBe("/guardian-qs/full-hub-install");
+    expect(screen.getByRole("link", { name: "Terms & privacy" }).getAttribute("href")).toBe("/guardian-qs/legal");
   });
 
   it("remembers Jill before handing off to the existing login", () => {

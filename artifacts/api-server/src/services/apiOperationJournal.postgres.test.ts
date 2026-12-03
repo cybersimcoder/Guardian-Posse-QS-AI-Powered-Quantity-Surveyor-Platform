@@ -21,6 +21,7 @@ import { beginApiOperation, retainApiOperation, deliverApiOperation, replayApiOp
 import { readAuditCollectionHealth } from "./auditCollectionHealth.js";
 import { ensureAuditEvidenceSchema } from "./auditEvidenceSchema.js";
 import { verifyStoredAur } from "./aurVerification.js";
+import { verifyAuditRecord } from "../lib/audit-integrity.js";
 
 const enabled = process.env.EPHEMERAL_DATABASE_TESTS === "1";
 let created = false;
@@ -43,6 +44,14 @@ describe.runIf(enabled)("durable API journal in a verified disposable PostgreSQL
     await ensureAuditEvidenceSchema();
   });
   beforeEach(async () => {
+    vi.stubEnv("AUDIT_KEY_AUTHORITY", "local");
+    vi.stubEnv("AUDIT_SIGNING_KEY", "");
+    vi.stubEnv("AUDIT_SIGNING_KEY_ID", "journal-audit-fixture");
+    vi.stubEnv("AUDIT_SIGNING_KEY_RING", "[]");
+    vi.stubEnv("AUDIT_HMAC_ALG", "sha384");
+    for (const name of ["AUDIT_PQC_SECRET_KEY", "AUDIT_PQC_PUBLIC_KEY", "AUDIT_PQC_KEY_ID", "AUDIT_REQUIRE_PQC"]) {
+      vi.stubEnv(name, undefined);
+    }
     vi.stubEnv("COMPLIANCE_RECEIPT_KEY", "public-synthetic-journal-fixture-key-".repeat(2));
     vi.stubEnv("COMPLIANCE_RECEIPT_KEY_ID", "journal-fixture");
     vi.stubEnv("COMPLIANCE_RECEIPT_KEY_RING", "[]");
@@ -61,7 +70,8 @@ describe.runIf(enabled)("durable API journal in a verified disposable PostgreSQL
       .toEqual([{ completion: null, terminal_at: null }]);
     expect((await pool.query("SELECT * FROM qs_audit_logs")).rows).toHaveLength(0);
   });
-  it("commits the log, bound keyed receipt and delivery marker atomically", async () => {
+  it.each([false, true])("commits the log, bound keyed receipt and delivery marker atomically with audit signing=%s", async keyed => {
+    if (keyed) vi.stubEnv("AUDIT_SIGNING_KEY", "public-synthetic-journal-audit-key-".repeat(2));
     const before = readAuditCollectionHealth();
     const input = fixture(); await beginApiOperation(input); await retainApiOperation(input);
     expect(await deliverApiOperation(input.requestId)).toBe(true);
@@ -69,9 +79,17 @@ describe.runIf(enabled)("durable API journal in a verified disposable PostgreSQL
     expect(row.delivered_at).toBeInstanceOf(Date); expect(row.audit_event_id).toBeGreaterThan(0);
     expect(JSON.stringify(row)).not.toContain("not-retained");
     expect(await verifyStoredAur()).toMatchObject({ errors: [], apiBindingsChecked: 1, verifiedCount: 1 });
+    const [log] = (await pool.query("SELECT * FROM qs_audit_logs")).rows;
+    const record = { eventType: log.event_type, userEmail: log.user_email, ipAddress: log.ip_address,
+      method: log.method, path: log.path, statusCode: log.status_code, metadata: log.metadata };
+    expect(log.metadata.integrity).toMatchObject({ keyed, alg: keyed ? "HMAC-SHA384" : "none" });
+    expect(await verifyAuditRecord(record, log.metadata.integrity)).toMatchObject({ keyed, valid: keyed });
+    if (keyed) {
+      expect((await verifyAuditRecord({ ...record, statusCode: 500 }, log.metadata.integrity)).valid).toBe(false);
+    }
     const after = readAuditCollectionHealth();
     expect(after.committed - before.committed).toBe(1);
-    expect(after.unsigned - before.unsigned).toBe(1);
+    expect(after.unsigned - before.unsigned).toBe(keyed ? 0 : 1);
     expect(after.unsignedReceipts - before.unsignedReceipts).toBe(0);
   });
   it("binds an interruption to a partial receipt, never an invented 200 or 499", async () => {

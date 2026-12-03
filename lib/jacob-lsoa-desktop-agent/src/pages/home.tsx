@@ -5,8 +5,8 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { SpiderClawNetworkingDownload } from '@/components/spiderclaw-networking-download';
 import { JacobCharacter } from '../../../../lib/brand-tokens/src/JacobCharacter';
+import { workspaceHref } from '../lib/workspace-href';
 
-const API_PATH = '/api';
 const panel = 'rounded-xl border border-white/10 bg-white/[0.03] p-5';
 const section = 'mx-auto max-w-5xl px-6 py-14 md:px-10';
 const eyebrow = 'mb-3 font-mono text-xs tracking-widest text-emerald-300';
@@ -44,6 +44,7 @@ const targets = [
 ];
 
 export default function Home() {
+  const API_PATH = workspaceHref('/api');
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [sending, setSending] = useState(false);
@@ -79,6 +80,9 @@ export default function Home() {
       <div className="mx-auto grid max-w-5xl items-center gap-10 px-6 py-16 md:grid-cols-[1fr_auto] md:px-10 md:py-20">
       <div>
         <p className={eyebrow}>GUARDIAN POSSE · LOCAL SOVEREIGN OPERATOR AGENT</p>
+        <p className="mb-5 rounded-lg border border-amber-300/35 bg-amber-300/10 px-4 py-3 text-sm text-amber-100" data-testid="desktop-release-status">
+          Release candidate · Signed full-app download is not available here. Mac preview requests are assisted; prerequisite scripts below are not the desktop app.
+        </p>
         <h1 className="mb-6 text-5xl font-bold tracking-tight md:text-7xl">
           Meet Jacob.<br /><span className="text-emerald-400">Your Sovereign Desktop Agent.</span>
         </h1>
@@ -90,9 +94,9 @@ export default function Home() {
           <Button asChild className="bg-emerald-400 font-semibold text-black hover:bg-emerald-300">
             <a href="#install">View desktop install steps <ArrowRight className="ml-2 size-4" /></a>
           </Button>
-          <a href="/sovereign-desktop-agent" className="text-sm text-emerald-200 underline underline-offset-4">Product architecture</a>
-          <a href="/lsoa-dashboard" className="text-sm text-emerald-200 underline underline-offset-4">Guardian Hub</a>
-          <a href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}console`} data-testid="link-console" className="text-sm text-emerald-200 underline underline-offset-4">Web planning console</a>
+          <a href={workspaceHref('/sovereign-desktop-agent')} className="text-sm text-emerald-200 underline underline-offset-4">Product architecture</a>
+          <a href={workspaceHref('/lsoa-dashboard')} className="text-sm text-emerald-200 underline underline-offset-4">Guardian Hub</a>
+          <a href={workspaceHref('/lsoa-desktop-agent/console')} data-testid="link-console" className="text-sm text-emerald-200 underline underline-offset-4">Web planning console</a>
         </nav>
       </div>
       <figure className="mx-auto flex flex-col items-center md:mx-0">
@@ -141,8 +145,8 @@ export default function Home() {
 
     <section id="download" className={section} aria-labelledby="download-heading">
       <p className={eyebrow}>ENVIRONMENT PREPARATION</p>
-      <h2 id="download-heading" className="mb-3 text-3xl font-bold">Choose your agent and platform</h2>
-      <p className="mb-6 text-white/70">Review scripts before running them. The Jacob bootstrap prepares model and configuration prerequisites; it does not install or start the native app.</p>
+      <h2 id="download-heading" className="mb-3 text-3xl font-bold">Optional prerequisite scripts</h2>
+      <p className="mb-6 text-white/70">These scripts are not the Jacob app. Review them before running. The Jacob bootstrap prepares model and configuration prerequisites; it does not install or start the native app. No qualified signed full-app build is offered here: Apple Silicon macOS is a candidate pending exact-build runtime checks, Developer ID notarization and clean-target acceptance, and Windows remains unqualified. For an assisted Mac preview, contact <a className="underline" href="mailto:kojie@guardianposse.com">kojie@guardianposse.com</a>. Installing a full Hub? Follow the <a className="underline" href={workspaceHref('/full-hub-install')}>operator manual</a>.</p>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <article id="public-release" className={panel}>
           <h3 id="jacob-download-title" className="mb-3 text-xl font-semibold">Jacob · public bootstrap only</h3>
@@ -169,7 +173,7 @@ export default function Home() {
     </section>
 
     <footer className="border-t border-white/10 p-6 text-center text-sm text-white/65">
-      Guardian Posse · Jacob <span aria-hidden="true">·</span> <a className="underline" href="/products">Product catalogue</a> <span aria-hidden="true">·</span>{' '}
+      Guardian Posse · Jacob <span aria-hidden="true">·</span> <a className="underline" href={workspaceHref('/products')}>Product catalogue</a> <span aria-hidden="true">·</span>{' '}
       <a className="underline" href="mailto:kojie@guardianposse.com">Contact Guardian Posse</a>
     </footer>
   </div>;
