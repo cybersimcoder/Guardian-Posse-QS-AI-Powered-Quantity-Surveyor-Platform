@@ -12,8 +12,8 @@ so after-the-fact alteration of a signed record fails verification.
 security-significant fields PLUS the envelope's own identity (keyId, per-record
 nonce, signedAt). If those envelope fields are excluded from the MAC, an attacker
 with store-write access can flip `alg`/`keyId` (or swap nonce) and still verify
-"authentic." The verifier must also validate the envelope (alg === expected,
-mac matches `^[0-9a-f]{64}$`, nonce/signedAt present) BEFORE recomputing.
+"authentic." The verifier must also validate the envelope (recognized algorithm,
+matching versioned MAC format, nonce/signedAt present) BEFORE recomputing.
 **Why:** code review caught both holes (envelope-field tamper + missing
 structural validation) in round 1.
 

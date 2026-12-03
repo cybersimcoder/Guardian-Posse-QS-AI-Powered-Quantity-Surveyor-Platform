@@ -31,7 +31,7 @@ describe("authenticated Pi enrollment kit", () => {
     // are not enrollment targets. Keep the complete URL inventory explicit.
     expect(new Set([...kit.matchAll(/https?:\/\/[^ "'$]+/g)].map(match => match[0])))
       .toEqual(new Set(["http://127.0.0.1:8765/", "http://loopback.invalid",
-        "https://guardianposse.com", "https://kojie.works", "https://kojieai.com"]));
+        "https://guardianposse.com", "https://gpjacob.com", "https://kojie.works", "https://kojieai.com"]));
     expect(kit).not.toContain("platform-signed");
     expect(crypto.createHash("sha256").update(Buffer.from(kit)).digest("hex")).toMatch(/^[a-f0-9]{64}$/);
   });
