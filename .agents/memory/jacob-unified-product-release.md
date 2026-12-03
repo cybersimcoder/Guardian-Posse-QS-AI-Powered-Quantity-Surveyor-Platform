@@ -9,6 +9,21 @@ The desktop installation must contain the whole unified Jacob application with
 the native Jacob agent, preserving the existing Hub connection—not merely a
 standalone companion or links to separate applications.
 
+Preserve the user's requested v1.1 changes in the next desktop rebuild even
+if its version becomes v1.2. The user specifically recalled automatic
+SpiderClaw credential setup for each user, available through Jacob's menu,
+and wants the existing native LSOA-to-Hub experience extended to SpiderClaw
+and Jacob's CMMC evidence workflow.
+
+**Why:** The user explicitly said those changes are still needed before the
+rebuild; a version-number change must not drop them.
+
+**How to apply:** Reconcile the requested behavior with current source and
+verify ordinary-user onboarding rather than treating an admin-only pairing
+endpoint or an installer token as proof of end-to-end automation. Preserve
+the working desktop connection while evaluating optional VPN reachability
+separately from pairing, evidence permission and CUI admission.
+
 The user wants Jacob in both cloud and on-premises installations to organize
 complex issues into simple, automatable workflows, with a signed application as
 an explicit delivery goal.
