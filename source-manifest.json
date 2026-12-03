@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "998595c4db4eee0c7632945a219438a86d8cb46c",
+  "workspaceCommit": "b17ce39fa4329bd601c0a57891b252cc96dc9cae",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "f2757ac2a59f1950d64879e4e156b846ba93f46dc80197cbc0dac8d906383031",
+  "inventorySha256": "655bfaeb8c684b258dba986432271b7f77674c5ac0e908141cc89a6399ee23d5",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -52061,8 +52061,8 @@
     {
       "path": "scripts/offline/lib/mac-prerequisites.sh",
       "mode": "100644",
-      "bytes": 8121,
-      "sha256": "97fd84ee31d6942a58b959d27fa208764c686eacc19e222fcc6682d54858bcb2"
+      "bytes": 8624,
+      "sha256": "7150c94461c4159b3ce99fde1f0d88b9ce088a8c838d211f49017205f58e3e01"
     },
     {
       "path": "scripts/offline/lib/network-address.sh",
@@ -54485,8 +54485,8 @@
     {
       "path": "scripts/offline/test-mac-prerequisites.cjs",
       "mode": "100644",
-      "bytes": 6584,
-      "sha256": "c4cb21d46e664dc12921bd92e59206a2f752dcffc6f5d4a47979803403590a1e"
+      "bytes": 6942,
+      "sha256": "ef509cd106e45270039844f620b0cd222bc0b079cde0c3f08c0c16225d66e1f1"
     },
     {
       "path": "scripts/offline/test-mac-protected-hub-config-target-readonly.cjs",
