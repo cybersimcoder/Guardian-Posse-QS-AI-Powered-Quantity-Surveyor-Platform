@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const auth = { userId: "user-a", userEmail: "a@example.com" };
+const auth = { userId: "user-a", userEmail: "a@example.com", isLoaded: true, isSignedIn: true, apiSessionStatus: "ready" };
 vi.mock("@/lib/authContext", () => ({ useAuth: () => auth }));
 vi.mock("@/lib/api", () => ({ getApiBase: () => "", apiHeaders: () => ({ "Content-Type": "application/json", Authorization: "Bearer t" }) }));
 

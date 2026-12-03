@@ -3,7 +3,7 @@ import { pool } from "@workspace/db";
 import { canonicalEvidenceJson } from "./evidencePackageIntegrity.js";
 import { appendChainedAudit } from "../lib/audit-chain.js";
 import { captureAuditSources, auditOwnerScope, AUDIT_ARCHIVE_LIMITATIONS } from "./auditEvidenceSources.js";
-import { auditArchiveMode, auditArchiveDestination, storeAuditArchiveFile, readAuditArchiveFile, AuditArchiveError,
+import { auditArchiveMode, auditArchiveTargetMode, auditArchiveDestination, storeAuditArchiveFile, readAuditArchiveFile, AuditArchiveError,
   type AuditArchiveMode } from "./auditEvidenceFileStore.js";
 export { AuditArchiveError };
 
@@ -32,10 +32,20 @@ function publicRecord(row: ArchiveRow) {
     storageMode: row.storage_mode, sourceCount: row.source_count, status: row.status, auditEventRecorded: Number.isSafeInteger(row.audit_event_id) };
 }
 export async function auditEvidenceOverview(owner: string) {
-  const email = ownerEmail(owner), mode = auditArchiveMode(), capturedAt = new Date().toISOString();
+  const email = ownerEmail(owner), mode = auditArchiveTargetMode(), capturedAt = new Date().toISOString();
+  // Missing archive configuration must not hide independently readable DB sources.
+  // Actual archive writes still call auditArchiveMode and fail closed.
+  let archiveConfigured = false;
+  try { auditArchiveMode(); archiveConfigured = true; } catch { /* report a gap, never substitute storage */ }
   const sources = await captureAuditSources(email, capturedAt);
   return { scope: "authenticated-account" as const, storageMode: mode, archiveDestination: auditArchiveDestination(mode),
-    capturedAt, sources: sources.map(({ records: _records, ...source }) => source), limitations: AUDIT_ARCHIVE_LIMITATIONS };
+    capturedAt, sources: [{
+      id: "archive-storage", label: "Archive destination configuration", destination: auditArchiveDestination(mode),
+      status: archiveConfigured ? "available" as const : "unavailable" as const, count: null, truncated: false,
+      limitation: archiveConfigured
+        ? "Destination configuration is present. This is not a storage write/readback or retention acceptance check."
+        : "Archive destination configuration is unavailable or not permitted on this host. Snapshot creation is blocked; no alternate storage was selected.",
+    }, ...sources.map(({ records: _records, ...source }) => source)], limitations: AUDIT_ARCHIVE_LIMITATIONS };
 }
 export async function listAuditArchives(owner: string) {
   await ensureAuditArchiveTable();

@@ -10,8 +10,12 @@ export class AuditArchiveError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 const storage = new ObjectStorageService();
+/** Intended destination only; never authorizes a write or claims storage is ready. */
+export function auditArchiveTargetMode(): AuditArchiveMode {
+  return process.env.GP_AUTH_MODE?.trim() === "local" ? "hub-local" : "hosted-private";
+}
 export function auditArchiveMode(): AuditArchiveMode {
-  if (process.env.GP_AUTH_MODE?.trim() === "local") {
+  if (auditArchiveTargetMode() === "hub-local") {
     if (process.env.REPLIT_DEPLOYMENT === "1") throw new AuditArchiveError(503, "Local audit archives are not permitted on a hosted deployment.");
     return "hub-local";
   }
