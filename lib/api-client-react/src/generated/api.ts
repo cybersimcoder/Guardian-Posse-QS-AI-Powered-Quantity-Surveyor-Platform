@@ -342,6 +342,8 @@ import type {
   PocketConfirmation,
   PocketLinkInput,
   PocketPreviewResult,
+  PrivateMeetingCommand,
+  PrivateMeetingResult,
   ProgressClaim,
   Project,
   ProjectStats,
@@ -671,6 +673,86 @@ export const useRequestJillNetworkGuidance = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getRequestJillNetworkGuidanceMutationOptions(options));
+    }
+
+export const getCommandPrivateMeetingUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/private-meetings`
+}
+
+/**
+ * Cloud Clerk identity only. Active workspace members; no local or admin override. Process-local 30-minute rooms fail closed on restart. Tickets expire in 30 seconds and may be consumed once.
+ * @summary Non-CUI private meeting membership and single-use admission
+ */
+export const commandPrivateMeeting = async (slug: string,
+    privateMeetingCommand: PrivateMeetingCommand, options?: Parameters<typeof customFetch>[1]): Promise<PrivateMeetingResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<PrivateMeetingResult>(getCommandPrivateMeetingUrl(slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(privateMeetingCommand)
+  }
+);}
+
+
+
+
+
+export const getCommandPrivateMeetingMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandPrivateMeeting>>, TError,CommandPrivateMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof commandPrivateMeeting>>, TError,CommandPrivateMeetingMutationVariables, TContext> => {
+
+const mutationKey = ['commandPrivateMeeting'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof commandPrivateMeeting>>, CommandPrivateMeetingMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  commandPrivateMeeting(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommandPrivateMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof commandPrivateMeeting>>>
+    export type CommandPrivateMeetingMutationBody = BodyType<PrivateMeetingCommand>
+    export type CommandPrivateMeetingMutationError = ErrorType<void>
+    export type CommandPrivateMeetingMutationVariables = {slug: string;data: BodyType<PrivateMeetingCommand>}
+
+    /**
+ * @summary Non-CUI private meeting membership and single-use admission
+ */
+export const useCommandPrivateMeeting = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandPrivateMeeting>>, TError,CommandPrivateMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof commandPrivateMeeting>>,
+        TError,
+        CommandPrivateMeetingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommandPrivateMeetingMutationOptions(options));
     }
 
 export const getGetJacobCmmcWorkspaceUrl = (projectId: number,) => {

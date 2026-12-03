@@ -106,6 +106,32 @@ paths:
           description: Provider policy denied; no hosted fallback
         "503":
           description: Installed Hub, local model, authorization or audit storage unavailable
+  /white-label-customers/{slug}/private-meetings:
+    post:
+      operationId: commandPrivateMeeting
+      summary: Non-CUI private meeting membership and single-use admission
+      description: Cloud Clerk identity only. Active workspace members; no local or admin override. Process-local 30-minute rooms fail closed on restart. Tickets expire in 30 seconds and may be consumed once.
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrivateMeetingCommand' }
+      responses:
+        '200':
+          description: Authorized result; never CUI permission
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrivateMeetingResult' }
+        '400': { description: Invalid input }
+        '401': { description: Cloud identity required }
+        '403': { description: Membership or participant approval denied }
+        '429': { description: Capacity or rate limit }
+        '503': { description: Membership verification unavailable }
   /jacob-cmmc/projects/{projectId}:
     $ref: './jacob-cmmc.yaml#/paths/workspace'
   /spiderclaw/overwatch/latest-hub-check:
@@ -7412,6 +7438,60 @@ components:
           anyOf:
             - { $ref: '#/components/schemas/JillNetworkEvidence' }
             - { type: "null" }
+    PrivateMeetingCommand:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [action]
+          properties:
+            action: { type: string, enum: [members] }
+        - type: object
+          additionalProperties: false
+          required: [action, peerMemberId, nonCuiConfirmed]
+          properties:
+            action: { type: string, enum: [create] }
+            peerMemberId: { type: integer, minimum: 1 }
+            nonCuiConfirmed: { type: boolean, enum: [true] }
+        - type: object
+          additionalProperties: false
+          required: [action, roomId]
+          properties:
+            action: { type: string, enum: [inspect, admit, revoke] }
+            roomId: { type: string, pattern: '^private-[0-9a-f-]{36}$' }
+    PrivateMeetingParticipant:
+      type: object
+      required: [memberId, email]
+      properties:
+        memberId: { type: integer }
+        email: { type: string }
+    PrivateMeetingResult:
+      oneOf:
+        - type: object
+          required: [members]
+          properties:
+            members:
+              type: array
+              items: { $ref: '#/components/schemas/PrivateMeetingParticipant' }
+        - type: object
+          required: [roomId, workspace, expiresAt, canRevoke, cuiAllowed, participants]
+          properties:
+            roomId: { type: string }
+            workspace: { type: string }
+            expiresAt: { type: number }
+            canRevoke: { type: boolean }
+            cuiAllowed: { type: boolean, enum: [false] }
+            participants:
+              type: array
+              items: { $ref: '#/components/schemas/PrivateMeetingParticipant' }
+        - type: object
+          required: [ticket, expiresAt]
+          properties:
+            ticket: { type: string }
+            expiresAt: { type: number }
+        - type: object
+          required: [revoked]
+          properties:
+            revoked: { type: boolean, enum: [true] }
     SpiderclawHubObservation:
       type: object
       additionalProperties: false

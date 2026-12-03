@@ -4,6 +4,8 @@ import { Video, ArrowRight, Copy, Download, ExternalLink, MessageSquare, X, Mail
 import { openWithBundle, buildInviteBundle } from "@/lib/messengerBridge";
 import { newMeetingCode, parseMeetingCode, meetingJoinLink, meetingLocalPath, meetingCalendar } from "./meetingFlow";
 import { MeetingShell } from "./MeetingShell";
+import { CloudMeetingBoundary, CreatePrivateMeeting } from "./PrivateMeetingControls";
+import { meetingWorkspace } from "./privateMeetingApi";
 
 type Msg = { kind: "status" | "error"; title: string; body: string } | null;
 
@@ -20,6 +22,7 @@ export default function SecureMeetLanding() {
 
   const [joinCode, setJoinCode] = useState("");
   const [joinError, setJoinError] = useState("");
+  const [showPrivate, setShowPrivate] = useState(false);
   const [attendeeInput, setAttendeeInput] = useState("");
   const [attendees, setAttendees] = useState<string[]>([]);
   const [msg, setMsg] = useState<Msg>(null);
@@ -38,7 +41,7 @@ export default function SecureMeetLanding() {
       return;
     }
     setJoinError("");
-    navigate(meetingLocalPath(parsed, "prejoin"));
+    navigate(meetingLocalPath(parsed, "prejoin", meetingWorkspace(joinCode)));
   }
 
   function addAttendee() {
@@ -94,6 +97,8 @@ export default function SecureMeetLanding() {
   return (
     <MeetingShell step="Start or join">
       <div className="jm-container">
+        <button className="jm-button" aria-expanded={showPrivate} onClick={() => setShowPrivate(!showPrivate)}>Private workspace meeting</button>
+        {showPrivate && <CloudMeetingBoundary><CreatePrivateMeeting /></CloudMeetingBoundary>}
         <section className="jm-hero">
           <div>
             <p className="jm-eyebrow">Jacob Meet</p>

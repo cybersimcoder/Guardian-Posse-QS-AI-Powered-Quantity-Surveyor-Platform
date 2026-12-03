@@ -3,8 +3,15 @@ import { useLocation, useParams } from "wouter";
 import { MeetingShell } from "./MeetingShell";
 import { meetingLocalPath, parseMeetingCode, readMeetingPreferences, saveMeetingPreferences } from "./meetingFlow";
 import { useMeetingMedia } from "./useMeetingMedia";
+import { isPrivateMeeting } from "./privateMeetingApi";
+import { CloudMeetingBoundary, PrivateMeetingAccess } from "./PrivateMeetingControls";
 
 export default function SecureMeetPreJoin() {
+  const { roomId = "" } = useParams<{ roomId: string }>();
+  return isPrivateMeeting(roomId) ? <CloudMeetingBoundary><PrivateMeetingAccess roomId={roomId}>
+    {access => <PreJoinBody key={access.identityKey} privateRoom />}</PrivateMeetingAccess></CloudMeetingBoundary> : <PreJoinBody />;
+}
+function PreJoinBody({ privateRoom = false }: { privateRoom?: boolean }) {
   const { roomId = "" } = useParams<{ roomId: string }>();
   const [, navigate] = useLocation();
   const valid = parseMeetingCode(roomId) === roomId;
@@ -53,9 +60,11 @@ export default function SecureMeetPreJoin() {
             <p className="jm-muted" role="status">{media.ready ? "Device choices ready. Join when you are ready." : "Enable your selected devices, or choose listen only."}</p>
           </section>
           <section className="jm-panel jm-form">
-            <label htmlFor="meeting-display-name">Display name</label>
+            <label htmlFor="meeting-display-name">Local display label</label>
             <input id="meeting-display-name" value={name} maxLength={80} onChange={e => setName(e.target.value)} />
-            <p className="jm-note">This is a display label, not verified identity. Anyone with this room link can join, up to two participants. Use only approved non-CUI discussion.</p>
+            <p className="jm-note">{privateRoom
+              ? "Only the two approved workspace accounts may join. This label is local only; it cannot supply signaling identity. Non-CUI only."
+              : "This is a display label, not verified identity. Anyone with this room link can join, up to two participants. Use only approved non-CUI discussion."}</p>
             <button className="jm-button jm-primary" disabled={!media.ready} onClick={join}>Join meeting</button>
             {joinError && <p role="alert" className="jm-error">{joinError}</p>}
             <p className="jm-muted">The room reconnects the selected devices after you join. If permissions change, you can retry or return here. Post-quantum media protection is not verified.</p>

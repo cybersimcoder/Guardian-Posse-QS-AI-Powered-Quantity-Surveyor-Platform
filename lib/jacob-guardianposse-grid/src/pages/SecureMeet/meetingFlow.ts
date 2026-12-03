@@ -1,4 +1,5 @@
 /** Navigation and local preferences only: none of these values grant identity or CUI authority. */
+import { isPrivateMeeting, meetingWorkspace } from "./privateMeetingApi";
 export function newMeetingCode(): string {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   // randomUUID is secure-context-only in some browsers; getRandomValues also
@@ -13,17 +14,19 @@ export function parseMeetingCode(input: string): string | null {
   if (/^https?:\/\//i.test(code)) {
     try {
       const url = new URL(code);
-      if (url.origin !== window.location.origin || url.search || url.hash) return null;
+      if (url.origin !== window.location.origin || url.hash) return null;
       const match = url.pathname.match(/\/secure-meet\/(?:prejoin|room)\/([^/]+)\/?$/);
       if (!match) return null;
       code = decodeURIComponent(match[1]);
+      if (url.search && (!isPrivateMeeting(code) || !meetingWorkspace(input) ||
+        [...url.searchParams.keys()].some(k => k !== "workspace") || url.searchParams.getAll("workspace").length !== 1)) return null;
     } catch { return null; }
   }
   return /^[a-z0-9][a-z0-9-]{6,126}[a-z0-9]$/i.test(code) ? code.toLowerCase() : null;
 }
-export function meetingLocalPath(id: string, phase: "prejoin" | "room"): string {
+export function meetingLocalPath(id: string, phase: "prejoin" | "room", workspace = meetingWorkspace()): string {
   if (parseMeetingCode(id) !== id) throw new Error("Invalid meeting code");
-  return `/secure-meet/${phase}/${id}`;
+  return `/secure-meet/${phase}/${id}${isPrivateMeeting(id) && workspace ? `?workspace=${encodeURIComponent(workspace)}` : ""}`;
 }
 export function meetingJoinLink(id: string): string {
   const marker = "/guardianposse-grid/";

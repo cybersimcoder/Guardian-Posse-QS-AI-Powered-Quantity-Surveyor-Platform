@@ -122,6 +122,10 @@ args = "release-preparation-tests"
 task = "workflow.run"
 args = "nucleus-file-workspace-db"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "private-meeting-admission"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -345,6 +349,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm run test:nucleus-file-workspace-qualification && pnpm run qualify:nucleus-file-workspace-db'"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "private-meeting-admission"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2 src/meet/meetingSignal.test.ts src/meet/privateMeeting.test.ts src/lib/websocketUpgradeRouter.test.ts src/routes/private-meetings.test.ts src/routes/secure-meet-notify.smoke.test.ts && pnpm --filter @workspace/guardianposse-grid exec vitest run --root ../../lib/jacob-guardianposse-grid --config ../../artifacts/guardianposse-grid/vitest.config.ts --maxWorkers=2 src/hooks/useMeetingSignal.test.tsx src/pages/SecureMeet/meetingFlow.test.ts src/pages/SecureMeet/useMeetingCall.test.tsx src/pages/SecureMeet/PrivateMeetingControls.test.tsx src/pages/__tests__/SecureMeet.batch.smoke.test.tsx'"
 
 [workflows.workflow.metadata]
 isValidation = true

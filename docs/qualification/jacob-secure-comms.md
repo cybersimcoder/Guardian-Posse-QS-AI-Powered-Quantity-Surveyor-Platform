@@ -28,9 +28,60 @@ a PQC media qualification or a production network qualification.
 
 ## Honesty and delivery boundaries
 
-Rooms are **non-CUI, link-access, two-person meetings**. Anyone possessing the
+Guest rooms are **non-CUI, link-access, two-person meetings**. Anyone possessing the
 link can join an available place. The frontend login does not authenticate a
 remote meeting participant or authorize tenant data.
+
+## Separately scoped private-room mode
+
+The meeting start page offers **Private workspace meeting** separately from
+guest creation. A server-verified cloud Clerk account selects an existing active
+workspace member from the workspace directory and explicitly confirms non-CUI
+discussion. Local/operator accounts, platform administrators without membership,
+email claims, room codes and invitation links do not confer private admission.
+This does not activate other workspace products, grant access to project records,
+join cloud/local ownership, or create CUI permission.
+
+The owner and one selected member are the fixed approval list. Both must retain
+their exact active workspace membership, Clerk user binding and email. Creation,
+inspection, admission and owner revocation use the private-meeting API contract
+at `POST /api/white-label-customers/:slug/private-meetings`.
+Private links carry only the room locator and workspace slug, never credentials.
+Each connection obtains a fresh random, server-issued, 30-second ticket over the
+authenticated HTTP endpoint. Only its hash is retained; it is consumed atomically
+once, for the exact room, before entry. Browser payloads cannot assign authority
+or another sender's signaling identity. A second connection for the same account
+cannot fill both approved places.
+
+Rooms have a fixed 30-minute maximum lifetime. The owner can end access for
+everyone. Revocation immediately closes connected signaling sockets in this
+process and invalidates pending tickets. Membership removal, expiry and directory
+failure also terminate access, including idle sockets: checks run every second
+with a two-second verification deadline. Private frames recheck membership before
+forwarding. The supplied browser closes its peer connection, stops screen sharing
+and stops device capture when private signaling is lost or revoked; reconnect
+requires new admission. The UI reports identity admission separately from media
+connectivity.
+
+Private leases are intentionally bounded, **process-local and ephemeral**.
+Restart loses all rooms and tickets and denies old private locators; it never
+turns them into guest rooms. This qualification does not establish distributed,
+multi-replica signaling: without an atomic shared admission store and tested
+cross-worker revocation, requests reaching another worker fail closed. These
+leases are not a durable audit ledger or signed governance receipts.
+
+WebRTC is peer-to-peer browser media, not a server-controlled media relay.
+Revocation stops access through this application; it cannot recall previously
+received media or compel independently modified clients to erase data or close
+their own peer transport. Non-CUI, no recording/transcript/email automation, no
+PQC claim, and separate cross-network/TURN qualification remain unchanged.
+
+Synthetic tests exercise two separate approved identities, unauthorized and
+cross-workspace requests, concurrent replay, wrong-room tickets, expiry, owner
+revocation, membership removal, directory outages/deadlines, private-to-guest
+downgrade rejection, account switching and browser media teardown. Identity
+resolvers and membership rows in these fixtures are synthetic, not evidence of
+live provider, native-device, distributed or production-network acceptance.
 
 Browser WebRTC connectivity is not evidence of PQC media, signed governance,
 recipient delivery, recording, transcription or CUI admission. Temporary

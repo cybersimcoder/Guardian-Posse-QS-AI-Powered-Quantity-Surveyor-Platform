@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useMeetingSignal, type SignalMessage } from "../../hooks/useMeetingSignal";
+import { useMeetingSignal, type SignalMessage, type MeetingTicketProvider } from "../../hooks/useMeetingSignal";
 import { stopStream } from "./useMeetingMedia";
 import { newMeetingCode } from "./meetingFlow";
 
 export interface CallEvent { id: string; at: string; detail: string }
-export function useMeetingCall(room: string, stream: MediaStream | null, enabled: boolean) {
+export function useMeetingCall(room: string, stream: MediaStream | null, enabled: boolean, getTicket?: MeetingTicketProvider) {
   const [status, setStatus] = useState("Preparing devices");
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState("");
@@ -58,7 +58,7 @@ export function useMeetingCall(room: string, stream: MediaStream | null, enabled
     }).catch(() => {
       if (alive.current && current === generation.current) { setError("Call negotiation failed. Return to preview and rejoin."); setStatus("Connection failed"); }
     });
-  });
+  }, getTicket);
   const createPeer = () => {
     closePeer();
     const instance = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
@@ -89,7 +89,9 @@ export function useMeetingCall(room: string, stream: MediaStream | null, enabled
       if (state === "connected") {
         if (negotiationTimer.current) clearTimeout(negotiationTimer.current);
         negotiationTimer.current = null;
-        setStatus("Peer connection established"); setError(""); record("Browser peer connection established; identity not verified");
+        setStatus("Peer connection established"); setError(""); record(getTicket
+          ? "Browser peer connection established; separate workspace admission required"
+          : "Browser peer connection established; identity not verified");
       }
       if (state === "failed" || state === "disconnected") {
         setStatus("Peer connection interrupted"); setRemote(null);
@@ -102,7 +104,7 @@ export function useMeetingCall(room: string, stream: MediaStream | null, enabled
     if (msg.type === "error") { setError(msg.code === "ROOM_FULL" ? "This room already has two participants." : "The signaling server rejected this room."); return; }
     if (msg.type === "joined") {
       setStatus(msg.peers.length ? "Waiting for peer negotiation" : "Waiting for another participant");
-      record("Joined link-access signaling room; not proof of a connected call");
+      record(getTicket ? "Workspace-approved signaling admission; not proof of media connectivity" : "Joined link-access signaling room; not proof of a connected call");
       peer.current = msg.peers[0] ?? ""; return;
     }
     if (msg.type === "peer-joined") {
@@ -176,5 +178,5 @@ export function useMeetingCall(room: string, stream: MediaStream | null, enabled
     }
   };
   return { status, connected, remote, sharing, sharePending, screen, events, share,
-    error: error || signal.error, signaling: signal.connected, cleanup };
+    error: error || signal.error, signaling: signal.connected, admitted: signal.admitted, cleanup };
 }

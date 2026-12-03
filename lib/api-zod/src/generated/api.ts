@@ -88,6 +88,52 @@ export const RequestJillNetworkGuidanceResponse = zod.object({
 
 
 /**
+ * Cloud Clerk identity only. Active workspace members; no local or admin override. Process-local 30-minute rooms fail closed on restart. Tickets expire in 30 seconds and may be consumed once.
+ * @summary Non-CUI private meeting membership and single-use admission
+ */
+export const CommandPrivateMeetingParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+
+export const commandPrivateMeetingBodyThreeRoomIdRegExp = new RegExp('^private-[0-9a-f-]{36}$');
+
+
+export const CommandPrivateMeetingBody = zod.union([zod.object({
+  "action": zod.enum(['members'])
+}),zod.object({
+  "action": zod.enum(['create']),
+  "peerMemberId": zod.int().min(1),
+  "nonCuiConfirmed": zod.literal(true)
+}),zod.object({
+  "action": zod.enum(['inspect', 'admit', 'revoke']),
+  "roomId": zod.string().regex(commandPrivateMeetingBodyThreeRoomIdRegExp)
+})])
+
+export const CommandPrivateMeetingResponse = zod.union([zod.object({
+  "members": zod.array(zod.object({
+  "memberId": zod.int(),
+  "email": zod.string()
+}))
+}),zod.object({
+  "roomId": zod.string(),
+  "workspace": zod.string(),
+  "expiresAt": zod.number(),
+  "canRevoke": zod.boolean(),
+  "cuiAllowed": zod.literal(false),
+  "participants": zod.array(zod.object({
+  "memberId": zod.int(),
+  "email": zod.string()
+}))
+}),zod.object({
+  "ticket": zod.string(),
+  "expiresAt": zod.number()
+}),zod.object({
+  "revoked": zod.literal(true)
+})])
+
+
+/**
  * @summary Read private non-CUI boundary proposals and collection history
  */
 export const getJacobCmmcWorkspacePathProjectIdMax = 2147483647;

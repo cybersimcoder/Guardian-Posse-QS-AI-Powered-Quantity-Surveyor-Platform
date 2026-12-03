@@ -5,6 +5,18 @@ import { MediaLease } from "./useMeetingMedia";
 import { getSignalUrl } from "../../hooks/useMeetingSignal";
 afterEach(() => { sessionStorage.clear(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); window.history.replaceState(null, "", "/"); vi.restoreAllMocks(); });
 describe("Meeting navigation and honest invitations", () => {
+  it("preserves private workspace routing without accepting identity or bearer data in links", () => {
+    const id = "private-12345678-1234-1234-1234-123456789012";
+    window.history.replaceState(null, "", `/secure-meet/room/${id}?workspace=alpha`);
+    expect(meetingLocalPath(id, "prejoin")).toBe(`/secure-meet/prejoin/${id}?workspace=alpha`);
+    const link = meetingJoinLink(id);
+    expect(new URL(link).search).toBe("?workspace=alpha");
+    expect(parseMeetingCode(link)).toBe(id);
+    expect(parseMeetingCode(`${link}&userId=forged`)).toBeNull();
+    expect(parseMeetingCode(`${link}&ticket=secret`)).toBeNull();
+    expect(parseMeetingCode(`${link}&workspace=beta`)).toBeNull();
+    expect(meetingLocalPath("guest-room", "room")).toBe("/secure-meet/room/guest-room");
+  });
   it("keeps LAN entry pages usable when randomUUID is unavailable without weakening entropy", () => {
     const secureRandom = vi.fn(crypto.getRandomValues.bind(crypto));
     vi.stubGlobal("crypto", { getRandomValues: secureRandom });

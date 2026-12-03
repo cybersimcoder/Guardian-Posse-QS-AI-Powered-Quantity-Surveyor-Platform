@@ -116,6 +116,40 @@ export interface JillNetworkResult {
   evidence: JillNetworkEvidence | null;
 }
 
+export type PrivateMeetingCommand = {
+  action: 'members';
+} | {
+  action: 'create';
+  /** @minimum 1 */
+  peerMemberId: number;
+  nonCuiConfirmed: true;
+} | {
+  action: 'inspect' | 'admit' | 'revoke';
+  /** @pattern ^private-[0-9a-f-]{36}$ */
+  roomId: string;
+};
+
+export interface PrivateMeetingParticipant {
+  memberId: number;
+  email: string;
+}
+
+export type PrivateMeetingResult = {
+  members: PrivateMeetingParticipant[];
+} | {
+  roomId: string;
+  workspace: string;
+  expiresAt: number;
+  canRevoke: boolean;
+  cuiAllowed: false;
+  participants: PrivateMeetingParticipant[];
+} | {
+  ticket: string;
+  expiresAt: number;
+} | {
+  revoked: true;
+};
+
 export type SpiderclawHubObservationObservationStatus = typeof SpiderclawHubObservationObservationStatus[keyof typeof SpiderclawHubObservationObservationStatus];
 
 

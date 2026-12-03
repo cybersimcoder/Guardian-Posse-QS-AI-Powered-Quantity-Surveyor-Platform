@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowLeft } from "lucide-react";
 import { JacobIdentity } from "@workspace/brand-tokens/JacobIdentity";
 import "./secure-meet.css";
+import { isPrivateMeeting } from "./privateMeetingApi";
 
 export function MeetingShell({ children, step, roomId }: { children: ReactNode; step: string; roomId?: string }) {
   return (
@@ -25,7 +26,9 @@ export function MeetingShell({ children, step, roomId }: { children: ReactNode; 
           </div>
         </div>
         <p className="jm-notice" role="note">
-          <b>Non-CUI only.</b> Do not discuss or share Controlled Unclassified Information in this meeting. Anyone with the link can join while a place is available; identity is not verified.
+          <b>Non-CUI only.</b> Do not discuss or share Controlled Unclassified Information in this meeting. {roomId && isPrivateMeeting(roomId)
+            ? "Private room: server-verified workspace admission is required. A link alone grants no access."
+            : "Guest mode: anyone with the link can join while a place is available; identity is not verified."}
         </p>
       </header>
       <div>{children}</div>
