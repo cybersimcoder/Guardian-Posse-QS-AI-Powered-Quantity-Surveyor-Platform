@@ -385,8 +385,12 @@ OTCOMPLY_CLIENT_ID = "7"
 GP_RTOS_PRODUCTION_URL = "https://guardianposse.com"
 [userenv.development]
 PI2_BUNDLE_PATH = "/home/runner/workspace/scripts/spiderclaw-pi/dist/pentest-bundle.tar.gz"
+AUDIT_KEY_AUTHORITY = "local"
+AUDIT_SIGNING_KEY_ID = "jacob-preview-20261203"
 [userenv.production]
 KOJIE_TOOLS_PRODUCTION_URL = "https://kojieai.com"
+AUDIT_KEY_AUTHORITY = "local"
+AUDIT_SIGNING_KEY_ID = "jacob-production-20261203"
 [objectStorage]
 defaultBucketID = "replit-objstore-703c78e0-8ef7-48bc-90ef-d466ecfcb652"
 

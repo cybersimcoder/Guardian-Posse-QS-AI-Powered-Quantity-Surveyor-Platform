@@ -18,9 +18,9 @@ mac matches `^[0-9a-f]{64}$`, nonce/signedAt present) BEFORE recomputing.
 structural validation) in round 1.
 
 **Honesty rules (STRICT-HONESTY):**
-- It detects *content alteration* only. It does NOT provide replay/re-ordering
-  protection — a copied genuine row still verifies. Claiming replay protection
-  needs a hash-chained sequence over the DB rows (not built). Never claim it.
+- The base envelope detects *content alteration* only. A copied genuine row
+  still verifies. Replay/re-ordering claims require separate sequence and
+  custody verification; never infer them from one valid MAC.
 - Dormant-until-configured: reads key from env, NO demo key shipped; unsigned
   records carry an explicit `keyed:false`/`alg:"none"` marker so absence of
   authentication is on the record, not silently implied.
@@ -38,17 +38,18 @@ dormant-until-keyed posture.
 ## Key authority — local rotation + optional cloud HSM
 
 Signing/verifying is behind a pluggable `AUDIT_KEY_AUTHORITY` seam
-(`local` default | `aws-kms` opt-in), not baked directly into the HMAC helper.
+(`local` default; managed HSM authorities explicitly selected), not baked
+directly into the HMAC helper.
 
 - **Local rotation:** a verify-only key ring (`AUDIT_SIGNING_KEY_RING`, JSON
   array of retired `{keyId,key}`) lets `AUDIT_SIGNING_KEY`/`_KEY_ID` rotate
   without stranding historical records — signing always uses only the current
   key; the ring is verify-only. Rotation procedure: move the outgoing pair
   into the ring, then set new current key/id.
-- **Cloud HSM path (AWS KMS GenerateMac/VerifyMac):** the only
-  path in this codebase where `cmvpValidated: true` is an honest claim — and
-  only per-call, when live and configured (`AUDIT_KMS_KEY_ID`). SDK is
-  lazy-imported so it's never pulled in unless selected.
+- **Managed HSM paths:** provider support or configuration is not qualification.
+  Require live per-call evidence and the exact deployed module/deployment
+  boundary before making a validated-cryptography claim. Keep provider selection
+  explicit rather than assuming an available adapter is the active authority.
 - **Why a pluggable seam, not a hard swap:** AWS KMS means network egress on
   every audit write — a real trade against the enclave's zero-egress
   air-gapped default. It must be an explicit opt-in per deployment, never
@@ -113,3 +114,19 @@ key-ring value into a secret disclosure.
 
 **How to apply:** Emit static failure codes/messages; retain configuration
 status and non-secret key IDs separately from the private values.
+
+## Jacob non-CUI authority decision
+
+Use the existing app-held HMAC authority for Jacob's non-CUI governance rollout.
+This choice authenticates new records only; it does not authorize CUI, establish
+FIPS validation, or replace native Mac/Windows application signing.
+
+**Why:** The operator explicitly selected “Non-CUI HMAC” over a hardware-backed
+audit authority.
+
+**How to apply:** Provision keys through the approved secure configuration flow,
+preserve all historical unsigned records, and verify fresh records before
+claiming authentication. Keep preview, production and installed-desktop
+authority scopes explicit; do not distribute a cloud key in desktop/Pi packages.
+Any later move to a managed authority requires its own configuration and
+qualification rather than a silent fallback or upgrade.
