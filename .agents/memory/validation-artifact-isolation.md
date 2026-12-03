@@ -31,3 +31,14 @@ can therefore interrupt an unrelated build instead of measuring the typecheck.
 declaration-only check, acquire the existing build-output lock without invoking
 release preparation. Reserve full preparation for checks that actually consume
 the prepared artifacts, and allow its complete build time.
+
+Freeze frontend edits and regenerate its catalogues/runbooks before starting
+the final production build, including seemingly harmless copy changes.
+
+**Why:** The build's source snapshot spans more than executable logic. Parallel
+copy editing can finish compilation but correctly prevent provenance issuance,
+forcing another complete frontend build.
+
+**How to apply:** Finish the coherent source changes first. While the final
+build runs, do not edit its sources or regenerate its included resources.
+Do not bypass the changed-input guard or describe that rejected build as passed.

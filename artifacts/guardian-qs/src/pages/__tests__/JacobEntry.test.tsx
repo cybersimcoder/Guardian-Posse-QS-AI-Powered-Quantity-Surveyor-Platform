@@ -58,6 +58,7 @@ describe("Jacob entry", () => {
     mount();
     expect(screen.queryByTestId("jill-network-channel")).toBeNull();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Jacob. Your engineering workspace.");
+    expect(screen.getByRole("link", { name: /Connect desktop/ }).getAttribute("href")).toBe("/desktop-connect");
   });
   it("hides cached project data and actions when a later access lookup fails", async () => {
     setAuth("u1");

@@ -39,6 +39,9 @@ import { isConnectorWindow } from "./connector-window";
 import { RecruitingClient, runRecruitingTask } from "./recruiting";
 import { NucleusIngress } from "./nucleus-ingress";
 import { normalizeHubApiUrl, hubRegistrationError } from "./hub-connection";
+import { HubSetupInbox } from "./hub-handoff";
+import { observerBinding, observerBoundToHub } from "./observer-binding";
+const hubSetupInbox = new HubSetupInbox();
 import { openHubDashboard } from "./hub-dashboard";
 import { SpiderClawDashboard } from "./spiderclaw-dashboard";
 import { readSpiderClawObservation } from "./spiderclaw-observation";
@@ -64,6 +67,7 @@ type Config = {
   hubDashboardUrl: string;
   spiderClawNodeCredential?: string;
   spiderClawObservationReadToken?: string;
+  spiderClawObservationReadBinding?: string;
 };
 
 type AgentState = {
@@ -273,6 +277,7 @@ async function readConfig(): Promise<Config> {
     hubDashboardUrl: values.GP_HUB_DASHBOARD_URL || "",
     spiderClawNodeCredential: values.SPIDERCLAW_NODE_CREDENTIAL,
     spiderClawObservationReadToken: values.SPIDERCLAW_OBSERVATION_READ_TOKEN,
+    spiderClawObservationReadBinding: values.SPIDERCLAW_OBSERVATION_READ_BINDING,
   };
 }
 
@@ -1037,6 +1042,9 @@ async function pairSpiderClawReader(disconnect: boolean) {
     return { kind: "hub-not-local" } as const;
   }
   url.pathname = "/api/spiderclaw/overwatch/observer/pair";
+  if (config.spiderClawObservationReadToken && !observerBoundToHub(
+    config.hubUrl, config.spiderClawObservationReadToken, config.spiderClawObservationReadBinding,
+  )) return { kind: "pairing-review-required" } as const;
   const headers: Record<string, string> = { "X-SpiderClaw-Pairing": "jacob" };
   if (disconnect) {
     if (!config.spiderClawObservationReadToken) return { kind: "disconnected" } as const;
@@ -1047,7 +1055,8 @@ async function pairSpiderClawReader(disconnect: boolean) {
     const latest = await readConfig();
     if (!hubConfigGeneration.isCurrent(generation) || !latest.hubEnabled ||
         normalizeHubApiUrl(latest.hubUrl) !== normalizeHubApiUrl(config.hubUrl) ||
-        latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken) {
+        latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken ||
+        latest.spiderClawObservationReadBinding !== config.spiderClawObservationReadBinding) {
       return { kind: "settings-changed" } as const;
     }
     if (disconnect) {
@@ -1067,6 +1076,7 @@ async function pairSpiderClawReader(disconnect: boolean) {
     if (typeof body.expiresAt !== "string" || !Number.isFinite(Date.parse(body.expiresAt)) ||
         Date.parse(body.expiresAt) <= Date.now()) return { kind: "hub-not-ready" } as const;
     await writeConfigValue("SPIDERCLAW_OBSERVATION_READ_TOKEN", body.credential);
+    await writeConfigValue("SPIDERCLAW_OBSERVATION_READ_BINDING", observerBinding(config.hubUrl, body.credential));
     return { kind: "connected" } as const;
   } catch {
     return { kind: "unavailable" } as const;
@@ -1273,6 +1283,7 @@ function installIpcHandlers(): void {
     });
   };
   mainOnlyHandle("agent:spiderclaw:pair-reader", () => pairSpiderClawReader(false));
+  mainOnlyHandle("agent:hub:pending-setup", () => hubSetupInbox.take());
   mainOnlyHandle("agent:spiderclaw:unpair-reader", () => pairSpiderClawReader(true));
   mainOnlyHandle("agent:pis:roster", () => readPiRoster());
   mainOnlyHandle("agent:pis:sign-in", () => openPiSignIn());
@@ -1297,11 +1308,15 @@ function installIpcHandlers(): void {
       if (config.spiderClawObservationReadToken &&
           config.spiderClawObservationReadToken === config.spiderClawNodeCredential) return { kind: "not-configured" };
       const base = normalizeHubApiUrl(config.hubUrl);
+      if (!observerBoundToHub(base, config.spiderClawObservationReadToken, config.spiderClawObservationReadBinding)) {
+        return { kind: "not-configured" };
+      }
       const result = await readSpiderClawObservation(base, config.spiderClawObservationReadToken);
       const latest = await readConfig();
       if (!hubConfigGeneration.isCurrent(generation) || !latest.hubEnabled
         || normalizeHubApiUrl(latest.hubUrl) !== base
-        || latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken) {
+        || latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken
+        || latest.spiderClawObservationReadBinding !== config.spiderClawObservationReadBinding) {
         throw new Error("SpiderClaw settings changed during the read.");
       }
       return result;
@@ -1672,10 +1687,14 @@ function reportStartupFailure() {
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
-  dialog.showErrorBox(
-    "Jacob is already open",
-    "Another Jacob session holds this account's lock. Quit that session from the menu bar or Dock, then reopen. If no session is visible, check Activity Monitor or sign out and back in before retrying. Keep your existing configuration and evidence.",
-  );
+  // Electron forwards a valid URL to the primary instance; that is a normal
+  // browser handoff, not an error or permission to open a second runtime.
+  if (!process.argv.some(arg => arg.startsWith("jacob-agent:") && hubSetupInbox.accept(arg))) {
+    dialog.showErrorBox(
+      "Jacob is already open",
+      "Another Jacob session holds this account's lock. Quit that session from the menu bar or Dock, then reopen. If no session is visible, check Activity Monitor or sign out and back in before retrying. Keep your existing configuration and evidence.",
+    );
+  }
   app.quit();
 } else {
   let quittingAfterTraining = false;
@@ -1688,13 +1707,36 @@ if (!gotLock) {
     quittingAfterTraining = true;
     void stopTrainingOnExit().finally(() => app.quit());
   });
-  app.on("second-instance", () => {
+  const receiveHubSetup = (value: unknown) => {
+    if (!hubSetupInbox.accept(value)) return;
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+      mainWindow.webContents.send("agent:hub:setup-requested");
+    }
+  };
+  // An external URL can prefill settings only. The existing native approval,
+  // save and Connect controls remain the sole path to network activity.
+  for (const arg of process.argv) {
+    if (arg.startsWith("jacob-agent:")) receiveHubSetup(arg);
+  }
+  app.on("open-url", (event, value) => {
+    event.preventDefault();
+    receiveHubSetup(value);
+  });
+  app.on("second-instance", (_event, argv) => {
+    for (const arg of argv) {
+      if (arg.startsWith("jacob-agent:")) receiveHubSetup(arg);
+    }
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.focus();
     }
   });
   app.whenReady().then(async () => {
+    // Only packaged builds register the scheme; development Electron must not
+    // replace an installed application's operating-system association.
+    if (app.isPackaged) app.setAsDefaultProtocolClient("jacob-agent");
     await ensureLocalHome();
     await recoverTrainingWorkingInputs(path.join(paths().root, "training-corpus-work"));
     // A persisted flag is historical; it is not evidence of a live connection.

@@ -3,6 +3,10 @@ productName: Guardian Posse LSOA
 copyright: "Copyright (c) Guardian Posse"
 artifactName: "GuardianPosse-LSOA-${version}-mac-${arch}.${ext}"
 asar: true
+protocols:
+  - name: Jacob Hub setup
+    schemes:
+      - jacob-agent
 afterPack: scripts/check-release-content.mjs
 asarUnpack:
   - "dist/spreadsheet-parser-worker.cjs"

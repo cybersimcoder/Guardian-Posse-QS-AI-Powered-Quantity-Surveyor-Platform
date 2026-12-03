@@ -58,7 +58,7 @@ function toHistory(t: Timeline | undefined): HistoryEvent[] {
 }
 
 const STEPS = [
-  { label: "Connect desktop", href: "/connection-fabric" },
+  { label: "Connect desktop", href: "/desktop-connect" },
   { label: "Choose project", href: "/projects" },
   { label: "Run a tool", href: "/kojie-tools" },
   { label: "Collect evidence", href: "/audit-evidence" },

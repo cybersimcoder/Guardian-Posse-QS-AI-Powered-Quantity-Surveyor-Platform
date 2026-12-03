@@ -338,6 +338,7 @@ import SiteComposerPreview from "@/pages/SiteComposerPreview";
 import NuclearComplianceWorkspace from "@/pages/NuclearComplianceWorkspace";
 import NetworkNucleus from "@/pages/NetworkNucleus";
 import GuardianConnectionFabric from "@/pages/GuardianConnectionFabric";
+import DesktopConnect from "@/pages/DesktopConnect";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 import { PentestPi, PentestHub, PcapAnalyzer } from "@workspace/kojie-tools/pi-pages";
 import { HubPiEnclave, HubPiCalculatorBridge } from "@/pages/HubPiTools";
@@ -1013,6 +1014,7 @@ function workspaceRoutes() {
             <Route path="/arc-certification" component={ArcCertification} />
             <Route path="/nuclear-compliance" component={NuclearComplianceWorkspace} />
           <Route path="/connection-fabric" component={GuardianConnectionFabric} />
+          <Route path="/desktop-connect" component={DesktopConnect} />
             <Route path="/sovereign-visibility" component={SovereignVisibility} />
             <Route path="/ai-transparency" component={AiTransparency} />
             <Route path="/grid-sovereignty" component={GridSovereignty} />

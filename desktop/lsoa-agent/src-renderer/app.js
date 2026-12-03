@@ -20,6 +20,23 @@ let busy = false;
 let modelSelectionBusy = false;
 let modelCandidates = [];
 let refreshSequence = 0;
+let hubSetupDraft = false;
+
+async function applyHubSetupRequest() {
+  if (typeof lsoaAgent.takeHubSetup !== "function") return;
+  try {
+    const hubUrl = await lsoaAgent.takeHubSetup();
+    if (typeof hubUrl !== "string" || !hubUrl) return;
+    hubSetupDraft = true;
+    $("hub-url").value = hubUrl;
+    $("hub-message").textContent = "Requested Hub address only — not connected. Review this address and press Connect to approve. No settings or credentials have changed.";
+    $("hub-message").className = "form-message";
+    $("hub-url").scrollIntoView({ block: "center" });
+    $("hub-url").focus();
+  } catch {
+    $("hub-message").textContent = "The Hub setup request could not be read. Enter your confirmed Hub API address manually.";
+  }
+}
 
 function showCandidate() {
   const candidate = modelCandidates.find(item => item.name === $("local-model-picker").value);
@@ -432,7 +449,7 @@ async function refresh() {
     $("config-session").textContent = config.sessionIdHint;
     $("config-regulations").textContent = `${config.regulationPackVersion} · ${config.regulationPackHash.slice(0, 12)}…`;
     $("model-chip").textContent = config.approvedModel ? `${modelName} · approval configured` : modelName;
-    if (document.activeElement !== $("hub-url")) $("hub-url").value = config.hubUrl || "";
+    if (!hubSetupDraft && document.activeElement !== $("hub-url")) $("hub-url").value = config.hubUrl || "";
     globalThis.hubDashboard?.applyConfig(config);
     applyHubConfig(config);
     hubOptedIn = config.hubEnabled === true;
@@ -576,6 +593,7 @@ async function connectHub() {
   message.className = "form-message";
   try {
     await lsoaAgent.saveHubConfig({ hubUrl: url, enabled: true });
+    hubSetupDraft = false;
     const result = await lsoaAgent.connectHub();
     message.textContent = `Connected · session ${result.sessionIdHint}`;
     message.className = "form-message success";
@@ -681,7 +699,8 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
   });
 });
 
-refresh();
+void refresh().then(applyHubSetupRequest);
+lsoaAgent.onHubSetup?.(() => { void applyHubSetupRequest(); });
 setInterval(() => { if (!busy) void refresh(); }, 30_000);
 setInterval(() => void refreshTraining(), 2_000);
 void refreshTraining();

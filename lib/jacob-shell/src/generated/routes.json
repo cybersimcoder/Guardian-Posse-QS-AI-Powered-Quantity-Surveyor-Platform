@@ -859,6 +859,12 @@
   },
   {
     "module": "guardian-qs",
+    "href": "/desktop-connect",
+    "label": "Desktop Connect",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
     "href": "/dgv-dashboard",
     "label": "Data Governance",
     "contextRequired": false

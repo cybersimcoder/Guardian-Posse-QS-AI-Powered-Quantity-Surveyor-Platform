@@ -944,6 +944,45 @@ The LSOA public product page is not the native desktop executable. Require the
 approved native package, local IPC/model behavior and protected-workflow
 acceptance; a source development launch is not a signed-release substitute.
 
+### Desktop-to-Hub setup (next native candidate)
+
+1. In Jacob, choose **Connect desktop** (`/desktop-connect`). Enter the confirmed
+   Hub API address, including its actual port and `/api` prefix. The displayed
+   loopback port is an editable example, not discovery.
+2. A compatible installed build can receive **Open installed Jacob** via the
+   `jacob-agent` address handoff. It only prefills the native Hub field. Older
+   builds require manually copying the address into their Guardian Hub panel.
+   Inspect the destination and press **Connect** using the existing native
+   approval flow. The handoff changes no saved settings and sends no request
+   to the proposed Hub. Previously approved startup and heartbeat behavior
+   remains unchanged.
+3. Review the native connection result. A configured endpoint or old receipt
+   does not establish a current connection. Reconnection must preserve existing
+   destination-bound credentials and unacknowledged evidence.
+4. On the same computer's activated Hub, choose **Connect SpiderClaw** in the
+   native read-only connection panel. The existing flow obtains its own
+   short-lived reader credential; never paste a shared platform/admin key.
+   An existing reader pairing is not overwritten. Reader credentials are bound
+   to their exact Hub API address and credential fingerprint. An older unbound
+   key is retained but cannot be sent; have the original Hub operator review
+   and revoke its prior pairing before explicitly reprovisioning it. Do not
+   invent a binding or copy an old key into a new Hub configuration.
+   This is not node enrollment,
+   active pentesting permission or evidence-source approval.
+5. For an existing VPN, use the Hub's HTTPS API address and its trusted
+   certificate. Do not install a second VPN or disable certificate checks.
+   The current automatic SpiderClaw observation-reader pairing is IP-loopback
+   only; VPN reachability does not extend it.
+6. Open the local SpiderClaw dashboard to review fresh observations, then use
+   the approved evidence collection/review workflow. Keep CMMC mappings,
+   source approvals and human review explicit. Neither this handoff nor a VPN
+   admits CUI or sends evidence to the cloud.
+
+The protocol is a source-candidate feature. Test cold and already-open launches,
+settings review/cancel, restart and the signed exact package on each target OS
+before claiming installed acceptance. Do not substitute a cloud screenshot or
+source tests for that native qualification.
+
 ## I-09. Commission Nucleus and integrated SpiderClaw
 
 **Product discovery and launch:** `/nucleus` (also `/kojie-tools/nucleus`) is

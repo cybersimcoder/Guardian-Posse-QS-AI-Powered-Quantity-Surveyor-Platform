@@ -20,7 +20,7 @@ const CHANNELS: Record<string, string> = {
   "agent:overwatch:watch:set": "agent.configuration", "agent:overwatch:peer-refresh": "agent.connection",
   "agent:overwatch:spiderclaw-latest": "agent.connection",
 };
-const READS = new Set(["app:info", "agent:status", "agent:config", "agent:evidence", "agent:evidence:verify",
+const READS = new Set(["app:info", "agent:status", "agent:config", "agent:hub:pending-setup", "agent:evidence", "agent:evidence:verify",
   "agent:nucleus:status", "training:status", "agent:overwatch:catalog", "agent:overwatch:skill",
   "agent:overwatch:scan", "agent:overwatch:watch:status", "training:cancel", "training:start", "agent:chat"]);
 // Picker reads happen first; main delegates the exact approved UTF-8 bytes to runtime.run before staging.

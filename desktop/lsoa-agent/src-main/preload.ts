@@ -56,6 +56,12 @@ const lsoaAgent = {
   saveHubConfig: (payload: { hubUrl: string; enabled: boolean }) =>
     ipcRenderer.invoke("agent:hub:config", payload),
   connectHub: () => ipcRenderer.invoke("agent:hub:connect"),
+  takeHubSetup: () => ipcRenderer.invoke("agent:hub:pending-setup"),
+  onHubSetup: (callback: () => void) => {
+    const listener = () => callback();
+    ipcRenderer.on("agent:hub:setup-requested", listener);
+    return () => ipcRenderer.removeListener("agent:hub:setup-requested", listener);
+  },
   disconnectHub: () => ipcRenderer.invoke("agent:hub:disconnect"),
   openHubDashboard: (url: string) => ipcRenderer.invoke("agent:hub:open-dashboard", url),
   enrollSpiderClaw: (payload: { ticket: string; nodeId: string }) =>

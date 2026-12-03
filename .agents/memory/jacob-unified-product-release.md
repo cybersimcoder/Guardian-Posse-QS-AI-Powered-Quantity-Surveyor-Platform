@@ -24,6 +24,18 @@ endpoint or an installer token as proof of end-to-end automation. Preserve
 the working desktop connection while evaluating optional VPN reachability
 separately from pairing, evidence permission and CUI admission.
 
+The approved connection scope is **local Hub first, existing VPN optional**,
+not a built-in VPN installer. Browser handoff may propose an address; the
+native operator must still review it and approve connection. Keep automatic
+local SpiderClaw reader pairing distinct from remote pairing or node enrollment.
+
+**Why:** The user selected this scope to retain the working native experience
+without adding VPN setup complexity.
+
+**How to apply:** Do not silently configure network routes or promote browser
+configuration into evidence of a live connection. Preserve destination-bound
+credentials, including legacy keys awaiting explicit reconciliation.
+
 The user wants Jacob in both cloud and on-premises installations to organize
 complex issues into simple, automatable workflows, with a signed application as
 an explicit delivery goal.
