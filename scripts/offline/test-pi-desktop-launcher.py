@@ -1,5 +1,8 @@
 import os
 import importlib.util
+import json
+from contextlib import redirect_stdout, redirect_stderr
+from io import StringIO
 from pathlib import Path
 import shutil
 import stat
@@ -89,14 +92,14 @@ class LauncherTest(unittest.TestCase):
         self.desktop.rmdir()
         result = self.cli("install-auto", "--role", "pi2", "--url", self.url + "/")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("PI_DESKTOP_SKIPPED", result.stdout)
+        self.assertEqual(json.loads(result.stdout)["outcome"], "skipped_headless")
         self.assertFalse(self.desktop.exists())
         self.assertFalse(self.root.exists())
 
     def test_agent_only_profile_reports_no_gui_instead_of_a_dead_shortcut(self):
         result = self.cli("install-auto", "--role", "pi2", "--url", "")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("profile declares no GUI URL", result.stdout)
+        self.assertEqual(json.loads(result.stdout)["outcome"], "skipped_agent_only")
         self.assertFalse(self.shortcut.exists())
 
     def test_offline_hub_uses_its_configured_frontend_port_without_sourcing_env(self):
@@ -127,16 +130,128 @@ class LauncherTest(unittest.TestCase):
             self.assertIn("-i", command)
             self.assertIn("HOME=" + str(self.home), command)
             self.assertNotIn("DISPLAY", " ".join(command))
-            staged = Path(command[-6])
+            staged = Path(command[command.index("install-auto") - 1])
             self.assertEqual(staged.read_bytes(), SOURCE.read_bytes())
             self.assertTrue(staged.with_name(NAME + ".svg").exists())
             self.assertEqual(stat.S_IMODE(staged.parent.stat().st_mode), 0o755)
-            return SimpleNamespace(returncode=0)
+            self.assertTrue(kwargs["capture_output"])
+            return SimpleNamespace(returncode=0, stdout="created\n")
         with patch.object(LAUNCHER.os, "geteuid", return_value=0), \
              patch.object(LAUNCHER.pwd, "getpwall", return_value=[account]), \
              patch.object(LAUNCHER.shutil, "which", return_value="/usr/sbin/runuser"), \
              patch.object(LAUNCHER.subprocess, "run", side_effect=launch):
-            self.assertEqual(LAUNCHER.install_automatically(self.url, "pi1", "desktop-owner"), 0)
+            self.assertEqual(LAUNCHER.install_automatically(self.url, "pi1", "desktop-owner"), "created")
+
+    def test_all_outcomes_are_distinct_private_credential_free_observations(self):
+        evidence = self.home / "evidence"
+        secret = "synthetic-credential-do-not-retain"
+        self.env["PENTEST_API_KEY"] = secret
+        historical = self.home / "historical-signed-receipt.json"
+        historical.write_text('{"signature":"retain-exact-bytes"}\n')
+        outcomes = []
+        def attempt(url):
+            result = self.cli("install-auto", "--role", "pi2", "--url", url,
+                              "--evidence-dir", str(evidence))
+            record = json.loads(result.stdout)
+            outcome = record["outcome"]
+            outcomes.append(outcome)
+            self.assertEqual(result.returncode, 1 if outcome in {"blocked_conflict", "failed"} else 0)
+            self.assertIn("Desktop shortcut: " + outcome, result.stderr)
+            self.assertEqual(set(record), {"schema", "observedAt", "role", "outcome", "scope", "attestation"})
+            self.assertEqual(record["schema"], "gp.pi-desktop-shortcut.v1")
+            self.assertNotIn(secret, result.stdout + result.stderr)
+            return record
+        created = attempt(self.url + "/")
+        original = {p.name: p.read_bytes() for p in evidence.iterdir()}
+        attempt(self.url + "/")
+        self.shortcut.write_text("operator content " + secret)
+        attempt(self.url + "/")
+        attempt("https://user:" + secret + "@example.com/")
+        self.shortcut.unlink()
+        shutil.rmtree(self.root)
+        self.desktop.rmdir()
+        attempt(self.url + "/")
+        attempt("")
+        self.assertEqual(outcomes, ["created", "already_present", "blocked_conflict", "failed",
+                                    "skipped_headless", "skipped_agent_only"])
+        records = list(evidence.iterdir())
+        self.assertEqual(len(records), 6)
+        for name, payload in original.items():
+            self.assertEqual((evidence / name).read_bytes(), payload)
+            self.assertEqual(json.loads(payload), created)
+        for record in records:
+            self.assertEqual(stat.S_IMODE(record.stat().st_mode), 0o600)
+            self.assertNotIn(secret, record.read_text())
+            self.assertNotIn(self.url, record.read_text())
+        self.assertEqual(historical.read_text(), '{"signature":"retain-exact-bytes"}\n')
+
+    def test_evidence_storage_failure_is_not_a_successful_skip(self):
+        blocked = self.home / "not-a-directory"
+        blocked.write_text("preserve")
+        result = self.cli("install-auto", "--url", "", "--evidence-dir", str(blocked))
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["outcome"], "failed")
+        self.assertIn("evidence could not be saved", result.stderr)
+        self.assertEqual(blocked.read_text(), "preserve")
+
+    def test_root_delegation_never_promotes_a_failed_or_unrecognized_child(self):
+        account = SimpleNamespace(pw_uid=os.getuid(), pw_name="desktop-owner",
+                                  pw_dir=str(self.home), pw_shell="/bin/bash")
+        for code, output, exception in [
+            (1, "blocked_conflict\n", LAUNCHER.ShortcutConflict),
+            (1, "created\n", ValueError),
+            (0, "unknown\n", ValueError),
+        ]:
+            with self.subTest(code=code, output=output), \
+                 patch.object(LAUNCHER.os, "geteuid", return_value=0), \
+                 patch.object(LAUNCHER.pwd, "getpwall", return_value=[account]), \
+                 patch.object(LAUNCHER.shutil, "which", return_value="/usr/sbin/runuser"), \
+                 patch.object(LAUNCHER.subprocess, "run",
+                              return_value=SimpleNamespace(returncode=code, stdout=output)):
+                with self.assertRaises(exception):
+                    LAUNCHER.install_automatically(self.url, "pi1", "desktop-owner")
+
+    def test_shell_wrapper_retains_skip_and_failure_status(self):
+        wrapper = SOURCE.parent.parent / "spiderclaw-pi/install-desktop-shortcut.sh"
+        evidence = self.home / "wrapper-evidence"
+        for url, expected, code in [("", "skipped_agent_only", 0),
+                                    ("https://u:synthetic-secret@example.com/", "failed", 1)]:
+            env = {**self.env, "GP_DESKTOP_APP_URL": url}
+            result = subprocess.run(["bash", str(wrapper), "pi2", "", str(evidence)],
+                                    env=env, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, code, result.stderr)
+            self.assertEqual(result.stdout.strip(), expected)
+            self.assertNotIn("synthetic-secret", result.stdout + result.stderr)
+        self.assertEqual(len(list(evidence.iterdir())), 2)
+
+    def test_missing_tools_and_ambiguous_accounts_are_failures_not_skips(self):
+        account = SimpleNamespace(pw_uid=os.getuid(), pw_name="one",
+                                  pw_dir=str(self.home), pw_shell="/bin/bash")
+        other = SimpleNamespace(**{**account.__dict__, "pw_name": "two"})
+        for root in (False, True):
+            stdout, stderr = StringIO(), StringIO()
+            with self.subTest(root=root), \
+                 patch.object(sys, "argv", [str(SOURCE), "install-auto", "--url", self.url]), \
+                 patch.object(LAUNCHER.os, "geteuid", return_value=0 if root else 1000), \
+                 patch.object(LAUNCHER.pwd, "getpwall", return_value=[account, other]), \
+                 patch.object(LAUNCHER.shutil, "which",
+                              side_effect=lambda tool: "/fixture/xdg-user-dir" if tool == "xdg-user-dir" else None), \
+                 patch.object(LAUNCHER.subprocess, "check_output", return_value=str(self.desktop) + "\n"), \
+                 patch.dict(os.environ, {"SUDO_USER": "", "GP_DESKTOP_USER": ""}), \
+                 redirect_stdout(stdout), redirect_stderr(stderr):
+                self.assertEqual(LAUNCHER.main(), 1)
+            self.assertEqual(json.loads(stdout.getvalue())["outcome"], "failed")
+            self.assertNotIn("PI_DESKTOP_SKIPPED", stderr.getvalue())
+
+    def test_modified_target_is_a_conflict_and_is_not_replaced(self):
+        self.install()
+        target = self.root / "target-url"
+        target.write_text("https://user:synthetic-secret@example.com/")
+        result = self.cli("install-auto", "--url", self.url)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["outcome"], "blocked_conflict")
+        self.assertEqual(target.read_text(), "https://user:synthetic-secret@example.com/")
+        self.assertNotIn("synthetic-secret", result.stdout + result.stderr)
 
     def test_root_install_refuses_an_ambiguous_desktop_owner(self):
         accounts = [SimpleNamespace(pw_uid=os.getuid(), pw_name=name,

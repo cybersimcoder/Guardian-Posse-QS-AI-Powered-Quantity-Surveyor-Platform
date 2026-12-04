@@ -37,11 +37,37 @@ Creating an icon does not open a browser, start a service, enroll a device,
 transfer CUI or grant a logged-in identity. Opening it retains normal browser
 sign-in and authorization, including visible failures for unavailable GUIs.
 
-## Verification
+## Shortcut outcome evidence
 
-- Python launcher regression suite: 14 passing tests, including existing real
+Each automatic attempt emits `gp.pi-desktop-shortcut.v1` with an allowlisted
+`outcome`: `created`, `already_present`, `skipped_headless`,
+`skipped_agent_only`, `blocked_conflict`, or `failed`. Skips exit zero;
+conflicts and failures exit nonzero and stop the installer. Other failures
+(invalid configuration, ambiguous desktop owner, missing tools or I/O errors)
+must never be reported as headless or agent-only skips.
+
+Source installers retain separate, new, private JSON observations under
+`desktop-shortcut-outcomes` in their keys, receipt, or field-agent state directory.
+Generated and offline installers default to
+`$HOME/.local/state/guardian-posse/pi-desktop-outcomes`; operators can set
+`GP_DESKTOP_EVIDENCE_DIR` during installation. Evidence-write failures are
+explicit failures, not successful installation. Each file is exclusive and
+unique, including on retries; existing receipts and schemas are untouched.
+These records are unsigned local observations, not additions to historical
+signed evidence. They contain only schema, time, role, outcome and fixed scope
+and attestation text—never URLs, credentials, account names or raw errors.
+
+Completion summaries include the exact shortcut outcome. Shortcut creation
+does not establish GUI health, browser trust, enrollment, CUI admission or
+overall installation acceptance. A later readiness gate can still reject
+installation after the shortcut observation was written.
+
+## Source regression checks
+
+- Python launcher regression suite covers all six outcomes, including real
   GLib desktop-entry parsing and browser handoff to a local synthetic server.
-- Embedded-delivery and Pi 2 installer tests: five passing tests.
+- Embedded-delivery regressions exercise generated installers and source
+  completion/failure summaries.
 - Pi 1 inventory regression: nine passing checks.
 - Dedicated Pi 2 installer regression: 57 passing checks.
 - API TypeScript check, embedded-asset drift check and installer shell syntax.

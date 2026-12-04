@@ -5,6 +5,7 @@ import argparse
 import fcntl
 import hashlib
 import ipaddress
+import json
 import os
 import pwd
 from pathlib import Path
@@ -13,6 +14,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from contextlib import redirect_stdout
+from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -29,7 +32,44 @@ LABELS = {
     "generic": "Guardian Posse Pi",
 }
 # Exact maintained predecessor, not permission to replace customized launchers.
-PREVIOUS_LAUNCHERS = {"0e19eb5dc109098275873cb90dcbc831696a5aa232fb63ad91322c1e9c8040c4"}
+PREVIOUS_LAUNCHERS = {
+    "0e19eb5dc109098275873cb90dcbc831696a5aa232fb63ad91322c1e9c8040c4",
+    "9af1edc54d78db191f8e3028ff621282a8d9ff11a3290c40f161b34620a5b99a",
+}
+OUTCOMES = {"created", "already_present", "skipped_headless", "skipped_agent_only",
+            "blocked_conflict", "failed"}
+
+
+class ShortcutConflict(ValueError):
+    """Existing operator files or configuration must not be replaced."""
+
+
+def report_outcome(status, role, evidence_dir=None, status_only=False):
+    """New, unsigned per-attempt evidence; never edit an installation receipt."""
+    if status not in OUTCOMES:
+        raise ValueError("Unknown desktop shortcut outcome.")
+    record = {
+        "schema": "gp.pi-desktop-shortcut.v1",
+        "observedAt": datetime.now(timezone.utc).isoformat(),
+        "role": role,
+        "outcome": status,
+        "scope": "shortcut-files-only",
+        "attestation": "unsigned local observation; not GUI health, enrollment, or CUI admission",
+    }
+    payload = json.dumps(record, sort_keys=True)
+    if evidence_dir:
+        directory = Path(evidence_dir)
+        directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        # Exclusive, unique output: historical records (including signed ones)
+        # are never opened or replaced. No URL, username, config or error text.
+        fd, _ = tempfile.mkstemp(prefix="pi-desktop-", suffix=".json", dir=directory)
+        with os.fdopen(fd, "w") as handle:
+            handle.write(payload + "\n")
+    if status_only:
+        print(status)
+    else:
+        print(payload)
+    print(f"Desktop shortcut: {status} (shortcut files only; GUI health not measured).", file=sys.stderr)
 
 
 def validate_url(url):
@@ -67,7 +107,7 @@ def exists(path):
 
 def owned_file(path):
     if path.is_symlink() or not path.is_file() or path.stat().st_uid != os.getuid():
-        raise ValueError("An expected launcher file is missing or is not owned by this user.")
+        raise ShortcutConflict("An expected launcher file is missing or is not owned by this user.")
     return path.read_bytes()
 
 
@@ -128,7 +168,7 @@ def manage(action, url, role="generic"):
                     or (owned_file(root / "launcher.py") != SCRIPT.read_bytes()
                         and hashlib.sha256(owned_file(root / "launcher.py")).hexdigest() not in PREVIOUS_LAUNCHERS)
                     or owned_file(root / ICON) != SCRIPT.with_name(ICON).read_bytes()):
-                raise ValueError("Conflicting or changed launcher files were preserved. Review them manually.")
+                raise ShortcutConflict("Conflicting or changed launcher files were preserved. Review them manually.")
             if action == "remove":
                 owned_file(root / "target-url")
                 shortcut.unlink()
@@ -137,14 +177,18 @@ def manage(action, url, role="generic"):
                 root.rmdir()
                 print("Removed the Guardian Posse Pi shortcut. Services and app data were not changed.")
                 return
-            if read_target(root) != url:
-                raise ValueError("A different app URL is already configured. Remove the known shortcut before reinstalling.")
+            try:
+                configured_url = read_target(root)
+            except (OSError, ValueError):
+                raise ShortcutConflict("The existing launcher URL is invalid or unreadable. Review it before reinstalling.") from None
+            if configured_url != url:
+                raise ShortcutConflict("A different app URL is already configured. Remove the known shortcut before reinstalling.")
             if owned_file(shortcut) != desktop_bytes:
-                raise ValueError("A different Pi role is already configured. Remove the known shortcut before reinstalling.")
+                raise ShortcutConflict("A different Pi role is already configured. Remove the known shortcut before reinstalling.")
             if not os.access(root / "launcher.py", os.X_OK) or not os.access(shortcut, os.X_OK):
-                raise ValueError("The existing shortcut or launcher is not executable. Review it before reinstalling.")
+                raise ShortcutConflict("The existing shortcut or launcher is not executable. Review it before reinstalling.")
             print("Guardian Posse Pi shortcut is already installed for this URL.")
-            return
+            return "already_present"
         if action == "remove":
             print("Guardian Posse Pi shortcut is already absent.")
             return
@@ -169,6 +213,7 @@ def manage(action, url, role="generic"):
             root.rmdir()
             raise
         print(f"Installed the Guardian Posse Pi shortcut: {shortcut}")
+        return "created"
     finally:
         os.close(fd)
 
@@ -178,7 +223,7 @@ def install_automatically(url, role, desktop_user=None):
     if not url:
         print("PI_DESKTOP_SKIPPED: this profile declares no GUI URL. "
               "An approved GP_DESKTOP_APP_URL may be supplied during installation.")
-        return 0
+        return "skipped_agent_only"
     validate_url(url)
     if os.geteuid() == 0:
         selected = desktop_user or os.environ.get("SUDO_USER")
@@ -198,7 +243,7 @@ def install_automatically(url, role, desktop_user=None):
                 raise ValueError("The selected desktop user is not an eligible local account.")
         if not candidates:
             print("PI_DESKTOP_SKIPPED: no desktop account exists on this headless target.")
-            return 0
+            return "skipped_headless"
         if len(candidates) != 1:
             raise ValueError("Multiple local users exist. Set GP_DESKTOP_USER for this installation.")
         account = candidates[0]
@@ -216,13 +261,19 @@ def install_automatically(url, role, desktop_user=None):
             icon.write_bytes(SCRIPT.with_name(ICON).read_bytes())
             icon.chmod(0o644)
             directory.chmod(0o755)
-            return subprocess.run([
+            result = subprocess.run([
                 runner, "-u", account.pw_name, "--", "env", "-i",
                 f"HOME={account.pw_dir}", f"USER={account.pw_name}",
                 f"LOGNAME={account.pw_name}", "PATH=/usr/local/bin:/usr/bin:/bin",
                 "LANG=C.UTF-8", sys.executable, str(helper), "install-auto",
-                "--url", url, "--role", role,
-            ], check=False).returncode
+                "--url", url, "--role", role, "--status-only",
+            ], check=False, capture_output=True, text=True)
+            status = result.stdout.strip()
+            if result.returncode == 0 and status in {"created", "already_present", "skipped_headless"}:
+                return status
+            if status == "blocked_conflict":
+                raise ShortcutConflict("Conflicting launcher files were preserved. Review them manually.")
+            raise ValueError("The desktop user could not install the shortcut. Review desktop setup.")
     if desktop_user and desktop_user != pwd.getpwuid(os.getuid()).pw_name:
         raise ValueError("Run the installer as the selected desktop user or through sudo.")
     # SSH installation on a Desktop OS still creates the icon. An active
@@ -233,9 +284,8 @@ def install_automatically(url, role, desktop_user=None):
     folder = Path(raw)
     if folder.is_absolute() and (not exists(folder) or folder.resolve() == home.resolve()):
         print("PI_DESKTOP_SKIPPED: no desktop folder exists on this headless target.")
-        return 0
-    manage("install", url, role)
-    return 0
+        return "skipped_headless"
+    return manage("install", url, role)
 
 
 def hub_gui_url(env_file):
@@ -312,6 +362,8 @@ def main():
     automatic.add_argument("--role", choices=LABELS, default="generic")
     automatic.add_argument("--desktop-user", default=os.environ.get("GP_DESKTOP_USER"))
     automatic.add_argument("--hub-env-file", help="Read the offline Hub's literal GUI port.")
+    automatic.add_argument("--evidence-dir", help="Write a new unsigned shortcut-only observation here.")
+    automatic.add_argument("--status-only", action="store_true", help="Print only the bounded outcome on stdout.")
     commands.add_parser("remove")
     commands.add_parser("open", help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -320,7 +372,10 @@ def main():
             raise ValueError("Pi desktop shortcuts require Linux.")
         if args.action == "install-auto":
             url = args.url or (hub_gui_url(args.hub_env_file) if args.hub_env_file else "")
-            return install_automatically(url, args.role, args.desktop_user)
+            with redirect_stdout(sys.stderr):
+                status = install_automatically(url, args.role, args.desktop_user)
+            report_outcome(status, args.role, args.evidence_dir, args.status_only)
+            return 0
         if os.geteuid() == 0:
             raise ValueError("Run on Linux as the intended desktop user, without sudo.")
         if args.action != "open":
@@ -334,6 +389,14 @@ def main():
             raise ValueError("The default browser could not open the configured app. Check your desktop browser settings.")
         return 0
     except (OSError, ValueError, subprocess.SubprocessError) as error:
+        if args.action == "install-auto":
+            status = "blocked_conflict" if isinstance(error, ShortcutConflict) else "failed"
+            try:
+                report_outcome(status, args.role, args.evidence_dir, args.status_only)
+            except OSError:
+                # Never claim that the evidence was retained when storage failed.
+                report_outcome("failed", args.role, status_only=args.status_only)
+                print("Desktop shortcut evidence could not be saved.", file=sys.stderr)
         # Avoid displaying raw URL/configuration values, even on parse errors.
         message = str(error) if isinstance(error, ValueError) and not isinstance(error, UnicodeError) else "Check that the approved shortcut, URL file, and desktop setup are intact and readable."
         if args.action == "open":

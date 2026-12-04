@@ -8,5 +8,6 @@ HELPER="$SCRIPT_DIR/install-pi-desktop-launcher.py"
 if [ ! -f "$HELPER" ]; then
   HELPER="$SCRIPT_DIR/../offline/install-pi-desktop-launcher.py"
 fi
-[ -f "$HELPER" ] || { echo "Required Pi desktop launcher payload is missing." >&2; exit 1; }
-exec python3 "$HELPER" install-auto --role "$ROLE" --url "$GUI_URL"
+[ -f "$HELPER" ] || { echo "failed"; echo "Desktop shortcut: failed — required payload is missing." >&2; exit 1; }
+exec python3 "$HELPER" install-auto --role "$ROLE" --url "$GUI_URL" \
+  --status-only --evidence-dir "${3:-/var/lib/guardian-posse/pi-desktop-outcomes}"

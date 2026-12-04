@@ -19,6 +19,20 @@ rechecks and failure propagation. Verify both reader-before-writer and
 writer-before-reader ordering. Do not repin historical recovery authority or
 weaken integrity checks to make concurrent validation pass.
 
+Keep build-lock waiting and build preparation outside the check's execution
+budget and execution-slot ownership. Bound the overall operation separately;
+only the owning wrapper should retain the build-lock descriptor.
+
+**Why:** An otherwise successful full API suite consumed most of its execution
+budget while preparing builds, and a concurrent freshness check expired while
+waiting for that suite's writer lock. Holding an execution slot while waiting
+also delayed unrelated validations.
+
+**How to apply:** Preserve writer isolation and the original check commands and
+execution limits. Acquire build access before acquiring a check execution slot,
+apply an overall hard deadline, and close inherited lock descriptors in child
+checks and build tools. Temporary probe servers need bounded process-group
+cleanup so shutdown hooks cannot turn a completed request into a hanging check.
 ## Keep small checks separate from release preparation
 
 Do not use the build-evidence preparer merely to lock a small declaration check.

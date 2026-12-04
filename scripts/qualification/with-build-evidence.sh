@@ -26,7 +26,7 @@ ready() {
   local status=0
   # pnpm --filter exec normalizes child failures to 1, losing our stale/tool
   # distinction. The declaring package's installed runner preserves the status.
-  "$state_runner" scripts/qualification/build-evidence-state.mts --quiet || status=$?
+  "$state_runner" scripts/qualification/build-evidence-state.mts --quiet 9>&- || status=$?
   if (( status != 0 && status != 10 )); then
     echo "[validation-builds] Readiness tool failed; refusing to interpret it as stale evidence." >&2
     exit "$status"
@@ -50,6 +50,10 @@ until ready; do
       fi
       prepared=1
       echo "[validation-builds] Preparing matching development builds; no release signatures or device effects."
+      (
+      # The parent owns the lock. Build tools and any background descendants
+      # must not keep it alive after this wrapper exits.
+      exec 9>&-
       pnpm --filter @guardian-posse/nucleus-sdk run build
       # Grid's export producer updates canonical shared source/public bytes.
       # Run it before any frontend that fingerprints the unified library tree.
@@ -61,12 +65,13 @@ until ready; do
       pnpm run sovereign:integrity
       pnpm run sovereign:integrity:check
       "$state_runner" scripts/qualification/build-evidence-state.mts
+      )
     fi
     flock --"$lock_mode" 9
   else
     flock --"$lock_mode" 9
   fi
 done
-"$@"
+"$@" 9>&-
 # A successful test is not a freshness pass if source changed while it ran.
-"$state_runner" scripts/qualification/build-evidence-state.mts
+"$state_runner" scripts/qualification/build-evidence-state.mts 9>&-

@@ -133,7 +133,7 @@ metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash scripts/qualification/with-validation-budget.sh -- bash scripts/qualification/with-build-evidence.sh --exclusive bash -c 'pnpm --filter @workspace/api-server run test:ci'"
+args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts/qualification/with-build-evidence.sh --exclusive bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/api-server run test:ci'"
 
 [[workflows.workflow]]
 name = "enclave-egress"
@@ -160,7 +160,7 @@ metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash scripts/qualification/with-validation-budget.sh -- bash scripts/qualification/with-build-evidence.sh bash -c 'pnpm --filter @workspace/api-server run enclave:monitor'"
+args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts/qualification/with-build-evidence.sh bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/api-server run enclave:monitor'"
 
 [[workflows.workflow]]
 name = "security"
@@ -223,7 +223,7 @@ metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash scripts/qualification/with-validation-budget.sh -- bash scripts/qualification/with-build-evidence.sh bash -c 'bash scripts/check-pi-bundle-freshness.sh'"
+args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts/qualification/with-build-evidence.sh bash scripts/qualification/with-validation-budget.sh -- bash -c 'bash scripts/check-pi-bundle-freshness.sh'"
 
 [[workflows.workflow]]
 name = "atombeam-brand-guard"
@@ -340,7 +340,7 @@ metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'node --test scripts/qualification/with-validation-budget.test.mjs && node --test scripts/qualification/test-release-validation-wrapper.mjs && python3 scripts/test-post-merge-pi-builds.py && bash -n scripts/qualification/with-prepared-release.sh'"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'node --test scripts/qualification/with-validation-budget.test.mjs scripts/test-pi-bundle-freshness.mjs && node --test scripts/qualification/test-release-validation-wrapper.mjs && python3 scripts/test-post-merge-pi-builds.py && bash -n scripts/qualification/with-prepared-release.sh'"
 
 [[workflows.workflow]]
 name = "nucleus-file-workspace-db"

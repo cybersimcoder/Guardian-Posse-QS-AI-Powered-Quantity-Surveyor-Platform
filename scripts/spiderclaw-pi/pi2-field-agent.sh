@@ -318,5 +318,9 @@ EOF
 
 systemctl daemon-reload
 systemctl enable --now sovereignpi-pi2.service
-bash "$SCRIPT_DIR/install-desktop-shortcut.sh" pi2 "${GP_DESKTOP_APP_URL:-}"
-echo "PI2 field agent is installed. Check status with: systemctl status sovereignpi-pi2"
+DESKTOP_SHORTCUT_OUTCOME="$(bash "$SCRIPT_DIR/install-desktop-shortcut.sh" pi2 \
+  "${GP_DESKTOP_APP_URL:-}" "/var/lib/sovereignpi-pi2/desktop-shortcut-outcomes")" || {
+    echo "Desktop shortcut: $DESKTOP_SHORTCUT_OUTCOME; installation stopped." >&2
+    exit 1
+  }
+echo "PI2 field agent is installed. Desktop shortcut: $DESKTOP_SHORTCUT_OUTCOME (files only; GUI health not measured). Check status with: systemctl status sovereignpi-pi2"

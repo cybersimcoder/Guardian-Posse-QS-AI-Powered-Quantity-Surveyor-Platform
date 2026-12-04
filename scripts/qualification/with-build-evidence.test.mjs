@@ -6,6 +6,16 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 
+test("configured build consumers wait outside the unchanged execution budget", () => {
+  const config = fs.readFileSync(new URL("../../.replit", import.meta.url), "utf8");
+  for (const name of ["test", "enclave-monitor", "pi-bundle-freshness"]) {
+    const workflow = config.split("[[workflows.workflow]]")
+      .find(section => section.includes(`name = "${name}"`));
+    assert.ok(workflow, `missing workflow ${name}`);
+    assert.match(workflow, /args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts\/qualification\/with-build-evidence.sh (?:--exclusive )?bash scripts\/qualification\/with-validation-budget.sh -- /);
+  }
+});
+
 function fixture(t, fail = "", brokenState = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "validation-evidence-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -13,6 +23,8 @@ function fixture(t, fail = "", brokenState = false) {
   fs.mkdirSync(path.join(root, "bin"));
   fs.copyFileSync(new URL("./with-build-evidence.sh", import.meta.url),
     path.join(root, "scripts/qualification/with-build-evidence.sh"));
+  fs.copyFileSync(new URL("./with-validation-budget.sh", import.meta.url),
+    path.join(root, "scripts/qualification/with-validation-budget.sh"));
   fs.mkdirSync(path.join(root, "artifacts/api-server/node_modules/.bin"), { recursive: true });
   fs.writeFileSync(path.join(root, "artifacts/api-server/node_modules/.bin/tsx"), `#!/usr/bin/env bash
 set -euo pipefail
@@ -69,6 +81,32 @@ test("an exclusive tamper suite waits for an existing reader to finish", async t
   const writer = h.run("test ! -f reader-active && touch tampered; sleep 0.1; rm tampered", true);
   assert.deepEqual(await Promise.all([reader, writer]), [{ code: 0 }, { code: 0 }]);
   assert.deepEqual(h.commands(), []);
+});
+
+test("build-lock waiting does not consume the original check execution deadline", async t => {
+  const h = fixture(t);
+  fs.writeFileSync(path.join(h.root, "ready"), "");
+  const writer = h.run("touch writer-started; sleep 1.4", true);
+  await awaitMarker(h.root, "writer-started");
+  const reader = h.run("bash scripts/qualification/with-validation-budget.sh --run-seconds 1 -- sh -c 'echo checked >> body'");
+  assert.deepEqual(await Promise.all([writer, reader]), [{ code: 0 }, { code: 0 }]);
+  assert.equal(fs.readFileSync(path.join(h.root, "body"), "utf8"), "checked\n");
+});
+
+test("background descendants cannot retain the parent's evidence lock", async t => {
+  const h = fixture(t);
+  fs.writeFileSync(path.join(h.root, "ready"), "");
+  assert.deepEqual(await h.run("sleep 5 & echo $! > daemon", true), { code: 0 });
+  const pid = Number(fs.readFileSync(path.join(h.root, "daemon"), "utf8"));
+  try {
+    const result = await Promise.race([
+      h.run(),
+      delay(1500).then(() => ({ code: "lock retained by descendant" })),
+    ]);
+    assert.deepEqual(result, { code: 0 });
+  } finally {
+    try { process.kill(pid, "SIGTERM"); } catch { /* already stopped */ }
+  }
 });
 
 test("missing evidence is prepared in producer order before the original check", async t => {

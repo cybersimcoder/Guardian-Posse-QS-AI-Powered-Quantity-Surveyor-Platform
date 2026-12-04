@@ -23,7 +23,8 @@ GP_PI_DESKTOP_PY
 cat > "$_gp_desktop_stage/guardian-posse-pi-launcher.svg" <<'GP_PI_DESKTOP_SVG'
 ${PI_DESKTOP_ICON}
 GP_PI_DESKTOP_SVG
-python3 "$_gp_desktop_stage/install-pi-desktop-launcher.py" install-auto --role ${role} --url "\${GP_DESKTOP_APP_URL:-${defaultUrl}}"
+python3 "$_gp_desktop_stage/install-pi-desktop-launcher.py" install-auto --role ${role} --url "\${GP_DESKTOP_APP_URL:-${defaultUrl}}" \\
+  --evidence-dir "\${GP_DESKTOP_EVIDENCE_DIR:-$HOME/.local/state/guardian-posse/pi-desktop-outcomes}"
 )
 `;
 }

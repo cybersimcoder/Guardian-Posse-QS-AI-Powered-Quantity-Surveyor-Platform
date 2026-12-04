@@ -1066,7 +1066,8 @@ bold "9. Launching your dashboard..."
 # A desktop session need not be active; no desktop is fabricated on Lite images.
 if [ "$PLATFORM" = linux ] && grep -aqi 'Raspberry Pi' /proc/device-tree/model 2>/dev/null; then
   python3 "$REPO_ROOT/scripts/offline/install-pi-desktop-launcher.py" install-auto \
-    --role pi1 --url "${GP_DESKTOP_APP_URL:-}" --hub-env-file "$ENV_FILE"
+    --role pi1 --url "${GP_DESKTOP_APP_URL:-}" --hub-env-file "$ENV_FILE" \
+    --evidence-dir "${GP_DESKTOP_EVIDENCE_DIR:-$HOME/.local/state/guardian-posse/pi-desktop-outcomes}"
 fi
 
 if [ "$SKIP_START" = 1 ]; then
