@@ -52,11 +52,17 @@ async function checkAdmission({ request, eventName, repository, ref, sourceCommi
   }
   const environment = await get(`/environments/${ENVIRONMENT}`);
   const reviewers = environment.protection_rules?.filter(rule => rule.type === "required_reviewers");
-  if (environment.name !== ENVIRONMENT || environment.can_admins_bypass !== false ||
+  if (environment.name !== ENVIRONMENT ||
       reviewers?.length !== 1 || reviewers[0].prevent_self_review !== true ||
       !Array.isArray(reviewers[0].reviewers) || reviewers[0].reviewers.length === 0 ||
       reviewers[0].reviewers.some(row => !["User", "Team"].includes(row.type) ||
         !Number.isInteger(row.reviewer?.id) || row.reviewer.id <= 0)) refuse("INDEPENDENT_NONBYPASSABLE_REVIEW_REQUIRED");
+  // Current documented GitHub REST/GraphQL APIs do not expose this policy.
+  // Never interpret an omitted field as false or manufacture approval from a
+  // repository variable. This gate stays blocked until policy evidence has a
+  // separately reviewed, supported verification path.
+  if (!Object.hasOwn(environment, "can_admins_bypass")) refuse("ADMIN_BYPASS_POLICY_NOT_OBSERVABLE");
+  if (environment.can_admins_bypass !== false) refuse("ADMIN_BYPASS_NOT_DISABLED");
   const policy = environment.deployment_branch_policy;
   if (policy?.protected_branches !== false || policy.custom_branch_policies !== true) refuse("EXPLICIT_MASTER_ONLY_POLICY_REQUIRED");
   const policies = await get(`/environments/${ENVIRONMENT}/deployment-branch-policies`);

@@ -45,6 +45,8 @@ function fixture() {
 }
 
 test("exact independently pinned, protected, retrievable source emits only bounded source evidence", async () => {
+  // Synthetic future/complete evidence, not a claim that the live GitHub
+  // environment API currently returns an administrator-bypass policy.
   const f = fixture(), result = await checkAdmission(f.input);
   assert.equal(result.status, "SOURCE_ADMITTED_NOT_NATIVE_QUALIFIED");
   assert.equal(result.releaseReady, false);
@@ -52,6 +54,14 @@ test("exact independently pinned, protected, retrievable source emits only bound
   assert.deepEqual(Object.keys(result.fingerprints), SOURCE_FILES);
   assert.ok(Object.values(result.fingerprints).every(value => /^[a-f0-9]{64}$/.test(value)));
   assert.doesNotMatch(JSON.stringify(result), /reviewer|token|secret/);
+});
+
+test("actual API-shaped environment without bypass policy stays explicitly blocked", async () => {
+  const f = fixture();
+  delete f.environment.can_admins_bypass;
+  await assert.rejects(checkAdmission(f.input), {
+    message: "SOURCE_NOT_ADMITTED:ADMIN_BYPASS_POLICY_NOT_OBSERVABLE",
+  });
 });
 
 for (const [name, change] of Object.entries({

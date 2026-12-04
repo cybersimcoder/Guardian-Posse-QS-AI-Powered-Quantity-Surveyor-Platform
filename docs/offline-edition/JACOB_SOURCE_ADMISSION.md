@@ -42,6 +42,48 @@ The existence of a protection rule is not evidence these checks passed for a
 future source commit. The account's push/admin permissions are not operator
 consent to merge or change protections.
 
+### Authorized protection setup was rejected
+
+The operator subsequently authorized protection setup with `cybersimcoder`
+as the required reviewer. The account resolves to the repository administrator
+and the authenticated operator. Self-review was not waived: that account cannot
+approve a deployment it initiates.
+
+The documented create/update API was called with the approved required reviewer,
+`prevent_self_review: true` and a custom branch policy. GitHub returned HTTP 422:
+
+> Failed to create the environment protection rule. Please ensure the billing
+> plan supports the required reviewers protection rule.
+
+This private, personal-account repository cannot obtain the requested reviewer
+gate under its observed setup. GitHub's
+[deployment environment documentation](https://docs.github.com/en/actions/reference/deployments-and-environments)
+states that Free, Pro and Team required reviewers are public-repository-only.
+Do not make this source public, transfer the repository, buy a plan or weaken
+the reviewer requirement as an automatic workaround.
+
+The failed request was **not atomic**: it left a new empty environment with no
+protections. Readback confirmed zero secrets, zero variables and zero deployments,
+no rules and no branch policy. Only that newly created empty environment was
+deleted, and the environment listing was verified to contain only the preexisting
+Preview and Production entries. No signing pin or input/tool variable was set.
+
+The documented REST environment API and the live GraphQL `Environment`,
+`CreateEnvironmentInput` and `UpdateEnvironmentInput` schemas also do not expose
+an administrator-bypass setting. Do not send an undocumented parameter or
+interpret its absence as bypass being disabled. The verifier explicitly refuses
+`ADMIN_BYPASS_POLICY_NOT_OBSERVABLE` when reviewer evidence is otherwise complete
+but this policy cannot be observed. Its success fixture supplies synthetic
+complete evidence; it is **not a supported live-admission recipe**. Even an
+eligible reviewer setup still needs a separately reviewed policy-verification
+path before this gate can admit source. There is no confirmation-variable or
+unsigned-receipt fallback.
+
+The six protected source checks subsequently passed for prerequisite commit
+`c38705cbbf24766d69f796e04c746bd5ad4cbc8b`. Its additional Vercel status failed
+commit-author account verification. Those results apply to that exact
+prerequisite commit, not a later PR head or the unreconciled full application.
+
 ### Baseline file fingerprints
 
 SHA-256 of the exact **workspace baseline** files, before admission-control
@@ -140,9 +182,13 @@ reviewers must recheck the exact head and live policy at their approval.
   resulting exact tree. Do not reuse another checkout's compiled helpers.
 - Complete protected source checks and retain actual reviewer approval; review
   the exact final commit and manual/build fingerprints after any base update.
-- Obtain explicit authorization and named independent reviewers before creating
-  or changing the signing environment. Confirm GitHub account/repository
-  eligibility rather than assuming an environment name supplies protections.
+- Select an explicitly approved private-repository setup that actually supports
+  required reviewers. Protection setup with the named reviewer was authorized
+  but rejected; do not reuse that permission for purchases, repository transfer,
+  public visibility or a different approval design.
+- Resolve the unobservable administrator-bypass policy through a separately
+  reviewed supported verification path, without replacing missing evidence
+  with a boolean variable or self-attestation.
 - Through an approved configuration flow, set only independently approved
   non-secret source/input/tool variables. No signing pin has been configured.
 - Retrieve the admitted commit and exact workflow from the canonical repository
