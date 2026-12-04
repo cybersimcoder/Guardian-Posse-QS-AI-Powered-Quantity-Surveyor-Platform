@@ -14,6 +14,12 @@ function Get-GpPgData {
     return (Join-Path $env:LOCALAPPDATA "GuardianPosse\postgres-data")
 }
 
+# Expand-Archive in Windows PowerShell 5.1 takes many minutes on large zips.
+function Expand-GpZip([string]$Zip, [string]$Dest) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($Zip, $Dest)
+}
+
 function Get-GpNodeRoot {
     return (Join-Path $env:LOCALAPPDATA "GuardianPosse\toolchains\node-v$($script:GpNodeVersion)-win-x64")
 }
@@ -58,7 +64,7 @@ function Install-GpNode {
     }
     $stage = Join-Path $tool "$name.staging"
     if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
-    Expand-Archive -LiteralPath $zip -DestinationPath $stage -Force
+    Expand-GpZip $zip $stage
     Move-Item -LiteralPath (Join-Path $stage $name) -Destination $root
     Remove-Item -LiteralPath $stage -Recurse -Force
     Remove-Item -LiteralPath $zip -Force
@@ -82,7 +88,7 @@ function Install-GpPostgres {
     }
     $stage = Join-Path $tool "postgresql-$($script:GpPgVersion).staging"
     if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
-    Expand-Archive -LiteralPath $zip -DestinationPath $stage -Force
+    Expand-GpZip $zip $stage
     Move-Item -LiteralPath (Join-Path $stage "pgsql") -Destination $root
     Remove-Item -LiteralPath $stage -Recurse -Force
     Remove-Item -LiteralPath $zip -Force
