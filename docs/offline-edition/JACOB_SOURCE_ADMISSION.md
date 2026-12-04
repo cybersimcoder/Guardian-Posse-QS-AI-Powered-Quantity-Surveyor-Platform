@@ -68,21 +68,202 @@ no rules and no branch policy. Only that newly created empty environment was
 deleted, and the environment listing was verified to contain only the preexisting
 Preview and Production entries. No signing pin or input/tool variable was set.
 
-The documented REST environment API and the live GraphQL `Environment`,
-`CreateEnvironmentInput` and `UpdateEnvironmentInput` schemas also do not expose
-an administrator-bypass setting. Do not send an undocumented parameter or
-interpret its absence as bypass being disabled. The verifier explicitly refuses
-`ADMIN_BYPASS_POLICY_NOT_OBSERVABLE` when reviewer evidence is otherwise complete
-but this policy cannot be observed. Its success fixture supplies synthetic
-complete evidence; it is **not a supported live-admission recipe**. Even an
-eligible reviewer setup still needs a separately reviewed policy-verification
-path before this gate can admit source. There is no confirmation-variable or
-unsigned-receipt fallback.
+**Correction to the initial schema-only assessment:** the live GitHub REST
+environment response **does expose `can_admins_bypass`**. A read-only GET of
+the existing Preview environment returned `can_admins_bypass: true`. The REST
+reference and GraphQL schemas inspected earlier omitted the field; that omission
+was incorrectly treated as proof it could not be read. The verification-interface
+gap is resolved; no replacement approval system is required for this field.
+
+The GitHub Terraform provider documents `can_admins_bypass`, and the Go GitHub
+client models it on both environment responses and create/update requests.
+Production admission must still require an explicit boolean **false from a
+fresh GET of the actual `jacob-native-signing` environment**. Preview's true
+value correctly fails the shared predicate; it was not changed. A missing,
+null or string-valued field still refuses. Do not substitute a configuration
+variable, historical response sample or self-attestation for the live readback.
+
+The sanitized Preview response retained in the portable test fixtures proves
+the observed response shape only. Complete protected-environment success cases
+remain synthetic: no actual signing environment, source or signer has been
+admitted. The private-repository required-reviewer rejection remains unresolved.
+
+#### Workflow-token permissions — read-only verification
+
+The permission review also found that REST **Get branch protection** requires
+repository `Administration: read`, which the normal workflow token cannot
+request. The gate now reads the protection rule attached to the exact
+`refs/heads/master` through GraphQL instead. It binds the returned repository
+identity and head commit and still requires enabled status checks, strict
+up-to-date checks, administrator enforcement and exact application IDs.
+It does not replace a denied read with weaker evidence.
+
+The preflight explicitly requests `checks: read` for check-run retrieval, in
+addition to its existing read permissions. The source-only CI workflow probes
+GraphQL protection, check-run and REST environment reads using its own normal
+workflow token. This is hosted-only diagnostics, not a signing dispatch,
+environment approval or source admission. A local administrator's successful
+read is not credited as proof of the workflow token's access; the actual CI
+result must be recorded separately. No new credential, role or paid account
+is required merely to attempt these read-only checks.
+
+Read-only canonical master was subsequently observed at
+`d48aabed59574484f2a9fb5a26797372a936f77b`. Earlier divergence/conflict counts
+remain historical comparisons against their recorded commits, not a claim
+that this newer master has been reconciled.
 
 The six protected source checks subsequently passed for prerequisite commit
 `c38705cbbf24766d69f796e04c746bd5ad4cbc8b`. Its additional Vercel status failed
 commit-author account verification. Those results apply to that exact
 prerequisite commit, not a later PR head or the unreconciled full application.
+
+### Supported private setup assessment — planning only
+
+The operator authorized investigation of supported private-repository setups,
+not a purchase, trial, transfer, account rename or signing dispatch. Read-only
+repository metadata reconfirmed a private repository owned by a **User** account,
+and the environment listing still contained only Preview and Production.
+
+GitHub's current documentation establishes these distinctions:
+
+| Setup | Required environment reviewers on private source | Effect on this task |
+|---|---|---|
+| Keep the current personal-account repository; use Free or Pro | Not supported | A personal Pro upgrade is not a fix |
+| Transfer to an organization using GitHub Team | Not supported | A Team subscription or organization alone is not a fix |
+| Private repository in an organization covered by GitHub Enterprise Cloud | Supported feature | Candidate supported route; organization entitlement and policy still require verification |
+| GitHub Enterprise Server | Supported deployment option with different hosting | Infrastructure/source migration, not an in-place GitHub.com setting; not proposed for this task |
+
+**Recommendation:** If an existing Enterprise Cloud organization is available,
+assess that named organization read-only before proposing any migration or cost.
+At the initial planning review, no organization membership, Enterprise
+entitlement or billing account was inspected or assumed. The subsequent named
+organization assessment is recorded below. Do not buy a personal Pro or organization Team plan
+expecting it to remove this particular restriction.
+
+#### Named organization assessment: moonshot-repos
+
+The operator supplied `https://github.com/moonshot-repos` for read-only review.
+GitHub's organization endpoint confirms `type: Organization` and reports
+`plan.name: free`. The authenticated account has an active `admin` organization
+membership; GraphQL independently confirms membership and administration access.
+Those access rights establish neither Enterprise coverage nor private-repository
+deployment-reviewer eligibility. No Enterprise entitlement has been verified
+for this organization.
+
+Do not transfer the canonical source there on the strength of administrator
+access. A transfer to an organization reporting Free does not provide the
+required gate; GitHub's transfer documentation also warns that private
+repositories transferred to Free accounts can lose protected-branch features.
+The existing canonical repository remains private and personally owned.
+
+This assessment used metadata reads only. No organization billing/usage,
+member-directory or private-repository inventory was collected, no test
+environment was created, and no repository/settings/plan change was made.
+Before this organization can be considered a signing target, verify actual
+Enterprise Cloud coverage or obtain separate approval for an eligible setup.
+The actual signing environment must still return bypass explicitly disabled,
+and full-source reconciliation remains unfinished. Field observability itself
+is no longer a blocker.
+
+This is **not an in-place fix preserving every current constraint**. GitHub
+documents personal accounts as Free/Pro; Enterprise repositories are owned by
+organizations. Transferring the repository to an Enterprise organization changes
+its owner and canonical `owner/repository` identity. Old repository URLs normally
+redirect, but a redirect is not approval to change exact repository checks.
+The admission verifier currently binds the original repository literally.
+Workflow identity, repository variables, branch/environment protections, access,
+OIDC provider trust and integration dependencies need an explicitly reviewed
+transition. Keep historical source/recovery pins immutable; do not substitute
+the separate production repository or copy credentials.
+
+GitHub also documents retaining a username for a new organization by first
+renaming the personal account, creating the organization with the old username,
+and moving the work. That can retain the textual repository path, but changes
+account identity and can affect unrelated repositories/integrations. The named
+reviewer would no longer be that personal-account username. It is not a minor
+plan change, is not recommended merely to unblock this release, and is not
+authorized. Older automatic-conversion documentation currently resolves to
+Enterprise Server documentation; do not apply it as a GitHub.com procedure.
+
+Enterprise eligibility does **not** solve all admission gates:
+
+- Configure an actual required reviewer and prevent self-review. If the named
+  reviewer initiates the deployment, a different authorized reviewer must approve
+  it; changing plans does not waive this requirement.
+- GitHub's supported environment settings UI can disable **Allow administrators
+  to bypass configured protection rules**. The live REST environment GET also
+  exposes `can_admins_bypass`; the verifier requires the actual signing
+  environment to return boolean false. Unknown or enabled policy still refuses.
+- Explicit master-branch-only deployment policy, full application reconciliation,
+  protected source qualification, exact source/manual/build review, approved
+  non-secret inputs and separate signing authorization remain required.
+
+#### Enterprise setup proposal — not activated
+
+The operator selected a billing/setup contact for Enterprise onboarding only.
+That selection does not change a GitHub login, repository owner, signer,
+publisher, application contact or historical identity. It is not approval of a
+charge, account creation, trial, terms acceptance or source transfer.
+
+Proposed target: the existing `moonshot-repos` organization, using an Enterprise
+Cloud enterprise **with personal accounts on GitHub.com**. This preserves the
+existing user-account model rather than introducing Enterprise Managed Users,
+a new identity provider or GHE.com data residency. It is a proposal, not an
+activated enterprise or a migration authorization.
+
+GitHub's public pricing page reviewed for this proposal lists **USD 21 per user
+per month** for Enterprise. Two licensed people would illustrate USD 42 per
+month before tax, metered usage or optional paid products. This is **not a final
+quote, minimum seat commitment or spending approval**. The actual license
+footprint, billing model, term, discounts, taxes and checkout total must be
+reviewed before payment. Do not invent a ten-seat minimum or an annual-billing
+requirement: current usage-based licensing documentation describes monthly
+charges for licenses actually consumed, while older volume agreements differ.
+
+GitHub also documents a **30-day Enterprise Cloud trial with no payment method
+required**, but it must not be started automatically. Bringing an existing
+organization into the trial can disable features including Git LFS, Codespaces
+and some Marketplace-app capabilities; installed Marketplace apps can prevent
+bringing the organization into the trial. These dependencies have not been
+inventoried. Trial expiration reverts transferred organizations to their
+previous plan/settings, which would remove the intended private reviewer gate.
+Linking an Azure subscription to a personal-account Enterprise trial ends the
+trial and begins paid usage; do not do so.
+
+The documented owner workflow is the organization's **Settings → Billing and
+licensing → plan upgrade → Upgrade to Enterprise**, followed by the enterprise
+account and billing review. The operator must supply payment details directly
+to GitHub, not chat or source files. Stop before any trial activation, terms
+acceptance, payment submission or final upgrade until its exact scope and cost
+have been approved. Do not add optional paid products or enable metered usage
+merely because they appear in onboarding.
+
+Upgrading the organization affects that organization, not the personally owned
+canonical repository. It therefore does not by itself admit Jacob source or
+authorize moving it. The canonical-identity transition, full source reconciliation
+and actual signing-environment protection readback remain separate gates.
+
+Setup and pricing references:
+
+- [GitHub public pricing](https://github.com/pricing)
+- [Organization upgrade steps and personal-repository separation](https://docs.github.com/en/billing/how-tos/manage-plan-and-licenses/upgrade-plan)
+- [Enterprise license billing and additional charges](https://docs.github.com/en/billing/concepts/enterprise-billing/billing-for-enterprises)
+- [Usage-based license billing](https://docs.github.com/en/enterprise-cloud@latest/billing/concepts/enterprise-billing/usage-based-licenses)
+- [Trial features, exclusions and expiration](https://docs.github.com/en/enterprise-cloud@latest/admin/overview/setting-up-a-trial-of-github-enterprise-cloud)
+- [Personal-account versus managed-user enterprises](https://docs.github.com/en/enterprise-cloud@latest/admin/concepts/enterprise-fundamentals/choose-an-enterprise-type)
+- [GitHub provider: administrator-bypass configuration](https://registry.terraform.io/providers/integrations/github/latest/docs/resources/repository_environment#can_admins_bypass-1)
+- [Go client environment response/request model](https://github.com/google/go-github/blob/master/github/repos_environments.go)
+- [REST branch-protection permission requirement](https://docs.github.com/en/rest/branches/branch-protection#get-branch-protection)
+- [GraphQL branch-protection fields](https://docs.github.com/en/graphql/reference/objects#branchprotectionrule)
+
+Authoritative references for the protection assessment:
+
+- [Deployment environment feature availability and review/bypass rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
+- [Account types and personal Free/Pro ownership](https://docs.github.com/en/get-started/learning-about-github/types-of-github-accounts)
+- [GitHub plans: Enterprise private deployment protection rules](https://docs.github.com/en/get-started/learning-about-github/githubs-plans#github-enterprise)
+- [Enterprise Cloud environment settings](https://docs.github.com/en/enterprise-cloud@latest/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+- [Repository transfer and URL redirection consequences](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository)
+- [GitHub Cloud: moving work and retaining a username for an organization](https://docs.github.com/en/enterprise-cloud@latest/account-and-profile/how-tos/account-management/moving-your-work-to-an-organization)
 
 ### Baseline file fingerprints
 
@@ -186,9 +367,9 @@ reviewers must recheck the exact head and live policy at their approval.
   required reviewers. Protection setup with the named reviewer was authorized
   but rejected; do not reuse that permission for purchases, repository transfer,
   public visibility or a different approval design.
-- Resolve the unobservable administrator-bypass policy through a separately
-  reviewed supported verification path, without replacing missing evidence
-  with a boolean variable or self-attestation.
+- Verify the actual signing environment's fresh REST readback contains
+  `can_admins_bypass: false`; field observability was confirmed without changing
+  settings, but the signing environment itself is still not qualified.
 - Through an approved configuration flow, set only independently approved
   non-secret source/input/tool variables. No signing pin has been configured.
 - Retrieve the admitted commit and exact workflow from the canonical repository

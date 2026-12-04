@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "82eecb12cb7d0204e85eb845242172a7160fc1ed",
+  "workspaceCommit": "8749ae8c6f98e94b76ebc5fb23869d0fa37db7a6",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "6300d4b94f0fd90f0545eaf7a4238dc6c27d2d64efe4cc7e81198a68c3d7e833",
+  "inventorySha256": "bedb90ccb67c9fe26fa101617467b8c92b1c7e053372ae93842e86c495efe600",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40685,8 +40685,8 @@
     {
       "path": "docs/offline-edition/JACOB_SOURCE_ADMISSION.md",
       "mode": "100644",
-      "bytes": 12025,
-      "sha256": "febeb81b7618420bb45b7d56285d42870f320683a2bd368f0975465a66ad5a2b"
+      "bytes": 24613,
+      "sha256": "0502178f19ffd3f337bcc5aa5b6dc34535bffae2c0bf58a1b89ff94e07e12a53"
     },
     {
       "path": "docs/offline-edition/LSOA_GOVERNANCE_CORPUS.md",
@@ -51645,6 +51645,12 @@
       "sha256": "5fdf564b6e2f07e293bd6179d0a549de5a8df8607031eaea5606644056a704f6"
     },
     {
+      "path": "scripts/offline/fixtures/github-environment-preview.json",
+      "mode": "100644",
+      "bytes": 583,
+      "sha256": "2a95ae71525606215c96ce242d6d3f7fbd24d42a14ddc0a0a1566d81bfb62dc2"
+    },
+    {
       "path": "scripts/offline/generate-governance-chain-catalogue.mjs",
       "mode": "100644",
       "bytes": 8861,
@@ -52025,14 +52031,14 @@
     {
       "path": "scripts/offline/jacob-source-admission.cjs",
       "mode": "100644",
-      "bytes": 5991,
-      "sha256": "9c438f43bef8d6a42b8a4b3cfc5351fcde8278cf1c832136bfa089730e37d887"
+      "bytes": 7531,
+      "sha256": "54da94a2b32daca6b55024f0456a0109a8df5bd03de2d0af6755c436d0daee03"
     },
     {
       "path": "scripts/offline/jacob-source-admission.test.cjs",
       "mode": "100644",
-      "bytes": 8648,
-      "sha256": "dbe07c4c691cb3bf92f4b747a5fbc929237ba998bea25088bc17a10d168710ad"
+      "bytes": 11996,
+      "sha256": "edc1c9169dcba539a3ccf3618a793c9499455315591c11e04cc5aaad585ebc3c"
     },
     {
       "path": "scripts/offline/launch-dashboard.sh",

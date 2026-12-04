@@ -33,6 +33,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      checks: read
       deployments: read
     env:
       # Repository-scoped, independently approved non-secret pin. Not an input
@@ -54,6 +55,7 @@ jobs:
             const { checkAdmission } = require('./scripts/offline/jacob-source-admission.cjs');
             const result = await checkAdmission({
               request: github.request.bind(github),
+              graphql: github.graphql.bind(github),
               eventName: context.eventName,
               repository: `${context.repo.owner}/${context.repo.repo}`,
               ref: context.ref,
