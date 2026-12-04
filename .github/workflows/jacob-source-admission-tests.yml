@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22
       - name: Synthetic source and protection refusals, without signing hosts or credentials
-        run: node --test scripts/offline/jacob-source-admission.test.cjs
+        run: node --test scripts/offline/jacob-source-admission.test.cjs scripts/offline/jacob-policy-reader.test.cjs
       - name: Verify source-only read capabilities with the workflow token
         if: github.repository == 'cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform'
         uses: actions/github-script@v7

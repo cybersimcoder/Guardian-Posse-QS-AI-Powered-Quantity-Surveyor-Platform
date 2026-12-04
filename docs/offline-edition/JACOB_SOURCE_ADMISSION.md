@@ -113,6 +113,18 @@ attempts each read independently and still fails overall if any is denied.
 No new credential, role or paid account is required merely to attempt these
 read-only checks.
 
+The [completed diagnostic at the updated review commit](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/actions/runs/47258855889)
+`505b6391eb1faa41b8d33310652f2a47c2027a6f` confirmed:
+
+- All 58 source-admission regression tests passed, zero skips.
+- The workflow token can read check runs and the REST environment bypass field.
+- The workflow token **cannot** read full source-protection policy.
+- The overall diagnostic failed closed for `source-protection`; source was not
+  admitted and no native job was dispatched.
+
+This separates a resolved bypass-field assumption from a real source-policy
+permission blocker. No further permission workaround is presumed to work.
+
 Completing automated source-policy verification therefore needs a separately
 approved reader, not a plan purchase alone. One least-privilege design is an
 owner-controlled GitHub App installed on this repository only, with
@@ -123,6 +135,22 @@ configuring credentials is **not authorized or implemented** by this proposal.
 Do not copy the existing integration token into Actions. Any owner-controlled
 key provisioning must use a separately approved protected credential flow, not
 chat or source files.
+
+#### Restricted App preparation — no activation
+
+[The owner setup checklist](JACOB_POLICY_READER_SETUP.md) and the separate manual
+`verify-jacob-policy-reader.yml` diagnostic are prepared for review. The diagnostic
+checks an independent tool-only master pin and actual protected key storage
+before any App action, requests only repository-restricted Administration read,
+and produces bounded **not-source-admission** output. Its credential workflow
+uses immutable action pins and never triggers on a pull request or push.
+
+No App, installation, permission, key, variable or secret was configured.
+No App-authenticated live probe was run. The signing workflow is unchanged:
+the reader must be independently tested and its production handoff reviewed
+before it can supply policy evidence there. Private reviewer-plan eligibility
+also applies to the proposed protected key store; never move the key to
+repository-wide secrets or waive review to avoid that blocker.
 
 Read-only canonical master was subsequently observed at
 `d48aabed59574484f2a9fb5a26797372a936f77b`. Earlier divergence/conflict counts
