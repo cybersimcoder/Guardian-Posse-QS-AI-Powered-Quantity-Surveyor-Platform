@@ -46,11 +46,10 @@ jobs:
           "pnpm $(pnpm -v)" | Tee-Object -FilePath "$env:RUNNER_TEMP\build-info.txt" -Append
           "runner $env:ImageOS $env:ImageVersion" | Tee-Object -FilePath "$env:RUNNER_TEMP\build-info.txt" -Append
           if ((pnpm -v).Trim() -ne '10.26.1') { throw 'pnpm 10.26.1 required.' }
-      - name: Install dependencies (frozen lockfile) and run release gate
+      - name: Install dependencies (frozen lockfile)
         working-directory: scripts/offline/macos-app
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm run release-gate
+        # release-gate.mjs only permits Apple Silicon macOS, so it is not run here.
+        run: pnpm install --frozen-lockfile
       - name: Generate Windows icon from the committed PNG
         shell: pwsh
         working-directory: scripts/offline/macos-app
