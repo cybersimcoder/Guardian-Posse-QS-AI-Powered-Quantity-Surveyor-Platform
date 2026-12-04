@@ -4,6 +4,7 @@ import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import Nav from "./Nav";
 import { CATEGORY_META } from "@/data/categoryMeta";
+import { NAV_TRIGGER_IDLE } from "@workspace/brand-tokens/nav-theme";
 
 afterEach(cleanup);
 it.each(["/", "/regulations-library"])("leaves Hub-owned categories out of desktop and mobile top tabs at %s", (path) => {
@@ -18,5 +19,5 @@ it.each(["/", "/regulations-library"])("leaves Hub-owned categories out of deskt
   expect(screen.queryByText("CYBERSECURITY")).toBeNull();
    const nuclearTriggers = screen.getAllByRole("button", { name: /^NUCLEAR$/ });
   expect(nuclearTriggers).toHaveLength(2);
-  for (const trigger of nuclearTriggers) expect(trigger.className).toContain("bg-[#06182b]");
+  for (const trigger of nuclearTriggers) expect(trigger.className).toContain(NAV_TRIGGER_IDLE);
 });

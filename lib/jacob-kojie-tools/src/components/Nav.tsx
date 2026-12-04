@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
-import { JacobToolNavigation } from "@workspace/jacob-shell";
+import { JacobToolNavigation, useJacobHost } from "@workspace/jacob-shell";
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Menu, X, Zap, ChevronDown, Search } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
 import { KOJIE_NAV_CATEGORIES as CATEGORIES } from "@/lib/navCategories";
@@ -53,6 +54,7 @@ export default function Nav() {
 }
 
 function LegacyNav() {
+  const hosted = useJacobHost();
   const [loc, setLoc] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
@@ -60,6 +62,7 @@ function LegacyNav() {
   const [dropdownTop, setDropdownTop] = useState<number>(104);
   const [expandedMobile, setExpandedMobile] = useState<string | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const isToolActive = (path: string) => loc === path || loc.startsWith(path + "/");
   const activeCategoryKey = CATEGORIES.find(c => c.tools.some(t => isToolActive(t.path)))?.key ?? null;
@@ -67,7 +70,8 @@ function LegacyNav() {
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+      if (navRef.current && !navRef.current.contains(e.target as Node)
+        && !dropdownRef.current?.contains(e.target as Node)) {
         setActiveCategory(null);
       }
     };
@@ -83,6 +87,32 @@ function LegacyNav() {
       document.removeEventListener("keydown", onKey);
     };
   }, [activeCategory]);
+
+  useEffect(() => {
+    if (!activeCategory) return;
+    // Jacob scrolls its content and domain-controls panel, not the window.
+    // Dismiss on ancestor scrolling so a viewport-positioned menu cannot
+    // remain detached from its trigger. Scrolling the tool list stays usable.
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Node && dropdownRef.current?.contains(event.target)) return;
+      setActiveCategory(null);
+    };
+    const close = () => setActiveCategory(null);
+    const disclosure = navRef.current?.closest("details");
+    const onToggle = () => { if (disclosure && !disclosure.open) close(); };
+    document.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", close);
+    disclosure?.addEventListener("toggle", onToggle);
+    return () => {
+      document.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", close);
+      disclosure?.removeEventListener("toggle", onToggle);
+    };
+  }, [activeCategory]);
+
+  // Escape the scroll/contain boundary while retaining Jacob/Jill theme tokens.
+  const renderDropdown = (panel: React.ReactNode) => hosted
+    ? createPortal(panel, navRef.current?.closest(".jws") ?? document.body) : panel;
 
   const navigate = (path: string) => {
     if (path === "/products" || path === "/sovereign-pi-demo" || path.startsWith("/guardian-qs/") || path.startsWith("/guardianposse-grid/")) {
@@ -117,7 +147,7 @@ function LegacyNav() {
     // GPU compositing layer promotion issues on low-end hardware. If jank
     // is observed, replace `backdrop-blur-md` with a solid `bg-background`
     // and remove the bg-background/95 transparency (see docs/component-authoring.md).
-    <nav className="gp-navigation sticky top-0 z-50 border-b border-border bg-background print:hidden" ref={navRef}>
+    <nav className={`gp-navigation ${hosted ? "relative" : "sticky top-0"} z-50 border-b border-border bg-background print:hidden`} ref={navRef}>
       <div className="w-full px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
 
@@ -268,12 +298,14 @@ function LegacyNav() {
                     <ChevronDown className={`w-2.5 h-2.5 transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`} />
                   </button>
 
-                  {isOpen && (
+                  {isOpen && renderDropdown(
                     <div
+                      ref={dropdownRef}
+                      data-testid="kojie-category-dropdown"
                       className={`fixed ${NAV_PANEL} z-[200] ${
                         cat.twoCol ? "w-[900px]" : "w-80"
                       }`}
-                      style={{ top: `${dropdownTop}px`, left: `${dropdownLeft}px` }}
+                      style={{ top: `${dropdownTop}px`, left: `${dropdownLeft}px`, maxHeight: `calc(100dvh - ${dropdownTop + 8}px)`, overflowY: "auto" }}
                     >
                       <div className="px-3 pt-3 pb-1">
                         <p className="text-[11px] font-mono text-amber-400/70 uppercase tracking-widest px-2 pb-2 border-b border-amber-400/20 mb-2">

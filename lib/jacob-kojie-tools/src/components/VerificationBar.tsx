@@ -1,4 +1,5 @@
 import { useLocation } from "wouter";
+import { useJacobHost } from "@workspace/jacob-shell";
 import { usePcmChain } from "@/context/PcmChainContext";
 import { CompanyNav } from "@workspace/brand-tokens/company-nav";
 
@@ -21,6 +22,7 @@ function fmtDelta(ms: number) {
 }
 
 export function VerificationBar() {
+  const hosted = useJacobHost();
   const [location] = useLocation();
   const { events, chainHead } = usePcmChain();
 
@@ -29,8 +31,8 @@ export function VerificationBar() {
   return (
     <div
       style={{
-        position: "sticky",
-        top: 56,
+        position: hosted ? "relative" : "sticky",
+        top: hosted ? undefined : 56,
         zIndex: 40,
         background: bg,
         borderBottom: `1px solid ${border}`,
