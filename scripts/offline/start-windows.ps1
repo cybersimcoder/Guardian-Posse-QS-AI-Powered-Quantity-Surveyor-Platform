@@ -31,6 +31,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot  = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
 . (Join-Path $ScriptDir "GpToolchainPath.ps1")
 Initialize-GpPath
+if (Test-Path -LiteralPath (Join-Path (Get-GpPgData) "PG_VERSION")) { Start-GpPostgres }
 # OFFLINE_ENV_FILE can be set by tests to point at a synthetic env file
 # without touching the real workspace root.  Normal users never set this.
 $EnvFile   = if ($env:OFFLINE_ENV_FILE) { $env:OFFLINE_ENV_FILE } else { Join-Path $RepoRoot ".env.offline" }

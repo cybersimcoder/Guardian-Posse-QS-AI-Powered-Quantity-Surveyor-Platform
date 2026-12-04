@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "f19dda63748c8c2bcbe83d3495b625a1414b0677",
+  "workspaceCommit": "c501717916b01fc025fe8984523419e9e0c70844",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "15fa173a482df0e333c05d11456d7304b850acb1779e4d2e9ab4b128f3f8ff57",
+  "inventorySha256": "827b38af2fe10ed0e83afac608aaf178d3bcaa696149b3f05ca4072e83fd1139",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -51771,6 +51771,12 @@
       "sha256": "8afc82fddc901166c512f232fa26dbf06501da147ddee341f1b2e07c5b16665d"
     },
     {
+      "path": "scripts/offline/GpToolchainPath.ps1",
+      "mode": "100644",
+      "bytes": 5712,
+      "sha256": "a5b05ca940c576933ab873440ba7669a323ed95bfe0327f5ffea844c092e589f"
+    },
+    {
       "path": "scripts/offline/guardian-kojie-production-setup.md",
       "mode": "100644",
       "bytes": 6205,
@@ -52001,8 +52007,8 @@
     {
       "path": "scripts/offline/install-windows.ps1",
       "mode": "100644",
-      "bytes": 29913,
-      "sha256": "f007d317fe9afb60b3173460205ac3c3b676dd3e75c669e1f39f62f28e83ba77"
+      "bytes": 29323,
+      "sha256": "ff07df4ed80207bdb1912f4ac1c66169d77ffc2c2fcd90af45363b6d6f329612"
     },
     {
       "path": "scripts/offline/install.sh",
@@ -53465,8 +53471,8 @@
     {
       "path": "scripts/offline/start-windows.ps1",
       "mode": "100644",
-      "bytes": 25328,
-      "sha256": "e7707b8c86603942cac361ca68c27188862df5d44ec2a8b91f1114eb0e806cda"
+      "bytes": 25417,
+      "sha256": "035ba39c57bd22ee631ec4c8bd04fa5a00959f03f9e29ec1c6d28c727b22777c"
     },
     {
       "path": "scripts/offline/start.sh",

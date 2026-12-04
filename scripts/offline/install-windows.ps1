@@ -273,35 +273,26 @@ Write-Ok "pnpm $(pnpm -v)"
 # ── 2. PostgreSQL ─────────────────────────────────────────────────────────────
 Write-Header "2. PostgreSQL"
 
-$pgInstalled = Test-Command "psql"
+$pgInstalled = (Test-Command "psql") -and (Test-Command "pg_isready")
+$pgUserScoped = $false
 if (-not $pgInstalled) {
-    $pm = Get-PkgManager
-    if ($pm -eq "winget") {
-        # Use the unversioned ID so winget installs whatever current release is
-        # available (15, 16, 17, …) rather than failing on a version-pinned ID.
-        Install-ViaWinget "PostgreSQL.PostgreSQL" "PostgreSQL"
-    } elseif ($pm -eq "choco") {
-        Ensure-Chocolatey
-        Install-ViaChoco "postgresql15" "PostgreSQL 15"
-    } else {
-        Abort "No package manager found. Install PostgreSQL 15 manually from https://www.postgresql.org/download/windows/"
-    }
-    # Reload PATH — PostgreSQL installer adds its bin dir to the machine PATH
-    $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
-                [System.Environment]::GetEnvironmentVariable("PATH", "User")
-    # Also probe common install paths across all supported versions (14–17+)
-    foreach ($pgVer in @("17","16","15","14")) {
-        $pgBin = "C:\Program Files\PostgreSQL\$pgVer\bin"
-        if (Test-Path $pgBin) { $env:PATH = "$pgBin;$env:PATH"; break }
-    }
+    Write-Info "PostgreSQL not found - installing pinned PostgreSQL $($script:GpPgVersion) for this user ..."
+    try {
+        Install-GpPostgres
+        Initialize-GpPath
+        Start-GpPostgres
+    } catch { Abort "PostgreSQL could not be set up: $($_.Exception.Message)" }
+    $pgUserScoped = $true
+    Write-Ok "PostgreSQL ready ($(psql --version))"
 } else {
     Write-Ok "PostgreSQL already installed ($(psql --version))"
 }
 
 # Start the Windows service (name varies by installer and version)
 $pgServiceNames = @("postgresql-x64-17", "postgresql-x64-16", "postgresql-x64-15", "postgresql-x64-14", "postgresql", "PostgreSQL")
-$pgStarted = $false
+$pgStarted = $pgUserScoped
 foreach ($svc in $pgServiceNames) {
+    if ($pgUserScoped) { break }
     $svcObj = Get-Service -Name $svc -ErrorAction SilentlyContinue
     if ($svcObj) {
         if ($svcObj.Status -ne "Running") {
