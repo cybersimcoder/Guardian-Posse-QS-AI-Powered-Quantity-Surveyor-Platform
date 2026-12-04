@@ -1,0 +1,107 @@
+name: Windows app unsigned test build
+
+# Starts manually, or when its own branch is pushed (so it can run before it is
+# on the default branch). Builds the Guardian Posse Windows NSIS installer from an
+# exact commit on a clean GitHub-hosted Windows machine. The installer is NOT
+# signed and is for functional qualification only; it is never a release.
+
+on:
+  push:
+    branches: [ci/windows-app-unsigned-build]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit SHA to build (full or short). Defaults to the workflow commit."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - name: Enable long paths for Git checkout
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+      - name: Record source commit and toolchain
+        shell: pwsh
+        run: |
+          $sha = (git rev-parse HEAD).Trim()
+          "SOURCE_COMMIT=$sha" | Tee-Object -FilePath "$env:RUNNER_TEMP\build-info.txt"
+          "node $(node -v)" | Tee-Object -FilePath "$env:RUNNER_TEMP\build-info.txt" -Append
+          "pnpm $(pnpm -v)" | Tee-Object -FilePath "$env:RUNNER_TEMP\build-info.txt" -Append
+          "runner $env:ImageOS $env:ImageVersion" | Tee-Object -FilePath "$env:RUNNER_TEMP\build-info.txt" -Append
+          if ((pnpm -v).Trim() -ne '10.26.1') { throw 'pnpm 10.26.1 required.' }
+      - name: Install dependencies (frozen lockfile) and run release gate
+        working-directory: scripts/offline/macos-app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run release-gate
+      - name: Generate Windows icon from the committed PNG
+        shell: pwsh
+        working-directory: scripts/offline/macos-app
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.Drawing
+          $src = [System.Drawing.Image]::FromFile((Resolve-Path 'assets/icon.png'))
+          $bmp = New-Object System.Drawing.Bitmap 256, 256
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+          $g.DrawImage($src, 0, 0, 256, 256)
+          $g.Dispose()
+          $ms = New-Object System.IO.MemoryStream
+          $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+          $png = $ms.ToArray()
+          $out = New-Object System.IO.MemoryStream
+          $w = New-Object System.IO.BinaryWriter $out
+          $w.Write([UInt16]0); $w.Write([UInt16]1); $w.Write([UInt16]1)
+          $w.Write([byte]0); $w.Write([byte]0); $w.Write([byte]0); $w.Write([byte]0)
+          $w.Write([UInt16]1); $w.Write([UInt16]32)
+          $w.Write([UInt32]$png.Length); $w.Write([UInt32]22)
+          $w.Write($png); $w.Flush()
+          [System.IO.File]::WriteAllBytes((Join-Path (Get-Location) 'assets/icon.ico'), $out.ToArray())
+          $src.Dispose(); $bmp.Dispose()
+          if ((Get-Item 'assets/icon.ico').Length -lt 1000) { throw 'icon.ico was not generated.' }
+      - name: Build unsigned NSIS installer
+        working-directory: scripts/offline/macos-app
+        run: pnpm exec electron-builder --win nsis --x64 --config electron-builder.json --config.directories.output=../../../dist/windows-app --publish never
+      - name: Verify installer and write hashes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = @(Get-ChildItem -LiteralPath dist/windows-app -File -Filter '*.exe' | Where-Object { $_.Name -notmatch 'uninstall' })
+          if ($exe.Count -ne 1) { throw "Expected one installer, found $($exe.Count)." }
+          $sig = (Get-AuthenticodeSignature -LiteralPath $exe[0].FullName).Status.ToString()
+          $sha = (Get-FileHash -LiteralPath $exe[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $lines = @(
+            "installer: $($exe[0].Name)",
+            "bytes: $($exe[0].Length)",
+            "sha256: $sha",
+            "authenticode: $sig (expected NotSigned for this test build)"
+          )
+          Get-Content "$env:RUNNER_TEMP\build-info.txt" | ForEach-Object { $lines += $_ }
+          $lines | Set-Content -Path dist/windows-app/BUILD-INFO.txt
+          $lines | ForEach-Object { Write-Host $_ }
+          if ($sig -ne 'NotSigned') { throw "Unexpected signature status: $sig" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guardian-posse-windows-x64-unsigned
+          path: |
+            dist/windows-app/*.exe
+            dist/windows-app/BUILD-INFO.txt
+          retention-days: 14
+          if-no-files-found: error
