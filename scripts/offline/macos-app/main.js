@@ -589,6 +589,13 @@ function openModelSwitcherWindow() {
   });
 }
 
+// Windows PowerShell is started by absolute path: a PATH without System32 must not
+// stop first-run setup.
+function windowsPowerShell() {
+  const root = process.env.SystemRoot || process.env.windir || "C:\\Windows";
+  return path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+}
+
 // ---------------------------------------------------------------------------
 // Spawn the platform installer with streaming output → setup window
 // ---------------------------------------------------------------------------
@@ -596,7 +603,7 @@ function spawnInstaller() {
   if (IS_WIN) {
     // PowerShell: bypass execution policy for this invocation.
     return spawn(
-      "powershell.exe",
+      windowsPowerShell(),
       [
         "-NoProfile",
         "-NonInteractive",
@@ -626,7 +633,7 @@ function spawnInstaller() {
 function spawnServers() {
   if (IS_WIN) {
     return spawn(
-      "powershell.exe",
+      windowsPowerShell(),
       [
         "-NoProfile",
         "-NonInteractive",
