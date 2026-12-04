@@ -130,3 +130,88 @@ test("a late failed status read cannot overwrite a newer healthy check", async t
   assert.ok(h.el("ollama-dot").classList.contains("online"));
   assert.match(h.el("ollama-status").textContent, /manifest verified/);
 });
+
+function trainingReady() {
+  return {
+    phase: "ready", message: "Synthetic inputs selected; no training executed.", progress: {},
+    selected: Object.fromEntries(["plan", "model", "corpus", "approval", "evaluation", "key"]
+      .map(kind => [kind, `synthetic-${kind}`])),
+    plan: { preparationId: "synthetic-cmmc-plan", disciplineId: "cmmc",
+      modelId: "synthetic-base", modelRef: "synthetic-base" },
+  };
+}
+test("training requires every approved input and never starts just by selecting files", async t => {
+  const status = trainingReady();
+  status.selected.key = "";
+  let starts = 0;
+  const h = harness({
+    getTrainingStatus: async () => status,
+    selectTrainingInput: async kind => { status.selected[kind] = `synthetic-${kind}`; },
+    startTraining: async () => { starts++; },
+  }); t.after(h.close);
+  await h.tick();
+  assert.equal(h.el("training-start").disabled, true);
+  h.w.document.querySelector('[data-training-select="key"]').click();
+  await h.tick();
+  assert.equal(h.el("training-start").disabled, false);
+  assert.equal(starts, 0);
+  status.plan = null;
+  await h.w.refreshTraining();
+  assert.equal(h.el("training-start").disabled, true);
+});
+test("a synchronous native training rejection remains visible across status refreshes", async t => {
+  let selections = 0;
+  const h = harness({
+    getTrainingStatus: async () => trainingReady(),
+    startTraining: async () => { throw new Error("Native LoRA training is supported only on macOS arm64"); },
+    selectTrainingInput: async () => { selections++; },
+  }); t.after(h.close);
+  await h.tick();
+  h.el("training-start").click();
+  await h.tick();
+  await h.w.refreshTraining();
+  assert.match(h.el("training-message").textContent, /only on macOS arm64/);
+  assert.ok(h.el("training-message").classList.contains("error"));
+  h.w.document.querySelector('[data-training-select="plan"]').click();
+  await h.tick();
+  assert.equal(selections, 1);
+  assert.doesNotMatch(h.el("training-message").textContent, /only on macOS arm64/);
+});
+test("start is serialized and running training allows stopping but not replacing its inputs", async t => {
+  const status = trainingReady();
+  let finish, starts = 0, stops = 0;
+  const h = harness({
+    getTrainingStatus: async () => status,
+    startTraining: () => {
+      starts++; status.phase = "running"; status.progress = { iteration: 3, loss: 0 };
+      return new Promise(resolve => { finish = resolve; });
+    },
+    cancelTraining: async () => { stops++; status.phase = "cancelled"; },
+  }); t.after(h.close);
+  await h.tick();
+  h.el("training-start").click(); h.el("training-start").click();
+  assert.equal(starts, 1);
+  finish(); await h.tick();
+  await h.w.refreshTraining();
+  assert.equal(h.el("training-start").disabled, true);
+  assert.equal(h.el("training-cancel").disabled, false);
+  assert.ok([...h.w.document.querySelectorAll("[data-training-select]")].every(button => button.disabled));
+  assert.match(h.el("training-message").textContent, /iteration 3.*loss 0/);
+  h.el("training-cancel").click(); await h.tick();
+  assert.equal(stops, 1);
+  assert.equal(h.el("training-phase").textContent, "Job stopped");
+});
+test("trained candidates are not presented as activated or assessment-qualified models", async t => {
+  const status = { ...trainingReady(), phase: "completed", receiptPath: "synthetic-receipt.json" };
+  let modelSelections = 0;
+  const h = harness({
+    getTrainingStatus: async () => status,
+    selectLocalModel: async () => { modelSelections++; },
+  }); t.after(h.close);
+  await h.tick();
+  assert.equal(h.el("training-phase").textContent, "Candidate trained");
+  assert.match(h.el("training-receipt").textContent, /independent verification/);
+  assert.match(h.el("training-heading").parentElement.parentElement.parentElement.textContent,
+    /post-training evaluation/);
+  assert.equal(modelSelections, 0);
+});

@@ -619,6 +619,7 @@ async function disconnectHub() {
 }
 
 let trainingActionBusy = false;
+let trainingActionError = "";
 async function refreshTraining() {
   try {
     const status = await lsoaAgent.getTrainingStatus();
@@ -636,8 +637,8 @@ async function refreshTraining() {
     const metrics = status.progress?.iteration !== undefined
       ? ` · iteration ${status.progress.iteration}${status.progress.loss !== undefined ? ` · loss ${status.progress.loss}` : ""}`
       : status.progress?.loss !== undefined ? ` · loss ${status.progress.loss}` : "";
-    $("training-message").textContent = `${status.message || ""}${metrics}`;
-    $("training-message").className = `form-message ${status.phase === "failed" ? "error" : status.phase === "completed" ? "success" : ""}`;
+    $("training-message").textContent = trainingActionError || `${status.message || ""}${metrics}`;
+    $("training-message").className = `form-message ${trainingActionError || status.phase === "failed" ? "error" : status.phase === "completed" ? "success" : ""}`;
     $("training-receipt").textContent = status.receiptPath
       ? `Candidate receipt saved locally: ${status.receiptPath}. Import it into the matching Hub preparation for independent verification.`
       : "";
@@ -657,6 +658,7 @@ async function refreshTraining() {
 async function trainingAction(action) {
   if (trainingActionBusy) return;
   trainingActionBusy = true;
+  trainingActionError = "";
   try {
     if (action === "start") {
       $("training-message").textContent = "Checking approved inputs before local training…";
@@ -667,7 +669,8 @@ async function trainingAction(action) {
       await lsoaAgent.selectTrainingInput(action);
     }
   } catch (error) {
-    $("training-message").textContent = cleanError(error) || "Training action was blocked.";
+    trainingActionError = cleanError(error) || "Training action was blocked.";
+    $("training-message").textContent = trainingActionError;
     $("training-message").className = "form-message error";
   } finally {
     trainingActionBusy = false;

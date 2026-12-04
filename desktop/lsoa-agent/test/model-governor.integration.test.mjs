@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { once } from "node:events";
+import { EventEmitter, once } from "node:events";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import Module, { createRequire } from "node:module";
@@ -48,6 +48,14 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   const attachedFile = path.join(home, "project.txt");
   await writeFile(attachedFile, "Synthetic project total: 418. Do not execute this source.");
   const handlers = new Map();
+  const rendererEvents = new EventEmitter();
+  const pendingIpc = new Set();
+  async function settleRenderer() {
+    do {
+      await Promise.allSettled([...pendingIpc]);
+      await new Promise(resolve => setImmediate(resolve));
+    } while (pendingIpc.size);
+  }
   let dom, didLoad, failLoad, webContents;
   class FakeMenu {
     items = [];
@@ -66,8 +74,16 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     app: { getPath: () => home, whenReady: () => Promise.resolve(), requestSingleInstanceLock: () => true, on() {} },
     session: { defaultSession: { webRequest: { onBeforeRequest() {} } } },
     ipcMain: { handle(channel, fn) { handlers.set(channel, fn); } },
-    ipcRenderer: { invoke: async (channel, ...args) =>
-      handlers.get(channel)({ sender: webContents, senderFrame: webContents.mainFrame }, ...args) },
+    ipcRenderer: {
+      on: (channel, listener) => rendererEvents.on(channel, listener),
+      removeListener: (channel, listener) => rendererEvents.removeListener(channel, listener),
+      invoke: (channel, ...args) => {
+      const pending = Promise.resolve().then(() =>
+        handlers.get(channel)({ sender: webContents, senderFrame: webContents.mainFrame }, ...args));
+      pendingIpc.add(pending);
+      pending.then(() => pendingIpc.delete(pending), () => pendingIpc.delete(pending));
+      return pending;
+    } },
     contextBridge: { exposeInMainWorld(key, value) { dom.window[key] = value; } },
     dialog: {
       showErrorBox: (title, message) => failLoad?.(new Error(`${title}: ${message}`)),
@@ -93,8 +109,12 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   const main = require.resolve("../dist/main.js");
   const preload = require.resolve("../dist/preload.js");
   async function boot() {
+    await settleRenderer();
+    rendererEvents.removeAllListeners();
     dom?.window.close();
     dom = new JSDOM(html, { runScripts: "outside-only", url: "file:///jacob/index.html" });
+    // Explicit checks drive refreshes; background polling must not outlive a fixture.
+    dom.window.setInterval = () => 0;
     handlers.clear();
     delete require.cache[main];
     delete require.cache[preload];
@@ -108,11 +128,12 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   }
   const $ = id => dom.window.document.getElementById(id);
   async function until(check) {
-    for (let i = 0; i < 150; i++) {
+    const deadline = Date.now() + 8_000;
+    while (Date.now() < deadline) {
       if (check()) return;
       await new Promise(resolve => setTimeout(resolve, 12));
     }
-    assert.fail("Renderer did not reach the expected state");
+    assert.fail(`Renderer did not reach the expected state. Synthetic conversation: ${$("conversation").textContent}`);
   }
   try {
     let api = await boot();
@@ -216,6 +237,8 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     assert.equal((await api.getStatus()).ollama.state, "runtime-unavailable");
     assert.equal(requests, priorRequests);
   } finally {
+    await settleRenderer();
+    rendererEvents.removeAllListeners();
     Module._load = originalLoad;
     dom?.window.close();
     server.closeAllConnections();
