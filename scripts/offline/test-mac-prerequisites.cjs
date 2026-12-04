@@ -137,3 +137,9 @@ gp_mac_ensure_build_tools 0
 `);
   assert.equal(result.status, 0, result.stderr);
 });
+test("online run uses an installed scoped Node 22 without brew install or upgrade", t => {
+  const result = fixture(t, { major: 18, cachedNode: true }).run("gp_mac_bootstrap_toolchain 0\nnode --version");
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.commands, /brew install/);
+  assert.match(result.stdout, /v22\.0\.0/);
+});

@@ -258,16 +258,22 @@ if ([int]$nodeVer -lt 20) {
 }
 Write-Ok "Node $(node -v)"
 
-if (-not (Test-Command "pnpm")) {
-    Write-Info "Installing pnpm via corepack..."
-    try {
-        corepack enable 2>$null
-        corepack prepare pnpm@latest --activate 2>$null
-    } catch {
-        npm install -g pnpm
+$PnpmVersion = "10.26.1"
+$pnpmCurrent = if (Test-Command "pnpm") { ((pnpm -v 2>$null) | Out-String).Trim() } else { "" }
+if ($pnpmCurrent -ne $PnpmVersion) {
+    # Pinned, user-scoped pnpm: no global install, no Corepack activation, no @latest.
+    $PnpmToolRoot = Join-Path $env:LOCALAPPDATA "GuardianPosse\toolchains\pnpm-$PnpmVersion"
+    $PnpmBin = Join-Path $PnpmToolRoot "node_modules\.bin"
+    if (-not (Test-Path (Join-Path $PnpmBin "pnpm.cmd"))) {
+        Write-Info "Installing pinned pnpm $PnpmVersion in $PnpmToolRoot ..."
+        npm install --prefix $PnpmToolRoot --ignore-scripts --no-audit --no-fund --package-lock=false "pnpm@$PnpmVersion"
+        if ($LASTEXITCODE -ne 0) { Abort "Pinned pnpm $PnpmVersion could not be installed. Check the network connection and re-run." }
     }
-    $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
-                [System.Environment]::GetEnvironmentVariable("PATH", "User")
+    $env:PATH = "$PnpmBin;$env:PATH"
+}
+$pnpmSelected = ((pnpm -v 2>$null) | Out-String).Trim()
+if ($pnpmSelected -ne $PnpmVersion) {
+    Abort "pnpm $PnpmVersion required (found '$pnpmSelected')."
 }
 Write-Ok "pnpm $(pnpm -v)"
 
@@ -519,7 +525,16 @@ PORT=$EffectivePort
 # ── 5. Install workspace dependencies ─────────────────────────────────────────
 Write-Header "5. Installing workspace dependencies"
 Push-Location $RepoRoot
-pnpm install
+pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+if ($LASTEXITCODE -ne 0) {
+    Pop-Location
+    Abort "Dependency install failed against the frozen lockfile. Nothing was changed in the database; do not enable dependency hooks."
+}
+pnpm --config.ignore-pnpmfile=true --filter "@workspace/api-server" exec esbuild --version
+if ($LASTEXITCODE -ne 0) {
+    Pop-Location
+    Abort "The qualified native esbuild binary is unavailable. Stopping before the database step."
+}
 Pop-Location
 
 # ── 6. Push database schema ───────────────────────────────────────────────────

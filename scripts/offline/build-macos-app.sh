@@ -250,10 +250,15 @@ else
   bold "5. Notarizing with Apple (this can take 2–10 minutes)"
   info "Submitting $DMG_PATH …"
 
-  xcrun notarytool submit "$DMG_PATH" \
+  NOTARY_OUTPUT="$(xcrun notarytool submit "$DMG_PATH" \
     --keychain-profile "$NOTARY_KEYCHAIN_PROFILE" \
     --wait \
-    --timeout 600
+    --timeout 600 2>&1)" || { printf '%s\n' "$NOTARY_OUTPUT"; die "Notarization submission failed."; }
+  printf '%s\n' "$NOTARY_OUTPUT"
+  NOTARY_ID="$(printf '%s\n' "$NOTARY_OUTPUT" | awk '/^ *id:/ {print $2; exit}')"
+  NOTARY_STATUS="$(printf '%s\n' "$NOTARY_OUTPUT" | awk '/^ *status:/ {print $2}' | tail -1)"
+  [ "$NOTARY_STATUS" = "Accepted" ] \
+    || die "Notarization status is '${NOTARY_STATUS:-unknown}', not Accepted. Run: xcrun notarytool log ${NOTARY_ID:-<id>} --keychain-profile $NOTARY_KEYCHAIN_PROFILE"
 
   ok "Notarization approved"
   echo

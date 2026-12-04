@@ -29,14 +29,19 @@
         "!node_modules/**",
       "!**/node_modules/**",
         "!.git/**",
+        "!.agents/agent_assets_metadata.toml",
+        "!.agents/memory/**",
+        "!.agents/outputs/**",
+        "!.agents/scripts/**",
+        "!.agents/skills/supercharge-a-customer/**",
         "!dist/**",
+        "!downloads/**",
         "!**/.nucleus/**",
         "!**/.guardian-posse/**",
         "!**/.env*",
         "!releases/**",
         "!attached_assets/**",
         "!.local/**",
-        "!.agents/**",
         "!.env*",
         "!**/*.log"
       ]
@@ -58,6 +63,7 @@
 
   "dmg": {
     "title": "Guardian Posse — Offline Edition",
+    "sign": true,
     "icon": "assets/icon.icns",
     "iconSize": 80,
     "contents": [

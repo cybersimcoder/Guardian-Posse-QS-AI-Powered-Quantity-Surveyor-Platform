@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "8749ae8c6f98e94b76ebc5fb23869d0fa37db7a6",
+  "workspaceCommit": "394d8cff3ebd8ad9b6476c6a231ad75a4faf2d53",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "bedb90ccb67c9fe26fa101617467b8c92b1c7e053372ae93842e86c495efe600",
+  "inventorySha256": "8a1f3d65687571f8e9e6a7a14fd67e3b37850e08953557a943e1b7231a67fd20",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -50315,8 +50315,8 @@
     {
       "path": "scripts/offline/build-macos-app.sh",
       "mode": "100755",
-      "bytes": 15784,
-      "sha256": "5ca06be1b63415bf8ec859976ff5951b07323d1c8647b025a7c75e17b974002a"
+      "bytes": 16301,
+      "sha256": "3aea71dbbf9a6b02b55a8eff85ec583fce474fbc7e8cca98808f57b29c78afa0"
     },
     {
       "path": "scripts/offline/build-operator-manual.py",
@@ -52013,8 +52013,8 @@
     {
       "path": "scripts/offline/install-windows.ps1",
       "mode": "100644",
-      "bytes": 29069,
-      "sha256": "7bbdd0e8fc748ec82cfd7ed51732bd38266755a34bc750da61a90d6a38c41a69"
+      "bytes": 30153,
+      "sha256": "b43beab643579d7d4d66271e167bb6c5f643218834dbf7deb0cd83a9ec72884f"
     },
     {
       "path": "scripts/offline/install.sh",
@@ -52085,8 +52085,8 @@
     {
       "path": "scripts/offline/lib/mac-prerequisites.sh",
       "mode": "100644",
-      "bytes": 8121,
-      "sha256": "97fd84ee31d6942a58b959d27fa208764c686eacc19e222fcc6682d54858bcb2"
+      "bytes": 8624,
+      "sha256": "7150c94461c4159b3ce99fde1f0d88b9ce088a8c838d211f49017205f58e3e01"
     },
     {
       "path": "scripts/offline/lib/network-address.sh",
@@ -52721,8 +52721,8 @@
     {
       "path": "scripts/offline/macos-app/electron-builder.json",
       "mode": "100644",
-      "bytes": 2459,
-      "sha256": "dc6313a2efbceca5142d92cc8422a0c2fac6e8bc12fbca0b19bb1290045bd5fc"
+      "bytes": 2671,
+      "sha256": "54e945c67090c1a515fc8c7ea17cdd14b1eb49d87df78f8e8de14291dd34360e"
     },
     {
       "path": "scripts/offline/macos-app/gen-iconset.sh",
@@ -52805,8 +52805,8 @@
     {
       "path": "scripts/offline/macos-app/release-gate.test.mjs",
       "mode": "100644",
-      "bytes": 3985,
-      "sha256": "cbf6216d6bb58338764d29a84f8d72eebda77b50e5b13869b338868dc67bd15e"
+      "bytes": 4903,
+      "sha256": "201ae71bf5a970094c37c91b2cd92feb590a875b2dbe3f22d288b9f2ccb6f516"
     },
     {
       "path": "scripts/offline/macos-app/setup-a11y.test.mjs",
@@ -54425,8 +54425,8 @@
     {
       "path": "scripts/offline/test-mac-nucleus-native-build.cjs",
       "mode": "100644",
-      "bytes": 15783,
-      "sha256": "f8306251e2862584e80adcfea66bcfddef9d369dfbb0166194965ee220fa1bc9"
+      "bytes": 15800,
+      "sha256": "86ae09ccb2329aab6fb06f7a3dd12df9e6c4dfedfae0300ec9fca7ee10470551"
     },
     {
       "path": "scripts/offline/test-mac-nucleus-postbuild-readonly.cjs",
@@ -54509,8 +54509,8 @@
     {
       "path": "scripts/offline/test-mac-prerequisites.cjs",
       "mode": "100644",
-      "bytes": 6584,
-      "sha256": "c4cb21d46e664dc12921bd92e59206a2f752dcffc6f5d4a47979803403590a1e"
+      "bytes": 6942,
+      "sha256": "ef509cd106e45270039844f620b0cd222bc0b079cde0c3f08c0c16225d66e1f1"
     },
     {
       "path": "scripts/offline/test-mac-protected-hub-config-target-readonly.cjs",
@@ -54935,8 +54935,8 @@
     {
       "path": "scripts/offline/test-verify-cached-pnpm.cjs",
       "mode": "100644",
-      "bytes": 2858,
-      "sha256": "c593ef899077ea7dc164e4140bfda45eb7714f48ec34bc62136d42b2ca6e7723"
+      "bytes": 2875,
+      "sha256": "c12dbeec5d8f6493bf34a7c3d901dabb0bc08d824f70b0a5f430a0988de201a3"
     },
     {
       "path": "scripts/offline/test-verify-hub-ports.sh",
@@ -57089,8 +57089,8 @@
     {
       "path": "security/audit-allowlist.json",
       "mode": "100644",
-      "bytes": 21173,
-      "sha256": "698d9af9862bef6c4ec889bcaae414534c6c4d47ee36a1f76cca122c3bee95a5"
+      "bytes": 21941,
+      "sha256": "393dc11b36fca7dafc09a169d4027e8d9ff1bd7a3849cc8e86e076206496a43d"
     },
     {
       "path": "testbed/nucleus-harness/GATED.md",

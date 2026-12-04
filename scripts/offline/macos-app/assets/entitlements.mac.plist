@@ -5,13 +5,18 @@
   Hardened-runtime entitlements for the "Developer ID Application" / direct-download DMG build.
 
   Kept to the minimum needed:
-    - JIT disabled (no com.apple.security.cs.allow-jit)  ← default, correct
+    - JIT allowed (com.apple.security.cs.allow-jit): Electron's V8 needs it under the
+      hardened runtime on Apple Silicon; without it the app aborts at launch with
+      "Failed to reserve virtual memory for CodeRange"
     - Unsigned code only for Electron's internal bundled binaries
     - Outgoing network for localhost Ollama/Postgres connections
     - DYLD environment variables required by Electron's node binary
 -->
 <plist version="1.0">
 <dict>
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+
   <!-- Electron ships internal unsigned helpers; this allows them to load -->
   <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
   <true/>
