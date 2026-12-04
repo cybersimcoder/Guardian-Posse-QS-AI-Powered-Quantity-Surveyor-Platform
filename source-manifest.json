@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "06814252c2b15aa65eca5892382e574343b455d6",
+  "workspaceCommit": "9932183e432ff181c7e576aa5fd826419a679fbc",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "3bf194cdd7235057815166bd891d2f4bb93e661e2a669a966785944f3fbe81e9",
+  "inventorySha256": "dd07ef1f595a171186dd76adbf99b7894be458e7496743079c120f5f4eacf31d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -46973,8 +46973,8 @@
     {
       "path": "lib/db/drizzle.config.ts",
       "mode": "100644",
-      "bytes": 352,
-      "sha256": "57862221556f24a1accd28b283876930c403ad7c86b79d87cfb5c9c200ba6258"
+      "bytes": 454,
+      "sha256": "ba59fcfb081dc207f5c5e7e2b03eff1ed0085b67700eec07c5b8a9c6e426980b"
     },
     {
       "path": "lib/db/package.json",
