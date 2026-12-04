@@ -170,3 +170,4 @@
 - [Jacob unified product release](jacob-unified-product-release.md) — consolidate the real frontend, not just a launcher; preserve actions and permissions; qualify native packaging separately.
 - [API generation and validation](api-generation-validation-boundary.md) — failed generation can clean shared output before validation; coordinate consumers and rebuild declarations afterward.
 - [Validation artifact isolation](validation-artifact-isolation.md) — isolate tamper suites; budget lock waiting separately from check execution and prevent descendant lock retention.
+- [Test hook cleanup returns](test-hook-cleanup-return.md) — setup hooks must not implicitly return configured mocks; Vitest can invoke them as cleanup callbacks.

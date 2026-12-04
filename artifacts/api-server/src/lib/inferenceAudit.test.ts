@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({ query: vi.fn(), append: vi.fn(), authenticated: vi.fn() }));
 vi.mock("@workspace/db", () => ({ pool: { query: state.query } }));
+vi.mock("../services/auditWarningCustody.js", () => ({ retainCollectorWarning: vi.fn().mockResolvedValue(true) }));
 vi.mock("./spiderclawSchema.js", () => ({ ensureSpiderclawSchema: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("./governance-action.js", async importOriginal => {
   const actual = await importOriginal<typeof import("./governance-action.js")>();
@@ -18,6 +19,12 @@ const opts = {
   prompt: "synthetic input", response: "synthetic output", durationMs: 18,
   tokenCount: 7, sourceKind: "model" as const,
 };
+it("records tool denials as tool governance evidence, not successful model inferences", async () => {
+  await logInference({ ...opts, sourceKind: "tool", outcome: "denied" });
+  expect(state.append).toHaveBeenCalledWith(expect.objectContaining({
+    agent: "SpiderClaw tool", actionType: "TOOL_EXECUTION_EVIDENCE", outcome: "denied",
+  }));
+});
 function storedRow() {
   const call = state.query.mock.calls.find(([sql]) => sql.startsWith("INSERT"));
   if (!call) throw Error("test insert missing");

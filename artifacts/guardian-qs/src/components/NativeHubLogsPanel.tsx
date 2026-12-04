@@ -4,13 +4,15 @@ import type { NativeHubLogs } from "@workspace/api-client-react";
 import { apiHeaders, getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { resolveHubUrl } from "@/lib/hubUrl";
+import { NativeReadableLogs } from "@/components/NativeReadableLogs";
 
 export function NativeHubLogsPanel() {
   const { userEmail, userId, authSource, apiSessionStatus } = useAuth();
   const [file, setFile] = useState("api-server.log");
   const [refresh, setRefresh] = useState(false);
+  const [mode, setMode] = useState<"readable" | "original">("readable");
   const identity = `${authSource}:${userId}:${userEmail}:${apiSessionStatus}`;
-  useEffect(() => { setFile("api-server.log"); setRefresh(false); }, [identity]);
+  useEffect(() => { setFile("api-server.log"); setRefresh(false); setMode("readable"); }, [identity]);
   const logs = useQuery({
     queryKey: ["native-hub-logs", identity, file],
     queryFn: async ({ signal }): Promise<NativeHubLogs> => {
@@ -66,7 +68,13 @@ export function NativeHubLogsPanel() {
         <p className="mt-3 text-xs text-slate-400">Checked: {logs.data.checkedAt}. {logs.data.files.length} private log file(s) found.</p>
         {logs.data.fileAvailable ? <>
           {logs.data.truncated && <p className="mt-2 text-xs text-amber-300">Showing a bounded tail: up to 200 lines / 64 KiB, not the full log.</p>}
-          <pre aria-label="Native log content" className="mt-3 max-h-[60vh] overflow-auto whitespace-pre-wrap break-words rounded bg-slate-950 p-4 font-mono text-xs">{logs.data.content || "The selected file exists but has no retained entries yet."}</pre>
+          <div role="group" aria-label="Display mode" className="mt-3 inline-flex rounded border border-slate-600 text-xs">
+            {(["readable", "original"] as const).map(m => <button key={m} type="button" aria-pressed={mode === m} data-testid={`button-mode-${m}`} onClick={() => setMode(m)}
+              className={`px-3 py-1.5 ${mode === m ? "bg-sky-900/60 text-sky-100" : "text-slate-300"}`}>{m === "readable" ? "Readable" : "Original"}</button>)}
+          </div>
+          <p className="mt-2 text-xs text-slate-500">Readable mode is produced in this browser only. Log content is never sent to AI, another endpoint or cloud storage.</p>
+          {mode === "readable" ? <NativeReadableLogs content={logs.data.content} /> :
+          <pre aria-label="Native log content" className="mt-3 max-h-[60vh] overflow-auto whitespace-pre-wrap break-words rounded bg-slate-950 p-4 font-mono text-xs">{logs.data.content || "The selected file exists but has no retained entries yet."}</pre>}
         </> : <p className="mt-3 text-amber-300">No readable file was found for this selection. Choose another retained log. If none are present, start the Hub using its normal offline launcher; logging begins automatically. This page has not started or restarted anything.</p>}
         <p className="mt-3 text-xs text-slate-500">{logs.data.limitation}</p>
       </>}
@@ -93,7 +101,7 @@ export function NativeHubLogsPanel() {
       <p className="mt-3 text-xs text-slate-400">Supports investigation of AU.L2-3.3.1, 3.3.2, 3.3.4, 3.3.5 and 3.3.8; this is not a MET determination or evidence of OS/Pi-wide event coverage. Rotating service logs are not the assessment retention store.</p>
       <a href={resolveHubUrl("/ai-governance-evidence/")} className="mt-3 inline-block text-sky-300 underline">Open the governed CMMC evidence workspace</a>
     </section>}
-    <a href={resolveHubUrl("/log-agg")} className="inline-block text-sm text-sky-300 underline">Open aggregated Hub/Pi log intelligence (separate administrator access)</a>
+    <a href={resolveHubUrl("/log-agg?view=advanced")} className="inline-block text-sm text-sky-300 underline">Open aggregated Hub/Pi log intelligence (separate administrator access)</a>
     <a href={resolveHubUrl("/log-agg?view=aur")} className="ml-4 inline-block text-sm text-sky-300 underline">Verify AUR receipts (administrator only)</a>
   </main>;
 }

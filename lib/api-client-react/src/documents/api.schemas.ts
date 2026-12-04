@@ -826,6 +826,92 @@ export interface AurVerification {
   limitations: string[];
 }
 
+export type AgentActivityEntrySource = typeof AgentActivityEntrySource[keyof typeof AgentActivityEntrySource];
+
+
+export const AgentActivityEntrySource = {
+  'api-request': 'api-request',
+  inference: 'inference',
+} as const;
+
+export type AgentActivityEntryAgent = typeof AgentActivityEntryAgent[keyof typeof AgentActivityEntryAgent];
+
+
+export const AgentActivityEntryAgent = {
+  Jacob: 'Jacob',
+  Jill: 'Jill',
+  SpiderClaw: 'SpiderClaw',
+} as const;
+
+export type AgentActivityEntryOutcome = typeof AgentActivityEntryOutcome[keyof typeof AgentActivityEntryOutcome];
+
+
+export const AgentActivityEntryOutcome = {
+  'response-recorded': 'response-recorded',
+  'output-recorded': 'output-recorded',
+  denied: 'denied',
+  failed: 'failed',
+  unknown: 'unknown',
+} as const;
+
+export type AgentActivityEntryVerification = typeof AgentActivityEntryVerification[keyof typeof AgentActivityEntryVerification];
+
+
+export const AgentActivityEntryVerification = {
+  'not-checked': 'not-checked',
+} as const;
+
+export interface AgentActivityEntry {
+  id: string;
+  source: AgentActivityEntrySource;
+  agent: AgentActivityEntryAgent;
+  /** @nullable */
+  occurredAt: string | null;
+  /** @nullable */
+  recordedAt: string | null;
+  title: string;
+  summary: string;
+  outcome: AgentActivityEntryOutcome;
+  evidenceRef: string;
+  verification: AgentActivityEntryVerification;
+  /** @nullable */
+  durationMs: number | null;
+  governanceLinked: boolean;
+}
+
+export type AgentActivitySourceId = typeof AgentActivitySourceId[keyof typeof AgentActivitySourceId];
+
+
+export const AgentActivitySourceId = {
+  'api-request': 'api-request',
+  inference: 'inference',
+} as const;
+
+export type AgentActivitySourceState = typeof AgentActivitySourceState[keyof typeof AgentActivitySourceState];
+
+
+export const AgentActivitySourceState = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export interface AgentActivitySource {
+  id: AgentActivitySourceId;
+  label: string;
+  state: AgentActivitySourceState;
+  detail: string;
+}
+
+export interface AgentActivityFeed {
+  checkedAt: string;
+  scope: string;
+  from: string;
+  entries: AgentActivityEntry[];
+  sources: AgentActivitySource[];
+  hasMore: boolean;
+  limitations: string[];
+}
+
 export interface NativeHubLogFile {
   name: string;
   bytes: number;

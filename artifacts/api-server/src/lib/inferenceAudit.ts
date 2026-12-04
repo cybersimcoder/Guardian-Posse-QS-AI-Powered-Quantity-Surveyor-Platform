@@ -8,6 +8,8 @@ import { pool } from "@workspace/db";
 import { canonicalize } from "@workspace/verigate-contract";
 import { ensureSpiderclawSchema } from "./spiderclawSchema.js";
 import { appendGovernanceAction, findAuthenticatedGovernanceActionByRequestId, hashGovernanceValue } from "./governance-action.js";
+import { logger } from "./logger.js";
+import { retainCollectorWarning } from "../services/auditWarningCustody.js";
 
 export async function ensureInferenceAuditTable() {
   await ensureSpiderclawSchema("inference-audit-v2", `
@@ -35,7 +37,7 @@ export async function ensureInferenceAuditTable() {
   `);
 }
 
-export type InferenceSourceKind = "model" | "deterministic" | "external-reported" | "unclassified";
+export type InferenceSourceKind = "model" | "deterministic" | "tool" | "external-reported" | "unclassified";
 export interface InferenceLogOpts {
   userLabel?: string;
   model: string;
@@ -45,7 +47,7 @@ export interface InferenceLogOpts {
   durationMs: number;
   tokenCount?: number;
   sourceKind?: InferenceSourceKind;
-  outcome?: "succeeded" | "failed";
+  outcome?: "succeeded" | "failed" | "denied";
   authorizationRequestId?: string;
 }
 
@@ -100,11 +102,11 @@ export async function logInference(opts: InferenceLogOpts): Promise<InferenceAud
     try {
       const linked = await appendGovernanceAction({
         actionId: receipt.eventId, requestId: receipt.eventId,
-        agent: "SpiderClaw inference", actor: receipt.actor,
-        actionType: "INFERENCE_EVIDENCE", target: receipt.route,
+        agent: receipt.sourceKind === "tool" ? "SpiderClaw tool" : "SpiderClaw inference", actor: receipt.actor,
+        actionType: receipt.sourceKind === "tool" ? "TOOL_EXECUTION_EVIDENCE" : "INFERENCE_EVIDENCE", target: receipt.route,
         phase: "evidence", decision: "pending",
-        outcome: receipt.outcome === "failed" ? "failed" :
-          ["model", "deterministic"].includes(receipt.sourceKind) ? "executed" : "requested",
+        outcome: receipt.outcome === "denied" ? "denied" : receipt.outcome === "failed" ? "failed" :
+          ["model", "deterministic", "tool"].includes(receipt.sourceKind) ? "executed" : "requested",
         approvalRequired: false, approvalSatisfied: false,
         evidenceHashes: [promptHash, responseHash, receiptHash],
         receiptIds: [receipt.eventId], payloadHashes: { inferenceReceipt: receiptHash },
@@ -123,7 +125,8 @@ export async function logInference(opts: InferenceLogOpts): Promise<InferenceAud
     }
     return result;
   } catch (e) {
-    console.error("[inferenceAudit] log failed:", (e as Error).message);
+    logger.error({ event: "agent.inference.recording-unavailable" }, "An agent audit write was not confirmed; no successful capture is inferred");
+    void retainCollectorWarning("agent-recording-unavailable");
     return unavailable;
   }
 }
@@ -145,8 +148,8 @@ export async function verifyInferenceRecord(row: Record<string, any>) {
     try {
       const linked = await findAuthenticatedGovernanceActionByRequestId(r.eventId);
       const e = linked?.envelope;
-      if (linked && e?.agent === "SpiderClaw inference" && e.actor === r.actor &&
-          e.phase === "evidence" && e.actionType === "INFERENCE_EVIDENCE" &&
+      if (linked && e?.agent === (r.sourceKind === "tool" ? "SpiderClaw tool" : "SpiderClaw inference") && e.actor === r.actor &&
+          e.phase === "evidence" && e.actionType === (r.sourceKind === "tool" ? "TOOL_EXECUTION_EVIDENCE" : "INFERENCE_EVIDENCE") &&
           Number(e.context?.inferenceId) === Number(row.id) &&
           e.target === r.route && e.payloadHashes.inferenceReceipt === row.receipt_hash &&
           e.receiptIds.includes(r.eventId)) governance = "AUTHENTICATED";

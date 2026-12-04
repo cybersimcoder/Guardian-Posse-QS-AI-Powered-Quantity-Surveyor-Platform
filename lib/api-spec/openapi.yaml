@@ -687,6 +687,31 @@ paths:
         "401": { description: Authentication required }
         "403": { description: Administrator required }
         "503": { description: A complete bounded snapshot could not be obtained }
+  /log-agg/agent-activity:
+    get:
+      operationId: getAgentActivityFeed
+      tags: [health]
+      summary: Read this session's Jacob, Jill and SpiderClaw activity
+      description: Metadata-only readback of retained API observations and inference records on this API host. Does not collect native files, verify receipts or establish complete coverage.
+      parameters:
+        - name: hours
+          in: query
+          schema: { type: integer, enum: [1, 24, 168, 720], default: 24 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
+      responses:
+        "200":
+          description: Source availability and bounded session-scoped activity
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentActivityFeed" }
+        "400":
+          description: Invalid history window
+        "401":
+          description: Verified API session required
+        "403":
+          description: Local operator session cannot be used remotely
   /local/hub-logs:
     get:
       operationId: getNativeHubLogs
@@ -7915,6 +7940,41 @@ components:
             properties:
               code: { type: string }
               serial: { type: [integer, "null"] }
+        limitations: { type: array, items: { type: string } }
+    AgentActivityEntry:
+      type: object
+      required: [id, source, agent, occurredAt, recordedAt, title, summary, outcome, evidenceRef, verification, durationMs, governanceLinked]
+      properties:
+        id: { type: string }
+        source: { type: string, enum: [api-request, inference] }
+        agent: { type: string, enum: [Jacob, Jill, SpiderClaw] }
+        occurredAt: { type: ["string", "null"] }
+        recordedAt: { type: ["string", "null"] }
+        title: { type: string }
+        summary: { type: string }
+        outcome: { type: string, enum: [response-recorded, output-recorded, denied, failed, unknown] }
+        evidenceRef: { type: string }
+        verification: { type: string, enum: [not-checked] }
+        durationMs: { type: ["integer", "null"] }
+        governanceLinked: { type: boolean }
+    AgentActivitySource:
+      type: object
+      required: [id, label, state, detail]
+      properties:
+        id: { type: string, enum: [api-request, inference] }
+        label: { type: string }
+        state: { type: string, enum: [available, unavailable] }
+        detail: { type: string }
+    AgentActivityFeed:
+      type: object
+      required: [checkedAt, scope, from, entries, sources, hasMore, limitations]
+      properties:
+        checkedAt: { type: string }
+        scope: { type: string }
+        from: { type: string }
+        entries: { type: array, items: { $ref: "#/components/schemas/AgentActivityEntry" } }
+        sources: { type: array, items: { $ref: "#/components/schemas/AgentActivitySource" } }
+        hasMore: { type: boolean }
         limitations: { type: array, items: { type: string } }
     NativeHubLogFile:
       type: object

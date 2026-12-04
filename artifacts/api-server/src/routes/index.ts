@@ -1585,10 +1585,13 @@ router.use("/fleet-ops", fleetOpsRouter);
 // NERC CIP/NRC/CMMC/FedRAMP/IEC 62443 compliance mapping, OSCAL export,
 // webhook bridge, SIEM connector, retention tiers, dashboard analytics.
 import logAggRouter, { publicLogAggRouter } from "./log-agg.js";
+import agentReadableActivityRouter from "./agent-readable-activity.js";
 // Mount public (no-auth) endpoints first — POST /api/log-agg/ingest and
 // GET /api/log-agg/install-readiness. Pi devices post receipts without a
 // browser session; local installers use the metadata-only readiness probe.
 router.use("/log-agg", publicLogAggRouter);
+// Session-owned metadata readback must not inherit the admin-only aggregate-log boundary.
+router.use("/log-agg", agentReadableActivityRouter);
 // Protected log-agg router — requireAuth + requireAdmin applied globally inside.
 // Path-prefixed so the global auth guard doesn't block unrelated routes.
 router.use("/log-agg", logAggRouter);

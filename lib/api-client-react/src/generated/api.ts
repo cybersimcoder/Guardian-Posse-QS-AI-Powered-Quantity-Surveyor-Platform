@@ -21,6 +21,7 @@ import type {
 
 import type {
   AddWhiteLabelGovernanceNote201,
+  AgentActivityFeed,
   AiAssistRequest,
   AiAssistResponse,
   AirCalculationInput,
@@ -178,6 +179,7 @@ import type {
   GeospatialGovernanceEventPage,
   GeospatialGovernanceEventRecord,
   GeospatialGovernanceReceipt,
+  GetAgentActivityFeedParams,
   GetAurCustodyBaseline200,
   GetAurVerificationParams,
   GetCrmAuditTrailParams,
@@ -3355,6 +3357,91 @@ export function useGetAurVerificationBundle<TData = Awaited<ReturnType<typeof ge
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetAurVerificationBundleQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAgentActivityFeedUrl = (params?: GetAgentActivityFeedParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/log-agg/agent-activity?${stringifiedParams}` : `/api/log-agg/agent-activity`
+}
+
+/**
+ * Metadata-only readback of retained API observations and inference records on this API host. Does not collect native files, verify receipts or establish complete coverage.
+ * @summary Read this session's Jacob, Jill and SpiderClaw activity
+ */
+export const getAgentActivityFeed = async (params?: GetAgentActivityFeedParams, options?: Parameters<typeof customFetch>[1]): Promise<AgentActivityFeed> => {
+
+  return customFetch<AgentActivityFeed>(getGetAgentActivityFeedUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAgentActivityFeedQueryKey = (params?: GetAgentActivityFeedParams,) => {
+    return [
+    `/api/log-agg/agent-activity`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAgentActivityFeedQueryOptions = <TData = Awaited<ReturnType<typeof getAgentActivityFeed>>, TError = ErrorType<void>>(params?: GetAgentActivityFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentActivityFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAgentActivityFeedQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentActivityFeed>>> = ({ signal }) => getAgentActivityFeed(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentActivityFeed>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAgentActivityFeedQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentActivityFeed>>>
+export type GetAgentActivityFeedQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read this session's Jacob, Jill and SpiderClaw activity
+ */
+
+export function useGetAgentActivityFeed<TData = Awaited<ReturnType<typeof getAgentActivityFeed>>, TError = ErrorType<void>>(
+ params?: GetAgentActivityFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentActivityFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAgentActivityFeedQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

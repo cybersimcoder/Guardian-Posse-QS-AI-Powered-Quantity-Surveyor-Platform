@@ -1230,6 +1230,50 @@ export const GetAurVerificationBundleResponse = zod.object({
 
 
 /**
+ * Metadata-only readback of retained API observations and inference records on this API host. Does not collect native files, verify receipts or establish complete coverage.
+ * @summary Read this session's Jacob, Jill and SpiderClaw activity
+ */
+export const getAgentActivityFeedQueryHoursDefault = 24;
+export const getAgentActivityFeedQueryLimitDefault = 100;
+export const getAgentActivityFeedQueryLimitMax = 200;
+
+
+
+export const GetAgentActivityFeedQueryParams = zod.object({
+  "hours": zod.union([zod.literal(1),zod.literal(24),zod.literal(168),zod.literal(720)]).default(getAgentActivityFeedQueryHoursDefault),
+  "limit": zod.coerce.number().int().min(1).max(getAgentActivityFeedQueryLimitMax).default(getAgentActivityFeedQueryLimitDefault)
+})
+
+export const GetAgentActivityFeedResponse = zod.object({
+  "checkedAt": zod.string(),
+  "scope": zod.string(),
+  "from": zod.string(),
+  "entries": zod.array(zod.object({
+  "id": zod.string(),
+  "source": zod.enum(['api-request', 'inference']),
+  "agent": zod.enum(['Jacob', 'Jill', 'SpiderClaw']),
+  "occurredAt": zod.string().nullable(),
+  "recordedAt": zod.string().nullable(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "outcome": zod.enum(['response-recorded', 'output-recorded', 'denied', 'failed', 'unknown']),
+  "evidenceRef": zod.string(),
+  "verification": zod.enum(['not-checked']),
+  "durationMs": zod.int().nullable(),
+  "governanceLinked": zod.boolean()
+})),
+  "sources": zod.array(zod.object({
+  "id": zod.enum(['api-request', 'inference']),
+  "label": zod.string(),
+  "state": zod.enum(['available', 'unavailable']),
+  "detail": zod.string()
+})),
+  "hasMore": zod.boolean(),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
  * Native Apple Silicon Mac, verified local session and direct loopback only. No log writes, database, cloud requests or service changes.
  * @summary Read a bounded private log tail on the installed Hub computer
  */

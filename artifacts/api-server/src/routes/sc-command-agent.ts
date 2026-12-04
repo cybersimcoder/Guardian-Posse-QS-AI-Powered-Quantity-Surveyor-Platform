@@ -339,6 +339,8 @@ router.post("/agent/command/propose", async (req, res) => {
 
 router.post("/agent/command/execute", async (req, res) => {
   let scope: { projectId: number; actor: string } | null = null; let operation: ActivityScope | null = null;
+  let toolAttempt: { command: string; start: number } | undefined;
+  let toolAuditAttempted = false;
   try {
     const { command, task = "", projectId, operationId } = req.body as { command?: string; task?: string; projectId?: number; operationId?: string };
     scope = await ledgerScope(req, projectId);
@@ -360,10 +362,14 @@ router.post("/agent/command/execute", async (req, res) => {
         { actionType: "POLICY_DECISION", status: "DENIED", policyDecision: "DENIED" },
         { actionType: "ERROR", status: "DENIED", errorCode: "COMMAND_BLOCKED", input: command }, { actionType: "RUN_COMPLETED", status: "DENIED", errorCode: "COMMAND_BLOCKED" },
       ]);
-      return void res.status(403).json({ error: "Command blocked", reason: gate.reason });
+      const actionAudit = await logInference({ userLabel: spiderclawInferenceActor(req) ?? "unattributed",
+        model: "read-only-command", route: "sc-command/execute", sourceKind: "tool", outcome: "denied",
+        prompt: command, response: JSON.stringify({ allowed: false, executed: false, code: "COMMAND_BLOCKED" }), durationMs: 0 });
+      return void res.status(403).json({ error: "Command blocked", reason: gate.reason, actionAudit });
     }
 
     const start = Date.now();
+    toolAttempt = { command, start };
     let stdout = "";
     let stderr = "";
     let exitCode = 0;
@@ -397,6 +403,14 @@ router.post("/agent/command/execute", async (req, res) => {
       { actionType: "RUN_COMPLETED", status: exitCode === 0 ? "SUCCESS" : "FAILURE", errorCode: exitCode === 0 ? undefined : "COMMAND_EXIT_NONZERO", latencyMs: durationMs },
     ]);
 
+    const actionAudit = await logInference({ userLabel: spiderclawInferenceActor(req) ?? "unattributed",
+      model: "read-only-command", route: "sc-command/execute", sourceKind: "tool",
+      outcome: exitCode === 0 ? "succeeded" : "failed", prompt: command,
+      response: JSON.stringify({ executed: true, exitCode, outputHash }), durationMs });
+    toolAuditAttempted = true;
+    if (actionAudit.status !== "RECORDED") return void res.status(503).json({
+      error: "The read-only command ran, but its audit retention was not confirmed. Do not rerun it automatically.",
+      executed: true, exitCode, actionAudit });
     res.json({
       id: row.id,
       command,
@@ -406,8 +420,13 @@ router.post("/agent/command/execute", async (req, res) => {
       outputHash,
       durationMs,
       receipt: `SCAE-${row.id}-${outputHash}`,
+      actionAudit,
     });
   } catch (e) {
+    if (toolAttempt && !toolAuditAttempted) await logInference({
+      userLabel: spiderclawInferenceActor(req) ?? "unattributed", model: "read-only-command",
+      route: "sc-command/execute", sourceKind: "tool", outcome: "failed", prompt: toolAttempt.command,
+      response: JSON.stringify({ completion: "unconfirmed" }), durationMs: Date.now() - toolAttempt.start });
     await activity(operation, [{ actionType: "ERROR", status: "FAILURE", errorCode: "EXECUTE_FAILED" }, { actionType: "RUN_COMPLETED", status: "FAILURE", errorCode: "EXECUTE_FAILED" }]);
     res.status((e as any).status ?? 500).json({ error: (e as Error).message });
   }
@@ -502,7 +521,11 @@ router.get("/agent/db-doctor", async (_req, res) => {
 
 // ── GET /api/spiderclaw/agent/firewall ────────────────────────────────────────
 
-router.get("/agent/firewall", async (_req, res) => {
+router.get("/agent/firewall", async (req, res) => {
+  const actor = spiderclawInferenceActor(req);
+  if (!actor) return void res.status(401).json({ error: "Verified operator required" });
+  let attempt: { model: string; prompt: string; start: number } | undefined;
+  let modelCompleted = false;
   try {
     const ep = resolveOpenAICompatEndpoint({ forceLocal: true });
 
@@ -527,10 +550,7 @@ router.get("/agent/firewall", async (_req, res) => {
 
     // AI assessment
     const start = Date.now();
-    const r = await fetch(`${ep.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
-      body: JSON.stringify({
+    const prompt = JSON.stringify({
         model: ep.model,
         messages: [
           {
@@ -541,20 +561,36 @@ router.get("/agent/firewall", async (_req, res) => {
         ],
         max_tokens: 600,
         response_format: { type: "json_object" },
-      }),
+      });
+    attempt = { model: ep.model, prompt, start };
+    const r = await fetch(`${ep.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
+      body: prompt,
       signal: AbortSignal.timeout(60_000),
     });
 
+    if (!r.ok) throw new Error("Local firewall model request failed");
     const data = await r.json() as { choices?: { message?: { content?: string } }[] };
     let assessment: { risk?: string; findings?: string[]; recommendations?: string[] } = {};
     try {
       assessment = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");
-    } catch { /* fallback */ }
+    } catch { throw new Error("Local firewall model returned an unusable answer"); }
+    if (!assessment || typeof assessment !== "object" || Array.isArray(assessment) ||
+        !["low", "medium", "high"].includes(assessment.risk ?? "") ||
+        !Array.isArray(assessment.findings) || !Array.isArray(assessment.recommendations))
+      throw new Error("Local firewall model returned an unusable answer");
+    modelCompleted = true;
+    const inferenceAudit = await logInference({ userLabel: actor, model: ep.model, route: "sc-command/firewall",
+      sourceKind: "model", outcome: "succeeded", prompt, response: JSON.stringify(assessment), durationMs: Date.now() - start });
+    if (inferenceAudit.status !== "RECORDED") return void res.status(503).json({
+      error: "Firewall review audit could not be retained. No governed review is released.", inferenceAudit });
 
-    await logInference({ model: ep.model, route: "sc-command/firewall", prompt: rulesRaw.slice(0, 500), response: JSON.stringify(assessment), durationMs: Date.now() - start });
-
-    res.json({ source, rules: rulesRaw.slice(0, 5000), ...assessment });
+    res.json({ source, rules: rulesRaw.slice(0, 5000), ...assessment, inferenceAudit });
   } catch (e) {
+    if (attempt && !modelCompleted) await logInference({ userLabel: actor, model: attempt.model,
+      route: "sc-command/firewall", sourceKind: "model", outcome: "failed",
+      prompt: attempt.prompt, response: "", durationMs: Date.now() - attempt.start });
     res.status(500).json({ error: (e as Error).message });
   }
 });

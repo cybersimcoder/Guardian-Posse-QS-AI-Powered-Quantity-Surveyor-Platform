@@ -33,8 +33,9 @@ describe("offline native Hub logs", () => {
     expect(source).toContain('href={resolveHubUrl("/log-agg?view=native")} data-testid="link-hub-logs"');
     expect(source).toContain(">Hub Logs</a>");
     const page = readFileSync("src/pages/LogAggPage.tsx", "utf8");
-    expect(page).toContain('get("view") === "native"');
-    expect(page).toContain("? <NativeHubLogsPanel /> : <AggregatedLogPage />");
+    expect(page).toContain('new URLSearchParams(window.location.search).get("view")');
+    expect(page).toContain('if (view === "native") return <NativeHubLogsPanel />');
+    expect(page).toContain('if (view === "advanced") return <AggregatedLogPage />');
   });
   it("shows the actual location and bounded raw text using only local requests", async () => {
     const request = vi.fn<typeof fetch>(async () => new Response(JSON.stringify(result)));
@@ -54,7 +55,7 @@ describe("offline native Hub logs", () => {
     }));
     show();
     expect(await screen.findByText("API output")).toBeTruthy();
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "guardian-qs.log" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Log file" }), { target: { value: "guardian-qs.log" } });
     expect(await screen.findByText("Frontend output")).toBeTruthy();
     expect(screen.queryByText("API output")).toBeNull();
   });
