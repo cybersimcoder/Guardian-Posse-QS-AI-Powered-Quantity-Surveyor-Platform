@@ -457,6 +457,25 @@
           <button id="spiderclaw-disconnect" class="secondary-button" type="button">Disconnect</button>
         </div>
         <p id="spiderclaw-connect-status" class="form-message" role="status" aria-live="polite"></p>
+        <details id="spiderclaw-recovery">
+          <summary>Review an older reader key or renew expired access</summary>
+          <p>Use only the original Hub on this computer. Preparing review sends no key and changes no pairing.
+            A separately authorized Hub operator must compare the Hub ID, original address and reader fingerprint
+            against installed records before approving. Do not use discovery or a new Hub to recover an old key.</p>
+          <label for="spiderclaw-original-api">Original Hub API address</label>
+          <input id="spiderclaw-original-api" type="text" placeholder="http://127.0.0.1:8080/api" autocomplete="off">
+          <label for="spiderclaw-original-id">Original Hub ID from the installed Hub configuration</label>
+          <input id="spiderclaw-original-id" type="text" autocomplete="off">
+          <button id="spiderclaw-recovery-prepare" type="button" class="secondary-button">Prepare operator review</button>
+          <p>On the original Hub, the operator runs this command from its installed runtime root using its
+            existing database configuration. It contains fingerprints, not credentials. No server key is needed.</p>
+          <pre id="spiderclaw-recovery-command" tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+          <p id="spiderclaw-recovery-review" role="status" aria-live="polite"></p>
+          <button id="spiderclaw-recovery-finish" type="button" class="secondary-button">Finish approved recovery</button>
+          <p>Old local credentials and Hub pairing evidence are retained privately. If interrupted, reopen this panel
+            in the same desktop account and finish again. Approval lasts ten minutes; the renewed reader lasts one hour.
+            This does not enroll a device, connect a VPN, or grant command authority.</p>
+        </details>
       </section>
       <div id="pis-view" hidden>
         <section class="panel" aria-labelledby="pis-heading">

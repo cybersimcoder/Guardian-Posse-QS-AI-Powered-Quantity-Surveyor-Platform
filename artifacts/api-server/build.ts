@@ -134,6 +134,7 @@ async function buildAll() {
     entryPoints: {
       index: path.resolve(__dirname, "src/index.ts"),
       aiEscapeSimulationWorker: path.resolve(__dirname, "src/services/aiEscapeSimulationWorker.ts"),
+      approveObserverRecovery: path.resolve(__dirname, "src/cli/approveObserverRecovery.ts"),
     },
     platform: "node",
     bundle: true,

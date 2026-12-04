@@ -28,3 +28,17 @@ unusable. Switching endpoints must not silently change credential authority.
 **How to apply:** Preserve scoped credentials and stop new sends on opt-out;
 cancellation does not undo requests already accepted by the receiver. Credential
 recovery requires verified retained state or an explicitly authorized Hub process.
+
+Legacy reader provenance cannot be established by a matching key hash or a Hub
+that currently answers at an address. A null historical binding must stay null
+until a separately authorized original-Hub operator attests the original address,
+Hub identity and matching reader against independent installed records.
+
+**Why:** Reader possession, discovery and installation-local access are not
+independent recovery authority. Silently adopting a legacy reader could move
+trust to a different Hub.
+
+**How to apply:** Keep recovery approval outside the network reader API and
+preserve historical evidence. Stage replacement custody before exchange so
+interrupted acknowledgements can be retried without issuing another secret.
+An expired historical acknowledgement restores custody, never renewed access.

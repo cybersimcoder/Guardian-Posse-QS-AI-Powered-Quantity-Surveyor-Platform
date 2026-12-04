@@ -5,6 +5,40 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface SpiderClawObserverRecoveryRequest {
+  /** @pattern ^[a-f0-9]{32}$ */
+  requestId: string;
+  /** @pattern ^[A-Za-z0-9._:-]{2,128}$ */
+  hubId: string;
+  /** @maxLength 256 */
+  api: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  oldHash: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  newHash: string;
+}
+
+export type SpiderClawObserverRecoveryAcknowledgementKind = typeof SpiderClawObserverRecoveryAcknowledgementKind[keyof typeof SpiderClawObserverRecoveryAcknowledgementKind];
+
+
+export const SpiderClawObserverRecoveryAcknowledgementKind = {
+  recovered: 'recovered',
+} as const;
+
+export type SpiderClawObserverRecoveryAcknowledgementCredentialType = typeof SpiderClawObserverRecoveryAcknowledgementCredentialType[keyof typeof SpiderClawObserverRecoveryAcknowledgementCredentialType];
+
+
+export const SpiderClawObserverRecoveryAcknowledgementCredentialType = {
+  'observation-reader': 'observation-reader',
+} as const;
+
+export interface SpiderClawObserverRecoveryAcknowledgement {
+  kind: SpiderClawObserverRecoveryAcknowledgementKind;
+  hubId: string;
+  expiresAt: string;
+  credentialType: SpiderClawObserverRecoveryAcknowledgementCredentialType;
+}
+
 export type JillReportingConfigurationAudit = {
   authority: string;
   configured: boolean;

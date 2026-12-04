@@ -1,4 +1,6 @@
-import { Router } from "express";
+import { Router, json } from "express";
+import { RecoverSpiderClawObserverBody, RecoverSpiderClawObserverResponse } from "@workspace/api-zod";
+import { parseRecoveryRequest, recoverObserver } from "../services/spiderclawObserverRecovery.js";
 import { directLoopback, localObservationHost } from "./spiderclaw-hub-observation.js";
 import { pairObserver, unpairObserver } from "../services/spiderclawObserverPairing.js";
 
@@ -11,6 +13,33 @@ export function createSpiderClawObserverRouter(
   managedReader = () => Boolean(process.env.SPIDERCLAW_OBSERVATION_READ_TOKEN),
 ) {
   const router = Router({ strict: true, caseSensitive: true });
+  router.all(`${OBSERVER_PAIR_PATH}/recover`, (req, res, next) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (req.method !== "POST") { res.setHeader("Allow", "POST"); res.status(405).end(); return; }
+    if (!nativeHost() || managedReader()) { res.status(503).json({ error: "recovery_not_configured" }); return; }
+    if (!directLoopback(req) || req.get("X-SpiderClaw-Pairing") !== "jacob" || req.url.includes("?") ||
+        req.headers.authorization || !req.is("application/json")) {
+      res.status(403).json({ error: "native_recovery_required" }); return;
+    }
+    next();
+  }, json({ limit: "2kb" }), async (req, res): Promise<void> => {
+    let input;
+    try {
+      // Preserve strict extra-field rejection (generated schemas may strip extras).
+      parseRecoveryRequest(req.body);
+      input = parseRecoveryRequest(RecoverSpiderClawObserverBody.parse(req.body));
+    }
+    catch { res.status(400).json({ error: "invalid_recovery_request" }); return; }
+    if (input.hubId !== hubIdentity() || new URL(input.api).host !== req.get("host")) {
+      res.status(403).json({ error: "original_hub_required" }); return;
+    }
+    try {
+      const result = await recoverObserver(input);
+      if (result.kind === "recovered") res.status(200).json(RecoverSpiderClawObserverResponse.parse(result));
+      else res.status(403).json(result);
+    } catch { res.status(503).json({ error: "operator_approval_required_or_unavailable" }); }
+  });
   router.all(OBSERVER_PAIR_PATH, async (req, res): Promise<void> => {
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");

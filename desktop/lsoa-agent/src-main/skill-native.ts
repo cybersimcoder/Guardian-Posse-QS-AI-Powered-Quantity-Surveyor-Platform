@@ -15,6 +15,7 @@ const CHANNELS: Record<string, string> = {
   "agent:hub:config": "agent.configuration", "agent:hub:connect": "agent.connection",
   "agent:hub:disconnect": "agent.connection", "agent:spiderclaw:enroll": "agent.enrollment",
   "agent:spiderclaw:pair-reader": "agent.enrollment", "agent:spiderclaw:unpair-reader": "agent.enrollment",
+  "agent:spiderclaw:recovery-prepare": "agent.enrollment", "agent:spiderclaw:recovery-finish": "agent.enrollment",
   "agent:pis:setup-code": "agent.enrollment", "agent:pis:sign-in": "agent.connection",
   "agent:pis:sign-out": "agent.connection", "agent:pis:roster": "agent.connection",
   "agent:overwatch:watch:set": "agent.configuration", "agent:overwatch:peer-refresh": "agent.connection",
@@ -22,7 +23,7 @@ const CHANNELS: Record<string, string> = {
 };
 const READS = new Set(["app:info", "agent:status", "agent:config", "agent:hub:pending-setup", "agent:evidence", "agent:evidence:verify",
   "agent:nucleus:status", "training:status", "agent:overwatch:catalog", "agent:overwatch:skill",
-  "agent:overwatch:scan", "agent:overwatch:watch:status", "training:cancel", "training:start", "agent:chat"]);
+  "agent:overwatch:scan", "agent:overwatch:watch:status", "training:cancel", "training:start", "agent:chat", "agent:spiderclaw:recovery-status"]);
 // Picker reads happen first; main delegates the exact approved UTF-8 bytes to runtime.run before staging.
 const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", "agent:recruiting:run",
   "agent:chat-files:select", "agent:chat-files:remove",
@@ -30,6 +31,7 @@ const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", 
   "agent:spreadsheet:status", "agent:spreadsheet:clear"]);
 const SECRET_CHANNELS = new Set(["agent:pis:sign-in", "agent:pis:sign-out", "agent:pis:setup-code", "agent:pis:roster",
   "agent:spiderclaw:pair-reader", "agent:spiderclaw:unpair-reader", "agent:spiderclaw:enroll", "agent:hub:config", "training:select",
+  "agent:spiderclaw:recovery-prepare", "agent:spiderclaw:recovery-finish",
   "agent:overwatch:spiderclaw-latest"]);
 
 async function consent(id: string, request?: ApprovalRequest): Promise<"retain" | "hash-only" | "deny"> {

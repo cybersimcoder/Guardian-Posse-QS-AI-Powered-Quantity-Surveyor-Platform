@@ -377,6 +377,8 @@ import type {
   ScoutCsvBatch,
   ScoutCsvBatchResult,
   SecureCommsEnrollmentList,
+  SpiderClawObserverRecoveryAcknowledgement,
+  SpiderClawObserverRecoveryRequest,
   SpiderClawOverwatchCatalog,
   SpiderClawOverwatchObservationEnvelope,
   SpiderClawOverwatchObserveInput,
@@ -441,6 +443,85 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getRecoverSpiderClawObserverUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/observer/pair/recover`
+}
+
+/**
+ * Numeric loopback native Hub only. Browser, proxy and bearer credentials are rejected. An interactive database-authorized original-Hub operator approves this exact fingerprint tuple separately. No credential is sent or returned. A historical expired acknowledgement restores custody only, never renewed access.
+ * @summary Complete an independently approved native reader recovery
+ */
+export const recoverSpiderClawObserver = async (spiderClawObserverRecoveryRequest: SpiderClawObserverRecoveryRequest, options?: Parameters<typeof customFetch>[1]): Promise<SpiderClawObserverRecoveryAcknowledgement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<SpiderClawObserverRecoveryAcknowledgement>(getRecoverSpiderClawObserverUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(spiderClawObserverRecoveryRequest)
+  }
+);}
+
+
+
+
+
+export const getRecoverSpiderClawObserverMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, TError,RecoverSpiderClawObserverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, TError,RecoverSpiderClawObserverMutationVariables, TContext> => {
+
+const mutationKey = ['recoverSpiderClawObserver'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, RecoverSpiderClawObserverMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recoverSpiderClawObserver(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecoverSpiderClawObserverMutationResult = NonNullable<Awaited<ReturnType<typeof recoverSpiderClawObserver>>>
+    export type RecoverSpiderClawObserverMutationBody = BodyType<SpiderClawObserverRecoveryRequest>
+    export type RecoverSpiderClawObserverMutationError = ErrorType<void>
+    export type RecoverSpiderClawObserverMutationVariables = {data: BodyType<SpiderClawObserverRecoveryRequest>}
+
+    /**
+ * @summary Complete an independently approved native reader recovery
+ */
+export const useRecoverSpiderClawObserver = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, TError,RecoverSpiderClawObserverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recoverSpiderClawObserver>>,
+        TError,
+        RecoverSpiderClawObserverMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecoverSpiderClawObserverMutationOptions(options));
+    }
 
 export const getGetJillReportingStatusUrl = () => {
 

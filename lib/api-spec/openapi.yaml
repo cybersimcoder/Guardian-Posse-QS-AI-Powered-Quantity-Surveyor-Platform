@@ -48,6 +48,32 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /spiderclaw/overwatch/observer/pair/recover:
+    post:
+      operationId: recoverSpiderClawObserver
+      tags: [cyber-overwatch]
+      security: []
+      summary: Complete an independently approved native reader recovery
+      description: Numeric loopback native Hub only. Browser, proxy and bearer credentials are rejected. An interactive database-authorized original-Hub operator approves this exact fingerprint tuple separately. No credential is sent or returned. A historical expired acknowledgement restores custody only, never renewed access.
+      parameters:
+        - in: header
+          name: X-SpiderClaw-Pairing
+          required: true
+          schema: { type: string, enum: [jacob] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SpiderClawObserverRecoveryRequest' }
+      responses:
+        "200":
+          description: Atomic replacement or retry acknowledgement
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SpiderClawObserverRecoveryAcknowledgement' }
+        "400": { description: Invalid recovery tuple }
+        "403": { description: Original Hub or independent approval not established }
+        "503": { description: Recovery disabled or operator approval unavailable }
   /spiderclaw/jill/networking/reporting-status:
     get:
       operationId: getJillReportingStatus
@@ -7359,6 +7385,25 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    SpiderClawObserverRecoveryRequest:
+      type: object
+      additionalProperties: false
+      required: [requestId, hubId, api, oldHash, newHash]
+      properties:
+        requestId: { type: string, pattern: '^[a-f0-9]{32}$' }
+        hubId: { type: string, pattern: '^[A-Za-z0-9._:-]{2,128}$' }
+        api: { type: string, maxLength: 256 }
+        oldHash: { type: string, pattern: '^[a-f0-9]{64}$' }
+        newHash: { type: string, pattern: '^[a-f0-9]{64}$' }
+    SpiderClawObserverRecoveryAcknowledgement:
+      type: object
+      additionalProperties: false
+      required: [kind, hubId, expiresAt, credentialType]
+      properties:
+        kind: { type: string, enum: [recovered] }
+        hubId: { type: string }
+        expiresAt: { type: string }
+        credentialType: { type: string, enum: [observation-reader] }
     JillReportingConfiguration:
       type: object
       required: [capturedAt, source, approvedOrigins, jacobProductionOrigin, audit, receiverAdmission]

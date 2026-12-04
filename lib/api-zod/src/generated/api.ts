@@ -9,6 +9,38 @@ import * as zod from 'zod';
 
 
 /**
+ * Numeric loopback native Hub only. Browser, proxy and bearer credentials are rejected. An interactive database-authorized original-Hub operator approves this exact fingerprint tuple separately. No credential is sent or returned. A historical expired acknowledgement restores custody only, never renewed access.
+ * @summary Complete an independently approved native reader recovery
+ */
+export const RecoverSpiderClawObserverHeader = zod.object({
+  "X-SpiderClaw-Pairing": zod.enum(['jacob'])
+})
+
+export const recoverSpiderClawObserverBodyRequestIdRegExp = new RegExp('^[a-f0-9]{32}$');
+export const recoverSpiderClawObserverBodyHubIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const recoverSpiderClawObserverBodyApiMax = 256;
+
+export const recoverSpiderClawObserverBodyOldHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const recoverSpiderClawObserverBodyNewHashRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const RecoverSpiderClawObserverBody = zod.object({
+  "requestId": zod.string().regex(recoverSpiderClawObserverBodyRequestIdRegExp),
+  "hubId": zod.string().regex(recoverSpiderClawObserverBodyHubIdRegExp),
+  "api": zod.string().max(recoverSpiderClawObserverBodyApiMax),
+  "oldHash": zod.string().regex(recoverSpiderClawObserverBodyOldHashRegExp),
+  "newHash": zod.string().regex(recoverSpiderClawObserverBodyNewHashRegExp)
+})
+
+export const RecoverSpiderClawObserverResponse = zod.object({
+  "kind": zod.enum(['recovered']),
+  "hubId": zod.string(),
+  "expiresAt": zod.string(),
+  "credentialType": zod.enum(['observation-reader'])
+})
+
+
+/**
  * @summary Approved Pi reporting origins and audit configuration, not receiver admission
  */
 export const GetJillReportingStatusResponse = zod.object({

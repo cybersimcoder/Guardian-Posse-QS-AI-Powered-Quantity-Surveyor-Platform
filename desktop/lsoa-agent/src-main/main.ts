@@ -41,6 +41,7 @@ import { NucleusIngress } from "./nucleus-ingress";
 import { normalizeHubApiUrl, hubRegistrationError } from "./hub-connection";
 import { HubSetupInbox } from "./hub-handoff";
 import { observerBinding, observerBoundToHub } from "./observer-binding";
+import { createObserverRecovery } from "./observer-recovery";
 const hubSetupInbox = new HubSetupInbox();
 import { openHubDashboard } from "./hub-dashboard";
 import { SpiderClawDashboard } from "./spiderclaw-dashboard";
@@ -313,20 +314,40 @@ function isAllowedHubUrl(value: string): boolean {
   }
 }
 
-async function writeConfigValue(key: string, value: string): Promise<void> {
-  await ensureLocalHome();
-  const file = paths().config;
-  const original = await fsp.readFile(file, "utf8");
-  const lines = original.split(/\r?\n/);
-  let replaced = false;
-  const next = lines.map((line) => {
-    const match = line.match(new RegExp(`^(\\s*(?:export\\s+)?${key})\\s*=`));
-    if (!match) return line;
-    replaced = true;
-    return `${key}=${value}`;
+let configWrites = Promise.resolve();
+function writeConfigValues(values: Record<string, string>, expected?: Pick<Config, "hubUrl" | "spiderClawObservationReadToken" | "spiderClawObservationReadBinding">): Promise<void> {
+  const action = configWrites.then(async () => {
+    await ensureLocalHome();
+    if (expected) {
+      const current = await readConfig();
+      if (!current.hubEnabled || current.hubUrl !== expected.hubUrl ||
+          current.spiderClawObservationReadToken !== expected.spiderClawObservationReadToken ||
+          current.spiderClawObservationReadBinding !== expected.spiderClawObservationReadBinding) throw Error("Reader settings changed");
+    }
+    const file = paths().config;
+    let original = await fsp.readFile(file, "utf8");
+    for (const [key, value] of Object.entries(values)) {
+      const lines = original.split(/\r?\n/);
+      let replaced = false;
+      const next = lines.map((line) => {
+        const match = line.match(new RegExp(`^(\\s*(?:export\\s+)?${key})\\s*=`));
+        if (!match) return line;
+        replaced = true;
+        return `${key}=${value}`;
+      });
+      if (!replaced) next.push(`${key}=${value}`);
+      original = next.join("\n");
+    }
+    const tmp = `${file}.${crypto.randomBytes(8).toString("hex")}.tmp`;
+    const fd = await fsp.open(tmp, "wx", 0o600);
+    try { await fd.writeFile(original); await fd.sync(); } finally { await fd.close(); }
+    await fsp.rename(tmp, file);
   });
-  if (!replaced) next.push(`${key}=${value}`);
-  await fsp.writeFile(file, next.join("\n"), { mode: 0o600 });
+  configWrites = action.catch(() => {});
+  return action;
+}
+function writeConfigValue(key: string, value: string): Promise<void> {
+  return writeConfigValues({ [key]: value });
 }
 
 async function readState(): Promise<AgentState> {
@@ -1060,10 +1081,11 @@ async function pairSpiderClawReader(disconnect: boolean) {
       return { kind: "settings-changed" } as const;
     }
     if (disconnect) {
-      if (response.status === 204 || response.status === 401) {
+      if (response.status === 204) {
         await writeConfigValue("SPIDERCLAW_OBSERVATION_READ_TOKEN", "");
         return { kind: "disconnected" } as const;
       }
+      if (response.status === 401) return { kind: "pairing-review-required" } as const;
       return { kind: "unavailable" } as const;
     }
     if (response.status === 409) return { kind: "already-paired" } as const;
@@ -1075,8 +1097,10 @@ async function pairSpiderClawReader(disconnect: boolean) {
       || body.credentialType !== "observation-reader") return { kind: "unavailable" } as const;
     if (typeof body.expiresAt !== "string" || !Number.isFinite(Date.parse(body.expiresAt)) ||
         Date.parse(body.expiresAt) <= Date.now()) return { kind: "hub-not-ready" } as const;
-    await writeConfigValue("SPIDERCLAW_OBSERVATION_READ_TOKEN", body.credential);
-    await writeConfigValue("SPIDERCLAW_OBSERVATION_READ_BINDING", observerBinding(config.hubUrl, body.credential));
+    await writeConfigValues({
+      SPIDERCLAW_OBSERVATION_READ_TOKEN: body.credential,
+      SPIDERCLAW_OBSERVATION_READ_BINDING: observerBinding(config.hubUrl, body.credential),
+    }, config);
     return { kind: "connected" } as const;
   } catch {
     return { kind: "unavailable" } as const;
@@ -1274,6 +1298,19 @@ async function enrollSpiderClaw(payload: unknown) {
 }
 
 function installIpcHandlers(): void {
+  const recovery = createObserverRecovery({
+    file: path.join(path.dirname(paths().config), "observer-recovery.json"),
+    readConfig,
+    commit: (expected, token, binding) => writeConfigValues({
+      SPIDERCLAW_OBSERVATION_READ_TOKEN: token, SPIDERCLAW_OBSERVATION_READ_BINDING: binding,
+    }, expected),
+  });
+  let readerBusy = false;
+  async function readerOperation<T>(operation: () => Promise<T>) {
+    if (readerBusy) throw Error("Reader operation already running");
+    readerBusy = true;
+    try { return await operation(); } finally { readerBusy = false; }
+  }
   const mainOnlyHandle = (channel: string, operation: () => unknown) => {
     ipcMain.handle(channel, (event, ...args: unknown[]) => {
       if (args.length || !mainWindow || !spiderClawDashboard.acceptsMain(event, mainWindow)) {
@@ -1282,9 +1319,20 @@ function installIpcHandlers(): void {
       return skills.govern(channel, operation)(event);
     });
   };
-  mainOnlyHandle("agent:spiderclaw:pair-reader", () => pairSpiderClawReader(false));
+  mainOnlyHandle("agent:spiderclaw:pair-reader", () => readerOperation(() => pairSpiderClawReader(false)));
   mainOnlyHandle("agent:hub:pending-setup", () => hubSetupInbox.take());
-  mainOnlyHandle("agent:spiderclaw:unpair-reader", () => pairSpiderClawReader(true));
+  mainOnlyHandle("agent:spiderclaw:unpair-reader", () => readerOperation(() => pairSpiderClawReader(true)));
+  mainOnlyHandle("agent:spiderclaw:recovery-status", () => recovery.status());
+  mainOnlyHandle("agent:spiderclaw:recovery-finish", () => readerOperation(() => recovery.finish()));
+  ipcMain.handle("agent:spiderclaw:recovery-prepare", (event, input: unknown, ...extra: unknown[]) => {
+    if (!mainWindow || !spiderClawDashboard.acceptsMain(event, mainWindow) || extra.length ||
+        !input || typeof input !== "object" || Object.keys(input).sort().join() !== "api,hubId" ||
+        typeof (input as { api: unknown }).api !== "string" || typeof (input as { hubId: unknown }).hubId !== "string") {
+      throw Error("Packaged main document and original Hub details required");
+    }
+    return skills.govern("agent:spiderclaw:recovery-prepare",
+      () => readerOperation(() => recovery.prepare(input as { api: string; hubId: string })))(event);
+  });
   mainOnlyHandle("agent:pis:roster", () => readPiRoster());
   mainOnlyHandle("agent:pis:sign-in", () => openPiSignIn());
   mainOnlyHandle("agent:pis:sign-out", () => signOutPis());

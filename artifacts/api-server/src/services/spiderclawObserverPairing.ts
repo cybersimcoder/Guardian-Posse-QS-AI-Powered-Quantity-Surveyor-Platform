@@ -33,7 +33,7 @@ export async function pairObserver(hubId: string, now = Date.now()) {
 export async function unpairObserver(hubId: string, token: string | undefined) {
   if (!validHub(hubId) || !validToken(token)) return false;
   const result = await pool.query(
-    "DELETE FROM spiderclaw_observer_pairing WHERE id = 1 AND credential_hash = $1 AND hub_id = $2 RETURNING id",
+    "DELETE FROM spiderclaw_observer_pairing WHERE id = 1 AND credential_hash = $1 AND hub_id = $2 AND expires_at > NOW() RETURNING id",
     [sha256(token), hubId],
   );
   return Boolean(result.rows[0]);
