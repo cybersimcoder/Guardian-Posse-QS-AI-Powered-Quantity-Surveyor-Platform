@@ -30,9 +30,10 @@ function assertAdminBypassDisabled(environment) {
 
 async function readMasterProtection({ graphql, sourceCommit }) {
   if (typeof graphql !== "function") refuse("READABLE_SOURCE_PROTECTION_REQUIRED");
-  // REST branch-protection GET requires Administration:read, which cannot be
-  // requested by the workflow's GITHUB_TOKEN. Read the rule attached to this
-  // exact ref via GraphQL instead; do not provision or copy an admin credential.
+  // Read the rule attached to this exact ref, without assuming GraphQL grants
+  // more access than REST. The ordinary workflow token was denied this field
+  // in the source-only CI probe. Keep that denial blocking until a separately
+  // approved policy reader exists; never fall back to branch.protected alone.
   const result = await graphql(`query JacobMasterProtection($owner: String!, $name: String!) {
     repository(owner: $owner, name: $name) {
       nameWithOwner

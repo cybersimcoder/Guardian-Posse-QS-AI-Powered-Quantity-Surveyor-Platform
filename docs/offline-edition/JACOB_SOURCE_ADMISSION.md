@@ -92,11 +92,14 @@ admitted. The private-repository required-reviewer rejection remains unresolved.
 
 The permission review also found that REST **Get branch protection** requires
 repository `Administration: read`, which the normal workflow token cannot
-request. The gate now reads the protection rule attached to the exact
-`refs/heads/master` through GraphQL instead. It binds the returned repository
-identity and head commit and still requires enabled status checks, strict
-up-to-date checks, administrator enforcement and exact application IDs.
-It does not replace a denied read with weaker evidence.
+request. A GraphQL reader was tested for the rule attached to the exact
+`refs/heads/master`. It binds the returned repository identity and head commit
+and still requires enabled status checks, strict up-to-date checks,
+administrator enforcement and exact application IDs. However, the actual
+source-only CI run at `d6c3d5baac24d48b492b36b25a8d83888045d575`
+[failed with `Resource not accessible by integration`](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/actions/runs/47258085777).
+**GraphQL is not a permission workaround.** The gate remains blocked; it does
+not replace a denied read with weaker evidence or claim the read path works.
 
 The preflight explicitly requests `checks: read` for check-run retrieval, in
 addition to its existing read permissions. The source-only CI workflow probes
@@ -104,8 +107,22 @@ GraphQL protection, check-run and REST environment reads using its own normal
 workflow token. This is hosted-only diagnostics, not a signing dispatch,
 environment approval or source admission. A local administrator's successful
 read is not credited as proof of the workflow token's access; the actual CI
-result must be recorded separately. No new credential, role or paid account
-is required merely to attempt these read-only checks.
+result must be recorded separately. The first probe stopped at GraphQL, so its
+later check-run/environment reads were not verified. The updated diagnostic
+attempts each read independently and still fails overall if any is denied.
+No new credential, role or paid account is required merely to attempt these
+read-only checks.
+
+Completing automated source-policy verification therefore needs a separately
+approved reader, not a plan purchase alone. One least-privilege design is an
+owner-controlled GitHub App installed on this repository only, with
+`Administration: read` and implicit metadata read for REST branch-protection
+inspection. The normal workflow token can retain other reads where verified.
+Creating/installing the App, granting its permission, generating a key or
+configuring credentials is **not authorized or implemented** by this proposal.
+Do not copy the existing integration token into Actions. Any owner-controlled
+key provisioning must use a separately approved protected credential flow, not
+chat or source files.
 
 Read-only canonical master was subsequently observed at
 `d48aabed59574484f2a9fb5a26797372a936f77b`. Earlier divergence/conflict counts

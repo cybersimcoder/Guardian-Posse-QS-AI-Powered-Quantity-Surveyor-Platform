@@ -29,16 +29,32 @@ jobs:
             const { REPOSITORY, readMasterProtection } = require('./scripts/offline/jacob-source-admission.cjs');
             if (`${context.repo.owner}/${context.repo.repo}` !== REPOSITORY) throw Error('Canonical repository required');
             const branch = await github.request(`GET /repos/${REPOSITORY}/branches/master`);
-            const protection = await readMasterProtection({
-              graphql: github.graphql.bind(github),
-              sourceCommit: branch.data.commit.sha,
+            const denied = [];
+            const observe = async (label, operation) => {
+              try {
+                await operation();
+                core.info(`${label}: readable with workflow token`);
+              } catch (error) {
+                denied.push(label);
+                core.error(`${label}: denied or unavailable (${error.name})`);
+              }
+            };
+            await observe('source-protection', async () => {
+              const protection = await readMasterProtection({
+                graphql: github.graphql.bind(github),
+                sourceCommit: branch.data.commit.sha,
+              });
+              if (protection?.isAdminEnforced !== true || protection.requiresStatusChecks !== true ||
+                  protection.requiresStrictStatusChecks !== true ||
+                  !Array.isArray(protection.requiredStatusChecks) || !protection.requiredStatusChecks.length) {
+                throw Error('Protected master evidence unavailable');
+              }
             });
-            if (protection?.isAdminEnforced !== true || protection.requiresStatusChecks !== true ||
-                protection.requiresStrictStatusChecks !== true ||
-                !Array.isArray(protection.requiredStatusChecks) || !protection.requiredStatusChecks.length) {
-              throw Error('Protected master evidence unavailable');
-            }
-            await github.request(`GET /repos/${REPOSITORY}/commits/${branch.data.commit.sha}/check-runs?per_page=1`);
-            const environment = await github.request(`GET /repos/${REPOSITORY}/environments/Preview`);
-            if (typeof environment.data.can_admins_bypass !== 'boolean') throw Error('REST bypass field unavailable');
-            core.info('Read-only workflow-token capabilities verified. Preview is not signing approval; no source was admitted.');
+            await observe('check-runs', () => github.request(
+              `GET /repos/${REPOSITORY}/commits/${branch.data.commit.sha}/check-runs?per_page=1`));
+            await observe('environment-bypass-field', async () => {
+              const environment = await github.request(`GET /repos/${REPOSITORY}/environments/Preview`);
+              if (typeof environment.data.can_admins_bypass !== 'boolean') throw Error('REST bypass field unavailable');
+            });
+            core.info('Diagnostics only. Preview is not signing approval; no source was admitted.');
+            if (denied.length) core.setFailed(`Read-only capability blockers: ${denied.join(', ')}`);
