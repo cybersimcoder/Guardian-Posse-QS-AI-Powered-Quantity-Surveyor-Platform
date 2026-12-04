@@ -541,7 +541,11 @@ Get-Content $EnvFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch 
 
 Push-Location $RepoRoot
 pnpm --filter "@workspace/db" run push
+$pushExit = $LASTEXITCODE
 Pop-Location
+if ($pushExit -ne 0) {
+    Abort "The database schema could not be applied (exit $pushExit). See the output above; setup stopped before writing the readiness receipt."
+}
 
 # ── 7. Installation readiness receipt ─────────────────────────────────────────
 # Installation configures dependencies but does not start the complete runtime.
@@ -556,8 +560,9 @@ $ReceiptPath = if ($env:GP_INSTALLATION_RECEIPT_PATH) {
 $ReceiptConfig = Join-Path $env:TEMP ("gp-offline-install-receipt-{0}.json" -f $PID)
 try {
     $ReleaseVersion = "source-tree"
-    if (Test-Command "git") {
-        $gitVersion = git -C $RepoRoot describe --tags --always 2>$null
+    if ((Test-Path -LiteralPath (Join-Path $RepoRoot ".git")) -and (Test-Command "git")) {
+        $gitVersion = $null
+        try { $gitVersion = git -C $RepoRoot describe --tags --always 2>$null } catch {}
         if ($LASTEXITCODE -eq 0 -and $gitVersion) { $ReleaseVersion = $gitVersion.Trim() }
     }
     $BundleDigest = "unavailable"
