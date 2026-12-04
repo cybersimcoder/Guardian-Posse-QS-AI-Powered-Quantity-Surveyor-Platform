@@ -369,6 +369,11 @@ import type {
   RecruitingMoodBoardDetail,
   RegisterPhotoRequest,
   RegulationsReference,
+  RemoteObserverChallenge,
+  RemoteObserverCredential,
+  RemoteObserverIntent,
+  RemoteObserverProof,
+  RemoteObserverSnapshot,
   RetainAurCustody201,
   ReviewLocalHubLearningCandidate200,
   RevokeNetworkJacobHandoff200,
@@ -993,6 +998,359 @@ export const useCommandJacobCmmcWorkspace = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getCommandJacobCmmcWorkspaceMutationOptions(options));
+    }
+
+export const getCreateSpiderclawRemoteChallengeUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/challenge`
+}
+
+/**
+ * @summary Request an owner-bound remote reader challenge on an explicitly enabled HTTPS Hub
+ */
+export const createSpiderclawRemoteChallenge = async (remoteObserverIntent: RemoteObserverIntent, options?: Parameters<typeof customFetch>[1]): Promise<RemoteObserverChallenge> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RemoteObserverChallenge>(getCreateSpiderclawRemoteChallengeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteObserverIntent)
+  }
+);}
+
+
+
+
+
+export const getCreateSpiderclawRemoteChallengeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, TError,CreateSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, TError,CreateSpiderclawRemoteChallengeMutationVariables, TContext> => {
+
+const mutationKey = ['createSpiderclawRemoteChallenge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, CreateSpiderclawRemoteChallengeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createSpiderclawRemoteChallenge(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateSpiderclawRemoteChallengeMutationResult = NonNullable<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>>
+    export type CreateSpiderclawRemoteChallengeMutationBody = BodyType<RemoteObserverIntent>
+    export type CreateSpiderclawRemoteChallengeMutationError = ErrorType<void>
+    export type CreateSpiderclawRemoteChallengeMutationVariables = {data: BodyType<RemoteObserverIntent>}
+
+    /**
+ * @summary Request an owner-bound remote reader challenge on an explicitly enabled HTTPS Hub
+ */
+export const useCreateSpiderclawRemoteChallenge = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, TError,CreateSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>,
+        TError,
+        CreateSpiderclawRemoteChallengeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateSpiderclawRemoteChallengeMutationOptions(options));
+    }
+
+export const getRedeemSpiderclawRemoteChallengeUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/redeem`
+}
+
+export const redeemSpiderclawRemoteChallenge = async (remoteObserverProof: RemoteObserverProof, options?: Parameters<typeof customFetch>[1]): Promise<RemoteObserverCredential> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RemoteObserverCredential>(getRedeemSpiderclawRemoteChallengeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteObserverProof)
+  }
+);}
+
+
+
+
+
+export const getRedeemSpiderclawRemoteChallengeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, TError,RedeemSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, TError,RedeemSpiderclawRemoteChallengeMutationVariables, TContext> => {
+
+const mutationKey = ['redeemSpiderclawRemoteChallenge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, RedeemSpiderclawRemoteChallengeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  redeemSpiderclawRemoteChallenge(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RedeemSpiderclawRemoteChallengeMutationResult = NonNullable<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>>
+    export type RedeemSpiderclawRemoteChallengeMutationBody = BodyType<RemoteObserverProof>
+    export type RedeemSpiderclawRemoteChallengeMutationError = ErrorType<void>
+    export type RedeemSpiderclawRemoteChallengeMutationVariables = {data: BodyType<RemoteObserverProof>}
+
+    export const useRedeemSpiderclawRemoteChallenge = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, TError,RedeemSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>,
+        TError,
+        RedeemSpiderclawRemoteChallengeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRedeemSpiderclawRemoteChallengeMutationOptions(options));
+    }
+
+export const getGetSpiderclawRemoteObservationUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/reader`
+}
+
+export const getSpiderclawRemoteObservation = async ( options?: Parameters<typeof customFetch>[1]): Promise<RemoteObserverSnapshot> => {
+
+  return customFetch<RemoteObserverSnapshot>(getGetSpiderclawRemoteObservationUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSpiderclawRemoteObservationQueryKey = () => {
+    return [
+    `/api/spiderclaw/overwatch/remote-observer/reader`
+    ] as const;
+    }
+
+
+export const getGetSpiderclawRemoteObservationQueryOptions = <TData = Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSpiderclawRemoteObservationQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>> = ({ signal }) => getSpiderclawRemoteObservation({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSpiderclawRemoteObservationQueryResult = NonNullable<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>>
+export type GetSpiderclawRemoteObservationQueryError = ErrorType<void>
+
+
+
+export function useGetSpiderclawRemoteObservation<TData = Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSpiderclawRemoteObservationQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRevokeSpiderclawRemoteReaderUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/reader`
+}
+
+export const revokeSpiderclawRemoteReader = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeSpiderclawRemoteReaderUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeSpiderclawRemoteReaderMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, TError,void, TContext> => {
+
+const mutationKey = ['revokeSpiderclawRemoteReader'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, void> = () => {
+
+
+          return  revokeSpiderclawRemoteReader(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeSpiderclawRemoteReaderMutationResult = NonNullable<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>>
+
+    export type RevokeSpiderclawRemoteReaderMutationError = ErrorType<void>
+
+
+    export const useRevokeSpiderclawRemoteReader = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRevokeSpiderclawRemoteReaderMutationOptions(options));
+    }
+
+export const getRevokeSpiderclawRemoteOwnerReadersUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/owner-readers`
+}
+
+export const revokeSpiderclawRemoteOwnerReaders = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeSpiderclawRemoteOwnerReadersUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeSpiderclawRemoteOwnerReadersMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, TError,void, TContext> => {
+
+const mutationKey = ['revokeSpiderclawRemoteOwnerReaders'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, void> = () => {
+
+
+          return  revokeSpiderclawRemoteOwnerReaders(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeSpiderclawRemoteOwnerReadersMutationResult = NonNullable<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>>
+
+    export type RevokeSpiderclawRemoteOwnerReadersMutationError = ErrorType<void>
+
+
+    export const useRevokeSpiderclawRemoteOwnerReaders = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRevokeSpiderclawRemoteOwnerReadersMutationOptions(options));
     }
 
 export const getGetSpiderclawHubObservationUrl = () => {

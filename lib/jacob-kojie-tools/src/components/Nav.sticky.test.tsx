@@ -38,11 +38,11 @@ it("renders the embedded dropdown outside the clipped controls and keeps clicks 
   const panel = openCategory();
   expect(panel.parentElement?.classList.contains("jws")).toBe(true);
   expect(panel.closest(".jws-tool-controls__body")).toBeNull();
-  fireEvent.mouseDown(panel);
+  fireEvent.pointerDown(panel);
   expect(screen.getByTestId("kojie-category-dropdown")).toBe(panel);
   fireEvent.scroll(panel);
   expect(screen.getByTestId("kojie-category-dropdown")).toBe(panel);
-  fireEvent.mouseDown(document.body);
+  fireEvent.pointerDown(document.body);
   expect(screen.queryByTestId("kojie-category-dropdown")).toBeNull();
 });
 

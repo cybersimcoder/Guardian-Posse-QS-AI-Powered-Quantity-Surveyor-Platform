@@ -15,6 +15,7 @@ const CHANNELS: Record<string, string> = {
   "agent:hub:config": "agent.configuration", "agent:hub:connect": "agent.connection",
   "agent:hub:disconnect": "agent.connection", "agent:spiderclaw:enroll": "agent.enrollment",
   "agent:spiderclaw:pair-reader": "agent.enrollment", "agent:spiderclaw:unpair-reader": "agent.enrollment",
+  "agent:spiderclaw:pair-remote-reader": "agent.enrollment", "agent:spiderclaw:revoke-remote-readers": "agent.enrollment",
   "agent:spiderclaw:recovery-prepare": "agent.enrollment", "agent:spiderclaw:recovery-finish": "agent.enrollment",
   "agent:pis:setup-code": "agent.enrollment", "agent:pis:sign-in": "agent.connection",
   "agent:pis:sign-out": "agent.connection", "agent:pis:roster": "agent.connection",
@@ -30,6 +31,7 @@ const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", 
   "agent:spreadsheet:select", "agent:spreadsheet:ask", "agent:spreadsheet:watch",
   "agent:spreadsheet:status", "agent:spreadsheet:clear"]);
 const SECRET_CHANNELS = new Set(["agent:pis:sign-in", "agent:pis:sign-out", "agent:pis:setup-code", "agent:pis:roster",
+  "agent:spiderclaw:pair-remote-reader", "agent:spiderclaw:revoke-remote-readers",
   "agent:spiderclaw:pair-reader", "agent:spiderclaw:unpair-reader", "agent:spiderclaw:enroll", "agent:hub:config", "training:select",
   "agent:spiderclaw:recovery-prepare", "agent:spiderclaw:recovery-finish",
   "agent:overwatch:spiderclaw-latest"]);

@@ -451,10 +451,12 @@
       </section>
       <section class="panel" aria-labelledby="spiderclaw-reader-heading">
         <h2 id="spiderclaw-reader-heading">SpiderClaw · read-only connection</h2>
-        <p class="panel-copy">Connect Jacob to this computer's explicitly enabled local Hub. No manually copied API key is needed. This does not authorize commands.</p>
+        <p class="panel-copy">Local pairing stays on this computer. For an already approved VPN Hub, first use Your Pis → Sign in to Hub, then explicitly approve the remote reader below. The Hub operator must enable that exact HTTPS destination and owner. No manually copied key, VPN changes, commands, pentesting or CUI access.</p>
         <div class="hub-actions">
           <button id="spiderclaw-connect" class="secondary-button" type="button">Connect SpiderClaw</button>
           <button id="spiderclaw-disconnect" class="secondary-button" type="button">Disconnect</button>
+          <button id="spiderclaw-connect-remote" class="secondary-button" type="button">Approve remote reader</button>
+          <button id="spiderclaw-revoke-remote" class="secondary-button" type="button">Revoke all my remote readers</button>
         </div>
         <p id="spiderclaw-connect-status" class="form-message" role="status" aria-live="polite"></p>
         <details id="spiderclaw-recovery">

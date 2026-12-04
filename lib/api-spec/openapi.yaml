@@ -160,6 +160,14 @@ paths:
         '503': { description: Membership verification unavailable }
   /jacob-cmmc/projects/{projectId}:
     $ref: './jacob-cmmc.yaml#/paths/workspace'
+  /spiderclaw/overwatch/remote-observer/challenge:
+    $ref: './spiderclaw-remote-observer.yaml#/paths/challenge'
+  /spiderclaw/overwatch/remote-observer/redeem:
+    $ref: './spiderclaw-remote-observer.yaml#/paths/redeem'
+  /spiderclaw/overwatch/remote-observer/reader:
+    $ref: './spiderclaw-remote-observer.yaml#/paths/reader'
+  /spiderclaw/overwatch/remote-observer/owner-readers:
+    $ref: './spiderclaw-remote-observer.yaml#/paths/ownerReaders'
   /spiderclaw/overwatch/latest-hub-check:
     get:
       operationId: getSpiderclawHubObservation

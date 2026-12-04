@@ -64,14 +64,19 @@ function LegacyNav() {
   const navRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    setActiveCategory(null);
+    setMobileOpen(false);
+  }, [loc]);
+
   const isToolActive = (path: string) => loc === path || loc.startsWith(path + "/");
   const activeCategoryKey = CATEGORIES.find(c => c.tools.some(t => isToolActive(t.path)))?.key ?? null;
   const isTopActive = (path: string) => loc === path || loc.startsWith(path + "/");
 
   useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)
-        && !dropdownRef.current?.contains(e.target as Node)) {
+    const handler = (e: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node) &&
+          !dropdownRef.current?.contains(e.target as Node)) {
         setActiveCategory(null);
       }
     };
@@ -80,33 +85,33 @@ function LegacyNav() {
         setActiveCategory(null);
       }
     };
-    document.addEventListener("mousedown", handler);
+    document.addEventListener("pointerdown", handler);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("pointerdown", handler);
       document.removeEventListener("keydown", onKey);
     };
   }, [activeCategory]);
 
   useEffect(() => {
     if (!activeCategory) return;
-    // Jacob scrolls its content and domain-controls panel, not the window.
-    // Dismiss on ancestor scrolling so a viewport-positioned menu cannot
-    // remain detached from its trigger. Scrolling the tool list stays usable.
+    const dismiss = () => setActiveCategory(null);
     const onScroll = (event: Event) => {
+      // Capture nested workspace scrolling, but keep a long menu scrollable.
       if (event.target instanceof Node && dropdownRef.current?.contains(event.target)) return;
-      setActiveCategory(null);
+      dismiss();
     };
-    const close = () => setActiveCategory(null);
-    const disclosure = navRef.current?.closest("details");
-    const onToggle = () => { if (disclosure && !disclosure.open) close(); };
-    document.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", close);
-    disclosure?.addEventListener("toggle", onToggle);
+    const onToggle = (event: Event) => {
+      if (event.target instanceof HTMLDetailsElement && !event.target.open &&
+          navRef.current && event.target.contains(navRef.current)) dismiss();
+    };
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", dismiss);
+    document.addEventListener("toggle", onToggle, true);
     return () => {
-      document.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", close);
-      disclosure?.removeEventListener("toggle", onToggle);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", dismiss);
+      document.removeEventListener("toggle", onToggle, true);
     };
   }, [activeCategory]);
 
@@ -292,6 +297,8 @@ function LegacyNav() {
                 <div key={cat.key} className="relative">
                   <button
                     onClick={(e) => toggleCategory(cat.key, e)}
+                    aria-expanded={isOpen}
+                    aria-controls={`engineering-menu-${cat.key}`}
                     className={navTriggerClass(isOpen || isCatActive)}
                   >
                     {cat.label}
@@ -302,16 +309,23 @@ function LegacyNav() {
                     <div
                       ref={dropdownRef}
                       data-testid="kojie-category-dropdown"
-                      className={`fixed ${NAV_PANEL} z-[200] ${
+                      id={`engineering-menu-${cat.key}`}
+                      role="region"
+                      aria-label={`${cat.label} tools`}
+                      className={`gp-navigation fixed ${NAV_PANEL} overflow-y-auto overscroll-contain custom-scrollbar z-[200] ${
                         cat.twoCol ? "w-[900px]" : "w-80"
                       }`}
-                      style={{ top: `${dropdownTop}px`, left: `${dropdownLeft}px`, maxHeight: `calc(100dvh - ${dropdownTop + 8}px)`, overflowY: "auto" }}
+                      style={{
+                        top: `${dropdownTop}px`, left: `${dropdownLeft}px`,
+                        maxWidth: "calc(100vw - 16px)",
+                        maxHeight: `max(0px, calc(100dvh - ${dropdownTop + 8}px))`,
+                      }}
                     >
                       <div className="px-3 pt-3 pb-1">
                         <p className="text-[11px] font-mono text-amber-400/70 uppercase tracking-widest px-2 pb-2 border-b border-amber-400/20 mb-2">
                           {cat.fullLabel} · {cat.tools.length} tools
                         </p>
-                        <div className={`${cat.twoCol ? "grid grid-cols-3 gap-x-1.5" : ""} max-h-[70vh] overflow-y-auto custom-scrollbar`}>
+                        <div className={cat.twoCol ? "grid grid-cols-3 gap-x-1.5" : ""}>
                           {cat.tools.map((tool, i) => (
                             (tool as any).header ? (
                               <div
@@ -392,7 +406,7 @@ function LegacyNav() {
                           <span className="opacity-70">→</span>
                         </a>
                       </div>
-                    </div>
+                    </div>,
                   )}
                 </div>
               );

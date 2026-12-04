@@ -42,6 +42,8 @@ import { normalizeHubApiUrl, hubRegistrationError } from "./hub-connection";
 import { HubSetupInbox } from "./hub-handoff";
 import { observerBinding, observerBoundToHub } from "./observer-binding";
 import { createObserverRecovery } from "./observer-recovery";
+import { pairRemoteObserver, remoteObserverApi, revokeRemoteObserver, REMOTE_OBSERVER_SUFFIX } from "./remote-observer";
+import { readRemoteSpiderClawObservation } from "./spiderclaw-observation";
 const hubSetupInbox = new HubSetupInbox();
 import { openHubDashboard } from "./hub-dashboard";
 import { SpiderClawDashboard } from "./spiderclaw-dashboard";
@@ -69,6 +71,7 @@ type Config = {
   spiderClawNodeCredential?: string;
   spiderClawObservationReadToken?: string;
   spiderClawObservationReadBinding?: string;
+  spiderClawRemoteObservationHubId?: string;
 };
 
 type AgentState = {
@@ -279,6 +282,7 @@ async function readConfig(): Promise<Config> {
     spiderClawNodeCredential: values.SPIDERCLAW_NODE_CREDENTIAL,
     spiderClawObservationReadToken: values.SPIDERCLAW_OBSERVATION_READ_TOKEN,
     spiderClawObservationReadBinding: values.SPIDERCLAW_OBSERVATION_READ_BINDING,
+    spiderClawRemoteObservationHubId: values.SPIDERCLAW_REMOTE_OBSERVATION_HUB_ID,
   };
 }
 
@@ -314,7 +318,13 @@ function isAllowedHubUrl(value: string): boolean {
   }
 }
 
-let configWrites = Promise.resolve();
+let configWrites: Promise<void> = Promise.resolve();
+function serializeConfigWrite<T>(operation: () => Promise<T>): Promise<T> {
+  const result = configWrites.then(operation);
+  configWrites = result.then(() => undefined, () => undefined);
+  return result;
+}
+
 function writeConfigValues(values: Record<string, string>, expected?: Pick<Config, "hubUrl" | "spiderClawObservationReadToken" | "spiderClawObservationReadBinding">): Promise<void> {
   const action = configWrites.then(async () => {
     await ensureLocalHome();
@@ -346,8 +356,26 @@ function writeConfigValues(values: Record<string, string>, expected?: Pick<Confi
   configWrites = action.catch(() => {});
   return action;
 }
+
 function writeConfigValue(key: string, value: string): Promise<void> {
   return writeConfigValues({ [key]: value });
+}
+
+async function saveRemoteReaderUnlocked(token: string, hubId: string, api: string) {
+  const file = paths().config;
+  const values: Record<string, string> = {
+    SPIDERCLAW_OBSERVATION_READ_TOKEN: token,
+    SPIDERCLAW_OBSERVATION_READ_BINDING: token ? observerBinding(api, token) : "",
+    SPIDERCLAW_REMOTE_OBSERVATION_HUB_ID: hubId,
+  };
+  const original = await fsp.readFile(file, "utf8");
+  const lines = original.split(/\r?\n/).filter(line => !Object.keys(values).some(key =>
+    new RegExp(`^\\s*(?:export\\s+)?${key}\\s*=`).test(line)));
+  const temporary = `${file}.remote-reader-${crypto.randomBytes(8).toString("hex")}`;
+  try {
+    await fsp.writeFile(temporary, [...lines, ...Object.entries(values).map(([k, v]) => `${k}=${v}`)].join("\n"), { mode: 0o600, flag: "wx" });
+    await fsp.rename(temporary, file);
+  } finally { await fsp.rm(temporary, { force: true }); }
 }
 
 async function readState(): Promise<AgentState> {
@@ -1052,12 +1080,91 @@ async function refreshHubConnection(): Promise<void> {
   }
 }
 
+let observerPairingBusy = false;
+async function remoteSpiderClawReader(revokeAll = false) {
+  if (observerPairingBusy) return { kind: "unavailable" } as const;
+  observerPairingBusy = true;
+  try {
+    const generation = hubConfigGeneration.snapshot();
+    const config = await readConfig();
+    if (!config.hubEnabled) return { kind: "hub-not-connected" } as const;
+    const api = remoteObserverApi(config.hubUrl);
+    if (config.spiderClawObservationReadToken && !observerBoundToHub(api,
+      config.spiderClawObservationReadToken, config.spiderClawObservationReadBinding)) {
+      return { kind: "pairing-review-required" } as const;
+    }
+    const current = async () => {
+      const latest = await readConfig();
+      return hubConfigGeneration.isCurrent(generation) && latest.hubEnabled &&
+        normalizeHubApiUrl(latest.hubUrl) === api &&
+        latest.spiderClawObservationReadToken === config.spiderClawObservationReadToken &&
+        latest.spiderClawObservationReadBinding === config.spiderClawObservationReadBinding;
+    };
+    await confirmControl(revokeAll
+      ? `Revoke ALL remote SpiderClaw readers and pending challenges you own at ${api}? Local pairing and original evidence will not change.`
+      : `Approve read-only SpiderClaw health observations from ${api} for one hour using your signed-in Hub owner session? No commands, pentesting, customer documents or CUI are authorized. The VPN is not changed.`);
+    if (!await current()) return { kind: "settings-changed" } as const;
+    if (revokeAll) {
+      const result = await piSession().fetch(`${api}${REMOTE_OBSERVER_SUFFIX}/owner-readers`, {
+        method: "DELETE", headers: { Origin: new URL(api).origin, "X-SpiderClaw-Pairing": "remote-reader-v1" },
+        redirect: "error", signal: AbortSignal.timeout(6000),
+      });
+      if (result.status === 401 || result.status === 403) return { kind: "sign-in-needed" } as const;
+      if (result.status !== 204) return { kind: "unavailable" } as const;
+      if (!await current()) return { kind: "settings-changed" } as const;
+      await saveRemoteReader("", "", api);
+      return { kind: "remote-revoked" } as const;
+    }
+    if (config.spiderClawObservationReadToken) return { kind: "already-paired" } as const;
+    const result = await pairRemoteObserver(api, (url, init) => piSession().fetch(url.toString(), init), current);
+    if (result.kind !== "paired") return result;
+    if (!await current()) {
+      await revokeRemoteObserver(api, result.credential);
+      return { kind: "settings-changed" } as const;
+    }
+    try {
+      await saveRemoteReader(result.credential, result.hubId, api);
+    } catch {
+      // Do not leave an undisclosed active reader when private storage fails.
+      // Owner-wide revocation remains available if the Hub cannot be reached.
+      await revokeRemoteObserver(api, result.credential);
+      throw new Error("Remote reader could not be saved.");
+    }
+    return { kind: "connected" } as const;
+  } catch { return { kind: "unavailable" } as const; }
+  finally { observerPairingBusy = false; }
+}
+
+// Publish the remote credential and destination binding in one private rename.
+function saveRemoteReader(token: string, hubId: string, api: string) {
+  return serializeConfigWrite(() => saveRemoteReaderUnlocked(token, hubId, api));
+}
+
 async function pairSpiderClawReader(disconnect: boolean) {
+  if (observerPairingBusy) return { kind: "unavailable" } as const;
+  observerPairingBusy = true;
+  try { return await pairSpiderClawReaderUnlocked(disconnect); }
+  finally { observerPairingBusy = false; }
+}
+
+async function pairSpiderClawReaderUnlocked(disconnect: boolean) {
   const generation = hubConfigGeneration.snapshot();
   const config = await readConfig();
   if (!config.hubEnabled) return { kind: "hub-not-connected" } as const;
   let url: URL;
   try { url = new URL(normalizeHubApiUrl(config.hubUrl)); } catch { return { kind: "hub-not-connected" } as const; }
+  if (disconnect && config.spiderClawRemoteObservationHubId) {
+    if (!observerBoundToHub(config.hubUrl, config.spiderClawObservationReadToken,
+      config.spiderClawObservationReadBinding)) return { kind: "pairing-review-required" } as const;
+    try {
+      if (!await revokeRemoteObserver(config.hubUrl, config.spiderClawObservationReadToken!)) return { kind: "unavailable" } as const;
+      const latest = await readConfig();
+      if (!hubConfigGeneration.isCurrent(generation) || latest.hubUrl !== config.hubUrl ||
+          latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken) return { kind: "settings-changed" } as const;
+      await saveRemoteReader("", "", config.hubUrl);
+      return { kind: "disconnected" } as const;
+    } catch { return { kind: "unavailable" } as const; }
+  }
   if (url.protocol !== "http:" || !["127.0.0.1", "[::1]"].includes(url.hostname) || url.pathname !== "/api" ||
       url.username || url.password || url.search || url.hash) {
     return { kind: "hub-not-local" } as const;
@@ -1100,6 +1207,7 @@ async function pairSpiderClawReader(disconnect: boolean) {
     await writeConfigValues({
       SPIDERCLAW_OBSERVATION_READ_TOKEN: body.credential,
       SPIDERCLAW_OBSERVATION_READ_BINDING: observerBinding(config.hubUrl, body.credential),
+      SPIDERCLAW_REMOTE_OBSERVATION_HUB_ID: "",
     }, config);
     return { kind: "connected" } as const;
   } catch {
@@ -1320,6 +1428,8 @@ function installIpcHandlers(): void {
     });
   };
   mainOnlyHandle("agent:spiderclaw:pair-reader", () => readerOperation(() => pairSpiderClawReader(false)));
+  mainOnlyHandle("agent:spiderclaw:pair-remote-reader", () => readerOperation(() => remoteSpiderClawReader()));
+  mainOnlyHandle("agent:spiderclaw:revoke-remote-readers", () => readerOperation(() => remoteSpiderClawReader(true)));
   mainOnlyHandle("agent:hub:pending-setup", () => hubSetupInbox.take());
   mainOnlyHandle("agent:spiderclaw:unpair-reader", () => readerOperation(() => pairSpiderClawReader(true)));
   mainOnlyHandle("agent:spiderclaw:recovery-status", () => recovery.status());
@@ -1359,12 +1469,15 @@ function installIpcHandlers(): void {
       if (!observerBoundToHub(base, config.spiderClawObservationReadToken, config.spiderClawObservationReadBinding)) {
         return { kind: "not-configured" };
       }
-      const result = await readSpiderClawObservation(base, config.spiderClawObservationReadToken);
+      const result = config.spiderClawRemoteObservationHubId
+        ? await readRemoteSpiderClawObservation(base, config.spiderClawObservationReadToken, config.spiderClawRemoteObservationHubId)
+        : await readSpiderClawObservation(base, config.spiderClawObservationReadToken);
       const latest = await readConfig();
       if (!hubConfigGeneration.isCurrent(generation) || !latest.hubEnabled
         || normalizeHubApiUrl(latest.hubUrl) !== base
         || latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken
-        || latest.spiderClawObservationReadBinding !== config.spiderClawObservationReadBinding) {
+        || latest.spiderClawObservationReadBinding !== config.spiderClawObservationReadBinding
+        || latest.spiderClawRemoteObservationHubId !== config.spiderClawRemoteObservationHubId) {
         throw new Error("SpiderClaw settings changed during the read.");
       }
       return result;
@@ -1614,6 +1727,7 @@ function installIpcHandlers(): void {
     };
   });
   ipc.handle("agent:hub:config", async (_event, payload: unknown) => {
+    if (observerPairingBusy) throw new Error("Finish or cancel SpiderClaw pairing before changing the Hub destination.");
     const value = payload as { hubUrl?: unknown; enabled?: unknown };
     const hubUrl = typeof value?.hubUrl === "string" ? value.hubUrl.trim() : "";
     const enabled = value?.enabled === true;

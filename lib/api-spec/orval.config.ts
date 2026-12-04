@@ -4,6 +4,7 @@ import path from "path";
 const root = path.resolve(__dirname, "..", "..");
 const apiClientReactSrc = path.resolve(root, "lib", "api-client-react", "src");
 const apiZodSrc = path.resolve(root, "lib", "api-zod", "src");
+const externalRefs = { allow: ["./customer-communications.yaml", "./white-label-documents.yaml", "./jacob-cmmc.yaml", "./spiderclaw-remote-observer.yaml"] };
 
 // Our exports make assumptions about the title of the API being "Api" (i.e. generated output is `api.ts`).
 const titleTransformer: InputTransformerFn = (config) => {
@@ -24,7 +25,7 @@ export default defineConfig({
   "documents-client": {
     input: {
       target: "./openapi.yaml",
-      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml", "./jacob-cmmc.yaml"] } },
+      parserOptions: { externalRefs },
       override: { transformer: documentsTransformer },
     },
     output: {
@@ -39,7 +40,7 @@ export default defineConfig({
   "documents-zod": {
     input: {
       target: "./openapi.yaml",
-      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml", "./jacob-cmmc.yaml"] } },
+      parserOptions: { externalRefs },
       override: { transformer: documentsTransformer },
     },
     output: {
@@ -51,7 +52,7 @@ export default defineConfig({
   "api-client-react": {
     input: {
       target: "./openapi.yaml",
-      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml", "./jacob-cmmc.yaml"] } },
+      parserOptions: { externalRefs },
       override: {
         transformer: titleTransformer,
       },
@@ -78,7 +79,7 @@ export default defineConfig({
   zod: {
     input: {
       target: "./openapi.yaml",
-      parserOptions: { externalRefs: { allow: ["./customer-communications.yaml", "./white-label-documents.yaml", "./jacob-cmmc.yaml"] } },
+      parserOptions: { externalRefs },
       override: {
         transformer: titleTransformer,
       },

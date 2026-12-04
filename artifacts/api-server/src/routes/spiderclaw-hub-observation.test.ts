@@ -119,7 +119,7 @@ it("the actual compiled native reader reads a disposable compatible Hub using th
   cleanups.push(async () => { rmSync(dir, { recursive: true, force: true }); });
   const outfile = join(dir, "spiderclaw-observation.cjs");
   buildSync({ entryPoints: [resolve("../../desktop/lsoa-agent/src-main/spiderclaw-observation.ts")],
-    outfile, platform: "node", format: "cjs", target: "node20" });
+    outfile, platform: "node", format: "cjs", target: "node20", bundle: true });
   const require = createRequire(import.meta.url);
   const { readSpiderClawObservation } = require(outfile);
   const app = express();

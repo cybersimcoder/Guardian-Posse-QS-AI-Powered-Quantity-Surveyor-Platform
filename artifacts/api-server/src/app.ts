@@ -40,6 +40,7 @@ import { publicTelemetryBoundary } from "./middleware/publicTelemetryBoundary.js
 import { CLOUD_PILOT_BUILD } from "./lib/cloudPilotBootPolicy.js";
 import spiderclawHubObservationRouter from "./routes/spiderclaw-hub-observation.js";
 import spiderclawObserverPairingRouter from "./routes/spiderclaw-observer.js";
+import { createRemoteObserverRouter } from "./routes/spiderclaw-remote-observer.js";
 
 const app: Express = express();
 app.use(publicTelemetryBoundary);
@@ -70,6 +71,8 @@ app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 // browser decoration and unrelated catch-all route guards.
 app.use(spiderclawHubObservationRouter);
 app.use(spiderclawObserverPairingRouter);
+// Independent bearer read/revoke only; never enters browser session decoration.
+app.use(createRemoteObserverRouter(false));
 
 // Trust the Replit / reverse-proxy X-Forwarded-For header so that
 // express-rate-limit can correctly identify client IPs in production.
@@ -993,6 +996,9 @@ function mpsSameOriginGuard(req: Request, res: Response, next: NextFunction) {
 app.use(["/api/mps", "/api-server/api/mps"], mpsSameOriginGuard);
 
 // ── Application routes ──────────────────────────────────────────────────────
+// Owner controls need existing verified Hub session decoration, but must precede
+// unrelated catch-all routers. Local pairing and feed above remain unchanged.
+app.use(createRemoteObserverRouter(true));
 app.use("/api", router);
 app.use("/api-server/api", router);
 

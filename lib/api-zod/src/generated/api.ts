@@ -207,6 +207,78 @@ export const CommandJacobCmmcWorkspaceResponse = zod.record(zod.string(), zod.un
 
 
 /**
+ * @summary Request an owner-bound remote reader challenge on an explicitly enabled HTTPS Hub
+ */
+export const createSpiderclawRemoteChallengeBodyProofSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const CreateSpiderclawRemoteChallengeBody = zod.object({
+  "proofSha256": zod.string().regex(createSpiderclawRemoteChallengeBodyProofSha256RegExp),
+  "consent": zod.enum(['remote-sanitized-observation-only-v1'])
+})
+
+export const createSpiderclawRemoteChallengeResponseChallengeRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const CreateSpiderclawRemoteChallengeResponse = zod.object({
+  "challenge": zod.string().regex(createSpiderclawRemoteChallengeResponseChallengeRegExp),
+  "expiresAt": zod.date(),
+  "api": zod.string(),
+  "hubId": zod.string()
+})
+
+
+export const redeemSpiderclawRemoteChallengeBodyChallengeRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+export const redeemSpiderclawRemoteChallengeBodyProofRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const RedeemSpiderclawRemoteChallengeBody = zod.object({
+  "challenge": zod.string().regex(redeemSpiderclawRemoteChallengeBodyChallengeRegExp),
+  "proof": zod.string().regex(redeemSpiderclawRemoteChallengeBodyProofRegExp)
+})
+
+export const redeemSpiderclawRemoteChallengeResponseCredentialRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const RedeemSpiderclawRemoteChallengeResponse = zod.object({
+  "credential": zod.string().regex(redeemSpiderclawRemoteChallengeResponseCredentialRegExp),
+  "credentialType": zod.enum(['remote-observation-reader-v1']),
+  "expiresAt": zod.date(),
+  "api": zod.string(),
+  "hubId": zod.string()
+})
+
+
+export const getSpiderclawRemoteObservationResponseObservationCheckedAtRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$');
+
+
+export const GetSpiderclawRemoteObservationResponse = zod.object({
+  "source": zod.enum(['spiderclaw']),
+  "signedReceipt": zod.literal(false),
+  "deviceScope": zod.enum(['approved-remote-hub-only']),
+  "api": zod.string(),
+  "hubId": zod.string(),
+  "maxAgeMs": zod.literal(60000),
+  "observation": zod.object({
+  "checkedAt": zod.string().regex(getSpiderclawRemoteObservationResponseObservationCheckedAtRegExp),
+  "status": zod.enum(['observed', 'failed', 'unknown', 'blocked']),
+  "signals": zod.object({
+  "dns": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "connection": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "tls": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "health": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked'])
+})
+}).nullable()
+})
+
+
+export const RevokeSpiderclawRemoteReaderResponse = zod.void()
+
+
+export const RevokeSpiderclawRemoteOwnerReadersResponse = zod.void()
+
+
+/**
  * Direct native loopback only. Dedicated expiring reader bearer bound to the configured local Hub. No queries or customer content. Unsigned, not compliance or execution authority.
  * @summary Read the existing same-device Hub health snapshot without running probes
  */

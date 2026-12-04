@@ -131,7 +131,7 @@ export default function DesktopConnect() {
             <span className="dc-num" aria-hidden="true">3</span>
             <div className="dc-body">
               <h2>Click Connect SpiderClaw in the native app</h2>
-              <p>After activation on the installed Hub, the native panel issues a local read-only credential automatically. Pairing currently works on the <strong>same computer</strong> (loopback) only.</p>
+              <p>After activation on the installed Hub, <strong>Connect SpiderClaw</strong> issues a read-only credential on the <strong>same computer</strong> (loopback). For an approved remote Hub, use the separate <strong>Approve remote reader</strong> action in a compatible native build.</p>
             </div>
           </li>
         </ol>
@@ -139,7 +139,8 @@ export default function DesktopConnect() {
         <section className="dc-aside" aria-labelledby="dc-vpn">
           <div>
             <h2 id="dc-vpn">Using an existing VPN</h2>
-            <p>A VPN Hub connection uses that Hub's existing HTTPS endpoint. It does not enroll or authorize devices, does not admit CUI, and does not provide SpiderClaw pairing. No VPN software is installed by Jacob.</p>
+            <p>A VPN Hub connection uses that Hub's existing HTTPS endpoint. Remote SpiderClaw reading is optional and disabled by default: its operator must approve the exact Hub address and owner first. In Jacob, use <strong>Your Pis → Sign in to Hub</strong> with that owner account, then <strong>Approve remote reader</strong> and review the native confirmation. A two-minute single-use challenge creates a separate one-hour reader credential. Disconnect revokes that reader; <strong>Revoke all my remote readers</strong> also clears pending challenges using your owner session.</p>
+            <p>This does not enroll devices, authorize commands or pentesting, or admit CUI. No VPN software is installed or reconfigured. HTTPS certificates must validate; unsupported gateways fail closed. Synthetic checks are not acceptance of a real VPN/Hub connection: live readback requires separate approval.</p>
           </div>
           <div>
             <h2>Staying in the browser</h2>

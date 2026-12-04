@@ -6,8 +6,8 @@
   const labels = { passed: "Passed", failed: "Failed", unknown: "Inconclusive", "not-checked": "Not checked", "not-applicable": "Not applicable" };
   const headlines = { observed: "Expected Hub response confirmed", failed: "Hub check failed", blocked: "Hub check could not start", unknown: "Hub health is inconclusive" };
   const unavailable = {
-    "not-configured": ["Feed not connected", "In Jacob's main window, select Connect SpiderClaw for the same-device Hub. No manual key copy is needed. The Hub must explicitly enable local operations. Pairing grants only observation reads, not node, relay or command authority. This read changes no settings or services."],
-    "access-denied": ["Read access denied", "Ask the operator to check the local reader configuration."],
+    "not-configured": ["Feed not connected", "In Jacob's main window, select Connect SpiderClaw for the same-device Hub, or Approve remote reader for an explicitly enabled HTTPS VPN Hub. No manual key copy is needed. Pairing grants only observation reads, not node, relay or command authority. This read changes no settings or services."],
+    "access-denied": ["Read access denied", "Ask the operator to check the selected Hub's reader configuration."],
     "no-recent-check": ["No recent check", "Run the existing full Hub health check through the approved local workflow, then read again within 60 seconds. Reading here does not run probes."],
   };
   let expiry;
@@ -19,7 +19,7 @@
   const stale = () => show("Observation expired", "Read the latest check again before relying on these results.");
   const bridge = window.spiderClawDashboard;
   if (typeof bridge?.readLatest !== "function") {
-    show("Not connected", "Open this dashboard from the installed Jacob app to read the same-device feed.");
+    show("Not connected", "Open this dashboard from the installed Jacob app to read its paired Hub feed.");
     return;
   }
   button.disabled = false;
@@ -30,12 +30,15 @@
     try {
       const result = await bridge.readLatest();
       if (result?.kind !== "observation") {
-        show(...(unavailable[result?.kind] ?? ["Feed unavailable", "The local Hub feed is unavailable or incompatible. No observation was confirmed."]));
+        show(...(unavailable[result?.kind] ?? ["Feed unavailable", "The selected Hub feed is unavailable or incompatible. No observation was confirmed."]));
         return;
       }
       const time = Date.parse(result.checkedAt), remaining = 60_000 - (Date.now() - time);
       if (!Number.isFinite(time) || remaining <= 0 || time > Date.now() + 5000) { stale(); return; }
-      show(headlines[result.status] ?? "Hub health is inconclusive", `Checked ${new Date(time).toLocaleString()}. Source: local SpiderClaw Hub check. Service-probe feeds do not test DNS, HTTP connection or TLS. This is not a signed receipt or a compliance determination.`, result.signals);
+      const source = result.sourceScope === "approved-remote-hub-only"
+        ? `approved remote Hub ${result.hubId} at ${result.api}`
+        : "local SpiderClaw Hub check";
+      show(headlines[result.status] ?? "Hub health is inconclusive", `Checked ${new Date(time).toLocaleString()}. Source: ${source}. Service-probe feeds do not test DNS, HTTP connection or TLS. This is not a signed receipt or a compliance determination.`, result.signals);
       expiry = setTimeout(stale, remaining);
     } catch {
       show("No result confirmed", "The read was denied or could not finish. This window did not run a check.");

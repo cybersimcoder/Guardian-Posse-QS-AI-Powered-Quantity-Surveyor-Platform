@@ -171,3 +171,4 @@
 - [API generation and validation](api-generation-validation-boundary.md) — failed generation can clean shared output before validation; coordinate consumers and rebuild declarations afterward.
 - [Validation artifact isolation](validation-artifact-isolation.md) — isolate tamper suites; budget lock waiting separately from check execution and prevent descendant lock retention.
 - [Test hook cleanup returns](test-hook-cleanup-return.md) — setup hooks must not implicitly return configured mocks; Vitest can invoke them as cleanup callbacks.
+- [SpiderClaw remote reader acceptance](spiderclaw-remote-reader-acceptance.md) — optional source work never widens local-first approval; live VPN/Hub readback needs separate target authorization.

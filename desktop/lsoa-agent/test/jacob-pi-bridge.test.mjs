@@ -4,11 +4,15 @@ import vm from "node:vm";
 import crypto from "node:crypto";
 import test from "node:test";
 import ts from "typescript";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { observerBinding, observerBoundToHub } = require("../dist/observer-binding.js");
+const { pairRemoteObserver, remoteObserverApi, revokeRemoteObserver, REMOTE_OBSERVER_SUFFIX } = require("../dist/remote-observer.js");
 
 const main = fs.readFileSync(new URL("../src-main/main.ts", import.meta.url), "utf8");
-const bridge = main.slice(main.indexOf("async function pairSpiderClawReader("), main.indexOf("async function enrollSpiderClaw("));
+const bridge = main.slice(main.indexOf("let observerPairingBusy ="), main.indexOf("async function enrollSpiderClaw("));
 function harness(overrides = {}) {
-  const requests = [], saved = [];
+  const requests = [], saved = [], approvals = [];
   let current = true;
   const config = { hubEnabled: true, hubUrl: "https://hub.example/api", ...overrides };
   let reply = async () => ({ status: 200, ok: true, json: async () => ({ nodes: [] }) });
@@ -24,16 +28,27 @@ function harness(overrides = {}) {
   }
   const context = vm.createContext({
     URL, AbortSignal, crypto, BrowserWindow, mainWindow: undefined,
+    observerBinding, observerBoundToHub, pairRemoteObserver, remoteObserverApi, revokeRemoteObserver, REMOTE_OBSERVER_SUFFIX,
+    confirmControl: async message => { approvals.push(message); },
     hubConfigGeneration: { snapshot: () => 1, isCurrent: () => current },
     readConfig: async () => ({ ...config }),
     writeConfigValue: async (key, value) => { saved.push([key, value]); },
+    writeConfigValues: async (values, expected) => {
+      if (expected && (!config.hubEnabled || config.hubUrl !== expected.hubUrl ||
+          config.spiderClawObservationReadToken !== expected.spiderClawObservationReadToken ||
+          config.spiderClawObservationReadBinding !== expected.spiderClawObservationReadBinding)) {
+        throw Error("Reader settings changed");
+      }
+      saved.push(...Object.entries(values));
+    },
     normalizeHubApiUrl: value => value,
     isAllowedHubUrl: value => value.startsWith("https:") || value.startsWith("http://127.0.0.1") || value.startsWith("http://localhost"),
     fetch: invoke,
     session: { fromPartition: () => ({ fetch: invoke, clearStorageData: async () => saved.push(["logout"]) }) },
   });
   vm.runInContext(ts.transpileModule(bridge, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, context);
-  return { context, config, requests, saved, windows, stale: () => { current = false; }, reply: fn => { reply = fn; } };
+  context.saveRemoteReader = async (token, hubId, api) => saved.push({ token, hubId, api });
+  return { context, config, requests, saved, approvals, windows, stale: () => { current = false; }, reply: fn => { reply = fn; } };
 }
 test("roster uses the selected Hub, excludes the Hub row and returns no owner/IP metadata", async () => {
   const h = harness();
@@ -81,8 +96,21 @@ test("reader pairing stays loopback-only and persists only the observation-reade
   const h = harness({ hubUrl: "http://127.0.0.1:18080/api" });
   h.reply(async () => ({ status: 201, json: async () => ({ credential: "A".repeat(43), credentialType: "observation-reader", expiresAt: new Date(Date.now() + 60000).toISOString() }) }));
   assert.equal((await h.context.pairSpiderClawReader(false)).kind, "connected");
-  assert.deepEqual(h.saved, [["SPIDERCLAW_OBSERVATION_READ_TOKEN", "A".repeat(43)]]);
+  assert.deepEqual(h.saved, [
+    ["SPIDERCLAW_OBSERVATION_READ_TOKEN", "A".repeat(43)],
+    ["SPIDERCLAW_OBSERVATION_READ_BINDING", observerBinding(h.config.hubUrl, "A".repeat(43))],
+    ["SPIDERCLAW_REMOTE_OBSERVATION_HUB_ID", ""],
+  ]);
   assert.equal(h.requests[0].headers["X-SpiderClaw-Pairing"], "jacob");
+});
+test("a refused local disconnect preserves the retained reader for recovery review", async () => {
+  const api = "http://127.0.0.1:18080/api";
+  const token = "B".repeat(43);
+  const h = harness({ hubUrl: api, spiderClawObservationReadToken: token,
+    spiderClawObservationReadBinding: observerBinding(api, token) });
+  h.reply(async () => ({ status: 401 }));
+  assert.equal((await h.context.pairSpiderClawReader(true)).kind, "pairing-review-required");
+  assert.deepEqual(h.saved, []);
 });
 test("hosted sign-in has a sandboxed separate cookie partition and no preload", async () => {
   const h = harness();
@@ -109,4 +137,50 @@ test("an older Hub without finite reader expiry cannot be presented as a compati
   h.reply(async () => ({ status: 201, json: async () => ({ credential: "A".repeat(43), credentialType: "observation-reader" }) }));
   assert.equal((await h.context.pairSpiderClawReader(false)).kind, "hub-not-ready");
   assert.deepEqual(h.saved, []);
+});
+
+test("explicit remote approval names the destination and returns no credential through IPC", async () => {
+  const h = harness();
+  h.reply(async url => Response.json(url.endsWith("/challenge") ? {
+    challenge: "A".repeat(43), api: h.config.hubUrl, hubId: "fixture-hub", expiresAt: new Date(Date.now() + 119000).toISOString(),
+  } : { credential: "C".repeat(43), credentialType: "remote-observation-reader-v1", api: h.config.hubUrl,
+    hubId: "fixture-hub", expiresAt: new Date(Date.now() + 3599000).toISOString() }, { status: 201 }));
+  const result = await h.context.remoteSpiderClawReader();
+  assert.equal(result.kind, "connected");
+  assert.doesNotMatch(JSON.stringify(result), /credential|token|CCCC/);
+  assert.equal(h.approvals.length, 1);
+  assert.match(h.approvals[0], /https:\/\/hub.example\/api/);
+  assert.match(h.approvals[0], /No commands, pentesting, customer documents or CUI/);
+  assert.deepEqual(h.saved, [{ token: "C".repeat(43), hubId: "fixture-hub", api: h.config.hubUrl }]);
+  assert.equal(h.requests.length, 2);
+});
+
+test("remote approval does not adopt unbound saved keys or perform network requests after cancellation", async () => {
+  const h = harness({ spiderClawObservationReadToken: "R".repeat(43) });
+  assert.equal((await h.context.remoteSpiderClawReader()).kind, "pairing-review-required");
+  assert.equal(h.requests.length, 0);
+  assert.equal(h.saved.length, 0);
+  const cancelled = harness();
+  cancelled.context.confirmControl = async () => { throw Error("cancelled"); };
+  assert.equal((await cancelled.context.remoteSpiderClawReader()).kind, "unavailable");
+  assert.equal(cancelled.requests.length, 0);
+});
+
+test("settings changes discard remote pairing and revoke its newly issued orphan credential", async () => {
+  const h = harness();
+  h.reply(async url => {
+    if (url.endsWith("/reader")) return new Response(null, { status: 204 });
+    if (url.endsWith("/redeem")) h.stale();
+    return Response.json(url.endsWith("/challenge") ? {
+      challenge: "A".repeat(43), api: h.config.hubUrl, hubId: "fixture-hub", expiresAt: new Date(Date.now() + 119000).toISOString(),
+    } : { credential: "C".repeat(43), credentialType: "remote-observation-reader-v1", api: h.config.hubUrl,
+      hubId: "fixture-hub", expiresAt: new Date(Date.now() + 3599000).toISOString() }, { status: 201 });
+  });
+  // Cleanup uses independent fetch, not the browser's cookie-session fetch.
+  h.context.revokeRemoteObserver = async (api, credential) => {
+    assert.equal(api, h.config.hubUrl); assert.equal(credential, "C".repeat(43));
+    h.saved.push(["orphan-revoked"]); return true;
+  };
+  assert.equal((await h.context.remoteSpiderClawReader()).kind, "settings-changed");
+  assert.deepEqual(h.saved, [["orphan-revoked"]]);
 });

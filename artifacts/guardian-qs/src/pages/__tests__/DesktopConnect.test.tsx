@@ -49,6 +49,16 @@ describe("guided desktop setup", () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it("distinguishes optional owner-approved remote reading from loopback pairing and live acceptance", () => {
+    const request = vi.fn();
+    vi.stubGlobal("fetch", request);
+    render(<DesktopConnect />);
+    expect(screen.getByText(/A two-minute single-use challenge/).textContent).toContain("one-hour reader");
+    expect(screen.getByText(/live readback requires separate approval/).textContent).toContain("does not enroll devices");
+    expect(screen.getByText(/Remote SpiderClaw reading is optional/).textContent).toContain("disabled by default");
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it("keeps advanced Fabric and evidence links within the router deployment prefix", () => {
     window.history.replaceState(null, "", "/guardian-qs/desktop-connect");
     render(<Router base="/guardian-qs"><DesktopConnect /></Router>);

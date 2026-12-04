@@ -8911,6 +8911,153 @@ export interface JacobCmmcCommand {
   [key: string]: unknown;
  }
 
+export type RemoteObserverIntentConsent = typeof RemoteObserverIntentConsent[keyof typeof RemoteObserverIntentConsent];
+
+
+export const RemoteObserverIntentConsent = {
+  'remote-sanitized-observation-only-v1': 'remote-sanitized-observation-only-v1',
+} as const;
+
+export interface RemoteObserverIntent {
+  /** @pattern ^[a-f0-9]{64}$ */
+  proofSha256: string;
+  consent: RemoteObserverIntentConsent;
+}
+
+export interface RemoteObserverChallenge {
+  /** @pattern ^[A-Za-z0-9_-]{43}$ */
+  challenge: string;
+  expiresAt: string;
+  api: string;
+  hubId: string;
+}
+
+export interface RemoteObserverProof {
+  /** @pattern ^[A-Za-z0-9_-]{43}$ */
+  challenge: string;
+  /** @pattern ^[A-Za-z0-9_-]{43}$ */
+  proof: string;
+}
+
+export type RemoteObserverCredentialCredentialType = typeof RemoteObserverCredentialCredentialType[keyof typeof RemoteObserverCredentialCredentialType];
+
+
+export const RemoteObserverCredentialCredentialType = {
+  'remote-observation-reader-v1': 'remote-observation-reader-v1',
+} as const;
+
+export interface RemoteObserverCredential {
+  /** @pattern ^[A-Za-z0-9_-]{43}$ */
+  credential: string;
+  credentialType: RemoteObserverCredentialCredentialType;
+  expiresAt: string;
+  api: string;
+  hubId: string;
+}
+
+export type RemoteObserverSnapshotSource = typeof RemoteObserverSnapshotSource[keyof typeof RemoteObserverSnapshotSource];
+
+
+export const RemoteObserverSnapshotSource = {
+  spiderclaw: 'spiderclaw',
+} as const;
+
+export type RemoteObserverSnapshotDeviceScope = typeof RemoteObserverSnapshotDeviceScope[keyof typeof RemoteObserverSnapshotDeviceScope];
+
+
+export const RemoteObserverSnapshotDeviceScope = {
+  'approved-remote-hub-only': 'approved-remote-hub-only',
+} as const;
+
+export type RemoteObserverSnapshotMaxAgeMs = typeof RemoteObserverSnapshotMaxAgeMs[keyof typeof RemoteObserverSnapshotMaxAgeMs];
+
+
+export const RemoteObserverSnapshotMaxAgeMs = {
+  NUMBER_60000: 60000,
+} as const;
+
+export type RemoteObserverSnapshotObservationStatus = typeof RemoteObserverSnapshotObservationStatus[keyof typeof RemoteObserverSnapshotObservationStatus];
+
+
+export const RemoteObserverSnapshotObservationStatus = {
+  observed: 'observed',
+  failed: 'failed',
+  unknown: 'unknown',
+  blocked: 'blocked',
+} as const;
+
+export type RemoteObserverSnapshotObservationSignalsDns = typeof RemoteObserverSnapshotObservationSignalsDns[keyof typeof RemoteObserverSnapshotObservationSignalsDns];
+
+
+export const RemoteObserverSnapshotObservationSignalsDns = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type RemoteObserverSnapshotObservationSignalsConnection = typeof RemoteObserverSnapshotObservationSignalsConnection[keyof typeof RemoteObserverSnapshotObservationSignalsConnection];
+
+
+export const RemoteObserverSnapshotObservationSignalsConnection = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type RemoteObserverSnapshotObservationSignalsTls = typeof RemoteObserverSnapshotObservationSignalsTls[keyof typeof RemoteObserverSnapshotObservationSignalsTls];
+
+
+export const RemoteObserverSnapshotObservationSignalsTls = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type RemoteObserverSnapshotObservationSignalsHealth = typeof RemoteObserverSnapshotObservationSignalsHealth[keyof typeof RemoteObserverSnapshotObservationSignalsHealth];
+
+
+export const RemoteObserverSnapshotObservationSignalsHealth = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type RemoteObserverSnapshotObservationSignals = {
+  dns: RemoteObserverSnapshotObservationSignalsDns;
+  connection: RemoteObserverSnapshotObservationSignalsConnection;
+  tls: RemoteObserverSnapshotObservationSignalsTls;
+  health: RemoteObserverSnapshotObservationSignalsHealth;
+};
+
+/**
+ * @nullable
+ */
+export type RemoteObserverSnapshotObservation = {
+  /** @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$ */
+  checkedAt: string;
+  status: RemoteObserverSnapshotObservationStatus;
+  signals: RemoteObserverSnapshotObservationSignals;
+} | null;
+
+export interface RemoteObserverSnapshot {
+  source: RemoteObserverSnapshotSource;
+  signedReceipt: false;
+  deviceScope: RemoteObserverSnapshotDeviceScope;
+  api: string;
+  hubId: string;
+  maxAgeMs: RemoteObserverSnapshotMaxAgeMs;
+  /** @nullable */
+  observation: RemoteObserverSnapshotObservation;
+}
+
 export type DocumentMemberRole = typeof DocumentMemberRole[keyof typeof DocumentMemberRole];
 
 
