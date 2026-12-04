@@ -75,6 +75,14 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot  = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
 $EnvFile   = Join-Path $RepoRoot ".env.offline"
 
+$writeProbe = Join-Path $RepoRoot ".gp-write-probe"
+try { Set-Content -LiteralPath $writeProbe -Value "ok" -ErrorAction Stop; Remove-Item -LiteralPath $writeProbe -Force }
+catch {
+    Write-Host "ERROR: Guardian Posse is installed in a folder this account cannot write to ($RepoRoot)." -ForegroundColor Red
+    Write-Host "Uninstall it, then reinstall for the current user only (the default location is under AppData\Local\Programs)." -ForegroundColor Red
+    exit 1
+}
+
 # ── Shared modules ────────────────────────────────────────────────────────────
 # Get-DatabaseUrl: single source of truth for DATABASE_URL construction.
 # Also dot-sourced by test-install-windows-pure.ps1 so the two never drift.

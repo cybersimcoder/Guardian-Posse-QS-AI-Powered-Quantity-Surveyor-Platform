@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "9ace11b7d808497f5ef0eba5ee49de02a639e919",
+  "workspaceCommit": "9af15d9c4e0ec7603796a2ddb07a2298486635e5",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7ded144c19da18ed835d427aaefc18b0ae5524b62b0cd6a7baff1497ed90a78b",
+  "inventorySha256": "c9efa8a9ddcc339b0d0ffd679db96607f91b95b902128b48d456381004e4121c",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -52007,8 +52007,8 @@
     {
       "path": "scripts/offline/install-windows.ps1",
       "mode": "100644",
-      "bytes": 29323,
-      "sha256": "ff07df4ed80207bdb1912f4ac1c66169d77ffc2c2fcd90af45363b6d6f329612"
+      "bytes": 29793,
+      "sha256": "5a43ba48a1b375bbd97ea26787a31af3fdb4319c84ff6b1b86f80eccb58584bd"
     },
     {
       "path": "scripts/offline/install.sh",
@@ -52703,8 +52703,8 @@
     {
       "path": "scripts/offline/macos-app/electron-builder.json",
       "mode": "100644",
-      "bytes": 2671,
-      "sha256": "54e945c67090c1a515fc8c7ea17cdd14b1eb49d87df78f8e8de14291dd34360e"
+      "bytes": 2700,
+      "sha256": "b3c6212e2fe72a38399d192915c82ec9977c1742198f3285705b1ba3a1d472ef"
     },
     {
       "path": "scripts/offline/macos-app/gen-iconset.sh",
