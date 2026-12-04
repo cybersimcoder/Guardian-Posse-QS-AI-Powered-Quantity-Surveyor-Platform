@@ -49,7 +49,9 @@ jobs:
       - name: Install dependencies (frozen lockfile)
         working-directory: scripts/offline/macos-app
         # release-gate.mjs only permits Apple Silicon macOS, so it is not run here.
-        run: pnpm install --frozen-lockfile
+        # makensis cannot open template files below the 260-character Windows path
+        # limit, so the pnpm virtual store is placed at a short path.
+        run: pnpm install --frozen-lockfile --config.virtual-store-dir=D:/v
       - name: Generate Windows icon from the committed PNG
         shell: pwsh
         working-directory: scripts/offline/macos-app
