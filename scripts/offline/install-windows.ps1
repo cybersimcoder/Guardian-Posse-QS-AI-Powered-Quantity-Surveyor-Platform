@@ -79,6 +79,8 @@ $EnvFile   = Join-Path $RepoRoot ".env.offline"
 # Get-DatabaseUrl: single source of truth for DATABASE_URL construction.
 # Also dot-sourced by test-install-windows-pure.ps1 so the two never drift.
 . (Join-Path $ScriptDir "Get-DatabaseUrl.ps1")
+. (Join-Path $ScriptDir "GpToolchainPath.ps1")
+Initialize-GpPath
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 function Write-Header([string]$msg) {
@@ -238,18 +240,9 @@ if ($UpdateUrl) {
 Write-Header "1. Node.js and pnpm"
 
 if (-not (Test-Command "node")) {
-    $pm = Get-PkgManager
-    if ($pm -eq "winget") {
-        Install-ViaWinget "OpenJS.NodeJS.LTS" "Node.js LTS"
-    } elseif ($pm -eq "choco") {
-        Ensure-Chocolatey
-        Install-ViaChoco "nodejs-lts" "Node.js LTS"
-    } else {
-        Abort "Node.js not found and no package manager available.`nInstall Node.js 20+ from https://nodejs.org then re-run this script."
-    }
-    # Refresh PATH after install
-    $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
-                [System.Environment]::GetEnvironmentVariable("PATH", "User")
+    Write-Info "Node.js not found - installing pinned Node.js $($script:GpNodeVersion) for this user ..."
+    try { Install-GpNode } catch { Abort "Node.js could not be installed: $($_.Exception.Message)`nCheck the network connection and re-run." }
+    Initialize-GpPath
 }
 
 $nodeVer = node -e "console.log(process.versions.node.split('.')[0])" 2>$null
