@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Guardian Posse™ — Hub Port Verification & Firewall Opener (Windows)

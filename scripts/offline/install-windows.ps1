@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     One-time setup for the Guardian Posse Offline Local-Model Edition on Windows.

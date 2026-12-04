@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c128c6714f9d55f241b92a3e0dbe324c5f1096c9",
+  "workspaceCommit": "054dd40a27617206a714f6714c68f739bb4ed507",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "b04600b78521a582873d59782c26df37c2e077f2e653d13dc5a30ef8b13b60ee",
+  "inventorySha256": "0085655be979612e7ca023cd5bd721b6a5a5409da3679d49203060d05ce20a83",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -50339,8 +50339,8 @@
     {
       "path": "scripts/offline/build-windows-app.ps1",
       "mode": "100644",
-      "bytes": 12516,
-      "sha256": "4d8bb867f02b857f53c684bd195a094d9d112b47fc1084bc9c27a2ed453ee048"
+      "bytes": 12519,
+      "sha256": "603932bbd1b1a05775b51bbf1487026b45dcf905f0cde57741fce55128232358"
     },
     {
       "path": "scripts/offline/capture-mac-hub-four-file-snapshot.mjs",
@@ -51653,8 +51653,8 @@
     {
       "path": "scripts/offline/Get-DatabaseUrl.ps1",
       "mode": "100644",
-      "bytes": 1563,
-      "sha256": "51911cb3ae459b7ba077b64415ce0d5694c096d1ec567d3b3a0156b013684443"
+      "bytes": 1566,
+      "sha256": "3c94eb5834cecc0428412d8d52b0eb78d66fb290e09ad84ef34556ec5c604737"
     },
     {
       "path": "scripts/offline/gp-home-network/build-image.sh",
@@ -51851,8 +51851,8 @@
     {
       "path": "scripts/offline/hub-watchdog.ps1",
       "mode": "100644",
-      "bytes": 8200,
-      "sha256": "7bd83f3413ba63bd63a6a2bfdfc7bef99dad20eee202bf45f5d7ff071ec70f3e"
+      "bytes": 8203,
+      "sha256": "0c3a62b49a19bc383954dabaca69d79c199a8c91afbf22d508defc1994364e0c"
     },
     {
       "path": "scripts/offline/hub-watchdog.sh",
@@ -51995,14 +51995,14 @@
     {
       "path": "scripts/offline/install-windows-hub.ps1",
       "mode": "100644",
-      "bytes": 16400,
-      "sha256": "a20e10722dca6d6574b19aed6144318a21b21271f01e2f6ef9619bebfdd87695"
+      "bytes": 16403,
+      "sha256": "fbb3fb13b9a793d2067fd342e5cd883c20510da09f325591896f01e5a6144bc9"
     },
     {
       "path": "scripts/offline/install-windows.ps1",
       "mode": "100644",
-      "bytes": 30153,
-      "sha256": "b43beab643579d7d4d66271e167bb6c5f643218834dbf7deb0cd83a9ec72884f"
+      "bytes": 30156,
+      "sha256": "75a943647c2d6135668ce1e024fb037c1925a5f11e495232fd9dd2945d9fff60"
     },
     {
       "path": "scripts/offline/install.sh",
@@ -53459,14 +53459,14 @@
     {
       "path": "scripts/offline/start-windows-hub.ps1",
       "mode": "100644",
-      "bytes": 15969,
-      "sha256": "16a9f5c87aa72a5ad3d3a2b90bdeefa8576abc5992306c6c138329ccd8823064"
+      "bytes": 15972,
+      "sha256": "bba57fc54f5ab5dafaae8b3b69f4d6d3a5f7fa36620a25ce8f64d3b5d796d038"
     },
     {
       "path": "scripts/offline/start-windows.ps1",
       "mode": "100644",
-      "bytes": 25260,
-      "sha256": "cd66084a11c2c0cb27a6e4e12044358bcbcb1df587fcab00959a5b6460d0e244"
+      "bytes": 25263,
+      "sha256": "7671a20aabdfe2816a3ef643d7a36a183ad34d8a43e8ffeec91c35692ffb3ff3"
     },
     {
       "path": "scripts/offline/start.sh",
@@ -53891,20 +53891,20 @@
     {
       "path": "scripts/offline/test-install-windows-hub-env.ps1",
       "mode": "100644",
-      "bytes": 11379,
-      "sha256": "b5ebfd090d8eaeac02e4d301a1b951a8913d43fe290262f0d535a18e3b71c887"
+      "bytes": 11382,
+      "sha256": "0bf8f5ede0914c485f4d241bf01003845e2a1c37cc122c705ea1486eafb65037"
     },
     {
       "path": "scripts/offline/test-install-windows-pure.ps1",
       "mode": "100644",
-      "bytes": 16694,
-      "sha256": "838bce3cdcf1bb991929314498cee43c11efbae3e4611076d936e5c7ab80ee8e"
+      "bytes": 16697,
+      "sha256": "450cc2782e2cf84642b8fe568bee8a42847f3bcf76a3c4cb0f7f81d0868c979d"
     },
     {
       "path": "scripts/offline/test-install-windows.ps1",
       "mode": "100644",
-      "bytes": 43866,
-      "sha256": "91137cd01592d3a28e4804b9d8e1b90869d12fbb946541e113e78fef1e4ab9b9"
+      "bytes": 43869,
+      "sha256": "47f3854b2a697ee7ff6f558ac698bb0c5f9b37dddf6d667023d2779683fcbab5"
     },
     {
       "path": "scripts/offline/test-installation-receipt.sh",
@@ -54863,20 +54863,20 @@
     {
       "path": "scripts/offline/test-start-windows-hub-pure.ps1",
       "mode": "100644",
-      "bytes": 11125,
-      "sha256": "14caa6388b9d49e56750006247b4be63feff911265419f3705df64e36a2cfe88"
+      "bytes": 11128,
+      "sha256": "b237344dfb81fc6fb702212a0b0e65c9180f4c4f5ac4496598c5fe7a58225fca"
     },
     {
       "path": "scripts/offline/test-start-windows-pure.ps1",
       "mode": "100644",
-      "bytes": 8298,
-      "sha256": "50b2251672e74a7b9645394efb47e313480e324664ecf6b83febaf566fd3e0cf"
+      "bytes": 8301,
+      "sha256": "95657294ae37df7d65663c90f0b9360e9d179a5f0a405ed6994525773aa98b65"
     },
     {
       "path": "scripts/offline/test-start-windows.ps1",
       "mode": "100644",
-      "bytes": 14985,
-      "sha256": "0d6fc57fea4ca55738fcfbfde20e80754f601eae2a2415fb086900d3d063a4dc"
+      "bytes": 14988,
+      "sha256": "7ac838b639ac477773e0f7472fb5861341eac5e7f36d72aee69f17aea5bba987"
     },
     {
       "path": "scripts/offline/test-supercharge.sh",
@@ -55001,8 +55001,8 @@
     {
       "path": "scripts/offline/verify-hub-ports.ps1",
       "mode": "100644",
-      "bytes": 13858,
-      "sha256": "e1c1972952848c9e0275cc6b7b51eb48571696331a30ef160172b46d614e25df"
+      "bytes": 13861,
+      "sha256": "0513085f032baa0f09050e211f704537ac0d202342b2926a3faca3eb05af4029"
     },
     {
       "path": "scripts/offline/verify-hub-ports.sh",
