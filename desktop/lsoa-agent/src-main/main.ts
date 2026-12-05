@@ -1218,6 +1218,7 @@ async function pairSpiderClawReaderUnlocked(disconnect: boolean) {
 const PI_SIGNIN_PARTITION = "persist:jacob-hub-signin";
 let piSignInWindow: BrowserWindow | null = null;
 let piSignInHost = "";
+let piSessionGeneration = 0;
 function piSession() { return session.fromPartition(PI_SIGNIN_PARTITION); }
 
 async function piHubEndpoint(endpointPath: string) {
@@ -1267,24 +1268,81 @@ async function openPiSignIn() {
 }
 
 async function signOutPis() {
+  ++piSessionGeneration;
   piSignInWindow?.close();
   await piSession().clearStorageData();
   return { kind: "signed-out" } as const;
 }
 
+async function readPiSignedFleet(endpoint: { url: URL; local: boolean }) {
+  const url = new URL(endpoint.url);
+  url.pathname = endpoint.local ? "/api/telemetry/hub-local/signed-fleet/mine" : "/api/telemetry/signed-fleet/mine";
+  try {
+    const response = await piSession().fetch(url.toString(), { redirect: "error", signal: AbortSignal.timeout(6000) });
+    if (response.status === 401 || response.status === 403) return { kind: "sign-in-needed" } as const;
+    if (!response.ok) return { kind: "unavailable" } as const;
+    const body = await response.json() as Record<string, unknown>;
+    const timestamp = (value: unknown) => typeof value === "string" &&
+      /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value) &&
+      Number.isFinite(Date.parse(value)) ? value : null;
+    const capturedAt = timestamp(body.capturedAt);
+    const freshness = body.freshnessSeconds;
+    if (!Array.isArray(body.nodes) || !capturedAt || typeof freshness !== "number" ||
+        !Number.isFinite(freshness) || freshness <= 0 || freshness > 3600) return { kind: "unavailable" } as const;
+    if (endpoint.local && (body.evidenceClass !== "hub_accepted_signed_telemetry" ||
+        !body.hub || typeof body.hub !== "object" ||
+        (body.hub as Record<string, unknown>).source !== "local_hub_verified_receipt_database")) {
+      return { kind: "unavailable" } as const;
+    }
+    const now = Date.now();
+    const fresh = (value: string | null) => value !== null &&
+      now >= Date.parse(value) && now - Date.parse(value) <= freshness * 1000;
+    const nodes = body.nodes.flatMap((value: unknown) => {
+      if (!value || typeof value !== "object") throw new Error("Invalid fleet node");
+      const row = value as Record<string, unknown>;
+      if (typeof row.nodeId !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(row.nodeId)) throw new Error("Invalid fleet identity");
+      const lastIssuedAt = timestamp(row.lastIssuedAt), lastReceivedAt = timestamp(row.lastReceivedAt);
+      const lastVerifiedAt = timestamp(row.lastVerifiedAt);
+      const receiptHash = typeof row.receiptHash === "string" && /^[a-f0-9]{64}$/i.test(row.receiptHash) ? row.receiptHash : null;
+      const keyId = typeof row.keyId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(row.keyId) ? row.keyId : null;
+      const epochSeq = typeof row.epochSeq === "number" && Number.isSafeInteger(row.epochSeq) && row.epochSeq >= 0 ? row.epochSeq : null;
+      const hasReceipt = Boolean(lastVerifiedAt && lastIssuedAt && lastReceivedAt && receiptHash && keyId && epochSeq !== null);
+      const status = row.status === "revoked" ? "revoked"
+        : row.status === "online" && hasReceipt && fresh(capturedAt) && fresh(lastIssuedAt) && fresh(lastReceivedAt) && fresh(lastVerifiedAt)
+          ? "reporting" : row.status === "enrolled" && !hasReceipt ? "waiting"
+          : hasReceipt ? "stale" : "unknown";
+      const payload = row.payload && typeof row.payload === "object" ? row.payload as Record<string, unknown> : {};
+      const facts = payload.health && typeof payload.health === "object" ? payload.health as Record<string, unknown> : payload;
+      const health: Record<string, number> = {};
+      for (const [name, min, max] of [["cpuTempC", -100, 300], ["temperatureC", -100, 300],
+        ["memoryPercent", 0, 100], ["diskPercent", 0, 100], ["uptime", 0, 1_000_000_000]] as const) {
+        const fact = facts[name] ?? payload[name];
+        if (typeof fact === "number" && Number.isFinite(fact) && fact >= min && fact <= max) health[name] = fact;
+      }
+      const role = typeof row.role === "string" && ["sovereign", "sovereign-pi", "field", "relay", "pentest", "pentest-pi", "pentest-elite", "pi1", "pi2", "edge", "hub"].includes(row.role)
+        ? row.role : "Not reported";
+      return [{ nodeId: row.nodeId, role, keyId, status, lastIssuedAt, lastReceivedAt, lastVerifiedAt, receiptHash, epochSeq, health }];
+    });
+    return { kind: "ok", capturedAt, freshnessSeconds: freshness, nodes } as const;
+  } catch {
+    return { kind: "unavailable" } as const;
+  }
+}
+
 async function readPiRoster() {
   const generation = hubConfigGeneration.snapshot();
+  const sessionGeneration = piSessionGeneration;
   const endpoint = await piHubEndpoint("telemetry/nodes");
   if (!endpoint) return { kind: "hub-not-connected" } as const;
-  try {
+  const presenceRead = (async () => {
+    try {
     const response = await piSession().fetch(endpoint.url.toString(), { redirect: "error", signal: AbortSignal.timeout(6000) });
     if (response.status === 401 || response.status === 403) {
-      return { kind: "sign-in-needed", host: endpoint.host, local: endpoint.local } as const;
+      return { kind: "sign-in-needed" } as const;
     }
-    if (!response.ok) return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    if (!response.ok) return { kind: "unavailable" } as const;
     const body = await response.json() as { nodes?: unknown };
-    if (!hubConfigGeneration.isCurrent(generation)) return { kind: "hub-not-connected" } as const;
-    if (!Array.isArray(body.nodes)) return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    if (!Array.isArray(body.nodes)) return { kind: "unavailable" } as const;
     const now = Date.now();
     const pis = body.nodes.flatMap((row: unknown) => {
       if (typeof row !== "object" || row === null) return [];
@@ -1297,10 +1355,21 @@ async function readPiRoster() {
       const label = typeof node.label === "string" && node.label.trim() ? node.label.trim().slice(0, 80) : node.node_id;
       return [{ nodeId: node.node_id.slice(0, 128), label, status, lastSeenAt: lastSeen }];
     });
-    return { kind: "ok", host: endpoint.host, local: endpoint.local, pis } as const;
-  } catch {
-    return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    return { kind: "ok", pis } as const;
+    } catch {
+      return { kind: "unavailable" } as const;
+    }
+  })();
+  const [presence, fleet] = await Promise.all([presenceRead, readPiSignedFleet(endpoint)]);
+  if (!hubConfigGeneration.isCurrent(generation)) return { kind: "hub-not-connected" } as const;
+  if (sessionGeneration !== piSessionGeneration) return { kind: "sign-in-needed", host: endpoint.host, local: endpoint.local } as const;
+  if (presence.kind !== "ok" && fleet.kind !== "ok") {
+    return { kind: presence.kind === "sign-in-needed" || fleet.kind === "sign-in-needed" ? "sign-in-needed" : "unavailable",
+      host: endpoint.host, local: endpoint.local } as const;
   }
+  return { kind: "ok", host: endpoint.host, local: endpoint.local,
+    pis: presence.kind === "ok" ? presence.pis : [], presenceKind: presence.kind, fleet,
+    checkedAt: new Date().toISOString() } as const;
 }
 
 async function createPiSetupCode() {

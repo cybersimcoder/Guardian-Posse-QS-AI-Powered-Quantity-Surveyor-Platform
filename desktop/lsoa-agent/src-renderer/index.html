@@ -32,7 +32,7 @@
       <nav class="dashboard-nav" aria-label="Jacob workspace">
         <a id="home-link" href="#dashboard" aria-current="page">Dashboard</a>
         <a id="governance-link" href="#governance">Governance</a>
-        <a id="pis-link" href="#pis">Pis</a>
+        <a id="pis-link" href="#pis">Pi fleet</a>
       </nav>
       <section class="panel config-panel local-model-panel" id="local-model-panel" aria-labelledby="local-model-title">
         <div class="panel-heading compact">
@@ -483,10 +483,18 @@
       <div id="pis-view" hidden>
         <section class="panel" aria-labelledby="pis-heading">
           <p class="eyebrow">YOUR PIS</p>
-          <h2 id="pis-heading" tabindex="-1">Pis connected to Jacob</h2>
+          <h2 id="pis-heading" tabindex="-1">Pi fleet tracking</h2>
           <p class="panel-copy">Status comes from the selected Hub's latest report metadata, not independent device attestation.</p>
           <div class="pis-bar">
-            <h3>Enrolled</h3><span id="pis-count" class="chip" role="status">Checking…</span>
+            <button id="pis-refresh" class="secondary-button" type="button">Refresh fleet</button>
+            <span id="pis-checked" class="pis-note" role="status">Open Pi fleet to check the selected Hub.</span>
+          </div>
+          <h3>Signed heartbeat tracking</h3>
+          <p id="pis-fleet-summary" class="pis-note" role="status">Not checked.</p>
+          <div id="pis-fleet-list" class="pis-list"></div>
+          <p class="privacy-note">Signed receipt status is reported by the selected, authorized Hub. It is not independent desktop verification, LAN adjacency, firewall effectiveness or command permission. Historical health readings are labeled with their receipt time.</p>
+          <div class="pis-bar">
+            <h3>Reported presence</h3><span id="pis-count" class="chip" role="status">Checking…</span>
             <button id="pis-add" class="primary-button" type="button">+ Add a Pi</button>
             <button id="pis-signout" class="secondary-button" type="button">Sign out</button>
           </div>

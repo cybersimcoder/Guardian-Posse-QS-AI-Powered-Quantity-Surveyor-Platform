@@ -27,6 +27,10 @@
 .dashboard-nav a[aria-current] { color: var(--green); border-color: var(--green); }
 .pis-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 16px 0; }
 .pis-list { display: flex; flex-direction: column; gap: 10px; }
+.pis-fleet-card { padding: 16px; background: var(--panel-raised); border: 1px solid var(--border); border-radius: 12px; overflow-wrap: anywhere; }
+.pis-fleet-card p { color: var(--muted); font-size: 12px; line-height: 1.65; margin-top: 6px; }
+.pis-fleet-card details { margin-top: 10px; font-size: 12px; }
+.pis-fleet-card summary { cursor: pointer; color: var(--green); }
 .pis-row { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--panel-raised); border: 1px solid var(--border); border-radius: 12px; }
 .pis-row small { display: block; color: var(--muted); }
 .pis-grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }

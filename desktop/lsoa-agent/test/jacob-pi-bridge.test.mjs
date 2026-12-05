@@ -72,6 +72,84 @@ test("roster requires actual authorization and does not invent nodes on failure"
   h.reply(async () => { throw Error("fixture offline"); });
   assert.equal((await h.context.readPiRoster()).kind, "unavailable");
 });
+const fleetFixture = (overrides = {}) => {
+  const now = new Date().toISOString();
+  return { capturedAt: now, freshnessSeconds: 150, nodes: [{
+    nodeId: "pi2-synthetic", keyId: "public-key-fixture", role: "pentest-pi", status: "online",
+    lastIssuedAt: now, lastReceivedAt: now, lastVerifiedAt: now,
+    receiptHash: "a".repeat(64), epochSeq: 17,
+    payload: { health: { cpuTempC: 48, memoryPercent: 35, diskPercent: 101, uptime: 0,
+      privateAddress: "SECRET-FIXTURE", rawLog: "SECRET-FIXTURE" } },
+    ownerId: "SECRET-FIXTURE", ip_address: "SECRET-FIXTURE", ...overrides,
+  }] };
+};
+test("desktop reads the owner-scoped signed fleet with bounded health and no private source metadata", async () => {
+  const h = harness();
+  h.reply(async url => ({ status: 200, ok: true, json: async () =>
+    url.includes("/signed-fleet/") ? fleetFixture() : { nodes: [] } }));
+  const result = await h.context.readPiRoster();
+  assert.equal(result.fleet.kind, "ok");
+  assert.equal(result.fleet.nodes[0].status, "reporting");
+  assert.equal(result.fleet.nodes[0].health.cpuTempC, 48);
+  assert.equal(result.fleet.nodes[0].health.uptime, 0);
+  assert.equal(result.fleet.nodes[0].health.diskPercent, undefined);
+  assert.doesNotMatch(JSON.stringify(result), /SECRET-FIXTURE|ownerId|ip_address|rawLog/);
+  assert.ok(h.requests.some(r => r.url === "https://hub.example/api/telemetry/signed-fleet/mine"));
+  assert.ok(h.requests.every(r => r.redirect === "error"));
+});
+test("fresh arrivals cannot make delayed, incomplete or revoked signed evidence appear live", async () => {
+  for (const [overrides, expected] of [
+    [{ lastIssuedAt: "2020-01-01T00:00:00Z" }, "stale"],
+    [{ lastReceivedAt: "2020-01-01T00:00:00Z" }, "stale"],
+    [{ lastVerifiedAt: null }, "unknown"],
+    [{ receiptHash: "not-a-hash" }, "unknown"],
+    [{ status: "revoked" }, "revoked"],
+    [{ status: "enrolled", lastVerifiedAt: null }, "waiting"],
+    [{ lastIssuedAt: "2099-01-01T00:00:00Z" }, "stale"],
+  ]) {
+    const h = harness();
+    h.reply(async url => ({ status: 200, ok: true, json: async () =>
+      url.includes("/signed-fleet/") ? fleetFixture(overrides) : { nodes: [] } }));
+    const result = await h.context.readPiRoster();
+    assert.equal(result.fleet.nodes[0].status, expected);
+  }
+});
+test("the local fleet must provide local-Hub custody and never falls back to a cloud or global fleet", async () => {
+  const h = harness({ hubUrl: "http://127.0.0.1:18080/api" });
+  let localProof = false;
+  h.reply(async url => ({ status: 200, ok: true, json: async () => url.includes("/signed-fleet/")
+    ? { ...fleetFixture(), ...(localProof ? { evidenceClass: "hub_accepted_signed_telemetry",
+      hub: { source: "local_hub_verified_receipt_database" } } : {}) } : { nodes: [] } }));
+  assert.equal((await h.context.readPiRoster()).fleet.kind, "unavailable");
+  localProof = true;
+  assert.equal((await h.context.readPiRoster()).fleet.kind, "ok");
+  assert.ok(h.requests.some(r => r.url.endsWith("/telemetry/hub-local/signed-fleet/mine")));
+  assert.ok(h.requests.every(r => r.url.startsWith("http://127.0.0.1:18080/") && !r.url.endsWith("/global")));
+});
+test("signed fleet and ordinary presence fail independently and malformed signed data is not an empty fleet", async () => {
+  const h = harness();
+  h.reply(async url => url.includes("/signed-fleet/")
+    ? { status: 200, ok: true, json: async () => fleetFixture() } : { status: 500, ok: false });
+  const partial = await h.context.readPiRoster();
+  assert.equal(partial.kind, "ok");
+  assert.equal(partial.presenceKind, "unavailable");
+  assert.equal(partial.fleet.nodes.length, 1);
+  for (const body of [{ nodes: [] }, { ...fleetFixture(), nodes: [null] }, { ...fleetFixture(), freshnessSeconds: -1 }]) {
+    h.reply(async url => ({ status: 200, ok: true, json: async () => url.includes("/signed-fleet/") ? body : { nodes: [] } }));
+    assert.equal((await h.context.readPiRoster()).fleet.kind, "unavailable");
+  }
+});
+test("signing out discards signed fleet reads started under the previous session", async () => {
+  const h = harness();
+  let finish;
+  h.reply(async url => url.includes("/signed-fleet/") ? new Promise(resolve => { finish = resolve; })
+    : { status: 200, ok: true, json: async () => ({ nodes: [] }) });
+  const pending = h.context.readPiRoster();
+  await new Promise(resolve => setImmediate(resolve));
+  await h.context.signOutPis();
+  finish({ status: 200, ok: true, json: async () => fleetFixture() });
+  assert.equal((await pending).kind, "sign-in-needed");
+});
 test("settings drift discards a completed roster response", async () => {
   const h = harness();
   h.reply(async () => { h.stale(); return { status: 200, ok: true, json: async () => ({ nodes: [] }) }; });
