@@ -2858,14 +2858,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Reconciled Guardian Posse operator manual"
-description = "GP-OPS-001 revision 2.2. Includes source-applicability checks, Mac Terminal variables, migration and recovery safeguards, and the maintained installation and daily-operation instructions. Reconciled in this workspace; not yet promoted to GitHub."
+title = "Guardian Posse Operator Manual — Offline HTML"
+description = "Self-contained browser edition with embedded branding and linked navigation. Save this file for offline reading; no external fonts or images are required."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:eda78c2602f67bda9920bef14c56f0b1ff4a9f0489da75b7db9ea5561fbaf7b5"
-size = 1350604
-mtime_ms = 1796013451493
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/5fd7e6f6-af90-4cbc-9729-57160ed0f478"
-storage_version_token = "1796013643429651"
+content_hash = "sha256:914cef4bb514dd2097f162d2b7a253ad74b7045c0856a76b5d6a0cb2de2b0ac3"
+size = 1380614
+mtime_ms = 1796486186907
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/0de195c4-ae3a-454a-aa87-9551f7f2f279/dbc88fa4-5d7d-44be-81c3-612d034eb01b"
+storage_version_token = "1796486263105922"
 content_type = "text/html"
 
 [[outputs]]
@@ -3460,14 +3460,14 @@ content_type = "text/html"
 id = "Qo9q8b1jhZZ5NUVW1GmuD"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.pdf"
 type = "pdf"
-title = "Guardian Posse Operator Manual — Matching PDF"
-description = "Matched 227-page manual for the Excel companion. Download this edition with the workbook so page references align."
+title = "Guardian Posse Operator Manual — PDF"
+description = "Professionally formatted complete manual: branded cover, readable print layout, linked contents, page numbering and 132 PDF bookmarks across 290 pages. Existing operating procedures and safety conditions are preserved."
 logical_id = "a5e98324-a59c-4131-8d1c-7b8f9b5744c2"
-content_hash = "sha256:c7657f5287c21c4d2815358af83e441ef5d354be69ba8d294ea42e0b244c3f6f"
-size = 2604056
-mtime_ms = 1795434970945
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a5e98324-a59c-4131-8d1c-7b8f9b5744c2/a2454709-704f-43e6-bf36-e883f72cc81d"
-storage_version_token = "1795434996315581"
+content_hash = "sha256:840f2a416419049a04789ac0b8b0e1583557b7fd711c8ed6383912490517f2cb"
+size = 2923037
+mtime_ms = 1796486202307
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/a5e98324-a59c-4131-8d1c-7b8f9b5744c2/89df8cf6-7767-4e09-b9b9-7d8f3b4aabb5"
+storage_version_token = "1796486257872174"
 content_type = "application/pdf"
 
 [[outputs]]

@@ -329,12 +329,19 @@ def build():
 header{background:var(--forest);color:white;border-bottom:5px solid var(--yellow);padding:25px 5vw;display:flex;align-items:center;gap:24px}
 header img{width:95px;height:95px;object-fit:contain}.brand{color:var(--yellow);text-transform:uppercase;letter-spacing:1.5px;font-size:11px;font-weight:bold}
 header strong{display:block;font-size:26px;line-height:1.15;margin:8px 0}header p{color:#e0ece2;margin:0;font-size:13px}
+.cover-copy{max-width:850px}.cover-title{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.6px}
+.cover-subtitle{font-size:16px!important;line-height:1.5;margin:12px 0 20px!important}
+.cover-meta{display:grid;grid-template-columns:max-content 1fr;gap:7px 22px;margin:22px 0 0;font-size:12px}
+.cover-meta dt{color:#c9dace}.cover-meta dd{margin:0;color:white}
+.cover-note{max-width:700px;border-top:1px solid #708b79;margin-top:22px!important;padding-top:15px;font-size:12px!important;line-height:1.6}
+.contents-note{font-size:12px;line-height:1.5;color:#4e6758;margin:0 0 14px}
 .layout{max-width:1480px;margin:auto;display:grid;grid-template-columns:295px minmax(0,1fr);gap:25px;padding:25px}
 nav{position:sticky;top:16px;align-self:start;max-height:94vh;overflow:auto;background:#fff;border:1px solid var(--line);padding:17px}
 nav strong{display:block;font-size:11px;letter-spacing:1px;margin-bottom:9px}nav a{display:block;font-size:11px;line-height:1.4;padding:6px 0;text-decoration:none;color:var(--panel)}
 nav .level-1{font-weight:bold;border-top:2px solid var(--yellow);margin-top:10px;padding-top:8px}
 nav .level-3,nav .level-4{padding-left:9pt}
 main{background:#fff;padding:30px 38px;min-width:0;border:1px solid var(--line)}h1,h2,h3,h4,h5,h6{line-height:1.25;scroll-margin-top:20px}
+main p,main li{text-wrap:pretty}main strong{font-weight:700}main li{margin-bottom:5px}
 h1{font-size:27px;border-bottom:3px solid var(--yellow);padding-bottom:10px;margin:40px 0 20px}h1:first-child{margin-top:0}
 h2{font-size:20px;margin:28px 0 12px;color:var(--panel)}h3{font-size:18px;margin-top:24px}h4,h5,h6{font-size:16px;margin-top:20px}
 p{margin:10px 0}a{color:var(--panel)}code{font:12px/1.5 "DejaVu Sans Mono",monospace;overflow-wrap:anywhere}
@@ -353,13 +360,22 @@ tbody tr:nth-child(even){background:var(--pale)}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:white;font-size:10.5pt;line-height:1.42}
   header{padding:22pt;gap:18pt;break-inside:avoid}header img{width:62pt;height:62pt}header strong{font-size:26pt}header p{font-size:10pt}
+  @page:first{@top-left{content:none}@bottom-left{content:none}@bottom-right{content:none}}
+  header{display:block;min-height:8.45in;padding:36pt 32pt;break-after:page;border-bottom-width:7pt}
+  header img{width:94pt;height:94pt;margin-bottom:30pt}
+  header .brand{font-size:10pt;letter-spacing:1.8pt}
+  header .cover-title{font-size:43pt;line-height:1.07;margin:18pt 0;color:white}
+  header .cover-subtitle{font-size:16pt!important;max-width:350pt;margin:16pt 0 30pt!important}
+  .cover-meta{font-size:10pt;gap:9pt 20pt;margin-top:30pt}
+  header .cover-note{font-size:10pt!important;margin-top:30pt!important;padding-top:16pt;max-width:360pt}
+  .contents-note{font-size:9pt;margin-bottom:14pt}
   .layout{display:block;padding:0}nav{position:static;max-height:none;overflow:visible;padding:0;border:0;margin:20pt 0 0;break-after:page}
   nav strong{font-size:13pt;margin-bottom:5pt;color:var(--panel)}
   .toc-links{columns:2;column-gap:22pt}nav a{font-size:8.75pt;padding:3pt 0;break-inside:avoid}nav .level-1{break-after:avoid}
   main{padding:0;border:0}h1{break-before:page;font-size:21pt}h1:first-child{break-before:auto}
   h1,h2,h3,h4,h5,h6,.code-label,caption{break-after:avoid}h2{font-size:15pt}h3,h4,h5,h6{font-size:12pt}
   p,li,pre{orphans:2;widows:2}code{font-size:.88em}
-  pre{overflow:visible;padding:7pt 9pt;line-height:1.32;font-size:8.5pt}pre code{font:inherit}
+  pre{overflow:visible;padding:7pt 9pt;line-height:1.38;font-size:9pt}pre code{font:inherit}
   pre.long-code{break-inside:auto;box-decoration-break:clone}
   .table-wrap{overflow:visible}table{table-layout:fixed;font-size:9pt}thead{display:table-header-group;break-inside:avoid}tr{break-inside:avoid}
   td,th{padding:5pt}.provenance td,.provenance code{font-size:8pt}footer{font-size:8pt}
@@ -368,9 +384,16 @@ tbody tr:nth-child(even){background:var(--pale)}
     document = (document.replace("FOREST", forest).replace("PANEL", panel).replace("YELLOW", yellow)
                 .replace("EDITION", edition).replace("BUILD_ID", build_id))
     document += (f'<header><img src="data:image/png;base64,{image}" alt="Guardian Posse logo"><div>'
-                 f'<div class="brand">Guardian Posse · Controlled procedure</div><strong>Operations Manual</strong>'
-                 f'<p>{edition} · Assembly {build_id}</p><p>Installation, daily operations and work instructions</p></div></header>')
-    document += f'<div class="layout"><nav id="contents" aria-label="Manual contents"><strong>Linked contents</strong><div class="toc-links">{links}</div></nav><main>{body}'
+                 f'<div class="brand">Guardian Posse · Jacob workspace</div><strong class="cover-title">Operations Manual</strong>'
+                 '<p class="cover-subtitle">Installation, daily operations<br>and work instructions</p>'
+                 f'<dl class="cover-meta"><dt>Document / source edition</dt><dd>{edition}</dd>'
+                 f'<dt>Source assembly reference</dt><dd>{build_id}</dd>'
+                 '<dt>Procedure status</dt><dd>Controlled procedure · target acceptance not performed</dd>'
+                 '<dt>Presentation</dt><dd>Professional print and offline reading edition</dd></dl>'
+                 '<p class="cover-note">Use the procedure for your approved installed profile. '
+                 'All prerequisites, hold points and stop conditions remain in force. '
+                 'This formatted edition does not grant installation authority or establish release or hardware acceptance.</p></div></header>')
+    document += f'<div class="layout"><nav id="contents" aria-label="Manual contents"><strong>Linked contents</strong><p class="contents-note">Choose a section below, or use the PDF bookmarks and text search. Commands are reference material, not instructions to execute without their stated prerequisites.</p><div class="toc-links">{links}</div></nav><main>{body}'
     document += '<h2 id="assembly-provenance">Assembly provenance — checksums, not signatures</h2><p>These identify the source used to assemble this document. They do not establish source approval, release trust or target acceptance.</p>'
     document += f'<table class="provenance"><thead><tr><th>Maintained source</th><th>SHA-256</th></tr></thead><tbody>{provenance}</tbody></table></main></div>'
     document += '''<script>

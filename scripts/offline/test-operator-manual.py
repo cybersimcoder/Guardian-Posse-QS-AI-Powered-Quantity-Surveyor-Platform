@@ -285,6 +285,19 @@ class OperatorManualTests(unittest.TestCase):
         self.assertIn("@media print{pre{break-inside:avoid}}",
                       (HERE / "build-operator-manual.py").read_text())
 
+    def test_professional_layout_keeps_document_status_and_portable_navigation(self):
+        builder = (HERE / "build-operator-manual.py").read_text()
+        for phrase in [
+            'class="cover-title"', 'class="cover-meta"', 'class="cover-note"',
+            "Controlled procedure · target acceptance not performed",
+            "All prerequisites, hold points and stop conditions remain in force",
+            "PDF bookmarks and text search", "min-height:8.45in",
+            'counter(page) " of " counter(pages)', "pre.long-code{break-inside:auto",
+        ]:
+            self.assertIn(phrase, builder)
+        self.assertNotIn("@import", builder)
+        self.assertNotIn("fonts.googleapis.com", builder)
+
     def test_indented_command_fences_render_as_exact_preformatted_code(self):
         text, _ = manual.render("3. Run only after approval.\n\n   ```sh\n   node tool.mjs --approve\n   ```\n\n4. Retain the report.")
         self.assertIn("<pre><code>node tool.mjs --approve</code></pre>", text)
