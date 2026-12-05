@@ -16,6 +16,7 @@ import { PilotSetupPanel } from '@/components/PilotSetupPanel';
 import { CybersecuritySourcesPanel } from '@/components/CybersecuritySourcesPanel';
 import { SourceChainPanel } from '@/components/governance/SourceChainPanel';
 import { ProjectHostEvidenceCollector } from '@/components/ProjectHostEvidenceCollector';
+import { CmmcExecutiveReportButton } from '@/components/CmmcExecutiveReportButton';
 import { useSessionScope } from '@/lib/cyberSourcesApi';
 import { useEvidenceProjectScope } from '@/lib/evidenceProjectScope';
 import { useCollectionProjects } from '@/pages/NuclearCompliance/api';
@@ -461,6 +462,8 @@ export default function Dashboard() {
               <Link href="/project-governance" data-testid="link-dashboard-project-governance" className="inline-flex items-center gap-1 mt-4 text-sm text-primary underline-offset-4 hover:underline">
                 Project &amp; file governance <ChevronRight className="w-3 h-3" />
               </Link>
+              <CmmcExecutiveReportButton projectId={projectId} pilotId={pilotId} scope={scope}
+                disabled={projectQuery.isError || !authorizedProjects?.some((project: { id: number }) => project.id === projectId)} />
             </div>
             <div className="min-w-0 rounded-xl border border-card-border bg-card p-4 sm:p-5">
               <h2 className="text-lg font-semibold">Project &amp; pilot scope</h2>

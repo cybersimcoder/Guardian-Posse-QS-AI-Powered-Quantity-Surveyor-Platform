@@ -50,6 +50,7 @@ describe('CEXR framework status rendering', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     render(<ExecutiveReport />);
+    expect(screen.getByRole('link', { name: 'Open CMMC evidence dashboard' }).getAttribute('href')).toBe('/dashboard');
     for (const [, label] of statuses) {
       expect(await screen.findByText(label)).toBeTruthy();
     }

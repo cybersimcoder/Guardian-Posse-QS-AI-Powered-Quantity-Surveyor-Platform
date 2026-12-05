@@ -5,6 +5,7 @@
  * Printable to PDF directly from the browser.
  */
 import { useEffect, useState } from 'react';
+import { Link } from 'wouter';
 import { getApiBase, apiHeaders } from '@/lib/api';
 import {
   FileText, Loader2, FileSpreadsheet, Printer,
@@ -150,6 +151,13 @@ export default function ExecutiveReport() {
     <>
     <div className="min-h-screen bg-background pt-20 pb-16">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="mb-6 rounded-xl border border-primary/30 bg-primary/5 p-5" aria-labelledby="cmmc-executive-entry">
+          <h2 id="cmmc-executive-entry" className="text-lg font-semibold">CMMC customer executive report</h2>
+          <p className="mt-2 text-sm text-muted-foreground">For CMMC, select an authorized project and pilot on the evidence dashboard, then download a management draft with collection coverage, evidence gaps and recorded next steps. It does not use the all-framework average below.</p>
+          <Link href="/dashboard" className="mt-3 inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+            Open CMMC evidence dashboard
+          </Link>
+        </section>
 
         {/* Header */}
         <div className="mb-8">
