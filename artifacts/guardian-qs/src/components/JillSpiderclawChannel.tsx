@@ -7,6 +7,7 @@ import {
 } from "@/lib/jill-networking";
 import "./JillSpiderclawChannel.css";
 import JillPiReportingStatus from "@/components/JillPiReportingStatus";
+import JillCloudTelemetry from "@/components/JillCloudTelemetry";
 
 type ChannelHook = ReturnType<typeof useJillSpiderclawChannel>;
 
@@ -80,10 +81,11 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
         </div>
         <div className={`jsc-mode-stamp ${isSandbox ? "is-cloud" : "is-hub"}`} data-testid="status-channel-mode">
           <span className="jsc-stamp-dot" />
-          {isSandbox ? "Cloud · synthetic sandbox" : "Installed Hub"}
+          {isSandbox ? "Guidance · synthetic sandbox" : "Installed Hub"}
         </div>
       </header>
 
+      {isSandbox && <JillCloudTelemetry />}
       <JillPiReportingStatus />
 
       {!ready && (
@@ -97,8 +99,8 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
         <div className="jsc-notice jsc-notice--sandbox" data-testid="notice-sandbox">
           <span className="jsc-notice-mark">LAB</span>
           <div>
-            <strong>Illustration only — no operational request is sent from cloud</strong>
-            <p>The cloud loads reference material only. Send illustrates a plan without calling a model, inspecting a device or creating a Hub guidance receipt. Temporary activity clears on reload.</p>
+            <strong>Guidance illustration only — no operational guidance request is sent</strong>
+            <p>The guidance channel loads reference material only, separately from the real public API observations above. Send illustrates a plan without calling a model, inspecting a device or creating a Hub guidance receipt. Temporary activity clears on reload.</p>
             <a className="jsc-text-link" href="http://127.0.0.1:5173/spiderclaw-agent-hub" data-testid="link-open-installed-hub">
               Open installed SpiderClaw Hub
             </a>

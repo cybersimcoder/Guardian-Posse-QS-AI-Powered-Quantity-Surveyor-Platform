@@ -13,6 +13,7 @@ const s = vi.hoisted(() => ({
 vi.mock("@/lib/authContext", () => ({ useAuth: () => s.auth }));
 vi.mock("@/lib/spiderclaw-request", () => ({ spiderclawRequest: s.request }));
 vi.mock("@/components/JillPiReportingStatus", () => ({ default: () => null }));
+vi.mock("@/components/JillCloudTelemetry", () => ({ default: () => <section data-testid="jill-cloud-telemetry">Public cloud observation fixture</section> }));
 import JillSpiderclawChannel from "../JillSpiderclawChannel";
 
 const plans = ["layer2", "layer3", "firewall", "evidence", "platform"].map((id) => ({
@@ -68,6 +69,7 @@ describe("Jill and SpiderClaw networking channel", () => {
     const r = mount();
     await ready();
     expect(screen.getByTestId("status-channel-mode").textContent).toContain("synthetic sandbox");
+    expect(screen.getByTestId("jill-cloud-telemetry")).toBeTruthy();
     expect(screen.queryByTestId("button-mode-local-model")).toBeNull();
     fireEvent.click(screen.getByTestId("button-topic-layer3"));
     fireEvent.click(screen.getByTestId("button-send-request"));
@@ -84,6 +86,7 @@ describe("Jill and SpiderClaw networking channel", () => {
   it("retains real request metadata while keeping raw replies out of reloaded history", async () => {
     const r = mount(true);
     await ready();
+    expect(screen.queryByTestId("jill-cloud-telemetry")).toBeNull();
     fireEvent.click(screen.getByTestId("button-send-request"));
     expect((await screen.findByTestId("result-guidance")).textContent).toContain("A reference response");
     expect(screen.getByTestId("result-evidence").textContent).toContain("not signature authentication");
