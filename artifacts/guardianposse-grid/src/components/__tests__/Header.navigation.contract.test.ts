@@ -6,18 +6,24 @@ import { GRID_NAV } from "../grid-nav";
 const source = fs.readFileSync(path.resolve("src/components/Header.tsx"), "utf8");
 const app = fs.readFileSync(path.resolve("src/App.tsx"), "utf8");
 const qs = fs.readFileSync(path.resolve("../guardian-qs/src/App.tsx"), "utf8");
+const evidence = fs.readFileSync(path.resolve("../ai-governance-evidence/src/App.tsx"), "utf8");
 const retired = ["/doe-demo", "/visualizer", "/pcm-humanoid-demo"];
 
 describe("Grid operational navigation contract", () => {
   it("resolves each operational item to an actual Grid or QS route", () => {
     for (const item of GRID_NAV.flatMap(g => g.items)) {
+      if (item.external) {
+        expect(item.href.startsWith("/ai-governance-evidence/"), item.href).toBe(true);
+        expect(evidence, item.href).toContain(`<Route path="${item.href.slice("/ai-governance-evidence".length)}"`);
+        continue;
+      }
       expect(item.sibling ? qs : app, item.href).toContain(`<Route path="${item.href}"`);
       expect(retired).not.toContain(item.href);
     }
   });
   it("does not copy product/ROI catalogues or promote mock-only references", () => {
     const items = GRID_NAV.flatMap(g => g.items);
-    expect(GRID_NAV.map(g => g.id)).toEqual(["install", "fleet", "verify", "build", "comms"]);
+    expect(GRID_NAV.map(g => g.id)).toEqual(["command", "install", "fleet", "verify", "build", "comms"]);
     expect(items.map(i => i.href)).not.toContain("/offline-governance-proof");
     expect(items.map(i => i.href)).not.toContain("/exec-deck");
   });

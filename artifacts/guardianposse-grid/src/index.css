@@ -363,3 +363,53 @@
   border-radius: .3rem; border: 1px solid hsl(var(--gp-forest-border)); color: hsl(var(--muted-foreground)); white-space: nowrap; }
 .gw-focus:focus-visible, .gw-btn:focus-visible, .gw-link:focus-visible { outline: 2px solid hsl(var(--gp-forest-gold)); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .gw-link, .gw-btn, .gw-link-title { transition: none; } }
+
+/* ── Softened PCM RTOS chrome + Jacob palette (presentation only) ─────────
+   Lighter grid lines and Jacob navy/teal gradients across Grid pages.
+   Semantic status colours (pass/fail/warning) and calculations are untouched. */
+:root {
+  --gp-jacob-teal: 168 100% 39%;
+  --gp-jacob-navy: 214 52% 14%;
+  --gp-forest-grid:
+    radial-gradient(circle, hsl(var(--gp-forest-mint) / .07) 1px, transparent 2px),
+    linear-gradient(to right, hsl(var(--gp-forest-mint) / .035) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--gp-forest-mint) / .035) 1px, transparent 1px);
+}
+.gw-stage {
+  background-image: var(--gp-forest-grid),
+    radial-gradient(ellipse at 8% 0%, hsl(var(--gp-forest-gold) / .07), transparent 34rem),
+    radial-gradient(ellipse at 92% 8%, hsl(var(--gp-jacob-teal) / .10), transparent 40rem),
+    linear-gradient(180deg, hsl(var(--gp-jacob-navy) / .35), transparent 60rem);
+  background-size: 32px 32px, 32px 32px, 32px 32px, auto, auto, auto;
+  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
+}
+.gw-panel { background: hsl(var(--gp-forest-panel) / .88); border-color: hsl(var(--gp-forest-border) / .7); border-radius: 1rem; }
+
+/* Jacob command center */
+.cc-stage {
+  background-color: hsl(var(--gp-forest-base));
+  background-image:
+    radial-gradient(ellipse at 85% 20%, hsl(var(--gp-jacob-teal) / .16), transparent 32rem),
+    radial-gradient(ellipse at 5% 0%, hsl(var(--gp-forest-gold) / .08), transparent 30rem),
+    linear-gradient(180deg, hsl(var(--gp-jacob-navy) / .55), hsl(var(--gp-forest-base)) 48rem),
+    var(--gp-forest-grid);
+  background-size: auto, auto, auto, 32px 32px, 32px 32px, 32px 32px;
+}
+.cc-accent { color: hsl(var(--gp-jacob-teal)); }
+.cc-card { background: hsl(var(--gp-jacob-navy) / .55); border: 1px solid hsl(var(--gp-jacob-teal) / .22); border-radius: 1.1rem;
+  box-shadow: 0 18px 40px -24px hsl(var(--gp-jacob-teal) / .35); backdrop-filter: blur(6px); }
+.cc-note { border-radius: .8rem; padding: .85rem 1rem; font-size: .86rem; background: hsl(var(--gp-forest-panel) / .7);
+  border: 1px solid hsl(var(--gp-forest-border) / .6); border-left: 3px solid hsl(var(--gp-jacob-teal)); }
+.cc-row { border-radius: .75rem; padding: .7rem .9rem; background: hsl(var(--gp-forest-panel) / .6); border: 1px solid hsl(var(--gp-forest-border) / .5); }
+.cc-actor { font-family: var(--app-font-mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--gp-jacob-teal));
+  min-width: 6.5rem; }
+.cc-source { border-radius: .7rem; padding: .6rem .8rem; border: 1px dashed hsl(var(--gp-forest-border) / .7); }
+.cc-step { position: relative; border-radius: .9rem; padding: .8rem .9rem .8rem 2.9rem; background: hsl(var(--gp-jacob-navy) / .5);
+  border: 1px solid hsl(var(--gp-jacob-teal) / .2); }
+.cc-step-n { position: absolute; left: .8rem; top: .8rem; width: 1.5rem; height: 1.5rem; border-radius: 999px; display: grid; place-items: center;
+  font-size: .75rem; font-weight: 700; background: hsl(var(--gp-jacob-teal)); color: hsl(var(--gp-jacob-navy)); }
+.cc-jacob { position: relative; margin: 0; }
+.cc-jacob::before { content: ""; position: absolute; inset: 8% 10%; border-radius: 999px;
+  background: radial-gradient(circle, hsl(var(--gp-jacob-teal) / .28), transparent 70%); z-index: 0; }
+.cc-jacob img { position: relative; z-index: 1; }
+@media (max-width: 1023px) { .cc-jacob img { max-width: 8.5rem; margin-left: 0; } .cc-jacob::before { inset: 0 auto 0 0; width: 9rem; } }

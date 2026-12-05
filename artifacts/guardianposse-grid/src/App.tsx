@@ -12,6 +12,7 @@ import { ShieldCheck, Lock, LogIn, UserPlus } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { API_BASE, LOCAL_HUB_MODE } from "@/lib/api";
+import { ClerkActivityIdentityProvider } from "@/lib/activityIdentity";
 import { Trefoil } from "@workspace/brand-tokens/Trefoil";
 import { LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 
@@ -981,7 +982,9 @@ function AppWithClerk() {
     >
       <PostHogIdentifier />
       <SiteAuthGate>
-        <AppInner />
+        <ClerkActivityIdentityProvider>
+          <AppInner />
+        </ClerkActivityIdentityProvider>
       </SiteAuthGate>
     </ClerkProvider>
   );

@@ -1,7 +1,7 @@
 // Home.tsx — Grid operator workspace entry. Operational entry points only.
 import { Link } from "wouter";
 import { ArrowUpRight, HardDriveDownload, Radio, FileCheck2, Code2, Lock } from "lucide-react";
-import { Hero } from "@/components/Hero";
+import { JacobCommandHome } from "@/components/JacobCommandHome";
 import { LOCAL_HUB_MODE } from "@/lib/api";
 import { PageMeta } from "@/components/PageMeta";
 import { PiOperationsBridge } from "@/components/PiOperationsBridge";
@@ -31,20 +31,22 @@ function EntryLink({ item }: { item: GridNavItem }) {
 }
 
 export default function Home() {
+  // The command center group is rendered by JacobCommandHome above.
+  const workspaces = GRID_NAV.filter(g => g.id !== "command");
   const groups = LOCAL_HUB_MODE
-    ? GRID_NAV.map(g => g.id === "fleet"
+    ? workspaces.map(g => g.id === "fleet"
         ? { ...g, items: [...g.items, { label: "Local Hub Evidence", href: "/local-hub-evidence", desc: "Evidence recorded by this local Hub" }] }
         : g)
-    : GRID_NAV;
+    : workspaces;
 
   return (
     <>
       <PageMeta
-        title="Guardian Posse Grid — Operator workspace"
-        description="Install, enroll and verify Guardian Posse fleet nodes, and review the signed telemetry and governance evidence your deployment records."
+        title="PCM RTOS — Jacob’s command center"
+        description="Jacob guides SpiderClaw, compliance and evidence actions in one place, with a plain-English log of what each action recorded."
       />
       <div id="main-content" className="gp-qs-brand gw-stage min-h-[100dvh] text-foreground">
-        <Hero />
+        <JacobCommandHome />
 
         <section className="mx-auto max-w-[76rem] px-5 sm:px-8 py-12" aria-labelledby="workspaces-heading">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-7">

@@ -16,6 +16,7 @@ import hubHealthRouter from "./hubHealth";
 import projectsRouter from "./projects";
 import airMonitoringRouter from "./air-monitoring.js";
 import auditEvidenceRouter from "./audit-evidence.js";
+import commandCenterRouter from "./command-center.js";
 import storageRouter from "./storage";
 import fpeSampleDownloadsRouter from "./fpeSampleDownloads";
 import marssimRouter from "./marssim";
@@ -626,6 +627,11 @@ router.use(whiteLabelInstallationReceiptsRouter);
 // identity; mount before the broad legacy bearer-token auth wall.
 import whiteLabelCustomersRouter from "./white-label-customers.js";
 router.use(whiteLabelCustomersRouter);
+
+// Command center activity accepts exchanged Clerk sessions and active local
+// platform accounts with its own read-only identity check; mount it before the
+// legacy bearer wall so that wall stays unchanged for every other route.
+router.use(commandCenterRouter);
 
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();

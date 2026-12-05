@@ -24,6 +24,9 @@ export function Header({ clerkEnabled = false }: { clerkEnabled?: boolean }) {
 function NavLink({ item, onNavigate, className, children }: {
   item: GridNavItem; onNavigate: () => void; className: string; children: React.ReactNode;
 }) {
+  if (item.external) {
+    return <a href={item.href} onClick={onNavigate} className={className} data-testid={`link-nav-${item.href.slice(1).replace(/\//g, '-')}`}>{children}</a>;
+  }
   if (item.sibling) {
     return <GridSiblingLink href={item.href} onClick={onNavigate} className={className} data-testid={`link-nav-${item.href.slice(1)}`}>{children}</GridSiblingLink>;
   }
@@ -36,6 +39,7 @@ function ItemBody({ item }: { item: GridNavItem }) {
       <span className="gw-link-title flex items-center gap-1.5 text-[0.85rem]">
         {item.label}
         {item.sibling && <ArrowUpRight className="w-3.5 h-3.5 opacity-60" aria-label="opens Guardian QS" />}
+        {item.external && <ArrowUpRight className="w-3.5 h-3.5 opacity-60" aria-label="opens the Evidence app" />}
       </span>
       <span className="block text-[0.78rem] leading-snug text-muted-foreground mt-0.5">{item.desc}</span>
     </>
@@ -125,7 +129,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
             <nav ref={navRef} aria-label="Grid" className="hidden xl:flex items-center gap-1">
               {GRID_NAV.map(group => {
                 const expanded = open === group.id;
-                const active = isActive(group.items.filter(i => !i.sibling).map(i => i.href));
+                const active = group.id === 'command' ? location === '/' : isActive(group.items.filter(i => !i.sibling && !i.external).map(i => i.href));
                 return (
                   <div key={group.id} className="relative">
                     <button

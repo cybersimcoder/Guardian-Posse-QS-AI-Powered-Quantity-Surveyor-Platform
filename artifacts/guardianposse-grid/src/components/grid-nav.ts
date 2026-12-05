@@ -1,9 +1,23 @@
 // Grid operator navigation. Internal routes are artifact-relative (wouter base).
 // `sibling: true` marks Guardian QS paths that must use a full-navigation anchor.
-export type GridNavItem = { label: string; href: string; desc: string; sibling?: boolean };
+// `external: true` marks another artifact's absolute path (plain anchor, its own auth).
+export type GridNavItem = { label: string; href: string; desc: string; sibling?: boolean; external?: boolean };
 export type GridNavGroup = { id: string; label: string; summary: string; items: GridNavItem[] };
 
 export const GRID_NAV: GridNavGroup[] = [
+  {
+    id: 'command',
+    label: 'Command center',
+    summary: 'Jacob’s home for SpiderClaw, compliance and evidence actions, with a plain-English activity log.',
+    items: [
+      { label: 'Jacob home & activity log', href: '/', desc: 'Every action in one place and what has happened, in plain English' },
+      { label: 'SpiderClaw platforms', href: '/spiderclaw-compliance', desc: 'Platforms reporting to SpiderClaw and their receipts' },
+      { label: 'SpiderClaw field checks', href: '/zeroclaw', desc: 'Findings from enrolled Pi nodes; sending a check needs the bridge key' },
+      { label: 'Compliance console', href: '/compliance', desc: 'Your OTComply posture as the server reports it' },
+      { label: 'Ask Jacob about evidence', href: '/ai-governance-evidence/jacob', desc: 'General CMMC / FedRAMP evidence questions; a person reviews answers', external: true },
+      { label: 'Your audit trail', href: '/audit-evidence', desc: 'The full records behind the activity log', sibling: true },
+    ],
+  },
   {
     id: 'install',
     label: 'Install',

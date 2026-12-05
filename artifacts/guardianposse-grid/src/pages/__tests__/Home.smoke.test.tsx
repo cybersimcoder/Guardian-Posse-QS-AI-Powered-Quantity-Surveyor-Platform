@@ -50,4 +50,31 @@ describe("guardianposse-grid Home — smoke", () => {
     expect(screen.getByTestId("link-home-receipts").getAttribute("href")).toBe("/receipts");
     expect(screen.queryByText("See Governance Demos")).toBeNull();
   });
+
+  it("leads with Jacob and groups SpiderClaw, Compliance and Evidence actions", async () => {
+    const { default: C } = await import("../Home");
+    render(React.createElement(C));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Hi, I’m Jacob.");
+    const nav = screen.getByRole("navigation", { name: "Command center" });
+    for (const name of ["SpiderClaw", "Compliance", "Evidence"]) {
+      expect(within(nav).getByRole("heading", { name })).toBeTruthy();
+    }
+    expect(screen.getByTestId("link-cc-spiderclaw-platforms").getAttribute("href")).toBe("/spiderclaw-compliance");
+    expect(screen.getByTestId("link-cc-spiderclaw-pentest").getAttribute("href")).toBe("/zeroclaw");
+    expect(screen.getByTestId("link-cc-compliance-console").getAttribute("href")).toBe("/compliance");
+    expect(screen.getByTestId("link-cc-ot-managed-compliance").getAttribute("href")).toBe("/ot-managed-compliance");
+    expect(screen.getByTestId("link-cc-jacob-evidence").getAttribute("href")).toBe("/ai-governance-evidence/jacob");
+    expect(screen.getByTestId("link-cc-cmmc-l2").getAttribute("href")).toBe("/ai-governance-evidence/cmmc-l2");
+    expect(screen.getByTestId("link-cc-audit-evidence").getAttribute("href")).toContain("/audit-evidence");
+  });
+
+  it("labels sample-data pages and asks signed-out users to sign in instead of showing activity", async () => {
+    localStorage.removeItem("platform_token");
+    const { default: C } = await import("../Home");
+    render(React.createElement(C));
+    expect(within(screen.getByTestId("link-cc-spiderclaw-autoreport")).getByText("Sample data")).toBeTruthy();
+    expect(within(screen.getByTestId("link-cc-compliance-agent")).getByText("Sample data")).toBeTruthy();
+    expect(await screen.findByTestId("text-activity-signed-out")).toBeTruthy();
+    expect(screen.queryByTestId("list-activity")).toBeNull();
+  });
 });
