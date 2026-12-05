@@ -9,6 +9,13 @@ not a reduced-feature preview or a separate capability stack. Both characters
 belong on the main welcome page beneath Guardian Posse Overwatch. The caption
 is “Choose your agent,” not “Guardian Posse Cyber Pi2.”
 
+Jill must be the female counterpart of Jacob's approved cartoon robot, matching
+his proportions, workwear and rendering style with violet/fuchsia accents—not
+an unrelated humanlike android.
+
+**Why:** The user explicitly requested the same avatar as Jacob, but female,
+for consistent branding.
+
 Jacob specializes in CMMC readiness; Jill specializes in networking and security.
 In Jill's workspace, emphasize Layer 2/Layer 3 networking, firewall review and
 full-platform guidance with SpiderClaw, including a clear communication/activity

@@ -70,6 +70,7 @@ export const JACOB_QUICK_LINKS: readonly JacobLink[] = [
 const PRIMARY_AREAS: readonly JacobArea[] = [
   { id: "workspace", label: "Start", links: [
     { label: "Projects", href: "/projects" },
+    { label: "Source, Hub & Pi setup", href: "/full-hub-install", description: "GitHub source, operator manual and role-specific installation guidance. Source links do not approve releases or authorize device changes." },
     { label: "Planning", href: "/forward-plan-engine" },
     { label: "Documents & reports", href: "/documents" },
   ] },

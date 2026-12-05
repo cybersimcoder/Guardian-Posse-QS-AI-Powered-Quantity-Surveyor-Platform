@@ -57,6 +57,11 @@ describe("public Jacob welcome", () => {
     }
     expect(screen.getByRole("link", { name: "Log in" }).getAttribute("href")).toBe("/guardian-qs/sign-in?next=%2Fjacob");
     expect(screen.getByRole("link", { name: "Desktop options" }).getAttribute("href")).toBe("/guardian-qs/lsoa-desktop-agent/");
+    expect(screen.getByRole("link", { name: "Hub setup" }).getAttribute("href")).toBe("/guardian-qs/full-hub-install");
+    expect(screen.getByRole("link", { name: "Pi setup" }).getAttribute("href")).toBe("/guardian-qs/full-hub-install#pi-installers");
+    const source = screen.getByRole("link", { name: "GitHub source" });
+    expect(source.getAttribute("href")).toBe("https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform");
+    expect(source.getAttribute("rel")).toBe("noopener noreferrer");
     expect(screen.getByRole("link", { name: "Terms & privacy" }).getAttribute("href")).toBe("/guardian-qs/legal");
   });
 

@@ -4,6 +4,7 @@ import jacobArtwork from "@/assets/jacob-nuclear-landing.png";
 import jillArtwork from "@/assets/jill-companion.webp";
 import overwatchEmblem from "@/assets/guardian-posse-overwatch.webp";
 import { useAgentChoice, type AgentChoice } from "@/lib/agent-choice";
+import { hubSourceRepositoryUrl } from "@/lib/hubInstallationCopy";
 import "./JacobWelcome.css";
 
 /** The deployment prefix is whatever precedes the supplied guarded sign-in path. */
@@ -55,6 +56,12 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
           <a href={loginHref} data-testid="link-login">Log in</a>
           <span aria-hidden="true">·</span>
           <a href={`${base}/lsoa-desktop-agent/`} data-testid="link-desktop-page">Desktop options</a>
+          <span aria-hidden="true">·</span>
+          <a href={hubSourceRepositoryUrl} target="_blank" rel="noopener noreferrer" data-testid="link-github-source">GitHub source</a>
+          <span aria-hidden="true">·</span>
+          <a href={`${base}/full-hub-install`} data-testid="link-hub-setup">Hub setup</a>
+          <span aria-hidden="true">·</span>
+          <a href={`${base}/full-hub-install#pi-installers`} data-testid="link-pi-setup">Pi setup</a>
           <span aria-hidden="true">·</span>
           <a href={`${base}/legal`}>Terms &amp; privacy</a>
         </footer>

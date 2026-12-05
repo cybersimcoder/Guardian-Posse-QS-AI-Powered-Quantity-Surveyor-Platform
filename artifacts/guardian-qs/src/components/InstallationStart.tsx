@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { hubInstallCommands, hubSourceRepository, hubPlatformGuidance } from "@/lib/hubInstallationCopy";
+import { hubInstallCommands, hubSourceRepository, hubSourceRepositoryUrl, hubPlatformGuidance } from "@/lib/hubInstallationCopy";
 
 type Platform = "macbook" | "desktop" | "windows" | "linux";
 
@@ -157,6 +157,26 @@ export function InstallationStart({ onOpenAdvanced, macFlow }: {
         <p className="mt-1 text-xs text-slate-400">Choose the Hub hardware, then follow the numbered steps. Pi 1 and Pi 2 are enrolled and authorized independently of the Hub.</p>
         <p className="mt-2 text-xs text-amber-200">Windows managed execution is blocked. Select Windows for prebuilt frontend preparation and current limits. Mac commands do not apply to Windows or Linux.</p>
       </header>
+      <section aria-labelledby="source-setup-heading" className="space-y-3 rounded-xl border border-slate-700 bg-slate-900/50 p-4">
+        <h3 id="source-setup-heading" className="text-lg font-semibold text-slate-100">Source, Hub &amp; Pi setup</h3>
+        <a href={hubSourceRepositoryUrl} target="_blank" rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center rounded-md border border-emerald-600/60 px-4 py-2 text-sm font-semibold text-emerald-300">
+          View GitHub source
+        </a>
+        <p className="text-sm text-slate-300">The same source and instructions are available to Jacob and Jill.
+          GitHub may require repository access. Use the protected <code>master</code> branch, review its checks
+          and approve an exact commit before downloading; do not substitute an unrelated production repository.</p>
+        <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-300">
+          <li><strong>Start with the complete operator manual below.</strong> Choose your installed profile and preserve any working Hub, backups, device keys and Pi identities.</li>
+          <li><strong>Hub:</strong> choose the computer platform, follow the numbered source-download procedure, then use the supporting installer-tool downloads below.
+            A source checkout or bootstrap script is not a signed, self-contained desktop installer.</li>
+          <li><strong>Pis:</strong> open the <a href="#pi-installers" className="text-emerald-300 underline">role-specific Pi instructions</a>.
+            Pi 1 requires its independently verified extracted role bundle; Pi 2 uses its reviewed complete source.
+            Do not run Pi commands on the Hub or reinstall an existing Pi to obtain access.</li>
+        </ol>
+        <p className="text-xs text-amber-200">These links provide source and guidance only. They do not install software,
+          approve a release, enroll a device or authorize an active pentest. If the required approved bundle is unavailable, stop rather than substituting a single script.</p>
+      </section>
       <section aria-labelledby="operator-manual-heading" className="space-y-3 rounded-xl border border-emerald-600/60 bg-emerald-950/30 p-4" data-testid="primary-operator-manual">
         <p className="text-xs font-semibold uppercase tracking-wide text-emerald-300">Start here · GP-OPS-001</p>
         <h3 id="operator-manual-heading" className="text-lg font-bold text-slate-100">Installation, Operations &amp; Work Instructions</h3>
@@ -181,7 +201,7 @@ export function InstallationStart({ onOpenAdvanced, macFlow }: {
       {isMac && <MacGuide />}
       {platform === "windows" && <WindowsGuide />}
       {platform === "linux" && <LinuxGuide />}
-      <section aria-label="Pi installers" className="space-y-3">
+      <section id="pi-installers" aria-label="Pi installers" className="space-y-3 scroll-mt-24">
         <h3 className="text-sm font-bold text-slate-100">Raspberry Pi installers</h3>
         <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
           <PiCard title="Pi 1" target="pi1" script="scripts/spiderclaw-pi/sovereignpi-standalone.sh"

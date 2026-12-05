@@ -7,6 +7,7 @@ const fromSource = (command: string) => `(cd ${sourceRoot} && ${command})`;
 const baseline = `--production-baseline --expected-source-commit ${approvedPin}`;
 
 export const hubSourceRepository = "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform";
+export const hubSourceRepositoryUrl = `https://github.com/${hubSourceRepository}`;
 export const hubInstallCommands = {
   liveBranch: `git ls-remote --exit-code https://github.com/${hubSourceRepository}.git refs/heads/master`,
   prepareOffline: fromSource("bash scripts/offline/prepare-mac-hub-offline.sh"),
