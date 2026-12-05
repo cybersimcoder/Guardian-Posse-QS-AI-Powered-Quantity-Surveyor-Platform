@@ -23,6 +23,7 @@
           </div>
         </div>
         <div class="top-actions">
+          <button id="latest-logs-open" class="secondary-button" type="button" aria-haspopup="dialog" aria-controls="latest-logs-dialog">Latest logs</button>
           <span id="binary-badge" class="badge neutral">Native desktop app</span>
           <button id="refresh-btn" class="icon-button" type="button" title="Refresh local status">↻</button>
         </div>
@@ -522,6 +523,29 @@
         <span>Local filesystem trust boundary · No arbitrary commands</span>
       </footer>
     </main>
+    <dialog id="latest-logs-dialog" class="latest-logs-dialog" aria-labelledby="latest-logs-title" aria-describedby="latest-logs-scope">
+      <header class="latest-logs-header">
+        <div><p class="eyebrow">LOCAL GOVERNANCE HISTORY</p><h2 id="latest-logs-title">Latest logs</h2></div>
+        <button id="latest-logs-close" class="secondary-button" type="button" autofocus>Close</button>
+      </header>
+      <p id="latest-logs-scope" class="panel-copy">Plain-English summaries of the latest 100 records in this desktop’s local governance journal. Includes local AI requests and governed actions—not unobserved provider activity or all Hub, Jill, SpiderClaw or Pi records.</p>
+      <div class="latest-logs-controls">
+        <label for="latest-logs-filter">Show
+          <select id="latest-logs-filter">
+            <option value="all">All activity</option>
+            <option value="inference">AI inference</option>
+            <option value="actions">Other actions</option>
+          </select>
+        </label>
+        <button id="latest-logs-refresh" class="secondary-button" type="button">Refresh logs</button>
+        <button id="latest-logs-verify" class="secondary-button" type="button" disabled>Check local ledger</button>
+      </div>
+      <p id="latest-logs-status" class="form-message" role="status" aria-live="polite"></p>
+      <p id="latest-logs-verification" class="privacy-note" role="status">No separate ledger check requested in this view.</p>
+      <div id="latest-logs-list" class="latest-logs-list" aria-label="Recent local governance records"></div>
+      <p class="privacy-note">Original journal entries are unchanged. Summaries use fixed wording, not an AI service. Prompts, responses, file contents, credentials and free-text error details are not displayed. A completed operation is not a compliance decision, verified external effect or successful model-training qualification.</p>
+    </dialog>
+    <script src="./latest-logs.js"></script>
     <script src="./chat-files.js"></script>
     <script src="./hub-dashboard.js"></script>
     <script src="./app.js"></script>
