@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useMeetingCall } from "./useMeetingCall";
+const localPolicy = { profile: "local-only", iceServers: [], iceTransportPolicy: "all" };
 const signal = vi.hoisted(() => ({ callback: (_msg: any) => {}, error: "", send: vi.fn() }));
 vi.mock("../../hooks/useMeetingSignal", () => ({
   useMeetingSignal: (_room: string, callback: (m: any) => void) => {
@@ -22,7 +23,9 @@ class Peer {
   ontrack: null | ((e: any) => void) = null;
   onconnectionstatechange: null | (() => void) = null;
   sender = { replaceTrack: vi.fn(async (_track: unknown) => {}) };
-  constructor() { Peer.instances.push(this); }
+  config: RTCConfiguration;
+  constructor(config: RTCConfiguration) { this.config = config; Peer.instances.push(this); }
+  getStats = vi.fn(async () => new Map());
   addTrack = vi.fn();
   addTransceiver = vi.fn();
   getTransceivers = () => [{ receiver: { track: { kind: "video" } }, sender: this.sender }];
@@ -39,7 +42,7 @@ async function emit(msg: object) { await act(async () => { signal.callback(msg);
 async function makeConnection() {
   const media = stream();
   const hook = renderHook(() => useMeetingCall("test-room", media as unknown as MediaStream, true));
-  await emit({ type: "joined", peers: [], participantId: "self" });
+  await emit({ type: "joined", peers: [], participantId: "self", icePolicy: localPolicy });
   await emit({ type: "peer-joined", participantId: "peer" });
   await waitFor(() => expect(signal.send).toHaveBeenCalledWith(expect.objectContaining({ type: "offer", targetId: "peer" })));
   return { hook, media, peer: Peer.instances[0] };
@@ -47,6 +50,7 @@ async function makeConnection() {
 describe("browser call controller", () => {
   it("does not equate remote track arrival or signaling with a connected call, and closes peers on signaling loss", async () => {
     const { hook, peer } = await makeConnection();
+    expect(peer.config).toEqual({ iceServers: [], iceTransportPolicy: "all" });
     await act(async () => { peer.ontrack?.({ streams: [stream()] }); });
     expect(hook.result.current.connected).toBe(false);
     await act(async () => { peer.connectionState = "connected"; peer.onconnectionstatechange?.(); });
@@ -59,7 +63,7 @@ describe("browser call controller", () => {
   it("queues ICE that arrives before the SDP offer and flushes after remote description", async () => {
     const media = stream();
     renderHook(() => useMeetingCall("test-room", media as unknown as MediaStream, true));
-    await emit({ type: "joined", peers: ["peer"], participantId: "self" });
+    await emit({ type: "joined", peers: ["peer"], participantId: "self", icePolicy: localPolicy });
     const candidate = { candidate: "synthetic-ice" };
     await emit({ type: "ice-candidate", fromId: "peer", candidate });
     await emit({ type: "offer", fromId: "peer", sdp: { type: "offer", sdp: "synthetic" } });
@@ -98,5 +102,44 @@ describe("browser call controller", () => {
     expect(peer.sender.replaceTrack).toHaveBeenLastCalledWith(media.video);
     expect(hook.result.current.sharing).toBe(false);
     hook.unmount(); expect(peer.close).toHaveBeenCalled();
+  });
+  it("does not create any peer when the server omits its policy", async () => {
+    const hook = renderHook(() => useMeetingCall("test-room", null, true));
+    await emit({ type: "joined", peers: [], participantId: "self" });
+    await emit({ type: "peer-joined", participantId: "peer" });
+    expect(Peer.instances).toHaveLength(0);
+    expect(hook.result.current.error).toContain("network policy failed");
+  });
+  it("uses relay-only credentials from the operator policy and surfaces relay recovery", async () => {
+    const hook = renderHook(() => useMeetingCall("test-room", null, true));
+    const iceServers = [{ urls: ["turns:relay.example.test:5349?transport=tcp"], username: "synthetic-user", credential: "synthetic-password" }];
+    await emit({ type: "joined", peers: [], participantId: "self",
+      icePolicy: { profile: "self-hosted-turn", iceServers, iceTransportPolicy: "relay", expiresAt: Date.now() / 1000 + 900 } });
+    await emit({ type: "peer-joined", participantId: "peer" });
+    const peer = Peer.instances[0];
+    expect(peer.config).toEqual({ iceServers, iceTransportPolicy: "relay" });
+    await act(async () => { peer.connectionState = "failed"; peer.onconnectionstatechange?.(); });
+    expect(hook.result.current.error).toContain("fresh relay credentials");
+    expect(hook.result.current.error).toContain("Do not disable your firewall");
+  });
+  it("reports a bounded negotiation timeout without claiming a working connection", async () => {
+    const { hook } = await makeConnection();
+    // Existing real negotiation timer is tested by firing pending timers from a new peer.
+    vi.useFakeTimers();
+    await emit({ type: "peer-joined", participantId: "replacement" });
+    await act(async () => { vi.advanceTimersByTime(30_000); });
+    expect(hook.result.current.connected).toBe(false);
+    expect(hook.result.current.error).toContain("did not complete");
+    expect(hook.result.current.error).toContain("approved self-hosted TURN");
+  });
+  it("collects connection counters only on request and never exposes the ICE configuration", async () => {
+    const { hook, peer } = await makeConnection();
+    await act(async () => { await hook.result.current.collectEvidence(); });
+    expect(peer.getStats).not.toHaveBeenCalled();
+    await act(async () => { peer.connectionState = "connected"; peer.onconnectionstatechange?.(); });
+    await act(async () => { await hook.result.current.collectEvidence(); });
+    expect(hook.result.current.evidence).toHaveLength(1);
+    expect(hook.result.current.evidence[0]).toMatchObject({ profile: "local-only", selectedPair: null, media: [] });
+    expect(JSON.stringify(hook.result.current.evidence)).not.toMatch(/iceServers|credential|roomId/);
   });
 });

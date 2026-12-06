@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearch } from 'wouter';
 import { ShieldAlert } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { FrameworksView } from './FrameworksView';
@@ -6,7 +7,9 @@ import { PilotSystemsView } from './PilotSystemsView';
 import { BrokerSourcesView } from './BrokerSourcesView';
 
 export default function NuclearCompliance() {
-  const [activeTab, setActiveTab] = useState('frameworks');
+  const search = useSearch();
+  const [activeTab, setActiveTab] = useState(() =>
+    new URLSearchParams(search).get('tab') === 'pilots' ? 'pilots' : 'frameworks');
   
   return (
     <div className="min-h-[100dvh] bg-background pt-20 px-4 pb-12">
@@ -23,6 +26,11 @@ export default function NuclearCompliance() {
             </p>
           </div>
         </header>
+        <p className="rounded-md border border-border p-3 text-sm text-muted-foreground">
+          To enter a POA&amp;M manually: choose Pilot Systems, select an authorized project and pilot,
+          then use Add POA&amp;M on the applicable requirement. Enter the remediation plan, owner and due date.
+          Evidence submission and independent acceptance remain separate.
+        </p>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3 max-w-2xl">

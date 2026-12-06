@@ -84,6 +84,9 @@ const PRIMARY_AREAS: readonly JacobArea[] = [
   ] },
   { id: "governance", label: "Evidence", links: [
     { label: "Evidence collection", href: "/evidence-collection-center" },
+    { label: "CyberDocs upload", href: "/cyber-doc-upload" },
+    { label: "Manual evidence upload", href: "/ai-governance-evidence/cmmc-l2#manual-evidence" },
+    { label: "Manual POA&M entry", href: "/ai-governance-evidence/nuclear-compliance?tab=pilots" },
     { label: "Compliance evidence", href: "/ai-governance-evidence" },
     { label: "Governance chains", href: "/governance-chains" },
     { label: "Customer workspaces", href: "/sovereign-wl-composer" },

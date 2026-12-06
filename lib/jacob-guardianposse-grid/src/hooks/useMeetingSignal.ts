@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type SignalMessage =
-  | { type: "joined"; participantId: string; roomId: string; isInitiator: boolean; peers: string[]; admission?: "workspace-approved" }
+  | { type: "joined"; participantId: string; roomId: string; isInitiator: boolean; peers: string[]; admission?: "workspace-approved"; icePolicy: unknown }
   | { type: "peer-joined" | "peer-left"; participantId: string }
   | { type: "offer" | "answer"; fromId: string; sdp: RTCSessionDescriptionInit }
   | { type: "ice-candidate"; fromId: string; candidate: RTCIceCandidateInit }

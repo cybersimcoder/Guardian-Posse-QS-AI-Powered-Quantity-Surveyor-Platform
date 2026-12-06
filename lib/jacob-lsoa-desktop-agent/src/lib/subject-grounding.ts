@@ -1,6 +1,7 @@
 import pack from '../../../../desktop/lsoa-agent/regulations/regulation-pack.json';
 export { buildSubjectMessages, retrieveSubjectSources } from '../../../../desktop/lsoa-agent/src-main/subject-grounding';
 export type { SubjectSource } from '../../../../desktop/lsoa-agent/src-main/subject-grounding';
+export { assessmentCurriculumStatus, buildLevel1GapWorksheet, REQUIRED_ASSESSMENT_MODULES } from '../../../../desktop/lsoa-agent/src-main/assessment-curriculum';
 export const subjectPack = pack;
 
 async function hash(value: unknown) {

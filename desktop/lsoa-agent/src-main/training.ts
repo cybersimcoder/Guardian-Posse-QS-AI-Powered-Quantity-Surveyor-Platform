@@ -5,6 +5,7 @@ import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
+import { assessmentCurriculumStatus } from "./assessment-curriculum";
 type CorpusAccess = { validate: (raw: unknown) => Promise<{ train: string; valid: string; corpusSha256: string }>; workRoot: string };
 
 export type TrainingKind = "plan" | "model" | "corpus" | "approval" | "evaluation" | "key";
@@ -15,6 +16,7 @@ export type TrainingStatus = {
   message: string;
   progress: { iteration?: number; loss?: number };
   receiptPath?: string;
+  requiredAssessmentPack?: ReturnType<typeof assessmentCurriculumStatus>;
 };
 
 const emptySelected = (): Record<TrainingKind, string> => ({
@@ -120,7 +122,9 @@ export function validatePlan(raw: unknown): { plan: any; modelRef: string } {
   return { plan: p, modelRef: model.modelRef };
 }
 function setStatus(next: Partial<TrainingStatus>) { status = { ...status, ...next, selected: selectedLabels }; }
-export function getTrainingStatus(): TrainingStatus { return JSON.parse(JSON.stringify(status)); }
+export function getTrainingStatus(): TrainingStatus {
+  return JSON.parse(JSON.stringify({ ...status, requiredAssessmentPack: assessmentCurriculumStatus() }));
+}
 
 export async function selectTraining(kind: TrainingKind): Promise<TrainingStatus> {
   if (!["plan", "model", "corpus", "approval", "evaluation", "key"].includes(kind)) throw new Error("Invalid training input");

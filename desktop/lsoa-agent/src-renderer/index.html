@@ -206,6 +206,7 @@
         </div>
         <p class="panel-copy">Connect to your chosen HTTPS Guardian Hub to authenticate the plan before training. Select the exact human-approved local files it binds. The offline MLX job trains an adapter locally; it does not change the model used in chat. The signed receipt must be imported and reviewed in Guardian Hub, followed by a post-training evaluation, Ollama import check, rollback test and separate operator approval before any activation.</p>
         <ol class="training-steps">
+          <li id="training-assessment-pack">Required Jacob assessment pack: checking bundled CMMC Level 1 and deeper AI-governance preparation.</li>
           <li>Enroll this Mac's target signing key and create an <strong>offline LoRA preparation plan</strong> in Guardian Hub. Save the full preparation JSON from the Hub response.</li>
           <li>Choose the verified base-model asset, corpus folder containing <code>train.jsonl</code> and <code>valid.jsonl</code>, approval and passing pre-training evaluation metadata, and the enrolled Ed25519 key.</li>
           <li>Start the local job. Keep the app open. A completed job produces a candidate adapter and a receipt, not an approved model.</li>

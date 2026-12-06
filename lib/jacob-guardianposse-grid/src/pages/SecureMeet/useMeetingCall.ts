@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useMeetingSignal, type SignalMessage, type MeetingTicketProvider } from "../../hooks/useMeetingSignal";
 import { stopStream } from "./useMeetingMedia";
 import { newMeetingCode } from "./meetingFlow";
+import { iceRecovery, parseMeetingIcePolicy, type MeetingIcePolicy } from "./meetingIcePolicy";
+import { meetingConnectionEvidence } from "./meetingConnectionEvidence";
 
 export interface CallEvent { id: string; at: string; detail: string }
 export function useMeetingCall(room: string, stream: MediaStream | null, enabled: boolean, getTicket?: MeetingTicketProvider) {
@@ -13,6 +15,10 @@ export function useMeetingCall(room: string, stream: MediaStream | null, enabled
   const [sharePending, setSharePending] = useState(false);
   const [screen, setScreen] = useState<MediaStream | null>(null);
   const [events, setEvents] = useState<CallEvent[]>([]);
+  const policy = useRef<MeetingIcePolicy | null>(null);
+  const [iceProfile, setIceProfile] = useState<MeetingIcePolicy["profile"]>();
+  const [evidence, setEvidence] = useState<object[]>([]);
+  const [evidencePending, setEvidencePending] = useState(false);
   const pc = useRef<RTCPeerConnection | null>(null);
   const negotiationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const peer = useRef("");
@@ -56,17 +62,20 @@ export function useMeetingCall(room: string, stream: MediaStream | null, enabled
     sequence.current = sequence.current.then(async () => {
       if (alive.current && current === generation.current) await handle.current(msg);
     }).catch(() => {
-      if (alive.current && current === generation.current) { setError("Call negotiation failed. Return to preview and rejoin."); setStatus("Connection failed"); }
+      if (alive.current && current === generation.current) {
+        closePeer(); setError(`Call negotiation or network policy failed. ${iceRecovery(policy.current?.profile)}`); setStatus("Connection failed");
+      }
     });
   }, getTicket);
   const createPeer = () => {
     closePeer();
-    const instance = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+    const config = parseMeetingIcePolicy(policy.current);
+    const instance = new RTCPeerConnection({ iceServers: config.iceServers, iceTransportPolicy: config.iceTransportPolicy });
     pc.current = instance;
     negotiationTimer.current = setTimeout(() => {
       if (alive.current && pc.current === instance && instance.connectionState !== "connected") {
         closePeer(); setStatus("Peer connection timed out");
-        setError("The peer connection did not complete. Return to preview and rejoin. A qualified TURN relay may be required on this network.");
+        setError(`The peer connection did not complete. ${iceRecovery(policy.current?.profile)}`);
       }
     }, 30_000);
     const tracks = stream?.getTracks() ?? [];
@@ -95,15 +104,21 @@ export function useMeetingCall(room: string, stream: MediaStream | null, enabled
       }
       if (state === "failed" || state === "disconnected") {
         setStatus("Peer connection interrupted"); setRemote(null);
-        setError("Could not maintain the peer connection. Return to preview and rejoin. This deployment has STUN only; some networks require a qualified TURN relay.");
+        setError(`Could not maintain the peer connection. ${iceRecovery(policy.current?.profile)}`);
       }
     };
     return instance;
   };
   handle.current = async msg => {
-    if (msg.type === "error") { setError(msg.code === "ROOM_FULL" ? "This room already has two participants." : "The signaling server rejected this room."); return; }
+    if (msg.type === "error") {
+      setError(msg.code === "ROOM_FULL" ? "This room already has two participants." :
+        msg.code === "ICE_POLICY_UNAVAILABLE" ? "The Hub's ICE policy is not configured correctly. Ask the operator to check the approved relay settings, then return to preview and rejoin." :
+        "The signaling server rejected this room."); return;
+    }
     if (msg.type === "joined") {
+      policy.current = parseMeetingIcePolicy(msg.icePolicy); setIceProfile(policy.current.profile);
       setStatus(msg.peers.length ? "Waiting for peer negotiation" : "Waiting for another participant");
+      record(`Network policy: ${policy.current.profile}; not cross-network qualification`);
       record(getTicket ? "Workspace-approved signaling admission; not proof of media connectivity" : "Joined link-access signaling room; not proof of a connected call");
       peer.current = msg.peers[0] ?? ""; return;
     }
@@ -152,6 +167,27 @@ export function useMeetingCall(room: string, stream: MediaStream | null, enabled
   useEffect(() => {
     if (signal.error) { cleanup(); setStatus("Signaling disconnected"); }
   }, [signal.error, cleanup]);
+  const collectEvidence = async () => {
+    const instance = pc.current;
+    if (!instance || instance.connectionState !== "connected" || evidencePending) return;
+    setEvidencePending(true);
+    try {
+      const stats = await instance.getStats();
+      if (!alive.current || pc.current !== instance) return;
+      const snapshot = meetingConnectionEvidence(stats);
+      setEvidence(old => [...old, {
+        at: new Date().toISOString(), profile: policy.current?.profile,
+        connectionState: instance.connectionState,
+        iceConnectionState: instance.iceConnectionState,
+        iceGatheringState: instance.iceGatheringState, ...snapshot,
+      }].slice(-20));
+      record("Sanitized connection counters sampled; not proof of media content or separate networks");
+    } catch {
+      if (alive.current && pc.current === instance) setError("Connection statistics are unavailable in this browser. Retry or record this case as unqualified.");
+    } finally {
+      if (alive.current) setEvidencePending(false);
+    }
+  };
   const share = async () => {
     if (sharePending) return;
     if (sharing) { await stopSharing(); return; }
@@ -178,5 +214,6 @@ export function useMeetingCall(room: string, stream: MediaStream | null, enabled
     }
   };
   return { status, connected, remote, sharing, sharePending, screen, events, share,
+    iceProfile, evidence, evidencePending, collectEvidence,
     error: error || signal.error, signaling: signal.connected, admitted: signal.admitted, cleanup };
 }

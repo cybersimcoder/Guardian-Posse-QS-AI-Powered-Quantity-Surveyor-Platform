@@ -8,6 +8,7 @@ describe("two-person, link-access signaling (not participant authentication)", (
   let server: Server, wss: WebSocketServer, base: string;
   const sockets: WebSocket[] = [];
   beforeEach(async () => {
+    vi.stubEnv("MEETING_ICE_PROFILE", "local-only");
     server = createServer(); wss = attachMeetingSignalServer(server);
     server.listen(0, "127.0.0.1"); await once(server, "listening");
     base = `ws://127.0.0.1:${(server.address() as { port: number }).port}`;
@@ -16,6 +17,7 @@ describe("two-person, link-access signaling (not participant authentication)", (
     for (const ws of sockets.splice(0)) ws.terminate();
     await new Promise<void>(resolve => wss.close(() => resolve()));
     await new Promise<void>(resolve => server.close(() => resolve()));
+    vi.unstubAllEnvs();
   });
   async function connect(room = "test-room") {
     const ws = new WebSocket(`${base}/api/meet/signal/${room}`); sockets.push(ws);
@@ -31,6 +33,7 @@ describe("two-person, link-access signaling (not participant authentication)", (
   }
   it("admits exactly two peers, reports full rooms, and reports departure", async () => {
     const a = await connect(), joinedA = await a.next("joined");
+    expect(joinedA.icePolicy).toEqual({ profile: "local-only", iceServers: [], iceTransportPolicy: "all" });
     const b = await connect(), joinedB = await b.next("joined");
     expect(joinedB.peers).toEqual([joinedA.participantId]);
     expect((await a.next("peer-joined")).participantId).toBe(joinedB.participantId);
@@ -67,5 +70,14 @@ describe("two-person, link-access signaling (not participant authentication)", (
     const ws = new WebSocket(`${base}/api/meet/signal/bad?room=foo`); sockets.push(ws);
     const error = await new Promise<Error>(resolve => ws.on("error", resolve));
     expect(error.message).toContain("400");
+  });
+  it("fails a bad operator policy closed without admitting a participant or exposing settings", async () => {
+    vi.stubEnv("MEETING_ICE_PROFILE", "invalid-private-setting");
+    const a = await connect();
+    expect(await a.next("error")).toEqual({ type: "error", code: "ICE_POLICY_UNAVAILABLE" });
+    expect(a.inbox.some(m => m.type === "joined")).toBe(false);
+    vi.stubEnv("MEETING_ICE_PROFILE", "local-only");
+    const b = await connect();
+    expect((await b.next("joined")).peers).toEqual([]);
   });
 });

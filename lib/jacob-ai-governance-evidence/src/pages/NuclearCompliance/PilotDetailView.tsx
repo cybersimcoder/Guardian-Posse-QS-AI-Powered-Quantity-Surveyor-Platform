@@ -299,9 +299,9 @@ function PoamAction({ pilotId, applicabilityId }: { pilotId: number, applicabili
       <DialogContent>
         <DialogHeader><DialogTitle>Create POA&M Item</DialogTitle></DialogHeader>
         <div className="space-y-4 pt-4">
-          <Textarea placeholder="Description of remediation plan..." value={desc} onChange={e => setDesc(e.target.value)} />
-          <Input placeholder="Owner Actor ID (email)" value={owner} onChange={e => setOwner(e.target.value)} />
-          <Input placeholder="Due Date (YYYY-MM-DD)" value={date} onChange={e => setDate(e.target.value)} type="date" />
+          <label className="block text-sm">Remediation plan<Textarea placeholder="Description of remediation plan..." value={desc} onChange={e => setDesc(e.target.value)} /></label>
+          <label className="block text-sm">Remediation owner<Input placeholder="Owner Actor ID (email)" value={owner} onChange={e => setOwner(e.target.value)} /></label>
+          <label className="block text-sm">Due date<Input placeholder="Due Date (YYYY-MM-DD)" value={date} onChange={e => setDate(e.target.value)} type="date" /></label>
           <Button onClick={submit} disabled={m.isPending} className="w-full">Submit</Button>
         </div>
       </DialogContent>

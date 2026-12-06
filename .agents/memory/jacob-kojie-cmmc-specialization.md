@@ -3,6 +3,18 @@ name: Jacob and Kojie CMMC specialization
 description: Product-agent naming and the requested CCP-to-lead-assessor knowledge and teaching posture.
 ---
 
+The user wants Jacob specifically prepared to support a full gap assessment
+and evidence gathering, with a mandatory training pack alongside the CMMC
+Level 1 assessment materials and deeper AI-governance understanding.
+The user narrowed the initial Jacob-and-Jill request to focus on Jacob.
+
+**Why:** The user explicitly requested this specialization and mandatory pack.
+
+**How to apply:** Preserve working collection, manual evidence and POA&M
+entry. Use CMMC Level 1 as the baseline and keep Jill outside this scope.
+Keep approved learning material,
+evaluated assessment assistance and executed model training distinct.
+
 CMMC evidence collection is a priority within the installed Jacob desktop
 agent. The user wants the product message to emphasize a quick installation
 for cybersecurity and governance, referring to the Pentesting Pi, and a small

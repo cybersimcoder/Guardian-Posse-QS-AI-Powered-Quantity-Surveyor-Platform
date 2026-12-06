@@ -1,3 +1,4 @@
+import { EvidenceIntakeActions } from '@workspace/jacob-shell';
 import React, { useState, useEffect, useRef } from 'react';
 import RouteGuide from '@/components/RouteGuide';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -365,7 +366,7 @@ export default function Dashboard() {
     setPoamExporting(true);
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/otcomply/intelligence/poams`);
+      const res = await fetch(`${base}/api/otcomply/intelligence/poams`, { headers: apiHeaders(), credentials: 'include' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const payload = await res.json() as {
         open: Array<{
@@ -458,6 +459,7 @@ export default function Dashboard() {
               <p className="text-muted-foreground text-sm max-w-xl">
                 CMMC Level 2 evidence posture for a selected project and pilot. This is not certification; acceptance requires current, verified evidence and independent review.
               </p>
+              <EvidenceIntakeActions />
               {projectQuery.isError && <p role="alert" className="mt-2 text-xs text-amber-300">Authorized projects could not be loaded. <button className="underline" onClick={() => void projectQuery.refetch()}>Retry projects</button></p>}
               <Link href="/project-governance" data-testid="link-dashboard-project-governance" className="inline-flex items-center gap-1 mt-4 text-sm text-primary underline-offset-4 hover:underline">
                 Project &amp; file governance <ChevronRight className="w-3 h-3" />

@@ -725,9 +725,9 @@ export default function CmmcEvidence() {
       </div>
 
       {/* ── Primary Intake: Evidence Collection ───────────────────────────── */}
-      <div className="space-y-3">
+      <div id="manual-evidence" className="space-y-3 scroll-mt-20">
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">Evidence Intake & Ledger</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">Manual evidence upload &amp; ledger</h2>
           <Badge variant="outline" className="text-[10px] border-primary/30 bg-primary/10 text-primary">Cryptographic Receipt Bound</Badge>
         </div>
         <EvidenceCollectionCard onSummariesChange={handleSummariesChange} />

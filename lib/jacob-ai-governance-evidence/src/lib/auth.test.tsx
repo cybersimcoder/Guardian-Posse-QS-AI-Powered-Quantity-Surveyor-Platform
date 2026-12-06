@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiHeaders, getStoredToken } from './api';
-import { authRetryDelayMs, CLERK_EXCHANGE_TIMEOUT_MS, ClerkExchangeError, clerkExchangeFailureMessage, clerkProxyUrlForEnvironment, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken } from './auth';
+import { authRetryDelayMs, CLERK_EXCHANGE_TIMEOUT_MS, ClerkExchangeError, clerkExchangeFailureMessage, clerkProxyUrlForEnvironment, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken, clearToken } from './auth';
 
 afterEach(() => {
   localStorage.clear();
@@ -41,16 +41,20 @@ describe('API auth session', () => {
     expect(clerkProxyUrlForEnvironment(false, undefined)).toBeUndefined();
   });
 
-  it('stores one canonical token key and attaches it to API requests', () => {
-    localStorage.setItem('gp_token', 'legacy-api-token');
-    expect(getStoredToken()).toBe('legacy-api-token');
-    expect(localStorage.getItem('gp_session_token')).toBe('legacy-api-token');
-    expect(localStorage.getItem('gp_token')).toBeNull();
+  it('never imports, overwrites or deletes the host session when evidence mounts or signs out', () => {
+    localStorage.setItem('gp_token', 'host-api-token');
+    expect(getStoredToken()).toBeNull();
+    expect(localStorage.getItem('gp_session_token')).toBeNull();
+    expect(localStorage.getItem('gp_token')).toBe('host-api-token');
 
     setToken('verified-api-token');
     expect(apiHeaders().Authorization).toBe('Bearer verified-api-token');
     expect(localStorage.getItem('gp_session_token')).toBe('verified-api-token');
-    expect(localStorage.getItem('gp_token')).toBeNull();
+    expect(localStorage.getItem('gp_token')).toBe('host-api-token');
+    clearToken({ requestClerkSignOut: false });
+    expect(getStoredToken()).toBeNull();
+    expect(apiHeaders().Authorization).toBeUndefined();
+    expect(localStorage.getItem('gp_token')).toBe('host-api-token');
   });
 
   it('exchanges only the verified browser session cookie without client identity fields', async () => {

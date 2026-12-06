@@ -7,7 +7,6 @@
 import { observeHandoff } from './sessionHandoffDiagnostics';
 
 const KEY = 'gp_session_token';
-const LEGACY_KEY = 'gp_token';
 
 export function hasClerkProviderConfig(publishableKey?: string | null): boolean {
   return Boolean(publishableKey?.trim());
@@ -85,23 +84,16 @@ export function authRetryDelayMs(
 
 export function getToken(): string | null {
   try {
-    const token = localStorage.getItem(KEY);
-    if (token) return token;
-    // Upgrade the legacy API-client key in place. This is only a token-key
-    // migration; it does not infer or link an identity between auth systems.
-    const legacyToken = localStorage.getItem(LEGACY_KEY);
-    if (legacyToken) {
-      localStorage.setItem(KEY, legacyToken);
-      localStorage.removeItem(LEGACY_KEY);
-    }
-    return legacyToken;
+    // gp_token belongs to the Jacob host. Importing or deleting it here
+    // breaks the host's verified-session binding when switching tools.
+    // Evidence establishes its own verified exchange; legacy users sign in again.
+    return localStorage.getItem(KEY);
   } catch { return null; }
 }
 
 export function setToken(token: string): void {
   try {
     localStorage.setItem(KEY, token);
-    localStorage.removeItem(LEGACY_KEY);
     window.dispatchEvent(new CustomEvent('gp-auth-changed'));
   } catch {
     // Surface blocked storage to the caller so sign-in can't appear successful
@@ -113,7 +105,6 @@ export function setToken(token: string): void {
 export function clearToken(options: { requestClerkSignOut?: boolean } = {}): void {
   try {
     localStorage.removeItem(KEY);
-    localStorage.removeItem(LEGACY_KEY);
     observeHandoff('session-cleared');
     window.dispatchEvent(new CustomEvent('gp-auth-changed'));
     if (options.requestClerkSignOut !== false) {

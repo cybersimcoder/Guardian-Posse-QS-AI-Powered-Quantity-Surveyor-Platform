@@ -13,6 +13,7 @@ import { OwnedChains } from "@/components/audit-evidence/OwnedChains";
 import { ClockEvidence } from "@/components/audit-evidence/ClockEvidence";
 import { RadiologicalDemo } from "@/components/audit-evidence/RadiologicalDemo";
 import { NativeHubLogs } from "@/components/audit-evidence/NativeHubLogs";
+import { EvidenceIntakeActions } from "@workspace/jacob-shell";
 
 const STORAGE_LABEL: Record<string, string> = { "hub-local": "Native Hub disk", "hosted-private": "Hosted private App Storage" };
 const STATUS_STYLE: Record<string, string> = {
@@ -122,6 +123,7 @@ function AuditEvidenceReady({ identity }: { identity: string }) {
         </div>
         <a href="/ai-governance-evidence/packages" className={btn} data-testid="link-evidence-packages"><Package className="h-3.5 w-3.5" /> Canonical Evidence Packages <ExternalLink className="h-3 w-3" /></a>
       </header>
+      <EvidenceIntakeActions />
 
       <RadiologicalDemo key={`rad-${identity}`} identity={identity} />
       <NativeHubLogs key={`native-${identity}`} identity={identity} />

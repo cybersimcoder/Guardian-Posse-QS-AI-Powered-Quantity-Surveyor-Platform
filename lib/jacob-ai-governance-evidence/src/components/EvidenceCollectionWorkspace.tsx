@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { EvidenceIntakeActions } from "@workspace/jacob-shell";
 import { Link, useLocation, useSearch } from "wouter";
 import { ArrowRight, ClipboardCheck, Database, FolderOpen, LockKeyhole, Network } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -59,6 +60,7 @@ export default function EvidenceCollectionWorkspace({ intake, documents, custody
         Collected is not verified. Verified is not accepted. Accepted evidence is not execution authority.
       </p>
       <RouteGuide path="/evidence-collection-center" />
+      <EvidenceIntakeActions />
       <Tabs value={section} onValueChange={change}>
         <TabsList aria-label="Evidence collection workflows" className="grid h-auto w-full grid-cols-2 gap-1.5 border border-border bg-card p-1.5 lg:grid-cols-4">
           {sections.map(({ value, label, icon: Icon }) => (

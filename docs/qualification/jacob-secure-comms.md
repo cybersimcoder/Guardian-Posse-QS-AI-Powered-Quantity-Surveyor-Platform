@@ -151,10 +151,55 @@ returned to Secure Comms and ended all synthetic tracks at both sizes.
 - Both browser peers ran on the same host with synthetic media. This does not
   qualify real devices, Safari/Firefox, native desktop webviews or separate
   networks/firewalls.
-- ICE configuration is STUN-only. A qualified, explicitly approved TURN service
-  and a cross-network/browser matrix are needed before promising reliability
-  across restrictive networks.
+- The original same-host pass used STUN-only configuration. Current source
+  defaults to local-only ICE (no discovery/relay provider) and supports explicitly
+  configured self-hosted TURN with relay-only routing. No TURN instance is
+  installed or qualified by these source changes. Follow the
+  [network qualification procedure](jacob-secure-meet-networks.md) before
+  promising reliability across restrictive networks.
 - Private/tenant-bound calls need independently verified participant admission
   and revocable invitations. Guest room links do not supply this authority.
 - No real emails, recordings, private captures, CUI transfers, native
   installations or signing operations were performed in this work.
+
+## Cross-network preparation (not physical-network acceptance)
+
+The operator approved the **self-hosted TURN approach** and identified **Pi2
+and the MacBook Pro Hub** as the initial test equipment. The operator selected
+a **separate owned relay host** and reported that **separate Internet
+connections are available**, then described **a fresh VM on the Mac** when
+asked for the host details. The VM is the proposed isolated relay guest; its
+OS was subsequently confirmed as macOS; its version, network mode and access
+remain unknown. Neither the actual relay nor the independent
+network paths have been inspected or tested. This does not authorize
+changing Pi2's role, opening firewall ports, installing services, provisioning
+credentials, spending money or capturing real devices/screens.
+
+The signaling `joined` message now carries a server-owned ICE policy. Old or
+invalid policies fail closed without creating a peer connection. Local-only and
+on-prem profiles have empty ICE-server lists even if stale relay settings exist.
+Self-hosted TURN requires explicit URLs, a change approval reference and a
+server-only secret; it issues participant-specific 15-minute coturn credentials
+and forces relay routing. There is no public STUN or fallback relay.
+
+Browser connection samples are user-requested, bounded, unsigned projections of
+selected candidate **types/transports** and media counters. Exports omit room
+codes, raw stats, SDP, addresses, ports, provider URLs, ICE credentials, track
+identifiers and recordings. A sample proves neither separate networks nor audible
+audio/visible screen content. The network procedure records those observations
+separately; absent evidence remains unqualified.
+
+The focused source-only network-policy regression run passed **54 tests in
+eight files**: 24 API tests and 30 frontend/controller tests. It covered default
+provider isolation, invalid/expired policy rejection, short-lived synthetic
+coturn credential derivation, signaling/voice coexistence, policy delivery,
+relay recovery, timeout behavior, privacy-safe statistics, room disclosures
+and removal of room codes/links from exports. Existing synthetic screen-track
+cleanup and capture-denial cases remained in this run.
+Shared-library declaration compilation and the Grid frontend/API TypeScript
+checks also passed, as did the whitespace check.
+
+These were unit/component and local signaling tests, not a new browser test
+or a physical Pi2/Mac call. The served preview and API returned HTTP 200 after
+restart; the screenshot reached the sign-in boundary, not the signed-in room.
+No physical-network matrix row may be marked passed from these results.

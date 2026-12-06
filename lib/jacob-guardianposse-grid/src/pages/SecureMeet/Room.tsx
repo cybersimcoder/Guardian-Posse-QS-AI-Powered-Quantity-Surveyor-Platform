@@ -7,6 +7,7 @@ import { useMeetingCall } from "./useMeetingCall";
 import { isPrivateMeeting } from "./privateMeetingApi";
 import { CloudMeetingBoundary, PrivateMeetingAccess } from "./PrivateMeetingControls";
 import type { MeetingTicketProvider } from "../../hooks/useMeetingSignal";
+import { icePolicyDescription } from "./meetingIcePolicy";
 
 export default function SecureMeetRoom() {
   const { roomId = "" } = useParams<{ roomId: string }>();
@@ -43,8 +44,9 @@ function RoomBody({ getTicket, revoke, canRevoke = false }: { getTicket?: Meetin
     catch { setCopyStatus("Clipboard unavailable. Select and copy the room link below."); }
   }
   function downloadEvents() {
-    const blob = new Blob([JSON.stringify({ kind: "unsigned-browser-observations", roomId,
-      identityVerified: false, cuiAllowed: false, events: call.events }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ kind: "unsigned-browser-observations",
+      identityVerified: false, cuiAllowed: false, crossNetworkQualified: false,
+      events: call.events, connectionSamples: call.evidence }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url; a.download = "jacob-browser-meeting-events.json"; a.click(); URL.revokeObjectURL(url);
   }
@@ -58,7 +60,7 @@ function RoomBody({ getTicket, revoke, canRevoke = false }: { getTicket?: Meetin
         <h1>Meeting room</h1>
         {getTicket && <p role="status">Identity admission: {accessEnded ? "ended" : call.admitted ? "workspace-approved" : "pending"}. Media connectivity: {call.connected ? "connected" : "not connected"}.</p>}
         {accessEnded && <p role="alert" className="jm-error">{accessEnded}</p>}
-        <p className={!supported || media.error || call.error ? "jm-error" : call.connected ? "jm-status" : "jm-status jm-waiting"} role="status">{accessEnded ? "Private access ended; media stopped" : !supported ? "This browser does not support WebRTC calling." :
+        <p className={!supported || media.error || call.error ? "jm-error" : call.connected ? "jm-status" : "jm-status jm-waiting"} role="status">{accessEnded ? "Private access ended; media stopped" : !supported ? "This browser does not support WebRTC calling. Open a current Chrome, Firefox or Safari browser; this browser remains unqualified." :
           !media.ready ? "Preparing selected devices" : call.status}</p>
         <div className="jm-call-layout">
           <section className="jm-video-area" aria-label="Meeting video">
@@ -95,7 +97,7 @@ function RoomBody({ getTicket, revoke, canRevoke = false }: { getTicket?: Meetin
               ? "Private room: two explicitly approved active workspace accounts. Admission is separate from media connectivity. No CUI."
               : "Guest mode: two-person, link-access room. Identity is not verified. No CUI."} Media uses the browser WebRTC stack; PQC media protection and signed governance receipts are not established.</p>
             {canRevoke && <button className="jm-button jm-danger" disabled={!!accessEnded} onClick={() => void revoke?.()}>End private access for everyone</button>}
-            <p className="jm-muted">STUN discovery is configured. There is no qualified TURN relay here; calls between some networks may fail. Screen sharing requires a connected peer, a selected camera track and browser support.</p>
+            <p className="jm-muted">{icePolicyDescription(call.iceProfile)} Screen sharing requires a connected peer, a selected camera track and browser support.</p>
             <button className="jm-button" onClick={() => exit(true)}>Change devices or reconnect</button>
           </aside>
         </div>
@@ -109,7 +111,10 @@ function RoomBody({ getTicket, revoke, canRevoke = false }: { getTicket?: Meetin
         <section className="jm-panel">
           <button className="jm-button" aria-expanded={showEvents} onClick={() => setShowEvents(!showEvents)}>Browser session events ({call.events.length})</button>
           {showEvents && <div className="jm-events">
-            <p className="jm-muted">Observed in this browser, unsigned and temporary. No media content, transcript, remote identity proof or server audit receipt is collected. This list is lost on reload.</p>
+            <p className="jm-muted">Observed in this browser, unsigned and temporary. No media content, transcript, addresses, SDP, relay credentials, room link, remote identity proof or server audit receipt is exported. This list is lost on reload.</p>
+            <button className="jm-button" disabled={!call.connected || call.evidencePending}
+              onClick={() => void call.collectEvidence()}>{call.evidencePending ? "Checking connection…" : "Check connection evidence"}</button>
+            <p className="jm-muted">{call.evidence.length} sanitized connection samples. Take two samples several seconds apart on each device. Counters alone do not prove audible audio, visible media or separate networks.</p>
             <button className="jm-button" onClick={downloadEvents}>Download browser events</button>
             <ol>{call.events.map(e => <li key={e.id}><time>{new Date(e.at).toLocaleTimeString()}</time> — {e.detail}</li>)}</ol>
           </div>}

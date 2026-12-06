@@ -2,9 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'wouter';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { 
-  Activity, ShieldAlert, ShieldCheck, Terminal, Cpu, HardDrive, Server, 
+  Activity, ShieldAlert, ShieldCheck, Terminal, Cpu, HardDrive, Server,
   Settings2, Zap, Play, XSquare, CheckSquare, Shield, AlertTriangle, ArrowLeft,
-  Loader2
+  Loader2,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,10 @@ import { buildSubjectMessages, retrieveSubjectSources, subjectPack, verifySubjec
 import { JacobCharacter } from '../../../../lib/brand-tokens/src/JacobCharacter';
 import { modelDisplayName } from '../../../../desktop/lsoa-agent/src-main/model-display';
 import { useJacobCloudAssistant } from '@workspace/jacob-shell';
+
+import AssessmentTrainingPack from "@/components/AssessmentTrainingPack";
+
+  Loader2
 
 const getApiUrl = (path: string) => {
   // Shared API is registered at /api in both preview and production.
@@ -395,6 +399,7 @@ export default function Console() {
         </div>
       </header>
 
+      <AssessmentTrainingPack />
       {/* Main Grid Layout */}
       <main className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 z-10 relative">
         

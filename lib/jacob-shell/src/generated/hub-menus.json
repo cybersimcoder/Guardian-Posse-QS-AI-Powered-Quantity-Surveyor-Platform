@@ -276,6 +276,18 @@
         "href": "/evidence-collection-center"
       },
       {
+        "label": "CyberDocs Upload",
+        "href": "/cyber-doc-upload"
+      },
+      {
+        "label": "Manual Evidence Upload",
+        "href": "/ai-governance-evidence/cmmc-l2#manual-evidence"
+      },
+      {
+        "label": "Manual POA&M Entry",
+        "href": "/ai-governance-evidence/nuclear-compliance?tab=pilots"
+      },
+      {
         "label": "Hub Logs",
         "href": "/log-agg?view=native"
       },

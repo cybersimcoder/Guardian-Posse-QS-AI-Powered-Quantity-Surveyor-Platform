@@ -623,6 +623,10 @@ let trainingActionError = "";
 async function refreshTraining() {
   try {
     const status = await lsoaAgent.getTrainingStatus();
+    const assessmentPack = status.requiredAssessmentPack;
+    $("training-assessment-pack").textContent = assessmentPack
+      ? `Required assessment pack ${assessmentPack.version}: ${assessmentPack.safeguards} Level 1 safeguards, ${assessmentPack.nistMappings} NIST mappings, ${assessmentPack.objectives} objective statements; ${assessmentPack.modules.length} lessons including deeper AI governance. Preparation only. Still required: ${assessmentPack.blockers.join("; ")}. No Level 1 assessment POA&Ms.`
+      : "Required assessment pack unavailable. Assessment specialization is not qualified; other tools are unchanged.";
     for (const kind of ["plan", "model", "corpus", "approval", "evaluation", "key"]) {
       $(`training-${kind}`).textContent = status.selected?.[kind] || "Not selected";
     }

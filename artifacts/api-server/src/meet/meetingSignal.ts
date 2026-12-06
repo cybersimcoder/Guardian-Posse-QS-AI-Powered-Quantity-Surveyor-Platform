@@ -8,6 +8,7 @@ import type { Server } from "node:http";
 import { randomUUID } from "node:crypto";
 import { registerWebSocketUpgrade, webSocketUpgradePath } from "../lib/websocketUpgradeRouter.js";
 import { isPrivateMeeting, privateMeetings, type PrivateMeetings } from "./privateMeeting.js";
+import { meetingIcePolicy } from "./meetingIcePolicy.js";
 
 type Peer = { id: string; ws: WebSocket; alive: boolean; actor?: string };
 export function attachMeetingSignalServer(server: Server, admission: PrivateMeetings = privateMeetings): WebSocketServer {
@@ -45,11 +46,17 @@ export function attachMeetingSignalServer(server: Server, admission: PrivateMeet
       send(ws, { type: "error", code: room ? "ROOM_FULL" : "ROOM_LIMIT" });
       ws.close(1008, "Room unavailable"); return;
     }
-    if (!room) { room = new Map(); rooms.set(roomId, room); }
     const participant: Peer = { id: randomUUID(), ws, alive: true, actor };
+    let icePolicy;
+    try { icePolicy = meetingIcePolicy(participant.id); }
+    catch {
+      send(ws, { type: "error", code: "ICE_POLICY_UNAVAILABLE" });
+      ws.close(1008, "Meeting configuration unavailable"); return;
+    }
+    if (!room) { room = new Map(); rooms.set(roomId, room); }
     const peers = [...room.keys()];
     room.set(participant.id, participant);
-    send(ws, { type: "joined", participantId: participant.id, roomId, isInitiator: peers.length === 0, peers,
+    send(ws, { type: "joined", participantId: participant.id, roomId, isInitiator: peers.length === 0, peers, icePolicy,
       ...(actor ? { admission: "workspace-approved" } : {}) });
     for (const p of room.values()) if (p !== participant) send(p.ws, { type: "peer-joined", participantId: participant.id });
     ws.on("pong", () => { participant.alive = true; });

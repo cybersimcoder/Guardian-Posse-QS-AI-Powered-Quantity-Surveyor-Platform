@@ -25,7 +25,7 @@ export default function RouteGuide({ path, className = '' }: { path: string; cla
       </dl>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
         <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-          {meta.access === 'public' ? 'Public page' : meta.access === 'admin' ? 'Administrator only' : 'Sign-in required'}
+          {meta.access === 'public' ? 'Public page' : meta.access === 'admin' ? 'Access policy: administrators' : 'Access policy: authenticated users'}
         </span>
         <Link href={meta.next.href} data-testid={`link-guide-next-${meta.next.href.replace(/[^a-z0-9]+/gi, '-')}`}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline underline-offset-4">
