@@ -81,6 +81,11 @@ jobs:
           [System.IO.File]::WriteAllBytes((Join-Path (Get-Location) 'assets/icon.ico'), $out.ToArray())
           $src.Dispose(); $bmp.Dispose()
           if ((Get-Item 'assets/icon.ico').Length -lt 1000) { throw 'icon.ico was not generated.' }
+      - name: Show the shared asset link
+        shell: pwsh
+        run: |
+          Get-Item 'artifacts/guardian-qs/public/kojie-tools' | Format-List FullName, LinkType, Target
+          node -e "try{console.log('readlink:',require('fs').readlinkSync('artifacts/guardian-qs/public/kojie-tools'))}catch(e){console.log('readlink failed:',e.message)}"
       - name: Pre-build the Guardian QS web app (no dev server on the user's PC)
         shell: pwsh
         env:
