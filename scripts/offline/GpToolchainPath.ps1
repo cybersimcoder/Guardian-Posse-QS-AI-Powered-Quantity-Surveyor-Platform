@@ -105,9 +105,23 @@ function Start-GpPostgres {
         & (Join-Path $bin "initdb.exe") -D $data -U $env:USERNAME -A trust -E UTF8 --locale=C | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "initdb failed (exit $LASTEXITCODE)." }
     }
-    & (Join-Path $bin "pg_isready.exe") -h localhost -p 5432 | Out-Null
+    $ready = Join-Path $bin "pg_isready.exe"
+    & $ready -h localhost -p 5432 | Out-Null
     if ($LASTEXITCODE -eq 0) { return }
+    # A server left over from a killed run (or a stale lock file) would block a new start.
+    $root = (Get-GpPgRoot)
+    Get-Process -Name postgres -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 2
+    $pidFile = Join-Path $data "postmaster.pid"
+    if (Test-Path -LiteralPath $pidFile) { Remove-Item -LiteralPath $pidFile -Force -ErrorAction SilentlyContinue }
     $log = Join-Path (Split-Path -Parent $data) "postgres.log"
-    & (Join-Path $bin "pg_ctl.exe") start -D $data -l $log -w -t 60 -o "-p 5432 -c listen_addresses=localhost" | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "PostgreSQL did not start; see $log" }
+    # Started directly (not through pg_ctl): a pipeline waiting on pg_ctl never returns
+    # because the server inherits its output handle.
+    Start-Process -FilePath (Join-Path $bin "postgres.exe") -ArgumentList @("-D", "`"$data`"", "-p", "5432", "-c", "listen_addresses=localhost") -WindowStyle Hidden -RedirectStandardError $log | Out-Null
+    for ($i = 1; $i -le 30; $i++) {
+        Start-Sleep -Seconds 1
+        & $ready -h localhost -p 5432 | Out-Null
+        if ($LASTEXITCODE -eq 0) { return }
+    }
+    throw "PostgreSQL did not start within 30 seconds; see $log"
 }
