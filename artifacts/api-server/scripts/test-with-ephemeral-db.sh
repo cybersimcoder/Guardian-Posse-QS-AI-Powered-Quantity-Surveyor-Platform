@@ -99,4 +99,5 @@ echo "[ephemeral-db] running test suite"
 # Imported route bootstraps and schema-mutating fixtures share this disposable
 # database. Run files sequentially; PostgreSQL CREATE TABLE IF NOT EXISTS alone
 # does not serialize concurrent creation of its underlying catalogue types.
-( cd "$API_DIR" && pnpm exec vitest run --maxWorkers=1 --no-file-parallelism "$@" )
+( cd "$API_DIR" && pnpm exec vitest run --maxWorkers=1 --no-file-parallelism \
+  --reporter=default --reporter="$API_DIR/scripts/release-progress-reporter.mjs" "$@" )

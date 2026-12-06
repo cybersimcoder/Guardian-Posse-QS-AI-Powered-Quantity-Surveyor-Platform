@@ -17,6 +17,8 @@ import { assertGovernorTestDatabase, governorTestPreflight } from "../../../scri
 import { applicationLifecycle } from "../../lib/applicationLifecycle.js";
 
 const enabled = process.env.EPHEMERAL_DATABASE_TESTS === "1";
+// Synchronous children block Vitest's timer; enforce the deadline in Node too.
+const commandDeadline = { timeout: 15_000, killSignal: "SIGKILL" as const };
 const qualification = process.env.COMPRESSION_DATABASE_QUALIFICATION;
 if (qualification && !["nc2", "video"].includes(qualification)) throw new Error("Unknown compression qualification profile");
 const owner = randomUUID();
@@ -130,7 +132,7 @@ it.skipIf(!enabled)("authenticates jobs, restores exact data, handles retries, c
   const nc2 = Buffer.from(await (await send(`${api}/${job.id}/download/output`)).arrayBuffer());
   await writeFile(join(dir, "nc2f-v1-decode.cjs"), decoder);
   await writeFile(join(dir, "packed.nc2"), nc2);
-  execFileSync(process.execPath, [join(dir, "nc2f-v1-decode.cjs"), join(dir, "packed.nc2"), join(dir, "restored.bin")]);
+  execFileSync(process.execPath, [join(dir, "nc2f-v1-decode.cjs"), join(dir, "packed.nc2"), join(dir, "restored.bin")], commandDeadline);
   expect(await readFile(join(dir, "restored.bin"))).toEqual(input);
   expect((await json("", {})).jobs.some((j: { id: string }) => j.id === job.id)).toBe(true);
   await json(`/${job.id}`, { method: "DELETE" });
@@ -157,7 +159,7 @@ it.skipIf(!enabled)("runs both video modes through authorized upload, worker, re
   }
   execFileSync("ffmpeg", ["-nostdin", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=96x64:rate=10",
     "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=16000", "-t", "1", "-c:v", "ffv1", "-pix_fmt", "yuv420p", "-threads", "1",
-    "-c:a", "pcm_s16le", "-metadata", "title=Generated qualification sample", join(dir, "source.mkv")]);
+    "-c:a", "pcm_s16le", "-metadata", "title=Generated qualification sample", join(dir, "source.mkv")], commandDeadline);
   const input = await readFile(join(dir, "source.mkv"));
   for (const [mode, crf, encoder] of [["video-lossless", undefined, "ffv1"], ["video-lossy", 20, "h264"]] as const) {
     const { id } = await json("", upload(input, mode, randomUUID(), crf), 202);
@@ -167,7 +169,7 @@ it.skipIf(!enabled)("runs both video modes through authorized upload, worker, re
     expect(output.status).toBe(200);
     const path = join(dir, `${mode}.mkv`);
     await writeFile(path, Buffer.from(await output.arrayBuffer()));
-    expect(execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", path], { encoding: "utf8" }).trim()).toBe(encoder);
+    expect(execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", path], { ...commandDeadline, encoding: "utf8" }).trim()).toBe(encoder);
     expect(await readFile(join(dir, "source.mkv"))).toEqual(input);
     console.info(mode, { inputBytes: input.length, outputBytes: final.receipt.result.outputBytes,
       netSavingsBytes: final.receipt.result.netSavingsBytes, encodeMs: final.receipt.result.encodeMs,
@@ -235,7 +237,7 @@ it.skipIf(!enabled || process.env.COMPRESSION_SYNTHETIC_BENCHMARK !== "1")("meas
   if (!reportPath) throw new Error("Set COMPRESSION_SYNTHETIC_REPORT to a new private results file.");
   const caps = await mediaCapability();
   expect(caps).toMatchObject({ ffv1: true, x264: true });
-  const runFfmpeg = (args: string[]): Buffer => execFileSync("ffmpeg", args);
+  const runFfmpeg = (args: string[]): Buffer => execFileSync("ffmpeg", args, commandDeadline);
   const makeClip = async (name: string, filter: string, seconds: string, audio = false) => {
     const path = join(dir, `${name}.mkv`);
     runFfmpeg(["-nostdin", "-v", "error", "-filter_threads", "1", "-f", "lavfi", "-i", filter,
@@ -289,7 +291,7 @@ it.skipIf(!enabled || process.env.COMPRESSION_SYNTHETIC_BENCHMARK !== "1")("meas
         const standalone = join(dir, "benchmark-decoder.cjs");
         await writeFile(packed, output);
         await writeFile(standalone, decoder);
-        execFileSync(process.execPath, [standalone, packed, restored]);
+        execFileSync(process.execPath, [standalone, packed, restored], commandDeadline);
         expect((await readFile(restored)).equals(input)).toBe(true);
         await rm(restored);
         const gzip = gzipSync(input, { level: 6 });

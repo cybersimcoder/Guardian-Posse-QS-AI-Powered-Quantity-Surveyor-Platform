@@ -179,8 +179,11 @@ describe.runIf(enabled)("durable API journal in a verified disposable PostgreSQL
   });
   it("replays committed journal bytes from a genuinely fresh CLI process", async () => {
     const input = fixture(); await retainApiOperation(input);
-    const { stdout } = await promisify(execFile)("pnpm", ["exec", "tsx", "scripts/replay-api-operation-audit.ts", "--limit", "2"], {
-      cwd: process.cwd(), env: { ...process.env, PGOPTIONS: `-c search_path=${isolated.schema}` }, timeout: 45000,
+    // Launch the actual CLI directly, not a package-manager parent that can
+    // exit while a descendant retains the captured output pipes.
+    const { stdout } = await promisify(execFile)(process.execPath, ["--import", "tsx", "scripts/replay-api-operation-audit.ts", "--limit", "2"], {
+      cwd: process.cwd(), env: { ...process.env, PGOPTIONS: `-c search_path=${isolated.schema}` },
+      timeout: 45_000, killSignal: "SIGKILL", signal: AbortSignal.timeout(45_000),
     });
     expect(JSON.parse(stdout.trim().split("\n").at(-1)!)).toMatchObject({ delivered: 1, failed: 0, unfinished: 0 });
     expect(await deliverApiOperation(input.requestId)).toBe(false);
