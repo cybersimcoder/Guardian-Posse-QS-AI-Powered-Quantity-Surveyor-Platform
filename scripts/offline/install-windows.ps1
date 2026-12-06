@@ -293,6 +293,10 @@ if (-not $pgInstalled) {
     $pgUserScoped = $true
     Write-Ok "PostgreSQL ready ($(psql --version))"
 } else {
+    if (Test-Path -LiteralPath (Join-Path (Get-GpPgData) "PG_VERSION")) {
+        try { Start-GpPostgres } catch { Abort "PostgreSQL could not be started: $($_.Exception.Message)" }
+        $pgUserScoped = $true
+    }
     Write-Ok "PostgreSQL already installed ($(psql --version))"
 }
 
