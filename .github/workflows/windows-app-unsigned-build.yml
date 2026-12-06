@@ -39,6 +39,7 @@ jobs:
         env:
           VITE_GP_AUTH_MODE: local
           VITE_GP_LOCAL_OPERATOR_ACCESS: disabled
+          NODE_OPTIONS: --max-old-space-size=8192
         run: pnpm --filter "@workspace/guardian-qs" run build
       - uses: actions/upload-artifact@v4
         with:
