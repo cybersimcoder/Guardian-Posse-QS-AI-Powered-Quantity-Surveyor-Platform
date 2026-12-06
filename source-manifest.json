@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "f1e9ad2ddd118f4153da66ff1fb81252fe5a1daf",
+  "workspaceCommit": "ed6fffbefdfd6cd78a68c665b1eeaa36b6838926",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "6164029c93d52fcce52d187d9589771c4c3c4e8d4ca558a8821e98034ab9b0a9",
+  "inventorySha256": "ba35046e3d09fcf97f00b9c00e4ce7a79054b4402f34742926cab1b5eaa32df3",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -24581,8 +24581,8 @@
     {
       "path": "artifacts/guardian-qs/vite.config.ts",
       "mode": "100644",
-      "bytes": 5370,
-      "sha256": "ed6b384eb8250dbf6da7ceceaeb1dd0d63c93c5cb8a4950f2db1010177a71325"
+      "bytes": 5362,
+      "sha256": "22e718737c0bc7f1c8f203da07b42da52dbc58571c562abb14f7982c7622fab2"
     },
     {
       "path": "artifacts/guardian-qs/vite.customer.config.ts",

@@ -84,7 +84,7 @@ export default defineConfig({
         find: /^@\/(.*)$/,
         replacement: "$1",
         customResolver(source, importer) {
-          const target = importer && importer.includes(`${path.sep}artifacts${path.sep}kojie-tools${path.sep}`)
+          const target = importer && importer.replaceAll("\\", "/").includes("/artifacts/kojie-tools/")
             ? path.resolve(import.meta.dirname, "..", "kojie-tools", "src", source)
             : path.resolve(import.meta.dirname, "src", source);
           return this.resolve(target, importer, { skipSelf: true }).then(
