@@ -8,14 +8,43 @@ transfer the workspace's full unified application.
 ## Authorized scope
 
 The operator authorized a dedicated review branch and PR against the canonical
-repository. That permission excludes merging, changing GitHub protections,
-configuring signing hosts, signing and publication. No environment, source pin,
-input/tool variable, secret, Azure resource, role or working installation has
-been changed.
+repository, followed by the protection setup described below. That setup was
+rejected; only its newly created, verified-empty unprotected environment was
+removed. No lasting signing-environment change resulted. Merging, configuring
+signing hosts, signing and publication remain outside that approval. No source
+pin, input/tool variable, secret, Azure resource, role or working installation
+has been changed.
 
 Canonical repository:
 `cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`,
 branch `master`. Do not substitute the production repository.
+
+### Conditional transfer and current dependency prerequisite
+
+The operator conditionally authorized moving the original private repository to
+`moonshot-repos` only after actual Enterprise eligibility is verified and the
+full reconciled source is qualified and reviewed. Preserve history and private
+visibility. The latest organization read still reports Free, and the required
+signing/reader environments are absent. No transfer, plan purchase, App grant,
+credential provisioning, signing or publication was performed. Current
+repository identity and historical/recovery pins remain unchanged.
+
+This prerequisite adds only dependency fixes and synthetic compatibility tests,
+not the full unified Jacob application. DOMPurify is pinned to mature patched
+3.5.1 for `GHSA-hrxw-jjj6-2g2j`; tar is pinned to the workspace's exact 8.0.4
+for `GHSA-9239-v992-p74f`, within the repository's existing Node 22 contract.
+The isolated candidate was installed from its own frozen lock with scripts
+disabled, rather than borrowing the workspace's dependency graph.
+
+`pnpm run test:release-dependency-security` passed 10 cases: both actual DOMPurify
+consumer resolutions, inert nested-form reparsing, safe markup/script removal,
+and gzip create/list/extract roundtrips through both packager versions and their
+native-dependency builders. The 108 admission/reader regressions passed.
+`pnpm run security:audit` passed with zero high/critical advisories and no new
+waiver or baseline rewrite. These are dependency and refusal checks, not a
+compiled manual, native build, complete source qualification or protected
+source admission. Full application reconciliation and all live authority gates
+remain outstanding; do not merge or dispatch based on these passes.
 
 ## Read-only observations
 

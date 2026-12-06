@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "b250add740142e6f52f0617aa06faaf4b8cfa58e",
+  "workspaceCommit": "0cad85d4fe2c4f0fdd1a664a1eade42cc72fa202",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "206437883c2b1c9919804135114a77e3f4f210084d65aab8c33ad0d70eefb352",
+  "inventorySha256": "484a49901e37449ee770efe9a402e00df3134e897183e087798c18c85e289a4e",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40691,8 +40691,8 @@
     {
       "path": "docs/offline-edition/JACOB_SOURCE_ADMISSION.md",
       "mode": "100644",
-      "bytes": 27527,
-      "sha256": "53fe9441bf541775c53bfa63b0b7e29a26d258641c2340da0bad94719dc39807"
+      "bytes": 29431,
+      "sha256": "5d01a64cf7d45a5cc0f4cdfc8dd783b6a349dc32c30324667b4ee7f66d0803fd"
     },
     {
       "path": "docs/offline-edition/LSOA_GOVERNANCE_CORPUS.md",
@@ -49277,14 +49277,14 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 8939,
-      "sha256": "abac0475a9681595a7d72b25f0f6c2db9accbe809d5e5ee7e874724cd1e7f855"
+      "bytes": 9159,
+      "sha256": "fdf394499ae7207c633677303d868c13157f15bb2a9f99e3ce063cb1e50d8996"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 627075,
-      "sha256": "9a23ef705ee942d63bf431322432ca5175e096c6eb00e80145133e665b2c69cf"
+      "bytes": 625641,
+      "sha256": "29a255b94c58c5256e18cabe477497093f00ee05e39f6aaac1fc5cf82dc15019"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -56613,6 +56613,12 @@
       "sha256": "782a3c04944d4398bb9c9003a08652a1779c1301b71523fb2573cd650bc438e7"
     },
     {
+      "path": "scripts/test-dompurify-security-policy.mjs",
+      "mode": "100644",
+      "bytes": 2215,
+      "sha256": "10fcb80617105b0844afcea704055ab63636c64f7912bae76cbf43d8fdb4316a"
+    },
+    {
       "path": "scripts/test-drawings-status.sh",
       "mode": "100755",
       "bytes": 3979,
@@ -56683,6 +56689,12 @@
       "mode": "100755",
       "bytes": 2744,
       "sha256": "3baec96c9fb77205d3d2acab59da839ae1ce20fbb7f23591d803f40cc3045cb2"
+    },
+    {
+      "path": "scripts/test-tar-security-policy.mjs",
+      "mode": "100644",
+      "bytes": 2281,
+      "sha256": "991b1a2e0e30179fb27dee0f7cb36baa2b1147bbc87511c85846ca6cad0edb89"
     },
     {
       "path": "scripts/test-verigate-edge-kit.sh",
