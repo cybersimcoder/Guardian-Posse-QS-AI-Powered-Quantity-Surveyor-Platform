@@ -1584,19 +1584,40 @@ code, self-update, weakened renderer isolation or an unsigned fallback.
 Allowed entitlements are exactly: App Sandbox, outgoing network connections
 (`network.client`) and user-selected files (`files.user-selected.read-write`).
 
+**One guided flow.** Run this first, on any computer, and again on the owner's
+Mac. It checks everything it can, then lists each remaining step in order with
+its status — PASS, BLOCKED, WAITING or OWNER ONLY — and the exact next action.
+It never signs, uploads or submits, and it never marks an Apple step as done.
+
 ```sh
-# Any host — source checks only (no signing, no build)
-cd scripts/offline/macos-app && node mas-gate.mjs --source && node --test mas-client.test.mjs
+cd scripts/offline/macos-app
+node release-flow.mjs                     # Guardian Posse brand
+node release-flow.mjs --brand <customer>  # a white-label brand from brands/
+node mas-build.mjs --brand <customer>     # build on the owner's Mac once steps 1–4 pass
 ```
+
+The same source checks and tests run automatically in the
+`mac-app-store-client` validation step.
+
+**White label: one codebase, one brand file per customer.** All App Store
+builds share the code in `mas-client/`. Everything a customer sees comes from
+`brands/<id>.json`: product name, company name, assistant name, bundle ID,
+hosted address and accent color. `mas-build.mjs --brand <id>` copies that file
+unchanged into `mas-client/brand.json` and builds with its bundle ID and name;
+the gate refuses a hand-edited or invalid brand. To add a customer, add one
+brand file — do not copy or fork the client code. Apple requires apps made from
+a shared template to be submitted from **the customer's own Apple Developer
+account** (App Review Guideline 4.2.6); for a white-label brand, steps 2–9
+below are done in that customer's account.
 
 | # | Step | Who | Status |
 |---|---|---|---|
-| 1 | Source checks above pass on the exact reviewed revision | Engineer | PASS in workspace; repeat on the build Mac |
+| 1 | `node release-flow.mjs` shows steps 1–3 PASS on the exact reviewed revision | Engineer | PASS in workspace; repeat on the build Mac |
 | 2 | Enroll or confirm the Apple Developer Program team that will publish | Owner | HUMAN-ONLY · NOT DONE |
 | 3 | Register the app ID `works.kojie.guardian-posse.jacob-client`; create the App Store Connect record (name, SKU, category Productivity) | Owner | HUMAN-ONLY · NOT DONE |
 | 4 | Create "Apple Distribution" (or "3rd Party Mac Developer Application") and "Mac Installer Distribution" certificates in the owner's Keychain | Owner | HUMAN-ONLY · NOT DONE |
 | 5 | Download the Mac App Store provisioning profile to `scripts/offline/macos-app/mas-client/embedded.provisionprofile` (git-ignored; never commit) | Owner | HUMAN-ONLY · NOT DONE |
-| 6 | On an Apple Silicon Mac: `APPLE_TEAM_ID=… CSC_NAME="Apple Distribution: …" pnpm run build:mas` in `scripts/offline/macos-app`. The full gate refuses to build without these inputs or with `GH_TOKEN` set | Owner/engineer | HUMAN-ONLY · NOT DONE |
+| 6 | On an Apple Silicon Mac: `APPLE_TEAM_ID=… CSC_NAME="Apple Distribution: …" node mas-build.mjs --brand <id>` in `scripts/offline/macos-app`. The full gate refuses to build without these inputs or with `GH_TOKEN` set | Owner/engineer | HUMAN-ONLY · NOT DONE |
 | 7 | Inspect the signed `.pkg`: `codesign -d --entitlements - ` on the app shows only the three entitlements; the bundle contains no `Resources/app` repository snapshot | Engineer | NOT DONE |
 | 8 | Upload with Transporter or `xcrun altool`/App Store Connect and run TestFlight on a clean Mac: first-run choice, refusal of a bad address, local Hub connect, hosted connect, sign-in, Change connection | Owner | HUMAN-ONLY · NOT DONE |
 | 9 | Submit for review with the notes below | Owner | HUMAN-ONLY · NOT DONE |

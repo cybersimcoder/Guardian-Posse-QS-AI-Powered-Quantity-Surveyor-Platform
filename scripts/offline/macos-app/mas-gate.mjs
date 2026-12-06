@@ -16,9 +16,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const { validateBrand } = createRequire(import.meta.url)("./mas-client/brand.cjs");
 const LEGACY_APP_ID = "works.kojie.guardian-posse-offline";
 const CLIENT_DIR = "mas-client";
 const CLIENT_MAIN = `${CLIENT_DIR}/main.cjs`;
@@ -88,6 +90,8 @@ export function masSourceFailures({
   entitlements = readText(builder?.mas?.entitlements),
   inheritEntitlements = readText(builder?.mas?.entitlementsInherit),
   readSource = (file) => readText(file),
+  activeBrandText = readText(`${CLIENT_DIR}/brand.json`),
+  sourceBrands = readSourceBrands(),
 } = {}) {
   const failures = [];
   if (!builder) return ["electron-builder.mas.json is missing or unreadable."];
@@ -148,6 +152,25 @@ export function masSourceFailures({
     }
   }
 
+  // White label: one shared client, branded only by the packaged brand file.
+  for (const required of [`${CLIENT_DIR}/brand.json`, `${CLIENT_DIR}/brand.cjs`]) {
+    if (!packaged.includes(required)) failures.push(`App Store files must include ${required}.`);
+  }
+  let activeBrand;
+  try {
+    if (typeof activeBrandText !== "string") throw new Error("missing");
+    activeBrand = JSON.parse(activeBrandText);
+  } catch { failures.push("mas-client/brand.json is missing or unreadable."); }
+  if (activeBrand !== undefined) {
+    const result = validateBrand(activeBrand);
+    if (!result.ok) for (const reason of result.reasons) failures.push(`Active brand: ${reason}`);
+    else if (activeBrand.appId === legacyBuilder?.appId) failures.push("Active brand app ID must differ from the direct-download app.");
+    const source = sourceBrands[activeBrand?.id];
+    if (!source || JSON.stringify(source) !== JSON.stringify(activeBrand)) {
+      failures.push("mas-client/brand.json must be an unchanged copy of a file in brands/ (stage it with mas-build.mjs --brand <id>).");
+    }
+  }
+
   checkEntitlements("App Store", entitlements, ALLOWED_ENTITLEMENTS, failures);
   checkEntitlements("App Store inherited", inheritEntitlements, ALLOWED_INHERIT_ENTITLEMENTS, failures);
   return failures;
@@ -182,6 +205,20 @@ function requireSpecifiers(code) {
 function readText(relative) {
   if (typeof relative !== "string") return undefined;
   try { return fs.readFileSync(path.join(here, relative), "utf8"); } catch { return undefined; }
+}
+
+/** All source brands in brands/, keyed by their id. */
+export function readSourceBrands(dir = path.join(here, "brands")) {
+  const out = {};
+  let names = [];
+  try { names = fs.readdirSync(dir).filter((n) => n.endsWith(".json")); } catch { return out; }
+  for (const name of names) {
+    try {
+      const brand = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
+      if (brand && `${brand.id}.json` === name) out[brand.id] = brand;
+    } catch { /* invalid brand files are reported when staged */ }
+  }
+  return out;
 }
 
 function readJson(relative) {

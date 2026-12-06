@@ -16,6 +16,8 @@
     "package.json",
     "mas-client/main.cjs",
     "mas-client/connection.cjs",
+    "mas-client/brand.cjs",
+    "mas-client/brand.json",
     "mas-client/policy.cjs",
     "mas-client/preload.cjs",
     "mas-client/first-run.html",

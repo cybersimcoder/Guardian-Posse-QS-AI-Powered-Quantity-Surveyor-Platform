@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Connect Jacob</title>
+  <title>Connect</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --accent: #00c8a0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
       color: #e6edf3;
@@ -22,7 +23,7 @@
       width: 100%; max-width: 760px;
       display: grid; grid-template-columns: 180px 1fr; gap: 28px; align-items: start;
       background: rgba(15, 25, 40, 0.82);
-      border: 1px solid rgba(0, 200, 160, 0.18);
+      border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
       border-radius: 20px; padding: 28px;
     }
     img { width: 180px; height: auto; }
@@ -36,7 +37,7 @@
       border: 1px solid rgba(255,255,255,0.10); border-radius: 12px; padding: 12px 14px;
       background: rgba(255,255,255,0.03);
     }
-    label.option:has(input:checked) { border-color: #00c8a0; background: rgba(0,200,160,0.08); }
+    label.option:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
     .option strong { display: block; font-size: 14px; }
     .option span { color: #9fb0c0; font-size: 13px; }
     input[type="url"] {
@@ -48,7 +49,7 @@
     .error { color: #ff8b8b; font-size: 13px; margin: 8px 0; }
     .actions { display: flex; gap: 10px; margin-top: 14px; }
     button { font: 600 13px -apple-system, sans-serif; padding: 9px 16px; border-radius: 9px; border: 1px solid transparent; cursor: pointer; }
-    .primary { background: #00c8a0; color: #062019; }
+    .primary { background: var(--accent); color: #062019; }
     .secondary { background: transparent; color: #e6edf3; border-color: rgba(255,255,255,0.25); }
     button:focus-visible, input:focus-visible { outline: 2px solid #d4a843; outline-offset: 2px; }
     [hidden] { display: none !important; }
@@ -56,11 +57,11 @@
 </head>
 <body>
   <main>
-    <img src="jacob-wave.webp" alt="Jacob, the Guardian Posse assistant, waving" />
+    <img src="jacob-wave.webp" id="assistant-img" alt="The assistant, waving" />
     <section>
-      <div class="eyebrow">Guardian Posse · Jacob</div>
-      <h1>Hi, I'm Jacob. Where should I connect?</h1>
-      <p>This app is a window into a Guardian Posse command center. It does not install anything on your Mac and does not run a Hub by itself.</p>
+      <div class="eyebrow"><span data-brand="companyName">Guardian Posse</span> · <span data-brand="assistantName">Jacob</span></div>
+      <h1>Hi, I'm <span data-brand="assistantName">Jacob</span>. Where should I connect?</h1>
+      <p>This app is a window into a <span data-brand="companyName">Guardian Posse</span> command center. It does not install anything on your Mac and does not run a Hub by itself.</p>
       <p>Pick where your command center lives. I'll show you the exact address and won't connect until you confirm.</p>
 
       <form id="choose">
@@ -70,7 +71,7 @@
             <input type="radio" name="kind" value="local" checked />
             <div>
               <strong>A Hub I already run</strong>
-              <span>Your own Guardian Posse Hub on this Mac or your local network.</span>
+              <span>Your own <span data-brand="companyName">Guardian Posse</span> Hub on this Mac or your local network.</span>
               <input type="url" id="hub-url" placeholder="Example: http://localhost:5173" aria-label="Hub address" />
             </div>
           </label>
@@ -78,7 +79,7 @@
             <input type="radio" name="kind" value="hosted" />
             <div>
               <strong>The hosted service</strong>
-              <span id="hosted-hint">Guardian Posse's hosted command center. You sign in there.</span>
+              <span id="hosted-hint"><span data-brand="companyName">Guardian Posse</span>'s hosted command center. You sign in there.</span>
             </div>
           </label>
         </fieldset>
@@ -105,6 +106,19 @@
     const errorBox = document.getElementById("error");
     const confirmBox = document.getElementById("confirm");
     let pending = null;
+
+    // White-label brand values come from the main process (mas-client/brand.json).
+    // They are written with textContent only, never as HTML.
+    for (const key of ["companyName", "assistantName"]) {
+      const value = params.get(key);
+      if (value) document.querySelectorAll(`[data-brand="${key}"]`).forEach((el) => { el.textContent = value; });
+    }
+    const accent = params.get("accentColor");
+    if (accent && /^#[0-9a-f]{6}$/i.test(accent)) document.documentElement.style.setProperty("--accent", accent);
+    const assistant = params.get("assistantName") || "Jacob";
+    const company = params.get("companyName") || "Guardian Posse";
+    document.title = `Connect ${assistant}`;
+    document.getElementById("assistant-img").alt = `${assistant}, the ${company} assistant, waving`;
 
     if (params.get("hosted")) document.getElementById("hosted-hint").textContent += " Address: " + params.get("hosted");
     if (params.get("error")) { errorBox.textContent = params.get("error"); errorBox.hidden = false; }

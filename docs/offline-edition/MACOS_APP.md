@@ -202,8 +202,11 @@ This DMG is not a Mac App Store product: `install.sh` uses Homebrew, bash and
 background services, which the App Store sandbox does not allow. The App Store
 version is a **separate, client-only** build (`electron-builder.mas.json`,
 `mas-client/`, gated by `mas-gate.mjs`) that connects to a Hub the customer
-already runs or to the hosted service. It never installs services. See
-"Mac App Store client" in `GUARDIAN_POSSE_OPERATIONS_MANUAL.md`.
+already runs or to the hosted service. It never installs services. One codebase
+serves every white-label customer; each brand is a single file in
+`scripts/offline/macos-app/brands/`. Start with `node release-flow.mjs`, which
+walks from source checks to TestFlight and App Review. See WI-SIGN-MAS-01 in
+`GUARDIAN_POSSE_OPERATIONS_MANUAL.md`.
 
 ---
 

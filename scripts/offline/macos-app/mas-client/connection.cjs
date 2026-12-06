@@ -16,9 +16,10 @@
  */
 const fs = require("node:fs");
 const path = require("node:path");
+const { activeBrand } = require("./brand.cjs");
 
-/** Public hosted command center. Confirm this address before each App Store submission. */
-const HOSTED_URL = "https://guardianposse.com/guardianposse-grid/";
+/** Hosted command center from the active white-label brand. Confirm it before each App Store submission. */
+const HOSTED_URL = activeBrand().hostedUrl;
 const CONNECTION_FILE = "connection.json";
 const SCHEMA_VERSION = 1;
 

@@ -198,7 +198,7 @@ test("navigation stays on the confirmed site", () => {
 
 test("first run explains the choice and connects only through confirm", () => {
   const html = sources["mas-client/first-run.html"];
-  assert.match(html, /I'm Jacob/);
+  assert.match(html, /I'm <span data-brand="assistantName">Jacob<\/span>/);
   assert.match(html, /does not install anything/);
   assert.match(html, /won't connect until you confirm/);
   assert.equal((html.match(/gpClient\.confirm\(/g) || []).length, 1);

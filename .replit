@@ -122,6 +122,10 @@ args = "release-preparation-tests"
 task = "workflow.run"
 args = "nucleus-file-workspace-db"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "mac-app-store-client"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -345,6 +349,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm run test:nucleus-file-workspace-qualification && pnpm run qualify:nucleus-file-workspace-db'"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "mac-app-store-client"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'cd scripts/offline/macos-app && node mas-gate.mjs --source && node --test mas-client.test.mjs mas-client.behavior.test.cjs release-flow.test.mjs'"
 
 [workflows.workflow.metadata]
 isValidation = true

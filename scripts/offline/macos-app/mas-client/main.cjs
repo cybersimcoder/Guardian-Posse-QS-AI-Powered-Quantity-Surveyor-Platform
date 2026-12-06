@@ -10,6 +10,9 @@
  *   3. Later launches open the confirmed address. "Change connection…" in the
  *      app menu forgets it and shows the choice again.
  *
+ * White label (brand.cjs): every customer-visible name, the hosted address
+ * and the accent color come from mas-client/brand.json. The code is shared.
+ *
  * Trust boundary (policy.cjs): only the packaged first-run page, as the top
  * frame and while no site is open, can review or confirm a connection. The
  * window shows only that page or the confirmed site; other navigations and
@@ -30,6 +33,9 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const connection = require("./connection.cjs");
 const policy = require("./policy.cjs");
+const { activeBrand } = require("./brand.cjs");
+
+const BRAND = activeBrand();
 
 const FIRST_RUN_PAGE = path.join(__dirname, "first-run.html");
 const FIRST_RUN_URL = pathToFileURL(FIRST_RUN_PAGE).toString();
@@ -58,7 +64,7 @@ function createWindow() {
     height: 820,
     minWidth: 900,
     minHeight: 600,
-    title: "Guardian Posse — Jacob",
+    title: `${BRAND.companyName} — ${BRAND.assistantName}`,
     backgroundColor: "#0b1624",
     webPreferences: {
       preload: PRELOAD,
@@ -97,7 +103,13 @@ function createWindow() {
 function showFirstRun(query = {}) {
   current = null;
   if (!mainWindow) createWindow();
-  const search = new URLSearchParams({ hosted: connection.HOSTED_URL, ...query }).toString();
+  const search = new URLSearchParams({
+    hosted: connection.HOSTED_URL,
+    companyName: BRAND.companyName,
+    assistantName: BRAND.assistantName,
+    accentColor: BRAND.accentColor,
+    ...query,
+  }).toString();
   mainWindow.loadFile(FIRST_RUN_PAGE, { search });
 }
 
