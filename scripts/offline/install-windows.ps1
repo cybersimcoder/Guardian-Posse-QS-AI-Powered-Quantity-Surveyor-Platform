@@ -396,7 +396,7 @@ if (-not (Test-Command "ollama")) {
 Write-Info "Starting Ollama..."
 $ollamaRunning = $false
 try {
-    $resp = Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop
+    $resp = Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop
     $ollamaRunning = $true
 } catch {}
 
@@ -411,7 +411,7 @@ if (-not $ollamaRunning) {
     for ($i = 1; $i -le 20; $i++) {
         Start-Sleep -Seconds 1
         try {
-            Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null
+            Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop | Out-Null
             $ollamaRunning = $true; break
         } catch {}
     }
@@ -575,7 +575,7 @@ try {
     $PgReady = $false
     try { pg_isready 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { $PgReady = $true } } catch {}
     $OllamaReady = $false
-    try { Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null; $OllamaReady = $true } catch {}
+    try { Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop | Out-Null; $OllamaReady = $true } catch {}
     $ModelReady = $false
     try { if ((ollama list 2>$null) -match [regex]::Escape($Model.Split(":")[0])) { $ModelReady = $true } } catch {}
     $GovReady = Test-Path (Join-Path $RepoRoot ".nucleus\state\governed-compression-manifest.json")

@@ -199,7 +199,7 @@ if ($pgReady) {
 # ── Start Ollama ──────────────────────────────────────────────────────────────
 $ollamaUp = $false
 try {
-    Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null
+    Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop | Out-Null
     $ollamaUp = $true
 } catch {}
 
@@ -218,7 +218,7 @@ if ($ollamaUp) {
     for ($i = 1; $i -le 15; $i++) {
         Start-Sleep -Seconds 1
         try {
-            Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null
+            Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop | Out-Null
             $ollamaUp = $true; break
         } catch {}
     }
