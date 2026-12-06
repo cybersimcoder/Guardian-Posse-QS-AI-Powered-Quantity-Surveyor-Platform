@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "f05a4c7e0fcaf3f9667471bfe928a176bb58ef4d",
+  "workspaceCommit": "7fd4fd2f3fbe7a2b5252fbad20ceec425a4212e0",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "d3cd130c81250652dd709b36e1fdc0a755977eeae7ef09055ff2484b98a3c413",
+  "inventorySha256": "696ad729f7efbf93f8f2338673783fdd5dde0d6f7697dc85a485bca50166c2a1",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -52007,8 +52007,8 @@
     {
       "path": "scripts/offline/install-windows.ps1",
       "mode": "100644",
-      "bytes": 30355,
-      "sha256": "a886fb8ee3b7f9d4ee6923a07bcd923de8a480012fb2b8cfb7c0d99c642cd39b"
+      "bytes": 30471,
+      "sha256": "4e17f9f641e4ea78f72ce3dad4262a4c98811f89dffa1a5e251b27995df4367b"
     },
     {
       "path": "scripts/offline/install.sh",
@@ -52019,8 +52019,8 @@
     {
       "path": "scripts/offline/installation-receipt.mjs",
       "mode": "100644",
-      "bytes": 11738,
-      "sha256": "4fca47618481826662b532f31100849c1b11f6a46795420b94e3ee74d17f4135"
+      "bytes": 11761,
+      "sha256": "d149b24e461298df38be954a7fa3cc534e59996e37e0471c8c0b041a17c6a69f"
     },
     {
       "path": "scripts/offline/launch-dashboard.sh",
@@ -53471,8 +53471,8 @@
     {
       "path": "scripts/offline/start-windows.ps1",
       "mode": "100644",
-      "bytes": 25445,
-      "sha256": "a803e6ca4d505cbfce2f82a8205a032e255dc347ba37742ee046506c61ed7a9b"
+      "bytes": 25492,
+      "sha256": "fd3efd995b64880eab2dc614748ff7c3f351f489358a633d21b32336663a4a29"
     },
     {
       "path": "scripts/offline/start.sh",

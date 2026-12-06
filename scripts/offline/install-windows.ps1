@@ -477,7 +477,7 @@ AI_LOCAL_MODEL=$Model
 PORT=$EffectivePort
 # Set a strong random secret before exposing this instance to a network.
 # Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-"@ | Set-Content -Path $EnvFile -Encoding UTF8
+"@ | ForEach-Object { [System.IO.File]::WriteAllText($EnvFile, $_, (New-Object System.Text.UTF8Encoding($false))) }
     Write-Ok "Created $EnvFile"
 } else {
     # DATABASE_URL: always update when -DbUrl was supplied; otherwise only update
@@ -605,7 +605,7 @@ try {
             webSurfaces = @{ required = $true; ready = $false; detail = "Web surfaces are installed but not launched." }
         }
     }
-    $receiptConfigObject | ConvertTo-Json -Depth 8 | Set-Content -Path $ReceiptConfig -Encoding UTF8
+    [System.IO.File]::WriteAllText($ReceiptConfig, ($receiptConfigObject | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
     node (Join-Path $ScriptDir "installation-receipt.mjs") write --config $ReceiptConfig --output $ReceiptPath | Out-Null
     if ($LASTEXITCODE -ne 0) { Abort "Installation receipt could not be written: $ReceiptPath" }
     node (Join-Path $ScriptDir "verify-installation-receipt.mjs") verify --file $ReceiptPath --expected-architecture $TargetArchitecture | Out-Null

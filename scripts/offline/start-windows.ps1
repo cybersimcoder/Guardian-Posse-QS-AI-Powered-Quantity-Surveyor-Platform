@@ -385,7 +385,7 @@ try {
             webSurfaces = @{ required = $true; ready = $WebReady; detail = "Guardian QS and configured required local web surfaces responded." }
         }
     }
-    $receiptConfigObject | ConvertTo-Json -Depth 8 | Set-Content -Path $ReceiptConfig -Encoding UTF8
+    [System.IO.File]::WriteAllText($ReceiptConfig, ($receiptConfigObject | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
     node (Join-Path $ScriptDir "installation-receipt.mjs") write --config $ReceiptConfig --output $ReceiptPath | Out-Null
     if ($LASTEXITCODE -ne 0) { $ReceiptFailure = $true } else {
         node (Join-Path $ScriptDir "verify-installation-receipt.mjs") verify --file $ReceiptPath --expected-architecture $TargetArchitecture | Out-Null

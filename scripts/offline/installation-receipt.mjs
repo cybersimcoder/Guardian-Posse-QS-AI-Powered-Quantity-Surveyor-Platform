@@ -95,7 +95,7 @@ function normaliseDependencies(input = []) {
 
 function readJson(file) {
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    return JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
   } catch (error) {
     throw new Error(`cannot read JSON file ${file}: ${error instanceof Error ? error.message : String(error)}`);
   }
