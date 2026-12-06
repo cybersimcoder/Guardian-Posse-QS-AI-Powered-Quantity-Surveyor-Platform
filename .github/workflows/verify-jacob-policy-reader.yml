@@ -1,0 +1,131 @@
+name: Jacob policy reader — owner setup verification only
+# Manual source-only diagnostic. No PR/push trigger, signing host or publication.
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_commit:
+        description: Independently reviewed tool commit on canonical master
+        required: true
+      approve_policy_read:
+        description: Approve read-only policy inspection, not signing or source admission
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reader-context:
+    if: inputs.approve_policy_read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      REQUESTED_COMMIT: ${{ inputs.reviewed_commit }}
+      REVIEWED_COMMIT: ${{ vars.JACOB_POLICY_READER_REVIEWED_COMMIT }}
+      WORKFLOW_COMMIT: ${{ github.workflow_sha }}
+      WORKFLOW_REF: ${{ github.workflow_ref }}
+      APP_CLIENT_ID: ${{ vars.JACOB_POLICY_READER_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Refuse unreviewed tools or unprotected key storage before any App step
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            if (!/^[a-f0-9]{40}$/.test(process.env.REVIEWED_COMMIT || '') ||
+                process.env.REVIEWED_COMMIT !== process.env.WORKFLOW_COMMIT ||
+                process.env.REQUESTED_COMMIT !== process.env.WORKFLOW_COMMIT ||
+                context.sha !== process.env.WORKFLOW_COMMIT) throw Error('Reviewed tool checkout required');
+            const checkoutCommit = require('node:child_process')
+              .execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+            if (checkoutCommit !== process.env.REVIEWED_COMMIT) throw Error('Reviewed tool checkout required');
+            const { validateReaderContext, verifyReaderEnvironment } = require('./scripts/offline/jacob-policy-reader.cjs');
+            validateReaderContext({
+              eventName: context.eventName,
+              repository: `${context.repo.owner}/${context.repo.repo}`,
+              ref: context.ref,
+              workflowRef: process.env.WORKFLOW_REF,
+              workflowCommit: process.env.WORKFLOW_COMMIT,
+              checkoutCommit,
+              reviewedCommit: process.env.REVIEWED_COMMIT,
+              requestedCommit: process.env.REQUESTED_COMMIT,
+              approveRead: context.payload.inputs?.approve_policy_read === 'true',
+              clientId: process.env.APP_CLIENT_ID,
+            });
+            await verifyReaderEnvironment({ request: github.request.bind(github) });
+  inspect-policy:
+    needs: reader-context
+    if: inputs.approve_policy_read
+    runs-on: ubuntu-latest
+    environment: jacob-source-policy-reader
+    timeout-minutes: 5
+    env:
+      EXPECTED_COMMIT: ${{ inputs.reviewed_commit }}
+      REVIEWED_COMMIT: ${{ vars.JACOB_POLICY_READER_REVIEWED_COMMIT }}
+      WORKFLOW_COMMIT: ${{ github.workflow_sha }}
+      WORKFLOW_REF: ${{ github.workflow_ref }}
+      APP_CLIENT_ID: ${{ vars.JACOB_POLICY_READER_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Recheck reviewed code and protection before passing the key to its action
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            if (!/^[a-f0-9]{40}$/.test(process.env.REVIEWED_COMMIT || '') ||
+                process.env.REVIEWED_COMMIT !== process.env.WORKFLOW_COMMIT ||
+                process.env.EXPECTED_COMMIT !== process.env.WORKFLOW_COMMIT ||
+                context.sha !== process.env.WORKFLOW_COMMIT) throw Error('Reviewed tool checkout required');
+            const checkoutCommit = require('node:child_process')
+              .execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+            if (checkoutCommit !== process.env.REVIEWED_COMMIT) throw Error('Reviewed tool checkout required');
+            const { validateReaderContext, verifyReaderEnvironment } = require('./scripts/offline/jacob-policy-reader.cjs');
+            validateReaderContext({
+              eventName: context.eventName,
+              repository: `${context.repo.owner}/${context.repo.repo}`,
+              ref: context.ref,
+              workflowRef: process.env.WORKFLOW_REF,
+              workflowCommit: process.env.WORKFLOW_COMMIT,
+              checkoutCommit,
+              reviewedCommit: process.env.REVIEWED_COMMIT,
+              requestedCommit: process.env.EXPECTED_COMMIT,
+              approveRead: context.payload.inputs?.approve_policy_read === 'true',
+              clientId: process.env.APP_CLIENT_ID,
+            });
+            await verifyReaderEnvironment({ request: github.request.bind(github) });
+      - name: Obtain short-lived read-only token for this repository only
+        id: policy-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3, reviewed preparation pin
+        with:
+          client-id: ${{ vars.JACOB_POLICY_READER_CLIENT_ID }}
+          private-key: ${{ secrets.JACOB_POLICY_READER_PRIVATE_KEY }}
+          owner: cybersimcoder
+          repositories: Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
+          permission-administration: read
+          skip-token-revoke: false
+      - name: Inspect source policy without admitting source or using signing credentials
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          POLICY_READER_TOKEN: ${{ steps.policy-token.outputs.token }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const { runPolicyReaderProbe } = require('./scripts/offline/jacob-policy-reader.cjs');
+            const result = await runPolicyReaderProbe({
+              request: github.request.bind(github),
+              token: process.env.POLICY_READER_TOKEN,
+              expectedCommit: process.env.EXPECTED_COMMIT,
+            });
+            fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'jacob-policy-reader.json'),
+              JSON.stringify(result, null, 2) + '\n', { mode: 0o600 });
+      - name: Retain bounded diagnostic only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: jacob-policy-reader-not-source-admission
+          path: ${{ runner.temp }}/jacob-policy-reader.json
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,14 @@
+{
+  "schema": "gp.jacob.github-environment-response-sample.v1",
+  "provenance": "Sanitized fields from a live read-only GitHub REST environment GET",
+  "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
+  "environment": {
+    "name": "Preview",
+    "can_admins_bypass": true,
+    "protection_rules": [],
+    "deployment_branch_policy": null
+  },
+  "scope": "Historical response-shape fixture only; not the signing environment, current policy evidence, source admission or execution authority",
+  "sourceAdmitted": false,
+  "nativeOperations": 0
+}
