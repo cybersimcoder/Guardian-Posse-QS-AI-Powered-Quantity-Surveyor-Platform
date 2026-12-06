@@ -3460,14 +3460,14 @@ content_type = "text/html"
 id = "Qo9q8b1jhZZ5NUVW1GmuD"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.pdf"
 type = "pdf"
-title = "Guardian Posse Operator Manual"
-description = "Current maintained operator manual with verified PDF bookmarks. Referenced by the Mac customer handoff."
+title = "Updated GPJacob Operator Manual"
+description = "Complete operator manual, including the existing-Mac GPJacob preparation profile on page 270. Preparation guidance—not an installer or authorization to replace the running Hub."
 logical_id = "a5e98324-a59c-4131-8d1c-7b8f9b5744c2"
-content_hash = "sha256:8202e1f46c3e9646c562f5f75deb5e21e3379000ee89a4af22923789e698a6b9"
-size = 2923037
-mtime_ms = 1796572533435
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/a5e98324-a59c-4131-8d1c-7b8f9b5744c2/9d7f2bff-4ca8-48fc-8624-6ad989c77c98"
-storage_version_token = "1796572709138069"
+content_hash = "sha256:440b42f49e7586a4eca81157134bb91e58ce4d25b5ae48b83467f007df0d823f"
+size = 2936219
+mtime_ms = 1796578038522
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/a5e98324-a59c-4131-8d1c-7b8f9b5744c2/9a61a09b-4a1b-41da-9a02-6e74a3c0139b"
+storage_version_token = "1796578231880290"
 content_type = "application/pdf"
 
 [[outputs]]

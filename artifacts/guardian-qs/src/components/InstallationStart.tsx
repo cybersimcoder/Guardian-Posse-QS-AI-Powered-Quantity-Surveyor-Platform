@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { hubInstallCommands, hubSourceRepository, hubSourceRepositoryUrl, hubPlatformGuidance } from "@/lib/hubInstallationCopy";
+import { ExistingMacUpgradePreparation } from "./ExistingMacUpgradePreparation";
 
 type Platform = "macbook" | "desktop" | "windows" | "linux";
+export type MacInstallationMode = "existing" | "fresh";
 
 const PLATFORMS: { id: Platform; label: string; sub: string }[] = [
   { id: "macbook", label: "MacBook Pro", sub: "Primary Hub design" },
@@ -66,10 +68,6 @@ function MacGuide() {
               <div className="mt-1"><Cmd label="Fresh online full Hub" text={hubInstallCommands.freshOnline} /></div>
               <p className="mt-1 text-xs text-slate-400">The exact clean commit and all Hub platforms are required. Do not uninstall to repair missing telemetry.</p>
             </li>
-            <li>Existing Hub only, after a tested backup/isolated restore, approved downtime and scoped stop:
-              <div className="mt-1"><Cmd label="Approved existing-Hub migration" text={hubInstallCommands.migrateOnline} /></div>
-              <p className="mt-1 text-xs text-slate-400">Set GP_OLD_ROOT to the confirmed runtime. The restore flag is an attestation, not a backup operation. Preserve nginx, data, keys and existing Pi roles.</p>
-            </li>
             <li>After launch, run the read-only link check:
               <div className="mt-1"><Cmd label="Link check with commissioned ports" text={hubInstallCommands.checkLinks} /></div>
             </li>
@@ -84,7 +82,7 @@ function MacGuide() {
             <li>For a fresh Mac, disconnect, then use the same verified checkout:
               <div className="mt-1"><Cmd label="Fresh strict offline" text={hubInstallCommands.freshOffline} /></div>
             </li>
-            <li>For an existing Hub, use the migration procedure and add --strict-offline only after its recovery and stop gates.</li>
+            <li>For an existing Hub, select the separate Existing Mac Hub path and use its preparation checklist.</li>
             <li>Missing offline prerequisites are blockers; the installer does not fetch them.</li>
           </ol>
         </section>
@@ -146,14 +144,15 @@ function PiCard({ title, role, target, script, command }: {
 
 export function InstallationStart({ onOpenAdvanced, macFlow }: {
   onOpenAdvanced: () => void;
-  macFlow?: ReactNode;
+  macFlow?: ReactNode | ((mode: MacInstallationMode) => ReactNode);
 }) {
   const [platform, setPlatform] = useState<Platform>("macbook");
+  const [macMode, setMacMode] = useState<MacInstallationMode>("existing");
   const isMac = platform === "macbook" || platform === "desktop";
   return (
     <div className="space-y-6" data-testid="installation-start">
       <header>
-        <h2 className="text-lg font-bold text-slate-100">Install Kojie Hub</h2>
+        <h2 className="text-lg font-bold text-slate-100">Install GPJacob Hub + Desktop</h2>
         <p className="mt-1 text-xs text-slate-400">Choose the Hub hardware, then follow the numbered steps. Pi 1 and Pi 2 are enrolled and authorized independently of the Hub.</p>
         <p className="mt-2 text-xs text-amber-200">Windows managed execution is blocked. Select Windows for prebuilt frontend preparation and current limits. Mac commands do not apply to Windows or Linux.</p>
       </header>
@@ -198,7 +197,20 @@ export function InstallationStart({ onOpenAdvanced, macFlow }: {
           </button>
         ))}
       </div>
-      {isMac && <MacGuide />}
+      {isMac && <>
+        <div role="radiogroup" aria-label="Mac installation path" className="grid gap-3 sm:grid-cols-2">
+          {([
+            ["existing", "Existing Mac Hub", "Preserve your identities, records and recovery path."],
+            ["fresh", "Fresh Mac", "Prepare a new installation with its own identities."],
+          ] as const).map(([mode, label, detail]) => <button key={mode} type="button" role="radio"
+            aria-checked={macMode === mode} onClick={() => setMacMode(mode)}
+            className={`rounded-xl border p-4 text-left ${macMode === mode ? "border-emerald-400 bg-emerald-950/40" : "border-slate-700 hover:border-slate-500"}`}>
+            <span className="block text-sm font-semibold text-slate-100">{label}</span>
+            <span className="mt-1 block text-xs text-slate-300">{detail}</span>
+          </button>)}
+        </div>
+        {macMode === "existing" ? <ExistingMacUpgradePreparation /> : <MacGuide />}
+      </>}
       {platform === "windows" && <WindowsGuide />}
       {platform === "linux" && <LinuxGuide />}
       <section id="pi-installers" aria-label="Pi installers" className="space-y-3 scroll-mt-24">
@@ -217,7 +229,7 @@ export function InstallationStart({ onOpenAdvanced, macFlow }: {
         <p className="text-xs text-slate-400">Installer source, checksums and the numbered guide are served by the Hub's delivery endpoint below.
           They are source tools, not a signed self-contained release.</p>
         <a href="/full-hub-install" className="text-xs text-emerald-300 underline">Public installation guide</a>
-        {isMac && macFlow}
+        {isMac && (typeof macFlow === "function" ? macFlow(macMode) : macFlow)}
       </section>
       <div className="flex items-center justify-between rounded-xl border border-slate-800 p-3">
         <p className="text-xs text-slate-400">Fleet, training packs and other tools are kept under Advanced / Operations.</p>

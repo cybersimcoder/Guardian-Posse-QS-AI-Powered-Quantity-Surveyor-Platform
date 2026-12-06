@@ -1749,7 +1749,7 @@ export default function KojieHub() {
           <TabsContent value="installation">
           <InstallationStart
             onOpenAdvanced={() => setActiveTab("pi-scripts")}
-            macFlow={<FullHubInstallFlow apiBase={API} />}
+            macFlow={mode => <FullHubInstallFlow apiBase={API} mode={mode} />}
           />
           <details open={legacyInstallOpen} onToggle={event => setLegacyInstallOpen(event.currentTarget.open)}
             className="mt-6 rounded-xl border border-slate-800 p-3">

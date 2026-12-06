@@ -26,6 +26,7 @@ PUBLISHER_READONLY = "scripts/offline/mac-nucleus-publisher-readonly.cjs"
 PUBLISHER_RENDERER = "scripts/offline/render-mac-nucleus-publisher-readonly.cjs"
 OUT = ROOT / "generated-artifacts/guardian-posse-operator-manual"
 PLATFORM_GUIDANCE = "config/hub-platform-guidance.json"
+GPJACOB_MAC_PROFILE = "config/gpjacob-existing-mac-upgrade.json"
 
 
 def platform_guidance():
@@ -44,6 +45,20 @@ def platform_guidance():
                       "\n" + step["command"] + "\n```", step["note"]]
         parts += ["#### Update and recovery", guide["update"]]
     return "\n\n".join(parts)
+
+def mac_upgrade_preparation():
+    profile = json.loads((ROOT / GPJACOB_MAC_PROFILE).read_text())
+    if profile["schema"] != "gp.gpjacob.existing-mac-preparation.v1" or profile["status"] != "PREPARATION_ONLY":
+        raise ValueError("Review the GPJacob existing-Mac preparation profile")
+    parts = [f'**Target:** {profile["target"]}. **Product:** {profile["product"]}.',
+             profile["summary"], "**Preserve during an approved upgrade:**",
+             "\n".join("- " + item for item in profile["preserve"])]
+    for index, step in enumerate(profile["steps"], 1):
+        parts += [f'**{index}. {step["title"]}** — GP-OPS-001 {step["manual"]}.',
+                  step["detail"]]
+    parts.append("**Preparation authority:** " + profile["authority"])
+    return "\n\n".join(parts)
+
 
 def approval_export_block():
     return ("```sh\n/usr/bin/python3 -I -S -B <<'GP_RTOS_APPROVAL_EXPORT'\n"
@@ -124,7 +139,8 @@ def assemble():
         "{{MAC_PRESERVATION_PLAN}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 1, 6) + " " + m[2],
-            (ROOT / PRESERVATION_PLAN).read_text(), flags=re.M,
+            (ROOT / PRESERVATION_PLAN).read_text().replace(
+                "{{GPJACOB_EXISTING_MAC_PROFILE}}", mac_upgrade_preparation()), flags=re.M,
         ),
     }.items():
         if source.count(marker) != 1:
@@ -271,7 +287,7 @@ def build():
     yellow = re.search(r"--gp-nuclear-yellow:\s*(#[0-9a-f]{6});", (ROOT / BRAND).read_text())[1]
     forest, panel = re.findall(r'fill="(#[0-9a-f]{6})"', (ROOT / PI_BRAND).read_text())[:2]
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
-    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE, CLOUD_REPORTING, PI2_CLOUD_PROBE,
+    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE, GPJACOB_MAC_PROFILE, CLOUD_REPORTING, PI2_CLOUD_PROBE,
               "scripts/offline/HUB-STOP-UNINSTALL.md",
               "scripts/offline/operator-entrypoints.mjs",
               "scripts/offline/windows-hub-control.mjs",
