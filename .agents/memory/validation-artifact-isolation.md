@@ -61,6 +61,17 @@ controller or increase test deadlines to compensate for that controller limit.
 
 ## Keep small checks separate from release preparation
 
+Test-clock timeouts do not bound synchronous child processes.
+
+**Why:** A synchronous child-process call blocks the JavaScript event loop, so
+the test runner's timeout callback cannot interrupt it. A longer suite budget
+does not correct that protection gap or establish the cause of a past stall.
+
+**How to apply:** Give external commands their own explicit deadlines and retain
+an outer process-group deadline. For asynchronous command wrappers, account for
+descendants retaining output pipes after the immediate child is terminated.
+Report a passing isolated run separately from reproducing or fixing a suite stall.
+
 Do not use the build-evidence preparer merely to lock a small declaration check.
 
 **Why:** Preparation can rebuild multiple applications and regenerate published
