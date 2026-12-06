@@ -38,8 +38,10 @@ budget while preparing builds, and a concurrent freshness check expired while
 waiting for that suite's writer lock. Holding an execution slot while waiting
 also delayed unrelated validations.
 
-**How to apply:** Preserve writer isolation and the original check commands and
-execution limits. Acquire build access before acquiring a check execution slot,
+**How to apply:** Preserve writer isolation and the original checks and per-test
+timeouts. Adjust a full-suite execution budget only with operator approval and
+measured evidence that the complete suite exceeds the generic limit; do not
+substitute partial results for a full pass. Acquire build access before acquiring a check execution slot,
 apply an overall hard deadline, and close inherited lock descriptors in child
 checks and build tools. Temporary probe servers need bounded process-group
 cleanup so shutdown hooks cannot turn a completed request into a hanging check.

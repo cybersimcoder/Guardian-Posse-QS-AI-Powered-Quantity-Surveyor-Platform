@@ -27,7 +27,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:ci": "bash ../../scripts/qualification/scoped-catalog-preflight.sh && node --test ./scripts/test-ephemeral-db-runner.mjs ./scripts/test-api-release-tests.mjs ../../scripts/offline/test-catalog-postgres-fixture-state.mjs && node ./scripts/run-api-release-tests.mjs"
+    "test:ci": "bash ../../scripts/qualification/scoped-catalog-preflight.sh && node --test ./scripts/test-ephemeral-db-runner.mjs ../../scripts/offline/test-catalog-postgres-fixture-state.mjs && bash ./scripts/test-with-ephemeral-db.sh"
   },
   "dependencies": {
     "@aws-sdk/client-kms": "^3.1080.0",
