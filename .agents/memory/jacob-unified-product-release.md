@@ -9,6 +9,19 @@ The desktop installation must contain the whole unified Jacob application with
 the native Jacob agent, preserving the existing Hub connection—not merely a
 standalone companion or links to separate applications.
 
+GPJacob is the user's intended main installed software. Reuse the full Hub
+installation engine to install GPJacob as the Hub together with Jacob Desktop,
+rather than treating the unified experience as cloud-only.
+
+**Why:** The user explicitly wants GPJacob as their main software and proposed
+installing Jacob Desktop with GPJacob as a Hub, retaining their existing
+Nucleus/PCM keys and PEM-based setup.
+
+**How to apply:** Preserve the existing owner's keys, identities and operational
+state during an approved upgrade; verify compatibility rather than inferring it
+from shared source or branding. A fresh customer installation receives its own
+identity, not copies of the operator's private keys.
+
 Preserve the user's requested v1.1 changes in the next desktop rebuild even
 if its version becomes v1.2. The user specifically recalled automatic
 SpiderClaw credential setup for each user, available through Jacob's menu,
