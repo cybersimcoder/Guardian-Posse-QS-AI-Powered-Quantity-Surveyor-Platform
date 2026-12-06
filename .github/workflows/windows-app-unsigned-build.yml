@@ -19,7 +19,36 @@ permissions:
   contents: read
 
 jobs:
+  qs-web:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      - name: Build the Guardian QS web app
+        env:
+          VITE_GP_AUTH_MODE: local
+          VITE_GP_LOCAL_OPERATOR_ACCESS: disabled
+        run: pnpm --filter "@workspace/guardian-qs" run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guardian-qs-web-dist
+          path: artifacts/guardian-qs/dist/public
+          if-no-files-found: error
+          retention-days: 14
+
   windows-x64:
+    needs: qs-web
     runs-on: windows-2022
     timeout-minutes: 60
     env:
@@ -81,20 +110,13 @@ jobs:
           [System.IO.File]::WriteAllBytes((Join-Path (Get-Location) 'assets/icon.ico'), $out.ToArray())
           $src.Dispose(); $bmp.Dispose()
           if ((Get-Item 'assets/icon.ico').Length -lt 1000) { throw 'icon.ico was not generated.' }
-      - name: Show the shared asset link
+      - uses: actions/download-artifact@v4
+        with:
+          name: guardian-qs-web-dist
+          path: artifacts/guardian-qs/dist/public
+      - name: Confirm the pre-built web app is present
         shell: pwsh
         run: |
-          Get-Item 'artifacts/guardian-qs/public/kojie-tools' | Format-List FullName, LinkType, Target
-          node -e "try{console.log('readlink:',require('fs').readlinkSync('artifacts/guardian-qs/public/kojie-tools'))}catch(e){console.log('readlink failed:',e.message)}"
-      - name: Pre-build the Guardian QS web app (no dev server on the user's PC)
-        shell: pwsh
-        env:
-          VITE_GP_AUTH_MODE: local
-          VITE_GP_LOCAL_OPERATOR_ACCESS: disabled
-        run: |
-          $ErrorActionPreference = 'Stop'
-          pnpm --filter "@workspace/guardian-qs" run build
-          if ($LASTEXITCODE -ne 0) { throw 'guardian-qs build failed.' }
           if (-not (Test-Path 'artifacts/guardian-qs/dist/public/index.html')) { throw 'dist/public/index.html missing.' }
       - name: Build unsigned NSIS installer
         working-directory: scripts/offline/macos-app
