@@ -25,10 +25,17 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
     <main className="gw-welcome">
       <SiteMeta title="Jacob" description="Choose Jacob or Jill. Same tools, your choice of agent and colors." path="/" />
       <div className="gw-inner">
-        <section aria-label="Guardian Posse Overwatch" className="gw-overwatch">
-          <img src={overwatchEmblem} alt="Guardian Posse eagle emblem" width={480} height={396} fetchPriority="high" className="gw-emblem" />
-          <span className="gw-overwatch-title">OVERWATCH</span>
-        </section>
+        <header className="gw-brandbar">
+          <section aria-label="Guardian Posse Overwatch" className="gw-overwatch">
+            <span className="gw-emblem-seal"><img src={overwatchEmblem} alt="Guardian Posse eagle emblem" width={480} height={396} fetchPriority="high" className="gw-emblem" /></span>
+            <span className="gw-brand-text">
+              <span className="gw-brand-name" data-testid="text-brand-name">Guardian Posse Software</span>
+              <span className="gw-overwatch-title">OVERWATCH</span>
+            </span>
+          </section>
+        </header>
+        <div className="gw-center">
+        <span className="gw-rule" aria-hidden="true"><span /></span>
         <h1 className="gw-headline">Choose your agent</h1>
         <p className="gw-sub">Same tools. Your choice of agent and colors.</p>
 
@@ -52,6 +59,7 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
           <a href={loginHref}>Log in without saving a choice</a>
         </div>}
 
+        </div>
         <footer className="gw-footer">
           <a href={loginHref} data-testid="link-login">Log in</a>
           <span aria-hidden="true">·</span>

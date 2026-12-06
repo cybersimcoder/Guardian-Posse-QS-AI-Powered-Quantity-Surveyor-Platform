@@ -43,6 +43,15 @@ release explanations before the choice.
 **How to apply:** Preserve the guarded selection/sign-in behavior; link to
 separate desktop guidance rather than expanding the welcome into a brochure.
 
+The public landing's company-level header is “Guardian Posse Software” with the
+Guardian Posse logo; Jacob and Jill remain the agent identities beneath it.
+
+**Why:** The user requested a more professional company header and a centered
+agent-selection presentation, not a rename of the agents or their workspaces.
+
+**How to apply:** Preserve that company/agent distinction and the simple entry
+when refining the landing page.
+
 Jill's Pi reporting must show actual source and governance status, not just
 informational or synthetic panels. A heartbeat at another approved receiver
 does not establish that the current cloud or installed-Hub database has admitted

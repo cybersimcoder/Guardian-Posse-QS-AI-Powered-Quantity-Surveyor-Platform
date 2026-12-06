@@ -22,6 +22,7 @@ describe("public Jacob welcome", () => {
     expect(screen.queryByText("Guardian Posse Cyber Pi2")).toBeNull();
     expect(screen.getByAltText("Guardian Posse eagle emblem")).toBeTruthy();
     expect(screen.getByText("OVERWATCH")).toBeTruthy();
+    expect(screen.getByText("Guardian Posse Software")).toBeTruthy();
     for (const name of ["Choose Jacob", "Choose Jill", "Log in"]) {
       expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/sign-in?next=%2Fjacob");
     }
