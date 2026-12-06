@@ -12,6 +12,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: false,
-    include: ['src/**/*.drift.test.ts', 'src/**/*.smoke.test.ts', 'src/**/*.smoke.test.tsx', 'src/**/*.test.tsx'],
+    include: ['src/**/*.drift.test.ts', 'src/**/*.smoke.test.ts', 'src/**/*.smoke.test.tsx', 'src/**/*.test.tsx', 'src/lib/__tests__/evidenceWordDoc.test.ts'],
   },
 });

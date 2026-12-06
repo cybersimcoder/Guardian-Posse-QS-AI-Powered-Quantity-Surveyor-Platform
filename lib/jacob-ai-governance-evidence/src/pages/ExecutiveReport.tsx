@@ -66,14 +66,30 @@ function TrendBadge({ trend }: { trend: number | null }) {
   return <span className="text-muted-foreground font-mono text-[10px]">0%</span>;
 }
 
+async function readReport<T>(url: string, consume: (response: Response) => Promise<T>, controller = new AbortController()): Promise<T> {
+  const timer = setTimeout(() => controller.abort(), 20_000);
+  try {
+    const response = await fetch(url, {
+      headers: apiHeaders(), credentials: 'include', cache: 'no-store',
+      redirect: 'error', signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await consume(response);
+  } finally { clearTimeout(timer); }
+}
+
 async function triggerDownload(url: string, filename: string) {
-  const res = await fetch(url, { headers: apiHeaders() });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const blob = await res.blob();
+  const blob = await readReport(url, response => response.blob());
+  const objectUrl = URL.createObjectURL(blob);
   const link = Object.assign(document.createElement('a'), {
-    href: URL.createObjectURL(blob), download: filename,
+    href: objectUrl, download: filename,
   });
-  document.body.appendChild(link); link.click(); document.body.removeChild(link);
+  try {
+    document.body.appendChild(link); link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
 }
 
 export default function ExecutiveReport() {
@@ -81,6 +97,8 @@ export default function ExecutiveReport() {
   const [loading, setLoading] = useState(true);
   const [xlsxBusy,  setXlsxBusy]  = useState(false);
   const [printBusy, setPrintBusy] = useState(false);
+  const [exportError, setExportError] = useState('');
+  const [loadError, setLoadError] = useState('');
 
   // Send Report modal
   const [showModal,  setShowModal]  = useState(false);
@@ -91,32 +109,53 @@ export default function ExecutiveReport() {
   const [sendResult, setSendResult] = useState<{ ok: boolean; msg: string } | null>(null);
 
   useEffect(() => {
-    fetch(`${getApiBase()}/api/evidence-hub/cexr/data`, { headers: apiHeaders() })
-      .then(r => r.ok ? r.json() : null)
-      .then((d: CexrData | null) => { if (d) setData(d); })
-      .catch(() => null)
-      .finally(() => setLoading(false));
+    const controller = new AbortController();
+    let active = true;
+    readReport(`${getApiBase()}/api/evidence-hub/cexr/data`, response => response.json(), controller)
+      .then((d: CexrData | null) => {
+        if (!d?.summary || !Array.isArray(d.frameworks)) throw new Error('Report data unavailable');
+        if (active) setData(d);
+      })
+      .catch(() => { if (active) setLoadError('The executive report could not load. Check your sign-in and authorized access, then reload to try again.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; controller.abort(); };
   }, []);
 
   async function openPrint() {
+    if (printBusy || loading || !data) return;
+    setExportError('');
+    // Open synchronously from the click; opening after fetch is popup-blocked.
+    const win = window.open('', '_blank');
+    if (!win) {
+      setExportError('Your browser blocked the report tab. Allow pop-ups for this site and try again.');
+      return;
+    }
     setPrintBusy(true);
     try {
-      const res = await fetch(`${getApiBase()}/api/evidence-hub/cexr/print`, { headers: apiHeaders() });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const html = await res.text();
-      const win  = window.open('', '_blank');
-      if (win) { win.document.write(html); win.document.close(); }
-    } catch { /* */ } finally { setPrintBusy(false); }
+      win.opener = null;
+      win.document.title = 'Preparing executive report';
+      if (win.document.body) win.document.body.textContent = 'Preparing your executive report…';
+      const html = await readReport(`${getApiBase()}/api/evidence-hub/cexr/print`, response => response.text());
+      if (win.closed) throw new Error('Report tab closed');
+      win.document.open(); win.document.write(html); win.document.close();
+    } catch {
+      if (!win.closed) win.close();
+      setExportError('The printable report could not be opened. Check your access and connection, then try again. No report was generated.');
+    } finally { setPrintBusy(false); }
   }
 
   async function dlXlsx() {
+    if (xlsxBusy || loading || !data) return;
+    setExportError('');
     setXlsxBusy(true);
     try {
       await triggerDownload(
         `${getApiBase()}/api/evidence-hub/cexr/export.xlsx`,
         `gp-compliance-executive-report-${new Date().toISOString().slice(0,10)}.xlsx`,
       );
-    } catch { /* */ } finally { setXlsxBusy(false); }
+    } catch {
+      setExportError('The Excel report could not be downloaded. Check your access and connection, then try again. No report was generated.');
+    } finally { setXlsxBusy(false); }
   }
 
   async function sendReport(e: React.FormEvent) {
@@ -174,14 +213,14 @@ export default function ExecutiveReport() {
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button
-              onClick={openPrint} disabled={printBusy || loading}
+              onClick={openPrint} disabled={printBusy || loading || !data}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
             >
               {printBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
               Open Printable Report
             </button>
             <button
-              onClick={dlXlsx} disabled={xlsxBusy || loading}
+              onClick={dlXlsx} disabled={xlsxBusy || loading || !data}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border/60 bg-card text-sm font-semibold hover:border-border hover:bg-muted/30 transition-all disabled:opacity-50"
             >
               {xlsxBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
@@ -189,13 +228,14 @@ export default function ExecutiveReport() {
             </button>
             <button
               onClick={() => { setShowModal(true); setSendResult(null); }}
-              disabled={loading}
+              disabled={loading || !data}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/40 bg-primary/5 text-primary text-sm font-semibold hover:bg-primary/10 hover:border-primary/60 transition-all disabled:opacity-50"
             >
               <Mail className="w-4 h-4" />
               Send Report
             </button>
           </div>
+          {exportError && <p role="alert" className="mt-4 rounded-lg border border-red-400/40 bg-red-950 p-4 text-sm text-white">{exportError}</p>}
         </div>
 
         {loading ? (
@@ -205,7 +245,7 @@ export default function ExecutiveReport() {
           </div>
         ) : !data ? (
           <div className="py-20 text-center text-muted-foreground text-sm italic">
-            Sign in to load the compliance executive report.
+            <span role="alert">{loadError || 'Sign in to load the compliance executive report.'}</span>
           </div>
         ) : (
           <>

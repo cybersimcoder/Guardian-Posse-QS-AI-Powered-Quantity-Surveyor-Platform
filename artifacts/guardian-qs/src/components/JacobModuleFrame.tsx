@@ -5,6 +5,7 @@ import { JACOB_MODULES, type JacobModuleId } from "@workspace/jacob-shell/areas"
 import { useAuth } from "@/lib/authContext";
 import { useAgentChoice } from "@/lib/agent-choice";
 import jillArtwork from "@/assets/jill-companion.webp";
+import { LiveAgentActivity } from "@/components/LiveAgentActivity";
 
 const modules: Record<JacobModuleId, ReturnType<typeof lazy<ComponentType>>> = {
   "ai-governance-evidence": lazy(() => import("@workspace/jacob-ai-governance-evidence/app")),
@@ -50,6 +51,7 @@ export function JacobModuleFrame({ moduleId, clerkProvided, clerkPublishableKey 
       agent={agent} agentArtwork={jillArtwork} onAgentChange={chooseAgent}
       onSignOut={auth.isSignedIn ? auth.signOut : undefined}
       onSignIn={!auth.isSignedIn ? auth.requestSignIn : undefined}>
+      <LiveAgentActivity />
       <section className={`flex-1 overflow-auto ${["guardianposse-grid", "kojie-tools"].includes(moduleId) ? "gp-pcm-theme" : ""}`}
         aria-label={JACOB_MODULES.find(module => module.id === moduleId)?.title}
         data-jacob-module={moduleId} data-testid={`jacob-module-${moduleId}`}>

@@ -13,6 +13,11 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { Blob as NodeBlob } from 'node:buffer';
+
+// jsdom's Blob lacks arrayBuffer; use the browser-compatible Node implementation.
+beforeEach(() => { vi.stubGlobal('Blob', NodeBlob); });
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 // ── Helper imports (pure functions, no DOM required) ─────────────────────────
 import {
@@ -124,6 +129,17 @@ describe('validateDocxBlob', () => {
 // ── triggerDownload — delayed revocation and PK validation ────────────────────
 
 describe('triggerDownload', () => {
+  async function validDocx() {
+    const { buildCmmcEvidenceDoc } = await import('../evidenceWordDoc');
+    return buildCmmcEvidenceDoc({
+      kind: 'cmmc', mode: 'posture',
+      practice: {
+        id: 'AC.L1-3.1.1', domain: 'AC', domainName: 'Access Control', ref: '3.1.1', level: 1,
+        requirement: 'Synthetic access requirement.', status: 'PARTIAL', evidenceMethods: ['Examine'],
+        platformEvidence: 'Synthetic collection record.', customerGuidance: 'Review the evidence.', sprsWeight: 1,
+      },
+    });
+  }
   let revokedUrls: string[];
   let createdUrls: string[];
   let originalCreateObjectURL: typeof URL.createObjectURL;
@@ -165,7 +181,8 @@ describe('triggerDownload', () => {
 
   it('does NOT revoke URL immediately for a valid blob', async () => {
     const { triggerDownload } = await import('../evidenceWordDoc');
-    const goodBlob = makeBlob([...PK_HEADER, ...new Array(200).fill(0x00)]);
+    // Build the real OOXML package before faking timers used by the downloader.
+    const goodBlob = await validDocx();
     vi.useFakeTimers();
     await triggerDownload(goodBlob, 'test.docx');
     // Should have created URL but NOT yet revoked
@@ -179,20 +196,13 @@ describe('triggerDownload', () => {
 
   it('sanitises filename via safeDocxFilename', async () => {
     const { triggerDownload } = await import('../evidenceWordDoc');
-    const goodBlob = makeBlob([...PK_HEADER, ...new Array(200).fill(0x00)]);
-    const anchors: HTMLAnchorElement[] = [];
-    const origCreate = document.createElement.bind(document);
-    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
-      const el = origCreate(tag);
-      if (tag === 'a') {
-        anchors.push(el as HTMLAnchorElement);
-        Object.defineProperty(el, 'click', { value: () => {}, writable: true });
-      }
-      return el;
-    });
+    const goodBlob = await validDocx();
+    const createElement = vi.mocked(document.createElement);
     vi.useFakeTimers();
     await triggerDownload(goodBlob, '../../bad/path.docx');
-    const anchor = anchors[anchors.length - 1];
+    const anchor = createElement.mock.results.map(result => result.value)
+      .find(element => element instanceof HTMLAnchorElement) as HTMLAnchorElement;
+    expect(anchor).toBeDefined();
     expect(anchor.download).not.toContain('/');
     expect(anchor.download.endsWith('.docx')).toBe(true);
     vi.useRealTimers();

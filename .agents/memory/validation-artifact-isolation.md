@@ -19,8 +19,8 @@ rechecks and failure propagation. Verify both reader-before-writer and
 writer-before-reader ordering. Do not repin historical recovery authority or
 weaken integrity checks to make concurrent validation pass.
 
-Keep build-lock waiting and build preparation outside the check's execution
-budget and execution-slot ownership. Bound the overall operation separately;
+Keep build-lock waiting and build preparation, including native test-database
+compilation, outside the check's execution budget and execution-slot ownership. Bound the overall operation separately;
 only the owning wrapper should retain the build-lock descriptor.
 
 **Why:** An otherwise successful full API suite consumed most of its execution
@@ -56,3 +56,16 @@ forcing another complete frontend build.
 **How to apply:** Finish the coherent source changes first. While the final
 build runs, do not edit its sources or regenerate its included resources.
 Do not bypass the changed-input guard or describe that rejected build as passed.
+
+## Narrow derived test configurations explicitly
+
+When deriving a focused Vite/Vitest configuration, replace the inherited test
+include list rather than merging another include array into it.
+
+**Why:** Vite's configuration merger concatenates arrays. Adding a narrow
+include can leave the parent's broad source glob active and launch unrelated
+tests instead of the intended focused checks.
+
+**How to apply:** Override the test include property explicitly and pass exact
+test paths for bounded checks. Do not interpret unrelated failures from an
+accidentally broadened run as a verdict on the requested feature.

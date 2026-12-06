@@ -173,3 +173,4 @@
 - [Test hook cleanup returns](test-hook-cleanup-return.md) — setup hooks must not implicitly return configured mocks; Vitest can invoke them as cleanup callbacks.
 - [Electron test lifecycle](electron-test-lifecycle.md) — incomplete IPC fakes and premature cleanup can mask the real model-test failure; settle native work before teardown.
 - [SpiderClaw remote reader acceptance](spiderclaw-remote-reader-acceptance.md) — optional source work never widens local-first approval; live VPN/Hub readback needs separate target authorization.
+- [Evidence report readability](evidence-report-readability.md) — dark ink on light paper; preserve evidence logic and distinguish export failures from DOM test limitations.

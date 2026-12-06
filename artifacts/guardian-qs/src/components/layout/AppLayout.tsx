@@ -16,6 +16,7 @@ import { CalcPinButton } from "@/components/CalcPinButton";
 import { ProjectShell } from "@/components/layout/ProjectShell";
 import { isWorkspaceWorkflow, WorkflowShell } from "@/components/layout/WorkflowShell";
 import { isPcmNuclearRoute } from "@/lib/pcmThemeScope";
+import { LiveAgentActivity } from "@/components/LiveAgentActivity";
 import "@workspace/brand-tokens/pcm-theme.css";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -54,6 +55,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         onSignOut={auth.isSignedIn ? auth.signOut : undefined}
         onSignIn={!auth.isSignedIn ? auth.requestSignIn : undefined}>
         {location !== "/" && location !== "/jacob" && <VerificationBar />}
+        <LiveAgentActivity />
         <main ref={mainRef} className="flex-1 overflow-y-auto p-4 md:p-8 relative">
           {agentError && <p role="status" className="mb-3 rounded border p-3">{agentError}</p>}
           {location !== "/jacob" && location !== "/" && (

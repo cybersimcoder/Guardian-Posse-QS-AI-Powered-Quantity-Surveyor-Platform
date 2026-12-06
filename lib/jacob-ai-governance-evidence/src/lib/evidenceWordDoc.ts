@@ -114,14 +114,14 @@ export type EvidenceDocOptions = FrameworkControlDoc | CmmcPracticeDoc;
 // ── Colour palette (docx hex — no leading #) ──────────────────────────────────
 
 const GP_NAVY      = '0F172A';   // background headings
-const GP_BLUE      = '3B82F6';   // accent
-const GP_GREEN     = '10B981';   // MET
-const GP_AMBER     = 'D97706';   // PARTIAL
-const GP_RED       = 'EF4444';   // NOT_MET / OPEN-POAM
-const GP_GRAY      = '6B7280';   // muted text
+const GP_BLUE      = '1D4ED8';   // readable on white paper
+const GP_GREEN     = '166534';   // MET
+const GP_AMBER     = '92400E';   // PARTIAL
+const GP_RED       = '991B1B';   // NOT_MET / OPEN-POAM
+const GP_GRAY      = '475569';   // muted text
 const GP_LIGHT     = 'F8FAFC';   // row shading
 const GP_WHITE     = 'FFFFFF';
-const GP_SLATE     = '64748B';
+const GP_SLATE     = '475569';
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -135,6 +135,17 @@ function statusColor(status: string): string {
 function docxColor(value: string | undefined, fallback = GP_BLUE): string {
   const normalized = (value ?? '').trim().replace(/^#/, '');
   return /^[0-9a-f]{6}$/i.test(normalized) ? normalized.toUpperCase() : fallback;
+}
+
+/** Screen-brand accents may be too pale on paper. Keep at least 4.5:1 on white. */
+export function reportTextColor(value: string | undefined): string {
+  const color = docxColor(value, GP_NAVY);
+  const channels = [0, 2, 4].map(offset => {
+    const channel = parseInt(color.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  return 1.05 / (luminance + 0.05) >= 4.5 ? color : GP_NAVY;
 }
 
 function statusLabel(status: string): string {
@@ -1298,14 +1309,14 @@ function compactControlBlock(
     // ── Control header bar ─────────────────────────────────────────────────
     new Paragraph({
       children: [
-        new TextRun({ text: `${ctrl.id}`, bold: true, size: 28, color: accent || GP_BLUE, font: 'Courier New' }),
+        new TextRun({ text: `${ctrl.id}`, bold: true, size: 28, color: reportTextColor(accent), font: 'Courier New' }),
         new TextRun({ text: '  ·  ', size: 24, color: GP_GRAY, font: 'Calibri' }),
         new TextRun({ text: ctrl.title, bold: true, size: 24, color: GP_NAVY, font: 'Calibri' }),
         new TextRun({ text: '   ', size: 24, font: 'Calibri' }),
         new TextRun({ text: sLabel, bold: true, size: 20, color: sColor, font: 'Calibri' }),
       ],
       spacing: { before: 0, after: 80 },
-      border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: accent || GP_BLUE } },
+      border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: docxColor(accent) } },
     }),
     spacer(0),
 
@@ -1416,7 +1427,7 @@ function familyDividerPage(family: BinderFamily, accent: string): Array<Paragrap
   return [
     spacer(3),
     new Paragraph({
-      children: [new TextRun({ text: family.abbrev, bold: true, size: 120, color: accent || GP_NAVY, font: 'Calibri' })],
+      children: [new TextRun({ text: family.abbrev, bold: true, size: 120, color: reportTextColor(accent), font: 'Calibri' })],
       alignment: AlignmentType.CENTER,
     }),
     new Paragraph({
@@ -1439,7 +1450,7 @@ function familyDividerPage(family: BinderFamily, accent: string): Array<Paragrap
     // Control listing
     ...family.controls.map(ctrl => new Paragraph({
       children: [
-        new TextRun({ text: `${ctrl.id.padEnd(12)}`, size: 18, color: accent || GP_BLUE, font: 'Courier New', bold: true }),
+        new TextRun({ text: `${ctrl.id.padEnd(12)}`, size: 18, color: reportTextColor(accent), font: 'Courier New', bold: true }),
         new TextRun({ text: `${ctrl.title.padEnd(42).slice(0, 42)}`, size: 18, color: GP_NAVY, font: 'Calibri' }),
         new TextRun({ text: `  ${ctrl.status === 'MET' ? '✓ MET' : ctrl.status === 'PARTIAL' ? '⚠ PARTIAL' : '⚑ POA&M'}`, size: 18, color: statusColor(ctrl.status), font: 'Calibri', bold: true }),
       ],
@@ -1479,7 +1490,7 @@ function binderCoverPage(
       spacing: { before: 320, after: 120 },
     }),
     new Paragraph({
-      children: [new TextRun({ text: fw.badgeLabel, bold: true, size: 28, color: docxColor(fw.accentColor), font: 'Courier New' })],
+      children: [new TextRun({ text: fw.badgeLabel, bold: true, size: 28, color: reportTextColor(fw.accentColor), font: 'Courier New' })],
       alignment: AlignmentType.CENTER,
       spacing: { after: 60 },
     }),
@@ -1531,7 +1542,7 @@ function evidenceIndexTable(fw: BinderFramework): Array<Paragraph | Table> {
           borders: { top: THIN_BORDER.top, bottom: THIN_BORDER.bottom, left: NO_BORDER.left, right: NO_BORDER.right },
           children: [new Paragraph({
             children: [
-              new TextRun({ text: `${fam.abbrev}  `, bold: true, size: 18, color: docxColor(fw.accentColor), font: 'Courier New' }),
+              new TextRun({ text: `${fam.abbrev}  `, bold: true, size: 18, color: GP_WHITE, font: 'Courier New' }),
               new TextRun({ text: fam.name, bold: true, size: 18, color: GP_WHITE, font: 'Calibri' }),
             ],
           })],
@@ -1905,7 +1916,7 @@ export async function buildFrameworkChecklistDoc(fw: BinderFramework): Promise<B
         borders: THIN_BORDER,
         children: [new Paragraph({
           children: [
-            new TextRun({ text: `${fam.abbrev}  `, bold: true, size: 17, color: docxColor(fw.accentColor), font: 'Courier New' }),
+            new TextRun({ text: `${fam.abbrev}  `, bold: true, size: 17, color: GP_WHITE, font: 'Courier New' }),
             new TextRun({ text: fam.name, bold: true, size: 17, color: GP_WHITE, font: 'Calibri' }),
             new TextRun({ text: `   ${famScore}% · ${famMet}/${fam.controls.length} MET`, size: 16, color: famScore >= 95 ? '34D399' : famScore >= 80 ? 'FBBF24' : 'F87171', font: 'Calibri' }),
           ],
@@ -2212,7 +2223,7 @@ export async function buildCmmcBinderDoc(
   const score    = total > 0 ? Math.round((met / total) * 100) : 0;
   const ts       = new Date().toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' });
   const docId    = `GP-BDR-CMMC-L2-${new Date().toISOString().slice(0,10).replace(/-/g,'')}`;
-  const accent   = '3B82F6'; // CMMC blue
+  const accent   = GP_BLUE;
 
   // Group by domain
   const domainMap = new Map<string, { name: string; practices: BinderCmmcPractice[] }>();

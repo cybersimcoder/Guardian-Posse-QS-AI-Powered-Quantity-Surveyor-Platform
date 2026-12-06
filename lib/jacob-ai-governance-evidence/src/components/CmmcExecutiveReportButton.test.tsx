@@ -36,6 +36,14 @@ const report = (overrides: Record<string, unknown> = {}) => buildCmmcExecutiveRe
 });
 
 describe('CMMC executive report content and scope', () => {
+  it('uses explicit dark report text on light table and metric backgrounds', () => {
+    const html = report();
+    expect(html).toContain('color-scheme:light');
+    expect(html).toContain('color:#172b25');
+    expect(html).toContain('background:#f8faf9');
+    expect(html).toContain('font-size:13px');
+    expect(html).toContain('thead{display:table-header-group}');
+  });
   it('summarizes actual inventory, source dispositions, owners and actions without a compliance score', () => {
     const html = report();
     expect(html).toContain('Synthetic customer project');

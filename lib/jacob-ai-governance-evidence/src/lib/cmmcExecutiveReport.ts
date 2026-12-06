@@ -72,13 +72,13 @@ export function buildCmmcExecutiveReport(input: {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>CMMC executive evidence report — ${escape(project.name)}</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef1ef;color:#172b25;font:14px/1.6 Arial,sans-serif}
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#eef1ef;color:#172b25;font:14px/1.6 Arial,sans-serif}
 main{max-width:960px;margin:32px auto;background:white;padding:44px;border-top:8px solid #bd963b}
 header{border-bottom:1px solid #d8e1dc;padding-bottom:24px}h1{font:700 32px/1.2 Georgia,serif;margin:12px 0}
 h2{font-size:19px;color:#173f30;margin:28px 0 10px}h3{font-size:15px}p{margin:10px 0}
 .brand{font-weight:bold;letter-spacing:.12em;color:#315a48}.draft{display:inline-block;background:#fff4d4;color:#634a0d;padding:6px 12px;font-weight:bold}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.metric{padding:14px;border:1px solid #d8e1dc;border-radius:6px}.metric strong{display:block;font-size:24px}
-table{width:100%;border-collapse:collapse;font-size:12px;margin:14px 0}th,td{text-align:left;padding:9px;border:1px solid #d8e1dc;overflow-wrap:anywhere}th{background:#eef4f0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.metric{padding:14px;border:1px solid #d8e1dc;border-radius:6px;background:#f8faf9;color:#172b25}.metric strong{display:block;font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0}th,td{text-align:left;padding:10px;border:1px solid #d8e1dc;overflow-wrap:anywhere;color:#172b25}th{background:#eef4f0}tbody tr:nth-child(even){background:#f8faf9}
 li{margin-bottom:7px}.note{padding:14px;border-left:3px solid #bd963b;background:#faf7ee}.muted,footer{font-size:12px;color:#4c6158}footer{border-top:1px solid #d8e1dc;margin-top:32px;padding-top:18px}
 @media(max-width:640px){main{padding:20px;margin:0}.metrics{grid-template-columns:1fr}h1{font-size:26px}}
 @media print{body{background:white}main{margin:0;padding:12mm;max-width:none}thead{display:table-header-group}tr,.metric{break-inside:avoid}h2{break-after:avoid}}

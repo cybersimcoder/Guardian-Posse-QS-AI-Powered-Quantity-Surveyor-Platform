@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { buildCmmcEvidenceDoc } from '../evidenceWordDoc';
+import { buildCmmcEvidenceDoc, reportTextColor } from '../evidenceWordDoc';
 
 describe('CMMC evidence DOCX color handling', () => {
+  it.each(['#F59E0B', '#eab308', '#C9A227', '#38BDF8', '#ffffff', '#10B981', 'not-a-color'])(
+    'does not use a pale screen accent as report text: %s', color => {
+      expect(reportTextColor(color)).toBe('0F172A');
+    },
+  );
+  it.each(['1D4ED8', '166534', '92400E', '991B1B', '475569'])(
+    'retains high-contrast report ink: %s', color => {
+      expect(reportTextColor(`#${color}`)).toBe(color);
+      const [r, g, b] = [0, 2, 4].map(offset => {
+        const c = parseInt(color.slice(offset, offset + 2), 16) / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      expect(1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
   it('generates a partial-practice document without emitting an 8-digit color', async () => {
     const blob = await buildCmmcEvidenceDoc({
       kind: 'cmmc',
