@@ -1554,6 +1554,83 @@ recommends history retrieval to test notarization credentials; Apple's
 documents named Keychain profiles. Discovery, credential access, submission,
 notarization acceptance, stapling and release installation remain separate gates.
 
+## WI-SIGN-MAS-01 — Prepare the Mac App Store client (Jacob)
+
+**Status: source prepared and gated in the workspace. Every Apple step below is
+HUMAN-ONLY and NOT DONE.** No App Store build has been signed, uploaded,
+TestFlight-tested, reviewed or released.
+
+**What this product is.** The App Store version is a sandboxed **client only**,
+app ID `works.kojie.guardian-posse.jacob-client`, product name "Guardian Posse
+Jacob". On first run, Jacob explains the choice between a Hub the customer
+already runs (on that Mac or its private network) and the hosted service, shows
+the exact address, and connects only after the user selects **Connect**. The
+choice is saved inside the app's own sandbox container; **Change connection…**
+in the app menu forgets it. Only Jacob's packaged setup screen (top frame, no
+site open) can review or confirm a connection; connected Hub or hosted pages
+cannot change it. Navigations and server redirects to any other site are
+stopped inside the app, and web links open in the user's browser.
+
+**What it is not.** It does not install, start or stop PostgreSQL, Ollama, launch
+agents or any Hub service, run commands, read Hub configuration, write outside
+its container or update itself. The direct-download signed DMG (`main.js`,
+`electron-builder.json`, `build-macos-app.sh`) is a separate product, keeps the
+full Hub installer and is unchanged by this work instruction.
+
+**Source gate.** `scripts/offline/macos-app/mas-gate.mjs` fails the build if the
+App Store target adds an installer or service reference, child processes,
+forbidden entitlements, embedded repository/runtime resources, direct-download
+code, self-update, weakened renderer isolation or an unsigned fallback.
+Allowed entitlements are exactly: App Sandbox, outgoing network connections
+(`network.client`) and user-selected files (`files.user-selected.read-write`).
+
+```sh
+# Any host — source checks only (no signing, no build)
+cd scripts/offline/macos-app && node mas-gate.mjs --source && node --test mas-client.test.mjs
+```
+
+| # | Step | Who | Status |
+|---|---|---|---|
+| 1 | Source checks above pass on the exact reviewed revision | Engineer | PASS in workspace; repeat on the build Mac |
+| 2 | Enroll or confirm the Apple Developer Program team that will publish | Owner | HUMAN-ONLY · NOT DONE |
+| 3 | Register the app ID `works.kojie.guardian-posse.jacob-client`; create the App Store Connect record (name, SKU, category Productivity) | Owner | HUMAN-ONLY · NOT DONE |
+| 4 | Create "Apple Distribution" (or "3rd Party Mac Developer Application") and "Mac Installer Distribution" certificates in the owner's Keychain | Owner | HUMAN-ONLY · NOT DONE |
+| 5 | Download the Mac App Store provisioning profile to `scripts/offline/macos-app/mas-client/embedded.provisionprofile` (git-ignored; never commit) | Owner | HUMAN-ONLY · NOT DONE |
+| 6 | On an Apple Silicon Mac: `APPLE_TEAM_ID=… CSC_NAME="Apple Distribution: …" pnpm run build:mas` in `scripts/offline/macos-app`. The full gate refuses to build without these inputs or with `GH_TOKEN` set | Owner/engineer | HUMAN-ONLY · NOT DONE |
+| 7 | Inspect the signed `.pkg`: `codesign -d --entitlements - ` on the app shows only the three entitlements; the bundle contains no `Resources/app` repository snapshot | Engineer | NOT DONE |
+| 8 | Upload with Transporter or `xcrun altool`/App Store Connect and run TestFlight on a clean Mac: first-run choice, refusal of a bad address, local Hub connect, hosted connect, sign-in, Change connection | Owner | HUMAN-ONLY · NOT DONE |
+| 9 | Submit for review with the notes below | Owner | HUMAN-ONLY · NOT DONE |
+
+**Apple review preparation (draft, confirm before submission):**
+
+- **Privacy text / App Privacy answers.** The app itself collects nothing and
+  stores only the chosen address on the device. The connected command center
+  (local Hub or hosted service) processes account and project data under the
+  Guardian Posse privacy policy; the privacy policy URL must point at the
+  published policy page and the App Privacy answers must match what the hosted
+  service actually collects. Confirm with the owner before answering.
+- **Sign-in requirements.** Using the command center requires an account on the
+  chosen Hub or the hosted service. Reviewers cannot reach a customer's private
+  Hub, so review relies on the hosted option. If hosted sign-in leaves the
+  hosted site's address, it opens in the browser; verify in TestFlight that
+  sign-in completes inside the app before submitting.
+- **Review demo account.** Create a dedicated, low-privilege hosted reviewer
+  account with synthetic data only; enter its credentials only in App Store
+  Connect's review fields, never in this repository. Remove or rotate it after
+  review. NOT DONE.
+- **Review notes text.** "This app is a client for the Guardian Posse command
+  center. On first launch choose 'The hosted service', confirm the address, and
+  sign in with the demo account provided. The 'A Hub I already run' option is for
+  customers who operate their own Guardian Posse Hub; it is not reachable by
+  reviewers. The app does not install software or run background services."
+- **Hosted address.** The client uses `https://guardianposse.com/guardianposse-grid/`.
+  Confirm it is the live published address before each submission.
+
+**Evidence to retain:** revision, gate output, signed entitlements listing,
+App Store Connect build number, TestFlight results and review outcome. A gate
+PASS is source evidence only; it is not Apple acceptance, TestFlight results or
+native qualification on a clean Mac.
+
 ## Customer-workspace acceptance before release packaging
 
 Use the customer console's **Create and launch** path for real workspaces, not a

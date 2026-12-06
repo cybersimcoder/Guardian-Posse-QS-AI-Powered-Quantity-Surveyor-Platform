@@ -2,12 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
   "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  Mac App Store sandbox entitlements.
-  NOTE: MAS distribution is NOT the primary target — the shell-out to
-  install.sh / start.sh (spawning bash, brew, psql, ollama) is almost
-  certainly incompatible with the MAS sandbox.  This file is provided only
-  as a starting point if you later pursue an App Store submission with a
-  rewritten native launcher. Do not submit without legal + sandbox review.
+  Mac App Store CLIENT entitlements (electron-builder.mas.json).
+  The App Store build is a sandboxed client that only connects to a Hub the
+  customer already runs, or to the hosted service. It never installs services.
+  Keep this list minimal: mas-gate.mjs fails the build if anything else is
+  added (code-signing exceptions, servers, temporary exceptions, broad file
+  access, automation, etc.).
 -->
 <plist version="1.0">
 <dict>
@@ -18,12 +18,6 @@
   <true/>
 
   <key>com.apple.security.files.user-selected.read-write</key>
-  <true/>
-
-  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
-  <true/>
-
-  <key>com.apple.security.cs.allow-dyld-environment-variables</key>
   <true/>
 </dict>
 </plist>

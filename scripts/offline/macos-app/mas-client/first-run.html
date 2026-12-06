@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connect Jacob</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      color: #e6edf3;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(0, 200, 160, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(212, 168, 67, 0.10), transparent 40%),
+        #0b1624;
+      display: flex; align-items: center; justify-content: center;
+      padding: 32px;
+    }
+    main {
+      width: 100%; max-width: 760px;
+      display: grid; grid-template-columns: 180px 1fr; gap: 28px; align-items: start;
+      background: rgba(15, 25, 40, 0.82);
+      border: 1px solid rgba(0, 200, 160, 0.18);
+      border-radius: 20px; padding: 28px;
+    }
+    img { width: 180px; height: auto; }
+    .eyebrow { color: #d4a843; font: 600 10px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.18em; text-transform: uppercase; }
+    h1 { font-size: 24px; margin: 8px 0 10px; }
+    p { color: #b6c2cf; line-height: 1.5; font-size: 14px; margin-bottom: 10px; }
+    fieldset { border: 0; margin: 14px 0; display: grid; gap: 10px; }
+    legend { font-weight: 600; margin-bottom: 8px; font-size: 14px; }
+    label.option {
+      display: grid; grid-template-columns: 20px 1fr; gap: 10px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.10); border-radius: 12px; padding: 12px 14px;
+      background: rgba(255,255,255,0.03);
+    }
+    label.option:has(input:checked) { border-color: #00c8a0; background: rgba(0,200,160,0.08); }
+    .option strong { display: block; font-size: 14px; }
+    .option span { color: #9fb0c0; font-size: 13px; }
+    input[type="url"] {
+      width: 100%; margin-top: 8px; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.18); background: #08111c; color: #e6edf3; font: 13px ui-monospace, monospace;
+    }
+    .review { border-left: 3px solid #d4a843; padding: 10px 14px; margin: 12px 0; background: rgba(212,168,67,0.07); border-radius: 6px; }
+    .review code { font-size: 13px; word-break: break-all; color: #f2d48a; }
+    .error { color: #ff8b8b; font-size: 13px; margin: 8px 0; }
+    .actions { display: flex; gap: 10px; margin-top: 14px; }
+    button { font: 600 13px -apple-system, sans-serif; padding: 9px 16px; border-radius: 9px; border: 1px solid transparent; cursor: pointer; }
+    .primary { background: #00c8a0; color: #062019; }
+    .secondary { background: transparent; color: #e6edf3; border-color: rgba(255,255,255,0.25); }
+    button:focus-visible, input:focus-visible { outline: 2px solid #d4a843; outline-offset: 2px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="jacob-wave.webp" alt="Jacob, the Guardian Posse assistant, waving" />
+    <section>
+      <div class="eyebrow">Guardian Posse · Jacob</div>
+      <h1>Hi, I'm Jacob. Where should I connect?</h1>
+      <p>This app is a window into a Guardian Posse command center. It does not install anything on your Mac and does not run a Hub by itself.</p>
+      <p>Pick where your command center lives. I'll show you the exact address and won't connect until you confirm.</p>
+
+      <form id="choose">
+        <fieldset>
+          <legend>Connect to</legend>
+          <label class="option">
+            <input type="radio" name="kind" value="local" checked />
+            <div>
+              <strong>A Hub I already run</strong>
+              <span>Your own Guardian Posse Hub on this Mac or your local network.</span>
+              <input type="url" id="hub-url" placeholder="Example: http://localhost:5173" aria-label="Hub address" />
+            </div>
+          </label>
+          <label class="option">
+            <input type="radio" name="kind" value="hosted" />
+            <div>
+              <strong>The hosted service</strong>
+              <span id="hosted-hint">Guardian Posse's hosted command center. You sign in there.</span>
+            </div>
+          </label>
+        </fieldset>
+        <div class="error" id="error" role="alert" hidden></div>
+        <div class="actions"><button type="submit" class="primary">Review address</button></div>
+      </form>
+
+      <section id="confirm" hidden aria-live="polite">
+        <div class="review">
+          <p>I'll open this address and nothing else:</p>
+          <code id="review-url"></code>
+        </div>
+        <p>Links to other sites will open in your normal browser. You can change this later from the app menu (Change connection…).</p>
+        <div class="actions">
+          <button type="button" class="primary" id="confirm-btn">Connect</button>
+          <button type="button" class="secondary" id="back-btn">Go back</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const form = document.getElementById("choose");
+    const errorBox = document.getElementById("error");
+    const confirmBox = document.getElementById("confirm");
+    let pending = null;
+
+    if (params.get("hosted")) document.getElementById("hosted-hint").textContent += " Address: " + params.get("hosted");
+    if (params.get("error")) { errorBox.textContent = params.get("error"); errorBox.hidden = false; }
+
+    function currentChoice() {
+      const kind = form.elements.kind.value;
+      return kind === "local" ? { kind, url: document.getElementById("hub-url").value } : { kind };
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorBox.hidden = true;
+      const result = await window.gpClient.review(currentChoice());
+      if (!result.ok) { errorBox.textContent = result.reason; errorBox.hidden = false; return; }
+      pending = { kind: result.kind, url: result.url };
+      document.getElementById("review-url").textContent = result.url;
+      form.hidden = true;
+      confirmBox.hidden = false;
+      document.getElementById("confirm-btn").focus();
+    });
+
+    document.getElementById("back-btn").addEventListener("click", () => {
+      pending = null; confirmBox.hidden = true; form.hidden = false;
+    });
+
+    document.getElementById("confirm-btn").addEventListener("click", async () => {
+      if (!pending) return;
+      const result = await window.gpClient.confirm(pending);
+      if (!result.ok) {
+        confirmBox.hidden = true; form.hidden = false;
+        errorBox.textContent = result.reason; errorBox.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>

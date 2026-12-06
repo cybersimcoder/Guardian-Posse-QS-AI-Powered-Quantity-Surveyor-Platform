@@ -21,7 +21,7 @@ scripts/offline/macos-app/
   electron-builder.json          Build / signing / DMG layout config
   assets/
     entitlements.mac.plist       Hardened-runtime entitlements (DMG build)
-    entitlements.mas.plist       Mac App Store entitlements (for future use)
+    entitlements.mas.plist       Mac App Store client sandbox entitlements (minimal)
     entitlements.mas.inherit.plist
     icon.png                     1024×1024 Guardian Posse logo (Dock / Finder / Launchpad)
 
@@ -198,10 +198,12 @@ General → Login Items.  The Electron app does not configure this automatically
 ## Distribution
 
 Share the `.dmg` file directly (via your website, email, or a file transfer).
-Mac App Store distribution is **not** the primary target — `install.sh` shells
-out to Homebrew/apt/bash, which is incompatible with the MAS sandbox.  The
-`entitlements.mas.plist` in the repo is a starting point only, for a future
-rewritten native launcher.
+This DMG is not a Mac App Store product: `install.sh` uses Homebrew, bash and
+background services, which the App Store sandbox does not allow. The App Store
+version is a **separate, client-only** build (`electron-builder.mas.json`,
+`mas-client/`, gated by `mas-gate.mjs`) that connects to a Hub the customer
+already runs or to the hosted service. It never installs services. See
+"Mac App Store client" in `GUARDIAN_POSSE_OPERATIONS_MANUAL.md`.
 
 ---
 

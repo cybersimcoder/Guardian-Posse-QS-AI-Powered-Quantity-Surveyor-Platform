@@ -370,3 +370,6 @@ gcp-key.json
 /attached_assets/Screenshot_2026-11-27_at_5.34.04_PM_1795822448033.png
 /attached_assets/Screenshot_2026-11-27_at_8.54.57_PM_1795834499087.png
 /attached_assets/gp-cloud-signing-candidate-20261114_1794711288053.zip
+
+# Mac App Store provisioning profile (owner-supplied from the Apple Developer account)
+scripts/offline/macos-app/mas-client/embedded.provisionprofile

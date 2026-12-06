@@ -167,3 +167,4 @@
 - [File-workspace qualification](file-workspace-qualification-boundary.md) — disposable native PostgreSQL and synthetic inputs only; skipped cases fail, and video stays separately qualified.
 - [Launcher recovery pins](launcher-recovery-pin-boundary.md) — retained target byte pins are historical authority boundaries, not freshness markers to regenerate for source edits.
 - [Command center activity boundary](command-center-activity-boundary.md) — Jacob home links existing actions in place; the log rewords stored rows only, and missing sources show "not connected".
+- [Mac App Store client boundary](mac-app-store-client-boundary.md) — App Store build is a confirmed-connection client only; Hub installer stays in the direct DMG; Apple steps owner-only.

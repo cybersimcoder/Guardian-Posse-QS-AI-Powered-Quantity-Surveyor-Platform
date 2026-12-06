@@ -1,0 +1,43 @@
+{
+  "appId": "works.kojie.guardian-posse.jacob-client",
+  "productName": "Guardian Posse Jacob",
+  "copyright": "Copyright © 2024 Kojie.Works",
+
+  "directories": {
+    "buildResources": "assets",
+    "output": "../../../dist/macos-app-store"
+  },
+
+  "extraMetadata": {
+    "main": "mas-client/main.cjs"
+  },
+
+  "files": [
+    "package.json",
+    "mas-client/main.cjs",
+    "mas-client/connection.cjs",
+    "mas-client/policy.cjs",
+    "mas-client/preload.cjs",
+    "mas-client/first-run.html",
+    "mas-client/jacob-wave.webp"
+  ],
+
+  "asar": true,
+
+  "mac": {
+    "target": [{ "target": "mas", "arch": ["arm64"] }],
+    "category": "public.app-category.productivity",
+    "icon": "assets/icon.png",
+    "minimumSystemVersion": "12.0"
+  },
+
+  "mas": {
+    "category": "public.app-category.productivity",
+    "hardenedRuntime": false,
+    "entitlements": "assets/entitlements.mas.plist",
+    "entitlementsInherit": "assets/entitlements.mas.inherit.plist",
+    "provisioningProfile": "mas-client/embedded.provisionprofile"
+  },
+
+  "publish": null
+}
