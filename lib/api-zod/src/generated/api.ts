@@ -9,6 +9,57 @@ import * as zod from 'zod';
 
 
 /**
+ * Read-only operating-system inventory for the verified local Hub operator. No network probes, configuration changes or cloud upload.
+ * @summary Read the installed Hub's interfaces, configured VLANs and routes
+ */
+export const getLocalNetworkInventoryResponseCollectionDurationMsMin = 0;
+
+export const getLocalNetworkInventoryResponseVlansItemVlanIdMin = 0;
+export const getLocalNetworkInventoryResponseVlansItemVlanIdMax = 4094;
+
+
+
+export const GetLocalNetworkInventoryResponse = zod.object({
+  "capturedAt": zod.date(),
+  "platform": zod.string(),
+  "scope": zod.enum(['local-hub']),
+  "collectionDurationMs": zod.int().min(getLocalNetworkInventoryResponseCollectionDurationMsMin),
+  "interfaces": zod.array(zod.object({
+  "name": zod.string(),
+  "mac": zod.string().nullable(),
+  "addresses": zod.array(zod.object({
+  "address": zod.string(),
+  "netmask": zod.string(),
+  "cidr": zod.string().nullable(),
+  "family": zod.enum(['IPv4', 'IPv6']),
+  "internal": zod.boolean()
+}))
+})),
+  "vlans": zod.array(zod.object({
+  "name": zod.string(),
+  "vlanId": zod.int().min(getLocalNetworkInventoryResponseVlansItemVlanIdMin).max(getLocalNetworkInventoryResponseVlansItemVlanIdMax),
+  "parent": zod.string().nullable()
+})),
+  "routes": zod.array(zod.object({
+  "family": zod.enum(['IPv4', 'IPv6']),
+  "destination": zod.string(),
+  "gateway": zod.string().nullable(),
+  "interface": zod.string().nullable(),
+  "flags": zod.string().nullable(),
+  "table": zod.string().nullable(),
+  "type": zod.string().nullable()
+})),
+  "sources": zod.array(zod.object({
+  "id": zod.enum(['interfaces', 'vlans', 'routes-v4', 'routes-v6']),
+  "state": zod.enum(['available', 'unavailable']),
+  "source": zod.string(),
+  "detail": zod.string()
+})),
+  "truncated": zod.boolean()
+})
+
+
+/**
  * Numeric loopback native Hub only. Browser, proxy and bearer credentials are rejected. An interactive database-authorized original-Hub operator approves this exact fingerprint tuple separately. No credential is sent or returned. A historical expired acknowledgement restores custody only, never renewed access.
  * @summary Complete an independently approved native reader recovery
  */

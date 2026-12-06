@@ -19,8 +19,8 @@ export interface LiveAgentActivityViewProps {
 const FILTERS: AgentFilter[] = ["All", "Jacob", "Jill", "SpiderClaw"];
 
 const OUTCOME: Record<string, { label: string; tone?: "warn" | "bad" }> = {
-  "response-recorded": { label: "Response recorded (execution not confirmed)" },
-  "output-recorded": { label: "Output recorded (execution not confirmed)" },
+  "response-recorded": { label: "API response recorded" },
+  "output-recorded": { label: "Result recorded" },
   denied: { label: "Denied", tone: "warn" },
   failed: { label: "Failed", tone: "bad" },
   unknown: { label: "Outcome unknown", tone: "warn" },
@@ -131,19 +131,17 @@ export function LiveAgentActivityView({ feed, state, paused, isRefreshing, onTog
             {feed && <span><strong>Scope:</strong> {feed.scope}</span>}
             {feed && <span className="laa-mono"><strong>From</strong> {formatExact(feed.from)}</span>}
           </p>
-          <p className="laa-notice" data-tone="warn">
-            Only server-recorded model inference and API requests appear here. Local Desktop and Pi records are not bridged into this view.
-            Recorded responses or outputs do not confirm an action was executed.
+          <p className="laa-notice">
+            Capture: requests, model responses and tool results on this Hub/API. Local Desktop and Pi journals stay with their connected devices.
           </p>
 
           {state === "stale" && <p className="laa-notice" data-tone="warn">This list may be out of date. Last successful check is shown above.</p>}
           {state === "unavailable" && <p className="laa-notice" data-tone="bad">Activity could not be read. Try Refresh; nothing is being assumed in the meantime.</p>}
           {state === "session-error" && <p className="laa-notice" data-tone="bad">Your session could not be confirmed, so no records are shown.{onReconnect ? " Use Reconnect to continue." : ""}</p>}
 
-          {feed && (unavailableSources.length > 0 || feed.limitations.length > 0) && (
-            <ul className="laa-gaps" aria-label="Source gaps and limitations">
+          {feed && unavailableSources.length > 0 && (
+            <ul className="laa-gaps" aria-label="Source status">
               {unavailableSources.map(s => <li key={s.id}><b>{s.label} unavailable:</b> {s.detail}</li>)}
-              {feed.limitations.map((l, i) => <li key={i}>{l}</li>)}
             </ul>
           )}
 

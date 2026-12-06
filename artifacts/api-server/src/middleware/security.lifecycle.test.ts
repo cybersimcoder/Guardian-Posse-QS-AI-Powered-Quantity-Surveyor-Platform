@@ -94,8 +94,16 @@ describe("HTTP audit lifecycle capture", () => {
     expect(req.log.error.mock.calls[0]![0].phase).toBe("delivery-pending");
     expect(stores.direct).not.toHaveBeenCalled();
   });
-  it("preserves direct collection when journal activation has not been approved", async () => {
+  it("journals automatically when no activation flag is configured", async () => {
     vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "");
+    const { res } = request(); res.emit("finish"); await settled();
+    expect(stores.begin).toHaveBeenCalledOnce();
+    expect(stores.retain).toHaveBeenCalledOnce();
+    expect(stores.deliver).toHaveBeenCalledOnce();
+    expect(stores.direct).not.toHaveBeenCalled();
+  });
+  it("preserves direct collection only when journal delivery is explicitly disabled", async () => {
+    vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "0");
     const { res } = request(); res.emit("close"); await settled();
     expect(stores.begin).not.toHaveBeenCalled(); expect(stores.direct).toHaveBeenCalledOnce();
     expect(stores.direct.mock.calls[0]![0]).toMatchObject({ completion: "interrupted", statusCode: null });

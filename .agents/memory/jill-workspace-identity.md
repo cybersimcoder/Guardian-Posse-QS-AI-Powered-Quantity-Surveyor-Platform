@@ -55,3 +55,12 @@ the existing Pi reporting path across multiple owned domains.
 authenticated governance as separate facts. Missing or denied account-scoped
 readback means unavailable here, not a globally offline Pi. Agent choice never
 grants cross-domain owner joins or command authority.
+
+Jill must recognize configured VLANs and routes on the local Hub, rather than
+presenting cloud HTTP telemetry as the complete networking view.
+
+**Why:** The user explicitly requested local-Hub VLAN and route recognition.
+
+**How to apply:** Read actual local OS configuration, preserve existing static
+and VPN routes, and keep local inventory separate from cloud observations.
+Do not infer downstream switch VLANs or firewall enforcement from host tables.

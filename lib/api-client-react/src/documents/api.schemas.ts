@@ -5,6 +5,109 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type LocalNetworkAddressFamily = typeof LocalNetworkAddressFamily[keyof typeof LocalNetworkAddressFamily];
+
+
+export const LocalNetworkAddressFamily = {
+  IPv4: 'IPv4',
+  IPv6: 'IPv6',
+} as const;
+
+export interface LocalNetworkAddress {
+  address: string;
+  netmask: string;
+  /** @nullable */
+  cidr: string | null;
+  family: LocalNetworkAddressFamily;
+  internal: boolean;
+}
+
+export interface LocalNetworkInterface {
+  name: string;
+  /** @nullable */
+  mac: string | null;
+  addresses: LocalNetworkAddress[];
+}
+
+export interface LocalNetworkVlan {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 4094
+     */
+  vlanId: number;
+  /** @nullable */
+  parent: string | null;
+}
+
+export type LocalNetworkRouteFamily = typeof LocalNetworkRouteFamily[keyof typeof LocalNetworkRouteFamily];
+
+
+export const LocalNetworkRouteFamily = {
+  IPv4: 'IPv4',
+  IPv6: 'IPv6',
+} as const;
+
+export interface LocalNetworkRoute {
+  family: LocalNetworkRouteFamily;
+  destination: string;
+  /** @nullable */
+  gateway: string | null;
+  /** @nullable */
+  interface: string | null;
+  /** @nullable */
+  flags: string | null;
+  /** @nullable */
+  table: string | null;
+  /** @nullable */
+  type: string | null;
+}
+
+export type LocalNetworkSourceId = typeof LocalNetworkSourceId[keyof typeof LocalNetworkSourceId];
+
+
+export const LocalNetworkSourceId = {
+  interfaces: 'interfaces',
+  vlans: 'vlans',
+  'routes-v4': 'routes-v4',
+  'routes-v6': 'routes-v6',
+} as const;
+
+export type LocalNetworkSourceState = typeof LocalNetworkSourceState[keyof typeof LocalNetworkSourceState];
+
+
+export const LocalNetworkSourceState = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export interface LocalNetworkSource {
+  id: LocalNetworkSourceId;
+  state: LocalNetworkSourceState;
+  source: string;
+  detail: string;
+}
+
+export type LocalNetworkInventoryScope = typeof LocalNetworkInventoryScope[keyof typeof LocalNetworkInventoryScope];
+
+
+export const LocalNetworkInventoryScope = {
+  'local-hub': 'local-hub',
+} as const;
+
+export interface LocalNetworkInventory {
+  capturedAt: string;
+  platform: string;
+  scope: LocalNetworkInventoryScope;
+  /** @minimum 0 */
+  collectionDurationMs: number;
+  interfaces: LocalNetworkInterface[];
+  vlans: LocalNetworkVlan[];
+  routes: LocalNetworkRoute[];
+  sources: LocalNetworkSource[];
+  truncated: boolean;
+}
+
 export interface SpiderClawObserverRecoveryRequest {
   /** @pattern ^[a-f0-9]{32}$ */
   requestId: string;

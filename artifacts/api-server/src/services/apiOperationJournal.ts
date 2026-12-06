@@ -3,6 +3,34 @@ import { and, asc, eq, isNull, isNotNull, sql } from "drizzle-orm";
 import { ensureAuditEvidenceSchema } from "./auditEvidenceSchema.js";
 import { recordApiOperationInTransaction, type ApiOperationObservation } from "./apiOperationEvidence.js";
 import { observeAuditDelivery } from "./auditCollectionHealth.js";
+import { logger } from "../lib/logger.js";
+import { apiAuditJournalEnabled } from "./auditCaptureConfig.js";
+
+let recoveryTimer: ReturnType<typeof setInterval> | undefined;
+let recoveryRunning = false;
+/** Re-deliver retained observations only. Never retry the action that produced them. */
+export async function recoverPendingApiAuditRecords() {
+  if (recoveryRunning || !apiAuditJournalEnabled()) return;
+  recoveryRunning = true;
+  try {
+    await ensureAuditEvidenceSchema();
+    const result = await replayApiOperations(25);
+    if (result.delivered > 0) logger.info({ delivered: result.delivered }, "Recovered pending activity log records");
+    if (result.failed > 0) logger.warn({ failed: result.failed }, "Activity log delivery will retry");
+    return result;
+  } catch {
+    logger.warn("Activity log recovery will retry when storage is available");
+  } finally {
+    recoveryRunning = false;
+  }
+}
+function startAuditRecordRecovery() {
+  if (recoveryTimer || process.env.NODE_ENV === "test") return;
+  const initial = setTimeout(() => { void recoverPendingApiAuditRecords(); }, 1_000);
+  initial.unref();
+  recoveryTimer = setInterval(() => { void recoverPendingApiAuditRecords(); }, 30_000);
+  recoveryTimer.unref();
+}
 
 export type ApiOperationStart = Pick<ApiOperationObservation,
   "requestId" | "method" | "path" | "ipAddress" | "userAgent" | "startedAt">;
@@ -15,6 +43,8 @@ async function bounded<T>(run: (tx: Transaction) => Promise<T>): Promise<T> {
   });
 }
 export async function beginApiOperation(input: ApiOperationStart) {
+  startAuditRecordRecovery();
+  await ensureAuditEvidenceSchema();
   await bounded(async tx => {
     const { requestId, method, ipAddress, userAgent, startedAt } = input;
     await tx.insert(journal).values({ requestId, method, ipAddress, userAgent, startedAt,
@@ -22,6 +52,7 @@ export async function beginApiOperation(input: ApiOperationStart) {
   });
 }
 export async function retainApiOperation(input: ApiOperationObservation) {
+  await ensureAuditEvidenceSchema();
   const { userEmail, terminalAt, completion, statusCode, latencyMs, actor } = input;
   await bounded(async tx => {
     await tx.insert(journal).values({ ...input, path: input.path.split("?")[0]!.split("#")[0]! }).onConflictDoUpdate({

@@ -10,8 +10,8 @@ import { authorizeSpiderclawInference } from "../lib/spiderclawInferencePolicy.j
 
 const router = Router();
 // Keep this boundary even when the router is mounted without the command router.
-router.use("/agent/inference-audit", requireAuth, (_req, res, next) => {
-  if (process.env.SPIDERCLAW_LOCAL_COMMANDS !== "1")
+router.use("/agent/inference-audit", requireAuth, (req, res, next) => {
+  if (req.method !== "GET" && process.env.SPIDERCLAW_LOCAL_COMMANDS !== "1")
     return void res.status(503).json({ error: "Open the activated local Hub to inspect or run inference evidence." });
   next();
 });

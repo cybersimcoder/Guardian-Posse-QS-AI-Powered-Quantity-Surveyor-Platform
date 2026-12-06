@@ -43,11 +43,11 @@ describe("readable live activity panel", () => {
     mount({ state: "stale" }); expand();
     expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(3);
     expect(screen.getByText(/latest 100 records within 24 hours/)).toBeTruthy();
-    expect(screen.getByText(/Local Desktop and Pi records are not bridged/)).toBeTruthy();
+    expect(screen.getByText(/Local Desktop and Pi journals stay with their connected devices/)).toBeTruthy();
     expect(screen.getByText(/Readback temporarily unavailable/)).toBeTruthy();
     expect(screen.getAllByText("Reference present, not verified")).toHaveLength(3);
     expect(screen.getAllByText("Not checked")).toHaveLength(3);
-    expect(screen.getAllByText("Output recorded (execution not confirmed)")).toHaveLength(3);
+    expect(screen.getAllByText("Result recorded")).toHaveLength(3);
     expect(screen.getByText(/More records exist beyond/)).toBeTruthy();
     expect(screen.getByRole("status").textContent).toMatch(/checked .*(?:UTC|GMT|CST|EST|PST)/);
   });

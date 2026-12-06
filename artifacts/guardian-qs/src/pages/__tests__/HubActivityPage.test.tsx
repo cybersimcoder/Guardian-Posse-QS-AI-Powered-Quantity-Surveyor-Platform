@@ -2,7 +2,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { AgentActivityFeed } from "@workspace/api-client-react";
 const s = vi.hoisted(() => ({
-  session: { userEmail: "account@example.test", userId: "user_one", authSource: "clerk", apiSessionStatus: "ready" },
+  session: { userEmail: "account@example.test", userId: "user_one", authSource: "clerk", apiSessionStatus: "ready",
+    isSignedIn: true, apiSessionIdentity: "session_one" },
   hook: vi.fn(), refetch: vi.fn(),
 }));
 vi.mock("@/lib/authContext", () => ({ useAuth: () => s.session }));
@@ -41,8 +42,10 @@ it("sends window changes, refresh and polling through the scoped real query cont
   fireEvent.click(screen.getByTestId("button-window-168"));
   expect(s.hook.mock.lastCall?.[0]).toEqual({ hours: 168, limit: 200 });
   const options = s.hook.mock.lastCall?.[1];
-  expect(options.query).toMatchObject({ enabled: true, gcTime: 0, retry: false });
-  expect(options.query.queryKey).toContain("clerk:user_one:account@example.test:ready");
+  expect(options.query).toMatchObject({ enabled: true, gcTime: 0, retry: false, refetchInterval: 5_000 });
+  expect(options.query.queryKey).toContain(JSON.stringify(["clerk", "user_one", "session_one", undefined]));
+  expect((screen.getByTestId("checkbox-poll") as HTMLInputElement).checked).toBe(true);
+  expect(screen.queryByText("What this page cannot tell you")).toBeNull();
   fireEvent.click(screen.getByTestId("button-refresh"));
   expect(s.refetch).toHaveBeenCalledTimes(1);
 });

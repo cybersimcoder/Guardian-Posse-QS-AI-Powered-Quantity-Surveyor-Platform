@@ -48,6 +48,24 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /local/network-inventory:
+    get:
+      operationId: getLocalNetworkInventory
+      summary: Read the installed Hub's interfaces, configured VLANs and routes
+      description: Read-only operating-system inventory for the verified local Hub operator. No network probes, configuration changes or cloud upload.
+      responses:
+        "200":
+          description: Independently observed local network sources
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocalNetworkInventory"
+        "401":
+          description: Authentication required
+        "403":
+          description: Open the inventory in the installed Hub's local session
+        "503":
+          description: Local inventory could not be collected
   /spiderclaw/overwatch/observer/pair/recover:
     post:
       operationId: recoverSpiderClawObserver
@@ -7418,6 +7436,71 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    LocalNetworkAddress:
+      type: object
+      required: [address, netmask, cidr, family, internal]
+      properties:
+        address: { type: string }
+        netmask: { type: string }
+        cidr: { type: [string, "null"] }
+        family: { type: string, enum: [IPv4, IPv6] }
+        internal: { type: boolean }
+    LocalNetworkInterface:
+      type: object
+      required: [name, mac, addresses]
+      properties:
+        name: { type: string }
+        mac: { type: [string, "null"] }
+        addresses:
+          type: array
+          items: { $ref: "#/components/schemas/LocalNetworkAddress" }
+    LocalNetworkVlan:
+      type: object
+      required: [name, vlanId, parent]
+      properties:
+        name: { type: string }
+        vlanId: { type: integer, minimum: 0, maximum: 4094 }
+        parent: { type: [string, "null"] }
+    LocalNetworkRoute:
+      type: object
+      required: [family, destination, gateway, interface, flags, table, type]
+      properties:
+        family: { type: string, enum: [IPv4, IPv6] }
+        destination: { type: string }
+        gateway: { type: [string, "null"] }
+        interface: { type: [string, "null"] }
+        flags: { type: [string, "null"] }
+        table: { type: [string, "null"] }
+        type: { type: [string, "null"] }
+    LocalNetworkSource:
+      type: object
+      required: [id, state, source, detail]
+      properties:
+        id: { type: string, enum: [interfaces, vlans, routes-v4, routes-v6] }
+        state: { type: string, enum: [available, unavailable] }
+        source: { type: string }
+        detail: { type: string }
+    LocalNetworkInventory:
+      type: object
+      required: [capturedAt, platform, scope, collectionDurationMs, interfaces, vlans, routes, sources, truncated]
+      properties:
+        capturedAt: { type: string, format: date-time }
+        platform: { type: string }
+        scope: { type: string, enum: [local-hub] }
+        collectionDurationMs: { type: integer, minimum: 0 }
+        interfaces:
+          type: array
+          items: { $ref: "#/components/schemas/LocalNetworkInterface" }
+        vlans:
+          type: array
+          items: { $ref: "#/components/schemas/LocalNetworkVlan" }
+        routes:
+          type: array
+          items: { $ref: "#/components/schemas/LocalNetworkRoute" }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/LocalNetworkSource" }
+        truncated: { type: boolean }
     SpiderClawObserverRecoveryRequest:
       type: object
       additionalProperties: false

@@ -6,6 +6,7 @@ import { isAdminEmail, isSuperAdminEmail } from "@workspace/admin-emails";
 import { validMacOwnerClaims } from "../lib/macOwnerAccess.js";
 import { beginApiOperation, retainApiOperation, deliverApiOperation } from "../services/apiOperationJournal.js";
 import { recordApiOperation } from "../services/apiOperationEvidence.js";
+import { apiAuditJournalEnabled } from "../services/auditCaptureConfig.js";
 import { observeAuditCapture } from "../services/auditCollectionHealth.js";
 import jwt from "jsonwebtoken";
 import { validLocalOperatorClaims, isLocalOperatorRequest } from "../lib/localOperatorAccess.js";
@@ -482,7 +483,7 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
   const ip = req.socket?.remoteAddress || null;
   const observation = { requestId, method: req.method, path, ipAddress: ip,
     userAgent: null, startedAt: new Date(start) };
-  const journalEnabled = process.env.GP_API_AUDIT_JOURNAL_ENABLED === "1";
+  const journalEnabled = apiAuditJournalEnabled();
   const admitted = journalEnabled
     ? beginApiOperation(observation).catch(() => { warn("admission"); })
     : Promise.resolve();

@@ -14,6 +14,8 @@ const object = (value: unknown): Record<string, unknown> =>
 
 /** Templates, not free-text AI: never echo prompts, command text, network addresses or errors. */
 export function agentActionLabel(route: string): { agent: AgentActivityEntry["agent"]; label: string } {
+  if (route.includes("/local/network-inventory") || route === "sc-jill/networking/inventory")
+    return { agent: "Jill", label: "Local Hub network inventory" };
   if (/(?:^|\/)(?:sc-jill|jill)(?:\/|$)/i.test(route)) return { agent: "Jill", label: "networking and security guidance" };
   if (/lsoa|jacob-cmmc/i.test(route)) return { agent: "Jacob", label: /chat/.test(route) ? "desktop conversation" : /action/.test(route) ? "desktop action" : "desktop or evidence workflow" };
   if (/cmmc|coach/i.test(route)) return { agent: "Jacob", label: "CMMC evidence assistance" };
@@ -40,10 +42,10 @@ export function readableRequest(row: Record<string, unknown>): AgentActivityEntr
     id: `request:${row.id}`, source: "api-request", agent,
     occurredAt: timestamp(audit.startedAt), recordedAt: timestamp(row.created_at),
     title: `${agent}: ${label}`,
-    summary: denied ? "The API refused this session's request. This record does not establish whether an earlier action ran."
-      : failed ? `The API returned an error${code === null ? "" : ` (HTTP ${code})`}. Any underlying action outcome remains unconfirmed here.`
-      : outcome === "response-recorded" ? `The API finished responding to this session${code === null ? "" : ` (HTTP ${code})`}. A response is not proof that a tool executed or a device changed.`
-      : "The request did not have a confirmed completed response. It may have run; do not automatically retry it.",
+    summary: denied ? "Access policy denied this request."
+      : failed ? `The API returned an error${code === null ? "" : ` (HTTP ${code})`}. Review the linked request before retrying.`
+      : outcome === "response-recorded" ? `The API completed its response${code === null ? "" : ` (HTTP ${code})`}.`
+      : "The connection ended before a final response was recorded. Review the linked request before retrying.",
     outcome, evidenceRef: `api-audit:${row.id}`, verification: "not-checked",
     durationMs: duration(row.latency_ms), governanceLinked: false,
   };
@@ -61,13 +63,13 @@ export function readableInference(row: Record<string, unknown>): AgentActivityEn
     id: `inference:${row.id}`, source: "inference", agent,
     occurredAt: timestamp(row.created_at), recordedAt: timestamp(row.created_at),
     title: `${agent}: ${label}`,
-    summary: tool && denied ? "The command policy recorded a denial before command execution. This observation is not independent verification."
-      : tool && failed ? "A read-only command attempt recorded an error or an unconfirmed completion. Its output is not shown here."
-      : tool && succeeded ? "The executor recorded a read-only command finishing with exit code zero. This is not proof of a device change or compliance."
-      : failed ? "The model attempt was recorded as failed. A missing reply does not prove that the provider did no work."
-      : model && succeeded ? "A model response was retained as hash-only evidence. This is not a tool-execution or compliance determination."
-      : deterministic && succeeded ? "A deterministic reference answer was recorded. No model inference is claimed for this entry."
-      : "An observation was retained, but its origin or terminal outcome is not classified. No successful model call is inferred.",
+    summary: tool && denied ? "Command policy denied the execution request."
+      : tool && failed ? "The read-only command recorded an error or an interrupted completion. Review its linked result."
+      : tool && succeeded ? "The local tool returned its recorded result."
+      : failed ? "The model attempt recorded a failure. Review its linked result before retrying."
+      : model && succeeded ? "The model response was recorded with prompt and response fingerprints."
+      : deterministic && succeeded ? "Reference guidance was generated and recorded."
+      : "An activity observation was retained. Review its origin and outcome in the linked record.",
     outcome: denied ? "denied" : failed ? "failed" : succeeded && (model || deterministic || tool) ? "output-recorded" : "unknown",
     evidenceRef: `inference-audit:${row.id}`, verification: "not-checked",
     durationMs: duration(row.duration_ms),
@@ -92,8 +94,8 @@ export async function readAgentActivity(input: {
         AND metadata->'audit'->'actor'->>'source'=$2
         AND metadata->'audit'->'actor'->>'subject'=$3
         AND created_at >= $4::timestamptz AND created_at <= $5::timestamptz
-        AND path ~ '^(/api-server)?(/api)?/(spiderclaw|lsoa|jacob-cmmc)(/|$)'
-        AND (method IN ('POST','PUT','PATCH','DELETE') OR path ~ '/agent/firewall$')
+        AND path ~ '^(/api-server)?(/api)?/(spiderclaw|lsoa|jacob-cmmc|local/network-inventory)(/|$)'
+        AND (method IN ('POST','PUT','PATCH','DELETE') OR path ~ '/(agent/firewall|local/network-inventory)$')
       ORDER BY created_at DESC,id DESC LIMIT $6`,
     [input.apiActor.kind, input.apiActor.source, input.apiActor.subject, from, to, bound]),
     // Older installations have the original table without receipt/source columns.

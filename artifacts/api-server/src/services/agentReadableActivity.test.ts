@@ -52,7 +52,7 @@ it("does not upgrade successful HTTP responses, interruption or legacy data into
   const row = { id: 3, path: "/lsoa/action/complete?secret=private", status_code: 200, latency_ms: 0,
     metadata: { audit: { completion: "completed", startedAt: "2026-12-04T11:00:00Z" } } };
   expect(readableRequest(row)).toMatchObject({ agent: "Jacob", outcome: "response-recorded", durationMs: 0 });
-  expect(readableRequest(row).summary).toContain("not proof that a tool executed");
+  expect(readableRequest(row).summary).toBe("The API completed its response (HTTP 200).");
   expect(readableRequest({ ...row, metadata: { audit: { completion: "interrupted" } } }).outcome).toBe("unknown");
   expect(readableRequest({ ...row, metadata: {} }).occurredAt).toBeNull();
   expect(JSON.stringify(readableRequest(row))).not.toContain("secret");
@@ -62,7 +62,7 @@ it("keeps model, reference, failed and unclassified observations distinct withou
     prompt: "raw private prompt", response: "private output", model: "untrusted secret=anything",
     governance_row_id: 5 };
   expect(readableInference(row)).toMatchObject({ outcome: "output-recorded", governanceLinked: true, verification: "not-checked" });
-  expect(readableInference({ ...row, source_kind: "deterministic" }).summary).toContain("No model inference");
+  expect(readableInference({ ...row, source_kind: "deterministic" }).summary).toBe("Reference guidance was generated and recorded.");
   expect(readableInference({ ...row, source_kind: "legacy-unclassified" }).outcome).toBe("unknown");
   expect(readableInference({ ...row, outcome: "failed" }).outcome).toBe("failed");
   expect(JSON.stringify(readableInference(row))).not.toMatch(/private|secret=/);

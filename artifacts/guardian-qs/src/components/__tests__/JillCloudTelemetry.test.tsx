@@ -48,7 +48,7 @@ it("renders real fields with window/sample/source distinctions and no private fi
   expect(screen.getByTestId("text-cloud-unsigned").textContent).toContain("not owner-scoped signed Pi receipts or legacy heartbeat claims");
   expect(screen.getByText("HTTP 401")).toBeTruthy();
   expect(screen.getByText("Authentication-required response observed")).toBeTruthy();
-  expect(screen.getByTestId("text-cloud-unavailable").textContent).toMatch(/L2.*MAC.*L3.*firewall.*Timing.*latency/);
+  expect(screen.getByTestId("text-cloud-unavailable").textContent).toMatch(/interfaces, VLANs and routes/);
   expect(document.body.textContent).toContain("counts describe this sample only");
   expect(document.body.textContent).not.toContain("PRIVATE-SENTINEL");
 });

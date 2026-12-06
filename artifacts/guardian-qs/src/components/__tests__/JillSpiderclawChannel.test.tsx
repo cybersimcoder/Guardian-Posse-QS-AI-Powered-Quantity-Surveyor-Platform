@@ -13,6 +13,7 @@ const s = vi.hoisted(() => ({
 vi.mock("@/lib/authContext", () => ({ useAuth: () => s.auth }));
 vi.mock("@/lib/spiderclaw-request", () => ({ spiderclawRequest: s.request }));
 vi.mock("@/components/JillPiReportingStatus", () => ({ default: () => null }));
+vi.mock("@/components/JillLocalNetworkInventory", () => ({ default: () => <section data-testid="local-network-inventory-fixture" /> }));
 vi.mock("@/components/JillCloudTelemetry", () => ({ default: () => <section data-testid="jill-cloud-telemetry">Public cloud observation fixture</section> }));
 import JillSpiderclawChannel from "../JillSpiderclawChannel";
 

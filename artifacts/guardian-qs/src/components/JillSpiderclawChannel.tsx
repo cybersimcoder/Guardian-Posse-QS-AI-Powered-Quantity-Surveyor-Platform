@@ -8,6 +8,7 @@ import {
 import "./JillSpiderclawChannel.css";
 import JillPiReportingStatus from "@/components/JillPiReportingStatus";
 import JillCloudTelemetry from "@/components/JillCloudTelemetry";
+import JillLocalNetworkInventory from "@/components/JillLocalNetworkInventory";
 
 type ChannelHook = ReturnType<typeof useJillSpiderclawChannel>;
 
@@ -86,6 +87,7 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
       </header>
 
       {isSandbox && <JillCloudTelemetry />}
+      {runningOnHub && <JillLocalNetworkInventory />}
       <JillPiReportingStatus />
 
       {!ready && (

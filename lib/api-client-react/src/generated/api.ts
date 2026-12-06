@@ -283,6 +283,7 @@ import type {
   LocalGovernorProjectInput,
   LocalGovernorProjectList,
   LocalGovernorRegistration,
+  LocalNetworkInventory,
   MacHubNetworkBaseline,
   MacHubNetworkDraft,
   MacHubNetworkStatus,
@@ -450,6 +451,84 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetLocalNetworkInventoryUrl = () => {
+
+
+
+
+  return `/api/local/network-inventory`
+}
+
+/**
+ * Read-only operating-system inventory for the verified local Hub operator. No network probes, configuration changes or cloud upload.
+ * @summary Read the installed Hub's interfaces, configured VLANs and routes
+ */
+export const getLocalNetworkInventory = async ( options?: Parameters<typeof customFetch>[1]): Promise<LocalNetworkInventory> => {
+
+  return customFetch<LocalNetworkInventory>(getGetLocalNetworkInventoryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalNetworkInventoryQueryKey = () => {
+    return [
+    `/api/local/network-inventory`
+    ] as const;
+    }
+
+
+export const getGetLocalNetworkInventoryQueryOptions = <TData = Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalNetworkInventoryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalNetworkInventory>>> = ({ signal }) => getLocalNetworkInventory({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalNetworkInventoryQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalNetworkInventory>>>
+export type GetLocalNetworkInventoryQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the installed Hub's interfaces, configured VLANs and routes
+ */
+
+export function useGetLocalNetworkInventory<TData = Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalNetworkInventoryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getRecoverSpiderClawObserverUrl = () => {
 

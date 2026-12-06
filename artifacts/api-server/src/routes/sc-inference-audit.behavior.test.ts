@@ -46,10 +46,11 @@ function call(path = "", body?: object, headers: Record<string, string> = {}) {
 }
 
 describe("inference audit operational HTTP contract", () => {
-  it("requires authentication and activation without contacting a provider", async () => {
+  it("allows authenticated cloud readback while keeping model execution local-activated", async () => {
     expect((await call("", undefined, { authorization: "" })).status).toBe(401);
     vi.stubEnv("SPIDERCLAW_LOCAL_COMMANDS", "0");
-    expect((await call()).status).toBe(503);
+    expect((await call()).status).toBe(200);
+    expect((await call("", { operation: "run-check" })).status).toBe(503);
     expect(s.provider).not.toHaveBeenCalled();
   });
   it("uses the same principal/filter scope for events and aggregate counts", async () => {

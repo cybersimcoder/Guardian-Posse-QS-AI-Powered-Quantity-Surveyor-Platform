@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   useGetAgentActivityFeed, getGetAgentActivityFeedQueryKey,
   type AgentActivityEntry, type AgentActivityFeed,
 } from "@workspace/api-client-react";
-import { RefreshCw, Search, ShieldAlert, FileText, Network, Info } from "lucide-react";
+import { RefreshCw, Search, FileText, Network, Info } from "lucide-react";
 import { apiHeaders } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { resolveHubUrl } from "@/lib/hubUrl";
+import { checkActivityReceipt } from "@/lib/activity-receipt";
 
 type Hours = 1 | 24 | 168 | 720;
 const WINDOWS: { value: Hours; label: string }[] = [
@@ -15,11 +16,11 @@ const WINDOWS: { value: Hours; label: string }[] = [
 ];
 const AGENTS = ["Jacob", "Jill", "SpiderClaw"] as const;
 const OUTCOMES: Record<AgentActivityEntry["outcome"], { label: string; cls: string; meaning: string }> = {
-  "response-recorded": { label: "Response recorded", cls: "border-sky-600/60 text-sky-200", meaning: "The API recorded a response to a request. This is not proof of a device effect." },
+  "response-recorded": { label: "Response recorded", cls: "border-sky-600/60 text-sky-200", meaning: "An API response was recorded for this request." },
   "output-recorded": { label: "Result recorded", cls: "border-cyan-500/60 text-cyan-200", meaning: "An instrumented path recorded a result. The summary distinguishes a model answer, reference guide or tool observation." },
   denied: { label: "Denied", cls: "border-amber-500/60 text-amber-200", meaning: "The request was refused." },
   failed: { label: "Failed", cls: "border-red-500/60 text-red-200", meaning: "A failure was recorded." },
-  unknown: { label: "Outcome unknown", cls: "border-slate-500 text-slate-300", meaning: "No terminal outcome is available. This does not prove success, failure or no execution." },
+  unknown: { label: "Review outcome", cls: "border-slate-500 text-slate-300", meaning: "Review the linked record for its terminal outcome before retrying." },
 };
 const SOURCE_LABEL: Record<AgentActivityEntry["source"], string> = { "api-request": "Request evidence", inference: "Agent result evidence" };
 const AGENT_CLS: Record<string, string> = { Jacob: "bg-cyan-400", Jill: "bg-fuchsia-400", SpiderClaw: "bg-amber-400" };
@@ -33,26 +34,26 @@ function fmt(iso: string | null): string {
 }
 
 export default function HubActivityPage() {
-  const { userEmail, userId, authSource, apiSessionStatus } = useAuth();
-  const identity = `${authSource}:${userId}:${userEmail}:${apiSessionStatus}`;
-  const ready = apiSessionStatus === "ready";
+  const { userEmail, userId, authSource, apiSessionStatus, apiSessionIdentity, apiSessionEpoch, isSignedIn } = useAuth();
+  const identity = JSON.stringify([authSource, userId, apiSessionIdentity, apiSessionEpoch]);
+  const ready = isSignedIn && apiSessionStatus === "ready";
   const [hours, setHours] = useState<Hours>(24);
   const [agent, setAgent] = useState<"all" | typeof AGENTS[number]>("all");
   const [outcome, setOutcome] = useState<"all" | AgentActivityEntry["outcome"]>("all");
   const [text, setText] = useState("");
-  const [poll, setPoll] = useState(false);
-  useEffect(() => { setPoll(false); setAgent("all"); setOutcome("all"); setText(""); }, [identity]);
+  const [poll, setPoll] = useState(true);
+  useEffect(() => { setPoll(true); setAgent("all"); setOutcome("all"); setText(""); }, [identity]);
 
   const params = { hours, limit: 200 };
   const feed = useGetAgentActivityFeed(params, {
     query: {
       queryKey: [...getGetAgentActivityFeedQueryKey(params), "identity", identity],
       enabled: ready, gcTime: 0, retry: false, staleTime: 0,
-      refetchInterval: poll && ready ? 30_000 : false,
+      refetchInterval: poll && ready ? 5_000 : false,
     },
-    request: { headers: apiHeaders() },
+    request: { headers: apiHeaders(), cache: "no-store", credentials: "omit", redirect: "error" },
   });
-  const data: AgentActivityFeed | undefined = ready ? feed.data : undefined;
+  const data: AgentActivityFeed | undefined = ready && !feed.isError ? feed.data : undefined;
 
   const filtered = useMemo(() => {
     const q = text.trim().toLowerCase();
@@ -69,7 +70,7 @@ export default function HubActivityPage() {
     <header className="brand-divider pb-4">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300">Hub activity</p>
       <h1 className="mt-1 text-3xl font-bold sm:text-4xl">What Jacob, Jill and SpiderClaw did</h1>
-      <p className="mt-2 max-w-3xl text-sm text-slate-400">A plain-language history of retained requests, model responses and read-only command results for these three assistants. A request, a model response or a receipt is not a verified change on any device.</p>
+      <p className="mt-2 max-w-3xl text-sm text-slate-300">Follow requests, model responses and tool results as they arrive. See each workflow, when it ran and its recorded result.</p>
     </header>
 
     <section aria-label="Session" className="grid gap-3 rounded-xl border border-slate-700 bg-slate-900/80 p-4 text-sm sm:grid-cols-3">
@@ -105,7 +106,7 @@ export default function HubActivityPage() {
           <button type="button" data-testid="button-refresh" onClick={() => void feed.refetch()} disabled={feed.isFetching}
             className="inline-flex items-center gap-1.5 rounded border border-sky-700 px-3 py-1.5 text-sky-200 disabled:opacity-50">
             <RefreshCw aria-hidden className={`h-3.5 w-3.5 ${feed.isFetching ? "animate-spin" : ""}`} />Refresh</button>
-          <label className="inline-flex items-center gap-2"><input type="checkbox" data-testid="checkbox-poll" checked={poll} onChange={e => setPoll(e.target.checked)} />Refresh every 30 seconds</label>
+          <label className="inline-flex items-center gap-2"><input type="checkbox" data-testid="checkbox-poll" checked={poll} onChange={e => setPoll(e.target.checked)} />Live updates every 5 seconds</label>
           <span role="status" aria-live="polite">{feed.isFetching ? "Reading..." : data ? `Last checked ${fmt(data.checkedAt)}` : ""}</span>
         </div>
       </section>
@@ -142,16 +143,6 @@ export default function HubActivityPage() {
                 <ol className="space-y-2">{filtered.map(e => <ActivityRow key={e.id} entry={e} />)}</ol>
               </section>)}
 
-        <section aria-label="Limitations" className="rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-sm">
-          <h2 className="flex items-center gap-2 font-sans text-sm font-semibold tracking-normal"><ShieldAlert aria-hidden className="h-4 w-4 text-amber-300" />What this page cannot tell you</h2>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-300">
-            <li>It does not prove every assistant action was captured.</li>
-            <li>No receipt or record here has been cryptographically verified.</li>
-            <li>No assessment judgment is recorded.</li>
-            <li>Prompts and model outputs are not shown; summaries are fixed plain-language descriptions.</li>
-            {data.limitations.map((l, i) => <li key={i}>{l}</li>)}
-          </ul>
-        </section>
       </>}
     </>}
 
@@ -165,6 +156,29 @@ export default function HubActivityPage() {
 
 function ActivityRow({ entry: e }: { entry: AgentActivityEntry }) {
   const o = OUTCOMES[e.outcome];
+  const [verification, setVerification] = useState("not checked");
+  const [checking, setChecking] = useState(false);
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+  async function verify() {
+    controller.current?.abort();
+    const request = new AbortController();
+    controller.current = request;
+    setChecking(true);
+    const timer = setTimeout(() => request.abort(), 10_000);
+    try {
+      const result = await checkActivityReceipt(e.id, request.signal);
+      if (controller.current !== request || request.signal.aborted) return;
+      setVerification(result.governance === "AUTHENTICATED" ? "Receipt and governance authenticated"
+        : result.bindingValid ? "Receipt integrity checked; governance review pending"
+        : "Review receipt: metadata is incomplete or changed");
+    } catch {
+      if (controller.current === request) setVerification("Retry receipt check");
+    } finally {
+      clearTimeout(timer);
+      if (controller.current === request) setChecking(false);
+    }
+  }
   return <li data-testid={`row-activity-${e.id}`} className="rounded-xl border border-slate-700 bg-slate-900/80 p-4 transition-colors hover:border-slate-500">
     <div className="flex flex-wrap items-center gap-2">
       <span className="inline-flex items-center gap-1.5 text-sm font-semibold"><span aria-hidden className={`h-2 w-2 rounded-full ${AGENT_CLS[e.agent]}`} />{e.agent}</span>
@@ -178,10 +192,12 @@ function ActivityRow({ entry: e }: { entry: AgentActivityEntry }) {
       <div><dt className="inline">Recorded time: </dt><dd className="inline">{fmt(e.recordedAt)}</dd></div>
       <div><dt className="inline">Duration: </dt><dd className="inline">{e.durationMs == null ? "not recorded" : `${e.durationMs.toLocaleString()} ms`}</dd></div>
       <div><dt className="inline">Governance link: </dt><dd className="inline">{e.governanceLinked ? "linked (not verified)" : "none recorded"}</dd></div>
-      <div><dt className="inline">Verification: </dt><dd className="inline">not checked</dd></div>
-      <div><dt className="inline">Assessment judgment: </dt><dd className="inline">none recorded</dd></div>
+      <div><dt className="inline">Verification: </dt><dd className="inline" role="status">{verification}</dd></div>
       <div className="sm:col-span-2 break-all"><dt className="inline">Evidence reference: </dt><dd className="inline font-mono">{e.evidenceRef}</dd></div>
     </dl>
+    {e.source === "inference" && <button type="button" onClick={() => void verify()} disabled={checking}
+      data-testid={`button-verify-${e.id}`} className="mt-3 rounded border border-sky-700 px-3 py-1.5 text-xs text-sky-200 disabled:opacity-50">
+      {checking ? "Checking receipt…" : "Check receipt"}</button>}
     <p className="mt-2 text-xs text-slate-500">{o.meaning}</p>
   </li>;
 }

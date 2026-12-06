@@ -22,6 +22,16 @@ every integrated platform product.
 the Hub history should cover.
 
 **How to apply:** Keep account-scoped metadata history distinct from native
-files and from local-only AI explanations. Show capture gaps; do not adopt
+files and from local-only AI explanations. Show specific source health and per-record checks; do not adopt
 unattributed desktop/device records into a human account or claim hidden
 provider activity is observable.
+
+Use positive operational copy under logs, not a blanket “What this page cannot
+tell you” section. Prioritize working capture and readable actions/results.
+
+**Why:** The user explicitly rejected repeated negative limitations sections
+and asked to activate logging rather than present aspirational capability copy.
+
+**How to apply:** Put actionable recording, retry and verification states beside
+the relevant source or record. Simplifying copy never grants permissions or
+changes whether an action, receipt or device effect was actually observed.

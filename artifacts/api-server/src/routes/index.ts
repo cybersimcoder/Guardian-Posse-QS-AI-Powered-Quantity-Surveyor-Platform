@@ -164,6 +164,7 @@ import spiderclawCoreRouter from "./spiderclaw-core.js";
 import spiderclawReceiptsRouter from "./spiderclaw-receipts.js";
 import spiderclawInstallRouter from "./spiderclaw-install.js";
 import scCommandAgentRouter from "./sc-command-agent.js";
+import scInferenceAuditRouter from "./sc-inference-audit.js";
 // Sprint 8: rtosPCM FAM-T (PCM-LXXIII–LXXVI)
 import stcreceiptRouter from "./stcreceipt";
 import wecreceiptRouter from "./wecreceipt";
@@ -261,6 +262,8 @@ router.use(rtosTelemetryRouter);
 router.use(radiologicalDemoRouter);
 // Exact-path routers above have no catch-all middleware. This path-scoped
 // catalog still precedes every unrelated root-mounted authorization guard.
+// Readback authenticates itself and must precede the command router's local-host wall.
+router.use("/spiderclaw", scInferenceAuditRouter);
 router.use("/spiderclaw", scCommandAgentRouter);
 router.use(auditMiddleware);
 
@@ -1247,7 +1250,6 @@ import scRelayChatRouter from "./sc-relay-chat.js";
 import scContextMeterRouter from "./sc-context-meter.js";
 import scAgentEquipmentRouter from "./sc-agent-equipment.js";
 import scDailyBriefingRouter from "./sc-daily-briefing.js";
-import scInferenceAuditRouter from "./sc-inference-audit.js";
 import scJillNetworkingRouter from "./sc-jill-networking.js";
 router.use("/spiderclaw", scRagRouter);
 router.use("/spiderclaw", scShootoutRouter);
@@ -1257,7 +1259,6 @@ router.use("/spiderclaw", scContextMeterRouter);
 // FAM-GOA: Governed Offline Agent Platform (GP-#1085–#1124)
 router.use("/spiderclaw", scAgentEquipmentRouter);
 router.use("/spiderclaw", scDailyBriefingRouter);
-router.use("/spiderclaw", scInferenceAuditRouter);
 router.use("/spiderclaw", scJillNetworkingRouter);
 // FAM-GOA UX: CMMC L1 Coach (17/17 control coverage)
 import scCmmcCoachRouter from "./sc-cmmc-coach.js";

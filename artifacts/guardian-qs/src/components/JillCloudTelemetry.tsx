@@ -142,12 +142,8 @@ export default function JillCloudTelemetry() {
       )}
 
       <div className="jct-unavailable" data-testid="text-cloud-unavailable">
-        <h4 id="jct-unavailable-title">Not available from this source</h4>
-        <ul>
-          <li><b>L2</b> Interfaces, MAC addresses, VLANs</li>
-          <li><b>L3</b> Routes, subnets, firewall rule enforcement or counters</li>
-          <li><b>Timing</b> Request duration and HTTP latency; the source carries timestamps only</li>
-        </ul>
+        <h4 id="jct-unavailable-title">See your own interfaces, VLANs and routes</h4>
+        <p>Open Jill on your installed Hub to read its network inventory directly from the local operating system, kept on your hardware.</p>
       </div>
     </section>
   );

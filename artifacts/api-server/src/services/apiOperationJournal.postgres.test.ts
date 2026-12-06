@@ -17,7 +17,7 @@ vi.mock("@workspace/db", async importOriginal => {
   return { ...original, pool, db: drizzle(pool) };
 });
 import { pool } from "@workspace/db";
-import { beginApiOperation, retainApiOperation, deliverApiOperation, replayApiOperations, readApiOperationJournalHealth } from "./apiOperationJournal.js";
+import { beginApiOperation, retainApiOperation, deliverApiOperation, replayApiOperations, readApiOperationJournalHealth, recoverPendingApiAuditRecords } from "./apiOperationJournal.js";
 import { readAuditCollectionHealth } from "./auditCollectionHealth.js";
 import { ensureAuditEvidenceSchema } from "./auditEvidenceSchema.js";
 import { verifyStoredAur } from "./aurVerification.js";
@@ -31,6 +31,15 @@ const fixture = () => ({
   completion: "completed" as const, statusCode: 201, latencyMs: 10, userEmail: "journal-fixture@example.invalid",
 });
 describe.runIf(enabled)("durable API journal in a verified disposable PostgreSQL schema", () => {
+  it("recovers retained log delivery automatically without replaying an action or duplicating a record", async () => {
+    vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "1");
+    const input = fixture();
+    await retainApiOperation(input);
+    expect(await recoverPendingApiAuditRecords()).toMatchObject({ selected: 1, delivered: 1, failed: 0 });
+    expect(await recoverPendingApiAuditRecords()).toMatchObject({ selected: 0, delivered: 0, failed: 0 });
+    const rows = await pool.query("SELECT id FROM qs_audit_logs WHERE metadata->'audit'->>'requestId'=$1", [input.requestId]);
+    expect(rows.rows).toHaveLength(1);
+  });
   beforeAll(async () => {
     await assertGovernorTestDatabase(pool);
     await pool.query(`CREATE SCHEMA ${isolated.schema}`);
