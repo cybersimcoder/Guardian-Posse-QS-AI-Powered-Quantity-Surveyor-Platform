@@ -5,6 +5,170 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type GovernedCloudConsultationInputWorkflow = typeof GovernedCloudConsultationInputWorkflow[keyof typeof GovernedCloudConsultationInputWorkflow];
+
+
+export const GovernedCloudConsultationInputWorkflow = {
+  jacob: 'jacob',
+  cmmc: 'cmmc',
+  'calculator-engineering': 'calculator-engineering',
+  'calculator-nuclear': 'calculator-nuclear',
+} as const;
+
+export interface GovernedCloudConsultationInput {
+  workflow: GovernedCloudConsultationInputWorkflow;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  question: string;
+  /** @maxLength 24000 */
+  context?: string;
+  /**
+     * @maxLength 120
+     * @pattern ^[a-z0-9][a-z0-9/_-]{0,119}$
+     */
+  calculator?: string;
+  approvedNonCui: true;
+}
+
+export type CloudCalculatorReviewFindingsItemSeverity = typeof CloudCalculatorReviewFindingsItemSeverity[keyof typeof CloudCalculatorReviewFindingsItemSeverity];
+
+
+export const CloudCalculatorReviewFindingsItemSeverity = {
+  info: 'info',
+  warning: 'warning',
+  critical: 'critical',
+} as const;
+
+export type CloudCalculatorReviewFindingsItem = {
+  severity: CloudCalculatorReviewFindingsItemSeverity;
+  title: string;
+  body: string;
+};
+
+export interface CloudCalculatorReview {
+  summary: string;
+  /** @maxItems 12 */
+  findings: CloudCalculatorReviewFindingsItem[];
+}
+
+export type InferenceExecutionTraceSchema = typeof InferenceExecutionTraceSchema[keyof typeof InferenceExecutionTraceSchema];
+
+
+export const InferenceExecutionTraceSchema = {
+  gpinferenceexecutionv1: 'gp.inference.execution.v1',
+} as const;
+
+export type InferenceExecutionTraceProvider = typeof InferenceExecutionTraceProvider[keyof typeof InferenceExecutionTraceProvider];
+
+
+export const InferenceExecutionTraceProvider = {
+  'replit-openai': 'replit-openai',
+} as const;
+
+export interface InferenceExecutionTrace {
+  schema: InferenceExecutionTraceSchema;
+  runId: string;
+  /** @minimum 1 */
+  attempt: number;
+  workflow: string;
+  provider: InferenceExecutionTraceProvider;
+  requestedModel: string;
+  /** @nullable */
+  resolvedModel: string | null;
+  /** @nullable */
+  providerResponseId: string | null;
+  /** @nullable */
+  providerRequestId: string | null;
+  /** Exact UTC ISO-8601 string retained in the inference receipt */
+  startedAt: string;
+  /** Exact UTC ISO-8601 string retained in the inference receipt */
+  completedAt: string;
+  /** @minimum 0 */
+  durationMs: number;
+  providerInvoked: boolean;
+  /** @nullable */
+  finishReason: string | null;
+  /** @minimum 0 */
+  inputBytes: number;
+  /** @minimum 0 */
+  outputBytes: number;
+  inputHash?: string;
+  outputHash?: string;
+  /** @nullable */
+  toolId?: string | null;
+  /** @nullable */
+  providerCreatedAt?: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  inputTokens: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  outputTokens: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  totalTokens: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  reasoningTokens: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  cachedTokens: number | null;
+  parametersJson: string;
+  /** @nullable */
+  contextHash: string | null;
+  approvedNonCui: boolean;
+  /** @nullable */
+  errorCategory: string | null;
+  /** @nullable */
+  httpStatus: number | null;
+}
+
+export type JillNetworkEvidenceStatus = typeof JillNetworkEvidenceStatus[keyof typeof JillNetworkEvidenceStatus];
+
+
+export const JillNetworkEvidenceStatus = {
+  RECORDED: 'RECORDED',
+  UNAVAILABLE: 'UNAVAILABLE',
+} as const;
+
+export type JillNetworkEvidenceGovernance = typeof JillNetworkEvidenceGovernance[keyof typeof JillNetworkEvidenceGovernance];
+
+
+export const JillNetworkEvidenceGovernance = {
+  LINKED: 'LINKED',
+  UNAVAILABLE: 'UNAVAILABLE',
+  NOT_ATTEMPTED: 'NOT_ATTEMPTED',
+} as const;
+
+export interface JillNetworkEvidence {
+  status: JillNetworkEvidenceStatus;
+  id?: number;
+  eventId?: string;
+  receiptHash?: string;
+  governance: JillNetworkEvidenceGovernance;
+  receiverAdmission: 'NOT_VERIFIED';
+}
+
+export interface GovernedCloudConsultationResult {
+  answer: string;
+  model: string;
+  review?: CloudCalculatorReview;
+  trace: InferenceExecutionTrace;
+  evidence: JillNetworkEvidence;
+}
+
 export type LocalNetworkAddressFamily = typeof LocalNetworkAddressFamily[keyof typeof LocalNetworkAddressFamily];
 
 
@@ -213,32 +377,6 @@ export interface JillCloudNetworkInput {
   approvedNonCui: true;
 }
 
-export type JillNetworkEvidenceStatus = typeof JillNetworkEvidenceStatus[keyof typeof JillNetworkEvidenceStatus];
-
-
-export const JillNetworkEvidenceStatus = {
-  RECORDED: 'RECORDED',
-  UNAVAILABLE: 'UNAVAILABLE',
-} as const;
-
-export type JillNetworkEvidenceGovernance = typeof JillNetworkEvidenceGovernance[keyof typeof JillNetworkEvidenceGovernance];
-
-
-export const JillNetworkEvidenceGovernance = {
-  LINKED: 'LINKED',
-  UNAVAILABLE: 'UNAVAILABLE',
-  NOT_ATTEMPTED: 'NOT_ATTEMPTED',
-} as const;
-
-export interface JillNetworkEvidence {
-  status: JillNetworkEvidenceStatus;
-  id?: number;
-  eventId?: string;
-  receiptHash?: string;
-  governance: JillNetworkEvidenceGovernance;
-  receiverAdmission: 'NOT_VERIFIED';
-}
-
 export type JillNetworkResultSource = typeof JillNetworkResultSource[keyof typeof JillNetworkResultSource];
 
 
@@ -250,6 +388,7 @@ export const JillNetworkResultSource = {
 } as const;
 
 export interface JillNetworkResult {
+  execution?: InferenceExecutionTrace;
   topic: JillNetworkTopic;
   answer: string;
   plan: JillNetworkPlan;
@@ -976,6 +1115,7 @@ export const AgentActivityEntryVerification = {
 } as const;
 
 export interface AgentActivityEntry {
+  execution?: InferenceExecutionTrace;
   id: string;
   source: AgentActivityEntrySource;
   agent: AgentActivityEntryAgent;

@@ -92,7 +92,7 @@ router.post("/jill/networking/guidance", requireSpiderclawLocalRuntime, async (r
         ],
       });
       authorizationRequestId = await authorizeSpiderclawInference({
-        actor, route: "sc-jill/network-guide", requestBody: prompt, provider: "local",
+        actor, route: "sc-jill/network-guide", executionRoute: route, requestBody: prompt, provider: "local",
       });
       providerStarted = true;
       sourceKind = "model";

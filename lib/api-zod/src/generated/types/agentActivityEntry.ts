@@ -9,8 +9,10 @@ import type { AgentActivityEntryAgent } from './agentActivityEntryAgent';
 import type { AgentActivityEntryOutcome } from './agentActivityEntryOutcome';
 import type { AgentActivityEntrySource } from './agentActivityEntrySource';
 import type { AgentActivityEntryVerification } from './agentActivityEntryVerification';
+import type { InferenceExecutionTrace } from './inferenceExecutionTrace';
 
 export interface AgentActivityEntry {
+  execution?: InferenceExecutionTrace;
   id: string;
   source: AgentActivityEntrySource;
   agent: AgentActivityEntryAgent;

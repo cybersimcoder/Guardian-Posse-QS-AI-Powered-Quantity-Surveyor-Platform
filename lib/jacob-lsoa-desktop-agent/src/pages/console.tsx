@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { buildSubjectMessages, retrieveSubjectSources, subjectPack, verifySubjectPack, type SubjectSource } from '@/lib/subject-grounding';
 import { JacobCharacter } from '../../../../lib/brand-tokens/src/JacobCharacter';
 import { modelDisplayName } from '../../../../desktop/lsoa-agent/src-main/model-display';
+import { useJacobCloudAssistant } from '@workspace/jacob-shell';
 
 const getApiUrl = (path: string) => {
   // Shared API is registered at /api in both preview and production.
@@ -95,6 +96,7 @@ type SealResponse = {
 };
 
 export default function Console() {
+  const cloudAssistant = useJacobCloudAssistant();
   const { toast } = useToast();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [chat, setChat] = useState<ChatMessage[]>([]);
@@ -358,6 +360,10 @@ export default function Console() {
       {/* Background FX */}
       <div className="fixed inset-0 grid-pattern pointer-events-none opacity-50" />
       <div className="fixed inset-0 scanline pointer-events-none" />
+      {cloudAssistant && <details className="relative z-10 max-h-[60vh] shrink-0 overflow-auto border-b border-border p-4">
+        <summary className="cursor-pointer text-sm font-semibold">Ask Jacob with a governed cloud model</summary>
+        <div className="mt-3">{cloudAssistant({ workflow: "jacob", title: "Jacob · Approved cloud questions" })}</div>
+      </details>}
 
       {/* Header */}
       <header className="shrink-0 border-b border-border bg-card/80 backdrop-blur-md p-4 flex flex-wrap items-center justify-between gap-3 z-10 relative">

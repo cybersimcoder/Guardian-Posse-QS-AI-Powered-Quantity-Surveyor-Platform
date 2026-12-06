@@ -41,7 +41,8 @@ router.get("/agent/inference-audit", async (req, res) => {
     const where = `WHERE ${conditions.join(" AND ")}`;
     const { rows } = await pool.query(
       `SELECT id,created_at,user_label,model,route,prompt_hash,response_hash,duration_ms,token_count,
-              source_kind,event_id,receipt_hash,governance_row_id,receipt->>'outcome' AS outcome
+              source_kind,event_id,receipt_hash,governance_row_id,receipt->>'outcome' AS outcome,
+              receipt->'execution' AS execution
        FROM sc_inference_audit ${where} ORDER BY id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, limit, offset]);
     const { rows: [stats] } = await pool.query(

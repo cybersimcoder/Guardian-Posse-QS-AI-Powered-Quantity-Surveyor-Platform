@@ -220,6 +220,8 @@ import type {
   GovernanceReportWorkspaceInput,
   GovernanceReportWorkspaceUpdate,
   GovernanceSourceChain,
+  GovernedCloudConsultationInput,
+  GovernedCloudConsultationResult,
   GrokDraftResult,
   GuardianGovernorApprovalEnvelope,
   GuardianGovernorApprovalInput,
@@ -452,6 +454,85 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getRequestGovernedCloudConsultationUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/cloud/consultation`
+}
+
+/**
+ * Sends explicitly approved non-CUI context to the configured hosted model. Authorizes before inference and retains execution metadata and content fingerprints, not raw questions or replies. Calculator engines and local-only workflows are unchanged.
+ * @summary Account-scoped, governed cloud assistance for Jacob and calculator interpretation
+ */
+export const requestGovernedCloudConsultation = async (governedCloudConsultationInput: GovernedCloudConsultationInput, options?: Parameters<typeof customFetch>[1]): Promise<GovernedCloudConsultationResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GovernedCloudConsultationResult>(getRequestGovernedCloudConsultationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(governedCloudConsultationInput)
+  }
+);}
+
+
+
+
+
+export const getRequestGovernedCloudConsultationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, TError,RequestGovernedCloudConsultationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, TError,RequestGovernedCloudConsultationMutationVariables, TContext> => {
+
+const mutationKey = ['requestGovernedCloudConsultation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, RequestGovernedCloudConsultationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestGovernedCloudConsultation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestGovernedCloudConsultationMutationResult = NonNullable<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>>
+    export type RequestGovernedCloudConsultationMutationBody = BodyType<GovernedCloudConsultationInput>
+    export type RequestGovernedCloudConsultationMutationError = ErrorType<void>
+    export type RequestGovernedCloudConsultationMutationVariables = {data: BodyType<GovernedCloudConsultationInput>}
+
+    /**
+ * @summary Account-scoped, governed cloud assistance for Jacob and calculator interpretation
+ */
+export const useRequestGovernedCloudConsultation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, TError,RequestGovernedCloudConsultationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestGovernedCloudConsultation>>,
+        TError,
+        RequestGovernedCloudConsultationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestGovernedCloudConsultationMutationOptions(options));
+    }
 
 export const getGetLocalNetworkInventoryUrl = () => {
 

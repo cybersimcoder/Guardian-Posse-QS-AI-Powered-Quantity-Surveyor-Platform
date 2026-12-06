@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getGetAgentActivityFeedUrl, type AgentActivityFeed } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
+import { projectInferenceTrace } from "@/lib/inference-trace";
 
 export type ActivityState = "loading" | "current" | "stale" | "unavailable" | "session-error";
 const validDate = (value: unknown): value is string =>
@@ -43,6 +44,7 @@ export function projectAgentActivity(value: unknown): AgentActivityFeed {
       occurredAt: entry.occurredAt, recordedAt: entry.recordedAt, outcome: entry.outcome,
       evidenceRef: entry.evidenceRef, verification: entry.verification,
       durationMs: entry.durationMs, governanceLinked: entry.governanceLinked,
+      ...(projectInferenceTrace(entry.execution) ? { execution: projectInferenceTrace(entry.execution) } : {}),
     };
   });
   if (new Set(entries.map(entry => entry.id)).size !== entries.length) throw new Error("Activity entry duplicated");

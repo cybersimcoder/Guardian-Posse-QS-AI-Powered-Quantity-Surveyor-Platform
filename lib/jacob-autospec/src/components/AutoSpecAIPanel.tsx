@@ -14,6 +14,7 @@ import { Cpu, AlertTriangle, Info, XCircle, ChevronDown, ChevronUp, ExternalLink
 import { Link } from "wouter";
 import { safeFetchJson } from "@/lib/aiFetch";
 import { useIsLocalAiMode } from "@/lib/aiConfig";
+import { useJacobCloudAssistant } from "@workspace/jacob-shell";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = BASE.replace("/autospec", "/api-server");
@@ -55,6 +56,7 @@ export default function AutoSpecAIPanel({ calculator, inputs, outputs, context }
 
   const isContextMode = !calculator && !!context;
   const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
+  const cloudAssistant = useJacobCloudAssistant();
 
   const loadingMessage = isLocalAiMode
     ? "Reviewing… running on a local AI model, this can take up to 2 minutes."
@@ -85,6 +87,11 @@ export default function AutoSpecAIPanel({ calculator, inputs, outputs, context }
       setLoading(false);
     }
   }
+
+  if (cloudAssistant) return cloudAssistant({
+    workflow: "calculator-engineering", title: "AI Engineering Review · Cloud",
+    calculator, context: JSON.stringify({ calculator, inputs, outputs, context }, null, 2),
+  });
 
   const hasCritical = result?.findings.some(f => f.severity === "critical");
   const hasWarning  = result?.findings.some(f => f.severity === "warning");

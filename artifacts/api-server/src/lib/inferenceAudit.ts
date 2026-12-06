@@ -4,6 +4,7 @@
  * AI inference. Table is created lazily on first write.
  */
 import { createHash, randomUUID } from "node:crypto";
+import { RequestGovernedCloudConsultationResponse, type InferenceExecutionTrace } from "@workspace/api-zod";
 import { pool } from "@workspace/db";
 import { canonicalize } from "@workspace/verigate-contract";
 import { ensureSpiderclawSchema } from "./spiderclawSchema.js";
@@ -49,6 +50,7 @@ export interface InferenceLogOpts {
   sourceKind?: InferenceSourceKind;
   outcome?: "succeeded" | "failed" | "denied";
   authorizationRequestId?: string;
+  execution?: InferenceExecutionTrace;
 }
 
 export interface InferenceAuditEvidence {
@@ -72,6 +74,16 @@ export async function logInference(opts: InferenceLogOpts): Promise<InferenceAud
       throw new Error("INVALID_INFERENCE_METADATA");
     const promptHash = createHash("sha256").update(opts.prompt).digest("hex");
     const responseHash = createHash("sha256").update(opts.response).digest("hex");
+    const execution = opts.execution
+      ? RequestGovernedCloudConsultationResponse.shape.trace.strict().parse(opts.execution) : undefined;
+    if (execution && (execution.inputHash !== promptHash || execution.outputHash !== responseHash ||
+      execution.inputBytes !== Buffer.byteLength(opts.prompt, "utf8") ||
+      execution.outputBytes !== Buffer.byteLength(opts.response, "utf8") ||
+      execution.durationMs !== Math.round(opts.durationMs) ||
+      (execution.resolvedModel ?? execution.requestedModel) !== opts.model ||
+      (execution.totalTokens !== null && execution.totalTokens !== opts.tokenCount) ||
+      opts.sourceKind !== (execution.providerInvoked ? "model" : "unclassified")))
+      throw new Error("INFERENCE_EXECUTION_BINDING_MISMATCH");
     const receipt = {
       schema: "gp.spiderclaw.inference.v1",
       eventId: randomUUID(), recordedAt: new Date().toISOString(),
@@ -81,6 +93,7 @@ export async function logInference(opts: InferenceLogOpts): Promise<InferenceAud
       authorizationRequestId: opts.authorizationRequestId ?? null,
       inputHash: promptHash, outputHash: responseHash,
       durationMs: Math.round(opts.durationMs), tokenCount: opts.tokenCount ?? 0,
+      ...(execution ? { execution } : {}),
     };
     const receiptHash = hashGovernanceValue(canonicalize(receipt));
     const { rows: [row] } = await pool.query<{ id: number }>(
@@ -157,7 +170,7 @@ export async function verifyInferenceRecord(row: Record<string, any>) {
         const authorization = await findAuthenticatedGovernanceActionByRequestId(r.authorizationRequestId);
         const a = authorization?.envelope;
         if (!a || a.actor !== r.actor || a.agent !== "SpiderClaw inference" ||
-            a.target !== r.route || a.phase !== "authorization" || a.decision !== "allowed" ||
+            (a.target !== r.route && a.context?.executionRoute !== r.route) || a.phase !== "authorization" || a.decision !== "allowed" ||
             a.payloadHashes.inputHash !== r.inputHash ||
             !["spiderclaw.synthetic-model-check.v1", "spiderclaw.bounded-inference.v1"].includes(String(a.context?.policy)))
           governance = "UNVERIFIED";

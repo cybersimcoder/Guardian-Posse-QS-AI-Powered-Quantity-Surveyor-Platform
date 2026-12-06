@@ -9,6 +9,28 @@ const input = { actor: "legacy:synthetic-operator", route: "sc-rag/query" as con
 beforeEach(() => { append.mockReset().mockResolvedValue({ rowId: 17 }); });
 
 describe("bounded SpiderClaw provider policy", () => {
+  it("binds detailed cloud operation routes to their own hosted policy", async () => {
+    await authorizeSpiderclawInference({
+      ...input, route: "sc-jacob/cloud-consult", provider: "configured-hosted",
+      executionRoute: "sc-jacob/cloud/calculator-nuclear",
+      requestBody: JSON.stringify({ model: "gpt-5-mini", max_completion_tokens: 8192, store: false,
+        stream: false, response_format: { type: "json_object" }, messages: [{ role: "user", content: "Synthetic" }] }),
+    });
+    expect(append).toHaveBeenCalledWith(expect.objectContaining({
+      target: "sc-jacob/cloud-consult", context: expect.objectContaining({ executionRoute: "sc-jacob/cloud/calculator-nuclear" }),
+    }));
+    await expect(authorizeSpiderclawInference({
+      ...input, executionRoute: "sc-jacob/cloud/cmmc",
+    })).rejects.toMatchObject({ status: 403 });
+  });
+  it.each([{ n: 2 }, { web_search_options: {} }, { stream: true }, { metadata: { private: "not allowed" } }])(
+    "rejects hidden hosted request parameters %#", async extra => {
+      await expect(authorizeSpiderclawInference({
+        ...input, route: "sc-jacob/cloud-consult", provider: "configured-hosted",
+        requestBody: JSON.stringify({ model: "gpt-5-mini", max_completion_tokens: 8192, store: false,
+          messages: [{ role: "user", content: "Synthetic" }], ...extra }),
+      })).rejects.toMatchObject({ status: 403 });
+    });
   it("retains a principal- and exact-byte-bound decision without granting host or receiver authority", async () => {
     expect(await authorizeSpiderclawInference(input)).toMatch(/:authorization$/);
     expect(append).toHaveBeenCalledWith(expect.objectContaining({

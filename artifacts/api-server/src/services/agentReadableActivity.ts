@@ -1,5 +1,6 @@
 import { pool } from "@workspace/db";
 import type { AgentActivityEntry, AgentActivityFeed } from "@workspace/api-zod";
+import { RequestGovernedCloudConsultationResponse } from "@workspace/api-zod";
 import type { ApiAuditActor } from "./apiOperationEvidence.js";
 
 const allowedHours = new Set([1, 24, 168, 720]);
@@ -17,6 +18,8 @@ export function agentActionLabel(route: string): { agent: AgentActivityEntry["ag
   if (route.includes("/local/network-inventory") || route === "sc-jill/networking/inventory")
     return { agent: "Jill", label: "Local Hub network inventory" };
   if (/(?:^|\/)(?:sc-jill|jill)(?:\/|$)/i.test(route)) return { agent: "Jill", label: "networking and security guidance" };
+  if (/^sc-jacob\/cloud\//.test(route)) return { agent: "Jacob",
+    label: route.includes("calculator") ? "cloud calculator interpretation" : route.endsWith("/cmmc") ? "cloud CMMC evidence guidance" : "cloud assistance" };
   if (/lsoa|jacob-cmmc/i.test(route)) return { agent: "Jacob", label: /chat/.test(route) ? "desktop conversation" : /action/.test(route) ? "desktop action" : "desktop or evidence workflow" };
   if (/cmmc|coach/i.test(route)) return { agent: "Jacob", label: "CMMC evidence assistance" };
   if (/firewall/i.test(route)) return { agent: "SpiderClaw", label: "firewall review" };
@@ -52,6 +55,7 @@ export function readableRequest(row: Record<string, unknown>): AgentActivityEntr
 }
 
 export function readableInference(row: Record<string, unknown>): AgentActivityEntry {
+  const execution = RequestGovernedCloudConsultationResponse.shape.trace.strict().safeParse(row.execution);
   const { agent, label } = agentActionLabel(String(row.route ?? ""));
   const failed = row.outcome === "failed";
   const model = row.source_kind === "model";
@@ -74,6 +78,7 @@ export function readableInference(row: Record<string, unknown>): AgentActivityEn
     evidenceRef: `inference-audit:${row.id}`, verification: "not-checked",
     durationMs: duration(row.duration_ms),
     governanceLinked: row.governance_row_id !== null && row.governance_row_id !== undefined,
+    ...(execution.success ? { execution: execution.data } : {}),
   };
 }
 
@@ -102,7 +107,8 @@ export async function readAgentActivity(input: {
     // Read optional fields without DDL or promoting their unclassified history.
     pool.query(`SELECT id,created_at,route,to_jsonb(a)->>'source_kind' AS source_kind,duration_ms,
         to_jsonb(a)->>'governance_row_id' AS governance_row_id,
-        to_jsonb(a)->'receipt'->>'outcome' AS outcome
+         to_jsonb(a)->'receipt'->>'outcome' AS outcome,
+         to_jsonb(a)->'receipt'->'execution' AS execution
       FROM sc_inference_audit a
       WHERE user_label=$1 AND created_at >= $2::timestamptz AND created_at <= $3::timestamptz
         AND (route ~ '^(sc-|cmmc-coach/|jill/|lsoa/)' OR route='sc-rag')

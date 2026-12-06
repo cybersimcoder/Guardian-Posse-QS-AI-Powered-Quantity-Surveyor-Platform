@@ -89,6 +89,7 @@
 - [Governed training promotion boundary](governed-training-promotion-boundary.md) — platform usage becomes hash-only review candidates; only a separate executed run plus TCR may be called training.
 - [Nuclear compliance evidence boundary](nuclear-compliance-evidence-boundary.md) — evidence stays pilot-bound, independently reviewed, freshness-reverified, and separate from certification claims.
 - [Enterprise AI activity observability](enterprise-ai-activity-observability.md) — govern vendor AI through controlled or reported events; never infer closed-vendor internal actions.
+- [Cloud model runtime selection](cloud-model-runtime-selection.md) — use configured cloud/local mode, not proxy hostnames; public assistant pages still need the existing account provider.
 - [C2 Edge innovation bridge](c2-edge-innovation-bridge.md) — API key is transport-only; project tickets and live Ed25519 source state govern Edge admission and ledger projection.
 - [Native Hub log evidence](native-hub-log-evidence-boundary.md) — explicit installation consent, message-free projections and atomic cursors never imply physical restart qualification.
 - [Signed Pi fleet enrollment](signed-pi-fleet-enrollment.md) — ticket-bound key and post-redemption receipt prove enrollment; exact-key retries recover lost replies; LAN presence is not identity.

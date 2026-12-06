@@ -18,6 +18,8 @@ import {
 import { isDesktopBuild, sparkChat, useSparkModel, useSparkStatus, type ChatMessage } from "@/lib/sparkAI";
 import { SparkModelPicker } from "@/components/SparkModelPicker";
 import { AI_SLOW_MODEL_NOTICE } from "@/lib/aiConfig";
+import { GovernedCloudAssistant } from "@/components/GovernedCloudAssistant";
+import { hubAuth } from "@/lib/hub-auth-mode";
 
 interface DisplayMessage extends ChatMessage {
   id: string;
@@ -33,6 +35,7 @@ export default function AIConsole() {
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cloudWorkflow, setCloudWorkflow] = useState<"jacob" | "cmmc">("jacob");
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -41,7 +44,22 @@ export default function AIConsole() {
   }, [messages, streaming]);
 
   if (!isDesktopBuild) {
-    return <AIConsoleSaaSLanding />;
+    if (hubAuth.local) return <AIConsoleSaaSLanding />;
+    return <main className="mx-auto max-w-4xl space-y-5 p-4 text-foreground md:p-6">
+      <header>
+        <h1 className="text-3xl font-semibold">Jacob Cloud AI Console</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Engineering help, CMMC evidence guidance, and retained inference execution records.</p>
+      </header>
+      <label className="block space-y-1 text-sm font-medium">
+        <span>Assistance workflow</span>
+        <select className="block rounded border border-border bg-background p-2 text-foreground"
+          value={cloudWorkflow} onChange={event => setCloudWorkflow(event.target.value as "jacob" | "cmmc")}>
+          <option value="jacob">Jacob · Platform and engineering</option>
+          <option value="cmmc">Jacob · CMMC evidence and gap-review guidance</option>
+        </select>
+      </label>
+      <GovernedCloudAssistant workflow={cloudWorkflow} />
+    </main>;
   }
 
   const canSend = status.available && !!model && !streaming && input.trim().length > 0;

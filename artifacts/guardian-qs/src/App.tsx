@@ -1250,7 +1250,7 @@ function Router() {
   if (normalized === "/downloads") return <PublicShell><Downloads /></PublicShell>;
   if (normalized === "/baselines") return <AuthProvider><BaselinesHub /></AuthProvider>;
   if (normalized === "/baseline-compare") return <AuthProvider><BaselineCompareHub /></AuthProvider>;
-  if (normalized === "/ai-console") return <PublicShell><AIConsole /></PublicShell>;
+  if (normalized === "/ai-console") return <PublicShell><AuthProvider><AIConsole /></AuthProvider></PublicShell>;
   if (normalized === "/preview/nuclear-hub-current") return <NuclearHubPreview variant="current" />;
   if (normalized === "/preview/nuclear-hub-sharpened") return <NuclearHubPreview variant="sharpened" />;
   if (normalized === "/demo-station") return <DemoStation />;

@@ -17,6 +17,8 @@ import { ProjectShell } from "@/components/layout/ProjectShell";
 import { isWorkspaceWorkflow, WorkflowShell } from "@/components/layout/WorkflowShell";
 import { isPcmNuclearRoute } from "@/lib/pcmThemeScope";
 import { LiveAgentActivity } from "@/components/LiveAgentActivity";
+import { renderGovernedCloudAssistant } from "@/components/GovernedCloudAssistant";
+import { hubAuth } from "@/lib/hub-auth-mode";
 import "@workspace/brand-tokens/pcm-theme.css";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -48,7 +50,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const accountLabel = auth.isSignedIn && auth.userEmail ? auth.userEmail : auth.isLoaded ? "Not signed in" : undefined;
 
   return (
-    <JacobHostProvider clerkProvided={sharedClerk} clerkPublishableKey={sharedClerkKey} identityKey={identityKey}>
+    <JacobHostProvider clerkProvided={sharedClerk} clerkPublishableKey={sharedClerkKey} identityKey={identityKey}
+      renderCloudAssistant={hubAuth.local ? null : renderGovernedCloudAssistant}>
     <div className={`qs-forest-shell ${isPcmNuclearRoute(location) ? "gp-pcm-theme gp-pcm-calculators " : ""}bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary`}>
       <JacobWorkspaceShell currentPath={location} accountLabel={accountLabel}
         agent={agent} agentArtwork={jillArtwork} onAgentChange={chooseAgent}

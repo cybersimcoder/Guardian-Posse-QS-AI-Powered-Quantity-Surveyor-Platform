@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { InferenceExecutionDetails } from "./InferenceExecutionDetails";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/authContext";
 import {
@@ -220,6 +221,7 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
                 </div>
                 <h4 className="jsc-result-topic">{result.plan.title}</h4>
                 <div className="jsc-answer">{result.answer}</div>
+                {result.execution && <InferenceExecutionDetails trace={result.execution} />}
                 <div className="jsc-integrity-grid">
                   <div><span>Model</span><strong>{result.model || "None — reference/sandbox"}</strong></div>
                   <div><span>Device observed</span><strong>No</strong></div>

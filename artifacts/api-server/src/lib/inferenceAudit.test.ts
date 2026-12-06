@@ -78,6 +78,46 @@ describe("actual inference observations", () => {
 });
 
 describe("retained inference verification", () => {
+  it("verifies an authenticated fine-grained operation binding without rewriting historical records", async () => {
+    await logInference({ ...opts, route: "sc-jacob/cloud/cmmc", authorizationRequestId: "fixture:authorization" });
+    const row = storedRow();
+    const observed = { envelope: { agent: "SpiderClaw inference", actor: row.user_label, target: row.route,
+      phase: "evidence", actionType: "INFERENCE_EVIDENCE", context: { inferenceId: row.id },
+      payloadHashes: { inferenceReceipt: row.receipt_hash }, receiptIds: [row.event_id] } };
+    const grant = { envelope: { agent: "SpiderClaw inference", actor: row.user_label, target: "sc-jacob/cloud-consult",
+      phase: "authorization", decision: "allowed", payloadHashes: { inputHash: row.prompt_hash },
+      context: { policy: "spiderclaw.bounded-inference.v1", executionRoute: row.route } } };
+    state.authenticated.mockImplementation(async id => id === row.event_id ? observed : grant);
+    expect((await verifyInferenceRecord(row)).governance).toBe("AUTHENTICATED");
+    grant.envelope.context.executionRoute = "sc-jacob/cloud/jacob";
+    expect((await verifyInferenceRecord(row)).governance).toBe("UNVERIFIED");
+  });
+  it("binds detailed execution metadata and exact UTC strings into the retained receipt", async () => {
+    const execution = {
+      schema: "gp.inference.execution.v1" as const, runId: "00000000-0000-4000-8000-000000000001",
+      attempt: 1, workflow: "cmmc", provider: "replit-openai" as const,
+      requestedModel: opts.model, resolvedModel: opts.model, providerResponseId: null, providerRequestId: null,
+      startedAt: "2026-12-06T12:00:00.000Z", completedAt: "2026-12-06T12:00:00.018Z",
+      durationMs: opts.durationMs, providerInvoked: true, finishReason: "stop",
+      inputBytes: Buffer.byteLength(opts.prompt), outputBytes: Buffer.byteLength(opts.response),
+      inputHash: createHash("sha256").update(opts.prompt).digest("hex"),
+      outputHash: createHash("sha256").update(opts.response).digest("hex"),
+      inputTokens: 3, outputTokens: 4, totalTokens: opts.tokenCount, reasoningTokens: null, cachedTokens: null,
+      parametersJson: '{"max_completion_tokens":8192,"store":false}', contextHash: null,
+      approvedNonCui: true, errorCategory: null, httpStatus: 200,
+    };
+    expect(await logInference({ ...opts, execution })).toMatchObject({ status: "RECORDED" });
+    const row = storedRow();
+    row.receipt = JSON.parse(JSON.stringify(row.receipt));
+    expect(row.receipt.execution.startedAt).toBe(execution.startedAt);
+    expect((await verifyInferenceRecord(row)).bindingValid).toBe(true);
+    row.receipt.execution.totalTokens = 999;
+    expect((await verifyInferenceRecord(row)).bindingValid).toBe(false);
+    state.query.mockClear();
+    expect(await logInference({ ...opts, execution: { ...execution, inputHash: "wrong" } }))
+      .toMatchObject({ status: "UNAVAILABLE" });
+    expect(state.query).not.toHaveBeenCalled();
+  });
   it("never upgrades an unsigned matching checksum into authenticated governance", async () => {
     await logInference(opts);
     expect(await verifyInferenceRecord(storedRow())).toMatchObject({

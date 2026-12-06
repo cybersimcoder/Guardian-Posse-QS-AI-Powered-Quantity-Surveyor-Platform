@@ -5,12 +5,14 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+import type { InferenceExecutionTrace } from './inferenceExecutionTrace';
 import type { JillNetworkEvidence } from './jillNetworkEvidence';
 import type { JillNetworkPlan } from './jillNetworkPlan';
 import type { JillNetworkResultSource } from './jillNetworkResultSource';
 import type { JillNetworkTopic } from './jillNetworkTopic';
 
 export interface JillNetworkResult {
+  execution?: InferenceExecutionTrace;
   topic: JillNetworkTopic;
   answer: string;
   plan: JillNetworkPlan;

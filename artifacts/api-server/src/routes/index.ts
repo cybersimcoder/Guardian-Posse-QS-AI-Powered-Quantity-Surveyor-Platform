@@ -1252,6 +1252,8 @@ import scAgentEquipmentRouter from "./sc-agent-equipment.js";
 import scDailyBriefingRouter from "./sc-daily-briefing.js";
 import scJillNetworkingRouter from "./sc-jill-networking.js";
 import scJillCloudNetworkingRouter from "./sc-jill-cloud-networking.js";
+import scCloudConsultationRouter from "./sc-cloud-consultation.js";
+router.use("/spiderclaw", scCloudConsultationRouter);
 router.use("/spiderclaw", scJillCloudNetworkingRouter);
 router.use("/spiderclaw", scRagRouter);
 router.use("/spiderclaw", scShootoutRouter);

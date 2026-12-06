@@ -6,6 +6,8 @@ import { useAuth } from "@/lib/authContext";
 import { useAgentChoice } from "@/lib/agent-choice";
 import jillArtwork from "@/assets/jill-companion.webp";
 import { LiveAgentActivity } from "@/components/LiveAgentActivity";
+import { renderGovernedCloudAssistant } from "@/components/GovernedCloudAssistant";
+import { hubAuth } from "@/lib/hub-auth-mode";
 
 const modules: Record<JacobModuleId, ReturnType<typeof lazy<ComponentType>>> = {
   "ai-governance-evidence": lazy(() => import("@workspace/jacob-ai-governance-evidence/app")),
@@ -46,7 +48,8 @@ export function JacobModuleFrame({ moduleId, clerkProvided, clerkPublishableKey 
     : null;
   useJacobDocumentModule(moduleId);
   const Module = modules[moduleId];
-  return <JacobHostProvider clerkProvided={clerkProvided} clerkPublishableKey={clerkPublishableKey} identityKey={identityKey}>
+  return <JacobHostProvider clerkProvided={clerkProvided} clerkPublishableKey={clerkPublishableKey} identityKey={identityKey}
+    renderCloudAssistant={hubAuth.local ? null : renderGovernedCloudAssistant}>
     <JacobWorkspaceShell currentPath={location} accountLabel={auth.userEmail}
       agent={agent} agentArtwork={jillArtwork} onAgentChange={chooseAgent}
       onSignOut={auth.isSignedIn ? auth.signOut : undefined}

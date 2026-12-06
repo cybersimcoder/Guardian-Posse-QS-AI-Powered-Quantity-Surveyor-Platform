@@ -48,6 +48,29 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /spiderclaw/cloud/consultation:
+    post:
+      operationId: requestGovernedCloudConsultation
+      tags: [SpiderClaw]
+      summary: Account-scoped, governed cloud assistance for Jacob and calculator interpretation
+      description: Sends explicitly approved non-CUI context to the configured hosted model. Authorizes before inference and retains execution metadata and content fingerprints, not raw questions or replies. Calculator engines and local-only workflows are unchanged.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GovernedCloudConsultationInput' }
+      responses:
+        '200':
+          description: Model answer with retained governance evidence and execution details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GovernedCloudConsultationResult' }
+        '400': { description: Invalid question or missing non-CUI approval }
+        '401': { description: Verified API session required }
+        '429': { description: Consultation capacity or account cooldown reached }
+        '503': { description: Model or required governance recording unavailable }
   /local/network-inventory:
     get:
       operationId: getLocalNetworkInventory
@@ -7464,6 +7487,75 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    GovernedCloudConsultationInput:
+      type: object
+      additionalProperties: false
+      required: [workflow, question, approvedNonCui]
+      properties:
+        workflow: { type: string, enum: [jacob, cmmc, calculator-engineering, calculator-nuclear] }
+        question: { type: string, minLength: 1, maxLength: 4000 }
+        context: { type: string, maxLength: 24000 }
+        calculator: { type: string, maxLength: 120, pattern: '^[a-z0-9][a-z0-9/_-]{0,119}$' }
+        approvedNonCui: { type: boolean, enum: [true] }
+    CloudCalculatorReview:
+      type: object
+      required: [summary, findings]
+      properties:
+        summary: { type: string }
+        findings:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required: [severity, title, body]
+            properties:
+              severity: { type: string, enum: [info, warning, critical] }
+              title: { type: string }
+              body: { type: string }
+    InferenceExecutionTrace:
+      type: object
+      additionalProperties: false
+      required: [schema, runId, attempt, workflow, provider, requestedModel, resolvedModel, providerResponseId, providerRequestId, startedAt, completedAt, durationMs, providerInvoked, finishReason, inputBytes, outputBytes, inputTokens, outputTokens, totalTokens, reasoningTokens, cachedTokens, parametersJson, contextHash, approvedNonCui, errorCategory, httpStatus]
+      properties:
+        schema: { type: string, enum: [gp.inference.execution.v1] }
+        runId: { type: string, format: uuid }
+        attempt: { type: integer, minimum: 1 }
+        workflow: { type: string }
+        provider: { type: string, enum: [replit-openai] }
+        requestedModel: { type: string }
+        resolvedModel: { type: ["string", "null"] }
+        providerResponseId: { type: ["string", "null"] }
+        providerRequestId: { type: ["string", "null"] }
+        startedAt: { type: string, description: Exact UTC ISO-8601 string retained in the inference receipt }
+        completedAt: { type: string, description: Exact UTC ISO-8601 string retained in the inference receipt }
+        durationMs: { type: integer, minimum: 0 }
+        providerInvoked: { type: boolean }
+        finishReason: { type: ["string", "null"] }
+        inputBytes: { type: integer, minimum: 0 }
+        outputBytes: { type: integer, minimum: 0 }
+        inputHash: { type: string }
+        outputHash: { type: string }
+        toolId: { type: ["string", "null"] }
+        providerCreatedAt: { type: ["string", "null"] }
+        inputTokens: { type: ["integer", "null"], minimum: 0 }
+        outputTokens: { type: ["integer", "null"], minimum: 0 }
+        totalTokens: { type: ["integer", "null"], minimum: 0 }
+        reasoningTokens: { type: ["integer", "null"], minimum: 0 }
+        cachedTokens: { type: ["integer", "null"], minimum: 0 }
+        parametersJson: { type: string }
+        contextHash: { type: ["string", "null"] }
+        approvedNonCui: { type: boolean }
+        errorCategory: { type: ["string", "null"] }
+        httpStatus: { type: ["integer", "null"] }
+    GovernedCloudConsultationResult:
+      type: object
+      required: [answer, model, trace, evidence]
+      properties:
+        answer: { type: string }
+        model: { type: string }
+        review: { $ref: '#/components/schemas/CloudCalculatorReview' }
+        trace: { $ref: '#/components/schemas/InferenceExecutionTrace' }
+        evidence: { $ref: '#/components/schemas/JillNetworkEvidence' }
     LocalNetworkAddress:
       type: object
       required: [address, netmask, cidr, family, internal]
@@ -7619,6 +7711,7 @@ components:
       type: object
       required: [topic, answer, plan, source, model, generatedAt, deviceObserved, changesExecuted, rawContentRetained, evidence]
       properties:
+        execution: { $ref: '#/components/schemas/InferenceExecutionTrace' }
         topic: { $ref: '#/components/schemas/JillNetworkTopic' }
         answer: { type: string }
         plan: { $ref: '#/components/schemas/JillNetworkPlan' }
@@ -8072,6 +8165,7 @@ components:
       type: object
       required: [id, source, agent, occurredAt, recordedAt, title, summary, outcome, evidenceRef, verification, durationMs, governanceLinked]
       properties:
+        execution: { $ref: '#/components/schemas/InferenceExecutionTrace' }
         id: { type: string }
         source: { type: string, enum: [api-request, inference] }
         agent: { type: string, enum: [Jacob, Jill, SpiderClaw] }

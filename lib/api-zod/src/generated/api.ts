@@ -9,6 +9,103 @@ import * as zod from 'zod';
 
 
 /**
+ * Sends explicitly approved non-CUI context to the configured hosted model. Authorizes before inference and retains execution metadata and content fingerprints, not raw questions or replies. Calculator engines and local-only workflows are unchanged.
+ * @summary Account-scoped, governed cloud assistance for Jacob and calculator interpretation
+ */
+export const requestGovernedCloudConsultationBodyQuestionMax = 4000;
+
+export const requestGovernedCloudConsultationBodyContextMax = 24000;
+
+export const requestGovernedCloudConsultationBodyCalculatorMax = 120;
+
+
+export const requestGovernedCloudConsultationBodyCalculatorRegExp = new RegExp('^[a-z0-9][a-z0-9/_-]{0,119}$');
+
+
+export const RequestGovernedCloudConsultationBody = zod.object({
+  "workflow": zod.enum(['jacob', 'cmmc', 'calculator-engineering', 'calculator-nuclear']),
+  "question": zod.string().min(1).max(requestGovernedCloudConsultationBodyQuestionMax),
+  "context": zod.string().max(requestGovernedCloudConsultationBodyContextMax).optional(),
+  "calculator": zod.string().max(requestGovernedCloudConsultationBodyCalculatorMax).regex(requestGovernedCloudConsultationBodyCalculatorRegExp).optional(),
+  "approvedNonCui": zod.literal(true)
+})
+
+export const requestGovernedCloudConsultationResponseReviewFindingsMax = 12;
+
+
+export const requestGovernedCloudConsultationResponseTraceDurationMsMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceInputBytesMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceOutputBytesMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceInputTokensMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceOutputTokensMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceTotalTokensMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceReasoningTokensMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceCachedTokensMin = 0;
+
+
+
+export const RequestGovernedCloudConsultationResponse = zod.object({
+  "answer": zod.string(),
+  "model": zod.string(),
+  "review": zod.object({
+  "summary": zod.string(),
+  "findings": zod.array(zod.object({
+  "severity": zod.enum(['info', 'warning', 'critical']),
+  "title": zod.string(),
+  "body": zod.string()
+})).max(requestGovernedCloudConsultationResponseReviewFindingsMax)
+}).optional(),
+  "trace": zod.object({
+  "schema": zod.enum(['gp.inference.execution.v1']),
+  "runId": zod.uuid(),
+  "attempt": zod.int().min(1),
+  "workflow": zod.string(),
+  "provider": zod.enum(['replit-openai']),
+  "requestedModel": zod.string(),
+  "resolvedModel": zod.string().nullable(),
+  "providerResponseId": zod.string().nullable(),
+  "providerRequestId": zod.string().nullable(),
+  "startedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "completedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "durationMs": zod.int().min(requestGovernedCloudConsultationResponseTraceDurationMsMin),
+  "providerInvoked": zod.boolean(),
+  "finishReason": zod.string().nullable(),
+  "inputBytes": zod.int().min(requestGovernedCloudConsultationResponseTraceInputBytesMin),
+  "outputBytes": zod.int().min(requestGovernedCloudConsultationResponseTraceOutputBytesMin),
+  "inputHash": zod.string().optional(),
+  "outputHash": zod.string().optional(),
+  "toolId": zod.string().nullish(),
+  "providerCreatedAt": zod.string().nullish(),
+  "inputTokens": zod.int().min(requestGovernedCloudConsultationResponseTraceInputTokensMin).nullable(),
+  "outputTokens": zod.int().min(requestGovernedCloudConsultationResponseTraceOutputTokensMin).nullable(),
+  "totalTokens": zod.int().min(requestGovernedCloudConsultationResponseTraceTotalTokensMin).nullable(),
+  "reasoningTokens": zod.int().min(requestGovernedCloudConsultationResponseTraceReasoningTokensMin).nullable(),
+  "cachedTokens": zod.int().min(requestGovernedCloudConsultationResponseTraceCachedTokensMin).nullable(),
+  "parametersJson": zod.string(),
+  "contextHash": zod.string().nullable(),
+  "approvedNonCui": zod.boolean(),
+  "errorCategory": zod.string().nullable(),
+  "httpStatus": zod.int().nullable()
+}),
+  "evidence": zod.object({
+  "status": zod.enum(['RECORDED', 'UNAVAILABLE']),
+  "id": zod.int().optional(),
+  "eventId": zod.string().optional(),
+  "receiptHash": zod.string().optional(),
+  "governance": zod.enum(['LINKED', 'UNAVAILABLE', 'NOT_ATTEMPTED']),
+  "receiverAdmission": zod.literal("NOT_VERIFIED")
+})
+})
+
+
+/**
  * Read-only operating-system inventory for the verified local Hub operator. No network probes, configuration changes or cloud upload.
  * @summary Read the installed Hub's interfaces, configured VLANs and routes
  */
@@ -141,7 +238,58 @@ export const RequestJillNetworkGuidanceBody = zod.object({
   "approvedNonCui": zod.literal(true).optional()
 })
 
+
+export const requestJillNetworkGuidanceResponseExecutionDurationMsMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionInputBytesMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionOutputBytesMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionInputTokensMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionOutputTokensMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionTotalTokensMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionReasoningTokensMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionCachedTokensMin = 0;
+
+
+
 export const RequestJillNetworkGuidanceResponse = zod.object({
+  "execution": zod.object({
+  "schema": zod.enum(['gp.inference.execution.v1']),
+  "runId": zod.uuid(),
+  "attempt": zod.int().min(1),
+  "workflow": zod.string(),
+  "provider": zod.enum(['replit-openai']),
+  "requestedModel": zod.string(),
+  "resolvedModel": zod.string().nullable(),
+  "providerResponseId": zod.string().nullable(),
+  "providerRequestId": zod.string().nullable(),
+  "startedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "completedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "durationMs": zod.int().min(requestJillNetworkGuidanceResponseExecutionDurationMsMin),
+  "providerInvoked": zod.boolean(),
+  "finishReason": zod.string().nullable(),
+  "inputBytes": zod.int().min(requestJillNetworkGuidanceResponseExecutionInputBytesMin),
+  "outputBytes": zod.int().min(requestJillNetworkGuidanceResponseExecutionOutputBytesMin),
+  "inputHash": zod.string().optional(),
+  "outputHash": zod.string().optional(),
+  "toolId": zod.string().nullish(),
+  "providerCreatedAt": zod.string().nullish(),
+  "inputTokens": zod.int().min(requestJillNetworkGuidanceResponseExecutionInputTokensMin).nullable(),
+  "outputTokens": zod.int().min(requestJillNetworkGuidanceResponseExecutionOutputTokensMin).nullable(),
+  "totalTokens": zod.int().min(requestJillNetworkGuidanceResponseExecutionTotalTokensMin).nullable(),
+  "reasoningTokens": zod.int().min(requestJillNetworkGuidanceResponseExecutionReasoningTokensMin).nullable(),
+  "cachedTokens": zod.int().min(requestJillNetworkGuidanceResponseExecutionCachedTokensMin).nullable(),
+  "parametersJson": zod.string(),
+  "contextHash": zod.string().nullable(),
+  "approvedNonCui": zod.boolean(),
+  "errorCategory": zod.string().nullable(),
+  "httpStatus": zod.int().nullable()
+}).optional(),
   "topic": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
   "answer": zod.string(),
   "plan": zod.object({
@@ -184,7 +332,58 @@ export const RequestJillCloudNetworkGuidanceBody = zod.object({
   "approvedNonCui": zod.literal(true)
 })
 
+
+export const requestJillCloudNetworkGuidanceResponseExecutionDurationMsMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionInputBytesMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionOutputBytesMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionInputTokensMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionOutputTokensMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionTotalTokensMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionReasoningTokensMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionCachedTokensMin = 0;
+
+
+
 export const RequestJillCloudNetworkGuidanceResponse = zod.object({
+  "execution": zod.object({
+  "schema": zod.enum(['gp.inference.execution.v1']),
+  "runId": zod.uuid(),
+  "attempt": zod.int().min(1),
+  "workflow": zod.string(),
+  "provider": zod.enum(['replit-openai']),
+  "requestedModel": zod.string(),
+  "resolvedModel": zod.string().nullable(),
+  "providerResponseId": zod.string().nullable(),
+  "providerRequestId": zod.string().nullable(),
+  "startedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "completedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "durationMs": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionDurationMsMin),
+  "providerInvoked": zod.boolean(),
+  "finishReason": zod.string().nullable(),
+  "inputBytes": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionInputBytesMin),
+  "outputBytes": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionOutputBytesMin),
+  "inputHash": zod.string().optional(),
+  "outputHash": zod.string().optional(),
+  "toolId": zod.string().nullish(),
+  "providerCreatedAt": zod.string().nullish(),
+  "inputTokens": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionInputTokensMin).nullable(),
+  "outputTokens": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionOutputTokensMin).nullable(),
+  "totalTokens": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionTotalTokensMin).nullable(),
+  "reasoningTokens": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionReasoningTokensMin).nullable(),
+  "cachedTokens": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionCachedTokensMin).nullable(),
+  "parametersJson": zod.string(),
+  "contextHash": zod.string().nullable(),
+  "approvedNonCui": zod.boolean(),
+  "errorCategory": zod.string().nullable(),
+  "httpStatus": zod.int().nullable()
+}).optional(),
   "topic": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
   "answer": zod.string(),
   "plan": zod.object({
@@ -1410,11 +1609,62 @@ export const GetAgentActivityFeedQueryParams = zod.object({
   "limit": zod.coerce.number().int().min(1).max(getAgentActivityFeedQueryLimitMax).default(getAgentActivityFeedQueryLimitDefault)
 })
 
+
+export const getAgentActivityFeedResponseEntriesItemExecutionDurationMsMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionInputBytesMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionOutputBytesMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionInputTokensMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionOutputTokensMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionTotalTokensMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionReasoningTokensMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionCachedTokensMin = 0;
+
+
+
 export const GetAgentActivityFeedResponse = zod.object({
   "checkedAt": zod.string(),
   "scope": zod.string(),
   "from": zod.string(),
   "entries": zod.array(zod.object({
+  "execution": zod.object({
+  "schema": zod.enum(['gp.inference.execution.v1']),
+  "runId": zod.uuid(),
+  "attempt": zod.int().min(1),
+  "workflow": zod.string(),
+  "provider": zod.enum(['replit-openai']),
+  "requestedModel": zod.string(),
+  "resolvedModel": zod.string().nullable(),
+  "providerResponseId": zod.string().nullable(),
+  "providerRequestId": zod.string().nullable(),
+  "startedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "completedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "durationMs": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionDurationMsMin),
+  "providerInvoked": zod.boolean(),
+  "finishReason": zod.string().nullable(),
+  "inputBytes": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionInputBytesMin),
+  "outputBytes": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionOutputBytesMin),
+  "inputHash": zod.string().optional(),
+  "outputHash": zod.string().optional(),
+  "toolId": zod.string().nullish(),
+  "providerCreatedAt": zod.string().nullish(),
+  "inputTokens": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionInputTokensMin).nullable(),
+  "outputTokens": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionOutputTokensMin).nullable(),
+  "totalTokens": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionTotalTokensMin).nullable(),
+  "reasoningTokens": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionReasoningTokensMin).nullable(),
+  "cachedTokens": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionCachedTokensMin).nullable(),
+  "parametersJson": zod.string(),
+  "contextHash": zod.string().nullable(),
+  "approvedNonCui": zod.boolean(),
+  "errorCategory": zod.string().nullable(),
+  "httpStatus": zod.int().nullable()
+}).optional(),
   "id": zod.string(),
   "source": zod.enum(['api-request', 'inference']),
   "agent": zod.enum(['Jacob', 'Jill', 'SpiderClaw']),

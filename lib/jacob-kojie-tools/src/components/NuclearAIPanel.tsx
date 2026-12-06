@@ -11,6 +11,7 @@ import { Atom, AlertTriangle, Info, XCircle, ChevronDown, ChevronUp, ExternalLin
 import { Link } from "wouter";
 import { safeFetchJson } from "@/lib/aiFetch";
 import { useIsLocalAiMode } from "@/lib/aiConfig";
+import { useJacobCloudAssistant } from "@workspace/jacob-shell";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
@@ -45,6 +46,7 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
   const [error, setError]     = useState<string | null>(null);
   const [open, setOpen]       = useState(true);
   const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
+  const cloudAssistant = useJacobCloudAssistant();
 
   async function runReview() {
     setLoading(true);
@@ -65,6 +67,11 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
       setLoading(false);
     }
   }
+
+  if (cloudAssistant) return cloudAssistant({
+    workflow: "calculator-nuclear", title: "AI Regulatory Interpreter · Cloud",
+    calculator, context: JSON.stringify({ calculator, inputs, outputs }, null, 2),
+  });
 
   const hasCritical = result?.findings.some(f => f.severity === "critical");
   const hasWarning  = result?.findings.some(f => f.severity === "warning");

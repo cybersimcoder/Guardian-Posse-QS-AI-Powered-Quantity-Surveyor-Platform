@@ -3,7 +3,9 @@ import { createServer, type Server } from "node:http";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 const s = vi.hoisted(() => ({ provider: vi.fn(), authorize: vi.fn(), log: vi.fn() }));
 vi.mock("@workspace/integrations-openai-ai-server", () => ({
-  openai: { chat: { completions: { create: s.provider } } },
+  openai: { chat: { completions: { create: (...args: unknown[]) => ({
+    withResponse: async () => ({ data: await s.provider(...args), response: { status: 200 }, request_id: "request-synthetic" }),
+  }) } } },
 }));
 vi.mock("../lib/inferenceAudit.js", () => ({ logInference: s.log }));
 vi.mock("../lib/spiderclawInferencePolicy.js", () => ({

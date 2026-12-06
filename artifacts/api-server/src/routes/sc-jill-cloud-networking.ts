@@ -2,8 +2,7 @@ import { Router } from "express";
 import { RequestJillCloudNetworkGuidanceBody, RequestJillCloudNetworkGuidanceResponse } from "@workspace/api-zod";
 import { requireAuth } from "../middleware/security.js";
 import { spiderclawInferenceActor } from "../lib/spiderclawIdentity.js";
-import { authorizeSpiderclawInference, InferencePolicyError } from "../lib/spiderclawInferencePolicy.js";
-import { logInference } from "../lib/inferenceAudit.js";
+import { HostedInferenceError, runGovernedHostedInference } from "../services/governedHostedInference.js";
 import { JILL_NETWORK_PLANS } from "../services/jillNetworkGuidance.js";
 
 const router = Router();
@@ -29,7 +28,7 @@ router.post("/jill/networking/cloud-guidance", requireAuth, async (req, res): Pr
   const plan = JILL_NETWORK_PLANS.find(item => item.id === parsed.data.topic)!;
   const route = `sc-jill/networking/cloud/${plan.id}`;
   const request = {
-    model: "gpt-5-mini", max_completion_tokens: 8192, store: false as const,
+    model: "gpt-5-mini", max_completion_tokens: 8192, store: false as const, stream: false as const,
     messages: [
       { role: "system" as const, content: [
         "You are Jill, Guardian Posse's networking and security assistant, working with SpiderClaw.",
@@ -46,43 +45,21 @@ router.post("/jill/networking/cloud-guidance", requireAuth, async (req, res): Pr
       { role: "user" as const, content: parsed.data.question.trim() },
     ],
   };
-  const prompt = JSON.stringify(request);
-  let authorizationRequestId: string | undefined;
-  let providerStarted = false;
-  let model = request.model;
   try {
-    authorizationRequestId = await authorizeSpiderclawInference({
-      actor, route: "sc-jill/cloud-network-guide", requestBody: prompt, provider: "configured-hosted",
+    const execution = await runGovernedHostedInference({
+      actor, policyRoute: "sc-jill/cloud-network-guide", executionRoute: route,
+      workflow: `jill-networking/${plan.id}`, request, decode: text => text,
     });
-    // Lazy loading keeps offline installations independent of cloud credentials.
-    const { openai } = await import("@workspace/integrations-openai-ai-server");
-    providerStarted = true;
-    const completion = await openai.chat.completions.create(request, { timeout: 45_000, maxRetries: 0 });
-    const answer = completion.choices[0]?.message?.content;
-    if (!answer?.trim() || completion.choices[0]?.finish_reason !== "stop") throw Error("MODEL_REPLY_INCOMPLETE");
-    model = completion.model || request.model;
     const result = {
-      topic: plan.id, plan, answer, source: "cloud-model" as const, model, generatedAt: new Date().toISOString(),
+      topic: plan.id, plan, answer: execution.value, source: "cloud-model" as const,
+      model: execution.model, generatedAt: new Date().toISOString(), execution: execution.trace,
       deviceObserved: false as const, changesExecuted: false as const, rawContentRetained: false as const,
     };
-    const evidence = await logInference({
-      userLabel: actor, model, route, prompt, response: JSON.stringify(result),
-      sourceKind: "model", outcome: "succeeded", durationMs: Date.now() - started,
-      tokenCount: completion.usage?.total_tokens ?? 0, authorizationRequestId,
-    });
-    if (evidence.status !== "RECORDED") {
-      res.status(503).json({ error: "Jill answered, but the activity record could not be retained. Retry after activity storage recovers." }); return;
-    }
-    res.json(RequestJillCloudNetworkGuidanceResponse.parse({ ...result, evidence }));
+    res.json(RequestJillCloudNetworkGuidanceResponse.parse({ ...result, evidence: execution.evidence }));
   } catch (error) {
-    const message = error instanceof InferencePolicyError ? error.message
-      : "Jill's cloud model could not complete this consultation. Retry shortly; no scripted answer was substituted.";
-    await logInference({
-      userLabel: actor, model, route, prompt, response: message,
-      sourceKind: providerStarted ? "model" : "unclassified", outcome: "failed",
-      durationMs: Date.now() - started, authorizationRequestId,
-    }).catch(() => undefined);
-    res.status(error instanceof InferencePolicyError ? error.status : 503).json({ error: message });
+    if (error instanceof HostedInferenceError)
+      res.status(error.status).json({ error: error.message, trace: error.trace, evidence: error.evidence });
+    else res.status(503).json({ error: "Jill's cloud consultation is temporarily unavailable. Please retry." });
   } finally {
     active.delete(actor);
   }

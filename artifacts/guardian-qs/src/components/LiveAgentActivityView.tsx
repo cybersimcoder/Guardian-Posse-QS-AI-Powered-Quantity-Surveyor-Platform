@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import { ChevronDown, Pause, Play, RefreshCw, PlugZap } from "lucide-react";
 import type { AgentActivityFeed, AgentActivityEntry } from "@workspace/api-client-react";
+import { InferenceExecutionDetails } from "./InferenceExecutionDetails";
 import "./LiveAgentActivityView.css";
 
 type ViewState = "loading" | "current" | "stale" | "unavailable" | "session-error";
@@ -69,6 +70,7 @@ function Entry({ entry }: { entry: AgentActivityEntry }) {
         <dt>Governance</dt><dd>{entry.governanceLinked ? "Reference present, not verified" : "No governance reference"}</dd>
         <dt>Verification</dt><dd>Not checked</dd>
       </dl>
+      {entry.execution && <InferenceExecutionDetails trace={entry.execution} />}
     </li>
   );
 }
