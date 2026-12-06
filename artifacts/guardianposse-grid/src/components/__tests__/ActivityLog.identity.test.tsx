@@ -1,7 +1,8 @@
 import React from "react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { LOCAL_OPERATOR_CHANGED_EVENT } from "@workspace/api-client-react";
 
 const clerk = vi.hoisted(() => ({ useAuth: vi.fn() }));
 vi.mock("@clerk/react", () => ({ useAuth: clerk.useAuth }));
@@ -63,6 +64,70 @@ describe("ActivityLog with a local Hub account", () => {
     expect(authHeader(fetchMock.mock.calls[1])).toBe("Bearer local-b");
     await act(async () => { resolveB(json(200, feed("b"))); });
     expect(await screen.findByText("Record for b.")).toBeTruthy();
+  });
+
+  // Same-tab changes: the browser fires no `storage` event in the tab that made
+  // the change. These use the events the shared local-operator code fires.
+  it("drops the previous account's records on a same-tab local account switch", async () => {
+    localStorage.setItem("platform_token", "local-a");
+    fetchMock.mockResolvedValueOnce(json(200, feed("a")));
+    let resolveB!: (r: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise<Response>(r => { resolveB = r; }));
+    render(<ActivityLog />);
+    expect(await screen.findByText("Record for a.")).toBeTruthy();
+    act(() => {
+      localStorage.setItem("platform_token", "local-b");
+      window.dispatchEvent(new Event(LOCAL_OPERATOR_CHANGED_EVENT));
+      window.dispatchEvent(new CustomEvent("gp-auth-changed"));
+    });
+    // Hidden synchronously, before the replacement feed arrives.
+    expect(screen.queryByText("Record for a.")).toBeNull();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(authHeader(fetchMock.mock.calls[1])).toBe("Bearer local-b");
+    await act(async () => { resolveB(json(200, feed("b"))); });
+    expect(await screen.findByText("Record for b.")).toBeTruthy();
+  });
+
+  it("uses the renewed token for the next request after automatic renewal", async () => {
+    localStorage.setItem("platform_token", "local-a-1");
+    fetchMock.mockResolvedValueOnce(json(200, feed("a1"))).mockResolvedValueOnce(json(200, feed("a2")));
+    render(<ActivityLog />);
+    expect(await screen.findByText("Record for a1.")).toBeTruthy();
+    act(() => {
+      localStorage.setItem("platform_token", "local-a-2");
+      window.dispatchEvent(new CustomEvent("gp-auth-changed"));
+    });
+    expect(await screen.findByText("Record for a2.")).toBeTruthy();
+    expect(authHeader(fetchMock.mock.calls[1])).toBe("Bearer local-a-2");
+    fetchMock.mockResolvedValueOnce(json(200, feed("a2-again")));
+    fireEvent.click(screen.getByTestId("button-activity-refresh"));
+    expect(await screen.findByText("Record for a2-again.")).toBeTruthy();
+    expect(authHeader(fetchMock.mock.calls[2])).toBe("Bearer local-a-2");
+  });
+
+  it("notices a same-tab sign-in page that writes a new token without any event", async () => {
+    localStorage.setItem("platform_token", "local-a");
+    fetchMock.mockResolvedValueOnce(json(200, feed("a"))).mockResolvedValueOnce(json(200, feed("c")));
+    render(<ActivityLog />);
+    expect(await screen.findByText("Record for a.")).toBeTruthy();
+    localStorage.setItem("platform_token", "local-c");
+    await waitFor(() => expect(screen.queryByText("Record for a.")).toBeNull(), { timeout: 4000 });
+    expect(await screen.findByText("Record for c.")).toBeTruthy();
+    expect(authHeader(fetchMock.mock.calls[1])).toBe("Bearer local-c");
+  });
+
+  it("shows sign-in, not the old records, when a same-tab sign-out removes the token", async () => {
+    localStorage.setItem("platform_token", "local-a");
+    fetchMock.mockResolvedValueOnce(json(200, feed("a")));
+    render(<ActivityLog />);
+    expect(await screen.findByText("Record for a.")).toBeTruthy();
+    act(() => {
+      localStorage.removeItem("platform_token");
+      window.dispatchEvent(new CustomEvent("gp-auth-changed"));
+    });
+    expect(screen.queryByText("Record for a.")).toBeNull();
+    expect(await screen.findByTestId("text-activity-signed-out")).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 

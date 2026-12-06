@@ -16,6 +16,7 @@ description: Topic pointers for dependency compatibility, source-control access,
 - [GitHub baseline sync safety](github-baseline-sync-safety.md) — verify live remote state; never force from stale tracking refs.
 - [Git provider connection boundary](git-provider-connection-boundary.md) — connection metadata, Git access and redirected log storage are separate.
 - [Effective pnpm security policy](pnpm-effective-security-policy.md) — verify effective override precedence and isolated-release manifests.
+- [tar 8 and node-gyp](tar8-node-gyp-compat.md) — tar 8 extract needs `input`; node-gyp is patched; check stream-style consumers before tar majors.
 - [Release build profile evidence](release-build-profile-evidence.md) — successful builds do not establish a unique timeout cause or native acceptance.
 - [Native handoff container identity](native-handoff-container-identity.md) — downloaded ZIP identity differs from pinned tar and delivered member bytes.
 - [Native test temporary storage](native-test-temporary-storage.md) — temp-volume capacity and ancestor workspace discovery affect fixtures.

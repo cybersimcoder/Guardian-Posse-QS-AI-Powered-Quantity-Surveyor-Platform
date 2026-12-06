@@ -7,8 +7,9 @@
 //   - Local Hub builds use a local account token saved as `platform_token`.
 // The server checks either one; this file only decides which to send. When no
 // Clerk provider is mounted (local builds, tests), the local account is used.
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { useAuth } from "@clerk/react";
+import { LOCAL_OPERATOR_CHANGED_EVENT } from "@workspace/api-client-react";
 import { API_BASE } from "@/lib/api";
 
 export type ActivityCredential =
@@ -59,19 +60,34 @@ export function ClerkActivityIdentityProvider({ children }: { children: ReactNod
   return <ActivityIdentityContext.Provider value={value}>{children}</ActivityIdentityContext.Provider>;
 }
 
+// Same-tab account changes do not fire `storage`. The shared local-operator
+// code fires these events on switch and renewal; some Grid sign-in pages write
+// the token without an event, so a short poll catches those too. Whatever the
+// trigger, the identity key is re-read from storage on every render, so a new
+// account never sees the previous account's feed.
+const LOCAL_AUTH_EVENTS = ["storage", "focus", LOCAL_OPERATOR_CHANGED_EVENT, "gp-auth-changed"] as const;
+export const LOCAL_TOKEN_POLL_MS = 1500;
+
+function subscribeLocalToken(onChange: () => void): () => void {
+  for (const name of LOCAL_AUTH_EVENTS) window.addEventListener(name, onChange);
+  const timer = window.setInterval(onChange, LOCAL_TOKEN_POLL_MS);
+  return () => {
+    for (const name of LOCAL_AUTH_EVENTS) window.removeEventListener(name, onChange);
+    window.clearInterval(timer);
+  };
+}
+
 function useLocalActivityIdentity(): ActivityIdentity {
-  const [token, setToken] = useState<string | null>(readPlatformToken);
-  useEffect(() => {
-    const sync = () => setToken(readPlatformToken());
-    window.addEventListener("storage", sync);
-    window.addEventListener("focus", sync);
-    return () => { window.removeEventListener("storage", sync); window.removeEventListener("focus", sync); };
-  }, []);
+  const token = useSyncExternalStore(subscribeLocalToken, readPlatformToken, () => null);
   return useMemo<ActivityIdentity>(() => ({
     mode: "local",
     key: token ? `local:${token}` : "local:signed-out",
     loading: false,
-    getCredential: async () => (token ? { kind: "token", token } : { kind: "signed-out" }),
+    // Read storage at request time so a request never carries a replaced token.
+    getCredential: async () => {
+      const current = readPlatformToken();
+      return current ? { kind: "token", token: current } : { kind: "signed-out" };
+    },
   }), [token]);
 }
 

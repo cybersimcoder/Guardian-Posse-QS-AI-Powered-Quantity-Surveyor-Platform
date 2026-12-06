@@ -51,6 +51,10 @@ The source of truth for the home-page list is
   - a local Hub account token, but only while that account is still active with
     the same email. Local-operator and owner tokens keep their loopback rule.
   A disabled or changed account gets 403; the page then asks the person to sign in again.
+  The page follows same-tab account changes too (switching account, automatic renewal,
+  signing out): it listens for the shared sign-in events and also re-reads the stored
+  token every 1.5 seconds. The old account's list is hidden at once, and the next request
+  uses the current token.
 - **Sources, each failing independently:**
   - **Your audit events.** Source: `qs_audit_logs`, filtered to your email. Routine `api_request` and `nav` rows are counted for the last 24 hours but not listed.
   - **Your data-access receipts.** Source: `audit_trail_receipts`, filtered to you as the actor.
