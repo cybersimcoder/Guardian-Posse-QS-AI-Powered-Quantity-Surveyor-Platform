@@ -44,9 +44,24 @@ describe("account-scoped live agent activity", () => {
     const { result, client } = setup();
     await waitFor(() => expect(result.current.state).toBe("current"));
     expect(request).toHaveBeenCalledWith("/api-server/api/log-agg/agent-activity?hours=24&limit=100",
-      expect.objectContaining({ method: "GET", credentials: "omit", cache: "no-store", redirect: "error",
+      expect.objectContaining({ method: "GET", credentials: "same-origin", cache: "no-store", redirect: "error",
         headers: { Authorization: "Bearer synthetic-session" }, signal: expect.any(AbortSignal) }));
     expect(client.getQueryCache().getAll()[0].queryKey).not.toContain("synthetic-session");
+  });
+  it("keeps same-origin Preview access without replacing verified API authority", async () => {
+    request.mockImplementation(async (_url, init: RequestInit) => {
+      // Model the existing Preview transport boundary, independently of the
+      // application API's account-bound bearer verification.
+      if (init.credentials !== "same-origin") throw new TypeError("Preview access unavailable");
+      if ((init.headers as Record<string, string>).Authorization !== "Bearer synthetic-session")
+        return new Response("Unauthorized", { status: 401 });
+      return new Response(JSON.stringify(activityFixture()), { status: 200 });
+    });
+    const { result } = setup();
+    await waitFor(() => expect(result.current.state).toBe("current"));
+    expect(result.current.feed?.entries[0].id).toBe("inference:1");
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request.mock.calls[0][1].redirect).toBe("error");
   });
   it("polls automatically, pauses interval reads and supports explicit refresh while paused", async () => {
     vi.useFakeTimers();

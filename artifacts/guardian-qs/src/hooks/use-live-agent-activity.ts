@@ -76,8 +76,10 @@ export function useLiveAgentActivity() {
         });
         const token = await Promise.race([auth.getApiToken(), cancelled]);
         if (!token || signal.aborted || controller.signal.aborted) throw new Error("Activity session unavailable");
+        // Match the session exchange: same-origin gateway cookies may be needed
+        // to reach Preview. They never replace this verified account's bearer.
         const response = await fetch(url, { method: "GET", headers: { Authorization: `Bearer ${token}` },
-          credentials: "omit", cache: "no-store", redirect: "error", signal: controller.signal });
+          credentials: "same-origin", cache: "no-store", redirect: "error", signal: controller.signal });
         if (!response.ok) throw new Error("Activity read unavailable");
         return projectAgentActivity(await response.json());
       } finally {

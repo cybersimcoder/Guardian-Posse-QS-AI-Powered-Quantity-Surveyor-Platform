@@ -116,5 +116,8 @@ qualify the protected workflow.
 The approved transport correction permits same-origin gateway cookies, not
 ambient-cookie identity authority. Keep bearer verification independent of
 cookies, bind the result to the selected identity, and retain account-switch
-invalidation. Recheck the real protected destination rather than only exchange
-success; a synthetic browser pass is not published/native acceptance.
+invalidation. Apply this transport boundary to downstream protected reads as
+well as the exchange; restoring cookie-free fetch in a polling reader can
+reintroduce the same Preview-access failure after sign-in succeeds. Recheck
+the real protected destination rather than only exchange success; a synthetic
+browser pass is not published/native acceptance.
