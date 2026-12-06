@@ -77,6 +77,16 @@ jobs:
           [System.IO.File]::WriteAllBytes((Join-Path (Get-Location) 'assets/icon.ico'), $out.ToArray())
           $src.Dispose(); $bmp.Dispose()
           if ((Get-Item 'assets/icon.ico').Length -lt 1000) { throw 'icon.ico was not generated.' }
+      - name: Pre-build the Guardian QS web app (no dev server on the user's PC)
+        shell: pwsh
+        env:
+          VITE_GP_AUTH_MODE: local
+          VITE_GP_LOCAL_OPERATOR_ACCESS: disabled
+        run: |
+          $ErrorActionPreference = 'Stop'
+          pnpm --filter "@workspace/guardian-qs" run build
+          if ($LASTEXITCODE -ne 0) { throw 'guardian-qs build failed.' }
+          if (-not (Test-Path 'artifacts/guardian-qs/dist/public/index.html')) { throw 'dist/public/index.html missing.' }
       - name: Build unsigned NSIS installer
         working-directory: scripts/offline/macos-app
         run: pnpm exec electron-builder --win nsis --x64 --config electron-builder.json --config.directories.output=../../../dist/windows-app --publish never

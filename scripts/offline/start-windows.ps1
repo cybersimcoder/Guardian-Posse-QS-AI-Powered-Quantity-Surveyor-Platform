@@ -297,7 +297,11 @@ $gqsJob = Start-Job -ScriptBlock {
         }
     }
     $env:PORT = $port
-    pnpm --filter "@workspace/guardian-qs" run dev
+    if (Test-Path (Join-Path $root "artifacts\guardian-qs\dist\public\index.html")) {
+        pnpm --filter "@workspace/guardian-qs" run serve
+    } else {
+        pnpm --filter "@workspace/guardian-qs" run dev
+    }
 } -ArgumentList $RepoRoot, $GuardianPort, $EnvFile
 
 # ── Common installation readiness gate + receipt ──────────────────────────────

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "7fd4fd2f3fbe7a2b5252fbad20ceec425a4212e0",
+  "workspaceCommit": "c17a9484730570dce0daa685a716e39eff89242d",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "696ad729f7efbf93f8f2338673783fdd5dde0d6f7697dc85a485bca50166c2a1",
+  "inventorySha256": "a228e47793511105faf5a82988c9d91cdc113f892ccec9b963d131e4d83a8648",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -53471,8 +53471,8 @@
     {
       "path": "scripts/offline/start-windows.ps1",
       "mode": "100644",
-      "bytes": 25492,
-      "sha256": "fd3efd995b64880eab2dc614748ff7c3f351f489358a633d21b32336663a4a29"
+      "bytes": 25658,
+      "sha256": "b8580b86a5c1a219844ca7c7d6c1f195f70d5ff81eaecd7e1dbac5c24629038a"
     },
     {
       "path": "scripts/offline/start.sh",
