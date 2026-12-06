@@ -573,6 +573,7 @@ export * from './jacobCmmcCommand';
 export * from './jacobCmmcCommandClassification';
 export * from './jacobCmmcCommandDestination';
 export * from './jacobCmmcCommandOperation';
+export * from './jillCloudNetworkInput';
 export * from './jillNetworkCatalog';
 export * from './jillNetworkEvidence';
 export * from './jillNetworkEvidenceGovernance';

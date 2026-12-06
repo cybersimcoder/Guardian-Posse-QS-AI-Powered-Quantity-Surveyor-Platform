@@ -150,6 +150,34 @@ paths:
           description: Provider policy denied; no hosted fallback
         "503":
           description: Installed Hub, local model, authorization or audit storage unavailable
+  /spiderclaw/jill/networking/cloud-guidance:
+    post:
+      operationId: requestJillCloudNetworkGuidance
+      tags: [cyber-overwatch]
+      security: [{ BearerAuth: [] }]
+      summary: Ask Jill's cloud model an approved non-CUI networking question
+      description: Explicit hosted advisory inference with durable authorization and account-scoped hash-only activity. No device observations, tools, network changes or CUI admission. Provider processing is separate from the channel's hash-only audit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JillCloudNetworkInput'
+      responses:
+        "200":
+          description: Cloud model answer with a retained audit reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JillNetworkResult'
+        "400":
+          description: Valid topic, question and explicit non-CUI consent required
+        "401":
+          description: Verified API-session principal required
+        "429":
+          description: Consultation rate or concurrency limit reached
+        "503":
+          description: Cloud model, authorization or activity storage unavailable
   /white-label-customers/{slug}/private-meetings:
     post:
       operationId: commandPrivateMeeting
@@ -7569,6 +7597,14 @@ components:
         mode: { type: string, enum: [reference, local-model] }
         question: { type: string, minLength: 1, maxLength: 2000 }
         approvedNonCui: { type: boolean, const: true }
+    JillCloudNetworkInput:
+      type: object
+      additionalProperties: false
+      required: [topic, question, approvedNonCui]
+      properties:
+        topic: { $ref: '#/components/schemas/JillNetworkTopic' }
+        question: { type: string, minLength: 1, maxLength: 2000 }
+        approvedNonCui: { type: boolean, const: true }
     JillNetworkEvidence:
       type: object
       required: [status, governance, receiverAdmission]
@@ -7586,7 +7622,7 @@ components:
         topic: { $ref: '#/components/schemas/JillNetworkTopic' }
         answer: { type: string }
         plan: { $ref: '#/components/schemas/JillNetworkPlan' }
-        source: { type: string, enum: [reference-guide, local-model, synthetic-sandbox] }
+        source: { type: string, enum: [reference-guide, local-model, cloud-model, synthetic-sandbox] }
         model: { type: [string, "null"] }
         generatedAt: { type: string }
         deviceObserved: { type: boolean, const: false }
@@ -7594,7 +7630,7 @@ components:
         rawContentRetained:
           type: boolean
           const: false
-          description: Applies to the channel audit store, not independent local-model service logging.
+          description: Applies to the channel audit store, not independent local-model service logging or hosted provider processing.
         evidence:
           anyOf:
             - { $ref: '#/components/schemas/JillNetworkEvidence' }

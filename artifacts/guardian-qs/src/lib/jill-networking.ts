@@ -30,10 +30,10 @@ export function useJillSpiderclawChannel(runningOnHub: boolean) {
   const auth = useAuth();
   const qc = useQueryClient();
   const ready = auth.isSignedIn && auth.apiSessionStatus === "ready" && !!auth.userId;
-  const scope = JSON.stringify([auth.authSource, auth.userId, auth.apiSessionIdentity, auth.apiSessionEpoch, ready, runningOnHub]);
+  const scope = JSON.stringify([auth.authSource, auth.userId, auth.apiSessionIdentity, auth.apiSessionEpoch,
+    auth.isSignedIn, auth.apiSessionStatus === "error", runningOnHub]);
   const current = useRef(scope);
   current.current = scope;
-  const sequence = useRef(0);
   const [topic, setTopicValue] = useState<NetworkTopic>("layer2");
   const [mode, setModeValue] = useState<"reference" | "local-model">("reference");
   const [question, setQuestionValue] = useState("");
@@ -46,7 +46,6 @@ export function useJillSpiderclawChannel(runningOnHub: boolean) {
   const [pendingScope, setPendingScope] = useState<string | null>(null);
   const [readback, setReadback] = useState<{ scope: string; id: number; data?: JillGovernanceReadback; error?: string } | null>(null);
   const [verifying, setVerifying] = useState<string | null>(null);
-  const [samples, setSamples] = useState<{ scope: string; rows: JillNetworkActivity[] }>({ scope, rows: [] });
   const activeRequest = useRef<AbortController | null>(null);
   const activeVerification = useRef<AbortController | null>(null);
 
@@ -55,7 +54,6 @@ export function useJillSpiderclawChannel(runningOnHub: boolean) {
     setConsent(false);
     setExchange(null);
     setFailure(null);
-    setSamples({ scope, rows: [] });
     setPendingScope(null);
     setReadback(null); setVerifying(null);
     return () => {
@@ -77,16 +75,16 @@ export function useJillSpiderclawChannel(runningOnHub: boolean) {
   const historyKey = ["jill-spiderclaw-channel", scope];
   const history = useQuery({
     queryKey: historyKey,
-    enabled: ready && runningOnHub,
+    enabled: ready,
     queryFn: ({ signal }) => spiderclawRequest<{ rows: JillNetworkActivity[] }>(
       "/agent/inference-audit?route=sc-jill%2Fnetworking%2F&limit=30", { signal, cache: "no-store" }),
-    refetchInterval: runningOnHub ? 30_000 : false,
+    refetchInterval: 30_000,
     retry: false,
   });
   const plans = ready ? catalog.data?.plans ?? [] : [];
   const plan = plans.find((item) => item.id === topic) ?? null;
   const canSend = ready && !!plan && pendingScope !== scope
-    && (!runningOnHub || mode === "reference" || (consent && question.trim().length > 0 && question.length <= 2000));
+    && ((runningOnHub && mode === "reference") || (consent && question.trim().length > 0 && question.length <= 2000));
 
   const send = useCallback(async () => {
     if (!canSend || !plan || activeRequest.current) return;
@@ -98,30 +96,14 @@ export function useJillSpiderclawChannel(runningOnHub: boolean) {
     const controller = new AbortController();
     activeRequest.current = controller;
     try {
-      if (!runningOnHub) {
-        const generatedAt = new Date().toISOString();
-        const result: JillNetworkResult = {
-          topic, plan, answer: plan.steps.join("\n\n"),
-          source: "synthetic-sandbox", model: null, generatedAt,
-          deviceObserved: false, changesExecuted: false, rawContentRetained: false, evidence: null,
-        };
-        if (current.current !== issuedScope) return;
-        setExchange({ scope: issuedScope, result });
-        const row: JillNetworkActivity = {
-          id: ++sequence.current, created_at: generatedAt, route: `sandbox/${topic}`,
-          source_kind: "synthetic-sandbox", outcome: "illustrated", model: "No model",
-          event_id: null, receipt_hash: null, prompt_hash: "", response_hash: "",
-        };
-        setSamples((old) => ({ scope: issuedScope, rows: [row, ...(old.scope === issuedScope ? old.rows : [])].slice(0, 30) }));
-        return;
-      }
-      const result = await spiderclawRequest<JillNetworkResult>("/jill/networking/guidance", {
+      const result = await spiderclawRequest<JillNetworkResult>(runningOnHub
+        ? "/jill/networking/guidance" : "/jill/networking/cloud-guidance", {
         method: "POST", signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify(runningOnHub ? {
           topic, mode,
           ...(mode === "local-model" ? { question: question.trim(), approvedNonCui: consent } : {}),
-        }),
+        } : { topic, question: question.trim(), approvedNonCui: consent }),
       });
       if (current.current !== issuedScope) return;
       setExchange({ scope: issuedScope, result });
@@ -132,7 +114,7 @@ export function useJillSpiderclawChannel(runningOnHub: boolean) {
     } finally {
       if (current.current === issuedScope) {
         setPendingScope(null);
-        if (runningOnHub) void qc.invalidateQueries({ queryKey: ["jill-spiderclaw-channel", issuedScope] });
+        void qc.invalidateQueries({ queryKey: ["jill-spiderclaw-channel", issuedScope] });
       }
       if (activeRequest.current === controller) activeRequest.current = null;
     }
@@ -141,7 +123,7 @@ export function useJillSpiderclawChannel(runningOnHub: boolean) {
   const visibleResult = exchange?.scope === scope ? exchange.result : null;
   const recordId = visibleResult?.evidence?.id;
   const verifyGovernance = async () => {
-    if (!ready || !runningOnHub || !Number.isSafeInteger(recordId) || recordId! < 1 || activeVerification.current) return;
+    if (!ready || !Number.isSafeInteger(recordId) || recordId! < 1 || activeVerification.current) return;
     const id = recordId!, issuedScope = scope;
     const controller = new AbortController(); activeVerification.current = controller;
     setReadback(null); setVerifying(`${scope}:${id}`);
@@ -173,10 +155,9 @@ export function useJillSpiderclawChannel(runningOnHub: boolean) {
     sendError: failure?.scope === scope ? failure.message : null,
     catalogLoading: catalog.isLoading, catalogError: ready && catalog.error ? "Networking guidance could not be loaded. No device state is inferred." : null,
     retryCatalog: () => catalog.refetch(),
-    history: runningOnHub ? ready ? history.data?.rows ?? [] : [] : samples.scope === scope ? samples.rows : [],
-    historyLoading: runningOnHub && history.isLoading,
-    historyError: runningOnHub && history.error ? "Activity readback failed. No empty or successful history is inferred." : null,
-    refreshHistory: () => ready && runningOnHub ? history.refetch() : Promise.resolve(),
-    clearSandbox: () => { setSamples({ scope, rows: [] }); setExchange(null); },
+    history: ready ? history.data?.rows ?? [] : [],
+    historyLoading: ready && history.isLoading,
+    historyError: ready && history.error ? "Activity readback failed. Retry to read your retained metadata." : null,
+    refreshHistory: () => ready ? history.refetch() : Promise.resolve(),
   };
 }

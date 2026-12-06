@@ -12,5 +12,6 @@ export type JillNetworkResultSource = typeof JillNetworkResultSource[keyof typeo
 export const JillNetworkResultSource = {
   'reference-guide': 'reference-guide',
   'local-model': 'local-model',
+  'cloud-model': 'cloud-model',
   'synthetic-sandbox': 'synthetic-sandbox',
 } as const;

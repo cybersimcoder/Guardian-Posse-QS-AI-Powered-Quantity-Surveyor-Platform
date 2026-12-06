@@ -203,6 +203,16 @@ export interface JillNetworkGuidanceInput {
   approvedNonCui?: true;
 }
 
+export interface JillCloudNetworkInput {
+  topic: JillNetworkTopic;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  question: string;
+  approvedNonCui: true;
+}
+
 export type JillNetworkEvidenceStatus = typeof JillNetworkEvidenceStatus[keyof typeof JillNetworkEvidenceStatus];
 
 
@@ -235,6 +245,7 @@ export type JillNetworkResultSource = typeof JillNetworkResultSource[keyof typeo
 export const JillNetworkResultSource = {
   'reference-guide': 'reference-guide',
   'local-model': 'local-model',
+  'cloud-model': 'cloud-model',
   'synthetic-sandbox': 'synthetic-sandbox',
 } as const;
 
@@ -248,7 +259,7 @@ export interface JillNetworkResult {
   generatedAt: string;
   deviceObserved: false;
   changesExecuted: false;
-  /** Applies to the channel audit store, not independent local-model service logging. */
+  /** Applies to the channel audit store, not independent local-model service logging or hosted provider processing. */
   rawContentRetained: false;
   evidence: JillNetworkEvidence | null;
 }

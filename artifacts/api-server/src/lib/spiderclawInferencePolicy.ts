@@ -9,6 +9,7 @@ const RULES = {
   "sc-command/propose": { tokens: 150, hosted: false },
   "sc-daily-briefing": { tokens: 800, hosted: false },
   "sc-jill/network-guide": { tokens: 600, hosted: false },
+  "sc-jill/cloud-network-guide": { tokens: 8192, hosted: true },
 } as const;
 export type GovernedInferenceRoute = keyof typeof RULES;
 
@@ -39,9 +40,14 @@ export async function authorizeSpiderclawInference(input: {
   catch { throw new InferencePolicyError("Invalid model request", 400); }
   if (!request || typeof request.model !== "string" || !request.model.trim() || request.model.length > 200)
     throw new InferencePolicyError("Configured model required", 400);
+  const tokenLimit = input.route === "sc-jill/cloud-network-guide" ? request.max_completion_tokens : request.max_tokens;
+  if (input.route === "sc-jill/cloud-network-guide" &&
+      (input.provider !== "configured-hosted" || request.model !== "gpt-5-mini" || request.max_tokens !== undefined ||
+       request.tools !== undefined || request.tool_choice !== undefined || request.store !== false))
+    throw new InferencePolicyError("Jill cloud guidance requires the approved advisory-only hosted request", 403);
   if (rule.tokens === 0 ? typeof request.input !== "string" || !request.input.trim() :
-      !Number.isInteger(request.max_tokens) || Number(request.max_tokens) < 1 ||
-      Number(request.max_tokens) > rule.tokens || !Array.isArray(request.messages) || !request.messages.length)
+      !Number.isInteger(tokenLimit) || Number(tokenLimit) < 1 ||
+      Number(tokenLimit) > rule.tokens || !Array.isArray(request.messages) || !request.messages.length)
     throw new InferencePolicyError("Request does not match this operation's inference bounds", 400);
   if (input.route === "sc-audit/model-check") {
     const messages = request.messages as { role?: string; content?: string }[];

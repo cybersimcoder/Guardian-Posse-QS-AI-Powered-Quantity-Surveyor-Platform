@@ -25,10 +25,11 @@ const plans = ["layer2", "layer3", "firewall", "evidence", "platform"].map((id) 
 const evidence = { status: "RECORDED", id: 42, eventId: "synthetic-event-a", receiptHash: "a".repeat(64),
   governance: "LINKED", receiverAdmission: "NOT_VERIFIED" };
 function result(body: any) {
+  const cloud = body.mode === undefined && body.approvedNonCui === true;
   return { topic: body.topic, plan: plans.find((plan) => plan.id === body.topic),
-    answer: body.mode === "local-model" ? "A local-model answer, not device evidence." : "A reference response, not an inference.",
-    source: body.mode === "local-model" ? "local-model" : "reference-guide",
-    model: body.mode === "local-model" ? "synthetic-model" : null, generatedAt: "2026-12-02T12:00:00Z",
+    answer: cloud ? "A cloud-model answer, not device evidence." : body.mode === "local-model" ? "A local-model answer, not device evidence." : "A reference response, not an inference.",
+    source: cloud ? "cloud-model" : body.mode === "local-model" ? "local-model" : "reference-guide",
+    model: cloud ? "gpt-5-mini" : body.mode === "local-model" ? "synthetic-model" : null, generatedAt: "2026-12-02T12:00:00Z",
     deviceObserved: false, changesExecuted: false, rawContentRetained: false, evidence };
 }
 beforeEach(() => {
@@ -45,11 +46,11 @@ beforeEach(() => {
       if (s.failHistory) throw new Error("History unavailable");
       return { rows: s.rows[s.auth.userId] ?? [] };
     }
-    if (path.endsWith("/guidance")) {
+    if (path.endsWith("/guidance") || path.endsWith("/cloud-guidance")) {
       if (s.failSend) throw new Error("Model or audit unavailable. No reply substituted.");
       const body = JSON.parse(String(options?.body));
       s.rows[s.auth.userId] = [{ id: 42, created_at: "2026-12-02T12:00:00Z", route: `sc-jill/networking/${body.topic}`,
-        source_kind: body.mode === "local-model" ? "model" : "deterministic", outcome: "succeeded", model: "synthetic",
+        source_kind: body.mode !== "reference" ? "model" : "deterministic", outcome: "succeeded", model: "synthetic",
         event_id: evidence.eventId, receipt_hash: evidence.receiptHash, prompt_hash: "b".repeat(64), response_hash: "c".repeat(64) }];
       return result(body);
     }
@@ -66,23 +67,44 @@ function mount(hub = false) {
 }
 async function ready() { await screen.findByTestId("button-topic-layer2"); }
 describe("Jill and SpiderClaw networking channel", () => {
-  it("illustrates cloud plans without operational requests, history reads or model calls", async () => {
+  it("requests real cloud guidance only after a question and non-CUI approval, retaining metadata across reloads", async () => {
     const r = mount();
     await ready();
-    expect(screen.getByTestId("status-channel-mode").textContent).toContain("synthetic sandbox");
+    expect(screen.getByTestId("status-channel-mode").textContent).toContain("Cloud AI");
     expect(screen.getByTestId("jill-cloud-telemetry")).toBeTruthy();
     expect(screen.queryByTestId("button-mode-local-model")).toBeNull();
     fireEvent.click(screen.getByTestId("button-topic-layer3"));
+    expect((screen.getByTestId("button-send-request") as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByTestId("input-question"), { target: { value: "Explain VLANs and return routes using synthetic examples." } });
+    expect((screen.getByTestId("button-send-request") as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByTestId("checkbox-approved-non-cui"));
     fireEvent.click(screen.getByTestId("button-send-request"));
-    expect((await screen.findByTestId("result-guidance")).textContent).toContain("Synthetic sandbox");
-    expect(screen.queryByTestId("result-evidence")).toBeNull();
-    expect(await screen.findByTestId("list-activity")).toBeTruthy();
-    expect(s.request.mock.calls.every(([path]) => path.endsWith("/catalog"))).toBe(true);
+    expect((await screen.findByTestId("result-guidance")).textContent).toContain("A cloud-model answer");
+    expect(screen.getByTestId("result-guidance").textContent).toContain("gpt-5-mini");
+    expect(screen.getByTestId("result-evidence")).toBeTruthy();
+    expect(await screen.findByTestId("activity-row-42")).toBeTruthy();
+    expect(s.request).toHaveBeenCalledWith("/jill/networking/cloud-guidance", expect.objectContaining({
+      method: "POST", body: JSON.stringify({ topic: "layer3", question: "Explain VLANs and return routes using synthetic examples.", approvedNonCui: true }),
+    }));
+    expect(s.request.mock.calls.some(([path]) => path === "/jill/networking/guidance")).toBe(false);
     r.unmount();
     mount();
     await ready();
     expect(screen.queryByTestId("result-guidance")).toBeNull();
-    expect(screen.queryByTestId("list-activity")).toBeNull();
+    expect(await screen.findByTestId("activity-row-42")).toBeTruthy();
+    expect(screen.queryByText("A cloud-model answer, not device evidence.")).toBeNull();
+  });
+  it("keeps an unsent cloud question through same-account session renewal and clears consent on edits", async () => {
+    const r = mount(); await ready();
+    fireEvent.change(screen.getByTestId("input-question"), { target: { value: "Explain synthetic VLAN routing." } });
+    fireEvent.click(screen.getByTestId("checkbox-approved-non-cui"));
+    s.auth.apiSessionStatus = "loading"; r.rerenderSession();
+    expect(screen.getByDisplayValue("Explain synthetic VLAN routing.")).toBeTruthy();
+    s.auth.apiSessionStatus = "ready"; r.rerenderSession();
+    expect((screen.getByTestId("checkbox-approved-non-cui") as HTMLInputElement).checked).toBe(true);
+    fireEvent.change(screen.getByTestId("input-question"), { target: { value: "Explain synthetic return routing." } });
+    expect((screen.getByTestId("checkbox-approved-non-cui") as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByTestId("button-send-request") as HTMLButtonElement).disabled).toBe(true);
   });
   it("retains real request metadata while keeping raw replies out of reloaded history", async () => {
     const r = mount(true);

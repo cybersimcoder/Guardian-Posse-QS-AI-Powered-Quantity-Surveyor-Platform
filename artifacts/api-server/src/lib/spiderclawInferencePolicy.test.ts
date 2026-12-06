@@ -39,6 +39,15 @@ describe("bounded SpiderClaw provider policy", () => {
     await expect(authorizeSpiderclawInference({ ...input, requestBody: "invalid" })).rejects.toMatchObject({ status: 400 });
     expect(append).not.toHaveBeenCalled();
   });
+  it("authorizes Jill's explicit cloud route without changing local-only policies", async () => {
+    const request = { model: "gpt-5-mini", max_completion_tokens: 8192, store: false, messages: [{ role: "user", content: "Explain synthetic VLANs." }] };
+    const cloud = { ...input, route: "sc-jill/cloud-network-guide" as const, provider: "configured-hosted" as const, requestBody: JSON.stringify(request) };
+    await expect(authorizeSpiderclawInference(cloud)).resolves.toMatch(/:authorization$/);
+    for (const override of [{ model: "unapproved" }, { store: true }, { tools: [] }, { max_tokens: 10 }])
+      await expect(authorizeSpiderclawInference({ ...cloud, requestBody: JSON.stringify({ ...request, ...override }) })).rejects.toMatchObject({ status: 403 });
+    await expect(authorizeSpiderclawInference({ ...cloud, provider: "local" })).rejects.toMatchObject({ status: 403 });
+    await expect(authorizeSpiderclawInference({ ...cloud, requestBody: JSON.stringify({ ...request, max_completion_tokens: 8193 }) })).rejects.toMatchObject({ status: 400 });
+  });
   it.each([null, "error"])("fails closed when governance cannot confirm retention %s", async mode => {
     if (mode === null) append.mockResolvedValueOnce({ rowId: null });
     else append.mockRejectedValueOnce(Error("unavailable"));

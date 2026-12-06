@@ -243,6 +243,7 @@ import type {
   IntakeRecruitingReceivedApplication200,
   IntakeRecruitingReceivedApplicationBody,
   JacobCmmcCommand,
+  JillCloudNetworkInput,
   JillNetworkCatalog,
   JillNetworkGuidanceInput,
   JillNetworkResult,
@@ -840,6 +841,85 @@ export const useRequestJillNetworkGuidance = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getRequestJillNetworkGuidanceMutationOptions(options));
+    }
+
+export const getRequestJillCloudNetworkGuidanceUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/cloud-guidance`
+}
+
+/**
+ * Explicit hosted advisory inference with durable authorization and account-scoped hash-only activity. No device observations, tools, network changes or CUI admission. Provider processing is separate from the channel's hash-only audit.
+ * @summary Ask Jill's cloud model an approved non-CUI networking question
+ */
+export const requestJillCloudNetworkGuidance = async (jillCloudNetworkInput: JillCloudNetworkInput, options?: Parameters<typeof customFetch>[1]): Promise<JillNetworkResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<JillNetworkResult>(getRequestJillCloudNetworkGuidanceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(jillCloudNetworkInput)
+  }
+);}
+
+
+
+
+
+export const getRequestJillCloudNetworkGuidanceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, TError,RequestJillCloudNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, TError,RequestJillCloudNetworkGuidanceMutationVariables, TContext> => {
+
+const mutationKey = ['requestJillCloudNetworkGuidance'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, RequestJillCloudNetworkGuidanceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestJillCloudNetworkGuidance(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestJillCloudNetworkGuidanceMutationResult = NonNullable<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>>
+    export type RequestJillCloudNetworkGuidanceMutationBody = BodyType<JillCloudNetworkInput>
+    export type RequestJillCloudNetworkGuidanceMutationError = ErrorType<void>
+    export type RequestJillCloudNetworkGuidanceMutationVariables = {data: BodyType<JillCloudNetworkInput>}
+
+    /**
+ * @summary Ask Jill's cloud model an approved non-CUI networking question
+ */
+export const useRequestJillCloudNetworkGuidance = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, TError,RequestJillCloudNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>,
+        TError,
+        RequestJillCloudNetworkGuidanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestJillCloudNetworkGuidanceMutationOptions(options));
     }
 
 export const getCommandPrivateMeetingUrl = (slug: string,) => {

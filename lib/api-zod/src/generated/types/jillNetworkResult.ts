@@ -20,7 +20,7 @@ export interface JillNetworkResult {
   generatedAt: string;
   deviceObserved: false;
   changesExecuted: false;
-  /** Applies to the channel audit store, not independent local-model service logging. */
+  /** Applies to the channel audit store, not independent local-model service logging or hosted provider processing. */
   rawContentRetained: false;
   evidence: JillNetworkEvidence | null;
 }

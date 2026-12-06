@@ -52,6 +52,7 @@
     "@workspace/cyber-overwatch": "workspace:*",
     "@workspace/db": "workspace:*",
     "@workspace/governance-documents": "workspace:*",
+    "@workspace/integrations-openai-ai-server": "workspace:*",
     "@workspace/nucleus-pcm": "workspace:*",
     "@workspace/verifier-signing": "workspace:*",
     "@workspace/verigate-contract": "workspace:*",

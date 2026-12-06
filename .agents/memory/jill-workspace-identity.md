@@ -64,3 +64,27 @@ presenting cloud HTTP telemetry as the complete networking view.
 **How to apply:** Read actual local OS configuration, preserve existing static
 and VPN routes, and keep local inventory separate from cloud observations.
 Do not infer downstream switch VLANs or firewall enforcement from host tables.
+
+The cloud Networking Sandbox may provide real model-generated guidance for
+operator-approved non-CUI questions, rather than only scripted illustrations.
+Keep local evidence and operational device authority separate from cloud advice.
+
+**Why:** The user explicitly chose cloud sandbox AI when asked where Jill's
+networking model should run.
+
+**How to apply:** Make hosted processing explicit before sending a question.
+Retain model attribution and account-scoped activity; do not use this approval
+to transmit CUI, upload local inventories automatically, or enable cloud device
+commands. Preserve the installed Hub's separate local-model path.
+
+Load optional hosted-model SDKs only when an approved cloud request runs.
+
+**Why:** A shared provider client can throw during module import when cloud
+configuration is absent. Making that an API startup dependency would break
+otherwise functional offline Hubs. Previously unused integration modules also
+need their own dependency and declaration checks before API consumers compile.
+
+**How to apply:** Keep cloud-provider initialization request-local and fail only
+that consultation if unavailable. Include consumed workspace packages in the
+normal library build; do not let a successful code-generation run substitute
+for rebuilding their declarations.

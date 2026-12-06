@@ -153,12 +153,55 @@ export const RequestJillNetworkGuidanceResponse = zod.object({
   "cautions": zod.array(zod.string()),
   "destination": zod.string()
 }),
-  "source": zod.enum(['reference-guide', 'local-model', 'synthetic-sandbox']),
+  "source": zod.enum(['reference-guide', 'local-model', 'cloud-model', 'synthetic-sandbox']),
   "model": zod.string().nullable(),
   "generatedAt": zod.string(),
   "deviceObserved": zod.literal(false),
   "changesExecuted": zod.literal(false),
-  "rawContentRetained": zod.literal(false).describe('Applies to the channel audit store, not independent local-model service logging.'),
+  "rawContentRetained": zod.literal(false).describe('Applies to the channel audit store, not independent local-model service logging or hosted provider processing.'),
+  "evidence": zod.union([zod.object({
+  "status": zod.enum(['RECORDED', 'UNAVAILABLE']),
+  "id": zod.int().optional(),
+  "eventId": zod.string().optional(),
+  "receiptHash": zod.string().optional(),
+  "governance": zod.enum(['LINKED', 'UNAVAILABLE', 'NOT_ATTEMPTED']),
+  "receiverAdmission": zod.literal("NOT_VERIFIED")
+}),zod.null()])
+})
+
+
+/**
+ * Explicit hosted advisory inference with durable authorization and account-scoped hash-only activity. No device observations, tools, network changes or CUI admission. Provider processing is separate from the channel's hash-only audit.
+ * @summary Ask Jill's cloud model an approved non-CUI networking question
+ */
+export const requestJillCloudNetworkGuidanceBodyQuestionMax = 2000;
+
+
+
+export const RequestJillCloudNetworkGuidanceBody = zod.object({
+  "topic": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "question": zod.string().min(1).max(requestJillCloudNetworkGuidanceBodyQuestionMax),
+  "approvedNonCui": zod.literal(true)
+})
+
+export const RequestJillCloudNetworkGuidanceResponse = zod.object({
+  "topic": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "answer": zod.string(),
+  "plan": zod.object({
+  "id": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "title": zod.string(),
+  "focus": zod.string(),
+  "steps": zod.array(zod.string()),
+  "collect": zod.array(zod.string()),
+  "cautions": zod.array(zod.string()),
+  "destination": zod.string()
+}),
+  "source": zod.enum(['reference-guide', 'local-model', 'cloud-model', 'synthetic-sandbox']),
+  "model": zod.string().nullable(),
+  "generatedAt": zod.string(),
+  "deviceObserved": zod.literal(false),
+  "changesExecuted": zod.literal(false),
+  "rawContentRetained": zod.literal(false).describe('Applies to the channel audit store, not independent local-model service logging or hosted provider processing.'),
   "evidence": zod.union([zod.object({
   "status": zod.enum(['RECORDED', 'UNAVAILABLE']),
   "id": zod.int().optional(),

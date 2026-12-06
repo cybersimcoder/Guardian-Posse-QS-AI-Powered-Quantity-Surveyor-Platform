@@ -34,7 +34,7 @@ function HashLine({ label, value }: { label: string; value: string | null | unde
   );
 }
 
-function ActivityRow({ row, sandbox }: { row: JillNetworkActivity; sandbox: boolean }) {
+function ActivityRow({ row }: { row: JillNetworkActivity }) {
   return (
     <li className="jsc-activity-row" data-testid={`activity-row-${row.id}`}>
       <div className="jsc-activity-top">
@@ -44,10 +44,10 @@ function ActivityRow({ row, sandbox }: { row: JillNetworkActivity; sandbox: bool
         <time>{timeLabel(row.created_at)}</time>
       </div>
       <div className="jsc-activity-meta">
-        <span>{row.source_kind || (sandbox ? "synthetic-sandbox" : "source unavailable")}</span>
-        <span>{row.model || (sandbox ? "No model" : "Model not reported")}</span>
+        <span>{row.source_kind || "Source not reported"}</span>
+        <span>{row.model || "Model not reported"}</span>
       </div>
-      {row.id > 0 && !sandbox && <p className="jsc-record-id">Record #{row.id}</p>}
+      {row.id > 0 && <p className="jsc-record-id">Record #{row.id}</p>}
       <HashLine label="Event" value={row.event_id} />
       <HashLine label="Receipt hash" value={row.receipt_hash} />
       <HashLine label="Request hash" value={row.prompt_hash} />
@@ -62,14 +62,14 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
     ready, plans, plan, topic, setTopic, mode, setMode, question, setQuestion,
     consent, setConsent, canSend, busy, send, result, sendError, catalogLoading,
     catalogError, retryCatalog, history, historyLoading, historyError,
-    refreshHistory, clearSandbox,
+    refreshHistory,
   } = channel;
   const destinations = useMemo(() => {
     if (!plan?.destination) return [];
     return [{ label: plan.destination, href: destinationHref(plan.destination) }];
   }, [plan]);
   const isSandbox = !runningOnHub;
-  const showQuestion = runningOnHub && mode === "local-model";
+  const showQuestion = isSandbox || mode === "local-model";
 
   return (
     <section className="jsc" aria-labelledby="jsc-title" data-testid="jill-spiderclaw-channel">
@@ -82,7 +82,7 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
         </div>
         <div className={`jsc-mode-stamp ${isSandbox ? "is-cloud" : "is-hub"}`} data-testid="status-channel-mode">
           <span className="jsc-stamp-dot" />
-          {isSandbox ? "Guidance · synthetic sandbox" : "Installed Hub"}
+          {isSandbox ? "Cloud AI · Networking sandbox" : "Installed Hub"}
         </div>
       </header>
 
@@ -101,8 +101,8 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
         <div className="jsc-notice jsc-notice--sandbox" data-testid="notice-sandbox">
           <span className="jsc-notice-mark">LAB</span>
           <div>
-            <strong>Guidance illustration only — no operational guidance request is sent</strong>
-            <p>The guidance channel loads reference material only, separately from the real public API observations above. Send illustrates a plan without calling a model, inspecting a device or creating a Hub guidance receipt. Temporary activity clears on reload.</p>
+            <strong>Ask Jill · GPT-5 mini networking guidance</strong>
+            <p>Ask approved non-CUI questions about VLANs, routes, subnets, VPNs, firewalls and evidence collection. Jill uses OpenAI through Replit AI Integrations; usage is billed to Replit credits. Each completed exchange records the model and account-scoped audit hashes. Local device observations and operational actions stay on your installed Hub.</p>
             <a className="jsc-text-link" href="http://127.0.0.1:5173/spiderclaw-agent-hub" data-testid="link-open-installed-hub">
               Open installed SpiderClaw Hub
             </a>
@@ -166,13 +166,13 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
                   <button type="button" aria-pressed={mode === "local-model"} onClick={() => setMode("local-model")} data-testid="button-mode-local-model">Local model</button>
                 </div>
               ) : (
-                <span className="jsc-fixed-source">Synthetic sandbox</span>
+                <span className="jsc-fixed-source">Cloud AI · GPT-5 mini</span>
               )}
             </div>
 
             {showQuestion && (
               <div className="jsc-question-block">
-                <label htmlFor="jsc-question">Question for the local model <span>Approved non-CUI details only</span></label>
+                <label htmlFor="jsc-question">Question for {isSandbox ? "Jill’s cloud model" : "the local model"} <span>Approved non-CUI details only</span></label>
                 <textarea
                   id="jsc-question"
                   value={question}
@@ -181,18 +181,18 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
                   placeholder="Describe the networking question. Do not include CUI, credentials, secrets, or sensitive configuration."
                   data-testid="input-question"
                 />
-                <div className="jsc-field-foot"><span>Local model only · no commands or scans execute</span><span>{question.length} / 2,000</span></div>
+                <div className="jsc-field-foot"><span>{isSandbox ? "Cloud advice · local actions remain on the Hub" : "Local model only · no commands or scans execute"}</span><span>{question.length} / 2,000</span></div>
                 <label className="jsc-consent">
                   <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} data-testid="checkbox-approved-non-cui" />
-                  <span>I confirm this question contains no CUI, secrets, or credentials and is approved for local-model processing.</span>
+                  <span>I confirm this question contains no CUI, secrets, or credentials and is approved for {isSandbox ? "cloud AI" : "local-model"} processing.</span>
                 </label>
               </div>
             )}
 
             <div className="jsc-send-row">
-              <p>Channel history retains hashes and metadata, not raw questions or replies. Local-model service logging is configured separately. Do not enter CUI or secrets.</p>
+              <p>Channel history retains hashes and metadata, not raw questions or replies. {isSandbox ? "Your approved question is sent to the cloud provider; provider processing policies apply." : "Local-model service logging is configured separately."} Do not enter CUI or secrets.</p>
               <button className="jsc-send" type="button" onClick={() => void send()} disabled={!canSend || busy} aria-busy={busy} data-testid="button-send-request">
-                <span>{busy ? "Waiting for SpiderClaw…" : isSandbox ? "Illustrate selected plan" : mode === "reference" ? "Request reference guidance" : "Request local guidance"}</span>
+                <span>{busy ? "Waiting for Jill…" : isSandbox ? "Ask Jill" : mode === "reference" ? "Request reference guidance" : "Request local guidance"}</span>
                 <span aria-hidden="true">→</span>
               </button>
             </div>
@@ -214,7 +214,7 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
               <div className="jsc-result" data-testid="result-guidance">
                 <div className="jsc-result-topline">
                   <span className={`jsc-source-badge jsc-source-badge--${result.source}`}>
-                    {result.source === "reference-guide" ? "Reference guide" : result.source === "local-model" ? "Local model" : "Synthetic sandbox"}
+                    {result.source === "reference-guide" ? "Reference guide" : result.source === "local-model" ? "Local model" : result.source === "cloud-model" ? "Cloud AI" : "Synthetic sandbox"}
                   </span>
                   <time>{timeLabel(result.generatedAt)}</time>
                 </div>
@@ -235,7 +235,7 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
                     <p className="jsc-evidence-caveat">
                       Governance linkage: {result.evidence.governance}. LINKED indicates linkage only, not signature authentication or receiver admission. Receiver admission: {result.evidence.receiverAdmission}.
                     </p>
-                    {runningOnHub && result.evidence.id !== undefined && <div className="space-y-2">
+                    {result.evidence.id !== undefined && <div className="space-y-2">
                       <button type="button" className="jsc-refresh" disabled={channel.verifying}
                         onClick={() => void channel.verifyGovernance()} data-testid="button-verify-governance">
                         {channel.verifying ? "Verifying retained link…" : "Verify governance link"}
@@ -279,23 +279,22 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
         <aside className="jsc-panel jsc-activity" aria-labelledby="jsc-activity-title">
           <div className="jsc-panel-heading">
             <div><p className="jsc-section-index">04 / ACTIVITY</p><h3 id="jsc-activity-title">Exchange record</h3></div>
-            {runningOnHub && <button type="button" className="jsc-refresh" onClick={() => void refreshHistory()} disabled={historyLoading} data-testid="button-refresh-activity">{historyLoading ? "Reading…" : "Refresh"}</button>}
+            <button type="button" className="jsc-refresh" onClick={() => void refreshHistory()} disabled={historyLoading} data-testid="button-refresh-activity">{historyLoading ? "Reading…" : "Refresh"}</button>
           </div>
-          <p className="jsc-activity-intro">{isSandbox ? "Temporary local illustration history; resets on reload." : "Server readback contains metadata and hashes only—not prior questions or replies."}</p>
+          <p className="jsc-activity-intro">Your retained exchange history includes model details, metadata and hashes—not prior questions or replies.</p>
           {runningOnHub && <Link className="jsc-audit-link" href={destinationHref("/spiderclaw-agent-hub?tab=audit")} data-testid="link-full-audit">Open full SpiderClaw audit <span aria-hidden="true">↗</span></Link>}
           {historyLoading && history.length === 0 && (
             <div className="jsc-history-skeleton" aria-busy="true" aria-label="Loading exchange activity"><span /><span /><span /></div>
           )}
           {historyError && <div className="jsc-error jsc-history-error" role="alert" data-testid="error-activity"><div><strong>Activity readback failed</strong><p>{historyError}</p></div><button type="button" onClick={() => void refreshHistory()} data-testid="button-retry-activity">Retry</button></div>}
           {!historyLoading && !historyError && history.length === 0 && (
-            <div className="jsc-activity-empty" data-testid="text-activity-empty"><span>—</span><strong>No exchange activity yet</strong><p>{isSandbox ? "Send a plan to illustrate a temporary request and response." : "A completed Hub request will appear here as metadata and hashes."}</p></div>
+            <div className="jsc-activity-empty" data-testid="text-activity-empty"><span>—</span><strong>No exchange activity yet</strong><p>A completed request will appear here as metadata and hashes.</p></div>
           )}
           {history.length > 0 && (
             <ol className="jsc-activity-list" data-testid="list-activity">
-              {history.map((row) => <ActivityRow key={`${row.id}-${row.created_at}`} row={row} sandbox={isSandbox} />)}
+              {history.map((row) => <ActivityRow key={`${row.id}-${row.created_at}`} row={row} />)}
             </ol>
           )}
-          {isSandbox && history.length > 0 && <button className="jsc-clear" type="button" onClick={clearSandbox} data-testid="button-clear-sandbox">Clear temporary activity</button>}
           <div className="jsc-retention-note">
             <span className="jsc-retention-mark">i</span>
             <p>Hashes and metadata do not prove the guidance is correct. Evidence linkage is not a signature check or admission decision.</p>

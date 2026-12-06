@@ -1251,6 +1251,8 @@ import scContextMeterRouter from "./sc-context-meter.js";
 import scAgentEquipmentRouter from "./sc-agent-equipment.js";
 import scDailyBriefingRouter from "./sc-daily-briefing.js";
 import scJillNetworkingRouter from "./sc-jill-networking.js";
+import scJillCloudNetworkingRouter from "./sc-jill-cloud-networking.js";
+router.use("/spiderclaw", scJillCloudNetworkingRouter);
 router.use("/spiderclaw", scRagRouter);
 router.use("/spiderclaw", scShootoutRouter);
 router.use("/spiderclaw", scJobsRouter);
