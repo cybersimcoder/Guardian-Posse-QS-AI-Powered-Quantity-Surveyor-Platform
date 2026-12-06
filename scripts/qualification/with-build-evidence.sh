@@ -4,14 +4,21 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 lock_mode=shared
-if [[ "${1:-}" == "--exclusive" ]]; then
+prepare_catalog=0
+while (( $# )); do
+case "$1" in
+--exclusive)
   # Tamper/recovery suites temporarily modify delivered bytes. They must not
   # overlap a reader's readiness check, validation body, or final freshness check.
   lock_mode=exclusive
   shift
-fi
+  ;;
+--api-release) prepare_catalog=1; shift ;;
+*) break ;;
+esac
+done
 if (( $# == 0 )); then
-  echo "Usage: with-build-evidence.sh [--exclusive] <validation command> [args...]" >&2
+  echo "Usage: with-build-evidence.sh [--exclusive] [--api-release] <validation command> [args...]" >&2
   exit 64
 fi
 
@@ -72,6 +79,11 @@ until ready; do
     flock --"$lock_mode" 9
   fi
 done
+if (( prepare_catalog )); then
+  # Compilation is preparation, not test execution. The original preflight
+  # rechecks the cache and still runs its SQL/process assertions in the budget.
+  bash scripts/offline/prepare-catalog-postgres-fixture.sh 9>&-
+fi
 "$@" 9>&-
 # A successful test is not a freshness pass if source changed while it ran.
 "$state_runner" scripts/qualification/build-evidence-state.mts 9>&-

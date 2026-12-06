@@ -12,7 +12,8 @@ test("configured build consumers wait outside the unchanged execution budget", (
     const workflow = config.split("[[workflows.workflow]]")
       .find(section => section.includes(`name = "${name}"`));
     assert.ok(workflow, `missing workflow ${name}`);
-    assert.match(workflow, /args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts\/qualification\/with-build-evidence.sh (?:--exclusive )?bash scripts\/qualification\/with-validation-budget.sh -- /);
+    assert.match(workflow, /args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts\/qualification\/with-build-evidence.sh (?:--exclusive )?(?:--api-release )?bash scripts\/qualification\/with-validation-budget.sh -- /);
+    if (name === "test") assert.match(workflow, /--exclusive --api-release bash scripts\/qualification\/with-validation-budget.sh/);
   }
 });
 
@@ -20,6 +21,12 @@ function fixture(t, fail = "", brokenState = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "validation-evidence-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, "scripts/qualification"), { recursive: true });
+  fs.mkdirSync(path.join(root, "scripts/offline"), { recursive: true });
+  fs.writeFileSync(path.join(root, "scripts/offline/prepare-catalog-postgres-fixture.sh"), `#!/usr/bin/env bash
+set -euo pipefail
+sleep 1.2
+echo prepared >> "$EVIDENCE_TEST_ROOT/catalog-prepared"
+`);
   fs.mkdirSync(path.join(root, "bin"));
   fs.copyFileSync(new URL("./with-build-evidence.sh", import.meta.url),
     path.join(root, "scripts/qualification/with-build-evidence.sh"));
@@ -38,9 +45,9 @@ printf '%s\\n' "$*" >> "$EVIDENCE_TEST_ROOT/commands"
 if [[ -n "$EVIDENCE_TEST_FAIL" && "$*" == *"$EVIDENCE_TEST_FAIL"* ]]; then exit 23; fi
 if [[ "$*" == "run sovereign:integrity:check" ]]; then touch "$EVIDENCE_TEST_ROOT/ready"; fi
 `, { mode: 0o700 });
-  const run = (command = 'test -f ready && echo checked >> body; sleep 0.1', exclusive = false) => new Promise(resolve => {
+  const run = (command = 'test -f ready && echo checked >> body; sleep 0.1', exclusive = false, apiRelease = false) => new Promise(resolve => {
     const child = spawn("bash", ["scripts/qualification/with-build-evidence.sh",
-      ...(exclusive ? ["--exclusive"] : []), "sh", "-c",
+      ...(exclusive ? ["--exclusive"] : []), ...(apiRelease ? ["--api-release"] : []), "sh", "-c",
       command], {
       cwd: root, env: { PATH: `${root}/bin:${process.env.PATH}`, EVIDENCE_TEST_ROOT: root,
         EVIDENCE_TEST_FAIL: fail, EVIDENCE_TEST_BROKEN: brokenState ? "yes" : "no" },
@@ -90,6 +97,15 @@ test("build-lock waiting does not consume the original check execution deadline"
   await awaitMarker(h.root, "writer-started");
   const reader = h.run("bash scripts/qualification/with-validation-budget.sh --run-seconds 1 -- sh -c 'echo checked >> body'");
   assert.deepEqual(await Promise.all([writer, reader]), [{ code: 0 }, { code: 0 }]);
+  assert.equal(fs.readFileSync(path.join(h.root, "body"), "utf8"), "checked\n");
+});
+
+test("API fixture compilation completes before the unchanged execution deadline starts", async t => {
+  const h = fixture(t);
+  fs.writeFileSync(path.join(h.root, "ready"), "");
+  assert.deepEqual(await h.run(
+    "bash scripts/qualification/with-validation-budget.sh --run-seconds 1 -- sh -c 'test -f catalog-prepared && echo checked >> body'",
+    true, true), { code: 0 });
   assert.equal(fs.readFileSync(path.join(h.root, "body"), "utf8"), "checked\n");
 });
 

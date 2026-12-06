@@ -19,6 +19,16 @@ rechecks and failure propagation. Verify both reader-before-writer and
 writer-before-reader ordering. Do not repin historical recovery authority or
 weaken integrity checks to make concurrent validation pass.
 
+Separate disposable databases do not isolate shared archives or build outputs.
+Keep mutation-sensitive tests serial and separate from concurrent assertion-only
+module-import checks, even when every process owns its database.
+
+**Why:** Database isolation prevents SQL collisions but cannot protect another
+process reading files that a tamper test is temporarily changing.
+
+**How to apply:** Require an exhaustive, duplicate-free file-coverage check when
+partitioning a release suite. Treat any unfamiliar test body as serial.
+
 Keep build-lock waiting and build preparation, including native test-database
 compilation, outside the check's execution budget and execution-slot ownership. Bound the overall operation separately;
 only the owning wrapper should retain the build-lock descriptor.
@@ -33,6 +43,20 @@ execution limits. Acquire build access before acquiring a check execution slot,
 apply an overall hard deadline, and close inherited lock descriptors in child
 checks and build tools. Temporary probe servers need bounded process-group
 cleanup so shutdown hooks cannot turn a completed request into a hanging check.
+
+## Long validation controller limit
+
+The validation callback can stop a long check at its own 600-poll limit
+(approximately ten minutes), before the shell's execution deadline expires.
+
+**Why:** The full API check returned `POLL_BUDGET_EXCEEDED` after its import
+checks passed; the controller terminated the still-running serial lane.
+
+**How to apply:** Use a bounded background shell for long release checks, retain
+the existing writer lock and test deadline, and inspect the complete coverage
+report and final exit status. Do not repeatedly retry through the short
+controller or increase test deadlines to compensate for that controller limit.
+
 ## Keep small checks separate from release preparation
 
 Do not use the build-evidence preparer merely to lock a small declaration check.

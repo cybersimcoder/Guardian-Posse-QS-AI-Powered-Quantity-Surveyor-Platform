@@ -133,7 +133,7 @@ metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts/qualification/with-build-evidence.sh --exclusive bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/api-server run test:ci'"
+args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts/qualification/with-build-evidence.sh --exclusive --api-release bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/api-server run test:ci'"
 
 [[workflows.workflow]]
 name = "enclave-egress"
