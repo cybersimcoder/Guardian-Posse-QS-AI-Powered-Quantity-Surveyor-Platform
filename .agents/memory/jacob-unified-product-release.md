@@ -5,6 +5,18 @@ description: User direction for one Jacob experience and reduced customer-facing
 
 The user now wants actual consolidation into one simple Jacob application/codebase, using the Guardian Hub tabs and their destination pages as the reference. Jacob is the entry point, not merely a launcher for separate apps. Preserve the actual page information, actions, calculations, integrations and permissions as modular internals.
 
+The installed reporting Hub should look and act like the full unified GPJacob
+application, not reproduce the older Hub presentation. Jacob Desktop and the
+reporting Hub are installation roles within the same product family.
+
+**Why:** The user explicitly distinguished the desired GPJacob reporting Hub
+from the existing Hub despite their shared codebase and existing keys.
+
+**How to apply:** Preserve the unified functional experience in local delivery,
+while keeping native-agent authority, Hub-owned reporting state and independent
+device enrollment separate. Shared code does not establish key compatibility
+or permission to redistribute private keys.
+
 The desktop installation must contain the whole unified Jacob application with
 the native Jacob agent, preserving the existing Hub connection—not merely a
 standalone companion or links to separate applications.
