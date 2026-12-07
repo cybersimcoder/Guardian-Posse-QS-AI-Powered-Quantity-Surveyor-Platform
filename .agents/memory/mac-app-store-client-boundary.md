@@ -12,3 +12,9 @@ The Mac App Store product is a sandboxed client only (separate app ID). It conne
 **White label (decided 2026-12-06):** the user wants the Hub-to-TestFlight path to move toward one codebase with white label. App Store clients share one code folder; each customer differs only by a brand file (names, bundle ID, hosted address, accent). Never fork client code per customer. White-label brands must be submitted from the customer's own Apple account (Guideline 4.2.6). The "official test" the user means is Apple TestFlight and App Review.
 
 **How to apply:** Extend the guided release flow rather than adding separate per-customer steps; it may never mark an Apple step done.
+
+**Brand export from Governance WhiteLabel (2026-12-06):** brand files may be exported only by a workspace superuser and only while the latest launch approval matches the current configuration digest; the result must pass the client's own `validateBrand`. Company/product name and accent come from the approved workspace; bundle ID, hosted address and assistant name are export-time inputs recorded in the audit entry (they are not part of the approval digest).
+
+**Why:** one source of truth for customer branding without pretending GP approval is Apple acceptance.
+
+**How to apply:** if bundle ID or hosted address should become approval-bound, add them to the workspace configuration digest rather than trusting export inputs.

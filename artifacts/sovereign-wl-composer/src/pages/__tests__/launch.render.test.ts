@@ -387,3 +387,53 @@ test('local operations binds real responses, shows per-source errors, is read-on
   assert.match(h.$('raw-status').textContent, /arm64/);
   await act(async () => h.root.unmount());
 });
+
+test('App Store brand export is blocked until approved and shows plain-English reasons from the server', async () => {
+  let approved = false;
+  const brand = { id: ws.slug, productName: 'Harbor Ops Jacob', companyName: 'Harbor Ops', assistantName: 'Jacob', appId: 'com.harbor.jacob-client', hostedUrl: 'https://harbor.example/', accentColor: '#112233' };
+  let exportBody: any = null;
+  const h = await harness((method, url, init) => {
+    if (url.endsWith('/me')) return { body: { memberships: [{ slug: ws.slug, role: ws.role, status: 'active' }] } };
+    if (url.endsWith('/workspace')) return { body: { workspace: { ...ws, status: approved ? 'active' : 'onboarding' }, governance: [], limitations: [], currentConfigurationDigest: 'a'.repeat(64), launchApprovalMatchesCurrentConfiguration: approved } };
+    if (method === 'POST' && url.endsWith('/app-store-brand')) {
+      exportBody = JSON.parse(String(init?.body));
+      if (exportBody.appId === 'bad') return { status: 422, body: { error: 'app_store_brand_not_valid', reasons: ['appId must be a reverse-domain bundle ID, for example com.customer.jacob-client.'] } };
+      return { body: { brand, fileName: `${ws.slug}.json`, brandSha256: 'b'.repeat(64), approvalDigest: 'a'.repeat(64), receipt: { id: 77, action: 'app_store_brand_exported', createdAt: '2025-01-01T00:00:00Z' }, limitations: [] } };
+    }
+    if (url.includes('/telemetry')) return { body: tel };
+    return { status: 404, body: {} };
+  }, createElement(CustomerSessionProvider, { session: session(), children: createElement(LaunchPage) }));
+  try {
+    await h.flush(); await h.click(`button-open-${ws.slug}`);
+    assert.match(h.$('text-app-store-brand-blocked').textContent, /no launch approval that matches its current saved configuration/);
+    assert.ok(h.$('button-export-app-store-brand').closest('fieldset').disabled);
+    assert.match(h.$('section-app-store-brand').textContent, /not Apple TestFlight or App Review acceptance/);
+    approved = true;
+    await h.click(`button-open-${ws.slug}`);
+    assert.equal(h.$('text-app-store-brand-blocked'), null);
+    await h.type('input-app-store-app-id', 'bad'); await h.type('input-app-store-hosted-url', 'https://harbor.example/');
+    await act(async () => { h.$('button-export-app-store-brand').closest('form').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
+    await h.flush();
+    assert.match(h.$('error-app-store-brand').textContent, /reverse-domain bundle ID/);
+    await h.type('input-app-store-app-id', 'com.harbor.jacob-client');
+    await act(async () => { h.$('button-export-app-store-brand').closest('form').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
+    await h.flush();
+    assert.deepEqual(exportBody, { appId: 'com.harbor.jacob-client', hostedUrl: 'https://harbor.example/', assistantName: 'Jacob' });
+    assert.equal(JSON.parse(h.$('text-app-store-brand-json').textContent).appId, 'com.harbor.jacob-client');
+    assert.match(h.$('status-app-store-brand').textContent, /acme-ops\.json/);
+  } finally { await act(async () => h.root.unmount()); }
+});
+
+test('viewers cannot export an App Store brand file', async () => {
+  const h = await harness((_m, url) => {
+    if (url.endsWith('/me')) return { body: { memberships: [{ slug: ws.slug, role: 'viewer', status: 'active' }] } };
+    if (url.endsWith('/workspace')) return { body: { workspace: { ...ws, role: 'viewer', status: 'active' }, governance: [], limitations: [], currentConfigurationDigest: 'a'.repeat(64), launchApprovalMatchesCurrentConfiguration: true } };
+    if (url.includes('/telemetry')) return { body: tel };
+    return { status: 404, body: {} };
+  }, createElement(CustomerSessionProvider, { session: session(), children: createElement(LaunchPage) }));
+  try {
+    await h.flush(); await h.click(`button-open-${ws.slug}`);
+    assert.match(h.$('text-app-store-brand-blocked').textContent, /Only a workspace superuser can/);
+    assert.ok(h.$('button-export-app-store-brand').closest('fieldset').disabled);
+  } finally { await act(async () => h.root.unmount()); }
+});

@@ -10,6 +10,7 @@ import {
   deploymentRecord, deploymentView, deploymentWorkspaceFields as fields, parseDeployment, productAuthorized,
   readDeploymentWorkspace, type DeploymentWorkspace as Workspace,
 } from "../services/customerDeployment.js";
+import { appStoreBrandLimitations, exportAppStoreBrand } from "../services/appStoreBrandExport.js";
 import type { Identity, Member } from "./white-label-customers.js";
 
 type Context = {
@@ -103,7 +104,7 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
       if (!workspace) { res.status(404).json({ error: "workspace_not_found" }); return; }
       const events = await pool.query(
         `SELECT id,action,target,details,created_at AS "createdAt" FROM white_label_customer_audit
-         WHERE partner_slug=$1 AND action IN ('workspace_self_created','workspace_brand_updated','workspace_launch_approved','workspace_deployment_saved')
+         WHERE partner_slug=$1 AND action IN ('workspace_self_created','workspace_brand_updated','workspace_launch_approved','workspace_deployment_saved','app_store_brand_exported')
          ORDER BY id DESC LIMIT 30`, [slug],
       );
       const current = digest(workspace);
@@ -147,6 +148,53 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
       await client.query("ROLLBACK");
       req.log?.error({ err: error }, "workspace governance note save failed");
       res.status(500).json({ error: "governance_note_save_failed" });
+    } finally { client.release(); }
+  });
+
+  // Superuser-only Mac App Store brand file export. Only the currently approved
+  // configuration may be exported; the export is an administrative audit entry,
+  // never Apple TestFlight or App Review acceptance.
+  router.post("/white-label-customers/:slug/app-store-brand", limiter, async (req, res): Promise<void> => {
+    res.setHeader("Cache-Control", "private, no-store");
+    const slug = String(req.params.slug);
+    const access = await context.authenticatedMember(req, res, slug);
+    if (!access) return;
+    if (access.member.role !== "superuser") {
+      res.status(403).json({ error: "workspace_superuser_required",
+        reasons: ["Only a workspace superuser can export an App Store brand file."] }); return;
+    }
+    const body = bodyFor(req, 2048);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const row = await client.query(`SELECT slug FROM white_label_partners WHERE slug=$1 AND status IN ('active','onboarding') FOR SHARE`, [slug]);
+      if (!row.rows[0]) { await client.query("ROLLBACK"); res.status(404).json({ error: "workspace_not_found" }); return; }
+      const member = await client.query(
+        `SELECT id FROM white_label_workspace_members WHERE partner_slug=$1 AND clerk_user_id=$2
+         AND LOWER(email)=$3 AND role='superuser' AND status='active' FOR UPDATE`,
+        [slug, access.identity.clerkUserId, access.identity.email],
+      );
+      if (!member.rows.length) { await client.query("ROLLBACK"); res.status(403).json({ error: "workspace_authority_changed" }); return; }
+      const workspace = (await readDeploymentWorkspace(slug, client))!;
+      const result = exportAppStoreBrand(workspace, body);
+      if (!result.ok) {
+        await client.query("ROLLBACK");
+        res.status(result.status).json({ error: result.error, reasons: result.reasons }); return;
+      }
+      const receipt = await client.query(
+        `INSERT INTO white_label_customer_audit(partner_slug,actor_email,action,target,details)
+         VALUES($1,$2,'app_store_brand_exported',$1,$3::jsonb) RETURNING id,action,created_at AS "createdAt"`,
+        [slug, access.identity.email, JSON.stringify({ brand: result.brand, brandSha256: result.brandSha256,
+          approvalDigest: result.approvalDigest, authority: "server-verified-clerk-superuser",
+          scope: "app-store-brand-file", appleAcceptance: false, appStoreSubmission: false })],
+      );
+      await client.query("COMMIT");
+      res.json({ brand: result.brand, fileName: result.fileName, brandSha256: result.brandSha256,
+        approvalDigest: result.approvalDigest, receipt: receipt.rows[0], limitations: appStoreBrandLimitations });
+    } catch (error) {
+      await client.query("ROLLBACK");
+      req.log?.error({ err: error }, "app store brand export failed");
+      res.status(500).json({ error: "app_store_brand_export_failed" });
     } finally { client.release(); }
   });
 

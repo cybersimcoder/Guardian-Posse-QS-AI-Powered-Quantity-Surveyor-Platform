@@ -151,6 +151,34 @@ withDisposableDb("white-label self-service launch with real PostgreSQL", () => {
     expect(rows.rows[0]).toMatchObject({ actor_email: `${owner}@example.invalid`, details: receipt.details });
     expect((await call(path, owner, "POST", { note: "界".repeat(2000) })).status).toBe(201);
   });
+  it("exports an App Store brand file only for the approved configuration and only to superusers", async () => {
+    const path = `/white-label-customers/${slug}/app-store-brand`;
+    const details = { appId: "com.example.launch-fixture", hostedUrl: "https://launch.example/guardianposse-grid/" };
+    expect((await call(path, null, "POST", details)).status).toBe(401);
+    expect((await call(path, other, "POST", details)).status).toBe(403);
+    const viewer = await call(path, `${prefix}-viewer`, "POST", details);
+    expect(viewer.status).toBe(403);
+    expect((await viewer.json()).reasons[0]).toMatch(/Only a workspace superuser/);
+    const invalid = await call(path, owner, "POST", { ...details, hostedUrl: "http://launch.example/" });
+    expect(invalid.status).toBe(422);
+    expect((await invalid.json()).reasons).toContain("hostedUrl must use https://.");
+    const exported = await call(path, owner, "POST", details);
+    expect(exported.status).toBe(200);
+    const result = await exported.json();
+    expect(result.brand).toEqual({ id: slug, productName: "Changed Brand Jacob", companyName: "Changed Brand",
+      assistantName: "Jacob", ...details, accentColor: "#654321" });
+    expect(result.fileName).toBe(`${slug}.json`);
+    expect(result.limitations.join(" ")).toMatch(/not Apple TestFlight or App Review acceptance/);
+    const audit = await pool.query("SELECT details FROM white_label_customer_audit WHERE id=$1", [result.receipt.id]);
+    expect(audit.rows[0].details).toMatchObject({ brandSha256: result.brandSha256, appleAcceptance: false, scope: "app-store-brand-file" });
+    // Drift: a saved edit after approval blocks export until it is approved again.
+    expect((await call(`/white-label-customers/${slug}/workspace`, owner, "PATCH", { tagline: "Drifted" })).status).toBe(200);
+    const blocked = await call(path, owner, "POST", details);
+    expect(blocked.status).toBe(409);
+    expect((await blocked.json()).reasons[0]).toMatch(/has not been approved|changed after the last launch approval/);
+    expect((await call(`/white-label-customers/${slug}/launch`, owner, "POST", { confirmLaunch: true })).status).toBe(200);
+    expect((await call(path, owner, "POST", details)).status).toBe(200);
+  });
   it("binds deployment approval to the saved scope and enforces selected licenses on direct operations", async () => {
     const scoped = `${prefix}-profile`;
     const root = `/white-label-customers/${scoped}`;
@@ -207,7 +235,7 @@ withDisposableDb("white-label self-service launch with real PostgreSQL", () => {
     expect((await call(`/white-label-customers/${slug}/governance-notes`, owner, "POST", { note: "Denied" })).status).toBe(403);
     expect((await call(`/white-label-customers/${slug}/audit`, owner)).status).toBe(403);
     const receipts = await pool.query("SELECT count(*) AS n FROM white_label_customer_audit WHERE partner_slug=$1 AND action='workspace_launch_approved'", [slug]);
-    expect(Number(receipts.rows[0].n)).toBe(2);
+    expect(Number(receipts.rows[0].n)).toBe(3);
   });
   it("serializes conflicting creations and enforces per-identity workspace limits", async () => {
     const race = { ...brand, slug: `${prefix}-race` };

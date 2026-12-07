@@ -7,6 +7,7 @@ import { isSuperuser, readableOn, safeLaunchUrl, validateBranding, workspaceSlug
 import { WorkspaceEvidence } from '@/components/launch/workspace-evidence';
 import { DeploymentProfileEditor, type DeploymentProfileValue } from '@/components/launch/deployment-profile-editor';
 import { SignedPresence } from '@/components/launch/signed-presence';
+import { AppStoreBrandExport } from '@/components/launch/app-store-brand-export';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : 'The request could not be completed.');
 const blank: BrandingForm = { slug: '', name: '', tagline: '', primaryColor: '#0D1420', secondaryColor: '#0AA6F1', backgroundColor: '#F4F7FB' };
@@ -252,6 +253,8 @@ function LaunchSession() {
             {ws.status === 'active' && digest.matches === true && !launched && <a href={safeLaunchUrl(null, ws.slug)} data-testid="link-open-runtime-existing" className="mt-4 ml-3 inline-block text-sm underline">Open launched workspace</a>}
           </section>}
 
+          {ws && <AppStoreBrandExport key={`${ws.slug}:${digest.value ?? ''}:${ws.status}`} api={api} slug={ws.slug} role={ws.role}
+            approved={ws.status === 'active' && digest.matches === true} />}
           {ws && <section className="rounded-xl border bg-card p-5" aria-labelledby="workspace-next-steps">
             <h2 id="workspace-next-steps" className="text-lg font-semibold">4. Workspace follow-up</h2>
             <p className="mt-1 text-sm text-foreground/85">Review setup and receipts for {ws.name}. An approved launch does not install software or enroll devices.</p>

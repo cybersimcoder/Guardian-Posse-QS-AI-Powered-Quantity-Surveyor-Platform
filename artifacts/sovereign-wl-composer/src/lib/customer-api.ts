@@ -17,6 +17,9 @@ export type Workspace = { slug: string; name: string; tagline: string; primaryCo
 export type WorkspaceBranding = { name: string; tagline: string; primaryColor: string; secondaryColor: string; backgroundColor: string };
 export type GovernanceRecord = { id: string | number; action: string; target?: string | null; details?: unknown; createdAt: string };
 export type WorkspaceDetail = { workspace: Workspace; governance: GovernanceRecord[]; limitations: string[]; currentConfigurationDigest?: string; launchApprovalMatchesCurrentConfiguration?: boolean; deployment?: CustomerDeploymentView };
+export type AppStoreBrandDetails = { appId: string; hostedUrl: string; assistantName: string };
+export type AppStoreBrand = { id: string; productName: string; companyName: string; assistantName: string; appId: string; hostedUrl: string; accentColor: string };
+export type AppStoreBrandExport = { brand: AppStoreBrand; fileName: string; brandSha256: string; approvalDigest: string; receipt: { id: string | number; action: string; createdAt: string }; limitations: string[] };
 export type LaunchResult = { workspace: Workspace; launchUrl: string; receipt: { id: string | number; action: string; createdAt: string; details?: unknown } };
 
 export type InstallationReceiptFeed = {
@@ -387,7 +390,7 @@ function isPiComplianceEvent(value: unknown): value is PiComplianceIntelligenceE
 }
 
 export class CustomerApiError extends Error {
-  constructor(public status: number, message: string) { super(message.replaceAll('_', ' ')); }
+  constructor(public status: number, message: string, public reasons: string[] = []) { super(message.replaceAll('_', ' ')); }
 }
 
 function adaptPiComplianceIntelligence(value: unknown): PiComplianceIntelligenceResponse {
@@ -582,7 +585,8 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
         throw new CustomerApiError(response.status,
           'The workspace service is temporarily unavailable. Your account has not been rejected. Wait a few seconds, then retry; do not reset your password.');
       }
-      throw new CustomerApiError(response.status, typeof body?.error === 'string' && body.error ? workspaceTerminology(body.error) : `HTTP ${response.status}`);
+      const reasons = Array.isArray(body?.reasons) ? body.reasons.filter((r: unknown): r is string => typeof r === 'string') : [];
+      throw new CustomerApiError(response.status, typeof body?.error === 'string' && body.error ? workspaceTerminology(body.error) : `HTTP ${response.status}`, reasons);
     }
     const value = blob ? await response.blob() : await response.json();
     if (owner !== session.currentUserId()) throw new CustomerApiError(401, 'Clerk account changed. Refresh this workspace.');
@@ -669,6 +673,8 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
       request(endpoint(slug, '/workspace'), { method: 'PATCH', body: JSON.stringify(data) }),
     launchWorkspace: (slug: string, data: { confirmLaunch: true; configurationDigest?: string }): Promise<LaunchResult> =>
       request(endpoint(slug, '/launch'), { method: 'POST', body: JSON.stringify(data) }),
+    exportAppStoreBrand: (slug: string, data: AppStoreBrandDetails): Promise<AppStoreBrandExport> =>
+      request(endpoint(slug, '/app-store-brand'), { method: 'POST', body: JSON.stringify(data) }),
     telemetry: (slug: string): Promise<WorkspaceTelemetry> =>
       request(`/white-label-workspaces/${encodeURIComponent(slug)}/telemetry`),
     telemetryProof: (slug: string, eventId: string): Promise<unknown> =>
