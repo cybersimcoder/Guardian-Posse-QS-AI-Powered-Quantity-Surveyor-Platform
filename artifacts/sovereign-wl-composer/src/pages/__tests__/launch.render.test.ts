@@ -33,7 +33,8 @@ const profileResponse = (preset: typeof nucleusPreset | null, approved = false) 
     reason: 'Approval required', installation: 'Not observed', runtime: 'Not observed', readiness: 'Not verified' }] : [],
 });
 
-async function harness(routes: (m: string, u: string, init?: RequestInit) => { status?: number; body: unknown }, el: any) {
+type Routed = { status?: number; body: unknown };
+async function harness(routes: (m: string, u: string, init?: RequestInit) => Routed | Promise<Routed>, el: any) {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' });
   const calls: string[] = [];
   Object.assign(globalThis, { window: dom.window, document: dom.window.document, location: dom.window.location,
@@ -41,7 +42,7 @@ async function harness(routes: (m: string, u: string, init?: RequestInit) => { s
     removeEventListener: dom.window.removeEventListener.bind(dom.window),
     HTMLElement: dom.window.HTMLElement, HTMLInputElement: dom.window.HTMLInputElement, Node: dom.window.Node, Element: dom.window.Element, Event: dom.window.Event, IS_REACT_ACT_ENVIRONMENT: true });
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: dom.window.navigator });
-  globalThis.fetch = (async (u: any, init: any) => { const m = init?.method ?? 'GET'; calls.push(`${m} ${String(u).replace(/^.*api/, '')}`); const r = String(u).endsWith('/audit') ? { body: { events: [], nextBeforeId: null } } : routes(m, String(u), init); return new Response(JSON.stringify(r.body), { status: r.status ?? 200 }); }) as any;
+  globalThis.fetch = (async (u: any, init: any) => { const m = init?.method ?? 'GET'; calls.push(`${m} ${String(u).replace(/^.*api/, '')}`); const r = String(u).endsWith('/audit') ? { body: { events: [], nextBeforeId: null } } : await routes(m, String(u), init); return new Response(JSON.stringify(r.body), { status: r.status ?? 200 }); }) as any;
   const { createRoot } = await import('react-dom/client');
   const root = createRoot(dom.window.document.getElementById('root') ?? dom.window.document.body.appendChild(dom.window.document.createElement('div')));
   await act(async () => { root.render(el); });
@@ -392,37 +393,61 @@ test('local operations binds real responses, shows per-source errors, is read-on
   await act(async () => h.root.unmount());
 });
 
-test('App Store brand export is blocked until approved and shows plain-English reasons from the server', async () => {
+test('App Store details are saved on the workspace, need a new approval, and export sends no values', async () => {
   let approved = false;
+  let savedDetails: any = null;
   const brand = { id: ws.slug, productName: 'Harbor Ops Jacob', companyName: 'Harbor Ops', assistantName: 'Jacob', appId: 'com.harbor.jacob-client', hostedUrl: 'https://harbor.example/', accentColor: '#112233' };
-  let exportBody: any = null;
+  let saveBody: any = null;
+  let exportBody: any = undefined;
+  let workspaceReads = 0;
   const h = await harness((method, url, init) => {
     if (url.endsWith('/me')) return { body: { memberships: [{ slug: ws.slug, role: ws.role, status: 'active' }] } };
-    if (url.endsWith('/workspace')) return { body: { workspace: { ...ws, status: approved ? 'active' : 'onboarding' }, governance: [], limitations: [], currentConfigurationDigest: 'a'.repeat(64), launchApprovalMatchesCurrentConfiguration: approved } };
+    if (url.endsWith('/workspace')) { workspaceReads++; return { body: { workspace: { ...ws, status: approved ? 'active' : 'onboarding' }, governance: [], limitations: [], currentConfigurationDigest: (savedDetails ? 'c' : 'a').repeat(64), launchApprovalMatchesCurrentConfiguration: approved, appStore: savedDetails } }; }
+    if (method === 'PUT' && url.endsWith('/app-store-details')) {
+      saveBody = JSON.parse(String(init?.body));
+      if (saveBody.appId === 'bad') return { status: 422, body: { error: 'app_store_details_not_valid', reasons: ['appId must be a reverse-domain bundle ID, for example com.customer.jacob-client.'] } };
+      savedDetails = saveBody; approved = false;
+      return { body: { appStore: saveBody, workspace: { ...ws, status: 'onboarding' }, receipt: { id: 5, action: 'workspace_app_store_saved', createdAt: '2025-01-01T00:00:00Z' }, currentConfigurationDigest: 'c'.repeat(64) } };
+    }
     if (method === 'POST' && url.endsWith('/app-store-brand')) {
       exportBody = JSON.parse(String(init?.body));
-      if (exportBody.appId === 'bad') return { status: 422, body: { error: 'app_store_brand_not_valid', reasons: ['appId must be a reverse-domain bundle ID, for example com.customer.jacob-client.'] } };
-      return { body: { brand, fileName: `${ws.slug}.json`, brandSha256: 'b'.repeat(64), approvalDigest: 'a'.repeat(64), receipt: { id: 77, action: 'app_store_brand_exported', createdAt: '2025-01-01T00:00:00Z' }, limitations: [] } };
+      return { body: { brand, fileName: `${ws.slug}.json`, brandSha256: 'b'.repeat(64), approvalDigest: 'c'.repeat(64), receipt: { id: 77, action: 'app_store_brand_exported', createdAt: '2025-01-01T00:00:00Z' }, limitations: [] } };
     }
     if (url.includes('/telemetry')) return { body: tel };
     return { status: 404, body: {} };
   }, createElement(CustomerSessionProvider, { session: session(), children: createElement(LaunchPage) }));
   try {
     await h.flush(); await h.click(`button-open-${ws.slug}`);
-    assert.match(h.$('text-app-store-brand-blocked').textContent, /no launch approval that matches its current saved configuration/);
-    assert.ok(h.$('button-export-app-store-brand').closest('fieldset').disabled);
+    assert.match(h.$('text-app-store-brand-blocked').textContent, /no App Store details are saved/);
+    assert.ok(h.$('button-export-app-store-brand').disabled);
     assert.match(h.$('section-app-store-brand').textContent, /not Apple TestFlight or App Review acceptance/);
+    assert.match(h.$('section-app-store-brand').textContent, /needs a new launch approval/);
+    await h.type('input-app-store-app-id', 'bad'); await h.type('input-app-store-hosted-url', 'https://harbor.example/');
+    await act(async () => { h.$('button-save-app-store-details').closest('form').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
+    await h.flush();
+    assert.match(h.$('error-app-store-brand').textContent, /were not saved[\s\S]*reverse-domain bundle ID/);
+    assert.equal(savedDetails, null);
+    await h.type('input-app-store-app-id', 'com.harbor.jacob-client');
+    const readsBefore = workspaceReads;
+    await act(async () => { h.$('button-save-app-store-details').closest('form').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
+    await h.flush();
+    assert.deepEqual(saveBody, { appId: 'com.harbor.jacob-client', hostedUrl: 'https://harbor.example/', assistantName: 'Jacob' });
+    assert.ok(workspaceReads > readsBefore, 'saving refreshes the approval state');
+    assert.match(h.$('status-launch-note').textContent, /back to onboarding/);
+    assert.equal(h.$('input-app-store-app-id').value, 'com.harbor.jacob-client');
+    assert.match(h.$('text-app-store-brand-blocked').textContent, /no launch approval that matches its current saved configuration/);
+    assert.ok(h.$('button-export-app-store-brand').disabled);
     approved = true;
     await h.click(`button-open-${ws.slug}`);
     assert.equal(h.$('text-app-store-brand-blocked'), null);
-    await h.type('input-app-store-app-id', 'bad'); await h.type('input-app-store-hosted-url', 'https://harbor.example/');
-    await act(async () => { h.$('button-export-app-store-brand').closest('form').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
+    // Unsaved edits block export so the file never differs from what was approved.
+    await h.type('input-app-store-assistant', 'Navigator');
+    assert.match(h.$('text-app-store-brand-blocked').textContent, /unsaved changes/);
+    await h.click('button-discard-app-store-details');
+    assert.equal(h.$('text-app-store-brand-blocked'), null);
+    await h.click('button-export-app-store-brand');
     await h.flush();
-    assert.match(h.$('error-app-store-brand').textContent, /reverse-domain bundle ID/);
-    await h.type('input-app-store-app-id', 'com.harbor.jacob-client');
-    await act(async () => { h.$('button-export-app-store-brand').closest('form').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
-    await h.flush();
-    assert.deepEqual(exportBody, { appId: 'com.harbor.jacob-client', hostedUrl: 'https://harbor.example/', assistantName: 'Jacob' });
+    assert.deepEqual(exportBody, {});
     assert.equal(JSON.parse(h.$('text-app-store-brand-json').textContent).appId, 'com.harbor.jacob-client');
     assert.match(h.$('status-app-store-brand').textContent, /acme-ops\.json/);
     assert.ok(h.$('button-download-app-store-export-record'));
@@ -446,6 +471,94 @@ test('the downloaded export record lets the Mac build tools match the exact file
   assert.equal(edited.state, 'EDITED');
 });
 
+test('a slow App Store save for one workspace never lands on another workspace', async () => {
+  const other = { ...ws, slug: 'beta-ops', name: 'Beta Ops' };
+  let releaseSave: () => void = () => {};
+  const saves: string[] = [];
+  const brandingPatches: string[] = [];
+  const h = await harness((method, url, init) => {
+    if (url.endsWith('/me')) return { body: { memberships: [{ slug: ws.slug, role: 'superuser', status: 'active' }, { slug: other.slug, role: 'superuser', status: 'active' }] } };
+    const target = url.includes(`/${other.slug}/`) ? other : ws;
+    if (method === 'PUT' && url.endsWith('/app-store-details')) {
+      saves.push(target.slug);
+      const appStore = JSON.parse(String(init?.body));
+      return new Promise<Routed>(resolve => { releaseSave = () => resolve({ body: { appStore, workspace: { ...target, status: 'onboarding' }, receipt: { id: 1, action: 'workspace_app_store_saved', createdAt: '2025-01-01T00:00:00Z' }, currentConfigurationDigest: 'c'.repeat(64) } }); });
+    }
+    if (method === 'PATCH' && url.endsWith('/workspace')) { brandingPatches.push(target.slug); return { body: { workspace: target } }; }
+    if (url.endsWith('/workspace')) return { body: { workspace: target, governance: [], limitations: [], currentConfigurationDigest: 'a'.repeat(64), launchApprovalMatchesCurrentConfiguration: false, appStore: null } };
+    if (url.includes('/telemetry')) return { body: tel };
+    return { status: 404, body: {} };
+  }, createElement(CustomerSessionProvider, { session: session(), children: createElement(LaunchPage) }));
+  try {
+    await h.flush(); await h.click(`button-open-${ws.slug}`);
+    await h.type('input-app-store-app-id', 'com.harbor.jacob-client'); await h.type('input-app-store-hosted-url', 'https://harbor.example/');
+    await act(async () => { h.$('button-save-app-store-details').closest('form').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
+    await h.flush();
+    assert.deepEqual(saves, [ws.slug]);
+    // While the save is pending, switching through the workspace list is locked.
+    assert.ok(h.$(`button-open-${other.slug}`).disabled);
+    // A navigation still switches workspaces; the pending save must not follow it.
+    await act(async () => { h.dom.window.history.pushState(null, '', `/?workspace=${other.slug}`); h.dom.window.dispatchEvent(new h.dom.window.PopStateEvent('popstate')); });
+    await h.flush();
+    assert.match(h.$('status-workspace').textContent, /onboarding/);
+    assert.equal(h.$('input-ws-name').value, 'Beta Ops');
+    await act(async () => { releaseSave(); });
+    await h.flush();
+    assert.equal(h.$('input-ws-name').value, 'Beta Ops');
+    assert.equal(h.$('status-launch-note'), null);
+    assert.equal(h.$('input-app-store-app-id').value, '');
+    assert.ok(!h.$(`button-open-${ws.slug}`).disabled);
+    // A follow-up branding save still targets the workspace that is shown.
+    await act(async () => { h.$('input-ws-name').closest('form').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
+    await h.flush();
+    assert.deepEqual(brandingPatches, [other.slug]);
+  } finally { await act(async () => h.root.unmount()); }
+});
+
+test('a slow App Store save for one workspace never lands on another workspace', async () => {
+  const other = { ...ws, slug: 'beta-ops', name: 'Beta Ops' };
+  let releaseSave: () => void = () => {};
+  const saves: string[] = [];
+  const brandingPatches: string[] = [];
+  const h = await harness((method, url, init) => {
+    if (url.endsWith('/me')) return { body: { memberships: [{ slug: ws.slug, role: 'superuser', status: 'active' }, { slug: other.slug, role: 'superuser', status: 'active' }] } };
+    const target = url.includes(`/${other.slug}/`) ? other : ws;
+    if (method === 'PUT' && url.endsWith('/app-store-details')) {
+      saves.push(target.slug);
+      const appStore = JSON.parse(String(init?.body));
+      return new Promise<Routed>(resolve => { releaseSave = () => resolve({ body: { appStore, workspace: { ...target, status: 'onboarding' }, receipt: { id: 1, action: 'workspace_app_store_saved', createdAt: '2025-01-01T00:00:00Z' }, currentConfigurationDigest: 'c'.repeat(64) } }); });
+    }
+    if (method === 'PATCH' && url.endsWith('/workspace')) { brandingPatches.push(target.slug); return { body: { workspace: target } }; }
+    if (url.endsWith('/workspace')) return { body: { workspace: target, governance: [], limitations: [], currentConfigurationDigest: 'a'.repeat(64), launchApprovalMatchesCurrentConfiguration: false, appStore: null } };
+    if (url.includes('/telemetry')) return { body: tel };
+    return { status: 404, body: {} };
+  }, createElement(CustomerSessionProvider, { session: session(), children: createElement(LaunchPage) }));
+  try {
+    await h.flush(); await h.click(`button-open-${ws.slug}`);
+    await h.type('input-app-store-app-id', 'com.harbor.jacob-client'); await h.type('input-app-store-hosted-url', 'https://harbor.example/');
+    await act(async () => { h.$('button-save-app-store-details').closest('form').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
+    await h.flush();
+    assert.deepEqual(saves, [ws.slug]);
+    // While the save is pending, switching through the workspace list is locked.
+    assert.ok(h.$(`button-open-${other.slug}`).disabled);
+    // A navigation still switches workspaces; the pending save must not follow it.
+    await act(async () => { h.dom.window.history.pushState(null, '', `/?workspace=${other.slug}`); h.dom.window.dispatchEvent(new h.dom.window.PopStateEvent('popstate')); });
+    await h.flush();
+    assert.match(h.$('status-workspace').textContent, /onboarding/);
+    assert.equal(h.$('input-ws-name').value, 'Beta Ops');
+    await act(async () => { releaseSave(); });
+    await h.flush();
+    assert.equal(h.$('input-ws-name').value, 'Beta Ops');
+    assert.equal(h.$('status-launch-note'), null);
+    assert.equal(h.$('input-app-store-app-id').value, '');
+    assert.ok(!h.$(`button-open-${ws.slug}`).disabled);
+    // A follow-up branding save still targets the workspace that is shown.
+    await act(async () => { h.$('input-ws-name').closest('form').dispatchEvent(new h.dom.window.Event('submit', { bubbles: true, cancelable: true })); });
+    await h.flush();
+    assert.deepEqual(brandingPatches, [other.slug]);
+  } finally { await act(async () => h.root.unmount()); }
+});
+
 test('viewers cannot export an App Store brand file', async () => {
   const h = await harness((_m, url) => {
     if (url.endsWith('/me')) return { body: { memberships: [{ slug: ws.slug, role: 'viewer', status: 'active' }] } };
@@ -456,6 +569,7 @@ test('viewers cannot export an App Store brand file', async () => {
   try {
     await h.flush(); await h.click(`button-open-${ws.slug}`);
     assert.match(h.$('text-app-store-brand-blocked').textContent, /Only a workspace superuser can/);
-    assert.ok(h.$('button-export-app-store-brand').closest('fieldset').disabled);
+    assert.ok(h.$('button-export-app-store-brand').disabled);
+    assert.ok(h.$('fieldset-app-store-details').disabled);
   } finally { await act(async () => h.root.unmount()); }
 });

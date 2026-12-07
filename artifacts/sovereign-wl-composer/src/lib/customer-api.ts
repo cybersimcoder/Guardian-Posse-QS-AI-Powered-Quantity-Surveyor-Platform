@@ -16,9 +16,10 @@ export type AuditEvent = { id: number; actor: string; action: string; target: st
 export type Workspace = { slug: string; name: string; tagline: string; primaryColor: string; secondaryColor: string; backgroundColor: string; status: 'active' | 'onboarding'; role: string; licensedModules: string[] };
 export type WorkspaceBranding = { name: string; tagline: string; primaryColor: string; secondaryColor: string; backgroundColor: string };
 export type GovernanceRecord = { id: string | number; action: string; target?: string | null; details?: unknown; createdAt: string };
-export type WorkspaceDetail = { workspace: Workspace; governance: GovernanceRecord[]; limitations: string[]; currentConfigurationDigest?: string; launchApprovalMatchesCurrentConfiguration?: boolean; deployment?: CustomerDeploymentView };
+export type WorkspaceDetail = { workspace: Workspace; governance: GovernanceRecord[]; limitations: string[]; currentConfigurationDigest?: string; launchApprovalMatchesCurrentConfiguration?: boolean; deployment?: CustomerDeploymentView; appStore?: AppStoreBrandDetails | null };
 export type AppStoreBrandDetails = { appId: string; hostedUrl: string; assistantName: string };
 export type AppStoreBrand = { id: string; productName: string; companyName: string; assistantName: string; appId: string; hostedUrl: string; accentColor: string };
+export type AppStoreDetailsSaved = { appStore: AppStoreBrandDetails; workspace: Workspace; receipt: { id: string | number; action: string; createdAt: string }; currentConfigurationDigest: string };
 export type AppStoreBrandExport = { brand: AppStoreBrand; fileName: string; brandSha256: string; approvalDigest: string; receipt: { id: string | number; action: string; createdAt: string }; limitations: string[] };
 export type LaunchResult = { workspace: Workspace; launchUrl: string; receipt: { id: string | number; action: string; createdAt: string; details?: unknown } };
 
@@ -673,8 +674,11 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
       request(endpoint(slug, '/workspace'), { method: 'PATCH', body: JSON.stringify(data) }),
     launchWorkspace: (slug: string, data: { confirmLaunch: true; configurationDigest?: string }): Promise<LaunchResult> =>
       request(endpoint(slug, '/launch'), { method: 'POST', body: JSON.stringify(data) }),
-    exportAppStoreBrand: (slug: string, data: AppStoreBrandDetails): Promise<AppStoreBrandExport> =>
-      request(endpoint(slug, '/app-store-brand'), { method: 'POST', body: JSON.stringify(data) }),
+    saveAppStoreDetails: (slug: string, data: AppStoreBrandDetails): Promise<AppStoreDetailsSaved> =>
+      request(endpoint(slug, '/app-store-details'), { method: 'PUT', body: JSON.stringify(data) }),
+    // Export takes no values: the server uses only the saved, approved App Store details.
+    exportAppStoreBrand: (slug: string): Promise<AppStoreBrandExport> =>
+      request(endpoint(slug, '/app-store-brand'), { method: 'POST', body: '{}' }),
     telemetry: (slug: string): Promise<WorkspaceTelemetry> =>
       request(`/white-label-workspaces/${encodeURIComponent(slug)}/telemetry`),
     telemetryProof: (slug: string, eventId: string): Promise<unknown> =>

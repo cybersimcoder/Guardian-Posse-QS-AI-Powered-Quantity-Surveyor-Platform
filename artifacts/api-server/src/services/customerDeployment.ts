@@ -8,8 +8,11 @@ export type DeploymentWorkspace = {
   slug: string; name: string; tagline: string;
   primaryColor: string; secondaryColor: string; backgroundColor: string;
   status: string; licensedModules: string[]; role?: string;
-  deploymentRecord?: unknown; approvalDigest?: string;
+  deploymentRecord?: unknown; appStoreRecord?: unknown; approvalDigest?: string;
 };
+/** Saved Mac App Store details. Part of the approved configuration once saved. */
+export type AppStoreDetails = { appId: string; hostedUrl: string; assistantName: string };
+
 
 const productNames: Record<string, string> = {
   nucleus: "Nucleus compression", communications: "Secure communications", storage: "Secure storage",
@@ -48,6 +51,25 @@ export function deploymentFromRecord(value: unknown): DeploymentConfig | null {
   return config;
 }
 
+const appStoreKeys = ["appId", "hostedUrl", "assistantName"] as const;
+/** Strict shape check for App Store details; the client validator checks content. */
+export function parseAppStoreDetails(value: unknown): AppStoreDetails | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const input = value as Record<string, unknown>;
+  if (Object.keys(input).some(key => !(appStoreKeys as readonly string[]).includes(key))) return null;
+  if (appStoreKeys.some(key => key in input && (typeof input[key] !== "string" || (input[key] as string).length > 200))) return null;
+  const text = (key: string) => typeof input[key] === "string" ? (input[key] as string).trim() : "";
+  return { appId: text("appId"), hostedUrl: text("hostedUrl"), assistantName: text("assistantName") || "Jacob" };
+}
+export function appStoreRecord(details: AppStoreDetails) { return { version: 1, appStore: details }; }
+export function appStoreFromRecord(value: unknown): AppStoreDetails | null {
+  if (value == null) return null;
+  const record = value as { version?: unknown; appStore?: unknown };
+  const details = record.version === 1 ? parseAppStoreDetails(record.appStore) : null;
+  if (!details) throw new Error("Invalid persisted App Store details");
+  return details;
+}
+
 export function canonicalJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
   if (value !== null && typeof value === "object") {
@@ -60,9 +82,12 @@ export function canonicalJson(value: unknown): string {
 export function deploymentRecord(configuration: DeploymentConfig) { return { version: 1, configuration }; }
 export function configurationSnapshot(w: DeploymentWorkspace) {
   const deployment = deploymentFromRecord(w.deploymentRecord);
+  const appStore = appStoreFromRecord(w.appStoreRecord);
   return { slug: w.slug, name: w.name, tagline: w.tagline, primaryColor: w.primaryColor,
     secondaryColor: w.secondaryColor, backgroundColor: w.backgroundColor, licensedModules: w.licensedModules,
-    ...(deployment ? { deployment: deploymentRecord(deployment) } : {}) };
+    ...(deployment ? { deployment: deploymentRecord(deployment) } : {}),
+    // Only present once saved, so digests of workspaces without App Store details are unchanged.
+    ...(appStore ? { appStore: appStoreRecord(appStore) } : {}) };
 }
 export const configurationDigest = (w: DeploymentWorkspace) =>
   createHash("sha256").update(canonicalJson(configurationSnapshot(w))).digest("hex");
@@ -72,6 +97,8 @@ export const deploymentWorkspaceFields = `slug,name,tagline,primary_color AS "pr
 export const deploymentApprovalFields = `
   (SELECT details FROM white_label_customer_audit WHERE partner_slug=$1 AND action='workspace_deployment_saved'
    ORDER BY id DESC LIMIT 1) AS "deploymentRecord",
+  (SELECT details FROM white_label_customer_audit WHERE partner_slug=$1 AND action='workspace_app_store_saved'
+   ORDER BY id DESC LIMIT 1) AS "appStoreRecord",
   (SELECT details->>'configurationDigest' FROM white_label_customer_audit
    WHERE partner_slug=$1 AND action='workspace_launch_approved' ORDER BY id DESC LIMIT 1) AS "approvalDigest"`;
 export const readDeploymentWorkspace = async (slug: string, db: Pick<typeof pool, "query"> = pool) =>

@@ -6,11 +6,11 @@ import { z } from "zod";
 import { GetCustomerDeploymentProfileResponse, VerifyCustomerNucleusPayloadBody, VerifyCustomerNucleusPayloadResponse } from "@workspace/api-zod";
 import { nc2DecodeStrict, nc2Encode } from "../lib/embeddedCodec.js";
 import {
-  canonicalJson, configurationDigest as digest, configurationSnapshot as brandingSnapshot,
+  appStoreFromRecord, appStoreRecord, canonicalJson, configurationDigest as digest, parseAppStoreDetails, configurationSnapshot as brandingSnapshot,
   deploymentRecord, deploymentView, deploymentWorkspaceFields as fields, parseDeployment, productAuthorized,
   readDeploymentWorkspace, type DeploymentWorkspace as Workspace,
 } from "../services/customerDeployment.js";
-import { appStoreBrandLimitations, exportAppStoreBrand } from "../services/appStoreBrandExport.js";
+import { appStoreBrandLimitations, appStoreDetailsReasons, exportAppStoreBrand } from "../services/appStoreBrandExport.js";
 import type { Identity, Member } from "./white-label-customers.js";
 
 type Context = {
@@ -36,7 +36,7 @@ function validBrand(body: Record<string, unknown>, partial = false): boolean {
     key => !(key in body) || (typeof body[key] === "string" && /^#[0-9a-f]{6}$/i.test(body[key] as string)),
   );
 }
-function publicWorkspace({ deploymentRecord: _record, approvalDigest: _approval, ...workspace }: Workspace) {
+function publicWorkspace({ deploymentRecord: _record, appStoreRecord: _appStore, approvalDigest: _approval, ...workspace }: Workspace) {
   return workspace;
 }
 const limitations = [
@@ -104,13 +104,14 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
       if (!workspace) { res.status(404).json({ error: "workspace_not_found" }); return; }
       const events = await pool.query(
         `SELECT id,action,target,details,created_at AS "createdAt" FROM white_label_customer_audit
-         WHERE partner_slug=$1 AND action IN ('workspace_self_created','workspace_brand_updated','workspace_launch_approved','workspace_deployment_saved','app_store_brand_exported')
+         WHERE partner_slug=$1 AND action IN ('workspace_self_created','workspace_brand_updated','workspace_launch_approved','workspace_deployment_saved','workspace_app_store_saved','app_store_brand_exported')
          ORDER BY id DESC LIMIT 30`, [slug],
       );
       const current = digest(workspace);
       res.json({ workspace: { ...publicWorkspace(workspace), role: access.member.role },
         governance: events.rows, currentConfigurationDigest: current,
         launchApprovalMatchesCurrentConfiguration: workspace.status === "active" && workspace.approvalDigest === current,
+        appStore: appStoreFromRecord(workspace.appStoreRecord),
         deployment: GetCustomerDeploymentProfileResponse.parse(deploymentView({ ...workspace, role: access.member.role })),
         limitations });
     } catch (error) {
@@ -152,7 +153,7 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
   });
 
   // Superuser-only Mac App Store brand file export. Only the currently approved
-  // configuration may be exported; the export is an administrative audit entry,
+  // configuration (including saved App Store details) may be exported; the export is an administrative audit entry,
   // never Apple TestFlight or App Review acceptance.
   router.post("/white-label-customers/:slug/app-store-brand", limiter, async (req, res): Promise<void> => {
     res.setHeader("Cache-Control", "private, no-store");
@@ -234,10 +235,13 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
       sha256: createHash("sha256").update(restored).digest("hex") }));
   });
 
-  for (const operation of ["brand", "launch", "deployment"] as const) {
-    const method = operation === "launch" ? "post" : "patch";
+  // Saving App Store details (bundle ID, hosted address, assistant name) changes
+  // the configuration digest, so it returns the workspace to onboarding like branding.
+  for (const operation of ["brand", "launch", "deployment", "appStore"] as const) {
+    const method = operation === "launch" ? "post" : operation === "appStore" ? "put" : "patch";
     const path = operation === "brand" ? "/white-label-customers/:slug/workspace" :
-      operation === "launch" ? "/white-label-customers/:slug/launch" : deploymentPath;
+      operation === "launch" ? "/white-label-customers/:slug/launch" :
+        operation === "appStore" ? "/white-label-customers/:slug/app-store-details" : deploymentPath;
     router[method](path, limiter, async (req, res): Promise<void> => {
       res.setHeader("Cache-Control", "private, no-store");
       const slug = String(req.params.slug);
@@ -245,12 +249,14 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
       if (!access || !context.requireSuperuser(res, access.member)) return;
       const body = bodyFor(req);
       const deployment = operation === "deployment" ? parseDeployment(body) : null;
-      if (!body || (operation === "deployment" ? !deployment : operation === "launch"
+      const appStore = operation === "appStore" ? parseAppStoreDetails(body) : null;
+      if (!body || (operation === "deployment" ? !deployment : operation === "appStore" ? !appStore : operation === "launch"
         ? body.confirmLaunch !== true || Object.keys(body).some(key => !["confirmLaunch", "configurationDigest"].includes(key)) ||
           ("configurationDigest" in body && (typeof body.configurationDigest !== "string" || !/^[0-9a-f]{64}$/.test(body.configurationDigest)))
         : !Object.keys(body).length || Object.keys(body).some(key => !brandKeys.includes(key)) || !validBrand(body, true))) {
         res.status(400).json({ error: operation === "launch" ? "explicit_launch_confirmation_required" :
-          operation === "deployment" ? "invalid_deployment_profile" : "invalid_branding_input" }); return;
+          operation === "deployment" ? "invalid_deployment_profile" : operation === "appStore" ? "invalid_app_store_details" : "invalid_branding_input",
+          ...(operation === "appStore" ? { reasons: ["Provide only the bundle ID, hosted address and assistant name, as text of 200 characters or fewer."] } : {}) }); return;
       }
       const client = await pool.connect();
       try {
@@ -264,13 +270,19 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
         );
         if (!member.rows.length) { await client.query("ROLLBACK"); res.status(403).json({ error: "workspace_authority_changed" }); return; }
         const current = (await readDeploymentWorkspace(slug, client))!;
-        if (operation === "launch" && (current.deploymentRecord || body.configurationDigest) && body.configurationDigest !== digest(current)) {
+        if (operation === "launch" && (current.deploymentRecord || current.appStoreRecord || body.configurationDigest) && body.configurationDigest !== digest(current)) {
           await client.query("ROLLBACK");
           res.status(409).json({ error: "configuration_changed_refresh_and_confirm_again" }); return;
         }
         const next = { ...current, ...(operation === "brand" ? body : {}), role: access.member.role,
-          ...(deployment ? { deploymentRecord: deploymentRecord(deployment) } : {}) } as Workspace;
+          ...(deployment ? { deploymentRecord: deploymentRecord(deployment) } : {}),
+          ...(appStore ? { appStoreRecord: appStoreRecord(appStore) } : {}) } as Workspace;
         next.name = next.name.trim();
+        const appStoreReasons = appStore ? appStoreDetailsReasons(next, appStore) : [];
+        if (appStoreReasons.length) {
+          await client.query("ROLLBACK");
+          res.status(422).json({ error: "app_store_details_not_valid", reasons: appStoreReasons }); return;
+        }
         next.status = operation === "launch" ? "active" : "onboarding";
         const snapshot = brandingSnapshot(next);
         const details = { configurationDigest: digest(next), configurationSnapshot: snapshot,
@@ -284,11 +296,14 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
         const receipt = await client.query(
           `INSERT INTO white_label_customer_audit(partner_slug,actor_email,action,target,details)
            VALUES($1,$2,$3,$1,$4::jsonb) RETURNING id,action,created_at AS "createdAt",details`,
-          [slug, access.identity.email, operation === "launch" ? "workspace_launch_approved" : operation === "deployment" ? "workspace_deployment_saved" : "workspace_brand_updated",
-            JSON.stringify(deployment ? deploymentRecord(deployment) : details)],
+          [slug, access.identity.email, operation === "launch" ? "workspace_launch_approved" : operation === "deployment" ? "workspace_deployment_saved"
+            : operation === "appStore" ? "workspace_app_store_saved" : "workspace_brand_updated",
+            JSON.stringify(deployment ? deploymentRecord(deployment) : appStore ? { ...appStoreRecord(appStore),
+              configurationDigest: digest(next), appleAcceptance: false, approvalGranted: false } : details)],
         );
         await client.query("COMMIT");
         if (deployment) { res.json(deploymentView(next)); return; }
+        if (appStore) { res.json({ appStore, workspace: publicWorkspace(next), receipt: receipt.rows[0], currentConfigurationDigest: digest(next) }); return; }
         res.json({ workspace: publicWorkspace(next), receipt: receipt.rows[0], limitations,
           ...(operation === "launch" ? { launchUrl: `/sovereign-wl-composer/workspace.html?workspace=${encodeURIComponent(slug)}` } : {}) });
       } catch (error) {
