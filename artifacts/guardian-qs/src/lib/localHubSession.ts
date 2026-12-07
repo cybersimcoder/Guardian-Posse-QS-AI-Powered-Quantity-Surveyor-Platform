@@ -50,10 +50,11 @@ const DATABASE_REASONS: Record<string, string> = {
   database_error: "The Hub's database reported an error. Check the app's server log.",
 };
 
-async function failureDetail(response: Response): Promise<string> {
+async function failureDetail(response: { json: () => Promise<unknown> }): Promise<string> {
   try {
     const body = await response.json();
-    return typeof body?.reason === "string" && DATABASE_REASONS[body.reason] ? ` ${DATABASE_REASONS[body.reason]}` : "";
+    const reason = (body as { reason?: unknown } | null)?.reason;
+    return typeof reason === "string" && DATABASE_REASONS[reason] ? ` ${DATABASE_REASONS[reason]}` : "";
   } catch {
     return "";
   }

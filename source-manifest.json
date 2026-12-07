@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c1da057921d187bfea2118d7320e37f435bedcac",
+  "workspaceCommit": "f4b233e3da789b2243ccdff0c881084b63b15d2f",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "056831eb6db33e44135b27333aab0b80f36e13285c36cd0f4d4033de46b24db3",
+  "inventorySha256": "3cdc7ac409bd2f18a08f8fb0fb2230dff5072562e9bb6c1006027d9d12480814",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -20519,8 +20519,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/localHubSession.ts",
       "mode": "100644",
-      "bytes": 8561,
-      "sha256": "8c9e569b15828d477a993408d361d264aa58287f75423fd522cacf87860a8838"
+      "bytes": 8635,
+      "sha256": "7b9734a7eb16a83b1daf54ac7c53cfdd0a3ccd0ce89c8271d6db82d6eed5d4d7"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/localHubTransport.test.ts",
