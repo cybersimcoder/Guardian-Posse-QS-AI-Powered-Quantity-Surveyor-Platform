@@ -6,6 +6,10 @@ import LaunchPage from '../launch';
 import WorkspaceRuntime from '../../components/launch/workspace-runtime';
 import { CustomerSessionProvider, type CustomerSession } from '../../lib/customer-api';
 import { readableOn, safeLaunchUrl } from '../../lib/launch-logic';
+import { createHash } from 'node:crypto';
+import { brandFileText, exportRecordText, exportRecordFileName } from '../../components/launch/app-store-brand-export';
+// @ts-expect-error build-tool module without type declarations
+import { checkBrandProvenance } from '../../../../../scripts/offline/macos-app/brand-provenance.mjs';
 
 test('workspace text uses high-contrast black or white across saved brand colors', () => {
   assert.equal(readableOn('#0D1420'), '#ffffff');
@@ -421,7 +425,25 @@ test('App Store brand export is blocked until approved and shows plain-English r
     assert.deepEqual(exportBody, { appId: 'com.harbor.jacob-client', hostedUrl: 'https://harbor.example/', assistantName: 'Jacob' });
     assert.equal(JSON.parse(h.$('text-app-store-brand-json').textContent).appId, 'com.harbor.jacob-client');
     assert.match(h.$('status-app-store-brand').textContent, /acme-ops\.json/);
+    assert.ok(h.$('button-download-app-store-export-record'));
+    assert.match(h.$('status-app-store-brand').textContent, /brand-exports\/acme-ops\.json/);
   } finally { await act(async () => h.root.unmount()); }
+});
+
+test('the downloaded export record lets the Mac build tools match the exact file and catch edits', () => {
+  const brand = { id: 'acme-ops', productName: 'Harbor Ops Jacob', companyName: 'Harbor Ops', assistantName: 'Jacob', appId: 'com.harbor.jacob-client', hostedUrl: 'https://harbor.example/', accentColor: '#112233' };
+  const fileText = `${JSON.stringify(brand, null, 2)}\n`;
+  const result = { brand, fileName: 'acme-ops.json', brandSha256: createHash('sha256').update(fileText).digest('hex'), approvalDigest: 'a'.repeat(64),
+    receipt: { id: 77, action: 'app_store_brand_exported', createdAt: '2025-01-01T00:00:00Z' }, limitations: [] };
+  assert.equal(brandFileText(result), fileText);
+  assert.equal(exportRecordFileName(result), 'acme-ops.export-record.json');
+  const record = JSON.parse(exportRecordText(result));
+  assert.equal(record.appleAcceptance, false);
+  const matched = checkBrandProvenance({ id: 'acme-ops', brandBytes: Buffer.from(brandFileText(result)), record });
+  assert.equal(matched.state, 'MATCHED');
+  assert.match(matched.detail, /audit entry 77/);
+  const edited = checkBrandProvenance({ id: 'acme-ops', brandBytes: Buffer.from(fileText.replace('harbor.example', 'other.example')), record });
+  assert.equal(edited.state, 'EDITED');
 });
 
 test('viewers cannot export an App Store brand file', async () => {

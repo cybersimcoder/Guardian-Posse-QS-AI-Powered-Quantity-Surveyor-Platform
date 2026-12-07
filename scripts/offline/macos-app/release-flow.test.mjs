@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import { masSourceFailures, readSourceBrands } from "./mas-gate.mjs";
 import { stageBrand, builderArgs, brandArg } from "./mas-build.mjs";
 import { flowSteps, flowNotes, STATUS } from "./release-flow.mjs";
+import { brandProvenance, checkBrandProvenance, provenanceArgs, sha256Hex, PROVENANCE, RECORD_KIND } from "./brand-provenance.mjs";
+import { provenanceLine } from "./mas-build.mjs";
 
 const require = createRequire(import.meta.url);
 const { validateBrand } = require("./mas-client/brand.cjs");
@@ -92,7 +94,8 @@ test("staging copies a brand exactly and refuses mismatched or invalid files", (
 });
 
 const ok = { ok: true, brand: gp };
-const allGood = { sourceFailures: [], brand: ok, testsPassed: true, signingFailures: [], platform: "darwin", packagePath: null };
+const matched = { state: PROVENANCE.MATCHED, detail: "matches export audit entry 77" };
+const allGood = { sourceFailures: [], brand: ok, testsPassed: true, signingFailures: [], platform: "darwin", packagePath: null, provenance: matched };
 
 test("the flow never marks an Apple step as done", () => {
   for (const input of [allGood, { ...allGood, packagePath: "dist/macos-app-store/x.pkg" }]) {
@@ -106,18 +109,18 @@ test("the flow never marks an Apple step as done", () => {
 test("the flow stops at the first real problem and says what to do next", () => {
   const blockedSource = flowSteps({ ...allGood, sourceFailures: ["bad entitlement"] });
   assert.equal(blockedSource[0].status, STATUS.BLOCKED);
-  assert.match(blockedSource[4].next, /Finish the steps above/);
+  assert.match(blockedSource[5].next, /Finish the steps above/);
 
   const linux = flowSteps({ ...allGood, platform: "linux", signingFailures: ["App Store builds can only be made on macOS."] });
-  assert.equal(linux[3].status, STATUS.WAITING);
-  assert.match(linux[3].next, /owner's Mac/);
+  assert.equal(linux[4].status, STATUS.WAITING);
+  assert.match(linux[4].next, /owner's Mac/);
 
   const ready = flowSteps(allGood);
-  assert.equal(ready[4].status, STATUS.WAITING);
-  assert.match(ready[4].next, /mas-build\.mjs --brand guardian-posse/);
+  assert.equal(ready[5].status, STATUS.WAITING);
+  assert.match(ready[5].next, /mas-build\.mjs --brand guardian-posse/);
 
   const skipped = flowSteps({ ...allGood, testsPassed: null });
-  assert.equal(skipped[2].status, STATUS.WAITING);
+  assert.equal(skipped[3].status, STATUS.WAITING);
   assert.match(flowSteps({ ...allGood, brand: { ok: false, error: "bad" } })[1].status, /BLOCKED/);
 });
 
@@ -125,4 +128,85 @@ test("white-label brands are told to submit from the customer's own Apple accoun
   assert.equal(flowNotes(ok).some((n) => /4\.2\.6/.test(n)), false);
   const acme = { ok: true, brand: { ...gp, id: "acme", companyName: "Acme", productName: "Acme Command" } };
   assert.ok(flowNotes(acme).some((n) => /4\.2\.6/.test(n) && /Acme's account/.test(n)));
+});
+
+test("the flow shows whether the brand file matches a WhiteLabel export and never accepts an unmatched file as approved", () => {
+  const title = "Brand file matches a WhiteLabel export";
+  const step = (provenance) => flowSteps({ ...allGood, provenance }).find((s) => s.title === title);
+  assert.equal(step(matched).status, STATUS.PASS);
+
+  const unmatched = step({ state: PROVENANCE.UNMATCHED, detail: "NOT confirmed as an export from an approved workspace" });
+  assert.equal(unmatched.status, STATUS.UNMATCHED);
+  assert.equal(STATUS.UNMATCHED, "NOT MATCHED");
+  assert.match(unmatched.next, /--export-record/);
+  // Labelled, not blocking: provenance checking is optional, so the build step can still be reached.
+  const unmatchedSteps = flowSteps({ ...allGood, provenance: { state: PROVENANCE.UNMATCHED, detail: "x" } });
+  assert.match(unmatchedSteps.find((s) => s.title === "App Store package built").next, /mas-build\.mjs/);
+
+  for (const state of [PROVENANCE.EDITED, PROVENANCE.INVALID_RECORD]) {
+    const blocked = flowSteps({ ...allGood, provenance: { state, detail: "x" } });
+    assert.equal(blocked.find((s) => s.title === title).status, STATUS.BLOCKED);
+    assert.match(blocked.find((s) => s.title === "App Store package built").next, /Finish the steps above/);
+    for (const apple of blocked.filter((s) => /TestFlight|App Review/.test(s.title))) assert.equal(apple.status, STATUS.OWNER);
+  }
+  assert.equal(flowSteps({ ...allGood, brand: { ok: false, error: "bad" }, provenance: null }).find((s) => s.title === title).status, STATUS.WAITING);
+  assert.ok(flowNotes(ok).some((n) => /not Apple TestFlight or App Review acceptance/.test(n)));
+});
+
+test("provenance matches exact export bytes and flags edited, mismatched or missing records", () => {
+  const text = `${JSON.stringify(gp, null, 2)}\n`;
+  const record = { kind: RECORD_KIND, workspace: gp.id, fileName: `${gp.id}.json`, brandSha256: sha256Hex(text), auditEntryId: 77, exportedAt: "2026-12-06T00:00:00Z", appleAcceptance: false };
+  const check = (patch) => checkBrandProvenance({ id: gp.id, brandBytes: Buffer.from(text), ...patch });
+
+  const good = check({ record });
+  assert.equal(good.state, PROVENANCE.MATCHED);
+  assert.match(good.detail, /audit entry 77/);
+  assert.match(good.detail, /not Apple acceptance/);
+  assert.equal(check({ expectedSha256: sha256Hex(text) }).state, PROVENANCE.MATCHED);
+
+  const none = check({});
+  assert.equal(none.state, PROVENANCE.UNMATCHED);
+  assert.match(none.detail, /NOT confirmed/);
+
+  // One changed byte (even whitespace) is an edit.
+  assert.equal(checkBrandProvenance({ id: gp.id, brandBytes: Buffer.from(text.replace("\n}", "}")), record }).state, PROVENANCE.EDITED);
+  assert.equal(check({ record, expectedSha256: "0".repeat(64) }).state, PROVENANCE.EDITED);
+  assert.equal(check({ expectedSha256: "0".repeat(64) }).state, PROVENANCE.EDITED);
+
+  assert.equal(check({ record: { ...record, workspace: "other" } }).state, PROVENANCE.INVALID_RECORD);
+  assert.equal(check({ record: { ...record, fileName: "other.json" } }).state, PROVENANCE.INVALID_RECORD);
+  assert.equal(check({ record: { ...record, kind: "something-else" } }).state, PROVENANCE.INVALID_RECORD);
+  assert.equal(check({ record: { ...record, appleAcceptance: true } }).state, PROVENANCE.INVALID_RECORD);
+  assert.equal(check({ record: [] }).state, PROVENANCE.INVALID_RECORD);
+  assert.equal(check({ recordError: "Unexpected token", recordSource: "brand-exports/x.json" }).state, PROVENANCE.INVALID_RECORD);
+
+  assert.match(provenanceLine(none), /NOT MATCHED TO A WHITELABEL EXPORT/);
+  assert.match(provenanceLine(good), /MATCHES WHITELABEL EXPORT/);
+  assert.deepEqual(provenanceArgs(["node", "x"]), { recordPath: undefined, expectedSha256: undefined });
+  assert.throws(() => provenanceArgs(["node", "x", "--export-sha256", "abc"]), /64-character/);
+  assert.throws(() => provenanceArgs(["node", "x", "--export-record"]), /Pass a value/);
+});
+
+test("provenance reads brand-exports/<id>.json by default and an explicit --export-record path", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "brand-provenance-"));
+  try {
+    fs.mkdirSync(path.join(dir, "brands"));
+    const text = `${JSON.stringify({ ...gp, id: "acme" }, null, 2)}\n`;
+    fs.writeFileSync(path.join(dir, "brands/acme.json"), text);
+    assert.equal(brandProvenance("acme", {}, { dir }).state, PROVENANCE.UNMATCHED);
+    const record = { kind: RECORD_KIND, workspace: "acme", fileName: "acme.json", brandSha256: sha256Hex(text), auditEntryId: 5, appleAcceptance: false };
+    fs.mkdirSync(path.join(dir, "brand-exports"));
+    fs.writeFileSync(path.join(dir, "brand-exports/acme.json"), JSON.stringify(record));
+    assert.equal(brandProvenance("acme", {}, { dir }).state, PROVENANCE.MATCHED);
+    fs.writeFileSync(path.join(dir, "brands/acme.json"), text.replace("Jacob", "Jakob"));
+    assert.equal(brandProvenance("acme", {}, { dir }).state, PROVENANCE.EDITED);
+    const elsewhere = path.join(dir, "download.json");
+    fs.writeFileSync(elsewhere, "{not json");
+    assert.equal(brandProvenance("acme", { recordPath: elsewhere }, { dir }).state, PROVENANCE.INVALID_RECORD);
+    assert.throws(() => brandProvenance("missing", {}, { dir }), /No brand file/);
+    // Source brands in brands/ are unaffected by export records kept elsewhere.
+    assert.deepEqual(Object.keys(readSourceBrands(path.join(dir, "brands"))), ["acme"]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

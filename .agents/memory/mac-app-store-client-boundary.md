@@ -24,3 +24,7 @@ The Mac App Store product is a sandboxed client only (separate app ID). It conne
 **Why:** Apple reviewers use the hosted option; sign-in that escapes to the browser leaves the app signed out.
 
 **How to apply:** Re-derive the chain from the live auth configuration whenever providers change; never widen to wildcards or local Hubs. Policy tests do not prove Google accepts an embedded window — that stays a TestFlight check.
+
+**Brand provenance check (2026-12-07):** the Mac build tools cannot read the WhiteLabel audit log, so they compare the brand file's exact-byte SHA-256 with a downloaded export record (a copy of the audit entry) or a hash copied from the console. Edited/mismatched files block; no record is labelled NOT MATCHED but does not block (the check is optional and the in-repo first-party brand has no export).
+
+**How to apply:** never treat NOT MATCHED as approved, and keep telling operators to confirm the audit entry in the governance log; a match is administrative only.

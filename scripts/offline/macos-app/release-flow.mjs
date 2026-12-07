@@ -2,7 +2,7 @@
 /**
  * Guided release flow: from the shared code to Apple TestFlight and App Review.
  *
- *   node release-flow.mjs [--brand <id>] [--skip-tests] [--json]
+ *   node release-flow.mjs [--brand <id>] [--export-record <file>] [--export-sha256 <hex>] [--skip-tests] [--json]
  *
  * Walks every step in order and says, in plain English, what is done, what is
  * blocked and what only the owner can do. It runs the automatic checks itself.
@@ -20,6 +20,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { masSourceFailures, masSigningFailures } from "./mas-gate.mjs";
 import { brandArg, stageBrand, DEFAULT_BRAND } from "./mas-build.mjs";
+import { brandProvenance, provenanceArgs, PROVENANCE, RECORD_DIR } from "./brand-provenance.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUTPUT_DIR = path.resolve(here, "../../../dist/macos-app-store");
@@ -29,6 +30,7 @@ export const STATUS = Object.freeze({
   BLOCKED: "BLOCKED",    // checked automatically and failed
   WAITING: "WAITING",    // cannot run until an earlier step passes or on the owner's Mac
   OWNER: "OWNER ONLY",   // done in the owner's Apple account; not visible to this tool, NOT DONE here
+  UNMATCHED: "NOT MATCHED", // no WhiteLabel export record to compare; not blocking, but NOT confirmed as approved
 });
 
 /**
@@ -40,8 +42,9 @@ export const STATUS = Object.freeze({
  * @param {string[]} input.signingFailures
  * @param {string} input.platform
  * @param {string|null} input.packagePath  an App Store .pkg found in the output folder, if any
+ * @param {{ state: string, detail: string }|null} [input.provenance]  brand-provenance.mjs result; null when it could not run
  */
-export function flowSteps({ sourceFailures, brand, testsPassed, signingFailures, platform, packagePath }) {
+export function flowSteps({ sourceFailures, brand, testsPassed, signingFailures, platform, packagePath, provenance = null }) {
   const steps = [];
   const add = (title, status, detail, next) => steps.push({ number: steps.length + 1, title, status, detail, next });
   const name = brand.ok ? brand.brand.productName : "the selected brand";
@@ -56,12 +59,29 @@ export function flowSteps({ sourceFailures, brand, testsPassed, signingFailures,
     brand.ok ? `Bundle ID ${brand.brand.appId}; hosted address ${brand.brand.hostedUrl}.` : brand.error,
     brand.ok ? null : "Correct the brand file in brands/ and run this again.");
 
+  const idForHint = brand.ok ? brand.brand.id : "<id>";
+  if (!brand.ok || !provenance) {
+    add("Brand file matches a WhiteLabel export", STATUS.WAITING,
+      "Not checked until the brand file is valid.", "Correct the brand file first.");
+  } else if (provenance.state === PROVENANCE.MATCHED) {
+    add("Brand file matches a WhiteLabel export", STATUS.PASS, provenance.detail, null);
+  } else if (provenance.state === PROVENANCE.UNMATCHED) {
+    add("Brand file matches a WhiteLabel export", STATUS.UNMATCHED, provenance.detail,
+      `To check it, download the export record from the WhiteLabel console and run with --export-record <file> (or save it as ${RECORD_DIR}/${idForHint}.json).`);
+  } else {
+    add("Brand file matches a WhiteLabel export", STATUS.BLOCKED, provenance.detail,
+      provenance.state === PROVENANCE.EDITED
+        ? "Export the brand file again from the WhiteLabel console and replace the edited copy; do not package an edited file."
+        : "Download the export record again from the WhiteLabel console.");
+  }
+
   add("Automated tests pass",
     testsPassed === null ? STATUS.WAITING : testsPassed ? STATUS.PASS : STATUS.BLOCKED,
     testsPassed === null ? "Skipped (--skip-tests)." : testsPassed ? "All client, connection and trust-boundary tests passed." : "One or more tests failed (see output above).",
     testsPassed === false ? "Fix the failing tests." : testsPassed === null ? "Run without --skip-tests." : null);
 
-  const readyToBuild = steps.every((s) => s.status === STATUS.PASS);
+  // A NOT MATCHED brand is labelled, not blocked: provenance checking is optional.
+  const readyToBuild = steps.every((s) => s.status === STATUS.PASS || s.status === STATUS.UNMATCHED);
   const onMac = platform === "darwin";
   add("This Mac can sign for the App Store",
     !onMac ? STATUS.WAITING : signingFailures.length ? STATUS.BLOCKED : STATUS.PASS,
@@ -95,6 +115,7 @@ export function flowNotes(brand) {
     "Apple's reviewers will use the hosted option. The hosted address must be live and the demo account must work.",
     "The direct-download Hub (DMG) is a separate, unchanged path. Use it when testers need a Hub on their own Mac.",
   ];
+  notes.push("The WhiteLabel export check compares file bytes with an administrative audit record. A match is not Apple TestFlight or App Review acceptance.");
   if (brand.ok && brand.brand.id !== DEFAULT_BRAND) {
     notes.push(`White-label build: Apple requires apps made from a shared template to be submitted from the customer's own Apple Developer account (App Review Guideline 4.2.6). Submit ${brand.brand.productName} under ${brand.brand.companyName}'s account.`);
   }
@@ -124,8 +145,17 @@ function runTests() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const argv = process.argv;
   let brand;
-  try { brand = { ok: true, brand: stageBrand(brandArg(argv)) }; } catch (error) { brand = { ok: false, error: error.message }; }
+  let provenance = null;
+  try {
+    const id = brandArg(argv);
+    const args = provenanceArgs(argv);
+    // Check provenance before staging so an edited file is never copied into the client.
+    try { provenance = brandProvenance(id, args); } catch { provenance = null; }
+    const blockedProvenance = provenance && (provenance.state === PROVENANCE.EDITED || provenance.state === PROVENANCE.INVALID_RECORD);
+    brand = { ok: true, brand: stageBrand(id, { copy: !blockedProvenance }) };
+  } catch (error) { brand = { ok: false, error: error.message }; }
   const steps = flowSteps({
+    provenance,
     sourceFailures: masSourceFailures(),
     brand,
     testsPassed: argv.includes("--skip-tests") ? null : runTests(),

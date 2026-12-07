@@ -11,6 +11,24 @@ const field = 'h-10 w-full rounded-md border border-input bg-background px-3 tex
 export const brandFileText = (result: ExportResult) => `${JSON.stringify(result.brand, null, 2)}\n`;
 
 /**
+ * A copy of the export audit entry for the Mac build tools. `mas-build.mjs` and
+ * `release-flow.mjs` compare the brand file's SHA-256 with it to catch edits
+ * made after export. It is an administrative record, never Apple acceptance.
+ */
+export const exportRecordText = (result: ExportResult) => `${JSON.stringify({
+  kind: 'guardian-posse.app-store-brand-export-record',
+  workspace: result.brand.id,
+  fileName: result.fileName,
+  brandSha256: result.brandSha256,
+  approvalDigest: result.approvalDigest,
+  auditEntryId: result.receipt.id,
+  auditAction: result.receipt.action,
+  exportedAt: result.receipt.createdAt,
+  appleAcceptance: false,
+}, null, 2)}\n`;
+export const exportRecordFileName = (result: ExportResult) => `${result.brand.id}.export-record.json`;
+
+/**
  * Superuser-only Mac App Store brand file export. The server only exports the
  * currently approved configuration; this panel never treats the export as
  * Apple TestFlight or App Review acceptance.
@@ -36,12 +54,13 @@ export function AppStoreBrandExport({ api, slug, role, approved }: AppStoreBrand
         : [error instanceof Error ? error.message : 'The brand file could not be exported.']);
     } finally { setBusy(false); }
   }
-  function download() {
-    if (!result) return;
-    const url = URL.createObjectURL(new Blob([brandFileText(result)], { type: 'application/json' }));
-    const anchor = document.createElement('a'); anchor.href = url; anchor.download = result.fileName; anchor.click();
+  function save(text: string, fileName: string) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const anchor = document.createElement('a'); anchor.href = url; anchor.download = fileName; anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1_000);
   }
+  const download = () => { if (result) save(brandFileText(result), result.fileName); };
+  const downloadRecord = () => { if (result) save(exportRecordText(result), exportRecordFileName(result)); };
 
   return <section className="rounded-xl border bg-card p-5" aria-labelledby="app-store-brand-heading" data-testid="section-app-store-brand">
     <h2 id="app-store-brand-heading" className="text-lg font-semibold">Mac App Store brand file</h2>
@@ -67,8 +86,11 @@ export function AppStoreBrandExport({ api, slug, role, approved }: AppStoreBrand
       <p>Exported <strong>{result.fileName}</strong> from the approved configuration. Audit entry {String(result.receipt.id)} at {new Date(result.receipt.createdAt).toLocaleString()}.</p>
       <p className="break-all font-mono text-xs">File SHA-256: {result.brandSha256}</p>
       <pre className="overflow-auto rounded bg-muted p-3 text-xs" tabIndex={0} data-testid="text-app-store-brand-json">{brandFileText(result)}</pre>
-      <button type="button" onClick={download} data-testid="button-download-app-store-brand" className="rounded-md border px-4 py-2 font-medium">Download {result.fileName}</button>
-      <p className="text-xs text-muted-foreground">Place it in <code>scripts/offline/macos-app/brands/</code> and build with <code>node mas-build.mjs --brand {result.brand.id}</code>. Apple steps remain owner-only and are not done by this export.</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={download} data-testid="button-download-app-store-brand" className="rounded-md border px-4 py-2 font-medium">Download {result.fileName}</button>
+        <button type="button" onClick={downloadRecord} data-testid="button-download-app-store-export-record" className="rounded-md border px-4 py-2 font-medium">Download export record</button>
+      </div>
+      <p className="text-xs text-muted-foreground">Place the brand file in <code>scripts/offline/macos-app/brands/</code> and the export record in <code>scripts/offline/macos-app/brand-exports/{result.fileName}</code>, then build with <code>node mas-build.mjs --brand {result.brand.id}</code>. The build compares the file with this record and blocks a copy edited after export; without the record it is labelled “not matched”. Apple steps remain owner-only and are not done by this export.</p>
     </div>}
   </section>;
 }
