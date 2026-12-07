@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Build, sign, and package Guardian Posse Offline Edition as a Windows NSIS .exe installer.

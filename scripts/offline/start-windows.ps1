@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Start the Guardian Posse Offline Edition on Windows (api-server + Guardian QS).
@@ -29,6 +29,9 @@ $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot  = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
+. (Join-Path $ScriptDir "GpToolchainPath.ps1")
+Initialize-GpPath
+if (Test-Path -LiteralPath (Join-Path (Get-GpPgData) "PG_VERSION")) { Start-GpPostgres }
 # OFFLINE_ENV_FILE can be set by tests to point at a synthetic env file
 # without touching the real workspace root.  Normal users never set this.
 $EnvFile   = if ($env:OFFLINE_ENV_FILE) { $env:OFFLINE_ENV_FILE } else { Join-Path $RepoRoot ".env.offline" }
@@ -196,7 +199,7 @@ if ($pgReady) {
 # ── Start Ollama ──────────────────────────────────────────────────────────────
 $ollamaUp = $false
 try {
-    Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null
+    Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop | Out-Null
     $ollamaUp = $true
 } catch {}
 
@@ -215,7 +218,7 @@ if ($ollamaUp) {
     for ($i = 1; $i -le 15; $i++) {
         Start-Sleep -Seconds 1
         try {
-            Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null
+            Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop | Out-Null
             $ollamaUp = $true; break
         } catch {}
     }
@@ -294,7 +297,11 @@ $gqsJob = Start-Job -ScriptBlock {
         }
     }
     $env:PORT = $port
-    pnpm --filter "@workspace/guardian-qs" run dev
+    if (Test-Path (Join-Path $root "artifacts\guardian-qs\dist\public\index.html")) {
+        pnpm --filter "@workspace/guardian-qs" run serve
+    } else {
+        pnpm --filter "@workspace/guardian-qs" run dev
+    }
 } -ArgumentList $RepoRoot, $GuardianPort, $EnvFile
 
 # ── Common installation readiness gate + receipt ──────────────────────────────
@@ -382,7 +389,7 @@ try {
             webSurfaces = @{ required = $true; ready = $WebReady; detail = "Guardian QS and configured required local web surfaces responded." }
         }
     }
-    $receiptConfigObject | ConvertTo-Json -Depth 8 | Set-Content -Path $ReceiptConfig -Encoding UTF8
+    [System.IO.File]::WriteAllText($ReceiptConfig, ($receiptConfigObject | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
     node (Join-Path $ScriptDir "installation-receipt.mjs") write --config $ReceiptConfig --output $ReceiptPath | Out-Null
     if ($LASTEXITCODE -ne 0) { $ReceiptFailure = $true } else {
         node (Join-Path $ScriptDir "verify-installation-receipt.mjs") verify --file $ReceiptPath --expected-architecture $TargetArchitecture | Out-Null

@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     One-time setup for the Guardian Posse Offline Local-Model Edition on Windows.
@@ -75,10 +75,20 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot  = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
 $EnvFile   = Join-Path $RepoRoot ".env.offline"
 
+$writeProbe = Join-Path $RepoRoot ".gp-write-probe"
+try { Set-Content -LiteralPath $writeProbe -Value "ok" -ErrorAction Stop; Remove-Item -LiteralPath $writeProbe -Force }
+catch {
+    Write-Host "ERROR: Guardian Posse is installed in a folder this account cannot write to ($RepoRoot)." -ForegroundColor Red
+    Write-Host "Uninstall it, then reinstall for the current user only (the default location is under AppData\Local\Programs)." -ForegroundColor Red
+    exit 1
+}
+
 # ── Shared modules ────────────────────────────────────────────────────────────
 # Get-DatabaseUrl: single source of truth for DATABASE_URL construction.
 # Also dot-sourced by test-install-windows-pure.ps1 so the two never drift.
 . (Join-Path $ScriptDir "Get-DatabaseUrl.ps1")
+. (Join-Path $ScriptDir "GpToolchainPath.ps1")
+Initialize-GpPath
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 function Write-Header([string]$msg) {
@@ -238,18 +248,9 @@ if ($UpdateUrl) {
 Write-Header "1. Node.js and pnpm"
 
 if (-not (Test-Command "node")) {
-    $pm = Get-PkgManager
-    if ($pm -eq "winget") {
-        Install-ViaWinget "OpenJS.NodeJS.LTS" "Node.js LTS"
-    } elseif ($pm -eq "choco") {
-        Ensure-Chocolatey
-        Install-ViaChoco "nodejs-lts" "Node.js LTS"
-    } else {
-        Abort "Node.js not found and no package manager available.`nInstall Node.js 20+ from https://nodejs.org then re-run this script."
-    }
-    # Refresh PATH after install
-    $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
-                [System.Environment]::GetEnvironmentVariable("PATH", "User")
+    Write-Info "Node.js not found - installing pinned Node.js $($script:GpNodeVersion) for this user ..."
+    try { Install-GpNode } catch { Abort "Node.js could not be installed: $($_.Exception.Message)`nCheck the network connection and re-run." }
+    Initialize-GpPath
 }
 
 $nodeVer = node -e "console.log(process.versions.node.split('.')[0])" 2>$null
@@ -280,35 +281,30 @@ Write-Ok "pnpm $(pnpm -v)"
 # ── 2. PostgreSQL ─────────────────────────────────────────────────────────────
 Write-Header "2. PostgreSQL"
 
-$pgInstalled = Test-Command "psql"
+$pgInstalled = (Test-Command "psql") -and (Test-Command "pg_isready")
+$pgUserScoped = $false
 if (-not $pgInstalled) {
-    $pm = Get-PkgManager
-    if ($pm -eq "winget") {
-        # Use the unversioned ID so winget installs whatever current release is
-        # available (15, 16, 17, …) rather than failing on a version-pinned ID.
-        Install-ViaWinget "PostgreSQL.PostgreSQL" "PostgreSQL"
-    } elseif ($pm -eq "choco") {
-        Ensure-Chocolatey
-        Install-ViaChoco "postgresql15" "PostgreSQL 15"
-    } else {
-        Abort "No package manager found. Install PostgreSQL 15 manually from https://www.postgresql.org/download/windows/"
-    }
-    # Reload PATH — PostgreSQL installer adds its bin dir to the machine PATH
-    $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
-                [System.Environment]::GetEnvironmentVariable("PATH", "User")
-    # Also probe common install paths across all supported versions (14–17+)
-    foreach ($pgVer in @("17","16","15","14")) {
-        $pgBin = "C:\Program Files\PostgreSQL\$pgVer\bin"
-        if (Test-Path $pgBin) { $env:PATH = "$pgBin;$env:PATH"; break }
-    }
+    Write-Info "PostgreSQL not found - installing pinned PostgreSQL $($script:GpPgVersion) for this user ..."
+    try {
+        Install-GpPostgres
+        Initialize-GpPath
+        Start-GpPostgres
+    } catch { Abort "PostgreSQL could not be set up: $($_.Exception.Message)" }
+    $pgUserScoped = $true
+    Write-Ok "PostgreSQL ready ($(psql --version))"
 } else {
+    if (Test-Path -LiteralPath (Join-Path (Get-GpPgData) "PG_VERSION")) {
+        try { Start-GpPostgres } catch { Abort "PostgreSQL could not be started: $($_.Exception.Message)" }
+        $pgUserScoped = $true
+    }
     Write-Ok "PostgreSQL already installed ($(psql --version))"
 }
 
 # Start the Windows service (name varies by installer and version)
 $pgServiceNames = @("postgresql-x64-17", "postgresql-x64-16", "postgresql-x64-15", "postgresql-x64-14", "postgresql", "PostgreSQL")
-$pgStarted = $false
+$pgStarted = $pgUserScoped
 foreach ($svc in $pgServiceNames) {
+    if ($pgUserScoped) { break }
     $svcObj = Get-Service -Name $svc -ErrorAction SilentlyContinue
     if ($svcObj) {
         if ($svcObj.Status -ne "Running") {
@@ -404,7 +400,7 @@ if (-not (Test-Command "ollama")) {
 Write-Info "Starting Ollama..."
 $ollamaRunning = $false
 try {
-    $resp = Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop
+    $resp = Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop
     $ollamaRunning = $true
 } catch {}
 
@@ -419,7 +415,7 @@ if (-not $ollamaRunning) {
     for ($i = 1; $i -le 20; $i++) {
         Start-Sleep -Seconds 1
         try {
-            Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null
+            Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop | Out-Null
             $ollamaRunning = $true; break
         } catch {}
     }
@@ -481,7 +477,7 @@ AI_LOCAL_MODEL=$Model
 PORT=$EffectivePort
 # Set a strong random secret before exposing this instance to a network.
 # Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-"@ | Set-Content -Path $EnvFile -Encoding UTF8
+"@ | ForEach-Object { [System.IO.File]::WriteAllText($EnvFile, $_, (New-Object System.Text.UTF8Encoding($false))) }
     Write-Ok "Created $EnvFile"
 } else {
     # DATABASE_URL: always update when -DbUrl was supplied; otherwise only update
@@ -549,7 +545,11 @@ Get-Content $EnvFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch 
 
 Push-Location $RepoRoot
 pnpm --filter "@workspace/db" run push
+$pushExit = $LASTEXITCODE
 Pop-Location
+if ($pushExit -ne 0) {
+    Abort "The database schema could not be applied (exit $pushExit). See the output above; setup stopped before writing the readiness receipt."
+}
 
 # ── 7. Installation readiness receipt ─────────────────────────────────────────
 # Installation configures dependencies but does not start the complete runtime.
@@ -564,8 +564,9 @@ $ReceiptPath = if ($env:GP_INSTALLATION_RECEIPT_PATH) {
 $ReceiptConfig = Join-Path $env:TEMP ("gp-offline-install-receipt-{0}.json" -f $PID)
 try {
     $ReleaseVersion = "source-tree"
-    if (Test-Command "git") {
-        $gitVersion = git -C $RepoRoot describe --tags --always 2>$null
+    if ((Test-Path -LiteralPath (Join-Path $RepoRoot ".git")) -and (Test-Command "git")) {
+        $gitVersion = $null
+        try { $gitVersion = git -C $RepoRoot describe --tags --always 2>$null } catch {}
         if ($LASTEXITCODE -eq 0 -and $gitVersion) { $ReleaseVersion = $gitVersion.Trim() }
     }
     $BundleDigest = "unavailable"
@@ -578,7 +579,7 @@ try {
     $PgReady = $false
     try { pg_isready 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { $PgReady = $true } } catch {}
     $OllamaReady = $false
-    try { Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null; $OllamaReady = $true } catch {}
+    try { Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop | Out-Null; $OllamaReady = $true } catch {}
     $ModelReady = $false
     try { if ((ollama list 2>$null) -match [regex]::Escape($Model.Split(":")[0])) { $ModelReady = $true } } catch {}
     $GovReady = Test-Path (Join-Path $RepoRoot ".nucleus\state\governed-compression-manifest.json")
@@ -604,7 +605,7 @@ try {
             webSurfaces = @{ required = $true; ready = $false; detail = "Web surfaces are installed but not launched." }
         }
     }
-    $receiptConfigObject | ConvertTo-Json -Depth 8 | Set-Content -Path $ReceiptConfig -Encoding UTF8
+    [System.IO.File]::WriteAllText($ReceiptConfig, ($receiptConfigObject | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
     node (Join-Path $ScriptDir "installation-receipt.mjs") write --config $ReceiptConfig --output $ReceiptPath | Out-Null
     if ($LASTEXITCODE -ne 0) { Abort "Installation receipt could not be written: $ReceiptPath" }
     node (Join-Path $ScriptDir "verify-installation-receipt.mjs") verify --file $ReceiptPath --expected-architecture $TargetArchitecture | Out-Null

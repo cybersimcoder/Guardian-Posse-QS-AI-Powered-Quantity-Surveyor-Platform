@@ -53,7 +53,7 @@ export function frontendInputDigest(root, app) {
     // Validate the literal link and hash the actual target; never skip its bytes
     // or follow arbitrary links supplied by another input.
     const alias = path.join(appPath, "public/kojie-tools");
-    if (fs.readlinkSync(path.join(root, alias)) !== "../../kojie-tools/public") {
+    if (fs.readlinkSync(path.join(root, alias)).replaceAll("\\", "/").replace(/\/$/, "") !== "../../kojie-tools/public") {
       throw new Error("Unexpected QS shared public asset alias");
     }
     excluded.add(alias);

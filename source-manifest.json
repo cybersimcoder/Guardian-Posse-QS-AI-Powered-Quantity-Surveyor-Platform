@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "833a5d799d95b9ac81f416978b23f00cc64d539b",
+  "workspaceCommit": "f4b233e3da789b2243ccdff0c881084b63b15d2f",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e98066b576470fda8d0ac734f9bf620dec0a803ab8b41e80e8e5829fb07ba593",
+  "inventorySha256": "3cdc7ac409bd2f18a08f8fb0fb2230dff5072562e9bb6c1006027d9d12480814",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -8249,8 +8249,8 @@
     {
       "path": "artifacts/api-server/src/routes/platform-auth.ts",
       "mode": "100644",
-      "bytes": 20131,
-      "sha256": "3b39aef296ce5e2304c8b6f0e9d4686f750203af21939f7235fb3d9946922ace"
+      "bytes": 21162,
+      "sha256": "a74203b572bbcfe38138cd8e30157302a0b294ff2ca351a6b79b41cd799a7e7d"
     },
     {
       "path": "artifacts/api-server/src/routes/platform-hub-evidence.test.ts",
@@ -20519,8 +20519,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/localHubSession.ts",
       "mode": "100644",
-      "bytes": 7422,
-      "sha256": "7ca779418f172b39e66a82d47e0db456d9119fcb51b4b8fe62fb1b3f9ea271d8"
+      "bytes": 8635,
+      "sha256": "7b9734a7eb16a83b1daf54ac7c53cfdd0a3ccd0ce89c8271d6db82d6eed5d4d7"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/localHubTransport.test.ts",
@@ -24581,8 +24581,8 @@
     {
       "path": "artifacts/guardian-qs/vite.config.ts",
       "mode": "100644",
-      "bytes": 5370,
-      "sha256": "ed6b384eb8250dbf6da7ceceaeb1dd0d63c93c5cb8a4950f2db1010177a71325"
+      "bytes": 5362,
+      "sha256": "22e718737c0bc7f1c8f203da07b42da52dbc58571c562abb14f7982c7622fab2"
     },
     {
       "path": "artifacts/guardian-qs/vite.customer.config.ts",
@@ -46973,8 +46973,8 @@
     {
       "path": "lib/db/drizzle.config.ts",
       "mode": "100644",
-      "bytes": 352,
-      "sha256": "57862221556f24a1accd28b283876930c403ad7c86b79d87cfb5c9c200ba6258"
+      "bytes": 454,
+      "sha256": "ba59fcfb081dc207f5c5e7e2b03eff1ed0085b67700eec07c5b8a9c6e426980b"
     },
     {
       "path": "lib/db/package.json",
@@ -50027,8 +50027,8 @@
     {
       "path": "scripts/lib/pi-web-build-provenance.mjs",
       "mode": "100644",
-      "bytes": 5099,
-      "sha256": "4c6d1219e1e2c280800e41362db0c72236093945786ce9dab8a89cfce86544aa"
+      "bytes": 5140,
+      "sha256": "3a6097368f93dfbec8c206efa8b87b7fb1d8bab2f68d48731f71aea8af6ac01b"
     },
     {
       "path": "scripts/live-gui-acceptance.mjs",
@@ -50339,8 +50339,8 @@
     {
       "path": "scripts/offline/build-windows-app.ps1",
       "mode": "100644",
-      "bytes": 12516,
-      "sha256": "4d8bb867f02b857f53c684bd195a094d9d112b47fc1084bc9c27a2ed453ee048"
+      "bytes": 12519,
+      "sha256": "603932bbd1b1a05775b51bbf1487026b45dcf905f0cde57741fce55128232358"
     },
     {
       "path": "scripts/offline/capture-mac-hub-four-file-snapshot.mjs",
@@ -51653,8 +51653,8 @@
     {
       "path": "scripts/offline/Get-DatabaseUrl.ps1",
       "mode": "100644",
-      "bytes": 1563,
-      "sha256": "51911cb3ae459b7ba077b64415ce0d5694c096d1ec567d3b3a0156b013684443"
+      "bytes": 1566,
+      "sha256": "3c94eb5834cecc0428412d8d52b0eb78d66fb290e09ad84ef34556ec5c604737"
     },
     {
       "path": "scripts/offline/gp-home-network/build-image.sh",
@@ -51771,6 +51771,12 @@
       "sha256": "8afc82fddc901166c512f232fa26dbf06501da147ddee341f1b2e07c5b16665d"
     },
     {
+      "path": "scripts/offline/GpToolchainPath.ps1",
+      "mode": "100644",
+      "bytes": 6818,
+      "sha256": "71361dce0c4243cb062767ac4dcebe1eae2da15504dc0f134a09c18b4512e966"
+    },
+    {
       "path": "scripts/offline/guardian-kojie-production-setup.md",
       "mode": "100644",
       "bytes": 6205,
@@ -51851,8 +51857,8 @@
     {
       "path": "scripts/offline/hub-watchdog.ps1",
       "mode": "100644",
-      "bytes": 8200,
-      "sha256": "7bd83f3413ba63bd63a6a2bfdfc7bef99dad20eee202bf45f5d7ff071ec70f3e"
+      "bytes": 8203,
+      "sha256": "0c3a62b49a19bc383954dabaca69d79c199a8c91afbf22d508defc1994364e0c"
     },
     {
       "path": "scripts/offline/hub-watchdog.sh",
@@ -51995,14 +52001,14 @@
     {
       "path": "scripts/offline/install-windows-hub.ps1",
       "mode": "100644",
-      "bytes": 16400,
-      "sha256": "a20e10722dca6d6574b19aed6144318a21b21271f01e2f6ef9619bebfdd87695"
+      "bytes": 16403,
+      "sha256": "fbb3fb13b9a793d2067fd342e5cd883c20510da09f325591896f01e5a6144bc9"
     },
     {
       "path": "scripts/offline/install-windows.ps1",
       "mode": "100644",
-      "bytes": 30153,
-      "sha256": "b43beab643579d7d4d66271e167bb6c5f643218834dbf7deb0cd83a9ec72884f"
+      "bytes": 30471,
+      "sha256": "4e17f9f641e4ea78f72ce3dad4262a4c98811f89dffa1a5e251b27995df4367b"
     },
     {
       "path": "scripts/offline/install.sh",
@@ -52013,8 +52019,8 @@
     {
       "path": "scripts/offline/installation-receipt.mjs",
       "mode": "100644",
-      "bytes": 11738,
-      "sha256": "4fca47618481826662b532f31100849c1b11f6a46795420b94e3ee74d17f4135"
+      "bytes": 11761,
+      "sha256": "d149b24e461298df38be954a7fa3cc534e59996e37e0471c8c0b041a17c6a69f"
     },
     {
       "path": "scripts/offline/launch-dashboard.sh",
@@ -52697,8 +52703,8 @@
     {
       "path": "scripts/offline/macos-app/electron-builder.json",
       "mode": "100644",
-      "bytes": 2671,
-      "sha256": "54e945c67090c1a515fc8c7ea17cdd14b1eb49d87df78f8e8de14291dd34360e"
+      "bytes": 2700,
+      "sha256": "b3c6212e2fe72a38399d192915c82ec9977c1742198f3285705b1ba3a1d472ef"
     },
     {
       "path": "scripts/offline/macos-app/gen-iconset.sh",
@@ -52709,8 +52715,8 @@
     {
       "path": "scripts/offline/macos-app/main.js",
       "mode": "100644",
-      "bytes": 41337,
-      "sha256": "be7c6d07b35753e714e2526268dc06ed666dcf87af3e0c28bfdefde926893015"
+      "bytes": 41649,
+      "sha256": "5330f3e0bbfe5271aff796cf77e2cdb1aed3e794d769cfaf347d01c583fa85d8"
     },
     {
       "path": "scripts/offline/macos-app/managed-hub.cjs",
@@ -53459,14 +53465,14 @@
     {
       "path": "scripts/offline/start-windows-hub.ps1",
       "mode": "100644",
-      "bytes": 15969,
-      "sha256": "16a9f5c87aa72a5ad3d3a2b90bdeefa8576abc5992306c6c138329ccd8823064"
+      "bytes": 15972,
+      "sha256": "bba57fc54f5ab5dafaae8b3b69f4d6d3a5f7fa36620a25ce8f64d3b5d796d038"
     },
     {
       "path": "scripts/offline/start-windows.ps1",
       "mode": "100644",
-      "bytes": 25260,
-      "sha256": "cd66084a11c2c0cb27a6e4e12044358bcbcb1df587fcab00959a5b6460d0e244"
+      "bytes": 25658,
+      "sha256": "b8580b86a5c1a219844ca7c7d6c1f195f70d5ff81eaecd7e1dbac5c24629038a"
     },
     {
       "path": "scripts/offline/start.sh",
@@ -53891,20 +53897,20 @@
     {
       "path": "scripts/offline/test-install-windows-hub-env.ps1",
       "mode": "100644",
-      "bytes": 11379,
-      "sha256": "b5ebfd090d8eaeac02e4d301a1b951a8913d43fe290262f0d535a18e3b71c887"
+      "bytes": 11382,
+      "sha256": "0bf8f5ede0914c485f4d241bf01003845e2a1c37cc122c705ea1486eafb65037"
     },
     {
       "path": "scripts/offline/test-install-windows-pure.ps1",
       "mode": "100644",
-      "bytes": 16694,
-      "sha256": "838bce3cdcf1bb991929314498cee43c11efbae3e4611076d936e5c7ab80ee8e"
+      "bytes": 16697,
+      "sha256": "450cc2782e2cf84642b8fe568bee8a42847f3bcf76a3c4cb0f7f81d0868c979d"
     },
     {
       "path": "scripts/offline/test-install-windows.ps1",
       "mode": "100644",
-      "bytes": 43866,
-      "sha256": "91137cd01592d3a28e4804b9d8e1b90869d12fbb946541e113e78fef1e4ab9b9"
+      "bytes": 43869,
+      "sha256": "47f3854b2a697ee7ff6f558ac698bb0c5f9b37dddf6d667023d2779683fcbab5"
     },
     {
       "path": "scripts/offline/test-installation-receipt.sh",
@@ -54863,20 +54869,20 @@
     {
       "path": "scripts/offline/test-start-windows-hub-pure.ps1",
       "mode": "100644",
-      "bytes": 11125,
-      "sha256": "14caa6388b9d49e56750006247b4be63feff911265419f3705df64e36a2cfe88"
+      "bytes": 11128,
+      "sha256": "b237344dfb81fc6fb702212a0b0e65c9180f4c4f5ac4496598c5fe7a58225fca"
     },
     {
       "path": "scripts/offline/test-start-windows-pure.ps1",
       "mode": "100644",
-      "bytes": 8298,
-      "sha256": "50b2251672e74a7b9645394efb47e313480e324664ecf6b83febaf566fd3e0cf"
+      "bytes": 8301,
+      "sha256": "95657294ae37df7d65663c90f0b9360e9d179a5f0a405ed6994525773aa98b65"
     },
     {
       "path": "scripts/offline/test-start-windows.ps1",
       "mode": "100644",
-      "bytes": 14985,
-      "sha256": "0d6fc57fea4ca55738fcfbfde20e80754f601eae2a2415fb086900d3d063a4dc"
+      "bytes": 14988,
+      "sha256": "7ac838b639ac477773e0f7472fb5861341eac5e7f36d72aee69f17aea5bba987"
     },
     {
       "path": "scripts/offline/test-supercharge.sh",
@@ -55001,8 +55007,8 @@
     {
       "path": "scripts/offline/verify-hub-ports.ps1",
       "mode": "100644",
-      "bytes": 13858,
-      "sha256": "e1c1972952848c9e0275cc6b7b51eb48571696331a30ef160172b46d614e25df"
+      "bytes": 13861,
+      "sha256": "0513085f032baa0f09050e211f704537ac0d202342b2926a3faca3eb05af4029"
     },
     {
       "path": "scripts/offline/verify-hub-ports.sh",

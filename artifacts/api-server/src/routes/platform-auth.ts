@@ -81,6 +81,22 @@ function isValidRole(r: string, max: Role = "admin"): r is Role {
   return idx >= 0 && idx <= maxIdx;
 }
 
+// Non-secret classification of a database failure so the sign-in screen can say
+// what to fix instead of showing only "HTTP 500". Never includes messages or URLs.
+function databaseFailureReason(err: unknown): string {
+  let current: unknown = err;
+  for (let depth = 0; depth < 4 && current; depth++) {
+    const code = (current as { code?: unknown }).code;
+    if (code === "ECONNREFUSED" || code === "ETIMEDOUT" || code === "ENOTFOUND" || code === "ECONNRESET") return "database_not_running";
+    if (code === "28P01" || code === "28000") return "database_login_refused";
+    if (code === "3D000") return "database_missing";
+    if (code === "42P01") return "schema_missing";
+    if (current instanceof Error && /timeout exceeded when trying to connect|Connection terminated/i.test(current.message)) return "database_not_running";
+    current = (current as { cause?: unknown }).cause;
+  }
+  return "database_error";
+}
+
 // ── GET /platform/setup-status ────────────────────────────────────────────────
 router.get("/platform/setup-status", async (_req, res) => {
   try {
@@ -92,7 +108,7 @@ router.get("/platform/setup-status", async (_req, res) => {
     });
   } catch (err) {
     console.error("[platform-auth] setup-status error:", err);
-    return res.status(500).json({ error: "database_unavailable" });
+    return res.status(500).json({ error: "database_unavailable", reason: databaseFailureReason(err) });
   }
 });
 
@@ -150,7 +166,7 @@ router.post("/platform/setup", guardCloudFirstAdmin, async (req, res) => {
     return res.json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
   } catch (err) {
     console.error("[platform-auth] setup error:", err);
-    return res.status(500).json({ error: "setup_failed" });
+    return res.status(500).json({ error: "setup_failed", reason: databaseFailureReason(err) });
   }
 });
 
@@ -185,7 +201,7 @@ router.post("/platform/login", async (req, res) => {
     return res.json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
   } catch (err) {
     console.error("[platform-auth] login error:", err);
-    return res.status(500).json({ error: "login_failed" });
+    return res.status(500).json({ error: "login_failed", reason: databaseFailureReason(err) });
   }
 });
 

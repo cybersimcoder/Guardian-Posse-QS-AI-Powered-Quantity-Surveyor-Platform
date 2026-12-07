@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Pure-function tests for DATABASE_URL parsing in start-windows.ps1.

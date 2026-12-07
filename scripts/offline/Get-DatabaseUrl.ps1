@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Shared module: derive the correct DATABASE_URL from transport-detection results.
 

@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Configure a Windows PC or Server as a Guardian Posse Pi Mesh Hub.
