@@ -18,3 +18,9 @@ The Mac App Store product is a sandboxed client only (separate app ID). It conne
 **Why:** one source of truth for customer branding without pretending GP approval is Apple acceptance.
 
 **How to apply:** if bundle ID or hosted address should become approval-bound, add them to the workspace configuration digest rather than trusting export inputs.
+
+**Hosted sign-in origins (checked 2026-12-07):** hosted Grid email/password sign-in stays same-origin (auth proxy under the hosted site); Google sign-in navigates through Google and the Replit-managed auth gateway. Those extra origins live in the brand's `signInOrigins` and are allowed in-app only for the hosted connection.
+
+**Why:** Apple reviewers use the hosted option; sign-in that escapes to the browser leaves the app signed out.
+
+**How to apply:** Re-derive the chain from the live auth configuration whenever providers change; never widen to wildcards or local Hubs. Policy tests do not prove Google accepts an embedded window — that stays a TestFlight check.

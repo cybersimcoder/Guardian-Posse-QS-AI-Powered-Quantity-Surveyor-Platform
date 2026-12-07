@@ -149,6 +149,78 @@ test("off-origin redirects and navigations are stopped and opened in the browser
   } finally { c.cleanup(); }
 });
 
+// Hosted sign-in. The brand lists the exact extra origins hosted sign-in uses
+// (Google's sign-in pages and the auth service's OAuth callback). They are
+// allowed in the app ONLY while the hosted service is the confirmed site.
+const BRAND = require("./mas-client/brand.cjs").activeBrand();
+
+test("the packaged brand lists the hosted sign-in origins", () => {
+  assert.deepEqual([...BRAND.signInOrigins], ["https://accounts.google.com", "https://clerk-shared-gateway.replit.com"]);
+});
+
+test("hosted sign-in stays in the app through the listed origins and returns to the hosted site", async () => {
+  const c = await bootClient({ saved: { kind: "hosted" } });
+  try {
+    assert.equal(c.win.webContents.mainFrame.url, connection.HOSTED_URL);
+    // Recorded hosted Google sign-in chain (production auth configuration).
+    const chain = [
+      ["will-navigate", "https://guardianposse.com/api/__clerk/v1/client/sign_ins?_clerk_js_version=5"],
+      ["will-redirect", "https://accounts.google.com/o/oauth2/auth?client_id=x&redirect_uri=https%3A%2F%2Fclerk-shared-gateway.replit.com%2Fv1%2Foauth_callback"],
+      ["will-navigate", "https://accounts.google.com/signin/v2/challenge/pwd"],
+      ["will-redirect", "https://clerk-shared-gateway.replit.com/v1/oauth_callback?code=x&state=y"],
+      ["will-redirect", "https://guardianposse.com/api/__clerk/v1/oauth_callback?code=x&state=y"],
+      ["will-redirect", "https://guardianposse.com/guardianposse-grid/sso-callback"],
+    ];
+    for (const [event, url] of chain) {
+      const args = event === "will-redirect" ? [url, false, true] : [url];
+      assert.equal(c.win.webContents.emit(event, ...args).defaultPrevented, false, url);
+    }
+    assert.deepEqual(c.opened, [], "no sign-in step may leave the app");
+    // A popup-style sign-in window is folded into the app window instead.
+    assert.deepEqual(c.win.webContents.windowOpen({ url: "https://accounts.google.com/o/oauth2/auth?x=1" }), { action: "deny" });
+    assert.equal(c.win.webContents.mainFrame.url, "https://accounts.google.com/o/oauth2/auth?x=1");
+    assert.deepEqual(c.opened, []);
+  } finally { c.cleanup(); }
+});
+
+test("only the exact listed sign-in origins are allowed; look-alikes and other schemes still leave or stop", async () => {
+  const c = await bootClient({ saved: { kind: "hosted" } });
+  try {
+    for (const url of [
+      "https://support.google.com/accounts/answer/1",
+      "https://accounts.google.com.evil.example/o/oauth2/auth",
+      "https://evil-accounts.google.com/",
+      "https://accounts.google.com:8443/o/oauth2/auth",
+      "https://clerk-shared-gateway.replit.com.evil.example/v1/oauth_callback",
+    ]) {
+      assert.equal(c.win.webContents.emit("will-navigate", url).defaultPrevented, true, url);
+      assert.equal(c.opened.at(-1), url);
+    }
+    for (const url of ["http://accounts.google.com/o/oauth2/auth", "https://user:pw@accounts.google.com/"]) {
+      assert.equal(c.win.webContents.emit("will-redirect", url, false, true).defaultPrevented, true, url);
+    }
+  } finally { c.cleanup(); }
+});
+
+test("sign-in origins are not allowed for a local Hub or before any site is confirmed", async () => {
+  const local = await bootClient({ saved: { kind: "local", url: "http://localhost:5173" } });
+  try {
+    for (const origin of BRAND.signInOrigins) {
+      const url = `${origin}/o/oauth2/auth`;
+      assert.equal(local.win.webContents.emit("will-navigate", url).defaultPrevented, true, url);
+      assert.equal(local.opened.at(-1), url);
+    }
+  } finally { local.cleanup(); }
+  const setup = await bootClient();
+  try {
+    const url = "https://accounts.google.com/o/oauth2/auth";
+    assert.equal(setup.win.webContents.emit("will-navigate", url).defaultPrevented, true);
+    assert.equal(setup.opened.at(-1), url);
+    assert.deepEqual(setup.win.webContents.windowOpen({ url }), { action: "deny" });
+    assert.ok(setup.win.webContents.mainFrame.url.startsWith(FIRST_RUN_URL));
+  } finally { setup.cleanup(); }
+});
+
 test("renderer stays isolated", async () => {
   const c = await bootClient();
   try {

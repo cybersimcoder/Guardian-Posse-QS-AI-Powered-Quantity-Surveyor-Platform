@@ -15,7 +15,8 @@
  *
  * Trust boundary (policy.cjs): only the packaged first-run page, as the top
  * frame and while no site is open, can review or confirm a connection. The
- * window shows only that page or the confirmed site; other navigations and
+ * window shows only that page or the confirmed site (plus, for the hosted
+ * service only, the brand's explicit sign-in origins); other navigations and
  * redirects are stopped and web links open in the user's browser.
  *
  * What this app never does (enforced by ../mas-gate.mjs):
@@ -50,9 +51,19 @@ function containerDir() {
   return app.getPath("userData");
 }
 
+/** Navigation policy inputs for the current state. Sign-in origins apply only to the hosted service. */
+function navigationInput(url) {
+  return {
+    targetUrl: url,
+    confirmedUrl: current?.url,
+    firstRunUrl: FIRST_RUN_URL,
+    signInOrigins: current?.kind === "hosted" ? BRAND.signInOrigins : [],
+  };
+}
+
 /** Apply the navigation policy; returns true when the navigation must be stopped. */
 function stopUnlessAllowed(url) {
-  const decision = policy.navigationDecision({ targetUrl: url, confirmedUrl: current?.url, firstRunUrl: FIRST_RUN_URL });
+  const decision = policy.navigationDecision(navigationInput(url));
   if (decision === "allow") return false;
   if (decision === "external") shell.openExternal(url);
   return true;
@@ -86,7 +97,7 @@ function createWindow() {
     if (stopUnlessAllowed(url)) event.preventDefault();
   });
   contents.setWindowOpenHandler(({ url }) => {
-    if (policy.navigationDecision({ targetUrl: url, confirmedUrl: current?.url, firstRunUrl: FIRST_RUN_URL }) === "allow" && current) {
+    if (policy.navigationDecision(navigationInput(url)) === "allow" && current) {
       mainWindow.loadURL(url);
     } else {
       stopUnlessAllowed(url);

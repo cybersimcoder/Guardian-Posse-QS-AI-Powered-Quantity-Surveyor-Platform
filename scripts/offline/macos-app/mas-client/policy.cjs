@@ -8,7 +8,10 @@
  *      connection. Remote Hub or hosted content can never change it.
  *   2. The window only ever shows the first-run page or the confirmed site.
  *      Navigations AND redirects anywhere else are stopped; web links open in
- *      the user's own browser.
+ *      the user's own browser. The one exception is the brand's explicit
+ *      signInOrigins list, which is passed in only while the confirmed site
+ *      is the HOSTED service, so hosted sign-in (for example "Continue with
+ *      Google") can finish inside the app instead of in the browser.
  */
 const { isSameCommandCenter } = require("./connection.cjs");
 
@@ -34,13 +37,26 @@ function connectionChangeAllowed({ frameUrl, isTopFrame, firstRunUrl, connected 
   return { ok: true };
 }
 
+/** True when targetUrl is an https page on one of the exact listed sign-in origins. */
+function isSignInOrigin(targetUrl, signInOrigins) {
+  if (!Array.isArray(signInOrigins) || !signInOrigins.length) return false;
+  try {
+    const url = new URL(targetUrl);
+    return url.protocol === "https:" && !url.username && !url.password && signInOrigins.includes(url.origin);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Decide what to do with a main-frame navigation or redirect.
  * Returns "allow", "external" (stop it and open in the browser) or "block".
+ * signInOrigins must be supplied only while the confirmed site is the hosted service.
  */
-function navigationDecision({ targetUrl, confirmedUrl, firstRunUrl }) {
+function navigationDecision({ targetUrl, confirmedUrl, firstRunUrl, signInOrigins = [] }) {
   if (isFirstRunDocument(targetUrl, firstRunUrl)) return "allow";
   if (confirmedUrl && isSameCommandCenter(confirmedUrl, targetUrl)) return "allow";
+  if (confirmedUrl && isSignInOrigin(targetUrl, signInOrigins)) return "allow";
   try {
     const protocol = new URL(targetUrl).protocol;
     return protocol === "https:" || protocol === "http:" || protocol === "mailto:" ? "external" : "block";
@@ -49,4 +65,4 @@ function navigationDecision({ targetUrl, confirmedUrl, firstRunUrl }) {
   }
 }
 
-module.exports = { isFirstRunDocument, connectionChangeAllowed, navigationDecision };
+module.exports = { isFirstRunDocument, isSignInOrigin, connectionChangeAllowed, navigationDecision };

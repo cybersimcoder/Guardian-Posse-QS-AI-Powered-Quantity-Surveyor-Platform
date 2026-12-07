@@ -17,7 +17,42 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const LEGACY_APP_IDS = Object.freeze(["works.kojie.guardian-posse-offline"]);
-const BRAND_FIELDS = Object.freeze(["id", "productName", "companyName", "assistantName", "appId", "hostedUrl", "accentColor"]);
+const BRAND_FIELDS = Object.freeze(["id", "productName", "companyName", "assistantName", "appId", "hostedUrl", "accentColor", "signInOrigins"]);
+const MAX_SIGN_IN_ORIGINS = 5;
+
+/**
+ * Optional list of extra origins that HOSTED sign-in passes through as
+ * top-level navigations (for example a social identity provider and the
+ * auth service's OAuth callback). Each entry must be an exact https origin:
+ * no path, port, credentials, query, fragment or wildcard. Everything else
+ * still opens in the user's browser.
+ */
+function signInOriginReasons(value, hostedUrl) {
+  const reasons = [];
+  if (!Array.isArray(value)) return ["signInOrigins must be a list of https:// origins."];
+  if (value.length > MAX_SIGN_IN_ORIGINS) reasons.push(`signInOrigins may list at most ${MAX_SIGN_IN_ORIGINS} origins.`);
+  let hostedOrigin = null;
+  try { hostedOrigin = new URL(hostedUrl).origin; } catch { /* reported with hostedUrl */ }
+  const seen = new Set();
+  for (const entry of value) {
+    let url;
+    try { url = typeof entry === "string" ? new URL(entry) : null; } catch { url = null; }
+    if (!url || entry !== url.origin) {
+      reasons.push(`signInOrigins entry ${JSON.stringify(entry)} must be an exact origin such as https://accounts.example.com (no path or trailing slash).`);
+      continue;
+    }
+    if (url.protocol !== "https:") reasons.push(`signInOrigins entry ${entry} must use https://.`);
+    if (url.port) reasons.push(`signInOrigins entry ${entry} must not name a port.`);
+    const labels = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
+    if (!labels.test(url.hostname) || url.hostname === "localhost") {
+      reasons.push(`signInOrigins entry ${entry} must be a public domain name.`);
+    }
+    if (entry === hostedOrigin) reasons.push(`signInOrigins entry ${entry} is the hosted address itself; list only other origins.`);
+    if (seen.has(entry)) reasons.push(`signInOrigins lists ${entry} more than once.`);
+    seen.add(entry);
+  }
+  return reasons;
+}
 
 /** Validate a brand object. Returns { ok: true, brand } or { ok: false, reasons: [...] } in plain English. */
 function validateBrand(input) {
@@ -51,7 +86,10 @@ function validateBrand(input) {
     reasons.push("hostedUrl must be a complete https:// address.");
   }
   if (typeof input.accentColor !== "string" || !/^#[0-9a-f]{6}$/i.test(input.accentColor)) reasons.push("accentColor must be a 6-digit hex color such as #00c8a0.");
-  return reasons.length ? { ok: false, reasons } : { ok: true, brand: Object.freeze({ ...input }) };
+  if (input.signInOrigins !== undefined) reasons.push(...signInOriginReasons(input.signInOrigins, input.hostedUrl));
+  if (reasons.length) return { ok: false, reasons };
+  const brand = { ...input, signInOrigins: Object.freeze([...(input.signInOrigins ?? [])]) };
+  return { ok: true, brand: Object.freeze(brand) };
 }
 
 /** Read and validate a brand file. Throws with every problem listed when invalid. */
@@ -70,4 +108,4 @@ function activeBrand() {
   return readBrandFile(path.join(__dirname, "brand.json"));
 }
 
-module.exports = { BRAND_FIELDS, LEGACY_APP_IDS, validateBrand, readBrandFile, activeBrand };
+module.exports = { BRAND_FIELDS, MAX_SIGN_IN_ORIGINS, LEGACY_APP_IDS, validateBrand, readBrandFile, activeBrand };

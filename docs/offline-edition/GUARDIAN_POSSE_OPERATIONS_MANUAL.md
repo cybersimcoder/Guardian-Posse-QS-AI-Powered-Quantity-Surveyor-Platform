@@ -1632,16 +1632,41 @@ below are done in that customer's account.
   service actually collects. Confirm with the owner before answering.
 - **Sign-in requirements.** Using the command center requires an account on the
   chosen Hub or the hosted service. Reviewers cannot reach a customer's private
-  Hub, so review relies on the hosted option. If hosted sign-in leaves the
-  hosted site's address, it opens in the browser; verify in TestFlight that
-  sign-in completes inside the app before submitting.
+  Hub, so review relies on the hosted option.
+- **Where hosted sign-in goes (checked 2026-12-07 against the live hosted
+  sign-in configuration).** Hosted Grid sign-in opens as a panel on
+  `guardianposse.com`; its sign-in requests go to the same-origin auth proxy
+  `https://guardianposse.com/api/__clerk`, so **email + password (with emailed
+  code)** never leaves the hosted address. The live configuration also offers
+  **Continue with Google**, which navigates the whole window through
+  `https://accounts.google.com` and the auth service's OAuth callback
+  `https://clerk-shared-gateway.replit.com`, then back to `guardianposse.com`.
+  No other sign-in method (SAML/enterprise SSO, passkeys, account portal page)
+  is enabled. The brand file lists exactly those two extra origins in
+  `signInOrigins` (exact `https://` origins only; validated by the gate). The
+  client allows them in the app window **only while the hosted service is the
+  confirmed connection**; for a local Hub, or before a connection is
+  confirmed, they still open in the browser, and every other site still opens
+  in the browser. Behavioral tests replay the recorded chain and look-alike
+  origins. If the hosted auth configuration changes (new social provider,
+  custom OAuth credentials, a different callback domain), re-check the chain
+  and update `brands/<id>.json` before building.
+- **What is not yet proven.** The workspace tests prove the navigation policy,
+  not that Google accepts sign-in inside an embedded app window; Google may
+  refuse embedded browsers. In TestFlight on a clean Mac (step 8), sign in with
+  email + password and, separately, with Google, and record whether each
+  completes inside the app. If Google refuses, keep the reviewer on
+  email + password and do not claim Google sign-in in the store listing.
+  Because the hosted service offers Google sign-in, confirm with the owner how
+  App Review Guideline 4.8 (Login Services) is satisfied before submission.
+  NOT DONE.
 - **Review demo account.** Create a dedicated, low-privilege hosted reviewer
   account with synthetic data only; enter its credentials only in App Store
   Connect's review fields, never in this repository. Remove or rotate it after
   review. NOT DONE.
 - **Review notes text.** "This app is a client for the Guardian Posse command
   center. On first launch choose 'The hosted service', confirm the address, and
-  sign in with the demo account provided. The 'A Hub I already run' option is for
+  sign in with the email and password of the demo account provided. The 'A Hub I already run' option is for
   customers who operate their own Guardian Posse Hub; it is not reachable by
   reviewers. The app does not install software or run background services."
 - **Hosted address.** The client uses `https://guardianposse.com/guardianposse-grid/`.

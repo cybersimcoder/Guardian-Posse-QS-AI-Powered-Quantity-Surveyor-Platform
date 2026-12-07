@@ -36,6 +36,31 @@ test("brand validation rejects unsafe or unusable values", () => {
   assert.equal(bad({}).ok, true);
 });
 
+test("sign-in origins are optional, exact https origins only", () => {
+  const check = (signInOrigins) => validateBrand({ ...gp, signInOrigins });
+  assert.equal(validateBrand({ ...gp, signInOrigins: undefined }).ok, true);
+  assert.deepEqual(validateBrand(Object.fromEntries(Object.entries(gp).filter(([k]) => k !== "signInOrigins"))).brand.signInOrigins, []);
+  assert.equal(check([]).ok, true);
+  assert.equal(check(["https://accounts.google.com"]).ok, true);
+  for (const bad of [
+    "https://accounts.google.com",          // not a list
+    ["http://accounts.google.com"],         // not https
+    ["https://accounts.google.com/"],       // trailing slash / path
+    ["https://accounts.google.com/o/oauth2"],
+    ["https://*.google.com"],               // wildcard
+    ["https://accounts.google.com:8443"],   // port
+    ["https://user@accounts.google.com"],   // credentials
+    ["https://localhost"],                  // not a public domain
+    ["https://10.0.0.5"],
+    ["https://guardianposse.com"],          // the hosted origin itself
+    ["https://a.example", "https://a.example"],
+    ["https://a.example", "https://b.example", "https://c.example", "https://d.example", "https://e.example", "https://f.example"],
+    [42],
+  ]) assert.equal(check(bad).ok, false, JSON.stringify(bad));
+  assert.match(check(["javascript:alert(1)"]).reasons.join("\n"), /signInOrigins/);
+  assert.ok(Object.isFrozen(check(["https://accounts.google.com"]).brand.signInOrigins));
+});
+
 test("the gate blocks a hand-edited brand, an invalid brand and a missing brand file", () => {
   const edited = { ...gp, hostedUrl: "https://other.example/" };
   assert.match(masSourceFailures({ activeBrandText: JSON.stringify(edited) }).join("\n"), /unchanged copy of a file in brands/);
