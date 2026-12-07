@@ -42,6 +42,23 @@ async function localFetch(url: string, options: RequestInit) {
 }
 
 /** Never trust cached user/email/role claims. Restore identity through /platform/me. */
+const DATABASE_REASONS: Record<string, string> = {
+  database_not_running: "The Hub's database is not running or cannot be reached. Close and reopen the app; if it persists, restart the computer and open the app again.",
+  database_login_refused: "The Hub's database refused the saved login. The database settings in .env.offline need to be repaired.",
+  database_missing: "The Hub's database has not been created. Re-run the installer's first-run setup.",
+  schema_missing: "The Hub's database exists but its account tables are missing. Re-run the installer's first-run setup.",
+  database_error: "The Hub's database reported an error. Check the app's server log.",
+};
+
+async function failureDetail(response: Response): Promise<string> {
+  try {
+    const body = await response.json();
+    return typeof body?.reason === "string" && DATABASE_REASONS[body.reason] ? ` ${DATABASE_REASONS[body.reason]}` : "";
+  } catch {
+    return "";
+  }
+}
+
 export function useLocalHubSession(): LocalHubSession {
   const [user, setUser] = useState<LocalUser | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -95,7 +112,7 @@ export function useLocalHubSession(): LocalHubSession {
         setSetupComplete(true);
       } else {
         const response = await localFetch(`${getApiBase()}/api/platform/setup-status`, { cache: "no-store" });
-        if (!response.ok) throw new Error(`Local account setup check failed (HTTP ${response.status}).`);
+        if (!response.ok) throw new Error(`Local account setup check failed (HTTP ${response.status}).${await failureDetail(response)}`);
         const data = await response.json();
         if (typeof data.setupComplete !== "boolean") throw new Error("Local account setup response is invalid.");
         if (!alive.current || revision !== generation.current) return;
@@ -126,7 +143,9 @@ export function useLocalHubSession(): LocalHubSession {
     if (!response.ok) {
       throw new Error(response.status === 409
         ? "Local account setup is already complete. Retry the account check and sign in."
-        : `Local ${mode === "setup" ? "setup" : "sign-in"} failed (HTTP ${response.status}). Check your details.`);
+          : response.status >= 500
+          ? `Local ${mode === "setup" ? "setup" : "sign-in"} failed (HTTP ${response.status}).${await failureDetail(response)}`
+          : `Local ${mode === "setup" ? "setup" : "sign-in"} failed (HTTP ${response.status}). Check your details.`);
     }
     const data = await response.json();
     if (typeof data.token !== "string" || !data.token) throw new Error("The Hub did not issue a local session.");
