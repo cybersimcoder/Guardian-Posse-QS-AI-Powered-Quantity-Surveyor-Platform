@@ -21,8 +21,11 @@ describe("public Jacob welcome", () => {
     expect(screen.queryByText("Sign-in is not connected yet.")).toBeNull();
     expect(screen.queryByText("Guardian Posse Cyber Pi2")).toBeNull();
     expect(screen.getByAltText("Guardian Posse eagle emblem")).toBeTruthy();
-    expect(screen.getByText("OVERWATCH")).toBeTruthy();
+    expect(screen.queryByText("OVERWATCH")).toBeNull();
+    expect(screen.getByText("guardianposse.com")).toBeTruthy();
     expect(screen.getByText("Guardian Posse Software")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeTruthy();
+    expect(screen.getByText("SDVOSB · Russellville, AR")).toBeTruthy();
     for (const name of ["Choose Jacob", "Choose Jill", "Log in"]) {
       expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/sign-in?next=%2Fjacob");
     }
@@ -35,8 +38,8 @@ describe("public Jacob welcome", () => {
       expect(link.getAttribute("href")).not.toMatch(/localhost|replit\.dev|\.(sh|ps1|dmg|exe|pkg)$/);
     }
     expect(document.title).toBe("Jacob");
-    const overwatch = screen.getByRole("region", { name: "Guardian Posse Overwatch" });
-    expect(overwatch.compareDocumentPosition(screen.getByRole("region", { name: "Jacob workspace" }))
+    const brand = screen.getByRole("region", { name: "Guardian Posse Software" });
+    expect(brand.compareDocumentPosition(screen.getByRole("region", { name: "Jacob workspace" }))
       & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

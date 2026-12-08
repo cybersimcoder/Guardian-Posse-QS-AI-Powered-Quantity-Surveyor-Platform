@@ -26,13 +26,24 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
       <SiteMeta title="Jacob" description="Choose Jacob or Jill. Same tools, your choice of agent and colors." path="/" />
       <div className="gw-inner">
         <header className="gw-brandbar">
-          <section aria-label="Guardian Posse Overwatch" className="gw-overwatch">
+          <section aria-label="Guardian Posse Software" className="gw-overwatch">
             <span className="gw-emblem-seal"><img src={overwatchEmblem} alt="Guardian Posse eagle emblem" width={480} height={396} fetchPriority="high" className="gw-emblem" /></span>
             <span className="gw-brand-text">
               <span className="gw-brand-name" data-testid="text-brand-name">Guardian Posse Software</span>
-              <span className="gw-overwatch-title">OVERWATCH</span>
+              <span className="gw-overwatch-title" data-testid="text-brand-domain">guardianposse.com</span>
             </span>
           </section>
+          <nav aria-label="Primary navigation" className="gw-topnav">
+            <a href={loginHref} data-testid="link-login">Log in</a>
+            <span aria-hidden="true">·</span>
+            <a href={`${base}/lsoa-desktop-agent/`} data-testid="link-desktop-page">Desktop options</a>
+            <span aria-hidden="true">·</span>
+            <a href={hubSourceRepositoryUrl} target="_blank" rel="noopener noreferrer" data-testid="link-github-source">GitHub source</a>
+            <span aria-hidden="true">·</span>
+            <a href={`${base}/full-hub-install`} data-testid="link-hub-setup">Hub setup</a>
+            <span aria-hidden="true">·</span>
+            <a href={`${base}/full-hub-install#pi-installers`} data-testid="link-pi-setup">Pi setup</a>
+          </nav>
         </header>
         <div className="gw-center">
         <span className="gw-rule" aria-hidden="true"><span /></span>
@@ -90,15 +101,7 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
 
         </div>
         <footer className="gw-footer">
-          <a href={loginHref} data-testid="link-login">Log in</a>
-          <span aria-hidden="true">·</span>
-          <a href={`${base}/lsoa-desktop-agent/`} data-testid="link-desktop-page">Desktop options</a>
-          <span aria-hidden="true">·</span>
-          <a href={hubSourceRepositoryUrl} target="_blank" rel="noopener noreferrer" data-testid="link-github-source">GitHub source</a>
-          <span aria-hidden="true">·</span>
-          <a href={`${base}/full-hub-install`} data-testid="link-hub-setup">Hub setup</a>
-          <span aria-hidden="true">·</span>
-          <a href={`${base}/full-hub-install#pi-installers`} data-testid="link-pi-setup">Pi setup</a>
+          <span data-testid="text-sdvosb-location">SDVOSB · Russellville, AR</span>
           <span aria-hidden="true">·</span>
           <a href={`${base}/legal`}>Terms &amp; privacy</a>
         </footer>
