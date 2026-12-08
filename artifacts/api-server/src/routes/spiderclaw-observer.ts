@@ -7,6 +7,8 @@ import { pairObserver, unpairObserver } from "../services/spiderclawObserverPair
 export const OBSERVER_PAIR_PATH = "/api/spiderclaw/overwatch/observer/pair";
 // First local caller wins, as in canonical PR 155. Pair before running
 // untrusted local programs. This grants only the existing read-only feed.
+// Lost first replies do NOT authorize re-pair/delete: use the independently
+// approved exact-issuance recovery request on the same original Hub.
 export function createSpiderClawObserverRouter(
   nativeHost = localObservationHost,
   hubIdentity = () => process.env.GP_LOCAL_HUB_ID ?? "",

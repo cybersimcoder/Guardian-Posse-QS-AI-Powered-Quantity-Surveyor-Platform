@@ -26,6 +26,29 @@ function dependency(from, name) {
 }
 
 const api = fromWorkspace("artifacts/api-server");
+test("DOMPurify consumers use the patched sanitizer and block nested-form template reconstruction", () => {
+  const web = fromWorkspace("artifacts/guardian-qs");
+  const { JSDOM } = web("jsdom");
+  const window = new JSDOM("").window;
+  try {
+    // Exercise both actual transitive consumers rather than a root/store copy.
+    for (const name of ["jspdf", "posthog-js"]) {
+      const consumer = dependency(web, name);
+      const sanitizer = dependency(consumer.require, "dompurify");
+      assert.equal(sanitizer.manifest.version, "3.5.1", name);
+      const purify = consumer.require("dompurify")(window);
+      const payload = "<form><div>{</form><form>{constructor.constructor('alert(1)')()}</form>}";
+      const container = window.document.createElement("div");
+      container.innerHTML = purify.sanitize(payload, { SAFE_FOR_TEMPLATES: true });
+      assert.doesNotMatch(container.textContent, /\{\{|\}\}/, name);
+      container.innerHTML = purify.sanitize('<p>Normal <strong>content</strong><img src=x onerror="alert(1)"><script>alert(1)</script></p>');
+      assert.equal(container.querySelector("strong")?.textContent, "content", name);
+      assert.equal(container.querySelector("script"), null, name);
+      assert.equal(container.querySelector("img")?.hasAttribute("onerror"), false, name);
+    }
+  } finally { window.close(); }
+});
+
 test("runtime security pins resolve to the reviewed versions", () => {
   for (const [name, version] of [
     ["nodemailer", "10.3.1"],

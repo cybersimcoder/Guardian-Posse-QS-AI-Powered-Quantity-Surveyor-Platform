@@ -39,6 +39,7 @@ function harness(overrides = {}) {
           config.spiderClawObservationReadBinding !== expected.spiderClawObservationReadBinding)) {
         throw Error("Reader settings changed");
       }
+      assert.deepEqual(JSON.parse(JSON.stringify(expected)), config);
       saved.push(...Object.entries(values));
     },
     normalizeHubApiUrl: value => value,
@@ -261,4 +262,16 @@ test("settings changes discard remote pairing and revoke its newly issued orphan
   };
   assert.equal((await h.context.remoteSpiderClawReader()).kind, "settings-changed");
   assert.deepEqual(h.saved, [["orphan-revoked"]]);
+});
+
+test("lost initial response preserves an empty account and never deletes or adopts the Hub reader", async () => {
+  const h = harness({ hubUrl: "http://127.0.0.1:18080/api" });
+  h.reply(async () => { throw Error("first response lost after Hub issued reader"); });
+  assert.equal((await h.context.pairSpiderClawReader(false)).kind, "unavailable");
+  h.reply(async () => ({ status: 409 }));
+  assert.equal((await h.context.pairSpiderClawReader(false)).kind, "already-paired");
+  assert.deepEqual(h.saved, []);
+  assert.equal((await h.context.pairSpiderClawReader(true)).kind, "disconnected");
+  assert.equal(h.requests.length, 2);
+  assert.equal(h.requests.every(r => r.method === "POST" && !r.headers.Authorization), true);
 });

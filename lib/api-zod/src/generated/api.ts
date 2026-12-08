@@ -170,6 +170,7 @@ export const recoverSpiderClawObserverBodyApiMax = 256;
 
 export const recoverSpiderClawObserverBodyOldHashRegExp = new RegExp('^[a-f0-9]{64}$');
 export const recoverSpiderClawObserverBodyNewHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const recoverSpiderClawObserverBodyIssuanceIdRegExp = new RegExp('^[a-f0-9]{32}$');
 
 
 export const RecoverSpiderClawObserverBody = zod.object({
@@ -177,7 +178,8 @@ export const RecoverSpiderClawObserverBody = zod.object({
   "hubId": zod.string().regex(recoverSpiderClawObserverBodyHubIdRegExp),
   "api": zod.string().max(recoverSpiderClawObserverBodyApiMax),
   "oldHash": zod.string().regex(recoverSpiderClawObserverBodyOldHashRegExp),
-  "newHash": zod.string().regex(recoverSpiderClawObserverBodyNewHashRegExp)
+  "newHash": zod.string().regex(recoverSpiderClawObserverBodyNewHashRegExp),
+  "issuanceId": zod.string().regex(recoverSpiderClawObserverBodyIssuanceIdRegExp).optional().describe('Original-Hub retained initial issuance, required when the desktop has no old reader. Never evidence of delivery.')
 })
 
 export const RecoverSpiderClawObserverResponse = zod.object({

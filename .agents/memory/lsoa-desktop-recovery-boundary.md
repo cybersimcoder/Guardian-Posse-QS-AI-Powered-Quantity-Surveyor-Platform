@@ -42,3 +42,17 @@ trust to a different Hub.
 preserve historical evidence. Stage replacement custody before exchange so
 interrupted acknowledgements can be retried without issuing another secret.
 An expired historical acknowledgement restores custody, never renewed access.
+
+A lost first keyless-pairing response leaves no desktop reader to authenticate.
+Only independently retained original-Hub issuance evidence plus explicit operator
+approval may authorize its replacement, including for a different desktop
+account. Never infer the original account or successful delivery from issuance.
+
+**Why:** The initial plaintext reply can be lost before any local journal or key
+exists; inventing a fingerprint or clearing the current row would destroy the
+distinction between an orphaned issuance and an unrelated reader.
+
+**How to apply:** Retain issuance evidence before returning the first secret.
+Keep missing historical issuance provenance missing; do not backfill it from a
+current row. Stage the new account's replacement before redemption, bind approval
+to the exact issuance and current preimage, and preserve both after replacement.

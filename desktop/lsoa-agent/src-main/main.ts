@@ -1506,12 +1506,13 @@ function installIpcHandlers(): void {
   mainOnlyHandle("agent:spiderclaw:recovery-finish", () => readerOperation(() => recovery.finish()));
   ipcMain.handle("agent:spiderclaw:recovery-prepare", (event, input: unknown, ...extra: unknown[]) => {
     if (!mainWindow || !spiderClawDashboard.acceptsMain(event, mainWindow) || extra.length ||
-        !input || typeof input !== "object" || Object.keys(input).sort().join() !== "api,hubId" ||
+        !input || typeof input !== "object" || Object.keys(input).filter(k => k !== "initialIssuance").sort().join() !== "api,hubId" ||
+        ("initialIssuance" in input && (typeof input.initialIssuance !== "string" || input.initialIssuance.length > 2048)) ||
         typeof (input as { api: unknown }).api !== "string" || typeof (input as { hubId: unknown }).hubId !== "string") {
       throw Error("Packaged main document and original Hub details required");
     }
     return skills.govern("agent:spiderclaw:recovery-prepare",
-      () => readerOperation(() => recovery.prepare(input as { api: string; hubId: string })))(event);
+      () => readerOperation(() => recovery.prepare(input as { api: string; hubId: string; initialIssuance?: string })))(event);
   });
   mainOnlyHandle("agent:pis:roster", () => readPiRoster());
   mainOnlyHandle("agent:pis:sign-in", () => openPiSignIn());

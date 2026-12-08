@@ -15,6 +15,14 @@ async function initialize() {
     paired_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), hub_id TEXT, expires_at TIMESTAMPTZ
   )`);
   await pool.query("ALTER TABLE spiderclaw_observer_pairing ADD COLUMN IF NOT EXISTS hub_id TEXT, ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ");
+  await initializeObserverIssuance();
+}
+
+export async function initializeObserverIssuance() {
+  await pool.query(`CREATE TABLE IF NOT EXISTS spiderclaw_observer_issuance (
+    issuance_id TEXT PRIMARY KEY, hub_id TEXT NOT NULL, credential_hash TEXT NOT NULL,
+    original_pairing JSONB NOT NULL, recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
 }
 
 export async function pairObserver(hubId: string, now = Date.now()) {
@@ -22,10 +30,16 @@ export async function pairObserver(hubId: string, now = Date.now()) {
   await initialize();
   const credential = randomBytes(32).toString("base64url");
   const expiresAt = new Date(now + 60 * 60 * 1000).toISOString();
-  const inserted = await pool.query(
-    "INSERT INTO spiderclaw_observer_pairing (id, credential_hash, hub_id, expires_at) VALUES (1, $1, $2, $3) ON CONFLICT (id) DO NOTHING RETURNING id",
-    [sha256(credential), hubId, expiresAt],
-  );
+  // One statement commits the hash-only issuance preimage with the reader.
+  // If evidence cannot be retained, no credential is issued. Never backfill
+  // historical rows: their original issuance provenance is unknown.
+  const inserted = await pool.query(`WITH paired AS (
+    INSERT INTO spiderclaw_observer_pairing (id, credential_hash, hub_id, expires_at)
+    VALUES (1, $1, $2, $3) ON CONFLICT (id) DO NOTHING RETURNING *
+  ) INSERT INTO spiderclaw_observer_issuance
+    (issuance_id, hub_id, credential_hash, original_pairing)
+    SELECT $4, $2, $1, to_jsonb(paired) FROM paired RETURNING issuance_id`,
+  [sha256(credential), hubId, expiresAt, randomBytes(16).toString("hex")]);
   if (!inserted.rows[0]) return { kind: "already-paired" } as const;
   return { kind: "paired", credential, credentialType: "observation-reader", expiresAt } as const;
 }

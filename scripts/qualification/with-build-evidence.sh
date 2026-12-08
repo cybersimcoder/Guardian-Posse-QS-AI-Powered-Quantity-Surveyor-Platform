@@ -84,6 +84,17 @@ if (( prepare_catalog )); then
   # rechecks the cache and still runs its SQL/process assertions in the budget.
   bash scripts/offline/prepare-catalog-postgres-fixture.sh 9>&-
 fi
-"$@" 9>&-
+if [[ "$lock_mode" == shared && "${1:-}" == bash &&
+      "${2:-}" == scripts/qualification/with-validation-budget.sh ]]; then
+  # Readers must not reserve build access while waiting for an execution slot:
+  # that can keep a full-suite writer queued behind unrelated validations.
+  # The budget wrapper admits the reader only when BOTH locks are available
+  # without waiting while holding either one, then rechecks input freshness.
+  flock --unlock 9
+  GP_VALIDATION_BUILD_READER=1 "$@" 9>&-
+  flock --shared 9
+else
+  "$@" 9>&-
+fi
 # A successful test is not a freshness pass if source changed while it ran.
 "$state_runner" scripts/qualification/build-evidence-state.mts 9>&-

@@ -41,7 +41,8 @@ also delayed unrelated validations.
 **How to apply:** Preserve writer isolation and the original checks and per-test
 timeouts. Adjust a full-suite execution budget only with operator approval and
 measured evidence that the complete suite exceeds the generic limit; do not
-substitute partial results for a full pass. Acquire build access before acquiring a check execution slot,
+substitute partial results for a full pass. Acquire writer build access before a
+check execution slot; admit readers jointly without waiting while holding either resource,
 apply an overall hard deadline, and close inherited lock descriptors in child
 checks and build tools. Temporary probe servers need bounded process-group
 cleanup so shutdown hooks cannot turn a completed request into a hanging check.
@@ -83,7 +84,6 @@ does not correct that protection gap or establish the cause of a past stall.
 an outer process-group deadline. For asynchronous command wrappers, account for
 descendants retaining output pipes after the immediate child is terminated.
 Report a passing isolated run separately from reproducing or fixing a suite stall.
-
 Do not use the build-evidence preparer merely to lock a small declaration check.
 
 **Why:** Preparation can rebuild multiple applications and regenerate published
@@ -105,6 +105,33 @@ forcing another complete frontend build.
 **How to apply:** Finish the coherent source changes first. While the final
 build runs, do not edit its sources or regenerate its included resources.
 Do not bypass the changed-input guard or describe that rejected build as passed.
+
+Prepare matching development builds before requesting completion when the full
+API suite approaches the overall completion deadline. Keep all registered checks,
+their execution limits and the final freshness comparison unchanged.
+
+**Why:** Completion exhausted its overall deadline despite a passing API test
+summary. Both application builds and repeated PostgreSQL fixture compilation
+competed with the long test suite for that deadline; preparing only application
+builds was insufficient. A longer shell timeout cannot extend an outer deadline.
+
+**How to apply:** Separate build preparation from validation execution while
+preserving input-freshness checks. Preparation success is not a substitute for
+completion checks or installed-device acceptance. Cached compiler fixtures must
+bind both build inputs and complete runtime bytes; cache reuse never skips the
+actual tests.
+
+Read-only validations must not hold build access while queued for an execution
+slot. Admit them only when a slot and shared build access are both immediately
+available, then recheck source freshness before executing.
+
+**Why:** Shared build locks held across long execution-slot queues delayed the
+exclusive full-suite writer enough to exhaust the outer completion deadline.
+Build preparation alone could not resolve this scheduling delay.
+
+**How to apply:** Never wait for one resource while reserving the other in
+reader admission. Keep running readers isolated from writers, preserve the
+writer's full-suite isolation, and ensure descendants inherit neither lock.
 
 ## Narrow derived test configurations explicitly
 

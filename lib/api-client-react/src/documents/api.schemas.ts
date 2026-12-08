@@ -283,6 +283,11 @@ export interface SpiderClawObserverRecoveryRequest {
   oldHash: string;
   /** @pattern ^[a-f0-9]{64}$ */
   newHash: string;
+  /**
+     * Original-Hub retained initial issuance, required when the desktop has no old reader. Never evidence of delivery.
+     * @pattern ^[a-f0-9]{32}$
+     */
+  issuanceId?: string;
 }
 
 export type SpiderClawObserverRecoveryAcknowledgementKind = typeof SpiderClawObserverRecoveryAcknowledgementKind[keyof typeof SpiderClawObserverRecoveryAcknowledgementKind];

@@ -15,3 +15,13 @@ successful generation does not recover the missing source.
 **How to apply:** Validate the complete contract before starting generation.
 Require successful generation and library declaration rebuilding before dependent
 checks. Prefer staged/atomic generation when hardening the pipeline.
+
+After rebasing, installed workspace links and emitted library declarations are
+separate prerequisites even when API regeneration produces no tracked changes.
+
+**Why:** Correct generated source can coexist with stale declarations and
+unlinked dependencies added on main. Missing-export or missing-module errors
+therefore do not by themselves justify deleting an API or changing its contract.
+
+**How to apply:** Restore lockfile-declared dependencies and rebuild library
+declarations before interpreting dependent typecheck failures as source defects.

@@ -42,4 +42,9 @@ test("native recovery panel restores review, submits exact fields and makes deni
   assert.match(el("spiderclaw-recovery-review").textContent, /2026-12-05T00:00:00Z/);
   assert.equal(el("spiderclaw-recovery-finish").disabled, false);
   assert.equal(el("spiderclaw-connect").disabled, false);
+  el("spiderclaw-initial-issuance").value = ' {"issuanceId":"operator-record"} ';
+  await el("spiderclaw-recovery-prepare").handlers.click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(calls[1], { api: review.request.api, hubId: review.request.hubId,
+    initialIssuance: '{"issuanceId":"operator-record"}' });
 });

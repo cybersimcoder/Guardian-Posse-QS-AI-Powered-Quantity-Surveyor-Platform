@@ -126,3 +126,91 @@ test("malformed acknowledgement or changed config cannot partially install a can
   await assert.rejects(f.create().finish());
   assert.equal(f.config.spiderClawObservationReadToken, old);
 });
+
+const initialRecord = { api, hubId, issuanceId: "d".repeat(32), oldHash: "e".repeat(64) };
+for (const [name, settings] of [
+  ["absent fields", {}],
+  ["blank token", { spiderClawObservationReadToken: "" }],
+  ["blank binding", { spiderClawObservationReadBinding: "" }],
+  ["blank token and binding", { spiderClawObservationReadToken: "", spiderClawObservationReadBinding: "" }],
+]) {
+test(`empty account with ${name} retains no old credential across reload, denial, response loss and recovery`, async t => {
+  const f = await fixture(t);
+  f.config = { hubEnabled: true, hubUrl: api, ...settings };
+  await assert.rejects(f.create().prepare({ api, hubId }), /operator issuance record/);
+  const review = await f.create().prepare({ api, hubId, initialIssuance: JSON.stringify(initialRecord) });
+  assert.equal(f.sent.length, 0);
+  const j = JSON.parse(await readFile(f.deps.file, "utf8"));
+  assert.equal("oldToken" in j, false);
+  assert.equal(j.request.issuanceId, initialRecord.issuanceId);
+  assert.equal(JSON.stringify(review).includes(j.newToken), false);
+  assert.deepEqual(await f.create().prepare({ api, hubId }), review);
+  assert.deepEqual(await f.create().status(), review);
+  f.respond(async () => { throw Error("first recovery response lost"); });
+  await assert.rejects(f.create().finish(), /response lost/);
+  assert.equal(f.config.spiderClawObservationReadToken, settings.spiderClawObservationReadToken);
+  assert.equal(JSON.parse(await readFile(f.deps.file, "utf8")).newToken, j.newToken);
+  f.respond(async () => new Response("{}", { status: 403 }));
+  assert.equal((await f.create().finish()).kind, "approval-required");
+  f.respond(undefined);
+  assert.equal((await f.create().finish()).kind, "connected");
+  assert.equal(f.config.spiderClawObservationReadToken, j.newToken);
+  assert.equal(observerBoundToHub(api, j.newToken, f.config.spiderClawObservationReadBinding), true);
+  assert.deepEqual(JSON.parse(f.sent[0].options.body), review.request);
+  assert.equal(JSON.stringify(f.sent).includes(j.newToken), false);
+  const completed = JSON.parse(await readFile(f.deps.file, "utf8"));
+  assert.equal("oldToken" in completed, false);
+  const renewal = await f.create().prepare({ api, hubId });
+  assert.equal(renewal.request.issuanceId, undefined);
+  const retained = JSON.parse(await readFile(`${f.deps.file}.${j.request.requestId}.retained`, "utf8"));
+  assert.equal(retained.request.issuanceId, initialRecord.issuanceId);
+  assert.equal("oldToken" in retained, false);
+});
+}
+
+test("initial recovery still rejects a journal containing any unexpected old credential", async t => {
+  const f = await fixture(t);
+  f.config = { hubEnabled: true, hubUrl: api, spiderClawObservationReadToken: "", spiderClawObservationReadBinding: "" };
+  const input = { api, hubId, initialIssuance: JSON.stringify(initialRecord) };
+  const review = await f.create().prepare(input);
+  const journal = JSON.parse(await readFile(f.deps.file, "utf8"));
+  for (const oldToken of ["", old]) {
+    await writeFile(f.deps.file, JSON.stringify({ ...journal, oldToken }));
+    await assert.rejects(f.create().status(), /Invalid retained journal/);
+    await assert.rejects(f.create().prepare(input), /Invalid retained journal/);
+    await assert.rejects(f.create().finish(), /Invalid retained journal/);
+  }
+  assert.equal(f.sent.length, 0);
+  await writeFile(f.deps.file, JSON.stringify(journal));
+  assert.deepEqual(await f.create().status(), review);
+});
+
+test("another empty account needs its own candidate and cannot overwrite an unrelated local reader", async t => {
+  const one = await fixture(t), two = await fixture(t);
+  const input = { api, hubId, initialIssuance: JSON.stringify(initialRecord) };
+  one.config = two.config = { hubEnabled: true, hubUrl: api };
+  const first = await one.create().prepare(input);
+  await assert.rejects(two.create().finish(), /Prepare recovery/);
+  const second = await two.create().prepare(input);
+  assert.notEqual(first.request.newHash, second.request.newHash);
+  assert.notEqual(first.request.requestId, second.request.requestId);
+  two.config = { ...two.config, spiderClawObservationReadToken: old };
+  await assert.rejects(two.create().finish(), /Settings changed/);
+  await assert.rejects(two.create().prepare(input), /empty reader account/);
+  assert.equal(two.sent.length, 0);
+});
+
+test("initial recovery fails closed on fabricated origin, changed evidence and failed durable staging", async t => {
+  const f = await fixture(t);
+  f.config = { hubEnabled: true, hubUrl: api };
+  for (const changed of [{ api: "http://127.0.0.1:9999/api" }, { hubId: "other-hub" },
+    { issuanceId: "" }, { oldHash: "not-a-hash" }, { credential: old }]) {
+    await assert.rejects(f.create().prepare({ api, hubId, initialIssuance: JSON.stringify({ ...initialRecord, ...changed }) }));
+  }
+  const broken = createObserverRecovery({ ...f.deps, file: join(f.deps.file, "missing-parent.json") });
+  await assert.rejects(broken.prepare({ api, hubId, initialIssuance: JSON.stringify(initialRecord) }));
+  assert.equal(f.sent.length, 0);
+  const review = await f.create().prepare({ api, hubId, initialIssuance: JSON.stringify(initialRecord) });
+  await assert.rejects(f.create().prepare({ api, hubId, initialIssuance: JSON.stringify({ ...initialRecord, issuanceId: "f".repeat(32) }) }), /another reader/);
+  assert.deepEqual(await f.create().status(), review);
+});

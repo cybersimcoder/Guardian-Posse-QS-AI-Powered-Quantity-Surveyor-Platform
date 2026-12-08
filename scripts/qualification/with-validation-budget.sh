@@ -34,6 +34,16 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 mkdir -p generated-artifacts/validation-budget
 exec 8>generated-artifacts/validation-budget/slot-0.lock
 exec 9>generated-artifacts/validation-budget/slot-1.lock
+build_reader="${GP_VALIDATION_BUILD_READER:-0}"
+unset GP_VALIDATION_BUILD_READER
+if [[ "$build_reader" != 0 && "$build_reader" != 1 ]]; then
+  echo "[validation-budget] Invalid build-reader admission mode." >&2
+  exit 64
+fi
+if [[ "$build_reader" == 1 ]]; then
+  mkdir -p generated-artifacts/validation-builds
+  exec 7>generated-artifacts/validation-builds/build.lock
+fi
 started=$SECONDS
 echo "[validation-budget] Waiting for ${slots_needed} of two execution slots (limit ${wait_seconds}s)."
 while :; do
@@ -43,7 +53,21 @@ while :; do
     flock --exclusive --nonblock "$fd" || status=$?
     if (( status == 0 )); then
       acquired=$((acquired + 1))
-      if (( acquired == slots_needed )); then break; fi
+      if (( acquired == slots_needed )); then
+        if [[ "$build_reader" == 1 ]]; then
+          build_status=0
+          flock --shared --nonblock 7 || build_status=$?
+          if (( build_status != 0 )); then
+            acquired=0
+            if (( build_status != 1 )); then
+              flock --unlock 8
+              flock --unlock 9
+              exit "$build_status"
+            fi
+          fi
+        fi
+        break
+      fi
     elif (( status != 1 )); then
       echo "[validation-budget] Lock acquisition failed (exit $status)." >&2
       exit "$status"
@@ -61,6 +85,10 @@ while :; do
   sleep 0.2
 done
 
+if [[ "$build_reader" == 1 ]]; then
+  # Do not use readiness measured before a potentially long queue wait.
+  artifacts/api-server/node_modules/.bin/tsx scripts/qualification/build-evidence-state.mts --quiet 7>&- 8>&- 9>&-
+fi
 echo "[validation-budget] Running check (limit ${run_seconds}s; forced stop 15s after termination)."
 runner_pid=""
 cancel() {
@@ -79,7 +107,7 @@ trap 'cancel 143' TERM
 trap 'cancel 129' HUP
 # Only this wrapper owns the slot. Subprocesses (including temporary database
 # servers) must not retain lock descriptors after the check has finished.
-timeout --signal=TERM --kill-after=15s "${run_seconds}s" "$@" 8>&- 9>&- &
+timeout --signal=TERM --kill-after=15s "${run_seconds}s" "$@" 7>&- 8>&- 9>&- &
 runner_pid=$!
 status=0
 wait "$runner_pid" || status=$?

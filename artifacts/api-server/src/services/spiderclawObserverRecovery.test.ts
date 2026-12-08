@@ -14,7 +14,7 @@ vi.mock("@workspace/db", () => ({
   pool: { query: (...args: unknown[]) => (connection.pool.query as Function)(...args),
     connect: () => connection.pool.connect() },
 }));
-import { approveObserverRecovery, parseRecoveryRequest, recoverObserver, type RecoveryRequest } from "./spiderclawObserverRecovery.js";
+import { approveObserverRecovery, inspectInitialObserverIssuance, parseRecoveryRequest, recoverObserver, type RecoveryRequest } from "./spiderclawObserverRecovery.js";
 import { pairObserver, readPairedObserver, unpairObserver } from "./spiderclawObserverPairing.js";
 import { createSpiderClawObserverRouter, OBSERVER_PAIR_PATH } from "../routes/spiderclaw-observer.js";
 
@@ -47,7 +47,7 @@ describe("operator-reviewed recovery on disposable PostgreSQL", () => {
   });
   beforeEach(async () => {
     active = true; managed = false;
-    await connection.pool.query("DROP TABLE IF EXISTS spiderclaw_observer_recovery, spiderclaw_observer_pairing");
+    await connection.pool.query("DROP TABLE IF EXISTS spiderclaw_observer_recovery, spiderclaw_observer_pairing, spiderclaw_observer_issuance");
     await pairObserver("original-hub", now);
     await connection.pool.query("UPDATE spiderclaw_observer_pairing SET credential_hash = $1, hub_id = NULL, expires_at = NULL", [hash(old)]);
     request = { requestId: "1".repeat(32), hubId: "original-hub", api, oldHash: hash(old), newHash: hash(replacement) };
@@ -139,5 +139,66 @@ describe("operator-reviewed recovery on disposable PostgreSQL", () => {
       { api: "http://127.0.0.1/api?x=1" }, { newHash: request.oldHash }]) {
       expect(() => parseRecoveryRequest({ ...request, ...extra })).toThrow();
     }
+  });
+  it("recovers a lost first response using only original-Hub issuance evidence and independent approval", async () => {
+    await connection.pool.query("TRUNCATE spiderclaw_observer_pairing, spiderclaw_observer_issuance");
+    const first = await fetch(`${api}${OBSERVER_PAIR_PATH.slice(4)}`, {
+      method: "POST", headers: { "X-SpiderClaw-Pairing": "jacob" },
+    });
+    expect(first.status).toBe(201);
+    // Intentionally discard the one-time plaintext reply: no desktop key or journal.
+    await first.body?.cancel();
+    expect((await pairObserver("original-hub")).kind).toBe("already-paired");
+    await connection.pool.end();
+    connection.pool = new pg.Pool({ host: dir, user: "fixture", database: "postgres" });
+    const record = await inspectInitialObserverIssuance("original-hub", api);
+    request = { ...request, ...record };
+    expect((await post()).status).not.toBe(200);
+    await expect(inspectInitialObserverIssuance("different-hub", api)).rejects.toThrow();
+    await expect(approveObserverRecovery({ ...request, issuanceId: "9".repeat(32) }, "fixture-operator")).rejects.toThrow();
+    await expect(approveObserverRecovery({ ...request, hubId: "different-hub" }, "fixture-operator")).rejects.toThrow();
+    await approveObserverRecovery(request, "independent-original-hub-operator");
+    // A different account must generate and obtain approval for its own candidate.
+    expect((await post({ ...request, requestId: "a".repeat(32), newHash: hash("C".repeat(43)) })).status).toBe(403);
+    expect((await post({ ...request, issuanceId: undefined })).status).toBe(403);
+    const recovered = await (await post()).json();
+    expect(recovered.kind).toBe("recovered");
+    expect(await (await post()).json()).toEqual(recovered);
+    expect(await readPairedObserver("original-hub", replacement, Date.now())).toBe("allowed");
+    const evidence = await connection.pool.query(`SELECT i.*, r.previous_pairing, r.issuance_id AS recovery_issuance
+      FROM spiderclaw_observer_issuance i JOIN spiderclaw_observer_recovery r ON r.issuance_id = i.issuance_id`);
+    expect(evidence.rows[0].original_pairing).toEqual(evidence.rows[0].previous_pairing);
+    expect(evidence.rows[0].recovery_issuance).toBe(record.issuanceId);
+    expect(JSON.stringify(evidence.rows)).not.toContain(replacement);
+    // Old issuance is retained, but cannot be used to claim a later reader was initially issued.
+    await expect(inspectInitialObserverIssuance("original-hub", api)).rejects.toThrow();
+    await expect(approveObserverRecovery({ ...request, requestId: "b".repeat(32) }, "fixture-operator")).rejects.toThrow();
+  });
+  it("fails before issuance if durable evidence cannot be stored, never backfills legacy provenance", async () => {
+    await expect(inspectInitialObserverIssuance("original-hub", api)).rejects.toThrow();
+    await connection.pool.query("TRUNCATE spiderclaw_observer_pairing, spiderclaw_observer_issuance");
+    await connection.pool.query(`CREATE FUNCTION reject_initial_issuance() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN RAISE EXCEPTION 'synthetic evidence disk failure'; END $$`);
+    await connection.pool.query(`CREATE TRIGGER reject_initial_issuance BEFORE INSERT ON spiderclaw_observer_issuance
+      FOR EACH ROW EXECUTE FUNCTION reject_initial_issuance()`);
+    try {
+      const failed = await fetch(`${api}${OBSERVER_PAIR_PATH.slice(4)}`, {
+        method: "POST", headers: { "X-SpiderClaw-Pairing": "jacob" },
+      });
+      expect(failed.status).toBe(503);
+      expect(await failed.text()).not.toContain("credential");
+      expect((await connection.pool.query("SELECT * FROM spiderclaw_observer_pairing")).rows).toEqual([]);
+      expect((await connection.pool.query("SELECT * FROM spiderclaw_observer_issuance")).rows).toEqual([]);
+    } finally { await connection.pool.query("DROP FUNCTION reject_initial_issuance() CASCADE"); }
+  });
+  it("cannot replace a changed initial issuance even when its hash has been reintroduced", async () => {
+    await connection.pool.query("TRUNCATE spiderclaw_observer_pairing, spiderclaw_observer_issuance");
+    await pairObserver("original-hub");
+    request = { ...request, ...await inspectInitialObserverIssuance("original-hub", api) };
+    await approveObserverRecovery(request, "fixture-operator");
+    await connection.pool.query("UPDATE spiderclaw_observer_pairing SET paired_at = paired_at + interval '1 second'");
+    expect(await recoverObserver(request)).toEqual({ kind: "denied" });
+    await expect(inspectInitialObserverIssuance("original-hub", api)).rejects.toThrow();
+    expect((await connection.pool.query("SELECT credential_hash FROM spiderclaw_observer_pairing")).rows[0].credential_hash).toBe(request.oldHash);
   });
 });

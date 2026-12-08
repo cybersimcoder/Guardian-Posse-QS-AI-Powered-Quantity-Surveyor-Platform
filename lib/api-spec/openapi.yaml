@@ -7631,6 +7631,10 @@ components:
         api: { type: string, maxLength: 256 }
         oldHash: { type: string, pattern: '^[a-f0-9]{64}$' }
         newHash: { type: string, pattern: '^[a-f0-9]{64}$' }
+        issuanceId:
+          type: string
+          pattern: '^[a-f0-9]{32}$'
+          description: Original-Hub retained initial issuance, required when the desktop has no old reader. Never evidence of delivery.
     SpiderClawObserverRecoveryAcknowledgement:
       type: object
       additionalProperties: false
